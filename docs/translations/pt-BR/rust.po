@@ -34,10 +34,8 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "Um servidor ou proxy KMIP, um armazenamento de chaves, ou uma biblioteca de criptografia: o servidor cria e usa suas chaves, e o que se calcula no programa (TLS, a [criptografia de envelope](1), a verificação de uma assinatura) é do OpenSSL."
 
 #: docs/rust.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
-msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0), em [crates.io](1). As releases levam a tag `rust-vX.Y.Z` e são publicadas em crates.io, cada uma com sua seção do [changelog](2) ([releases](3)). Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](4). Testada contra três servidores reais até agora ([o que foi testado](5)). Veja [estabilidade](6)."
+msgstr "Versão 1.6.0 (a primeira release estável foi a 1.0.0), em [crates.io](1). As releases levam a tag `rust-vX.Y.Z` e são publicadas em crates.io, cada uma com sua seção do [changelog](2) ([releases](3)). Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](4). Testada contra três servidores reais até agora ([o que foi testado](5)). Veja [estabilidade](6)."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
@@ -48,10 +46,8 @@ msgid "The crate is on crates.io:"
 msgstr "O crate está em crates.io:"
 
 #: docs/rust.md
-#, fuzzy
-#| msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
 msgid "That writes `kmipkit = \"1.6.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr "Isso escreve `kmipkit = \"1.5.1\"` em `[dependencies]`, que aceita também qualquer 1.x posterior. Para o cliente assíncrono, `cargo add kmipkit --features tokio`. A compilação precisa do Rust 1.94 ou posterior, do OpenSSL 3.0 ou posterior com seus headers, e de um compilador de C; em Debian e Ubuntu:"
+msgstr "Isso escreve `kmipkit = \"1.6.0\"` em `[dependencies]`, que aceita também qualquer 1.x posterior. Para o cliente assíncrono, `cargo add kmipkit --features tokio`. A compilação precisa do Rust 1.94 ou posterior, do OpenSSL 3.0 ou posterior com seus headers, e de um compilador de C; em Debian e Ubuntu:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
@@ -326,10 +322,8 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "Escreve a dependência em `Cargo.toml`:"
 
 #: docs/rust/install.md
-#, fuzzy
-#| msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
 msgid "`\"1.6.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
-msgstr "`\"1.5.1\"` (como `\"1\"`) aceita qualquer 1.x posterior, que acrescenta e corrige mas não quebra um programa, embora [uma MINOR possa ser mais estrita](1), e nunca uma 2.0 ([estabilidade](2)). O workflow de releases publica ali cada release ([releases](3)), e o docs.rs gera sua referência: [docs.rs/kmipkit](4)."
+msgstr "`\"1.6.0\"` (como `\"1\"`) aceita qualquer 1.x posterior, que acrescenta e corrige mas não quebra um programa, embora [uma MINOR possa ser mais estrita](1), e nunca uma 2.0 ([estabilidade](2)). O workflow de releases publica ali cada release ([releases](3)), e o docs.rs gera sua referência: [docs.rs/kmipkit](4)."
 
 #: docs/rust/install.md
 msgid "From Git"
@@ -340,10 +334,8 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr "Para uma mudança em `main` que ainda não está publicada, cargo toma o crate do repositório no GitHub:"
 
 #: docs/rust/install.md
-#, fuzzy
-#| msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
 msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.6.0\"` names a release the same way."
-msgstr "O cargo encontra o crate `kmipkit` dentro do repositório por seu nome, baixa o branch padrão, e registra o commit em `Cargo.lock`. Acrescente `rev = \"<commit>\"` para nomear você mesmo o commit, ou `branch = \"main\"` para dizer qual branch. Cada forma funciona a partir de um projeto vazio: com o cargo 1.100.1, sem `rev`, `rev`, `branch` e `features = [\"tokio\"]`; com o cargo 1.94.1, o mais antigo que o crate aceita, sem `rev`; e `cargo fetch` com `net.git-fetch-with-cli = true`, que usa o `git` do sistema ([o que foi testado](1)). `tag = \"rust-v1.5.1\"` nomeia uma release do mesmo modo."
+msgstr "O cargo encontra o crate `kmipkit` dentro do repositório por seu nome, baixa o branch padrão, e registra o commit em `Cargo.lock`. Acrescente `rev = \"<commit>\"` para nomear você mesmo o commit, ou `branch = \"main\"` para dizer qual branch. Cada forma funciona a partir de um projeto vazio: com o cargo 1.100.1, sem `rev`, `rev`, `branch` e `features = [\"tokio\"]`; com o cargo 1.94.1, o mais antigo que o crate aceita, sem `rev`; e `cargo fetch` com `net.git-fetch-with-cli = true`, que usa o `git` do sistema ([o que foi testado](1)). `tag = \"rust-v1.6.0\"` nomeia uma release do mesmo modo."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
@@ -354,10 +346,8 @@ msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([relea
 msgstr "A [release do GitHub](1) tem `kmipkit-X.Y.Z.crate` entre seus arquivos ([releases](2)), o arquivo que crates.io serve para essa versão: `cargo add kmipkit` é a maneira normal e toma o mesmo arquivo. Sem crates.io (uma máquina sem acesso a ele), o `.crate` é um tar com gzip do código-fonte do crate: descompacte-o dentro do projeto e dependa dele por caminho."
 
 #: docs/rust/install.md
-#, fuzzy
-#| msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
 msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.6.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr "Antes, verifique o arquivo com suas somas de verificação, `SHA256SUMS-rust-X.Y.Z` ([verificar um download](1)). O cargo não toma um `.crate` diretamente de uma URL nem de um arquivo. As dependências do próprio crate ainda vêm de crates.io, ou de um espelho ou de um diretório de `cargo vendor` configurados em `.cargo/config.toml` (`[source]`); um projeto que já depende de `kmipkit` de crates.io ou de git pode apontá-lo para a cópia descompactada com `[patch.crates-io]` ou `[patch.\"<git url>\"]` em vez de mudar a dependência. Um projeto novo compila com o `kmipkit-1.5.1.crate` descompactado de `cargo package` com `cargo build --offline` e as dependências no cache do cargo ([o que foi testado](2))."
+msgstr "Antes, verifique o arquivo com suas somas de verificação, `SHA256SUMS-rust-X.Y.Z` ([verificar um download](1)). O cargo não toma um `.crate` diretamente de uma URL nem de um arquivo. As dependências do próprio crate ainda vêm de crates.io, ou de um espelho ou de um diretório de `cargo vendor` configurados em `.cargo/config.toml` (`[source]`); um projeto que já depende de `kmipkit` de crates.io ou de git pode apontá-lo para a cópia descompactada com `[patch.crates-io]` ou `[patch.\"<git url>\"]` em vez de mudar a dependência. Um projeto novo compila com o `kmipkit-1.6.0.crate` descompactado de `cargo package` com `cargo build --offline` e as dependências no cache do cargo ([o que foi testado](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
@@ -584,10 +574,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "Toda operação é uma chamada com essa forma: um método de `Client` a começa, outros métodos a detalham, `send()` a troca com o servidor, e a resposta é um tipo com os campos que a especificação dá a essa operação."
 
 #: crates/kmipkit/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgid "Version 1.6.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0). Só uma versão MAJOR quebra um programa, embora uma MINOR possa ser mais estrita ([estabilidade](1)). As releases levam a tag `rust-vX.Y.Z`, são compiladas pela CI e publicadas em crates.io ([releases](2)); o que cada uma muda está no [changelog](3). É testada com os casos de teste que a OASIS publica e contra três servidores reais, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 e o servidor KMIP do PQCToday 0.17.0. É mantida por uma só pessoa."
+msgstr "Versão 1.6.0 (a primeira release estável foi a 1.0.0). Só uma versão MAJOR quebra um programa, embora uma MINOR possa ser mais estrita ([estabilidade](1)). As releases levam a tag `rust-vX.Y.Z`, são compiladas pela CI e publicadas em crates.io ([releases](2)); o que cada uma muda está no [changelog](3). É testada com os casos de teste que a OASIS publica e contra três servidores reais, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 e o servidor KMIP do PQCToday 0.17.0. É mantida por uma só pessoa."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -654,10 +642,8 @@ msgid "Usage"
 msgstr "Uso"
 
 #: crates/kmipkit/README.md
-#, fuzzy
-#| msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
 msgid "That is `kmipkit = \"1.6.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr "Isso é `kmipkit = \"1.5.1\"` em `[dependencies]`. O que está em `main` e ainda não está publicado pode ser tomado de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, ou de um clone por caminho ([instalação](1))."
+msgstr "Isso é `kmipkit = \"1.6.0\"` em `[dependencies]`. O que está em `main` e ainda não está publicado pode ser tomado de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, ou de um clone por caminho ([instalação](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
@@ -1524,26 +1510,24 @@ msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that ne
 msgstr "`ErrorKind` é a parte estável: quinze tipos, cada um com um número que nunca muda (`kind.code()`), o mesmo em todas as linguagens. Decida primeiro pelo tipo; olhe dentro do erro só para o que o tipo não diz."
 
 #: docs/rust/errors.md
-#, fuzzy
-#| msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`, of the kind `Configuration`, it is true only if they come before the KMS was asked, as for a hash that the key does not take, and their text then ends with `; nothing was sent`. For a signature that cannot be checked here, or a file that cannot be written once its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of `Error::LaterRequest`: a request that never left, of a call that had sent others before it (`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives."
 msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent. Nor of an error of input and output of a transport of the program: its `io::ErrorKind` does not say when it came (from 1.6.0 on; before, it was true of a connection refused and of what is not found)."
-msgstr "`error.nothing_was_sent()` é o que diz o tipo (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), e também é verdadeiro para uma conexão que nunca abriu: nada escutava no endereço, o nome do host não tem endereço, ou conectar ou o handshake TLS demoraram demais. Esses são do tipo `Connection` ou `Timeout`, como uma conexão perdida no meio, que pode ter levado a requisição. Também é verdadeiro para cada chamada de um cliente criado com `Client::over` depois que uma falha anterior fechou sua conexão. Nunca é verdadeiro para `Error::Byok`, seja qual for seu tipo: as requisições anteriores à que falhou podem ter sido enviadas. De um `Error::Key`, um `Error::Envelope` e um `Error::Transfer`, do tipo `Configuration`, só é verdadeiro se eles vêm antes de se perguntar ao KMS, como com um hash que a chave não aceita, e então seu texto termina com `; nothing was sent`. Com uma assinatura que não pode ser verificada aqui, ou um arquivo que não pode ser escrito depois que sua chave de dados foi empacotada, é falso (a partir da 1.6.0; antes era verdadeiro). E é falso para `Error::LaterRequest`: uma requisição que nunca saiu, de uma chamada que tinha enviado outras antes dela (`retire`, `rewrap`, `transfer`). Seu `kind()` é o do erro de dentro, que `cause()` dá."
+msgstr "`error.nothing_was_sent()` é o que diz o tipo (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), e também é verdadeiro para uma conexão que nunca abriu: nada escutava no endereço, o nome do host não tem endereço, ou conectar ou o handshake TLS demoraram demais. Esses são do tipo `Connection` ou `Timeout`, como uma conexão perdida no meio, que pode ter levado a requisição. Também é verdadeiro para cada chamada de um cliente criado com `Client::over` depois que uma falha anterior fechou sua conexão. Nunca é verdadeiro para `Error::Byok`, seja qual for seu tipo: as requisições anteriores à que falhou podem ter sido enviadas. Nem para um erro de entrada e saída de um transporte do programa: seu `io::ErrorKind` não diz quando ele veio (a partir da 1.6.0; antes, era verdadeiro para uma conexão recusada e para o que não se encontra)."
 
 #: docs/rust/errors.md
 msgid "Of a call that sends several requests the kind does not say it, and the error does, from 1.6.0 on. The library counts the requests that may have left, and"
-msgstr ""
+msgstr "Em uma chamada que envia várias requisições, o tipo não o diz, e o erro sim, a partir da 1.6.0. A biblioteca conta as requisições que podem ter saído, e"
 
 #: docs/rust/errors.md
 msgid "a request that never left, of a call that had sent others before it (`retire`, `rewrap`, `transfer`), is an `Error::LaterRequest`, and it is false;"
-msgstr ""
+msgstr "uma requisição que nunca saiu, de uma chamada que tinha enviado outras antes dela (`retire`, `rewrap`, `transfer`), é um `Error::LaterRequest`, e é falso;"
 
 #: docs/rust/errors.md
 msgid "an `Error::Key`, an `Error::Envelope` or an `Error::Transfer` may have come after a request, as for a signature that cannot be checked here, and does not say when it came: it is false, also when the call ended before it sent anything, as for a hash that the key does not take."
-msgstr ""
+msgstr "um `Error::Key`, um `Error::Envelope` ou um `Error::Transfer` pode ter vindo depois de uma requisição, como com uma assinatura que não pode ser verificada aqui, e não diz quando veio: é falso, também quando a chamada terminou antes de enviar qualquer coisa, como com um hash que a chave não aceita."
 
 #: docs/rust/errors.md
 msgid "The `kind()` of an `Error::LaterRequest` is that of the error inside, which `cause()` gives: a `match` on the variant looks at `error.cause()`."
-msgstr ""
+msgstr "O `kind()` de um `Error::LaterRequest` é o do erro de dentro, que `cause()` dá: um `match` sobre a variante olha `error.cause()`."
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
@@ -1610,10 +1594,8 @@ msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS 
 msgstr "Um envelope não pode fazer o que se pediu: uma configuração fora de seus limites, uma chave do KMS que ele não aceita, um arquivo ou um fluxo que não consegue ler ou escrever. A partir da 1.1.0."
 
 #: docs/rust/errors.md
-#, fuzzy
-#| msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on."
 msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. `nothing_was_sent()` is false of it, whether the KMS was asked or not (from 1.6.0 on). From 1.3.0 on."
-msgstr "A chave lida para [assinar tokens](1) não pode fazê-lo: não é uma chave pública, JOSE não tem um algoritmo para ela, ou é curta demais. Também de uma [`SigningKey`](2), e quando se lhe pede um hash ou um padding que ela não tem; e de uma chave que [uma nuvem](3) não importa. `nothing_was_sent()` diz se se perguntou ao KMS. A partir da 1.3.0."
+msgstr "A chave lida para [assinar tokens](1) não pode fazê-lo: não é uma chave pública, JOSE não tem um algoritmo para ela, ou é curta demais. Também de uma [`SigningKey`](2), e quando se lhe pede um hash ou um padding que ela não tem; e de uma chave que [uma nuvem](3) não importa. `nothing_was_sent()` é falso para ele, tenha-se perguntado ao KMS ou não (a partir da 1.6.0). A partir da 1.3.0."
 
 #: docs/rust/errors.md
 msgid "That of `error`"
@@ -3416,10 +3398,8 @@ msgid "The asynchronous client has the same two methods; its hook is called from
 msgstr "O cliente assíncrono tem os mesmos dois métodos; seu hook é chamado a partir da tarefa que faz a chamada, e não deve bloqueá-la. Também um [`aio::Pool`](1), a partir de qualquer tarefa, inclusive um criado com `aio::Pool::over`: valem para cada cliente tomado a partir de então, e um cliente já emprestado continua perguntando ao hook que tinha."
 
 #: docs/rust/request-hook.md
-#, fuzzy
-#| msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.kind().nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
 msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
-msgstr "`error.kind()` é `ErrorKind::Refused` (número 14), `error.kind().nothing_was_sent()` é verdadeiro, e a mensagem começa com `KMIPKit: the request was refused before it was sent: ` e o motivo."
+msgstr "`error.kind()` é `ErrorKind::Refused` (número 14), `error.nothing_was_sent()` é verdadeiro, e a mensagem começa com `KMIPKit: the request was refused before it was sent: ` e o motivo."
 
 #: docs/rust/envelope.md
 msgid "Part of the [Rust guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Rust of it: the module [`kmipkit::envelope`](4)."
@@ -3790,16 +3770,12 @@ msgid "Part of the [Rust guide](1). What can be relied on today, what can change
 msgstr "Parte do [guia de Rust](1). Com o que se pode contar hoje, o que pode mudar, e como conviver com isso. As releases do projeto, as versões e as promessas que valem para todas as linguagens estão em [releases](2) e [governança](3); esta página é o que elas significam para um programa em Rust."
 
 #: docs/rust/stability.md
-#, fuzzy
-#| msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
 msgid "`1.6.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr "`1.5.1` em `crates/kmipkit/Cargo.toml`, a do próprio crate: a biblioteca C e os bindings têm as suas ([releases](1))."
+msgstr "`1.6.0` em `crates/kmipkit/Cargo.toml`, a do próprio crate: a biblioteca C e os bindings têm as suas ([releases](1))."
 
 #: docs/rust/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1. O workflow de releases compila cada uma, com a tag `rust-vX.Y.Z`, com o arquivo `.crate` e um SBOM, e publica o crate em [crates.io](1) ([releases](2)), a partir de onde o docs.rs gera sua documentação ([docs.rs/kmipkit](3))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.6.0. O workflow de releases compila cada uma, com a tag `rust-vX.Y.Z`, com o arquivo `.crate` e um SBOM, e publica o crate em [crates.io](1) ([releases](2)), a partir de onde o docs.rs gera sua documentação ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
