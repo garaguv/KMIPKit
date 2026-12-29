@@ -5239,7 +5239,7 @@ msgstr ""
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
@@ -5255,7 +5255,7 @@ msgstr ""
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
@@ -5499,7 +5499,7 @@ msgstr ""
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Parameters*. Um item com a tag `Tag.DERIVATION_PARAMETERS`."
 
 #: docs/java/operations/create-split-key.md
 msgid "Create Split Key (Java)"
@@ -5555,7 +5555,7 @@ msgstr ""
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: empacotar a chave antes de devolvê-la. Um item com a tag `Tag.KEY_WRAPPING_SPECIFICATION`."
 
 #: docs/java/operations/export.md
 msgid "Export (Java)"
@@ -5651,7 +5651,7 @@ msgstr ""
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. Obrigatório no KMIP 2.x. Um item com a tag `Tag.REVOCATION_REASON`."
 
 #: docs/java/operations/deactivate.md
 msgid "Deactivate (Java)"
@@ -5667,7 +5667,7 @@ msgstr ""
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. Um item com a tag `Tag.DEACTIVATION_REASON`."
 
 #: docs/java/operations/destroy.md
 msgid "Destroy (Java)"
@@ -5839,7 +5839,7 @@ msgstr ""
 
 #: docs/java/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que se querem; todos se está vazio. Itens com a tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Get Attribute List (Java)"
@@ -5855,7 +5855,7 @@ msgstr ""
 
 #: docs/java/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que o objeto tem. Itens com a tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/add-attribute.md
 msgid "Add Attribute (Java)"
@@ -5919,7 +5919,7 @@ msgstr ""
 
 #: docs/java/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: o atributo a apagar, com todos os seus valores. Um item com a tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adjust Attribute (Java)"
@@ -5943,11 +5943,11 @@ msgstr ""
 
 #: docs/java/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "**Obrigatório.** *Attribute Reference*: o atributo a ajustar. Um item com a tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.ADJUSTMENT_VALUE`."
-msgstr ""
+msgstr "*Adjustment Value*: em quanto (um, se falta). Um item com a tag `Tag.ADJUSTMENT_VALUE`."
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypt (Java)"
@@ -5967,7 +5967,7 @@ msgstr ""
 
 #: docs/java/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (modo, padding, algoritmo de hash...); se faltam, usam-se os da chave. Um item com a tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypt (Java)"
@@ -6059,7 +6059,7 @@ msgstr ""
 
 #: docs/java/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "**Obrigatório.** *Cryptographic Parameters*: o algoritmo de hash. Um item com a tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/java/operations/encapsulate.md
 msgid "Encapsulate (Java)"
@@ -6167,7 +6167,7 @@ msgstr ""
 
 #: docs/java/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*: certificados da cadeia, dados por valor. Itens com a tag `Tag.CERTIFICATE`."
 
 #: docs/java/operations/re-provision.md
 msgid "Re-Provision (Java)"
@@ -6191,11 +6191,11 @@ msgstr ""
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`."
-msgstr ""
+msgstr "*Certificate Request* para o servidor assinar. Um item com a tag `Tag.CERTIFICATE_REQUEST`."
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag.CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate* pelo qual substituir o atual. Um item com a tag `Tag.CERTIFICATE`."
 
 #: docs/java/operations/discover-versions.md
 msgid "Discover Versions (Java)"
@@ -6215,11 +6215,11 @@ msgstr ""
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem envia aceita, a preferida primeiro. Se está vazia, quem recebe responde com todas as suas. Itens com a tag `Tag.PROTOCOL_VERSION`."
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem recebe aceita entre as pedidas, sua preferida primeiro. Itens com a tag `Tag.PROTOCOL_VERSION`."
 
 #: docs/java/operations/query.md
 msgid "Query (Java)"
@@ -6239,39 +6239,39 @@ msgstr ""
 
 #: docs/java/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`."
-msgstr ""
+msgstr "*Object Groups*: responder só para os membros destes grupos. Um item com a tag `Tag.OBJECT_GROUPS`."
 
 #: docs/java/operations/query.md
 msgid "*Server Information*. An item with tag `Tag.SERVER_INFORMATION`."
-msgstr ""
+msgstr "*Server Information*. Um item com a tag `Tag.SERVER_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag.EXTENSION_INFORMATION`."
-msgstr ""
+msgstr "*Extension Information*, uma vez para cada extensão. Itens com a tag `Tag.EXTENSION_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag.RNG_PARAMETERS`."
-msgstr ""
+msgstr "*RNG Parameters*, uma vez para cada gerador de números aleatórios. Itens com a tag `Tag.RNG_PARAMETERS`."
 
 #: docs/java/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag.PROFILE_INFORMATION`."
-msgstr ""
+msgstr "*Profile Information*, uma vez para cada perfil. Itens com a tag `Tag.PROFILE_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag.VALIDATION_INFORMATION`."
-msgstr ""
+msgstr "*Validation Information*, uma vez para cada validação. Itens com a tag `Tag.VALIDATION_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CAPABILITY_INFORMATION`."
-msgstr ""
+msgstr "*Capability Information*. O KMIP 2.x permite várias; o KMIP 3.0, só uma de um servidor. Itens com a tag `Tag.CAPABILITY_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag.DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*. Um item com a tag `Tag.DEFAULTS_INFORMATION`."
 
 #: docs/java/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag.CREDENTIAL_INFORMATION`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Um item com a tag `Tag.CREDENTIAL_INFORMATION`."
 
 #: docs/java/operations/ping.md
 msgid "Ping (Java)"
@@ -6327,15 +6327,15 @@ msgstr ""
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
-msgstr ""
+msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag.LEASE_TIME`."
 
 #: docs/java/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.USAGE_LIMITS`."
-msgstr ""
+msgstr "*Usage Limits* das operações executadas com o ticket. Um item com a tag `Tag.USAGE_LIMITS`."
 
 #: docs/java/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag.TICKET`."
-msgstr ""
+msgstr "*Ticket*: o ticket. Um item com a tag `Tag.TICKET`."
 
 #: docs/java/operations/delegated-login.md
 msgid "Delegated Login (Java)"
@@ -6359,7 +6359,7 @@ msgstr ""
 
 #: docs/java/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`."
-msgstr ""
+msgstr "**Obrigatório.** *Rights* que o ticket dá a quem o tem. Um item com a tag `Tag.RIGHTS`."
 
 #: docs/java/operations/logout.md
 msgid "Logout (Java)"
@@ -6379,7 +6379,7 @@ msgstr ""
 
 #: docs/java/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`."
-msgstr ""
+msgstr "**Obrigatório.** *Ticket* a invalidar. Um item com a tag `Tag.TICKET`."
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Java)"
@@ -6415,7 +6415,7 @@ msgstr ""
 
 #: docs/java/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "As *Constraints* que o servidor aplica. Um item com a tag `Tag.CONSTRAINTS`."
 
 #: docs/java/operations/set-constraints.md
 msgid "Set Constraints (Java)"
@@ -6439,7 +6439,7 @@ msgstr ""
 
 #: docs/java/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "As *Constraints* a aplicar a partir de agora. Um item com a tag `Tag.CONSTRAINTS`."
 
 #: docs/java/operations/set-defaults.md
 msgid "Set Defaults (Java)"
@@ -6459,7 +6459,7 @@ msgstr ""
 
 #: docs/java/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: os novos valores padrão. Se falta, o servidor remove todos os que tinha. Um item com a tag `Tag.DEFAULTS_INFORMATION`."
 
 #: docs/java/operations/pkcs11.md
 msgid "PKCS#11 (Java)"
@@ -6567,15 +6567,15 @@ msgstr ""
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: só estas requisições. Um item com a tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: só as requisições destas operações. Um item com a tag `Tag.OPERATIONS`."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*, uma vez para cada requisição que coincide. Itens com a tag `Tag.ASYNCHRONOUS_REQUEST`."
 
 #: docs/java/operations/create-user.md
 msgid "Create User (Java)"
@@ -6687,7 +6687,7 @@ msgstr ""
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
@@ -6703,7 +6703,7 @@ msgstr ""
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
@@ -6823,7 +6823,7 @@ msgstr "Derive Key (C#)"
 
 #: docs/csharp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Parameters*. Um item com a tag `Tag.DerivationParameters`."
 
 #: docs/csharp/operations/create-split-key.md
 msgid "Create Split Key (C#)"
@@ -6839,7 +6839,7 @@ msgstr "Get (C#)"
 
 #: docs/csharp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: empacotar a chave antes de devolvê-la. Um item com a tag `Tag.KeyWrappingSpecification`."
 
 #: docs/csharp/operations/export.md
 msgid "Export (C#)"
@@ -6875,7 +6875,7 @@ msgstr "Revoke (C#)"
 
 #: docs/csharp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. Obrigatório no KMIP 2.x. Um item com a tag `Tag.RevocationReason`."
 
 #: docs/csharp/operations/deactivate.md
 msgid "Deactivate (C#)"
@@ -6883,7 +6883,7 @@ msgstr "Deactivate (C#)"
 
 #: docs/csharp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Um item com a tag `Tag.DeactivationReason`."
 
 #: docs/csharp/operations/destroy.md
 msgid "Destroy (C#)"
@@ -6947,7 +6947,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que se querem; todos se está vazio. Itens com a tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "Get Attribute List (C#)"
@@ -6955,7 +6955,7 @@ msgstr "Get Attribute List (C#)"
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que o objeto tem. Itens com a tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/add-attribute.md
 msgid "Add Attribute (C#)"
@@ -6979,7 +6979,7 @@ msgstr "Delete Attribute (C#)"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: o atributo a apagar, com todos os seus valores. Um item com a tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C#)"
@@ -6987,11 +6987,11 @@ msgstr "Adjust Attribute (C#)"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "**Obrigatório.** *Attribute Reference*: o atributo a ajustar. Um item com a tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag.AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: em quanto (um, se falta). Um item com a tag `Tag.AdjustmentValue`."
 
 #: docs/csharp/operations/encrypt.md
 msgid "Encrypt (C#)"
@@ -6999,7 +6999,7 @@ msgstr "Encrypt (C#)"
 
 #: docs/csharp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (modo, padding, algoritmo de hash...); se faltam, usam-se os da chave. Um item com a tag `Tag.CryptographicParameters`."
 
 #: docs/csharp/operations/decrypt.md
 msgid "Decrypt (C#)"
@@ -7035,7 +7035,7 @@ msgstr ""
 
 #: docs/csharp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CryptographicParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Cryptographic Parameters*: o algoritmo de hash. Um item com a tag `Tag.CryptographicParameters`."
 
 #: docs/csharp/operations/encapsulate.md
 msgid "Encapsulate (C#)"
@@ -7067,7 +7067,7 @@ msgstr "Validate (C#)"
 
 #: docs/csharp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.Certificate`."
-msgstr ""
+msgstr "*Certificate*: certificados da cadeia, dados por valor. Itens com a tag `Tag.Certificate`."
 
 #: docs/csharp/operations/re-provision.md
 msgid "Re-Provision (C#)"
@@ -7075,11 +7075,11 @@ msgstr "Re-Provision (C#)"
 
 #: docs/csharp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request* para o servidor assinar. Um item com a tag `Tag.CertificateRequest`."
 
 #: docs/csharp/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag.Certificate`."
-msgstr ""
+msgstr "*Certificate* pelo qual substituir o atual. Um item com a tag `Tag.Certificate`."
 
 #: docs/csharp/operations/discover-versions.md
 msgid "Discover Versions (C#)"
@@ -7091,11 +7091,11 @@ msgstr ""
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem envia aceita, a preferida primeiro. Se está vazia, quem recebe responde com todas as suas. Itens com a tag `Tag.ProtocolVersion`."
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag.ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem recebe aceita entre as pedidas, sua preferida primeiro. Itens com a tag `Tag.ProtocolVersion`."
 
 #: docs/csharp/operations/query.md
 msgid "Query (C#)"
@@ -7103,39 +7103,39 @@ msgstr "Query (C#)"
 
 #: docs/csharp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.ObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: responder só para os membros destes grupos. Um item com a tag `Tag.ObjectGroups`."
 
 #: docs/csharp/operations/query.md
 msgid "*Server Information*. An item with tag `Tag.ServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Um item com a tag `Tag.ServerInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag.ExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, uma vez para cada extensão. Itens com a tag `Tag.ExtensionInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag.RngParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, uma vez para cada gerador de números aleatórios. Itens com a tag `Tag.RngParameters`."
 
 #: docs/csharp/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag.ProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, uma vez para cada perfil. Itens com a tag `Tag.ProfileInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag.ValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, uma vez para cada validação. Itens com a tag `Tag.ValidationInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag.CapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. O KMIP 2.x permite várias; o KMIP 3.0, só uma de um servidor. Itens com a tag `Tag.CapabilityInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag.DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Um item com a tag `Tag.DefaultsInformation`."
 
 #: docs/csharp/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag.CredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Um item com a tag `Tag.CredentialInformation`."
 
 #: docs/csharp/operations/ping.md
 msgid "Ping (C#)"
@@ -7159,15 +7159,15 @@ msgstr "Login (C#)"
 
 #: docs/csharp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag.LeaseTime`."
 
 #: docs/csharp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag.UsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* das operações executadas com o ticket. Um item com a tag `Tag.UsageLimits`."
 
 #: docs/csharp/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag.Ticket`."
-msgstr ""
+msgstr "*Ticket*: o ticket. Um item com a tag `Tag.Ticket`."
 
 #: docs/csharp/operations/delegated-login.md
 msgid "Delegated Login (C#)"
@@ -7179,7 +7179,7 @@ msgstr ""
 
 #: docs/csharp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.Rights`."
-msgstr ""
+msgstr "**Obrigatório.** *Rights* que o ticket dá a quem o tem. Um item com a tag `Tag.Rights`."
 
 #: docs/csharp/operations/logout.md
 msgid "Logout (C#)"
@@ -7187,7 +7187,7 @@ msgstr "Logout (C#)"
 
 #: docs/csharp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.Ticket`."
-msgstr ""
+msgstr "**Obrigatório.** *Ticket* a invalidar. Um item com a tag `Tag.Ticket`."
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C#)"
@@ -7211,7 +7211,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "As *Constraints* que o servidor aplica. Um item com a tag `Tag.Constraints`."
 
 #: docs/csharp/operations/set-constraints.md
 msgid "Set Constraints (C#)"
@@ -7219,7 +7219,7 @@ msgstr "Set Constraints (C#)"
 
 #: docs/csharp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "As *Constraints* a aplicar a partir de agora. Um item com a tag `Tag.Constraints`."
 
 #: docs/csharp/operations/set-defaults.md
 msgid "Set Defaults (C#)"
@@ -7227,7 +7227,7 @@ msgstr "Set Defaults (C#)"
 
 #: docs/csharp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: os novos valores padrão. Se falta, o servidor remove todos os que tinha. Um item com a tag `Tag.DefaultsInformation`."
 
 #: docs/csharp/operations/pkcs11.md
 msgid "PKCS#11 (C#)"
@@ -7271,15 +7271,15 @@ msgstr "Query Asynchronous Requests (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: só estas requisições. Um item com a tag `Tag.AsynchronousCorrelationValues`."
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.Operations`."
-msgstr ""
+msgstr "*Operations*: só as requisições destas operações. Um item com a tag `Tag.Operations`."
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, uma vez para cada requisição que coincide. Itens com a tag `Tag.AsynchronousRequest`."
 
 #: docs/csharp/operations/create-user.md
 msgid "Create User (C#)"
@@ -7335,7 +7335,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
@@ -7351,7 +7351,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
@@ -7463,7 +7463,7 @@ msgstr ""
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Parameters*. Um item com a tag `Tag::DerivationParameters`."
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Create Split Key (C++)"
@@ -7519,7 +7519,7 @@ msgstr ""
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: empacotar a chave antes de devolvê-la. Um item com a tag `Tag::KeyWrappingSpecification`."
 
 #: docs/cpp/operations/export.md
 msgid "Export (C++)"
@@ -7587,7 +7587,7 @@ msgstr ""
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. Obrigatório no KMIP 2.x. Um item com a tag `Tag::RevocationReason`."
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate (C++)"
@@ -7603,7 +7603,7 @@ msgstr ""
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Um item com a tag `Tag::DeactivationReason`."
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy (C++)"
@@ -7715,7 +7715,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que se querem; todos se está vazio. Itens com a tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Get Attribute List (C++)"
@@ -7731,7 +7731,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que o objeto tem. Itens com a tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add Attribute (C++)"
@@ -7783,7 +7783,7 @@ msgstr ""
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: o atributo a apagar, com todos os seus valores. Um item com a tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C++)"
@@ -7803,11 +7803,11 @@ msgstr ""
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "**Obrigatório.** *Attribute Reference*: o atributo a ajustar. Um item com a tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `Tag::AdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: em quanto (um, se falta). Um item com a tag `Tag::AdjustmentValue`."
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt (C++)"
@@ -7823,7 +7823,7 @@ msgstr ""
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (modo, padding, algoritmo de hash...); se faltam, usam-se os da chave. Um item com a tag `Tag::CryptographicParameters`."
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt (C++)"
@@ -7899,7 +7899,7 @@ msgstr ""
 
 #: docs/cpp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag::CryptographicParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Cryptographic Parameters*: o algoritmo de hash. Um item com a tag `Tag::CryptographicParameters`."
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate (C++)"
@@ -7991,7 +7991,7 @@ msgstr ""
 
 #: docs/cpp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag::Certificate`."
-msgstr ""
+msgstr "*Certificate*: certificados da cadeia, dados por valor. Itens com a tag `Tag::Certificate`."
 
 #: docs/cpp/operations/re-provision.md
 msgid "Re-Provision (C++)"
@@ -8007,11 +8007,11 @@ msgstr ""
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag::CertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request* para o servidor assinar. Um item com a tag `Tag::CertificateRequest`."
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `Tag::Certificate`."
-msgstr ""
+msgstr "*Certificate* pelo qual substituir o atual. Um item com a tag `Tag::Certificate`."
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Discover Versions (C++)"
@@ -8027,11 +8027,11 @@ msgstr ""
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag::ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem envia aceita, a preferida primeiro. Se está vazia, quem recebe responde com todas as suas. Itens com a tag `Tag::ProtocolVersion`."
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `Tag::ProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem recebe aceita entre as pedidas, sua preferida primeiro. Itens com a tag `Tag::ProtocolVersion`."
 
 #: docs/cpp/operations/query.md
 msgid "Query (C++)"
@@ -8047,39 +8047,39 @@ msgstr ""
 
 #: docs/cpp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: responder só para os membros destes grupos. Um item com a tag `Tag::ObjectGroups`."
 
 #: docs/cpp/operations/query.md
 msgid "*Server Information*. An item with tag `Tag::ServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Um item com a tag `Tag::ServerInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `Tag::ExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, uma vez para cada extensão. Itens com a tag `Tag::ExtensionInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `Tag::RNGParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, uma vez para cada gerador de números aleatórios. Itens com a tag `Tag::RNGParameters`."
 
 #: docs/cpp/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `Tag::ProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, uma vez para cada perfil. Itens com a tag `Tag::ProfileInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `Tag::ValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, uma vez para cada validação. Itens com a tag `Tag::ValidationInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `Tag::CapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. O KMIP 2.x permite várias; o KMIP 3.0, só uma de um servidor. Itens com a tag `Tag::CapabilityInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Defaults Information*. An item with tag `Tag::DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Um item com a tag `Tag::DefaultsInformation`."
 
 #: docs/cpp/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `Tag::CredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Um item com a tag `Tag::CredentialInformation`."
 
 #: docs/cpp/operations/ping.md
 msgid "Ping (C++)"
@@ -8119,15 +8119,15 @@ msgstr ""
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `Tag::LeaseTime`."
 
 #: docs/cpp/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `Tag::UsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* das operações executadas com o ticket. Um item com a tag `Tag::UsageLimits`."
 
 #: docs/cpp/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `Tag::Ticket`."
-msgstr ""
+msgstr "*Ticket*: o ticket. Um item com a tag `Tag::Ticket`."
 
 #: docs/cpp/operations/delegated-login.md
 msgid "Delegated Login (C++)"
@@ -8147,7 +8147,7 @@ msgstr ""
 
 #: docs/cpp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag::Rights`."
-msgstr ""
+msgstr "**Obrigatório.** *Rights* que o ticket dá a quem o tem. Um item com a tag `Tag::Rights`."
 
 #: docs/cpp/operations/logout.md
 msgid "Logout (C++)"
@@ -8163,7 +8163,7 @@ msgstr ""
 
 #: docs/cpp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`."
-msgstr ""
+msgstr "**Obrigatório.** *Ticket* a invalidar. Um item com a tag `Tag::Ticket`."
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C++)"
@@ -8191,7 +8191,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "As *Constraints* que o servidor aplica. Um item com a tag `Tag::Constraints`."
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Set Constraints (C++)"
@@ -8215,7 +8215,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "As *Constraints* a aplicar a partir de agora. Um item com a tag `Tag::Constraints`."
 
 #: docs/cpp/operations/set-defaults.md
 msgid "Set Defaults (C++)"
@@ -8235,7 +8235,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag::DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: os novos valores padrão. Se falta, o servidor remove todos os que tinha. Um item com a tag `Tag::DefaultsInformation`."
 
 #: docs/cpp/operations/pkcs11.md
 msgid "PKCS#11 (C++)"
@@ -8315,15 +8315,15 @@ msgstr ""
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag::AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: só estas requisições. Um item com a tag `Tag::AsynchronousCorrelationValues`."
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag::Operations`."
-msgstr ""
+msgstr "*Operations*: só as requisições destas operações. Um item com a tag `Tag::Operations`."
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag::AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, uma vez para cada requisição que coincide. Itens com a tag `Tag::AsynchronousRequest`."
 
 #: docs/cpp/operations/create-user.md
 msgid "Create User (C++)"
@@ -8403,7 +8403,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (C++)"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
@@ -8415,7 +8415,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (C++)"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
@@ -9651,7 +9651,7 @@ msgstr ""
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
@@ -9667,7 +9667,7 @@ msgstr ""
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
-msgstr ""
+msgstr "`client.NewBatch()`, `client.SendBatch` ([lotes](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
@@ -9867,7 +9867,7 @@ msgstr ""
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Parameters*. Um item com a tag `TagDerivationParameters`."
 
 #: docs/go/operations/create-split-key.md
 msgid "Create Split Key (Go)"
@@ -9915,7 +9915,7 @@ msgstr ""
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: empacotar a chave antes de devolvê-la. Um item com a tag `TagKeyWrappingSpecification`."
 
 #: docs/go/operations/export.md
 msgid "Export (Go)"
@@ -9991,7 +9991,7 @@ msgstr ""
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. Obrigatório no KMIP 2.x. Um item com a tag `TagRevocationReason`."
 
 #: docs/go/operations/deactivate.md
 msgid "Deactivate (Go)"
@@ -10007,7 +10007,7 @@ msgstr ""
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Um item com a tag `TagDeactivationReason`."
 
 #: docs/go/operations/destroy.md
 msgid "Destroy (Go)"
@@ -10135,7 +10135,7 @@ msgstr ""
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que se querem; todos se está vazio. Itens com a tag `TagAttributeReference`."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Get Attribute List (Go)"
@@ -10151,7 +10151,7 @@ msgstr ""
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que o objeto tem. Itens com a tag `TagAttributeReference`."
 
 #: docs/go/operations/add-attribute.md
 msgid "Add Attribute (Go)"
@@ -10207,7 +10207,7 @@ msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*: o atributo a apagar, com todos os seus valores. Um item com a tag `TagAttributeReference`."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Adjust Attribute (Go)"
@@ -10231,11 +10231,11 @@ msgstr ""
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
-msgstr ""
+msgstr "**Obrigatório.** *Attribute Reference*: o atributo a ajustar. Um item com a tag `TagAttributeReference`."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `TagAdjustmentValue`."
-msgstr ""
+msgstr "*Adjustment Value*: em quanto (um, se falta). Um item com a tag `TagAdjustmentValue`."
 
 #: docs/go/operations/encrypt.md
 msgid "Encrypt (Go)"
@@ -10255,7 +10255,7 @@ msgstr ""
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (modo, padding, algoritmo de hash...); se faltam, usam-se os da chave. Um item com a tag `TagCryptographicParameters`."
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypt (Go)"
@@ -10339,7 +10339,7 @@ msgstr ""
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
-msgstr ""
+msgstr "**Obrigatório.** *Cryptographic Parameters*: o algoritmo de hash. Um item com a tag `TagCryptographicParameters`."
 
 #: docs/go/operations/encapsulate.md
 msgid "Encapsulate (Go)"
@@ -10427,7 +10427,7 @@ msgstr ""
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
-msgstr ""
+msgstr "*Certificate*: certificados da cadeia, dados por valor. Itens com a tag `TagCertificate`."
 
 #: docs/go/operations/re-provision.md
 msgid "Re-Provision (Go)"
@@ -10443,11 +10443,11 @@ msgstr ""
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`."
-msgstr ""
+msgstr "*Certificate Request* para o servidor assinar. Um item com a tag `TagCertificateRequest`."
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `TagCertificate`."
-msgstr ""
+msgstr "*Certificate* pelo qual substituir o atual. Um item com a tag `TagCertificate`."
 
 #: docs/go/operations/discover-versions.md
 msgid "Discover Versions (Go)"
@@ -10467,11 +10467,11 @@ msgstr ""
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem envia aceita, a preferida primeiro. Se está vazia, quem recebe responde com todas as suas. Itens com a tag `TagProtocolVersion`."
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `TagProtocolVersion`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem recebe aceita entre as pedidas, sua preferida primeiro. Itens com a tag `TagProtocolVersion`."
 
 #: docs/go/operations/query.md
 msgid "Query (Go)"
@@ -10491,39 +10491,39 @@ msgstr ""
 
 #: docs/go/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`."
-msgstr ""
+msgstr "*Object Groups*: responder só para os membros destes grupos. Um item com a tag `TagObjectGroups`."
 
 #: docs/go/operations/query.md
 msgid "*Server Information*. An item with tag `TagServerInformation`."
-msgstr ""
+msgstr "*Server Information*. Um item com a tag `TagServerInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `TagExtensionInformation`."
-msgstr ""
+msgstr "*Extension Information*, uma vez para cada extensão. Itens com a tag `TagExtensionInformation`."
 
 #: docs/go/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `TagRNGParameters`."
-msgstr ""
+msgstr "*RNG Parameters*, uma vez para cada gerador de números aleatórios. Itens com a tag `TagRNGParameters`."
 
 #: docs/go/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `TagProfileInformation`."
-msgstr ""
+msgstr "*Profile Information*, uma vez para cada perfil. Itens com a tag `TagProfileInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `TagValidationInformation`."
-msgstr ""
+msgstr "*Validation Information*, uma vez para cada validação. Itens com a tag `TagValidationInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `TagCapabilityInformation`."
-msgstr ""
+msgstr "*Capability Information*. O KMIP 2.x permite várias; o KMIP 3.0, só uma de um servidor. Itens com a tag `TagCapabilityInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Defaults Information*. An item with tag `TagDefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*. Um item com a tag `TagDefaultsInformation`."
 
 #: docs/go/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `TagCredentialInformation`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Um item com a tag `TagCredentialInformation`."
 
 #: docs/go/operations/ping.md
 msgid "Ping (Go)"
@@ -10571,15 +10571,15 @@ msgstr ""
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
-msgstr ""
+msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `TagLeaseTime`."
 
 #: docs/go/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `TagUsageLimits`."
-msgstr ""
+msgstr "*Usage Limits* das operações executadas com o ticket. Um item com a tag `TagUsageLimits`."
 
 #: docs/go/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `TagTicket`."
-msgstr ""
+msgstr "*Ticket*: o ticket. Um item com a tag `TagTicket`."
 
 #: docs/go/operations/delegated-login.md
 msgid "Delegated Login (Go)"
@@ -10595,7 +10595,7 @@ msgstr ""
 
 #: docs/go/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `TagRights`."
-msgstr ""
+msgstr "**Obrigatório.** *Rights* que o ticket dá a quem o tem. Um item com a tag `TagRights`."
 
 #: docs/go/operations/logout.md
 msgid "Logout (Go)"
@@ -10607,7 +10607,7 @@ msgstr ""
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
-msgstr ""
+msgstr "**Obrigatório.** *Ticket* a invalidar. Um item com a tag `TagTicket`."
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Go)"
@@ -10639,7 +10639,7 @@ msgstr ""
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "As *Constraints* que o servidor aplica. Um item com a tag `TagConstraints`."
 
 #: docs/go/operations/set-constraints.md
 msgid "Set Constraints (Go)"
@@ -10663,7 +10663,7 @@ msgstr ""
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "As *Constraints* a aplicar a partir de agora. Um item com a tag `TagConstraints`."
 
 #: docs/go/operations/set-defaults.md
 msgid "Set Defaults (Go)"
@@ -10679,7 +10679,7 @@ msgstr ""
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: os novos valores padrão. Se falta, o servidor remove todos os que tinha. Um item com a tag `TagDefaultsInformation`."
 
 #: docs/go/operations/pkcs11.md
 msgid "PKCS#11 (Go)"
@@ -10783,15 +10783,15 @@ msgstr ""
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: só estas requisições. Um item com a tag `TagAsynchronousCorrelationValues`."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `TagOperations`."
-msgstr ""
+msgstr "*Operations*: só as requisições destas operações. Um item com a tag `TagOperations`."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `TagAsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, uma vez para cada requisição que coincide. Itens com a tag `TagAsynchronousRequest`."
 
 #: docs/go/operations/create-user.md
 msgid "Create User (Go)"
@@ -10879,7 +10879,7 @@ msgstr ""
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (Go)"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
@@ -10891,7 +10891,7 @@ msgstr ""
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (Go)"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
@@ -11407,7 +11407,7 @@ msgstr ""
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (Node.js)"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
@@ -11415,7 +11415,7 @@ msgstr ""
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
