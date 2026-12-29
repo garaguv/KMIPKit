@@ -3673,7 +3673,7 @@ msgstr "Хук запросов (`kmip_options.request_hook`) отклонил �
 
 #: docs/c/errors.md
 msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Нет, кроме вызова, который отправляет несколько запросов (`kmip_retire`, `kmip_envelope_rewrap`, перенос) и получает отказ после первого: об этом говорит `kmip_error_nothing_was_sent` (начиная с 1.6.0)."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."

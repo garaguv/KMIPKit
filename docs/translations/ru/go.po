@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM` принимает те же списки из памяти, д
 
 #: docs/go/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `CRLFile`: [what is kept, and for how long](1). `DisableTLSSessionReuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "В укороченном рукопожатии сертификат сервера заново не проверяется, поэтому сессия предлагается не дольше пяти минут, только с точно такими же параметрами и никогда — с `CRLFile`: [что хранится и как долго](1). С `DisableTLSSessionReuse` полное рукопожатие выполняется для каждого соединения:"
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1327,7 +1327,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on."
-msgstr ""
+msgstr "Сколько самое большее элементов может быть в таком запросе, считая каждую структуру и каждое поле. Запрашивается один раз, в `ClientOver`. Начиная с 1.6.0."
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -4523,15 +4523,15 @@ msgstr "Слушатель — это сервер TLS, который созд�
 
 #: docs/go/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `ServerNames` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**Войти может любой сертификат этого центра**, а не только сертификат KMS. Если центр подписывает и сертификаты клиентов KMS, каждый из них может отправлять ключи этой программе. Укажите, какие серверы ожидаются, в `ServerNames` (начиная с 1.6.0) или задайте центр, который не подписывает ничего другого."
 
 #: docs/go/server-requests.md
 msgid "`ServerNames` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`ServerNames` принимает имена хостов и IP-адреса, и достаточно сертификата на любой из них. Они ищутся так же, как клиент ищет имя своего сервера: в *Subject Alternative Name* сертификата или, если там нет имени хоста, в его *Common Name*."
 
 #: docs/go/server-requests.md
 msgid "`CRLFile`, or `CRLPEM` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "В `CRLFile` или, в памяти, в `CRLPEM` находятся списки отозванных сертификатов центров цепочки, как [у клиента](1): тот, чей сертификат есть в таком списке, не войдёт. Файл читается заново для каждого соединения. Заменяйте его до наступления его *Next Update*: **если срок списка истёк или файл непригоден, не войдёт никто**. Без них никто не смотрит, был ли сертификат отозван. Начиная с 1.6.0."
 
 #: docs/go/server-requests.md
 msgid "Every field of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."

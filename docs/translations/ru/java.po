@@ -1137,7 +1137,7 @@ msgstr "`maxMessageSize()` и `maxDepth()`, из `Responder`"
 
 #: docs/java/connecting.md
 msgid "`maxMessageItems()`, of `Responder`"
-msgstr ""
+msgstr "`maxMessageItems()`, для `Responder`"
 
 #: docs/java/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -2191,7 +2191,7 @@ msgstr "Настройку использовать нельзя: файл, ко
 
 #: docs/java/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Нет, кроме случаев, когда ключ не подписывает, подпись нельзя проверить здесь либо [конверт](1) или [перенос](2) завершается ошибкой после первого запроса: об этом говорит `nothingWasSent()` (начиная с 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -2229,7 +2229,7 @@ msgstr "Хук запросов (`ClientOptions.requestHook`) отклонил �
 
 #: docs/java/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Нет, кроме вызова, который отправляет несколько запросов (`retire`, `rewrap`, перенос) и получает отказ после первого: об этом говорит `nothingWasSent()` (начиная с 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -4067,19 +4067,19 @@ msgstr "Слушатель — это сервер TLS. Ему нужно дат
 
 #: docs/java/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `serverNames(...)` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**Войти может любой сертификат этого центра**, а не только сертификат KMS. Если центр подписывает и сертификаты клиентов KMS, каждый из них может отправлять ключи этой программе. Укажите, какие серверы ожидаются, в `serverNames(...)` (начиная с 1.6.0) или задайте центр, который не подписывает ничего другого."
 
 #: docs/java/server-requests.md
 msgid "`serverNames(...)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`serverNames(...)` принимает имена хостов и IP-адреса, и достаточно сертификата на любой из них. Они ищутся так же, как клиент ищет имя своего сервера: в *Subject Alternative Name* сертификата или, если там нет имени хоста, в его *Common Name*."
 
 #: docs/java/server-requests.md
 msgid "`crlFile(Path)`, or `crlPem(byte[])` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "В `crlFile(Path)` или, в памяти, в `crlPem(byte[])` находятся списки отозванных сертификатов центров цепочки, как [у клиента](1): тот, чей сертификат есть в таком списке, не войдёт. Файл читается заново для каждого соединения. Заменяйте его до наступления его *Next Update*: **если срок списка истёк или файл непригоден, не войдёт никто**. Без них никто не смотрит, был ли сертификат отозван. Начиная с 1.6.0."
 
 #: docs/java/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`maxHandshakes(long)`), and 16 from one address (`maxHandshakesPerAddress(long)`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "Одновременно выполнять рукопожатие TLS могут не больше 64 серверов (`maxHandshakes(long)`) и не больше 16 с одного адреса (`maxHandshakesPerAddress(long)`): соединение того, кто подключается сверх этого, закрывается, а слушатель продолжает работать. За балансировщиком или NAT, где все серверы приходят с одного адреса, увеличьте второе значение. Множество адресов всё равно может занять все места: если до порта могут добраться не только серверы, держите его за межсетевым экраном. Начиная с 1.6.0."
 
 #: docs/java/server-requests.md
 msgid "Every setter of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."

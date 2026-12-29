@@ -761,7 +761,7 @@ msgstr "`max_message_size()` и `max_depth()`, из `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_items()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_items()`, для `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."

@@ -821,7 +821,7 @@ msgstr "`CrlPem` принимает те же списки из памяти, д
 
 #: docs/csharp/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `CrlFile`: [what is kept, and for how long](1). `DisableTlsSessionReuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "В укороченном рукопожатии сертификат сервера заново не проверяется, поэтому сессия предлагается не дольше пяти минут, только с точно такими же параметрами и никогда — с `CrlFile`: [что хранится и как долго](1). С `DisableTlsSessionReuse` полное рукопожатие выполняется для каждого соединения:"
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1045,11 +1045,11 @@ msgstr "Самый большой запрос, который может вер
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageItems`, of `IResponder`"
-msgstr ""
+msgstr "`MaxMessageItems`, для `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `Over`. From 1.6.0 on."
-msgstr ""
+msgstr "Сколько самое большее элементов может быть в таком запросе, считая каждую структуру и каждое поле. Запрашивается один раз, в `Over`. Начиная с 1.6.0."
 
 #: docs/csharp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -3839,11 +3839,11 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`WithServerNames(...)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`WithServerNames(...)` принимает имена хостов и IP-адреса, и достаточно сертификата на любой из них. Они ищутся так же, как клиент ищет имя своего сервера: в *Subject Alternative Name* сертификата или, если там нет имени хоста, в его *Common Name*."
 
 #: docs/csharp/server-requests.md
 msgid "`WithCrlFile(path)`, or `WithCrlPem(pem)` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "В `WithCrlFile(path)` или, в памяти, в `WithCrlPem(pem)` находятся списки отозванных сертификатов центров цепочки, как [у клиента](1): тот, чей сертификат есть в таком списке, не войдёт. Файл читается заново для каждого соединения. Заменяйте его до наступления его *Next Update*: **если срок списка истёк или файл непригоден, не войдёт никто**. Без них никто не смотрит, был ли сертификат отозван. Начиная с 1.6.0."
 
 #: docs/csharp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`WithInsecureAcceptAnyone()`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own, or installed on the system ([which is used](1)), has to be `kmipkit_c` 1.5.1 or newer."
