@@ -583,11 +583,11 @@ msgstr "Clés post-quantiques : signe et vérifie avec ML-DSA, et partage un se
 
 #: bindings/node/examples/README.md
 msgid "The package, its addon and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "Le paquet, son addon et la bibliothèque C qu'il appelle, depuis la racine du dépôt :"
 
 #: bindings/node/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from npm instead (`npm install kmipkit`, with the library and the addon inside), no cargo, no compiler and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release: those of this directory on `main` may use what is not released yet. Node.js reads TypeScript without a flag from 22.18 on."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` nomme le fichier de la bibliothèque (`kmipkit_c.dll` sous Windows, `libkmipkit_c.dylib` sous macOS) ; sans elle, le paquet cherche une copie à lui, puis demande au chargeur du système ([comment est trouvée la bibliothèque](1)). Avec le paquet de npm à la place (`npm install kmipkit`, avec la bibliothèque et l'addon à l'intérieur), ni cargo, ni compilateur, ni `KMIPKIT_LIBRARY` ne sont nécessaires, mais prenez les exemples au tag de cette version publiée : ceux de ce répertoire sur `main` peuvent utiliser ce qui n'est pas encore publié. Node.js lit TypeScript sans option à partir de la 22.18."
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
@@ -607,19 +607,19 @@ msgstr "Pour `profiles.ts` : un profil à charger d'abord, depuis son fichier (
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
-msgstr ""
+msgstr "Pour `transfer.ts` : le serveur auquel est transférée la clé."
 
 #: bindings/node/examples/README.md
 msgid "As the first server"
-msgstr ""
+msgstr "Comme pour le premier serveur"
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the identifier, in each server, of the AES key both have."
-msgstr ""
+msgstr "Pour `transfer.ts` : l'identifiant, dans chaque serveur, de la clé AES qu'ont les deux."
 
 #: bindings/node/examples/README.md
 msgid "For `byok.ts`: the file with the public key of the cloud."
-msgstr ""
+msgstr "Pour `byok.ts` : le fichier avec la clé publique du cloud."
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -627,7 +627,7 @@ msgstr "Pour `listener.ts` : l'adresse où écouter. `KMIP_CERT` et `KMIP_KEY` 
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "Pas de serveur KMIP sous la main ? Le serveur de test du dépôt répond à *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* et *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* et *Decrypt* (un XOR avec la clé, pas un chiffrement), *Discover Versions* et *Query* (sans dire quel produit il est) ([comment](1)) : cela suffit pour `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` et `config-secret.ts` (ces deux derniers avec `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) et `profiles.ts` (son port HTTPS comme deuxième serveur). `sign.ts`, `certificate.ts` et `wrap-export.ts` ont besoin de ce qu'il n'a pas (paires de clés, *Sign*, enveloppement de clés, certificats) ; `encrypt.ts`, `envelope.ts` et `field-encryption.ts` ont besoin d'un port de son `--identity`, qui fait AES-GCM ; `jwt.ts`, `signing-key.ts`, `byok.ts` et `transfer.ts` ont besoin des serveurs qu'il démarre quand il lit une ligne ([lesquels](2)). Il crée ses propres certificats dans le répertoire donné, affiche `ready <TLS port> <HTTPS port>`, et s'arrête à la fermeture de son entrée standard :"
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -635,131 +635,131 @@ msgstr "[`_common.ts`](1) contient ce qu'ils partagent (lire ces variables, sign
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
-msgstr ""
+msgstr "Une connexion est un `Client`, fermé dans un `finally`. Avec une version de Node.js qui le lit (24 et ultérieures) ou un compilateur, `await using client = await Client.connect(options)` fait la même chose en une ligne."
 
 #: bindings/node/examples/README.md
 msgid "Every operation is a method that returns a promise; the fields go by name, as the specification calls them, in the last argument; the calls of the Rust client are there with their names and their arguments in the same order (`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, { cryptographicParameters })`: [shortcuts](1)). Its answer is an object with the fields (`EncryptResponse`). The request classes (`EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.ts` is written that way, and says when to."
-msgstr ""
+msgstr "Chaque opération est une méthode qui renvoie une promesse ; les champs vont par nom, comme les appelle la spécification, dans le dernier argument ; les appels du client Rust y sont avec leurs noms et leurs arguments dans le même ordre (`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, { cryptographicParameters })` : [raccourcis](1)). Sa réponse est un objet avec les champs (`EncryptResponse`). Les classes de requête (`EncryptRequest`), la forme avec requête, sont là pour construire d'abord une requête puis l'envoyer, en voir un aperçu ou la valider plus tard : `diagnostics.ts` est écrit ainsi, et dit quand le faire."
 
 #: bindings/node/examples/README.md
 msgid "A failure rejects with a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass, `code` and `kind` say what kind, `resultReason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "Un échec rejette avec une `KmipError` : une `KmipServerError` si le serveur a refusé, une `KmipLibraryError` s'il n'y a pas eu de réponse sur laquelle agir. Sa sous-classe, `code` et `kind` disent de quel type, `resultReason` ce qu'a dit le serveur, `hint` ce qui peut le corriger."
 
 #: bindings/node/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: functions build the common ones from named fields (`cryptographicParameters`, `revocationReason`, the objects of *Register*: [structures](1)), the others (a *Key Wrapping Specification*) are built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "Les attributs d'un objet sont une liste `Attributes`. Une structure de KMIP qui n'est pas un champ d'une requête y entre comme un `Item` : des fonctions construisent les courantes à partir de champs nommés (`cryptographicParameters`, `revocationReason`, les objets de *Register* : [structures](1)), les autres (une *Key Wrapping Specification*) se construisent par tag. Ce qu'une réponse contient comme un item (une clé, un certificat) se lit avec lui."
 
 #: bindings/node/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of the package, and a vendor's those of its object (`Cosmian`)."
-msgstr ""
+msgstr "Les tags, les valeurs d'énumération et les bits de masque sont toujours les constantes du paquet, et ceux d'un fournisseur, celles de son objet (`Cosmian`)."
 
 #: bindings/node/examples/README.md
 msgid "The tests of the package run every example against the test servers of the repository but `sign.ts`, `certificate.ts` and `wrap-export.ts`, which need a real server."
-msgstr ""
+msgstr "Les tests du paquet exécutent tous les exemples avec les serveurs de test du dépôt sauf `sign.ts`, `certificate.ts` et `wrap-export.ts`, qui ont besoin d'un vrai serveur."
 
 #: bindings/node/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Node.js 22.13 and later, in TypeScript and JavaScript: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of clients, an asynchronous pool, and answers to what a server sends to the client. No call that waits for the server blocks the event loop: each one returns a promise. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detectProfile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) reached through Node-API; the package has no other dependency."
-msgstr ""
+msgstr "Un client du Key Management Interoperability Protocol (KMIP 2.0, 2.1 et 3.0) pour Node.js 22.13 et ultérieurs, en TypeScript et en JavaScript : toutes les opérations de la spécification, sur TLS ou HTTPS, en TTLV, JSON ou XML, avec des lots, un pool de clients, un pool asynchrone, et des réponses à ce qu'un serveur envoie au client. Aucun appel qui attend le serveur ne bloque la boucle d'événements : chacun renvoie une promesse. Il écrit par défaut ce que dit KMIP ; un serveur qui ne lit que certaines des formes que permet KMIP les reçoit de son **profil** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) ou d'un paramètre de la connexion, d'un appel ou d'un lot, pour qu'un seul programme parle à plusieurs serveurs avec le même code ; `client.detectProfile()` demande à un serveur quel profil il lui faut, et un profil que la bibliothèque n'a pas se charge depuis un fichier à l'exécution. C'est la bibliothèque native de KMIPKit (Rust, avec une interface C) atteinte par Node-API ; le paquet n'a pas d'autre dépendance."
 
 #: bindings/node/README.md
 msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
-msgstr ""
+msgstr "Le paquet est nouveau : la 1.3.0 est sa première version. Une seule personne le maintient. Ce qui change est dans le [changelog](1). Seule une version MAJOR casse un programme, sauf la 1.5.0, la seule exception ([stabilité](2))."
 
 #: bindings/node/README.md
 msgid "The package carries the native library and the addon that reaches it, for the systems below. On Linux there are two libraries: the one linked to the system's OpenSSL 3 is tried first, and the one with OpenSSL built in is used where the first does not load; macOS and Windows have the second only. Nothing is compiled and no script runs when it is installed: `--ignore-scripts` changes nothing."
-msgstr ""
+msgstr "Le paquet contient la bibliothèque native et l'addon qui l'atteint, pour les systèmes ci-dessous. Sous Linux, il y a deux bibliothèques : celle liée à l'OpenSSL 3 du système est essayée d'abord, et celle avec OpenSSL intégré est utilisée là où la première ne se charge pas ; macOS et Windows n'ont que la seconde. Rien n'est compilé et aucun script ne s'exécute à son installation : `--ignore-scripts` ne change rien."
 
 #: bindings/node/README.md
 msgid "Architecture"
-msgstr ""
+msgstr "Architecture"
 
 #: bindings/node/README.md
 msgid "Linux, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux, glibc 2.34 ou plus récente"
 
 #: bindings/node/README.md
 msgid "x86-64, arm64"
-msgstr ""
+msgstr "x86-64, arm64"
 
 #: bindings/node/README.md
 msgid "macOS 11 or newer"
-msgstr ""
+msgstr "macOS 11 ou plus récent"
 
 #: bindings/node/README.md
 msgid "Apple silicon, Intel"
-msgstr ""
+msgstr "Apple silicon, Intel"
 
 #: bindings/node/README.md
 msgid "x86-64"
-msgstr ""
+msgstr "x86-64"
 
 #: bindings/node/README.md
 msgid "It is an ES module. A CommonJS program loads it with `require('kmipkit')`, which Node.js allows from 22.12 on. Anywhere else, and to use a C library of your own: [install](1)."
-msgstr ""
+msgstr "C'est un module ES. Un programme CommonJS le charge avec `require('kmipkit')`, ce que permet Node.js à partir de la 22.12. Partout ailleurs, et pour utiliser une bibliothèque C à vous : [installer](1)."
 
 #: bindings/node/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task, every setting, every error, every operation, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[Le guide](1) : une première requête en cinq minutes, puis une page par tâche, tous les paramètres, toutes les erreurs, toutes les opérations, et le dépannage avec les vrais messages."
 
 #: bindings/node/README.md
 msgid "A failure rejects with a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `enableLogging()`, shows what the library does."
-msgstr ""
+msgstr "Un échec rejette avec une `KmipServerError` (le serveur a répondu, et a refusé) ou une `KmipLibraryError` (pas de réponse sur laquelle agir), toutes deux des `KmipError`, avec une indication. `KMIPKIT_LOG=debug`, ou `enableLogging()`, montre ce que fait la bibliothèque."
 
 #: bindings/node/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `run` of `kmipkit/probe`, measures what it needs and writes its profile."
-msgstr ""
+msgstr "[La sonde](1) : pour un serveur dont la bibliothèque n'a pas le profil, la commande `kmipkit-probe`, ou le `run` de `kmipkit/probe`, mesure ce dont il a besoin et écrit son profil."
 
 #: bindings/node/README.md
 msgid "[Envelope encryption](1): `Envelope` seals data in the program, files and streams too, with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again; `BlindIndex` finds a row by the exact value of an encrypted column."
-msgstr ""
+msgstr "[Chiffrement d'enveloppe](1) : `Envelope` scelle des données dans le programme, aussi des fichiers et des flux, avec une clé à elles que protège une clé du KMS, et fait la rotation de la clé du KMS sans chiffrer de nouveau les données ; `BlindIndex` trouve une ligne par la valeur exacte d'une colonne chiffrée."
 
 #: bindings/node/README.md
 msgid "Keys that stay in the KMS and sign: [JSON Web Tokens](1) and [anything that asks for a signature](2). Keys that leave it wrapped: [to AWS, Azure or Google](3), or [to another KMIP server](4)."
-msgstr ""
+msgstr "Des clés qui restent dans le KMS et signent : [JSON Web Tokens](1) et [tout ce qui demande une signature](2). Des clés qui le quittent enveloppées : [vers AWS, Azure ou Google](3), ou [vers un autre serveur KMIP](4)."
 
 #: bindings/node/README.md
 msgid "Five modules are generated by `cargo xtask node` and are not edited by hand; how the package is made and tested is in [internals](1)."
-msgstr ""
+msgstr "Cinq modules sont générés par `cargo xtask node` et ne se modifient pas à la main ; comment le paquet est fait et testé est dans [fonctionnement interne](1)."
 
 #: docs/node/connecting.md
 msgid "Everything about a connection is said once, in an object of the type `Options`. `Client.connect(options)` opens the connection, does the TLS handshake and agrees on a KMIP version with the server, or rejects. [`examples/connect.ts`](1) does each step and asks the server what it offers: it is the first thing to run against a new server."
-msgstr ""
+msgstr "Tout ce qui concerne une connexion se dit une seule fois, dans un objet du type `Options`. `Client.connect(options)` ouvre la connexion, fait la négociation TLS et convient d'une version de KMIP avec le serveur, ou rejette. [`examples/connect.ts`](1) fait chaque étape et demande au serveur ce qu'il offre : c'est la première chose à exécuter avec un nouveau serveur."
 
 #: docs/node/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1). An option that does not exist is a `TypeError`, not ignored. The TLS is OpenSSL's, inside the native library: `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED` and the certificates that Node.js carries play no part."
-msgstr ""
+msgstr "Tous les paramètres, avec leur valeur par défaut, sont dans [settings.md](1). Une option qui n'existe pas est une `TypeError`, elle n'est pas ignorée. Le TLS est celui d'OpenSSL, à l'intérieur de la bibliothèque native : `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED` et les certificats que contient Node.js ne jouent aucun rôle."
 
 #: docs/node/connecting.md
 msgid "Talk to a server that reads only some forms"
-msgstr ""
+msgstr "Parler à un serveur qui ne lit que certaines formes"
 
 #: docs/node/connecting.md
 msgid "[Credentials](1)"
-msgstr ""
+msgstr "[Informations d'identification](1)"
 
 #: docs/node/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust"
-msgstr ""
+msgstr "Un fichier PEM avec les certificats des autorités auxquelles faire confiance"
 
 #: docs/node/connecting.md
 msgid "The same, in memory (a `Buffer` of PEM)"
-msgstr ""
+msgstr "De même, en mémoire (un `Buffer` de PEM)"
 
 #: docs/node/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)"
-msgstr ""
+msgstr "Les autorités du système, comme les trouve OpenSSL (`SSL_CERT_FILE`, `SSL_CERT_DIR`, son répertoire par défaut)"
 
 #: docs/node/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel"
-msgstr ""
+msgstr "Le nom que doit avoir le certificat, quand ce n'est pas `host` : se connecter par adresse IP, ou à travers un tunnel"
 
 #: docs/node/connecting.md
 msgid "With a server whose certificate is of a private authority, the handshake fails with a `TlsError` without `caFile` ([what that looks like](1))."
-msgstr ""
+msgstr "Avec un serveur dont le certificat est d'une autorité privée, la négociation échoue avec une `TlsError` sans `caFile` ([à quoi cela ressemble](1))."
 
 #: docs/node/connecting.md
 msgid "A KMIP server knows the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. Give it in one of three ways:"
-msgstr ""
+msgstr "Un serveur KMIP connaît l'utilisateur par le certificat que présente le client : les profils de KMIP 2.0 et 2.1 l'exigent, et ceux de 3.0 le recommandent. Donnez-le de l'une de trois façons :"
 
 #: docs/node/connecting.md
 msgid "`certificateFile` and `keyFile`"
@@ -767,7 +767,7 @@ msgstr "`certificateFile` et `keyFile`"
 
 #: docs/node/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key"
-msgstr ""
+msgstr "Des fichiers PEM : le certificat (suivi de sa chaîne, si le serveur en a besoin) et sa clé privée"
 
 #: docs/node/connecting.md
 msgid "`certificatePem` and `keyPem`"
@@ -775,7 +775,7 @@ msgstr "`certificatePem` et `keyPem`"
 
 #: docs/node/connecting.md
 msgid "The same, in memory"
-msgstr ""
+msgstr "De même, en mémoire"
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
@@ -783,51 +783,51 @@ msgstr "`pkcs12` et `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
-msgstr ""
+msgstr "Les octets d'une archive PKCS #12 (`.p12`, `.pfx`) avec les deux, et son mot de passe"
 
 #: docs/node/connecting.md
 msgid "A private key in PEM encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `keyPassphrase`. Without it the connection fails with a `ConfigurationError` whose hint names the option: nothing asks for a passphrase on the terminal. The formats that work are in [troubleshooting](1)."
-msgstr ""
+msgstr "Une clé privée en PEM chiffrée avec une phrase secrète (`BEGIN ENCRYPTED PRIVATE KEY`) a besoin de celle-ci dans `keyPassphrase`. Sans elle, la connexion échoue avec une `ConfigurationError` dont l'indication nomme l'option : rien ne demande de phrase secrète dans le terminal. Les formats qui fonctionnent sont dans [dépannage](1)."
 
 #: docs/node/connecting.md
 msgid "The copies of `keyPem` and `pkcs12` that cross to the library are erased. A password is a string, which JavaScript cannot erase ([secrets](1))."
-msgstr ""
+msgstr "Les copies de `keyPem` et de `pkcs12` qui passent dans la bibliothèque sont effacées. Un mot de passe est une chaîne, que JavaScript ne peut pas effacer ([secrets](1))."
 
 #: docs/node/connecting.md
 msgid "Once, when the client opens its first connection. The connections it opens later, and the others of a pool, use what was read. A certificate renewed on disk is used by the clients and pools connected after ([performance](1)). With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Une seule fois, quand le client ouvre sa première connexion. Les connexions qu'il ouvre plus tard, et les autres d'un pool, utilisent ce qui a été lu. Un certificat renouvelé sur le disque est utilisé par les clients et les pools connectés ensuite ([performances](1)). Avec [`crlFile`](2), ils sont lus à chaque connexion."
 
 #: docs/node/connecting.md
 msgid "the newest OpenSSL has"
-msgstr ""
+msgstr "le plus récent qu'a OpenSSL"
 
 #: docs/node/connecting.md
 msgid "The newest offered, to see whether a server accepts TLS 1.2. Older than the minimum is a `ConfigurationError`."
-msgstr ""
+msgstr "Le plus récent proposé, pour voir si un serveur accepte TLS 1.2. Plus ancien que le minimum est une `ConfigurationError`."
 
 #: docs/node/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`'ECDHE-ECDSA-AES256-GCM-SHA384'`)"
-msgstr ""
+msgstr "Les suites de TLS 1.2, dans la syntaxe d'OpenSSL (`'ECDHE-ECDSA-AES256-GCM-SHA384'`)"
 
 #: docs/node/connecting.md
 msgid "The TLS 1.3 suites (`'TLS_AES_256_GCM_SHA384'`)"
-msgstr ""
+msgstr "Les suites de TLS 1.3 (`'TLS_AES_256_GCM_SHA384'`)"
 
 #: docs/node/connecting.md
 msgid "The key exchange groups to offer, the first preferred, separated by colons"
-msgstr ""
+msgstr "Les groupes d'échange de clés à proposer, le premier étant le préféré, séparés par des deux-points"
 
 #: docs/node/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when connecting."
-msgstr ""
+msgstr "Une liste qu'OpenSSL n'accepte pas est une `ConfigurationError` à la connexion."
 
 #: docs/node/connecting.md
 msgid "A hybrid group such as `X25519MLKEM768` mixes a classical curve with ML-KEM: a connection recorded today stays safe even if a quantum computer can later break the curve. OpenSSL 3.5 and later offer it by default. To require it, and to see what was agreed:"
-msgstr ""
+msgstr "Un groupe hybride comme `X25519MLKEM768` mélange une courbe classique avec ML-KEM : une connexion enregistrée aujourd'hui reste sûre même si un ordinateur quantique peut plus tard casser la courbe. OpenSSL 3.5 et ultérieurs le proposent par défaut. Pour l'exiger, et pour voir ce qui a été convenu :"
 
 #: docs/node/connecting.md
 msgid "`client.tlsDetails()` gives a `TlsDetails` with `version`, `cipherSuite` and `group`, or `null` when no connection is open. The names of the groups are those of the IANA registry of TLS Supported Groups; a group without a name is its number (`'0x11ee'`), and `group` is `null` when TLS 1.2 used none. A name this OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL 3.5 or later, on both sides. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "`client.tlsDetails()` donne un `TlsDetails` avec `version`, `cipherSuite` et `group`, ou `null` quand aucune connexion n'est ouverte. Les noms des groupes sont ceux du registre IANA des TLS Supported Groups ; un groupe sans nom est son numéro (`'0x11ee'`), et `group` est `null` quand TLS 1.2 n'en a utilisé aucun. Un nom que n'a pas cet OpenSSL est une `ConfigurationError` : un groupe hybride a besoin d'OpenSSL 3.5 ou ultérieur, des deux côtés. Sur HTTPS, les détails sont ceux de la dernière connexion ouverte. Avec une connexion pour chaque requête, ce sont ceux de la dernière fermée après sa requête."
 
 #: docs/node/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -839,15 +839,15 @@ msgstr "`checkTls` lit les fichiers et donne tout à OpenSSL, comme le fait la c
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
-msgstr ""
+msgstr "Par défaut, les messages sont du TTLV, directement sur TLS. Un serveur peut aussi accepter KMIP dans des requêtes HTTPS, peut-être sur un autre port, et en JSON ou en XML :"
 
 #: docs/node/connecting.md
 msgid "Send each message in an HTTPS POST request"
-msgstr ""
+msgstr "Envoyer chaque message dans une requête HTTPS POST"
 
 #: docs/node/connecting.md
 msgid "The path of those requests. It turns `https` on by itself"
-msgstr ""
+msgstr "Le chemin de ces requêtes. Il active `https` de lui-même"
 
 #: docs/node/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`"
@@ -855,183 +855,183 @@ msgstr "`Encoding.JSON` ou `Encoding.XML`"
 
 #: docs/node/connecting.md
 msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "Le port est 5696 s'il n'est pas indiqué, comme sur TLS ; Cosmian KMS a HTTPS sur le 9998, comme ici :"
 
 #: docs/node/connecting.md
 msgid "TTLV is the encoding every KMIP server must have; the others are optional, and a server may take them only over HTTPS. TTLV sent to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "TTLV est l'encodage que doit avoir tout serveur KMIP ; les autres sont facultatifs, et un serveur peut ne les accepter que sur HTTPS. Du TTLV envoyé à un port HTTPS, ou l'inverse, échoue de façons qui ne le disent pas tout de suite ([dépannage](1))."
 
 #: docs/node/connecting.md
 msgid "By default the client writes and reads what KMIP says. Where KMIP allows two forms, or a server does not follow it, a setting chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, given as `options.profile`."
-msgstr ""
+msgstr "Par défaut, le client écrit et lit ce que dit KMIP. Là où KMIP permet deux formes, ou qu'un serveur ne le suit pas, un paramètre choisit ([paramètres](1)). Ce dont a besoin un serveur que connaît la bibliothèque est son **profil** : un produit à une version, donné comme `options.profile`."
 
 #: docs/node/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same:"
-msgstr ""
+msgstr "Un programme qui parle à plusieurs serveurs donne à chaque client ses propres options, et le code qui les utilise est le même :"
 
 #: docs/node/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: the [`call`](1) (or the [`Batch`](2)), the options, the profile, the standard. [`examples/profiles.ts`](3) is a whole program with two servers, a profile, and one request with a setting of its own."
-msgstr ""
+msgstr "Quatre niveaux décident de ce qu'utilise un message, le plus précis d'abord : le [`call`](1) (ou le [`Batch`](2)), les options, le profil, le standard. [`examples/profiles.ts`](3) est un programme complet avec deux serveurs, un profil, et une requête avec un paramètre à elle."
 
 #: docs/node/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is an `InvalidArgument`, whose message names the ones it knows. A version that is not there may need nothing, or something else: do not take the nearest without trying it. Which profiles exist, what each sets and why: [profiles.md](1). `profile.entries()` gives the same in the program, with the reason of each setting."
-msgstr ""
+msgstr "`Profile.find` ne connaît que les versions pour lesquelles a été préparé un profil : une autre est une `InvalidArgument`, dont le message nomme celles qu'il connaît. Une version qui n'y est pas n'a peut-être besoin de rien, ou d'autre chose : ne prenez pas la plus proche sans l'essayer. Quels profils existent, ce que fixe chacun et pourquoi : [profiles.md](1). `profile.entries()` donne la même chose dans le programme, avec la raison de chaque paramètre."
 
 #: docs/node/connecting.md
 msgid "`client.detectProfile()` sends one *Query* and gives a `DetectedProfile`: what the server says it is, and the profile there is for it. **It only suggests**: no setting changes, and no connection asks this by itself."
-msgstr ""
+msgstr "`client.detectProfile()` envoie un seul *Query* et donne un `DetectedProfile` : ce que le serveur dit être, et le profil qu'il y a pour lui. **Elle ne fait que suggérer** : aucun paramètre ne change, et aucune connexion ne le demande d'elle-même."
 
 #: docs/node/connecting.md
 msgid "What the server wrote; `null` for what it did not say"
-msgstr ""
+msgstr "Ce qu'a écrit le serveur ; `null` pour ce qu'il n'a pas dit"
 
 #: docs/node/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch`; `null` otherwise"
-msgstr ""
+msgstr "La *Server Version*, quand c'est `major.minor.patch` ; `null` sinon"
 
 #: docs/node/connecting.md
 msgid "The product a profile recognises in the answer, or `null`"
-msgstr ""
+msgstr "Le produit qu'un profil reconnaît dans la réponse, ou `null`"
 
 #: docs/node/connecting.md
 msgid "The profiles for that product at that version, loaded ones first; `profile` is the first, or `null`"
-msgstr ""
+msgstr "Les profils pour ce produit à cette version, ceux qui ont été chargés d'abord ; `profile` est le premier, ou `null`"
 
 #: docs/node/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or `null`. Not a profile for this server: only the program can decide to try it."
-msgstr ""
+msgstr "Quand il n'y en a pas pour cette version, le profil de la version **antérieure** la plus proche, ou `null`. Pas un profil pour ce serveur : seul le programme peut décider de l'essayer."
 
 #: docs/node/connecting.md
 msgid "All of it in one sentence"
-msgstr ""
+msgstr "Tout cela en une phrase"
 
 #: docs/node/connecting.md
 msgid "`asyncPool.detectProfile()` does the same. With an answer to *Query* that the program already has, `Profile.identify(answer)` gives it without asking. How a profile recognises its product is `profile.identifies`, a `ProfileIdentity`, whose `versionFrom` is a member of `VersionFrom`."
-msgstr ""
+msgstr "`asyncPool.detectProfile()` fait la même chose. Avec une réponse à *Query* que le programme a déjà, `Profile.identify(answer)` le donne sans rien demander. Comment un profil reconnaît son produit est `profile.identifies`, une `ProfileIdentity`, dont le `versionFrom` est un membre de `VersionFrom`."
 
 #: docs/node/connecting.md
 msgid "A server the library has no profile for gets one as a file, in the format of the built-in ones ([format](1)):"
-msgstr ""
+msgstr "Un serveur dont la bibliothèque n'a pas le profil en reçoit un comme un fichier, dans le format de ceux qui sont intégrés ([format](1)) :"
 
 #: docs/node/connecting.md
 msgid "Load a profile, and give it at that version"
-msgstr ""
+msgstr "Charger un profil, et le donner à cette version"
 
 #: docs/node/connecting.md
 msgid "Load it, every version: `Profile.find` names it after"
-msgstr ""
+msgstr "Le charger, à toutes ses versions : `Profile.find` le nomme ensuite"
 
 #: docs/node/connecting.md
 msgid "Check the text as loading would, without loading it"
-msgstr ""
+msgstr "Vérifier le texte comme le ferait le chargement, sans le charger"
 
 #: docs/node/connecting.md
 msgid "Every profile, the built-in ones first"
-msgstr ""
+msgstr "Tous les profils, d'abord ceux qui sont intégrés"
 
 #: docs/node/connecting.md
 msgid "Whether it is built into the library, and where what it sets was measured"
-msgstr ""
+msgstr "S'il est intégré à la bibliothèque, et où a été mesuré ce qu'il fixe"
 
 #: docs/node/connecting.md
 msgid "**The file is checked strictly**: it may come from anyone. A refusal is an `InvalidArgument` that names the file, the line, the column and the key."
-msgstr ""
+msgstr "**Le fichier est vérifié avec rigueur** : il peut venir de n'importe qui. Un refus est une `InvalidArgument` qui nomme le fichier, la ligne, la colonne et la clé."
 
 #: docs/node/connecting.md
 msgid "**A loaded profile stays** for as long as the program runs, and never replaces one the library has: the same product and version is refused unless it says exactly the same. At most 256 files are loaded."
-msgstr ""
+msgstr "**Un profil chargé reste** aussi longtemps que s'exécute le programme, et n'en remplace jamais un qu'a la bibliothèque : le même produit et la même version sont refusés sauf s'ils disent exactement la même chose. Au plus 256 fichiers sont chargés."
 
 #: docs/node/connecting.md
 msgid "**It sets only [server compatibility](1)**: never TLS, credentials, the host or the port."
-msgstr ""
+msgstr "**Il ne fixe que la [compatibilité avec les serveurs](1)** : jamais TLS, les informations d'identification, l'hôte ni le port."
 
 #: docs/node/connecting.md
 msgid "These functions read the file on the thread of JavaScript, like `readFileSync`: call them when the program starts."
-msgstr ""
+msgstr "Ces fonctions lisent le fichier sur le thread de JavaScript, comme `readFileSync` : appelez-les au démarrage du programme."
 
 #: docs/node/connecting.md
 msgid "`username` and `password` make a *Username and Password* credential, sent in the header of every request, besides the client certificate. A trace or a preview shows `(hidden)` in the place of the password. Any other credential is a *Credential* structure, given in `credentials` (from 1.4.0 on):"
-msgstr ""
+msgstr "`username` et `password` font des informations d'identification *Username and Password*, envoyées dans l'en-tête de chaque requête, en plus du certificat client. Une trace ou un aperçu montre `(hidden)` à la place du mot de passe. Toutes les autres sont une structure *Credential*, donnée dans `credentials` (à partir de la 1.4.0) :"
 
 #: docs/node/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. A credential the program gets later, such as the ticket of a *Login*, is added to a client:"
-msgstr ""
+msgstr "Toutes les connexions faites avec les options les envoient : celles d'un `Pool` ou d'un `AsyncPool`, et celles qui sont rouvertes après un échec. Celles que le programme obtient plus tard, comme le ticket d'un *Login*, s'ajoutent à un client :"
 
 #: docs/node/connecting.md
 msgid "`removeCredential` removes every credential equal to the one given. A program does this with the ticket of a *[Login](1)*. An `AsyncPool` has both methods too, for all its requests. With a `Pool`, a credential is added to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`removeCredential` supprime toutes les informations d'identification égales à celles données. Un programme le fait avec le ticket d'un *[Login](1)*. Un `AsyncPool` a aussi les deux méthodes, pour toutes ses requêtes. Avec un `Pool`, elles s'ajoutent à chaque client qu'il prête, où elles durent jusqu'à ce que le client soit rendu."
 
 #: docs/node/connecting.md
 msgid "not given"
-msgstr ""
+msgstr "non donné"
 
 #: docs/node/connecting.md
 msgid "Asks the server (*Discover Versions*) and speaks the first of its list that the client has too"
-msgstr ""
+msgstr "Demande au serveur (*Discover Versions*) et parle la première de sa liste qu'a aussi le client"
 
 #: docs/node/connecting.md
 msgid "Agrees on the first of the server's list that is one of those"
-msgstr ""
+msgstr "Convient de la première de la liste du serveur qui est l'une de celles-là"
 
 #: docs/node/connecting.md
 msgid "Speaks that one without asking: for a server that does not answer *Discover Versions*"
-msgstr ""
+msgstr "Parle celle-là sans demander : pour un serveur qui ne répond pas à *Discover Versions*"
 
 #: docs/node/connecting.md
 msgid "`client.version` is the version agreed, a number (`Version.V2_1` is `0x0201`); `versionName(client.version)` is `'2.1'`. Every request is checked against that version before it is sent: what it does not have is an `InvalidRequest` whose `isNotInVersion` is true ([versioning](1)). A server that speaks none of them rejects with `NoCommonVersion`."
-msgstr ""
+msgstr "`client.version` est la version convenue, un nombre (`Version.V2_1` est `0x0201`) ; `versionName(client.version)` est `'2.1'`. Chaque requête est vérifiée avec cette version avant l'envoi : ce qu'elle n'a pas est une `InvalidRequest` dont l'`isNotInVersion` est vrai ([gestion des versions](1)). Un serveur qui n'en parle aucune rejette avec `NoCommonVersion`."
 
 #: docs/node/connecting.md
 msgid "How long to wait for each read and write; also for the connection to open when `connectTimeoutMs` is not given. Negative: forever."
-msgstr ""
+msgstr "Combien de temps attendre chaque lecture et chaque écriture ; aussi que s'ouvre la connexion quand `connectTimeoutMs` n'est pas donné. Négatif : pour toujours."
 
 #: docs/node/connecting.md
 msgid "How long to wait for the connection to open"
-msgstr ""
+msgstr "Combien de temps attendre que s'ouvre la connexion"
 
 #: docs/node/connecting.md
 msgid "The longest a whole exchange may take, against a server that answers a few bytes at a time. Negative: no bound beyond `timeoutMs`."
-msgstr ""
+msgstr "Le plus longtemps que peut prendre un échange entier, contre un serveur qui répond quelques octets à la fois. Négatif : aucune borne au-delà de `timeoutMs`."
 
 #: docs/node/connecting.md
 msgid "one more try of what only reads"
-msgstr ""
+msgstr "une tentative de plus de ce qui ne fait que lire"
 
 #: docs/node/connecting.md
 msgid "When to send a request again after the connection failed"
-msgstr ""
+msgstr "Quand renvoyer une requête après un échec de la connexion"
 
 #: docs/node/connecting.md
 msgid "How to try again to open the first connection: for a server that is starting ([more](1))"
-msgstr ""
+msgstr "Comment essayer de nouveau d'ouvrir la première connexion : pour un serveur en train de démarrer ([plus](1))"
 
 #: docs/node/connecting.md
 msgid "One connection kept open, or one for each request (`Connection.PER_REQUEST`)"
-msgstr ""
+msgstr "Une seule connexion gardée ouverte, ou une pour chaque requête (`Connection.PER_REQUEST`)"
 
 #: docs/node/connecting.md
 msgid "A connection that the server closed, or that failed, is opened again by the next request, speaking the version agreed the first time. A request that may have reached the server is sent again only if it only reads, unless `retry.also` names its operation:"
-msgstr ""
+msgstr "Une connexion qu'a fermée le serveur, ou qui a échoué, est rouverte par la requête suivante, en parlant la version convenue la première fois. Une requête qui a peut-être atteint le serveur n'est renvoyée que si elle ne fait que lire, sauf si `retry.also` nomme son opération :"
 
 #: docs/node/connecting.md
 msgid "Do not name in `also` an operation that the program sends in parts: a part sent twice gives another result."
-msgstr ""
+msgstr "Ne nommez pas dans `also` une opération que le programme envoie par parties : une partie envoyée deux fois donne un autre résultat."
 
 #: docs/node/connecting.md
 msgid "`retry: { attempts: 0 }` never sends anything twice. How the waits add up is the same in every language: [connections.md](1). A call of an `AsyncPool` takes an `AbortSignal` too ([cancelling a request](2))."
-msgstr ""
+msgstr "`retry: { attempts: 0 }` n'envoie jamais rien deux fois. Comment s'additionnent les attentes est pareil dans tous les langages : [connections.md](1). Un appel d'un `AsyncPool` prend aussi un `AbortSignal` ([annuler une requête](2))."
 
 #: docs/node/connecting.md
 msgid "`await client.close()` waits for the calls in progress and closes the connection; closing again does nothing, and a later call is a `StateError`. `Client` has `Symbol.asyncDispose`, so with TypeScript, or with Node.js 24 and later, the block can be shorter:"
-msgstr ""
+msgstr "`await client.close()` attend les appels en cours et ferme la connexion ; fermer de nouveau ne fait rien, et un appel ultérieur est une `StateError`. `Client` a `Symbol.asyncDispose` : avec TypeScript, ou avec Node.js 24 et ultérieurs, le bloc peut donc être plus court :"
 
 #: docs/node/connecting.md
 msgid "A client nobody closed is closed when it is collected, which may be never ([safety](1)). An open client does not keep the process running; a call in progress does."
-msgstr ""
+msgstr "Un client que personne n'a fermé est fermé quand le ramasse-miettes le prend, ce qui n'arrive peut-être jamais ([sûreté](1)). Un client ouvert n'empêche pas le processus de finir ; un appel en cours, si."
 
 #: docs/node/connecting.md
 msgid "`Client.over(transport, version)` gives a client that hands each message to an object of the program, to carry KMIP over something the library does not have (a tunnel, a message queue, a test double):"
-msgstr ""
+msgstr "`Client.over(transport, version)` donne un client qui remet chaque message à un objet du programme, pour transporter KMIP sur quelque chose que la bibliothèque n'a pas (un tunnel, une file de messages, une doublure de test) :"
 
 #: docs/node/connecting.md
 msgid "`exchange` gives the response message or a promise of it. What it throws fails that request as a `ConnectionFailure` with the text of the error."
