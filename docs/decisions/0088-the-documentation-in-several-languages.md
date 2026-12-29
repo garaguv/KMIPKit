@@ -140,6 +140,9 @@ from there an estimate for the ten languages:
 | Memory while it builds | 1.2 GB | 1.2 GB | 2.4 GB |
 | The catalogues in the repository | none | 9 MB, 2.5 MB compressed | 80 MB, 23 MB compressed |
 
+With all of Spanish translated, on 2026-12-29: the two languages are 137 MB, built in 24 s
+of processor time, and its catalogues 8 MB, 2.3 MB compressed.
+
 English files that a language would repeat (fonts, styles, scripts) are kept once.
 
 ## A language written from right to left

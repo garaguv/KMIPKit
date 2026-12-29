@@ -502,7 +502,7 @@ fn header(code: &str) -> String {
     )
 }
 
-/// Reads a catalogue. It takes what [`print`] writes, and strings folded in
+/// Reads a catalogue. It takes what [`print()`] writes, and strings folded in
 /// several lines; anything else is an error with its line, because what is
 /// skipped here is a translation lost.
 fn parse(text: &str) -> Result<Vec<Entry>, String> {
