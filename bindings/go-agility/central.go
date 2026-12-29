@@ -16,7 +16,7 @@ import (
 // CentralOptions is how a central server starts. Folder is required; so is a
 // certificate, in one of three ways (CertificateFile and KeyFile,
 // CertificatePEM and KeyPEM, or PKCS12), and the authorities of the clients
-// (CAFile, CAPEM or both). The zero value of every other field is its default.
+// (CAFile, CAFiles, CAPEM or several). The zero value of every other field is its default.
 type CentralOptions struct {
 	// Folder is the folder of its policies and clients.yaml.
 	Folder string
@@ -26,6 +26,9 @@ type CentralOptions struct {
 	KeyFile         string
 	// CAFile is the authority the programs' certificates are signed by.
 	CAFile string
+	// CAFiles are more files like it: the authorities of all of them count. From
+	// 1.6.0 on.
+	CAFiles []string
 	// Address is where it listens; "": 0.0.0.0:5696. Port 0 is any free port.
 	Address string
 	// Every is how often it reads the folder; 0: every second.
@@ -106,8 +109,11 @@ type CentralOptions struct {
 	// certificate of each client, and those of its chain, are looked for: a revoked
 	// one is not let in. The file is read again for each connection, and while it
 	// cannot be used, or its Next Update has passed, nobody is let in. "": nothing is
-	// looked for. From 1.6.0 on, as the three fields after it.
+	// looked for. From 1.6.0 on, as the four fields after it.
 	CRLFile string
+	// CRLFiles are more files like it, each read again as it is: the lists of all of
+	// them count.
+	CRLFiles []string
 	// CRLPEM are the lists in memory, those of the server while it runs; with
 	// CRLFile, all count.
 	CRLPEM []byte
@@ -203,12 +209,20 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	defer free()
 	var texts cstrings
 	defer texts.free()
-	names := make([]*C.char, len(options.ServerNames))
-	for index, name := range options.ServerNames {
-		names[index] = texts.text(name)
+	list := func(given []string) (**C.char, C.size_t, func()) {
+		each := make([]*C.char, len(given))
+		for index, one := range given {
+			each[index] = texts.text(one)
+		}
+		array, free := pointers(each)
+		return array, C.size_t(len(each)), free
 	}
-	serverNames, freeNames := pointers(names)
+	serverNames, serverNamesCount, freeNames := list(options.ServerNames)
 	defer freeNames()
+	authorities, authoritiesCount, freeAuthorities := list(options.CAFiles)
+	defer freeAuthorities()
+	lists, listsCount, freeLists := list(options.CRLFiles)
+	defer freeLists()
 	c := C.kmip_agility_central_options{
 		size:                   C.size_t(unsafe.Sizeof(C.kmip_agility_central_options{})),
 		folder:                 texts.of(options.Folder),
@@ -246,8 +260,12 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		crl_file:           texts.of(options.CRLFile),
 		crl_pem:            texts.bytes(options.CRLPEM),
 		server_names:       serverNames,
-		server_names_count: C.size_t(len(names)),
+		server_names_count: serverNamesCount,
 		max_message_items:  items,
+		ca_files:           authorities,
+		ca_files_count:     authoritiesCount,
+		crl_files:          lists,
+		crl_files_count:    listsCount,
 	}
 	if texts.err != nil {
 		return nil, texts.err

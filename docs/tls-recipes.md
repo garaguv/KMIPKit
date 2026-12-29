@@ -152,6 +152,7 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
 | Rust, C, C++, Python | Java, Node.js | C# | Go |
 |---|---|---|---|
 | `crl_file` | `crlFile` | `CrlFile` | `CRLFile` |
+| `crl_files`, a list of more files, from 1.6.0 on. In Rust, `crl_file` again | `crlFiles` | `CrlFiles` | `CRLFiles` |
 | `crl_pem` | `crlPem` | `CrlPem` | `CRLPEM` |
 
 ## The name of the server

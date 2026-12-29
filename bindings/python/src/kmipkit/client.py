@@ -683,8 +683,8 @@ def _read_detected(handle: int) -> DetectedProfile:
 
 @dataclass(kw_only=True)
 class Options:
-    """Everything that can be said of a connection. Only `host` is required:
-    what is 0, empty or None is the default of the library
+    """Everything that can be said of a connection. Only `host` is required
+    (from 1.6.0 on, not by `check_tls`): what is 0, empty or None is the default of the library
     (docs/configuration.md and docs/python/settings.md in the repository).
 
     Attributes:
@@ -741,6 +741,8 @@ class Options:
             each connection that is opened; the library never downloads a
             list. With `insecure_skip_verification` nothing is checked. From
             1.5.0 on.
+        crl_files: More files like it, each read again as it is: the lists of
+            all of them count. From 1.6.0 on.
         crl_pem: The same as `crl_file`, in memory: one list or several, one
             after another. With both, the lists of both count. They are those
             of the client, or of the pool, for as long as it lives: with new
@@ -750,7 +752,7 @@ class Options:
             after the first offer the server a TLS session of the ones
             before, for five minutes at most, and the handshake is shorter.
             A session is only for the same server and these same options, and
-            with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+            with a revocation list none is offered. From 1.6.0 on.
         minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
@@ -855,7 +857,7 @@ class Options:
             (`HeaderFields`), but those that agree on the version; a call or
             a batch may say others. None, the default: none. From 1.4.0 on."""
 
-    host: str
+    host: str = ""
     port: int | None = None
     ca_file: str | os.PathLike[str] | None = None
     ca_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
@@ -910,6 +912,7 @@ class Options:
     header_fields: HeaderFields | None = None
     signature_algorithms: str | None = None
     crl_file: str | os.PathLike[str] | None = None
+    crl_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     crl_pem: bytes | None = None
     version: int | None = None
     max_message_items: int = 0
@@ -1174,6 +1177,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     for name in ("ca_file", "certificate_file", "key_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"Options.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "Options.ca_files")
+    c.crl_files = _paths(options.crl_files, keep, "Options.crl_files")
     for name, secret in (
         ("ca_pem", False),
         ("certificate_pem", False),

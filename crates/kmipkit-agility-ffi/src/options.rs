@@ -150,6 +150,7 @@ pub struct kmip_options {
     pub max_message_items: usize,
     pub disable_tls_session_reuse: bool,
     pub require_subject_alt_name: bool,
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -299,6 +300,11 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(path) = text(options.crl_file, "crl_file")? {
         tls = tls.crl_file(path);
+    }
+    // SAFETY: a list of the caller.
+    for path in unsafe { values(&options.crl_files, "crl_files") }? {
+        let path = text(*path, "crl_files")?;
+        tls = tls.crl_file(path.ok_or_else(|| Failure::argument("options.crl_files is null"))?);
     }
     if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
         tls = tls.crl_pem(pem);

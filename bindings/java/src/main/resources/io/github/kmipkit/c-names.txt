@@ -1540,6 +1540,7 @@ counter_length	CryptographicParameters.counterLength
 credential_information	QueryResponse.credentialInformation()
 credential_type	CreateCredentialRequest.credentialType
 crl_file	ClientOptions.crlFile
+crl_files	ClientOptions.crlFiles
 crl_pem	ClientOptions.crlPem
 cryptographic_algorithm	CryptographicParameters.cryptographicAlgorithm
 cryptographic_parameters	cryptographicParameters
@@ -2150,6 +2151,7 @@ kmip_item_link	Item.link
 kmip_item_long_integer	Item.longInteger
 kmip_item_mask	Item.mask
 kmip_item_name_reference	Item.nameReference
+kmip_item_object_type	Item.objectType()
 kmip_item_reference	Item.reference
 kmip_item_structure	Item.structure
 kmip_item_tag	Item.tag()
@@ -2182,6 +2184,7 @@ kmip_listener_options.certificate_pem	ListenerOptions.certificatePem
 kmip_listener_options.cipher_list	ListenerOptions.cipherList
 kmip_listener_options.cipher_suites	ListenerOptions.cipherSuites
 kmip_listener_options.crl_file	ListenerOptions.crlFile
+kmip_listener_options.crl_files	ListenerOptions.crlFiles
 kmip_listener_options.crl_pem	ListenerOptions.crlPem
 kmip_listener_options.encoding	ListenerOptions.encoding
 kmip_listener_options.hand_over_unreadable	ListenerOptions.handOverUnreadable
@@ -2272,6 +2275,7 @@ kmip_options.connect_timeout_ms	ClientOptions.connectTimeout
 kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
 kmip_options.crl_file	ClientOptions.crlFile
+kmip_options.crl_files	ClientOptions.crlFiles
 kmip_options.crl_pem	ClientOptions.crlPem
 kmip_options.disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 kmip_options.encoding	ClientOptions.encoding

@@ -96,6 +96,7 @@ class ConnectionTest {
             case "minimum_tls_version" -> options.minimumTlsVersion(TlsVersion.TLS_1_3);
             case "maximum_tls_version" -> options.maximumTlsVersion(TlsVersion.TLS_1_2);
             case "crl_file" -> options.crlFile(path);
+            case "crl_files" -> options.crlFiles(path);
             case "crl_pem" -> options.crlPem(read(path));
             case "disable_tls_session_reuse" -> options.disableTlsSessionReuse(true);
             case "connection" -> options.connection(ConnectionMode.PER_REQUEST);

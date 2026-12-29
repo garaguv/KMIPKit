@@ -194,6 +194,12 @@ foreach (Item attribute in links)
 }
 ```
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.Link` takes an `Id` too
+(`Id.Name("new-key")`), and `item.LinkedId()` gives the `Id`, with its kind. From 1.6.0 on.
+
+`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...),
+from its tag. From 1.6.0 on.
+
 **Changing them.**
 
 ```csharp

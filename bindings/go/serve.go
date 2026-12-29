@@ -361,6 +361,9 @@ type ListenerOptions struct {
 	// Update HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says why.
 	// "", the default: nothing is checked. From 1.6.0 on.
 	CRLFile string
+	// CRLFiles are more files like it, each read again as it is: the lists of all of
+	// them count. From 1.6.0 on.
+	CRLFiles []string
 	// CRLPEM is the same as CRLFile, in memory: its lists are those of the
 	// listener while it lives. With both, every list counts. From 1.6.0 on.
 	CRLPEM []byte
@@ -487,6 +490,7 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
 	c.server_names = a.texts(options.ServerNames)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
+	c.crl_files = a.texts(options.CRLFiles)
 	c.crl_pem = a.bytes(options.CRLPEM)
 	c.max_handshakes = a.count("ListenerOptions.MaxHandshakes", options.MaxHandshakes)
 	c.max_handshakes_per_address = a.count("ListenerOptions.MaxHandshakesPerAddress", options.MaxHandshakesPerAddress)

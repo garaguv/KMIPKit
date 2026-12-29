@@ -117,7 +117,7 @@ def setting(server: Server, name: str, value: str) -> tuple[str, Any]:
         return "header_fields", HeaderFields(**HEADER[name](value))
     if name in SETTINGS:
         return name, SETTINGS[name](value)
-    if name == "ca_files":
+    if name in ("ca_files", "crl_files"):
         return name, [server.file(value)]
     if name.endswith("_file"):
         return name, None if value == "-" else server.file(value)

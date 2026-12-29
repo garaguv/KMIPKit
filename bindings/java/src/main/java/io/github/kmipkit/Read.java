@@ -19,7 +19,7 @@ import java.util.List;
  */
 @SuppressWarnings("restricted")
 final class Read {
-    private static final long ID_TEXT = Layouts.offset(Structs.KMIP_ID, "text");
+    static final long ID_TEXT = Layouts.offset(Structs.KMIP_ID, "text");
     private static final long ID_KIND = Layouts.offset(Structs.KMIP_ID, "kind");
     private static final long ID_NUMBER = Layouts.offset(Structs.KMIP_ID, "number");
     private static final long BYTES_DATA = Layouts.offset(Structs.KMIP_BYTES, "data");

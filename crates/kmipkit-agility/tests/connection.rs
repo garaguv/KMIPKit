@@ -94,7 +94,7 @@ fn builder(files: &std::path::Path, port: u16, settings: &[(&str, &str)]) -> Cli
             "signature_algorithms" => tls = tls.signature_algorithms(value),
             "minimum_tls_version" => tls = tls.minimum_version(tls_version(value)),
             "maximum_tls_version" => tls = tls.maximum_version(tls_version(value)),
-            "crl_file" => tls = tls.crl_file(files.join(value)),
+            "crl_file" | "crl_files" => tls = tls.crl_file(files.join(value)),
             "crl_pem" => tls = tls.crl_pem(read(value)),
             "disable_tls_session_reuse" => tls = tls.disable_session_reuse(),
             "connection" => client = client.connection(Connection::PerRequest),

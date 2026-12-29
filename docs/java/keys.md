@@ -199,6 +199,12 @@ for (Item attribute : links) {
 }
 ```
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too
+(`Id.name("new-key")`), and `item.linkedId()` gives the `Id`, with its kind. From 1.6.0 on.
+
+`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...),
+from its tag. From 1.6.0 on.
+
 **Changing them.** The attribute is an item with the attribute's own tag:
 
 ```java

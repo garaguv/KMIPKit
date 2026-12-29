@@ -1229,21 +1229,63 @@ static void common_request_with_limits_of_zero(void)
     close_in_memory(&on);
 }
 
+static int references = 0;
+
 static void reference_of_a_tag(const row *row)
 {
-    uint8_t bytes[FIELD];
-    const size_t len = unhex(row->field[0], bytes);
-    kmip_item *reference = kmip_item_attribute_reference(KMIP_TAG_STATE);
-    kmip_buffer written = KMIP_BUFFER_INIT;
-    OK(kmip_item_encode(reference, KMIP_ENCODING_TTLV, &written, &error));
-    CHECK(written.len == len && memcmp(written.data, bytes, len) == 0);
-    kmip_buffer_free(&written);
+    kmip_item *reference = references++ == 0 ? kmip_item_attribute_reference(KMIP_TAG_STATE)
+                                             : kmip_item_vendor_attribute_reference("example", "tier");
+    CHECK(encodes(reference, row->field[0]));
     kmip_item_free(reference);
 }
 
 static void common_attribute_reference_of_a_tag(void)
 {
     rows("attribute_reference_of_a_tag", reference_of_a_tag);
+}
+
+static void link_to_a_name(const row *row)
+{
+    const uint32_t type = KMIP_LINK_TYPE_REPLACEMENT_OBJECT_LINK;
+    kmip_id name = {.text = "new-key", .kind = KMIP_ID_NAME};
+    kmip_item *named = kmip_item_link_to(type, &name, KMIP_VERSION_3_0);
+    CHECK(encodes(named, row->field[0]));
+    kmip_item *plain = kmip_item_link(type, "new-key", KMIP_VERSION_2_1);
+    const kmip_item *links[] = {named, plain};
+    for (int each = 0; each < 2; each++) {
+        kmip_id read = {.text = NULL};
+        CHECK(kmip_item_copy_linked_id(links[each], &read));
+        CHECK(read.kind == (each == 0 ? KMIP_ID_NAME : KMIP_ID_TEXT) && read.number == 0);
+        CHECK(read.text != NULL && strcmp(read.text, "new-key") == 0);
+        kmip_string_free((char *)read.text);
+    }
+    CHECK(!kmip_item_copy_linked_id(named, NULL) && !kmip_item_copy_linked_id(NULL, &name));
+    CHECK(kmip_item_link_to(type, &name, KMIP_VERSION_2_1) == NULL);
+    CHECK(kmip_item_link_to(type, NULL, KMIP_VERSION_3_0) == NULL);
+    /* The one before it in a batch, which has a number and no text. */
+    kmip_id placeholder = {.kind = KMIP_ID_PLACEHOLDER, .number = KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER};
+    kmip_item *before = kmip_item_link_to(type, &placeholder, KMIP_VERSION_2_1);
+    kmip_id read = {.text = "x"};
+    CHECK(kmip_item_copy_linked_id(before, &read) && read.text == NULL);
+    CHECK(read.kind == placeholder.kind && read.number == placeholder.number);
+    kmip_item_free(before);
+    kmip_item_free(plain);
+    kmip_item_free(named);
+}
+
+static void common_link_to_a_name(void)
+{
+    rows("link_to_a_name", link_to_a_name);
+}
+
+static void common_object_type_of_an_item(void)
+{
+    kmip_item *key = kmip_item_structure(KMIP_TAG_SYMMETRIC_KEY);
+    kmip_item *name = kmip_item_name("a-key");
+    CHECK(kmip_item_object_type(key) == KMIP_OBJECT_TYPE_SYMMETRIC_KEY);
+    CHECK(kmip_item_object_type(name) == 0);
+    kmip_item_free(name);
+    kmip_item_free(key);
 }
 
 static void common_structure_with_a_zero(void)
@@ -1473,6 +1515,16 @@ static void common_unread_answer_says_its_encoding(void)
         kmip_error_free(error);
         kmip_response_free(&response);
     }
+    /* -1 keeps nothing: a 0 says nothing. */
+    for (int64_t kept = 1; kept >= -1; kept -= 2) {
+        kmip_settings settings = KMIP_SETTINGS_INIT;
+        settings.keep_unread_answer = kept;
+        OK(kmip_client_set_settings(client, &settings, &error));
+        settings.keep_unread_answer = 0;
+        OK(kmip_client_settings(client, &settings, &error));
+        CHECK(settings.keep_unread_answer == kept);
+        OK(kmip_client_set_settings(client, &settings, &error));
+    }
     kmip_client_free(client);
     const kmip_options options = nobody();
     kmip_error *error = NULL;
@@ -1698,10 +1750,11 @@ static void common_batch_is_sent_once(void)
     struct in_memory on = {0};
     open_in_memory(&on);
     kmip_batch *batch = kmip_batch_new(on.client);
-    add_discover_versions(batch);
+    const size_t receipt = add_discover_versions(batch);
     kmip_batch_results *results = NULL, *again = NULL;
     OK(kmip_batch_send(batch, &results, &error));
     FAILS(KMIP_STATUS_INVALID_REQUEST, kmip_batch_send(batch, &again, &error));
+    CHECK(kmip_batch_set_extensions(batch, receipt, NULL, 0, NULL) != KMIP_STATUS_OK);
     CHECK(on.sent == 1);
     kmip_batch_results_free(results);
     kmip_batch_free(batch);
@@ -2340,6 +2393,11 @@ static void common_retry_without_a_wait(void)
     const time_t started = time(NULL);
     CHECK(kmip_connect(&options, &client, NULL) == KMIP_STATUS_CONNECTION);
     CHECK(retries == 3 && difftime(time(NULL), started) < 30);
+    retry.attempts = 0;
+    retry.backoff = 2;
+    retry.max_delay_ms = 30000;
+    CHECK(kmip_connect(&options, &client, NULL) == KMIP_STATUS_CONNECTION);
+    CHECK(retries == 3);
 }
 
 /* The settings of TLS are checked without a server. */
@@ -2386,6 +2444,8 @@ int main(void)
     common_request_with_an_empty_text();
     common_request_with_limits_of_zero();
     common_attribute_reference_of_a_tag();
+    common_link_to_a_name();
+    common_object_type_of_an_item();
     common_structure_with_a_zero();
     common_request_with_a_zero_in_a_text();
     common_secrets_are_not_shown();

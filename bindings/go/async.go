@@ -14,6 +14,7 @@ import (
 	"runtime"
 	"runtime/cgo"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 )
 
@@ -52,8 +53,8 @@ type AsyncPool struct {
 	// held is nil once the pool is closed.
 	held *asyncHeld
 	// stopped is whether CloseNow was called: held is there until its requests
-	// end.
-	stopped bool
+	// end. The clients taken from the pool read it, with no lock.
+	stopped atomic.Bool
 	// closing makes a second Close wait for the first.
 	closing sync.Mutex
 	// transport is that of an AsyncPoolOver.
@@ -223,7 +224,7 @@ func (p *AsyncPool) Close() error {
 func (p *AsyncPool) CloseNow() {
 	p = original(p.self, p)
 	p.mu.Lock()
-	p.stopped = true
+	p.stopped.Store(true)
 	p.mu.Unlock()
 	// Not alone with the lock: a handler of the logs may use the pool.
 	p.mu.RLock()
@@ -239,7 +240,13 @@ func (p *AsyncPool) Closed() bool {
 	p = original(p.self, p)
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	return p.held == nil || p.stopped
+	return p.over()
+}
+
+// over is whether the pool, or the one a client was taken from, takes no more calls; with
+// mu held.
+func (p *AsyncPool) over() bool {
+	return p.held == nil || p.stopped.Load() || p.from != nil && p.from.stopped.Load()
 }
 
 // Version is the version of KMIP the pool speaks.
@@ -289,7 +296,7 @@ func (p *AsyncPool) count(f func(*C.kmip_async_pool) C.size_t) int {
 	p = original(p.self, p)
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	if p.held == nil {
+	if p.over() {
 		return 0
 	}
 	return int(f(p.held.pool))
@@ -300,7 +307,7 @@ func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 	p = original(p.self, p)
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	if p.held == nil || p.stopped {
+	if p.over() {
 		return p.closed()
 	}
 	return f(p.held.pool)

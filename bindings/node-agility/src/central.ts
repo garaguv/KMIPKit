@@ -53,7 +53,7 @@ export const STATUS_FILE = 'status.json';
 
 /** What a central server is started with. Required: `folder`; a certificate, in one of three ways
  * (`certificateFile` and `keyFile`, `certificatePem` and `keyPem`, or `pkcs12`); and the authorities
- * of the clients (`caFile`, `caPem` or both). */
+ * of the clients (`caFile`, `caFiles`, `caPem` or several). */
 export interface CentralOptions {
   /** The folder of the policies. */
   folder: string;
@@ -62,6 +62,8 @@ export interface CentralOptions {
   keyFile?: string | null | undefined;
   /** The authority that signs the certificates of the clients it accepts, a PEM file. */
   caFile?: string | null | undefined;
+  /** More files like it: the authorities of all of them count. From 1.6.0 on. */
+  caFiles?: readonly string[] | null | undefined;
   /** The certificate and the key, in memory (PEM). From 1.4.0 on, as the five after them. */
   certificatePem?: Uint8Array | null | undefined;
   keyPem?: Uint8Array | null | undefined;
@@ -126,8 +128,10 @@ export interface CentralOptions {
   /** The certificate revocation lists (CRL), a PEM file, in which the certificate of each client, and
    * those of its chain, are looked for: a revoked one is not let in. The file is read again for each
    * connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in. Not
-   * given, nothing is looked for. From 1.6.0 on, as the three after it. */
+   * given, nothing is looked for. From 1.6.0 on, as the four after it. */
   crlFile?: string | null | undefined;
+  /** More files like it, each read again as it is: the lists of all of them count. */
+  crlFiles?: readonly string[] | null | undefined;
   /** The lists in memory (PEM), those of the server while it runs; with `crlFile`, all count. */
   crlPem?: Uint8Array | null | undefined;
   /** Lets in only the clients whose certificate is for one of these names, a host name or an IP
@@ -142,6 +146,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'certificateFile',
   'keyFile',
   'caFile',
+  'caFiles',
   'certificatePem',
   'keyPem',
   'pkcs12',
@@ -167,6 +172,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'maxDepth',
   'maxConnectionsPerClient',
   'crlFile',
+  'crlFiles',
   'crlPem',
   'serverNames',
   'maxMessageItems',
@@ -183,12 +189,18 @@ function optionsToC(options: CentralOptions, arena: Arena) {
   lendBytes(given.pkcs12, c.get('pkcs12'), arena, 'pkcs12');
   lendBytes(given.caPem, c.get('ca_pem'), arena, 'caPem');
   lendBytes(given.crlPem, c.get('crl_pem'), arena, 'crlPem');
-  const names = list(given.serverNames ?? [], 'serverNames').map((name) =>
-    arena.text(text(name, 'a name of serverNames')),
-  );
+  const texts = (each: unknown, what: string) =>
+    list(each ?? [], what).map((one) => arena.text(text(one, `one of ${what}`)));
+  const names = texts(given.serverNames, 'serverNames');
+  const caFiles = texts(given.caFiles, 'caFiles');
+  const crlFiles = texts(given.crlFiles, 'crlFiles');
   c.set('crl_file', optional(given.crlFile, arena, 'crlFile'))
     .set('server_names', arena.array('p', names))
     .set('server_names_count', names.length)
+    .set('ca_files', arena.array('p', caFiles))
+    .set('ca_files_count', caFiles.length)
+    .set('crl_files', arena.array('p', crlFiles))
+    .set('crl_files_count', crlFiles.length)
     .set('max_message_items', size(given.maxMessageItems, 'maxMessageItems'));
   return c
     .set('folder', arena.text(text(given.folder, 'folder')))

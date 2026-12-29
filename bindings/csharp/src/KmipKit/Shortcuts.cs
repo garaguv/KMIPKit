@@ -38,17 +38,7 @@ internal static class ShortcutStarts
     {
         ArgumentNullException.ThrowIfNull(managedObject);
         Library.EnsureLoaded();
-        nint nativeItem = managedObject.ToNative();
-        uint objectType;
-        try
-        {
-            objectType = Native.kmip_item_object_type(nativeItem);
-        }
-        finally
-        {
-            Native.kmip_item_free(nativeItem);
-        }
-        if (objectType == 0)
+        if (managedObject.ObjectType() is not uint objectType)
         {
             string? tagName = Kmip.TagName(managedObject.Tag);
             string desc = tagName ?? $"the tag 0x{managedObject.Tag:X6}";

@@ -620,6 +620,11 @@ func TestCommonRevocationListsFromText(t *testing.T) {
 	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
 	_, err := kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+	options.CRLPEM, options.CRLFiles = nil, []string{s.file("ca.crl")}
+	s.connect(t, options).Close()
+	options.CRLFiles = []string{s.file("revoked.crl")}
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked, by file")
 }
 
 func TestCommonTlsSessionReused(t *testing.T) {

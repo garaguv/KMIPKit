@@ -45,6 +45,7 @@ public final class ListenerOptions {
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long SERVER_NAMES = offset("server_names");
     private static final long CRL_FILE = offset("crl_file");
+    private static final long CRL_FILES = offset("crl_files");
     private static final long CRL_PEM = offset("crl_pem");
     private static final long MAX_HANDSHAKES = offset("max_handshakes");
     private static final long MAX_HANDSHAKES_PER_ADDRESS = offset("max_handshakes_per_address");
@@ -82,6 +83,7 @@ public final class ListenerOptions {
     private boolean handOverUnreadable;
     private List<String> serverNames = List.of();
     private Path crlFile;
+    private List<Path> crlFiles = List.of();
     private byte[] crlPem;
     private long maxHandshakes;
     private long maxHandshakesPerAddress;
@@ -238,6 +240,18 @@ public final class ListenerOptions {
      */
     public ListenerOptions crlFile(Path pem) {
         this.crlFile = pem;
+        return this;
+    }
+
+    /**
+     * More files like {@link #crlFile}, each read again as it is: the lists of
+     * all of them count. It needs {@code kmipkit_c} 1.6.0.
+     *
+     * @param files the files
+     * @return these options
+     */
+    public ListenerOptions crlFiles(Path... files) {
+        this.crlFiles = List.of(files);
         return this;
     }
 
@@ -563,6 +577,7 @@ public final class ListenerOptions {
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         marshal.texts(o, SERVER_NAMES, serverNames, "ListenerOptions.serverNames");
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ListenerOptions.crlFile"));
+        marshal.texts(o, CRL_FILES, crlFiles.stream().map(Path::toString).toList(), "ListenerOptions.crlFiles");
         marshal.bytes(o, CRL_PEM, crlPem);
         o.set(JAVA_LONG, MAX_HANDSHAKES, maxHandshakes);
         o.set(JAVA_LONG, MAX_HANDSHAKES_PER_ADDRESS, maxHandshakesPerAddress);
@@ -600,6 +615,7 @@ public final class ListenerOptions {
             "handOverUnreadable", handOverUnreadable ? true : null,
             "serverNames", serverNames.isEmpty() ? null : serverNames,
             "crlFile", crlFile,
+            "crlFiles", crlFiles.isEmpty() ? null : crlFiles,
             "crlPem", crlPem,
             "maxHandshakes", maxHandshakes == 0 ? null : maxHandshakes,
             "maxHandshakesPerAddress", maxHandshakesPerAddress == 0 ? null : maxHandshakesPerAddress,

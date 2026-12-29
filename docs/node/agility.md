@@ -1076,7 +1076,7 @@ its commands.
 | `maxMessageSize` | 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `maxDepth` | 64 | The deepest nesting accepted, at most 128 |
 | `maxConnectionsPerClient` | 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
-| `crlFile`, `crlPem` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file or in memory, in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. The file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `crlFile`, `crlFiles`, `crlPem` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
 | `serverNames` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
 | `maxMessageItems` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
@@ -1100,7 +1100,7 @@ the clients, in one of two or in both:
 | `certificatePem`, `keyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `pkcs12`, `pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one). |
 | `keyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
-| `caFile`, `caPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `caFile`, `caFiles`, `caPem` | The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 `central.clients()` gives what it knows of each connection, those open and the last
 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its

@@ -339,10 +339,17 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_link(uint linkType, nint linkedObject, uint version);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_item_link_to(uint linkType, nint linkedObject, uint version);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_link_type(nint attribute);
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_item_copy_linked_object(nint attribute);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_item_copy_linked_id(nint attribute, nint id);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_object_type(nint @object);
@@ -1430,8 +1437,10 @@ internal static unsafe partial class Native
         "kmip_item_attribute_reference",
         "kmip_link_tag",
         "kmip_item_link",
+        "kmip_item_link_to",
         "kmip_item_link_type",
         "kmip_item_copy_linked_object",
+        "kmip_item_copy_linked_id",
         "kmip_item_object_type",
         "kmip_item_cryptographic_domain_parameters",
         "kmip_item_cryptographic_parameters",

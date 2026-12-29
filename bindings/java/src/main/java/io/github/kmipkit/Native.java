@@ -1665,8 +1665,8 @@ final class Native {
      * ({@code KMIP_TAG_STATE}...) or one with a tag of a vendor (Rust's
      * {@code AttributeReference::Standard}). What <em>Delete Attribute</em> and
      * <em>Adjust Attribute</em> take, and each of the {@code attribute_references} of
-     * <em>Get Attributes</em>. A vendor's attribute named by its vendor and name is
-     * a structure built as any item (docs/vendors.md). Null if
+     * <em>Get Attributes</em>. For a vendor's attribute named by its vendor and name,
+     * {@code kmip_item_vendor_attribute_reference} (kmipkit_operations.h). Null if
      * {@code attribute_tag} is not a tag, or is of no attribute in any version.
      */
     static MemorySegment kmip_item_attribute_reference(int attributeTag) {
@@ -1716,6 +1716,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_LINK_TO =
+        Library.function("kmip_item_link_to", FunctionDescriptor.of(ADDRESS, JAVA_INT, ADDRESS, JAVA_INT));
+
+    /**
+     * {@code kmip_item_link} to an identifier of any kind ({@code KMIP_ID_*}): in KMIP 3.0, a
+     * <em>Reference</em> or, with {@code KMIP_ID_NAME}, the <em>Name</em> of the object. Null too if
+     * {@code version} has not that kind. From 1.6.0 on.
+     */
+    static MemorySegment kmip_item_link_to(int linkType, MemorySegment linkedObject, int version) {
+        try {
+            return (MemorySegment) KMIP_ITEM_LINK_TO.invokeExact(linkType, linkedObject, version);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_LINK_TYPE =
         Library.function("kmip_item_link_type", FunctionDescriptor.of(JAVA_INT, ADDRESS));
 
@@ -1745,6 +1761,25 @@ final class Native {
     static MemorySegment kmip_item_copy_linked_object(MemorySegment attribute) {
         try {
             return (MemorySegment) KMIP_ITEM_COPY_LINKED_OBJECT.invokeExact(attribute);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_COPY_LINKED_ID =
+        Library.function("kmip_item_copy_linked_id", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_copy_linked_object}, with the kind of the identifier
+     * ({@code KMIP_ID_*}), which tells the <em>Name</em> of an object (KMIP 3.0) from its
+     * identifier. {@code id-&gt;text} is for the caller to free with {@code kmip_string_free}: null
+     * for the kinds that have a {@code number} instead. False, and {@code id} untouched, if the
+     * attribute is not such a link, or its identifier has a zero byte. From 1.6.0
+     * on.
+     */
+    static boolean kmip_item_copy_linked_id(MemorySegment attribute, MemorySegment id) {
+        try {
+            return (boolean) KMIP_ITEM_COPY_LINKED_ID.invokeExact(attribute, id);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -8038,8 +8073,10 @@ final class Native {
         "kmip_item_attribute_reference",
         "kmip_link_tag",
         "kmip_item_link",
+        "kmip_item_link_to",
         "kmip_item_link_type",
         "kmip_item_copy_linked_object",
+        "kmip_item_copy_linked_id",
         "kmip_item_object_type",
         "kmip_item_cryptographic_domain_parameters",
         "kmip_item_cryptographic_parameters",

@@ -715,7 +715,12 @@ fn c_names(
             if let Some(shorter) = field.name.strip_suffix('s') {
                 methods.push(lower_camel(shorter));
             }
-            let Some(java) = methods.iter().find_map(|m| member(&sources, &class, m)) else {
+            let found: Vec<String> = (methods.iter())
+                .filter_map(|method| member(&sources, &class, method))
+                .collect();
+            // What says it, before what only reads it.
+            let says = found.iter().find(|name| !name.ends_with("()"));
+            let Some(java) = says.or(found.first()).cloned() else {
                 continue;
             };
             names.insert(format!("{}.{}", structure.name, field.name), java.clone());

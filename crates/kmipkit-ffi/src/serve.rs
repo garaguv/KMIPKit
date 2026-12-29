@@ -609,6 +609,10 @@ pub struct kmip_listener_options {
     /// 0: the default, 262,144, or one for each 64 bytes of `max_message_size` if
     /// that is more. From 1.6.0 on.
     pub max_message_items: usize,
+    /// More files with revocation lists, in PEM, each read again as `crl_file` is:
+    /// those of all of them, of `crl_file` and of `crl_pem` count. None by default. A
+    /// null text in the list is refused. From 1.6.0 on.
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// A port servers connect to. Can be used by several threads at once.
@@ -800,6 +804,10 @@ pub unsafe extern "C" fn kmip_listener_bind(
             config = config.server_name(name);
         }
         if let Some(path) = text(options.crl_file)? {
+            config = config.crl_file(path);
+        }
+        // SAFETY: as above.
+        for path in unsafe { memory::texts(&options.crl_files) }.map_err(|f| f.at("crl_files"))? {
             config = config.crl_file(path);
         }
         if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {

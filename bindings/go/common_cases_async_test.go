@@ -129,6 +129,17 @@ func TestCommonAsyncPoolClosedAtOnce(t *testing.T) {
 		}
 		expect(t, pool.Close() == nil, "closing again")
 	}
+	pool := must(kmipkit.AsyncPoolOver(newTold(), kmipkit.Version21))
+	client := must(pool.Acquire(t.Context()))
+	pool.CloseNow()
+	expect(t, client.Closed() && client.Size() == 0 && pool.Size() == 0, "the client is closed with its pool")
+	_, err := client.DiscoverVersions(t.Context(), &kmipkit.DiscoverVersionsRequest{})
+	expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+	for _, closed := range []*kmipkit.AsyncPool{pool, &client.AsyncPool} {
+		expect(t, errors.Is(closed.SetTrace(nil), kmipkit.ErrClosed), "its trace")
+		expect(t, errors.Is(closed.SetRequestHook(nil), kmipkit.ErrClosed), "its hook")
+	}
+	expect(t, pool.Close() == nil, "closing after")
 }
 
 func TestCommonAsyncPoolOpeningThatIsEnded(t *testing.T) {

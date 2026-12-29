@@ -119,7 +119,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | *Client Correlation Value* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Fields of a vendor in any request, and those of a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A Message Extension of a request, and those of its answer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* [(32)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item read from TTLV, JSON or XML within limits of the program's own: the most bytes, the deepest nesting and the most items | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -359,6 +359,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | What `close` of a pool waits for | Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection. | Each has the other way too [(28)](#notes) |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | The type of a whole message | Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](java/requests.md#the-payload-as-an-item), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag. | To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and the program is who says whether it was needed. The common test `message_with_its_header` of each language does both with every field |
+| A request hook that waits for something else | Node.js: the hook may be `async`, and the request waits for it without holding the event loop. The rest: the hook answers before it returns, on the thread of the request or, in an asynchronous pool, on the one of the pool. | What has to be waited for is had before the request: a hook that waits in an asynchronous pool stops the others |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 | What a transfer moves, if nothing says it | Go: nothing, and a note of the report says that no object was chosen. The rest: all that the client of the source can see. A list of none moves nothing in all, with the same note | In Go say `Everything: true`, or `Only`: [the options in Go](go/transfer.md) |
 | Where the native library is looked for, if the program names none | Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none. | Name it, or link with its directory: the page of installation of each language |
@@ -389,6 +390,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`.
 - A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`.
 - A Message Extension of a request, and those of its answer: `message_extensions`.
+- An operation of a vendor: `header_fields_over_others`.
 - An item read from TTLV, JSON or XML within limits: `item_read_within_limits`.
 - The same with no limit given: `item_read_within_limits`.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
@@ -407,6 +409,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A number KMIP does not define: `item_written_and_read`.
 - A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.
+- The same: *Name*, *Link*: `link_to_a_name`, `object_type_of_an_item`.
 - The same: *Attribute Reference*: `attribute_reference_of_a_tag`.
 - A user name goes before: `credentials_in_their_order`.
 - Any, added to an open client or asynchronous pool, and taken away: `client_changed_while_open`.
@@ -522,6 +525,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers.
 - **(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module.
 - **(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is the program's own type, and not lent: there is one library.
+- **(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js.
 
 ## How it is known
 

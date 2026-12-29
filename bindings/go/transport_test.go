@@ -602,6 +602,10 @@ func TestCommonListenerThatLooksForWhatWasRevoked(t *testing.T) {
 	expect(t, answer == goodPost, fmt.Sprint(answer, err))
 	answer, _ = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLPEM = revoked }), "once")
 	expect(t, answer == "posts closed", answer)
+	for file, good := range map[string]string{"ca.crl": goodPost, "revoked.crl": "posts closed"} {
+		answer, _ = posted(t, s, listen(func(o *kmipkit.ListenerOptions) { o.CRLFiles = []string{s.file(file)} }), "once")
+		expect(t, answer == good, file+": "+answer)
+	}
 
 	options := listening(s, 0)
 	options.CAFile, options.CAPEM = "", append(read("ca.pem"), none...)

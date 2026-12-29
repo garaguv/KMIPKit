@@ -266,7 +266,7 @@ tags by hand:
 | *Cryptographic Parameters* | `new CryptographicParameters().WithBlockCipherMode(...).WithIvLength(96).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields. |
 | *Revocation Reason* | `Structures.RevocationReason(code, message)` |
 | *Name* | `Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`) |
-| *Attribute Reference* | `Structures.AttributeReference(attributeTag)` |
+| *Attribute Reference* | `Structures.AttributeReference(attributeTag)`; for a vendor attribute, `Structures.AttributeReference(("example", "tier"))`, from 1.6.0 on |
 | *Cryptographic Domain Parameters* | `Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`) |
 | *Key Block* and managed objects for *Register* | `Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](keys.md#importing-and-exporting-keys)) |
 | *Protocol Version* | `item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one |

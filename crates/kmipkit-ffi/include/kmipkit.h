@@ -1829,8 +1829,8 @@ kmip_item *kmip_item_revocation_reason(uint32_t code, const char *message);
  * (`KMIP_TAG_STATE`...) or one with a tag of a vendor (Rust's
  * `AttributeReference::Standard`). What *Delete Attribute* and
  * *Adjust Attribute* take, and each of the `attribute_references` of
- * *Get Attributes*. A vendor's attribute named by its vendor and name is
- * a structure built as any item (docs/vendors.md). Null if
+ * *Get Attributes*. For a vendor's attribute named by its vendor and name,
+ * `kmip_item_vendor_attribute_reference` (kmipkit_operations.h). Null if
  * `attribute_tag` is not a tag, or is of no attribute in any version.
  */
 kmip_item *kmip_item_attribute_reference(uint32_t attribute_tag);
@@ -1857,6 +1857,16 @@ uint32_t kmip_link_tag(uint32_t link_type, uint32_t version);
 kmip_item *kmip_item_link(uint32_t link_type, const char *linked_object, uint32_t version);
 
 /**
+ * `kmip_item_link` to an identifier of any kind (`KMIP_ID_*`): in KMIP 3.0, a
+ * *Reference* or, with `KMIP_ID_NAME`, the *Name* of the object. Null too if
+ * `version` has not that kind. From 1.6.0 on.
+ */
+kmip_item *kmip_item_link_to(
+    uint32_t link_type,
+    const kmip_id *linked_object,
+    uint32_t version);
+
+/**
  * The *Link Type* (`KMIP_LINK_TYPE_*`) of an attribute that is a link: a
  * *Link* of 2.0 and 2.1, or a link attribute of 3.0 (*Replacement Object
  * Link*...), read the same. 0 for any other attribute, for null, and for
@@ -1871,6 +1881,16 @@ uint32_t kmip_item_link_type(const kmip_item *attribute);
  * has a zero byte, which C text cannot hold.
  */
 char *kmip_item_copy_linked_object(const kmip_item *attribute);
+
+/**
+ * `kmip_item_copy_linked_object`, with the kind of the identifier
+ * (`KMIP_ID_*`), which tells the *Name* of an object (KMIP 3.0) from its
+ * identifier. `id->text` is for the caller to free with `kmip_string_free`: null
+ * for the kinds that have a `number` instead. False, and `id` untouched, if the
+ * attribute is not such a link, or its identifier has a zero byte. From 1.6.0
+ * on.
+ */
+bool kmip_item_copy_linked_id(const kmip_item *attribute, kmip_id *id);
 
 /**
  * The *Object Type* (`KMIP_OBJECT_TYPE_*`) of a managed object built as
@@ -3060,7 +3080,7 @@ typedef struct kmip_options {
      * connections of a client, or of a pool, after the first offer the server a
      * TLS session of the ones before, for five minutes at most, and the
      * handshake is shorter. A session is only for the same server and these
-     * same options, and with `crl_file` or `crl_pem` none is offered. From
+     * same options, and with a list of revoked certificates none is offered. From
      * 1.6.0 on.
      */
     bool disable_tls_session_reuse;
@@ -3071,6 +3091,12 @@ typedef struct kmip_options {
      * fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
      */
     bool require_subject_alt_name;
+    /**
+     * More files with revocation lists, in PEM, each read again when the client
+     * connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
+     * default. A null text in the list is refused. From 1.6.0 on.
+     */
+    kmip_text_list crl_files;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */
@@ -6042,6 +6068,12 @@ typedef struct kmip_listener_options {
      * that is more. From 1.6.0 on.
      */
     size_t max_message_items;
+    /**
+     * More files with revocation lists, in PEM, each read again as `crl_file` is:
+     * those of all of them, of `crl_file` and of `crl_pem` count. None by default. A
+     * null text in the list is refused. From 1.6.0 on.
+     */
+    kmip_text_list crl_files;
 } kmip_listener_options;
 
 /** A `kmip_listener_options` with nothing set. */

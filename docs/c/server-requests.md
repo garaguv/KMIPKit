@@ -365,7 +365,7 @@ behind a firewall where others than the servers can reach it. From 1.6.0 on.
 | `key_passphrase` | null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `ca_file`, `ca_files` (a list of more files), `ca_pem` | none: required | The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it. |
 | `server_names` (a list) | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
-| `crl_file`, `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on. |
+| `crl_file`, `crl_files` (a list of more files), `crl_pem` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on. |
 | `max_handshakes`, `max_handshakes_per_address` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `encoding` | TTLV | The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`. |
 | `https`, `https_path` | straight over TLS; `/kmip` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |

@@ -281,6 +281,10 @@ class CentralOptions(Structure):
         ("server_names", POINTER(c_char_p)),
         ("server_names_count", c_size_t),
         ("max_message_items", c_size_t),
+        ("ca_files", POINTER(c_char_p)),
+        ("ca_files_count", c_size_t),
+        ("crl_files", POINTER(c_char_p)),
+        ("crl_files_count", c_size_t),
     ]
 
 

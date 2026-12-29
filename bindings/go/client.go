@@ -420,10 +420,14 @@ func ClientOver(transport Transport, version Version) (*Client, error) {
 	var client *C.kmip_client
 	var failure *C.kmip_error
 	if status := C.kmipkit_go_client_over(C.uintptr_t(handle), carried, C.uint32_t(version), &client, &failure); status != C.KMIP_STATUS_OK {
-		// The library has called close, which deleted the handle: it does so
-		// as soon as it has read the transport, whether the client is made
-		// or not.
-		held.letGo().close()
+		// Once it has read the transport the library calls close, which
+		// deletes the handle. Before that, as with an encoding that it does
+		// not know, it does not.
+		if held.transport.letGo {
+			held.letGo().close()
+		} else {
+			handle.Delete()
+		}
 		return nil, newError(status, failure)
 	}
 	held.client = client

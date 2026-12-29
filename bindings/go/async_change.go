@@ -154,7 +154,7 @@ func (p *AsyncPool) replace(handle cgo.Handle, which func(*asyncFunctions) **asy
 	p = original(p.self, p)
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.held == nil {
+	if p.over() {
 		deleteHandle(handle)
 		return p.closed()
 	}

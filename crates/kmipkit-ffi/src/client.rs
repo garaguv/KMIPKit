@@ -547,7 +547,7 @@ pub struct kmip_options {
     /// connections of a client, or of a pool, after the first offer the server a
     /// TLS session of the ones before, for five minutes at most, and the
     /// handshake is shorter. A session is only for the same server and these
-    /// same options, and with `crl_file` or `crl_pem` none is offered. From
+    /// same options, and with a list of revoked certificates none is offered. From
     /// 1.6.0 on.
     pub disable_tls_session_reuse: bool,
     /// Look for the name of the server only in the *Subject Alternative Name*
@@ -555,6 +555,10 @@ pub struct kmip_options {
     /// host name there is taken by its *Common Name*. With it, such a certificate
     /// fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
     pub require_subject_alt_name: bool,
+    /// More files with revocation lists, in PEM, each read again when the client
+    /// connects: those of all of them, of `crl_file` and of `crl_pem` count. None by
+    /// default. A null text in the list is refused. From 1.6.0 on.
+    pub crl_files: kmip_list<*const c_char>,
 }
 
 /// KMIP 2.0.
@@ -2147,6 +2151,10 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
         tls = tls.signature_algorithms(algorithms);
     }
     if let Some(path) = text(options.crl_file)? {
+        tls = tls.crl_file(path);
+    }
+    // SAFETY: that many pointers, each null or C text (kmipkit.h).
+    for path in unsafe { memory::texts(&options.crl_files) }.map_err(|f| f.at("crl_files"))? {
         tls = tls.crl_file(path);
     }
     if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {

@@ -416,15 +416,36 @@ data 2:100:1000:200 300
 case retry_without_a_wait
 row The attempts of a retry, without a wait between them
 server none
-do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay.
-then It fails after three retries, which the trace tells, in less than 30 seconds.
+do Connects to port 1 of 127.0.0.1, where nobody listens, with three attempts more, a delay of a minute and a longest wait of zero. In C and Go, where a zero is one not given, with no delay. Then with a retry that says no attempts, no delay, a backoff of 2 and a longest wait of 30 seconds, which is what one that says nothing has.
+then It fails after three retries, which the trace tells, in less than 30 seconds. The second time, after none.
 
 case attribute_reference_of_a_tag
 row The same: *Attribute Reference*
 server none
-do Makes the Attribute Reference of the attribute State from its tag, with the function or the type that is for it, and writes it in TTLV.
-then The bytes are those of the line.
+do Makes the Attribute Reference of the attribute State from its tag, and that of the attribute `tier` of the vendor `example` from its name, with the function or the type that is for it, and writes them in TTLV.
+then The bytes are those of the lines.
 data 42013b05000000040042008d00000000
+data 42013b010000002042009d07000000076578616d706c650042000a07000000047469657200000000
+
+case link_to_a_name
+row The same: *Name*, *Link*
+server none
+do Makes, with the function or the type that is for it, a link of the type Replacement Object to the object whose Name is `new-key`, in KMIP 3.0, and writes it in TTLV; and one to the identifier `new-key`, in KMIP 2.1. Reads the identifier of each. Then makes the first one in KMIP 2.1.
+then The bytes are those of the line. The first identifier is the Name `new-key`, and the second the text. The last is refused.
+data 42019c0e000000076e65772d6b657900
+
+case object_type_of_an_item
+row The same: *Name*, *Link*
+server none
+do Asks the Object Type of a Symmetric Key and of a Name, each built as an item.
+then That of the first is Symmetric Key. The second has none.
+
+case header_fields_over_others
+row An operation of a vendor
+server none
+except c,node 32
+do Puts header fields that say a Maximum Response Size of 4096 and the Time Stamp of the moment over others that say 512, that the client is able to produce an attestation, the Attestation Type TPM Quote, the Server Correlation Value `srv-1` and the Time Stamp of the second 7 of 1970.
+then Those of both are 4096, that it is able, TPM Quote, `srv-1` and the Time Stamp of the moment. Put over the first, those that say nothing are the first.
 
 case structure_with_a_zero
 row A 0 told from a value that is not there, in the length of a *Key Block*
@@ -489,8 +510,8 @@ then It is an error of the kind Connection that says that nothing was sent.
 case unread_answer_says_its_encoding
 row The encoding of an answer that cannot be read
 server none
-do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then connects to port 1 of 127.0.0.1, where nobody listens.
-then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The last one says no encoding.
+do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then tells the client, which says that it keeps 1 byte, to keep nothing, and gives it the settings that it says that it has. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The client takes its settings, which say that nothing is kept. The last one says no encoding.
 
 case refusal_says_how_it_was_sent
 row The operation, the encoding, the settings and the profile of a request that the server refused
@@ -545,8 +566,8 @@ then It is an error.
 case batch_is_sent_once
 row A batch is sent once
 server none
-do Sends a batch over a transport of the program that counts, and sends the same batch again.
-then The second time is an error, or cannot be written in the language, and nothing more was sent.
+do Sends a batch over a transport of the program that counts, sends the same batch again, and adds an empty list of extensions to its request.
+then The last two are an error, or cannot be written in the language, and nothing more was sent.
 
 case batch_setting_taken_back
 row The settings of a batch taken back
@@ -587,14 +608,14 @@ case tls_suite_that_openssl_does_not_have
 row Checking the settings of TLS without connecting
 row Lowest and highest version of TLS, ciphers, groups
 server none
-do Checks the settings of TLS with two suites of TLS 1.3, `TLS_AES_256_GCM_SHA384` and the same misspelt, `TLS_AES_256_GCM_SHA348`; and with the first alone.
+do Checks the settings of TLS, without saying a host, with two suites of TLS 1.3, `TLS_AES_256_GCM_SHA384` and the same misspelt, `TLS_AES_256_GCM_SHA348`; and with the first alone.
 then The two are a configuration error that names the misspelt one, whose value `setting` is `cipher_suites`. The first alone passes.
 
 case revocation_lists_from_text
 row Signature algorithms of TLS; the lists of revoked certificates
 server test
-do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
-then The first two connect. The last is a TLS error that says `certificate revoked`.
+do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server. Then with the first and with the last as a file of the list of more files (`crl_files`).
+then The first two connect. The last is a TLS error that says `certificate revoked`. As files of the list it is the same.
 
 case tls_details_of_one_connection
 row The version, the cipher and the group, the three of one connection
@@ -667,8 +688,8 @@ then The first two answer it. In the third the program that accepts has an error
 case listener_that_looks_for_what_was_revoked
 row The revocation lists of a listener
 server test
-do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory. Then binds one whose text of authorities has a list in it.
-then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
+do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory, and to one with each in a file of the list of more files (`crl_files`). Then binds one whose text of authorities has a list in it.
+then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory, and from the list of files, it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
 
 case listener_that_nobody_holds
 row A server that connects to a listener and says nothing
@@ -772,8 +793,8 @@ then The first close returns with the request under way; the pool says that it i
 case async_pool_closed_at_once
 row Closing a pool without waiting, or waiting
 server none
-do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting.
-then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed.
+do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting. Last, takes a client of a third one, and closes that pool without waiting.
+then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed. The client is closed as soon as its pool is: a request with it is the error of what is closed.
 
 case async_pool_opening_that_is_ended
 row Opening an asynchronous pool without holding the thread, and ending it
@@ -1164,8 +1185,8 @@ then The program is told the new key, and, except in Rust, what was left to do i
 case agility_central_that_looks_at_who_comes
 row Whom a central server lets in
 server test
-do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; and 2 as the most items of a message.
-then The store has the policy with the first server and with the empty list in memory. With the others it says that its policies cannot be had.
+do Starts a central server that gives a policy to the client `client`, and reads it with a store, once for each: a file of revocation lists with nothing in it and the names `kms.example.com` and `client`; `kms.example.com` alone; a file of lists with the certificate of the client in it; each of the two lists in memory; the authorities in the list of more files (`ca_files`), with each of the two lists in that of more files of theirs (`crl_files`); and 2 as the most items of a message.
+then The store has the policy with the first server, with the empty list in memory and with it in the list of files. With the others it says that its policies cannot be had.
 
 case agility_vendor_of_the_program
 row A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility
@@ -1225,6 +1246,7 @@ data signature_algorithms=ECDSA+SHA256 plain taken signatures 0403
 data minimum_tls_version=1.3 plain taken versions 0304
 data maximum_tls_version=1.2 plain taken versions 0303
 data crl_file=revoked.crl plain refused - -
+data crl_files=revoked.crl plain refused - -
 data crl_pem=revoked.crl plain refused - -
 data connection=per-request plain taken connections 4
 data connection=per-request,disable_tls_session_reuse=yes sessions taken session no

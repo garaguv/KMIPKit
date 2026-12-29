@@ -365,6 +365,8 @@ export interface ListenerOptions {
    * HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says why. Not given: nothing is checked.
    * From 1.6.0 on. */
   crlFile?: string | null | undefined;
+  /** More files like it, each read again as it is: the lists of all of them count. From 1.6.0 on. */
+  crlFiles?: readonly string[] | null | undefined;
   /** The same lists as those of `crlFile`, in memory: they are those of the listener while it lives.
    * With both, every list counts. From 1.6.0 on. */
   crlPem?: Uint8Array | null | undefined;
@@ -472,6 +474,7 @@ const LISTENER_FIELDS: ReadonlySet<string> = new Set([
   ...LISTENER.flags,
   ...Object.keys(LISTENER.numbers),
   'caFiles',
+  'crlFiles',
   'serverNames',
   'naming',
 ]);
@@ -482,6 +485,9 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
   scalarsToC(loose(c), given, LISTENER, keep, 'ListenerOptions');
   if (present(given.caFiles)) {
     textsToC(c.get('ca_files'), given.caFiles, 'ListenerOptions.caFiles', keep);
+  }
+  if (present(given.crlFiles)) {
+    textsToC(c.get('crl_files'), given.crlFiles, 'ListenerOptions.crlFiles', keep);
   }
   if (present(given.serverNames)) {
     textsToC(c.get('server_names'), given.serverNames, 'ListenerOptions.serverNames', keep);

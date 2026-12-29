@@ -12,6 +12,7 @@ import {
   Encoding,
   EnumerationNames,
   ExtensionNames,
+  IdKind,
   ItemType,
   JsonDateTimes,
   JsonNumbers,
@@ -22,7 +23,8 @@ import {
   TextReading,
   XmlNamespace,
 } from './constants.ts';
-import type { LinkType, Version } from './constants.ts';
+import type { LinkType, ObjectType, Version } from './constants.ts';
+import { Id } from './core.ts';
 import type { Settings } from './core.ts';
 import { attempt, constantName, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
@@ -455,12 +457,21 @@ export class Item {
 
   /** A link to the object `linkedObject` as an attribute of KMIP `version`: a *Link* of type
    * `linkType` in 2.0 and 2.1, and in 3.0, which has an attribute for each kind of link, the one
-   * of that kind (*Replacement Object Link*...). A `RangeError` for a type 3.0 does not have. */
-  static link(linkType: LinkType, linkedObject: string, version: Version): Item {
+   * of that kind (*Replacement Object Link*...). From 1.6.0 on it takes an `Id` too: in 3.0,
+   * `Id.reference(...)` or, with `Id.byName(...)`, the *Name* of the object. A `RangeError` for a type
+   * 3.0 does not have, or a kind of identifier that `version` does not have. */
+  static link(linkType: LinkType, linkedObject: string | Id, version: Version): Item {
     const type = number(linkType, 'uint32_t', 'the link type');
-    const linked = text(linkedObject, 'the linked object');
+    const linked =
+      linkedObject instanceof Id
+        ? linkedObject
+        : new Id(IdKind.TEXT, text(linkedObject, 'the linked object'));
     const of = number(version, 'uint32_t', 'the version');
-    const made = withArena((arena) => lib().kmip_item_link(type, arena.text(linked), of));
+    const made = withArena((arena) => {
+      const id = arena.struct(ffi.kmip_id).set('kind', linked.kind).set('number', linked.number);
+      if (linked.text !== null) id.set('text', arena.text(linked.text));
+      return lib().kmip_item_link_to(type, id.address, of);
+    });
     if (made === null) {
       throw new RangeError(
         `no attribute is a link of type 0x${type.toString(16)} in KMIP ${of >> 8}.${of & 0xff}`,
@@ -602,6 +613,25 @@ export class Item {
     if (linkType === 0) return null;
     const linkedObject = takeText(lib().kmip_item_copy_linked_object(this.handle));
     return linkedObject === null ? null : { linkType, linkedObject };
+  }
+
+  /** The identifier of the object that this attribute, a link, points to: a string, or an `Id` for a
+   * kind that is not a text, which tells the *Name* of the object (KMIP 3.0) from its identifier.
+   * Null for what is not a link to `asLink`. From 1.6.0 on. */
+  linkedId(): string | Id | null {
+    return withArena((arena) => {
+      const id = arena.struct(ffi.kmip_id);
+      if (!lib().kmip_item_copy_linked_id(this.handle, id.address)) return null;
+      const linked = takeText(id.get('text'));
+      const kind = id.get('kind');
+      return kind === IdKind.TEXT ? linked : new Id(kind, linked, id.get('number'));
+    });
+  }
+
+  /** The *Object Type* of this item as a managed object (a *Symmetric Key*, a *Certificate*...), read
+   * from its tag; null if it is not one. From 1.6.0 on. */
+  objectType(): ObjectType | null {
+    return lib().kmip_item_object_type(this.handle) || null;
   }
 
   /** The value of an Integer, or null if it is not one. */

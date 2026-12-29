@@ -278,7 +278,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 520,
+  size: 536,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -344,6 +344,7 @@ export const kmip_options = {
     max_message_items: [504, 'z'],
     disable_tls_session_reuse: [512, 'b'],
     require_subject_alt_name: [513, 'b'],
+    crl_files: [520, kmip_text_list],
   },
 } as const;
 
@@ -3083,7 +3084,7 @@ export const kmip_handler = {
 } as const;
 
 export const kmip_listener_options = {
-  size: 312,
+  size: 328,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3118,6 +3119,7 @@ export const kmip_listener_options = {
     max_handshakes: [288, 'z'],
     max_handshakes_per_address: [296, 'z'],
     max_message_items: [304, 'z'],
+    crl_files: [312, kmip_text_list],
   },
 } as const;
 
@@ -3357,8 +3359,10 @@ export interface Functions {
   kmip_item_attribute_reference(attributeTag: number): Pointer | null;
   kmip_link_tag(linkType: number, version: number): number;
   kmip_item_link(linkType: number, linkedObject: Memory, version: number): Pointer | null;
+  kmip_item_link_to(linkType: number, linkedObject: Memory, version: number): Pointer | null;
   kmip_item_link_type(attribute: Memory): number;
   kmip_item_copy_linked_object(attribute: Memory): Pointer | null;
+  kmip_item_copy_linked_id(attribute: Memory, id: Memory): boolean;
   kmip_item_object_type(object: Memory): number;
   kmip_item_cryptographic_domain_parameters(recommendedCurve: number, qlength: number): Pointer | null;
   kmip_item_cryptographic_parameters(parameters: Memory): Pointer | null;

@@ -126,6 +126,98 @@ public final class HeaderFields {
         return this;
     }
 
+    /**
+     * What {@link #maximumResponseSize(int)} said. From 1.6.0 on, as what follows.
+     *
+     * @return the bytes, or null if nothing was said
+     */
+    public Integer maximumResponseSize() {
+        return maximumResponseSize == 0 ? null : maximumResponseSize;
+    }
+
+    /**
+     * What {@link #attestationCapable(boolean)} said.
+     *
+     * @return whether it is, or null if nothing was said
+     */
+    public Boolean attestationCapable() {
+        return attestationCapable;
+    }
+
+    /**
+     * What {@link #attestationType} added.
+     *
+     * @return the types, none if nothing was said
+     */
+    public List<Integer> attestationTypes() {
+        return List.copyOf(attestationTypes);
+    }
+
+    /**
+     * What {@link #serverCorrelationValue(String)} said.
+     *
+     * @return the text, or null if nothing was said
+     */
+    public String serverCorrelationValue() {
+        return serverCorrelationValue;
+    }
+
+    /**
+     * What {@link #timeStamp(TimeStamp)} said.
+     *
+     * @return whether, and which, or null if nothing was said
+     */
+    public TimeStamp timeStamp() {
+        return timeStamp;
+    }
+
+    /**
+     * The time of {@link TimeStamp#AT}, that of {@link #timeStampAt(Instant)}.
+     *
+     * @return the time, or null with another {@link #timeStamp()}
+     */
+    public Instant timeStampAt() {
+        return timeStamp == TimeStamp.AT ? Instant.ofEpochSecond(timeStampAt) : null;
+    }
+
+    /**
+     * These fields, and those of {@code fallback} for what these do not say, as the
+     * fields of a call over those of its connection.
+     *
+     * @param fallback what applies where these say nothing
+     * @return new fields
+     */
+    public HeaderFields or(HeaderFields fallback) {
+        Objects.requireNonNull(fallback, "fallback");
+        HeaderFields both = new HeaderFields();
+        both.maximumResponseSize = maximumResponseSize != 0 ? maximumResponseSize : fallback.maximumResponseSize;
+        both.attestationCapable = attestationCapable != null ? attestationCapable : fallback.attestationCapable;
+        both.attestationTypes.addAll(attestationTypes.isEmpty() ? fallback.attestationTypes : attestationTypes);
+        both.serverCorrelationValue =
+            serverCorrelationValue != null ? serverCorrelationValue : fallback.serverCorrelationValue;
+        HeaderFields time = timeStamp != null ? this : fallback;
+        both.timeStamp = time.timeStamp;
+        both.timeStampAt = time.timeStampAt;
+        return both;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof HeaderFields that
+            && maximumResponseSize == that.maximumResponseSize
+            && Objects.equals(attestationCapable, that.attestationCapable)
+            && attestationTypes.equals(that.attestationTypes)
+            && Objects.equals(serverCorrelationValue, that.serverCorrelationValue)
+            && timeStamp == that.timeStamp
+            && Objects.equals(timeStampAt(), that.timeStampAt());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(maximumResponseSize, attestationCapable, attestationTypes, serverCorrelationValue,
+            timeStamp, timeStampAt());
+    }
+
     MemorySegment write(Marshal marshal) {
         MemorySegment structure = marshal.sized(Structs.KMIP_HEADER_FIELDS);
         structure.set(JAVA_INT, MAXIMUM_RESPONSE_SIZE, maximumResponseSize);

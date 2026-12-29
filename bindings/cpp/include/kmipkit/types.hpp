@@ -204,6 +204,23 @@ struct HeaderFields {
     std::optional<TimeStamp> time_stamp{};
     /// The time of `TimeStamp::At`.
     std::chrono::sys_seconds time_stamp_at{};
+
+    /// These fields, and those of `fallback` for what these do not say, as the fields of a call over
+    /// those of its connection. From 1.6.0 on.
+    [[nodiscard]] HeaderFields or_else(const HeaderFields& fallback) const {
+        HeaderFields out = *this;
+        if (!out.maximum_response_size) out.maximum_response_size = fallback.maximum_response_size;
+        if (!out.attestation_capable) out.attestation_capable = fallback.attestation_capable;
+        if (out.attestation_types.empty()) out.attestation_types = fallback.attestation_types;
+        if (!out.server_correlation_value) out.server_correlation_value = fallback.server_correlation_value;
+        if (!out.time_stamp) {
+            out.time_stamp = fallback.time_stamp;
+            out.time_stamp_at = fallback.time_stamp_at;
+        }
+        return out;
+    }
+
+    bool operator==(const HeaderFields&) const = default;
 };
 
 /// Per-call options overriding connection defaults for a single request or batch.

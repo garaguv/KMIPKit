@@ -292,7 +292,7 @@ From 1.6.0 on.
 
 `Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
 Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its
-configuration:
+configuration. The host may be left out, from 1.6.0 on:
 
 ```python
 from kmipkit import ConfigurationError

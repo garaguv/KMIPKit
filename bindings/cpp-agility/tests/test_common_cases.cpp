@@ -123,6 +123,8 @@ void common_agility_central_that_looks_at_who_comes() {
         {[&](auto& o) { o.crl_file = with_client; }, false},
         {[&](auto& o) { o.crl_pem = bytes(none); }, true},
         {[&](auto& o) { o.crl_pem = bytes(with_client); }, false},
+        {[&](auto& o) { o.ca_file.clear(), o.ca_files = {file("ca.pem")}, o.crl_files = {none}; }, true},
+        {[&](auto& o) { o.ca_file.clear(), o.ca_files = {file("ca.pem")}, o.crl_files = {with_client}; }, false},
         {[&](auto& o) { o.max_message_items = 2; }, false},
     };
     for (const auto& [say, let_in] : cases) {

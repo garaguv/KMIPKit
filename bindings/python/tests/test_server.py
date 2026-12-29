@@ -413,6 +413,9 @@ def test_common_revocation_lists_from_text(servers: Servers) -> None:
     Client(options(servers, crl_pem=nothing, crl_file=lists / "ca.crl")).close()
     with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
         Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
+    Client(options(servers, crl_files=[lists / "ca.crl"])).close()
+    with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
+        Client(options(servers, crl_files=[lists / "revoked.crl"]))
 
 
 def test_common_tls_session_reused(servers: Servers) -> None:
@@ -943,8 +946,10 @@ def test_common_listener_that_looks_for_what_was_revoked(
             assert answer == (GOOD if good else "closed")
             assert good or (refused is not None and "certificate revoked" in refused)
     for content, good in ((none, True), (revoked, False)):
-        with Listener(listening(servers, https=True, crl_pem=content)) as listener:
-            assert (posted(servers, listener)[0] == GOOD) == good
+        lists.write_bytes(content)
+        for given in ({"crl_pem": content}, {"crl_files": [lists]}):
+            with Listener(listening(servers, https=True, **given)) as listener:
+                assert (posted(servers, listener)[0] == GOOD) == good
     both = pathlib.Path(servers.ca).read_bytes() + none
     with pytest.raises(kmipkit.ConfigurationError) as wrong:
         Listener(listening(servers, ca_file=None, ca_pem=both))

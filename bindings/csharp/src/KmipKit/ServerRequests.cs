@@ -190,6 +190,11 @@ public sealed class ListenerOptions
     public string? CrlFile { get; set; }
 
     /// <summary>
+    /// More files like <see cref="CrlFile"/>, each read again as it is: the lists of all of them count. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string> CrlFiles { get; private set; } = [];
+
+    /// <summary>
     /// The same lists as those of <see cref="CrlFile"/>, in memory: they are those of the listener while it lives. With
     /// both, every list counts. From 1.6.0 on.
     /// </summary>
@@ -327,6 +332,9 @@ public sealed class ListenerOptions
     /// <summary>Sets <see cref="CrlFile"/>.</summary>
     public ListenerOptions WithCrlFile(string? path) { CrlFile = path; return this; }
 
+    /// <summary>Sets <see cref="CrlFiles"/>.</summary>
+    public ListenerOptions WithCrlFiles(params string[] paths) { CrlFiles = [.. paths ?? []]; return this; }
+
     /// <summary>Sets <see cref="CrlPem"/>.</summary>
     public ListenerOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
 
@@ -393,6 +401,7 @@ public sealed class ListenerOptions
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->ServerNames = arena.WriteTexts(ServerNames, "ListenerOptions.ServerNames");
         o->CrlFile = arena.WriteText(CrlFile, "ListenerOptions.CrlFile");
+        o->CrlFiles = arena.WriteTexts(CrlFiles, "ListenerOptions.CrlFiles");
         o->CrlPem = arena.WriteBytes(_crlPem);
         o->MaxHandshakes = MaxHandshakes;
         o->MaxHandshakesPerAddress = MaxHandshakesPerAddress;
@@ -430,6 +439,7 @@ public sealed class ListenerOptions
         "HandOverUnreadable", HandOverUnreadable ? true : null,
         "ServerNames", ServerNames.Count == 0 ? null : ServerNames,
         "CrlFile", CrlFile,
+        "CrlFiles", CrlFiles.Count == 0 ? null : CrlFiles,
         "CrlPem", _crlPem,
         "MaxHandshakes", MaxHandshakes == 0 ? null : MaxHandshakes,
         "MaxHandshakesPerAddress", MaxHandshakesPerAddress == 0 ? null : MaxHandshakesPerAddress,

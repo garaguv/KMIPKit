@@ -297,7 +297,11 @@ class Share {
 public:
     explicit Share(std::shared_ptr<State> state)
         : state_(std::move(state)), nested_(Inside::of(state_.get())), inside_(state_.get()) {
-        if (state_ && !state_->closing) {
+        bool closed = !state_ || state_->closing;
+        if constexpr (requires { state_->from; }) {
+            closed = closed || (state_->from && state_->from->closing);
+        }
+        if (!closed) {
             // A callback of a call this thread makes already shares it.
             if (!nested_) {
                 lock_ = std::shared_lock(state_->mutex);

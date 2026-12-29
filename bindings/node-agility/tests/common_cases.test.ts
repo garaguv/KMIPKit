@@ -451,6 +451,8 @@ test('common_agility_central_that_looks_at_who_comes', async () => {
     [{ crlFile: withClient }, false],
     [{ crlPem: readFileSync(none) }, true],
     [{ crlPem: readFileSync(withClient) }, false],
+    [{ caFile: null, caFiles: [server.file('ca.pem')], crlFiles: [none] }, true],
+    [{ caFile: null, caFiles: [server.file('ca.pem')], crlFiles: [withClient] }, false],
     [{ maxMessageItems: 2 }, false],
   ];
   for (const [settings, letIn] of cases) {

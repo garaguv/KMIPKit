@@ -89,6 +89,7 @@ void set(ClientOptions& options, const std::string& name, const std::string& val
         {"minimum_tls_version", [&] { options.minimum_tls_version = TlsVersion::Tls1_3; }},
         {"maximum_tls_version", [&] { options.maximum_tls_version = TlsVersion::Tls1_2; }},
         {"crl_file", [&] { options.crl_file = path; }},
+        {"crl_files", [&] { options.crl_files = {*path}; }},
         {"crl_pem", [&] { options.crl_pem = bytes(*path); }},
         {"disable_tls_session_reuse", [&] { options.disable_tls_session_reuse = true; }},
         {"connection", [&] { options.connection = ConnectionMode::PerRequest; }},

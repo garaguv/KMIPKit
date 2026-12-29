@@ -316,7 +316,9 @@ final class Native {
         JAVA_LONG.withName("accept_timeout_ms"), JAVA_LONG.withName("max_message_size"),
         JAVA_LONG.withName("max_depth"), JAVA_LONG.withName("max_connections_per_client"),
         ADDRESS.withName("crl_file"), BYTES.withName("crl_pem"), ADDRESS.withName("server_names"),
-        JAVA_LONG.withName("server_names_count"), JAVA_LONG.withName("max_message_items"));
+        JAVA_LONG.withName("server_names_count"), JAVA_LONG.withName("max_message_items"),
+        ADDRESS.withName("ca_files"), JAVA_LONG.withName("ca_files_count"),
+        ADDRESS.withName("crl_files"), JAVA_LONG.withName("crl_files_count"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {

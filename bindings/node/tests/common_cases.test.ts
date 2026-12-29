@@ -524,12 +524,27 @@ test('common_helpers_take_a_reference', async () => {
 });
 
 test('common_attribute_reference_of_a_tag', () => {
-  const bytes = unhex(rows('attribute_reference_of_a_tag')[0]![0]!);
-  assert.deepEqual(Item.attributeReference(Tag.STATE).encode(), bytes);
-  const tier = Item.attributeReference(['example', 'tier']);
-  assert.equal(tier.child(Tag.ATTRIBUTE_NAME)?.value, 'tier');
+  const [standard, vendors] = rows('attribute_reference_of_a_tag').map(([bytes]) => unhex(bytes!));
+  assert.deepEqual(Item.attributeReference(Tag.STATE).encode(), standard);
+  assert.deepEqual(Item.attributeReference(['example', 'tier']).encode(), vendors);
   assert.throws(() => Item.attributeReference(0x12), RangeError);
   assert.throws(() => Item.attributeReference(null as never), TypeError);
+});
+
+test('common_link_to_a_name', () => {
+  const type = k.LinkType.REPLACEMENT_OBJECT_LINK;
+  const named = Item.link(type, k.Id.byName('new-key'), Version.V3_0);
+  assert.deepEqual(named.encode(), unhex(rows('link_to_a_name')[0]![0]!));
+  assert.deepEqual(named.linkedId(), k.Id.byName('new-key'));
+  assert.deepEqual(named.asLink(), { linkType: type, linkedObject: 'new-key' });
+  assert.equal(Item.link(type, 'new-key', Version.V2_1).linkedId(), 'new-key');
+  assert.equal(Item.text(Tag.NAME, 'new-key').linkedId(), null);
+  assert.throws(() => Item.link(type, k.Id.byName('new-key'), Version.V2_1), RangeError);
+});
+
+test('common_object_type_of_an_item', () => {
+  assert.equal(Item.structure(Tag.SYMMETRIC_KEY).objectType(), k.ObjectType.SYMMETRIC_KEY);
+  assert.equal(Item.text(Tag.NAME, 'a-key').objectType(), null);
 });
 
 test('common_structure_with_a_zero', () => {
@@ -679,18 +694,21 @@ test('common_retry_without_a_wait', async () => {
   await assert.rejects(Client.connect(options), k.ConnectionFailure);
   assert.equal(retries, 3);
   assert.ok(Date.now() - started < 30_000);
+  const never = { attempts: 0, delayMs: 0, backoff: 2, maxDelayMs: 30_000, also: [] };
+  await assert.rejects(Client.connect({ ...options, connectRetry: never }), k.ConnectionFailure);
+  assert.equal(retries, 3);
 });
 
 test('common_tls_suite_that_openssl_does_not_have', async () => {
   const good = 'TLS_AES_256_GCM_SHA384';
   await assert.rejects(
-    k.checkTls({ host: 'h', cipherSuites: `${good}:TLS_AES_256_GCM_SHA348` }),
+    k.checkTls({ cipherSuites: `${good}:TLS_AES_256_GCM_SHA348` }),
     (error) =>
       error instanceof k.ConfigurationError &&
       error.values?.setting === 'cipher_suites' &&
       error.message.includes('TLS_AES_256_GCM_SHA348'),
   );
-  await k.checkTls({ host: 'h', cipherSuites: good });
+  await k.checkTls({ cipherSuites: good });
 });
 
 test('common_nobody_listens', async () => {
@@ -713,6 +731,12 @@ test('common_unread_answer_says_its_encoding', async () => {
       assert.equal(error.unreadAnswer === null, keepUnreadAnswer === undefined);
       return true;
     });
+  }
+  for (const keepUnreadAnswer of [1, 0]) {
+    await client.setSettings({ keepUnreadAnswer });
+    const settings = await client.settings();
+    assert.equal(settings.keepUnreadAnswer, keepUnreadAnswer);
+    await client.setSettings(settings);
   }
   await client.close();
   await assert.rejects(Client.connect({ host: '127.0.0.1', port: 1 }), { unreadEncoding: null });
@@ -825,9 +849,11 @@ test('common_batch_with_the_receipt_of_another', async () => {
 test('common_batch_is_sent_once', async () => {
   const { client, sent } = await inMemory();
   const batch = client.batch();
-  batch.discoverVersions();
+  const receipt = batch.discoverVersions();
   await client.sendBatch(batch);
   await assert.rejects(client.sendBatch(batch), k.InvalidRequest);
+  assert.throws(() => batch.extensions(receipt, []), k.InvalidRequest);
+  assert.throws(() => batch.messageExtensions(receipt, []), k.InvalidRequest);
   assert.equal(sent.length, 1);
   await client.close();
 });
@@ -944,6 +970,12 @@ test('common_async_pool_closed_at_once', async () => {
     await closing;
     await pool.close();
   }
+  const pool = await k.AsyncPool.over(told().transport, Version.V2_1);
+  const client = await pool.acquire();
+  pool.closeNow();
+  assert.ok(client.closed);
+  await assert.rejects(client.discoverVersions(), k.StateError);
+  await pool.close();
 });
 
 test('common_async_pool_opening_that_is_ended', async () => {

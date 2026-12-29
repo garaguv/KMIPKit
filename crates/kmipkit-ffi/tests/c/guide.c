@@ -1166,6 +1166,14 @@ static void common_revocation_lists_from_text(kmip_options options)
     options.crl_pem = contents(getenv("KMIP_TEST_REVOKED_CRL"), list, sizeof(list));
     CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
     CHECK(strstr(said, "certificate revoked") != NULL);
+    options.crl_pem = (kmip_bytes){NULL, 0};
+    const char *files[] = {getenv("KMIP_TEST_CRL")};
+    options.crl_files.items = files;
+    options.crl_files.count = 1;
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_OK);
+    files[0] = getenv("KMIP_TEST_REVOKED_CRL");
+    CHECK(connects(&options, said, sizeof(said)) == KMIP_STATUS_TLS);
+    CHECK(strstr(said, "certificate revoked") != NULL);
 }
 
 /* A certificate with its name in the Common Name alone. */

@@ -229,7 +229,6 @@ export class Batch extends Operations<'batch'> {
   extensions(receipt: Receipt<Response | Item>, fields: readonly Item[]): void {
     ofThisBatch(receipt, this);
     const given = vendorPayload(fields, 'extensions');
-    if (given.length === 0) return;
     keepingNow((keep) => {
       const items = keep.array(
         'p',
@@ -255,7 +254,6 @@ export class Batch extends Operations<'batch'> {
   ): void {
     ofThisBatch(receipt, this);
     const given = messageExtensionItems(extensions, 'messageExtensions');
-    if (given.length === 0) return;
     keepingNow((keep) => {
       const items = keep.array(
         'p',

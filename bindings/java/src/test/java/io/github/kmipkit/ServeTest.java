@@ -590,6 +590,12 @@ class ServeTest {
         try (Listener listener = Listener.bind(listening(test).https(null).crlPem(revoked))) {
             assertEquals("posts closed", posted(test, listener, "once", refused));
         }
+        for (String file : new String[] {"ca.crl", "revoked.crl"}) {
+            try (Listener listener = Listener.bind(listening(test).https(null).crlFiles(test.file(file)))) {
+                assertEquals(file.equals("ca.crl") ? POSTED : "posts closed",
+                    posted(test, listener, "once", refused));
+            }
+        }
         ByteArrayOutputStream both = new ByteArrayOutputStream();
         both.write(Files.readAllBytes(test.file("ca.pem")));
         both.write(none);

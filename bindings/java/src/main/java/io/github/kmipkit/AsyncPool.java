@@ -74,8 +74,10 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * send again (and must then fail, not wait for the lock).
      */
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    /** Set, under the write lock, when the pool starts closing. */
-    private boolean closing;
+    /** Set, under the write lock, when the pool starts closing. The clients taken from it read it with no lock. */
+    private volatile boolean closing;
+    /** The pool a client was taken from; else null. */
+    private final AsyncPool from;
 
     /** The functions it has: the cleaner of the pool must not, for they may refer to it. */
     private final Functions functions;
@@ -160,6 +162,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = pointer;
         this.requests = pointer;
         this.version = KmipVersion.of(Native.kmip_async_pool_version(pointer));
+        this.from = null;
     }
 
     /** The one connection a client taken from {@code pool} is. */
@@ -170,6 +173,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         this.pointer = Native.kmip_async_client_pool(client);
         this.requests = pool.pointer;
         this.version = pool.version;
+        this.from = pool;
     }
 
     /** The future of a request: cancelling it cancels the request. */
@@ -405,7 +409,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
         Registered hook = functions.hook;
         lock.readLock().lock();
         try {
-            if (closing) {
+            if (isClosed()) {
                 throw new IllegalStateException("the asynchronous pool is closed");
             }
             return body.apply(pointer);
@@ -1133,12 +1137,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
      * @return whether it is closed
      */
     public boolean isClosed() {
-        lock.readLock().lock();
-        try {
-            return closing;
-        } finally {
-            lock.readLock().unlock();
-        }
+        return closing || from != null && from.closing;
     }
 
     /**
@@ -1215,7 +1214,7 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     public String toString() {
         lock.readLock().lock();
         try {
-            if (closing || handle.isClosed()) {
+            if (isClosed() || handle.isClosed()) {
                 return name() + "[closed]";
             }
         } finally {

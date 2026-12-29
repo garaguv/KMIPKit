@@ -225,6 +225,12 @@ for attribute in read.attributes or []:
         print("replaced by", link[1])
 ```
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too
+(`Id.name("new-key")`), and `item.linked_id()` tells one from the other. From 1.6.0 on.
+
+`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...),
+from its tag. From 1.6.0 on.
+
 ## Locate
 
 *Locate* finds the objects that have the attributes given:

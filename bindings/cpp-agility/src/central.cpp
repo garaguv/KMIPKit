@@ -1,6 +1,7 @@
 #include "kmipkit/agility/central.hpp"
 
 #include <algorithm>
+#include <list>
 #include <utility>
 
 #include "detail/access.hpp"
@@ -101,14 +102,18 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     const auto suites = c_text(options.cipher_suites);
     const auto keys = detail::c_keys(options.signed_by);
     const auto lists = c_text(options.crl_file);
-    std::vector<std::string> names;
-    std::vector<const char*> server_names;
-    for (const std::string& name : options.server_names) {
-        names.push_back(c_text(name));
-    }
-    for (const std::string& name : names) {
-        server_names.push_back(name.c_str());
-    }
+    // The texts of the lists, which stay where they are while `given` points to them.
+    std::list<std::string> kept;
+    const auto c_texts = [&](const std::vector<std::string>& texts) {
+        std::vector<const char*> pointers;
+        for (const std::string& each : texts) {
+            pointers.push_back(kept.emplace_back(c_text(each)).c_str());
+        }
+        return pointers;
+    };
+    const auto server_names = c_texts(options.server_names);
+    const auto authorities = c_texts(options.ca_files);
+    const auto more_lists = c_texts(options.crl_files);
     kmip_agility_central_options given = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
     given.folder = folder.c_str();
     given.certificate_file = certificate.empty() ? nullptr : certificate.c_str();
@@ -144,6 +149,10 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.server_names = server_names.data();
     given.server_names_count = server_names.size();
     given.max_message_items = options.max_message_items;
+    given.ca_files = authorities.data();
+    given.ca_files_count = authorities.size();
+    given.crl_files = more_lists.data();
+    given.crl_files_count = more_lists.size();
     given.cipher_list = detail::c_str(ciphers);
     given.cipher_suites = detail::c_str(suites);
     if (options.minimum_tls_version) {

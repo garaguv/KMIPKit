@@ -64,7 +64,8 @@ export function settingsFromC(c: Struct<typeof ffi.kmip_settings>): Settings {
   const found: Record<string, number> = {};
   for (const name of SETTINGS) {
     const value = Number(from.get(name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`)));
-    if (value !== 0) found[name] = value;
+    // Of what is kept of an answer, -1 is that nothing is: here a 0.
+    if (value !== 0) found[name] = Math.max(value, 0);
   }
   return found;
 }

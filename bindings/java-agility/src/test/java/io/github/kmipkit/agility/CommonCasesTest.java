@@ -439,6 +439,9 @@ class CommonCasesTest {
         cases.put(central(folder, 1).crlFile(withClient), false);
         cases.put(central(folder, 1).crlPem(Files.readAllBytes(none)), true);
         cases.put(central(folder, 1).crlPem(Files.readAllBytes(withClient)), false);
+        Path authorities = server.file("ca.pem");
+        cases.put(central(folder, 1).caFile(null).caFiles(authorities).crlFiles(none), true);
+        cases.put(central(folder, 1).caFile(null).caFiles(authorities).crlFiles(withClient), false);
         cases.put(central(folder, 1).maxMessageItems(2), false);
         for (Map.Entry<CentralServer.Builder, Boolean> each : cases.entrySet()) {
             try (CentralServer central = each.getKey().start();
