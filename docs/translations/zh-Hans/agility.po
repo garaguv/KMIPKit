@@ -4487,567 +4487,567 @@ msgstr "新密钥没有该名称"
 
 #: docs/agility.md
 msgid "Another program rotated the key first, or the server does not move names. Ask for the key by name, and use that one; nothing uses the new key."
-msgstr ""
+msgstr "另一个程序先轮换了该密钥，或服务器不移动名称。请按名称请求密钥，并使用得到的那个；没有任何内容使用新密钥。"
 
 #: docs/agility.md
 msgid "A new key is not *Active*"
-msgstr ""
+msgstr "新密钥不是 *Active*"
 
 #: docs/agility.md
 msgid "Activate it, by the identifier in the answer."
-msgstr ""
+msgstr "请用结果中的标识符激活它。"
 
 #: docs/agility.md
 msgid "The dates"
-msgstr ""
+msgstr "日期"
 
 #: docs/agility.md
 msgid "The new key cannot protect data, or stops before its next rotation. Make a new key."
-msgstr ""
+msgstr "新密钥无法保护数据，或在下一次轮换之前就会停止。请创建一个新密钥。"
 
 #: docs/agility.md
 msgid "A new key is not as the recipe says"
-msgstr ""
+msgstr "新密钥与配方所说的不符"
 
 #: docs/agility.md
 msgid "The server made another key than the one it replaces, or answered with that one. The library neither activated nor marked it. Do not use it, and look at the server: the name may lead to it."
-msgstr ""
+msgstr "服务器所创建的密钥与被替换的密钥不同，或在响应中给出的就是被替换的密钥。库既没有激活它，也没有标记它。请不要使用它，并查看服务器：该名称可能指向它。"
 
 #: docs/agility.md
 msgid "A replaced key is not *Active*, with an *Offset*"
-msgstr ""
+msgstr "使用 *Offset* 时，被替换的密钥不是 *Active*"
 
 #: docs/agility.md
 msgid "Nothing protects data until the offset passes."
-msgstr ""
+msgstr "在 *Offset* 过去之前，没有任何密钥能保护数据。"
 
 #: docs/agility.md
 msgid "The mark was not written"
-msgstr ""
+msgstr "没有写入标记"
 
 #: docs/agility.md
 msgid "The key is in use; the inventory says it was made under other policies."
-msgstr ""
+msgstr "密钥已在使用；清单会说它是在其他策略下创建的。"
 
 #: docs/agility.md
 msgid "Something could not be read"
-msgstr ""
+msgstr "某项内容无法读取"
 
 #: docs/agility.md
 msgid "It may be right or not. Look at the key."
-msgstr ""
+msgstr "它可能正确，也可能不正确。请查看该密钥。"
 
 #: docs/agility.md
 msgid "Two cases stay open. If *Re-key* itself fails, and not because the server or the request hook refused it, nobody knows whether it was done: the connection was lost, the time ran out, or the answer says it is pending or cannot be read. Before trying again, ask for the key by name and compare the identifier. And if the program stops between *Re-key* and *Activate*, on a server that leaves the new key *Pre-Active*, no *Active* key has the name: the error of asking by name has the identifier of the new key, and the program activates it. The library does not do it by itself there, since a key that waits for its *Offset* looks the same."
-msgstr ""
+msgstr "有两种情况无法确定。如果 *Re-key* 自身失败，并且不是因为服务器或请求钩子拒绝了它，就没有人知道是否已经完成：连接丢失、超时，或响应说它待处理或无法读取。再次尝试之前，请按名称请求密钥并比较标识符。另外，在使新密钥处于 *Pre-Active* 状态的服务器上，如果程序在 *Re-key* 和 *Activate* 之间停止，则没有 *Active* 密钥具有该名称：按名称请求时的错误中有新密钥的标识符，由程序激活它。库在这里不会自行激活，因为正在等待 *Offset* 的密钥看起来也是一样的。"
 
 #: docs/agility.md
 msgid "**An overlap.** With an *Offset*, in seconds, the new key becomes *Active* only when it passes. The name moves at once all the same, so until then no *Active* key has the name, and asking by name is an error: go on with the identifier of the old key. Cosmian KMS 5.30.0 deactivates the old key at once even so, which leaves **no key that encrypts** until the offset passes. Do not use an offset there. The answer says it as a problem."
-msgstr ""
+msgstr "**重叠。** 使用以秒为单位的 *Offset* 时，新密钥在它过去之后才成为 *Active*。但名称仍会立即移动，因此在此之前没有 *Active* 密钥具有该名称，按名称请求会产生错误：请继续使用旧密钥的标识符。即使如此，Cosmian KMS 5.30.0 仍会立即停用旧密钥，这样在 *Offset* 过去之前就**没有能加密的密钥**。在那里请不要使用它。结果会把这一点作为问题说明。"
 
 #: docs/agility.md
 msgid "**When it is due.** A recipe may say [`rotate_every`](1) (`90 days`), and the program asks to rotate the key if it is due. The age counts from the later of the key's *Initial Date* and *Activation Date*, which the server says, to the clock of the program's machine: a wrong clock rotates early or late. A recipe without `rotate_every` means never due. If the server does not say the dates, or one is more than five minutes in the future, that is an error and nothing is rotated."
-msgstr ""
+msgstr "**何时到期。** 配方可以写有 [`rotate_every`](1)（`90 days`），由程序要求在密钥到期时轮换它。存在时间从服务器所说的密钥的 *Initial Date* 和 *Activation Date* 中较晚的一个开始，算到程序所在机器的时钟：时钟错误会使轮换过早或过晚。没有 `rotate_every` 的配方表示永不到期。如果服务器没有说明这些日期，或其中之一在五分钟之后的未来，则为错误，不进行任何轮换。"
 
 #: docs/agility.md
 msgid "**Rotate from one place.** KMIP has no \"re-key only if nobody did\": two programs that rotate the same key at the same time may both do it. No key is lost, but one of the two new keys has no name, and its program is told so as a problem. The library starts no thread for it: call it from one program, or one scheduled task."
-msgstr ""
+msgstr "**请只从一处进行轮换。** KMIP 没有“只在没有人做过时才执行 re-key”的功能：同时轮换同一个密钥的两个程序可能都会执行。不会丢失任何密钥，但两个新密钥中有一个没有名称，其程序会以问题的形式得知这一点。库不会为此启动线程：请从一个程序或一个计划任务中调用它。"
 
 #: docs/agility.md
 msgid "The inventory"
-msgstr ""
+msgstr "清单"
 
 #: docs/agility.md
 msgid "The inventory lists the keys the client can see: symmetric keys, private and public keys, and secret data. It only reads. Of each key it says:"
-msgstr ""
+msgstr "清单列出客户端可以看到的密钥：对称密钥、私钥和公钥，以及秘密数据。它只进行读取。它对每个密钥说明："
 
 #: docs/agility.md
 msgid "Which policies it was made under, from its mark"
-msgstr ""
+msgstr "根据它的标记，它是在哪些策略下创建的"
 
 #: docs/agility.md
 msgid "Those in force; others (another version, usually older, or another set of policies); none, if it has no mark; unknown, if the mark cannot be read."
-msgstr ""
+msgstr "生效的策略；其他策略（另一个版本，通常较旧，或另一组策略）；没有，如果它没有标记；未知，如果标记无法读取。"
 
 #: docs/agility.md
 msgid "Whether the rules would allow it to be made today"
-msgstr ""
+msgstr "规则在今天是否会允许创建它"
 
 #: docs/agility.md
 msgid "Allowed; refused, by which rule and why; unknown, and what was missing, or that no policy is in force."
-msgstr ""
+msgstr "允许；拒绝，由哪条规则以及原因；未知，以及缺少什么，或没有任何策略生效。"
 
 #: docs/agility.md
 msgid "Whether it resists a quantum computer (from 1.2.0 on, 1.1.0 of Rust, C and Go)"
-msgstr ""
+msgstr "它是否能抵抗量子计算机（自 1.2.0 起，Rust、C 和 Go 自 1.1.0 起）"
 
 #: docs/agility.md
 msgid "Yes, no, or unknown, from its algorithm and length only. A key of a symmetric cipher (AES, ChaCha20, Camellia, ARIA...) of 128 bits or more does; DES and Triple DES keys do not. RSA, DSA, Diffie-Hellman and elliptic curve keys never do. ML-KEM, ML-DSA, SLH-DSA and XMSS keys do, and so do the hybrids of ML-KEM with a curve. This is how NIST reads it: AES-128 defines its security category 1. The NSA's CNSA 2.0 asks for 256 bits: whoever follows it says so in a policy ([a rule](1) of *Cryptographic Length* with `allow: {at_least: 256}`), and `today` then tells the shorter keys. Any other algorithm, or one the server did not say, is unknown: it is never guessed."
-msgstr ""
+msgstr "是、否或未知，只根据其算法和长度。128 位或更长的对称密码（AES、ChaCha20、Camellia、ARIA……）密钥能够抵抗；DES 和 Triple DES 密钥不能。RSA、DSA、Diffie-Hellman 和椭圆曲线密钥都不能。ML-KEM、ML-DSA、SLH-DSA 和 XMSS 密钥能够抵抗，ML-KEM 与曲线的混合密钥也是如此。这是 NIST 的理解：AES-128 定义了它的安全类别 1。NSA 的 CNSA 2.0 要求 256 位：遵循它的人在策略中写明这一点（针对 *Cryptographic Length* 的[规则](1)，使用 `allow: {at_least: 256}`），这时 `today` 会指出较短的密钥。其他任何算法，或服务器没有说明的算法，都是未知：绝不会猜测。"
 
 #: docs/agility.md
 msgid "Whether it is due to rotate"
-msgstr ""
+msgstr "是否已到轮换时间"
 
 #: docs/agility.md
 msgid "Yes; no; or not known. Only an *Active* key with a name is due, and a public key never is: it rotates with its private key. A key a rotation would refuse is not due, however old: one that is not what its recipe says now needs a new key, not a rotation. Of a pair only the private key is looked at here; the rotation looks at both."
-msgstr ""
+msgstr "是；否；或未知。只有具有名称的 *Active* 密钥才会到期，公钥则从不到期：它随其私钥一起轮换。轮换会拒绝的密钥，无论存在多久都不算到期：与其配方目前所说不符的密钥需要的是新密钥，而不是轮换。对于密钥对，这里只查看私钥；轮换则查看两者。"
 
 #: docs/agility.md
 msgid "The rules are the same engine that judges a request: the key is put as the *Create*, or the *Create Key Pair*, that would make it. What the server did not say is never taken for right: the answer is then \"unknown\". That is so for what KMIP says every key has (*Extractable*, *Sensitive*, the usage mask) and for the curve of an elliptic curve key. So is a rule on a field only a request has (*Protection Storage Masks*), since a key does not show whether it was there. Some things to know when reading it:"
-msgstr ""
+msgstr "规则使用与判断请求相同的引擎：把密钥表示为会创建它的 *Create* 或 *Create Key Pair*。服务器没有说明的内容绝不会当作正确：这时答案为“未知”。对于 KMIP 规定每个密钥都有的内容（*Extractable*、*Sensitive*、用途掩码）以及椭圆曲线密钥的曲线，都是如此。针对只有请求才有的字段（*Protection Storage Masks*）的规则也是如此，因为从密钥中看不出当时是否有该字段。阅读时需要了解以下几点："
 
 #: docs/agility.md
 msgid "The `fill` rules are run too: a rule that requires a field another one fills in does not refuse the key, although the key does not have it."
-msgstr ""
+msgstr "也会运行 `fill` 规则：如果一条规则要求的字段由另一条规则填写，则不会拒绝该密钥，即使密钥没有该字段。"
 
 #: docs/agility.md
 msgid "A rule limited by `names` looks at the names the key has. It does not apply to a replaced key, which has none, nor to the public key of a pair, unless a name of the rule is also its own (`orders-*`, or `orders-public`)."
-msgstr ""
+msgstr "由 `names` 限定的规则查看密钥所具有的名称。它不适用于没有名称的被替换密钥，也不适用于密钥对的公钥，除非规则的某个名称也是公钥自己的名称（`orders-*` 或 `orders-public`）。"
 
 #: docs/agility.md
 msgid "A new version of a policy, even with one comment changed, turns the keys made before into \"made under others\". That alone is no reason to rotate."
-msgstr ""
+msgstr "策略的新版本，即使只更改了一条注释，也会使之前创建的密钥变为“在其他策略下创建”。仅此并不是进行轮换的理由。"
 
 #: docs/agility.md
 msgid "A key that cannot be read is listed with its error, and the others go on; if the connection is lost half way, or the client closed, each key left has that error. The inventory says it is not complete if it got fewer keys than the server says it has, or the same page again and again. A key others destroy between two pages may hide another: on a server that does not say how many keys it has, that is not seen. Archived keys are not listed. A large server takes one request for each key. More than 1,048,576 objects of one type are an error (from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end."
-msgstr ""
+msgstr "无法读取的密钥会连同其错误一起列出，其他密钥继续处理；如果连接中途丢失，或客户端已关闭，则剩余的每个密钥都有该错误。如果得到的密钥少于服务器所说的数量，或反复得到同一页，清单会说明它不完整。在两页之间由他人销毁的密钥可能会使另一个密钥被漏掉：在不说明自己有多少密钥的服务器上，无法发现这一点。不列出已归档的密钥。对于大型服务器，每个密钥需要一个请求。同一类型的对象超过 1,048,576 个为错误（自 1.3.0 起，Rust、C 和 Go 自 1.2.0 起），因为每一页都给出不同对象的服务器会使它永不结束。"
 
 #: docs/agility.md
 msgid "From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in two formats, for a spreadsheet or for tools that read a bill of materials:"
-msgstr ""
+msgstr "自 1.2.0 起（Rust、C 和 Go 自 1.1.0 起），可以用两种格式写出清单，用于电子表格或读取物料清单的工具："
 
 #: docs/agility.md
 msgid "**CSV** (RFC 4180): a header, then one row per key, with the columns `unique_identifier`, `object_type`, `names` (joined by `;`), `state`, `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`, `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front. `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory that is not complete looks like any other here: ask the inventory itself, or write the CBOM, which says it."
-msgstr ""
+msgstr "**CSV**（RFC 4180）：一个标题行，然后每个密钥一行，各列为 `unique_identifier`、`object_type`、`names`（用 `;` 连接）、`state`、`algorithm`、`length`、`quantum_safe`、`made_under`、`recipe`、`today`、`why`、`due` 和 `error`。各行以 CRLF 结尾。电子表格会当作公式运行的单元格（以 `=`、`+`、`-` 或 `@` 开头）会在前面加上 `'`。`made_under` 为 `in-force`、`other`、`unmarked` 或 `unknown`。在这里，不完整的清单看起来与其他清单相同：请查询清单本身，或写出会说明这一点的 CBOM。"
 
 #: docs/agility.md
 msgid "**CBOM**: a [CycloneDX 1.6](1) document in JSON. Each key is a `cryptographic-asset` component of type `related-crypto-material`, with its type, state, size and a reference to its algorithm. Each algorithm is also a component. The rest of what the inventory says is kept in properties named `kmipkit:quantum-safe`, `kmipkit:made-under`, `kmipkit:rules-today`, `kmipkit:due`, `kmipkit:state` (KMIP's state: CycloneDX has none for *Destroyed Compromised*, whose component says `compromised`), `kmipkit:recipe` and `kmipkit:error`. `kmipkit:complete` in the metadata says whether every key was listed."
-msgstr ""
+msgstr "**CBOM**：JSON 形式的 [CycloneDX 1.6](1) 文档。每个密钥是类型为 `related-crypto-material` 的 `cryptographic-asset` 组件，带有它的类型、状态、大小以及对其算法的引用。每个算法也是一个组件。清单所说的其余内容保存在以下属性中：`kmipkit:quantum-safe`、`kmipkit:made-under`、`kmipkit:rules-today`、`kmipkit:due`、`kmipkit:state`（KMIP 的状态：CycloneDX 没有对应 *Destroyed Compromised* 的状态，其组件写为 `compromised`）、`kmipkit:recipe` 和 `kmipkit:error`。元数据中的 `kmipkit:complete` 说明是否列出了每个密钥。"
 
 #: docs/agility.md
 msgid "Both are written by the library from the inventory already read: no new request is sent."
-msgstr ""
+msgstr "两者都由库根据已读取的清单写出：不发送新的请求。"
 
 #: docs/agility.md
 msgid "The certificates in the CBOM"
-msgstr ""
+msgstr "CBOM 中的证书"
 
 #: docs/agility.md
 msgid "Certificates have a list of their own, with the date each one ends, and are renewed in another way: [Certificates](1), which says from which version. From 1.4.0 on (1.3.0 of Rust, C and Go) the CBOM can have them too. The program reads the list and gives it to the inventory, which writes both; if it does not, the CBOM has the keys only, as before:"
-msgstr ""
+msgstr "证书有自己的列表，带有各自的到期日期，并以另一种方式续期：[证书](1)，那里说明了从哪个版本开始。自 1.4.0 起（Rust、C 和 Go 自 1.3.0 起），CBOM 中也可以有证书。程序读取该列表并交给清单，由清单写出两者；如果没有这样做，CBOM 与以前一样只含有密钥："
 
 #: docs/agility.md
 msgid "The CBOM with the certificates"
-msgstr ""
+msgstr "包含证书的 CBOM"
 
 #: docs/agility.md
 msgid "The inventory without policies"
-msgstr ""
+msgstr "不使用策略的清单"
 
 #: docs/agility.md
 msgid "Each certificate is a `cryptographic-asset` of type `certificate`:"
-msgstr ""
+msgstr "每个证书是类型为 `certificate` 的 `cryptographic-asset`："
 
 #: docs/agility.md
 msgid "`subjectPublicKeyRef` is the public key of the server the certificate is linked to. If it has no such link, or the inventory has not got that key, the key is a component of its own, `certificate-key:` and the identifier of the certificate, with the algorithm and the size the certificate says and whether it resists a quantum computer; and `kmipkit:public-key` is the link, if there is one."
-msgstr ""
+msgstr "`subjectPublicKeyRef` 是服务器中该证书所链接的公钥。如果没有这样的链接，或清单中没有该密钥，则密钥是一个单独的组件，即 `certificate-key:` 加上证书的标识符，带有证书所说的算法和大小，以及它是否能抵抗量子计算机；如果有链接，`kmipkit:public-key` 就是该链接。"
 
 #: docs/agility.md
 msgid "The algorithm of the signature has its name in OpenSSL. It is that of the authority's key, not of the certificate's."
-msgstr ""
+msgstr "签名算法使用它在 OpenSSL 中的名称。它是 CA 密钥的算法，而不是证书密钥的算法。"
 
 #: docs/agility.md
 msgid "`kmipkit:alternative-name` is there once for each name, and `kmipkit:replaced-by` is the certificate that replaces it."
-msgstr ""
+msgstr "每个名称各有一个 `kmipkit:alternative-name`，`kmipkit:replaced-by` 是替换它的证书。"
 
 #: docs/agility.md
 msgid "One that could not be read, or is not X.509, has `kmipkit:error`, which says why, and only what is known."
-msgstr ""
+msgstr "无法读取或不是 X.509 的证书带有说明原因的 `kmipkit:error`，并且只含有已知的内容。"
 
 #: docs/agility.md
 msgid "`kmipkit:complete` is `true` only if every key and every certificate was listed."
-msgstr ""
+msgstr "只有列出了每个密钥和每个证书时，`kmipkit:complete` 才为 `true`。"
 
 #: docs/agility.md
 msgid "Whether it ends soon is not there: it depends on the day somebody asks. The date is."
-msgstr ""
+msgstr "其中没有说明它是否即将到期：这取决于在哪一天询问。日期则在其中。"
 
 #: docs/agility.md
 msgid "The document follows the schema of CycloneDX 1.6 as we read it; the tests of the repository do not validate it against the schema."
-msgstr ""
+msgstr "该文档按我们的理解遵循 CycloneDX 1.6 的 schema；仓库的测试没有对照该 schema 验证它。"
 
 #: docs/agility.md
 msgid "Without policies"
-msgstr ""
+msgstr "不使用策略"
 
 #: docs/agility.md
 msgid "A program that has no policies can make the inventory too, from 1.4.0 on (1.3.0 of Rust, C and Go), with a client and no guard: to know what is in the KMS, or to write the CBOM. Of each key it says its type, names, state, algorithm and length, and whether it resists a quantum computer. **It says nothing of the policies**: not that a key is allowed, nor that it is not due. In the answer those fields say that it was not asked; the CBOM has not got them, and in the CSV, whose columns are always the same, they are empty."
-msgstr ""
+msgstr "自 1.4.0 起（Rust、C 和 Go 自 1.3.0 起），没有策略的程序也可以制作清单，使用客户端而不需要守卫：用于了解 KMS 中有什么，或写出 CBOM。它对每个密钥说明其类型、名称、状态、算法和长度，以及是否能抵抗量子计算机。**它不说明任何关于策略的内容**：既不说明密钥是允许的，也不说明它尚未到期。在结果中，这些字段说明没有询问；CBOM 中没有它们；在各列始终相同的 CSV 中，它们为空。"
 
 #: docs/agility.md
 msgid "It asks for fewer attributes, and the rest is as above: every page, one request for each key, and a key that cannot be read is listed with its error. That error also says if the server gave one of those attributes in a way that cannot be read (`its State cannot be read`): a key whose state is not known may be a compromised one."
-msgstr ""
+msgstr "它请求的属性较少，其余与上文相同：每一页，每个密钥一个请求，无法读取的密钥会连同其错误一起列出。如果服务器给出其中某个属性的方式无法读取，该错误也会说明（`its State cannot be read`）：状态未知的密钥可能是已泄露的密钥。"
 
 #: docs/agility.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) runs the same checks with no program to write: `policy validate` offline, `policy check` against the KMS, `policy inventory` (exit status 3 when a key breaks the policies; [`kmipkit inventory`](2) is the one without policies) and `policy rotate` of the keys that are due; `--policy` makes what any of its commands creates follow the policies."
-msgstr ""
+msgstr "命令行 [`kmipkit`](1)（自 1.1.0 起）不需要编写程序就能运行同样的检查：离线的 `policy validate`、针对 KMS 的 `policy check`、`policy inventory`（当有密钥违反策略时退出状态为 3；[`kmipkit inventory`](2) 是不使用策略的那个），以及对已到期密钥的 `policy rotate`；`--policy` 使它的任何命令所创建的内容都遵循策略。"
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
-msgstr ""
+msgstr "另一种算法：迁移"
 
 #: docs/agility.md
 msgid "In [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). Why it is so: [decision 0040](9)."
-msgstr ""
+msgstr "各语言的页面：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 和 [Node.js](8)。为什么这样设计：[决策 0040](9)。"
 
 #: docs/agility.md
 msgid "This migration stays in one server: a new key takes the place of an old one, and the data is moved to it. Moving the keys themselves to another server, with no new key and no data touched, is [a transfer](1)."
-msgstr ""
+msgstr "这种迁移在一台服务器之内进行：新密钥代替旧密钥，数据改为在新密钥之下。把密钥本身搬到另一台服务器，不产生新密钥也不涉及数据，则是[转移](1)。"
 
 #: docs/agility.md
 msgid "Replacing a key"
-msgstr ""
+msgstr "替换密钥"
 
 #: docs/agility.md
 msgid "A rotation does not change the algorithm of a key, nor its length. When the recipe changes, a migration replaces the key:"
-msgstr ""
+msgstr "轮换不会更改密钥的算法，也不会更改其长度。当配方改变时，由迁移来替换密钥："
 
 #: docs/agility.md
 msgid "It makes a new key by the recipe, with the name of the key and `-migrating`, links it to the old one both ways and activates it."
-msgstr ""
+msgstr "它按配方创建一个新密钥，名称为该密钥的名称加上 `-migrating`，与旧密钥双向链接，并激活它。"
 
 #: docs/agility.md
 msgid "It reads both keys again. If anything is not as it should be, it stops, and the old key is still the one in use."
-msgstr ""
+msgstr "它再次读取两个密钥。如果有任何内容不符合应有的状态，它就停止，正在使用的仍是旧密钥。"
 
 #: docs/agility.md
 msgid "It takes the name from the old key and gives it to the new one."
-msgstr ""
+msgstr "它从旧密钥取走名称，并交给新密钥。"
 
 #: docs/agility.md
 msgid "**The old key has the data: do not destroy it** while anything is under it. The migration does not touch the data, nor destroys, revokes or deactivates the old key."
-msgstr ""
+msgstr "**数据在旧密钥之下**：只要还有任何内容在它之下，**就不要销毁它**。迁移不涉及数据，也不会销毁、吊销或停用旧密钥。"
 
 #: docs/agility.md
 msgid "If the key is what the recipe says already, nothing is done. Of a pair, both keys are looked at, and both are replaced: each has to lead to the other by its link. An object of another type, or a key whose mark names another recipe in force, is refused."
-msgstr ""
+msgstr "如果密钥已经符合配方，则不做任何事。对于密钥对，两个密钥都会查看，也都会替换：每个都必须能通过其链接指向另一个。其他类型的对象，或标记指明了另一个生效配方的密钥，会遭到拒绝。"
 
 #: docs/agility.md
 msgid "**Look at the problems of the answer**, as after a rotation. Once there is a new key, the migration does not fail: it says here what went wrong. The kinds are the same, and two more, the last ones:"
-msgstr ""
+msgstr "与轮换之后一样，**请查看结果中的问题**。一旦有了新密钥，迁移就不会失败：它在这里说明出了什么错。类别相同，另外还有两种，即最后两种："
 
 #: docs/agility.md
 msgid "The migration stopped: the text says why, and which key has the name. Migrate again: it goes on with the same key, if the policies still let that name have such a key."
-msgstr ""
+msgstr "迁移已停止：文本说明原因，以及哪个密钥具有该名称。请再次迁移：如果策略仍允许该名称具有这样的密钥，它会用同一个密钥继续进行。"
 
 #: docs/agility.md
 msgid "The server made another key than it was asked for. Nothing uses it."
-msgstr ""
+msgstr "服务器所创建的密钥与所要求的不同。没有任何内容使用它。"
 
 #: docs/agility.md
 msgid "The keys are not linked"
-msgstr ""
+msgstr "两个密钥没有链接"
 
 #: docs/agility.md
 msgid "The server did not keep the link, or another program rotated or migrated the key. Ask for the key by name."
-msgstr ""
+msgstr "服务器没有保留链接，或另一个程序轮换或迁移了该密钥。请按名称请求密钥。"
 
 #: docs/agility.md
 msgid "The replaced key has other names"
-msgstr ""
+msgstr "被替换的密钥还有其他名称"
 
 #: docs/agility.md
 msgid "They still lead to the old key. Move them if a program asks by them."
-msgstr ""
+msgstr "它们仍指向旧密钥。如果有程序按这些名称请求，请移动它们。"
 
 #: docs/agility.md
 msgid "Things to know:"
-msgstr ""
+msgstr "需要了解的内容："
 
 #: docs/agility.md
 msgid "**For a moment no key has the name**: KMIP moves a name in two requests. A program that asks by name then gets the error that there is none, and tries again. One that keeps identifiers does not notice. If the program stops just there, or an asynchronous call is dropped there (a timeout), no key has the name **until somebody migrates again**."
-msgstr ""
+msgstr "**有一小段时间没有任何密钥具有该名称**：KMIP 用两个请求来移动名称。这时按名称请求的程序会得到没有该密钥的错误，然后再次尝试。保存标识符的程序不会察觉。如果程序恰好在那里停止，或异步调用在那里被丢弃（超时），则**在有人再次迁移之前**，没有任何密钥具有该名称。"
 
 #: docs/agility.md
 msgid "**Who has the name is read each time**, whatever the server answered. If the new key did not get it, the old one gets it back."
-msgstr ""
+msgstr "无论服务器如何响应，**每次都会读取谁具有该名称**。如果新密钥没有得到它，则归还给旧密钥。"
 
 #: docs/agility.md
 msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end."
-msgstr ""
+msgstr "**再次调用是安全的。** 它只会用已证明是替换密钥的密钥继续进行：符合配方目前所说的内容，并且双向链接。否则，它不更改任何内容，并以*未完成*失败。如果在两个密钥链接之前连接丢失，或配方在结束之前改变或改回，就会发生这种情况。"
 
 #: docs/agility.md
 msgid "**Unfinished has the keys apart**: the one with the name, the old one and the new one. **The old one has the data: never destroy it.** If the recipe changed, put the one of the new key back and migrate again. If not, and no other program is at it, look at whether something was encrypted or signed with the new key. If nothing was, take it away, with the links to it; if no key has the name, give it back to the old one; and migrate again."
-msgstr ""
+msgstr "**“未完成”会分别给出各密钥**：具有该名称的、旧的和新的。**数据在旧密钥之下：绝不要销毁它。** 如果配方已改变，请改回新密钥所用的配方，并再次迁移。如果没有改变，并且没有其他程序正在处理它，请查看是否有内容用新密钥加密或签名。如果没有，请移除新密钥以及指向它的链接；如果没有任何密钥具有该名称，请把它归还给旧密钥；然后再次迁移。"
 
 #: docs/agility.md
 msgid "**A rule on the names.** The new key is asked for as `<name>-migrating`, so a policy that allows only some exact names refuses it before it is made. Allow `<name>*`. The rules are asked about the final name too, so one that warns may be reported twice, once for each name."
-msgstr ""
+msgstr "**针对名称的规则。** 请求新密钥时使用 `<name>-migrating`，因此只允许某些确切名称的策略会在创建之前拒绝它。请允许 `<name>*`。也会按最终的名称询问各规则，因此发出警告的规则可能会报告两次，每个名称一次。"
 
 #: docs/agility.md
 msgid "**A server that does not delete a name.** If *Delete Attribute* does not take the name from the old key, *Modify Attribute* changes it to `<name>-replaced-<identifier>`. Utimaco ESKM 8.54.9 needs it, by [what was measured on it](1). The migration was run on it on 2026-12-16, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "**不能删除名称的服务器。** 如果 *Delete Attribute* 没有从旧密钥取走名称，*Modify Attribute* 会把它改为 `<name>-replaced-<identifier>`。根据[在其上的实测](1)，Utimaco ESKM 8.54.9 需要这样做。于 2026-12-16 在其上运行过迁移，使用 KMIP 2.0、2.1 和 3.0。"
 
 #: docs/agility.md
 msgid "**The old key is left *Active***, without the name. What it encrypted needs it. Nothing is destroyed, revoked or deactivated."
-msgstr ""
+msgstr "**旧密钥仍为 *Active***，但没有名称。它所加密的内容需要它。不会销毁、吊销或停用任何内容。"
 
 #: docs/agility.md
 msgid "**Migrate from one place**, as with a rotation. Two programs at once do not lose the key, but one of them is told to stop, or both: then the old key is still in use, and the next call says which keys there are."
-msgstr ""
+msgstr "与轮换一样，**请只从一处进行迁移**。两个程序同时进行不会丢失密钥，但其中一个或两个会得到停止的通知：这时仍在使用旧密钥，下一次调用会说明有哪些密钥。"
 
 #: docs/agility.md
 msgid "Re-encrypting what the old key encrypted"
-msgstr ""
+msgstr "重新加密旧密钥所加密的内容"
 
 #: docs/agility.md
 msgid "The program gives what it keeps (the data, the identifier of its key, the IV, the tag, the additional data and the parameters) and gets the same under the key in use. The library does not know where the data is: the program goes through it, and the inventory says which keys are old."
-msgstr ""
+msgstr "程序给出它所保存的内容（数据、密钥的标识符、IV、认证标签、附加认证数据和参数），并得到在正在使用的密钥之下的同样内容。库不知道数据在哪里：由程序逐一处理，清单会说明哪些是旧密钥。"
 
 #: docs/agility.md
 msgid "**The plaintext stays in the server** by default: *Decrypt* and *Encrypt* go in one message, and the server gives only the second answer. A server may not do it: PQCToday KMIP 0.17.0 does not ([P32](1)), and Cosmian KMS 5.30.0 says it did and encrypts something else ([D27](2)). So each call first tries it with random data and reads that back. If it is not the same, the call fails with an error of its own kind, and the program's data was not sent. The message of the program's data has the random data once more, in case another server answers at the same address."
-msgstr ""
+msgstr "默认情况下，**明文留在服务器中**：*Decrypt* 和 *Encrypt* 放在一条消息中，服务器只给出第二个响应。服务器可能不会这样做：PQCToday KMIP 0.17.0 就不会（[P32](1)），而 Cosmian KMS 5.30.0 说已完成，加密的却是其他内容（[D27](2)）。因此，每次调用都会先用随机数据试用并读回。如果不相同，调用会以专门类别的错误失败，并且没有发送程序的数据。发送程序数据的消息中会再次带有随机数据，以防在同一地址上响应的是另一台服务器。"
 
 #: docs/agility.md
 msgid "**Store the new data whole before you let go of the old**, and keep the old key while any data is under it. What was under a key that is destroyed never opens again."
-msgstr ""
+msgstr "**在放弃旧数据之前，请先完整存储新数据**，并且只要还有任何数据在旧密钥之下，就请保留旧密钥。在已销毁的密钥之下的内容再也无法解开。"
 
 #: docs/agility.md
 msgid "**Or it comes to the program, if the program allows it**: it is decrypted, encrypted again, decrypted once more and compared, and wiped. It is the only way with Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "**或者明文到达程序，如果程序允许**：解密，重新加密，再解密一次并比较，然后擦除。对于 Cosmian KMS 5.30.0，这是唯一的方式。"
 
 #: docs/agility.md
 msgid "What is given was opened by the server with the new key. If it could not be, the call fails, and the old data is as good as before."
-msgstr ""
+msgstr "所给出的内容已由服务器用新密钥解开过。如果无法解开，调用会失败，旧数据仍与之前一样有效。"
 
 #: docs/agility.md
 msgid "Additional data is kept, and needs a mode that authenticates: if the server gives no tag, or opens the new data with other additional data, it is an error."
-msgstr ""
+msgstr "附加认证数据会保留，并且需要具有认证功能的模式：如果服务器没有给出认证标签，或用其他附加认证数据也能解开新数据，则为错误。"
 
 #: docs/agility.md
 msgid "GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a key. If the server does not give the one it used, it is an error: ask for *Random IV* in the parameters, and with GCM say the *Tag Length* too, which KMIP demands."
-msgstr ""
+msgstr "GCM、CCM、CTR 和 ChaCha20 需要在同一个密钥下绝不使用两次的 IV。如果服务器没有给出它所使用的 IV，则为错误：请在参数中要求 *Random IV*，使用 GCM 时还要写明 KMIP 所要求的 *Tag Length*。"
 
 #: docs/agility.md
 msgid "New data shorter than the old allows is an error."
-msgstr ""
+msgstr "如果新数据比旧数据所对应的长度短，则为错误。"
 
 #: docs/agility.md
 msgid "A mode that does not authenticate (CBC, CTR) decrypts to something also with a wrong IV, and nobody can tell. Give the data whole."
-msgstr ""
+msgstr "没有认证功能的模式（CBC、CTR）即使使用错误的 IV 也能解密出某些内容，没有人能够察觉。请完整地给出数据。"
 
 #: docs/agility.md
 msgid "The parameters of the new data are the program's to say, or the key's own. They cannot be written in a recipe. What those of the program leave out, the server may take from the key's own: a rule that refuses what those say refuses it."
-msgstr ""
+msgstr "新数据的参数由程序指定，或使用密钥自身的参数。它们不能写在配方中。程序的参数所省略的内容，服务器可能会取自密钥自身的参数：如果有规则拒绝后者所说的内容，就会拒绝它。"
 
 #: docs/agility.md
 msgid "Data already under the key in use is left alone if it was encrypted with the parameters asked for, or, if none are, with the key's own."
-msgstr ""
+msgstr "如果数据已经在正在使用的密钥之下，并且是用所要求的参数加密的，或在没有要求参数时是用密钥自身的参数加密的，则不作处理。"
 
 #: docs/agility.md
 msgid "Two signatures"
-msgstr ""
+msgstr "两个签名"
 
 #: docs/agility.md
 msgid "While some verifiers do not know a new algorithm yet, a program signs with two keys, of two recipes, and keeps both signatures, each with the identifier of its public key."
-msgstr ""
+msgstr "当有些验证方还不了解新算法时，程序用分属两个配方的两个密钥签名，并保存两个签名，每个都带有其公钥的标识符。"
 
 #: docs/agility.md
 msgid "Verifying asks for both by default. It can be told that one is enough, for a verifier that knows only one of the algorithms: then whoever can forge one can forge the whole."
-msgstr ""
+msgstr "验证时默认要求两者都有效。可以指定一个就足够，用于只了解其中一种算法的验证方：这时，能伪造其中一个的人就能伪造全部。"
 
 #: docs/agility.md
 msgid "The same key, or the same signature, twice"
-msgstr ""
+msgstr "同一个密钥或同一个签名出现两次"
 
 #: docs/agility.md
 msgid "It is one signature."
-msgstr ""
+msgstr "它只是一个签名。"
 
 #: docs/agility.md
 msgid "Two keys of the same algorithm and length"
-msgstr ""
+msgstr "算法和长度相同的两个密钥"
 
 #: docs/agility.md
 msgid "They may be the same key under two identifiers: the server does not say."
-msgstr ""
+msgstr "它们可能是具有两个标识符的同一个密钥：服务器没有说明。"
 
 #: docs/agility.md
 msgid "A key with an algorithm, length or curve the policies refuse now"
-msgstr ""
+msgstr "算法、长度或曲线目前遭到策略拒绝的密钥"
 
 #: docs/agility.md
 msgid "Unless the program accepts it, for what was signed before."
-msgstr ""
+msgstr "除非程序接受它，用于以前签名的内容。"
 
 #: docs/agility.md
 msgid "A pair with a *Compromised* key, the private or the public"
-msgstr ""
+msgstr "密钥对中有 *Compromised* 的密钥，无论是私钥还是公钥"
 
 #: docs/agility.md
 msgid "Anybody may have signed. *Revoke* changes one key of the pair, so the private one is looked for by the link of the public one. Nothing accepts it."
-msgstr ""
+msgstr "任何人都可能签了名。*Revoke* 只更改密钥对中的一个密钥，因此会通过公钥的链接查找私钥。没有任何选项能接受它。"
 
 #: docs/agility.md
 msgid "A public key whose private key the server does not say"
-msgstr ""
+msgstr "服务器没有说明其私钥的公钥"
 
 #: docs/agility.md
 msgid "Whether it is *Compromised* is not known. A program whose public keys were imported alone has to accept it, and to know by other means that the private key is safe."
-msgstr ""
+msgstr "不知道它是否 *Compromised*。公钥为单独导入的程序必须接受它，并通过其他方式确知私钥是安全的。"
 
 #: docs/agility.md
 msgid "Parameters the policies refuse (a weak hash)"
-msgstr ""
+msgstr "策略所拒绝的参数（弱哈希）"
 
 #: docs/agility.md
 msgid "They may come from whoever sent the signature. Unless the program accepts it, as with the key."
-msgstr ""
+msgstr "它们可能来自发送签名的人。除非程序接受它，与密钥的情况相同。"
 
 #: docs/agility.md
 msgid "Parameters that do not say what a rule looks at"
-msgstr ""
+msgstr "没有说明规则所查看内容的参数"
 
 #: docs/agility.md
 msgid "A rule on the hash cannot be applied to an RSA signature whose hash nobody says: the answer is \"unknown\". Unless the program accepts it."
-msgstr ""
+msgstr "如果没有任何信息说明 RSA 签名的哈希，就无法对它应用针对哈希的规则：答案为“未知”。除非程序接受它。"
 
 #: docs/agility.md
 msgid "Any key, if no policy is in force"
-msgstr ""
+msgstr "任何密钥，如果没有任何策略生效"
 
 #: docs/agility.md
 msgid "Nothing says what is allowed. Unless the program accepts it."
-msgstr ""
+msgstr "没有任何内容说明允许什么。除非程序接受它。"
 
 #: docs/agility.md
 msgid "What the server does not say"
-msgstr ""
+msgstr "服务器没有说明的内容"
 
 #: docs/agility.md
 msgid "Unknown is not valid."
-msgstr ""
+msgstr "未知不等于有效。"
 
 #: docs/agility.md
 msgid "**Whose the keys are, the program has to know.** Identifiers that come with the document from somebody else prove nothing. Nor do the parameters: without a rule on the hash, whoever sends them chooses it."
-msgstr ""
+msgstr "**密钥属于谁，必须由程序知道。** 由他人随文档一起提供的标识符不能证明任何事。参数也不能：如果没有针对哈希的规则，就由发送参数的人选择哈希。"
 
 #: docs/agility.md
 msgid "**How a rule on the parameters is applied.** A request names a key and no more. Here the rules see also the type, the names, the algorithm and the length of the real key, so `object_types`, `names` and `when` work. If the signature has no parameters, they are the key's own. The rules see:"
-msgstr ""
+msgstr "**如何应用针对参数的规则。** 请求只指明一个密钥。在这里，规则还能看到真实密钥的类型、名称、算法和长度，因此 `object_types`、`names` 和 `when` 可用。如果签名没有参数，则使用密钥自身的参数。规则能看到："
 
 #: docs/agility.md
 msgid "the *Hashing Algorithm* and the *Padding Method* that are written, and those in the name of the *Digital Signature Algorithm* (*SHA-1 with RSA Encryption*). If they contradict each other, both are looked at;"
-msgstr ""
+msgstr "所写明的 *Hashing Algorithm* 和 *Padding Method*，以及 *Digital Signature Algorithm* 名称中的这些内容（*SHA-1 with RSA Encryption*）。如果它们相互矛盾，则两者都会查看；"
 
 #: docs/agility.md
 msgid "for PSS, what KMIP says is used if nothing is written: MGF1, with SHA-1;"
-msgstr ""
+msgstr "对于 PSS，没有写明时使用 KMIP 所规定的内容：使用 SHA-1 的 MGF1；"
 
 #: docs/agility.md
 msgid "nothing else. A field that the algorithm uses and nobody says is \"unknown\". So is the *Salt Length* of PSS, since servers differ."
-msgstr ""
+msgstr "没有其他内容。算法所使用而没有任何信息说明的字段为“未知”。PSS 的 *Salt Length* 也是如此，因为各服务器不同。"
 
 #: docs/agility.md
 msgid "So with a rule on the hash, **write the hash when signing with RSA or ECDSA**, and keep it with the signature, as `sign_dual` does."
-msgstr ""
+msgstr "因此，如果有针对哈希的规则，**使用 RSA 或 ECDSA 签名时请写明哈希**，并将其与签名一起保存，如 `sign_dual` 所做的那样。"
 
 #: docs/agility.md
 msgid "**Ed25519, Ed448, ML-DSA and SLH-DSA have no hash to choose**: it is part of the algorithm. A rule on *Hashing Algorithm* does not apply to them, not even `allow: [SHA-256]`, and neither does one on the padding. The program writes no hash and does nothing else, and the signature counts. To refuse one of them, write a rule on *Cryptographic Algorithm*. If somebody writes a hash all the same, it is looked at. The variants that hash first have it in their name (*Hash-ML-DSA-65-with-SHA512*); KMIP has no name for the hash of those with SHAKE, so with a rule on the hash they are \"unknown\"."
-msgstr ""
+msgstr "**Ed25519、Ed448、ML-DSA 和 SLH-DSA 没有可供选择的哈希**：它是算法的一部分。针对 *Hashing Algorithm* 的规则不适用于它们，即使是 `allow: [SHA-256]` 也不适用；针对填充的规则也不适用。程序不写哈希，也不需要做其他任何事，签名仍算数。要拒绝其中之一，请编写针对 *Cryptographic Algorithm* 的规则。如果有人仍然写了哈希，则会查看它。先进行哈希的变体在名称中含有哈希（*Hash-ML-DSA-65-with-SHA512*）；对于使用 SHAKE 的变体，KMIP 没有其哈希的名称，因此有针对哈希的规则时，它们为“未知”。"
 
 #: docs/agility.md
 msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`."
-msgstr ""
+msgstr "**签名和重新加密遵循同样的规则**，如果守卫强制执行其策略。如果两个签名之一因其私钥的签名方式而会遭到拒绝或为“未知”，`sign_dual` 不会签署任何内容，并说明原因。它按调用时生效的策略查看两个密钥：期间的刷新不会使两个版本混用。`reencrypt` 不会使用规则所拒绝的参数进行加密，无论是写明的还是密钥自身的；如果没有任何信息说明模式，则不会拒绝，与任何 *Encrypt* 相同。针对没有任何信息说明的内容的规则，要用 `require`。"
 
 #: docs/agility.md
 msgid "A rule limited to some names is about a key that has one. A migrated key has none, so if the rule would refuse it with a name, the answer is \"unknown\"."
-msgstr ""
+msgstr "限定于某些名称的规则针对的是具有名称的密钥。已迁移的密钥没有名称，因此如果该规则在它有名称时会拒绝它，答案为“未知”。"
 
 #: docs/agility.md
 msgid "A recipe in KMIP 2.0 and 2.1 cannot name ML-DSA, the post-quantum signature: it is of 3.0. Until then, two signatures can be RSA and Ed25519."
-msgstr ""
+msgstr "KMIP 2.0 和 2.1 中的配方无法指明后量子签名 ML-DSA：它属于 3.0。在此之前，两个签名可以使用 RSA 和 Ed25519。"
 
 #: docs/agility.md
 msgid "Where policies are kept: the store"
-msgstr ""
+msgstr "策略保存在哪里：存储"
 
 #: docs/agility.md
 msgid "A program does not have to read its policies itself. A **store** reads them from a **source**, keeps them up to date, and puts each new version in force in the guards it gives. A store holds a **set**: every policy its source gives the program, all applied at once ([decision 0037](1)):"
-msgstr ""
+msgstr "程序不必自己读取策略。**存储**从**来源**读取它们，使其保持最新，并在它给出的守卫中使每个新版本生效。存储持有一个**集合**：其来源给该程序的每个策略，全部同时应用（[决策 0037](1)）："
 
 #: docs/agility.md
 msgid "**Rules**: a request must pass the rules of every policy of the set. No policy can loosen another; each refusal and warning names its policy."
-msgstr ""
+msgstr "**规则**：请求必须通过集合中每个策略的规则。任何策略都不能放宽另一个策略；每次拒绝和警告都会指明其策略。"
 
 #: docs/agility.md
 msgid "**Recipes**: those of every policy. Two policies with a recipe of the same name do not go together, nor a recipe that a rule of another policy refuses: the version that brings it is not put in force."
-msgstr ""
+msgstr "**配方**：每个策略的配方。如果两个策略有同名的配方，则不能一起使用；某个策略的配方遭到另一个策略的规则拒绝时也不能：带来它的版本不会生效。"
 
 #: docs/agility.md
 msgid "**Fields filled in**: by the policies in the order of their names, and the first that fills a field wins. Name them to order them (`00-base`, `50-payments`)."
-msgstr ""
+msgstr "**填写的字段**：由各策略按名称顺序填写，以最先填写某个字段的为准。请通过命名来安排顺序（`00-base`、`50-payments`）。"
 
 #: docs/agility.md
 msgid "**Deprecated**: a version that says `deprecated: true` takes the policy out of the set: its rules no longer apply and its recipes are gone. The store keeps its name and serial, so an older version cannot bring it back if it is signed. A later version without the mark restores it. A deprecated policy given to a guard by hand is not applied either; put under a floor first (`under`), it leaves the floor in force."
-msgstr ""
+msgstr "**已弃用**：写有 `deprecated: true` 的版本会使策略退出集合：它的规则不再应用，它的配方不再存在。存储会保留它的名称和序号，因此如果它已签名，旧版本就不能使其恢复。之后没有该标记的版本会恢复它。手工交给守卫的已弃用策略同样不会应用；如果先放在 floor 之下（`under`），则 floor 仍然生效。"
 
 #: docs/agility.md
 msgid "**Taken away**: a policy a central server no longer gives the program is no longer applied. With signatures, only a signed deprecation takes one away: the store keeps it and reports it, and, if it remembers its serials, a restart does not drop it either. From a folder, a file removed, a folder emptied, or a file that cannot be read takes nothing away: it is reported, and the version in force stays. To take a policy away, deprecate it."
-msgstr ""
+msgstr "**收回**：中央服务器不再给该程序的策略，不再应用。使用签名时，只有已签名的弃用才能收回策略：存储会保留它并报告；如果它记住了序号，重新启动也不会丢弃它。对于文件夹，移除文件、清空文件夹或文件无法读取都不会收回任何内容：会报告这一情况，生效的版本保留。要收回策略，请弃用它。"
 
 #: docs/agility.md
 msgid "Where a store reads its set:"
-msgstr ""
+msgstr "存储从哪里读取它的集合："
 
 #: docs/agility.md
 msgid "A policy is"
-msgstr ""
+msgstr "策略是"
 
 #: docs/agility.md
 msgid "Its fingerprint"
-msgstr ""
+msgstr "它的 fingerprint"
 
 #: docs/agility.md
 msgid "A folder: every policy in it"
-msgstr ""
+msgstr "文件夹：其中的每个策略"
 
 #: docs/agility.md
 msgid "the file of it that says `name:` the policy's name, whatever the file is called (`*.yaml` or `*.yml`)"
-msgstr ""
+msgstr "其中 `name:` 为该策略名称的文件，无论文件叫什么（`*.yaml` 或 `*.yml`）"
 
 #: docs/agility.md
 msgid "the SHA-256 of the file"
-msgstr ""
+msgstr "文件的 SHA-256"
 
 #: docs/agility.md
 msgid "A KMIP server, the KMS itself: the policies the program names"
-msgstr ""
+msgstr "KMIP 服务器，即 KMS 本身：程序所指明的策略"
 
 #: docs/agility.md
 msgid "the *Opaque Object* whose *Name* is the policy's name, its value the policy's text"
-msgstr ""
+msgstr "*Name* 为该策略名称的 *Opaque Object*，其值为策略的文本"
 
 #: docs/agility.md
 msgid "its *Unique Identifier* and its *Digest*; its *Last Change Date* if it has no *Digest*; the SHA-256 of its value if it has neither"
-msgstr ""
+msgstr "它的 *Unique Identifier* 和 *Digest*；如果没有 *Digest*，则为它的 *Last Change Date*；如果两者都没有，则为其值的 SHA-256"
 
 #: docs/agility.md
 msgid "[The central server](1): every policy it gives the program, as its [`clients.yaml`](2) says"
-msgstr ""
+msgstr "[中央服务器](1)：它给该程序的每个策略，按其 [`clients.yaml`](2) 所说"
 
 #: docs/agility.md
 msgid "as on a KMIP server"
-msgstr ""
+msgstr "与 KMIP 服务器相同"
 
 #: docs/agility.md
 msgid "A policy is named by the `name:` inside it. In a folder the file may be called anything; two files that say the same name are an error, and neither is read. On a KMIP server the object named `payments` holds `name: payments`, or it is invalid; the program names at least one policy, or a KMS's every *Opaque Object* would be read."
-msgstr ""
+msgstr "策略以其内部的 `name:` 命名。在文件夹中，文件可以使用任何名称；如果两个文件写有同一个名称，则为错误，两者都不会读取。在 KMIP 服务器上，名为 `payments` 的对象含有 `name: payments`，否则无效；程序至少要指明一个策略，否则会读取 KMS 的每个 *Opaque Object*。"
 
 #: docs/agility.md
 msgid "**Refreshing.** Given an interval, the store refreshes on a thread of its own; without one, the program calls *refresh* when it wants. Each refresh compares fingerprints, and only a new version is checked and put in force. A file is read whole to compute its fingerprint. On a KMIP server, a refresh is one *Locate* (of an *Opaque Object* by name) and one *Get Attributes* per policy, and a *Get* when the fingerprint changed (or every time, on a server that keeps neither *Digest* nor *Last Change Date*; a *Digest* without its value counts as none). A new fingerprint with the same text, as when the server changed an attribute, is not a new version; with signatures, only if its signature is good too."
-msgstr ""
+msgstr "**刷新。** 给出间隔时，存储在自己的线程上刷新；没有给出时，由程序在需要时调用 *refresh*。每次刷新都会比较 fingerprint，只有新版本才会检查并生效。会读取整个文件来计算它的 fingerprint。在 KMIP 服务器上，一次刷新对每个策略进行一次 *Locate*（按名称查找 *Opaque Object*）和一次 *Get Attributes*，当 fingerprint 改变时还有一次 *Get*（对于既不保留 *Digest* 也不保留 *Last Change Date* 的服务器，则每次都有；没有值的 *Digest* 视为没有）。如果 fingerprint 是新的而文本相同，例如服务器更改了某个属性，则不是新版本；使用签名时，还要求其签名同样有效。"
 
 #: docs/agility.md
 msgid "**A new version is checked whole** before it is put in force. An invalid one is reported once, and the previous one stays. It is tried again when another policy of the set changes, since it may have been refused for that one: a recipe can move from one policy to another, whichever of the two versions comes first. Versions that only go together go in together. A request never sees half of a refresh: the guards get all it changed at once."
