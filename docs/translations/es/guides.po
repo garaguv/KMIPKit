@@ -3746,7 +3746,9 @@ msgid "The time of an exchange of an asynchronous transport of the program: `asy
 msgstr "El tiempo de un intercambio de un transporte asíncrono del programa: `async_transport_with_a_time_of_its_own`."
 
 #: docs/languages.md
-msgid "The settings of [server compatibility]: `settings_in_each_place`."
+#, fuzzy
+#| msgid "The settings of [server compatibility]: `settings_in_each_place`."
+msgid "The settings of [server compatibility](1): `settings_in_each_place`."
 msgstr "Los ajustes de [compatibilidad con el servidor]: `settings_in_each_place`."
 
 #: docs/languages.md

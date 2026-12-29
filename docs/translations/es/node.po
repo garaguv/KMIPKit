@@ -3182,7 +3182,9 @@ msgid "`listener.close()` ends the `accept` that waits, and releases the port. T
 msgstr "`listener.close()` termina el `accept` que espera, y libera el puerto. Las conexiones que se aceptaron antes siguen: cada una la termina `connection.close()`. Su `serve` falla con un `ConnectionFailure` cuyo `closedHere` es verdadero: la conexión la cerró el programa, no se perdió. Una función del manejador puede llamarlo para su propia conexión: no espera, y `serve` falla cuando esa función ha terminado. `listener.closed` y `connection.closed` dicen si se llamó a `close`."
 
 #: docs/node/server-requests.md
-msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket`, desde la 1.6.0, es el número de su socket (un descriptor de fichero o, en Windows, un `SOCKET`), para una opción para la que el listener no tiene un ajuste. Es para un módulo nativo: Node.js no pone ninguna opción en un socket que no ha abierto él. El socket sigue siendo de la biblioteca: no se cierra, no se lee ni se escribe en él, ni se usa después de la negociación TLS."
 
 #: docs/node/server-requests.md
@@ -3298,7 +3300,9 @@ msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
 msgstr "`crlFile`, `crlFiles` (una lista), `crlPem`"
 
 #: docs/node/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
 msgstr "Las listas de revocación en las que se busca el certificado de quien se conecta, y su cadena. Cuentan todas las listas de todos ellos. Desde la 1.6.0"
 
 #: docs/node/server-requests.md
