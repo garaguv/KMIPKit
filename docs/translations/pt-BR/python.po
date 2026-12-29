@@ -1199,11 +1199,11 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`bool` or `None`"
-msgstr ""
+msgstr "`bool` ou `None`"
 
 #: docs/python/requests.md
 msgid "`str` or `None`"
-msgstr ""
+msgstr "`str` ou `None`"
 
 #: docs/python/requests.md
 msgid "Bytes (*Data*, *IV/Counter/Nonce*...)"
@@ -1215,7 +1215,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`bytes` or `None`"
-msgstr ""
+msgstr "`bytes` ou `None`"
 
 #: docs/python/requests.md
 msgid "`int`: seconds since 1970-01-01 UTC"
@@ -5339,7 +5339,7 @@ msgstr ""
 
 #: docs/python/safety.md
 msgid "`True` or `False`"
-msgstr ""
+msgstr "`True` ou `False`"
 
 #: docs/python/safety.md
 msgid "anything else, `0` and `1` too"
