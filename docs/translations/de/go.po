@@ -4063,175 +4063,175 @@ msgstr "Ein Programm, das Anfragen mit Fristen bedient, setzt `Timeout` darunter
 
 #: docs/go/concurrency.md
 msgid "Whether it had been sent"
-msgstr ""
+msgstr "Ob sie gesendet worden war"
 
 #: docs/go/concurrency.md
 msgid "`NothingWasSent` of that error says whether the request can be sent again without doing anything twice:"
-msgstr ""
+msgstr "`NothingWasSent` dieses Fehlers sagt, ob sich die Anfrage erneut senden lässt, ohne etwas zweimal zu tun:"
 
 #: docs/go/concurrency.md
 msgid "`failure.Unwrap()` gives the context's error. The call returns once the library has let the request go, at once, and not when the server answers; if the answer arrived first, the call returns it."
-msgstr ""
+msgstr "`failure.Unwrap()` liefert den Fehler des Kontexts. Der Aufruf kehrt zurück, sobald die Bibliothek die Anfrage losgelassen hat, sofort, und nicht erst, wenn der Server antwortet; kam die Antwort zuerst an, gibt der Aufruf sie zurück."
 
 #: docs/go/concurrency.md
 msgid "What blocks in C"
-msgstr ""
+msgstr "Was in C blockiert"
 
 #: docs/go/concurrency.md
 msgid "Every call that reaches the server is a cgo call that waits there: the goroutine stays on its OS thread until it returns, and the Go scheduler starts another thread for the other goroutines. Which calls:"
-msgstr ""
+msgstr "Jeder Aufruf, der den Server erreicht, ist ein cgo-Aufruf, der dort wartet: Die Goroutine bleibt in ihrem Thread des Betriebssystems, bis er zurückkehrt, und der Go-Scheduler startet für die anderen Goroutinen einen weiteren Thread. Welche Aufrufe:"
 
 #: docs/go/concurrency.md
 msgid "Waits in C"
-msgstr ""
+msgstr "Wartet in C auf"
 
 #: docs/go/concurrency.md
 msgid "the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing."
-msgstr ""
+msgstr "die TCP-Verbindung, TLS, *Discover Versions*: `NewAsyncPool` öffnet seine erste Verbindung, um die Version zu vereinbaren. `NewPool` öffnet nichts."
 
 #: docs/go/concurrency.md
 msgid "Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client`"
-msgstr ""
+msgstr "Jede Operation eines `Client` oder eines `Pool`, ihr `Send` und `SendWith`; `SendBatch`, `SendRaw` und `Serve` eines `Client`"
 
 #: docs/go/concurrency.md
 msgid "the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all"
-msgstr ""
+msgstr "die Antwort, bis zu `Options.Timeout` je Lesen oder Schreiben und insgesamt `Options.ExchangeTimeout`"
 
 #: docs/go/concurrency.md
 msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
-msgstr ""
+msgstr "`Pool.Acquire` (und die Methoden eines `Pool`, die senden)"
 
 #: docs/go/concurrency.md
 msgid "a free connection, up to `Options.PoolWait`, then the request"
-msgstr ""
+msgstr "eine freie Verbindung, bis zu `Options.PoolWait`, dann die Anfrage"
 
 #: docs/go/concurrency.md
 msgid "the TLS close, a short write"
-msgstr ""
+msgstr "das Schließen von TLS, ein kurzes Schreiben"
 
 #: docs/go/concurrency.md
 msgid "every request in flight to be answered"
-msgstr ""
+msgstr "die Beantwortung jeder laufenden Anfrage"
 
 #: docs/go/concurrency.md
 msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout`"
-msgstr ""
+msgstr "die nächste Verbindung, bis zu `ListenerOptions.AcceptTimeout` (standardmäßig 5 Minuten), was `Listener.Close` innerhalb weniger Millisekunden unterbricht; dann ihren TLS-Handshake, bis zu `ListenerOptions.HandshakeTimeout`"
 
 #: docs/go/concurrency.md
 msgid "the server's requests, until it ends the connection"
-msgstr ""
+msgstr "die Anfragen des Servers, bis er die Verbindung beendet"
 
 #: docs/go/concurrency.md
 msgid "**Not** in C"
-msgstr ""
+msgstr "**Nicht** in C"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
-msgstr ""
+msgstr "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (warten an einem Channel), `ValidateRequest` und `PreviewRequest` eines `Client` oder eines `Pool`, das Bauen von Anfragen, `Encode`, `Decode` (kurze C-Aufrufe, die sofort zurückkehren)"
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
-msgstr ""
+msgstr "Also: **Eine Goroutine, die in einem Aufruf eines `Client` oder `Pool` wartet, hält einen Thread des Betriebssystems.** Tausend Goroutinen, die über einen `Pool` mit zehn Verbindungen senden, sind zehn sendende Threads und bis zu 990 in `Pool.Acquire` wartende, jeder ein wirklicher Thread mit seinem Stack. Go erlaubt standardmäßig 10 000 Threads (`runtime/debug.SetMaxThreads`) und beendet das Programm darüber hinaus."
 
 #: docs/go/concurrency.md
 msgid "To keep the number of threads bounded, either use the `AsyncPool`, whose waits are on channels and whose requests in flight are advanced by one thread of the library whatever their number, or bound the goroutines that call with a semaphore the size of the pool, so that the waiting happens in Go:"
-msgstr ""
+msgstr "Um die Zahl der Threads begrenzt zu halten, verwenden Sie entweder den `AsyncPool`, der an Channels wartet und dessen laufende Anfragen, wie viele es auch sind, ein Thread der Bibliothek voranbringt, oder begrenzen Sie die aufrufenden Goroutinen mit einem Semaphor in der Größe des Pools, damit das Warten in Go geschieht:"
 
 #: docs/go/concurrency.md
 msgid "The same semaphore makes the wait for a connection honour the context. `golang.org/x/sync/semaphore` does the same with weights."
-msgstr ""
+msgstr "Derselbe Semaphor lässt das Warten auf eine Verbindung den Kontext beachten. `golang.org/x/sync/semaphore` tut dasselbe mit Gewichten."
 
 #: docs/go/concurrency.md
 msgid "Several goroutines: a pool"
-msgstr ""
+msgstr "Mehrere Goroutinen: ein Pool"
 
 #: docs/go/concurrency.md
 msgid "`NewPool(options, size)` takes the same `Options` as `Connect`, and opens up to `size` connections as they are needed. Its methods take a connection, send, and give it back. For several requests in a row on one connection (a batch, a *Login* followed by what it allows), take a client:"
-msgstr ""
+msgstr "`NewPool(options, size)` nimmt dieselben `Options` wie `Connect` und öffnet nach Bedarf bis zu `size` Verbindungen. Seine Methoden nehmen eine Verbindung, senden und geben sie zurück. Für mehrere Anfragen nacheinander auf einer Verbindung (ein Batch, ein *Login*, gefolgt von dem, was es erlaubt) nehmen Sie einen Client:"
 
 #: docs/go/concurrency.md
 msgid "A `Pool` has the methods of the [shortcuts](1) that send (`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`), and takes the requests the others build, as a `Client` does."
-msgstr ""
+msgstr "Ein `Pool` hat die Methoden der [Kurzformen](1), die senden (`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`), und nimmt die Anfragen, die die anderen bauen, wie ein `Client`."
 
 #: docs/go/concurrency.md
 msgid "**`Acquire`** waits as long as `Options.PoolWait` says (no limit by default), then fails with `StatusPoolTimeout` ([troubleshooting](1)). **`TryAcquire`** does not wait: it returns `nil` and no error when every connection is in use."
-msgstr ""
+msgstr "**`Acquire`** wartet so lange, wie `Options.PoolWait` es sagt (standardmäßig ohne Limit), und schlägt dann mit `StatusPoolTimeout` fehl ([Fehlerbehebung](1)). **`TryAcquire`** wartet nicht: Es gibt `nil` und keinen Fehler zurück, wenn jede Verbindung in Verwendung ist."
 
 #: docs/go/concurrency.md
 msgid "**`Close` of a lent client gives its connection back.** A client that is never closed is given back when the garbage collector finds it, which may be much later: until then the pool has one connection fewer."
-msgstr ""
+msgstr "**`Close` eines ausgeliehenen Clients gibt seine Verbindung zurück.** Ein Client, der nie geschlossen wird, wird zurückgegeben, wenn die Garbage Collection ihn findet, was viel später sein kann: Bis dahin hat der Pool eine Verbindung weniger."
 
 #: docs/go/concurrency.md
 msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr ""
+msgstr "**`Size`** ist, wie viele Verbindungen der Pool höchstens haben darf, **`Idle`**, wie viele offen und frei sind, und **`InUse`** (ab 1.2.0), wie viele ausgeliehen sind. Alle drei sind 0, sobald der Pool geschlossen ist. **`Closed`** (ab 1.3.0) ist, ob er es ist."
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
-msgstr ""
+msgstr "**`ValidateRequest` und `PreviewRequest`** sind die eines Clients ([Diagnose](1)), für eine Anfrage, die über den Pool ginge. Sie nehmen keine Verbindung, senden nichts und warten nicht: Die Anfrage wird für die Version geprüft, die die erste Verbindung des Pools vereinbart hat."
 
 #: docs/go/concurrency.md
 msgid "**`Pool.Close`** closes the pool and the clients it lent, each after the call it is in, which it waits for. Every later call of theirs fails with `kmipkit.ErrClosed`, as an `Acquire` that was waiting does, and nothing is sent."
-msgstr ""
+msgstr "**`Pool.Close`** schließt den Pool und die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist und auf den es wartet. Jeder spätere Aufruf von ihnen schlägt mit `kmipkit.ErrClosed` fehl, wie auch ein wartendes `Acquire`, und es wird nichts gesendet."
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
-msgstr ""
+msgstr "**Was an einem ausgeliehenen Client geändert wird** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential` …), gehört bis `Close` diesem Ausleihenden: Der nächste bekommt die Verbindung, wie die `Options` des Pools es sagen. Der Pool selbst, den alle seine Goroutinen teilen, hat keine Einstellungen, die sich ändern lassen, wenn er erzeugt ist; eine Anfrage, die andere braucht, sagt es in ihren `CallOptions` ([Einstellungen](1))."
 
 #: docs/go/concurrency.md
 msgid "When a connection breaks, which requests are sent again, and how a pool opens new ones is in [connections.md](1)."
-msgstr ""
+msgstr "Welche Anfragen erneut gesendet werden, wenn eine Verbindung abbricht, und wie ein Pool neue öffnet, steht in [connections.md](1)."
 
 #: docs/go/concurrency.md
 msgid "Its methods are those of a `Client`, the [shortcuts](1) `CreateAESKey` and `CreateSymmetricKey` among them, and `Retire`, whose requests the pool sends one after the other on one of its connections; `Go` takes the request a shortcut builds as any other."
-msgstr ""
+msgstr "Seine Methoden sind die eines `Client`, darunter die [Kurzformen](1) `CreateAESKey` und `CreateSymmetricKey`, und `Retire`, dessen Anfragen der Pool nacheinander auf einer seiner Verbindungen sendet; `Go` nimmt die Anfrage, die eine Kurzform baut, wie jede andere."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` hands each request to the library, which advances all of them over its connections on one thread of its own (a tokio runtime in the native library); the answer is handed back to Go when it arrives. In Go a waiting goroutine is cheap, so the pool is used as any other sender: its methods wait, on a channel, and honour the context while they do."
-msgstr ""
+msgstr "Der `AsyncPool` übergibt jede Anfrage der Bibliothek, die sie alle über seine Verbindungen in einem eigenen Thread voranbringt (eine tokio-Laufzeit in der nativen Bibliothek); die Antwort wird an Go zurückgegeben, wenn sie ankommt. In Go ist eine wartende Goroutine billig, der Pool wird also verwendet wie jeder andere Sender: Seine Methoden warten, an einem Channel, und beachten dabei den Kontext."
 
 #: docs/go/concurrency.md
 msgid "**Many requests at once, from one goroutine**: `Go` sends without waiting, as `net/rpc`'s `Client.Go` does, and returns a `*kmipkit.Pending`, which is sent on a channel when the answer arrives:"
-msgstr ""
+msgstr "**Viele Anfragen zugleich, aus einer Goroutine**: `Go` sendet, ohne zu warten, wie `Client.Go` von `net/rpc`, und gibt ein `*kmipkit.Pending` zurück, das auf einem Channel gesendet wird, wenn die Antwort ankommt:"
 
 #: docs/go/concurrency.md
 msgid "**`done` must be buffered**, with room for every request that shares it: the answer is sent from the pool's thread, which must not wait for the program. `Go` panics on an unbuffered channel; `nil` makes a channel of one for that request (`pending.Done`)."
-msgstr ""
+msgstr "**`done` muss gepuffert sein**, mit Platz für jede Anfrage, die ihn teilt: Die Antwort wird aus dem Thread des Pools gesendet, der nicht auf das Programm warten darf. `Go` löst bei einem ungepufferten Channel eine Panic aus; `nil` erzeugt für diese Anfrage einen Channel für eines (`pending.Done`)."
 
 #: docs/go/concurrency.md
 msgid "**A `Pending`** has the `Request`, the `Response` that was filled, `Err`, and for a batch its `Results`. Printing it names the operation and says how it went, never what it holds."
-msgstr ""
+msgstr "**Ein `Pending`** hat die `Request`, die `Response`, die ausgefüllt wurde, `Err` und bei einem Batch dessen `Results`. Es auszugeben nennt die Operation und sagt, wie es ausging, nie, was es enthält."
 
 #: docs/go/concurrency.md
 msgid "**`Go` returns an error** only for a request the library cannot read: then nothing was sent, and nothing arrives on `done`. Otherwise its `Pending` always arrives: a request the library loses (a panic inside it) arrives with an error of kind `StatusInternal`."
-msgstr ""
+msgstr "**`Go` gibt nur** bei einer Anfrage **einen Fehler zurück**, die die Bibliothek nicht lesen kann: Dann wurde nichts gesendet, und auf `done` kommt nichts an. Sonst kommt sein `Pending` immer an: Eine Anfrage, die die Bibliothek verliert (eine Panic darin), kommt mit einem Fehler der Art `StatusInternal` an."
 
 #: docs/go/concurrency.md
 msgid "**The request is read before `Go` returns**: it can be changed or reused at once. The response is written by the pool's thread before the `Pending` is sent: read it after receiving."
-msgstr ""
+msgstr "**Die Anfrage wird gelesen, bevor `Go` zurückkehrt**: Sie lässt sich sofort ändern oder wiederverwenden. Die Antwort schreibt der Thread des Pools, bevor das `Pending` gesendet wird: Lesen Sie sie nach dem Empfangen."
 
 #: docs/go/concurrency.md
 msgid "**`GoBatch` and `SendBatch`** do the same for a [batch](1)."
-msgstr ""
+msgstr "**`GoBatch` und `SendBatch`** tun dasselbe für einen [Batch](1)."
 
 #: docs/go/concurrency.md
 msgid "**`DetectProfile`** is that of a client ([a server's profile](1)): its *Query* goes on a connection of the pool, and it waits as `Send` does. Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "**`DetectProfile`** ist das eines Clients ([das Profil eines Servers](1)): Sein *Query* geht auf eine Verbindung des Pools, und es wartet wie `Send`. Nur ein Vorschlag: Der Pool macht weiter, wie er war."
 
 #: docs/go/concurrency.md
 msgid "**`Exchange`** and **`GoExchange`** send [a message already encoded](1), and **`Acquire`** takes [one connection to keep](2)."
-msgstr ""
+msgstr "**`Exchange`** und **`GoExchange`** senden [eine schon kodierte Nachricht](1), und **`Acquire`** nimmt [eine Verbindung zum Behalten](2)."
 
 #: docs/go/concurrency.md
 msgid "**`InFlight`** is how many requests are in flight, **`Size`**, **`Idle`**, **`InUse`** and **`Closed`** as for a `Pool`, **`Version`** the KMIP version agreed when the pool was made. `ValidateRequest` and `PreviewRequest` are those of a client ([diagnostics](1)), against that version: they need no connection of the pool, so they do not wait while every connection is in use."
-msgstr ""
+msgstr "**`InFlight`** ist, wie viele Anfragen laufen, **`Size`**, **`Idle`**, **`InUse`** und **`Closed`** wie bei einem `Pool`, **`Version`** die beim Erzeugen des Pools vereinbarte KMIP-Version. `ValidateRequest` und `PreviewRequest` sind die eines Clients ([Diagnose](1)), gegen diese Version: Sie brauchen keine Verbindung des Pools, warten also nicht, während jede Verbindung in Verwendung ist."
 
 #: docs/go/concurrency.md
 msgid "**`Close`** closes the clients taken with `Acquire`, and waits for the requests in flight to be answered or to fail: longer than `Options.Timeout`, which bounds each read and write, since a request may wait for a connection, take up to its `ExchangeTimeout`, and be [sent again](1). Then it closes the connections and stops the thread. A request given after `Close` fails with `the asynchronous pool is closed`."
-msgstr ""
+msgstr "**`Close`** schließt die mit `Acquire` genommenen Clients und wartet, bis die laufenden Anfragen beantwortet sind oder fehlschlagen: länger als `Options.Timeout`, das jedes Lesen und Schreiben begrenzt, da eine Anfrage auf eine Verbindung warten, bis zu ihrem `ExchangeTimeout` dauern und [erneut gesendet](1) werden kann. Dann schließt es die Verbindungen und beendet den Thread. Eine nach `Close` gegebene Anfrage schlägt mit `the asynchronous pool is closed` fehl."
 
 #: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "Jede Anfrage nimmt die Verbindung, die gerade frei ist. Für mehrere, die über dieselbe gehen müssen, etwa eine Session, die der Server an ihre Verbindung bindet, liefert `pool.Acquire(ctx)` einen `AsyncClient`. Schließen Sie ihn mit `Close`, um die Verbindung zurückzugeben. Ab 1.5.0."
 
 #: docs/go/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `Acquire` waits for one, as long as `Options.PoolWait` says."
@@ -4239,39 +4239,39 @@ msgstr "**Er ist eine Verbindung weniger für die anderen**, bis er geschlossen 
 
 #: docs/go/concurrency.md
 msgid "**A context that ends** while `Acquire` waits loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**Ein Kontext, der endet**, während `Acquire` wartet, verliert keine Verbindung: Ein Client, der schon unterwegs war, geht von selbst zurück."
 
 #: docs/go/concurrency.md
 msgid "**Closing it does not wait**, and may be done in a function the library calls, but for the request hook that its own `ValidateRequest` or `PreviewRequest` asks: its requests in flight end first. One that is lost without closing goes back when the garbage collector finds it."
-msgstr ""
+msgstr "**Ihn zu schließen wartet nicht** und darf in einer Funktion geschehen, die die Bibliothek aufruft, außer im Anfrage-Hook, den sein eigenes `ValidateRequest` oder `PreviewRequest` befragt: Seine laufenden Anfragen enden zuerst. Einer, der verloren geht, ohne geschlossen zu sein, geht zurück, wenn die Garbage Collection ihn findet."
 
 #: docs/go/concurrency.md
 msgid "What the `Options` said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Was die `Options` gesagt haben, lässt sich ändern, während der Pool verwendet wird, mit den Methoden eines verbundenen Clients: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` und `SetRequestHook` ([was jede tut](1)). Um etwa ein Ticket zu erneuern:"
 
 #: docs/go/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any goroutine may call them, and so may the pool's trace. `SetTrace` and `SetRequestHook` wait for the `ValidateRequest` and `PreviewRequest` in progress, which ask the hook."
-msgstr ""
+msgstr "Sie senden nichts und warten nicht, was auch immer gerade läuft. Jede Goroutine darf sie aufrufen, und auch der Trace des Pools. `SetTrace` und `SetRequestHook` warten auf laufende `ValidateRequest` und `PreviewRequest`, die den Hook befragen."
 
 #: docs/go/concurrency.md
 msgid "`kmipkit.AsyncPoolOver(transport, version)` is `ClientOver` for an `AsyncPool`, with the same [`Transport`](1). Version 0 asks the other end."
-msgstr ""
+msgstr "`kmipkit.AsyncPoolOver(transport, version)` ist `ClientOver` für einen `AsyncPool`, mit demselben [`Transport`](1). Die Version 0 fragt die andere Seite."
 
 #: docs/go/concurrency.md
 msgid "The pool has one connection. `Exchange` is called for one request at a time, in a goroutine of its own, so it may block: the other goroutines go on. It cannot close the pool, which waits for it: `Close` is an error there. The slice it is given is erased when it returns."
-msgstr ""
+msgstr "Der Pool hat eine Verbindung. `Exchange` wird immer nur für eine Anfrage aufgerufen, in einer eigenen Goroutine, darf also blockieren: Die anderen Goroutinen laufen weiter. Es kann den Pool nicht schließen, der darauf wartet: `Close` ist dort ein Fehler. Der Slice, den es bekommt, wird gelöscht, wenn es zurückkehrt."
 
 #: docs/go/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr ""
+msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `ExchangeTimeout` seiner `CallOptions` beantwortet wird, schlägt mit `StatusTimeout` fehl. `Exchange` wird nicht unterbrochen: Das `Close` des Transports sollte es zurückkehren lassen. Was es dann zurückgibt, wird verworfen. `LimitNextExchange`, wenn der Transport es hat, wird diese Grenze vor `Exchange` mitgeteilt, im Thread des Pools."
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
-msgstr ""
+msgstr "Ein `*Error` der Art `StatusConfiguration`, den `Exchange` zurückgibt, sagt, dass nichts gesendet wurde: Die Anfrage schlägt mit dieser Art fehl, ihr `NothingWasSent` ist true, und der Transport bleibt für die nächste. Ab 1.5.0."
 
 #: docs/go/concurrency.md
 msgid "`Close`, if the transport has it, is called once: when an exchange fails, runs out of time or is abandoned, before its request is answered, or when the pool is closed. It runs on the pool's thread, or in the pool's `Close`: it must not wait for long."
-msgstr ""
+msgstr "`Close`, wenn der Transport es hat, wird einmal aufgerufen: wenn ein Austausch fehlschlägt, seine Zeit abläuft oder er aufgegeben wird, bevor seine Anfrage beantwortet wird, oder wenn der Pool geschlossen wird. Es läuft im Thread des Pools oder im `Close` des Pools: Es darf nicht lange warten."
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
@@ -4279,23 +4279,23 @@ msgstr "Der Pool kann den Transport nicht wieder öffnen: Nach einem Fehler schl
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
-msgstr ""
+msgstr "Den `AsyncPool` gibt es nur, wenn die native Bibliothek mit ihrem asynchronen Pool gebaut wurde (die Voreinstellung) und das Paket ohne das Tag `kmipkit_no_async` ([Build-Tags](1)). Der Hintergrund und der Vergleich mit den anderen Sprachen stehen in [connections.md](2)."
 
 #: docs/go/concurrency.md
 msgid "Which goroutine runs your functions"
-msgstr ""
+msgstr "Welche Goroutine Ihre Funktionen ausführt"
 
 #: docs/go/concurrency.md
 msgid "The library calls Go in four places: `Options.Trace`, `Options.RequestHook`, a `Transport`'s `Exchange`, and the functions of a `Handler`."
-msgstr ""
+msgstr "Die Bibliothek ruft Go an vier Stellen auf: `Options.Trace`, `Options.RequestHook`, das `Exchange` eines `Transport` und die Funktionen eines `Handler`."
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of a `Client`, a `Pool`'s clients"
-msgstr ""
+msgstr "`Options.Trace` eines `Client`, der Clients eines `Pool`"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that made the call, inside it"
-msgstr ""
+msgstr "der Goroutine, die den Aufruf gemacht hat, innerhalb davon"
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of an `AsyncPool`"
@@ -4303,15 +4303,15 @@ msgstr "`Options.Trace` einer `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread (a C thread Go adopts for the call)"
-msgstr ""
+msgstr "dem Thread des Pools (einem C-Thread, den Go für den Aufruf übernimmt)"
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of a `Client`, a `Pool`'s clients"
-msgstr ""
+msgstr "`Options.RequestHook` eines `Client`, der Clients eines `Pool`"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that made the call, inside it, before the request is sent"
-msgstr ""
+msgstr "der Goroutine, die den Aufruf gemacht hat, innerhalb davon, bevor die Anfrage gesendet wird"
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of an `AsyncPool`"
@@ -4319,7 +4319,7 @@ msgstr "`Options.RequestHook` einer `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread; in `ValidateRequest` and `PreviewRequest`, the goroutine that calls them"
-msgstr ""
+msgstr "dem Thread des Pools; bei `ValidateRequest` und `PreviewRequest` der Goroutine, die sie aufruft"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
@@ -4331,23 +4331,23 @@ msgstr "`Transport.Exchange` einer `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "a goroutine of its own for each exchange"
-msgstr ""
+msgstr "einer eigenen Goroutine für jeden Austausch"
 
 #: docs/go/concurrency.md
 msgid "`Handler` functions"
-msgstr ""
+msgstr "Die Funktionen eines `Handler`"
 
 #: docs/go/concurrency.md
 msgid "the goroutine that called `Serve`"
-msgstr ""
+msgstr "der Goroutine, die `Serve` aufgerufen hat"
 
 #: docs/go/concurrency.md
 msgid "They may run at the same time on several goroutines when several calls do; a function shared between them protects what it shares. While it runs, the call that called it waits, and with it the client's turn: a trace must not call the same client (it would wait for itself). What these functions may and may not do, and what becomes of a panic in them, is in [safety](1)."
-msgstr ""
+msgstr "Sie können gleichzeitig in mehreren Goroutinen laufen, wenn es mehrere Aufrufe tun; eine von ihnen geteilte Funktion schützt, was sie teilt. Während sie läuft, wartet der Aufruf, der sie aufgerufen hat, und mit ihm alle, die sich an dem Client anstellen: Ein Trace darf denselben Client nicht aufrufen (er würde auf sich selbst warten). Was diese Funktionen dürfen und was nicht und was aus einer Panic darin wird, steht unter [Sicherheit](1)."
 
 #: docs/go/server-requests.md
 msgid "Part of the [Go guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "Teil der [Go-Anleitung](1). KMIP hat fünf *Server-zu-Client-Operationen*, bei denen der Server die Anfrage sendet und der Client antwortet:"
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
@@ -4363,7 +4363,7 @@ msgstr "Die Bibliothek; `Handler.OnQuery`, um mehr zu sagen."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen (ab 1.5.0), setzen Sie `OnMessageExtensions` des `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, dem Slice ihrer Erweiterungen (jede eine `MessageExtension`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder nil. Versteht es eine kritische nicht, gibt es eine `Refusal` mit `ResultReasonUnknownMessageExtension` zurück, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
@@ -4371,15 +4371,15 @@ msgstr "Ein `*kmipkit.Handler` sagt, was damit zu tun ist. Er bedient an einer v
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
-msgstr ""
+msgstr "Das Programm ist [`examples/listener`](1). Es braucht ein Zertifikat zum Vorlegen und die Zertifizierungsstelle, die die Server signiert hat, die es akzeptiert:"
 
 #: docs/go/server-requests.md
 msgid "A server that connects, pushes a 256-bit key with *Put*, says with *Notify* that its state changed, and closes, makes it print (the tests of the binding play that server, with the library's own client, and compare; the ports differ from run to run):"
-msgstr ""
+msgstr "Ein Server, der sich verbindet, mit *Put* einen 256-Bit-Schlüssel überträgt, mit *Notify* sagt, dass sich dessen Zustand geändert hat, und schließt, lässt es Folgendes ausgeben (die Tests des Bindings spielen diesen Server, mit dem eigenen Client der Bibliothek, und vergleichen; die Ports unterscheiden sich von Lauf zu Lauf):"
 
 #: docs/go/server-requests.md
 msgid "`connection.Serve(handler)` reads each request, calls the handler, writes the response and returns when the server closes the connection (`ServeEndClosed`) or gives the roles back (`ServeEndRolesRestored`). A `ServeEnd` prints as `CLOSED` or `ROLES_RESTORED`, the names Java and Python give them."
-msgstr ""
+msgstr "`connection.Serve(handler)` liest jede Anfrage, ruft den Handler auf, schreibt die Antwort und kehrt zurück, wenn der Server die Verbindung schließt (`ServeEndClosed`) oder die Rollen zurückgibt (`ServeEndRolesRestored`). Ein `ServeEnd` wird als `CLOSED` oder `ROLES_RESTORED` ausgegeben, den Namen, die Java und Python ihnen geben."
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
@@ -4391,59 +4391,59 @@ msgstr "gibt `&kmipkit.Refusal{Reason: ..., Message: ...}` zurück"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message."
-msgstr ""
+msgstr "*Operation Failed* mit diesem *Result Reason* (einem `kmipkit.ResultReason`; `0` ist *General Failure*) und dieser Meldung."
 
 #: docs/go/server-requests.md
 msgid "panics"
-msgstr ""
+msgstr "löst eine Panic aus"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed*, *General Failure*, with the fixed message `the client failed to handle the request`. The connection goes on."
-msgstr ""
+msgstr "*Operation Failed*, *General Failure*, mit der festen Meldung `the client failed to handle the request`. Die Verbindung läuft weiter."
 
 #: docs/go/server-requests.md
 msgid "was not set (`nil`)"
-msgstr ""
+msgstr "war nicht gesetzt (`nil`)"
 
 #: docs/go/server-requests.md
 msgid "The value of a panic may say what the server should not know (a path, a key), so it is not sent. It is logged instead, with the stack of the panic, on the default `log/slog` logger at `Error`: the message `a handler failed; the request is refused` and the attributes `package=kmipkit`, `panic` (the value) and `stack`. `slog.SetDefault` says where that goes. A function that wants the server to read a reason returns a `Refusal` of its own."
-msgstr ""
+msgstr "Der Wert einer Panic kann sagen, was der Server nicht wissen soll (einen Pfad, einen Schlüssel), er wird also nicht gesendet. Stattdessen wird er geloggt, mit dem Stack der Panic, im voreingestellten Logger von `log/slog` auf `Error`: die Meldung `a handler failed; the request is refused` und die Attribute `package=kmipkit`, `panic` (der Wert) und `stack`. `slog.SetDefault` sagt, wohin das geht. Eine Funktion, die den Server einen Grund lesen lassen will, gibt eine eigene `Refusal` zurück."
 
 #: docs/go/server-requests.md
 msgid "`Serve` and `Respond` use the functions the `Handler` has when they start: a change of them is for the next call."
-msgstr ""
+msgstr "`Serve` und `Respond` verwenden die Funktionen, die der `Handler` hat, wenn sie beginnen: Eine Änderung daran gilt für den nächsten Aufruf."
 
 #: docs/go/server-requests.md
 msgid "The request a function receives (`*kmipkit.PutRequest`, `*kmipkit.NotifyRequest`) is Go memory: it stays valid after the function returns. An object that arrives in a *Put* is key material, now in Go's memory, which Go does not erase: `put.Wipe()` does ([secrets](1)). `kmipkit.ObjectKeyBytes(object, version)` or `object.Find(kmipkit.TagKeyMaterial)` reads its bytes."
-msgstr ""
+msgstr "Die Anfrage, die eine Funktion erhält (`*kmipkit.PutRequest`, `*kmipkit.NotifyRequest`), ist Speicher von Go: Sie bleibt gültig, nachdem die Funktion zurückgekehrt ist. Ein Objekt, das in einem *Put* ankommt, ist Schlüsselmaterial, jetzt im Speicher von Go, den Go nicht löscht: `put.Wipe()` tut es ([Geheimnisse](1)). `kmipkit.ObjectKeyBytes(object, version)` oder `object.Find(kmipkit.TagKeyMaterial)` liest seine Bytes."
 
 #: docs/go/server-requests.md
 msgid "`OnMessage`, if set, is told the KMIP version of each message the server sends, before the other functions are called for its requests: a *Put* or a *Notify* is written in that version, which `kmipkit.ObjectKeyBytes` needs. It answers nothing; a panic in it is logged as above, and the serving goes on."
-msgstr ""
+msgstr "`OnMessage` wird, wenn gesetzt, die KMIP-Version jeder Nachricht mitgeteilt, die der Server sendet, bevor die anderen Funktionen für ihre Anfragen aufgerufen werden: Ein *Put* oder ein *Notify* ist in dieser Version geschrieben, die `kmipkit.ObjectKeyBytes` braucht. Es antwortet nichts; eine Panic darin wird wie oben geloggt, und das Bedienen läuft weiter."
 
 #: docs/go/server-requests.md
 msgid "The functions run on the goroutine that called `Serve`, inside that call: [what they may do](1)."
-msgstr ""
+msgstr "Die Funktionen laufen in der Goroutine, die `Serve` aufgerufen hat, innerhalb dieses Aufrufs: [was sie tun dürfen](1)."
 
 #: docs/go/server-requests.md
 msgid "A listener is a TLS server, made by `kmipkit.Listen` with `*kmipkit.ListenerOptions`. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listen` fails with `StatusConfiguration`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust. `InsecureAcceptAnyone` accepts whoever connects, for tests; `options.VerifiesClients()` says whether a listener with the options asks for that certificate: true unless it is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Ein Listener ist ein TLS-Server, von `kmipkit.Listen` mit `*kmipkit.ListenerOptions` erzeugt. Er muss ein Zertifikat zum Vorlegen bekommen und die Zertifizierungsstelle, die die Zertifikate der Server signiert hat, die er akzeptiert; fehlt eines von beiden, schlägt `Listen` mit `StatusConfiguration` fehl. **Nur ein Server mit einem Zertifikat dieser Zertifizierungsstelle kommt herein**: Was hier ankommt, ist Schlüsselmaterial, dem vertraut wird. `InsecureAcceptAnyone` akzeptiert jeden, der sich verbindet, für Tests; `options.VerifiesClients()` sagt, ob ein Listener mit den Optionen dieses Zertifikat verlangt: true, es sei denn, es ist gesetzt (ab 1.4.0)."
 
 #: docs/go/server-requests.md
 msgid "Every field of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."
-msgstr ""
+msgstr "Jedes Feld von `ListenerOptions` und sein Standardwert stehen unter [Einstellungen](1); TLS ist Sache von OpenSSL, wie bei einem Client, mit den Versionen und Cipher-Suites, die die [Rust-Anleitung](2) nennt."
 
 #: docs/go/server-requests.md
 msgid "In JSON or XML, the listener writes its answers in the forms of the standard and reads every form the KMIP Profiles define. A server that reads only some forms is answered in those with `ListenerOptions.Naming`: the same choices a client makes with its settings ([profiles.md](1)), as the flags of a `*kmipkit.Naming` ([settings](2)):"
-msgstr ""
+msgstr "In JSON oder XML schreibt der Listener seine Antworten in den Formen des Standards und liest jede Form, die die KMIP-Profile definieren. Einem Server, der nur einige Formen liest, wird mit `ListenerOptions.Naming` in diesen geantwortet: dieselben Auswahlen, die ein Client mit seinen Einstellungen trifft ([profiles.md](1)), als die Flags eines `*kmipkit.Naming` ([Einstellungen](2)):"
 
 #: docs/go/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`InsecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library, which `go get` does not bring: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and does not do it."
-msgstr ""
+msgstr "Ab 1.5.1 macht jede Verbindung einen ganzen Handshake: Der Listener behält keine TLS-Session und gibt kein Ticket dafür aus. Wenn er nicht jeden akzeptiert (`InsecureAcceptAnyone`), werden das Zertifikat, seine Daten und seine Zertifizierungsstelle jedes Mal angesehen. Das ist in der nativen Bibliothek, die `go get` nicht mitbringt: Die `kmipkit_c`, mit der das Programm läuft, muss 1.5.1 oder neuer sein. Auch eine ältere mit derselben ABI lässt sich laden, tut es aber nicht."
 
 #: docs/go/server-requests.md
 msgid "A server that is not accepted makes `listener.Accept()` fail with an `*Error` of the kind `StatusTLS`, and an accept timeout (5 minutes unless `ListenerOptions.AcceptTimeout` says otherwise) with one of the kind `StatusTimeout`, whose hint says \"accept again\": the listener is still usable either way, and the example goes on to the next connection. With an `AcceptTimeout` of `kmipkit.NoWait` it does not wait: it takes a server that has already connected, or fails with `StatusTimeout` at once. `StatusListenerClosed` is the end: another goroutine closed the listener."
-msgstr ""
+msgstr "Ein Server, der nicht akzeptiert wird, lässt `listener.Accept()` mit einem `*Error` der Art `StatusTLS` fehlschlagen und ein Timeout für das Annehmen (5 Minuten, wenn `ListenerOptions.AcceptTimeout` nichts anderes sagt) mit einem der Art `StatusTimeout`, dessen Hinweis „accept again“ sagt: Der Listener ist in beiden Fällen weiterhin verwendbar, und das Beispiel macht mit der nächsten Verbindung weiter. Mit einem `AcceptTimeout` von `kmipkit.NoWait` wartet es nicht: Es nimmt einen Server, der sich schon verbunden hat, oder schlägt sofort mit `StatusTimeout` fehl. `StatusListenerClosed` ist das Ende: Eine andere Goroutine hat den Listener geschlossen."
 
 #: docs/go/server-requests.md
 msgid "`connection.Peer()` (the address, as text) and `connection.PeerCertificate()` (DER, or `nil`; `x509.ParseCertificate` reads it) tell servers apart. From 1.3.0 on both answer in any goroutine, inside a function of the handler too, and once the connection is closed; before, they gave `\"\"` and `nil` there. `listener.Port()` is the port it listens on, for an address given with port 0, and `listener.Address()` the whole address (`\"127.0.0.1:5697\"`, from 1.4.0 on)."
