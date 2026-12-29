@@ -5211,7 +5211,7 @@ msgstr "SonarCloud"
 
 #: docs/evaluating/security.md
 msgid "[SonarCloud](1) also analyses the repository, outside the workflows: its automatic analysis reads `main` and every pull request, with no workflow and no token in the repository. It covers the Rust, Python, Go and TypeScript code and the workflows, not the Java or the C; what it does with the C# and the C++ has not been checked. Its quality gate is on the code that is new since the previous version."
-msgstr "[SonarCloud](1) 也分析本仓库，在工作流之外：它的自动分析读取 `main` 和每个拉取请求，仓库中不需要工作流，也没有令牌。它涵盖 Rust、Python、Go 和 TypeScript 代码以及工作流，不包括 Java 和 C；它如何处理 C# 和 C++ 尚未检查。它的质量门针对自上一版本以来的新代码。"
+msgstr "[SonarCloud](1) 也分析本仓库，在工作流之外：它的自动分析读取 `main` 和每个拉取请求，仓库中没有为此设置工作流，也没有令牌。它涵盖 Rust、Python、Go 和 TypeScript 代码以及工作流，不包括 Java 和 C；它如何处理 C# 和 C++ 尚未检查。它的质量门针对自上一版本以来的新代码。"
 
 #: docs/evaluating/security.md
 msgid "A finding is fixed, unless it is not a fault. Then it is kept from being reported, and the reason is written down:"
