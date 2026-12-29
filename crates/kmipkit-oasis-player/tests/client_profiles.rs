@@ -225,7 +225,8 @@ impl Transport for ThroughTheClient {
 
 /// Plays `files` with the client: each on a connection of its own that
 /// `connect` opens to a double with `listening`, which requires a client
-/// certificate.
+/// certificate. The double is at `localhost`, as the client connects: on Windows it
+/// is `::1` first, and a double at `127.0.0.1` alone costs two seconds for each case.
 fn play_with_the_client(
     certificates: &Certificates,
     files: &[PathBuf],
@@ -239,7 +240,7 @@ fn play_with_the_client(
     let config = ListenerConfig::new()
         .identity_pem(chain, certificates.server.key_pem())
         .ca_pem(certificates.authority.certificate_pem());
-    let listener = Listener::bind("127.0.0.1:0", &listening(config)).unwrap();
+    let listener = Listener::bind("localhost:0", &listening(config)).unwrap();
     let port = listener.local_addr().unwrap().port();
     let cases: Arc<Vec<Case>> = Arc::new(files.iter().map(|f| Case::load(f).unwrap()).collect());
     let served = cases.clone();

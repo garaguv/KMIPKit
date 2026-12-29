@@ -279,12 +279,14 @@ fn a_transport_that_only_works_one_way_cannot_serve() {
 }
 
 /// Starts a listener that serves connections one after another, and returns
-/// its port and what each connection ended with.
+/// its port and what each connection ended with. At `localhost`, as its clients
+/// connect: on Windows it is `::1` first, and one that listens at `127.0.0.1`
+/// alone costs them two seconds for each connection.
 fn listen(
     config: ListenerConfig,
     handler: Recorder,
 ) -> (u16, mpsc::Receiver<Result<End, transport::Error>>) {
-    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let listener = Listener::bind("localhost:0", &config).unwrap();
     let port = listener.local_addr().unwrap().port();
     let (ends, results) = mpsc::channel();
     thread::spawn(move || {
@@ -891,7 +893,7 @@ fn handshake(
     Result<TlsDetails, transport::Error>,
     Result<(), transport::Error>,
 ) {
-    let listener = Listener::bind("127.0.0.1:0", config).unwrap();
+    let listener = Listener::bind("localhost:0", config).unwrap();
     let port = listener.local_addr().unwrap().port();
     let accepting = thread::spawn(move || listener.accept().map(drop));
     let client = TlsTransport::connect("localhost", port, tls);

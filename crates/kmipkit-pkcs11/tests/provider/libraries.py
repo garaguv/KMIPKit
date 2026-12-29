@@ -17,7 +17,9 @@ elif sys.platform == "darwin":
     files = [f"{place}/../lib/lib{name}.dylib" for name in ("crypto", "ssl")]
 else:
     lines = subprocess.check_output(["ldd", program], text=True).splitlines()
-    used = {line.split()[0].split(".so")[0]: line.split()[2] for line in lines if " => /" in line}
+    # `libssl.so.3 => /a place/libssl.so.3 (0x00007f...)`
+    found = [line.strip().split(" => ", 1) for line in lines if " => /" in line]
+    used = {name.split(".so")[0]: path.rsplit(" (", 1)[0] for name, path in found}
     files = [used["libcrypto"], used["libssl"]]
 crypto, ssl = [ctypes.CDLL(file) for file in files]
 

@@ -87,19 +87,21 @@ the addon was built without `RTLD_DEEPBIND`, which the sanitizer refuses. CI
 does not do it.
 
 The battery [`verifications/node`](../../verifications/node/README.md) runs
-every check of the Rust battery against a real server, with this package.
+the checks of the Rust battery against a real server, with this package: all
+but those of [the suites that only Rust has](../../verifications/README.md#the-suites).
 
 ## Two versions of TypeScript
 
-TypeScript 7 builds and checks the two packages and the battery: `tsc` is that of
+TypeScript 7 builds the two packages, and checks them and the battery, which is not built:
+Node.js runs its TypeScript as it is. In the three, `tsc` is that of
 `@typescript/native`, the name their `package.json` gives to `typescript` 7. The package
 `typescript` is still 6.0, because two things need its JavaScript API, which 7 replaced with
 another: `typescript-eslint`, which takes nothing above 6.0, and the compiler of the
 [guide's fragments](#how-the-guide-is-checked) (`tests/docs.ts`). Both packages have a
 `tsc`, and npm links that of the first by name, `@typescript/native`.
 
-`node.yml` fails when `tsc` is not 7, and when the versions that `typescript-eslint` takes
-change. If 7 is one of them then:
+`node.yml` fails when `tsc` is not 7 in one of the three, and when the versions that
+`typescript-eslint` takes change. If 7 is one of them then:
 
 1. Write `compileFragments` of `tests/docs.ts` with the API of 7.
 2. In the three `package.json`, make `typescript` the 7 and take out `@typescript/native`.
