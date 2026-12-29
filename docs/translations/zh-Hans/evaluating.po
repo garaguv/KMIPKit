@@ -6787,56 +6787,56 @@ msgstr "在产品中使用自由软件的制造商要对该产品负责，并对
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr ""
+msgstr "**本项目对自身定位的理解**，以目前的情况为准：在该条例之下，它既不是制造商，也不是管理者，因此不提供符合性声明，也没有 CE 标志。理由如下："
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."
-msgstr ""
+msgstr "采用 Apache License 2.0 的软件，由个人发布，不收费（[治理](1)、[许可证](2)）。"
 
 #: docs/evaluating/audits.md
 msgid "With no support contract, paid version or company behind it ([support](1))."
-msgstr ""
+msgstr "背后没有支持合同、付费版本或公司（[支持](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Nobody outside the project has confirmed that reading. It would have to be looked at again if the project charged for anything, or if a company or a foundation took it over."
-msgstr ""
+msgstr "项目之外没有人确认过这种理解。如果项目对任何内容收费，或由公司或基金会接管，就必须重新审视。"
 
 #: docs/evaluating/audits.md
 msgid "If you put it in a product of yours, the due diligence is yours. These are what your own file may ask for:"
-msgstr ""
+msgstr "如果你把它放入自己的产品，尽职调查由你负责。你自己的文件可能需要以下内容："
 
 #: docs/evaluating/audits.md
 msgid "Asked"
-msgstr ""
+msgstr "要求的内容"
 
 #: docs/evaluating/audits.md
 msgid "The components"
-msgstr ""
+msgstr "各组件"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release, in CycloneDX"
-msgstr ""
+msgstr "每个发布版本的 [SBOM](1)，CycloneDX 格式"
 
 #: docs/evaluating/audits.md
 msgid "Where the files come from"
-msgstr ""
+msgstr "文件来自哪里"
 
 #: docs/evaluating/audits.md
 msgid "Checksums and a provenance attestation of each ([how to check](1))"
-msgstr ""
+msgstr "校验和，以及每个文件的来源证明（[如何检查](1)）"
 
 #: docs/evaluating/audits.md
 msgid "How a vulnerability is reported, and which versions get fixes"
-msgstr ""
+msgstr "如何报告漏洞，以及哪些版本会得到修复"
 
 #: docs/evaluating/audits.md
 msgid "[`SECURITY.md`](1). It promises no time of answer"
-msgstr ""
+msgstr "[`SECURITY.md`](1)。它不承诺响应时间"
 
 #: docs/evaluating/audits.md
 msgid "What is known to be missing"
-msgstr ""
+msgstr "已知缺少什么"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr ""
+msgstr "[已知不足](1)"
