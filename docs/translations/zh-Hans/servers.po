@@ -6203,7 +6203,7 @@ msgstr "Cosmian KMS 为 KMIP 增加的、与其他任何检查都不相近的内
 
 #: verifications/csharp/README.md
 msgid "The relay of this program that loses connections for `Checks/ClientChecks.cs`"
-msgstr "该程序中为 `Checks/ClientChecks.cs` 丢失连接的中继"
+msgstr "该程序中为 `Checks/ClientChecks.cs` 切断连接的中继"
 
 #: verifications/csharp/README.md
 msgid "A check is a `Session.Body` given to `session.Check(area, row, variant, sent, body)`; the first `Fail` it throws is its outcome. The objects it creates are tracked by the session and revoked and destroyed when it ends."
