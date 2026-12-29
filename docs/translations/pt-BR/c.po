@@ -442,10 +442,8 @@ msgid "`tests/c/logs.c` runs with `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` set, and 
 msgstr "`tests/c/logs.c` é executado com `KMIPKIT_LOG` e `KMIPKIT_LOG_FILE` definidas, e define `kmip_log_set`, que prevalece; nenhuma linha tem um segredo."
 
 #: docs/c-abi.md
-#, fuzzy
-#| msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened."
 msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened. Nor is it in a program with more rights than who started it."
-msgstr "`kmip_log_set` nunca trava: espera pelas funções que substitui e não pela que define, é chamada de dentro da função por duas threads ao mesmo tempo, e um panic em uma linha não deixa nada para trás. Os contextos só são usados enquanto o header diz. O que o programa diz primeiro é tudo o que há: o arquivo do ambiente não é aberto."
+msgstr "`kmip_log_set` nunca trava: espera pelas funções que substitui e não pela que define, é chamada de dentro da função por duas threads ao mesmo tempo, e um panic em uma linha não deixa nada para trás. Os contextos só são usados enquanto o header diz. O que o programa diz primeiro é tudo o que há: o arquivo do ambiente não é aberto. Nem em um programa com mais direitos que quem o iniciou."
 
 #: docs/c-abi.md
 msgid "The probe ([testing](1)): `tests/c/probe.c` and the examples `probe` and `kmipkit_probe`, with the sanitizers, against a server that departs from KMIP. Each scenario gives what every language gives; whatever ends the run (its end, a stop from another thread, Ctrl-C, SIGTERM, `kill -9` and then `--cleanup`), the server is as it was."
@@ -1309,7 +1307,7 @@ msgstr "O que foi combinado, como texto a liberar com `kmip_string_free`: `KMIP_
 
 #: docs/c/connecting.md
 msgid "The three at once, all of one connection: asked for one by one, a transport of the program that connects again meanwhile may answer of two. `false` when no connection is open or the transport is not TLS. A place that is null is not written. From 1.6.0 on."
-msgstr ""
+msgstr "Os três de uma vez, todos de uma mesma conexão: pedidos um por um, um transporte do programa que se conecta de novo nesse meio-tempo pode responder por duas. `false` quando não há nenhuma conexão aberta ou o transporte não é TLS. Em um lugar que é null não se escreve. A partir da 1.6.0."
 
 #: docs/c/connecting.md
 msgid "The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on."
@@ -1561,7 +1559,7 @@ msgstr "A maior requisição que `receive` pode dar, e seu aninhamento mais prof
 
 #: docs/c/connecting.md
 msgid "The most items of such a request, counting each structure and each field. 0: 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on."
-msgstr ""
+msgstr "O máximo de itens de uma requisição assim, contando cada estrutura e cada campo. 0: 262,144, ou um para cada 64 bytes de `max_message_size` se isso for mais. A partir da 1.6.0."
 
 #: docs/c/connecting.md
 msgid "The `kmip_transport` structure"
@@ -1805,7 +1803,7 @@ msgstr "Uma *Name Reference*: o *Name* do objeto."
 
 #: docs/c/messages.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the whole `kmip_id` of the response, and keep its `.kind` with its text, as `common_copy_id` of [`common.h`](1) does."
-msgstr ""
+msgstr "Um servidor de KMIP 3.0 pode nomear seus objetos por um *Reference* em suas respostas, e não aceitar nada mais de volta. Portanto, dê à chamada seguinte o `kmip_id` inteiro da resposta, e guarde seu `.kind` com seu texto, como faz `common_copy_id` de [`common.h`](1)."
 
 #: docs/c/messages.md
 msgid "An identifier left out (a `.text` that is null) is not refused in C, which cannot tell it from one not wanted: the request is sent without it, and in a batch the server takes the placeholder. The other languages refuse it in their shortcuts, but for Python, Node.js and Go, which warn. An empty text is sent as it is. Look at an identifier that comes from elsewhere before giving it, and say the placeholder when it is what you mean."
@@ -2233,7 +2231,7 @@ msgstr "O primeiro item com essa tag em qualquer profundidade"
 
 #: docs/c/messages.md
 msgid "Whether the two are the same: their tags, types and values, and those of all that is inside. A *Big Integer* is its bytes: `01` is not `00 01`. Two null are equal. From 1.6.0 on"
-msgstr ""
+msgstr "Se os dois são iguais: suas tags, seus tipos e seus valores, e os de tudo o que está dentro. Um *Big Integer* é seus bytes: `01` não é `00 01`. Dois null são iguais. A partir da 1.6.0"
 
 #: docs/c/messages.md
 msgid "The items of a structure, by position"
@@ -2280,10 +2278,8 @@ msgid "`KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML` are th
 msgstr "`KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` e `KMIP_ENCODING_XML` são as três. `kmip_item_encode_naming` e `kmip_item_decode_naming` são as mesmas com os nomes de um fabricante ([fabricantes](1))."
 
 #: docs/c/messages.md
-#, fuzzy
-#| msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read."
 msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read. `kmip_item_decode_within` (from 1.6.0 on) takes after them the most items, counting each structure and each field: 0 is 262,144, or one for each 64 bytes of the first limit if that is more."
-msgstr "`kmip_item_decode` lê TTLV de qualquer tamanho, e JSON e XML de até 16 MiB, aninhados até 64 níveis. Para bytes em que o programa não confia, `kmip_item_decode_with` (a partir da 1.4.0) recebe os dois limites: o máximo de bytes, nas três codificações, e o aninhamento mais profundo. 0 é o valor padrão de cada um, 16 MiB e 64 níveis; a profundidade é no máximo 128. O que passa de um limite é `KMIP_STATUS_INVALID_ARGUMENT`, como qualquer outra coisa que não pode ser lida."
+msgstr "`kmip_item_decode` lê TTLV de qualquer tamanho, e JSON e XML de até 16 MiB, aninhados até 64 níveis. Para bytes em que o programa não confia, `kmip_item_decode_with` (a partir da 1.4.0) recebe os dois limites: o máximo de bytes, nas três codificações, e o aninhamento mais profundo. 0 é o valor padrão de cada um, 16 MiB e 64 níveis; a profundidade é no máximo 128. O que passa de um limite é `KMIP_STATUS_INVALID_ARGUMENT`, como qualquer outra coisa que não pode ser lida. `kmip_item_decode_within` (a partir da 1.6.0) recebe depois deles o máximo de itens, contando cada estrutura e cada campo: 0 é 262,144, ou um para cada 64 bytes do primeiro limite se isso for mais."
 
 #: docs/c/messages.md
 msgid "Every structure as a structure of C"
@@ -2678,10 +2674,8 @@ msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functi
 msgstr "**Um `char *` é texto.** É liberado com `kmip_string_free`. Estas funções retornam um:"
 
 #: docs/c/memory.md
-#, fuzzy
-#| msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does too, from 1.6.0 on: most of the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret, but `kmip_item_copy_text` copies whatever text the item holds, and that may be the *Password* of a credential. With an older library, overwrite that copy yourself before freeing it."
-msgstr "`kmip_buffer_free` sobrescreve os bytes com zeros antes de liberá-los, porque um buffer pode conter uma chave. `kmip_string_free` não: os textos retornados assim são nomes, descrições e requisições vistas antes de enviar, em que a biblioteca já ocultou o que pode ser secreto. `kmip_item_copy_text` é a que copia o texto que o item contenha, seja qual for; se é um segredo (o *Password* de uma credencial), sobrescreva você mesmo a cópia antes de liberá-la."
+msgstr "`kmip_buffer_free` sobrescreve os bytes com zeros antes de liberá-los, porque um buffer pode conter uma chave. `kmip_string_free` também, a partir da 1.6.0: a maioria dos textos retornados assim são nomes, descrições e requisições vistas antes de enviar, em que a biblioteca já ocultou o que pode ser secreto, mas `kmip_item_copy_text` copia o texto que o item contenha, seja qual for, e esse pode ser o *Password* de uma credencial. Com uma biblioteca mais antiga, sobrescreva você mesmo essa cópia antes de liberá-la."
 
 #: docs/c/memory.md
 msgid "A batch, its results and each response read from the results are three objects, each freed on its own:"
@@ -3421,7 +3415,7 @@ msgstr "**Para fora, empacotada.** A chave sai do servidor criptografada com out
 
 #: docs/c/keys.md
 msgid "The wrapping key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.c`](1) does."
-msgstr ""
+msgstr "A chave de empacotamento precisa de `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, e tem que estar ativa. Seus próprios *Cryptographic Parameters* têm que ser os que a requisição diz, ou o servidor recusa (KMIP 2.1, *Key Wrapping Specification*): crie-a com eles, como faz [`wrap_export.c`](1)."
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
@@ -3625,7 +3619,7 @@ msgstr "Uma configuração não pode ser usada: um certificado ou uma chave que 
 
 #: docs/c/errors.md
 msgid "`kmip_error_nothing_was_sent` says. No for a setting, and for an argument that a key, an envelope or a cloud does not take. Yes, or perhaps, when a signature cannot be checked here, the server gave something that is not a public key, or an [envelope](1) or a [transfer](2) fails after its first request: it says false (true before 1.6.0)."
-msgstr ""
+msgstr "`kmip_error_nothing_was_sent` o diz. Não, com uma configuração, e com um argumento que uma chave, um envelope ou uma nuvem não aceita. Sim, ou talvez, quando uma assinatura não pode ser verificada aqui, o servidor deu algo que não é uma chave pública, ou um [envelope](1) ou uma [transferência](2) falha depois de sua primeira requisição: ele diz false (true antes da 1.6.0)."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
@@ -3641,7 +3635,7 @@ msgstr "Talvez (nada, de `kmip_listener_accept`, ou se foi a conexão ou seu han
 
 #: docs/c/errors.md
 msgid "The TLS handshake failed. From `kmip_listener_accept`: of one server that connected; the listener is still usable, accept again."
-msgstr ""
+msgstr "O handshake TLS falhou. De `kmip_listener_accept`: de um servidor que se conectou; o listener ainda pode ser usado, aceite de novo."
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
@@ -3673,7 +3667,7 @@ msgstr "O hook de requisições (`kmip_options.request_hook`) recusou a requisi�
 
 #: docs/c/errors.md
 msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Não, salvo em uma chamada que envia várias requisições (`kmip_retire`, `kmip_envelope_rewrap`, uma transferência) e é recusada depois da primeira: `kmip_error_nothing_was_sent` o diz (a partir da 1.6.0)."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
@@ -3741,7 +3735,7 @@ msgstr "O detalhe técnico, separado da mensagem: o que disseram o OpenSSL ou o 
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "Se é certo que o servidor não recebeu nada. False depois que uma chamada que envia várias requisições (`kmip_retire`, `kmip_envelope_rewrap`, uma transferência) enviou uma, seja o que for que a pare (a partir da 1.6.0)."
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
@@ -3789,15 +3783,15 @@ msgstr "O comprimento dessa resposta inteira: mais que o `len` dos bytes se só 
 
 #: docs/c/errors.md
 msgid "Whether an answer arrived whole and could not be read, kept or not. From 1.6.0 on."
-msgstr ""
+msgstr "Se uma resposta chegou inteira e não pôde ser lida, guardada ou não. A partir da 1.6.0."
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "A codificação em que ela chegou, guardada ou não (antes da 1.6.0, só se era guardada): `KMIP_ENCODING_*`."
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
-msgstr ""
+msgstr "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` diz se houve uma"
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -3852,10 +3846,8 @@ msgid "The answer is about another object."
 msgstr "A resposta é sobre outro objeto."
 
 #: docs/c/errors.md
-#, fuzzy
-#| msgid "The identifier the request named, and the one the answer carries."
 msgid "The identifier the request named, and the one the answer carries, whole: the message has the first 128 characters of each."
-msgstr "O identificador que a requisição nomeou, e o que a resposta leva."
+msgstr "O identificador que a requisição nomeou, e o que a resposta leva, inteiros: a mensagem tem os primeiros 128 caracteres de cada um."
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
@@ -3979,7 +3971,7 @@ msgstr "As estruturas estão aninhadas mais fundo que `max_depth`."
 
 #: docs/c/errors.md
 msgid "The message has more items than `max_message_items`. From 1.6.0 on."
-msgstr ""
+msgstr "A mensagem tem mais itens que `max_message_items`. A partir da 1.6.0."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
@@ -4659,7 +4651,7 @@ msgstr "`false`: verificar"
 
 #: docs/c/options.md
 msgid "`false`: the *Common Name* too, if there is no host name there"
-msgstr ""
+msgstr "`false`: também o *Common Name*, se ali não há nenhum nome de host"
 
 #: docs/c/options.md
 msgid "`username` and `password`"
@@ -4783,7 +4775,7 @@ msgstr "`.limits`: o aninhamento mais profundo que se lê; no máximo 128, mais 
 
 #: docs/c/options.md
 msgid "`.limits`: the most items a response may have, counting each structure and each field. From 1.6.0 on."
-msgstr ""
+msgstr "`.limits`: o máximo de itens que uma resposta pode ter, contando cada estrutura e cada campo. A partir da 1.6.0."
 
 #: docs/c/options.md
 msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
@@ -4791,7 +4783,7 @@ msgstr "`TlsConfig::minimum_version`. O outro é `KMIP_TLS_1_3`."
 
 #: docs/c/options.md
 msgid "`false`: a later connection offers the TLS session of an earlier one"
-msgstr ""
+msgstr "`false`: uma conexão posterior oferece a sessão TLS de uma anterior"
 
 #: docs/c/options.md
 msgid "The default is what KMIP says. What a known server needs is its profile, named by product and version; a field set here comes before the profile, and a field of `kmip_call` before both ([profiles.md](1)):"
@@ -5346,10 +5338,8 @@ msgid "**`kmip_batch_add_<operation>`** takes the request structure of the opera
 msgstr "**`kmip_batch_add_<operation>`** recebe a estrutura de requisição da operação, copia-a, e dá um recibo: um número com que pedir o resultado dessa requisição. Falha pelo que não consegue ler (uma estrutura sem seu `_INIT`, um campo obrigatório que falta: `KMIP_STATUS_INVALID_ARGUMENT`), e por uma requisição que a versão do KMIP da conexão não tem ou que não pode ser escrita (`KMIP_STATUS_INVALID_REQUEST`). O lote então mantém as outras."
 
 #: docs/c/batches.md
-#, fuzzy
-#| msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `kmip_batch_clear_settings` (from 1.6.0 on) first takes back how it was to be sent: what `kmip_batch_set_call` said, the error continuation, the asynchronous indicator and the order. The requests stay."
-msgstr "**`kmip_batch_send`** envia o lote, uma vez: depois disso ele não aceita mais requisições e não é enviado de novo (`KMIP_STATUS_INVALID_REQUEST`); libere-o e crie outro. Se o erro diz que nada foi enviado (`kmip_error_nothing_was_sent`: um lote sem nenhuma requisição, um hook de requisições que recusou, um servidor a que não se consegue chegar), o lote fica como estava, e pode ser enviado de novo."
+msgstr "**`kmip_batch_send`** envia o lote, uma vez: depois disso ele não aceita mais requisições e não é enviado de novo (`KMIP_STATUS_INVALID_REQUEST`); libere-o e crie outro. Se o erro diz que nada foi enviado (`kmip_error_nothing_was_sent`: um lote sem nenhuma requisição, um hook de requisições que recusou, um servidor a que não se consegue chegar), o lote fica como estava, e pode ser enviado de novo. `kmip_batch_clear_settings` (a partir da 1.6.0) retira antes como ele devia ser enviado: o que disse `kmip_batch_set_call`, a continuação em caso de erro, o indicador assíncrono e a ordem. As requisições ficam."
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_get_<operation>`** fills the response structure of the operation from the results. The receipt must be one of that operation: another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure."
@@ -6001,27 +5991,23 @@ msgstr "Um `kmip_handler` são cinco funções e um ponteiro `user` dado a cada 
 
 #: docs/c/server-requests.md
 msgid "A program that makes these functions in another language may set `confirms`, from 1.6.0 on. Then what a function returns counts only if it said it before: a 0 with `kmip_refusal_accept(refusal)`, and a reason with `kmip_refusal_set_message`, whose message may be empty. Without it the request is refused with *General Failure*. Some runtimes can end a function before its first line, as Python does when a signal arrives, and leave a 0, or any other number, that nobody returned."
-msgstr ""
+msgstr "Um programa que faz essas funções em outra linguagem pode definir `confirms`, a partir da 1.6.0. Então o que uma função retorna só conta se ela o disse antes: um 0 com `kmip_refusal_accept(refusal)`, e um motivo com `kmip_refusal_set_message`, cuja mensagem pode ser vazia. Sem isso a requisição é recusada com *General Failure*. Alguns runtimes podem terminar uma função antes de sua primeira linha, como faz Python quando chega um sinal, e deixar um 0, ou qualquer outro número, que ninguém retornou."
 
 #: docs/c/server-requests.md
 msgid "Return 0"
 msgstr "Retornar 0"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The request is accepted: the server is told *Success*."
 msgid "The request is accepted: the server is told *Success* (with `confirms`, only after `kmip_refusal_accept`)."
-msgstr "A requisição é aceita: ao servidor se diz *Success*."
+msgstr "A requisição é aceita: ao servidor se diz *Success* (com `confirms`, só depois de `kmip_refusal_accept`)."
 
 #: docs/c/server-requests.md
 msgid "Return a `KMIP_RESULT_REASON_*`"
 msgstr "Retornar um `KMIP_RESULT_REASON_*`"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
 msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any (with `confirms`, it has to be given one, which may be empty)."
-msgstr "A requisição é recusada com esse *Result Reason*, e com a *Result Message* dada a `kmip_refusal_set_message`, se há uma."
+msgstr "A requisição é recusada com esse *Result Reason*, e com a *Result Message* dada a `kmip_refusal_set_message`, se há uma (com `confirms`, é preciso dar-lhe uma, que pode ser vazia)."
 
 #: docs/c/server-requests.md
 msgid "The request (`put`, `notification`)"
@@ -6052,10 +6038,8 @@ msgid "A handler function for *Put* and *Notify* is not told the KMIP version of
 msgstr "A uma função do handler para *Put* e *Notify* não se diz a versão do KMIP da requisição. A `on_message` sim: guarde em `user` a versão que ela recebe para `kmip_object_key_bytes`, que precisa dela, ou leia o *Key Material* diretamente do item com `kmip_item_find`, como faz o exemplo."
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `kmip_listener_bind` fails with `KMIP_STATUS_CONFIGURATION`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
-msgstr "Um listener é um servidor TLS. É preciso dar-lhe um certificado a apresentar e a autoridade que assinou os certificados dos servidores que ele aceita; sem qualquer um dos dois, `Listener::bind` falha. **Só entra um servidor com um certificado dessa autoridade**: o que chega aqui é material de chave em que se vai confiar."
+msgstr "Um listener é um servidor TLS. É preciso dar-lhe um certificado a apresentar e a autoridade que assinou os certificados dos servidores que ele aceita; sem qualquer um dos dois, `kmip_listener_bind` falha com `KMIP_STATUS_CONFIGURATION`. Quem não tem um certificado dessa autoridade não entra: o que chega aqui é material de chave em que se vai confiar."
 
 #: docs/c/server-requests.md
 msgid "Field of `kmip_listener_options`"
@@ -6067,7 +6051,7 @@ msgstr "Onde escutar: `\"0.0.0.0:5696\"`. A porta 0 deixa o sistema escolher; `k
 
 #: docs/c/server-requests.md
 msgid "The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it."
-msgstr ""
+msgstr "As autoridades cujos servidores se aceitam: as de todos eles. Uma lista de revogação neles é recusada por `kmip_listener_bind`: ninguém a olharia."
 
 #: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
@@ -6083,13 +6067,11 @@ msgstr "Quanto `kmip_listener_accept` espera que um servidor se conecte antes de
 
 #: docs/c/server-requests.md
 msgid "0: `timeout_ms`, and 30 seconds at most"
-msgstr ""
+msgstr "0: `timeout_ms`, e 30 segundos no máximo"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `kmip_listener_accept` makes one handshake after another: a server that says nothing holds the rest."
-msgstr "Quanto tempo pode levar o handshake TLS inteiro com um servidor que se conectou, seja como for que suas leituras e escritas se distribuam: passado esse tempo, o handshake falha e a conexão é fechada, para que quem envia um byte de vez em quando não possa segurá-la. Negativo: nenhum limite além de `timeout_ms` para cada leitura e escrita."
+msgstr "Quanto tempo pode levar o handshake TLS inteiro com um servidor que se conectou, seja como for que suas leituras e escritas se distribuam: passado esse tempo, o handshake falha e a conexão é fechada, para que quem envia um byte de vez em quando não possa segurá-la. Negativo: nenhum limite além de `timeout_ms` para cada leitura e escrita, e então `kmip_listener_accept` faz um handshake depois do outro: um servidor que não diz nada retém o resto."
 
 #: docs/c/server-requests.md
 msgid "0: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
@@ -6152,10 +6134,8 @@ msgid "Whether a listener with those `kmip_listener_options` asks whoever connec
 msgstr "Se um listener com essas `kmip_listener_options` pede a quem se conecta um certificado que suas autoridades assinem: verdadeiro a menos que se defina `insecure_accept_anyone`. Para um programa que toma suas opções de outro lugar e não deve começar aberto a qualquer um. A partir da 1.4.0."
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
 msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. A server that is not accepted, or does not finish its handshake in time, is `KMIP_STATUS_TLS`: accept again too. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
-msgstr "Espera que um servidor se conecte e faz com ele o handshake TLS. Espera `accept_timeout_ms` (5 minutos a menos que se diga outra coisa) e depois retorna `KMIP_STATUS_TIMEOUT`: aceite de novo. Uma vez fechado o listener retorna `KMIP_STATUS_LISTENER_CLOSED`."
+msgstr "Espera que um servidor se conecte e faz com ele o handshake TLS. Espera `accept_timeout_ms` (5 minutos a menos que se diga outra coisa) e depois retorna `KMIP_STATUS_TIMEOUT`: aceite de novo. Um servidor que não é aceito, ou não termina seu handshake a tempo, é `KMIP_STATUS_TLS`: aceite de novo também. Os handshakes de vários servidores avançam lado a lado: um que se conecta e não diz nada não retém nenhum outro. Uma vez fechado o listener retorna `KMIP_STATUS_LISTENER_CLOSED`."
 
 #: docs/c/server-requests.md
 msgid "The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on."
@@ -6170,10 +6150,8 @@ msgid "The next bytes of what comes before the TLS handshake, as many as asked f
 msgstr "Os próximos bytes do que vem antes do handshake TLS, tantos quantos se pedem ([atrás de um balanceador](1)). A partir da 1.5.0."
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."
-msgstr "A segunda metade: faz o handshake e dá a conexão. Toma o `kmip_incoming`, também quando falha. Pode ser executada em outra thread, para que um servidor lento não retenha nenhum outro."
+msgstr "A segunda metade: faz o handshake e dá a conexão. Toma o `kmip_incoming`, também quando falha. Pode ser executada em outra thread."
 
 #: docs/c/server-requests.md
 msgid "Closes the connection of a server whose handshake was not made."
@@ -6232,10 +6210,8 @@ msgid "`kmip_listener_close` stops a thread that accepts: the call that waits re
 msgstr "`kmip_listener_close` interrompe uma thread que aceita: a chamada que espera retorna `KMIP_STATUS_LISTENER_CLOSED` em poucos milissegundos (a biblioteca olha a cada 10 ms), diga `accept_timeout_ms` o que disser, e também cada chamada depois dela. A thread termina ali seu laço; o programa espera por ela, e depois libera o listener:"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. A handshake already under way when the listener is closed is finished first; the whole of it has the `handshake_timeout_ms` of the options, which is their `timeout_ms` unless set."
 msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. The servers whose handshake was under way when the listener is closed are closed."
-msgstr "`kmip_listener_free` também interrompe uma chamada que espera, e espera que ela retorne antes de liberar; o que não pode fazer é impedir que uma thread comece outra chamada com um listener já liberado. É por isso que se espera pela thread entre as duas. Um handshake já em curso quando o listener é fechado é terminado antes; todo ele tem o `handshake_timeout_ms` das opções, que é seu `timeout_ms` se não se define."
+msgstr "`kmip_listener_free` também interrompe uma chamada que espera, e espera que ela retorne antes de liberar; o que não pode fazer é impedir que uma thread comece outra chamada com um listener já liberado. É por isso que se espera pela thread entre as duas. Os servidores cujo handshake estava em curso quando o listener é fechado são fechados."
 
 #: docs/c/server-requests.md
 msgid "The connections already accepted go on. To end one that another thread serves, call `kmip_connection_close` with it: its `kmip_connection_serve` returns `KMIP_STATUS_CONNECTION` at once. The connection is freed after that, when no thread uses it:"
@@ -6274,10 +6250,8 @@ msgid "A request the library cannot read is still answered: the reply is then a 
 msgstr "A uma requisição que a biblioteca não consegue ler se responde do mesmo modo: a resposta é então uma resposta de erro do KMIP para o servidor, e a chamada tem sucesso."
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmip_respond_with` também recebe o *Time Stamp* da resposta, em segundos desde 1970 (null: agora), e o maior tamanho e o aninhamento mais profundo da requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*."
+msgstr "`kmip_respond_with` também recebe o *Time Stamp* da resposta, em segundos desde 1970 (null: agora), e o maior tamanho e o aninhamento mais profundo da requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*. A requisição pode ter 262,144 itens, ou um para cada 64 bytes de `max_message_size` se isso for mais, o que esta chamada não muda. A partir da 1.6.0 a resposta tem no máximo os bytes que diz o *Maximum Response Size* da requisição, e no máximo `max_message_size`, ou 64 KiB se isso for mais: o que não cabe é recusado com *Response Too Large*."
 
 #: docs/c/server-requests.md
 msgid "On a connection of a listener, `kmip_connection_receive` and `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a time: for a program that does something between two of them. The `data` of the request is null when the server closed the connection. The times and the limits are those of the listener."
@@ -6924,10 +6898,8 @@ msgid "A trace is the program's, for one client: it sees every exchange of that 
 msgstr "Um trace é do programa, para um cliente: vê cada troca desse cliente e nada mais. As linhas da própria biblioteca, para todos os clientes ao mesmo tempo, são [seus logs](1)."
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
 msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size, and so is, from 1.6.0 on, a vendor's text or number, which KMIP does not say what it is. Names and identifiers are shown ([what a trace never shows](1))."
-msgstr "Cada Byte String e Big Integer é substituído por seu tamanho (`(32 bytes, hidden)`): as chaves, o texto em claro, o texto cifrado, os IV, as assinaturas e os hashes ficam todos ocultos. Uma senha, ou outro segredo que é um texto ou um número, é substituída por `(hidden)`, sem seu tamanho. Mostram-se os nomes e os identificadores ([o que um trace nunca mostra](1))."
+msgstr "Cada Byte String e Big Integer é substituído por seu tamanho (`(32 bytes, hidden)`): as chaves, o texto em claro, o texto cifrado, os IV, as assinaturas e os hashes ficam todos ocultos. Uma senha, ou outro segredo que é um texto ou um número, é substituída por `(hidden)`, sem seu tamanho, e também, a partir da 1.6.0, um texto ou um número de um fabricante, do qual o KMIP não diz o que é. Mostram-se os nomes e os identificadores ([o que um trace nunca mostra](1))."
 
 #: docs/c/diagnostics.md
 msgid "Every response has three fields more than those of KMIP: `raw_ttlv`, `raw_json` and `raw_xml`. The one of the encoding the connection uses has the message the response was read from, byte for byte; the other two are empty. This one does have the secrets in it. It is the response's, and is erased and freed by `kmip_response_free`."
@@ -7014,10 +6986,8 @@ msgid "**Without touching the program**, from the environment, which the library
 msgstr "**Sem tocar no programa**, a partir do ambiente, que a biblioteca lê uma vez, quando é usada pela primeira vez:"
 
 #: docs/c/diagnostics.md
-#, fuzzy
-#| msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time."
 msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time. From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
-msgstr "O nível é `off`, `error`, `warn`, `info`, `debug` ou `trace`, em maiúsculas ou minúsculas. Um valor que não é um deles deixa os logs desativados e o diz em uma linha na saída de erro padrão. No arquivo se acrescenta ao fim, nunca é truncado, e só seu dono pode lê-lo (modo 0600 no Unix); se não pode ser aberto, as linhas vão para a saída de erro padrão, e uma linha diz por quê. `kmip_abi_version` e `kmip_library_version` não leem o ambiente; todas as outras funções leem, na primeira vez."
+msgstr "O nível é `off`, `error`, `warn`, `info`, `debug` ou `trace`, em maiúsculas ou minúsculas. Um valor que não é um deles deixa os logs desativados e o diz em uma linha na saída de erro padrão. No arquivo se acrescenta ao fim, nunca é truncado, e só seu dono pode lê-lo (modo 0600 no Unix); se não pode ser aberto, as linhas vão para a saída de erro padrão, e uma linha diz por quê. `kmip_abi_version` e `kmip_library_version` não leem o ambiente; todas as outras funções leem, na primeira vez. A partir da 1.6.0, um programa com mais direitos que quem o iniciou (setuid, setgid, ou um arquivo com capabilities) não lê nenhuma das duas variáveis."
 
 #: docs/c/diagnostics.md
 msgid "**From the program**, with `kmip_log_set`: the level (`KMIP_LOG_OFF` to `KMIP_LOG_TRACE`), and a `kmip_log_function` that receives each line, or null for the standard error. What the program says wins over the environment, and if `kmip_log_set` is called before anything else the environment is not read: its file is not opened. `kmip_log_level` says the level in force."
@@ -7424,10 +7394,8 @@ msgid "Of each object, a `kmip_transferred_object`:"
 msgstr "De cada objeto, um `kmip_transferred_object`:"
 
 #: docs/c/transfer.md
-#, fuzzy
-#| msgid "The old identifier and the new one, empty if it is not in the target"
 msgid "The old identifier and the new one, `NULL` if it is not in the target. Of an identifier with a zero byte, `NULL` too, and `reason` says so"
-msgstr "O identificador antigo e o novo, vazio se não está no destino"
+msgstr "O identificador antigo e o novo, `NULL` se não está no destino. De um identificador com um byte zero, também `NULL`, e `reason` o diz"
 
 #: docs/c/transfer.md
 msgid "What it is, `NULL` if it is not known"
@@ -7527,7 +7495,7 @@ msgstr "**Nunca desfaz a pilha**: uma função de C não pode lançar para dentr
 
 #: docs/c/request-hook.md
 msgid "**One that says nothing lets the request go.** Where the function of the hook may end before its first line, as a callback of a language whose exceptions come at any moment, give `kmip_request_hook_answered` as the hook, from 1.6.0 on. It calls the one its `user` points to, with that same `user`, and refuses the request if that one has not called `kmip_verdict_send`, `kmip_verdict_refuse` or `kmip_verdict_fill`:"
-msgstr ""
+msgstr "**Um que não diz nada deixa a requisição sair.** Onde a função do hook pode terminar antes de sua primeira linha, como um callback de uma linguagem cujas exceções chegam a qualquer momento, dê `kmip_request_hook_answered` como hook, a partir da 1.6.0. Ela chama a função para a qual aponta seu `user`, com esse mesmo `user`, e recusa a requisição se essa não chamou `kmip_verdict_send`, `kmip_verdict_refuse` ou `kmip_verdict_fill`:"
 
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
@@ -7599,7 +7567,7 @@ msgstr "Um índice é de uma coluna, e muitas threads o usam ao mesmo tempo. Nã
 
 #: docs/c/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `kmip_blind_index_new_key`, without a column, makes one that opens for any, as those of 1.5, which `kmip_blind_index_open` still reads. `kmip_blind_index_bind_key` seals one of those again for its column, with the same fingerprints, and `kmip_blind_index_open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "A partir da 1.6.0 a chave selada abre só para sua coluna. `kmip_blind_index_new_key`, sem uma coluna, cria uma que abre para qualquer uma, como as da 1.5, que `kmip_blind_index_open` ainda lê. `kmip_blind_index_bind_key` sela uma dessas de novo para sua coluna, com as mesmas impressões digitais, e `kmip_blind_index_open_bound` não aceita nenhuma outra: [de uma coluna, ou de qualquer uma](1)."
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."
@@ -7747,7 +7715,7 @@ msgstr "Para usar o servidor a partir de várias threads, use um pool, não um c
 
 #: docs/c/safety.md
 msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
-msgstr ""
+msgstr "Um programa que carrega a biblioteca durante sua execução (`dlopen`, `LoadLibrary`) pode descarregá-la depois de liberar todos os objetos dela, ainda que continuem threads que a chamaram: elas terminam bem. A partir da 1.6.0, a biblioteca fica então na memória no Linux e no macOS até que o programa termine."
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
@@ -7978,10 +7946,8 @@ msgid "Everything read from the network is bounded, and what is wrong with it be
 msgstr "Tudo o que se lê da rede tem limites, e o que está errado se torna um status:"
 
 #: docs/c/safety.md
-#, fuzzy
-#| msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it, and one with more items than `max_message_items` (262,144) before they are kept. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr "Uma resposta maior que `max_message_size` (16 MiB) ou aninhada a mais que `max_depth` (64 níveis) é recusada antes de se reservar memória para ela. Não se aceita nenhuma profundidade acima de 128, diga `max_depth` o que disser, para que uma mensagem não possa estourar a pilha que a lê. Uma thread que chama a biblioteca deveria ter 320 KB de pilha livres ([o que cada chamada usa](1)); no Windows as funções os reservam."
+msgstr "Uma resposta maior que `max_message_size` (16 MiB) ou aninhada a mais que `max_depth` (64 níveis) é recusada antes de se reservar memória para ela, e uma com mais itens que `max_message_items` (262,144) antes de guardá-los. Não se aceita nenhuma profundidade acima de 128, diga `max_depth` o que disser, para que uma mensagem não possa estourar a pilha que a lê. Uma thread que chama a biblioteca deveria ter 320 KB de pilha livres ([o que cada chamada usa](1)); no Windows as funções os reservam."
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
@@ -8080,10 +8046,8 @@ msgid "The full account, with what is not erased, is [secrets.md](1). What a C p
 msgstr "A descrição completa, com o que não é apagado, está em [secrets.md](1). O que um programa em C deveria saber:"
 
 #: docs/c/safety.md
-#, fuzzy
-#| msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed, and from 1.6.0 on the text that `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr "**Na memória.** A biblioteca sobrescreve com zeros o que alocou para o material de chave, as senhas e os dados das operações criptográficas, quando se libera a resposta ou o `kmip_buffer` que os contém. Não apaga o que `kmip_string_free` libera. O que o próprio programa guarda (os buffers com que preencheu uma requisição, uma cópia de um campo) cabe ao programa apagar; a biblioteca copia o que lhe é dado e apaga sua própria cópia."
+msgstr "**Na memória.** A biblioteca sobrescreve com zeros o que alocou para o material de chave, as senhas e os dados das operações criptográficas, quando se libera a resposta ou o `kmip_buffer` que os contém, e a partir da 1.6.0 o texto que `kmip_string_free` libera. O que o próprio programa guarda (os buffers com que preencheu uma requisição, uma cópia de um campo) cabe ao programa apagar; a biblioteca copia o que lhe é dado e apaga sua própria cópia."
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
@@ -8122,10 +8086,8 @@ msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on
 msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): uma seção por release; o que está em `main` e ainda não está publicado está em *Unreleased*."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
-msgstr "O número da ABI, abaixo, e o Versionamento Semântico: a partir da 1.0.0, só uma versão MAJOR quebra um programa, em sua API (os nomes, o que uma função faz) ou em sua ABI ([o que diz um número de versão](1)). O que é obsoleto se diz uma MINOR antes de ser removido. A 1.5.0 é a única exceção ([por quê](2), [o que mudar](3))."
+msgstr "O número da ABI, abaixo, e o Versionamento Semântico: a partir da 1.0.0, só uma versão MAJOR quebra um programa, em sua API (os nomes, o que uma função faz) ou em sua ABI ([o que diz um número de versão](1)). O que é obsoleto se diz uma MINOR antes de ser removido. Uma exceção: uma MINOR pode tornar a biblioteca mais estrita onde isso torna um programa mais seguro ([onde](2)). A 1.5.0 é a única versão que foi mais longe ([por quê](3), [o que mudar](4))."
 
 #: docs/c/stability.md
 msgid "The ABI number"
@@ -8212,10 +8174,8 @@ msgid "a structure only grows at its end, past the padding it had there, and onl
 msgstr "uma estrutura só cresce em seu fim, depois do preenchimento que tinha ali, e só uma que começa com `size` (todas aquelas para que se passa um ponteiro menos `kmip_sealed_info`; essa e os valores dentro de uma estrutura, `kmip_bytes`, `kmip_id`, `kmip_data` e as listas, nunca mudam)."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
 msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one. A function that exists keeps its signature, and may, in a MINOR, [be stricter](1)."
-msgstr "**As funções são acrescentadas, não mudadas.** Uma função nova é uma release MINOR da mesma ABI, como `kmip_openssl_version()` na 1.1.0: um programa que a chama precisa dessa release ou de uma mais nova."
+msgstr "**As funções são acrescentadas, não mudadas.** Uma função nova é uma release MINOR da mesma ABI, como `kmip_openssl_version()` na 1.1.0: um programa que a chama precisa dessa release ou de uma mais nova. Uma função que existe mantém sua assinatura, e pode, em uma MINOR, [ser mais estrita](1)."
 
 #: docs/c/stability.md
 msgid "**Structures start with their size.** Every request, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list of them too), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` and the structures of functions, `kmip_transport`, `kmip_async_transport` and `kmip_handler`, has `size` as its first field, set by its `_INIT` macro. The library reads only as many bytes as `size` says and takes the rest as zero, and zero always means \"not given\". So a field added at the end of one of these structures does not break a program compiled before it existed."
@@ -8403,7 +8363,7 @@ msgstr "Não há um lugar padrão para a biblioteca: nada é empacotado para um 
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then one installed on the system. Two things to do as they do: open it by a whole path, or tell the loader where to look (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` on Windows), so that the working directory is not one of the places; and in a program with more rights than who started it (`getauxval(AT_SECURE)` on Linux, `issetugid()` on macOS) do not read the variable."
-msgstr ""
+msgstr "Java, C#, Python e Node.js procuram em tempo de execução: primeiro um caminho que o usuário dá (a variável de ambiente `KMIPKIT_LIBRARY`; em Java, também a propriedade do sistema `kmipkit.library.path`), depois uma cópia que vai dentro do pacote, depois uma instalada no sistema. Duas coisas a fazer como eles fazem: abri-la por um caminho inteiro, ou dizer ao carregador onde procurar (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` no Windows), para que o diretório de trabalho não seja um dos lugares; e em um programa com mais direitos que quem o iniciou (`getauxval(AT_SECURE)` no Linux, `issetugid()` no macOS) não ler a variável."
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
@@ -8587,7 +8547,7 @@ msgstr "**Os segredos.** A biblioteca sobrescreve com zeros o que alocou para ch
 
 #: docs/c/bindings.md
 msgid "A binding whose items are collected by a garbage collector tells it how much memory each one keeps in the library: `kmip_item_memory`, from 1.6.0 on."
-msgstr ""
+msgstr "Um binding cujos itens são recolhidos por um coletor de lixo lhe diz quanta memória cada um mantém na biblioteca: `kmip_item_memory`, a partir da 1.6.0."
 
 #: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
@@ -8751,7 +8711,7 @@ msgstr "**Nada pode desfazer a pilha para dentro da biblioteca.** Uma exceção,
 
 #: docs/c/bindings.md
 msgid "**A request hook that ends without having said anything lets the request go.** If a function of the language can end before its first line runs (Python raises there the exception of a signal), give `kmip_request_hook_answered` in its place ([the rules in C](1))."
-msgstr ""
+msgstr "**Um hook de requisições que termina sem ter dito nada deixa a requisição sair.** Se uma função da linguagem pode terminar antes que sua primeira linha seja executada (Python lança ali a exceção de um sinal), dê `kmip_request_hook_answered` em seu lugar ([as regras em C](1))."
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
@@ -8774,10 +8734,8 @@ msgid "A status is a number that does not change meaning: 1 to 15 are the kinds 
 msgstr "Um status é um número que não muda de significado: de 1 a 15 são os tipos de erro de todas as linguagens; 100, 101 e 102, os próprios da ABI ([todos os status](1)). Um binding os converte nos erros de sua linguagem e mantém o número, a mensagem, a dica, se nada foi enviado, e o *Result Reason* do servidor, que são todos dados pelas funções `kmip_error_*`."
 
 #: docs/c/bindings.md
-#, fuzzy
-#| msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes. No text of the library's own has more than 4096 characters: a binding leaves a longer one, which quotes what somebody else wrote, as it is. The tables:"
-msgstr "A biblioteca escreve suas mensagens e dicas com os nomes da ABI de C (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). Um binding os substitui por seus próprios nomes, a partir de uma tabela de nomes de C para os seus que seu gerador escreve, para que as dicas continuem corretas quando a ABI muda:"
+msgstr "A biblioteca escreve suas mensagens e dicas com os nomes da ABI de C (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). Um binding os substitui por seus próprios nomes, a partir de uma tabela de nomes de C para os seus que seu gerador escreve, para que as dicas continuem corretas quando a ABI muda. Nenhum texto próprio da biblioteca tem mais de 4096 caracteres: um binding deixa como está um mais longo, que cita o que outra pessoa escreveu. As tabelas:"
 
 #: docs/c/bindings.md
 msgid "The table"
