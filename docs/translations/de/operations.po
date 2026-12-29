@@ -10191,7 +10191,7 @@ msgstr "Ändert einen Namen eines Schlüssels, der mehrere hat. Der aktuelle Nam
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is. If `from` cannot be a name (it has a zero byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name the server would change whichever the key has."
-msgstr ""
+msgstr "Jeder andere Fehler wird so zurückgegeben, wie er ist. Kann `from` kein Name sein (es enthält ein Null-Byte oder ist kein UTF-8), wird ab 1.6.0 nichts gesendet: Ohne den aktuellen Namen würde der Server den ändern, den der Schlüssel gerade hat, welcher es auch ist."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
