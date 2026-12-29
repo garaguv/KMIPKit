@@ -4506,8 +4506,8 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming`은 핸드셰이크를 제외하고 `accept`처럼 실패합니다. 핸드셰이크를 하지 않은 `Incoming`의 `close`는 그 연결을 닫습니다."
 
 #: docs/python/server-requests.md
-msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
-msgstr "1.6.0부터 있는 `incoming.fileno()`는 소켓의 번호입니다. 리스너에 설정이 없는 옵션을 위한 것입니다. `socket.socket(fileno=os.dup(incoming.fileno()))`에 그 메서드가 있습니다. 소켓은 계속 라이브러리의 것입니다. 닫거나 읽거나 쓰지 말고, 핸드셰이크 뒤에는 사용하지 마세요."
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0부터 있는 `incoming.fileno()`는 소켓의 번호입니다. 리스너에 설정이 없는 옵션을 위한 것입니다. `socket.socket(fileno=socket.dup(incoming.fileno()))`에 그 메서드가 있습니다. 소켓은 계속 라이브러리의 것입니다. 닫거나 읽거나 쓰지 말고, 핸드셰이크 뒤에는 사용하지 마세요."
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."

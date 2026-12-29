@@ -4506,8 +4506,8 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "除握手之外，`incoming` 的失败方式与 `accept` 相同。对没有进行握手的 `Incoming` 调用 `close` 会关闭其连接。"
 
 #: docs/python/server-requests.md
-msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
-msgstr "`incoming.fileno()`（自 1.6.0 起）是其套接字的编号，用于监听器没有相应设置的选项：`socket.socket(fileno=os.dup(incoming.fileno()))` 具有所需的方法。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=socket.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.fileno()`（自 1.6.0 起）是其套接字的编号，用于监听器没有相应设置的选项：`socket.socket(fileno=socket.dup(incoming.fileno()))` 具有所需的方法。套接字仍归库所有：不要关闭、读取或写入它，也不要在握手之后使用它。"
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
