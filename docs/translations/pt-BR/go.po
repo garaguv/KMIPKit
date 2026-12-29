@@ -5391,339 +5391,339 @@ msgstr "O que é seguro: fechar, funções de callback, código C, segredos"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
-msgstr ""
+msgstr "Parte do [guia de Go](1). O que um revisor pergunta de uma dependência de cgo: o que retém o lado de C e quando é liberado, o que é executado onde, o que acontece quando C falha, e aonde vão parar os segredos."
 
 #: docs/go/safety.md
 msgid "C code in a Go program"
-msgstr ""
+msgstr "Código C em um programa em Go"
 
 #: docs/go/safety.md
 msgid "The client is the Rust library behind its C ABI; the package is a thin layer of cgo over it. So:"
-msgstr ""
+msgstr "O cliente é a biblioteca Rust atrás de sua ABI de C; o pacote é uma camada fina de cgo sobre ela. Portanto:"
 
 #: docs/go/safety.md
 msgid "**Every call that reaches the server runs in C**, on the calling goroutine's OS thread, for as long as it waits ([what blocks in C](1))."
-msgstr ""
+msgstr "**Cada chamada que chega ao servidor é executada em C**, na thread do sistema da goroutine que chama, enquanto espera ([o que bloqueia em C](1))."
 
 #: docs/go/safety.md
 msgid "**No Go pointer is kept by C.** Requests are copied into C memory for the length of a call (an arena the binding frees, and overwrites with zeros, before the call returns: in C, through a volatile pointer, so that no compiler leaves the zeros out); responses are copied into Go memory and the C copy freed. The Go values given to the library to call back (a trace, a transport, a handler, a pending request) are passed as `runtime/cgo.Handle` numbers, never as pointers. The binding follows cgo's pointer rules, which Go checks at run time by default (`GODEBUG=cgocheck=1`); the tests run so."
-msgstr ""
+msgstr "**C não guarda nenhum ponteiro de Go.** As requisições são copiadas para memória de C enquanto dura uma chamada (uma arena que o binding libera, e sobrescreve com zeros, antes de a chamada retornar: em C, através de um ponteiro volatile, para que nenhum compilador omita os zeros); as respostas são copiadas para memória de Go e a cópia em C é liberada. Os valores de Go que se dão à biblioteca para que ela os chame de volta (um trace, um transporte, um handler, uma requisição pendente) são passados como números `runtime/cgo.Handle`, nunca como ponteiros. O binding segue as regras de cgo sobre os ponteiros, que Go verifica em tempo de execução por padrão (`GODEBUG=cgocheck=1`); os testes são executados assim."
 
 #: docs/go/safety.md
 msgid "**The library has its own threads** only in an `AsyncPool` (one tokio runtime per pool). A `Client`, a `Pool` and a `Listener` start none."
-msgstr ""
+msgstr "**A biblioteca só tem suas próprias threads** em um `AsyncPool` (um runtime tokio por pool). Um `Client`, um `Pool` e um `Listener` não iniciam nenhuma."
 
 #: docs/go/safety.md
 msgid "**A crash in C ends the process.** A panic of the Rust library is caught at the C boundary: a function that returns a status gives a `StatusInternal` error, one that returns a value gives an empty one (nil, 0, `false`), and one that returns nothing just returns ([the C table](1)). A fault that is not a panic (a segmentation fault in C, in OpenSSL) is a signal Go cannot recover from: the runtime prints the signal and a trace of the goroutines, and the program exits. `recover` does not catch it. None has been seen in the tests; what to send if one happens is in [troubleshooting](2)."
-msgstr ""
+msgstr "**Uma falha grave em C encerra o processo.** Um panic da biblioteca Rust é capturado na fronteira de C: uma função que retorna um status dá um erro `StatusInternal`, uma que retorna um valor dá um vazio (nil, 0, `false`), e uma que não retorna nada simplesmente retorna ([a tabela de C](1)). Uma falha que não é um panic (uma falha de segmentação em C, no OpenSSL) é um sinal de que Go não consegue se recuperar: o runtime imprime o sinal e um trace das goroutines, e o programa termina. `recover` não a captura. Não se viu nenhuma nos testes; o que enviar se acontece uma está em [solução de problemas](2)."
 
 #: docs/go/safety.md
 msgid "**The library must be of the package's binary interface.** The package is compiled against the C headers of one ABI (`kmipkit.ABI`); when the program starts, a shared library of another ABI stops it with a panic that names the file and both numbers ([troubleshooting](1)), since it would misread the structures the package gives it. A library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source) is not detected."
-msgstr ""
+msgstr "**A biblioteca tem que ser da interface binária do pacote.** O pacote é compilado com os headers de C de uma ABI (`kmipkit.ABI`); quando o programa inicia, uma biblioteca compartilhada de outra ABI o interrompe com um panic que nomeia o arquivo e os dois números ([solução de problemas](1)), já que ela leria mal as estruturas que o pacote lhe dá. Não se detecta uma biblioteca que diz ter a ABI do pacote e dispõe uma estrutura de outra maneira (uma compilada à parte a partir de um código-fonte modificado)."
 
 #: docs/go/safety.md
 msgid "`kmipkit.LibraryVersion()` is the version of the native library the program was linked with, and `kmipkit.ABIVersion()` its ABI, for a start-up check or a log line."
-msgstr ""
+msgstr "`kmipkit.LibraryVersion()` é a versão da biblioteca nativa com que o programa foi linkado, e `kmipkit.ABIVersion()` sua ABI, para uma verificação ao iniciar ou uma linha de log."
 
 #: docs/go/safety.md
 msgid "Holds in C"
-msgstr ""
+msgstr "Retém em C"
 
 #: docs/go/safety.md
 msgid "a connection"
-msgstr ""
+msgstr "uma conexão"
 
 #: docs/go/safety.md
 msgid "Closes it (TLS close, then the socket). A client of a `Pool` goes back to the pool instead."
-msgstr ""
+msgstr "Fecha-a (o fechamento do TLS, depois o socket). Um cliente de um `Pool` em vez disso volta ao pool."
 
 #: docs/go/safety.md
 msgid "connections, opened as needed"
-msgstr ""
+msgstr "conexões, abertas à medida que são necessárias"
 
 #: docs/go/safety.md
 msgid "Closes the pool and the clients it lent, each after the call it is in."
-msgstr ""
+msgstr "Fecha o pool e os clientes que ele emprestou, cada um depois da chamada em que está."
 
 #: docs/go/safety.md
 msgid "one connection of an `AsyncPool`"
-msgstr ""
+msgstr "uma conexão de um `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "Gives it back once its requests in flight end, without waiting for them."
-msgstr ""
+msgstr "Devolve-a quando suas requisições em andamento terminam, sem esperar por elas."
 
 #: docs/go/safety.md
 msgid "connections and a thread"
-msgstr ""
+msgstr "conexões e uma thread"
 
 #: docs/go/safety.md
 msgid "Closes the clients it lent, waits for every request in flight to be answered, then closes the connections and stops the thread."
-msgstr ""
+msgstr "Fecha os clientes que ele emprestou, espera que se responda a todas as requisições em andamento, depois fecha as conexões e interrompe a thread."
 
 #: docs/go/safety.md
 msgid "a listening socket"
-msgstr ""
+msgstr "um socket que escuta"
 
 #: docs/go/safety.md
 msgid "Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](1))."
-msgstr ""
+msgstr "Interrompe um `Accept` ou um `Incoming` em curso (falha com `StatusListenerClosed` em poucos milissegundos), espera que ele retorne, e deixa de escutar ([interromper](1))."
 
 #: docs/go/safety.md
 msgid "a connection a server opened, before its TLS handshake"
-msgstr ""
+msgstr "uma conexão que um servidor abriu, antes de seu handshake TLS"
 
 #: docs/go/safety.md
 msgid "Closes the connection, if its handshake was not made."
-msgstr ""
+msgstr "Fecha a conexão, se seu handshake não foi feito."
 
 #: docs/go/safety.md
 msgid "a connection a server opened"
-msgstr ""
+msgstr "uma conexão que um servidor abriu"
 
 #: docs/go/safety.md
 msgid "Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](1))."
-msgstr ""
+msgstr "Termina um `Serve` em curso (falha com `StatusConnection`), espera que ele retorne, e fecha a conexão ([interromper](1))."
 
 #: docs/go/safety.md
 msgid "the settings, and the data keys it reuses or caches"
-msgstr ""
+msgstr "as configurações, e as chaves de dados que ele reutiliza ou guarda em cache"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases those keys and frees the envelope."
-msgstr ""
+msgstr "Espera pelas chamadas em execução, apaga essas chaves e libera o envelope."
 
 #: docs/go/safety.md
 msgid "the key of the fingerprints of a column"
-msgstr ""
+msgstr "a chave das impressões digitais de uma coluna"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases the key and frees the index."
-msgstr ""
+msgstr "Espera pelas chamadas em execução, apaga a chave e libera o índice."
 
 #: docs/go/safety.md
 msgid "Each is closed with `defer x.Close()` where it is made. `Close` returns an `error` to satisfy `io.Closer`; it is `nil`, unless a `Client`, an `Envelope` or an `AsyncPool` is closed from inside one of [its own functions](1), or an `AsyncPool` from a handler of the [library's logs](2): the error is then of kind `StatusInvalidArgument`, and nothing is closed. A function of a handler can close its `Connection`, which ends when the function returns. Closing twice does nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument` (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed`...), except `Accept` or `Incoming` on a closed listener, which fails with `StatusListenerClosed`, the end of accepting. The `Closed()` of an `Incoming`, from 1.4.0 on, is true also once its handshake was made."
-msgstr ""
+msgstr "Cada um é fechado com `defer x.Close()` onde é criado. `Close` retorna um `error` para satisfazer `io.Closer`; é `nil`, a menos que um `Client`, um `Envelope` ou um `AsyncPool` seja fechado de dentro de uma de [suas próprias funções](1), ou um `AsyncPool` a partir de um handler dos [logs da biblioteca](2): o erro é então do tipo `StatusInvalidArgument`, e nada é fechado. Uma função de um handler pode fechar sua `Connection`, que termina quando a função retorna. Fechar duas vezes não faz nada, e `Closed()`, a partir da 1.3.0, diz se está fechado (um `BlindIndex` não tem esse método); usar um objeto depois de `Close` falha com `StatusInvalidArgument` (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed`...), menos `Accept` ou `Incoming` em um listener fechado, que falha com `StatusListenerClosed`, o fim de aceitar. O `Closed()` de um `Incoming`, a partir da 1.4.0, é verdadeiro também uma vez feito seu handshake."
 
 #: docs/go/safety.md
 msgid "**A value that is never closed** is closed when the garbage collector finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the oldest supported), **unless a function it calls uses it**: a trace, a request hook or a transport that captures its own `Client`, `Pool` or `AsyncPool` keeps it reachable for ever, with its connections and its thread, so such an object must be closed. That is a safety net, not a plan: the collector may run much later, or not before the program ends, and until then the connection stays open on the server, and a client of a pool is a connection the pool cannot lend. The tests check that the net works, and that what the C side holds for handlers does not grow during a long `Serve`."
-msgstr ""
+msgstr "**Um valor que nunca é fechado** é fechado quando o coletor de lixo o encontra inalcançável (`runtime.AddCleanup`, a razão por que o Go 1.24 é o mais antigo aceito), **a menos que uma função que ele chama o use**: um trace, um hook de requisições ou um transporte que captura seu próprio `Client`, `Pool` ou `AsyncPool` o mantém alcançável para sempre, com suas conexões e sua thread, portanto um objeto assim tem que ser fechado. Isso é uma rede de segurança, não um plano: o coletor pode ser executado muito depois, ou não antes de o programa terminar, e até então a conexão fica aberta no servidor, e um cliente de um pool é uma conexão que o pool não pode emprestar. Os testes verificam que a rede funciona, e que o que o lado de C retém para os handlers não cresce durante um `Serve` longo."
 
 #: docs/go/safety.md
 msgid "**A copy of one of these structs** (`other := *client`, which `go vet` reports) is the same object: closing either closes both, once. Pass pointers."
-msgstr ""
+msgstr "**Uma cópia de uma destas structs** (`other := *client`, que `go vet` aponta) é o mesmo objeto: fechar qualquer das duas fecha as duas, uma vez. Passe ponteiros."
 
 #: docs/go/safety.md
 msgid "Nothing else needs closing: requests, responses, items, attributes and batches are Go memory. A `JWSKey` and a `SigningKey` hold a public key in C: they have no `Close`, and the garbage collector frees it."
-msgstr ""
+msgstr "Nada mais precisa ser fechado: as requisições, as respostas, os itens, os atributos e os lotes são memória de Go. Uma `JWSKey` e uma `SigningKey` retêm uma chave pública em C: não têm `Close`, e o coletor de lixo a libera."
 
 #: docs/go/safety.md
 msgid "The library calls these functions of the program, on the goroutine (or, for an `AsyncPool`'s trace and request hook, the thread) described in [goroutines](1):"
-msgstr ""
+msgstr "A biblioteca chama estas funções do programa, na goroutine (ou, para o trace e o hook de requisições de um `AsyncPool`, na thread) descrita em [goroutines](1):"
 
 #: docs/go/safety.md
 msgid "A panic in it"
-msgstr ""
+msgstr "Um panic nela"
 
 #: docs/go/safety.md
 msgid "It must not"
-msgstr ""
+msgstr "Não deve"
 
 #: docs/go/safety.md
 msgid "is recovered and logged (`a trace failed; the call goes on`): the request goes on."
-msgstr ""
+msgstr "é recuperado e registrado em um log (`a trace failed; the call goes on`): a requisição continua."
 
 #: docs/go/safety.md
 msgid "use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use."
-msgstr ""
+msgstr "usar o cliente de que é o trace: cada um de seus métodos, também `Close`, é ali um erro do tipo `StatusInvalidArgument` (em outra goroutine pela qual o trace espera, esperaria para sempre). Nem esperar em `Acquire` por uma conexão do pool de seu cliente: pode ser a que está em uso."
 
 #: docs/go/safety.md
 msgid "The trace of an `AsyncPool`"
-msgstr ""
+msgstr "O trace de um `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](1)."
-msgstr ""
+msgstr "esperar por uma requisição do pool, cuja resposta precisa de sua thread, nem fechar o pool (`Close` retorna um erro). Pode [mudar o pool](1)."
 
 #: docs/go/safety.md
 msgid "refuses the request, with `the request hook panicked: ` and the value ([checking requests](1))."
-msgstr ""
+msgstr "recusa a requisição, com `the request hook panicked: ` e o valor ([verificar as requisições](1))."
 
 #: docs/go/safety.md
 msgid "use the client or pool it is the hook of, in the same way."
-msgstr ""
+msgstr "usar o cliente ou o pool de que é o hook, do mesmo modo."
 
 #: docs/go/safety.md
 msgid "The request hook of an `AsyncPool`"
-msgstr ""
+msgstr "O hook de requisições de um `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "refuses the request, in the same way."
-msgstr ""
+msgstr "recusa a requisição, do mesmo modo."
 
 #: docs/go/safety.md
 msgid "use the pool: `ValidateRequest` and `PreviewRequest` ask the hook too, and a change of the pool from there would wait for itself. `Close` returns an error."
-msgstr ""
+msgstr "usar o pool: `ValidateRequest` e `PreviewRequest` também perguntam ao hook, e uma mudança do pool a partir dali esperaria por si mesma. `Close` retorna um erro."
 
 #: docs/go/safety.md
 msgid "fails the request, with `the transport panicked: ` and the value."
-msgstr ""
+msgstr "faz a requisição falhar, com `the transport panicked: ` e o valor."
 
 #: docs/go/safety.md
 msgid "use the client it is the transport of (an error, as in a trace), or wait for a request of the `AsyncPool` it is the transport of, or close that pool (`Close` returns an error)."
-msgstr ""
+msgstr "usar o cliente de que é o transporte (um erro, como em um trace), nem esperar por uma requisição do `AsyncPool` de que é o transporte, nem fechar esse pool (`Close` retorna um erro)."
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of a `Client`"
-msgstr ""
+msgstr "O `Close` do transporte de um `Client`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped."
-msgstr ""
+msgstr "é recuperado e descartado."
 
 #: docs/go/safety.md
 msgid "(It may use the client and close it: it is called once the call that ended the transport no longer holds it.)"
-msgstr ""
+msgstr "(Pode usar o cliente e fechá-lo: é chamado uma vez que a chamada que terminou o transporte já não o retém.)"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of an `AsyncPool`"
-msgstr ""
+msgstr "O `Close` do transporte de um `AsyncPool`"
 
 #: docs/go/safety.md
 msgid "wait for long, or close the pool (`Close` returns an error)."
-msgstr ""
+msgstr "esperar muito tempo, nem fechar o pool (`Close` retorna um erro)."
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnMessage`"
-msgstr ""
+msgstr "O `OnMessage` de um `Handler`"
 
 #: docs/go/safety.md
 msgid "goes to the `slog` log, with its stack: the requests of the message are then handled as always."
-msgstr ""
+msgstr "vai para o log de `slog`, com sua pilha: as requisições da mensagem são tratadas depois como sempre."
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving: an error, as in a trace."
-msgstr ""
+msgstr "usar a `Connection` ou o `Client` que está atendendo: um erro, como em um trace."
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnPut`, `OnNotify`, `OnQuery`"
-msgstr ""
+msgstr "`OnPut`, `OnNotify`, `OnQuery` de um `Handler`"
 
 #: docs/go/safety.md
 msgid "refuses the request with *General Failure* and the fixed message `the client failed to handle the request`; the value and the stack go to the `slog` log ([what a handler's function does](1))."
-msgstr ""
+msgstr "recusa a requisição com *General Failure* e a mensagem fixa `the client failed to handle the request`; o valor e a pilha vão para o log de `slog` ([o que faz a função de um handler](1))."
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving, except to [close the connection](1)."
-msgstr ""
+msgstr "usar a `Connection` ou o `Client` que está atendendo, salvo para [fechar a conexão](1)."
 
 #: docs/go/safety.md
 msgid "The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream`"
-msgstr ""
+msgstr "O `io.Reader` e o `io.Writer` de `SealStream` e `OpenStream`"
 
 #: docs/go/safety.md
 msgid "ends the call, which panics with the same value."
-msgstr ""
+msgstr "termina a chamada, que entra em panic com o mesmo valor."
 
 #: docs/go/safety.md
 msgid "use the client of the call, close the envelope or change its settings: an error, as in a trace (up to 1.3.0, the last two waited for ever)."
-msgstr ""
+msgstr "usar o cliente da chamada, fechar o envelope nem mudar suas configurações: um erro, como em um trace (até a 1.3.0, as duas últimas esperavam para sempre)."
 
 #: docs/go/safety.md
 msgid "is recovered and dropped: the run goes on."
-msgstr ""
+msgstr "é recuperado e descartado: a execução continua."
 
 #: docs/go/safety.md
 msgid "take long: the run waits for it. It may [end the context](1)."
-msgstr ""
+msgstr "demorar muito: a execução espera por ela. Pode [terminar o contexto](1)."
 
 #: docs/go/safety.md
 msgid "The `slog.Handler` of the [library's logs](1)"
-msgstr ""
+msgstr "O `slog.Handler` dos [logs da biblioteca](1)"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped, and the line with it."
-msgstr ""
+msgstr "é recuperado e descartado, e a linha com ele."
 
 #: docs/go/safety.md
 msgid "close an `AsyncPool` (`Close` returns an error)."
-msgstr ""
+msgstr "fechar um `AsyncPool` (`Close` retorna um erro)."
 
 #: docs/go/safety.md
 msgid "While one of them runs, the call that called it waits, and with it the client's turn; a function that takes long makes every goroutine that uses that client wait. A trace should hand the event to a channel or a logger and return."
-msgstr ""
+msgstr "Enquanto uma delas é executada, a chamada que a chamou espera, e com ela a vez do cliente; uma função que demora muito faz esperar todas as goroutines que usam esse cliente. Um trace deveria entregar o evento a um canal ou a um logger e retornar."
 
 #: docs/go/safety.md
 msgid "The values these functions receive are Go memory and remain valid after they return: an `Event`, the request message (a `[]byte` the binding erases once `Exchange` returns or panics, so copy what is to be kept), a `*PutRequest`."
-msgstr ""
+msgstr "Os valores que estas funções recebem são memória de Go e continuam válidos depois de elas retornarem: um `Event`, a mensagem de requisição (um `[]byte` que o binding apaga assim que `Exchange` retorna ou entra em panic, portanto copie o que se vai guardar), um `*PutRequest`."
 
 #: docs/go/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Go, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "Tudo o que se lê da rede é lido pela biblioteca Rust, não por Go, tem limites e se interpreta até dar um erro:"
 
 #: docs/go/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.MaxMessageSize` and `Options.MaxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "Uma resposta maior que 16 MiB ou aninhada a mais de 64 níveis é recusada antes de se reservar memória para ela (`Options.MaxMessageSize` e `Options.MaxDepth` mudam as duas coisas; não se aceita nenhuma profundidade acima de 128, para que uma mensagem não possa estourar a pilha que a lê)."
 
 #: docs/go/safety.md
 msgid "A response that is not valid KMIP is an error of the kind `StatusInvalidResponse`, never skipped over in silence."
-msgstr ""
+msgstr "Uma resposta que não é KMIP válido é um erro do tipo `StatusInvalidResponse`, nunca é ignorada em silêncio."
 
 #: docs/go/safety.md
 msgid "A server that answers a few bytes at a time keeps each read within `Options.Timeout`, but cannot stretch an exchange beyond `Options.ExchangeTimeout` (120 seconds by default) ([timeouts](1))."
-msgstr ""
+msgstr "Um servidor que responde uns poucos bytes por vez mantém cada leitura dentro de `Options.Timeout`, mas não consegue esticar uma troca além de `Options.ExchangeTimeout` (120 segundos por padrão) ([timeouts](1))."
 
 #: docs/go/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is decoded into Go values by reflection or by name, and nothing is loaded or run: a response becomes the structs of the package, `*Item`s, numbers, texts and byte slices."
-msgstr ""
+msgstr "Os interpretadores passam por testes de fuzzing; o que isso cobre e o que não está em [security.md](1). Nada do que se recebe é decodificado em valores de Go por reflexão nem pelo nome, e nada é carregado nem executado: uma resposta se torna as structs do pacote, `*Item`s, números, textos e slices de bytes."
 
 #: docs/go/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). Go adds its own part: the garbage collector frees memory without overwriting it, and a `string` cannot be overwritten at all."
-msgstr ""
+msgstr "A explicação completa para a biblioteca, com o que **não** se apaga, é [secrets.md](1). Go acrescenta sua própria parte: o coletor de lixo libera a memória sem sobrescrevê-la, e uma `string` não pode ser sobrescrita de modo nenhum."
 
 #: docs/go/safety.md
 msgid "**Two types mark what may be secret:**"
-msgstr ""
+msgstr "**Dois tipos marcam o que pode ser secreto:**"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.Secret`** is a `[]byte` (a key, a decrypted plaintext, random bytes, a raw message, a private key in PEM). It prints as `<redacted>` whatever the verb (`%v`, `%s`, `%x`, `%d`, `%#v`), encodes in `encoding/json` and as text as `\"<redacted>\"`, and `Wipe` overwrites it with zeros. It is read, sliced and given as any `[]byte`; `[]byte(secret)` is the plain slice, which prints. (Its methods `String`, `GoString`, `Format`, `MarshalJSON` and `MarshalText` are what make it so.)"
-msgstr ""
+msgstr "**`kmipkit.Secret`** é um `[]byte` (uma chave, um texto em claro descriptografado, bytes aleatórios, uma mensagem bruta, uma chave privada em PEM). É impresso como `<redacted>` seja qual for o verbo (`%v`, `%s`, `%x`, `%d`, `%#v`), é codificado em `encoding/json` e como texto como `\"<redacted>\"`, e `Wipe` o sobrescreve com zeros. É lido, fatiado e dado como qualquer `[]byte`; `[]byte(secret)` é a slice simples, que sim é impressa. (São seus métodos `String`, `GoString`, `Format`, `MarshalJSON` e `MarshalText` que o fazem assim.)"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.SecretText`** is a `string` (a password) that prints and encodes the same way, through the same five methods. `string(text)` is the text. It cannot be erased."
-msgstr ""
+msgstr "**`kmipkit.SecretText`** é uma `string` (uma senha) que é impressa e codificada do mesmo modo, através dos mesmos cinco métodos. `string(text)` é o texto. Não pode ser apagado."
 
 #: docs/go/safety.md
 msgid "C memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "A memória de C que o binding usa para passar uma requisição ou ler uma resposta"
 
 #: docs/go/safety.md
 msgid "Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "Vive uma chamada. Cada byte dela é sobrescrito com zeros quando a chamada termina, e depois ela é liberada."
 
 #: docs/go/safety.md
 msgid "A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
-msgstr ""
+msgstr "Um `[]byte` que o programa deu (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
 
 #: docs/go/safety.md
 msgid "The program's: the binding copies it into C and keeps nothing."
-msgstr ""
+msgstr "É do programa: o binding o copia para C e não guarda nada."
 
 #: docs/go/safety.md
 msgid "A response nobody asked for (`Send` with a nil response, `Batch.Add` with one)"
-msgstr ""
+msgstr "Uma resposta que ninguém pediu (`Send` com uma resposta nil, `Batch.Add` com uma)"
 
 #: docs/go/safety.md
 msgid "Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave, or could not be read: `results.Wipe` erases both."
-msgstr ""
+msgstr "Não é copiada para Go; de um lote, `results.Raw` continua tendo a mensagem, e `results.Payload` o que uma operação de um fabricante deu, ou não pôde ser lido: `results.Wipe` apaga os dois."
 
 #: docs/go/safety.md
 msgid "A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...)"
-msgstr ""
+msgstr "Um `Secret` em uma resposta (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...)"
 
 #: docs/go/safety.md
 msgid "A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one."
-msgstr ""
+msgstr "Uma slice nova no heap de Go. O `Wipe` da resposta apaga cada segredo que ela contém, incluída sua mensagem bruta; o `Wipe` da slice apaga essa."
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
@@ -5731,35 +5731,35 @@ msgstr "Um `*Item` (o objeto de um *Get*, uma credencial montada à mão)"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
-msgstr ""
+msgstr "Seus `Bytes` são uma slice simples: `item.Wipe()` os sobrescreve, e os de cada item que há dentro."
 
 #: docs/go/safety.md
 msgid "A `string` (`SecretText`, a password in an item, an identifier)"
-msgstr ""
+msgstr "Uma `string` (`SecretText`, uma senha em um item, um identificador)"
 
 #: docs/go/safety.md
 msgid "Cannot be erased in Go."
-msgstr ""
+msgstr "Não pode ser apagada em Go."
 
 #: docs/go/safety.md
 msgid "The answer an error kept (`failure.UnreadAnswer()`, only with `KeepUnreadAnswer`)"
-msgstr ""
+msgstr "A resposta que um erro guardou (`failure.UnreadAnswer()`, só com `KeepUnreadAnswer`)"
 
 #: docs/go/safety.md
 msgid "A Go copy made with the error; the library's own is erased when it frees the error, before the call returns. `answer.Wipe()` erases the bytes and the text the `*UnreadAnswer` holds; a string `Text()` returned cannot be erased."
-msgstr ""
+msgstr "Uma cópia em Go feita com o erro; a da própria biblioteca é apagada quando ela libera o erro, antes de a chamada retornar. `answer.Wipe()` apaga os bytes e o texto que a `*UnreadAnswer` contém; uma string que `Text()` retornou não pode ser apagada."
 
 #: docs/go/safety.md
 msgid "So a key the program reads with *Get* is on the Go heap until it is wiped or collected, and a core dump of the process contains it until then. That is true of any Go program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "Portanto uma chave que o programa lê com *Get* está no heap de Go até ser apagada ou coletada, e um core dump do processo a contém até então. Isso vale para qualquer programa em Go que tenha uma chave. A maneira de não tê-la ali é não tirá-la: [use a chave no servidor](1)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a request or a response (`%v`, `%+v`)"
-msgstr ""
+msgstr "`fmt` de uma requisição ou de uma resposta (`%v`, `%+v`)"
 
 #: docs/go/safety.md
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
-msgstr ""
+msgstr "Cada campo `Secret` como `<redacted>`, cada `*Item` como sua descrição, os atributos como a sua. Os campos que são um simples `[]byte`, que o KMIP não conta como secretos (um IV, uma assinatura, os dados autenticados adicionais), são impressos como números: `IVCounterNonce:[1 2]`."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
@@ -5767,7 +5767,7 @@ msgstr "O `fmt` e o `json.Marshal` de um `*Item`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
-msgstr ""
+msgstr "Sua descrição (`Item.String`, `GoString`, `Format`, `MarshalJSON`), com qualquer verbo: cada Byte String e Big Integer como seu tamanho, `KeyMaterial: (32 bytes, hidden)`; uma *Password* como `Password: (hidden)`. Um texto fica em sua linha: uma quebra de linha ou outro caractere de controle é escrito escapado (`\\n`)."
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
@@ -5775,51 +5775,51 @@ msgstr "O `fmt` de `Options`, `ListenerOptions`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr ""
+msgstr "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` como `<redacted>`. Mostram-se o nome de usuário, o host e os caminhos dos arquivos. `json.Marshal` de uma `Options` falha (seu `Trace` é uma função)."
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
-msgstr ""
+msgstr "`fmt` de um `Batch`, `BatchResults`, `Pending`"
 
 #: docs/go/safety.md
 msgid "The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same."
-msgstr ""
+msgstr "As operações e quantas falharam; nada do que contêm. Cada um tem `String`, `GoString` e `Format` para qualquer verbo, e `BatchResults` um `MarshalJSON` que escreve o mesmo."
 
 #: docs/go/safety.md
 msgid "A trace `Event`, `client.PreviewRequest(...)`"
-msgstr ""
+msgstr "Um `Event` de um trace, `client.PreviewRequest(...)`"
 
 #: docs/go/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "O que estava errado e o que o servidor disse (sua *Result Message*). Não os valores de uma requisição nem de uma resposta."
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer`"
-msgstr ""
+msgstr "`fmt` e `json.Marshal` de um `*Error`, de uma `*UnreadAnswer`"
 
 #: docs/go/safety.md
 msgid "The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
-msgstr ""
+msgstr "Os campos do erro; a resposta que ele guardou, nunca: uma `UnreadAnswer` é impressa, com qualquer verbo, como sua codificação e seus tamanhos (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
 
 #: docs/go/safety.md
 msgid "`failure.UnreadAnswer().Bytes()` turned into `[]byte`, `.Text()`"
-msgstr ""
+msgstr "`failure.UnreadAnswer().Bytes()` convertido em `[]byte`, `.Text()`"
 
 #: docs/go/safety.md
 msgid "**Everything** the error kept of an answer that could not be read: turned on by `KeepUnreadAnswer`, for diagnosing only."
-msgstr ""
+msgstr "**Tudo** o que o erro guardou de uma resposta que não pôde ser lida: `KeepUnreadAnswer` o ativa, só para diagnosticar."
 
 #: docs/go/safety.md
 msgid "`[]byte(response.RawTTLV)`, `results.Raw(...)` turned into `[]byte`"
-msgstr ""
+msgstr "`[]byte(response.RawTTLV)`, `results.Raw(...)` convertido em `[]byte`"
 
 #: docs/go/safety.md
 msgid "So: log errors, events, requests, responses and items freely; never log a conversion of a `Secret` or an encoded item. The examples of the package (`go doc kmipkit.Secret`, `ExampleSecret`) show what printing gives, and a test of the binding goes over every request and response type by reflection and fails if `fmt` shows the bytes of a `Secret` it was given."
-msgstr ""
+msgstr "Portanto: escreva sem receio em um log os erros, os eventos, as requisições, as respostas e os itens; nunca uma conversão de um `Secret` nem um item codificado. Os exemplos do pacote (`go doc kmipkit.Secret`, `ExampleSecret`) mostram o que se obtém ao imprimir, e um teste do binding percorre por reflexão cada tipo de requisição e de resposta e falha se `fmt` mostra os bytes de um `Secret` que lhe foi dado."
 
 #: docs/go/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes in an item's description: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "Uma árvore não consegue distinguir uma chave de um certificado, portanto na descrição de um item os tamanhos substituem todos os bytes: também os textos cifrados, os IV, as assinaturas e os certificados."
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
@@ -5827,19 +5827,19 @@ msgstr "**Na rede.** Tudo viaja dentro de TLS. Um programa que desativa a verifi
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
-msgstr ""
+msgstr "Estabilidade da interface de Go"
 
 #: docs/go/stability.md
 msgid "Part of the [Go guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Go program."
-msgstr ""
+msgstr "Parte do [guia de Go](1). Com o que se pode contar hoje, o que pode mudar, e como conviver com isso. As releases, as versões e as promessas do projeto que valem para todas as linguagens estão em [releases](2) e [governança](3); esta página é o que elas significam para um programa em Go."
 
 #: docs/go/stability.md
 msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`, a do próprio módulo: `ModuleVersion` em `bindings/go/version.go`, publicada como a tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [instalar](1)). A biblioteca nativa tem sua própria versão (`kmipkit.LibraryVersion()`, hoje `1.5.1`) e sua ABI (`kmipkit.ABIVersion()`, `2`)."
 
 #: docs/go/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1. O workflow de publicação põe no módulo a tag `bindings/go/vX.Y.Z` (a forma que Go exige de um módulo em um subdiretório) e cria uma release do GitHub cujas notas dizem de qual `kmipkit_c` e de qual ABI ele precisa. `go get ...@vX.Y.Z` a baixa; nenhum registro intervém. Depois da tag, o workflow pede a versão nova a proxy.golang.org, para que o proxy a mantenha e pkg.go.dev fique sabendo dela ([releases](1))."
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5847,67 +5847,67 @@ msgstr "[`bindings/go/CHANGELOG.md`](1): uma seção por release, e o que ainda 
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr ""
+msgstr "Versionamento Semântico por compatibilidade. A partir da 1.0.0, só uma versão MAJOR quebra um programa: uma MINOR acrescenta, uma PATCH corrige, e o que é obsoleto se diz uma MINOR antes de ser removido ([o que diz um número de versão](1)). A 1.5.0 é a única exceção ([por quê](2), [o que mudar](3)). É também a regra de Go: uma MAJOR depois desta tem `/v2` no fim de seu caminho, portanto `go get -u` nunca a traz. Entre duas releases, a interface pode mudar de um commit para o seguinte: um commit sem tag não promete nada."
 
 #: docs/go/stability.md
 msgid "The package and the native library"
-msgstr ""
+msgstr "O pacote e a biblioteca nativa"
 
 #: docs/go/stability.md
 msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](1)). They work together when they have the same ABI and the library is the release of the headers or newer."
-msgstr ""
+msgstr "Compilado com os headers de C, para sua ABI (`kmipkit.ABI`, `2`). Quando o programa inicia, uma biblioteca de outra ABI o interrompe ([solução de problemas](1)). Funcionam juntos quando têm a mesma ABI e a biblioteca é a release dos headers ou mais nova."
 
 #: docs/go/stability.md
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr ""
+msgstr "Um programa que usa uma release tem sua versão em `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), e é executado com uma `kmipkit_c` de sua ABI: a release de C que suas notas nomeiam (`c-v1.5.1` para a 1.5.1), ou uma mais nova dessa ABI. Um programa que usa um commit que não foi publicado tem em vez disso uma pseudoversão em `go.mod`, e precisa da biblioteca nativa compilada a partir desse mesmo commit:"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."
-msgstr ""
+msgstr "Mantenha os dois iguais, e anote o commit onde um revisor o leia (o README do projeto, os labels da imagem)."
 
 #: docs/go/stability.md
 msgid "The number of each `Status`"
-msgstr ""
+msgstr "O número de cada `Status`"
 
 #: docs/go/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Go constants take their values from the C header."
-msgstr ""
+msgstr "Um número nunca é mudado nem usado de novo; um tipo novo recebe o próximo ([decisão 0018](1)). Um teste da biblioteca tem a lista, e as constantes de Go tomam seus valores do header de C."
 
 #: docs/go/stability.md
 msgid "Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`)"
-msgstr ""
+msgstr "Qual tipo vem de onde (`Origin()`, `ErrServer`, `ErrLibrary`)"
 
 #: docs/go/stability.md
 msgid "The constants of the specification"
-msgstr ""
+msgstr "As constantes da especificação"
 
 #: docs/go/stability.md
 msgid "`Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "`Tag...`, cada enumeração e cada máscara são geradas a partir das tabelas da especificação, com os nomes que ela lhes dá ([codegen.md](1)). Um valor nunca muda: é o número da especificação."
 
 #: docs/go/stability.md
 msgid "The oldest Go"
-msgstr ""
+msgstr "O Go mais antigo"
 
 #: docs/go/stability.md
 msgid "1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](1))."
-msgstr ""
+msgstr "1.24: `go.mod` diz `go 1.24`, e a CI executa todos os testes com o 1.24 e com o Go mais novo ([onde é testado](1))."
 
 #: docs/go/stability.md
 msgid "No dependency"
-msgstr ""
+msgstr "Nenhuma dependência"
 
 #: docs/go/stability.md
 msgid "The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees."
-msgstr ""
+msgstr "O pacote importa a biblioteca padrão e nada mais; `go.mod` não tem nenhum `require`. Uma dependência acrescentada seria uma mudança de `go.mod` que um revisor vê."
 
 #: docs/go/stability.md
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "Tudo o que o módulo exporta fica como está até uma release MAJOR: os nomes de tipos e funções, os campos de uma requisição ou de uma resposta, o que uma função retorna. Uma release MINOR lhe acrescenta, das maneiras abaixo."
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
-msgstr ""
+msgstr "As structs geradas seguem o header de C. Um campo acrescentado ali a uma operação é mais um campo de suas structs de requisição e de resposta. Isso não quebra nada do que se escreve com os nomes dos campos (`kmipkit.GetRequest{UniqueIdentifier: id}`), que é como todos os exemplos as escrevem; um literal de struct sem os nomes dos campos (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) deixa de compilar, e `go vet` já avisa sobre eles para os tipos de outro pacote."
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5915,516 +5915,516 @@ msgstr "Do que [a sonda](1) dá, decida por `ProbeOutcome`, `ProbeRemains`, `Pro
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
-msgstr ""
+msgstr "Nada: uma enumeração é um tipo `uint32`, portanto um valor para o qual o pacote não tem uma constante é enviado e recebido como é, e é impresso como seu número."
 
 #: docs/go/stability.md
 msgid "`Status` is a number. A kind of a newer native library keeps its number and prints as `STATUS 99`. A `switch` over `failure.Kind` with a `default` handles it."
-msgstr ""
+msgstr "`Status` é um número. Um tipo de uma biblioteca nativa mais nova mantém seu número e é impresso como `STATUS 99`. Um `switch` sobre `failure.Kind` com um `default` o trata."
 
 #: docs/go/stability.md
 msgid "`Message`, `Hint`, `Detail()` and the lines of the logs are for people, and change between versions: decide by `Kind`, `Origin()` and `ResultReason`."
-msgstr ""
+msgstr "`Message`, `Hint`, `Detail()` e as linhas dos logs são para pessoas, e mudam entre versões: decida por `Kind`, `Origin()` e `ResultReason`."
 
 #: docs/go/stability.md
 msgid "An `EventKind` of its own number, with its `Text`."
-msgstr ""
+msgstr "Um `EventKind` com seu próprio número, com seu `Text`."
 
 #: docs/go/stability.md
 msgid "A new field of `Options`, whose zero value is the library's default: code that does not set it is unchanged."
-msgstr ""
+msgstr "Um campo novo de `Options`, cujo valor zero é o valor padrão da biblioteca: o código que não o define não muda."
 
 #: docs/go/stability.md
 msgid "Go itself"
-msgstr ""
+msgstr "O próprio Go"
 
 #: docs/go/stability.md
 msgid "The package is cgo and will stay cgo: the client is the native library ([decision 0020](1)). A pure-Go KMIP client is not planned."
-msgstr ""
+msgstr "O pacote é de cgo e continuará sendo de cgo: o cliente é a biblioteca nativa ([decisão 0020](1)). Não está previsto um cliente KMIP em Go puro."
 
 #: docs/go/stability.md
 msgid "What the package relies on beyond cgo itself; both are in Go 1.24."
-msgstr ""
+msgstr "Aquilo de que o pacote depende além do próprio cgo; os dois estão no Go 1.24."
 
 #: docs/go/stability.md
 msgid "Not decided: there is no policy, such as \"the two newest Go releases\" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so."
-msgstr ""
+msgstr "Não decidido: não há uma política, como “as duas releases mais novas de Go” (as que o projeto Go mantém). Aumentá-lo muda a linha `go` de `go.mod`, e com `GOTOOLCHAIN=local` um Go mais antigo então o diz."
 
 #: docs/go/stability.md
 msgid "The changelog of each release says what it changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "O registro de mudanças de cada release diz o que ela mudou ou removeu, em *Changed* e *Removed*. Para passar a outra:"
 
 #: docs/go/stability.md
 msgid "Read the changelog's sections between the two versions; to follow commits that are not released, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` in a clone."
-msgstr ""
+msgstr "Leia as seções do registro de mudanças entre as duas versões; para seguir commits que não foram publicados, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` em um clone."
 
 #: docs/go/stability.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (or `@<commit>`), and take the native library of the same release (the C release its notes name) or build it from the same commit. The compiler finds what was renamed. What it cannot find is a change of behaviour: a default, what is retried, what is validated. Those are what to read for in the changelog (and in the commits)."
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (ou `@<commit>`), e tome a biblioteca nativa da mesma release (a release de C que suas notas nomeiam) ou compile-a a partir do mesmo commit. O compilador encontra o que foi renomeado. O que ele não pode encontrar é uma mudança de comportamento: um valor padrão, o que é tentado de novo, o que é validado. É isso que se deve procurar no registro de mudanças (e nos commits)."
 
 #: docs/go/stability.md
 msgid "Build the program with `go build -a` once, if the library is found through pkg-config ([why](1)), and deploy it with the new native library, never one of them alone."
-msgstr ""
+msgstr "Compile o programa uma vez com `go build -a`, se a biblioteca é encontrada através do pkg-config ([por quê](1)), e implante-o com a biblioteca nativa nova, nunca um dos dois sozinho."
 
 #: docs/go/stability.md
 msgid "Anything signed with a key of the project: the tag of the module is not signed; Go's checksum database (sum.golang.org) records the module's hash the first time it is fetched. The C archives have GitHub's attestations, not a signature of the project ([checking a download](1))."
-msgstr ""
+msgstr "Algo assinado com uma chave do projeto: a tag do módulo não está assinada; a base de dados de checksums de Go (sum.golang.org) registra o hash do módulo na primeira vez em que ele é baixado. Os pacotes compactados de C têm os atestados do GitHub, não uma assinatura do projeto ([verificar um download](1))."
 
 #: docs/go/stability.md
 msgid "A check, when the program starts, that the native library is the very build the package was compiled against: the package checks the ABI, not the release."
-msgstr ""
+msgstr "Uma verificação, quando o programa inicia, de que a biblioteca nativa seja exatamente a compilação com que o pacote foi compilado: o pacote verifica a ABI, não a release."
 
 #: docs/go/stability.md
 msgid "No tool in CI (`apidiff`, `gorelease`) compares the Go interface between commits."
-msgstr ""
+msgstr "Nenhuma ferramenta da CI (`apidiff`, `gorelease`) compara a interface de Go entre commits."
 
 #: docs/go/stability.md
 msgid "A policy for raising the minimum Go."
-msgstr ""
+msgstr "Uma política para aumentar o Go mínimo."
 
 #: docs/go/stability.md
 msgid "Tested cross-compiling, fully static binaries, musl, or Linux on arm64 ([what cgo costs](1))."
-msgstr ""
+msgstr "Compilação cruzada testada, binários totalmente estáticos, musl, ou Linux em arm64 ([o que cgo custa](1))."
 
 #: bindings/go-terraform/README.md
 msgid "terraform-provider-kmip"
-msgstr ""
+msgstr "terraform-provider-kmip"
 
 #: bindings/go-terraform/README.md
 msgid "The Terraform and OpenTofu provider of [KMIPKit](1): the keys of any KMIP 2.0, 2.1 or 3.0 server as resources. `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them, **for ever** unless you say otherwise."
-msgstr ""
+msgstr "O provider do Terraform e do OpenTofu do [KMIPKit](1): as chaves de qualquer servidor KMIP 2.0, 2.1 ou 3.0 como recursos. `terraform apply` as cria, `plan` mostra o que mudou fora do Terraform, `import` adota as que já existem, e `destroy` as aposenta, **para sempre** a menos que você diga outra coisa."
 
 #: bindings/go-terraform/README.md
 msgid "The guide, with how to install it: [docs/terraform.md](1). The arguments: [docs/index.md](2)."
-msgstr ""
+msgstr "O guia, com como instalá-lo: [docs/terraform.md](1). Os argumentos: [docs/index.md](2)."
 
 #: bindings/go-terraform/README.md
 msgid "The source is [`bindings/go-terraform`](1) of the repository of KMIPKit, where issues and changes go. What the registries read goes to a repository of its own, with no source in it. From a clone, with Go, Rust and OpenSSL 3:"
-msgstr ""
+msgstr "O código-fonte é [`bindings/go-terraform`](1) do repositório do KMIPKit, aonde vão as issues e as mudanças. O que os registros leem vai para um repositório próprio, sem código-fonte dentro. A partir de um clone, com Go, Rust e OpenSSL 3:"
 
 #: bindings/go-terraform/README.md
 msgid "The changes: [CHANGELOG.md](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "As mudanças: [CHANGELOG.md](1). Licença: Apache-2.0."
 
 #: bindings/go-terraform/docs/index.md
 msgid "page_title: \"KMIP Provider\" description: |- Manages the keys and secrets of any KMIP 2.0, 2.1 or 3.0 server."
-msgstr ""
+msgstr "page_title: \"Provider KMIP\" description: |- Gerencia as chaves e os segredos de qualquer servidor KMIP 2.0, 2.1 ou 3.0."
 
 #: bindings/go-terraform/docs/index.md
 msgid "KMIP Provider"
-msgstr ""
+msgstr "Provider KMIP"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Manages the keys and secrets of a key manager (KMS, HSM, key server) that speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them. It is built on [KMIPKit](1), and needs Terraform or OpenTofu 1.11.1 or later."
-msgstr ""
+msgstr "Gerencia as chaves e os segredos de um gerenciador de chaves (KMS, HSM, servidor de chaves) que fala KMIP 2.0, 2.1 ou 3.0, de qualquer fabricante: `terraform apply` os cria, `plan` mostra o que mudou fora do Terraform, `import` adota os que já existem, e `destroy` os aposenta. É construído sobre o [KMIPKit](1), e precisa do Terraform ou do OpenTofu 1.11.1 ou posterior."
 
 #: bindings/go-terraform/docs/index.md
 msgid "~> **`terraform destroy` destroys the keys on the server, for ever.** What they encrypted can never be opened again, and KMIP has no undo. So does a change that replaces a key: the plan says so (`must be replaced`), with a warning. Read [Destroying](1) before using this provider with keys that matter."
-msgstr ""
+msgstr "~> **`terraform destroy` destrói as chaves no servidor, para sempre.** O que elas criptografaram nunca mais pode ser aberto, e o KMIP não tem como desfazer. O mesmo faz uma mudança que substitui uma chave: o plano o diz (`must be replaced`), com um aviso. Leia [Destruir](1) antes de usar este provider com chaves que importam."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "Um recurso que é destruído, ou substituído, é revogado se está *Active* e depois destruído no servidor. Para evitá-lo:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }` faz o Terraform recusar todo plano que destruiria ou substituiria o recurso. Use-o para cada chave que protege dados."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true` faz o Terraform esquecer o objeto e deixá-lo no servidor como está. Aplique-o **antes** da destruição: o que conta é o valor que há no estado."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "Um bloco `removed` tira um recurso do estado sem tocar no servidor, como faz `terraform state rm`:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "Uma chave que vai ser substituída por outra enquanto as duas são necessárias (ainda é preciso ler o que uma criptografou) não é uma mudança de seu recurso: escreva um segundo recurso, e tire o primeiro quando nada precisar dele."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "O que há no estado"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "Os identificadores, nomes, estados e atributos dos objetos: nunca uma chave, que não sai do servidor, nem o valor de um `kmip_secret_data`, que é um argumento só de escrita. As configurações do provider também não estão no estado. Um plano salvo tem as que a configuração dá: dê `password`, `key_passphrase` e o texto PEM de `key` no ambiente ou como variáveis efêmeras, e elas não estarão nele. `key` como o caminho de um arquivo só põe ali o caminho."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "O que muda no lugar"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "O nome, os atributos personalizados e a ativação. O KMIP não tem como mudar o algoritmo, o comprimento, a curva, o uso ou o valor de um objeto, portanto mudar um deles o substitui."
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "Os nomes do KMIP"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "Os algoritmos, as curvas, os usos, os tipos e os estados são escritos como a especificação do KMIP os nomeia: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. Um nome errado é um erro de `terraform validate` que lista os corretos. Também se conhecem os nomes que um fabricante dá a valores próprios."
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "Um cuja descrição nomeia uma variável de ambiente pode vir dela; a configuração prevalece. São as da [linha de comando `kmipkit`](1), e `KMIP_KEY_PASSPHRASE`, mas não `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nem `KMIP_SERVER`, que o provider não lê: a senha vem de `password` ou de `KMIP_PASSWORD`. `insecure` e `vendors` não têm nenhuma. Todos têm que ser conhecidos quando o Terraform faz o plano: um servidor criado pela mesma configuração precisa antes de um apply próprio."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca` (texto) Os certificados de CA com que se verifica o servidor: um arquivo PEM, ou o próprio texto PEM. `KMIP_CA`. Sem ele, os que `SSL_CERT_FILE` e `SSL_CERT_DIR` nomeiam: o provider tem seu próprio OpenSSL, que não sabe onde o sistema guarda os seus."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert` (texto) O certificado de cliente, com `key`: um arquivo PEM, ou o próprio texto PEM. `KMIP_CERT`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list` (texto) Os conjuntos de cifras de TLS 1.2, como o OpenSSL os nomeia, separados por dois-pontos. `KMIP_CIPHER_LIST`. Valor padrão: os do OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites` (texto) Os conjuntos de cifras de TLS 1.3, separados por dois-pontos: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Valor padrão: os do OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout` (texto) O máximo que pode demorar conectar. `KMIP_CONNECT_TIMEOUT`, em segundos. Valor padrão: o de `timeout`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection` (texto) `persistent`, ou `per-request` para um servidor que fecha a conexão depois de sua resposta. `KMIP_CONNECTION`. Valor padrão: `persistent`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file` (texto) Um arquivo PEM com as listas de revogação em que se procuram o certificado do servidor e sua cadeia: a de cada autoridade da cadeia. `KMIP_CRL_FILE`. Valor padrão: não se verifica nada."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier` (texto) O identificador do dispositivo. `KMIP_DEVICE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password` (texto, sensível) A senha do dispositivo. `KMIP_DEVICE_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number` (texto) O número de série de uma credencial Device, enviada com cada requisição a um servidor que conhece seus clientes por ela. Qualquer atributo do dispositivo a envia. `KMIP_DEVICE_SERIAL_NUMBER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout` (texto) O máximo que podem demorar uma requisição e toda a sua resposta. `KMIP_EXCHANGE_TIMEOUT`, em segundos. Valor padrão: 2 minutos."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups` (texto) Os grupos de troca de chaves do TLS, separados por dois-pontos, o primeiro o preferido: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Valor padrão: os do OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host` (texto) O servidor. Obrigatório, aqui ou em `KMIP_HOST`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path` (texto) O caminho das requisições sobre HTTPS. `KMIP_HTTPS_PATH`. Valor padrão: `/kmip`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure` (verdadeiro ou falso) Não verificar o certificado do servidor: quem quer que responda recebe suas credenciais e seus segredos. Só para testes. Valor padrão: `false`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key` (texto, sensível) A chave privada do certificado de cliente: um arquivo PEM, ou o próprio texto PEM. `KMIP_KEY`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase` (texto, sensível) A frase secreta de `key`, se ela está criptografada. `KMIP_KEY_PASSPHRASE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version` (texto) `2.0`, `2.1` ou `3.0`. `KMIP_VERSION`. Valor padrão: combinada com o servidor."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier` (texto) O identificador da máquina do dispositivo. `KMIP_MACHINE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version` (texto) O TLS mais novo que se oferece: `1.2` ou `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Valor padrão: `1.3`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier` (texto) O identificador do meio do dispositivo. `KMIP_MEDIA_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version` (texto) O TLS mais antigo que se aceita: `1.2` ou `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Valor padrão: `1.2`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier` (texto) O identificador de rede do dispositivo. `KMIP_NETWORK_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password` (texto, sensível) Sua senha. `KMIP_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12` (texto) Um arquivo PKCS#12 com o certificado de cliente e sua chave, em vez de `cert` e `key`. `KMIP_PKCS12`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password` (texto, sensível) A senha do arquivo. `KMIP_PKCS12_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port` (número) Sua porta. `KMIP_PORT`. Valor padrão: 5696, também sobre HTTPS, que o Cosmian KMS tem na 9998."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile` (texto) O perfil do servidor, produto e versão: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Valor padrão: o padrão KMIP."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file` (texto) Um arquivo de perfil a carregar antes; `profile` então o nomeia. `KMIP_PROFILE_FILE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name` (texto) O nome com que se verifica o certificado do servidor, quando não é o host. `KMIP_SERVER_NAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms` (texto) Os algoritmos de assinatura do handshake TLS, separados por dois-pontos: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Valor padrão: os do OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout` (texto) O máximo que podem demorar conectar, uma leitura ou uma escrita, como `10s` ou `2m`. `KMIP_TIMEOUT`, em segundos. Valor padrão: 30 segundos."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport` (texto) `ttlv-tls`, `ttlv-https`, `json-https` ou `xml-https`. `KMIP_TRANSPORT`. Valor padrão: `ttlv-tls`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username` (texto) Um nome de usuário enviado com cada requisição. `KMIP_USERNAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors` (lista de textos) Os produtos que é o servidor, cujos nomes o KMIPKit então conhece, cada um com sua versão ou sem ela: `Cosmian KMS 5.30.0`. Um perfil já diz os seus."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key (recurso) - KMIP\" description: |- Uma chave simétrica que o servidor cria."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key (recurso)"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "Uma chave simétrica que o servidor cria. A própria chave nunca sai do servidor, e não está no estado."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Destruir este recurso, ou mudar seu algoritmo, seu comprimento ou seu uso, destrói a chave no servidor **para sempre**. Veja [Destruir](1)."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "Argumentos e atributos"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm` (texto) Seu *Cryptographic Algorithm* como o KMIP o nomeia, como `AES`. Mudá-lo substitui a chave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length` (número) Seu comprimento em bits, como `256`. Mudá-lo substitui a chave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name` (texto) Seu *Name*. Muda no lugar."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage` (conjunto de textos) O que a chave pode fazer, sua *Cryptographic Usage Mask*: os nomes como o KMIP os escreve, como `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Mudá-lo substitui a chave: o KMIP não deixa um cliente mudá-la."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate` (verdadeiro ou falso) Tornar o objeto *Active*, para que possa ser usado. Com `false` o Terraform não mexe em seu estado: um objeto novo está *Pre-Active* a menos que o servidor diga outra coisa. Um objeto que está Active continua assim quando isto muda para `false`: o KMIP não tem caminho de volta. Valor padrão: `true`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes` (mapa de textos) Atributos seus, texto por nome. A chave `name` é o atributo do fabricante `x` do cliente, que o KMIP reserva para os atributos personalizados; `vendor:name` é o de outro fabricante. Os que o objeto tem e que isto não nomeia são deixados como estão."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy` (verdadeiro ou falso) Deixar o objeto no servidor quando o Terraform destrói ou substitui o recurso, e só esquecê-lo. Aplique-o antes da destruição: o que conta é o valor que há no estado. Valor padrão: `false`: o objeto é revogado e destruído, **o que não pode ser desfeito**."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "Só de leitura"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id` (texto) O *Unique Identifier* da chave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state` (texto) O *State* do objeto como o KMIP o nomeia: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "A importação não traz os atributos personalizados que a chave tem: o plano depois dela mostra os da configuração como novos, e aplicá-lo os escreve."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair (recurso) - KMIP\" description: |- Uma chave privada e sua chave pública, criadas pelo servidor."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair (recurso)"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "Uma chave privada e sua chave pública, criadas pelo servidor. A chave privada nunca sai dele, e nenhuma das duas está no estado."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id` e `state` são os da chave privada; `activate`, `custom_attributes` e `skip_destroy` são para as duas chaves."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Destruir este recurso, ou mudar seu algoritmo, seu comprimento, sua curva ou seus usos, destrói as duas chaves no servidor **para sempre**. Veja [Destruir](1)."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm` (texto) O *Cryptographic Algorithm* como o KMIP o nomeia, como `RSA`, `EC`, `ML-DSA-65`. Mudá-lo substitui o par."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name` (texto) O *Name* da chave privada. Muda no lugar."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage` (conjunto de textos) O que a chave privada pode fazer, sua *Cryptographic Usage Mask*, como `Sign`. Mudá-lo substitui o par."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name` (texto) O *Name* da chave pública: outro, já que o KMIP quer que os nomes sejam únicos. Muda no lugar."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage` (conjunto de textos) O que a chave pública pode fazer, como `Verify`. Mudá-lo substitui o par."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length` (número) O comprimento em bits, como `3072`. Omita-o onde o algoritmo ou a curva já o diz. Mudá-lo substitui o par."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve` (texto) A *Recommended Curve* de um par de curva elíptica como o KMIP a nomeia, como `P-256`. Mudá-la substitui o par."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id` (texto) O *Unique Identifier* da chave privada."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id` (texto) O *Unique Identifier* da chave pública."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state` (texto) O *State* da chave pública."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "Quando uma das duas já não está"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "Se a chave privada é destruída fora do Terraform, o par sai do estado, com um aviso que nomeia a chave pública que fica no servidor. Se só a chave pública é destruída, o par fica, com `public_key_state` como `Destroyed`: a chave privada continua funcionando, e o Terraform não o substitui por conta própria."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data (recurso) - KMIP\" description: |- Um segredo seu guardado no servidor, como uma senha."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data (recurso)"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "Um segredo seu guardado no servidor, como uma senha: *Secret Data* no KMIP. O valor vai para o servidor e para nenhum outro lugar: `value_wo` é um argumento só de escrita, que o Terraform não escreve nem no plano nem no estado."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "Por isso o Terraform não consegue ver que o valor mudou. Mude com ele `value_wo_version`: o segredo é então substituído por um com o valor novo e **outro identificador**. Os programas que o encontram pelo nome veem o novo."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Destruir este recurso, ou mudar sua versão, seu tipo ou seu uso, destrói o segredo no servidor **para sempre**. Veja [Destruir](1)."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "Um valor escrito no próprio arquivo `.tf` fica para sempre no repositório da configuração: use uma variável efêmera, como aqui, ou um recurso efêmero de outro provider."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo` (texto, sensível, só de escrita) O segredo, como texto. Só de escrita: o Terraform não o guarda em lugar nenhum, portanto não consegue ver que ele mudou: diga-o com `value_wo_version`."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version` (número) Um número seu para o valor: mude-o quando `value_wo` muda, e o objeto é substituído por um com o valor novo."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type` (texto) Seu *Secret Data Type*: `Password` ou `Seed`. Valor padrão: `Password`. O servidor não o diz quando se lhe perguntam os atributos, portanto uma mudança fora do Terraform não se vê. Mudá-lo substitui o objeto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage` (conjunto de textos) O que o segredo pode fazer, sua *Cryptographic Usage Mask*, como `Derive Key`. Valor padrão: o que o servidor lhe dá. Mudá-lo substitui o objeto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id` (texto) O *Unique Identifier* do objeto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "Depois dela, o primeiro `value_wo_version` da configuração é tomado como o do valor que o servidor tem: o segredo não é substituído."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object (fonte de dados) - KMIP\" description: |- Um objeto que o servidor já tem, encontrado por seu identificador ou por seu nome."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object (fonte de dados)"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "Um objeto que o servidor já tem, encontrado por seu identificador ou por seu nome: seus atributos, nunca a chave. É para o que outra equipe ou outra configuração gerencia; para gerenciá-lo daqui, importe-o."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id` (texto) Seu *Unique Identifier*. Dê este ou `name`."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name` (texto) Seu *Name*. Exatamente um objeto tem que tê-lo: nenhum, ou mais de um, é um erro."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type` (texto) Seu *Object Type* como o KMIP o nomeia, como `Symmetric Key` ou `Public Key`. Se é dado, só se encontra um objeto desse tipo."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm` (texto) Seu *Cryptographic Algorithm*, se tem um."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length` (número) Seu comprimento em bits, se tem um."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state` (texto) Seu *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. Um objeto destruído não é encontrado."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage` (conjunto de textos) O que ele pode fazer, sua *Cryptographic Usage Mask*."
