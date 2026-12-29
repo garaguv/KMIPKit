@@ -7527,7 +7527,7 @@ msgstr "`kmip_envelope_seal_file` と `kmip_envelope_open_file` は、2 つの�
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap` gives the same sealed data for another KMS key. The KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`kmip_envelope_rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。古い鍵は、エンベロープが受け入れるものでなければなりません。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_file` does it for a file. The target may be the source."
@@ -8103,7 +8103,7 @@ msgstr "逆に、動作しているライブラリより新しいヘッダーで
 
 #: docs/c/stability.md
 msgid "**So do the structures the library writes into.** Every response (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). The library writes only the fields that fit in `size` and leaves every byte past it alone, so a response that gains a field, as responses do when KMIP adds one, does not write past the end of the shorter structure of a program compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and nothing is written; for a response, nothing is sent either. The structures the library makes and lends, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost` (and a response given to a completion), have their `size` set by the library (and `kmip_profile_identity`, which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library fills as a response): a program reads a field added later only if `size` reaches it ([decision 0023](1))."
-msgstr ""
+msgstr "**ライブラリが書き込む構造体も同じです。** すべてのレスポンス（`size`、次に `owner`）と `kmip_buffer` も、`_INIT` マクロから始めます（`KMIP_GET_RESPONSE_INIT`、`KMIP_BUFFER_INIT`）。ライブラリは、`size` に収まるフィールドだけを書き込み、それより後のバイトには触れません。そのため、KMIP がフィールドを加えたときのようにレスポンスのフィールドが増えても、前にコンパイルしたプログラムの短い構造体の終わりを超えて書き込むことはありません。0 の `size`（`= {0}` ではそうなります）、または書き込まなければならないものには小さすぎるサイズは `KMIP_STATUS_INVALID_ARGUMENT` で拒否され、何も書き込まれません。レスポンスの場合、何も送信されません。ライブラリが作って貸し出す構造体 `kmip_event`、`kmip_error_values`、`kmip_profile_entry`、`kmip_vendor_entry`、`kmip_transferred_object`、`kmip_probe_finding`、`kmip_probe_observation`、`kmip_probe_object`、`kmip_probe_lost`（と、完了関数に渡されるレスポンス）の `size` は、ライブラリが設定します（プログラムが `KMIP_PROFILE_IDENTITY_INIT` から始め、ライブラリがレスポンスと同じように値を入れる `kmip_profile_identity` もあります）。プログラムは、`size` がそこまで届く場合だけ、後で加わったフィールドを読み取ります（[決定 0023](1)）。"
 
 #: docs/c/stability.md
 msgid "**Statuses can be added.** A program should treat a status it does not know as a failure about which nothing is known ([errors](1))."
@@ -8139,7 +8139,7 @@ msgstr "2 つのものには、上の構造体にあるものがありません�
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
-msgstr ""
+msgstr "**構造体の中の値**（`kmip_bytes`、`kmip_id`、`kmip_data`、`kmip_u32_list` とほかのリスト）には `size` がありません。それを持つ構造体の中に値として入っているので、フィールドを加えると、その後のすべてのフィールドがずれます。独自のサイズがあっても役に立ちません。これらは固定されていて、変更は ABI の番号の変更です。"
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
@@ -8431,7 +8431,7 @@ msgstr "**`size` で得られるもの。** ライブラリは、構造体の `s
 
 #: docs/c/bindings.md
 msgid "A `size` of 0, or one too small for what the library must write, is `KMIP_STATUS_INVALID_ARGUMENT`: a binding that forgets to set it fails at once rather than corrupting memory."
-msgstr ""
+msgstr "0 の `size`、またはライブラリが書き込まなければならないものには小さすぎる値は `KMIP_STATUS_INVALID_ARGUMENT` です。設定を忘れたバインディングは、メモリを破壊する代わりに、すぐに失敗します。"
 
 #: docs/c/bindings.md
 msgid "A field added to a value that has no `size` is a change of the ABI, and `KMIP_ABI_VERSION` changes with it. So a binding checks the ABI when it loads the library, and works with the release of the headers it was generated against or a newer one of the same ABI ([releases](1), [stability](2))."
@@ -8467,240 +8467,240 @@ msgstr "ライブラリの中から呼び出されるプログラムの関数は
 
 #: docs/c/bindings.md
 msgid "The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread."
-msgstr ""
+msgstr "リクエストを行うスレッド。プールでは、それを使う任意のスレッドで、同時に複数のこともあります。非同期プールでは、プールのスレッド。"
 
 #: docs/c/bindings.md
 msgid "The client or the pool is freed (1)."
-msgstr ""
+msgstr "クライアントまたはプールが解放されるまで（1）。"
 
 #: docs/c/bindings.md
 msgid "As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "トレースと同じ。非同期プールでは、`kmip_async_request_validate` または `kmip_async_request_preview` の中にいるスレッドも。"
 
 #: docs/c/bindings.md
 msgid "As a trace (1)."
-msgstr ""
+msgstr "トレースと同じ（1）。"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread, once per request accepted."
-msgstr ""
+msgstr "非同期プールのスレッド。受け付けられたリクエストごとに 1 回。"
 
 #: docs/c/bindings.md
 msgid "It has been called."
-msgstr ""
+msgstr "呼び出されるまで。"
 
 #: docs/c/bindings.md
 msgid "The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`."
-msgstr ""
+msgstr "同じです。受け取るクライアントは呼び出し元のものです。プログラムがもう待っていないバインディングは、そこで `kmip_async_client_free` で解放します。"
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_transport`"
-msgstr ""
+msgstr "`kmip_transport` の `exchange` と `close`"
 
 #: docs/c/bindings.md
 msgid "`close` has been called."
-msgstr ""
+msgstr "`close` が呼び出されるまで。"
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`kmip_async_transport` の `exchange` と `close`"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`."
-msgstr ""
+msgstr "非同期プールのスレッド。`close` は、`kmip_async_pool_free` または `kmip_async_pool_over` の中にいるスレッドでも。"
 
 #: docs/c/bindings.md
 msgid "`close` has been called (2)."
-msgstr ""
+msgstr "`close` が呼び出されるまで（2）。"
 
 #: docs/c/bindings.md
 msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler` の `on_put`、`on_notify`、`on_query`、`on_message`、`on_message_extensions`"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
-msgstr ""
+msgstr "`kmip_connection_serve`、`kmip_client_serve`、`kmip_respond`、`kmip_respond_with` の中にいるスレッド。"
 
 #: docs/c/bindings.md
 msgid "That call returns."
-msgstr ""
+msgstr "その呼び出しが戻るまで。"
 
 #: docs/c/bindings.md
 msgid "A later `kmip_log_set`, called from outside the function, returns ([the library's logs](1))."
-msgstr ""
+msgstr "後で関数の外から呼び出した `kmip_log_set` が戻るまで（[ライブラリのログ](1)）。"
 
 #: docs/c/bindings.md
 msgid "The thread that called `kmip_probe_run`."
-msgstr ""
+msgstr "`kmip_probe_run` を呼び出したスレッド。"
 
 #: docs/c/bindings.md
 msgid "`kmip_probe_run` returns."
-msgstr ""
+msgstr "`kmip_probe_run` が戻るまで。"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`."
-msgstr ""
+msgstr "`kmip_envelope_seal_stream` または `kmip_envelope_open_stream` の中にいるスレッド。"
 
 #: docs/c/bindings.md
 msgid "A trace replaced with `kmip_async_pool_set_trace` stays valid until every request sent before that call returned has completed. A request hook replaced with `kmip_async_pool_set_request_hook`, also until the calls of `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned. A binding that does not count them keeps the old function until the pool is freed."
-msgstr ""
+msgstr "`kmip_async_pool_set_trace` で置き換えたトレースは、その呼び出しが戻る前に送信したすべてのリクエストが完了するまで、有効でなければなりません。`kmip_async_pool_set_request_hook` で置き換えたリクエストフックは、さらに、実行中の `kmip_async_request_validate` と `kmip_async_request_preview` の呼び出しが戻るまでです。それらを数えないバインディングは、プールが解放されるまで古い関数を保持します。"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_reply` is the binding's until it gives it back, exactly once, from any thread, even after the pool was freed ([pools](1))."
-msgstr ""
+msgstr "`kmip_async_reply` は、バインディングが返すまでバインディングのものです。プールが解放された後も含めて、どのスレッドからでも、ちょうど 1 回返します（[プール](1)）。"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread is named `kmipkit-async`: one per pool, started by the library. The functions of a stream return 0, or another number to fail the call."
-msgstr ""
+msgstr "非同期プールのスレッドの名前は `kmipkit-async` で、プールごとに 1 つ、ライブラリが起動します。ストリームの関数は 0 を返すか、呼び出しを失敗させるにはほかの数を返します。"
 
 #: docs/c/bindings.md
 msgid "What that asks of a binding:"
-msgstr ""
+msgstr "それがバインディングに求めること:"
 
 #: docs/c/bindings.md
 msgid "**A thread the language did not start.** The completions of an asynchronous pool arrive on `kmipkit-async`, which is neither the language's nor the program's. The language must accept a call from such a thread:"
-msgstr ""
+msgstr "**言語が起動していないスレッド。** 非同期プールの完了は、言語のものでもプログラムのものでもない `kmipkit-async` で届きます。言語は、そのようなスレッドからの呼び出しを受け付けなければなりません。"
 
 #: docs/c/bindings.md
 msgid "What C calls"
-msgstr ""
+msgstr "C が呼び出すもの"
 
 #: docs/c/bindings.md
 msgid "An upcall stub"
-msgstr ""
+msgstr "アップコールスタブ"
 
 #: docs/c/bindings.md
 msgid "An `[UnmanagedCallersOnly]` method"
-msgstr ""
+msgstr "`[UnmanagedCallersOnly]` メソッド"
 
 #: docs/c/bindings.md
 msgid "A plain function"
-msgstr ""
+msgstr "普通の関数"
 
 #: docs/c/bindings.md
 msgid "A `CFUNCTYPE`, which takes the interpreter lock"
-msgstr ""
+msgstr "インタープリターのロックを取得する `CFUNCTYPE`"
 
 #: docs/c/bindings.md
 msgid "An exported function"
-msgstr ""
+msgstr "エクスポートされた関数"
 
 #: docs/c/bindings.md
 msgid "A function of the addon, which passes it to the thread of JavaScript through a thread-safe function of Node-API"
-msgstr ""
+msgstr "アドオンの関数。Node-API のスレッドセーフ関数を通して、JavaScript のスレッドに渡す"
 
 #: docs/c/bindings.md
 msgid "**Keep the function and its `user` alive.** A function pointer made for a closure, and the object `user` names, must not be collected while the library may call them:"
-msgstr ""
+msgstr "**関数とその `user` を存続させてください。** クロージャのために作った関数ポインターと、`user` が示すオブジェクトは、ライブラリが呼び出す可能性がある間、回収されてはなりません。"
 
 #: docs/c/bindings.md
 msgid "Makes its stubs in a global arena"
-msgstr ""
+msgstr "スタブをグローバルなアリーナに作る"
 
 #: docs/c/bindings.md
 msgid "The methods are static, and `user` is a number, the key of a table"
-msgstr ""
+msgstr "メソッドは静的で、`user` は表のキーである番号"
 
 #: docs/c/bindings.md
 msgid "Keeps the object on the heap until the last call"
-msgstr ""
+msgstr "最後の呼び出しまで、オブジェクトをヒープに保持する"
 
 #: docs/c/bindings.md
 msgid "Gives C a `cgo.Handle`, a small integer, instead of a Go pointer"
-msgstr ""
+msgstr "C には、Go のポインターの代わりに、小さな整数である `cgo.Handle` を渡す"
 
 #: docs/c/bindings.md
 msgid "Keeps the `CFUNCTYPE` object of each function referenced for as long as C may call it"
-msgstr ""
+msgstr "C が呼び出す可能性がある間、それぞれの関数の `CFUNCTYPE` オブジェクトへの参照を保持する"
 
 #: docs/c/bindings.md
 msgid "The addon gives C a small structure with a number, the key of a table in JavaScript, and frees it when C calls it no more"
-msgstr ""
+msgstr "アドオンは、JavaScript の表のキーである番号を持つ小さな構造体を C に渡し、C がもう呼び出さなくなったら解放する"
 
 #: docs/c/bindings.md
 msgid "**Nothing may unwind into the library.** An exception, a panic or a `longjmp` that leaves a callback crosses frames of Rust, which is undefined behaviour. Catch everything inside the callback and carry it to the caller's side."
-msgstr ""
+msgstr "**ライブラリの中に巻き戻してはなりません。** コールバックから出る例外、パニック、`longjmp` は、Rust のフレームを越えます。これは未定義動作です。コールバックの中ですべてを捕捉し、呼び出し元の側に運んでください。"
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
-msgstr ""
+msgstr "**完了関数からは早く戻ってください。** すべてのレスポンスを、プールの 1 つのスレッドが届けます。レスポンスを言語自身の仕組み（`CompletableFuture`、`Task`、`std::future`、`asyncio` の future、チャネル、promise）に渡し、戻ってください。"
 
 #: docs/c/bindings.md
 msgid "**What a callback is called with is lent.** Copy what is kept before returning ([what is lent](1))."
-msgstr ""
+msgstr "**コールバックが受け取るものは、貸し出されたものです。** 保持するものは、戻る前にコピーしてください（[貸し出されるもの](1)）。"
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "C のプログラムが従う規則も同じです（[コールバックと、それが存在しなければならない期間](1)）。"
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "ステータスをエラーに対応させる"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "ステータスは、意味の変わらない番号です。1 から 15 は、すべての言語のエラーの種類で、100、101、102 は ABI 独自のものです（[すべてのステータス](1)）。バインディングは、それらを言語のエラーに対応させ、番号、メッセージ、ヒント、何も送信されなかったかどうか、サーバーの *Result Reason* を保持します。すべて `kmip_error_*` 関数で得られます。"
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "ライブラリは、メッセージとヒントを C ABI の名前（`kmip_options.timeout_ms`、`KMIP_UNREADABLE_ATTRIBUTES_KEEP`）で書きます。バインディングは、ジェネレーターが書く、C の名前から自身の名前への表を使って、それを置き換えます。そのため、ABI が変わってもヒントは正しいままです。"
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "表"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java、C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`c-names.txt`。`CNames.java` と `CNames.cs` が読み取る"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "生成するものと、手で書くもの"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "ヘッダーと `spec/` から生成"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "手で書くもの"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "すべての操作のリクエストとレスポンス、タグ、列挙型、マスク、ベンダーの定数、すべての C の構造体のレイアウト、ヒントのための名前の表。"
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "ライブラリの読み込み。言語の流儀で閉じるクライアントとプール。エラー。言語の書き方に合った非同期プール。値のコピーの出し入れ。Rust クライアントのショートカット（[shortcuts.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "`cargo xtask java`、`csharp`、`cpp`、`python`、`go`、`node` が生成される部分を書き、`cargo xtask generate` がそのすべてを実行します。それぞれに `--check` があり、CI が実行します。そのため、ライブラリに追加した操作は、1 つのコマンドですべてのバインディングに届き、忘れられることがありません。新しいバインディングも、同じ方法で作るのが最善です: ヘッダーを読み取る `crates/xtask` のジェネレーターと、小さなランタイム。"
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "ショートカット（[決定 0028](1)）は、すべてのバインディングで同じ組で、すでにあるリクエストの上に、その言語の書き方で書かれています。バインディングは自身のリクエストのオブジェクトを組み立てるので、C のリクエストに値を入れる C の関数（`kmip_create_request_set_*`）は呼び出しません。*Register* のオブジェクトの種類には `kmip_item_object_type` を、*Attribute Reference* には `kmip_item_attribute_reference` を使い、それらがライブラリによって 1 か所で決まるようにします。"
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "バインディングのテスト"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**テストサーバー。** `crates/kmipkit-test-server` は、Rust のテストの擬似サーバーをプログラムにしたものです（[手元に KMIP サーバーがない場合](1)）。ポートを表示し、標準入力の 1 行ごとに、いくつのオブジェクトを保持しているかを示すので、テストは、何も残さなかったことを検査できます。"
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**検証スイート。** それぞれのバインディングの `verifications/<language>` に、Rust のものと同じ検査を行う、サーバーの検証があります。サーバーに対するレポートの数値は、同じサーバーに対する Rust のレポートと同じでなければなりません（[`verifications/c`](1) が C のものです）。"
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**ドキュメント。** バインディングは、ガイドのコードを検査します: Java と C# の `GuideTest` と `ExamplesTest`、C++ のテスト `guide`、Go の `docs_test.go`、Python のドキュメントのテスト、Node.js の `docs.test.ts`（[testing.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Rust にできるすべてのこと。** バインディングは、すべてがそろって初めて完成です: すべての操作、設定、プール、バッチ、トレース、ベンダーの拡張、リスナー、非同期プール。"
