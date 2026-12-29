@@ -2455,7 +2455,7 @@ msgstr "標準"
 
 #: docs/node/settings.md
 msgid "The server's [`Profile`](1)"
-msgstr ""
+msgstr "サーバーの [`Profile`](1)"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, enumeration values by name or as hexadecimal numbers"
@@ -2527,111 +2527,111 @@ msgstr "全体が届いたものの KMIP ではないレスポンスは `Invalid
 
 #: docs/node/settings.md
 msgid "The response to an operation on one object must name the object its request named. One that names another is an `InvalidResponse`: the server may have mixed up two requests, and may have done what was asked to either object. `IdentifierCheck.OFF`, for the connection or one call, does not compare: only for a server known to write identifiers in a form of its own ([decision 0029](1))."
-msgstr ""
+msgstr "1 つのオブジェクトについての操作へのレスポンスは、リクエストが示したオブジェクトを示さなければなりません。別のものを示すレスポンスは `InvalidResponse` になります。サーバーが 2 つのリクエストを取り違えた可能性があり、求めたことをどちらかのオブジェクトに行った可能性があります。接続または 1 つの呼び出しの `IdentifierCheck.OFF` では比較しません。識別子を独自の形で書くことが分かっているサーバーだけのためのものです（[決定 0029](1)）。"
 
 #: docs/node/settings.md
 msgid "What it changes, for the calls after it"
-msgstr ""
+msgstr "その後の呼び出しについて変えるもの"
 
 #: docs/node/settings.md
 msgid "The settings above that a [`call`](1) has too; and what they are now"
-msgstr ""
+msgstr "上の設定のうち、[`call`](1) にもあるもの。および、今の値"
 
 #: docs/node/settings.md
 msgid "That one"
-msgstr ""
+msgstr "その 1 つ"
 
 #: docs/node/settings.md
 msgid "The credentials sent with each request"
-msgstr ""
+msgstr "リクエストごとに送る認証情報"
 
 #: docs/node/settings.md
 msgid "The products the server is"
-msgstr ""
+msgstr "サーバーがどの製品か"
 
 #: docs/node/settings.md
 msgid "The trace and the hook; `null` for none"
-msgstr ""
+msgstr "トレースとフック。`null` でなし"
 
 #: docs/node/settings.md
 msgid "`Client` and `AsyncPool` have them: those of a client give a promise, and those of an `AsyncPool` act at once, without one. On a client lent by a `Pool`, they last until it is given back. The rest of the options (TLS, the version) belong to a connection that is open already."
-msgstr ""
+msgstr "`Client` と `AsyncPool` にあります。クライアントのものは promise を返し、`AsyncPool` のものは、promise なしで、すぐに有効になります。`Pool` が貸し出したクライアントでは、返すまで有効です。残りのオプション（TLS、バージョン）は、すでに開いている接続のものです。"
 
 #: docs/node/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused"
-msgstr ""
+msgstr "さらに最大で何回試すか。0 では、ほかのフィールドに意味はなく、指定されているものがあると、拒否される"
 
 #: docs/node/settings.md
 msgid "at once"
-msgstr ""
+msgstr "すぐに"
 
 #: docs/node/settings.md
 msgid "How long to wait before the first"
-msgstr ""
+msgstr "最初の再試行の前に待つ時間"
 
 #: docs/node/settings.md
 msgid "Operations sent again besides those that only read"
-msgstr ""
+msgstr "読み取るだけのもののほかに再送する操作"
 
 #: docs/node/settings.md
 msgid "What is sent again, and why the rest is not: [connections.md](1)."
-msgstr ""
+msgstr "何が再送され、なぜ残りは再送されないか: [connections.md](1)。"
 
 #: docs/node/settings.md
 msgid "`{ product: 'Cosmian KMS', version: [5, 30, 0] }`, or only the name. With a version, what that version does not have is refused before it is sent ([vendors](1))."
-msgstr ""
+msgstr "`{ product: 'Cosmian KMS', version: [5, 30, 0] }`、または名前だけ。バージョンを指定すると、そのバージョンにないものは、送信する前に拒否されます（[ベンダー](1)）。"
 
 #: docs/node/settings.md
 msgid "`Profile.find(product, version)` gives it, and [connecting](1) says how to load one and how to ask the server. What a `Profile` has:"
-msgstr ""
+msgstr "`Profile.find(product, version)` が返します。読み込む方法と、サーバーに尋ねる方法は[接続](1)にあります。`Profile` にあるもの:"
 
 #: docs/node/settings.md
 msgid "The product whose extensions the connection is told, or `null`"
-msgstr ""
+msgstr "接続に拡張を伝える製品、または `null`"
 
 #: docs/node/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting`, `value`, `since` and `until` (the versions of the product that need it) and `note`, a `ProfileNote` with why"
-msgstr ""
+msgstr "設定するもの。それぞれが `ProfileEntry`: `setting`、`value`、`since` と `until`（それを必要とする製品のバージョン）、理由を示す `ProfileNote` の `note`"
 
 #: docs/node/settings.md
 msgid "The same, as [`Settings`](1), and what it says of the agreement on the version"
-msgstr ""
+msgstr "同じものを [`Settings`](1) として。および、バージョンの合意について示すもの"
 
 #: docs/node/settings.md
 msgid "Whether the library has it, where it was measured, and how the server is recognised (`ProfileIdentity`)"
-msgstr ""
+msgstr "ライブラリに組み込みかどうか、どこで測定したか、サーバーをどう認識するか（`ProfileIdentity`）"
 
 #: docs/node/settings.md
 msgid "`Settings` is what a connection, a call and a profile have in common: the fields from `enumerationNames` to `identifierCheck` of [the table above](1). `withSettings(given, settings)` gives a copy of some `Options`, a `Call` or other settings with what `settings` says over it:"
-msgstr ""
+msgstr "`Settings` は、接続、呼び出し、プロファイルに共通のもの、つまり[上の表](1)の `enumerationNames` から `identifierCheck` までのフィールドです。`withSettings(given, settings)` は、`Options`、`Call`、またはほかの設定の上に、`settings` が示すものを適用したコピーを返します。"
 
 #: docs/node/settings.md
 msgid "What one request is sent with, in the field `call` of any operation:"
-msgstr ""
+msgstr "任意の操作のフィールド `call` で、1 つのリクエストを何とともに送るか:"
 
 #: docs/node/settings.md
 msgid "nothing is said"
-msgstr ""
+msgstr "何も示さない"
 
 #: docs/node/settings.md
 msgid "Whether the server may answer later ([batches](1))"
-msgstr ""
+msgstr "サーバーが後で応答してもよいかどうか（[バッチ](1)）"
 
 #: docs/node/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields"
-msgstr ""
+msgstr "リクエストのフィールドの後に送信する、ベンダーのタグを持つアイテム"
 
 #: docs/node/settings.md
 msgid "Send enumeration values without checking that the version has them"
-msgstr ""
+msgstr "バージョンにあるかどうかを検査せずに、列挙型の値を送信する"
 
 #: docs/node/settings.md
 msgid "The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent, unless the transport has `limitNextExchange`. `AsyncPool.over` does."
-msgstr ""
+msgstr "やり取りにかけてよい最長の時間。過ぎると接続は閉じられ、求めたことを、サーバーが行う可能性はまだあります。`Client.over` では、トランスポートに `limitNextExchange` がない限り、呼び出しは何かを送信する前に拒否されます。`AsyncPool.over` では制限されます。"
 
 #: docs/node/settings.md
 msgid "A text of the program that a server may write in its logs"
-msgstr ""
+msgstr "サーバーがログに書くことがある、プログラムのテキスト"
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
@@ -2639,19 +2639,19 @@ msgstr "ペイロードとは別に、リクエストについてクライアン
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
-msgstr ""
+msgstr "[`Settings`](1) のフィールド"
 
 #: docs/node/settings.md
 msgid "Before those of the connection"
-msgstr ""
+msgstr "接続のものより優先される"
 
 #: docs/node/settings.md
 msgid "`client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and `signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the server does after a request fails (`BatchErrorContinuationOption.STOP`, `CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it perform the requests in any order; and `keepPayloads` (`false`), which makes `BatchResults.payload` give the payload of every answer (from 1.5.0 on). `batch.extensions(receipt, items)` gives fields of a vendor to one request. [Batches](1)."
-msgstr ""
+msgstr "`client.batch({ ... })` は、メッセージ全体のために、`Call` のフィールドを受け取ります。ただし、`extensions`、`messageExtensions`、`signal`（`asyncPool.sendBatch` が受け取ります）は除きます。`valuesAsGiven` は 1.5.0 以降で、設定した後に追加したリクエストのためのものです。独自のものも 3 つあります: `errorContinuation` は、リクエストが失敗した後にサーバーが何をするか（`BatchErrorContinuationOption.STOP`、`CONTINUE`、`UNDO`。KMIP のデフォルトは停止）、`anyOrder` は、任意の順序でリクエストを実行してよいこと、`keepPayloads`（`false`）は、`BatchResults.payload` がすべてのレスポンスのペイロードを返すこと（1.5.0 以降）を示します。`batch.extensions(receipt, items)` は、1 つのリクエストにベンダーのフィールドを付けます。[バッチ](1)。"
 
 #: docs/node/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. The fields of `HeaderFields` only the program can say, for a connection (`Options.headerFields`), for a call (`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "ライブラリは、自身が知っているものを *Request Header* に書きます: バージョン、認証情報、リクエストの数。`HeaderFields` のフィールドを示せるのはプログラムだけで、接続（`Options.headerFields`）、呼び出し（`Call.headerFields`）、バッチ（`BatchOptions.headerFields`）で指定します。フィールドごとに、指定しているもののうち最も近いものが使われます。1.4.0 以降。"
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -2663,131 +2663,131 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `timeSta
 
 #: docs/node/settings.md
 msgid "What `item.encode` and `Item.decode` take for JSON and XML; `true` means:"
-msgstr ""
+msgstr "JSON と XML について `item.encode` と `Item.decode` が受け取るもの。`true` の意味:"
 
 #: docs/node/settings.md
 msgid "(A list of products.) Their names are understood when reading."
-msgstr ""
+msgstr "（製品のリスト。）読み取るときに、その名前を理解します。"
 
 #: docs/node/settings.md
 msgid "Their items are written by name"
-msgstr ""
+msgstr "そのアイテムを名前で書く"
 
 #: docs/node/settings.md
 msgid "Enumeration values, and tags, are written in hexadecimal"
-msgstr ""
+msgstr "列挙型の値、タグを 16 進数で書く"
 
 #: docs/node/settings.md
 msgid "Masks are written as numbers"
-msgstr ""
+msgstr "マスクを数値で書く"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers and dates are hexadecimal strings"
-msgstr ""
+msgstr "JSON で、数値と日付を 16 進数の文字列にする"
 
 #: docs/node/settings.md
 msgid "As the settings of these names"
-msgstr ""
+msgstr "同じ名前の設定と同じ"
 
 #: docs/node/settings.md
 msgid "Only the forms the KMIP Profiles define are read"
-msgstr ""
+msgstr "KMIP Profiles が定める形だけを読み取る"
 
 #: docs/node/settings.md
 msgid "the package, when it loads the library"
-msgstr ""
+msgstr "パッケージ（ライブラリを読み込むとき）"
 
 #: docs/node/settings.md
 msgid "Which library ([installation](1))"
-msgstr ""
+msgstr "どのライブラリか（[インストール](1)）"
 
 #: docs/node/settings.md
 msgid "the library, once"
-msgstr ""
+msgstr "ライブラリ（1 回だけ）"
 
 #: docs/node/settings.md
 msgid "The level of its logs, and the file they go to ([diagnostics](1))"
-msgstr ""
+msgstr "ログのレベルと、書き込むファイル（[診断](1)）"
 
 #: docs/node/settings.md
 msgid "Its options ([the probe](1))"
-msgstr ""
+msgstr "そのオプション（[プローブ](1)）"
 
 #: docs/node/settings.md
 msgid "The authorities of the system"
-msgstr ""
+msgstr "システムの認証局"
 
 #: docs/node/settings.md
 msgid "The examples read their own (`KMIP_HOST`, `KMIP_CA`...: [examples](1))."
-msgstr ""
+msgstr "サンプルは自身のものを読み取ります（`KMIP_HOST`、`KMIP_CA` など: [サンプル](1)）。"
 
 #: docs/node/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and lets a request act on what the one before it made. The program is [`batch.ts`](1), which prints:"
-msgstr ""
+msgstr "1 つの KMIP メッセージは 1 つ以上のリクエストを運び、サーバーは、それらを順に実行し、1 つのメッセージで応答します。往復が減り、リクエストは、前のリクエストが作ったものに対して動作できます。プログラムは [`batch.ts`](1) で、次のように表示します。"
 
 #: docs/node/batches.md
 msgid "[Chaining requests](1)"
-msgstr ""
+msgstr "[リクエストの連鎖](1)"
 
 #: docs/node/batches.md
 msgid "Change the key under data without seeing the data"
-msgstr ""
+msgstr "データを見ずに、その鍵を替える"
 
 #: docs/node/batches.md
 msgid "A batch is one message. To send many requests at once, each with its own answer as soon as it comes, use an [`AsyncPool`](1)."
-msgstr ""
+msgstr "バッチは 1 つのメッセージです。多数のリクエストを同時に送信し、それぞれのレスポンスを届き次第受け取るには、[`AsyncPool`](1) を使ってください。"
 
 #: docs/node/batches.md
 msgid "`client.batch()` makes one; an `AsyncPool` has it too. Every operation is a method of it, which adds its request and gives a `Receipt`:"
-msgstr ""
+msgstr "`client.batch()` が作り、`AsyncPool` にもあります。すべての操作がそのメソッドで、リクエストを追加し、`Receipt` を返します。"
 
 #: docs/node/batches.md
 msgid "[Its settings](1), and `errorContinuation`: what the server does after a failure"
-msgstr ""
+msgstr "[設定](1)と、失敗の後にサーバーが何をするかを示す `errorContinuation`"
 
 #: docs/node/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on."
-msgstr ""
+msgstr "`results.payload` が、`get` も読み取るものを含む、すべてのレスポンスのペイロードを返すかどうか。その場合、それぞれが 2 回保持されます。デフォルトでは無効で、`batch.options` にもあります。1.5.0 以降。"
 
 #: docs/node/batches.md
 msgid "the operations, `batch.add(request)`"
-msgstr ""
+msgstr "操作、`batch.add(request)`"
 
 #: docs/node/batches.md
 msgid "Add one request; give its `Receipt`"
-msgstr ""
+msgstr "1 つのリクエストを追加し、その `Receipt` を返す"
 
 #: docs/node/batches.md
 msgid "Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "ベンダーのフィールドを、そのリクエストの自身のものの後にだけ送信します。もう一度呼び出すと追加します。1.4.0 以降（[ベンダー](1)）。"
 
 #: docs/node/batches.md
 msgid "Sends it, once, and gives its `BatchResults`. The batch is of that client"
-msgstr ""
+msgstr "1 回だけ送信し、その `BatchResults` を返す。バッチは、そのクライアントのもの"
 
 #: docs/node/batches.md
 msgid "The response of that request, with its type, or throws its error"
-msgstr ""
+msgstr "そのリクエストの型付きのレスポンス。またはそのエラーをスローする"
 
 #: docs/node/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`."
-msgstr ""
+msgstr "`get` が読み取れないレスポンスのペイロードを、サーバーが送ったすべてのフィールドを持つ `Item` として返します。`addOperation` のリクエストへのレスポンスのものも返します（[自分で書くペイロード](1)）。サーバーが拒否したリクエストでは、そのエラーをスローします。読み取れたレスポンスでは、バッチが `keepPayloads` を指定していない限り `RangeError` です。"
 
 #: docs/node/batches.md
 msgid "Its error, or `null`"
-msgstr ""
+msgstr "そのエラー、または `null`"
 
 #: docs/node/batches.md
 msgid "The response message as it arrived"
-msgstr ""
+msgstr "届いたままのレスポンスメッセージ"
 
 #: docs/node/batches.md
 msgid "A receipt of another batch is a `RangeError`."
-msgstr ""
+msgstr "別のバッチのレシートは `RangeError` です。"
 
 #: docs/node/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "バッチは 1 回だけ送信されます。その後の追加と再度の送信は `InvalidRequest` になり、別のものを作らなければなりません。`sendBatch` のエラーが、何も送信されなかったことを示す場合は（`error.nothingWasSent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
@@ -2795,47 +2795,47 @@ msgstr "リクエストは、追加するときに読み取られます。接続
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
-msgstr ""
+msgstr "`sendBatch` が失敗するのは、メッセージをやり取りできなかった場合だけです。サーバーが拒否したリクエストは、そのリクエストだけのエラーで、`results.get` がスローします: `ServerError`、または、前のものが失敗したためにサーバーが飛ばした場合は `NotPerformed`。**それぞれのレシートについて `get` または `error` を呼び出さないプログラムには、何かが失敗したことが分かりません。**"
 
 #: docs/node/batches.md
 msgid "KMIP's default is to stop at the first failure. `BatchErrorContinuationOption.CONTINUE` goes on, and `UNDO` asks the server to undo what was done."
-msgstr ""
+msgstr "KMIP のデフォルトでは、最初の失敗で停止します。`BatchErrorContinuationOption.CONTINUE` は続け、`UNDO` は、行ったことを元に戻すようサーバーに求めます。"
 
 #: docs/node/batches.md
 msgid "Chaining requests"
-msgstr ""
+msgstr "リクエストの連鎖"
 
 #: docs/node/batches.md
 msgid "A request can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "リクエストは、同じバッチの前のリクエストが作ったものを指定できます。"
 
 #: docs/node/batches.md
 msgid "The object of the request before"
-msgstr ""
+msgstr "前のリクエストのオブジェクト"
 
 #: docs/node/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "バッチの `n` 番目の識別子。0 から数えます。負の数は後ろから数える"
 
 #: docs/node/batches.md
 msgid "What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...)"
-msgstr ""
+msgstr "前の *Encrypt* が返したもの（`Data.DECRYPT`、`Data.HASH` など）"
 
 #: docs/node/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "バッチの `n` 番目のデータ。0 から数えます。負の数は後ろから数える"
 
 #: docs/node/batches.md
 msgid "Not every server has these references: Cosmian KMS 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
-msgstr ""
+msgstr "すべてのサーバーがこれらの参照に対応しているわけではありません。Cosmian KMS 5.30.0 は、前の出力への参照を、データ自体とみなします（[下記](1)）。サーバーがこれらをどう扱うかは、[検証スイート](2)が示します。"
 
 #: docs/node/batches.md
 msgid "Each request answers with its output. `batch.ephemeral(receipt)` asks the server to keep the *Data* of that one, for a later request to name. So data moves to a new key without the plaintext ever reaching the program ([`reencrypt.ts`](1)):"
-msgstr ""
+msgstr "それぞれのリクエストは、その出力で応答します。`batch.ephemeral(receipt)` は、後のリクエストが指定できるように、そのリクエストの *Data* を保持するようサーバーに求めます。そのため、平文がプログラムに届くことが決してないまま、データを新しい鍵に移せます（[`reencrypt.ts`](1)）。"
 
 #: docs/node/batches.md
 msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1))."
-msgstr ""
+msgstr "**先に、テスト用の鍵で、それぞれのサーバーに対して試してください。** *Ephemeral* を無視するサーバーは、それでも平文を返します。Cosmian KMS 5.30.0 のように、別のものを暗号化するサーバーもあります（[D27](1)）。"
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2843,19 +2843,19 @@ msgstr "サーバーは、追加した順にリクエストを実行します。
 
 #: docs/node/batches.md
 msgid "This is KMIP's word for a server that answers later; it has nothing to do with promises. With `asynchronous` in the [`call`](1) (or in the options of a batch), the server may leave the request pending. The call is then a `Pending` error, whose `correlationValue` is what *Poll* and *Cancel* take:"
-msgstr ""
+msgstr "これは、後で応答するサーバーを表す KMIP の用語で、promise とは関係ありません。[`call`](1)（またはバッチのオプション）で `asynchronous` を指定すると、サーバーはリクエストを保留できます。その場合、呼び出しは `Pending` のエラーになり、その `correlationValue` を *Poll* と *Cancel* が受け取ります。"
 
 #: docs/node/batches.md
 msgid "Every response has `fromPoll`. `client.cancel({ asynchronousCorrelationValue })` gives up on it."
-msgstr ""
+msgstr "すべてのレスポンスに `fromPoll` があります。`client.cancel({ asynchronousCorrelationValue })` は、それを取りやめます。"
 
 #: docs/node/concurrency.md
 msgid "Pools and the event loop"
-msgstr ""
+msgstr "プールとイベントループ"
 
 #: docs/node/concurrency.md
 msgid "No call that waits for the server blocks the event loop: each gives a promise, and runs on a thread of the library. What a program chooses is how many connections it has."
-msgstr ""
+msgstr "サーバーを待つ呼び出しがイベントループをブロックすることはありません。それぞれ promise を返し、ライブラリのスレッドで実行されます。プログラムが選ぶのは、いくつ接続を持つかです。"
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
@@ -2871,87 +2871,87 @@ msgstr "`Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
-msgstr ""
+msgstr "最大 `size`"
 
 #: docs/node/concurrency.md
 msgid "Many requests at once"
-msgstr ""
+msgstr "同時の多数のリクエスト"
 
 #: docs/node/concurrency.md
 msgid "one after the other, in the order of the calls"
-msgstr ""
+msgstr "呼び出した順に、1 つずつ"
 
 #: docs/node/concurrency.md
 msgid "as many as `size` at once; the rest wait for their turn"
-msgstr ""
+msgstr "同時に `size` まで。残りは順番を待つ"
 
 #: docs/node/concurrency.md
 msgid "one for each client lent"
-msgstr ""
+msgstr "貸し出したクライアントごとに 1 つ"
 
 #: docs/node/concurrency.md
 msgid "A script, a job, a program with little to do"
-msgstr ""
+msgstr "スクリプト、ジョブ、行うことの少ないプログラム"
 
 #: docs/node/concurrency.md
 msgid "**A server**, and anything with many requests"
-msgstr ""
+msgstr "**サーバー** と、リクエストの多いものすべて"
 
 #: docs/node/concurrency.md
 msgid "Several requests that need the same connection, and the [envelope](1)'s fields"
-msgstr ""
+msgstr "同じ接続が必要な複数のリクエストと、[エンベロープ](1)のフィールド"
 
 #: docs/node/concurrency.md
 msgid "Has"
-msgstr ""
+msgstr "あるもの"
 
 #: docs/node/concurrency.md
 msgid "every operation"
-msgstr ""
+msgstr "すべての操作"
 
 #: docs/node/concurrency.md
 msgid "`get`, `tryGet` and `use`, which lend clients"
-msgstr ""
+msgstr "クライアントを貸し出す `get`、`tryGet`、`use`"
 
 #: docs/node/concurrency.md
 msgid "[`async-pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`async-pool.ts`](1) は完全なプログラムです。"
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
-msgstr ""
+msgstr "`AsyncPool.connect` は、最初の接続を開いてバージョンに合意します。ほかの接続は、必要なときに開かれ、失われると開き直されます。"
 
 #: docs/node/concurrency.md
 msgid "A few connections serve many requests: start with 4 to 8, and look at how long requests wait (`EventKind.POOL_WAITED` of the [trace](1), or the [metrics](2)) before asking for more. A server may limit how many it accepts."
-msgstr ""
+msgstr "少数の接続で、多数のリクエストを処理できます。4 から 8 で始め、増やす前に、リクエストがどれだけ待つか（[トレース](1)の `EventKind.POOL_WAITED`、または[メトリクス](2)）を確認してください。サーバーは、受け入れる数を制限することがあります。"
 
 #: docs/node/concurrency.md
 msgid "A request waits for a connection without a limit, unless `poolWaitMs` says one: then it is a `PoolTimeout`."
-msgstr ""
+msgstr "リクエストは、`poolWaitMs` で指定しない限り、無制限に接続を待ちます。指定していれば、過ぎると `PoolTimeout` になります。"
 
 #: docs/node/concurrency.md
 msgid "`size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can still count a request for a moment after its promise resolves: `close()` is what waits for all of them."
-msgstr ""
+msgstr "`size`、`idle`、`inUse`、`inFlight` は、今のプールの状態を示します。`inFlight` は、promise が解決した後も、少しの間、リクエストを数えていることがあります。すべてを待つのは `close()` です。"
 
 #: docs/node/concurrency.md
 msgid "`sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`, `validateRequest` and `previewRequest` are there too. `serve` is not: it needs a connection of its own."
-msgstr ""
+msgstr "`sendBatch`、`send`、`sendRaw`、`retire`、`detectProfile`、`validateRequest`、`previewRequest` もあります。専用の接続が必要な `serve` はありません。"
 
 #: docs/node/concurrency.md
 msgid "`sendOperation` and `exchange` send [a payload you write yourself](1) and [a message already encoded](2), and `acquire` gives [one connection to keep](3)."
-msgstr ""
+msgstr "`sendOperation` と `exchange` は、[自分で書くペイロード](1)と[エンコード済みのメッセージ](2)を送信し、`acquire` は、[保持する 1 つの接続](3)を返します。"
 
 #: docs/node/concurrency.md
 msgid "`close()` closes the clients taken with `acquire`, and waits for every request in flight."
-msgstr ""
+msgstr "`close()` は、`acquire` で取り出したクライアントを閉じ、処理中のすべてのリクエストを待ちます。"
 
 #: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
-msgstr ""
+msgstr "`Promise.all` では、最初に失敗したリクエストで全体が失敗し、ほかは続きます。`Promise.allSettled` は、それぞれの結果を示します。"
 
 #: docs/node/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`, and its `close()` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "それぞれのリクエストは、空いている接続のどれかを使います。サーバーが接続に結び付けるセッションのように、同じ接続を通さなければならない複数のリクエストには、`await pool.acquire()` が `AsyncClient` を返し、その `close()` で接続が戻されます。（`pool.get` は操作 *Get* です。）1.5.0 以降。"
 
 #: docs/node/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.poolWaitMs` says."
@@ -2959,35 +2959,35 @@ msgstr "閉じるまで、**ほかが使える接続が 1 つ減ります**。�
 
 #: docs/node/concurrency.md
 msgid "**A wait that is cancelled** (`pool.acquire({ signal })`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**取り消された待機**（`pool.acquire({ signal })`）で接続が失われることはありません。すでに届く途中だったクライアントは、自動的に戻ります。"
 
 #: docs/node/concurrency.md
 msgid "**Closing it** gives the connection back once its requests in flight end, which is when the promise of `close()` is kept. Do not wait for it inside a request hook of the pool or of the client: it is a `StateError`. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**閉じると**、処理中のリクエストが終わった後に接続が戻され、そのときに `close()` の promise が解決します。プールまたはクライアントのリクエストフックの中では、それを待たないでください: `StateError` になります。閉じずに失われたクライアントは、ガベージコレクターが回収するときに戻ります。"
 
 #: docs/node/concurrency.md
 msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once, without a promise, on the requests that take a connection after them. `settings()` gives the settings, without a promise too."
-msgstr ""
+msgstr "`setSettings`、`setUnreadableAttributes`、`addCredential`、`removeCredential`、`addVendor`、`setTrace`、`setRequestHook` は、promise なしで、すぐに、その後に接続を取り出すリクエストに適用されます。`settings()` も、promise なしで設定を返します。"
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
-msgstr ""
+msgstr "クライアントと同じ `Transport` を使う `AsyncPool.over(transport, version)`（[接続](1)）。接続は 1 つです。`exchange` が受け取る `signal` は、もう誰もレスポンスを待っていないときに中止（abort）されます。やり取りにかけてよい時間は、120 秒、または呼び出しの `exchangeTimeoutMs` で、その前に `limitNextExchange` に伝えられます。`exchange` がスローする `ConfigurationError` は、何も送信されなかったことを示し、トランスポートは次のリクエストのために残ります。"
 
 #: docs/node/concurrency.md
 msgid "A pool that lends clients"
-msgstr ""
+msgstr "クライアントを貸し出すプール"
 
 #: docs/node/concurrency.md
 msgid "[`pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`pool.ts`](1) は完全なプログラムです。"
 
 #: docs/node/concurrency.md
 msgid "`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()` gives `null` instead of waiting. A client that is never closed is never given back: prefer `use`. What a program changes in a lent client lasts until it is given back."
-msgstr ""
+msgstr "`pool.get()` は、`close()` で返すクライアントを渡し、`pool.tryGet()` は、待つ代わりに `null` を返します。決して閉じられないクライアントは、決して戻りません。`use` を優先して使ってください。貸し出されたクライアントでプログラムが変えたものは、返すまで有効です。"
 
 #: docs/node/concurrency.md
 msgid "`await pool.send(request, call)` (from 1.5.0 on) sends one request, made with the class of its operation (`new EncryptRequest({...})`), without taking a client: the pool takes one for it and has it back at the end."
-msgstr ""
+msgstr "`await pool.send(request, call)`（1.5.0 以降）は、クライアントを取り出さずに、操作のクラスで作った 1 つのリクエスト（`new EncryptRequest({...})`）を送信します。プールがそのために 1 つを使い、最後に戻します。"
 
 #: docs/node/concurrency.md
 msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions` ([diagnostics](1))."
@@ -2995,103 +2995,103 @@ msgstr "`await pool.validateRequest(request)` と `await pool.previewRequest(req
 
 #: docs/node/concurrency.md
 msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
-msgstr ""
+msgstr "`pool.close()` は、貸し出したクライアントを、それぞれ実行中の呼び出しの後に閉じ、それらを待ちます。閉じたプールでは、`size`、`idle`、`inUse` が `StateError` をスローし、クライアントを待っている `get` は `StateError` で失敗します。呼び出しが待っている関数（リクエストフック）の中で、これも `get` も呼び出さないでください: `StateError` になります。"
 
 #: docs/node/concurrency.md
 msgid "One client from several places"
-msgstr ""
+msgstr "複数の場所から使う 1 つのクライアント"
 
 #: docs/node/concurrency.md
 msgid "The calls of a client wait for each other, in the order they were made, so `Promise.all` over one client is correct and gains nothing. To change its [settings](1) for some requests while others use it, give them in the `call` of each request."
-msgstr ""
+msgstr "クライアントの呼び出しは、行われた順に、互いを待ちます。そのため、1 つのクライアントでの `Promise.all` は正しく動作しますが、速くはなりません。ほかが使っている間に、一部のリクエストについて[設定](1)を変えるには、それぞれのリクエストの `call` で指定してください。"
 
 #: docs/node/concurrency.md
 msgid "`await client.setSettings(...)` waits for the calls before it, and holds for those after it."
-msgstr ""
+msgstr "`await client.setSettings(...)` は、前の呼び出しを待ち、その後の呼び出しに適用されます。"
 
 #: docs/node/concurrency.md
 msgid "A request of an `AsyncPool` takes the `signal` of an `AbortController` in its call, and fails with a `CancelledError` when it is aborted, unless its answer arrived first:"
-msgstr ""
+msgstr "`AsyncPool` のリクエストは、呼び出しで `AbortController` の `signal` を受け取り、それが中止されると、先にレスポンスが届いていない限り、`CancelledError` で失敗します。"
 
 #: docs/node/concurrency.md
 msgid "One that was waiting for a connection is not sent. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "接続を待っていたものは送信されません。すでに送信したものの接続は閉じられ、次のリクエストが別の接続を開きます。進行中のものがない接続は、開いたままです。**それでも、サーバーが行った可能性があります**。そこでは何も元に戻りません。調べるには、もう一度送信する前に、作ったものを付けた名前で *Locate* で探すか、変更したものの状態を読み取ってください（[何かが送信されたか](1)）。"
 
 #: docs/node/concurrency.md
 msgid "A `CancelledError` is a `KmipError` of the kind `CANCELLED`. Its `nothingWasSent` says whether the request had not left, as when the signal was aborted before the call; and its `cause` is the `reason` of the signal: the `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what the program gave `abort`. So an `AbortError` thrown as it is comes from something else that the program aborted with the same signal, a `fetch` for example, and not from this library. `retire`, `sendBatch` and `detectProfile` take the signal in an object of their own, as last argument: `asyncPool.sendBatch(batch, { signal })`."
-msgstr ""
+msgstr "`CancelledError` は、種類 `CANCELLED` の `KmipError` です。その `nothingWasSent` は、呼び出しの前に signal が中止されていた場合のように、リクエストが出ていなかったかどうかを示します。`cause` は signal の `reason` で、`abort()` の `AbortError`、`AbortSignal.timeout` の `TimeoutError`、またはプログラムが `abort` に渡したものです。つまり、そのままスローされた `AbortError` は、このライブラリではなく、プログラムが同じ signal で中止した別のもの、たとえば `fetch` から来ています。`retire`、`sendBatch`、`detectProfile` は、最後の引数として、専用のオブジェクトで signal を受け取ります: `asyncPool.sendBatch(batch, { signal })`。"
 
 #: docs/node/concurrency.md
 msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a `signal` in its call is an error. What bounds it is its time, `exchangeTimeoutMs`, for the connection or in one `call`."
-msgstr ""
+msgstr "`Client` のリクエストも、`Pool` が貸し出したクライアントのリクエストも、中断するものはありません。呼び出しの `signal` はエラーになります。制限するのは時間で、接続または 1 つの `call` の `exchangeTimeoutMs` です。"
 
 #: docs/node/concurrency.md
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr ""
+msgstr "パッケージは独自のスレッドを作ります: `Client` の進行中の呼び出しごとに 1 つ、`AsyncPool` のすべてのリクエストに 1 つ。処理のないスレッドは 10 秒後に終わります。クライアントの中で順番を待つ呼び出しや、`Pool` のクライアントを待つ呼び出しに、スレッドはありません。サイズ 4 のプールを通して数千の値を同時に開いても、使うスレッドは 4 つです。そのような順番がないものは、いくつあっても、進行中の呼び出しごとに 1 つ使います: リスナーの `accept()`、それぞれの接続の `serve`、`AsyncPool` の `validateRequest` と `previewRequest`。システムがスレッドを与えない呼び出しは失敗し、何も送信されていません。libuv のものではないので（`UV_THREADPOOL_SIZE` は関係しません）、遅い KMS がファイルや DNS を待たせることはありません。"
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
-msgstr ""
+msgstr "イベントループで実行されるものは短時間で終わります: 引数の検査とコピー、レスポンスのコピー。ネットワークに何も求めないものは同期です: `Item`、`Attributes`、`Envelope.info`、プロファイル。小さなファイルを読み取るものも同じです: `Envelope.infoFile`、`Profile.fromFile`。"
 
 #: docs/node/concurrency.md
 msgid "**Worker threads.** Each loads the package for itself; the native library is one for the process. An object of the package cannot be sent to another thread: connect in each. Close what a worker opened before it ends. One that is terminated, or calls `process.exit()`, during a call does no harm to the rest of the process: the call goes on without it until it ends, a request hook or a transport of the worker counts as failed (a request it had not judged is not sent), and the connections it left open stay so until the process ends."
-msgstr ""
+msgstr "**ワーカースレッド。** それぞれがパッケージを読み込みます。ネイティブライブラリは、プロセスに 1 つです。パッケージのオブジェクトは別のスレッドに送れないので、それぞれで接続してください。ワーカーが終わる前に、開いたものを閉じてください。呼び出しの間に終了させられたり、`process.exit()` を呼び出したりしたワーカーが、プロセスのほかの部分に害を与えることはありません。呼び出しは、終わるまでワーカーなしで続き、ワーカーのリクエストフックまたはトランスポートは失敗したとみなされ（判定していなかったリクエストは送信されません）、開いたままにした接続は、プロセスが終わるまで残ります。"
 
 #: docs/node/concurrency.md
 msgid "**`cluster` and child processes.** Connect in the child: a connection is not shared."
-msgstr ""
+msgstr "**`cluster` と子プロセス。** 子プロセスで接続してください。接続は共有されません。"
 
 #: docs/node/concurrency.md
 msgid "When the process ends"
-msgstr ""
+msgstr "プロセスが終わるとき"
 
 #: docs/node/concurrency.md
 msgid "An open client or pool does not keep the process running; a call in progress does, and so does a `Listener` that waits in `accept()`. Close the pool when the server stops, so that the requests in progress end:"
-msgstr ""
+msgstr "開いているクライアントやプールは、プロセスを動作させ続けません。進行中の呼び出しと、`accept()` で待っている `Listener` は、動作させ続けます。進行中のリクエストが終わるように、サーバーが停止するときにプールを閉じてください。"
 
 #: docs/node/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object, *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection that the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "KMIP サーバーは、クライアントにリクエストを送れます。*Put* はオブジェクトを渡し、*Notify* はオブジェクトの属性が変わったことを伝え、*Query* と *Discover Versions* は何に対応しているかを尋ねます。*Put* と *Notify* をどう扱うかは、プログラムが `Handler` で指定します。残りには、ライブラリが応答し、レスポンスを書きます。リクエストは、サーバーがプログラムの `Listener` に開く接続、または、両者が役割を入れ替えた後のクライアント自身の接続で届きます。"
 
 #: docs/node/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the handler. It is called once for each request that has any, before any request of the message is performed, with the operation, the array of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nothing. If it does not understand one that is critical, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "それらを読み取るには（1.5.0 以降）、ハンドラーの `onMessageExtensions` を設定します。それがあるリクエストごとに 1 回、メッセージのどのリクエストも実行される前に、操作、その拡張の配列（それぞれ `MessageExtension`: *Vendor Identification*、*Criticality Indicator*、*Vendor Extension*）、KMIP バージョンとともに呼び出されます。レスポンスに入れる拡張を返すか、何も返しません。クリティカルなものを理解しなければ、`ResultReason.UNKNOWN_MESSAGE_EXTENSION` を指定した `Refusal` をスローし、メッセージ全体が拒否されます。クリティカルなものがない場合に同じ拒否をスローすると、拡張は無視されます。ほかの拒否では、メッセージ全体が拒否されます。"
 
 #: docs/node/server-requests.md
 msgid "Know what the functions of a handler may do"
-msgstr ""
+msgstr "ハンドラーの関数が行ってよいことを知る"
 
 #: docs/node/server-requests.md
 msgid "Choose the address and certificates"
-msgstr ""
+msgstr "アドレスと証明書を選ぶ"
 
 #: docs/node/server-requests.md
 msgid "[On the client's connection](1)"
-msgstr ""
+msgstr "[クライアントの接続で](1)"
 
 #: docs/node/server-requests.md
 msgid "[`examples/listener.ts`](1) accepts the connections a server opens and prints what it is sent. A loop that serves several servers at once, and ends when the listener is closed:"
-msgstr ""
+msgstr "[`examples/listener.ts`](1) は、サーバーが開く接続を受け入れ、送られてきたものを表示します。複数のサーバーに同時に応答し、リスナーが閉じられると終わるループ:"
 
 #: docs/node/server-requests.md
 msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
-msgstr ""
+msgstr "`accept()` は TLS ハンドシェイクを行い、`peer`（サーバーのアドレス）と `peerCertificate`（DER）を持つ `AcceptedConnection` を返します。"
 
 #: docs/node/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "1.5.1 以降、すべての接続が完全なハンドシェイクを行います。リスナーは TLS セッションを保持せず、そのためのチケットも渡しません。誰でも受け入れる場合（`insecureAcceptAnyone`）を除き、証明書、その日付、認証局を毎回確認します。これはネイティブライブラリの動作です。パッケージの中のものはそうしますが、独自のもの（[どれを使うか](1)）は、`kmipkit_c` 1.5.1 以降でなければなりません。"
 
 #: docs/node/server-requests.md
 msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "1.4.0 以降の `incoming()` は、サーバーの接続を待つだけで、`Incoming` を返します。その `peer` はサーバーのアドレスで、`handshake()` は `AcceptedConnection` を返します。`handshake()` を待たないループは、その間に次のサーバーを受け入れるので、遅いサーバーがほかのものを待たせることはありません。ハンドシェイクを行わなかったものを `close()` すると、その接続が閉じられます。`closed` は、もうハンドシェイクを行えないかどうかを示します。"
 
 #: docs/node/server-requests.md
 msgid "`serve(handler)` gives a `ServeEnd`: the server closed the connection (`CLOSED`), or gave the roles back (`ROLES_RESTORED`)."
-msgstr ""
+msgstr "`serve(handler)` は `ServeEnd` を返します: サーバーが接続を閉じた（`CLOSED`）、または役割を元に戻した（`ROLES_RESTORED`）。"
 
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
-msgstr ""
+msgstr "`listener.close()` は、待っている `accept` を終わらせ、ポートを解放します。前に受け入れた接続は続き、`connection.close()` がそれぞれを終わらせます。その `serve` は、`closedHere` が true の `ConnectionFailure` で失敗します。接続は失われたのではなく、プログラムが閉じました。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合は待たず、`serve` は、その関数が終わったときに失敗します。`listener.closed` と `connection.closed` は、`close` が呼び出されたかどうかを示します。"
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3099,79 +3099,79 @@ msgstr "これらの最初の読み取りで、ハンドシェイクの時間（
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
-msgstr ""
+msgstr "`Handler` は、応答する操作ごとに関数を持つ、オブジェクトまたはクラスのインスタンスです。"
 
 #: docs/node/server-requests.md
 msgid "Is given"
-msgstr ""
+msgstr "渡されるもの"
 
 #: docs/node/server-requests.md
 msgid "a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
-msgstr ""
+msgstr "`PutRequest`: `uniqueIdentifier`、`putFunction`（`PutFunction.NEW` または `REPLACE`）、`replacedUniqueIdentifier`、`object`、`attributes`"
 
 #: docs/node/server-requests.md
 msgid "throw `new Refusal(reason, message)`"
-msgstr ""
+msgstr "`new Refusal(reason, message)` をスローする"
 
 #: docs/node/server-requests.md
 msgid "a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes`"
-msgstr ""
+msgstr "`NotifyRequest`: `uniqueIdentifier`、`attributes`（変わったもの）、`deletedAttributes`"
 
 #: docs/node/server-requests.md
 msgid "a `QueryRequest`, the KMIP version, and the library's answer"
-msgstr ""
+msgstr "`QueryRequest`、KMIP バージョン、ライブラリのレスポンス"
 
 #: docs/node/server-requests.md
 msgid "return nothing, or another `QueryResponse`"
-msgstr ""
+msgstr "何も返さないか、別の `QueryResponse` を返す"
 
 #: docs/node/server-requests.md
 msgid "the KMIP version of each message, before the others"
-msgstr ""
+msgstr "ほかの関数より前に、それぞれのメッセージの KMIP バージョン"
 
 #: docs/node/server-requests.md
 msgid "nothing waits for it"
-msgstr ""
+msgstr "待っているものはない"
 
 #: docs/node/server-requests.md
 msgid "the *Message Extensions* of a request, before the requests of the message"
-msgstr ""
+msgstr "メッセージのリクエストより前に、リクエストの *Message Extensions*"
 
 #: docs/node/server-requests.md
 msgid "nothing, or an array of those to answer with"
-msgstr ""
+msgstr "何も返さないか、応答に付けるものの配列を返す"
 
 #: docs/node/server-requests.md
 msgid "They may be asynchronous: the answer to the server waits for the promise."
-msgstr ""
+msgstr "非同期でもかまいません。サーバーへの応答は promise を待ちます。"
 
 #: docs/node/server-requests.md
 msgid "A function that is not there is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*)."
-msgstr ""
+msgstr "ない関数は、対応していないものとして拒否されるか（*Put*、*Notify*）、ライブラリが応答します（*Query*）。"
 
 #: docs/node/server-requests.md
 msgid "What they are given is a copy, key material included: it may be kept, and is then the program's to erase (`request.object?.dispose()`)."
-msgstr ""
+msgstr "渡されるものは、鍵マテリアルも含むコピーです。保持してもかまいませんが、その場合はプログラムが消去する必要があります（`request.object?.dispose()`）。"
 
 #: docs/node/server-requests.md
 msgid "`Refusal` answers with that *Result Reason* (`ResultReason`) and *Result Message*."
-msgstr ""
+msgstr "`Refusal` は、その *Result Reason*（`ResultReason`）と *Result Message* で応答します。"
 
 #: docs/node/server-requests.md
 msgid "**Any other error** is answered as *General Failure* with a fixed message. Its own text is not sent, because it may tell the server what it should not know. It is a warning of the process (`KmipkitWarning`)."
-msgstr ""
+msgstr "**ほかのエラー** には、固定のメッセージで、*General Failure* として応答します。サーバーが知るべきではないことを伝える可能性があるので、エラー自身のテキストは送信されません。プロセスの警告（`KmipkitWarning`）になります。"
 
 #: docs/node/server-requests.md
 msgid "They cannot use the client or the connection that is serving: a `StateError`. They can close the connection."
-msgstr ""
+msgstr "応答しているクライアントまたは接続は使えません: `StateError` になります。接続を閉じることはできます。"
 
 #: docs/node/server-requests.md
 msgid "A batch of the server stops at the first request that fails, unless it asks to continue; one that asks to undo is refused whole."
-msgstr ""
+msgstr "サーバーのバッチは、続行を求めていない限り、最初に失敗したリクエストで停止します。元に戻すことを求めるバッチは、全体が拒否されます。"
 
 #: docs/node/server-requests.md
 msgid "Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)"
-msgstr ""
+msgstr "待ち受ける場所: `'0.0.0.0:5697'`、または、空いている任意のポートを使う `'127.0.0.1:0'`（`listener.port` がどれかを示し、1.4.0 以降は `listener.address` がアドレスの全体を返します）"
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
@@ -3179,11 +3179,11 @@ msgstr "`certificateFile` と `keyFile`、`certificatePem` と `keyPem`、また
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
-msgstr ""
+msgstr "リスナーが提示する証明書"
 
 #: docs/node/server-requests.md
 msgid "The passphrase of the private key"
-msgstr ""
+msgstr "秘密鍵のパスフレーズ"
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
@@ -3191,27 +3191,27 @@ msgstr "`caFile`、`caFiles`（リスト）、または `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
-msgstr ""
+msgstr "受け入れるサーバーの認証局"
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接続してきた相手を誰でも受け入れます。届くのは信頼するべき鍵マテリアルなので、テスト専用です。`verifiesClients(options)` は、このオプションを使うリスナーが証明書を求めるかどうかを示します。これを設定していなければ true です（1.4.0 以降）。"
 
 #: docs/node/server-requests.md
 msgid "What the servers speak. A path turns `https` on by itself"
-msgstr ""
+msgstr "サーバーが使うもの。パスを指定すると、それだけで `https` が有効になる"
 
 #: docs/node/server-requests.md
 msgid "How long to wait for a server to speak"
-msgstr ""
+msgstr "サーバーが何かを送るのを待つ時間"
 
 #: docs/node/server-requests.md
 msgid "How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected"
-msgstr ""
+msgstr "`TimeoutFailure` になる前に `accept` が待つ時間。もう一度受け入れてください。0 では待たずに、すでに接続しているサーバーを受け入れる"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take"
-msgstr ""
+msgstr "TLS ハンドシェイク全体にかけてよい最長の時間"
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3219,155 +3219,155 @@ msgstr "120 秒、または `timeoutMs` のほうが長ければその値。そ�
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
-msgstr ""
+msgstr "ときどき 1 バイトずつ送る相手が接続を占有できないように、メッセージ全体にかけてよい最長の時間"
 
 #: docs/node/server-requests.md
 msgid "Mozilla's \"intermediate\" list"
-msgstr ""
+msgstr "Mozilla の「intermediate」リスト"
 
 #: docs/node/server-requests.md
 msgid "The TLS 1.2 and TLS 1.3 suites accepted"
-msgstr ""
+msgstr "受け入れる TLS 1.2 と TLS 1.3 の暗号スイート"
 
 #: docs/node/server-requests.md
 msgid "The largest and most deeply nested message accepted"
-msgstr ""
+msgstr "受け入れる最大のメッセージと最も深いネスト"
 
 #: docs/node/server-requests.md
 msgid "the standard's forms"
-msgstr ""
+msgstr "標準の形"
 
 #: docs/node/server-requests.md
 msgid "How the answers are written in JSON and XML ([`Naming`](1))"
-msgstr ""
+msgstr "JSON と XML でレスポンスをどう書くか（[`Naming`](1)）"
 
 #: docs/node/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on."
-msgstr ""
+msgstr "JSON または XML を読み取れない HTTPS のリクエストに `400 Bad Request` を返す代わりに、プログラムに伝えて応答を任せるかどうか。1.5.0 以降。"
 
 #: docs/node/server-requests.md
 msgid "A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`, where it does not wait."
-msgstr ""
+msgstr "負の時間は無制限です。0 の時間は拒否されます。ただし、待たないことを意味する `acceptTimeoutMs` を除きます。"
 
 #: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
-msgstr ""
+msgstr "サーバーは、クライアントに役割の入れ替えを求め（*Set Endpoint Role*）、その後、同じ接続でリクエストを送れます。`client.serve(handler)` はそれを行い、`ServeEnd` を返します。開いたままの、TLS で直接の接続が必要です。HTTPS、`Connection.PER_REQUEST`、`receive` と `reply` のない[プログラムのトランスポート](1)では、何かを送信する前に `ConfigurationError` になります。それぞれのリクエストを待つ時間には、クライアントのタイムアウト（30 秒）が適用されます。必要なだけ待つには、負の `timeoutMs` で接続してください。"
 
 #: docs/node/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond(handler, message)` は、1 つのリクエストメッセージ（TTLV）に応答し、返信するメッセージ `response` と、その後のクライアントの `EndpointRole` である `role` を返します。独自の方法でメッセージを受け取るプログラムのためのものです。3 つ目の引数 `RespondOptions` には、1970 年からの秒数で示すレスポンスの *Time Stamp* である `timeStamp`（指定なし: 現在）と、リクエストを読み取る上限である `maxMessageSize` と `maxDepth`（指定なし: 16 MiB と 64 階層）があります。それを超えるリクエストには、*Invalid Message* で応答します。"
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "リスナーの接続では、`receive()` と `reply(response)` が、`serve` の行うことを、一度に 1 つのメッセージについて行います。2 つのメッセージの間に何かを行うプログラムのためのものです。サーバーが接続を閉じた場合、`receive()` は null を返します。時間と上限は、リスナーのものです。"
 
 #: docs/node/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable`, `receive()` fails with an `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "JSON または XML を読み取れない HTTPS のリクエストには `400 Bad Request` で応答し、プログラムには伝わりません。`ListenerOptions.handOverUnreadable` を指定すると、HTTPS を使わない場合と同じように、`receive()` が `InvalidResponse` で失敗し、接続は続きます。`reply` で応答し、もう一度受け取ってください。`serve` は、応答せずにそのエラーで終わり、`reply` の後にもう一度呼び出せます。返すべき応答は、KMIP ではないものに `respond` が返すもの、*Invalid Message* です。"
 
 #: docs/node/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with an `HttpError`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "HTTP ヘッダー部を読み取れないリクエストには `400 Bad Request` で、最大のサイズを超えるものには `413 Content Too Large` で応答します。その後、`receive()` と `serve` は `HttpError` で失敗し、接続は終わりです。次の `receive()` は、null を返します。"
 
 #: docs/node/server-requests.md
 msgid "`respond` also serves to test a handler, without a network:"
-msgstr ""
+msgstr "`respond` は、ネットワークなしでハンドラーをテストするのにも使えます。"
 
 #: docs/node/server-requests.md
 msgid "An `AsyncPool` does not answer the server's requests: use a listener, or a client of its own."
-msgstr ""
+msgstr "`AsyncPool` は、サーバーのリクエストに応答しません。リスナー、または専用のクライアントを使ってください。"
 
 #: docs/node/server-requests.md
 msgid "Credentials in the server's requests are not looked at: TLS authenticates the server when the connection is opened."
-msgstr ""
+msgstr "サーバーのリクエストの認証情報は確認しません。接続を開くときに、TLS がサーバーを認証します。"
 
 #: docs/node/server-requests.md
 msgid "Vendor fields in the server's requests are not kept ([vendors.md](1))."
-msgstr ""
+msgstr "サーバーのリクエストの中のベンダーのフィールドは、保持されません（[vendors.md](1)）。"
 
 #: docs/node/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play its part with the library's own client."
-msgstr ""
+msgstr "**実際のサーバーではテストしていません。** これらのリクエストを送るサーバーが手元にありませんでした。テストでは、ライブラリ自身のクライアントがその役を務めます。"
 
 #: docs/node/probe.md
 msgid "Part of the [Node.js guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing usable on the server. [Its guide](3) says how it measures, what its account needs and how its report is read; this page is how Node.js uses it."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。プローブは、KMIP サーバーが標準のほかに何を必要とするかを測定し、[プロファイル](2)として書きます。使える状態のものを、サーバーに何も残しません。どう測定し、アカウントに何が必要で、レポートをどう読むかは、[そのガイド](3)にあります。このページは、Node.js での使い方です。"
 
 #: docs/node/probe.md
 msgid "The package brings `kmipkit-probe`:"
-msgstr ""
+msgstr "パッケージには `kmipkit-probe` が入っています。"
 
 #: docs/node/probe.md
 msgid "Its [options](1), files, output and exit codes are those of the command in every language. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`), where other users do not see them. Ctrl+C and SIGTERM stop the measuring: it destroys what it made and ends ([the rule](2))."
-msgstr ""
+msgstr "[オプション](1)、ファイル、出力、終了コードは、すべての言語でのコマンドと同じです。パスワードは、ほかのユーザーから見えない環境変数（`KMIPKIT_PROBE_PASSWORD`）で渡してください。Ctrl+C と SIGTERM は測定を止めます。作ったものを破棄して終わります（[規則](2)）。"
 
 #: docs/node/probe.md
 msgid "`probe.command(args, { signal })` runs it inside a program and gives its exit code. It writes on the file descriptors of the process, not on `process.stdout`."
-msgstr ""
+msgstr "`probe.command(args, { signal })` は、プログラムの中でこれを実行し、終了コードを返します。`process.stdout` ではなく、プロセスのファイルディスクリプターに書きます。"
 
 #: docs/node/probe.md
 msgid "`import { run } from 'kmipkit/probe'` is the same. It lasts from some seconds to minutes, off the event loop. [`probe.ts`](1) is a whole program."
-msgstr ""
+msgstr "`import { run } from 'kmipkit/probe'` も同じものです。イベントループの外で、数秒から数分かかります。[`probe.ts`](1) は完全なプログラムです。"
 
 #: docs/node/probe.md
 msgid "**What is an error**: only options that cannot be, before anything is sent. A server that does not answer and a run that was stopped are results: `exit` says how it ended and `problems` why."
-msgstr ""
+msgstr "**エラーになるもの**: 何かを送信する前の、成り立たないオプションだけです。応答しないサーバーと、止められた実行は、結果です。`exit` がどう終わったかを、`problems` がその理由を示します。"
 
 #: docs/node/probe.md
 msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
-msgstr ""
+msgstr "`Options`。ホスト、TLS、時間、`maxMessageSize`、`maxDepth`、認証情報、`httpsPath`、そして `versions` に測定するバージョンを指定します。ほかのフィールドは、その名前を示して拒否されます。プローブが決めるものです。"
 
 #: docs/node/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS"
-msgstr ""
+msgstr "TLS 上の KMIP と HTTPS のポート"
 
 #: docs/node/probe.md
 msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "測定する通信方法: `ProbeTransport.TTLV_TLS`、`TTLV_HTTPS`、`JSON_HTTPS`、`XML_HTTPS`。TTLV のものがあると、より多くのことが分かります。JSON と XML を、それと比較するためです（[ない場合](1)）。"
 
 #: docs/node/probe.md
 msgid "The four"
-msgstr ""
+msgstr "4 つすべて"
 
 #: docs/node/probe.md
 msgid "The [vendor tables](1) of the product, `'cosmian'`"
-msgstr ""
+msgstr "製品の[ベンダーのテーブル](1)、`'cosmian'`"
 
 #: docs/node/probe.md
 msgid "What the profile says the product is"
-msgstr ""
+msgstr "プロファイルに書く、製品が何であるか"
 
 #: docs/node/probe.md
 msgid "What the server says"
-msgstr ""
+msgstr "サーバーが示すもの"
 
 #: docs/node/probe.md
 msgid "The identifier of the run, in the names of its objects, and the date of the notes"
-msgstr ""
+msgstr "オブジェクトの名前に入れる、実行の識別子と、注記の日付"
 
 #: docs/node/probe.md
 msgid "New, today"
-msgstr ""
+msgstr "新しいもの、今日"
 
 #: docs/node/probe.md
 msgid "The file that lists the run's objects as it goes. It must not be there: if it is, nothing is measured and `exit` is `ProbeExit.FAILED`. The program removes it when a run ends well ([below](1))"
-msgstr ""
+msgstr "実行のオブジェクトを順次記録するファイル。存在していてはなりません。存在すると、何も測定されず、`exit` は `ProbeExit.FAILED` になります。実行が正常に終わったら、プログラムが削除します（[下記](1)）"
 
 #: docs/node/probe.md
 msgid "Send nothing that creates or changes anything"
-msgstr ""
+msgstr "何かを作成または変更するものを送信しない"
 
 #: docs/node/probe.md
 msgid "Keep every exchange, without secrets, in `result.transcript`; or play one back"
-msgstr ""
+msgstr "すべてのやり取りを、シークレットを除いて `result.transcript` に保持する。または、それを再生する"
 
 #: docs/node/probe.md
 msgid "A function told each request before it is sent"
-msgstr ""
+msgstr "送信される前に、それぞれのリクエストが伝えられる関数"
 
 #: docs/node/probe.md
 msgid "An `AbortSignal` that stops the run: its objects are destroyed first"
-msgstr ""
+msgstr "実行を止める `AbortSignal`: 先にオブジェクトが破棄される"
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
@@ -3375,103 +3375,103 @@ msgstr "`ProbeExit.DONE`、`ProbeExit.FAILED`、`ProbeExit.NEEDS_PERSON` のい�
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
-msgstr ""
+msgstr "止められたかどうか、その識別子、`DONE` で終わらなかった理由"
 
 #: docs/node/probe.md
 msgid "What the server said of itself"
-msgstr ""
+msgstr "サーバーが自身について示したもの"
 
 #: docs/node/probe.md
 msgid "A `ProbeFinding` for each setting: `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
-msgstr ""
+msgstr "設定ごとの `ProbeFinding`: `setting`、`outcome`、`value`、`why`、`text`、`evidence`、`details`"
 
 #: docs/node/probe.md
 msgid "A `ProbeObservation` for what no setting changes: `subject`, `verdict`, `text`..."
-msgstr ""
+msgstr "どの設定でも変わらないものの `ProbeObservation`: `subject`、`verdict`、`text` など"
 
 #: docs/node/probe.md
 msgid "A `ProbeObject` for each object it made, with what `remains` of it; a `ProbeLost` where it cannot know"
-msgstr ""
+msgstr "作ったオブジェクトごとの `ProbeObject` と、その何が残っているか（`remains`）。知りえない場合は `ProbeLost`"
 
 #: docs/node/probe.md
 msgid "The profile and the report (Markdown), as text"
-msgstr ""
+msgstr "プロファイルとレポート（Markdown）のテキスト"
 
 #: docs/node/probe.md
 msgid "The exchanges, and where a run played back differed"
-msgstr ""
+msgstr "やり取りと、再生した実行が異なったところ"
 
 #: docs/node/probe.md
 msgid "The form of the standard works"
-msgstr ""
+msgstr "標準の形が機能する"
 
 #: docs/node/probe.md
 msgid "The server needs `value`"
-msgstr ""
+msgstr "サーバーに `value` が必要"
 
 #: docs/node/probe.md
 msgid "None does: for a person"
-msgstr ""
+msgstr "どれも機能しない: 人の判断が必要"
 
 #: docs/node/probe.md
 msgid "No answer needed the setting; it was not measured (`why`)"
-msgstr ""
+msgstr "その設定を必要とするレスポンスがなかった。測定しなかった（`why`）"
 
 #: docs/node/probe.md
 msgid "One transport or version needs what another refuses"
-msgstr ""
+msgstr "あるトランスポートまたはバージョンに必要なものを、別のものが拒否する"
 
 #: docs/node/probe.md
 msgid "`verdict` is a `ProbeVerdict`: `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED` or `UNCLEAR`. `remains` is a `ProbeRemains`: `NOTHING`, `RECORD` (a record in the state *Destroyed*, which KMIP cannot erase), `UNUSABLE`, or `LEFT`: it may still be usable, clean up."
-msgstr ""
+msgstr "`verdict` は `ProbeVerdict` です: `AS_STANDARD`、`DEVIATES`、`NOT_SUPPORTED`、`UNCLEAR`。`remains` は `ProbeRemains` です: `NOTHING`、`RECORD`（KMIP では消去できない、*Destroyed* の状態の記録）、`UNUSABLE`、`LEFT`。最後のものは、まだ使える可能性があるので、片付けてください。"
 
 #: docs/node/probe.md
 msgid "A process that is killed leaves the objects of that moment. With `ledger`, or with the `run` of its names, `cleanup` destroys them, and nothing else:"
-msgstr ""
+msgstr "強制終了されたプロセスは、その時点のオブジェクトを残します。`ledger`、またはその名前の `run` を指定すると、`cleanup` はそれらだけを破棄し、ほかには何も破棄しません。"
 
 #: docs/node/vendors.md
 msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own and values to the enumerations. Two products may give one number different meanings, so the library takes a vendor's number for nothing until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. The design, and how a vendor's tables are added: [vendors.md](2)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。KMIP では、製品が独自のタグと列挙型の値を加えられます。2 つの製品が 1 つの番号に別の意味を与えることがあるので、プログラムが誰のものかを示すまで、ライブラリはベンダーの番号を何ともみなしません。KMIP が定義するものだけを使うプログラムには、このページの内容は必要ありません。設計と、ベンダーのテーブルを加える方法: [vendors.md](2)。"
 
 #: docs/node/vendors.md
 msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr ""
+msgstr "パッケージには、ライブラリがテーブルを持つ製品ごとにオブジェクトがあります。今日は 1 つ、バージョン 5.30.0 で読み取った、Cosmian KMS のための `Cosmian` です。"
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
-msgstr ""
+msgstr "その名前 `'Cosmian KMS'`"
 
 #: docs/node/vendors.md
 msgid "The tags it adds: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
-msgstr ""
+msgstr "加えるタグ: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
 
 #: docs/node/vendors.md
 msgid "The values it adds to that enumeration"
-msgstr ""
+msgstr "その列挙型に加える値"
 
 #: docs/node/vendors.md
 msgid "Its *Certificate Attributes* ([below](1))"
-msgstr ""
+msgstr "その *Certificate Attributes*（[下記](1)）"
 
 #: docs/node/vendors.md
 msgid "A vendor's value goes where the standard ones go. A vendor's tag makes an `Item`, and goes among attributes with `addItem`."
-msgstr ""
+msgstr "ベンダーの値は、標準の値が入るところに入ります。ベンダーのタグは `Item` を作り、`addItem` で属性の中に入ります。"
 
 #: docs/node/vendors.md
 msgid "A field of the request with a vendor's tag goes in `call: { extensions: [item] }`, or, in a batch, to one request with `batch.extensions(receipt, [item])`."
-msgstr ""
+msgstr "ベンダーのタグを持つリクエストのフィールドは、`call: { extensions: [item] }` に入れます。バッチでは、`batch.extensions(receipt, [item])` で 1 つのリクエストに付けます。"
 
 #: docs/node/vendors.md
 msgid "What a response has with a vendor's tag is in `response.extensions`, or among its attributes."
-msgstr ""
+msgstr "レスポンスの中のベンダーのタグを持つものは、`response.extensions`、または属性の中にあります。"
 
 #: docs/node/vendors.md
 msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "組は型 `VendorAttributeName`、値は `VendorAttributeValue` です。属性のリストは `addVendorAttribute(name, value)` で受け取ります。Cosmian KMS の名前は定数で、それぞれにベンダーが付いています（[一覧](1)）。1 年間有効な証明書:"
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
-msgstr ""
+msgstr "Integer: 32 ビットの整数"
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
@@ -3479,19 +3479,19 @@ msgstr "別のベンダーを設定したサーバーには、組を自分で書
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、*Certify* の主体者についての KMIP の属性を拒否し、24 のフィールドを持つ独自の構造体を読み取ります。`Cosmian.certificateAttributes` は、プログラムが渡したフィールドからそれを組み立てます（型は、1.4.0 以降エクスポートされている `CertificateAttributesFields` です）。"
 
 #: docs/node/vendors.md
 msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr ""
+msgstr "[`certificate.ts`](1) は、`KMIP_PROFILE` が Cosmian KMS を示す場合に、これを送信します。[interop.md](2) に記録された、1 つのサーバーに対する適応で、プログラムが送信しない限り、送信されることはありません。"
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
-msgstr ""
+msgstr "オプションの `vendors`、または `client.addVendor(...)` は、サーバーがどの製品かを示します: 名前、または `{ product, version }`。リクエストの意味を変えることは決してありません。トレースとプレビューでベンダーの値を名前で示し、JSON と XML でその名前を読み取り、`extensionNames: ExtensionNames.BY_NAME` では名前で書き、`version` を指定すると、そのバージョンにないものを拒否します。[プロファイル](1)は、その製品を宣言します。"
 
 #: docs/node/vendors.md
 msgid "`vendorProducts()` lists the products the library has, `vendorProduct('cosmian')` gives the full name of one, and `vendorTag(product, name)` and `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0 if not known)."
-msgstr ""
+msgstr "`vendorProducts()` はライブラリにある製品を一覧にし、`vendorProduct('cosmian')` はその 1 つの完全な名前を返します。`vendorTag(product, name)` と `vendorValue(product, tag, name)` は、ベンダーが書く名前の番号を返します（知らなければ 0）。"
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -3507,7 +3507,7 @@ msgstr "製品独自の列挙型は、そのタグの名前を持ちます。KMI
 
 #: docs/node/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.get` gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "ほかと同じ呼び出しで、接続のバージョン、認証情報、ヘッダー、エラー、トレースを持ちます。操作が何をするかをライブラリは知りえないので、リクエストが再送されるのは、何も送信されていなかった場合だけです。バッチでは `Batch.addOperation` で、そのレスポンスは `BatchResults.get` が返します。1.4.0 以降。どちらも、プログラム独自のペイロードのために、KMIP の操作の番号も受け取ります（[リクエスト](1)）。"
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -3515,259 +3515,259 @@ msgstr "レスポンスの拡張のうちクリティカルでないものは、
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
-msgstr ""
+msgstr "ベンダーのフィールドが保持されるのは、ペイロードと属性の中で、KMIP のほかの構造体の中では保持されません（[vendors.md](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "Part of the [Node.js guide](1). How to find out why something does not work, in the order that usually finds it soonest. The same tools in every language are in [diagnostics.md](2); the failures met first are in [troubleshooting](3)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。何かが動作しない理由を、普通は最も早く見つかる順に調べる方法を説明します。すべての言語での同じツールは [diagnostics.md](2) に、最初に出会うことの多い失敗は[トラブルシューティング](3)にあります。"
 
 #: docs/node/diagnostics.md
 msgid "The error and its hint"
-msgstr ""
+msgstr "エラーとそのヒント"
 
 #: docs/node/diagnostics.md
 msgid "Print the whole error: `String(error)` has the message and the hint, which names the setting or the method to look at, and `error.detail` what OpenSSL or the operating system said ([errors](1))."
-msgstr ""
+msgstr "エラーの全体を表示してください。`String(error)` には、メッセージと、確認するべき設定またはメソッドを示すヒントが、`error.detail` には、OpenSSL またはオペレーティングシステムが示したものがあります（[エラー](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`validateRequest` makes every check `send` makes and sends nothing. `previewRequest` gives the whole message as text, with the size of its Byte Strings and not their value, and `(hidden)` in the place of a password:"
-msgstr ""
+msgstr "`validateRequest` は、`send` が行うすべての検査を行い、何も送信しません。`previewRequest` は、メッセージ全体のテキストを返します。Byte String は値ではなくサイズを、パスワードの代わりに `(hidden)` を示します。"
 
 #: docs/node/diagnostics.md
 msgid "Both work without a server too, over a transport that sends nothing ([requests](1))."
-msgstr ""
+msgstr "どちらも、何も送信しないトランスポートを使えば、サーバーなしでも動作します（[リクエスト](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`trace` in the options, or `client.setTrace(function)` later, gives a function an `Event` as each thing happens:"
-msgstr ""
+msgstr "オプションの `trace`、または後からの `client.setTrace(function)` は、何かが起こるたびに `Event` を関数に渡します。"
 
 #: docs/node/diagnostics.md
 msgid "A message is about to be sent"
-msgstr ""
+msgstr "メッセージを送信しようとしている"
 
 #: docs/node/diagnostics.md
 msgid "A message arrived"
-msgstr ""
+msgstr "メッセージが届いた"
 
 #: docs/node/diagnostics.md
 msgid "The connection is opened again"
-msgstr ""
+msgstr "接続を開き直す"
 
 #: docs/node/diagnostics.md
 msgid "A request is sent again, or connecting is tried again"
-msgstr ""
+msgstr "リクエストを再送するか、接続を再試行する"
 
 #: docs/node/diagnostics.md
 msgid "A call failed"
-msgstr ""
+msgstr "呼び出しが失敗した"
 
 #: docs/node/diagnostics.md
 msgid "A call ended, well or not: what [metrics](1) are made of"
-msgstr ""
+msgstr "成功でも失敗でも、呼び出しが終わった: [メトリクス](1)のもとになるもの"
 
 #: docs/node/diagnostics.md
 msgid "A call waited for a connection of a pool"
-msgstr ""
+msgstr "呼び出しがプールの接続を待った"
 
 #: docs/node/diagnostics.md
 msgid "`event.text` is all of it as text."
-msgstr ""
+msgstr "`event.text` は、そのすべてのテキストです。"
 
 #: docs/node/diagnostics.md
 msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
-msgstr ""
+msgstr "鍵、データ、IV、署名、パスワードを **示すことは決してありません**。前者はサイズだけを、パスワードは `(hidden)` を示します。名前、識別子、数値は示します。"
 
 #: docs/node/diagnostics.md
 msgid "It is told a moment after the thing happens, and nothing waits for it: a slow function delays the rest of the program, not the exchange. What it throws is a warning of the process."
-msgstr ""
+msgstr "起こったことの少し後に伝えられ、それを待つものはありません。遅い関数は、やり取りではなく、プログラムのほかの部分を遅らせます。スローしたものは、プロセスの警告になります。"
 
 #: docs/node/diagnostics.md
 msgid "`setTrace(null)` stops it."
-msgstr ""
+msgstr "`setTrace(null)` で止まります。"
 
 #: docs/node/diagnostics.md
 msgid "The library can say what it does, for all the clients at once. The logs are off by default. **Without touching the program**, to the standard error or to a file:"
-msgstr ""
+msgstr "ライブラリは、すべてのクライアントについて一度に、行っていることを示せます。ログはデフォルトで無効です。**プログラムに触れずに**、標準エラーまたはファイルに:"
 
 #: docs/node/diagnostics.md
 msgid "**From the program**, to a function, for the logger it has:"
-msgstr ""
+msgstr "**プログラムから**、使っているロガーのための関数に:"
 
 #: docs/node/diagnostics.md
 msgid "Each call that failed: its message, its kind and its hint"
-msgstr ""
+msgstr "失敗したそれぞれの呼び出し: メッセージ、種類、ヒント"
 
 #: docs/node/diagnostics.md
 msgid "What the library tolerated: a request sent again, a connection opened again"
-msgstr ""
+msgstr "ライブラリが許容したもの: 再送したリクエスト、開き直した接続"
 
 #: docs/node/diagnostics.md
 msgid "Connections opened and closed, pools, profiles, listeners"
-msgstr ""
+msgstr "開いた接続と閉じた接続、プール、プロファイル、リスナー"
 
 #: docs/node/diagnostics.md
 msgid "Each request and response in short, the settings in force, the technical detail of each failure"
-msgstr ""
+msgstr "各リクエストとレスポンスの要約、有効な設定、各失敗の技術的な詳細"
 
 #: docs/node/diagnostics.md
 msgid "Each message as text without its secrets, and the steps of TLS"
-msgstr ""
+msgstr "シークレットを除いた各メッセージのテキスト、TLS の各段階"
 
 #: docs/node/diagnostics.md
 msgid "A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one request can be told from the others. It never has a secret; it does have host names and the names and identifiers of objects. What the program sets wins over the environment, which is read once. The logs are of the whole process: a worker thread that turns them on takes them from the function they had, and once it ends their lines go nowhere until another thread turns them on. Do it on the thread that lasts. `LogLevel` has the numbers that the C library gives the levels; no function here takes them. More: [the library's logs](1)."
-msgstr ""
+msgstr "行（`LogLine`）は `conn=N call=M` で始まるので、1 つのリクエストの行をほかと区別できます。シークレットを含むことは決してありませんが、ホスト名と、オブジェクトの名前と識別子は含みます。プログラムが設定したものは、1 回だけ読み取られる環境変数より優先されます。ログはプロセス全体のものです。有効にしたワーカースレッドは、それまでの関数からログを引き取り、そのワーカーが終わると、別のスレッドが有効にするまで、行はどこにも書かれません。最後まで残るスレッドで行ってください。`LogLevel` には、C ライブラリがレベルに付ける番号がありますが、それを受け取る関数はここにはありません。詳細: [ライブラリのログ](1)。"
 
 #: docs/node/diagnostics.md
 msgid "Every response keeps the message it was read from: `rawTtlv`, `rawJson` or `rawXml`, whichever the connection uses. Unlike a trace it has everything, key material included:"
-msgstr ""
+msgstr "すべてのレスポンスは、読み取り元のメッセージを保持します: `rawTtlv`、`rawJson`、`rawXml` のうち、接続が使うもの。トレースと違い、鍵マテリアルも含めて、すべてが入っています。"
 
 #: docs/node/diagnostics.md
 msgid "`client.sendRaw(request)` gives the payload of a response as an `Item`, without reading it into a class: for a server that answers what KMIP does not say."
-msgstr ""
+msgstr "`client.sendRaw(request)` は、KMIP が定めていないもので応答するサーバーのために、レスポンスのペイロードを、クラスに読み取らずに `Item` として返します。"
 
 #: docs/node/diagnostics.md
 msgid "An answer that arrives whole and is not KMIP is an `InvalidResponse`, and no trace shows it. To see what the server sent, keep its start:"
-msgstr ""
+msgstr "全体が届いたものの KMIP ではないレスポンスは `InvalidResponse` になり、どのトレースも示しません。サーバーが何を送ったかを見るには、先頭部分を保持してください。"
 
 #: docs/node/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key or a password. Nothing prints it unless the program does. Do not write `data` or `text` where others read, and turn it off again ([settings](1))."
-msgstr ""
+msgstr "デフォルトでは無効で、診断のためだけのものです。レスポンスは、鍵またはパスワードを含むことがあります。プログラムが表示しない限り、それを表示するものはありません。ほかの人が読むところに `data` や `text` を書かず、後で無効に戻してください（[設定](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "`libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()` say which native library is loaded, and from where ([installation](1))."
-msgstr ""
+msgstr "`libraryVersion()`、`opensslVersion()`、`abiVersion()`、`libraryPath()` は、どのネイティブライブラリが、どこから読み込まれているかを示します（[インストール](1)）。"
 
 #: docs/node/diagnostics.md
 msgid "From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a `FipsState`: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "1.5.0 以降、`fipsState()` は、ライブラリが実行時に使う OpenSSL に問い合わせ、`FipsState` を返します。プログラムの起動時にログに残すため、またはモジュールなしでは起動しないようにするために使います。"
 
 #: docs/node/telemetry.md
 msgid "Part of the [Node.js guide](1). What is measured, and the names, are on the [page for every language](2)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。何が測定されるかと、その名前は、[すべての言語に共通のページ](2)にあります。"
 
 #: docs/node/telemetry.md
 msgid "`Telemetry`, of `kmipkit/telemetry`, turns the events of the [trace](1) into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, which is an optional peer of the package:"
-msgstr ""
+msgstr "`kmipkit/telemetry` の `Telemetry` は、[トレース](1)のイベントを OpenTelemetry のメトリクスとスパンに変えます。パッケージの任意の peer 依存である OpenTelemetry API が必要です。"
 
 #: docs/node/telemetry.md
 msgid "`new Telemetry({ meterProvider, tracerProvider })` uses those given. Make one for the program, after the SDK is started. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`new Telemetry({ meterProvider, tracerProvider })` は、渡したものを使います。SDK を起動した後に、プログラムに 1 つ作ってください。メーターとトレーサーには、ライブラリのバージョンが付きます。"
 
 #: docs/node/telemetry.md
 msgid "To have the trace as well, call `telemetry.trace(event)` from a function of your own."
-msgstr ""
+msgstr "トレースも記録するには、自分の関数から `telemetry.trace(event)` を呼び出してください。"
 
 #: docs/node/telemetry.md
 msgid "`observePool` gives a function that stops reporting that pool. It does not keep the pool alive."
-msgstr ""
+msgstr "`observePool` は、そのプールの報告をやめる関数を返します。プールを存続させることはありません。"
 
 #: docs/node/telemetry.md
 msgid "The span of a call has as its parent the span that was active where the call was made: of a `Client`, of one lent by a `Pool` and, from 1.4.0 on, of an `AsyncPool`, whose trace runs in the asynchronous context of the code that made the request. So the active span and every other `AsyncLocalStorage` are those of the request, also in a function of your own that calls `telemetry.trace(event)`. The context is kept only if the pool has a trace, until the request is answered. The program needs a context manager, which the OpenTelemetry SDK for Node.js installs. The span is made when the call ends; its start and duration are the call's."
-msgstr ""
+msgstr "呼び出しのスパンの親は、呼び出しを行ったところで有効だったスパンです: `Client`、`Pool` が貸し出したクライアント、1.4.0 以降は `AsyncPool` でも同じです。後者のトレースは、リクエストを行ったコードの非同期コンテキストで実行されます。そのため、`telemetry.trace(event)` を呼び出す自分の関数でも、有効なスパンとほかのすべての `AsyncLocalStorage` は、リクエストのものです。コンテキストは、プールにトレースがある場合だけ、リクエストに応答があるまで保持されます。プログラムにはコンテキストマネージャーが必要で、Node.js 用の OpenTelemetry SDK がインストールします。スパンは呼び出しが終わったときに作られ、その開始と所要時間は呼び出しのものです。"
 
 #: docs/node/telemetry.md
 msgid "A request of an `AsyncPool` that is aborted under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "`AsyncPool` の、処理中に中止されたリクエストも、`error.type` が `CANCELLED` として測定されます。"
 
 #: docs/node/telemetry.md
 msgid "No attribute has an identifier, a name or a secret."
-msgstr ""
+msgstr "識別子、名前、シークレットを持つ属性はありません。"
 
 #: docs/node/telemetry.md
 msgid "[`examples/telemetry.ts`](1) keeps the metrics in memory and prints their names; a program uses the exporter of its backend."
-msgstr ""
+msgstr "[`examples/telemetry.ts`](1) は、メトリクスをメモリに保持し、その名前を表示します。プログラムでは、バックエンドのエクスポーターを使います。"
 
 #: docs/node/telemetry.md
 msgid "Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationUs`, `errorKind` and `resultReason`, and `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and `pool.size` say how the connections are."
-msgstr ""
+msgstr "OpenTelemetry がなくても、同じ数値がイベントにあります: `EventKind.CALL` には `operation`（`Create`、`Get`。`Batch`。エンコード済みのものでは `Message`）、`durationUs`、`errorKind`、`resultReason` が、`EventKind.POOL_WAITED` には `durationUs` があります。`pool.inUse`、`pool.idle`、`pool.size` は、接続の状態を示します。"
 
 #: docs/node/post-quantum.md
 msgid "Part of the [Node.js guide](1). What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](2). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。ML-DSA と ML-KEM が何をするか、サーバーに何が必要か、何に注意するべきかは、[全言語共通のページ](2)にあります。**KMIP 3.0 のサーバーが必要です**。2.0 または 2.1 では、ライブラリがリクエストを拒否し、何も送りません。"
 
 #: docs/node/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length, and is written with its fields:"
-msgstr ""
+msgstr "アルゴリズムがサイズを決めるので、リクエストに長さはなく、フィールドで書きます。"
 
 #: docs/node/post-quantum.md
 msgid "For ML-KEM, give `ML_KEM_768` and the usage `KEY_AGREEMENT` to both keys."
-msgstr ""
+msgstr "ML-KEM では、`ML_KEM_768` を指定し、両方の鍵に用途 `KEY_AGREEMENT` を指定してください。"
 
 #: docs/node/post-quantum.md
 msgid "Each side then derives a key from its secret (`uniqueIdentifier` of the response) with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "その後、両者はそれぞれのシークレット（レスポンスの `uniqueIdentifier`）から、同じ方式と同じ *Derivation Data* を使い、[Derive Key](1) で鍵を導出します。途中でバイト列が改変されると、エラーにはならず、別のシークレットになります。その鍵は、改変を検出できる AES-GCM または MAC で使ってください。"
 
 #: docs/node/post-quantum.md
 msgid "[`post-quantum.ts`](1) does all this, up to a message that one side encrypts and the other decrypts."
-msgstr ""
+msgstr "[`post-quantum.ts`](1) は、一方が暗号化したメッセージをもう一方が復号するところまで、このすべてを行います。"
 
 #: docs/node/post-quantum.md
 msgid "The TLS of the connection may be post-quantum too, with any version of KMIP ([connecting](1))."
-msgstr ""
+msgstr "接続の TLS も、KMIP のどのバージョンでも、耐量子にできます（[接続](1)）。"
 
 #: docs/node/request-hook.md
 msgid "Part of the [Node.js guide](1). What a request hook sees and its rules are the same in every language: [request-hook.md](2)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。リクエストフックが何を見るかと、その規則は、すべての言語で同じです: [request-hook.md](2)。"
 
 #: docs/node/request-hook.md
 msgid "**To allow only some algorithms, do not write a hook.** Write a policy file for [`kmipkit-agility`](1), which gives the client its hook. Write one yourself for what a policy does not cover: a rule of your own program, or a record of what it sends."
-msgstr ""
+msgstr "**一部のアルゴリズムだけを許可するために、フックを書かないでください。** [`kmipkit-agility`](1) のためのポリシーのファイルを書いてください。それがクライアントにフックを渡します。フックを自分で書くのは、ポリシーの対象にならないもの、つまりプログラム独自の規則や、送信するものの記録のためです。"
 
 #: docs/node/request-hook.md
 msgid "A `RequestHook` is a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`, or a promise of one:"
-msgstr ""
+msgstr "`RequestHook` は、ヘッダーの認証情報を除いたリクエストメッセージを `Item` として受け取り、`Verdict` またはその promise を返す関数です。"
 
 #: docs/node/request-hook.md
 msgid "The message is sent as it is"
-msgstr ""
+msgstr "メッセージがそのまま送信される"
 
 #: docs/node/request-hook.md
 msgid "The call is a `Refused` error, with the reason in its message; nothing is sent"
-msgstr ""
+msgstr "呼び出しは、メッセージに理由を含む `Refused` のエラーになる。何も送信されない"
 
 #: docs/node/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))"
-msgstr ""
+msgstr "代わりにこのメッセージが送られる。同じメッセージにフィールドを追加したもの（[規則](1)）"
 
 #: docs/node/request-hook.md
 msgid "Anything else refuses the request too: a hook that throws, and one that forgets its `return`. A request that the rule could not judge is not sent."
-msgstr ""
+msgstr "ほかのものも、リクエストを拒否します: 例外をスローするフックと、`return` を忘れたフック。規則が判定できなかったリクエストは送信されません。"
 
 #: docs/node/request-hook.md
 msgid "This one refuses every *Destroy*:"
-msgstr ""
+msgstr "次のものは、すべての *Destroy* を拒否します。"
 
 #: docs/node/request-hook.md
 msgid "The item the hook is given is a copy: changing it changes nothing. A hook that adds fields builds the message to send and returns it in `fill`: [`examples/request-hook.ts`](1) puts the key of a *Create* in a group, and refuses any algorithm but AES and every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and it lets them through. A message that changes or takes away what the program wrote is `Refused`."
-msgstr ""
+msgstr "フックに渡されるアイテムはコピーで、変えても何も変わりません。フィールドを追加するフックは、送信するメッセージを組み立て、`fill` で返します。[`examples/request-hook.ts`](1) は、*Create* の鍵をグループに入れ、AES 以外のすべてのアルゴリズムと、すべての *Create Key Pair* を拒否します。すべての鍵に対する規則ではありません。*Register*、*Import*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Create Split Key*、*Join Split Key* も鍵を作りますが、このフックはそれらを通します。プログラムが書いたものを変える、または取り除くメッセージは `Refused` になります。"
 
 #: docs/node/request-hook.md
 msgid "`requestHook` in the options: every client of a `Pool` made with them, and an `AsyncPool`, asks it. On a client or an `AsyncPool` that exists, `setRequestHook(hook)` sets another, and `setRequestHook(null)` stops asking. `validateRequest` and `previewRequest` ask it too."
-msgstr ""
+msgstr "オプションの `requestHook`: これを使って作った `Pool` のすべてのクライアントと、`AsyncPool` が問い合わせます。すでにあるクライアントまたは `AsyncPool` では、`setRequestHook(hook)` が別のものを設定し、`setRequestHook(null)` が問い合わせをやめます。`validateRequest` と `previewRequest` も問い合わせます。"
 
 #: docs/node/request-hook.md
 msgid "The rules here"
-msgstr ""
+msgstr "ここでの規則"
 
 #: docs/node/request-hook.md
 msgid "**It may be asynchronous**, and the request waits for it, without a limit of its own. Keep it short: the connection is taken meanwhile."
-msgstr ""
+msgstr "**非同期でもかまいません**。リクエストは、独自の制限なしで、それを待ちます。その間は接続が占有されるので、短くしてください。"
 
 #: docs/node/request-hook.md
 msgid "**It cannot use the client that asks it**: a `StateError`. It may use another client."
-msgstr ""
+msgstr "**問い合わせるクライアントは使えません**: `StateError` になります。別のクライアントは使えます。"
 
 #: docs/node/request-hook.md
 msgid "**The message has the values of the request**, key material included for a *Register*. It is erased when it is collected, or with `dispose()`."
-msgstr ""
+msgstr "**メッセージにはリクエストの値が入っていて**、*Register* では鍵マテリアルも含みます。回収されるとき、または `dispose()` で消去されます。"
 
 #: docs/node/request-hook.md
 msgid "It runs in the asynchronous context of the call, so an `AsyncLocalStorage` of the program gives what it gave where the call was made. For an `AsyncPool` it does not."
-msgstr ""
+msgstr "呼び出しの非同期コンテキストで実行されるので、プログラムの `AsyncLocalStorage` は、呼び出しを行ったところと同じものを返します。`AsyncPool` では、そうなりません。"
 
 #: docs/node/envelope.md
 msgid "Part of the [Node.js guide](1). Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key. When to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). The program is [`envelope.ts`](4)."
-msgstr ""
+msgstr "[Node.js のガイド](1)の一部です。データは、1 回だけ使う専用の鍵でプログラムの中でシールし、KMS はその鍵だけを暗号化します。いつ使い、いつ使わないか、それぞれの設定の代償は [envelope.md](2) に、バイト列は[形式](3)にあります。プログラムは [`envelope.ts`](4) です。"
 
 #: docs/node/envelope.md
 msgid "The **context** is bytes of yours, not stored, that must be the same to open: it binds the data to its place."
