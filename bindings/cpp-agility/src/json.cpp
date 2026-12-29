@@ -180,7 +180,10 @@ std::string json_text(std::string_view text) {
     std::string out = "\"";
     for (const char each : text) {
         const auto byte = static_cast<unsigned char>(each);
-        if (byte < 0x20 || each == '"' || each == '\\') {
+        if (each == '"' || each == '\\') {
+            out += '\\';
+            out += each;
+        } else if (byte < 0x20) {
             out += "\\u00";
             out += kDigits[byte >> 4];
             out += kDigits[byte & 15];

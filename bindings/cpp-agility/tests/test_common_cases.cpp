@@ -124,7 +124,7 @@ void common_agility_task_a_request_at_a_time() {
         [&](const auto& request) { return on.client.send_raw(request); }, first.at(0).request));
     const Rotated rotated = by_hand(std::move(steps), on.client);
     const Id newer = on.guard.key(on.client, name);
-    KMIP_CHECK(rotated.problems.empty() && rotated.created.unique_identifier == newer.text);
+    KMIP_CHECK(rotated.problems.empty() && rotated.created.unique_identifier == newer);
     KMIP_CHECK(newer.text != kept.unique_identifier);
 
     ReencryptOptions options{};
