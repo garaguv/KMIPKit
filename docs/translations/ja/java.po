@@ -3,131 +3,131 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/java.md
 msgid "KMIPKit for Java"
-msgstr ""
+msgstr "Java 用の KMIPKit"
 
 #: docs/java.md
 msgid "`io.github.kmipkit:kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It works from any language of the JVM that calls Java (Kotlin, Scala)."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit` は、鍵管理サーバー（KMS、HSM のフロントエンド）が使う OASIS のプロトコル [KMIP](1) のクライアントライブラリです。プログラムは、プロトコルの書き方を知らなくても、サーバーに鍵、証明書、シークレットを作らせ、保管させ、渡させ、使わせることができます。Java を呼び出せる、JVM のどの言語（Kotlin、Scala）からも使えます。"
 
 #: docs/java.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name(\"k\").send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "それらのバージョンのすべてのクライアントからサーバーへの操作が、リクエストを受け取る `Client` のメソッドです（[一覧](1)）。最もよく求められる 22 の操作は、Rust と同じ名前のショートカット（全部で 24）からも始められます: `client.createAesKey(256).name(\"k\").send()`（[ショートカット](2)）。サーバーからクライアントへの操作には応答します（[ガイド](3)）。"
 
 #: docs/java.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK."
-msgstr ""
+msgstr "TTLV、JSON、XML。TLS で直接（ポート 5696）、または HTTPS リクエストとして。TLS は 1.2 と 1.3 で、JDK ではなく、ネイティブライブラリの中の OpenSSL が行います。"
 
 #: docs/java.md
 msgid "A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s."
-msgstr ""
+msgstr "try-with-resources で閉じる、ブロッキングの `Client`。スレッド用の `Pool`。メソッドが `CompletableFuture` を返す `AsyncPool`。"
 
 #: docs/java.md
 msgid "The Rust library of this project behind its [C ABI](1), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own."
-msgstr ""
+msgstr "このプロジェクトの Rust ライブラリを、その [C ABI](1) を通し、Foreign Function & Memory API（`java.lang.foreign`）で呼び出します。JNI も、バインディング独自の C コードもありません。"
 
 #: docs/java.md
 msgid "Java 22 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1)). The JVM started with `--enable-native-access` ([why](2))."
-msgstr ""
+msgstr "Java 22 以降。ネイティブライブラリ `kmipkit_c`: 1.1.0 以降、リリースの 5 つのプラットフォーム用のものが jar の中にあります。ほかの場合は、C のリリースのアーカイブ、またはこのリポジトリからのビルド（Rust 1.94、ヘッダー付きの OpenSSL 3、C コンパイラー: [platforms.md](1)）。JVM は `--enable-native-access` を付けて起動します（[理由](2)）。"
 
 #: docs/java.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "64 ビットだけです。変更のたびに、Linux x86-64、macOS arm64、Windows x86-64 で、Java 22 と Java 25 を使ってテストを実行します（[テストしている環境](1)）。"
 
 #: docs/java.md
 msgid "No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](1) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](2))."
-msgstr ""
+msgstr "Java の依存関係はありません。jar が使うのはモジュール `java.base` です。[`Telemetry`](1) だけが OpenTelemetry の API を必要とし、それを使うプログラムが追加します。ネイティブライブラリは 1 つです。jar のもの（1.1.0 以降）は、Linux では、あればシステムの OpenSSL 3 を、なければ自身のものを使い、macOS と Windows では自身のものを使います。ソースからビルドしたものは、システムのものにリンクします（[どの OpenSSL か](2)）。"
 
 #: docs/java.md
 msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](1), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](2), and the hash of a long message to sign. A KMIP server."
-msgstr ""
+msgstr "純粋な Java でも、`KeyStore` でも、すべての `Cipher` のプロバイダーでもありません。操作はサーバーのものです。唯一の JCA のプロバイダー [`KmipProvider`](1) は、KMS に留まる鍵で署名し、OAEP の RSA を復号します。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](2)、そして署名する長いメッセージのハッシュです。KMIP サーバーでもありません。"
 
 #: docs/java.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）: Maven Central の `io.github.kmipkit:kmipkit:1.5.1` で、タグは `java-v1.5.1`、[変更履歴](1)があります。jar には、同じ ABI の `kmipkit_c` が必要で、別に `c-v1.5.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけで、唯一の例外は 1.5.0 です。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](3)）。[安定性](4)を参照してください。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "別の言語から使う場合: [Rust](1)、[C](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/java.md
 msgid "The jar from Maven Central, which from 1.1.0 on carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64). Maven:"
-msgstr ""
+msgstr "Maven Central の jar です。1.1.0 以降、Linux（x86-64、arm64）、macOS（arm64、x86-64）、Windows（x86-64）用のネイティブライブラリが入っています。Maven:"
 
 #: docs/java.md
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr ""
+msgstr "Gradle: `repositories { mavenCentral() }` と `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`（[JVM のフラグも含む両方](1)）。"
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
-msgstr ""
+msgstr "JVM にネイティブアクセスを許可します。ほかに必要なものはありません。"
 
 #: docs/java.md
 msgid "On Linux the jar's library uses the system's OpenSSL 3 if it is installed, and one with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.openSslVersion()` says which. A library of your own, named with `-Dkmipkit.library.path` or installed on the system, comes first (up to 1.0.0 it was needed: the jar had none); all of it is in [installing](1)."
-msgstr ""
+msgstr "Linux では、jar のライブラリは、インストールされていればシステムの OpenSSL 3 を、なければ OpenSSL を内蔵したものを使います。macOS と Windows では自身のものを使います。どれかは `Kmip.openSslVersion()` で分かります。`-Dkmipkit.library.path` で指定した、またはシステムにインストールした独自のライブラリが優先されます（1.0.0 までは jar にライブラリがなく、これが必要でした）。すべては[インストール](1)にあります。"
 
 #: docs/java.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, a JDK (22 or later) and Maven (3.9 or later) installed,"
-msgstr ""
+msgstr "別のプラットフォーム、またはリリースされていないコミットのために **ソースから** ビルドするには、Rust、JDK（22 以降）、Maven（3.9 以降）をインストールしたうえで、"
 
 #: docs/java.md
 msgid "[Installing and running](1) has the rest: Maven and Gradle, [the files of a release](2) and how to check them, the release build and the debug one, where the native library is looked for, the native-access flag, the module path, the systems tested."
-msgstr ""
+msgstr "残りは[インストールと実行](1)にあります: Maven と Gradle、[リリースのファイル](2)とその確認方法、リリースビルドとデバッグビルド、ネイティブライブラリを探す場所、ネイティブアクセスのフラグ、モジュールパス、テストしたシステム。"
 
 #: docs/java.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/Quickstart.java`](1); it uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "完全なプログラムです。接続し、サーバーに鍵を作らせ、読み取り、破棄します。[`examples/Quickstart.java`](1) で、ほかのサンプルのものを使っていないので、新しいプロジェクトのメインクラスとしてコピーできます。"
 
 #: docs/java.md
 msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, `-Dkmipkit.library.path` the native library, and `--enable-native-access` lets the jar call it. The identifier is whatever the server chose; `fake-1` is what the test server answers."
-msgstr ""
+msgstr "`java` は、ソースファイルをメモリの中でコンパイルし、実行します。`-cp` は jar、`-Dkmipkit.library.path` はネイティブライブラリで、`--enable-native-access` は jar がそれを呼び出すことを許可します。識別子はサーバーが選んだもので、`fake-1` はテストサーバーが返すものです。"
 
 #: docs/java.md
 msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
-msgstr ""
+msgstr "**KMIP にすべて従うわけではないサーバー** には、そのプロファイルが必要です。その製品とバージョンのためにライブラリが持つ設定で、プログラム自体は標準のままになります。一部の属性と名前を独自の方法で書く Cosmian KMS 5.30.0 では、クイックスタートは環境変数から取得します。"
 
 #: docs/java.md
 msgid "In a program of your own it is one line, `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`; without it the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.detectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
-msgstr ""
+msgstr "自分のプログラムでは 1 行、`options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))` です。なければ、クライアントは標準の KMIP を使います。ライブラリにプロファイルがある製品とバージョン、それぞれが何を設定するかは、[サーバーのプロファイル](1)にあります。プロファイルで直るものをサーバーが拒否すると、エラーのヒントがプロファイルを示します。`client.detectProfile()` は、サーバーにどの製品かを尋ね、そのプロファイルの名前を、提案としてだけ示します。ライブラリにないプロファイルは、ファイルから読み込みます（[検出と読み込み](2)）。"
 
 #: docs/java.md
 msgid "That one is a missing `KMIP_CA`. An `UnsatisfiedLinkError` is the native library not found, and lines that start with `WARNING: A restricted method` are a missing `--enable-native-access`. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "これは、`KMIP_CA` がない場合です。`UnsatisfiedLinkError` は、ネイティブライブラリが見つからないこと、`WARNING: A restricted method` で始まる行は、`--enable-native-access` がないことを意味します。これらと、最初に出会うことの多いほかのエラーは、[トラブルシューティング](1)にあります。"
 
 #: docs/java.md
 msgid "**In a project of your own**, add the dependency of [Installation](1) and start the JVM with `--enable-native-access`. The jar of Maven Central needs nothing else. A jar built from the clone has no native library inside: it is the one `mvn install` put in the local Maven repository, and the JVM is also given `-Dkmipkit.library.path`, as above. Gradle, the module path and where to put the native library in a deployment are in [Installing and running](2)."
-msgstr ""
+msgstr "**自分のプロジェクトでは**、[インストール](1)の依存関係を追加し、`--enable-native-access` を付けて JVM を起動します。Maven Central の jar には、ほかに何も必要ありません。クローンからビルドした jar の中には、ネイティブライブラリがありません。`mvn install` がローカルの Maven リポジトリに置いたもので、JVM には、上のように `-Dkmipkit.library.path` も指定します。Gradle、モジュールパス、デプロイでネイティブライブラリをどこに置くかは、[インストールと実行](2)にあります。"
 
 #: docs/java.md
 msgid "The shortcuts are the Rust client's calls, with the same names in Java's case (`create_aes_key` is `createAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr ""
+msgstr "ショートカットは Rust クライアントの呼び出しで、名前も Java の表記にした同じもの（`create_aes_key` は `createAesKey`）です。プログラムが最もよく書く 24 のリクエストにあります（[ショートカット](1)）。それぞれの下にリクエスト形式があり、60 余りのすべての操作にあります: KMIP のフィールドごとにセッターを持つ、操作ごとのリクエストクラスで、その操作のメソッドに渡します。上のショートカットが組み立てるのは、ちょうど次のリクエストです。"
 
 #: docs/java.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It is `AutoCloseable`."
-msgstr ""
+msgstr "**`Client`** は、1 つのサーバーへの 1 つの接続です。`Client.connect(options)` で作り、接続についてのすべてを、`ClientOptions` で 1 回だけ指定します（[すべての設定](1)）。`AutoCloseable` です。"
 
 #: docs/java.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.request()` gives it). Nothing happens until it is sent. Before that it can be checked (`.validate()`, `client.validateRequest(request)`) and printed (`.preview()`, `client.previewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**リクエスト** は普通のオブジェクトです: `CreateRequest`、`GetRequest` など。ショートカットはそれに値を入れます（`.request()` で得られます）。送信するまで、何も起こりません。その前に、サーバーなしで検査し（`.validate()`、`client.validateRequest(request)`）、表示できます（`.preview()`、`client.previewRequest(request)`）（[診断](1)）。"
 
 #: docs/java.md
 msgid "**A response** is a record with the fields the specification gives that operation: `response.uniqueIdentifier()`, `response.object()`, `response.data()`. It is a copy in Java: it stays valid after the client is closed."
-msgstr ""
+msgstr "**レスポンス** は、仕様がその操作に与えるフィールドを持つレコードです: `response.uniqueIdentifier()`、`response.object()`、`response.data()`。Java でのコピーなので、クライアントを閉じた後も有効です。"
 
 #: docs/java.md
 msgid "**An error** is a `KmipException`, unchecked: a `KmipServerException` if the server answered and refused, a `KmipLibraryException` if there was no answer to act on. `error.kind()` says which kind it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**エラー** は、非検査例外の `KmipException` です。サーバーが応答して拒否した場合は `KmipServerException`、もとになるレスポンスがなかった場合は `KmipLibraryException` です。`error.kind()` は種類を、`error.hint()` は何で直る可能性があるかを示します（[エラー](1)）。"
 
 #: docs/java.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `int` constants in `io.github.kmipkit.spec`: `ObjectType.SYMMETRIC_KEY`, `Tag.CRYPTOGRAPHIC_LENGTH`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**プロトコルの番号**（タグ、列挙型の値、マスクのビット）は、`io.github.kmipkit.spec` の `int` 定数です: `ObjectType.SYMMETRIC_KEY`、`Tag.CRYPTOGRAPHIC_LENGTH`。リクエストのフィールドではない KMIP の構造体は `Item`、オブジェクトの属性は `Attributes` のリストです（[リクエスト、レスポンス、属性、アイテム](1)）。"
 
 #: docs/java.md
 msgid "The names are the specification's in Java's case: *Re-key* is `client.reKey(key)` and `client.reKey(new ReKeyRequest())`, *Unique Identifier* is `uniqueIdentifier`. Two names end with `_` because they are keywords of Java: `client.import_(...)` and `Pkcs11Request.interface_(...)`."
-msgstr ""
+msgstr "名前は、仕様の名前を Java の表記にしたものです。*Re-key* は `client.reKey(key)` と `client.reKey(new ReKeyRequest())`、*Unique Identifier* は `uniqueIdentifier` です。Java のキーワードなので `_` で終わる名前が 2 つあります: `client.import_(...)` と `Pkcs11Request.interface_(...)`。"
 
 #: docs/java.md
 msgid "In the pages of this guide, a fragment that is not a whole method takes these as given: `client` (a connected `Client`), `options` (a `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` and `wrappingKey` (identifiers, as `String`), `data` and `signature` (`byte[]`) and `handler` (a `Handler`). The imports are those of `io.github.kmipkit`, `io.github.kmipkit.spec` and the JDK. Every fragment is compiled by the tests of the binding ([how](1))."
-msgstr ""
+msgstr "このガイドのページで、メソッド全体ではない断片は、次のものがあることを前提としています: `client`（接続済みの `Client`）、`options`（`ClientOptions`）、`key`、`privateKey`、`publicKey`、`certificate`、`wrappingKey`（`String` の識別子）、`data` と `signature`（`byte[]`）、`handler`（`Handler`）。インポートは `io.github.kmipkit`、`io.github.kmipkit.spec`、JDK のものです。すべての断片は、バインディングのテストがコンパイルします（[方法](1)）。"
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
@@ -135,527 +135,527 @@ msgstr "それぞれ、どの KMIP サーバーに対しても実行できる [`
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
-msgstr ""
+msgstr "ビルドし、Maven または Gradle のプロジェクトに追加し、JVM を起動する"
 
 #: docs/java.md
 msgid "[Shortcuts: the Rust calls in Java](1)"
-msgstr ""
+msgstr "[ショートカット: Java での Rust の呼び出し](1)"
 
 #: docs/java.md
 msgid "Use the server from several threads, or from virtual threads"
-msgstr ""
+msgstr "複数のスレッド、または仮想スレッドからサーバーを使う"
 
 #: docs/java.md
 msgid "Send requests without a thread waiting for each: `CompletableFuture`"
-msgstr ""
+msgstr "それぞれを待つスレッドなしでリクエストを送信する: `CompletableFuture`"
 
 #: docs/java.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.run`, and the command with `java -jar`"
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを測定し、プロファイルを書く: `Probe.run` と、`java -jar` でのコマンド"
 
 #: docs/java.md
 msgid "Mark a column of a database with JPA, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "JPA で、データベースの列を、書き込むときにシールし、読み取るときに開くように指定する。正確な値で行を見つける（1.3.0 以降）"
 
 #: docs/java.md
 msgid "Give `SSLContext` or `Signature` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS に留まる秘密鍵を、`SSLContext` や `Signature` に渡す（1.3.0 以降）"
 
 #: docs/java.md
 msgid "[Crypto-agility in Java](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Java でのクリプトアジリティ](1)、[ポリシーの形式](2)"
 
 #: docs/java.md
 msgid "Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own)"
-msgstr ""
+msgstr "Spring Boot で使う: `application.yml` の `kmipkit.*`、注入するプール、エンベロープ、ポリシー、ヘルスインジケーター（独立したパッケージ）"
 
 #: docs/java.md
 msgid "Every setting, how Java spells it, its default"
-msgstr ""
+msgstr "すべての設定、Java での書き方、デフォルト"
 
 #: docs/java.md
 msgid "[java/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[java/settings.md](1)。それぞれをいつ変えるか: [configuration.md](2)"
 
 #: docs/java.md
 msgid "[java/operations.md](1)"
-msgstr ""
+msgstr "[java/operations.md](1)"
 
 #: docs/java.md
 msgid "[java/shortcuts.md](1); what each fills: [shortcuts.md](2)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)。それぞれが何を補うか: [shortcuts.md](2)"
 
 #: docs/java.md
 msgid "[java/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[java/errors.md](1)、[diagnostics.md](2)"
 
 #: docs/java.md
 msgid "Closing, threads, callbacks, native memory, what a crash looks like"
-msgstr ""
+msgstr "閉じ方、スレッド、コールバック、ネイティブメモリ、クラッシュの見え方"
 
 #: docs/java.md
 msgid "[java/safety.md](1)"
-msgstr ""
+msgstr "[java/safety.md](1)"
 
 #: docs/java.md
 msgid "[java/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[java/safety.md](1)、[secrets.md](2)"
 
 #: docs/java.md
 msgid "What is stable, what may change, supported Java"
-msgstr ""
+msgstr "安定しているもの、変わる可能性のあるもの、対応する Java"
 
 #: docs/java.md
 msgid "[java/stability.md](1)"
-msgstr ""
+msgstr "[java/stability.md](1)"
 
 #: docs/java.md
 msgid "[java/internals.md](1)"
-msgstr ""
+msgstr "[java/internals.md](1)"
 
 #: docs/java.md
 msgid "The Javadoc, below"
-msgstr ""
+msgstr "Javadoc（下記）"
 
 #: docs/java.md
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr ""
+msgstr "検索するためのリファレンスは Javadoc です。すべての操作が `Client`（インターフェイス `Operations`）のメソッド、すべてのショートカットも同じ（インターフェイス `Shortcuts` と、それが返すクラス）、すべてのリクエストとレスポンスが `io.github.kmipkit` のクラス、仕様のすべてのタグ、列挙型、マスクが `io.github.kmipkit.spec` の定数です。jar とともに、Maven Central（と GitHub のリリース `java-v1.5.1`）の `kmipkit-1.5.1-javadoc.jar` として公開され、ソースの jar と同じように、IDE が自動的に関連付けます。プロジェクトは Javadoc のウェブサイトを公開していません。ブラウザーで読むには、クローンからビルドし、`bindings/java/target/reports/apidocs/index.html` を開いてください。"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "将来、別のライブラリに移れるようにしておきたいプログラムは、行う少数のこと（`encrypt`、`decrypt`、`newKey` など）を持つ独自のインターフェイスの後ろに、このライブラリを置きます。方法は[採用](1)にあります。ライブラリに、それを妨げるものはありません。識別子はテキストで、鍵とデータは `byte[]` として得られます。サーバーの側に残るもの（鍵、その名前と属性）は、このライブラリのものではなく KMIP のもので、ほかのどの KMIP クライアントでも読み取れます。"
 
 #: docs/java/install.md
 msgid "Part of the [Java guide](1). What the binding needs, how to get it into a project, and how the JVM must be started."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。バインディングに必要なもの、プロジェクトへの追加方法、JVM の起動方法を説明します。"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar carries the C library it runs on, for every platform of a release: add the dependency, start Java with one flag, and the program runs."
-msgstr ""
+msgstr "1.1.0 以降、jar には、リリースのすべてのプラットフォーム用に、動作に使う C ライブラリが入っています。依存関係を追加し、1 つのフラグを付けて Java を起動すれば、プログラムが動作します。"
 
 #: docs/java/install.md
 msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and which OpenSSL the program runs with. What is inside the jar, and how to use a library of your own instead, is [below](1)."
-msgstr ""
+msgstr "プログラムがどのライブラリと OpenSSL を使っているかは、`Kmip.libraryVersion()` と `Kmip.openSslVersion()` で分かります。jar の中に何があるかと、代わりに独自のライブラリを使う方法は、[下記](1)にあります。"
 
 #: docs/java/install.md
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr ""
+msgstr "バインディングは 2 つの部分からなります: Java のクラス（モジュール `java.base` のほかに依存関係はありません。[`Telemetry`](1) だけに 1 つ必要で、プログラムが追加します）と、Rust で書かれ、C ABI の後ろにあるライブラリ自体です（Linux では `libkmipkit_c.so`、macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。後者は、システムとプロセッサーごとに 1 つのビルドがあります。jar には、生成したときのバイナリインターフェイスのライブラリが必要です（その ABI、`Kmip.abiVersion()`。[ライブラリと jar](2)）。1.0.0 までは jar にライブラリがなく、C のリリースのアーカイブまたはビルドから取り、場所を JVM に指定していました（[独自のライブラリ](3)）。jar のタグは `java-vX.Y.Z`、C ライブラリのタグは `c-vX.Y.Z` で、それぞれに独自のバージョンがあります。最新の jar は 1.5.1、最新の C ライブラリは 1.5.1、ABI 2 です。"
 
 #: docs/java/install.md
 msgid "A Java runtime"
-msgstr ""
+msgstr "Java ランタイム"
 
 #: docs/java/install.md
 msgid "The Foreign Function & Memory API (`java.lang.foreign`) is final from Java 22. Java 21 and earlier cannot load the classes: they are compiled for 22."
-msgstr ""
+msgstr "Foreign Function & Memory API（`java.lang.foreign`）は Java 22 で正式になりました。クラスは 22 用にコンパイルされているので、Java 21 以前では読み込めません。"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the jar's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's."
-msgstr ""
+msgstr "1.1.0 以降、インストールするものはありません。Linux では、jar のライブラリは、あればシステムの OpenSSL 3（`libssl.so.3`）を使い、なければ自身のものを持っています。macOS と Windows では、自身のものを持っています（[どれを、なぜ](1)）。ソースからビルドした、または C のリリースの Linux のアーカイブの、独自のライブラリには、システムのものが必要です。"
 
 #: docs/java/install.md
 msgid "To build the jar and the library from source, also:"
-msgstr ""
+msgstr "jar とライブラリをソースからビルドするには、さらに:"
 
 #: docs/java/install.md
 msgid "Maven"
-msgstr ""
+msgstr "Maven"
 
 #: docs/java/install.md
 msgid "3.9 or later"
-msgstr ""
+msgstr "3.9 以降"
 
 #: docs/java/install.md
 msgid "Building the jar. The build refuses older ones."
-msgstr ""
+msgstr "jar のビルド。より古いものは、ビルドが拒否します。"
 
 #: docs/java/install.md
 msgid "The Rust build of OpenSSL's bindings needs one. The binding itself has no C code."
-msgstr ""
+msgstr "OpenSSL のバインディングの Rust のビルドに必要です。バインディング自体に C コードはありません。"
 
 #: docs/java/install.md
 msgid "On Windows no option of the JVM is needed: the library works around [a defect of the JDKs before 28](1) that can end a program in a native library."
-msgstr ""
+msgstr "Windows で、JVM のオプションは必要ありません。ライブラリは、ネイティブライブラリの中でプログラムを終わらせることのある、[28 より前の JDK の欠陥](1)を回避しています。"
 
 #: docs/java/install.md
 msgid "TLS is done by the native library, not by the JDK: `javax.net.ssl`, `KeyStore` and the JDK's trust store play no part ([Connecting](1))."
-msgstr ""
+msgstr "TLS は、JDK ではなくネイティブライブラリが行います。`javax.net.ssl`、`KeyStore`、JDK のトラストストアは関係しません（[接続](1)）。"
 
 #: docs/java/install.md
 msgid "In a Maven or Gradle project"
-msgstr ""
+msgstr "Maven または Gradle のプロジェクトで使う"
 
 #: docs/java/install.md
 msgid "The coordinates are **`io.github.kmipkit:kmipkit:<version>`**, published to Maven Central by the release workflow with the release `java-vX.Y.Z` ([releases](1)): the jar, its sources and its Javadoc, each with a GPG signature (`.asc`) made with the project's release key ([a signature from Maven Central](2)). The jar of Maven Central is the jar of the GitHub release, with the C library inside from 1.1.0 on ([the library inside the jar](3)). The group id is expected to move to a domain of the project's own in a future MAJOR version ([stability](4))."
-msgstr ""
+msgstr "座標は **`io.github.kmipkit:kmipkit:<version>`** で、リリースのワークフローが、リリース `java-vX.Y.Z` とともに Maven Central に公開します（[リリース](1)）: jar、そのソース、Javadoc で、それぞれにプロジェクトのリリース鍵で作った GPG 署名（`.asc`）が付きます（[Maven Central の署名](2)）。Maven Central の jar は GitHub のリリースの jar と同じで、1.1.0 以降、C ライブラリが中にあります（[jar の中のライブラリ](3)）。グループ ID は、将来の MAJOR バージョンで、プロジェクト独自のドメインのものに移る見込みです（[安定性](4)）。"
 
 #: docs/java/install.md
 msgid "Maven:"
-msgstr ""
+msgstr "Maven:"
 
 #: docs/java/install.md
 msgid "with `<maven.compiler.release>22</maven.compiler.release>` or later, and for the tests, the flag of [native access](1) in the `argLine` of the Surefire plugin (with 1.0.0, or a library of your own, also `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`):"
-msgstr ""
+msgstr "`<maven.compiler.release>22</maven.compiler.release>` 以降を指定し、テスト用には、Surefire プラグインの `argLine` に[ネイティブアクセス](1)のフラグを指定します（1.0.0 または独自のライブラリでは `-Dkmipkit.library.path=/path/to/libkmipkit_c.so` も）。"
 
 #: docs/java/install.md
 msgid "Gradle (Kotlin DSL):"
-msgstr ""
+msgstr "Gradle（Kotlin DSL）:"
 
 #: docs/java/install.md
 msgid "The Maven dependency and the Gradle file were tried by hand against the test server of the repository (Maven 3.9, Gradle 9, Java 25), before the first release, with the jar taken from the local Maven repository (`mavenLocal()` in Gradle) where `mvn install` had put it; the Surefire lines are those of the binding's own `pom.xml`. In the continuous integration, the two other packages of the project (`kmipkit-agility` and the Spring Boot starter) take the jar as a Maven dependency; no job builds a Gradle project that depends on it."
-msgstr ""
+msgstr "Maven の依存関係と Gradle のファイルは、最初のリリースの前に、`mvn install` がローカルの Maven リポジトリに置いた jar を使って（Gradle では `mavenLocal()`）、リポジトリのテストサーバーに対して手作業で試しました（Maven 3.9、Gradle 9、Java 25）。Surefire の行は、バインディング自身の `pom.xml` のものです。継続的インテグレーションでは、プロジェクトのほかの 2 つのパッケージ（`kmipkit-agility` と Spring Boot スターター）が、jar を Maven の依存関係として使います。それに依存する Gradle のプロジェクトをビルドするジョブはありません。"
 
 #: docs/java/install.md
 msgid "To use a version of the binding that is not released (a commit of `main`), build it from source: `mvn install` puts it in the local Maven repository under the version of its `pom.xml`, and Gradle reads that repository with `repositories { mavenLocal() }`; that jar has no C library inside ([building from source](1)). Services and plugins that build a dependency from its Git address (JitPack, Gradle's source dependencies) were not tried; one that did would build only the jar, not the native library."
-msgstr ""
+msgstr "リリースされていないバージョンのバインディング（`main` のコミット）を使うには、ソースからビルドします。`mvn install` が、`pom.xml` のバージョンでローカルの Maven リポジトリに置き、Gradle は `repositories { mavenLocal() }` でそのリポジトリを読み取ります。その jar の中に C ライブラリはありません（[ソースからのビルド](1)）。Git のアドレスから依存関係をビルドするサービスとプラグイン（JitPack、Gradle のソース依存関係）は試していません。それができたとしても、ビルドされるのは jar だけで、ネイティブライブラリはビルドされません。"
 
 #: docs/java/install.md
 msgid "For a team, the same three jars can be put in the organisation's own repository manager (as a proxy of Maven Central, or with its usual `deploy` step); from 1.1.0 on the C library goes with them, inside the jar."
-msgstr ""
+msgstr "チームでは、同じ 3 つの jar を組織自身のリポジトリマネージャーに置けます（Maven Central のプロキシとして、または普段の `deploy` の手順で）。1.1.0 以降、C ライブラリも jar の中に入ってついてきます。"
 
 #: docs/java/install.md
 msgid "[The release of KMIPKit](1) has the jar and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `java-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr ""
+msgstr "[KMIPKit のリリース](1)に、それぞれ独自のバージョンを持つ jar とネイティブライブラリがあります（[リリースの内容](2)）。1.3.0 までは、それぞれに独自のリリース `java-vX.Y.Z` と `c-vA.B.C` がありました。先に、ダウンロードしたものをチェックサムと証明と照合してください（[ダウンロードの確認](3)）。"
 
 #: docs/java/install.md
 msgid "**The native library.** From 1.1.0 on the jar has it, and this is needed only for [a library of your own](1) (and for 1.0.0): the archive of `kmipkit_c` A.B.C for the platform the program runs on, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar was generated for, the release it was generated against or a newer one ([the library and the jar](2)). The platforms are `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64` ([which systems each runs on](3)). Unpack it anywhere: the library is one file of it, and the JVM is given that **file**:"
-msgstr ""
+msgstr "**ネイティブライブラリ。** 1.1.0 以降は jar にあり、これが必要なのは[独自のライブラリ](1)（と 1.0.0）の場合だけです。プログラムを実行するプラットフォーム用の `kmipkit_c` A.B.C のアーカイブ、`kmipkit_c-A.B.C-<platform>.tar.gz`（Windows では `.zip`）で、jar を生成したときの ABI の、生成したときのリリースか、より新しいものです（[ライブラリと jar](2)）。プラットフォームは `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`、`windows-x86_64` です（[それぞれが動作するシステム](3)）。どこにでも展開してください。ライブラリはその中の 1 つのファイルで、JVM にはその **ファイル** を指定します。"
 
 #: docs/java/install.md
 msgid "`-Dkmipkit.library.path` names the file, not its directory ([finding the native library](1)). The headers, the static library and `kmipkit.pc` of the archive are for C programs: Java needs none of them. [What to ship](2) is the same as for a build."
-msgstr ""
+msgstr "`-Dkmipkit.library.path` は、ディレクトリではなくファイルを指定します（[ネイティブライブラリを見つける](1)）。アーカイブのヘッダー、静的ライブラリ、`kmipkit.pc` は C のプログラムのためのもので、Java には必要ありません。[配布するもの](2)は、ビルドの場合と同じです。"
 
 #: docs/java/install.md
 msgid "**The jar, without Maven Central.** The release has `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven Central serves, without their signatures. A program run by hand needs only the jar, on the class path; the jar has no dependency. To use them from Maven or Gradle without Maven Central, put them in the local Maven repository:"
-msgstr ""
+msgstr "**Maven Central を使わない jar。** リリースには `kmipkit-X.Y.Z.jar`、`kmipkit-X.Y.Z-sources.jar`、`kmipkit-X.Y.Z-javadoc.jar`、`kmipkit-X.Y.Z.pom` があります。Maven Central が提供するファイルから署名を除いたものです。手で実行するプログラムに必要なのは、クラスパス上の jar だけで、jar に依存関係はありません。Maven Central を使わずに Maven または Gradle から使うには、ローカルの Maven リポジトリに置いてください。"
 
 #: docs/java/install.md
 msgid "The project then depends on `io.github.kmipkit:kmipkit` as in [the section above](1), reading `mavenLocal()`."
-msgstr ""
+msgstr "その後、プロジェクトは、[上の節](1)と同じように `io.github.kmipkit:kmipkit` に依存し、`mavenLocal()` を読み取ります。"
 
 #: docs/java/install.md
 msgid "For a platform no C release has an archive for, a library that links to the system's OpenSSL everywhere, or a commit that is not released. The jar `mvn install` makes has no C library inside (the release puts it in with `-Dkmipkit.native=<directory>`): the program is given the one cargo builds."
-msgstr ""
+msgstr "C のリリースにアーカイブがないプラットフォーム、どこでもシステムの OpenSSL にリンクするライブラリ、またはリリースされていないコミットのためのものです。`mvn install` が作る jar の中に C ライブラリはなく（リリースは `-Dkmipkit.native=<directory>` で入れます）、プログラムには cargo がビルドしたものを指定します。"
 
 #: docs/java/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same."
-msgstr ""
+msgstr "デプロイするのは `--release` のビルドです。`cargo build -p kmipkit-ffi` が `target/debug/` に残すデバッグビルドは Linux で 100 MB を超え、その約 10 分の 1 のサイズです。動作はどちらも同じです。"
 
 #: docs/java/install.md
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr ""
+msgstr "`mvn install` は、クラスをコンパイルし、`bindings/java/target/` に 3 つの jar を作り、ローカルの Maven リポジトリ（`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`）にコピーします。"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
-msgstr ""
+msgstr "IDE のための、ソース。"
 
 #: docs/java/install.md
 msgid "Its Javadoc, for the IDE."
-msgstr ""
+msgstr "IDE のための、Javadoc。"
 
 #: docs/java/install.md
 msgid "`-DskipTests` skips the tests of the binding, which need the debug build of the native library and of the test server (`cargo build -p kmipkit-ffi -p kmipkit-test-server`); without the flag, `mvn install` runs them ([how it is tested](1)). A jar built at a commit after a release still says the version of its `pom.xml`, which is the last release's until the next one is prepared: in the local Maven repository it takes the place of the released jar of that version."
-msgstr ""
+msgstr "`-DskipTests` は、バインディングのテストを省きます。テストには、ネイティブライブラリとテストサーバーのデバッグビルドが必要です（`cargo build -p kmipkit-ffi -p kmipkit-test-server`）。フラグがなければ、`mvn install` がテストを実行します（[テスト方法](1)）。リリースの後のコミットでビルドした jar のバージョンも `pom.xml` のもので、次のリリースが準備されるまでは最後のリリースのものです。ローカルの Maven リポジトリでは、そのバージョンのリリースされた jar と置き換わります。"
 
 #: docs/java/install.md
 msgid "**Kotlin and Scala** call the same classes: there is nothing Java-only in the interface (no annotation processor, no reflection asked of the caller). The classes carry no nullability annotations, so Kotlin sees platform types; the Javadoc of each method says when it returns null. Neither language is tested by this project."
-msgstr ""
+msgstr "**Kotlin と Scala** は、同じクラスを呼び出します。インターフェイスに Java だけのものはありません（アノテーションプロセッサーも、呼び出し元に求めるリフレクションもありません）。クラスに null 許容性のアノテーションはないので、Kotlin からはプラットフォーム型に見えます。いつ null を返すかは、それぞれのメソッドの Javadoc にあります。どちらの言語も、このプロジェクトではテストしていません。"
 
 #: docs/java/install.md
 msgid "Native access"
-msgstr ""
+msgstr "ネイティブアクセス"
 
 #: docs/java/install.md
 msgid "The binding calls native code, which Java treats as a *restricted* operation: the JVM wants to be told that the program allows it."
-msgstr ""
+msgstr "バインディングはネイティブコードを呼び出します。Java はこれを *制限された* 操作として扱い、JVM は、プログラムがそれを許可していることの指定を求めます。"
 
 #: docs/java/install.md
 msgid "The jar is on"
-msgstr ""
+msgstr "jar の場所"
 
 #: docs/java/install.md
 msgid "The class path (`-cp`, the usual case)"
-msgstr ""
+msgstr "クラスパス（`-cp`、普通の場合）"
 
 #: docs/java/install.md
 msgid "The module path (`--module-path`)"
-msgstr ""
+msgstr "モジュールパス（`--module-path`）"
 
 #: docs/java/install.md
 msgid "`ALL-UNNAMED` allows native calls to everything on the class path, not only to this jar: the class path has no finer grain. The module path has, and names this library alone."
-msgstr ""
+msgstr "`ALL-UNNAMED` は、この jar だけでなく、クラスパス上のすべてにネイティブの呼び出しを許可します。クラスパスには、より細かい単位がありません。モジュールパスにはあり、このライブラリだけを指定します。"
 
 #: docs/java/install.md
 msgid "**Without the flag** Java 22 to 25 still run the program, and print this on standard error the first time the library is used:"
-msgstr ""
+msgstr "**フラグがなくても**、Java 22 から 25 はプログラムを実行し、最初にライブラリを使ったときに、標準エラーに次のものを表示します。"
 
 #: docs/java/install.md
 msgid "As the last line says, a later Java will refuse instead of warning. Java 24 and later can be told to refuse already, which is what that future looks like:"
-msgstr ""
+msgstr "最後の行が示すとおり、後の Java は、警告する代わりに拒否します。Java 24 以降では、今から拒否するように指定できます。将来は、このように見えます。"
 
 #: docs/java/install.md
 msgid "So: give the flag now, wherever the JVM is started."
-msgstr ""
+msgstr "したがって、JVM を起動するところではどこでも、今からフラグを指定してください。"
 
 #: docs/java/install.md
 msgid "Started by"
-msgstr ""
+msgstr "起動するもの"
 
 #: docs/java/install.md
 msgid "Where the flag goes"
-msgstr ""
+msgstr "フラグを指定するところ"
 
 #: docs/java/install.md
 msgid "`java` on a command line or in a script"
-msgstr ""
+msgstr "コマンドラインまたはスクリプトでの `java`"
 
 #: docs/java/install.md
 msgid "On the command line, before `-cp` or `-jar`."
-msgstr ""
+msgstr "コマンドラインの、`-cp` または `-jar` の前。"
 
 #: docs/java/install.md
 msgid "The same; or the line `Enable-Native-Access: ALL-UNNAMED` in the manifest of `app.jar` itself."
-msgstr ""
+msgstr "同じ。または、`app.jar` 自体のマニフェストの行 `Enable-Native-Access: ALL-UNNAMED`。"
 
 #: docs/java/install.md
 msgid "Something that hides the command line"
-msgstr ""
+msgstr "コマンドラインを隠すもの"
 
 #: docs/java/install.md
 msgid "The environment variable `JDK_JAVA_OPTIONS`, which the `java` launcher reads."
-msgstr ""
+msgstr "`java` ランチャーが読み取る環境変数 `JDK_JAVA_OPTIONS`。"
 
 #: docs/java/install.md
 msgid "Maven Surefire, Gradle"
-msgstr ""
+msgstr "Maven Surefire、Gradle"
 
 #: docs/java/install.md
 msgid "`argLine`, `jvmArgs`: [above](1)."
-msgstr ""
+msgstr "`argLine`、`jvmArgs`: [上記](1)。"
 
 #: docs/java/install.md
 msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr ""
+msgstr "`kmipkit-1.5.1.jar` のマニフェストにも `Enable-Native-Access: ALL-UNNAMED` がありますが、Java がこの属性を読み取るのは、`java -jar` に指定した jar からだけです。jar のコマンド（[プローブ](1)）には役立ちますが、クラスパス上のライブラリでは何も変わりません。"
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
-msgstr ""
+msgstr "ライブラリは、バインディングのクラスが最初に必要としたときに、JVM ごとに 1 回だけ読み込まれます。次の順に探します。"
 
 #: docs/java/install.md
 msgid "The file named by the system property `kmipkit.library.path`"
-msgstr ""
+msgstr "システムプロパティ `kmipkit.library.path` が指定するファイル"
 
 #: docs/java/install.md
 msgid "A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
-msgstr ""
+msgstr "ファイルを置いた場所が分かっているデプロイ: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
 
 #: docs/java/install.md
 msgid "The same, when the command line is not yours."
-msgstr ""
+msgstr "同じもの。コマンドラインを変えられない場合。"
 
 #: docs/java/install.md
 msgid "Where the system's loader looks for a library called `kmipkit_c`"
-msgstr ""
+msgstr "システムのローダーが `kmipkit_c` という名前のライブラリを探す場所"
 
 #: docs/java/install.md
 msgid "A library installed on the system: `LD_LIBRARY_PATH` and the system's directories on Linux, `DYLD_LIBRARY_PATH` on macOS, the directory of the program and `PATH` on Windows."
-msgstr ""
+msgstr "システムにインストールしたライブラリ: Linux では `LD_LIBRARY_PATH` とシステムのディレクトリ、macOS では `DYLD_LIBRARY_PATH`、Windows ではプログラムのディレクトリと `PATH`。"
 
 #: docs/java/install.md
 msgid "The directories of `java.library.path`"
-msgstr ""
+msgstr "`java.library.path` のディレクトリ"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the one inside the jar"
-msgstr ""
+msgstr "1.1.0 以降、jar の中のもの"
 
 #: docs/java/install.md
 msgid "Everything else: [the library inside the jar](1)."
-msgstr ""
+msgstr "ほかのすべて: [jar の中のライブラリ](1)。"
 
 #: docs/java/install.md
 msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library found in rows 3 and 4 wins over the jar's, so that one an administrator installed is the one used; if it is of another ABI than the jar's, the jar's is used instead."
-msgstr ""
+msgstr "最初の 2 つは、ディレクトリではなく **ファイル** を指定します。指定したファイルが見つからないか、使えなければ、すぐにエラーになり、次の行には進みません。3 行目と 4 行目で見つかったライブラリは jar のものより優先され、管理者がインストールしたものが使われます。その ABI が jar のものと異なる場合は、代わりに jar のものが使われます。"
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
-msgstr ""
+msgstr "ファイル自身の依存関係を見つけるのは、Java ではなくシステムです。ライブラリが内蔵していない限り、システムのローダーが見つけられる場所に OpenSSL 3 がなければなりません（macOS と Windows の jar のもの、Linux の 2 つ目のもの、C のリリースの macOS と Windows のアーカイブは内蔵しています）。Windows でソースからビルドしたライブラリでは、`PATH` に OpenSSL の DLL のディレクトリが必要です（プロジェクトのテストでは `C:\\Program Files\\OpenSSL\\bin`）。"
 
 #: docs/java/install.md
 msgid "Only 64-bit systems are supported: the binding refuses to load on a 32-bit JVM."
-msgstr ""
+msgstr "対応するのは 64 ビットのシステムだけです。バインディングは、32 ビットの JVM での読み込みを拒否します。"
 
 #: docs/java/install.md
 msgid "A library that cannot be used fails no class of the binding: every use of it throws the same `UnsatisfiedLinkError`, which names the file and why."
-msgstr ""
+msgstr "使えないライブラリによって、バインディングのクラスが失敗することはありません。使うたびに、ファイルと理由を示す同じ `UnsatisfiedLinkError` がスローされます。"
 
 #: docs/java/install.md
 msgid "When it is not found, see [troubleshooting](1)."
-msgstr ""
+msgstr "見つからない場合は、[トラブルシューティング](1)を参照してください。"
 
 #: docs/java/install.md
 msgid "The library inside the jar"
-msgstr ""
+msgstr "jar の中のライブラリ"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar has the C library of the same release of the repository for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64`, in `native/<platform>/`, with OpenSSL's licence (`native/LICENSE-OpenSSL.txt`). Two on Linux, one elsewhere:"
-msgstr ""
+msgstr "1.1.0 以降、jar の `native/<platform>/` に、リポジトリの同じリリースの C ライブラリが、`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`、`windows-x86_64` 用に、OpenSSL のライセンス（`native/LICENSE-OpenSSL.txt`）とともにあります。Linux では 2 つ、ほかでは 1 つです。"
 
 #: docs/java/install.md
 msgid "`system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`system`: システムの OpenSSL 3 にリンク"
 
 #: docs/java/install.md
 msgid "`bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`bundled`: OpenSSL を内蔵"
 
 #: docs/java/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` (or `-Dkmipkit.openssl=`) takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.openSslVersion()` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the jar ([releases](2))."
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` または `bundled`（または `-Dkmipkit.openssl=`）では、それだけを使います。macOS または Windows での `system` と、ほかの値はエラーです（[設定](1)）。どの OpenSSL を使っているかは `Kmip.openSslVersion()` で分かります。OpenSSL の修正が `bundled` のライブラリに届くのは、jar の新しいリリースによってだけです（[リリース](2)）。"
 
 #: docs/java/install.md
 msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name, readable only by its user where the system has POSIX permissions, under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
-msgstr ""
+msgstr "Java は、jar の中からライブラリを読み込めません。先に、`java.io.tmpdir` の下に、プロセスがランダムな名前で作る新しいディレクトリにコピーします。システムに POSIX の権限があれば、そのユーザーだけが読み取れます。`noexec` でマウントした `/tmp` のために、`-Dkmipkit.library.extractDir=<directory>` で別の場所を指定できます。Linux と macOS では、コピーは読み込むとすぐに、ディレクトリはプログラムが終わるときに削除されます。Windows では、読み込んだ DLL を削除できません。コピーは、後の起動が、どのプログラムももう使っていないもの（1 時間より古いディレクトリ `kmipkit-native-*`）を削除するまで残ります。"
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "kmipkit-agility の jar も、自身のライブラリについて同じことを行い、コアのものが選んだ OpenSSL を使います（[アジリティ](1)）。"
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "ソースからビルドしたライブラリ、より新しい OpenSSL を持つもの、jar にないプラットフォーム用のもの: `-Dkmipkit.library.path` または `KMIPKIT_LIBRARY` で指定するか、システムがライブラリを見つける場所にインストールしてください（上の 1 行目から 4 行目）。1.0.0 で必要だった、C のリリースのアーカイブから: [リリースのファイルから](1)。"
 
 #: docs/java/install.md
 msgid "The library and the jar"
-msgstr ""
+msgstr "ライブラリと jar"
 
 #: docs/java/install.md
 msgid "The jar is generated for one binary interface of the C library, its ABI (`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks it its ABI (`kmip_abi_version()`) and refuses one of another, unless the system property `kmipkit.library.checkAbi` is `false` ([troubleshooting](1)). `Kmip.abiVersion()` gives the ABI of the library loaded, `Kmip.libraryVersion()` its version, and `Kmip.libraryPath()` (from 1.3.0 on) its file ([diagnostics](2)), for information."
-msgstr ""
+msgstr "jar は、C ライブラリの 1 つのバイナリインターフェイス、つまり ABI（`Abi.ABI_VERSION`、今日は `2`）のために生成されます。ライブラリを読み込むとき、jar はその ABI を尋ね（`kmip_abi_version()`）、システムプロパティ `kmipkit.library.checkAbi` が `false` でない限り、別のものを拒否します（[トラブルシューティング](1)）。情報として、`Kmip.abiVersion()` は読み込んだライブラリの ABI を、`Kmip.libraryVersion()` はそのバージョンを、`Kmip.libraryPath()`（1.3.0 以降）はそのファイルを返します（[診断](2)）。"
 
 #: docs/java/install.md
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr ""
+msgstr "jar とライブラリは、ABI が同じで、ライブラリが、jar を生成したときのリリースか、より新しいものである場合に、一緒に動作します（[リリース](1)）。`java-v1.5.1` の jar と `c-v1.5.1` のライブラリはそのような組で、同じコミットからビルドした jar とライブラリも同じです。"
 
 #: docs/java/install.md
 msgid "The module path"
-msgstr ""
+msgstr "モジュールパス"
 
 #: docs/java/install.md
 msgid "The jar has no `module-info`: it is an automatic module named `io.github.kmipkit` (the `Automatic-Module-Name` of its manifest). A modular program writes `requires io.github.kmipkit;` and is started like this:"
-msgstr ""
+msgstr "jar に `module-info` はありません。`io.github.kmipkit` という名前（マニフェストの `Automatic-Module-Name`）の自動モジュールです。モジュール化したプログラムは `requires io.github.kmipkit;` と書き、次のように起動します。"
 
 #: docs/java/install.md
 msgid "Loading the automatic module this way, with the flag naming it, was run by hand on Java 22 and 25. The tests of the project use the class path. A runtime image made with `jlink` was not tried: `jlink` does not take automatic modules."
-msgstr ""
+msgstr "フラグで指定して自動モジュールをこの方法で読み込むことは、Java 22 と 25 で手作業で実行しました。プロジェクトのテストは、クラスパスを使います。`jlink` で作るランタイムイメージは試していません。`jlink` は自動モジュールを受け付けません。"
 
 #: docs/java/install.md
 msgid "With the program's other jars. From 1.1.0 on it carries the native library: nothing else to ship."
-msgstr ""
+msgstr "プログラムのほかの jar とともに。1.1.0 以降、ネイティブライブラリが入っているので、ほかに配布するものはありません。"
 
 #: docs/java/install.md
 msgid "The flag"
-msgstr ""
+msgstr "フラグ"
 
 #: docs/java/install.md
 msgid "A library of your own, if any"
-msgstr ""
+msgstr "独自のライブラリ（ある場合）"
 
 #: docs/java/install.md
 msgid "One build per system and processor the program runs on, of the jar's ABI ([the library and the jar](1)), named with `-Dkmipkit.library.path` unless it is on the system's path; and OpenSSL 3 on the machine, unless the library carries it."
-msgstr ""
+msgstr "プログラムを実行するシステムとプロセッサーごとに 1 つの、jar の ABI のビルド（[ライブラリと jar](1)）。システムのパスになければ `-Dkmipkit.library.path` で指定します。ライブラリが内蔵していなければ、マシンに OpenSSL 3 も必要です。"
 
 #: docs/java/install.md
 msgid "On Linux the native library also links to the C library it was built against (glibc): build it on a system no newer than the oldest it runs on. A build for musl (Alpine) is not tested."
-msgstr ""
+msgstr "Linux では、ネイティブライブラリは、ビルドに使った C の標準ライブラリ（glibc）にもリンクします。実行する最も古いシステムより新しくないシステムでビルドしてください。musl（Alpine）用のビルドはテストしていません。"
 
 #: docs/java/install.md
 msgid "On every change, and every week, `.github/workflows/java.yml` builds the native library and runs the whole test suite of the binding (`mvn install`) on six combinations:"
-msgstr ""
+msgstr "変更のたびに、また毎週、`.github/workflows/java.yml` が、6 つの組み合わせで、ネイティブライブラリをビルドし、バインディングのすべてのテストを実行します（`mvn install`）。"
 
 #: docs/java/install.md
 msgid "Java 22"
-msgstr ""
+msgstr "Java 22"
 
 #: docs/java/install.md
 msgid "Java 25"
-msgstr ""
+msgstr "Java 25"
 
 #: docs/java/install.md
 msgid "The JDK is Eclipse Temurin. 22 is the oldest Java the binding runs on; 25 is the long-term-support release current when this was written. Other JDK builds and the versions between are not tested. What no job covers (Linux on arm64, musl, 32-bit systems) is in [platforms.md](1)."
-msgstr ""
+msgstr "JDK は Eclipse Temurin です。22 はバインディングが動作する最も古い Java で、25 は、これを書いた時点で最新の長期サポートリリースです。ほかの JDK のビルドと、間のバージョンはテストしていません。どのジョブも対象にしていないもの（arm64 の Linux、musl、32 ビットのシステム）は、[platforms.md](1) にあります。"
 
 #: bindings/java/examples/README.md
 msgid "Examples in Java"
-msgstr ""
+msgstr "Java のサンプル"
 
 #: bindings/java/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) and of the C library ([`crates/kmipkit-ffi/examples`](2)) written in Java: the same steps, the same output. The guide of the Java binding is [`docs/java.md`](3)."
-msgstr ""
+msgstr "作業ごとの完全なプログラムで、どの KMIP サーバーに対しても実行できます。それぞれが 1 つのファイルで、上から下へ読み、コピーして使うためのものです。プロトコルの知識は必要ありません。Rust ライブラリのサンプル（[`crates/kmipkit/examples`](1)）と C ライブラリのサンプル（[`crates/kmipkit-ffi/examples`](2)）を Java で書いたもので、手順と出力は同じです。Java バインディングのガイドは [`docs/java.md`](3) です。"
 
 #: bindings/java/examples/README.md
 msgid "They start their requests with the [shortcuts](1), the Rust client's calls with the same names in Java's case: `client.createAesKey(256).name(name).send()`. `Diagnostics.java` writes its requests in the request form instead (`client.create(new CreateRequest()...)`), the one every operation and every field has, and says when to use it."
-msgstr ""
+msgstr "リクエストは[ショートカット](1)で始めます。Rust クライアントの呼び出しで、名前も Java の表記にした同じものです: `client.createAesKey(256).name(name).send()`。`Diagnostics.java` は、代わりに、すべての操作とフィールドにあるリクエスト形式（`client.create(new CreateRequest()...)`）で書き、いつ使うかを示しています。"
 
 #: bindings/java/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "最初のリクエスト: 接続し、サーバーに鍵を作らせ、読み取り、破棄します。ほかのサンプルのものを使っていないので、新しいプロジェクトの メインクラスとしてコピーできます。"
 
 #: bindings/java/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1))."
-msgstr ""
+msgstr "KMS から取得するプログラムの設定。プログラムの起動時にパスワードを名前で読み取り、取得できなければ起動しません（[ガイド](1)）。1.3.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
-msgstr ""
+msgstr "非同期プール: それぞれを待つスレッドなしで、`CompletableFuture` としての処理中のリクエスト。"
 
 #: bindings/java/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
-msgstr ""
+msgstr "必要なものが異なる 2 台のサーバーを、同じコードで扱います。1 台は KMIP のとおりに、もう 1 台はサーバープロファイル（Cosmian KMS 5.30.0）で扱います。独自の設定を付けたリクエストも 1 つあります。それぞれのサーバーに、どの製品か、どのプロファイルがあるかを問い合わせます。"
 
 #: bindings/java/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form."
-msgstr ""
+msgstr "メッセージをトレースし、リクエストを送信前にプレビューして検査し、サーバーのエラーをライブラリのものと区別し、エラーのヒントと詳細を読み取り、ライブラリのログを有効にします（`KMIPKIT_LOG=debug`、または `KMIP_LOG_TO_JAVA` を設定した `Kmip.enableLogging`）。リクエスト形式で書かれています。"
 
 #: bindings/java/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command."
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを、プログラム自身のコードから測定します（[プローブ](1)）。Ctrl-C の後も含めて、サーバーに何も残しません。独自の変数は `KMIP_HTTPS_PORT`、`KMIP_PROBE_VENDOR`、`KMIP_PROBE_READ_ONLY` と、何であるかを述べないサーバーのための `KMIP_PROBE_PRODUCT`、`KMIP_PROBE_PRODUCT_VERSION`、`KMIP_PROBE_PRODUCT_VENDOR` です。`java -jar` での jar は、同じものをコマンドにしたものです。"
 
 #: bindings/java/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "プログラムがサーバーに作らせる鍵についての規則を、1 か所に置きます。送信される前に各リクエストを見る関数が、AES ではない *Create* とすべての *Create Key Pair* を拒否し、*Create* の鍵をグループに入れます。*Register*、*Import*、*Derive Key* など、鍵を作るほかのものは通ります（`ClientOptions.requestHook`、[ガイド](1)）。"
 
 #: bindings/java/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "OpenTelemetry による、すべての呼び出しのメトリクスとスパン: 操作ごとの呼び出し、所要時間、種類と理由ごとの失敗、プールの接続（`io.github.kmipkit.telemetry.Telemetry`、[ガイド](1)）。クラスパスに `opentelemetry-sdk` と `opentelemetry-sdk-testing` が必要です。1.2.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "KMS の外に決して出ない鍵で署名する JSON Web Token と、鍵の変更を通してそれを検証する JWK Set: Nimbus JOSE + JWT を使い、クラスパスに必要です（`com.nimbusds:nimbus-jose-jwt`）（[ガイド](1)）。1.3.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "`SSLContext` を使い、秘密鍵が KMS の外に決して出ない TLS サーバー。証明書は Bouncy Castle で作り、クラスパスに必要です（`org.bouncycastle:bcpkix-jdk18on`）（[ガイド](1)）。1.3.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on."
-msgstr ""
+msgstr "ラップして別の KMIP サーバーに移す鍵: リハーサル、移送、そのレポートと表（[ガイド](1)）。それぞれのサーバーのラッピング鍵の識別子 `KMIP_WRAPPING_KEY` と `KMIP_TARGET_WRAPPING_KEY` が必要です。2 つ目のサーバーは `KMIP_TARGET_HOST` です。1.3.0 以降。"
 
 #: bindings/java/examples/README.md
 msgid "(Many names end with `Example` so that they do not hide a class of the binding, such as `Pool` or `Envelope`.)"
-msgstr ""
+msgstr "（`Pool` や `Envelope` など、バインディングのクラスを隠さないように、多くの名前は `Example` で終わります。）"
 
 #: bindings/java/examples/README.md
 msgid "The C library and the binding, from the root of the repository (Rust, Java 22 or later, Maven 3.9 or later):"
-msgstr ""
+msgstr "リポジトリのルートから、C ライブラリとバインディングをビルドします（Rust、Java 22 以降、Maven 3.9 以降）。"
 
 #: bindings/java/examples/README.md
 msgid "Each example is run as a source file: the `java` launcher compiles it in memory, and `Common.java` next to it when it uses it."
-msgstr ""
+msgstr "それぞれのサンプルは、ソースファイルとして実行します。`java` ランチャーが、それと、使う場合は隣の `Common.java` を、メモリの中でコンパイルします。"
 
 #: bindings/java/examples/README.md
 msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows); the environment variable `KMIPKIT_LIBRARY` does the same, and without either the binding asks the system's loader ([finding the native library](1)). `--enable-native-access` lets the binding call the library without a warning ([native access](2))."
-msgstr ""
+msgstr "`-Dkmipkit.library.path` はライブラリのファイルを指定します（macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。環境変数 `KMIPKIT_LIBRARY` でも同じことができ、どちらもなければ、バインディングはシステムのローダーに求めます（[ネイティブライブラリを見つける](1)）。`--enable-native-access` は、バインディングが警告なしでライブラリを呼び出すことを許可します（[ネイティブアクセス](2)）。"
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
@@ -671,219 +671,219 @@ msgstr "`Profiles.java` 用: `KMIP_HOST` での 2 つ目のサーバーのポー
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`Profiles.java` 用: 最初にファイルから読み込むプロファイル（[プロファイルの読み込み](1)）。その後 `KMIP_PROFILE` で指定できます。"
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`, which needs both: the identifier of the wrapping key on the first server and on the second."
-msgstr ""
+msgstr "両方が必要な `TransferExample.java` 用: 1 つ目のサーバーと 2 つ目のサーバーの、ラッピング鍵の識別子。"
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`: the second server."
-msgstr ""
+msgstr "`TransferExample.java` 用: 2 つ目のサーバー。"
 
 #: bindings/java/examples/README.md
 msgid "those of the first"
-msgstr ""
+msgstr "1 つ目のもの"
 
 #: bindings/java/examples/README.md
 msgid "[`Common.java`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example. `Quickstart.java` and `ListenerExample.java` do not use it."
-msgstr ""
+msgstr "[`Common.java`](1) には、共有しているもの（変数の読み取り、エラーの報告、鍵の作成、オブジェクトの削除）があり、サンプルではありません。`Quickstart.java` と `ListenerExample.java` は使いません。"
 
 #: bindings/java/examples/README.md
 msgid "The server the tests of this repository use carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key* and *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([the fake server](1)); not *Create Key Pair*, *Sign* or *Certify*. That is enough for `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` (its HTTPS port as the second server); the others are written for a real server. From the root of the repository:"
-msgstr ""
+msgstr "このリポジトリのテストが使うサーバーは、*Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify*、*Delete Attribute*、*Re-key* と *Re-key Key Pair*、*Encrypt* と *Decrypt*（XOR で、暗号ではありません）、*Discover Versions*、*Query*（どの製品かは示しません）を実行します（[擬似サーバー](1)）。*Create Key Pair*、*Sign*、*Certify* は実行しません。`Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample`、`Profiles`（2 つ目のサーバーとして HTTPS ポートを使用）には、これで十分です。ほかは、実際のサーバーのために書かれています。リポジトリのルートから:"
 
 #: bindings/java/examples/README.md
 msgid "It writes `ca.pem`, `client.pem` and `client.key` into that directory, prints `ready` and two ports (KMIP over TLS, then HTTPS), and runs until its standard input is closed. In another terminal, in `bindings/java`, with the first port:"
-msgstr ""
+msgstr "`ca.pem`、`client.pem`、`client.key` をそのディレクトリに書き、`ready` と 2 つのポート（TLS での KMIP、次に HTTPS）を表示し、標準入力が閉じられるまで動作します。別の端末の `bindings/java` で、1 つ目のポートを使って:"
 
 #: bindings/java/examples/README.md
 msgid "What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` print there is in the guide ([the first request](1), [batches](2), [keeping an output on the server](3), [checking requests](4), [a server's profile](5)). For `Profiles`, the second server is the HTTPS port of the same test server:"
-msgstr ""
+msgstr "そこで `Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample`、`Profiles` が表示するものは、ガイドにあります（[最初のリクエスト](1)、[バッチ](2)、[出力をサーバーに留める](3)、[リクエストの検査](4)、[サーバーのプロファイル](5)）。`Profiles` では、2 つ目のサーバーは、同じテストサーバーの HTTPS ポートです。"
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample.java` is a server for the five operations a KMIP server may send to a client, so it reads other variables:"
-msgstr ""
+msgstr "`ListenerExample.java` は、KMIP サーバーがクライアントに送れる 5 つの操作のためのサーバーなので、読み取る変数が異なります。"
 
 #: bindings/java/examples/README.md
 msgid "It runs until it is stopped: five minutes with no server is an accept timeout (`TIMEOUT`), after which it accepts again, and a closed listener (`LISTENER_CLOSED`) ends it. [Answering the server](1) explains it."
-msgstr ""
+msgstr "止められるまで動作します。5 分間サーバーが来なければ受け入れのタイムアウト（`TIMEOUT`）になり、もう一度受け入れます。閉じられたリスナー（`LISTENER_CLOSED`）で終わります。説明は[サーバーへの応答](1)にあります。"
 
 #: bindings/java/examples/README.md
 msgid "A connection is a `Client`, opened in a try-with-resources block: it is closed when the block ends (and, failing that, when it is garbage collected, which may be never)."
-msgstr ""
+msgstr "接続は `Client` で、try-with-resources のブロックで開きます。ブロックが終わると閉じられます（そうしなければ、ガベージコレクションされるときですが、それは決して来ないことがあります）。"
 
 #: bindings/java/examples/README.md
 msgid "A request starts with a [shortcut](1) of the client, refined and sent: `client.encrypt(key, data).parameters(p).send()`. Its answer is a record (`EncryptResponse`). The request form, the method of the operation taking a request built with setters named as its fields (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`), has every field of every operation; `Connect.java` and `Diagnostics.java` use it. A request can also be built first and sent, previewed or validated later (`client.send(request)`, `client.previewRequest(request)`)."
-msgstr ""
+msgstr "リクエストは、クライアントの[ショートカット](1)で始め、指定を加えて送信します: `client.encrypt(key, data).parameters(p).send()`。レスポンスはレコードです（`EncryptResponse`）。リクエスト形式は、フィールドの名前を持つセッターで組み立てたリクエストを受け取る、操作のメソッドで（`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`）、すべての操作のすべてのフィールドがあります。`Connect.java` と `Diagnostics.java` が使っています。リクエストを先に組み立て、後で送信、プレビュー、検査することもできます（`client.send(request)`、`client.previewRequest(request)`）。"
 
 #: bindings/java/examples/README.md
 msgid "A failure throws a `KmipException`: `kind()` says what kind, `resultReason()` what the server said, `hint()` what may fix it."
-msgstr ""
+msgstr "失敗すると `KmipException` がスローされます。`kind()` は種類を、`resultReason()` はサーバーが述べたことを、`hint()` は何で直る可能性があるかを示します。"
 
 #: bindings/java/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built as an `Item`, and what a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "オブジェクトの属性は`Attributes` のリストです。リクエストのフィールドではない KMIP の構造体（*Cryptographic Parameters*、*Key Wrapping Specification*、*Revocation Reason*）は `Item` として組み立て、レスポンスがアイテムとして持つもの（鍵、証明書）はそれで読み取ります。"
 
 #: bindings/java/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of `io.github.kmipkit.spec`, and a vendor's of `io.github.kmipkit.vendors`."
-msgstr ""
+msgstr "タグ、列挙型の値、マスクのビットは、常に `io.github.kmipkit.spec` の定数で、ベンダーのものは `io.github.kmipkit.vendors` の定数です。"
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool's methods return a `CompletableFuture` at once; `thenCompose` chains a request to the answer of another, `join()` waits."
-msgstr ""
+msgstr "非同期プールのメソッドは、すぐに `CompletableFuture` を返します。`thenCompose` は、あるリクエストを別のもののレスポンスにつなぎ、`join()` は待ちます。"
 
 #: bindings/java/examples/README.md
 msgid "How they are checked"
-msgstr ""
+msgstr "検査方法"
 
 #: bindings/java/examples/README.md
 msgid "The tests of the binding (`ExamplesTest`) compile every example with every warning an error, check that the table above lists each, and run `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the HTTPS port of the same server as its second server), `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if OpenSSL has ML-DSA) against the test server, each in a JVM of its own, comparing what they print with what the guide shows. They run `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is when they last ran against one."
-msgstr ""
+msgstr "バインディングのテスト（`ExamplesTest`）は、すべての警告をエラーとしてすべてのサンプルをコンパイルし、上の表にそれぞれがあることを検査し、`Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample`、`Profiles`（同じサーバーの HTTPS ポートを 2 つ目のサーバーとして使用）、`ListenerExample`、`JwtExample`、`TlsKeyExample`、`PostQuantumExample`（OpenSSL に ML-DSA がある場合）を、それぞれ専用の JVM で、テストサーバーに対して実行し、表示するものをガイドと比較します。`EnvelopeExample`、`ByokExample`、`TapeExample`、`TransferExample`、`ProbeExample`、`ConfigSecret` も実行し、それぞれが示さなければならないものを探します。ほかには実際のサーバーが必要です。それに対して最後に実行した時期は、下の表にあります。"
 
 #: bindings/java/examples/README.md
 msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS で `Certificate.java` に `KMIP_PROFILE` が必要な理由"
 
 #: bindings/java/examples/README.md
 msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
-msgstr ""
+msgstr "ベンダーを指定しなければ、サンプルは標準のリクエストを送ります: KMIP の Certificate Subject 属性に主体者を入れた Certify。Cosmian KMS 5.30.0 はその属性を無視し、独自の構造体（`CertificateAttributes`、タグ 0x540001）からだけ主体者を読み取るので、リクエストを拒否します。2026-12-08 にベンダーを指定せずに実行すると、次のように応答しました。"
 
 #: bindings/java/examples/README.md
 msgid "With `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` the example sends that structure instead, which `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every field ([vendors](1)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does not carry out Create Key Pair or Certify ([what it does](2))."
-msgstr ""
+msgstr "`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` を指定すると、サンプルは代わりにその構造体を送ります。`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` が、すべてのフィールドを入れて組み立てます（[ベンダー](1)）。標準に従うサーバーに、プロファイルは必要ありません。エラーのヒントも同じことを示し、接続にプロファイルがなければその名前を示します。テストの擬似サーバー（`crates/kmipkit-test-server`）は代わりになりません。Create Key Pair も Certify も実行しないためです（[何を行うか](2)）。"
 
 #: bindings/java/examples/README.md
 msgid "`Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` and `Diagnostics` pass; `Certificate.java` run with `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](1))."
-msgstr ""
+msgstr "`Connect`、`KeyLifecycle`、`Encrypt`、`Sign`、`WrapExport`、`Certificate`、`PoolExample`、`AsyncPoolExample`、`Diagnostics` が成功します。`Certificate.java` は `KMIP_VENDOR=cosmian` を付けて実行しました。これは、2026-12-10 に `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` に置き換えられました（サーバーは、独自の構造体からだけ主体者を読み取ります: [`docs/interop/`](1) の相違 D13）。"
 
 #: bindings/java/examples/README.md
 msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They were written after the run above and have not been run against a real server."
-msgstr ""
+msgstr "`Quickstart` と `BatchExample` が、テストを実行するたびに成功します。上の実行の後に書かれたもので、実際のサーバーに対しては実行していません。"
 
 #: bindings/java/examples/README.md
 msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "このリポジトリのテストサーバー: TLS での TTLV と、Cosmian KMS 5.30.0 のプロファイルを使う HTTPS での JSON"
 
 #: bindings/java/examples/README.md
 msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
-msgstr ""
+msgstr "テストを実行するたびに `Profiles` が成功します。実際の Cosmian KMS に対しては実行していません。"
 
 #: bindings/java/examples/README.md
 msgid "The binding's own client, sending *Put* and *Notify*"
-msgstr ""
+msgstr "*Put* と *Notify* を送る、バインディング自身のクライアント"
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample` receives and answers both, on every run of the tests. No real server that pushes to clients has been tried."
-msgstr ""
+msgstr "テストを実行するたびに、`ListenerExample` が両方を受け取り、応答します。クライアントにプッシュする実際のサーバーでは試していません。"
 
 #: bindings/java/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Java 22 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads and an asynchronous pool of `CompletableFuture`s, and the profiles of the servers that need more than the standard, built in or loaded from a file, with a way to ask the server which one it needs ([profiles](1)). It is the Rust library of KMIPKit behind its C ABI, called through the Foreign Function & Memory API (`java.lang.foreign`): no JNI, no C code of its own, no Java dependency."
-msgstr ""
+msgstr "Java 22 以降のための、Key Management Interoperability Protocol（KMIP 2.0、2.1、3.0）のクライアントです。TLS または HTTPS で、TTLV、JSON、XML を使うすべての操作、バッチ、スレッド用の接続プール、`CompletableFuture` の非同期プール、そして標準のほかのものを必要とするサーバーのプロファイルがあります。プロファイルは組み込みのものか、ファイルから読み込んだもので、どれが必要かをサーバーに尋ねる方法もあります（[プロファイル](1)）。KMIPKit の Rust ライブラリを、その C ABI を通し、Foreign Function & Memory API（`java.lang.foreign`）で呼び出します。JNI も、独自の C コードも、Java の依存関係もありません。"
 
 #: bindings/java/README.md
 msgid "The calls are the Rust client's, with the same names in Java's case (`create_aes_key` is `createAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.create(new CreateRequest()...)`), with a setter for every field."
-msgstr ""
+msgstr "呼び出しは Rust クライアントのもので、名前も Java の表記にした同じものです（`create_aes_key` は `createAesKey`）。[ショートカット](1)は、プログラムが最もよく書くリクエストを始めます。KMIP のすべての操作に、すべてのフィールドのセッターを持つリクエストクラスもあります（`connected.create(new CreateRequest()...)`）。"
 
 #: bindings/java/README.md
 msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, threads, troubleshooting. The examples, one program per task, are in [`examples`](2)."
-msgstr ""
+msgstr "**ガイドは [`docs/java.md`](1) です**: 必要なもの、5 分での最初のリクエスト、作業ごとのページ、すべての設定、すべての例外、スレッド、トラブルシューティング。作業ごとに 1 つのプログラムのサンプルは、[`examples`](2) にあります。"
 
 #: bindings/java/README.md
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr ""
+msgstr "jar は Maven Central に `io.github.kmipkit:kmipkit:1.5.1` としてあります（`java-v1.5.1` としてリリース: [リリース](1)）。"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
-msgstr ""
+msgstr "1.1.0 以降、Linux（x86-64、arm64）、macOS（arm64、x86-64）、Windows（x86-64）用のネイティブライブラリが入っています。Linux では、あればシステムの OpenSSL 3 を、なければ自身のものを使います。1.0.0 までは、ライブラリは C のリリースのアーカイブのものか、ソースからビルドしたものでした（[インストール](1)）。"
 
 #: bindings/java/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging` shows what the library does ([its logs](2))."
-msgstr ""
+msgstr "失敗は `KmipServerException`（サーバーが応答し、拒否した）または `KmipLibraryException`（もとになるレスポンスがない）です。どちらも `KmipException` で、何で直る可能性があるかのヒントがあります（[例外](1)）。`KMIPKIT_LOG=debug`、`-Dkmipkit.log=debug`、または `Kmip.enableLogging` で、ライブラリが何をしているかが分かります（[ログ](2)）。"
 
 #: bindings/java/README.md
 msgid "For a server the library has no profile for, `Probe.run`, or the command in the jar (`java -jar`), measures what it needs and writes its profile ([the probe](1)). It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "ライブラリにプロファイルがないサーバーでは、`Probe.run`、または jar の中のコマンド（`java -jar`）が、必要なものを測定し、プロファイルを書きます（[プローブ](1)）。0.3.0 以降のすべてのリリースにあります。"
 
 #: bindings/java/README.md
 msgid "From a clone of the repository, with Rust, OpenSSL 3 and its headers, a JDK 22 or later and Maven 3.9 or later:"
-msgstr ""
+msgstr "Rust、OpenSSL 3 とそのヘッダー、JDK 22 以降、Maven 3.9 以降を使って、リポジトリのクローンから:"
 
 #: bindings/java/README.md
 msgid "`-DskipTests` skips the tests, which use the library of `target/debug` (the pom names it with `kmipkit.library.path`) and start the fake servers of the Rust tests ([`crates/kmipkit-test-server`](1)). A Maven or Gradle project can then depend on the jar just built, from the local repository (`mavenLocal()`), under the version of the `pom.xml`."
-msgstr ""
+msgstr "`-DskipTests` はテストを省きます。テストは `target/debug` のライブラリを使い（pom が `kmipkit.library.path` で指定します）、Rust のテストの擬似サーバーを起動します（[`crates/kmipkit-test-server`](1)）。その後、Maven または Gradle のプロジェクトは、`pom.xml` のバージョンで、ローカルのリポジトリ（`mavenLocal()`）から、ビルドした jar に依存できます。"
 
 #: bindings/java/README.md
 msgid "The program is started with `--enable-native-access`:"
-msgstr ""
+msgstr "プログラムは `--enable-native-access` を付けて起動します。"
 
 #: bindings/java/README.md
 msgid "A library of your own, named with the system property `kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, or where the system's loader looks, comes before the jar's."
-msgstr ""
+msgstr "システムプロパティ `kmipkit.library.path` または環境変数 `KMIPKIT_LIBRARY` で指定した、またはシステムのローダーが探す場所にある独自のライブラリは、jar のものより優先されます。"
 
 #: bindings/java/README.md
 msgid "[Installing and running](1) has the details: the files of a release (the jar, and the native library from the archive of the C release: [from a release's files](2)), the module path, what to ship, the systems tested."
-msgstr ""
+msgstr "詳細は[インストールと実行](1)にあります: リリースのファイル（jar と、C のリリースのアーカイブのネイティブライブラリ: [リリースのファイルから](2)）、モジュールパス、配布するもの、テストしたシステム。"
 
 #: bindings/java/README.md
 msgid "The library. The `*Request`/`*Response` classes, `Operations`, `AsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `CryptographicParameters`, `types/`, `spec/` and `vendors/` are generated by `cargo xtask java`; the rest, the shortcuts among it (`Shortcuts`, `AsyncShortcuts`, `CreateCall`...), is written by hand ([how it is made](1))."
-msgstr ""
+msgstr "ライブラリ。`*Request`/`*Response` クラス、`Operations`、`AsyncOperations`、`Native`、`Structs`、`Abi`、`ErrorKind`、`CryptographicParameters`、`types/`、`spec/`、`vendors/` は `cargo xtask java` が生成します。ショートカット（`Shortcuts`、`AsyncShortcuts`、`CreateCall` など）を含む残りは、手で書かれています（[作り](1)）。"
 
 #: bindings/java/README.md
 msgid "The front page of the Javadoc: `mvn javadoc:javadoc` writes the site to `target/reports/apidocs`."
-msgstr ""
+msgstr "Javadoc の最初のページ。`mvn javadoc:javadoc` が、サイトを `target/reports/apidocs` に書きます。"
 
 #: bindings/java/README.md
 msgid "The tests: what the C ABI's own test (`crates/kmipkit-ffi/tests/c/abi.c`) does, in Java, and the checks that the examples and the guide say what the binding does."
-msgstr ""
+msgstr "テスト: C ABI 自身のテスト（`crates/kmipkit-ffi/tests/c/abi.c`）が行うことを Java で行い、サンプルとガイドの記載がバインディングの動作と一致することを検査します。"
 
 #: bindings/java/README.md
 msgid "One program per task."
-msgstr ""
+msgstr "作業ごとに 1 つのプログラム。"
 
 #: bindings/java/README.md
 msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr ""
+msgstr "ライセンス: Apache-2.0。バージョン 1.5.1（最初の安定版リリースは 1.0.0）（[安定性](1)、[変更履歴](2)）。jar には、生成したときの ABI（`Abi.ABI_VERSION`、2）のネイティブライブラリが必要で、読み込むときに別のものを拒否します。"
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。出発点になるプログラムは [`Connect.java`](2) です。相互 TLS で接続し、サーバーがどの KMIP バージョン、操作、オブジェクトの種類を提供しているかを表示します。新しいサーバーに対しては、最初に実行してください。動作すれば、証明書は正しいということです。"
 
 #: docs/java/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.connect` reads it:"
-msgstr ""
+msgstr "接続についてのすべてを `ClientOptions` で 1 回だけ指定し、`Client.connect` がそれを読み取ります。"
 
 #: docs/java/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "このページの残りは、サーバーが別のものを求める場合に加えるものです。すべてのセッターとそのデフォルトは[設定](1)に、それぞれをいつ変えるかは [configuration.md](2) にあります。"
 
 #: docs/java/connecting.md
 msgid "The options are read when the client is made. Changing the `ClientOptions` afterwards changes nothing in a client that exists; the same options can make several clients."
-msgstr ""
+msgstr "オプションは、クライアントを作るときに読み取られます。後で `ClientOptions` を変えても、すでにあるクライアントでは何も変わりません。同じオプションから複数のクライアントを作れます。"
 
 #: docs/java/connecting.md
 msgid "OpenSSL, not the JDK's TLS"
-msgstr ""
+msgstr "JDK の TLS ではなく OpenSSL"
 
 #: docs/java/connecting.md
 msgid "`javax.net.ssl` takes no part: no `SSLContext`, `KeyStore`, `TrustManager`, and none of the `javax.net.ssl.*` or `jdk.tls.*` system properties."
-msgstr ""
+msgstr "`javax.net.ssl` は関係しません。`SSLContext`、`KeyStore`、`TrustManager` も、システムプロパティ `javax.net.ssl.*` や `jdk.tls.*` も使いません。"
 
 #: docs/java/connecting.md
 msgid "The JDK's trust store (`cacerts`) is not read. \"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "JDK のトラストストア（`cacerts`）は読み取りません。下の「システムの認証局」は、OpenSSL がマシンで見つけるものです（`SSL_CERT_FILE`、`SSL_CERT_DIR`、そのデフォルトのディレクトリ）。"
 
 #: docs/java/connecting.md
 msgid "Certificates and keys are given as PEM, or as a PKCS#12 archive. A JKS key store is not read: export it to PKCS#12 with `keytool`."
-msgstr ""
+msgstr "証明書と鍵は、PEM、または PKCS#12 アーカイブで渡します。JKS キーストアは読み取りません。`keytool` で PKCS#12 にエクスポートしてください。"
 
 #: docs/java/connecting.md
 msgid "A security provider registered in the JVM (a FIPS provider, an HSM provider) is not used. What OpenSSL does is configured as OpenSSL is."
-msgstr ""
+msgstr "JVM に登録したセキュリティプロバイダー（FIPS プロバイダー、HSM プロバイダー）は使いません。OpenSSL の動作は、OpenSSL の方法で設定します。"
 
 #: docs/java/connecting.md
 msgid "`.caFile(Path.of(\"ca.pem\"))`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.caFile(Path.of(\"ca.pem\"))`。その場合、信頼するのはその認証局だけで、システムのものは信頼しません。"
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -891,15 +891,15 @@ msgstr "`.insecureSkipVerification(true)` は、任意の証明書を受け入�
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
-msgstr ""
+msgstr "`keyPassphrase` がなければ、暗号化された鍵は、すぐに種類 `CONFIGURATION` の `KmipException` になり、ヒントが設定の名前を示します。端末でパスフレーズを尋ねるものはありません。暗号化されていない鍵では、無視されます。"
 
 #: docs/java/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a file that is missing or not PEM is a `KmipException` of `Client.connect`, of the kind `CONFIGURATION`."
-msgstr ""
+msgstr "ファイルは、オプションを作るときではなく、接続するときに読み取ります。そのため、存在しないファイルや PEM ではないファイルは、`Client.connect` で、種類が `CONFIGURATION` の `KmipException` になります。"
 
 #: docs/java/connecting.md
 msgid "`ClientOptions` keeps what it was given (the arrays are copied, the password and the passphrase are `String`s) for as long as it is reachable, and `toString()` shows none of it ([secrets](1))."
-msgstr ""
+msgstr "`ClientOptions` は、到達可能である限り、渡されたものを保持します（配列はコピーされ、パスワードとパスフレーズは `String` です）。`toString()` は、そのどれも示しません（[シークレット](1)）。"
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
@@ -907,7 +907,7 @@ msgstr "クライアントは、最初の接続を開くときに、認証局の
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "どちらのリストも、JDK の名前ではなく、OpenSSL の形式です。ライブラリは、デフォルトの選択を OpenSSL に任せています（[決定 0008](1)）。"
 
 #: docs/java/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `ErrorKind.CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimumTlsVersion(TlsVersion.TLS_1_3)`), and check the group agreed on (`client.tlsDetails()`)."
@@ -927,11 +927,11 @@ msgstr "`ClientOptions.checkTls` は、接続するときと同じようにフ�
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
-msgstr ""
+msgstr "HTTPS リクエストも、`java.net.http` ではなくネイティブライブラリが行います。JVM のプロキシの設定は適用されません。"
 
 #: docs/java/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs ([below](1))."
-msgstr ""
+msgstr "JSON または XML を読み取るものの、KMIP が許すすべての形式を読み取るわけではないサーバーとは、そのプロファイル、または必要な設定を使って通信します（[下記](1)）。"
 
 #: docs/java/connecting.md
 msgid "The library writes what KMIP says unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its reason ([profiles.md](1)). It is chosen per connection, by the product and its version:"

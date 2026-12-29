@@ -659,7 +659,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
-msgstr ""
+msgstr "プログラムがサーバーに作らせる鍵についての規則を、1 か所に置きます。送信される前に各リクエストを見る関数が、AES ではない *Create* とすべての *Create Key Pair* を拒否し、*Create* の鍵をグループに入れます。*Register*、*Import*、*Derive Key* など、鍵を作るほかのものは通ります（`Options.request_hook`、[ガイド](1)）。"
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
@@ -699,7 +699,7 @@ msgstr "`profiles.py` 用: `KMIP_HOST` での 2 つ目のサーバーのポー�
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles.py` 用: 最初にファイルから読み込むプロファイル（[プロファイルの読み込み](1)）。その後 `KMIP_PROFILE` で指定できます。"
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
