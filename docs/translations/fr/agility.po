@@ -935,27 +935,27 @@ msgstr "Ces fonctions, et celles de la section suivante, utilisent un seul clien
 
 #: docs/c/agility.md
 msgid "To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give its error to the steps as any other failure: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
-msgstr ""
+msgstr "Pour annuler la procédure, annulez la requête en cours (`kmip_async_pool_cancel`), et donnez son erreur aux étapes comme tout autre échec : sans nouvelle clé, la procédure finit là ; avec une, continuez jusqu'à la dernière étape, dont le résultat a son identifiant."
 
 #: docs/c/agility.md
 msgid "The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
-msgstr ""
+msgstr "Les certificats que voit le client, en JSON, libéré avec `kmip_agility_string_free`. `page_size` est le *Maximum Items* de chaque *Locate* ; 0 vaut 500."
 
 #: docs/c/agility.md
 msgid "Has the server issue one again. `renewed` is a `kmip_agility_step` from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`: the `unique_identifier` of the new certificate, the `problems` (a bit for each kind, `KMIP_AGILITY_PROBLEM_*`; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` is only of a renewal) and the `json`. A new certificate made by a *Certify* is named with `KMIP_AGILITY_RENEWING_SUFFIX` until it takes the name."
-msgstr ""
+msgstr "En fait émettre un de nouveau par le serveur. `renewed` est un `kmip_agility_step` à partir de `KMIP_AGILITY_STEP_INIT`, libéré avec `kmip_agility_step_free` : l'`unique_identifier` du nouveau certificat, les `problems` (un bit pour chaque type, `KMIP_AGILITY_PROBLEM_*` ; `KMIP_AGILITY_PROBLEM_NOT_AS_REPLACED` n'est que d'un renouvellement) et le `json`. Un nouveau certificat créé par un *Certify* est nommé avec `KMIP_AGILITY_RENEWING_SUFFIX` jusqu'à ce qu'il prenne le nom."
 
 #: docs/c/agility.md
 msgid "From `KMIP_AGILITY_RENEWAL_INIT`: the `certificate`, and if you want them the `offset`, in seconds; the `public_key`, that of a new pair of the server (both a `kmip_id`, a text or a *Reference* of KMIP 3.0); the `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes`, an *Attributes* structure in TTLV."
-msgstr ""
+msgstr "À partir de `KMIP_AGILITY_RENEWAL_INIT` : le `certificate` et, si vous les voulez, l'`offset`, en secondes ; la `public_key`, celle d'une nouvelle paire du serveur (tous deux un `kmip_id`, un texte ou une *Reference* de KMIP 3.0) ; la `certificate_request`, une demande PKCS#10, en DER ou en PEM ; et les `attributes`, une structure *Attributes* en TTLV."
 
 #: docs/c/agility.md
 msgid "The same a request at a time, for another client: go on with `kmip_agility_steps_next`."
-msgstr ""
+msgstr "La même chose une requête à la fois, pour un autre client : continuez avec `kmip_agility_steps_next`."
 
 #: docs/c/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is `KMIP_AGILITY_STATUS_NOT_KNOWN` if the certificate or its *State* cannot be read, `KMIP_AGILITY_STATUS_SEVERAL` if it is not known which one renews it and `KMIP_STATUS_REFUSED` if what is asked cannot be done; or `error`, with that of the request. The header has the format of the JSON. Once there is one it does not fail: look at the problems before you install it."
-msgstr ""
+msgstr "Ce avec quoi échoue un renouvellement, avant qu'il y ait un nouveau certificat, est `KMIP_AGILITY_STATUS_NOT_KNOWN` si le certificat ou son *State* ne peut pas être lu, `KMIP_AGILITY_STATUS_SEVERAL` si on ne sait pas lequel le renouvelle et `KMIP_STATUS_REFUSED` si ce qui est demandé ne peut pas se faire ; ou `error`, avec celle de la requête. Le header a le format du JSON. Une fois qu'il y en a un, il n'échoue pas : regardez les problèmes avant de l'installer."
 
 #: docs/c/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `print_escaped` ([`certificate_expiry.c`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
@@ -963,15 +963,15 @@ msgstr "Les textes viennent du serveur : échappez-les avant de les envoyer à 
 
 #: docs/c/agility.md
 msgid "Every key the client sees, compared with nothing: the JSON of [`kmip_agility_inventory`](1) without `made_under`, `policies`, `recipe`, `today` and `due`, which are not there. `error` also says which attribute the server gave and cannot be read. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
-msgstr ""
+msgstr "Toutes les clés que voit le client, comparées à rien : le JSON de [`kmip_agility_inventory`](1) sans `made_under`, `policies`, `recipe`, `today` ni `due`, qui ne sont pas là. `error` dit aussi quel attribut le serveur a donné et ne peut pas être lu. `page_size` est le *Maximum Items* de chaque *Locate* ; 0 vaut 500."
 
 #: docs/c/agility.md
 msgid "The CBOM of the JSON of an inventory, with or without policies, and of the JSON `kmip_agility_certificates` gave; freed with `kmip_agility_string_free`. `kmip_agility_inventory_export` writes the keys only. No request is sent. `KMIP_STATUS_INVALID_ARGUMENT` if one of the two is not that JSON."
-msgstr ""
+msgstr "Le CBOM du JSON d'un inventaire, avec ou sans politiques, et du JSON que `kmip_agility_certificates` a donné ; libéré avec `kmip_agility_string_free`. `kmip_agility_inventory_export` n'écrit que les clés. Aucune requête n'est envoyée. `KMIP_STATUS_INVALID_ARGUMENT` si l'un des deux n'est pas ce JSON."
 
 #: docs/c/agility.md
 msgid "The inventory a request at a time, for another client: go on with `kmip_agility_steps_next`."
-msgstr ""
+msgstr "L'inventaire une requête à la fois, pour un autre client : continuez avec `kmip_agility_steps_next`."
 
 #: docs/c/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.c`](1) prints the CBOM of a KMS and changes nothing:"
@@ -979,459 +979,459 @@ msgstr "Les textes de l'inventaire viennent du serveur : échappez-les avant de
 
 #: docs/c/agility.md
 msgid "What each does, and what to be careful with, in every language: [another algorithm: migration](1)."
-msgstr ""
+msgstr "Ce que fait chacun, et à quoi faire attention, dans tous les langages : [un autre algorithme : la migration](1)."
 
 #: docs/c/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now. `migrated` is as `rotated` above; `unique_identifier.text` is null if there was nothing to do. The new key is named with `KMIP_AGILITY_MIGRATING_SUFFIX` until it gets the name."
-msgstr ""
+msgstr "Remplace la clé `name` si elle n'est pas ce que dit maintenant la recette. `migrated` est comme `rotated` ci-dessus ; `unique_identifier.text` est null s'il n'y avait rien à faire. La nouvelle clé est nommée avec `KMIP_AGILITY_MIGRATING_SUFFIX` jusqu'à ce qu'elle reçoive le nom."
 
 #: docs/c/agility.md
 msgid "Encrypts under the key in use what an old key encrypted. `parameters` is a `kmip_item` with the *Cryptographic Parameters* for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), or null for the key's own. `reencrypted.encrypted` is the new data, null if that key had encrypted it already."
-msgstr ""
+msgstr "Chiffre sous la clé qui sert ce qu'une ancienne clé a chiffré. `parameters` est un `kmip_item` avec les *Cryptographic Parameters* des nouvelles données (avec GCM, CCM, CTR ou ChaCha20, avec *Random IV*), ou null pour ceux de la clé. `reencrypted.encrypted` est les nouvelles données, null si cette clé les avait déjà chiffrées."
 
 #: docs/c/agility.md
 msgid "Two signatures of `data`, with the keys of two `kmip_agility_sign_with` (a recipe, a name, and parameters if needed): `signed_.signatures`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](1)). `data` may be empty, and not null."
-msgstr ""
+msgstr "Deux signatures de `data`, avec les clés de deux `kmip_agility_sign_with` (une recette, un nom, et des paramètres si nécessaire) : `signed_.signatures`, dans le même ordre. Avec une règle sur le hachage, écrivez-le dans les paramètres d'une clé RSA ou ECDSA ([comment s'appliquent les règles](1)). `data` peut être vide, mais pas null."
 
 #: docs/c/agility.md
 msgid "`KMIP_STATUS_OK` if the two are what `options` asks for, and only then. `checked.checks` says what each is."
-msgstr ""
+msgstr "`KMIP_STATUS_OK` si les deux sont ce que demande `options`, et seulement alors. `checked.checks` dit ce qu'est chacune."
 
 #: docs/c/agility.md
 msgid "Each result is a `kmip_agility_step`, from `KMIP_AGILITY_STEP_INIT`, freed with `kmip_agility_step_free`, and what it points to belongs to it. Two more structures go in and out, each from its `_INIT` macro:"
-msgstr ""
+msgstr "Chaque résultat est un `kmip_agility_step`, à partir de `KMIP_AGILITY_STEP_INIT`, libéré avec `kmip_agility_step_free`, et ce vers quoi il pointe lui appartient. Deux structures de plus entrent et sortent, chacune à partir de sa macro `_INIT` :"
 
 #: docs/c/agility.md
 msgid "All that *Decrypt* needs: `unique_identifier` of the key, a `kmip_id` (keep its `kind` too), `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters`. Store all of it, and the old one until then."
-msgstr ""
+msgstr "Tout ce dont *Decrypt* a besoin : l'`unique_identifier` de la clé, un `kmip_id` (gardez aussi son `kind`), `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` et `cryptographic_parameters`. Stockez tout, et gardez l'ancien jusque-là."
 
 #: docs/c/agility.md
 msgid "`public_key`, a `kmip_id` (keep its `kind` too), `signature` and `cryptographic_parameters`."
-msgstr ""
+msgstr "`public_key`, un `kmip_id` (gardez aussi son `kind`), `signature` et `cryptographic_parameters`."
 
 #: docs/c/agility.md
 msgid "Their parameters are a structure in TTLV, from `kmip_item_encode`: bytes to store as they are. Bytes that are null are not there."
-msgstr ""
+msgstr "Leurs paramètres sont une structure en TTLV, de `kmip_item_encode` : des octets à stocker tels quels. Les octets qui sont null ne sont pas là."
 
 #: docs/c/agility.md
 msgid "With `options` 0 each is as safe as it can be:"
-msgstr ""
+msgstr "Avec `options` à 0, chacun est aussi sûr que possible :"
 
 #: docs/c/agility.md
 msgid "What it accepts"
-msgstr ""
+msgstr "Ce qu'il accepte"
 
 #: docs/c/agility.md
 msgid "`KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT`, of `reencrypt`"
-msgstr ""
+msgstr "`KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT`, de `reencrypt`"
 
 #: docs/c/agility.md
 msgid "The plaintext comes to this program and goes back. It is never given nor logged, and the two libraries wipe the memory it was in."
-msgstr ""
+msgstr "Le texte en clair vient dans ce programme et repart. Il n'est jamais donné ni écrit dans un log, et les deux bibliothèques effacent la mémoire où il était."
 
 #: docs/c/agility.md
 msgid "`KMIP_AGILITY_OPTION_ONE_IS_ENOUGH`, of `verify_dual`"
-msgstr ""
+msgstr "`KMIP_AGILITY_OPTION_ONE_IS_ENOUGH`, de `verify_dual`"
 
 #: docs/c/agility.md
 msgid "One valid signature."
-msgstr ""
+msgstr "Une seule signature valide."
 
 #: docs/c/agility.md
 msgid "`KMIP_AGILITY_OPTION_ACCEPT_DENIED`, of `verify_dual`"
-msgstr ""
+msgstr "`KMIP_AGILITY_OPTION_ACCEPT_DENIED`, de `verify_dual`"
 
 #: docs/c/agility.md
 msgid "A signature whose key or parameters the policies in force refuse, or when none is in force."
-msgstr ""
+msgstr "Une signature dont les politiques en vigueur refusent la clé ou les paramètres, ou quand aucune n'est en vigueur."
 
 #: docs/c/agility.md
 msgid "`KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY`, of `verify_dual`"
-msgstr ""
+msgstr "`KMIP_AGILITY_OPTION_WITHOUT_PRIVATE_KEY`, de `verify_dual`"
 
 #: docs/c/agility.md
 msgid "One whose private key the server does not say, as of a public key imported alone."
-msgstr ""
+msgstr "Une signature dont le serveur ne dit pas la clé privée, comme avec une clé publique importée seule."
 
 #: docs/c/agility.md
 msgid "They fail as a rotation does, and with four statuses more. The functions read the data of the error, which belongs to it:"
-msgstr ""
+msgstr "Elles échouent comme échoue une rotation, et avec quatre statuts de plus. Les fonctions lisent les données de l'erreur, qui lui appartiennent :"
 
 #: docs/c/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `kmip_agility_error_named(error)` is the key with the name, or null; `kmip_agility_error_replaced(error, index)` the old keys, from 0 to the first null: **the data is under them, do not destroy them**; `kmip_agility_error_waiting(error, index)` the new ones. Each is a `const kmip_id *`, which belongs to the error. The message says what to do."
-msgstr ""
+msgstr "D'une migration : il y a des clés d'une migration antérieure avec lesquelles elle ne continue pas. `kmip_agility_error_named(error)` est la clé qui a le nom, ou null ; `kmip_agility_error_replaced(error, index)` les anciennes clés, de 0 au premier null : **les données sont sous elles, ne les détruisez pas** ; `kmip_agility_error_waiting(error, index)` les nouvelles. Chacune est un `const kmip_id *`, qui appartient à l'erreur. Le message dit quoi faire."
 
 #: docs/c/agility.md
 msgid "The server cannot re-encrypt without giving the plaintext, and the program did not allow it."
-msgstr ""
+msgstr "Le serveur ne peut pas chiffrer de nouveau sans donner le texte en clair, et le programme ne l'a pas permis."
 
 #: docs/c/agility.md
 msgid "What the server encrypted is not the same data, or has no tag: keep the old."
-msgstr ""
+msgstr "Ce que le serveur a chiffré n'est pas les mêmes données, ou n'a pas de tag : gardez les anciennes."
 
 #: docs/c/agility.md
 msgid "The signatures are not what was asked for. `kmip_agility_error_check(error, index)` is what each is (`KMIP_AGILITY_CHECK_VALID`, `_INVALID`, `_DENIED`, `_UNKNOWN`; 0 if it was not looked at, being one key or one signature twice, or two keys of the same algorithm and length), and `kmip_agility_error_check_why` why. Take any other number as not known."
-msgstr ""
+msgstr "Les signatures ne sont pas ce qui a été demandé. `kmip_agility_error_check(error, index)` est ce qu'est chacune (`KMIP_AGILITY_CHECK_VALID`, `_INVALID`, `_DENIED`, `_UNKNOWN` ; 0 si elle n'a pas été examinée, parce que c'est deux fois la même clé ou la même signature, ou deux clés du même algorithme et de la même longueur), et `kmip_agility_error_check_why` pourquoi. Prenez tout autre nombre comme inconnu."
 
 #: docs/c/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `KMIP_AGILITY_PROBLEM_NOT_LINKED` and `_OTHER_NAMES`; both have `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. A re-encryption and a verification change nothing on the server."
-msgstr ""
+msgstr "Une migration a deux types de problème de plus qu'une rotation, `KMIP_AGILITY_PROBLEM_NOT_LINKED` et `_OTHER_NAMES` ; les deux ont `KMIP_AGILITY_PROBLEM_NOT_AS_RECIPE`, une nouvelle clé qui n'est pas ce qui a été demandé ([que faire de chacun](1)). Avec `KMIP_AGILITY_PROBLEM_NAME_NOT_MOVED`, elle s'est arrêtée avant sa fin : appelez-la de nouveau. Si la requête qui crée la clé échoue sans réponse, le serveur l'a peut-être créée : l'appel suivant la trouve et le dit. Un nouveau chiffrement et une vérification ne changent rien sur le serveur."
 
 #: docs/c/agility.md
 msgid "[`policy_migrate.c`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
-msgstr ""
+msgstr "[`policy_migrate.c`](1) fait tout cela, dans une politique qui demande 256 bits là où elle en demandait 128. La migration :"
 
 #: docs/c/agility.md
 msgid "What the old key encrypted, `kept`, under the new one:"
-msgstr ""
+msgstr "Ce que l'ancienne clé a chiffré, `kept`, sous la nouvelle :"
 
 #: docs/c/agility.md
 msgid "Two signatures, and whether both are good:"
-msgstr ""
+msgstr "Deux signatures, et si les deux sont bonnes :"
 
 #: docs/c/agility.md
 msgid "What it prints against Cosmian KMS 5.30.0, which does not keep the plaintext between two requests of a message:"
-msgstr ""
+msgstr "Ce qu'il affiche avec Cosmian KMS 5.30.0, qui ne garde pas le texte en clair entre deux requêtes d'un message :"
 
 #: docs/c/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`kmip_agility_guard_set_mode`), and the same request is refused. A policy can also be replaced while the program runs (`kmip_agility_guard_set_policy`), as a store does at each new version ([`policy_rollout.c`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`kmip_agility_guard_set_mode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`kmip_agility_guard_set_policy`), comme le fait un magasin à chaque nouvelle version ([`policy_rollout.c`](1)) :"
 
 #: docs/c/agility.md
 msgid "The listener, which says of each finding whether it was applied:"
-msgstr ""
+msgstr "Le listener, qui dit de chaque constat s'il a été appliqué :"
 
 #: docs/c/agility.md
 msgid "Warn mode is the program's own setting. A rule that says `warn` in the policy reports in every program that has it ([the two ways, as samples](1))."
-msgstr ""
+msgstr "Le mode Warn est un paramètre propre au programme. Une règle qui dit `warn` dans la politique signale dans tous les programmes qui l'ont ([les deux façons, en exemples](1))."
 
 #: docs/c/agility.md
 msgid "Reporting what the policy found"
-msgstr ""
+msgstr "Signaler ce que la politique a trouvé"
 
 #: docs/c/agility.md
 msgid "A listener sees every finding, in Enforce mode and in Warn mode, where nothing is refused and the program learns what a stricter policy would do:"
-msgstr ""
+msgstr "Un listener voit tous les constats, en mode Enforce et en mode Warn, où rien n'est refusé et où le programme apprend ce que ferait une politique plus stricte :"
 
 #: docs/c/agility.md
 msgid "**A hook without a guard refuses every request, in any mode**: do not set `kmip_agility_hook` with a null guard, which is what a policy that could not be read leaves."
-msgstr ""
+msgstr "**Un hook sans garde-fou refuse toutes les requêtes, dans tous les modes** : ne donnez pas `kmip_agility_hook` avec un garde-fou null, ce que laisse une politique qui n'a pas pu être lue."
 
 #: docs/c/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `KMIP_AGILITY_TAG_NAMESPACE` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`policy_tag.c`](2)). Reading the mark:"
-msgstr ""
+msgstr "Le garde-fou les écrit dans la clé, dans une *Application Specific Information* de l'espace de noms `KMIP_AGILITY_TAG_NAMESPACE` ([la marque](1)). Le programme la relit avec *Get Attributes*, et un *Locate* par le même texte trouve toutes les clés créées sous les mêmes versions, par la même recette ([`policy_tag.c`](2)). Lire la marque :"
 
 #: docs/c/agility.md
 msgid "Looking for it:"
-msgstr ""
+msgstr "La chercher :"
 
 #: docs/c/agility.md
 msgid "The client keeps apart the attributes it cannot read (`KMIP_UNREADABLE_ATTRIBUTES_KEEP`), so that another attribute of the answer does not hide the mark. What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Le client met à part les attributs qu'il ne peut pas lire (`KMIP_UNREADABLE_ATTRIBUTES_KEEP`), pour qu'un autre attribut de la réponse ne cache pas la marque. Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/c/agility.md
 msgid "A **store** reads every policy of a **source**, keeps them up to date, and puts each new version in force in the guards it gives ([the store, in every language](1))."
-msgstr ""
+msgstr "Un **magasin** lit toutes les politiques d'une **source**, les tient à jour, et met chaque nouvelle version en vigueur dans les garde-fous qu'il donne ([le magasin, dans tous les langages](1))."
 
 #: docs/c/agility.md
 msgid "Every policy in a folder: each `*.yaml` and `*.yml` file, the one that says its `name:`."
-msgstr ""
+msgstr "Toutes les politiques d'un dossier : chaque fichier `*.yaml` et `*.yml`, celle que dit son `name:`."
 
 #: docs/c/agility.md
 msgid "The policies `names` of a KMIP server, each the *Opaque Object* whose *Name* it is. With no names, the first guard fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` and nothing is read."
-msgstr ""
+msgstr "Les politiques `names` d'un serveur KMIP, chacune l'*Opaque Object* dont c'est le *Name*. Sans noms, le premier garde-fou échoue avec `KMIP_AGILITY_STATUS_UNAVAILABLE` et rien n'est lu."
 
 #: docs/c/agility.md
 msgid "A [central server](1): every policy it gives this program, and each new version it sends."
-msgstr ""
+msgstr "Un [serveur central](1) : toutes les politiques qu'il donne à ce programme, et chaque nouvelle version qu'il envoie."
 
 #: docs/c/agility.md
 msgid "How the store connects: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (both required: the store shows a client certificate, mutual TLS), `version`, a profile (`profile_product`, `profile_version`), `timeout_ms` (how long a whole request may take, and each wait to connect; 0: 30 seconds). Or, from 1.3.0 on and in place of all of these, `options` (the `kmip_options` of the core), with their `credentials` in TTLV. The store opens a connection of its own: the program's clients belong to the core's library. Starts as `KMIP_AGILITY_CONNECTION_INIT`."
-msgstr ""
+msgstr "Comment se connecte le magasin : `host`, `port`, `ca_file`, `certificate_file` et `key_file` (ces deux derniers obligatoires : le magasin présente un certificat client, TLS mutuel), `version`, un profil (`profile_product`, `profile_version`), `timeout_ms` (combien de temps peut prendre une requête entière, et chaque attente pour se connecter ; 0 : 30 secondes). Ou, à partir de la 1.3.0 et à la place de tout cela, `options` (les `kmip_options` de la bibliothèque principale), avec leurs `credentials` en TTLV. Le magasin ouvre sa propre connexion : les clients du programme appartiennent à la bibliothèque principale. Commence comme `KMIP_AGILITY_CONNECTION_INIT`."
 
 #: docs/c/agility.md
 msgid "Loads a [server profile](1) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both."
-msgstr ""
+msgstr "Charge un [profil de serveur](1) dans cette bibliothèque, pour `profile_product`. Chaque bibliothèque a les siens : un profil chargé avec le `kmip_profile_load_file` de la bibliothèque principale ne se voit pas ici ; un programme qui en a besoin dans les deux le charge donc dans les deux."
 
 #: docs/c/agility.md
 msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count`, `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials`, `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."
-msgstr ""
+msgstr "Un magasin qui prend `source`. `kmip_agility_store_options` (à partir de `KMIP_AGILITY_STORE_OPTIONS_INIT` ; null donne les valeurs par défaut) : `every_ms` (un thread qui rafraîchit ; 0, aucun), `floor`, `signed_by` et `signed_by_count`, `reconnect_shortest_ms` et `reconnect_longest_ms`, `remember_serials`, `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` ou `_REFUSE`)."
 
 #: docs/c/agility.md
 msgid "A guard of every policy of the store, kept up to date. The first reads every policy, and fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` if one cannot be had, `KMIP_AGILITY_STATUS_INVALID_POLICY` if one cannot be put in force."
-msgstr ""
+msgstr "Un garde-fou de toutes les politiques du magasin, tenu à jour. Le premier lit toutes les politiques, et échoue avec `KMIP_AGILITY_STATUS_UNAVAILABLE` si l'une ne peut pas être obtenue, et `KMIP_AGILITY_STATUS_INVALID_POLICY` si l'une ne peut pas être mise en vigueur."
 
 #: docs/c/agility.md
 msgid "Reads the source again; `kmip_agility_changes_count` and `kmip_agility_changes_at` say what changed."
-msgstr ""
+msgstr "Relit la source ; `kmip_agility_changes_count` et `kmip_agility_changes_at` disent ce qui a changé."
 
 #: docs/c/agility.md
 msgid "Calls `listener` with each `kmip_agility_change`: the policy, `KMIP_AGILITY_CHANGE_APPLIED`, `_INVALID`, `_UNAVAILABLE`, `_AVAILABLE`, `_DEPRECATED`, `_WITHDRAWN` or `_KEPT`, and a message. On the thread that read the policy (the store's, the program's, or the connection to a central server), maybe two at once. Once `on_change` with null, or `kmip_agility_store_free`, returns, it is called no more: `user` may be freed. A listener may use its store (a refresh tells its changes on the same thread) and, from 1.5.0 on, free it, but not change any listener (`KMIP_STATUS_INVALID_ARGUMENT`), nor may two listeners each free the other's guard or store."
-msgstr ""
+msgstr "Appelle `listener` avec chaque `kmip_agility_change` : la politique, `KMIP_AGILITY_CHANGE_APPLIED`, `_INVALID`, `_UNAVAILABLE`, `_AVAILABLE`, `_DEPRECATED`, `_WITHDRAWN` ou `_KEPT`, et un message. Dans le thread qui a lu la politique (celui du magasin, celui du programme, ou la connexion à un serveur central), peut-être deux à la fois. Une fois que `on_change` avec null, ou `kmip_agility_store_free`, se termine, elle n'est plus appelée : `user` peut être libéré. Un listener peut utiliser son magasin (un rafraîchissement annonce ses changements dans le même thread) et, à partir de la 1.5.0, le libérer, mais ne peut changer aucun listener (`KMIP_STATUS_INVALID_ARGUMENT`), et deux listeners ne peuvent pas non plus libérer chacun le garde-fou ou le magasin de l'autre."
 
 #: docs/c/agility.md
 msgid "Every policy it holds, with its fingerprint (`kmip_agility_stored_count`, `_policy`, `_fingerprint`). A policy is lent for as long as the list; `kmip_agility_policy_clone` keeps a copy."
-msgstr ""
+msgstr "Toutes les politiques qu'il détient, avec leur empreinte (`kmip_agility_stored_count`, `_policy`, `_fingerprint`). Une politique est prêtée aussi longtemps que vit la liste ; `kmip_agility_policy_clone` en garde une copie."
 
 #: docs/c/agility.md
 msgid "Stops its thread; its guards keep the policies they have. Until then the store goes on, whoever has its guards. Its own listener may call it (from 1.5.0 on): nothing is waited for there, so `user` has to live until that call, and one in progress on another thread, return."
-msgstr ""
+msgstr "Arrête son thread ; ses garde-fous gardent les politiques qu'ils ont. Jusque-là le magasin continue, quel que soit celui qui a ses garde-fous. Son propre listener peut l'appeler (à partir de la 1.5.0) : rien n'y est attendu, donc `user` doit vivre jusqu'à ce que cet appel, et celui qui est en cours dans un autre thread, se terminent."
 
 #: docs/c/agility.md
 msgid "`kmip_agility_connection.options` takes the `kmip_options` of `kmip_connect`, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `kmip_agility_store_check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
-msgstr ""
+msgstr "`kmip_agility_connection.options` prend les `kmip_options` de `kmip_connect`, et rien d'autre à côté : une connexion dans son ensemble, sur HTTPS, en JSON ou en XML, avec un certificat depuis la mémoire ou en PKCS#12, des informations d'identification, un profil. Le magasin lit les politiques avec elle, et `kmip_agility_store_check_with` vérifie un KMS avec elle. Une trace et un hook de requêtes appartiennent à un client, et sont refusés ici. Un profil est l'un de ceux que connaît la bibliothèque de crypto-agilité. Un serveur central ne parle que TTLV sur TLS. À partir de la 1.3.0."
 
 #: docs/c/agility.md
 msgid "A credential other than a user name (`kmip_options.credentials`) is an item of the other library: it goes in `connection.credentials`, an *Authentication* structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it."
-msgstr ""
+msgstr "Des informations d'identification autres qu'un nom d'utilisateur (`kmip_options.credentials`) sont un item de l'autre bibliothèque : elles vont dans `connection.credentials`, une structure *Authentication* en TTLV avec une *Credential* pour chacune, telle que l'écrit `kmip_item_encode`."
 
 #: docs/c/agility.md
 msgid "A password or a certificate that changes"
-msgstr ""
+msgstr "Un mot de passe ou un certificat qui change"
 
 #: docs/c/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give in `connect` a function that says the connection, and nothing else beside it but `connect_user`. The store calls it for each connection it opens, and so does each check of `kmip_agility_store_check_with`. From 1.5.0 on."
-msgstr ""
+msgstr "Les fichiers que nomme une connexion sont relus chaque fois que le magasin se connecte. Un mot de passe, un certificat en mémoire ou un hôte, non : pour celui qui change pendant que le magasin vit, donnez dans `connect` une fonction qui dit la connexion, et rien d'autre à côté que `connect_user`. Le magasin l'appelle pour chaque connexion qu'il ouvre, et chaque vérification de `kmip_agility_store_check_with` aussi. À partir de la 1.5.0."
 
 #: docs/c/agility.md
 msgid "**It is not called when the source is made**, but by the first guard, and then whenever the store needs another connection. An open one is used while it works."
-msgstr ""
+msgstr "**Elle n'est pas appelée quand la source est créée**, mais par le premier garde-fou, puis chaque fois que le magasin a besoin d'une autre connexion. Une connexion ouverte est utilisée tant qu'elle fonctionne."
 
 #: docs/c/agility.md
 msgid "**The thread** is the one that opens the connection: the program's, or one of the library's. Two may call it at once."
-msgstr ""
+msgstr "**Le thread** est celui qui ouvre la connexion : celui du programme, ou un de ceux de la bibliothèque. Deux peuvent l'appeler à la fois."
 
 #: docs/c/agility.md
 msgid "**If it fails**, or says nothing, it is as if the server could not be reached: the first guard fails with the reason, and later `when_unavailable` says what happens. The reason also goes to the logs, so it has no secret. A central server is never told it. Of several answers, the last one counts."
-msgstr ""
+msgstr "**Si elle échoue**, ou ne dit rien, c'est comme si le serveur ne pouvait pas être atteint : le premier garde-fou échoue avec la raison, et ensuite `when_unavailable` dit ce qui se passe. La raison va aussi dans les logs : elle ne doit donc contenir aucun secret. Un serveur central ne la reçoit jamais. De plusieurs réponses, c'est la dernière qui compte."
 
 #: docs/c/agility.md
 msgid "**It has to return.** The store waits for it, and so do a refresh and `kmip_agility_store_free`. The time limits of the connection do not count it: give one to what it waits for."
-msgstr ""
+msgstr "**Elle doit se terminer.** Le magasin l'attend, de même qu'un rafraîchissement et `kmip_agility_store_free`. Les limites de temps de la connexion ne la comptent pas : donnez-en une à ce qu'elle attend."
 
 #: docs/c/agility.md
 msgid "**It cannot wait for itself**: in it, a refresh or a guard of its store, and `kmip_agility_store_check_with`, are `KMIP_STATUS_INVALID_ARGUMENT`. Nor may it free the store."
-msgstr ""
+msgstr "**Elle ne peut pas s'attendre elle-même** : à l'intérieur, un rafraîchissement ou un garde-fou de son magasin, et `kmip_agility_store_check_with`, sont `KMIP_STATUS_INVALID_ARGUMENT`. Elle ne peut pas non plus libérer le magasin."
 
 #: docs/c/agility.md
 msgid "**`connect_user` lives** until `kmip_agility_store_free` returns (`kmip_agility_source_free`, if no store took the source). That of a check, also until `kmip_agility_store_check_with` returns for the same name. From then on the function is called no more, on any thread."
-msgstr ""
+msgstr "**`connect_user` vit** jusqu'à ce que `kmip_agility_store_free` se termine (`kmip_agility_source_free`, si aucun magasin n'a pris la source). Celui d'une vérification, aussi jusqu'à ce que `kmip_agility_store_check_with` se termine pour le même nom. À partir de là, la fonction n'est plus appelée, dans aucun thread."
 
 #: docs/c/agility.md
 msgid "A policy kept in a folder and changed while the program runs ([`store.c`](1)). The store and its guard:"
-msgstr ""
+msgstr "Une politique gardée dans un dossier et modifiée pendant que le programme s'exécute ([`store.c`](1)). Le magasin et son garde-fou :"
 
 #: docs/c/agility.md
 msgid "What it tells, as it reads:"
-msgstr ""
+msgstr "Ce qu'il annonce, à mesure qu'il lit :"
 
 #: docs/c/agility.md
 msgid "The example then makes a key, writes a version that also refuses ChaCha20 (in force at the next refresh: a ChaCha20 key is refused), and a version with a mistake (reported; the previous one stays, and a key is still made). Each version is written to another file of the folder and renamed over the old one, so that the store never reads half a policy: `agility_write`, in [`agility_common.h`](1), which the examples share."
-msgstr ""
+msgstr "L'exemple crée ensuite une clé, écrit une version qui refuse aussi ChaCha20 (en vigueur au rafraîchissement suivant : une clé ChaCha20 est refusée), et une version avec une erreur (signalée ; la précédente reste, et une clé est encore créée). Chaque version est écrite dans un autre fichier du dossier et renommée par-dessus l'ancienne, pour que le magasin ne lise jamais une moitié de politique : `agility_write`, dans [`agility_common.h`](1), que partagent les exemples."
 
 #: docs/c/agility.md
 msgid "From a KMIP server, with a connection of the store's own:"
-msgstr ""
+msgstr "Depuis un serveur KMIP, avec une connexion propre au magasin :"
 
 #: docs/c/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`policy_from_kmip.c`](1)). The store reads it with a connection of its own (`kmip_agility_source_kmip`), and again when the program calls `kmip_agility_store_refresh`, or every so often with `every_ms`:"
-msgstr ""
+msgstr "La politique est un *Opaque Object* dont le *Name* est celui de la politique, sur le serveur où les clés sont créées ([`policy_from_kmip.c`](1)). Le magasin la lit avec une connexion à lui (`kmip_agility_source_kmip`), et de nouveau quand le programme appelle `kmip_agility_store_refresh`, ou de temps en temps avec `every_ms` :"
 
 #: docs/c/agility.md
 msgid "Whoever administers the policies registers it. Before an object is removed, its *Name* is read back, so that nothing of someone else's is removed:"
-msgstr ""
+msgstr "Celui qui administre les politiques l'enregistre. Avant de supprimer un objet, son *Name* est relu, pour que rien qui soit à quelqu'un d'autre ne soit supprimé :"
 
 #: docs/c/agility.md
 msgid "To replace it, the old object is removed and then the new one added, since names are unique on a server:"
-msgstr ""
+msgstr "Pour la remplacer, l'ancien objet est supprimé puis le nouveau ajouté, puisque les noms sont uniques sur un serveur :"
 
 #: docs/c/agility.md
 msgid "What it prints against the fake server of the tests (the name changes with each run):"
-msgstr ""
+msgstr "Ce qu'il affiche avec le serveur factice des tests (le nom change à chaque exécution) :"
 
 #: docs/c/agility.md
 msgid "A store given trusted keys (`signed_by` and `signed_by_count` of its options) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy_signed.c`](2)):"
-msgstr ""
+msgstr "Un magasin qui reçoit des clés de confiance (`signed_by` et `signed_by_count` de ses options) n'accepte que des politiques signées avec l'une de leurs clés privées, et une nouvelle version seulement si son `serial` est supérieur à celui en vigueur ([politiques signées](1)). L'exemple signe la politique d'exemple, voit un changement fait sans la clé être refusé, une version signée ultérieure être mise en vigueur, et la première version, remise en place avec sa bonne signature, être refusée à cause de son numéro ([`policy_signed.c`](2)) :"
 
 #: docs/c/agility.md
 msgid "What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/c/agility.md
 msgid "The keys are two PEM files, made as [the page of the format](1) says. After a restart the store takes the signed version it finds, unless it keeps its serials in a file (`remember_serials`)."
-msgstr ""
+msgstr "Les clés sont deux fichiers PEM, créés comme le dit [la page du format](1). Après un redémarrage, le magasin accepte la version signée qu'il trouve, sauf s'il garde ses numéros de série dans un fichier (`remember_serials`)."
 
 #: docs/c/agility.md
 msgid "The [central server](1) serves the policies of its folder to the stores of the programs `clients.yaml` names, by the Common Name of their certificates, and pushes each new version."
-msgstr ""
+msgstr "Le [serveur central](1) sert les politiques de son dossier aux magasins des programmes que nomme `clients.yaml`, selon le Common Name de leurs certificats, et pousse chaque nouvelle version."
 
 #: docs/c/agility.md
 msgid "Starts it: `kmip_agility_central_options` (from `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) has `folder`, its certificate and the authorities of the clients (required, below: every client shows a certificate), `address` (null: `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` and `signed_by_count`, `clients_file`, `state_folder`, the caps on handshakes and connections, and which TLS it accepts (below). Fails if the folder or `clients.yaml` cannot be published, or if it cannot listen."
-msgstr ""
+msgstr "Le démarre : `kmip_agility_central_options` (à partir de `KMIP_AGILITY_CENTRAL_OPTIONS_INIT`) a `folder`, son certificat et les autorités des clients (obligatoires, ci-dessous : chaque client présente un certificat), `address` (null : `0.0.0.0:5696`), `every_ms`, `ping_ms`, `signed_by` et `signed_by_count`, `clients_file`, `state_folder`, les plafonds de négociations et de connexions, et quel TLS il accepte (ci-dessous). Échoue si le dossier ou `clients.yaml` ne peut pas être publié, ou s'il ne peut pas écouter."
 
 #: docs/c/agility.md
 msgid "Where it listens: with port 0 asked for, the port given."
-msgstr ""
+msgstr "Où il écoute : quand on a demandé le port 0, le port donné."
 
 #: docs/c/agility.md
 msgid "Reads the folder now, as it does every `every_ms`, and pushes what changed; `names` (a `kmip_agility_strings`) are the policies with a new version."
-msgstr ""
+msgstr "Lit le dossier maintenant, comme il le fait à chaque `every_ms`, et pousse ce qui a changé ; `names` (un `kmip_agility_strings`) sont les politiques qui ont une nouvelle version."
 
 #: docs/c/agility.md
 msgid "The policies it gives, by name, and in the same places of the other `kmip_agility_strings` the *Unique Identifier* of the version of each. From 1.3.0 on."
-msgstr ""
+msgstr "Les politiques qu'il donne, par leur nom, et aux mêmes places de l'autre `kmip_agility_strings` l'*Unique Identifier* de la version de chacune. À partir de la 1.3.0."
 
 #: docs/c/agility.md
 msgid "What it knows, in the JSON of its `status.json`: the policies and their state, each program and the state of each of its policies there. The header says its keys."
-msgstr ""
+msgstr "Ce qu'il sait, dans le JSON de son `status.json` : les politiques et leur état, chaque programme et l'état de chacune de ses politiques là-bas. Le header dit ses clés."
 
 #: docs/c/agility.md
 msgid "Whether something in that JSON, or in the text of a `status.json`, needs a person: a problem, a program that no line of `clients.yaml` names, or a policy that a program refused. `KMIP_STATUS_INVALID_ARGUMENT` if `json` is not a status. From 1.3.0 on."
-msgstr ""
+msgstr "Si quelque chose dans ce JSON, ou dans le texte d'un `status.json`, a besoin d'une personne : un problème, un programme qu'aucune ligne de `clients.yaml` ne nomme, ou une politique qu'un programme a refusée. `KMIP_STATUS_INVALID_ARGUMENT` si `json` n'est pas un état. À partir de la 1.3.0."
 
 #: docs/c/agility.md
 msgid "What it knows of each connection, those open and the last 256 that ended, a JSON array: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`, the last version of each policy sent: `policy`, `object` (its *Unique Identifier*), `answer` (`applied`, `refused`, `failed` or `kept`) and `why`. From 1.3.0 on."
-msgstr ""
+msgstr "Ce qu'il sait de chaque connexion, celles qui sont ouvertes et les 256 dernières qui ont fini, un tableau JSON : `number`, `identity` (le sujet de son certificat), `address` (d'où elle s'est connectée), `connected`, `listening`, `policies` (null si aucune ligne de `clients.yaml` ne lui correspond) et `deliveries`, la dernière version envoyée de chaque politique : `policy`, `object` (son *Unique Identifier*), `answer` (`applied`, `refused`, `failed` ou `kept`) et `why`. À partir de la 1.3.0."
 
 #: docs/c/agility.md
 msgid "Stops it: the port is released, the connections that listen are closed. It does not wait for the threads of the other connections, which end at their next request or when their wait ends."
-msgstr ""
+msgstr "L'arrête : le port est libéré, les connexions qui écoutent sont fermées. Il n'attend pas les threads des autres connexions, qui finissent à leur requête suivante ou à la fin de leur attente."
 
 #: docs/c/agility.md
 msgid "Checks a folder as the server would publish it, without starting anything: one line per mistake, as a compiler writes them."
-msgstr ""
+msgstr "Vérifie un dossier comme le serveur le publierait, sans rien démarrer : une ligne par erreur, comme les écrit un compilateur."
 
 #: docs/c/agility.md
 msgid "A new version of the policy's file, deprecated or restored, its serial raised by one; signed again with `signing` if the file is signed. `KMIP_AGILITY_STATUS_FAILED` if it cannot be written."
-msgstr ""
+msgstr "Une nouvelle version du fichier de la politique, rendue obsolète ou rétablie, son numéro de série augmenté d'un ; signée de nouveau avec `signing` si le fichier est signé. `KMIP_AGILITY_STATUS_FAILED` si elle ne peut pas être écrite."
 
 #: docs/c/agility.md
 msgid "The certificate of the server is given in one of three ways; two of them at once, or none, are `KMIP_STATUS_INVALID_ARGUMENT`:"
-msgstr ""
+msgstr "Le certificat du serveur se donne de l'une de trois façons ; deux d'entre elles à la fois, ou aucune, sont `KMIP_STATUS_INVALID_ARGUMENT` :"
 
 #: docs/c/agility.md
 msgid "What they are"
-msgstr ""
+msgstr "Ce que c'est"
 
 #: docs/c/agility.md
 msgid "The certificate, and the chain after it, and its key: PEM files."
-msgstr ""
+msgstr "Le certificat, suivi de sa chaîne, et sa clé : des fichiers PEM."
 
 #: docs/c/agility.md
 msgid "The same, in memory (`kmip_bytes`), for a key that a secrets manager gives and no file has. From 1.3.0 on, as the rows below."
-msgstr ""
+msgstr "La même chose, en mémoire (`kmip_bytes`), pour une clé que donne un gestionnaire de secrets et qu'aucun fichier n'a. À partir de la 1.3.0, comme les lignes ci-dessous."
 
 #: docs/c/agility.md
 msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one)."
-msgstr ""
+msgstr "Une archive PKCS#12 en mémoire, avec le certificat, sa chaîne et sa clé, et son mot de passe (null : un mot de passe vide)."
 
 #: docs/c/agility.md
 msgid "The passphrase of `key_file` or `key_pem`, if the key is encrypted. An encrypted key without it fails: nothing asks for it on the terminal."
-msgstr ""
+msgstr "La phrase secrète de `key_file` ou de `key_pem`, si la clé est chiffrée. Une clé chiffrée sans elle échoue : rien ne la demande sur le terminal."
 
 #: docs/c/agility.md
 msgid "The authorities of the clients' certificates: a PEM file, PEM in memory, or both."
-msgstr ""
+msgstr "Les autorités des certificats des clients : un fichier PEM, du PEM en mémoire, ou les deux."
 
 #: docs/c/agility.md
 msgid "The library copies what it is given, and erases its copies of a key. One older than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`)."
-msgstr ""
+msgstr "La bibliothèque copie ce qu'on lui donne, et efface ses copies d'une clé. Une bibliothèque antérieure à la 1.3.0 refuse ce qui n'est pas un fichier (`KMIP_STATUS_INVALID_ARGUMENT`)."
 
 #: docs/c/agility.md
 msgid "The others are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), how long it waits, and how large a message may be:"
-msgstr ""
+msgstr "Les autres sont ceux d'[un listener](1) : quel TLS il accepte (sans valeur, TLS 1.2 ou ultérieur avec les suites de chiffrement par défaut), combien de temps il attend, et quelle peut être la taille d'un message :"
 
 #: docs/c/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `KMIP_TLS_1_3`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on."
-msgstr ""
+msgstr "Le TLS le plus ancien accepté de celui qui se connecte. Avec `KMIP_TLS_1_3`, celui qui ne propose que TLS 1.2 échoue à la négociation. À partir de la 1.1.0."
 
 #: docs/c/agility.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `KMIP_STATUS_CONFIGURATION` from `kmip_agility_central_start`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.1.0 on."
-msgstr ""
+msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacune dans la syntaxe d'OpenSSL : deux paramètres. Celui qui n'en partage aucune échoue à la négociation ; une liste qu'OpenSSL n'accepte pas est `KMIP_STATUS_CONFIGURATION` de `kmip_agility_central_start`. KMIP Profiles 2.1 (3.1.2) exige `\"AES256-SHA256:AES128-SHA256\"` pour TLS 1.2, ce que la valeur par défaut omet. À partir de la 1.1.0."
 
 #: docs/c/agility.md
 msgid "0: 120 seconds, or `timeout_ms` if that is longer or for ever"
-msgstr ""
+msgstr "0 : 120 secondes, ou `timeout_ms` s'il est plus long ou sans fin"
 
 #: docs/c/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative, `(uint64_t)-1`, is no bound beyond `timeout_ms` for each read and write: from 1.3.0 on. The field is from 1.1.0 on."
-msgstr ""
+msgstr "Combien de temps peut prendre un message entier sur une connexion, de son premier octet à son dernier, quelle que soit la façon dont ses octets s'étalent : au-delà, la connexion est fermée, pour que celui qui envoie un octet de temps en temps ne puisse pas la retenir. Négatif, `(uint64_t)-1`, c'est aucune limite au-delà de `timeout_ms` pour chaque lecture et chaque écriture : à partir de la 1.3.0. Le champ existe à partir de la 1.1.0."
 
 #: docs/c/agility.md
 msgid "0: 30 seconds"
-msgstr ""
+msgstr "0 : 30 secondes"
 
 #: docs/c/agility.md
 msgid "How long to wait for each read and write on a connection, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the rows below."
-msgstr ""
+msgstr "Combien de temps attendre chaque lecture et chaque écriture sur une connexion, et donc la requête suivante d'un programme. Négatif : pour toujours. À partir de la 1.3.0, comme les lignes ci-dessous."
 
 #: docs/c/agility.md
 msgid "How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes."
-msgstr ""
+msgstr "Combien de temps dure chaque attente d'une connexion avant que le serveur attende de nouveau. Négatif : aussi longtemps qu'il le faut."
 
 #: docs/c/agility.md
 msgid "0: 16 MiB"
-msgstr ""
+msgstr "0 : 16 MiB"
 
 #: docs/c/agility.md
 msgid "The largest message accepted, in bytes."
-msgstr ""
+msgstr "Le plus gros message accepté, en octets."
 
 #: docs/c/agility.md
 msgid "The deepest nesting accepted, at most 128."
-msgstr ""
+msgstr "L'imbrication la plus profonde acceptée, au plus 128."
 
 #: docs/c/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.c`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`central.c`](1)) :"
 
 #: docs/c/agility.md
 msgid "A new version, pushed:"
-msgstr ""
+msgstr "Une nouvelle version, poussée :"
 
 #: docs/c/agility.md
 msgid "`CENTRAL_CERT` and `CENTRAL_KEY` are the server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`, which also signed the program's certificate (`KMIP_CERT`)."
-msgstr ""
+msgstr "`CENTRAL_CERT` et `CENTRAL_KEY` sont le certificat du serveur pour `localhost` et sa clé, signés par l'autorité de `KMIP_CA`, qui a aussi signé le certificat du programme (`KMIP_CERT`)."
 
 #: docs/c/agility.md
 msgid "Which policies each program is given"
-msgstr ""
+msgstr "Quelles politiques reçoit chaque programme"
 
 #: docs/c/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`policy_targeting.c`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`policy_targeting.c`](2)) écrit les attributions :"
 
 #: docs/c/agility.md
 msgid "and gives every program `payments`, then also `orders`, then `payments` alone again. The second policy is sent to the store (*Put*), and then taken away (*Notify*, and the store reads its set again):"
-msgstr ""
+msgstr "et donne à chaque programme `payments`, puis aussi `orders`, puis de nouveau `payments` seule. La seconde politique est envoyée au magasin (*Put*), puis retirée (*Notify*, et le magasin relit son ensemble) :"
 
 #: docs/c/agility.md
 msgid "The variables are those of the example above. The argument is a folder that does not exist yet: the program makes it and leaves it."
-msgstr ""
+msgstr "Les variables sont celles de l'exemple ci-dessus. L'argument est un dossier qui n'existe pas encore : le programme le crée et le laisse."
 
 #: docs/c/agility.md
 msgid "Deprecating a policy, and restoring it"
-msgstr ""
+msgstr "Rendre une politique obsolète, et la rétablir"
 
 #: docs/c/agility.md
 msgid "**It is for every program that has the policy**: each one that listens stops applying it, and then nothing it refused is refused."
-msgstr ""
+msgstr "**Cela vaut pour tous les programmes qui ont la politique** : chacun de ceux qui écoutent cesse de l'appliquer, et rien de ce qu'elle refusait n'est alors refusé."
 
 #: docs/c/agility.md
 msgid "`kmip_agility_deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `kmip_agility_restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`policy_deprecate.c`](2)):"
-msgstr ""
+msgstr "`kmip_agility_deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `kmip_agility_restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`policy_deprecate.c`](2)) :"
 
 #: docs/c/agility.md
 msgid "What it prints, the status cut short:"
-msgstr ""
+msgstr "Ce qu'il affiche, avec l'état abrégé :"
 
 #: docs/c/agility.md
 msgid "Checks the server of `client`: `json` is a report. The *Query* passes the client's hook, as any other request. If it fails, its status and `error`."
-msgstr ""
+msgstr "Vérifie le serveur de `client` : `json` est un rapport. Le *Query* passe par le hook du client, comme toute autre requête. S'il échoue, son statut et `error`."
 
 #: docs/c/agility.md
 msgid "The same from the *Response Payload*, in TTLV, of a *Query* of the operations, the objects and the server information that the program sent itself, with an asynchronous pool for example."
-msgstr ""
+msgstr "La même chose à partir du *Response Payload*, en TTLV, d'un *Query* des opérations, des objets et des informations du serveur que le programme a envoyé lui-même, avec un pool asynchrone par exemple."
 
 #: docs/c/agility.md
 msgid "Lets a central server check the KMS of `connection` (copied), under `name`. The same name again replaces it. The store connects for each check, on a thread of its own. A program that registers none answers that it has none."
@@ -1859,7 +1859,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`setMode`), and the same request is refused. A policy can also be replaced while the program runs (`setPolicy`), as a store does at each new version ([`PolicyRolloutExample.java`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`setMode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`setPolicy`), comme le fait un magasin à chaque nouvelle version ([`PolicyRolloutExample.java`](1)) :"
 
 #: docs/java/agility.md
 msgid "A listener sees every finding, in Enforce mode and in Warn mode, where nothing is refused and the program can see what would be:"
@@ -1871,11 +1871,11 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `Guard.TAG_NAMESPACE` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`PolicyTagExample.java`](2)). Reading the mark:"
-msgstr ""
+msgstr "Le garde-fou les écrit dans la clé, dans une *Application Specific Information* de l'espace de noms `Guard.TAG_NAMESPACE` ([la marque](1)). Le programme la relit avec *Get Attributes*, et un *Locate* par le même texte trouve toutes les clés créées sous les mêmes versions, par la même recette ([`PolicyTagExample.java`](2)). Lire la marque :"
 
 #: docs/java/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributes.KEEP`), so that another attribute of the answer does not hide the mark. What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Le client met à part les attributs qu'il ne peut pas lire (`UnreadableAttributes.KEEP`), pour qu'un autre attribut de la réponse ne cache pas la marque. Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/java/agility.md
 msgid "[`createKeyAsync`](1) makes a key over an `AsyncPool`. To send the request itself, or with an older version, the program asks the guard for it (`keyRequest`) and gives it to the pool, whose answer is a `CompletableFuture`. The hook is in the options of the pool: every connection asks the same guard, on the thread of the pool ([`PolicyAsyncExample.java`](2)):"
@@ -1947,7 +1947,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`PolicyFromKmipExample.java`](1)). The store reads it with a connection of its own (`Source.kmip`), and again when the program calls `refresh()`, or every so often with `every(duration)`:"
-msgstr ""
+msgstr "La politique est un *Opaque Object* dont le *Name* est celui de la politique, sur le serveur où les clés sont créées ([`PolicyFromKmipExample.java`](1)). Le magasin la lit avec une connexion à lui (`Source.kmip`), et de nouveau quand le programme appelle `refresh()`, ou de temps en temps avec `every(duration)` :"
 
 #: docs/java/agility.md
 msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`PolicySignedExample.java`](2)):"
@@ -1955,7 +1955,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "The keys are two PEM files, made as [the page of the format](1) says. After a restart the store takes the signed version it finds, unless it keeps its serials in a file (`rememberSerials`)."
-msgstr ""
+msgstr "Les clés sont deux fichiers PEM, créés comme le dit [la page du format](1). Après un redémarrage, le magasin accepte la version signée qu'il trouve, sauf s'il garde ses numéros de série dans un fichier (`rememberSerials`)."
 
 #: docs/java/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.builder(folder, certificate, key, caFile)` sets `address`, `every`, `pingEvery`, `signedBy`, `clients`, `state`, `handshakes`, `handshakeTimeout` and `maxConnections`; `start()` fails if the folder or `clients.yaml` cannot be published. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name()` and the `uniqueIdentifier()` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies()`, its `clients()`, the `problems()`, and `hasTrouble()`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line()` is null), or a policy that a program refused (from 1.4.0 on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`, `Admin.deprecate` and `Admin.restore` are its commands, and need no server: `Admin.validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (`clients` and `state` may be null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the file they wrote, signed again with `signing` if the policy is signed (null if it is not)."
@@ -2011,11 +2011,11 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.java`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`CentralExample.java`](1)) :"
 
 #: docs/java/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`PolicyTargetingExample.java`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`PolicyTargetingExample.java`](2)) écrit les attributions :"
 
 #: docs/java/agility.md
 msgid "The variables are those of the example above. The folder of the server is one of its own, removed at the end."
@@ -2023,7 +2023,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "`Admin.deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `Admin.restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`PolicyDeprecateExample.java`](2)):"
-msgstr ""
+msgstr "`Admin.deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `Admin.restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`PolicyDeprecateExample.java`](2)) :"
 
 #: docs/java/agility.md
 msgid "Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityException`."
@@ -2311,7 +2311,7 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`Mode`), and the same request is refused. A policy can also be replaced while the program runs (`SetPolicy`), as a store does at each new version ([`PolicyRolloutExample.cs`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`Mode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`SetPolicy`), comme le fait un magasin à chaque nouvelle version ([`PolicyRolloutExample.cs`](1)) :"
 
 #: docs/csharp/agility.md
 msgid "It is called on the thread that sends the request, maybe several at once: it must be quick, must not block, and must be safe to call from several threads. What it throws is traced (`System.Diagnostics.Trace`), and the request goes on. `OnFinding(null)` stops it: once that returns, or once the guard is freed, it is called no more. It may use its guard (a request of its own is decided, and its findings told, on the same thread), but not change any listener (`AgilityException` of status `InvalidArgument`) nor dispose its guard (`InvalidOperationException`)."
@@ -2319,11 +2319,11 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `Guard.TagNamespace` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`PolicyTagExample.cs`](2)). Reading the mark:"
-msgstr ""
+msgstr "Le garde-fou les écrit dans la clé, dans une *Application Specific Information* de l'espace de noms `Guard.TagNamespace` ([la marque](1)). Le programme la relit avec *Get Attributes*, et un *Locate* par le même texte trouve toutes les clés créées sous les mêmes versions, par la même recette ([`PolicyTagExample.cs`](2)). Lire la marque :"
 
 #: docs/csharp/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributes.Keep`), so that another attribute of the answer does not hide the mark. What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Le client met à part les attributs qu'il ne peut pas lire (`UnreadableAttributes.Keep`), pour qu'un autre attribut de la réponse ne cache pas la marque. Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/csharp/agility.md
 msgid "[`CreateKeyAsync`](1) makes a key over an `AsyncPool`. To send the request itself, or with an older version, the program asks the guard for it (`KeyRequest`) and gives it to `SendAsync`. The hook is in the options of the pool: every connection asks the same guard, on the thread of the pool ([`PolicyAsyncExample.cs`](2)):"
@@ -2383,7 +2383,7 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "The keys are two PEM files, made as [the page of the format](1) says. After a restart the store takes the signed version it finds, unless it keeps its serials in a file (`RememberSerials`)."
-msgstr ""
+msgstr "Les clés sont deux fichiers PEM, créés comme le dit [la page du format](1). Après un redémarrage, le magasin accepte la version signée qu'il trouve, sauf s'il garde ses numéros de série dans un fichier (`RememberSerials`)."
 
 #: docs/csharp/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.Start(options)` fails if the folder or `clients.yaml` cannot be published. A `CentralOptions` has the folder, the certificate, its key and the authority of the clients' certificates, and may set `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatus.Of(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is null), or a policy that a program refused (from 1.4.0 on). A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`, `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server: `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (all but the folder may be left out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the file they wrote, signed again with `signing` if the policy is signed."
@@ -2419,15 +2419,15 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.cs`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`CentralExample.cs`](1)) :"
 
 #: docs/csharp/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`PolicyTargetingExample.cs`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`PolicyTargetingExample.cs`](2)) écrit les attributions :"
 
 #: docs/csharp/agility.md
 msgid "`Admin.Deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `Admin.Restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`PolicyDeprecateExample.cs`](2)):"
-msgstr ""
+msgstr "`Admin.Deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `Admin.Restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`PolicyDeprecateExample.cs`](2)) :"
 
 #: docs/csharp/agility.md
 msgid "The same over an `AsyncPool`, as a `Task`. From 1.4.0 on."
@@ -2755,7 +2755,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`set_mode`), and the same request is refused. A policy can also be replaced while the program runs (`set_policy`), as a store does at each new version ([`policy_rollout.cpp`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`set_mode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`set_policy`), comme le fait un magasin à chaque nouvelle version ([`policy_rollout.cpp`](1)) :"
 
 #: docs/cpp/agility.md
 msgid "A listener sees every finding, in `Enforce` mode and in `Warn` mode, where nothing is refused and the program can see what would be:"
@@ -2767,11 +2767,11 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `Guard::kTagNamespace` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`policy_tag.cpp`](2)). Reading the mark:"
-msgstr ""
+msgstr "Le garde-fou les écrit dans la clé, dans une *Application Specific Information* de l'espace de noms `Guard::kTagNamespace` ([la marque](1)). Le programme la relit avec *Get Attributes*, et un *Locate* par le même texte trouve toutes les clés créées sous les mêmes versions, par la même recette ([`policy_tag.cpp`](2)). Lire la marque :"
 
 #: docs/cpp/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributes::Keep`), so that another attribute of the answer does not hide the mark. What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Le client met à part les attributs qu'il ne peut pas lire (`UnreadableAttributes::Keep`), pour qu'un autre attribut de la réponse ne cache pas la marque. Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/cpp/agility.md
 msgid "[`create_key_async`](1) makes a key over an `AsyncPool`. To send the request itself, or with an older version, the program asks the guard for it (`key_request`) and gives it to the pool, whose answer is a `std::future`. The hook is in the options of the pool: every connection asks the same guard, on the thread of the pool ([`policy_async.cpp`](2)):"
@@ -2855,7 +2855,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "0: 120 seconds, or `timeout` if that is longer or for ever"
-msgstr ""
+msgstr "0 : 120 secondes, ou `timeout` s'il est plus long ou sans fin"
 
 #: docs/cpp/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on."
@@ -2863,15 +2863,15 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.cpp`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`central.cpp`](1)) :"
 
 #: docs/cpp/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`policy_targeting.cpp`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`policy_targeting.cpp`](2)) écrit les attributions :"
 
 #: docs/cpp/agility.md
 msgid "`agility::deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `agility::restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`policy_deprecate.cpp`](2)):"
-msgstr ""
+msgstr "`agility::deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `agility::restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`policy_deprecate.cpp`](2)) :"
 
 #: docs/cpp/agility.md
 msgid "Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own error; if its answer cannot be read, `AgilityError`."
@@ -3155,7 +3155,7 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`mode`), and the same request is refused. A policy can also be replaced while the program runs (`set_policy`), as a store does at each new version ([`policy_rollout.py`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`mode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`set_policy`), comme le fait un magasin à chaque nouvelle version ([`policy_rollout.py`](1)) :"
 
 #: docs/python/agility.md
 msgid "It is called on the thread that sends the request, maybe several at once: it must be quick, must not block, and must be safe to call from several threads. What it raises is logged (`kmipkit_agility`), and the request goes on. `on_finding(None)` stops it: once that returns, or once the guard is closed, it is called no more. It may use its guard (a request of its own is decided, and its findings told, on the same thread), but not change any listener nor close its guard (`AgilityError` of status `INVALID_ARGUMENT`)."
@@ -3271,7 +3271,7 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.py`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`central.py`](1)) :"
 
 #: docs/python/agility.md
 msgid "A new version, pushed. `write` puts it [whole](1), from [`_common.py`](2):"
@@ -3279,11 +3279,11 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`policy_targeting.py`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`policy_targeting.py`](2)) écrit les attributions :"
 
 #: docs/python/agility.md
 msgid "`deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`policy_deprecate.py`](2)):"
-msgstr ""
+msgstr "`deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`policy_deprecate.py`](2)) :"
 
 #: docs/python/agility.md
 msgid "Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own exception; if its answer cannot be read, `AgilityError`."
@@ -3575,7 +3575,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`SetMode`), and the same request is refused. A policy can also be replaced while the program runs (`SetPolicy`), as a store does at each new version ([`policy_rollout`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`SetMode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`SetPolicy`), comme le fait un magasin à chaque nouvelle version ([`policy_rollout`](1)) :"
 
 #: docs/go/agility.md
 msgid "It is called on the goroutine that sends the request, maybe several at once: it must be quick, must not block, and must be safe to call from several goroutines. A panic of it is logged (`log/slog`), and the request goes on. `OnFinding(nil)` stops it: once that returns, or once the guard is closed, it is called no more. It may use its guard (a request of its own is decided, and its findings told, on the same goroutine), but not change any listener nor close its guard (an `*Error` of `StatusInvalidArgument`)."
@@ -3583,11 +3583,11 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `TagNamespace` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`examples/policy_tag`](2)). Reading the mark:"
-msgstr ""
+msgstr "Le garde-fou les écrit dans la clé, dans une *Application Specific Information* de l'espace de noms `TagNamespace` ([la marque](1)). Le programme la relit avec *Get Attributes*, et un *Locate* par le même texte trouve toutes les clés créées sous les mêmes versions, par la même recette ([`examples/policy_tag`](2)). Lire la marque :"
 
 #: docs/go/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributesKeep`), so that another attribute of the answer does not hide the mark. What it prints against the fake server of the tests:"
-msgstr ""
+msgstr "Le client met à part les attributs qu'il ne peut pas lire (`UnreadableAttributesKeep`), pour qu'un autre attribut de la réponse ne cache pas la marque. Ce qu'il affiche avec le serveur factice des tests :"
 
 #: docs/go/agility.md
 msgid "[`CreateKeyAsync`](1) makes a key over an `AsyncPool`. To send the request itself, or with an older version, the program asks the guard for it (`KeyRequest`) and gives it to `Go`, whose answer arrives on a channel. The hook is in the options of the pool: every connection asks the same guard, on the thread of the pool ([`examples/policy_async`](2)):"
@@ -3663,11 +3663,11 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake. From 1.1.0 on."
-msgstr ""
+msgstr "Le TLS le plus ancien accepté de celui qui se connecte. Avec `kmipkit.TLS13`, celui qui ne propose que TLS 1.2 échoue à la négociation. À partir de la 1.1.0."
 
 #: docs/go/agility.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `StartCentral`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.1.0 on."
-msgstr ""
+msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacune dans la syntaxe d'OpenSSL : deux paramètres. Celui qui n'en partage aucune échoue à la négociation ; une liste qu'OpenSSL n'accepte pas est `StatusConfiguration` de `StartCentral`. KMIP Profiles 2.1 (3.1.2) exige `\"AES256-SHA256:AES128-SHA256\"` pour TLS 1.2, ce que la valeur par défaut omet. À partir de la 1.1.0."
 
 #: docs/go/agility.md
 msgid "How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.3.0 on, as the three rows below."
@@ -3675,7 +3675,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "0: 120 seconds, or `Timeout` if that is longer or for ever"
-msgstr ""
+msgstr "0 : 120 secondes, ou `Timeout` s'il est plus long ou sans fin"
 
 #: docs/go/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on."
@@ -3683,7 +3683,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "A central server and a program of the same process that listens to it ([`examples/central`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`examples/central`](1)) :"
 
 #: docs/go/agility.md
 msgid "A new version, pushed. `common.Write` puts it [whole](1), from [`common.go`](2):"
@@ -3691,11 +3691,11 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`examples/policy_targeting`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`examples/policy_targeting`](2)) écrit les attributions :"
 
 #: docs/go/agility.md
 msgid "`agility.Deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `agility.Restore` takes it back. The command `kmipkit-agility-server deprecate` [does the same](1). A program that listens stops applying the policy, and the server's status says so ([`examples/policy_deprecate`](2)):"
-msgstr ""
+msgstr "`agility.Deprecate` écrit une nouvelle version du fichier de la politique, avec `deprecated: true` et son numéro de série augmenté d'un ; ses règles et ses recettes y restent, et `agility.Restore` la rétablit. La commande `kmipkit-agility-server deprecate` [fait la même chose](1). Un programme qui écoute cesse d'appliquer la politique, et l'état du serveur le dit ([`examples/policy_deprecate`](2)) :"
 
 #: docs/go/agility.md
 msgid "Checks the server of `client`. Returns a `*KMSReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own error; if its answer cannot be read, an `*Error`."
@@ -4011,11 +4011,11 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "[`policy-migrate.ts`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
-msgstr ""
+msgstr "[`policy-migrate.ts`](1) fait tout cela, dans une politique qui demande 256 bits là où elle en demandait 128. La migration :"
 
 #: docs/node/agility.md
 msgid "A stricter policy is first tried in Warn mode: every request still goes out, and what the policy would refuse is told to a listener. Then it is enforced (`guard.mode`), and the same request is refused. A policy can also be replaced while the program runs (`setPolicy`), as a store does at each new version ([`policy-rollout.ts`](1)):"
-msgstr ""
+msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque requête part quand même, et ce que la politique refuserait est annoncé à un listener. Puis elle est imposée (`guard.mode`), et la même requête est refusée. Une politique peut aussi être remplacée pendant que le programme s'exécute (`setPolicy`), comme le fait un magasin à chaque nouvelle version ([`policy-rollout.ts`](1)) :"
 
 #: docs/node/agility.md
 msgid "Warn mode is the program's own setting. A rule that says `warn` in the policy reports in every program that has it ([the two ways, as samples](1)). `onFinding(null)` stops the listener, once it was told of what the guard had already found; so does disposing of the guard."
@@ -4187,11 +4187,11 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.ts`](1)):"
-msgstr ""
+msgstr "Un serveur central et un programme du même processus qui l'écoute ([`central.ts`](1)) :"
 
 #: docs/node/agility.md
 msgid "The server's `clients.yaml` says it ([its format](1)), by the Common Name of each program's certificate. The example ([`policy-targeting.ts`](2)) writes the assignments:"
-msgstr ""
+msgstr "C'est le `clients.yaml` du serveur qui le dit ([son format](1)), selon le Common Name du certificat de chaque programme. L'exemple ([`policy-targeting.ts`](2)) écrit les attributions :"
 
 #: docs/node/agility.md
 msgid "`deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `restore` takes it back. A signed one is signed again, with the `SigningKey` of the third argument. A program that listens stops applying the policy, and the server's status says so ([`policy-deprecate.ts`](1)):"
