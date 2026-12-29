@@ -423,7 +423,7 @@ msgstr "Chaque wheel est `py3-none-<tag>` : une seule pour tous les Python à p
 
 #: docs/python/install.md
 msgid "The wheel's OpenSSL is the one built into its library, fixed only by a new release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says which it is. A wheel cannot carry a library linked to the system's OpenSSL, as the jars and the NuGet packages do on Linux: the `manylinux` rules do not let it link `libssl`. To use the system's OpenSSL (its updates, its configuration, [a FIPS provider](1)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux archive of a C release or one built from source does: it comes before the wheel's ([how the library is found](2))."
-msgstr "L'OpenSSL de la wheel est celui qui est intégré à sa bibliothèque, et n'est corrigé que par une nouvelle version publiée du paquet ; `kmipkit.openssl_version()` (à partir de la 1.1.0) dit lequel c'est. Une wheel ne peut pas contenir une bibliothèque liée à l'OpenSSL du système, comme le font les jars et les paquets NuGet sous Linux : les règles `manylinux` ne la laissent pas se lier à `libssl`. Pour utiliser l'OpenSSL du système (ses mises à jour, sa configuration, [un provider FIPS](1)), désignez avec `KMIPKIT_LIBRARY` une bibliothèque qui s'y lie, comme le font l'archive Linux d'une version publiée de C ou une bibliothèque compilée à partir des sources : elle passe avant celle de la wheel ([comment est trouvée la bibliothèque](2))."
+msgstr "L'OpenSSL de la wheel est celui qui est intégré à sa bibliothèque, et n'est corrigé que par une nouvelle version publiée du paquet ; `kmipkit.openssl_version()` (à partir de la 1.1.0) dit lequel c'est. Contrairement aux jars et aux paquets NuGet, qui le font sous Linux, une wheel ne peut pas contenir une bibliothèque liée à l'OpenSSL du système : les règles `manylinux` ne la laissent pas se lier à `libssl`. Pour utiliser l'OpenSSL du système (ses mises à jour, sa configuration, [un provider FIPS](1)), désignez avec `KMIPKIT_LIBRARY` une bibliothèque qui s'y lie, comme le font l'archive Linux d'une version publiée de C ou une bibliothèque compilée à partir des sources : elle passe avant celle de la wheel ([comment est trouvée la bibliothèque](2))."
 
 #: docs/python/install.md
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
@@ -551,111 +551,111 @@ msgstr "`load_library()` sans argument la charge maintenant depuis là où elle 
 
 #: docs/python/install.md
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr ""
+msgstr "`kmipkit.__version__` est la version du paquet (celle de `pyproject.toml`), `library_version()` celle de la bibliothèque, et `abi_version()` l'ABI de la bibliothèque. Les deux versions sont égales ici parce que les deux sont à la `1.5.1` ; elles sont publiées à part et n'ont pas besoin de l'être."
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not looked for in the working directory: give a path for that (`.\\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any program does."
-msgstr ""
+msgstr "Sous Windows, le répertoire de la bibliothèque est ajouté au chemin de recherche des DLL (`os.add_dll_directory`) avant son chargement, pour que soient trouvées les DLL qui sont à côté d'elle (celles d'OpenSSL). Un nom seul (`kmipkit_c.dll`) n'en a pas, et on ne le cherche pas dans le répertoire de travail : donnez un chemin pour cela (`.\\kmipkit_c.dll`). Sous Linux et macOS, la bibliothèque trouve OpenSSL comme n'importe quel programme."
 
 #: docs/python/install.md
 msgid "Wheels"
-msgstr ""
+msgstr "Wheels"
 
 #: docs/python/install.md
 msgid "A wheel for one platform carries the library in `kmipkit/_lib/`, where step 3 above finds it: `pip install` of the wheel is then all a program needs, with no cargo and no OpenSSL to install. The release workflow ([`release.yml`](1)) builds them for a Python release: the sdist (no library), and one wheel per platform, tagged `manylinux_2_34_x86_64`, `manylinux_2_34_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64` and `win_amd64`. The library inside each has OpenSSL built in, as Python's packaging expects of a wheel ([OpenSSL in the prebuilt libraries](2)). The sdist and the wheels are published to PyPI, where `pip install kmipkit` chooses the wheel of the platform ([from PyPI](3)); the same files are in [the GitHub release](4), and a wheel can be installed from there with `pip install <url of the wheel>` ([releases](5))."
-msgstr ""
+msgstr "Une wheel pour une plateforme contient la bibliothèque dans `kmipkit/_lib/`, où l'étape 3 ci-dessus la trouve : le `pip install` de la wheel est alors tout ce dont a besoin un programme, sans cargo ni OpenSSL à installer. Le workflow de publication ([`release.yml`](1)) les compile pour une version publiée de Python : la sdist (sans bibliothèque), et une wheel par plateforme, avec les tags `manylinux_2_34_x86_64`, `manylinux_2_34_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64` et `win_amd64`. La bibliothèque à l'intérieur de chacune a OpenSSL intégré, comme l'attend d'une wheel l'empaquetage de Python ([OpenSSL dans les bibliothèques précompilées](2)). La sdist et les wheels sont publiées sur PyPI, où `pip install kmipkit` choisit la wheel de la plateforme ([depuis PyPI](3)) ; les mêmes fichiers sont dans [la release GitHub](4), d'où une wheel peut s'installer avec `pip install <url of the wheel>` ([versions publiées](5))."
 
 #: docs/python/install.md
 msgid "A wheel built by hand from the clone works the same way: the library is copied to `src/kmipkit/_lib/` (listed in `.gitignore`), and `hatchling` includes that directory. `uv build --wheel` then tags the wheel `py3-none-any`, which says it fits every system while the library inside fits one; the release workflow gives it its platform's tag with `wheel tags --platform-tag`, and whoever builds one by hand has to do the same before sharing it."
-msgstr ""
+msgstr "Une wheel compilée à la main à partir du clone fonctionne de la même façon : la bibliothèque est copiée dans `src/kmipkit/_lib/` (listé dans `.gitignore`), et `hatchling` inclut ce répertoire. `uv build --wheel` donne alors à la wheel le tag `py3-none-any`, qui dit qu'elle convient à tous les systèmes alors que la bibliothèque à l'intérieur ne convient qu'à un ; le workflow de publication lui donne le tag de sa plateforme avec `wheel tags --platform-tag`, et qui en compile une à la main doit faire de même avant de la partager."
 
 #: docs/python/install.md
 msgid "Installing a wheel file you have"
-msgstr ""
+msgstr "Installer un fichier wheel que vous avez"
 
 #: docs/python/install.md
 msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr ""
+msgstr "Une wheel est un seul fichier (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`) : d'une version publiée, des artefacts du workflow, ou compilée comme ci-dessus. Installez-la dans l'environnement virtuel du projet par son chemin :"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
-msgstr ""
+msgstr "(`uv pip install <file>.whl` et `uv add <file>.whl` font la même chose.) pip refuse une wheel dont le tag de plateforme n'est pas celui de la machine (« is not a supported wheel on this platform ») : prenez celle de votre système."
 
 #: docs/python/install.md
 msgid "The wheel brings its own native library, `kmipkit/_lib/libkmipkit_c.so` (`.dylib`, `.dll`), and that library has its own OpenSSL inside: it is built with the feature `vendored-openssl` of `kmipkit-ffi`, so it does not load the system's `libssl` and needs nothing installed besides Python. No cargo, no `KMIPKIT_LIBRARY`. A `KMIPKIT_LIBRARY` left set from working with a clone still comes first ([how the library is found](1)): unset it to use the wheel's. To see which library was loaded:"
-msgstr ""
+msgstr "La wheel apporte sa propre bibliothèque native, `kmipkit/_lib/libkmipkit_c.so` (`.dylib`, `.dll`), et celle-ci a son propre OpenSSL à l'intérieur : elle est compilée avec la feature `vendored-openssl` de `kmipkit-ffi`, et ne charge donc pas la `libssl` du système et n'a besoin de rien d'installé à part Python. Ni cargo, ni `KMIPKIT_LIBRARY`. Un `KMIPKIT_LIBRARY` resté défini après avoir travaillé avec un clone passe toujours en premier ([comment est trouvée la bibliothèque](1)) : enlevez-le pour utiliser celle de la wheel. Pour voir quelle bibliothèque a été chargée :"
 
 #: docs/python/install.md
 msgid "The workflow [`python.yml`](1) runs on every pull request, on every push to `main` and to a release branch, and every week:"
-msgstr ""
+msgstr "Le workflow [`python.yml`](1) s'exécute à chaque pull request, à chaque push sur `main` et sur une branche de publication, et chaque semaine :"
 
 #: docs/python/install.md
 msgid "`cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery."
-msgstr ""
+msgstr "`cargo xtask python --check` (les modules générés sont à jour) ; `ruff check`, `ruff format --check` et `mypy --strict` sur le paquet, ses tests et ses exemples, et sur la batterie de tests."
 
 #: docs/python/install.md
 msgid "3.10 and 3.15"
-msgstr ""
+msgstr "3.10 et 3.15"
 
 #: docs/python/install.md
 msgid "The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers."
-msgstr ""
+msgstr "La bibliothèque compilée avec cargo (sous Windows, avec l'OpenSSL du runner, ses DLL copiées à côté d'elle) ; le paquet installé en mode modifiable avec `uv` ; `pytest` : tous les tests du paquet, avec les serveurs de test."
 
 #: docs/python/install.md
 msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr ""
+msgstr "La batterie de tests de [`verifications/python`](1) installée, ses propres tests, sa ligne de commande lue, et son échec sans serveur vérifié."
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
-msgstr ""
+msgstr "Chaque paquet que la CI prend de PyPI est une wheel (`--only-binary :all:`, pour qu'aucun script d'installation ne s'exécute) à la version d'un fichier de dépendances, vérifiée avec son SHA-256 qui y est :"
 
 #: docs/python/install.md
 msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr ""
+msgstr "pytest, ruff et mypy, et ce dont ils ont besoin : `requirements-dev.txt` (un dans `bindings/python`, un dans `verifications/python`), installé avec `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` ;"
 
 #: docs/python/install.md
 msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr ""
+msgstr "la `cryptography` de la batterie de tests, et ce dont elle a besoin : `verifications/python/requirements.txt`, installé de la même façon ;"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."
-msgstr ""
+msgstr "le backend de compilation, hatchling, et ce dont il a besoin : `bindings/python/requirements-build.txt`, donné à l'installation modifiable du paquet avec `--build-constraints`, qui n'installe rien d'autre (`--no-deps`)."
 
 #: docs/python/install.md
 msgid "The command that made each file is at its top; Dependabot proposes their updates."
-msgstr ""
+msgstr "La commande qui a fait chaque fichier est en haut de celui-ci ; Dependabot en propose les mises à jour."
 
 #: docs/python/install.md
 msgid "For a release, the release workflow also reads each Linux wheel with `auditwheel` and stops unless the wheel is consistent with its `manylinux_2_34` tag: no glibc symbol newer than 2.34, and no shared library that manylinux does not allow (as `libssl`). It installs the x86-64 one in a fresh virtual environment and imports it."
-msgstr ""
+msgstr "Pour une version publiée, le workflow de publication lit aussi chaque wheel Linux avec `auditwheel` et s'arrête sauf si la wheel correspond à son tag `manylinux_2_34` : aucun symbole de glibc plus récent que la 2.34, et aucune bibliothèque dynamique que ne permet pas manylinux (comme `libssl`). Il installe celle de x86-64 dans un environnement virtuel neuf et l'importe."
 
 #: docs/python/install.md
 msgid "The runners are GitHub's `ubuntu-latest` (x86-64), `macos-latest` (arm64) and `windows-latest` (x86-64). What is not tested (other processors, musl, other TLS libraries, PyPy) is listed in [platforms.md](1); PyPy is not run either. The tests are described in [How the package is made and tested](2)."
-msgstr ""
+msgstr "Les runners sont ceux de GitHub, `ubuntu-latest` (x86-64), `macos-latest` (arm64) et `windows-latest` (x86-64). Ce qui n'est pas testé (d'autres processeurs, musl, d'autres bibliothèques TLS, PyPy) est listé dans [platforms.md](1) ; PyPy n'est pas exécuté non plus. Les tests sont décrits dans [Comment le paquet est fait et testé](2)."
 
 #: bindings/python/examples/README.md
 msgid "Examples in Python"
-msgstr ""
+msgstr "Exemples en Python"
 
 #: bindings/python/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in Python: the same steps, the same output. The guide of the Python package ([`docs/python.md`](3)) shows seven of them whole. Of four it also shows what they print, and its tests run them and compare: `quickstart.py` in [`docs/python.md`](4), `batch.py` in [batches](5), `listener.py` in [answering the server](6) and `profiles.py` in [connecting](7). The others are `request_hook.py` in [the request hook](8), `telemetry.py` in [metrics and traces](9) and `field_encryption.py` in [encrypted columns](10). `profiles.py` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.ts` and `examples/profiles` in the other languages ([profiles.md](11))."
-msgstr ""
+msgstr "Des programmes complets, un par tâche, qui s'exécutent avec n'importe quel serveur KMIP. Chacun est un seul fichier fait pour être lu de haut en bas et pour qu'on y copie ; aucun ne demande de connaître le protocole. Ce sont les exemples de la bibliothèque C ([`crates/kmipkit-ffi/examples`](1)) et de la bibliothèque Rust ([`crates/kmipkit/examples`](2)) écrits en Python : les mêmes étapes, la même sortie. Le guide du paquet Python ([`docs/python.md`](3)) en montre sept en entier. De quatre, il montre aussi ce qu'ils affichent, et ses tests les exécutent et comparent : `quickstart.py` dans [`docs/python.md`](4), `batch.py` dans [lots](5), `listener.py` dans [répondre au serveur](6) et `profiles.py` dans [se connecter](7). Les autres sont `request_hook.py` dans [le hook de requêtes](8), `telemetry.py` dans [métriques et traces](9) et `field_encryption.py` dans [colonnes chiffrées](10). `profiles.py` est `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.ts` et `examples/profiles` dans les autres langages ([profiles.md](11))."
 
 #: bindings/python/examples/README.md
 msgid "The asynchronous pool from `asyncio`: requests in flight without blocking the event loop."
-msgstr ""
+msgstr "Le pool asynchrone depuis `asyncio` : des requêtes en cours sans bloquer la boucle d'événements."
 
 #: bindings/python/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; in a program where another thread calls `listener.close()`, `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "Accepter les connexions qu'ouvre un serveur et répondre à ses *Put* et *Notify* avec un `Handler`. S'exécute jusqu'à ce qu'on l'arrête (Ctrl+C) : cinq minutes sans serveur sont un `TimeoutFailure`, et il accepte de nouveau ; dans un programme où un autre thread appelle `listener.close()`, `ListenerClosed` termine la boucle."
 
 #: bindings/python/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
-msgstr ""
+msgstr "Mesurer ce dont un serveur a besoin au-delà du standard depuis le code du programme lui-même ([la sonde](1)) ; Ctrl-C l'arrête et rien ne reste sur le serveur. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` et `KMIP_PROBE_READ_ONLY` sont ses propres variables."
 
 #: bindings/python/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is."
-msgstr ""
+msgstr "Tracer les messages, afficher et valider une requête avant de l'envoyer, distinguer les erreurs du serveur de celles de la bibliothèque, lire l'indication et le détail d'une erreur, activer les logs de la bibliothèque (`KMIPKIT_LOG=debug`, ou `KMIP_LOG_TO_PYTHON` définie pour `kmipkit.enable_logging`). Écrit dans la forme avec requête (`operations.CreateRequest`), le seul exemple qui le soit."
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
@@ -663,27 +663,27 @@ msgstr "Une règle pour les clés que le programme demande au serveur de créer,
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
-msgstr ""
+msgstr "Une colonne d'une base de données scellée à l'écriture et ouverte à la lecture, avec SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [le guide](1)). Il a besoin de `kmipkit[sqlalchemy]`, et d'un serveur comme `envelope.py`. À partir de la 1.2.0."
 
 #: bindings/python/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on."
-msgstr ""
+msgstr "Les métriques et les spans de chaque appel avec OpenTelemetry : appels par opération, durée, échecs par type et par raison, les connexions d'un pool (`kmipkit.telemetry.Telemetry`, [le guide](1)). Il a besoin de `kmipkit[otel]` et d'`opentelemetry-sdk`. À partir de la 1.2.0."
 
 #: bindings/python/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Des JSON Web Tokens signés avec une clé qui ne quitte jamais le KMS, et le JWK Set qui les vérifie, pendant tout le changement de la clé : avec PyJWT, dont il a besoin (`pip install 'pyjwt[crypto]'`) ([le guide](1)). À partir de la 1.3.0"
 
 #: bindings/python/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Une demande de certificat et un certificat, chacun signé avec une clé qui ne quitte jamais le KMS, avec le paquet `cryptography`, dont il a besoin (`pip install 'kmipkit[cryptography]'`) ([le guide](1)). À partir de la 1.3.0"
 
 #: bindings/python/examples/README.md
 msgid "The package and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "Le paquet et la bibliothèque C qu'il appelle, depuis la racine du dépôt :"
 
 #: bindings/python/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` nomme le fichier de la bibliothèque (`kmipkit_c.dll` sous Windows, `libkmipkit_c.dylib` sous macOS) ; sans elle, le paquet cherche une copie à lui, puis demande au chargeur du système ([comment est trouvée la bibliothèque](1)). Avec le paquet de PyPI à la place (`pip install kmipkit`, une wheel avec la bibliothèque à l'intérieur), ni cargo ni `KMIPKIT_LIBRARY` ne sont nécessaires, mais prenez les exemples au tag de cette version publiée (`python-v1.5.1`) : ceux de ce répertoire sur `main` peuvent utiliser ce qui n'est pas encore publié."
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -703,11 +703,11 @@ msgstr "Pour `profiles.py` : un profil à charger d'abord, depuis son fichier (
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "Pour `listener.py` : l'adresse où écouter. `KMIP_CERT` et `KMIP_KEY` sont alors le certificat et la clé du listener, et `KMIP_CA` l'autorité des serveurs qu'il accepte (les trois sont obligatoires)."
 
 #: bindings/python/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` and `config_secret.py` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.py` (its HTTPS port as the second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM, which a port of its `--identity` does. `sign.py`, `certificate.py` and `wrap_export.py` need what it does not have (key pairs, *Sign*, key wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests, which run them. It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "Pas de serveur KMIP sous la main ? Le serveur de test du dépôt répond à *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* et *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* et *Decrypt* (un XOR avec la clé, pas un chiffrement), *Discover Versions* et *Query* (sans dire quel produit il est) ([comment](1)) : cela suffit pour `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` et `config_secret.py` (ces deux derniers avec `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) et `profiles.py` (son port HTTPS comme deuxième serveur). `encrypt.py`, `envelope.py` et `field_encryption.py` ont besoin d'AES-GCM, que fait un port de son `--identity`. `sign.py`, `certificate.py` et `wrap_export.py` ont besoin de ce qu'il n'a pas (paires de clés, *Sign*, enveloppement de clés, certificats). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` et `post_quantum.py` ont besoin des serveurs qu'il démarre pour les tests, qui les exécutent. Il crée ses propres certificats dans le répertoire donné, affiche `ready <TLS port> <HTTPS port>`, et s'arrête à la fermeture de son entrée standard :"
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -715,183 +715,183 @@ msgstr "[`_common.py`](1) contient ce qu'ils partagent (lire ces variables, sign
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
-msgstr ""
+msgstr "Une connexion est un `Client`, utilisé dans un bloc `with` : il est fermé à la fin du bloc (et, à défaut, quand il est pris par le ramasse-miettes)."
 
 #: bindings/python/examples/README.md
 msgid "Every operation is a method with keyword arguments named as the fields of the specification; the calls of the Rust client are there with their names and their arguments in the same order (`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)`: [shortcuts](1)). Its answer is a frozen dataclass (`EncryptResponse`). The request classes (`operations.EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.py` is written that way, and says when to."
-msgstr ""
+msgstr "Chaque opération est une méthode avec des arguments nommés comme les champs de la spécification ; les appels du client Rust y sont avec leurs noms et leurs arguments dans le même ordre (`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)` : [raccourcis](1)). Sa réponse est une dataclass figée (`EncryptResponse`). Les classes de requête (`operations.EncryptRequest`), la forme avec requête, sont là pour construire d'abord une requête puis l'envoyer, l'afficher ou la valider plus tard : `diagnostics.py` est écrit ainsi, et dit quand le faire."
 
 #: bindings/python/examples/README.md
 msgid "A failure raises a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass and `kind` say what kind, `result_reason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "Un échec lève une `KmipError` : une `KmipServerError` si le serveur a refusé, une `KmipLibraryError` s'il n'y a pas eu de réponse sur laquelle agir. Sa sous-classe et `kind` disent de quel type, `result_reason` ce qu'a dit le serveur, `hint` ce qui peut le corriger."
 
 #: bindings/python/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: the ones built most from named fields (`CryptographicParameters`, `RevocationReason`, `Name`, the objects of *Register*: [structures](1)), whose `to_item()` gives it, the others (a *Key Wrapping Specification*) built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "Les attributs d'un objet sont une liste `Attributes`. Une structure de KMIP qui n'est pas un champ d'une requête y entre comme un `Item` : celles que l'on construit le plus, à partir de champs nommés (`CryptographicParameters`, `RevocationReason`, `Name`, les objets de *Register* : [structures](1)), dont le `to_item()` le donne, les autres (une *Key Wrapping Specification*) construites par tag. Ce qu'une réponse contient comme un item (une clé, un certificat) se lit avec lui."
 
 #: bindings/python/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the enumerations of `kmipkit.constants`, and a vendor's of `kmipkit.vendors`."
-msgstr ""
+msgstr "Les tags, les valeurs d'énumération et les bits de masque sont toujours les énumérations de `kmipkit.constants`, et ceux d'un fournisseur, celles de `kmipkit.vendors`."
 
 #: bindings/python/examples/README.md
 msgid "All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "Tous les exemples qu'il y avait alors réussissent (ceux d'à partir de la 1.1.0 sont venus plus tard, et `post_quantum.py` a besoin de KMIP 3.0, que ne parle pas ce serveur) ; `certificate.py` a besoin de `KMIP_VENDOR=cosmian`, que `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` a remplacé le 2026-12-10 (le serveur ne lit le sujet que dans une structure à lui : divergence D13 de `docs/interop/`)."
 
 #: bindings/python/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Python 3.10 and later: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads, an asynchronous pool for `asyncio`, and answers to what a server sends to the client. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detect_profile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) called through `ctypes`; the package has no other dependency."
-msgstr ""
+msgstr "Un client du Key Management Interoperability Protocol (KMIP 2.0, 2.1 et 3.0) pour Python 3.10 et ultérieurs : toutes les opérations de la spécification, sur TLS ou HTTPS, en TTLV, JSON ou XML, avec des lots, un pool de connexions pour les threads, un pool asynchrone pour `asyncio`, et des réponses à ce qu'un serveur envoie au client. Il écrit par défaut ce que dit KMIP ; un serveur qui ne lit que certaines des formes que permet KMIP les reçoit de son **profil** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) ou d'un paramètre de la connexion, d'un appel ou d'un lot, pour qu'un seul programme parle à plusieurs serveurs avec le même code ; `client.detect_profile()` demande à un serveur quel profil il lui faut, et un profil que la bibliothèque n'a pas se charge depuis un fichier à l'exécution. C'est la bibliothèque native de KMIPKit (Rust, avec une interface C) appelée par `ctypes` ; le paquet n'a pas d'autre dépendance."
 
 #: bindings/python/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
-msgstr ""
+msgstr "Version 1.5.1 (la première version stable a été la 1.0.0), avec une seule personne qui la maintient. Publié comme `python-v1.5.1` sur GitHub, d'où le workflow de publication publie ici la sdist et les wheels ([versions publiées](1)) ; ce qui change est dans le [changelog](2). Seule une version MAJOR casse un programme ([stabilité](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
-msgstr ""
+msgstr "Une wheel contient la bibliothèque native, avec OpenSSL intégré, pour :"
 
 #: bindings/python/README.md
 msgid "Linux x86-64 and arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64 et arm64, glibc 2.34 ou plus récente"
 
 #: bindings/python/README.md
 msgid "macOS 11 or newer, Apple silicon and Intel"
-msgstr ""
+msgstr "macOS 11 ou plus récent, Apple silicon et Intel"
 
 #: bindings/python/README.md
 msgid "There `pip install kmipkit` is all a program needs. Anywhere else pip takes the sdist, which has no library: build it from the repository (Rust 1.94, OpenSSL 3 with its headers) and say where it is:"
-msgstr ""
+msgstr "Là, `pip install kmipkit` est tout ce dont a besoin un programme. Partout ailleurs, pip prend la sdist, qui n'a pas de bibliothèque : compilez-la à partir du dépôt (Rust 1.94, OpenSSL 3 avec ses headers) et dites où elle est :"
 
 #: bindings/python/README.md
 msgid "What each system needs, how the library is found, and installing a commit that is not released, from a clone or from Git: [install](1)."
-msgstr ""
+msgstr "Ce dont a besoin chaque système, comment est trouvée la bibliothèque, et installer un commit qui n'est pas publié, à partir d'un clone ou de Git : [installer](1)."
 
 #: bindings/python/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task (connecting, server profiles, keys, cryptography, batches, threads and asyncio, what a server sends, vendors), every setting, every exception, every operation, every shortcut of the Rust client with its Python, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[Le guide](1) : une première requête en cinq minutes, puis une page par tâche (se connecter, les profils de serveur, les clés, la cryptographie, les lots, les threads et asyncio, ce qu'envoie un serveur, les fournisseurs), tous les paramètres, toutes les exceptions, toutes les opérations, tous les raccourcis du client Rust avec leur Python, et le dépannage avec les vrais messages."
 
 #: bindings/python/README.md
 msgid "A failure raises a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `kmipkit.enable_logging()`, shows what the library does."
-msgstr ""
+msgstr "Un échec lève une `KmipServerError` (le serveur a répondu, et a refusé) ou une `KmipLibraryError` (pas de réponse sur laquelle agir), toutes deux des `KmipError`, avec une indication. `KMIPKIT_LOG=debug`, ou `kmipkit.enable_logging()`, montre ce que fait la bibliothèque."
 
 #: bindings/python/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `kmipkit.probe.run`, measures what it needs and writes its profile. It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "[La sonde](1) : pour un serveur dont la bibliothèque n'a pas le profil, la commande `kmipkit-probe`, ou `kmipkit.probe.run`, mesure ce dont il a besoin et écrit son profil. Elle est dans toutes les versions publiées à partir de la 0.3.0."
 
 #: bindings/python/README.md
 msgid "[Envelope encryption](1): from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again."
-msgstr ""
+msgstr "[Le chiffrement d'enveloppe](1) : à partir de la 1.1.0, `kmipkit.Envelope` scelle des données dans le programme avec une clé qui leur est propre et qu'une clé du KMS protège, et fait la rotation de la clé du KMS sans chiffrer de nouveau les données."
 
 #: bindings/python/README.md
 msgid "`help(kmipkit)` and the docstrings: every request and response class says what each field is."
-msgstr ""
+msgstr "`help(kmipkit)` et les docstrings : chaque classe de requête et de réponse dit ce qu'est chaque champ."
 
 #: bindings/python/README.md
 msgid "Five modules are generated by `cargo xtask python` and are not edited by hand; how the package is made and tested, and how its guide is checked, is in [internals](1)."
-msgstr ""
+msgstr "Cinq modules sont générés par `cargo xtask python` et ne se modifient pas à la main ; comment le paquet est fait et testé, et comment est vérifié son guide, est dans [fonctionnement interne](1)."
 
 #: docs/python/connecting.md
 msgid "Everything about a connection is said once, in `Options`, and the connection is made when the `Client` is: `Client(options)` opens it, does the TLS handshake and agrees on a KMIP version with the server, or raises. [`examples/connect.py`](1) does each step and asks the server what it offers; it is the first thing to run against a new server."
-msgstr ""
+msgstr "Tout ce qui concerne une connexion se dit une seule fois, dans `Options`, et la connexion se fait à la construction du `Client` : `Client(options)` l'ouvre, fait la négociation TLS et convient d'une version de KMIP avec le serveur, ou lève une exception. [`examples/connect.py`](1) fait chaque étape et demande au serveur ce qu'il offre ; c'est la première chose à exécuter avec un nouveau serveur."
 
 #: docs/python/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1); this page is how to use them. The TLS of the connection is OpenSSL's, inside the native library: Python's `ssl` module, its default context and its certificate store play no part."
-msgstr ""
+msgstr "Tous les paramètres, avec leur valeur par défaut, sont dans [settings.md](1) ; cette page dit comment les utiliser. Le TLS de la connexion est celui d'OpenSSL, à l'intérieur de la bibliothèque native : le module `ssl` de Python, son contexte par défaut et son magasin de certificats n'y jouent aucun rôle."
 
 #: docs/python/connecting.md
 msgid "Talk to a server that reads only some forms; several servers at once"
-msgstr ""
+msgstr "Parler à un serveur qui ne lit que certaines formes ; à plusieurs serveurs à la fois"
 
 #: docs/python/connecting.md
 msgid "[Detecting a server's profile](1), [loading a profile from a file](2)"
-msgstr ""
+msgstr "[Détecter le profil d'un serveur](1), [charger un profil depuis un fichier](2)"
 
 #: docs/python/connecting.md
 msgid "[User names, passwords and other credentials](1)"
-msgstr ""
+msgstr "[Noms d'utilisateur, mots de passe et autres informations d'identification](1)"
 
 #: docs/python/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust."
-msgstr ""
+msgstr "Un fichier PEM avec les certificats des autorités auxquelles faire confiance."
 
 #: docs/python/connecting.md
 msgid "The same, in memory (`bytes` of PEM)."
-msgstr ""
+msgstr "De même, en mémoire (des `bytes` de PEM)."
 
 #: docs/python/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "Les autorités du système, comme les trouve OpenSSL (`SSL_CERT_FILE`, `SSL_CERT_DIR`, son répertoire par défaut)."
 
 #: docs/python/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "Le nom que doit avoir le certificat du serveur, quand ce n'est pas `host` : se connecter par adresse IP, ou à travers un tunnel."
 
 #: docs/python/connecting.md
 msgid "Paths are `str` or any `os.PathLike` (`pathlib.Path`). A KMIP server usually has a private authority: without `ca_file` the handshake fails with `TlsError` ([what that looks like](1))."
-msgstr ""
+msgstr "Les chemins sont des `str` ou n'importe quel `os.PathLike` (`pathlib.Path`). Un serveur KMIP a d'habitude une autorité privée : sans `ca_file`, la négociation échoue avec `TlsError` ([à quoi cela ressemble](1))."
 
 #: docs/python/connecting.md
 msgid "Most KMIP servers identify the user by the certificate the client presents. Give it in one of three ways:"
-msgstr ""
+msgstr "La plupart des serveurs KMIP identifient l'utilisateur par le certificat que présente le client. Donnez-le de l'une de ces trois façons :"
 
 #: docs/python/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key. An encrypted key needs `key_passphrase`."
-msgstr ""
+msgstr "Des fichiers PEM : le certificat (suivi de sa chaîne, si le serveur en a besoin) et sa clé privée. Une clé chiffrée a besoin de `key_passphrase`."
 
 #: docs/python/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with the certificate and key, and its password."
-msgstr ""
+msgstr "Les octets d'une archive PKCS #12 (`.p12`, `.pfx`) avec le certificat et la clé, et son mot de passe."
 
 #: docs/python/connecting.md
 msgid "From memory, for keys that come from a secret store or the environment rather than from files:"
-msgstr ""
+msgstr "En mémoire, pour des clés qui viennent d'un magasin de secrets ou de l'environnement plutôt que de fichiers :"
 
 #: docs/python/connecting.md
 msgid "A PKCS #12 archive is read as bytes:"
-msgstr ""
+msgstr "Une archive PKCS #12 se lit comme des octets :"
 
 #: docs/python/connecting.md
 msgid "A private key in PEM that is encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `key_passphrase`:"
-msgstr ""
+msgstr "Une clé privée en PEM chiffrée avec une phrase secrète (`BEGIN ENCRYPTED PRIVATE KEY`) en a besoin dans `key_passphrase` :"
 
 #: docs/python/connecting.md
 msgid "Without it, an encrypted key is a `ConfigurationError` when connecting, with a hint that names the option: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it. The key and certificate formats that work, and the messages of those that do not, are in [troubleshooting](1)."
-msgstr ""
+msgstr "Sans elle, une clé chiffrée est une `ConfigurationError` à la connexion, avec une indication qui nomme l'option : rien ne demande la phrase secrète dans le terminal. Une clé qui n'est pas chiffrée l'ignore. Les formats de clé et de certificat qui fonctionnent, et les messages de ceux qui ne fonctionnent pas, sont dans [dépannage](1)."
 
 #: docs/python/connecting.md
 msgid "`key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `Options`. The copies of `key_pem` and `pkcs12` handed to the library are erased once the client is made; the password, a `str`, cannot be ([secrets](1))."
-msgstr ""
+msgstr "`key_pem`, `pkcs12`, `pkcs12_password` et `key_passphrase` n'apparaissent pas dans le `repr` d'`Options`. Les copies de `key_pem` et de `pkcs12` remises à la bibliothèque sont effacées une fois le client construit ; le mot de passe, une `str`, ne peut pas l'être ([secrets](1))."
 
 #: docs/python/connecting.md
 msgid "`0`: the newest OpenSSL has"
-msgstr ""
+msgstr "`0` : le plus récent qu'a OpenSSL"
 
 #: docs/python/connecting.md
 msgid "The newest TLS offered, to see whether a server accepts TLS 1.2 (`TlsVersion.TLS_1_2`). Older than `minimum_tls_version` is a `ConfigurationError`."
-msgstr ""
+msgstr "Le TLS le plus récent proposé, pour voir si un serveur accepte TLS 1.2 (`TlsVersion.TLS_1_2`). Plus ancien que `minimum_tls_version` est une `ConfigurationError`."
 
 #: docs/python/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
-msgstr ""
+msgstr "Les suites de TLS 1.2, dans la syntaxe d'OpenSSL (`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
 
 #: docs/python/connecting.md
 msgid "The TLS 1.3 suites (`\"TLS_AES_256_GCM_SHA384\"`)."
-msgstr ""
+msgstr "Les suites de TLS 1.3 (`\"TLS_AES_256_GCM_SHA384\"`)."
 
 #: docs/python/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when the client is made."
-msgstr ""
+msgstr "Une liste qu'OpenSSL n'accepte pas est une `ConfigurationError` à la construction du client."
 
 #: docs/python/connecting.md
 msgid "`client.tls_details` is a `TlsDetails`, with `version`, `cipher_suite` and `group`, or `None` when no connection is open. (`kmipkit.constants.TlsDetail` numbers the three as the C ABI asks for them; a program has no use for it.)"
-msgstr ""
+msgstr "`client.tls_details` est un `TlsDetails`, avec `version`, `cipher_suite` et `group`, ou `None` quand aucune connexion n'est ouverte. (`kmipkit.constants.TlsDetail` numérote les trois comme les demande l'ABI C ; un programme n'en a pas l'usage.)"
 
 #: docs/python/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is a `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version=TlsVersion.TLS_1_3`), and check the group agreed on (`client.tls_details`)."
-msgstr ""
+msgstr "**Un groupe hybride a besoin d'OpenSSL 3.5 ou ultérieur**, de ce côté, et d'un serveur dont le TLS a les hybrides de ML-KEM. Un nom que cet OpenSSL n'a pas est une `ConfigurationError` à la connexion. Avec seulement des groupes hybrides, un serveur qui n'en a aucun refuse TLS 1.3 ; mais TLS 1.2, permis par défaut, peut encore convenir d'un échange de clés sans aucun groupe (RSA, Diffie-Hellman sur corps fini), qui n'est pas post-quantique. Pour exiger un groupe hybride, fixez aussi le minimum à TLS 1.3 (`minimum_tls_version=TlsVersion.TLS_1_3`), et vérifiez le groupe convenu (`client.tls_details`)."
 
 #: docs/python/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made. It is `None` for a pool over a transport of the program's own that does not say its `tls_details` ([custom transports](1))."
-msgstr ""
+msgstr "Un `AsyncPool` l'a aussi (`pool.tls_details`, à partir de la 1.4.0) : ce qui a été convenu pour sa connexion utilisée en dernier, ce que l'on sait dès la construction du pool. C'est `None` pour un pool sur un transport du programme lui-même qui ne dit pas ses `tls_details` ([transports à vous](1))."
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -899,15 +899,15 @@ msgstr "`Options.check_tls` lit les fichiers et donne tout à OpenSSL, comme le 
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
-msgstr ""
+msgstr "Par défaut, les messages sont en TTLV, directement sur TLS. Un serveur peut aussi offrir KMIP dans des requêtes HTTPS, et en JSON ou en XML. Le port est 5696 s'il n'est pas indiqué, comme sur TLS ; un serveur peut en avoir un autre pour HTTPS (Cosmian KMS : 9998) :"
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
-msgstr ""
+msgstr "Envoyer chaque message dans une requête HTTPS POST."
 
 #: docs/python/connecting.md
 msgid "The path of those requests. It turns `https` on by itself."
-msgstr ""
+msgstr "Le chemin de ces requêtes. Il active `https` de lui-même."
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`."
@@ -915,23 +915,23 @@ msgstr "`Encoding.JSON` ou `Encoding.XML`."
 
 #: docs/python/connecting.md
 msgid "The test server answers KMIP 3.0 over HTTPS; a real one answers what it offers. TTLV is the encoding every KMIP server must have; JSON and XML are optional, and a server may take them only over HTTPS. Talking TTLV over TLS to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "Le serveur de test répond en KMIP 3.0 sur HTTPS ; un vrai serveur répond ce qu'il offre. TTLV est l'encodage que doit avoir tout serveur KMIP ; JSON et XML sont facultatifs, et un serveur peut ne les accepter que sur HTTPS. Parler TTLV sur TLS à un port HTTPS, ou l'inverse, échoue de façons qui ne le disent pas tout de suite ([dépannage](1))."
 
 #: docs/python/connecting.md
 msgid "By default the client writes and reads what KMIP says, which every server that follows the standard understands. Where KMIP allows two forms (a mask by the names of its bits or as a number, in JSON and XML), or a server does not follow it, a setting of `Options` chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, given as `Options.profile`."
-msgstr ""
+msgstr "Par défaut, le client écrit et lit ce que dit KMIP, ce que comprend tout serveur qui suit le standard. Là où KMIP permet deux formes (un masque par les noms de ses bits ou comme un nombre, en JSON et en XML), ou qu'un serveur ne le suit pas, un paramètre d'`Options` choisit ([paramètres](1)). Ce dont a besoin un serveur que connaît la bibliothèque est son **profil** : un produit dans une version, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, donné comme `Options.profile`."
 
 #: docs/python/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same; it never asks which server it talks to:"
-msgstr ""
+msgstr "Un programme qui parle à plusieurs serveurs donne à chaque client ses propres options, et le code qui les utilise est le même ; il ne demande jamais à quel serveur il parle :"
 
 #: docs/python/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: a [`Call`](1) (or the [`Batch`](2)), then `Options`, then the profile, then the standard. A field of `Options` set with a profile comes before what the profile says for it; `call=Call(mask_names=MaskNames.BY_NAME)` changes one request only."
-msgstr ""
+msgstr "Quatre niveaux décident de ce qu'utilise un message, le plus précis d'abord : un [`Call`](1) (ou le [`Batch`](2)), puis `Options`, puis le profil, puis le standard. Un champ d'`Options` fixé avec un profil passe avant ce que dit le profil pour lui ; `call=Call(mask_names=MaskNames.BY_NAME)` ne change qu'une seule requête."
 
 #: docs/python/connecting.md
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr ""
+msgstr "Le programme entier, `examples/profiles.py` : deux serveurs, un comme le dit KMIP et un avec le profil de Cosmian KMS 5.30.0, le même code pour les deux, et une requête avec un paramètre à elle. C'est le même programme dans tous les langages ([profiles.md](1)), et il s'exécute avec le serveur de test du dépôt, son port HTTPS comme deuxième serveur ([les exemples](2)) :"
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."

@@ -3199,7 +3199,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
-msgstr ""
+msgstr "Le chemin de ces requêtes. Il active `HTTPS` de lui-même."
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
