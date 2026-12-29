@@ -2403,7 +2403,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`)."
-msgstr ""
+msgstr "Возможно (ничего — от `Accept` или если слишком долгим было само соединение или его рукопожатие TLS: `NothingWasSent`)."
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
@@ -2443,7 +2443,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps; `NothingWasSent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Возможно; не было ли отправлено ничего, говорит `NothingWasSent`."
 
 #: docs/go/errors.md
 msgid "The fifteen from `StatusConfiguration` to `StatusIntegrity` are the library's kinds, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `StatusInvalidArgument` is a mistake of the program; `StatusInternal` is a bug to report ([troubleshooting](2)). A number this package does not know (a kind added by a newer native library) keeps its number and prints as `STATUS 99`: build the package against the headers of the native library it runs with (the same commit, or that release of `kmipkit_c`)."
@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "Ключ PEM зашифрован: укажите его парольную фразу в `KeyPassphrase` ([подключение](1)). В терминале ничего не запрашивается."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase` — не от этого ключа, или файл ключа не тот."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "Хост — это только имя или адрес. Порт в нём или адрес IPv6 в квадратных скобках отклоняется до разрешения имени, с `StatusConfiguration`: ничего не отправлено."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."

@@ -3367,165 +3367,163 @@ msgstr "*Adjust Attribute*: изменить число или маску отн
 
 #: docs/c/keys.md
 msgid "See the header"
-msgstr ""
+msgstr "См. заголовочный файл"
 
 #: docs/c/keys.md
 msgid "A *Name* is not a plain text: `kmip_item_name(\"payments-old\")` makes the item, a structure of `KMIP_TAG_NAME_VALUE` and `KMIP_TAG_NAME_TYPE` in KMIP 2.x and a Text String in 3.0, sent in the form of the connection's version. A *Rotate Name* has the same two forms: an item of either one is sent in the form of the connection's version (from 1.4.0 on; before, it had to be written in that form). *Delete Attribute* of every value of an attribute takes `kmip_item_attribute_reference(tag)` as its `attribute_reference`."
-msgstr ""
+msgstr "*Name* — это не простой текст: `kmip_item_name(\"payments-old\")` создаёт элемент, структуру из `KMIP_TAG_NAME_VALUE` и `KMIP_TAG_NAME_TYPE` в KMIP 2.x и Text String в 3.0, который отправляется в форме версии соединения. У *Rotate Name* те же две формы: элемент любой из них отправляется в форме версии соединения (начиная с 1.4.0; раньше его нужно было писать именно в ней). *Delete Attribute* для всех значений атрибута принимает в `attribute_reference` элемент `kmip_item_attribute_reference(tag)`."
 
 #: docs/c/keys.md
 msgid "A program usually keeps the name of a key, not the identifier the server chose. *Locate* takes the attributes the objects wanted have, and returns their identifiers."
-msgstr ""
+msgstr "Обычно программа хранит имя ключа, а не идентификатор, который выбрал сервер. *Locate* принимает атрибуты, которые есть у нужных объектов, и возвращает их идентификаторы."
 
 #: docs/c/keys.md
 msgid "No object found is not an error: the list is empty. `maximum_items` and `offset_items` page through many results ([an optional number is a pointer](1))."
-msgstr ""
+msgstr "Если ни один объект не найден, это не ошибка: список пуст. Просматривать большое число результатов страницами позволяют `maximum_items` и `offset_items` ([необязательное число — это указатель](1))."
 
 #: docs/c/keys.md
 msgid "The whole program for this section is [`wrap_export.c`](1)."
-msgstr ""
+msgstr "Целая программа для этого раздела — [`wrap_export.c`](1)."
 
 #: docs/c/keys.md
-#, fuzzy
-#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
 msgid "**Out, in the clear.** *Get* returns the object as an item: a *Symmetric Key* with a *Key Block* inside. `kmip_object_key_bytes` gives the bytes of the key in any format whose *Key Material* is bytes (Raw, PKCS #8, X.509, PKCS #1...), the one the server sent. A server lets a key out like this only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**Получить, в открытом виде.** *Get* возвращает объект. Сервер выдаёт ключ, только если он извлекаемый и не помечен как чувствительный (sensitive); у многих ключей не должно выполняться ни то, ни другое."
+msgstr "**Наружу, в открытом виде.** *Get* возвращает объект в виде элемента: *Symmetric Key*, внутри которого *Key Block*. `kmip_object_key_bytes` даёт байты ключа в любом формате, у которого *Key Material* — байты (Raw, PKCS #8, X.509, PKCS #1...), в том, который отправил сервер. Так сервер выдаёт ключ, только если он извлекаемый и не помечен как чувствительный (sensitive); многие ключи так выдавать не следует никогда."
 
 #: docs/c/keys.md
 msgid "`key_format_type` of the request asks for a format (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` takes the same fields and also returns the attributes of the object."
-msgstr ""
+msgstr "Формат запрашивает `key_format_type` запроса (`KMIP_KEY_FORMAT_TYPE_RAW`, `KMIP_KEY_FORMAT_TYPE_PKCS_8`...). `kmip_export` принимает те же поля и возвращает ещё и атрибуты объекта."
 
 #: docs/c/keys.md
 msgid "**Out, wrapped.** The key leaves the server encrypted with another key of the server. How is said in a *Key Wrapping Specification*, built as an item:"
-msgstr ""
+msgstr "**Наружу, обёрнутым.** Ключ покидает сервер зашифрованным другим ключом этого сервера. Как именно, говорит *Key Wrapping Specification*, которую создают как элемент:"
 
 #: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
-msgstr ""
+msgstr "`kmip_object_key_bytes` завершается с `KMIP_STATUS_INVALID_ARGUMENT` для объекта, в котором нет ключа в виде байтов; сообщение говорит почему, а подсказка — что читать вместо этого: обёрнутый ключ (его байты — это не ключ), ключ в прозрачном формате (его *Key Material* — это структура из полей: запрашивайте у *Get* Raw или PKCS #8), а также Certificate, Certificate Request и Opaque Object, в которых ключа нет: их байты — это *Certificate Value*, *Certificate Request Value* или *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
 
 #: docs/c/keys.md
 msgid "**In.** *Register* stores an object the program has. The object is an item, built the way *Get* returns it: a *Key Block* around the bytes, and the object around the block ([structures from named fields](1); `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` and `kmip_item_certificate` make the other objects):"
-msgstr ""
+msgstr "**Внутрь.** *Register* сохраняет объект, который есть у программы. Объект — это элемент, построенный так же, как его возвращает *Get*: *Key Block* вокруг байтов и объект вокруг блока ([структуры из именованных полей](1); остальные объекты создают `kmip_item_private_key`, `kmip_item_public_key`, `kmip_item_secret_data` и `kmip_item_certificate`):"
 
 #: docs/c/keys.md
 msgid "`kmip_import` is its counterpart for an object that keeps the identifier and attributes it had in another server."
-msgstr ""
+msgstr "`kmip_import` — её аналог для объекта, который сохраняет идентификатор и атрибуты, бывшие у него на другом сервере."
 
 #: docs/c/keys.md
 msgid "If the secret cannot be read the function gives null, and the program should end there: do not go on with an empty password. `config_secret_free` clears the text before it frees it: call it as soon as the program has used the secret. For a new value, restart the program. [`config_secret.c`](1) uses it."
-msgstr ""
+msgstr "Если секрет не удалось прочитать, функция возвращает null, и на этом программе следует завершиться: не продолжайте с пустым паролем. `config_secret_free` очищает текст, прежде чем его освободить: вызывайте её, как только программа использовала секрет. Чтобы взять новое значение, перезапустите программу. Использует её [`config_secret.c`](1)."
 
 #: docs/c/keys.md
 msgid "The whole program is [`certificate.c`](1). *Certify* has the server issue an X.509 certificate for a public key it holds. The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why that key was made with *Certificate Sign*."
-msgstr ""
+msgstr "Целая программа — [`certificate.c`](1). *Certify* просит сервер выпустить сертификат X.509 для открытого ключа, который у него есть. Запрос не называет центр сертификации, и какой тогда подписывает, KMIP оставляет решать серверу. Cosmian KMS 5.30.0 подписывает закрытым ключом той же пары (самоподписанный), поэтому этот ключ и создан с *Certificate Sign*."
 
 #: docs/c/keys.md
 msgid "How the subject is said changed between KMIP versions, and servers differ: Cosmian KMS 5.30.0 reads it only from a structure of its own, which the example sends when told the server is that product ([vendors](1))."
-msgstr ""
+msgstr "То, как указывается субъект, менялось между версиями KMIP, и серверы различаются: Cosmian KMS 5.30.0 читает его только из собственной структуры, которую пример отправляет, если ему сказано, что сервер — этот продукт ([производители](1))."
 
 #: docs/c/keys.md
 msgid "A certificate the program already has is stored with *Register*: the object is `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, and `kmip_register_request_set_object` sets `object_type` to `KMIP_OBJECT_TYPE_CERTIFICATE` from it."
-msgstr ""
+msgstr "Сертификат, который у программы уже есть, сохраняется через *Register*: объект — это `kmip_item_certificate(KMIP_CERTIFICATE_TYPE_X_509, der, len)`, а `kmip_register_request_set_object` по нему задаёт `object_type`, равный `KMIP_OBJECT_TYPE_CERTIFICATE`."
 
 #: docs/c/keys.md
 msgid "The other operations on objects"
-msgstr ""
+msgstr "Остальные операции над объектами"
 
 #: docs/c/keys.md
 msgid "Each is a function with its two structures, used the same way; the [list of operations](1) has them all, and the header says what each field is."
-msgstr ""
+msgstr "Каждая — это функция с двумя своими структурами, и используется она так же; все перечислены в [списке операций](1), а что такое каждое поле, говорит заголовочный файл."
 
 #: docs/c/keys.md
 msgid "Make a key from another key or a secret"
-msgstr ""
+msgstr "Создать ключ из другого ключа или секрета"
 
 #: docs/c/keys.md
 msgid "Replace a key pair, or a certificate"
-msgstr ""
+msgstr "Заменить пару ключей или сертификат"
 
 #: docs/c/keys.md
 msgid "Split a key into parts, and join them"
-msgstr ""
+msgstr "Разделить ключ на части и соединить их"
 
 #: docs/c/keys.md
 msgid "Move an object to and from the server's archive"
-msgstr ""
+msgstr "Переместить объект в архив сервера и обратно"
 
 #: docs/c/keys.md
 msgid "Ask whether an object may be used, or for how long"
-msgstr ""
+msgstr "Спросить, можно ли использовать объект и как долго"
 
 #: docs/c/keys.md
 msgid "Validate a chain of certificates"
-msgstr ""
+msgstr "Проверить цепочку сертификатов"
 
 #: docs/c/keys.md
 msgid "*Deactivate* and *Obliterate*, which KMIP 3.0 adds"
-msgstr ""
+msgstr "*Deactivate* и *Obliterate*, которые добавляет KMIP 3.0"
 
 #: docs/c/cryptography.md
 msgid "Part of the [C guide](1). The program sends data and gets the result back; the key never leaves the server."
-msgstr ""
+msgstr "Часть [руководства по C](1). Программа отправляет данные и получает результат; ключ никогда не покидает сервер."
 
 #: docs/c/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). Which algorithms and modes exist is the server's to say ([what the server supports](2))."
-msgstr ""
+msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищает сервер, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер ([что поддерживает сервер](2))."
 
 #: docs/c/cryptography.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `private_key` and `public_key` identifiers of objects that are active ([the life of a key](1)). Every fragment is compiled by the tests; the programs they come from were run against a real server ([which, and when](2)). The test server of the repository is no stand-in here: its *Encrypt* and *Decrypt* are the same XOR of the data with the key's bytes, which ignores the *Cryptographic Parameters* and returns no IV or tag (enough for the tests to see a round trip), and it has none of the other operations of this page ([what it does](3))."
-msgstr ""
+msgstr "Во фрагментах `client` — это соединение, `error` — `kmip_error *`, вначале равный null, а `key`, `private_key` и `public_key` — идентификаторы активных объектов ([жизненный цикл ключа](1)). Каждый фрагмент компилируют тесты; программы, из которых они взяты, запускались на реальном сервере ([какие и когда](2)). Тестовый сервер репозитория его здесь не заменит: его *Encrypt* и *Decrypt* — это один и тот же XOR данных с байтами ключа, который не учитывает *Cryptographic Parameters* и не возвращает ни IV, ни тега (тестам этого хватает, чтобы увидеть шифрование и обратное расшифрование), а остальных операций с этой страницы у него нет ([что он делает](3))."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`encrypt.c`](1). How to encrypt is said in *Cryptographic Parameters*, an [item](2) that `kmip_item_cryptographic_parameters` makes from named fields ([structures from named fields](3)); without it, the server uses what the key's own attributes say."
-msgstr ""
+msgstr "Целая программа — [`encrypt.c`](1). Как шифровать, говорят *Cryptographic Parameters*, [элемент](2), который `kmip_item_cryptographic_parameters` создаёт из именованных полей ([структуры из именованных полей](3)); без него сервер использует то, что говорят атрибуты самого ключа."
 
 #: docs/c/cryptography.md
 msgid "The data of a request"
-msgstr ""
+msgstr "Данные запроса"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_data`: a pointer and a length. The request only points to it ([data](1))."
-msgstr ""
+msgstr "`kmip_data`: указатель и длина. Запрос только указывает на них ([данные](1))."
 
 #: docs/c/cryptography.md
 msgid "The data of a response"
-msgstr ""
+msgstr "Данные ответа"
 
 #: docs/c/cryptography.md
 msgid "A `kmip_bytes` that points into the response. A response's bytes can be given to the next request as they are, as above, while the response lives."
-msgstr ""
+msgstr "`kmip_bytes`, который указывает внутрь ответа. Пока ответ живёт, его байты можно как есть передать следующему запросу, как показано выше."
 
 #: docs/c/cryptography.md
 msgid "A field the server did not return"
-msgstr ""
+msgstr "Поле, которого сервер не вернул"
 
 #: docs/c/cryptography.md
 msgid "Its `.data` is null: check before using an IV or a tag."
-msgstr ""
+msgstr "Его `.data` равен null: проверяйте, прежде чем использовать IV или тег."
 
 #: docs/c/cryptography.md
 msgid "The IV"
-msgstr ""
+msgstr "IV"
 
 #: docs/c/cryptography.md
 msgid "`random_iv` asks the server to make it, and the response has it. Without that, and without `iv_counter_nonce` in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "`random_iv` просит сервер создать его, и он есть в ответе. Без этого и без `iv_counter_nonce` в запросе одни серверы выбирают его сами, а другие отказывают (так делает Utimaco ESKM 8.54.9)."
 
 #: docs/c/cryptography.md
 msgid "Decrypting with other additional data, or a changed ciphertext"
-msgstr ""
+msgstr "Расшифрование с другими дополнительными данными или изменённым шифртекстом"
 
 #: docs/c/cryptography.md
 msgid "The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows."
-msgstr ""
+msgstr "Сервер отказывает: `KMIP_STATUS_SERVER`. Так обнаруживается подмена."
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr ""
+msgstr "Ему нужны `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` и `_DECRYPT` в маске использования, и он должен быть активным."
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
-msgstr ""
+msgstr "И открытый текст, и шифртекст из ответа стираются при его освобождении: что из двух находится в поле *Data*, библиотека определить не может."
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`sign.c`](1)."
@@ -3537,551 +3535,551 @@ msgstr "Укажите маску, её хеш и соль, а не только
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
-msgstr ""
+msgstr "Подпись, которая не совпадает, — **не ошибка**: вызов завершается успешно, а `validity_indicator` — `KMIP_VALIDITY_INDICATOR_INVALID`. Проверяйте его. Закрытому ключу нужна `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN`, а открытому — `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([пара ключей](1)). Открытый ключ можно и получить через `kmip_get` и использовать локально."
 
 #: docs/c/cryptography.md
 msgid "`kmip_rng_seed` gives the server's generator more to work with. KMIP 3.0 adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`."
-msgstr ""
+msgstr "`kmip_rng_seed` даёт генератору сервера дополнительный материал. KMIP 3.0 добавляет инкапсуляцию ключей: `kmip_encapsulate` и `kmip_decapsulate`."
 
 #: docs/c/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back. The two indicators are optional Booleans, so they are pointers ([the fields](1)):"
-msgstr ""
+msgstr "Данные, которые не помещаются в одно сообщение или поступают частями, отправляются несколькими запросами, которые сервер соединяет. Об этом говорит первый; каждый ответ несёт *Correlation Value*, которое следующий запрос возвращает. Два признака — это необязательные Boolean, поэтому они указатели ([поля](1)):"
 
 #: docs/c/cryptography.md
 msgid "**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without them the data cannot be decrypted. An IV that the server chose comes in the `iv_counter_nonce` of an answer, and the tag in the `authenticated_encryption_tag` of the last one. The whole loop, with both, is in [Encrypt](1)."
-msgstr ""
+msgstr "**Храните и IV, и тег**, если они есть у режима, как у AES-GCM: без них данные расшифровать нельзя. IV, который выбрал сервер, приходит в `iv_counter_nonce` ответа, а тег — в `authenticated_encryption_tag` последнего. Весь цикл, с обоими, — в разделе [Encrypt](1)."
 
 #: docs/c/cryptography.md
 msgid "A request in the middle has the correlation value and neither indicator. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the same three fields. Not every server streams: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in `capability_information`, whether it does. The largest message the library reads is a setting, 16 MiB by default ([options](1))."
-msgstr ""
+msgstr "В промежуточном запросе есть correlation value и нет ни одного признака. Те же три поля есть у *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* и *Hash*. Не каждый сервер принимает данные по частям: умеет ли он это, *Query* с `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` сообщает в `capability_information`. Самое большое сообщение, которое читает библиотека, — это настройка, по умолчанию 16 MiB ([параметры](1))."
 
 #: docs/c/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier request of the same batch produced, without the program sending it again: a `kmip_data` whose kind is `KMIP_DATA_OUTPUT_OF` ([data](1), [batches](2)). To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "В батче данными запроса может быть то, что создал более ранний запрос того же батча, и программе не нужно отправлять это снова: `kmip_data` вида `KMIP_DATA_OUTPUT_OF` ([данные](1), [батчи](2)). Чтобы этот результат ещё и оставался на сервере, пометьте более ранний запрос как ephemeral ([батчи](3))."
 
 #: docs/c/errors.md
 msgid "Errors and statuses"
-msgstr ""
+msgstr "Ошибки и статусы"
 
 #: docs/c/errors.md
 msgid "Part of the [C guide](1). Every function that can fail returns a `kmip_status`: 0, `KMIP_STATUS_OK`, when it worked, and otherwise the kind of failure. The details are in a `kmip_error`, which the function gives through its last argument."
-msgstr ""
+msgstr "Часть [руководства по C](1). Каждая функция, которая может завершиться ошибкой, возвращает `kmip_status`: 0, `KMIP_STATUS_OK`, если удалось, а иначе — вид сбоя. Подробности — в `kmip_error`, который функция отдаёт через последний аргумент."
 
 #: docs/c/errors.md
 msgid "Three rules:"
-msgstr ""
+msgstr "Три правила:"
 
 #: docs/c/errors.md
 msgid "**The status is the answer to \"did it work\".** The error only adds detail. A program that wants none passes null as the last argument."
-msgstr ""
+msgstr "**Удалось ли это, говорит статус.** Ошибка только добавляет подробности. Программа, которой они не нужны, передаёт последним аргументом null."
 
 #: docs/c/errors.md
 msgid "**On failure nothing else is written.** The response is as it was before the call, so freeing it is harmless and reading it is a mistake."
-msgstr ""
+msgstr "**При сбое больше ничего не записывается.** Ответ остаётся таким, каким был до вызова, поэтому освобождать его безвредно, а читать — ошибка."
 
 #: docs/c/errors.md
 msgid "**The error is the caller's**, to free with `kmip_error_free`. Set the pointer to null before using it again: a second failure overwrites the pointer without freeing what it pointed to ([memory](1))."
-msgstr ""
+msgstr "**Ошибка принадлежит вызывающему коду**, который освобождает её через `kmip_error_free`. Прежде чем использовать указатель снова, сделайте его равным null: второй сбой перезаписывает указатель, не освобождая то, на что он указывал ([память](1))."
 
 #: docs/c/errors.md
 msgid "Every status"
-msgstr ""
+msgstr "Все статусы"
 
 #: docs/c/errors.md
 msgid "The numbers 1 to 15 are the kinds of error of the library, the same in every language ([error kinds](1) says what to do about each). 100, 101 and 102 are the header's own."
-msgstr ""
+msgstr "Числа от 1 до 15 — это виды ошибок библиотеки, одинаковые на каждом языке (что делать с каждым, сказано в разделе [виды ошибок](1)). 100, 101 и 102 есть только в заголовочном файле."
 
 #: docs/c/errors.md
 msgid "The call worked."
-msgstr ""
+msgstr "Вызов удался."
 
 #: docs/c/errors.md
 msgid "A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](1): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write."
-msgstr ""
+msgstr "Настройку использовать нельзя: сертификат или ключ, который не удалось прочитать, список шифров, который отклонён, хост, который не является просто именем или адресом (`kms.example.com:5696`). От [конверта](1): настройка вне допустимых границ, ключ KMS, который он не принимает, файл или поток данных, который он не может прочитать или записать."
 
 #: docs/c/errors.md
 msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr ""
+msgstr "Нет, кроме `kmip_signing_key_sign` и `kmip_jws_key_sign`, когда подпись не удаётся проверить здесь или сервер отдал то, что не является открытым ключом: сервер был запрошен и мог подписать. `kmip_error_nothing_was_sent` и там говорит true."
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
-msgstr ""
+msgstr "Соединение не удалось открыть, или оно потеряно."
 
 #: docs/c/errors.md
 msgid "The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "Сервер не ответил за отведённое время (`timeout_ms` для каждого чтения и записи, `exchange_timeout_ms` для целого обмена). От `kmip_listener_accept`: ни один сервер не подключился за тайм-аут приёма (`accept_timeout_ms`, по умолчанию 5 минут); слушателем по-прежнему можно пользоваться, принимайте снова."
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Возможно (ничего — от `kmip_listener_accept` или если слишком долгим было само соединение или его рукопожатие TLS: `kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
-msgstr ""
+msgstr "То, что ответил сервер, — не допустимый ответ KMIP: недопустимый TTLV, не KMIP в JSON или XML соединения (имя, которого KMIP не определяет, ответ в другой версии KMIP) или поле, которого в этой версии нет; или ответ относится не к тому объекту, который назван в запросе (`identifier_check`, [параметры](1))."
 
 #: docs/c/errors.md
 msgid "The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*."
-msgstr ""
+msgstr "Сервер отказал или не смог. В ошибке есть его *Result Status*, *Result Reason* и *Result Message*."
 
 #: docs/c/errors.md
 msgid "The server is doing it asynchronously. Not a failure ([batches](1))."
-msgstr ""
+msgstr "Сервер выполняет это асинхронно. Не сбой ([батчи](1))."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait_ms` says."
-msgstr ""
+msgstr "Все соединения пула были заняты столько, сколько говорит `pool_wait_ms`."
 
 #: docs/c/errors.md
 msgid "The HTTPS request was not answered with a KMIP message."
-msgstr ""
+msgstr "На запрос HTTPS пришёл ответ, который не является сообщением KMIP."
 
 #: docs/c/errors.md
 msgid "`kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`kmip_listener_accept` для слушателя, который закрыт (`kmip_listener_close` или `kmip_listener_free` из другого потока) до ожидания или во время него. Не сбой: конец приёма."
 
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Хук запросов (`kmip_options.request_hook`) отклонил запрос (`kmip_verdict_refuse`) или вернул такой, который меняет написанное программой; причина — в сообщении ([проверка запросов](1))."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
-msgstr ""
+msgstr "Программа передала функции то, что использовать нельзя: указатель, равный null, там, где он обязателен, структуру без её `_INIT`, текст не в UTF-8, число, которое ничего не называет."
 
 #: docs/c/errors.md
 msgid "No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing."
-msgstr ""
+msgstr "Нет. Каждый аргумент проверяется до отправки чего бы то ни было, включая места для ответа (ответ, равный null или `{0}`, `payload` или `results`, равный null): `kmip_error_nothing_was_sent` равно true, и сервер ничего не сделал."
 
 #: docs/c/errors.md
 msgid "A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](1)). Or the system gave no thread for [a probe](2)."
-msgstr ""
+msgstr "Дефект библиотеки: она запаниковала. Паника в программу не переходит ([что тогда возвращает функция](1)). Или система не дала потока для [зонда](2)."
 
 #: docs/c/errors.md
 msgid "Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "Неизвестно; если не было потока — ничего (`kmip_error_nothing_was_sent`)."
 
 #: docs/c/errors.md
 msgid "The program cancelled the request with `kmip_async_pool_cancel` ([pools](1)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on."
-msgstr ""
+msgstr "Программа отменила запрос через `kmip_async_pool_cancel` ([пулы](1)). Никакое время не истекло: это был бы `KMIP_STATUS_TIMEOUT`. Начиная с 1.4.0."
 
 #: docs/c/errors.md
 msgid "Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Возможно; не было ли отправлено ничего, говорит `kmip_error_nothing_was_sent`."
 
 #: docs/c/errors.md
 msgid "`kmip_status_name` gives the name of a status without its prefix (`\"TIMEOUT\"`), or null for a number that is not one."
-msgstr ""
+msgstr "`kmip_status_name` даёт имя статуса без префикса (`\"TIMEOUT\"`) или null для числа, которое им не является."
 
 #: docs/c/errors.md
 msgid "**The numbers are part of the interface** ([decision 0018](1)): a kind keeps its number, a new kind gets the next one, and zero is never an error. A program written today can meet a status it does not know: treat it as a failure about which nothing is known."
-msgstr ""
+msgstr "**Числа — часть интерфейса** ([решение 0018](1)): вид сохраняет свой номер, новый вид получает следующий, а ноль никогда не бывает ошибкой. Программа, написанная сегодня, может встретить статус, которого не знает: считайте его сбоем, о котором ничего не известно."
 
 #: docs/c/errors.md
 msgid "What an error says"
-msgstr ""
+msgstr "Что говорит ошибка"
 
 #: docs/c/errors.md
 msgid "When there is none"
-msgstr ""
+msgstr "Если ошибки нет"
 
 #: docs/c/errors.md
 msgid "The status the failed call returned."
-msgstr ""
+msgstr "Статус, который вернул неудавшийся вызов."
 
 #: docs/c/errors.md
 msgid "What happened, in English, starting with where it comes from: `KMIP server: ` or `KMIPKit: ` ([below](1))."
-msgstr ""
+msgstr "Что произошло, на английском, начиная с того, откуда это: `KMIP server: ` или `KMIPKit: ` ([ниже](1))."
 
 #: docs/c/errors.md
 msgid "Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`."
-msgstr ""
+msgstr "Откуда она: `KMIP_ORIGIN_SERVER` или `KMIP_ORIGIN_LIBRARY`."
 
 #: docs/c/errors.md
 msgid "What may fix it."
-msgstr ""
+msgstr "Что может помочь."
 
 #: docs/c/errors.md
 msgid "Null."
-msgstr ""
+msgstr "Null."
 
 #: docs/c/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is."
-msgstr ""
+msgstr "Технические подробности, отдельно от сообщения: что сказали OpenSSL или операционная система, в каком месте ответа сервера ошибка."
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr ""
+msgstr "Точно ли сервер ничего не получил. Не полагайтесь на это для `KMIP_STATUS_CONFIGURATION` при подписи ([выше](1))."
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
-msgstr ""
+msgstr "Сбой ли это соединения, при котором может помочь повторное подключение."
 
 #: docs/c/errors.md
 msgid "Whether the request was refused because it uses something the KMIP version of the connection does not have."
-msgstr ""
+msgstr "Отклонён ли запрос потому, что использует то, чего нет в версии KMIP соединения."
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr ""
+msgstr "Завершилось ли соединение слушателя потому, что его закрыла эта программа (`kmip_connection_close`), а не потеряно. Начиная с 1.5.0."
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
-msgstr ""
+msgstr "*Result Status* из ответа сервера: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (это `KMIP_STATUS_PENDING`)..."
 
 #: docs/c/errors.md
 msgid "Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
-msgstr ""
+msgstr "Его *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
 
 #: docs/c/errors.md
 msgid "Its *Result Message*: the server's own words."
-msgstr ""
+msgstr "Его *Result Message*: слова самого сервера."
 
 #: docs/c/errors.md
 msgid "The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll."
-msgstr ""
+msgstr "*Asynchronous Correlation Value* для `KMIP_STATUS_PENDING`: то, что передают в Poll."
 
 #: docs/c/errors.md
 msgid "Empty."
-msgstr ""
+msgstr "Пусто."
 
 #: docs/c/errors.md
 msgid "The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](1)). It can hold secrets."
-msgstr ""
+msgstr "Начало ответа, который пришёл целиком и который не удалось прочитать (`KMIP_STATUS_INVALID_RESPONSE` для недопустимого TTLV либо для JSON или XML, который не является KMIP), в точности такое, каким его отправил сервер: только если вызову велено его сохранять (`keep_unread_answer`, [ниже](1)). В нём могут быть секреты."
 
 #: docs/c/errors.md
 msgid "Empty, `data` null."
-msgstr ""
+msgstr "Пусто, `data` равен null."
 
 #: docs/c/errors.md
 msgid "The length of that whole answer: more than the `len` of the bytes if only their start was kept."
-msgstr ""
+msgstr "Длина всего этого ответа: больше, чем `len` байтов, если сохранено только начало."
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "Кодировка, в которой он пришёл: `KMIP_ENCODING_*`."
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
-msgstr ""
+msgstr "Тот же ответ текстом для человека: JSON и XML — как есть, TTLV — в шестнадцатеричном виде, а если сохранено только начало — последняя строка `[truncated: 12 of 93 bytes kept]`. В нём могут быть секреты."
 
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "То, что ошибка знает в виде значений, `kmip_error_values` ([ниже](1)). Начиная с 1.4.0."
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
-msgstr ""
+msgstr "Копия, чтобы сохранить ошибку, которая лишь выдана на время."
 
 #: docs/c/errors.md
 msgid "Frees it."
-msgstr ""
+msgstr "Освобождает её."
 
 #: docs/c/errors.md
 msgid "Every one of them accepts a null error and answers as \"there is none\". The texts are the error's: they last until it is freed."
-msgstr ""
+msgstr "Все они принимают ошибку, равную null, и отвечают так, как если бы её не было. Тексты принадлежат ошибке: они живут, пока её не освободят."
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "Каждая ошибка исходит из одного из двух мест, и первое, что нужно знать программе, которая её обрабатывает, — из какого:"
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**Сервер** (`KMIP_ORIGIN_SERVER`): он ответил по KMIP, и его ответ — не успех. `KMIP_STATUS_SERVER` (отказал или не смог: почему, говорит его *Result Reason*), `KMIP_STATUS_PENDING` (выполняет это асинхронно) и `KMIP_STATUS_NOT_PERFORMED` (пропустил это в батче). Сообщение начинается с `KMIP server: ` и называет операцию, причину и слова самого сервера: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**Библиотека** (`KMIP_ORIGIN_LIBRARY`): ответа KMIP, на который можно опереться, нет. Все остальные статусы: её собственный отказ отправить запрос, настройка, сеть, TLS, тайм-аут, ответ, который не является допустимым KMIP, пул, ошибка программы (`KMIP_STATUS_INVALID_ARGUMENT`) и дефект библиотеки (`KMIP_STATUS_INTERNAL`). Сообщение начинается с `KMIPKit: `. Какого вида сбой, по-прежнему говорит статус: тайм-аут — это `KMIP_STATUS_TIMEOUT`, и исходит он от библиотеки."
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` говорит то же об одном статусе: 0 для `KMIP_STATUS_OK`, который не ошибка, и для числа, которое не является статусом. Какой статус откуда исходит — часть интерфейса ([решение 0032](1))."
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "Сообщение — это одно-два предложения для человека: что не удалось, словами, для понимания которых не нужен исходный код библиотеки. То, что может понадобиться тому, кто диагностирует, и что относится к технике, находится отдельно, в `kmip_error_detail`: собственные ошибки OpenSSL при рукопожатии, что сказала операционная система о соединении или файле, в каком месте ответа сервера библиотека не смогла его прочитать. Секретов нет ни там, ни там."
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "Подробности в виде значений"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` даёт то, что некоторые сбои знают в виде значений, чтобы программа не искала этого в тексте: `kmip_error_values`, который принадлежит ошибке, или null, если у сбоя их нет. Поле, которое к сбою не относится, равно null, пусто или 0 (`waited_ms` и `ttlv_offset` — отрицательны)."
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "Ответ относится к другому объекту."
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "Идентификатор, который назван в запросе, и тот, который несёт ответ."
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "В ответе есть атрибуты, которые не таковы, какими их определяет KMIP."
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "Их теги."
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "У сервера нет общей с клиентом версии KMIP."
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "Те, что он предложил: `\"1.4\"`."
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "Все соединения пула были заняты."
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "Сколько ждал вызов, в целых миллисекундах: 0, если меньше одной."
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "В версии KMIP соединения нет чего-то из запроса."
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "Чего в ней нет и сама версия: `\"2.1\"`. Если `kmip_version` указана одна, эту версию библиотека не поддерживает."
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "В версии продукта производителя нет чего-то из запроса."
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "Чего в ней нет и сам продукт."
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "Для этого продукта или этой версии нет профиля."
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "Что запрашивали и какие версии знает профиль."
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "Сообщение не таково, каким его определяет KMIP."
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "Элемент, который неверен, и структура, в которой его не хватает или в которой ему не место. Остальные три — если ожидался другой тег или тип."
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "Поля структуры нет, или оно есть, хотя быть его не должно."
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`: в `parent_tag` не хватает `tag`. `unexpected`: `tag` не место в `parent_tag`, или он там больше раз, чем допускает KMIP. При любом другом сбое оба равны false."
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "Настройку TLS использовать нельзя."
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Какую именно: имя её поля в `kmip_options`, например `key_passphrase`; времена — без `_ms` ([список](1)). Начиная с 1.5.0."
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "TTLV неверен."
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "Что именно (`KMIP_TTLV_PROBLEM_*`), на каком байте и к какому числу это относится: длина, логическое значение, сколько уровней может быть в отправляемом сообщении."
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "JSON или XML неверен."
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "Где: `\"ResponseMessage/BatchItem/Operation\"`."
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "Неверно значение элемента, документ JSON или XML либо профиль."
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "Что неверно, без указания места."
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "Обёртывание ключа для облака не удалось."
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "Что выполнялось. Остальные поля — от этого сбоя."
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "Профиль отклонён."
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "Где он неверен. Для профиля, прочитанного из текста, файл равен null."
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "Сообщение больше `max_message_size` или отправляемый элемент больше 4 GiB."
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "Структуры вложены глубже `max_depth`."
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "Если ответ сервера пришёл целиком, но это не TTLV, который можно прочитать, либо JSON или XML, который не является KMIP, сообщение говорит, что не так и где, а сам ответ не показывает ничто: трассировка состоит из прочитанных сообщений, а `kmip_send_raw` в той же кодировке завершается так же. Чтобы его увидеть, велите соединению или вызову сохранять в ошибке его начало, столько байт, сколько хотите прочитать:"
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr ""
+msgstr "По умолчанию это выключено, и ни один профиль этого не включает: **в ответе могут быть секреты** (ключи, пароли, открытый текст), и их ничто не скрывает. Сообщение, подсказка и трассировка никогда его не показывают; это делают только четыре функции `kmip_error_unread_answer*`. При освобождении ошибки он стирается из памяти; копию, которую делаете вы, стирать должны вы. Поле, его значения и предел (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) описаны в разделе [параметры](1); всё это проверяет `abi.c` (`test_unread_answer`) на сервере, который отвечает только тем, что прочитать нельзя."
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
-msgstr ""
+msgstr "Функция, которая сообщает о любом сбое:"
 
 #: docs/c/errors.md
 msgid "Four failures, as that function prints them. A server that refuses:"
-msgstr ""
+msgstr "Четыре сбоя в том виде, в каком их печатает эта функция. Сервер, который отказывает:"
 
 #: docs/c/errors.md
 msgid "A request the KMIP version of the connection cannot carry (a *Name Reference*, which is of KMIP 3.0, on a 2.1 connection):"
-msgstr ""
+msgstr "Запрос, который не может передать версия KMIP соединения (*Name Reference*, которая есть в KMIP 3.0, на соединении 2.1):"
 
 #: docs/c/errors.md
 msgid "A mistake of the program (a request that did not start from its `_INIT` macro):"
-msgstr ""
+msgstr "Ошибка программы (запрос, не начатый со своего макроса `_INIT`):"
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
-msgstr ""
+msgstr "Сервер, сертификату которого не доверяют. Его сообщение говорит, что рукопожатие TLS не удалось и почему, словами OpenSSL, которые зависят от её версии, поэтому показано только остальное:"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail are for people: their words can change. What a program decides by is the status, its origin, the three functions that answer yes or no, and the server's *Result Reason*."
-msgstr ""
+msgstr "Сообщение, подсказка и подробности предназначены для людей: их слова могут меняться. Решать программе следует по статусу, его источнику, трём функциям, которые отвечают «да» или «нет», и *Result Reason* сервера."
 
 #: docs/c/errors.md
 msgid "`kmip_error_hint` is advice for the person who writes or runs the program: a field of `kmip_options` or `kmip_call` to check, a function to call. It is not part of the message, so that the message stays what happened; print it next to it, as `report` above does. It is null when there is nothing to add."
-msgstr ""
+msgstr "`kmip_error_hint` — это совет тому, кто пишет или запускает программу: какое поле `kmip_options` или `kmip_call` проверить, какую функцию вызвать. В сообщение он не входит, чтобы оно оставалось тем, что произошло; печатайте его рядом, как это делает `report` выше. Если добавить нечего, он равен null."
 
 #: docs/c/errors.md
 msgid "The library writes its hints once, for every language, with the names of the Rust API; the C library rewrites them into the names of the header (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), and its tests fail if a Rust name is left in one. Every hint as C gives it is in [`crates/kmipkit-ffi/tests/hints.txt`](1), which the tests keep equal to what the library says; the bindings translate each line into their own names."
-msgstr ""
+msgstr "Библиотека пишет свои подсказки один раз, для всех языков, с именами из API Rust; библиотека C переписывает их в имена заголовочного файла (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), и её тесты завершаются ошибкой, если где-то осталось имя из Rust. Все подсказки в том виде, в каком их даёт C, находятся в [`crates/kmipkit-ffi/tests/hints.txt`](1), и тесты следят, чтобы они совпадали с тем, что говорит библиотека; каждую строку биндинги переводят в собственные имена."
 
 #: docs/c/errors.md
 msgid "A hint of a refusal fits the connection it came on. When the server could not read a value, the hint names a form of JSON and XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none; over TTLV, an *Unknown Enumeration* says to check the values given. When the server sends what KMIP does not define, the hint names the setting that reads past it and the profiles ([profiles](1)). A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `kmip_profile_detect`, which asks the server which product it is and names its profile, built in or loaded ([options](2))."
-msgstr ""
+msgstr "Подсказка к отказу соответствует соединению, по которому он пришёл. Если сервер не смог прочитать значение, подсказка называет форму JSON и XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) только на соединении в JSON или XML, запрос на котором был записан именно так, а профиль сервера — только на соединении, у которого его нет; через TTLV при *Unknown Enumeration* она советует проверить заданные значения. Если сервер отправляет то, чего KMIP не определяет, подсказка называет настройку, с которой он всё же читается, и профили ([профили](1)). У запроса, отклонённого как неправильно сформированный (*Invalid Message*, *Invalid Field* или без причины) на соединении в JSON или XML без профиля, если ничего точнее не известно, подсказка говорит, что серверы различаются в том, какие формы читают. Каждая подсказка, которая называет профили, называет и `kmip_profile_detect`, который спрашивает сервер, какой это продукт, и называет его профиль, встроенный или загруженный ([параметры](2))."
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail carry no key, data or password: the library writes them without ([secrets](1)). They do carry the server's *Result Message*, identifiers of objects, host names and the paths of certificate files. What `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give is not for a log ([above](2))."
-msgstr ""
+msgstr "В сообщении, подсказке и подробностях нет ни ключей, ни данных, ни паролей: библиотека пишет их без этого ([секреты](1)). Но в них есть *Result Message* сервера, идентификаторы объектов, имена хостов и пути к файлам сертификатов. То, что дают `kmip_error_unread_answer` и `kmip_error_unread_answer_text`, — не для лога ([выше](2))."
 
 #: docs/c/errors.md
 msgid "The question that matters for a request that changes something. Asking again for a key to be created, after a failure that may have reached the server, can create two."
-msgstr ""
+msgstr "Это главный вопрос для запроса, который что-то меняет. Если после сбоя, который мог дойти до сервера, снова попросить создать ключ, их может стать два."
 
 #: docs/c/errors.md
 msgid "The library never sends such a request again by itself, unless it is told to ([trying again](1))."
-msgstr ""
+msgstr "Сама библиотека никогда не отправляет такой запрос снова, если ей этого не велели ([повторная попытка](1))."
 
 #: docs/c/errors.md
 msgid "`KMIP_STATUS_SERVER` covers everything a server refuses. Its *Result Reason* says which refusal it is:"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER` охватывает всё, что отклоняет сервер. Какой это отказ, говорит его *Result Reason*:"
 
 #: docs/c/errors.md
 msgid "The reasons are the `KMIP_RESULT_REASON_*` constants; `kmip_value_name` with `KMIP_TAG_RESULT_REASON` gives the name of one. A reason of a vendor's own has no name there. The *Result Message* is whatever the server chose to write, and may be missing."
-msgstr ""
+msgstr "Причины — это константы `KMIP_RESULT_REASON_*`; имя причины даёт `kmip_value_name` с `KMIP_TAG_RESULT_REASON`. У причины, которую добавил производитель, имени там нет. *Result Message* — это то, что решил написать сервер, и его может не быть."
 
 #: docs/c/errors.md
 msgid "A request is checked before it is sent ([handling KMIP versions](1)). One that uses a field, an attribute or a value that the version agreed with the server does not have fails with `KMIP_STATUS_INVALID_REQUEST`, and `kmip_error_is_not_in_version` answers `true` for it. `kmip_client_version` says which version that is."
-msgstr ""
+msgstr "Запрос проверяется до отправки ([работа с версиями KMIP](1)). Тот, который использует поле, атрибут или значение, которого нет в согласованной с сервером версии, завершается с `KMIP_STATUS_INVALID_REQUEST`, и для него `kmip_error_is_not_in_version` отвечает `true`. Какая это версия, говорит `kmip_client_version`."
 
 #: docs/c/errors.md
 msgid "What to do depends on why it happened:"
-msgstr ""
+msgstr "Что делать, зависит от того, почему это произошло:"
 
 #: docs/c/errors.md
 msgid "The program can do without it: send the request without that field."
-msgstr ""
+msgstr "Программа может обойтись без этого: отправьте запрос без этого поля."
 
 #: docs/c/errors.md
 msgid "The server speaks a newer version on another port or transport: connect there ([the KMIP version](1))."
-msgstr ""
+msgstr "Сервер говорит на более новой версии на другом порту или через другой транспорт: подключитесь там ([версия KMIP](1))."
 
 #: docs/c/errors.md
 msgid "The server accepts the value although its version does not define it: `values_as_given` ([what a server accepts and KMIP does not say](1))."
-msgstr ""
+msgstr "Сервер принимает это значение, хотя его версия его не определяет: `values_as_given` ([что сервер принимает, а KMIP не говорит](1))."
 
 #: docs/c/errors.md
 msgid "`kmip_request_validate` makes the same check without sending anything ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_request_validate` выполняет ту же проверку, ничего не отправляя ([диагностика](1))."
 
 #: docs/c/errors.md
 msgid "In a batch, in a completion function, in a handler"
-msgstr ""
+msgstr "В батче, в функции завершения, в обработчике"
 
 #: docs/c/errors.md
 msgid "**A batch.** `kmip_batch_send` fails if the message could not be exchanged. If it worked, each request has its own outcome: the status and the error that `kmip_batch_get_<operation>` returns for it ([each request has its own outcome](1))."
-msgstr ""
+msgstr "**Батч.** `kmip_batch_send` завершается ошибкой, если не удалось обменяться сообщением. Если удалось, у каждого запроса свой результат: статус и ошибка, которые возвращает для него `kmip_batch_get_<operation>` ([у каждого запроса свой результат](1))."
 
 #: docs/c/errors.md
 msgid "**A completion function** of the asynchronous pool is given the status and an error that is lent: `kmip_error_clone` to keep it ([pools](1)). A request the library lost (a defect) still calls it, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "**Функция завершения** асинхронного пула получает статус и ошибку, выданную на время: чтобы сохранить её — `kmip_error_clone` ([пулы](1)). Для запроса, который библиотека потеряла (дефект), она всё равно вызывается, с `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/errors.md
 msgid "**A handler** of what a server sends does not return a status: it returns 0 to accept the request or the `KMIP_RESULT_REASON_*` it refuses it with ([the handler](1))."
-msgstr ""
+msgstr "**Обработчик** того, что отправляет сервер, статуса не возвращает: он возвращает 0, чтобы принять запрос, или `KMIP_RESULT_REASON_*`, с которой его отклоняет ([обработчик](1))."
 
 #: docs/c/errors.md
 msgid "**An object that is not what was expected.** `kmip_get` of a certificate works; the program reads `object_type`."
-msgstr ""
+msgstr "**Объект не тот, которого ожидали.** `kmip_get` для сертификата завершается успешно; программа читает `object_type`."
 
 #: docs/c/errors.md
 msgid "**A field the server did not send.** It is null, empty or 0 ([the fields](1))."
-msgstr ""
+msgstr "**Поле, которого сервер не отправил.** Оно равно null, пусто или 0 ([поля](1))."
 
 #: docs/c/errors.md
 msgid "**`kmip_pool_try_get` with no connection free.** It returns `KMIP_STATUS_OK` and a null client."
-msgstr ""
+msgstr "**`kmip_pool_try_get`, когда свободных соединений нет.** Возвращает `KMIP_STATUS_OK` и клиента, равного null."
 
 #: docs/c/errors.md
 msgid "**Functions that return what they made.** `kmip_attributes_new`, `kmip_item_text` and the like return null instead of a status when they are given something they cannot use, and the functions that read accept null ([messages](1))."
-msgstr ""
+msgstr "**Функции, которые возвращают созданное.** `kmip_attributes_new`, `kmip_item_text` и подобные, если им передано то, что использовать нельзя, возвращают вместо статуса null, а функции, которые читают, null принимают ([сообщения](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Part of the [C guide](1). The things that go wrong first, in the order they tend to: building, linking, starting, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Часть [руководства по C](1). То, что не получается в первую очередь, в том порядке, в каком это обычно бывает: сборка, линковка, запуск, подключение, первый запрос, следующие запросы. В каждом разделе — что видно и что делать."
 
 #: docs/c/troubleshooting.md
 msgid "The outputs of the library on this page are what [`tests/c/guide.c`](1) prints against the test server of this repository; `cargo test -p kmipkit-ffi` fails if they change. Where the message of an error is the system's or OpenSSL's, which differ from one machine to the next, only the status and the hint are shown. The messages of the compiler and the linker are GCC 15's and GNU ld's on Linux, reproduced by hand."
-msgstr ""
+msgstr "Вывод библиотеки на этой странице — это то, что [`tests/c/guide.c`](1) печатает с тестовым сервером этого репозитория; если он меняется, `cargo test -p kmipkit-ffi` завершается ошибкой. Там, где сообщение об ошибке — от системы или OpenSSL и на разных машинах отличается, показаны только статус и подсказка. Сообщения компилятора и линковщика — от GCC 15 и GNU ld в Linux, воспроизведены вручную."
 
 #: docs/c/troubleshooting.md
 msgid "Print the status, the message and the hint, as [`quickstart.c`](1) does. The hint is often the answer ([what an error says](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([where an error comes from](3)), and `kmip_error_detail` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "Печатайте статус, сообщение и подсказку, как это делает [`quickstart.c`](1). Часто ответ — в подсказке ([что говорит ошибка](2)). Сообщение, которое начинается с `KMIP server: `, — это отказ сервера; за тем, которое начинается с `KMIPKit: `, ответа KMIP не было ([откуда ошибка](3)), и что сказали OpenSSL или система, — в `kmip_error_detail`. Чтобы увидеть, что библиотека делала до сбоя, запустите программу снова с `KMIPKIT_LOG=debug` ([логи библиотеки](4))."
 
 #: docs/c/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when cargo builds"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` при сборке через cargo"
 
 #: docs/c/troubleshooting.md
 msgid "[The compiler does not find the header](1)"
-msgstr ""
+msgstr "[Компилятор не находит заголовочный файл](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[strdup is not declared](1)"
-msgstr ""
+msgstr "[strdup не объявлена](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The linker does not find the library](1)"
-msgstr ""
+msgstr "[Линковщик не находит библиотеку](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_...'` or `'kmip_probe_...'`"
@@ -4089,163 +4087,163 @@ msgstr "`undefined reference to 'kmip_async_...'` или `'kmip_probe_...'`"
 
 #: docs/c/troubleshooting.md
 msgid "[Linking the static library](1)"
-msgstr ""
+msgstr "[Линковка статической библиотеки](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`: `the other end closed the connection` или `KMIP_STATUS_TLS` с alert, сразу после подключения"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` with `404 Not Found`"
-msgstr ""
+msgstr "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` с `404 Not Found`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_NO_COMMON_VERSION`, or *Invalid Message* when connecting"
-msgstr ""
+msgstr "`KMIP_STATUS_NO_COMMON_VERSION` или *Invalid Message* при подключении"
 
 #: docs/c/troubleshooting.md
 msgid "[A structure that did not start from its macro](1)"
-msgstr ""
+msgstr "[Структура, не начатая со своего макроса](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
 
 #: docs/c/troubleshooting.md
 msgid "A call that does not return, a thread that waits forever"
-msgstr ""
+msgstr "Вызов не возвращается, поток ждёт вечно"
 
 #: docs/c/troubleshooting.md
 msgid "A crash, or the sanitizer reports a use after free, a double free or a leak"
-msgstr ""
+msgstr "Аварийное завершение, или санитайзер сообщает об использовании после освобождения, двойном освобождении или утечке памяти"
 
 #: docs/c/troubleshooting.md
 msgid "[The program crashes or leaks](1)"
-msgstr ""
+msgstr "[Программа аварийно завершается или теряет память](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`cargo build` stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers to be built. What to install on each system, and the variables that point the build at an OpenSSL in an unusual place, are the same as for the Rust library: [the build does not find OpenSSL](1). On Windows, the variables CI sets are in [building](2)."
-msgstr ""
+msgstr "`cargo build` останавливается в крейте `openssl-sys`, с сообщением, которое начинается с `Could not find directory of OpenSSL installation`. Библиотека линкуется с OpenSSL системы, и для сборки ей нужны заголовочные файлы. Что установить в каждой системе и какими переменными указать сборке на OpenSSL в необычном месте, сказано там же, где и для библиотеки Rust: [сборка не находит OpenSSL](1). Переменные, которые CI задаёт в Windows, — в разделе [сборка](2)."
 
 #: docs/c/troubleshooting.md
 msgid "The compiler does not find the header"
-msgstr ""
+msgstr "Компилятор не находит заголовочный файл"
 
 #: docs/c/troubleshooting.md
 msgid "The headers are in `include/` of the prefix it was installed to, or in `crates/kmipkit-ffi/include` of the repository: give that directory with `-I`, or let pkg-config say it (`pkg-config --cflags kmipkit`). If pkg-config does not know `kmipkit`, set `PKG_CONFIG_PATH` to the `lib/pkgconfig` of the prefix ([building](1))."
-msgstr ""
+msgstr "Заголовочные файлы находятся в `include/` префикса, куда установлена библиотека, или в `crates/kmipkit-ffi/include` репозитория: укажите этот каталог через `-I`, или пусть его скажет pkg-config (`pkg-config --cflags kmipkit`). Если pkg-config не знает `kmipkit`, задайте `PKG_CONFIG_PATH`, указав `lib/pkgconfig` этого префикса ([сборка](1))."
 
 #: docs/c/troubleshooting.md
 msgid "strdup is not declared"
-msgstr ""
+msgstr "strdup не объявлена"
 
 #: docs/c/troubleshooting.md
 msgid "Not the library's: with `-std=c11`, the C library declares only what C11 has, and `strdup` is POSIX. Define `_POSIX_C_SOURCE` as 200809L before the first `#include` (as [`tests/c/guide.c`](1) does), compile with `-std=gnu11`, or copy with `snprintf` into a buffer of your own. The examples define it in `portable.h`, which `common.h` includes."
-msgstr ""
+msgstr "Дело не в библиотеке: с `-std=c11` стандартная библиотека C объявляет только то, что есть в C11, а `strdup` — это POSIX. Определите `_POSIX_C_SOURCE` как 200809L до первого `#include` (как это делает [`tests/c/guide.c`](1)), компилируйте с `-std=gnu11` или копируйте через `snprintf` в собственный буфер. В примерах она определена в `portable.h`, который подключает `common.h`."
 
 #: docs/c/troubleshooting.md
 msgid "The linker does not find the library"
-msgstr ""
+msgstr "Линковщик не находит библиотеку"
 
 #: docs/c/troubleshooting.md
 msgid "The directory of the library is missing: add `-L` and that directory, or use `pkg-config --libs kmipkit`."
-msgstr ""
+msgstr "Не указан каталог библиотеки: добавьте `-L` с этим каталогом или используйте `pkg-config --libs kmipkit`."
 
 #: docs/c/troubleshooting.md
 msgid "`-lkmipkit_c` is missing, or comes before the file that uses it. Every function of an operation (`kmip_create`, `kmip_get`) is written in the header and calls `kmip_send`, so that is the name the linker misses first."
-msgstr ""
+msgstr "`-lkmipkit_c` не указан или стоит раньше файла, который её использует. Каждая функция операции (`kmip_create`, `kmip_get`) написана в заголовочном файле и вызывает `kmip_send`, поэтому именно этого имени линковщику не хватает в первую очередь."
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_pool_new'` and the like, with a library built with `--no-default-features` or `make FEATURES=\"\"`: that library has none of the `kmip_async_*` functions. The same with `kmip_probe_run` and a library built without its feature `probe`. Define `KMIP_NO_ASYNC` or `KMIP_NO_PROBE` before including the header, so that a call to one of them fails when compiling instead of when linking, or build the library with the default features ([building](1))."
-msgstr ""
+msgstr "`undefined reference to 'kmip_async_pool_new'` и подобные, с библиотекой, собранной с `--no-default-features` или `make FEATURES=\"\"`: ни одной из функций `kmip_async_*` в такой библиотеке нет. То же с `kmip_probe_run` и библиотекой, собранной без feature `probe`. Определите `KMIP_NO_ASYNC` или `KMIP_NO_PROBE` до подключения заголовочного файла, чтобы вызов одной из них давал ошибку при компиляции, а не при линковке, или соберите библиотеку с feature по умолчанию ([сборка](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Linking the static library"
-msgstr ""
+msgstr "Линковка статической библиотеки"
 
 #: docs/c/troubleshooting.md
 msgid "`libkmipkit_c.a` holds KMIPKit, not OpenSSL or the system's libraries: they come after it on the command line. On Linux, `-lssl -lcrypto -lpthread -ldl -lm`; `pkg-config --static --libs kmipkit` lists them for the system it was installed on ([static](1))."
-msgstr ""
+msgstr "В `libkmipkit_c.a` есть KMIPKit, но не OpenSSL и не библиотеки системы: в командной строке они идут после неё. В Linux — `-lssl -lcrypto -lpthread -ldl -lm`; для системы, в которую она установлена, их перечисляет `pkg-config --static --libs kmipkit` ([статически](1))."
 
 #: docs/c/troubleshooting.md
 msgid "The `2` is the ABI the program was built for. The program was linked, and the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after installing into a system prefix, or `LD_LIBRARY_PATH` when running; on macOS the message is `Library not loaded` and the variable is `DYLD_LIBRARY_PATH`; on Windows `kmipkit_c.dll` goes next to the program or on `PATH` ([finding the shared library](1))."
-msgstr ""
+msgstr "`2` — это ABI, для которого собрана программа. Программа слинкована, но загрузчик системы не ищет там, где находится библиотека. `-Wl,-rpath,<directory>` при линковке, `sudo ldconfig` после установки в системный префикс или `LD_LIBRARY_PATH` при запуске; в macOS сообщение — `Library not loaded`, а переменная — `DYLD_LIBRARY_PATH`; в Windows `kmipkit_c.dll` помещают рядом с программой или в `PATH` ([как находится динамическая библиотека](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A program linked to a library that `make` built, used where it was built (in `target/release`), has the same message: that library is named to be installed. Use the installed one, or build with `cargo build` for a program that uses `target/` ([from the repository](1))."
-msgstr ""
+msgstr "У программы, слинкованной с библиотекой, которую собрал `make` и которая используется там, где собрана (в `target/release`), то же сообщение: эта библиотека названа для установки. Используйте установленную или, для программы, которая использует `target/`, собирайте через `cargo build` ([из репозитория](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_connect` fails with `KMIP_STATUS_TLS`, and the message says that the certificate of the other end was not accepted, with OpenSSL's reason (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` has OpenSSL's errors (`certificate verify failed`). Without `ca_file`, against the test server:"
-msgstr ""
+msgstr "`kmip_connect` завершается с `KMIP_STATUS_TLS`, а сообщение говорит, что сертификат другой стороны не принят, с причиной от OpenSSL (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); в `kmip_error_detail` — ошибки OpenSSL (`certificate verify failed`). Без `ca_file`, с тестовым сервером:"
 
 #: docs/c/troubleshooting.md
 msgid "`ca_file` (or `ca_pem`) is the authority that signed the server's certificate, in PEM. A KMIP server almost always has a certificate of a private authority, which the system's authorities do not have: ask the server's administrator for it. `kmip_error_nothing_was_sent` is true for this failure: the server received no request."
-msgstr ""
+msgstr "`ca_file` (или `ca_pem`) — это центр, который подписал сертификат сервера, в PEM. У сервера KMIP почти всегда сертификат от частного центра, которого среди центров системы нет: запросите его у администратора сервера. Для этого сбоя `kmip_error_nothing_was_sent` равно true: запроса сервер не получил."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TLS`: the certificate of the other end was not accepted (`hostname mismatch`). The certificate is trusted, but it is not for the name connected to. With `server_name` set to a name the test server's certificate does not have:"
-msgstr ""
+msgstr "`KMIP_STATUS_TLS`: сертификат другой стороны не принят (`hostname mismatch`). Сертификату доверяют, но он не для того имени, к которому подключились. Если в `server_name` указано имя, которого в сертификате тестового сервера нет:"
 
 #: docs/c/troubleshooting.md
 msgid "Connect with the name that is in the certificate, or, when connecting by IP address or through a tunnel, set `server_name` to it. `insecure_skip_verification` makes the error go away by not checking the server at all: for a test with throwaway certificates, not for this ([connecting](1))."
-msgstr ""
+msgstr "Подключайтесь по имени, которое есть в сертификате, а при подключении по IP-адресу или через туннель укажите его в `server_name`. С `insecure_skip_verification` ошибка исчезает, потому что сервер вообще не проверяется: это для теста с одноразовыми сертификатами, а не для этого случая ([подключение](1))."
 
 #: docs/c/troubleshooting.md
 msgid "Most KMIP servers want a client certificate. A server that does not get one it accepts ends the connection during or right after the TLS handshake. With TLS 1.3 the client learns it only when it reads, so `kmip_connect` fails with `KMIP_STATUS_CONNECTION` and the message `KMIPKit: the other end closed the connection` (seen against the test server on Linux) or, if it reads the server's alert first, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. With TLS 1.2 it fails with `KMIP_STATUS_TLS`, and the alert after `the other end refused it`."
-msgstr ""
+msgstr "Большинству серверов KMIP нужен клиентский сертификат. Сервер, который не получил приемлемого, завершает соединение во время рукопожатия TLS или сразу после него. С TLS 1.3 клиент узнаёт об этом, только когда читает, поэтому `kmip_connect` завершается с `KMIP_STATUS_CONNECTION` и сообщением `KMIPKit: the other end closed the connection` (так было с тестовым сервером в Linux) или, если сначала прочитан alert сервера, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. С TLS 1.2 — с `KMIP_STATUS_TLS` и alert после `the other end refused it`."
 
 #: docs/c/troubleshooting.md
 msgid "A certificate is given"
-msgstr ""
+msgstr "Сертификат указан"
 
 #: docs/c/troubleshooting.md
 msgid "`certificate_file` and `key_file`, `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` ([who the client is](1))."
-msgstr ""
+msgstr "`certificate_file` и `key_file`, `certificate_pem` и `key_pem` или `pkcs12` и `pkcs12_password` ([кто такой клиент](1))."
 
 #: docs/c/troubleshooting.md
 msgid "It is the one the server knows"
-msgstr ""
+msgstr "Это тот, который знает сервер"
 
 #: docs/c/troubleshooting.md
 msgid "Signed by an authority the server trusts, and registered with the server as a user if it asks for that."
-msgstr ""
+msgstr "Подписан центром, которому доверяет сервер, и зарегистрирован на сервере как пользователь, если он этого требует."
 
 #: docs/c/troubleshooting.md
 msgid "The chain is complete"
-msgstr ""
+msgstr "Цепочка полна"
 
 #: docs/c/troubleshooting.md
 msgid "The certificate file has the intermediate certificates after the client's own."
-msgstr ""
+msgstr "В файле сертификата после сертификата самого клиента идут промежуточные."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONFIGURATION`, before anything is sent. A file that is not there:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONFIGURATION`, до отправки чего бы то ни было. Файл, которого нет:"
 
 #: docs/c/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "Путь неверен, или программе нельзя читать файл. Относительный путь отсчитывается от того места, где работает программа."
 
 #: docs/c/troubleshooting.md
 msgid "The file is not what the field wants: a key in DER (convert it with `openssl pkey -inform DER -in key.der -out key.pem`), a PKCS #12 archive (give its bytes to `pkcs12` instead), or the certificate given twice."
-msgstr ""
+msgstr "Файл — не то, что нужно этому полю: ключ в DER (преобразуйте его: `openssl pkey -inform DER -in key.der -out key.pem`), архив PKCS #12 (вместо этого передайте его байты в `pkcs12`) или дважды указанный сертификат."
 
 #: docs/c/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `key_passphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "Ключ PEM зашифрован: укажите его парольную фразу в `key_passphrase` ([подключение](1)). В терминале ничего не запрашивается."
 
 #: docs/c/troubleshooting.md
 msgid "`key_passphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`key_passphrase` — не от этого ключа, или файл ключа не тот."
 
 #: docs/c/troubleshooting.md
 msgid "The two fields of a pair go together: `certificate_file` without `key_file` is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "Два поля пары указываются вместе: `certificate_file` без `key_file` — это `KMIP_STATUS_INVALID_ARGUMENT`."
 
 #: docs/c/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `KMIP_STATUS_CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "Хост — это только имя или адрес. Порт в нём или адрес IPv6 в квадратных скобках отклоняется до разрешения имени, с `KMIP_STATUS_CONFIGURATION`: ничего не отправлено."
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -4253,195 +4251,195 @@ msgstr "Порт указывайте отдельно (`kmip_options.port`), а
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)` или `could not find the address of <host>` для имени хоста, которое не разрешается (подсказка советует проверить имя и DNS). В обоих случаях программу ничто не покинуло: `kmip_error_nothing_was_sent` равно true. К порту, где никто не слушает:"
 
 #: docs/c/troubleshooting.md
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr ""
+msgstr "Проверьте `host` и `port`. 5696 — это KMIP поверх TLS; у сервера, который принимает и HTTPS, для него другой порт (Cosmian KMS: 9998). Между программой и сервером может быть межсетевой экран: проходит ли TLS вообще, говорит `openssl s_client -connect host:port` с той же машины."
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
-msgstr ""
+msgstr "Соединение открывается, а затем первый обмен, то есть *Discover Versions* из `kmip_connect`, ждёт до `timeout_ms` или обрывается. Обычная причина в том, что сервер говорит на этом порту не то, что отправляет клиент. TTLV прямо поверх TLS на порт, где сервер принимает HTTPS (с `timeout_ms`, равным одной секунде):"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to a path the server does not have:"
-msgstr ""
+msgstr "HTTPS на путь, которого у сервера нет:"
 
 #: docs/c/troubleshooting.md
 msgid "The client sends"
-msgstr ""
+msgstr "Клиент отправляет"
 
 #: docs/c/troubleshooting.md
 msgid "The server expects"
-msgstr ""
+msgstr "Сервер ожидает"
 
 #: docs/c/troubleshooting.md
 msgid "The server waits for an HTTP request: `KMIP_STATUS_TIMEOUT`."
-msgstr ""
+msgstr "Сервер ждёт запроса HTTP: `KMIP_STATUS_TIMEOUT`."
 
 #: docs/c/troubleshooting.md
 msgid "The server cannot read the request and closes: `KMIP_STATUS_CONNECTION`, often `the other end closed the connection`."
-msgstr ""
+msgstr "Сервер не может прочитать запрос и закрывает соединение: `KMIP_STATUS_CONNECTION`, часто `the other end closed the connection`."
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to the wrong path"
-msgstr ""
+msgstr "HTTPS на неверный путь"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_HTTP` with the server's status, often `404 Not Found`. The path is `https_path`: `/kmip` unless set."
-msgstr ""
+msgstr "`KMIP_STATUS_HTTP` со статусом сервера, часто `404 Not Found`. Путь — это `https_path`: `/kmip`, если не задан."
 
 #: docs/c/troubleshooting.md
 msgid "Another encoding"
-msgstr ""
+msgstr "Другая кодировка"
 
 #: docs/c/troubleshooting.md
 msgid "The server refuses or closes; servers differ. `encoding` must be one the server takes on that port and transport."
-msgstr ""
+msgstr "Сервер отказывает или закрывает соединение; серверы различаются. `encoding` должна быть такой, какую сервер принимает на этом порту и через этот транспорт."
 
 #: docs/c/troubleshooting.md
 msgid "Anything, without a client certificate"
-msgstr ""
+msgstr "Что угодно, без клиентского сертификата"
 
 #: docs/c/troubleshooting.md
 msgid "Mutual TLS"
-msgstr ""
+msgstr "Взаимный TLS"
 
 #: docs/c/troubleshooting.md
 msgid "[The server does not accept the client](1)."
-msgstr ""
+msgstr "[Сервер не принимает клиента](1)."
 
 #: docs/c/troubleshooting.md
 msgid "What the server sent back, if anything, is in a [trace](1)."
-msgstr ""
+msgstr "Что прислал в ответ сервер, если прислал, видно в [трассировке](1)."
 
 #: docs/c/troubleshooting.md
 msgid "The client offers the versions of `versions` (by default 3.0, 2.1 and 2.0) in a *Discover Versions* request. A server that answers with none of them makes `kmip_connect` fail with `KMIP_STATUS_NO_COMMON_VERSION`. A server that cannot read a request written in a version it does not have refuses it instead. The test server speaks only 2.1 over TLS; with `versions` set to 3.0 and 2.0:"
-msgstr ""
+msgstr "Клиент предлагает версии из `versions` (по умолчанию 3.0, 2.1 и 2.0) в запросе *Discover Versions*. Если сервер в ответе не называет ни одной из них, `kmip_connect` завершается с `KMIP_STATUS_NO_COMMON_VERSION`. Сервер, который не может прочитать запрос, записанный в версии, которой у него нет, вместо этого отклоняет его. Тестовый сервер поверх TLS говорит только на 2.1; с `versions`, равными 3.0 и 2.0:"
 
 #: docs/c/troubleshooting.md
 msgid "Leave `versions` unset, or include one the server has. A server that does not answer *Discover Versions* at all is given the version, in `version`, which the client then speaks without asking ([the KMIP version](1)). How versions are agreed: [versioning.md](2)."
-msgstr ""
+msgstr "Не задавайте `versions` или включите в них ту, которая есть у сервера. Для сервера, который вообще не отвечает на *Discover Versions*, версию указывают в `version`, и клиент говорит на ней, не спрашивая ([версия KMIP](1)). Как согласуются версии: [versioning.md](2)."
 
 #: docs/c/troubleshooting.md
 msgid "Requests"
-msgstr ""
+msgstr "Запросы"
 
 #: docs/c/troubleshooting.md
 msgid "A structure that did not start from its macro"
-msgstr ""
+msgstr "Структура, не начатая со своего макроса"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_ARGUMENT` with `the size field of the structure is not set: start from its _INIT macro` ([what it looks like](1)), or `... is too small for what the library writes in it`, or `element N of the list has the size ...` for a list of `kmip_vendor`. Every structure a pointer is passed to (a request, a response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...) is started from its `_INIT` macro (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), not from `{0}` or `memset`: the macro sets the size the library reads or writes up to. An element of a static array of `kmip_vendor` sets it as the macro does: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. The refusal comes before anything is sent, for a response too (`kmip_error_nothing_was_sent` is true): fix the structure and call again."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_ARGUMENT` с `the size field of the structure is not set: start from its _INIT macro` ([как это выглядит](1)), или `... is too small for what the library writes in it`, или, для списка `kmip_vendor`, `element N of the list has the size ...`. Каждая структура, на которую передаётся указатель (запрос, ответ, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...), начинается со своего макроса `_INIT` (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), а не с `{0}` или `memset`: макрос задаёт размер, в пределах которого библиотека читает или пишет. Элемент статического массива `kmip_vendor` задаёт его так же, как макрос: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. Отказ происходит до отправки чего бы то ни было, и для ответа тоже (`kmip_error_nothing_was_sent` равно true): исправьте структуру и вызовите снова."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_REQUEST`, before anything is sent, with a message that names what the version lacks: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` is true for it. What to do depends on why ([the request is not of the connection's version](1))."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_REQUEST`, до отправки чего бы то ни было, с сообщением, которое называет, чего нет в версии: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` для него равно true. Что делать, зависит от причины ([запрос не соответствует версии соединения](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: the server received the request and said no. `kmip_error_result_reason` says which refusal it is, and `kmip_error_result_message` is the server's own words."
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: сервер получил запрос и отказал. Какой это отказ, говорит `kmip_error_result_reason`, а `kmip_error_result_message` — это слова самого сервера."
 
 #: docs/c/troubleshooting.md
 msgid "*Result Reason*"
-msgstr ""
+msgstr "*Result Reason*"
 
 #: docs/c/troubleshooting.md
 msgid "The server does not have that operation. *Query* lists those it has ([what the server supports](1))."
-msgstr ""
+msgstr "Такой операции у сервера нет. Те, что есть, перечисляет *Query* ([что поддерживает сервер](1))."
 
 #: docs/c/troubleshooting.md
 msgid "*Item Not Found*"
-msgstr ""
+msgstr "*Item Not Found*"
 
 #: docs/c/troubleshooting.md
 msgid "No object with that identifier, or one the client may not see."
-msgstr ""
+msgstr "Объекта с этим идентификатором нет, или клиенту нельзя его видеть."
 
 #: docs/c/troubleshooting.md
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr ""
+msgstr "Этому клиенту (его сертификату, учётным данным) нельзя делать это с этим объектом, или он принадлежит другому пользователю; или в этом состоянии объекта это запрещает политика сервера: Cosmian KMS 5.30.0 отказывает в *Get* ключа Deactivated, который остаётся после каждого *Re-key*, а отдаёт его через *Export* ([D17](1)). Подсказка называет обе причины."
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
-msgstr ""
+msgstr "*Invalid Field*, *Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "The server reads a field differently from the specification. The *Result Message* often says which; a [preview](1) shows what was sent."
-msgstr ""
+msgstr "Сервер читает поле не так, как спецификация. Какое именно, часто говорит *Result Message*; что отправлено, показывает [просмотр запроса](1)."
 
 #: docs/c/troubleshooting.md
 msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "Ключ не *Active* (использование) или *Active* (уничтожение): сначала отзовите его или используйте `kmip_retire`, которая отзывает его, только если он Active, а затем уничтожает ([жизненный цикл ключа](1)). Что допускает каждое состояние, говорит подсказка."
 
 #: docs/c/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 читает субъект в *Certify* только из собственной структуры: `kmip_item_cosmian_certificate_attributes` ([производители](1)). Подсказка об этом говорит, а если у соединения нет профиля — называет его."
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
-msgstr ""
+msgstr "Если сервер отклоняет маску (из одного бита или больше) или перечисление, записанное по имени в JSON или XML, подсказка ошибки об этом говорит и называет настройку (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) и профили (`profile_product` и `profile_version`): это сервер, который читает только некоторые из форм, допускаемых KMIP ([параметры](1))."
 
 #: docs/c/troubleshooting.md
 msgid "What each real server tested accepts and refuses, check by check, is in [interop.md](1)."
-msgstr ""
+msgstr "Что принимает и отклоняет каждый проверенный реальный сервер, проверка за проверкой, сказано в [interop.md](1)."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`: the answer is not valid KMIP in the version of the connection, and the library does not guess. The server may have performed the request."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`: ответ не является допустимым KMIP в версии соединения, а библиотека не гадает. Сервер мог выполнить запрос."
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "В JSON или XML об ответе, который пришёл целиком, но в этой кодировке не является KMIP, сообщение говорит `the server's answer is not KMIP in JSON: ...` (или `in XML`) и в каком месте сообщения: значение записано именем, которого KMIP не определяет, ответ в другой версии KMIP, а не в запрошенной (`versions`), или сервер не предлагает эту кодировку. То же говорит подсказка. Сервер, который пишет собственные имена, читают с его профилем (`profile_product` и `profile_version`, [подключение](1)). TTLV (`encoding`, оставленная равной 0) есть у каждого сервера, и имён в нём нет: там тот же запрос может прочитаться, и что ответил сервер, показывает `kmip_send_raw`. В JSON или XML этот ответ не может прочитать и необработанная отправка, а в трассировке есть только сбой: `keep_unread_answer` в `kmip_options` или `kmip_call` сохраняет ответ в ошибке, для `kmip_error_unread_answer_text` ([ошибки](2)). В нём могут быть секреты: только на время диагностики."
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
-msgstr ""
+msgstr "Об ответе, который начинается как сообщение KMIP, но дальше не является TTLV, который можно прочитать, сообщение говорит `the server's answer is not valid TTLV`, а на каком байте и почему — `kmip_error_detail`; `keep_unread_answer` сохраняет его байты, а `kmip_error_unread_answer_text` даёт их в шестнадцатеричном виде."
 
 #: docs/c/troubleshooting.md
 msgid "An attribute the library cannot read makes the whole response fail by default. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` keeps them, as they arrived, in `unread_attributes` of the response ([options](1))."
-msgstr ""
+msgstr "Атрибут, который библиотека не может прочитать, по умолчанию приводит к ошибке всего ответа. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` сохраняет такие, какими они пришли, в `unread_attributes` ответа ([параметры](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_send_raw` (and `kmip_async_send_raw` through a pool) gives the payload as the server wrote it, every attribute in it whatever `unreadable_attributes` says, to see what it was ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_send_raw` (а через пул — `kmip_async_send_raw`) даёт полезную нагрузку такой, какой её написал сервер, со всеми атрибутами, что бы ни говорил `unreadable_attributes`, чтобы увидеть, какой она была ([диагностика](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A trace shows the whole message."
-msgstr ""
+msgstr "Трассировка показывает всё сообщение."
 
 #: docs/c/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, say so to its vendor; if it is the library that reads it wrong, report it, with the trace."
-msgstr ""
+msgstr "Если KMIP не следует сервер, сообщите его производителю; если неверно читает библиотека, сообщите об этом вместе с трассировкой."
 
 #: docs/c/troubleshooting.md
 msgid "Every connection of the pool was in use for longer than `pool_wait_ms`:"
-msgstr ""
+msgstr "Все соединения пула были заняты дольше `pool_wait_ms`:"
 
 #: docs/c/troubleshooting.md
 msgid "`pool_wait_ms` is 0 by default, which waits for as long as it takes. A pool that is always full is too small for the threads that use it, or its clients are held for longer than one unit of work ([pools](1))."
-msgstr ""
+msgstr "По умолчанию `pool_wait_ms` равен 0, то есть ждать сколько потребуется. Пул, который всегда заполнен, слишком мал для потоков, которые им пользуются, или его клиентов держат дольше одной единицы работы ([пулы](1))."
 
 #: docs/c/troubleshooting.md
 msgid "A call takes far longer than `timeout_ms`"
-msgstr ""
+msgstr "Вызов длится гораздо дольше `timeout_ms`"
 
 #: docs/c/troubleshooting.md
 msgid "`timeout_ms` bounds each read and each write, not a whole call; a server that answers a few bytes at a time keeps each within it, and a retry starts the waits again ([blocking and timeouts](1))."
-msgstr ""
+msgstr "`timeout_ms` ограничивает каждое чтение и каждую запись, а не весь вызов; сервер, который отвечает по нескольку байт, удерживает каждое в его пределах, а повтор начинает ожидания заново ([блокировка и тайм-ауты](1))."
 
 #: docs/c/troubleshooting.md
 msgid "`exchange_timeout_ms` bounds a whole exchange; a `kmip_retry` of zero attempts."
-msgstr ""
+msgstr "`exchange_timeout_ms` ограничивает весь обмен; `kmip_retry` с нулём попыток."
 
 #: docs/c/troubleshooting.md
 msgid "A request cannot be stopped"
-msgstr ""
+msgstr "Запрос нельзя остановить"
 
 #: docs/c/troubleshooting.md
 msgid "A request of a client, or of a client lent by a `kmip_pool`, cannot be cancelled."
-msgstr ""
+msgstr "Запрос клиента, в том числе выданного из `kmip_pool`, отменить нельзя."
 
 #: docs/c/troubleshooting.md
 msgid "Send it through a `kmip_async_pool`, whose `kmip_async_pool_cancel` does ([pools](1)), or bound it with `exchange_timeout_ms`, which bounds a whole exchange (`timeout_ms` bounds each read and write); another thread cannot interrupt it."
