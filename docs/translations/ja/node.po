@@ -2859,7 +2859,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
-msgstr ""
+msgstr "`Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
@@ -2867,7 +2867,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
-msgstr ""
+msgstr "`Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
@@ -4239,7 +4239,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "A `string`"
-msgstr ""
+msgstr "`string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."

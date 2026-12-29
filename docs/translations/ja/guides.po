@@ -15027,7 +15027,7 @@ msgstr "**HTTPS**: HTTP の読み取りに使うバッファー（`BufReader`、
 
 #: docs/secrets.md
 msgid "**Strings that are not secrets by type** but could be by content, outside a TTLV tree: for example a *Name* attribute. Inside a tree they are erased."
-msgstr "TTLV のツリーの外にある、**型はシークレットでない**ものの、内容がシークレットである可能性のある**文字列**: たとえば *Name* 属性。ツリーの中のものは消去されます。"
+msgstr "**型はシークレットでない文字列**で、内容がシークレットである可能性があり、TTLV のツリーの外にあるもの: たとえば *Name* 属性。ツリーの中のものは消去されます。"
 
 #: docs/secrets.md
 msgid "**What a transport of the program's own is handed** (`Client::over`, a binding's `Transport` or `AsyncTransport`): the request message, key material included. The library erases its own buffer; the copy a binding makes in its language is erased by Java and C# (the `byte[]`) and Go (the `[]byte`) when `exchange` returns, throws or panics (in Java's `AsyncTransport` and C#'s `IAsyncTransport`, when its stage or task ends or the transport is closed), and cannot be by Python, whose `bytes` are immutable. Node.js does not erase the `Buffer` it gives to `exchange`: the transport can, with `request.fill(0)`, when it is done. C++ makes none: its transports read the library's own buffer, during `exchange` only. What the transport keeps, and the response it builds, are the program's."
@@ -15423,7 +15423,7 @@ msgstr "**開封**は、どちらのスイートでも復号で、nonce の規�
 
 #: docs/fips.md
 msgid "**The [encrypted columns](1)** and the files of the [command line](2) use the envelope, with the suite it is told."
-msgstr "**[暗号化列](1)**と、[コマンドライン](2)のファイルは、指定されたスイートでエンベロープを使います。"
+msgstr "**[暗号化列](1)** と、[コマンドライン](2)のファイルは、指定されたスイートでエンベロープを使います。"
 
 #: docs/fips.md
 msgid "**What is already sealed** stays in its suite. To change it, open it and seal it again."
@@ -15667,7 +15667,7 @@ msgstr "**ライブラリが、これをダウンロードすることは決し�
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr "**ファイルは、接続を開くたびに**、TLS のほかのファイルとともに**読み直される**ので、何も再起動する必要はありません。すでに開いている接続は、もう一度確認されることはありません。ある KMS の使用をすぐにやめるには、クライアントまたはプールを閉じてください。"
+msgstr "**ファイルは、接続を開くたびに読み直されます。** TLS のほかのファイルも同じなので、何も再起動する必要はありません。すでに開いている接続は、もう一度確認されることはありません。ある KMS の使用をすぐにやめるには、クライアントまたはプールを閉じてください。"
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
@@ -16267,247 +16267,247 @@ msgstr "**すべてのバージョンの出典を示す。** ドキュメント�
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**明確に失敗する。** 合意したバージョンで使えないものを使うと、何がどのバージョンに存在しないかを示すエラーが返ります。たとえば `Operation Deactivate does not exist in KMIP 2.1` です。"
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
-msgstr ""
+msgstr "**未知の値は致命的ではない。** サーバーは、より新しいバージョンの値やベンダー拡張の値を送ることがあります。生成された列挙型は、仕様が定義する値だけを列挙します（ほかの値では、`ObjectType::from_value` は `None` を返します）。プロトコル層は、メッセージ全体のデコードを失敗させずに、未知の値を生の番号のまま保持します。マスクは、未定義のビットを保持します。"
 
 #: docs/versioning.md
 msgid "Adding a new KMIP version"
-msgstr ""
+msgstr "新しい KMIP バージョンを追加する"
 
 #: docs/versioning.md
 msgid "Add the variant to `Version` and fix every resulting compile error."
-msgstr ""
+msgstr "`Version` にバリアントを追加し、結果として出るコンパイルエラーをすべて修正します。"
 
 #: docs/versioning.md
 msgid "Add the specification documents and extract the tables into `spec/`."
-msgstr ""
+msgstr "仕様の文書を追加し、表を `spec/` に抽出します。"
 
 #: docs/versioning.md
 msgid "Regenerate; review the diff of `VersionSet`s."
-msgstr ""
+msgstr "再生成し、`VersionSet` の差分を確認します。"
 
 #: docs/versioning.md
 msgid "Walk through the specification's change log and update `protocol::message` and each affected operation."
-msgstr ""
+msgstr "仕様の変更点の一覧をたどり、`protocol::message` と、影響のある各操作を更新します。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr ""
+msgstr "1.4.0 から 1.5.0 へのアップグレード"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr ""
+msgstr "1.4.0 向けに書いたプログラムで変更が必要なものです。1.5.0 は、プログラムに影響する破壊的変更を含むただ 1 つの MINOR バージョンで、8 つの言語の動作を同じにします（[理由](1)）。このページには、ほとんどのプログラムに関係するものを示します。**全体の一覧は、各パッケージの変更履歴**の *Changed* の、*Breaking* で始まる項目にあり、今後の書き方も示しています。下の各言語から、それぞれの変更履歴にリンクしています。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
-msgstr ""
+msgstr "1.x が保存したものは、引き続き読み取れます: エンベロープ、シールしたファイルと列、移送のジャーナル、署名されたポリシー。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Update every package of KMIPKit together, crypto-agility too: the C library has ABI 2, and what was made for ABI 1 refuses it."
-msgstr ""
+msgstr "クリプトアジリティも含めて、KMIPKit のすべてのパッケージをいっしょに更新してください。C ライブラリは ABI 2 になり、ABI 1 のために作られたものは、それを拒否します。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile, or run the type checker (`mypy`, `tsc`). It finds most of what is below."
-msgstr ""
+msgstr "コンパイルするか、型検査（`mypy`、`tsc`）を実行してください。下にあるもののほとんどが見つかります。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look for what the compiler does not find: the next table."
-msgstr ""
+msgstr "コンパイラーが見つけられないものを探してください。次の表にあります。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What compiles and does another thing"
-msgstr ""
+msgstr "コンパイルでき、別の動作になるもの"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.4.0"
-msgstr ""
+msgstr "1.4.0 では"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.5.0"
-msgstr ""
+msgstr "1.5.0 では"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said"
-msgstr ""
+msgstr "指定しない場合の HTTPS のポート。コマンドライン、プローブ、PKCS#11 モジュール、Terraform プロバイダー、Kubernetes 用のイメージ、Spring Boot、ASP.NET Core"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "5696, as KMIP's *Profiles* say"
-msgstr ""
+msgstr "KMIP の *Profiles* が定めるとおり、5696"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "For Cosmian KMS, write 9998."
-msgstr ""
+msgstr "Cosmian KMS では 9998 と書いてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
-msgstr ""
+msgstr "HTTPS を求めるもののない、HTTPS のパス（Rust を除く）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Ignored: TTLV over TLS"
-msgstr ""
+msgstr "無視される: TLS での TTLV"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Take the path out if you want TLS."
-msgstr ""
+msgstr "TLS を使いたい場合は、パスを取り除いてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A list of one version (not Rust)"
-msgstr ""
+msgstr "1 つのバージョンだけのリスト（Rust を除く）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoken without asking"
-msgstr ""
+msgstr "問い合わせずに使う"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The server is asked"
-msgstr ""
+msgstr "サーバーに問い合わせる"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `version`, and not `versions`."
-msgstr ""
+msgstr "`versions` ではなく `version` を設定してください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js"
-msgstr ""
+msgstr "Java、C#、C++、Python、Node.js での 0 のポート。Python と Node.js での 0 の制限時間"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Not given: the default"
-msgstr ""
+msgstr "未指定: デフォルト"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused; a wait for a pool of 0 is no wait"
-msgstr ""
+msgstr "拒否される。プールの待ち時間の 0 は、待たないこと"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Leave it out, also in the connection given to the probe."
-msgstr ""
+msgstr "指定しないでください。プローブに渡す接続でも同じです。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has"
-msgstr ""
+msgstr "TLS 1.3 のスイートのうち、この OpenSSL にないもの（綴りの誤り、または FIPS プロバイダーにないもの）を、あるものと並べて指定した場合"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Passed over without a word"
-msgstr ""
+msgstr "何も示さずに無視される"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused by its name, before connecting"
-msgstr ""
+msgstr "接続する前に、その名前を示して拒否される"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Correct it, or take it out of the list."
-msgstr ""
+msgstr "直すか、リストから取り除いてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch, after it was sent"
-msgstr ""
+msgstr "送信した後のバッチ"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
+msgstr "Python、Go、Node.js はもう一度送信した。C、Java、C# は空にして、再び追加できるようにした"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make another."
-msgstr ""
+msgstr "別のものを作ってください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch of an asynchronous pool, sent through another pool of the same version of KMIP"
-msgstr ""
+msgstr "非同期プールのバッチを、同じ KMIP バージョンの別のプールで送信した場合"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Sent"
-msgstr ""
+msgstr "送信される"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error, and nothing is sent"
-msgstr ""
+msgstr "エラーになり、何も送信されない"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make it with the pool that sends it, or with a client taken from it."
-msgstr ""
+msgstr "送信するプールで、またはそこから取り出したクライアントで作ってください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A request that the version of KMIP does not have, in a batch (not Rust)"
-msgstr ""
+msgstr "KMIP のそのバージョンにないリクエストを、バッチに入れた場合（Rust を除く）"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when the batch is sent"
-msgstr ""
+msgstr "バッチを送信するときにエラー"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when it is added"
-msgstr ""
+msgstr "追加するときにエラー"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it."
-msgstr ""
+msgstr "追加したときのエラーを確認してください。Go では、`batch.Add(...)` だけを書いてもコンパイルでき、エラーは失われます。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
-msgstr ""
+msgstr "C と Go で、レシートの代わりに指定した、バッチの中のリクエストの番号: `results.Err(0)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The result in that place"
-msgstr ""
+msgstr "その位置の結果"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Keep what adding the request gave."
-msgstr ""
+msgstr "リクエストを追加したときに返されたものを保持してください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Transfer` with no list in `Only`, in Go"
-msgstr ""
+msgstr "Go で、`Only` にリストのない `Transfer`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moved every object"
-msgstr ""
+msgstr "すべてのオブジェクトを移す"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moves nothing"
-msgstr ""
+msgstr "何も移さない"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `Everything: true` to move all."
-msgstr ""
+msgstr "すべてを移すには `Everything: true` を設定してください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Closing a pool in C and Go"
-msgstr ""
+msgstr "C と Go でプールを閉じること"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The clients it lent could go on"
-msgstr ""
+msgstr "貸し出したクライアントは続行できた"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "They are closed too"
-msgstr ""
+msgstr "それらも閉じられる"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Close it when their work is done."
-msgstr ""
+msgstr "それらの仕事が終わってから閉じてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in Go"
-msgstr ""
+msgstr "Go で、停止された呼び出し"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An `*Error` of kind `StatusCancelled`"
-msgstr ""
+msgstr "種類が `StatusCancelled` の `*Error`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`errors.Is(err, context.Canceled)`, which was right before too."
-msgstr ""
+msgstr "`errors.Is(err, context.Canceled)` を使ってください。これは以前も正しいものでした。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in C++"
-msgstr ""
+msgstr "C++ で、停止された呼び出し"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `TimeoutError`"
-msgstr ""
+msgstr "`TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
@@ -16515,83 +16515,83 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
-msgstr ""
+msgstr "`CancelledError` を捕捉してください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version"
-msgstr ""
+msgstr "C++ で、バージョンを指定しない `Client::over(transport)` と `AsyncPool::over(transport)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoke 2.1"
-msgstr ""
+msgstr "2.1 を使った"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The other end is asked, by a *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions* で相手に問い合わせる"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript"
-msgstr ""
+msgstr "Python と、JavaScript で書いた Node.js で、古い名前の *Message Extensions* のハンドラー"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Called"
-msgstr ""
+msgstr "呼び出される"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Never called, with no error"
-msgstr ""
+msgstr "エラーなしで、決して呼び出されない"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list."
-msgstr ""
+msgstr "名前を `on_message_extensions`、`onMessageExtensions` に変更してください。リストを受け取り、リストを返します。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`id.equals(\"...\")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java"
-msgstr ""
+msgstr "Java で、クリプトアジリティの識別子、`envelope.key()`、`privateKeyId()` に対する `id.equals(\"...\")` と、テキストのコレクションでの `contains`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compared the texts"
-msgstr ""
+msgstr "テキストを比べた"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Always false"
-msgstr ""
+msgstr "常に false"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Use `id.text()`."
-msgstr ""
+msgstr "`id.text()` を使ってください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`printf(\"%s\", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility"
-msgstr ""
+msgstr "C で、識別子の `printf(\"%s\", ...)`: `kmip_envelope_key`、`kmip_signing_key_private_key`、クリプトアジリティの結果"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The text"
-msgstr ""
+msgstr "そのテキスト"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Undefined: only a warning"
-msgstr ""
+msgstr "未定義: 警告が出るだけ"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Write `->text`, or `key.unique_identifier.text`."
-msgstr ""
+msgstr "`->text`、または `key.unique_identifier.text` と書いてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` and others that took a text, in C before GCC 14"
-msgstr ""
+msgstr "GCC 14 より前の C で、`kmip_envelope_new(\"key\", ...)`、`kmip_retire` など、テキストを受け取っていたもの"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Build once with `-Werror=incompatible-pointer-types`."
-msgstr ""
+msgstr "`-Werror=incompatible-pointer-types` を指定して、一度ビルドしてください。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`builder.pool_async(8).await?`, which opens the first connection"
-msgstr ""
+msgstr "最初の接続を開く `builder.pool_async(8).await?`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`let mut batch = client.batch()`, to send it"
-msgstr ""
+msgstr "送信するには `let mut batch = client.batch()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
@@ -16599,11 +16599,11 @@ msgstr "`envelope.key()`。`&str` を返す"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
-msgstr ""
+msgstr "`transport::Error::Configuration` に対する `match`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`transport::Error::Setting` too, for the settings of TLS"
-msgstr ""
+msgstr "TLS の設定については `transport::Error::Setting` も"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
@@ -16611,15 +16611,15 @@ msgstr "`Event::Cancelled { operation, duration, sent }` または `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "変更履歴: [`kmipkit`](1)、[クリプトアジリティ](2)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`libkmipkit_c.so.2`: compile again"
-msgstr ""
+msgstr "`libkmipkit_c.so.2`: もう一度コンパイルする"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, id, ...)`, and the envelope, JWS, signing and BYOK functions"
-msgstr ""
+msgstr "`kmip_retire(client, id, ...)` と、エンベロープ、JWS、署名、BYOK の関数"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
@@ -16627,103 +16627,103 @@ msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)` または `&created.u
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler` の `on_message_extension`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` and `&key`; the identifier is `key.unique_identifier`"
-msgstr ""
+msgstr "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` と `&key`。識別子は `key.unique_identifier`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit_c`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "変更履歴: [`kmipkit_c`](1)、[クリプトアジリティ](2)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A class compiled with 1.4.0"
-msgstr ""
+msgstr "1.4.0 でコンパイルしたクラス"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile it again"
-msgstr ""
+msgstr "もう一度コンパイルする"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text()` for the text"
-msgstr ""
+msgstr "`Id key = ...`。テキストは `key.text()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.expectedTag() == 0` と、`ErrorValues` のほかのタグと型"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == null`; `int tag = values.tag()` still compiles, and fails if there is none"
-msgstr ""
+msgstr "`values.expectedTag() == null`。`int tag = values.tag()` は引き続きコンパイルでき、値がなければ失敗する"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2), [Spring Boot](3)."
-msgstr ""
+msgstr "変更履歴: [`kmipkit`](1)、[クリプトアジリティ](2)、[Spring Boot](3)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An assembly compiled with 1.4.0"
-msgstr ""
+msgstr "1.4.0 でコンパイルしたアセンブリ"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.Text` for the text"
-msgstr ""
+msgstr "`Id key = ...`。テキストは `key.Text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.ExpectedTag == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.ExpectedTag == 0` と、`ErrorValues` のほかのタグと型"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`KmipKit`](1), [crypto-agility](2), [ASP.NET Core](3)."
-msgstr ""
+msgstr "変更履歴: [`KmipKit`](1)、[クリプトアジリティ](2)、[ASP.NET Core](3)。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = 5696`, with Visual C++ and `/W4`"
-msgstr ""
+msgstr "Visual C++ と `/W4` での `options.port = 5696`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int`"
-msgstr ""
+msgstr "`options.port = std::uint16_t{5696}`: ポートは `std::optional` になり、コンパイラーが `int` について警告する"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`catch` of `LibraryError`, or of `ServerError`, before the others"
-msgstr ""
+msgstr "`LibraryError` または `ServerError` の `catch` を、ほかのものより先に書く"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
-msgstr ""
+msgstr "ほかのものの後に書く: 前者はすべてのクラスの、`ServerError` は `PendingError` の基底クラス"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
-msgstr ""
+msgstr "`Id key = ...`。テキストは `key.text`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(None)`, in a batch"
-msgstr ""
+msgstr "バッチの中の `client.destroy(None)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.WithName(\"signing\")` for a pair"
-msgstr ""
+msgstr "鍵ペアに対する `kmipkit.WithName(\"signing\")`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.NewEnvelope(\"key\")`, and those of JWS, signing and BYOK"
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(\"key\")` と、JWS、署名、BYOK のもの"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: 256` in a `KeyBlock`"
-msgstr ""
+msgstr "`KeyBlock` の `CryptographicLength: 256`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: &bits`, an `*int32`"
-msgstr ""
+msgstr "`*int32` の `CryptographicLength: &bits`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian`"
-msgstr ""
+msgstr "パッケージ `kmipkit/cosmian` の `cosmian.TagCertificateAttributes`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`TransferOptions{Only: list}`; `Everything: true` moves all"
-msgstr ""
+msgstr "`TransferOptions{Only: list}`。すべてを移すのは `Everything: true`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
@@ -16731,7 +16731,7 @@ msgstr "`key, err := guard.Key(ctx, client, name)`。`string` を返す"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
-msgstr ""
+msgstr "同じく `ID`: テキストは `key.Text`、ないことの確認は `key.IsZero()`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
@@ -16739,292 +16739,292 @@ msgstr "`client.batch(options)` または `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
-msgstr ""
+msgstr "バッチの中の `client.destroy(null)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The programs"
-msgstr ""
+msgstr "プログラム"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Only the port over HTTPS, at the top of this page, changes for most of them. The health checks of Spring Boot and ASP.NET Core, and the *Ready* of Kubernetes, now need a credential that the KMS takes: one that was up with a wrong password is not any more."
-msgstr ""
+msgstr "ほとんどのプログラムで変わるのは、このページの最初にある HTTPS のポートだけです。Spring Boot と ASP.NET Core のヘルスチェックと、Kubernetes の *Ready* には、KMS が受け入れる認証情報が必要になりました。間違ったパスワードで正常とされていたものは、もう正常になりません。"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
-msgstr ""
+msgstr "変更履歴: [コマンドライン](1)、[プローブ](2)、[PKCS#11 モジュール](3)、[Kubernetes](4)、[Terraform](5)。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr ""
+msgstr "1.5.0 から 1.5.1 へのアップグレード"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
-msgstr ""
+msgstr "1.5.1 では、KMIPKit が内蔵する OpenSSL が、サポートの終わった系列の 3.6.3 から 4.0.4 に変わります（[これを選んだ理由](1)）。関数は変わらず、プログラムの書き方も変わりません。**プログラムが使う KMIPKit のパッケージを、すべて更新してください。**"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr ""
+msgstr "[OpenSSL を内蔵した](1)パッケージを使う人のためのものです。Python の wheel。Terraform プロバイダー、Kubernetes 用のイメージ、`-system-openssl` のアーカイブを除く PKCS#11 モジュール。macOS と Windows では、ビルド済みのすべて。Linux では、システムに OpenSSL 3 がない場合、または `KMIPKIT_OPENSSL=bundled` を指定した場合の、Java、C#、Node.js のパッケージ。残りは、独自に更新されるシステムの OpenSSL を使います。プログラムがどれを使って動作しているかは、各言語の形の `openssl_version()` が示します（[設定](2)）。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
-msgstr ""
+msgstr "修正されるもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
-msgstr ""
+msgstr "プログラムの[リスナー](1)と、クリプトアジリティの中央サーバーは、前回の接続の TLS チケットを持って戻ってきたクライアントを、拒否せずに受け入れるようになりました。今後はチケットを発行しないので、すべての接続が完全なハンドシェイクを行います。プログラムを変更する必要はありません。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
-msgstr ""
+msgstr "**修正は、ネイティブライブラリにあります。** C、C++、Go のように `kmipkit_c` または `kmipkit_agility_c` を別にインストールする人や、どの言語でも、ファイルを自分で選ぶ人（[`KMIPKIT_LIBRARY` など](1)）は、それらも 1.5.1 にしてください。1.5.0 のものは ABI が同じなので、修正のないまま読み込まれます。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What a connection offers"
-msgstr ""
+msgstr "接続が提示するもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
-msgstr ""
+msgstr "TLS のバージョン、スイート、OpenSSL が求める最低の強度は同じです。`groups` も `signature_algorithms` も設定しないプログラムは、これまでと同じものと、**さらに 4 つのもの**を提示します。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "More than with 3.6.3"
-msgstr ""
+msgstr "3.6.3 から増えたもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
-msgstr ""
+msgstr "`X25519MLKEM768` の後に `SecP256r1MLKEM768` と `curveSM2MLKEM768`、P-521 の後に `curveSM2`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`sm2sig_sm3`, the last"
-msgstr ""
+msgstr "最後に `sm2sig_sm3`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr ""
+msgstr "最初に送る鍵は、同じ 2 つのグループ `X25519MLKEM768` と `x25519` のものです。新しいグループの 1 つに対応し、それを優先するサーバーは、それを選ぶことができます。その場合、クライアントの TLS の詳細は、これまでとは別のグループを示します。SM2 のものには、そこではまだ名前がなく、番号になります: `0x11ee` は `curveSM2MLKEM768`、`0x0029` は `curveSM2` です。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
-msgstr ""
+msgstr "1.5.0 と同じグループと、同じ最初の鍵を提示するには、`groups` を次の値に設定してください。OpenSSL 3.6.3 のデフォルトです（`?` は、使用中のプロバイダーにないグループを除きます）。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What is not there any more"
-msgstr ""
+msgstr "なくなったもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
-msgstr ""
+msgstr "OpenSSL 4 が取り除いたものは、デフォルトでは提示されていませんでした。プログラムに関係するのは、それを求めていた場合だけです。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "In 1.5.1, with OpenSSL inside"
-msgstr ""
+msgstr "OpenSSL を内蔵した 1.5.1 では"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
-msgstr ""
+msgstr "TLS の古い曲線を指定した `groups` のリスト: P-192、P-224、`secp256k1`、`sect283k1` など、[RFC 8422](1) が取り除いたもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
-msgstr ""
+msgstr "接続する前に、その名前を示して拒否される: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
-msgstr ""
+msgstr "リストから取り除いてください。KMS がほかのものに対応していなければ、[システムの OpenSSL](1) がそれらを持つ間は、それにリンクしたライブラリを使ってください。OpenSSL 3 の FIPS プロバイダーを使う場合、グループはそのプロバイダーのもので、P-224 と一部の `sect` の曲線がまだあります。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
-msgstr ""
+msgstr "PEM のクライアントの秘密鍵で、楕円曲線がパラメーターで書かれていて、既知の曲線のどれでもないもの"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
-msgstr ""
+msgstr "別の鍵を作ってください。P-256 のような既知の曲線のパラメーターを持つものは、これまでどおり読み取られます。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "SSLv3"
-msgstr ""
+msgstr "SSLv3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
-msgstr ""
+msgstr "KMIPKit が対応するのは TLS 1.2 と 1.3 だけで、SSLv3 に対応していたことはありません"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr ""
+msgstr "**`engines = ...` の行がある OpenSSL の設定**（`OPENSSL_CONF` が示すファイル）。OpenSSL 4 に engine はありません。その行で止まり、何も示さず、同じセクションのそれより後を読み取りません。FIPS プロバイダーの行や `alg_section` がその後にあると、**それらはもう有効にならず**、プログラムはそれらなしで続行します。その行を取り除いてください。その後、モジュールが使用中かどうかを、その言語の [`fips_state()`](1) で、**プログラムの中から**確認してください。コマンド `kmipkit fips-state` が示すのは、それ自身の OpenSSL についてです。Linux ではシステムのもので、Python の wheel が内蔵するものではありません。"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
-msgstr ""
+msgstr "OpenSSL 3 の FIPS プロバイダーは、内蔵の OpenSSL 4 でも、[これまでと同じ制限](1)で動作します。プロセスごとに 1 つの OpenSSL だけで機能し、静的リンクされたプログラムはプロバイダーを読み込まず、OpenSSL を内蔵した PKCS#11 モジュールは設定を読み取りません。"
 
 #: bindings/README.md
 msgid "Language bindings"
-msgstr ""
+msgstr "言語バインディング"
 
 #: bindings/README.md
 msgid "KMIPKit in other languages. Each binding has every operation of KMIP with all its fields, and nearly everything else the Rust library has ([what it has not](1)), with its guide, its examples and its verification of a server."
-msgstr ""
+msgstr "ほかの言語での KMIPKit です。各バインディングには、KMIP のすべての操作とそのすべてのフィールド、および Rust のライブラリにあるほかのもののほぼすべてがあります（[ないもの](1)）。それぞれに、ガイド、サンプル、サーバーの検証があります。"
 
 #: bindings/README.md
 msgid "Verification"
-msgstr ""
+msgstr "検証"
 
 #: bindings/README.md
 msgid "The Foreign Function & Memory API: no JNI"
-msgstr ""
+msgstr "Foreign Function & Memory API: JNI は使わない"
 
 #: bindings/README.md
 msgid "Java 22 or later"
-msgstr ""
+msgstr "Java 22 以降"
 
 #: bindings/README.md
 msgid "Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible)"
-msgstr ""
+msgstr "ソース生成の `[LibraryImport]` による P/Invoke（NativeAOT 対応）"
 
 #: bindings/README.md
 msgid ".NET 8 or later"
-msgstr ""
+msgstr ".NET 8 以降"
 
 #: bindings/README.md
 msgid "C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "C++20 のコンパイラー、CMake 3.21 以降"
 
 #: bindings/README.md
 msgid "`ctypes`: pure Python"
-msgstr ""
+msgstr "`ctypes`: 純粋な Python"
 
 #: bindings/README.md
 msgid "Go 1.24 or later, a C compiler"
-msgstr ""
+msgstr "Go 1.24 以降、C コンパイラー"
 
 #: bindings/README.md
 msgid "Node.js 22.13 or later"
-msgstr ""
+msgstr "Node.js 22.13 以降"
 
 #: bindings/README.md
 msgid "C uses the C ABI directly ([docs/c-abi.md](1)), in [`crates/kmipkit-ffi`](2)."
-msgstr ""
+msgstr "C は、C ABI を直接使います（[docs/c-abi.md](1)）。[`crates/kmipkit-ffi`](2) にあります。"
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr ""
+msgstr "それぞれの隣に、[クリプトアジリティ](1)のパッケージ `<language>-agility/` があり、独自のバージョン、変更履歴、タグ（`java-agility-vX.Y.Z` など）を持ちます。"
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
-msgstr ""
+msgstr "Java と C# のバインディングの上には、フレームワークとの統合が 2 つあります: Spring Boot スターターの [`java-spring-boot/`](1)（[docs/java/spring-boot.md](2)）と、`KmipKit.AspNetCore` の [`csharp-aspnetcore/`](3)（[docs/csharp/aspnetcore.md](4)）。Go のバインディングの上には、Terraform プロバイダーの [`go-terraform/`](5) があります（[docs/terraform.md](6)）。"
 
 #: bindings/README.md
 msgid "What only Rust has"
-msgstr ""
+msgstr "Rust にだけあるもの"
 
 #: bindings/README.md
 msgid "[What each language has](1) says it, row by row, and what there is instead: some types, and details of errors and of a connection. C has little more than its bindings, which can do what the C library can."
-msgstr ""
+msgstr "[各言語にあるもの](1)が、1 行ずつ、代わりにあるものとともに示しています: 一部の型と、エラーおよび接続の詳細。バインディングは、C ライブラリにできることをすべてできるので、C に多くあるものはほとんどありません。"
 
 #: bindings/README.md
 msgid "All six are built the same way ([decision 0020](1)):"
-msgstr ""
+msgstr "6 つすべてが、同じ方法で作られています（[決定記録 0020](1)）。"
 
 #: bindings/README.md
 msgid "**On the C ABI and nothing else.** A binding loads the native library `kmipkit_c` and calls it. None reads the Rust crate or reimplements any of it: what the ABI cannot do is added to the ABI, for all."
-msgstr ""
+msgstr "**C ABI だけを使います。** バインディングは、ネイティブライブラリ `kmipkit_c` を読み込んで呼び出します。Rust のクレートを読み取るものも、その一部を実装し直すものもありません。ABI にできないことは、すべてのバインディングのために、ABI に追加します。"
 
 #: bindings/README.md
 msgid "**No dependency** outside the language's standard library, and no glue code to compile except what cgo needs: the addon of Node.js comes built in its package ([supply chain](1))."
-msgstr ""
+msgstr "言語の標準ライブラリのほかに**依存関係はなく**、cgo が必要とするものを除いて、コンパイルするグルーコードもありません。Node.js のアドオンは、ビルド済みでパッケージに入っています（[サプライチェーン](1)）。"
 
 #: bindings/README.md
 msgid "**What KMIP defines is generated**: the request and the response of each operation, the structures inside them, the tags, the enumerations, the masks and the vendors' constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`, from the C headers and `spec/`. Nothing of KMIP is typed by hand in a binding."
-msgstr ""
+msgstr "**KMIP が定義するものは生成します**: 各操作のリクエストとレスポンス、その中の構造体、タグ、列挙型、マスク、ベンダーの定数。`cargo xtask java`、`csharp`、`cpp`、`python`、`go`、`node` が、C のヘッダーと `spec/` から生成します。バインディングの中に、KMIP のもので手書きのものはありません。"
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
-msgstr ""
+msgstr "**手書きするのは小さなランタイムで**、その言語の一般的な書き方に従います: ライブラリの検索、閉じることのできるクライアントとプール、その言語自身のものとしてのエラー、`CompletableFuture`、`Task<T>`、`std::future`、`asyncio`、チャネル、Promise としての非同期プール。"
 
 #: bindings/README.md
 msgid "**The names are Rust's**, in the case of each language: `validate_request`, `validateRequest`, `ValidateRequest`."
-msgstr ""
+msgstr "**名前は Rust のもの**で、大文字と小文字は各言語に合わせます: `validate_request`、`validateRequest`、`ValidateRequest`。"
 
 #: bindings/README.md
 msgid "**Values are copied out of C.** Native memory lives inside one call, and what held a secret is erased. Only what stays open (a connection, a pool, an envelope) is a handle, which the program closes; in Python and Node.js an `Item` is one too, freed when it is collected."
-msgstr ""
+msgstr "**値は C からコピーします。** ネイティブのメモリは 1 回の呼び出しの間だけ存在し、シークレットを保持していたものは消去されます。ハンドルになるのは、開いたままのもの（接続、プール、エンベロープ）だけで、プログラムが閉じます。Python と Node.js では `Item` もハンドルで、回収されるときに解放されます。"
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**1 つの ABI を、ライブラリの読み込み時に検査します。** 各バインディングは、`kmipkit_c` の 1 つのバイナリインターフェイス（`KMIP_ABI_VERSION`）のために生成され、別のもののライブラリを、ファイルと両方の番号を示して拒否します。バインディングは、生成のもとになったライブラリのリリース、または同じ ABI のより新しいリリースで動作します（[リリース](1)）。"
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "それぞれに独自のバージョン、変更履歴、タグがあり（`java-vX.Y.Z`、`csharp-vX.Y.Z`、`cpp-vX.Y.Z`、`python-vX.Y.Z`、`bindings/go/vX.Y.Z`、`node-vX.Y.Z`）、CI がリリースします。それぞれの最新のリリースは 1.5.1 です（[レジストリ](1)）。"
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "公開の形"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "Maven Central の `io.github.kmipkit:kmipkit:1.5.1`"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Python の wheel と同じ 5 つのプラットフォーム用は jar の中。ほかでは、C のリリース [`v1.5.1`](1) のアーカイブ、またはソースからのビルド"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "NuGet の `KmipKit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "同じ 5 つのプラットフォーム用はパッケージの中。ほかでは、C のリリース [`v1.5.1`](1) のアーカイブ、またはソースからのビルド"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "GitHub のリリース [`v1.5.1`](1) にある、CMake と `pkg-config` のためのソース `kmipkit-cpp-1.5.1.tar.gz`"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "C のリリース [`v1.5.1`](1) のアーカイブ、またはソースからのビルド"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "PyPI の `kmipkit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "Linux（x86-64、arm64）、macOS（arm64、x86-64）、Windows（x86-64）では wheel の中。ほかでは pip が sdist を取得し、ライブラリはソースからビルドされる"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "C のリリースのアーカイブ、またはソースからのビルド。pkg-config で見つける"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "1.3.0 以降、npm の [`kmipkit`](1)（[インストール](2)）。同じファイル `kmipkit-1.5.1.tgz` が、GitHub のリリース [`v1.5.1`](3) にある"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "同じ 5 つのプラットフォーム用はパッケージの中。ほかでは、アドオンとともにソースからビルドする"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "詳細は各ガイドにあります: [Java](1)、[C#](2)、[C++](3)、[Python](4)、[Go](5)、[Node.js](6)。"
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "バインディングの開発を行う場合や、リリースされていないコミットを使う場合は、先にネイティブライブラリをビルドし、このリポジトリからそれぞれを使います。"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "これにより、`libkmipkit_c.so`（macOS では `.dylib`、Windows では `kmipkit_c.dll`）が `target/debug/` にできます。`target/release/` に作るには `--release` を追加します。Rust と OpenSSL が必要です（[docs/platforms.md](1)）。バインディングがライブラリを見つける方法と、ビルドとテストの方法は、それぞれのガイドにあります。"
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "バインディングを変更する"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "生成されたファイルは、決して編集しません。`crates/xtask` のジェネレーターを変更し、`cargo xtask generate` を実行してください。生成されたファイルが、元のものから生成される内容と異なれば、`cargo xtask java --check`、`csharp --check`、`cpp --check`、`python --check`、`go --check`、`node --check` が失敗します。CI がこれらを実行します。"
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` は、操作または定数を、1 行も書かずに、すべてのバインディングに反映します。ABI の新しい関数には、各ランタイムにラッパーとそのテストを追加します。"
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "すべてのバインディングのテストは、同じプログラム `kmipkit-test-server` に対して実行します（[docs/testing.md](1)）。"
