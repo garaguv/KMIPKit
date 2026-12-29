@@ -3101,7 +3101,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**L'ouverture d'un flux écrit des données avant que leur fin soit vérifiée.** Chaque segment est authentifié avant d'être écrit, mais des données coupées ne se découvrent qu'à la fin : quand `open_stream` lève une exception, jetez tout ce qu'elle a écrit."
 
 #: docs/cpp/envelope.md
 msgid "A stream that failed, as one whose file did not open, throws `std::ios_base::failure` (from 1.4.0 on; before, it was sealed as an empty document)."
