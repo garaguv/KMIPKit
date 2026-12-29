@@ -2119,71 +2119,71 @@ msgstr "As configurações de como a biblioteca se comporta com um servidor pode
 
 #: docs/rust/settings.md
 msgid "`Settings::or` joins two: what the first says, and the second for what it does not. `keep_unread_answer(bytes)` is a setting of a call too, for one request while diagnosing ([diagnostics](1)). 0 keeps nothing, whatever the connection says."
-msgstr ""
+msgstr "`Settings::or` junta duas: o que diz a primeira, e a segunda para o que ela não diz. `keep_unread_answer(bytes)` também é uma configuração de uma chamada, para uma requisição enquanto se diagnostica ([diagnóstico](1)). 0 não guarda nada, diga a conexão o que disser."
 
 #: docs/rust/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields`, or `CallOptions::header_fields`) or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "A biblioteca escreve no *Request Header* o que lhe cabe saber: a versão, as credenciais, o número de requisições. Estes campos só o programa pode dizer, para uma conexão (`ClientBuilder::header_fields`), para uma chamada (`Call::header_fields`, ou `CallOptions::header_fields`) ou para um lote (`Batch::header_fields`); prevalece o mais próximo que diz um, campo a campo. A partir da 1.4.0."
 
 #: docs/rust/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientBuilder::limits`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: o máximo de bytes de TTLV que o programa pode receber. Um servidor que responderia com mais recusa em vez disso (`ResultReason::ResponseTooLarge`). Nunca é tomado de `ClientBuilder::limits`, que é o que a biblioteca lê. 0 é recusado."
 
 #: docs/rust/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` or `TimeStamp::At(seconds)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` ou `TimeStamp::At(seconds)`."
 
 #: docs/rust/settings.md
 msgid "`aio::Client` and `aio::Pool` have the same methods; on the pool they hold for the clients taken from then on ([changing the pool](1))."
-msgstr ""
+msgstr "`aio::Client` e `aio::Pool` têm os mesmos métodos; no pool valem para os clientes tomados a partir de então ([mudar o pool](1))."
 
 #: docs/rust/settings.md
 msgid "Changes"
-msgstr ""
+msgstr "Muda"
 
 #: docs/rust/settings.md
 msgid "The settings of the connection from now on, over those it had; a call still comes first. `client.settings()` gives what the connection has, its profile's included."
-msgstr ""
+msgstr "As configurações da conexão a partir de agora, por cima das que tinha; uma chamada continua prevalecendo. `client.settings()` dá o que a conexão tem, incluídas as de seu perfil."
 
 #: docs/rust/settings.md
 msgid "A credential sent with every request from now on."
-msgstr ""
+msgstr "Uma credencial que se envia com cada requisição a partir de agora."
 
 #: docs/rust/settings.md
 msgid "Stops sending a credential equal to `c`, added or given to the builder; whether there was one."
-msgstr ""
+msgstr "Deixa de enviar uma credencial igual a `c`, acrescentada ou dada ao builder; diz se havia uma."
 
 #: docs/rust/settings.md
 msgid "Which product the server is, with the same effect as `ClientBuilder::vendor`, JSON and XML names included ([vendors](1))."
-msgstr ""
+msgstr "Qual produto é o servidor, com o mesmo efeito que `ClientBuilder::vendor`, incluídos os nomes em JSON e XML ([fabricantes](1))."
 
 #: docs/rust/settings.md
 msgid "The same as the builder's `unreadable_attributes`."
-msgstr ""
+msgstr "O mesmo que o `unreadable_attributes` do builder."
 
 #: docs/rust/settings.md
 msgid "`client.set_trace(function)`, `client.clear_trace()` (from 1.3.0 on)"
-msgstr ""
+msgstr "`client.set_trace(function)`, `client.clear_trace()` (a partir da 1.3.0)"
 
 #: docs/rust/settings.md
 msgid "Who is told about every exchange from now on, or nobody ([diagnostics](1))."
-msgstr ""
+msgstr "A quem se avisa de cada troca a partir de agora, ou a ninguém ([diagnóstico](1))."
 
 #: docs/rust/settings.md
 msgid "The function asked about every request from now on, or none, as the builder's `request_hook` ([checking requests](1))."
-msgstr ""
+msgstr "A função a que se pergunta sobre cada requisição a partir de agora, ou nenhuma, como o `request_hook` do builder ([verificar as requisições](1))."
 
 #: docs/rust/settings.md
 msgid "They apply to the calls that start after them, and to the connections the client opens again. On a client lent by a pool they last until it goes back to the pool, which lends it again as its builder says ([safety](1)). The version is not among them: it is agreed once, when the connection opens."
-msgstr ""
+msgstr "Aplicam-se às chamadas que começam depois delas, e às conexões que o cliente abre de novo. Em um cliente emprestado por um pool duram até ele voltar ao pool, que o empresta de novo como diz seu builder ([segurança](1)). A versão não está entre elas: é combinada uma vez, quando a conexão abre."
 
 #: docs/rust/settings.md
 msgid "None. The library reads no environment variable by itself: `KMIPKIT_LOG` only when the program calls `kmipkit::logging::env_level()` ([the library's logs](1), [configuration.md](2)); the examples read `KMIP_HOST` and its like, and OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "Nenhuma. A biblioteca não lê nenhuma variável de ambiente por conta própria: `KMIPKIT_LOG` só quando o programa chama `kmipkit::logging::env_level()` ([os logs da biblioteca](1), [configuration.md](2)); os exemplos leem `KMIP_HOST` e semelhantes, e o OpenSSL lê as suas (`SSL_CERT_FILE`, `SSL_CERT_DIR`) para encontrar as autoridades do sistema."
 
 #: docs/rust/batches.md
 msgid "Part of the [Rust guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). Duas coisas que se dizem da mensagem e não de uma requisição: várias requisições em uma mensagem, e um servidor que responde mais tarde."
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
@@ -2191,67 +2191,67 @@ msgstr "Programa: [`batch.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
-msgstr ""
+msgstr "**`batch.add`** dá um recibo que lembra a operação, portanto **`results.get(&receipt)`** retorna o tipo de resposta dessa operação."
 
 #: docs/rust/batches.md
 msgid "**`Identifier::placeholder()`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Identifier::placeholder()`** é o *ID Placeholder*: o objeto da última requisição do lote que teve um. Quem o guarda é o servidor; o cliente nunca vê o identificador intermediário."
 
 #: docs/rust/batches.md
 msgid "**`add` fails at once** if the request cannot be written in the KMIP version of the connection: nothing was sent, and the batch keeps the others."
-msgstr ""
+msgstr "**`add` falha na hora** se a requisição não pode ser escrita na versão do KMIP da conexão: nada foi enviado, e o lote mantém as outras."
 
 #: docs/rust/batches.md
 msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**Um lote é enviado uma vez.** Depois disso, acrescentar algo a ele e enviá-lo de novo são um `Error::InvalidRequest`: crie outro. Se o erro de enviá-lo diz que nada foi enviado (`Error::nothing_was_sent`: um lote sem nenhuma requisição, um hook de requisições que recusou, um servidor a que não se consegue chegar), o lote fica como estava, e pode ser enviado de novo."
 
 #: docs/rust/batches.md
 msgid "`batch.send()` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `send`: its error is what `results.get` returns for that request."
-msgstr ""
+msgstr "`batch.send()` só falha se a mensagem não pôde ser trocada ou a resposta não é KMIP válido. Uma requisição que o servidor recusa não é uma falha de `send`: seu erro é o que `results.get` retorna para essa requisição."
 
 #: docs/rust/batches.md
 msgid "`results.get(&receipt)` returns"
-msgstr ""
+msgstr "`results.get(&receipt)` retorna"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr ""
+msgstr "O servidor respondeu a ela sobre um objeto diferente do que a requisição nomeou; para uma requisição pelo placeholder, sobre um objeto com que não se respondeu a nenhuma requisição anterior do lote; uma requisição que continua uma operação em várias partes, por seu *Correlation Value*, não é comparada ([decisão 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` não compara."
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
-msgstr ""
+msgstr "`results.payload(&receipt)` é o conteúdo da resposta como o servidor o enviou, com todos os campos que ele tem, também quando `get` não consegue lê-lo."
 
 #: docs/rust/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "O que o servidor faz com o resto de um lote quando uma requisição falha se diz no lote:"
 
 #: docs/rust/batches.md
 msgid "`Stop` is what happens when nothing is said; `Continue` goes on with the next request; `Undo` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "`Stop` é o que acontece quando não se diz nada; `Continue` segue com a próxima requisição; `Undo` pede ao servidor que desfaça as já executadas, onde o servidor consegue."
 
 #: docs/rust/batches.md
 msgid "**Vendor fields.** A field added to a call with `extension_field` belongs to the call: `into_request()` does not carry it into a batch. Give it to the request in the batch: `batch.extensions(&receipt, vec![item])` sends it after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Campos de fabricante.** Um campo acrescentado a uma chamada com `extension_field` pertence à chamada: `into_request()` não o leva a um lote. Dê-o à requisição dentro do lote: `batch.extensions(&receipt, vec![item])` o envia depois dos campos dessa requisição, e de nenhuma outra. Chamado de novo, acrescenta. A partir da 1.4.0 ([fabricantes](1))."
 
 #: docs/rust/batches.md
 msgid "**The raw message.** `results.raw_ttlv()` (or `raw_json`, `raw_xml`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**A mensagem bruta.** `results.raw_ttlv()` (ou `raw_json`, `raw_xml`) é a mensagem de resposta como chegou, legível mesmo quando nenhuma requisição teve sucesso."
 
 #: docs/rust/batches.md
 msgid "**Time limit.** `client.batch().timeout(Some(d))` limits the exchange of the batch instead of the connection's `exchange_timeout`, as `Call::timeout` does for one request."
-msgstr ""
+msgstr "**Limite de tempo.** `client.batch().timeout(Some(d))` limita a troca do lote em vez do `exchange_timeout` da conexão, como faz `Call::timeout` para uma requisição."
 
 #: docs/rust/batches.md
 msgid "**Correlation with the server's logs.** `Batch::client_correlation_value` puts a text of the program's own in the header of the batch, as `Call::client_correlation_value` does for one request."
-msgstr ""
+msgstr "**Correlação com os logs do servidor.** `Batch::client_correlation_value` põe um texto do próprio programa no cabeçalho do lote, como faz `Call::client_correlation_value` para uma requisição."
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr ""
+msgstr "**Configurações da mensagem.** Um lote recebe as configurações de uma chamada (`client.batch().mask_names(MaskNames::Number)`), que prevalecem sobre as da conexão e de seu perfil; as configurações das chamadas postas nele não são levadas ([profiles.md](1))."
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr ""
+msgstr "**JSON e um servidor.** O Cosmian KMS 5.30.0 não lê o placeholder em JSON a menos que o cliente escreva as enumerações em hexadecimal, o que seu perfil faz ([interop.md](1)). Em TTLV o lê."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2259,31 +2259,31 @@ msgstr "Programa: [`reencrypt.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Uma requisição de um lote pode pedir ao servidor que guarde seus *Data* em vez de retorná-los (*Ephemeral*), e uma requisição posterior do mesmo lote pode nomear esse resultado em lugar de bytes (`Data::OutputOf`). Assim os dados passam a uma chave nova, ou a um algoritmo novo, sem que o texto em claro chegue jamais ao programa:"
 
 #: docs/rust/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens."
-msgstr ""
+msgstr "O *Decrypt* recebe de volta o IV e a tag que o primeiro *Encrypt* retornou (AES-GCM tem os dois), e o texto cifrado novo é guardado com os seus: sem eles nenhum dos dois se abre."
 
 #: docs/rust/batches.md
 msgid "**`batch.ephemeral(&receipt)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The answer to that request has `data: None`."
-msgstr ""
+msgstr "**`batch.ephemeral(&receipt)`** marca uma requisição já acrescentada. O KMIP 2.0 e o 2.1 o escrevem como o Boolean verdadeiro, o KMIP 3.0 como a enumeração *Ephemeral* *Data*; os dois significam “o resultado Data da operação não é retornado”. A resposta a essa requisição tem `data: None`."
 
 #: docs/rust/batches.md
 msgid "**`Data::OutputOf(operation)`** is the output of the last request of that operation earlier in the batch (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` names one by its place."
-msgstr ""
+msgstr "**`Data::OutputOf(operation)`** é o resultado da última requisição dessa operação que está antes no lote (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` nomeia um por sua posição."
 
 #: docs/rust/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their answer to an ephemeral request fails to decode. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**As operações cuja resposta tem que ter *Data*** (*RNG Retrieve*, *Encapsulate*) não podem ser lidas sem eles: sua resposta a uma requisição ephemeral falha ao ser decodificada. Use-o com aquelas cujo resultado outra requisição toma."
 
 #: docs/rust/batches.md
 msgid "With the asynchronous client a batch is the same, with `.await` after `send()`."
-msgstr ""
+msgstr "Com o cliente assíncrono um lote é o mesmo, com `.await` depois de `send()`."
 
 #: docs/rust/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Um servidor executa as requisições na ordem em que foram acrescentadas. `Batch::any_order` o deixa escolher a ordem (a *Batch Order Option*, falsa), quando nenhuma nomeia o objeto de outra. Só no KMIP 2.0 e 2.1: o 3.0 não tem esse campo, e enviar o lote é um `Error::InvalidRequest`, sem enviar nada. A partir da 1.4.0."
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
@@ -2291,263 +2291,263 @@ msgstr "Cada resposta então tem que dizer de qual requisição é (o *Unique Ba
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
-msgstr ""
+msgstr "Um servidor pode aceitar uma requisição e executá-la mais tarde (*asynchronous operations*, que não têm nada a ver com `async` em Rust: os dois clientes as têm). Só o faz quando a requisição o permite:"
 
 #: docs/rust/batches.md
 msgid "not said, or `Prohibited`"
-msgstr ""
+msgstr "não se diz, ou `Prohibited`"
 
 #: docs/rust/batches.md
 msgid "may answer *Operation Pending*: `send` returns `Error::Pending` with the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "pode responder *Operation Pending*: `send` retorna `Error::Pending` com o *Asynchronous Correlation Value*."
 
 #: docs/rust/batches.md
 msgid "With the correlation value: `client.poll(value)` asks for the result, `client.cancel(value)` asks the server to stop, and, from KMIP 2.1, `client.process(value)` asks it to start without waiting and `client.query_asynchronous_requests()` lists what is pending."
-msgstr ""
+msgstr "Com o valor de correlação: `client.poll(value)` pede o resultado, `client.cancel(value)` pede ao servidor que a interrompa, e, a partir do KMIP 2.1, `client.process(value)` lhe pede que comece sem esperar e `client.query_asynchronous_requests()` lista o que está pendente."
 
 #: docs/rust/batches.md
 msgid "`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a failure: the answer comes later."
-msgstr ""
+msgstr "O `error.kind()` de uma requisição pendente é `ErrorKind::Pending`. Não é uma falha: a resposta vem depois."
 
 #: docs/rust/concurrency.md
 msgid "Threads, pools and asynchronous code"
-msgstr ""
+msgstr "Threads, pools e código assíncrono"
 
 #: docs/rust/concurrency.md
 msgid "Part of the [Rust guide](1). How to use a server from several threads or tasks, and from `async` code. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](2); which types are `Send` and `Sync`, and what cancelling a future does, is in [safety](3). The programs are [`pool.rs`](4) and [`async_pool.rs`](5)."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). Como usar um servidor a partir de várias threads ou tarefas, e de código `async`. O que acontece com a própria conexão (reconectar, as novas tentativas, o que é enviado de novo) é igual em todas as linguagens e está em [connections.md](2); quais tipos são `Send` e `Sync`, e o que faz cancelar um future, está em [segurança](3). Os programas são [`pool.rs`](4) e [`async_pool.rs`](5)."
 
 #: docs/rust/concurrency.md
 msgid "Shared by threads or tasks"
-msgstr ""
+msgstr "Compartilhado por threads ou tarefas"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, every call takes `&mut self`; it can be moved to another thread"
-msgstr ""
+msgstr "não: uma por vez, cada chamada recebe `&mut self`; pode ser movido para outra thread"
 
 #: docs/rust/concurrency.md
 msgid "the thread is blocked"
-msgstr ""
+msgstr "a thread fica bloqueada"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once; clones are the same pool"
-msgstr ""
+msgstr "sim: até *n* ao mesmo tempo; os clones são o mesmo pool"
 
 #: docs/rust/concurrency.md
 msgid "the thread that sent it is blocked"
-msgstr ""
+msgstr "a thread que a enviou fica bloqueada"
 
 #: docs/rust/concurrency.md
 msgid "One connection, with the feature `tokio`"
-msgstr ""
+msgstr "Uma conexão, com a feature `tokio`"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, as `Client`"
-msgstr ""
+msgstr "não: uma por vez, como `Client`"
 
 #: docs/rust/concurrency.md
 msgid "the task waits; no thread is blocked"
-msgstr ""
+msgstr "a tarefa espera; nenhuma thread fica bloqueada"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections for tasks"
-msgstr ""
+msgstr "Até *n* conexões para tarefas"
 
 #: docs/rust/concurrency.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once: the compiler holds this, because every call takes `&mut self` and `Client` is `Send` ([what is safe](1)). To use the server from several threads at once, use a [pool](2), not a `Mutex<Client>`."
-msgstr ""
+msgstr "Um cliente é uma conexão e atende uma requisição por vez. Pode ser passado de uma thread a outra, mas duas threads não podem usá-lo ao mesmo tempo: o compilador o garante, porque cada chamada recebe `&mut self` e `Client` é `Send` ([o que é seguro](1)). Para usar o servidor a partir de várias threads ao mesmo tempo, use um [pool](2), não um `Mutex<Client>`."
 
 #: docs/rust/concurrency.md
 msgid "`ClientBuilder::pool(size)` gives a `Pool`: up to `size` connections, opened when first needed and lent to whichever thread asks. Clones of a pool share its connections, and it is `Send + Sync`."
-msgstr ""
+msgstr "`ClientBuilder::pool(size)` dá um `Pool`: até `size` conexões, abertas quando são necessárias pela primeira vez e emprestadas à thread que as peça. Os clones de um pool compartilham suas conexões, e ele é `Send + Sync`."
 
 #: docs/rust/concurrency.md
 msgid "`get` waits for a connection; `try_get` returns `None` instead. `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with `Error::PoolTimeout`."
-msgstr ""
+msgstr "`get` espera uma conexão; `try_get` retorna `None` em vez disso. `ClientBuilder::pool_wait` limita a espera: além dela, `get` falha com `Error::PoolTimeout`."
 
 #: docs/rust/concurrency.md
 msgid "`pool.send(&request)` and `pool.send_with(&request, &options)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the calls of a client (`client.encrypt(...)`), take a client. The pool of [`aio`](1) has both too, to await. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(&request)` e `pool.send_with(&request, &options)` enviam uma requisição sem tomar um cliente: o pool toma um para ela e o recebe de volta no fim. Para várias requisições uma depois da outra, ou para as chamadas de um cliente (`client.encrypt(...)`), tome um cliente. O pool de [`aio`](1) também tem os dois, de forma assíncrona. A partir da 1.5.0."
 
 #: docs/rust/concurrency.md
 msgid "A `size` of 0 is refused, here and in `pool_async`."
-msgstr ""
+msgstr "Um `size` de 0 é recusado, aqui e em `pool_async`."
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` closes the pool, for all its clones, and the clients it lent, each after the call it is in (from 1.5.0 on). From then on `get`, one that waits too, and every call of those clients fail with `Error::PoolClosed`, and nothing is sent. The connection of a client that is lent is closed when the client is dropped. `pool.is_closed()` says it. Dropping every clone closes the pool too, but a client that is lent goes on working until it is dropped."
-msgstr ""
+msgstr "`pool.close()` fecha o pool, para todos os seus clones, e os clientes que ele emprestou, cada um depois da chamada em que está (a partir da 1.5.0). A partir de então `get`, também um que espera, e cada chamada desses clientes falham com `Error::PoolClosed`, e nada é enviado. A conexão de um cliente que está emprestado é fechada quando o cliente é descartado. `pool.is_closed()` o diz. Descartar todos os clones também fecha o pool, mas um cliente que está emprestado continua funcionando até ser descartado."
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
-msgstr ""
+msgstr "O que vale para todo pool, em todas as linguagens (a primeira conexão combina a versão, uma conexão quebrada é aberta de novo, um cliente é retido por uma unidade de trabalho) está em [connections.md](1)."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/pool.rs`](1) é um programa completo."
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous code"
-msgstr ""
+msgstr "Código assíncrono"
 
 #: docs/rust/concurrency.md
 msgid "On tokio, with the feature `tokio`, there is a second client that does not block a thread while a request is in flight, `kmipkit::aio::Client` ([decision 0015](1)):"
-msgstr ""
+msgstr "Sobre tokio, com a feature `tokio`, há um segundo cliente que não bloqueia uma thread enquanto uma requisição está em andamento, `kmipkit::aio::Client` ([decisão 0015](1)):"
 
 #: docs/rust/concurrency.md
 msgid "(`cargo add kmipkit --features tokio` writes it; from Git or a clone the feature is given the same way: [installation](1).)"
-msgstr ""
+msgstr "(`cargo add kmipkit --features tokio` a escreve; a partir de Git ou de um clone a feature é dada do mesmo modo: [instalação](1).)"
 
 #: docs/rust/concurrency.md
 msgid "It is the same client with `.await` after `send()`. Everything in [connections.md](1) holds for it, because it is the same code: the builder and its options, reconnection, what `Retry` repeats and what it never does, connections per request, the trace. What differs:"
-msgstr ""
+msgstr "É o mesmo cliente com `.await` depois de `send()`. Tudo o que está em [connections.md](1) vale para ele, porque é o mesmo código: o builder e suas opções, a reconexão, o que `Retry` repete e o que nunca repete, as conexões por requisição, o trace. O que difere:"
 
 #: docs/rust/concurrency.md
 msgid "Synchronous"
-msgstr ""
+msgstr "Síncrono"
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous"
-msgstr ""
+msgstr "Assíncrono"
 
 #: docs/rust/concurrency.md
 msgid "`.pool_async(n)`, `pool.get().await`: waiting for a connection does not block a thread"
-msgstr ""
+msgstr "`.pool_async(n)`, `pool.get().await`: esperar por uma conexão não bloqueia uma thread"
 
 #: docs/rust/concurrency.md
 msgid "Waiting before a retry"
-msgstr ""
+msgstr "Esperar antes de uma nova tentativa"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the thread"
-msgstr ""
+msgstr "faz a thread dormir"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the task"
-msgstr ""
+msgstr "faz a tarefa dormir"
 
 #: docs/rust/concurrency.md
 msgid "Timeout (`timeout`, the builder's or `TlsConfig`'s)"
-msgstr ""
+msgstr "O timeout (`timeout`, o do builder ou o de `TlsConfig`)"
 
 #: docs/rust/concurrency.md
 msgid "of each read and write on the socket"
-msgstr ""
+msgstr "de cada leitura e escrita no socket"
 
 #: docs/rust/concurrency.md
 msgid "of each step: connecting, the handshake, writing a request, each part of reading its response"
-msgstr ""
+msgstr "de cada passo: conectar, o handshake, escrever uma requisição, cada parte de ler sua resposta"
 
 #: docs/rust/concurrency.md
 msgid "`aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` for several tasks"
-msgstr ""
+msgstr "`aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` para várias tarefas"
 
 #: docs/rust/concurrency.md
 msgid "Changing it once made"
-msgstr ""
+msgstr "Mudá-lo uma vez criado"
 
 #: docs/rust/concurrency.md
 msgid "a `Client`; not a `Pool`"
-msgstr ""
+msgstr "um `Client`; não um `Pool`"
 
 #: docs/rust/concurrency.md
 msgid "an `aio::Client`, and [an `aio::Pool`](1)"
-msgstr ""
+msgstr "um `aio::Client`, e [um `aio::Pool`](1)"
 
 #: docs/rust/concurrency.md
 msgid "The payload unread (`send_raw`)"
-msgstr ""
+msgstr "O conteúdo sem interpretar (`send_raw`)"
 
 #: docs/rust/concurrency.md
 msgid "`client.send_raw(&request, &options).await`, with the same guarantee ([profiles](1))"
-msgstr ""
+msgstr "`client.send_raw(&request, &options).await`, com a mesma garantia ([perfis](1))"
 
 #: docs/rust/concurrency.md
 msgid "Answering the server's requests (`serve`, `s2c`)"
-msgstr ""
+msgstr "Responder às requisições do servidor (`serve`, `s2c`)"
 
 #: docs/rust/concurrency.md
 msgid "not yet"
-msgstr ""
+msgstr "ainda não"
 
 #: docs/rust/concurrency.md
 msgid "A client serves one request at a time; tasks that talk to the server at once share an `aio::Pool`. `pool_async` opens the first connection, so a server that cannot be reached fails there."
-msgstr ""
+msgstr "Um cliente atende uma requisição por vez; as tarefas que falam com o servidor ao mesmo tempo compartilham um `aio::Pool`. `pool_async` abre a primeira conexão, portanto um servidor a que não se consegue chegar falha ali."
 
 #: docs/rust/concurrency.md
 msgid "An `aio::Pool` has the methods of `aio::Client` that change it, for a ticket that is renewed or a setting that turns out to be needed while tasks use it:"
-msgstr ""
+msgstr "Um `aio::Pool` tem os métodos de `aio::Client` que o mudam, para um ticket que se renova ou uma configuração que se descobre necessária enquanto as tarefas o usam:"
 
 #: docs/rust/concurrency.md
 msgid "`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on), `set_request_hook` and `clear_request_hook` ([checking requests](1)) are there too, and `settings` says what the pool has now. `version` (from 1.4.0 on) is the KMIP version it speaks, without taking a client. They take `&self` and can be called from any task. A change holds for every client taken after it, over a connection that was already open or a new one, in every clone of the pool, and for the pool's `validate_request` and `preview_request`. A client that was already lent keeps what it had. What is changed on a lent client ends when it goes back."
-msgstr ""
+msgstr "`add_vendor`, `set_unreadable_attributes`, `clear_trace` (a partir da 1.3.0), `set_request_hook` e `clear_request_hook` ([verificar as requisições](1)) também estão ali, e `settings` diz o que o pool tem agora. `version` (a partir da 1.4.0) é a versão do KMIP que ele fala, sem tomar um cliente. Recebem `&self` e podem ser chamados de qualquer tarefa. Uma mudança vale para cada cliente tomado depois dela, por uma conexão que já estava aberta ou uma nova, em todos os clones do pool, e para o `validate_request` e o `preview_request` do pool. Um cliente que já estava emprestado mantém o que tinha. O que se muda em um cliente emprestado termina quando ele volta."
 
 #: docs/rust/concurrency.md
 msgid "The old trace function goes on being told what the clients already lent do, and the old request hook goes on judging their requests: none is sent unjudged because of the change. Each is dropped when the last of those clients goes back."
-msgstr ""
+msgstr "A função de trace antiga continua sendo avisada do que fazem os clientes já emprestados, e o hook de requisições antigo continua julgando suas requisições: nenhuma é enviada sem ser julgada por causa da mudança. Cada um é descartado quando volta o último desses clientes."
 
 #: docs/rust/concurrency.md
 msgid "A pool over a transport of your own"
-msgstr ""
+msgstr "Um pool sobre um transporte seu"
 
 #: docs/rust/concurrency.md
 msgid "`aio::Pool::over(transport, version)` makes a pool of one connection, the `AsyncTransport` given; `aio::Pool::negotiate(transport).await` asks the server for the version. The tasks take turns. The pool cannot open the transport again: after a failure that leaves it in an unknown state, or a cancelled call, every later call fails with a connection error, as with `aio::Client::over` ([custom transports](1))."
-msgstr ""
+msgstr "`aio::Pool::over(transport, version)` cria um pool de uma conexão, o `AsyncTransport` que lhe é dado; `aio::Pool::negotiate(transport).await` pergunta a versão ao servidor. As tarefas se revezam. O pool não pode abrir o transporte de novo: depois de uma falha que o deixa em um estado desconhecido, ou de uma chamada cancelada, toda chamada posterior falha com um erro de conexão, como em `aio::Client::over` ([transportes próprios](1))."
 
 #: docs/rust/concurrency.md
 msgid "The client, or the pool, ends an exchange that is not answered in the time its call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says: 120 seconds unless the transport changes it, and `None` for no limit. The call fails with kind `Timeout` and the transport is dropped. A transport that passes the limit of a call on implements `AsyncTransport::limit_next_exchange`, which is told it before the exchange."
-msgstr ""
+msgstr "O cliente, ou o pool, termina uma troca a que não se responde no tempo que diz sua chamada (`.timeout(..)`), ou no que diz `AsyncTransport::exchange_timeout`: 120 segundos a menos que o transporte o mude, e `None` para nenhum limite. A chamada falha com o tipo `Timeout` e o transporte é descartado. Um transporte que passa adiante o limite de uma chamada implementa `AsyncTransport::limit_next_exchange`, a que se diz o limite antes da troca."
 
 #: docs/rust/concurrency.md
 msgid "Cancelling a call"
-msgstr ""
+msgstr "Cancelar uma chamada"
 
 #: docs/rust/concurrency.md
 msgid "**Cancelling a call drops its connection.** Dropping the future of a call before it ends (in a `select!`, or with a timeout around it) abandons the exchange half way. The connection goes with it: it is closed, never handed to the next call, so a late answer to the abandoned request cannot be read as the answer to another. (Dropped before its request began to leave, it was not sent, and the connection may stay.) A client made by the builder opens another connection for its next call; one made with `aio::Client::over`, or the pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an `aio::Pool` goes back to the pool without a connection, and opens one when next lent. A future that was dropped returns nothing, so the [trace](1) says whether the request had left: it is given an `Event::Cancelled`, whose `sent` (from 1.5.0 on) is `false` if the server received nothing. With no event, the call had not begun, and nothing was sent either. Whether the server performed the abandoned request is not known, as with any lost connection ([safety](2)): to find out, *Locate* what it made by the name it was given, or read the state of what it changed, before sending it again."
-msgstr ""
+msgstr "**Cancelar uma chamada descarta sua conexão.** Descartar o future de uma chamada antes que ela termine (em um `select!`, ou com um timeout em volta) abandona a troca no meio. A conexão vai com ela: é fechada, nunca passada à próxima chamada, portanto uma resposta atrasada à requisição abandonada não pode ser lida como a resposta a outra. (Descartado antes que sua requisição começasse a sair, ela não foi enviada, e a conexão pode ficar.) Um cliente criado pelo builder abre outra conexão para sua próxima chamada; um criado com `aio::Client::over`, ou o pool criado com `aio::Pool::over`, não pode, e suas próximas chamadas falham com um erro de conexão. Um cliente de um `aio::Pool` volta ao pool sem uma conexão, e abre uma quando é emprestado de novo. Um future que foi descartado não retorna nada, portanto é o [trace](1) que diz se a requisição tinha saído: recebe um `Event::Cancelled`, cujo `sent` (a partir da 1.5.0) é `false` se o servidor não recebeu nada. Sem nenhum evento, a chamada não tinha começado, e também nada foi enviado. Se o servidor executou a requisição abandonada não se sabe, como em qualquer conexão perdida ([segurança](2)): para descobrir, faça *Locate* do que ela criou pelo nome que lhe foi dado, ou leia o estado do que ela mudou, antes de enviá-la de novo."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/async_pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/async_pool.rs`](1) é um programa completo."
 
 #: docs/rust/concurrency.md
 msgid "Other runtimes, or no `tokio` feature"
-msgstr ""
+msgstr "Outros runtimes, ou sem a feature `tokio`"
 
 #: docs/rust/concurrency.md
 msgid "On another runtime, or without the feature, the synchronous client works from asynchronous code on the runtime's threads for blocking work, with a `Pool` sized for the requests in flight:"
-msgstr ""
+msgstr "Em outro runtime, ou sem a feature, o cliente síncrono funciona a partir de código assíncrono nas threads do runtime para trabalho bloqueante, com um `Pool` do tamanho das requisições em andamento:"
 
 #: docs/rust/concurrency.md
 msgid "Do not call the synchronous client on a runtime thread: it blocks that thread for as long as the request takes."
-msgstr ""
+msgstr "Não chame o cliente síncrono em uma thread do runtime: ele bloqueia essa thread por todo o tempo que a requisição leva."
 
 #: docs/rust/server-requests.md
 msgid "Part of the [Rust guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "Parte do [guia de Rust](1). O KMIP tem cinco operações *server-to-client*, em que é o servidor que envia a requisição e o cliente que responde:"
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_put`."
-msgstr ""
+msgstr "Seu `Handler::on_put`."
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_notify`."
-msgstr ""
+msgstr "Seu `Handler::on_notify`."
 
 #: docs/rust/server-requests.md
 msgid "The library; `Handler::on_query` to say more."
-msgstr ""
+msgstr "A biblioteca; `Handler::on_query` para dizer mais."
 
 #: docs/rust/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*. The module is `kmipkit::s2c`."
-msgstr ""
+msgstr "Qualquer outra operação que o servidor envia é recusada com *Operation Not Supported*. O módulo é `kmipkit::s2c`."
 
 #: docs/rust/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. The library understands none: it ignores them, unless one is marked critical; then the whole message is refused with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed. A handler that knows some overrides `Handler::on_message_extensions`, which is asked before anything is performed and returns the extensions to answer with, or a `Refusal`; it gives those it does not know to `s2c::default_message_extensions`."
-msgstr ""
+msgstr "Um servidor pode pôr em uma requisição uma *Message Extension*, o que um fabricante acrescenta ao KMIP. A biblioteca não entende nenhuma: ignora-as, a menos que uma esteja marcada como crítica; então a mensagem inteira é recusada com *Unknown Message Extension*, como pede o KMIP, e nada dela é executado. Um handler que conhece algumas redefine `Handler::on_message_extensions`, a que se pergunta antes de executar qualquer coisa e que retorna as extensões com que responder, ou uma `Refusal`; as que ele não conhece, passa a `s2c::default_message_extensions`."
 
 #: docs/rust/server-requests.md
 msgid "A handler that needs the KMIP version a message is written in (to convert the payloads further) also overrides `Handler::on_message(version)`, called before the requests of each message are answered; by default it does nothing."
-msgstr ""
+msgstr "Um handler que precisa da versão do KMIP em que uma mensagem está escrita (para converter mais os conteúdos) também redefine `Handler::on_message(version)`, chamado antes de se responder às requisições de cada mensagem; por padrão não faz nada."
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
@@ -2555,107 +2555,107 @@ msgstr "Programa: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
-msgstr ""
+msgstr "Isso é o que ele imprimiu quando um interlocutor enviou uma chave e uma notificação, e outro se conectou sem um certificado. O primeiro interlocutor era o próprio cliente da biblioteca fazendo o papel do servidor: não se tinha à mão nenhum servidor KMIP que envie estas requisições ([Limites](1))."
 
 #: docs/rust/server-requests.md
 msgid "The application says what to do with what arrives by implementing `Handler`:"
-msgstr ""
+msgstr "A aplicação diz o que fazer com o que chega implementando `Handler`:"
 
 #: docs/rust/server-requests.md
 msgid "`accept` waits at most 5 minutes for a server to connect (the `accept_timeout`, below). That timeout is not a failure: the listener is still usable, and a loop that serves accepts again, as this one does. `s2c::serve` reads each request, calls the handler, writes the response and returns when the server closes the connection; if the connection fails (the server goes silent past the `timeout`, takes longer than the `message_timeout` over one message, sends something that is not KMIP), the loop goes on to the next one. An object that arrives in a *Put* is key material: its bytes are erased from memory when the request is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "`accept` espera no máximo 5 minutos que um servidor se conecte (o `accept_timeout`, abaixo). Esse timeout não é uma falha: o listener ainda é utilizável, e um laço que atende aceita de novo, como faz este. `s2c::serve` lê cada requisição, chama o handler, escreve a resposta e retorna quando o servidor fecha a conexão; se a conexão falha (o servidor fica em silêncio além do `timeout`, leva mais que o `message_timeout` em uma mensagem, envia algo que não é KMIP), o laço passa à próxima. Um objeto que chega em um *Put* é material de chave: seus bytes são apagados da memória quando a requisição é descartada ([secrets.md](1))."
 
 #: docs/rust/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "Um listener é um servidor TLS. É preciso dar-lhe um certificado a apresentar e a autoridade que assinou os certificados dos servidores que ele aceita; sem qualquer um dos dois, `Listener::bind` falha. **Só entra um servidor com um certificado dessa autoridade**: o que chega aqui é material de chave em que se vai confiar."
 
 #: docs/rust/server-requests.md
 msgid "Setting (`ListenerConfig`)"
-msgstr ""
+msgstr "Configuração (`ListenerConfig`)"
 
 #: docs/rust/server-requests.md
 msgid "The authorities whose servers are accepted. May be called several times."
-msgstr ""
+msgstr "As autoridades cujos servidores se aceitam. Pode ser chamado várias vezes."
 
 #: docs/rust/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it."
-msgstr ""
+msgstr "As mensagens chegam como requisições HTTPS `POST` a `/kmip` ou `path`, cada uma na codificação que diz seu `Content-Type`. A uma que pede para ser avisada antes de enviar seu corpo (`Expect: 100-continue`) se diz `100 Continue`, ou o status que a recusa."
 
 #: docs/rust/server-requests.md
 msgid "How long to wait for each read and write, and so for a server's next request. `None` waits forever."
-msgstr ""
+msgstr "Quanto esperar em cada leitura e escrita, e portanto pela próxima requisição de um servidor. `None` espera para sempre."
 
 #: docs/rust/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
-msgstr ""
+msgstr "Quanto pode durar o handshake TLS inteiro com um servidor que se conectou, repartam-se seus bytes como se repartirem: quem envia um de vez em quando não consegue reter a conexão. `None` só limita cada leitura e escrita."
 
 #: docs/rust/server-requests.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None`"
-msgstr ""
+msgstr "120 segundos (`listener::DEFAULT_MESSAGE_TIMEOUT`), ou o `timeout` se esse é mais longo; nenhum se esse é `None`"
 
 #: docs/rust/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "Quanto pode durar uma mensagem inteira em uma conexão, do primeiro byte ao último, repartam-se seus bytes como se repartirem: o que se recebe (sobre HTTPS, a requisição inteira) e a resposta que se envia. Além disso, `serve` falha com um timeout e a conexão é fechada, para que quem envia um byte de vez em quando não consiga retê-la. A espera pela próxima mensagem não entra nele: essa é o `timeout`. `None` só limita cada leitura e escrita. A partir da 1.2.0."
 
 #: docs/rust/server-requests.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`)"
-msgstr ""
+msgstr "5 minutos (`listener::DEFAULT_ACCEPT_TIMEOUT`)"
 
 #: docs/rust/server-requests.md
 msgid "How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](1))."
-msgstr ""
+msgstr "Quanto `listener.accept()` espera que um servidor se conecte antes de falhar com um timeout (`is_accept_timeout`). O listener ainda é utilizável: aceite de novo. `None` espera o tempo que for preciso; fechar o listener o interrompe nos dois casos ([interromper](1))."
 
 #: docs/rust/server-requests.md
 msgid "The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake."
-msgstr ""
+msgstr "O TLS mais antigo que se aceita de quem se conecta (`kmipkit::transport::tls::TlsVersion`). Com `TlsVersion::Tls13`, um que só oferece TLS 1.2 falha no handshake."
 
 #: docs/rust/server-requests.md
 msgid "Mozilla's \"intermediate\" list; the three suites of TLS 1.3"
-msgstr ""
+msgstr "A lista “intermediate” da Mozilla; os três conjuntos de TLS 1.3"
 
 #: docs/rust/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`."
-msgstr ""
+msgstr "Os conjuntos de cifras de TLS 1.2 que se aceitam, no formato de lista de cifras do OpenSSL, e os de TLS 1.3, separados por dois-pontos: duas configurações, como para o cliente. Quem não compartilha nenhum falha no handshake; uma lista que o OpenSSL não aceita é um erro de `bind`."
 
 #: docs/rust/server-requests.md
 msgid "The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
-msgstr ""
+msgstr "A requisição maior e mais aninhada que se lê: `Limits::default()` com os campos mudados; 0 é o valor padrão de cada um. A profundidade é no máximo `Limits::DEEPEST` (128)."
 
 #: docs/rust/server-requests.md
 msgid "How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](1)). Nothing changes in TTLV."
-msgstr ""
+msgstr "Como se escrevem as respostas em JSON e XML, com que rigor se leem as requisições, e os nomes de quais fabricantes se entendem. Para responder a um servidor nas formas que o cliente usa com ele, dê as configurações do cliente: `.naming(settings.naming(&products))` ([profiles.md](1)). Em TTLV nada muda."
 
 #: docs/rust/server-requests.md
 msgid "Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on."
-msgstr ""
+msgstr "Sobre HTTPS, o que acontece com uma requisição cujo JSON ou XML não pode ser lido. Por padrão se responde `400 Bad Request` e o programa não fica sabendo dela. Com `true`, `connection.receive()` dá `Error::DecodeText`, como faz sem HTTPS, e o programa responde a ela com `connection.reply()`, na codificação que diz `connection.encoding()`; `s2c::serve` termina com esse erro. A partir da 1.5.0."
 
 #: docs/rust/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called."
-msgstr ""
+msgstr "Aceita qualquer interlocutor, com ou sem um certificado. Quem chega à porta pode então enviar chaves ao programa. Só para testes. `config.verifies_clients()` diz se um cliente tem que mostrar um certificado que as autoridades assinem: verdadeiro a menos que isto tenha sido chamado."
 
 #: docs/rust/server-requests.md
 msgid "A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by `Listener::bind`, with an `Error::Configuration` that names it (from 1.4.0 on): no limit is `None`. An `accept_timeout` of zero does not wait: `accept` takes a server that has already connected, or fails with a timeout."
-msgstr ""
+msgstr "Um `timeout`, um `handshake_timeout` ou um `message_timeout` de zero é recusado por `Listener::bind`, com um `Error::Configuration` que o nomeia (a partir da 1.4.0): nenhum limite é `None`. Um `accept_timeout` de zero não espera: `accept` toma um servidor que já se conectou, ou falha com um timeout."
 
 #: docs/rust/server-requests.md
 msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"intermediate\" recommendation for servers (version 5), as the `openssl` crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS 1.2, and `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` and `TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3. A program that must follow another list sets it. The one of KMIP Profiles 2.1 (3.1.2), for instance, requires two suites of TLS 1.2 that the default leaves out, and allows two of TLS 1.3:"
-msgstr ""
+msgstr "Se não se define, o TLS é 1.2 ou posterior, com os conjuntos de cifras da recomendação “intermediate” da Mozilla para servidores (versão 5), como o crate `openssl` os tem: ECDHE e DHE com AES-GCM ou ChaCha20-Poly1305 para TLS 1.2, e `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` e `TLS_CHACHA20_POLY1305_SHA256` para TLS 1.3. Um programa que tem que seguir outra lista a define. A dos KMIP Profiles 2.1 (3.1.2), por exemplo, exige dois conjuntos de TLS 1.2 que o valor padrão deixa de fora, e permite dois de TLS 1.3:"
 
 #: docs/rust/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "A partir da 1.5.1, cada conexão faz um handshake inteiro: o listener não guarda nenhuma sessão de TLS e não dá nenhum ticket para uma. A menos que aceite qualquer um (`insecure_accept_anyone()`), o certificado, suas datas e sua autoridade são olhados a cada vez."
 
 #: docs/rust/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` return `transport::Error::Handshake`; the listener is still usable, and the example goes on to the next connection. `connection.peer_addr()` and `connection.peer_certificate()` (DER) tell servers apart. `listener.local_addr()` is the address the listener is bound to: after binding to port 0, the port the system chose."
-msgstr ""
+msgstr "Um servidor que não é aceito faz `listener.accept()` retornar `transport::Error::Handshake`; o listener ainda é utilizável, e o exemplo passa à próxima conexão. `connection.peer_addr()` e `connection.peer_certificate()` (DER) distinguem os servidores. `listener.local_addr()` é o endereço a que o listener está associado: depois de associá-lo à porta 0, a porta que o sistema escolheu."
 
 #: docs/rust/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread with a handler of its own:"
-msgstr ""
+msgstr "`accept` entrega uma conexão, e `serve` fica nela até que termine. Para atender várias ao mesmo tempo, dê cada conexão a uma thread com um handler próprio:"
 
 #: docs/rust/server-requests.md
 msgid "`accept` makes the TLS handshake on the thread that accepts: a slow server holds that thread for up to the `handshake_timeout`. To keep accepting meanwhile, take the connection before its handshake with `listener.incoming()`, which also tells where it came from (`incoming.peer_addr()`), and make the handshake on the connection's thread with `incoming.handshake()`."
-msgstr ""
+msgstr "`accept` faz o handshake TLS na thread que aceita: um servidor lento retém essa thread por até o `handshake_timeout`. Para continuar aceitando enquanto isso, tome a conexão antes de seu handshake com `listener.incoming()`, que também diz de onde ela veio (`incoming.peer_addr()`), e faça o handshake na thread da conexão com `incoming.handshake()`."
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -2663,159 +2663,159 @@ msgstr "Um balanceador que repassa o TLS pode dizer quem se conectou, em um cabe
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
-msgstr ""
+msgstr "A primeira destas leituras inicia o tempo do handshake (`ListenerConfig::handshake_timeout`), que é para todas elas e o handshake juntos. Além dele, a leitura falha com um `transport::Error::Io` do tipo `TimedOut`; se a outra ponta fecha a conexão antes, com um do tipo `UnexpectedEof`. Depois de qualquer um dos dois a conexão não serve mais: descarte-a."
 
 #: docs/rust/server-requests.md
 msgid "`incoming.stream()` is the connection itself, a `TcpStream`, for a program that needs more than that. What it reads there has the same rule, and not the time of the handshake."
-msgstr ""
+msgstr "`incoming.stream()` é a própria conexão, um `TcpStream`, para um programa que precisa de mais que isso. O que ele lê ali tem a mesma regra, e não o tempo do handshake."
 
 #: docs/rust/server-requests.md
 msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. A handshake already under way is finished first, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
-msgstr ""
+msgstr "`listener.close()` interrompe um listener a partir de qualquer thread: um `accept` que espera retorna `transport::Error::ListenerClosed` em poucos milissegundos (o listener olha a cada 10 ms), e cada `accept` depois dele o retorna na hora. É o fim de aceitar, não uma falha nem um timeout. Um handshake já em curso é terminado antes, e nas conexões já aceitas não se toca; a porta é liberada quando o listener é descartado. `listener.is_closed()` diz se `close` foi chamado. Compartilhe o listener em um `Arc` para fechá-lo a partir de outra thread:"
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."
-msgstr ""
+msgstr "O timeout de aceitação (5 minutos a menos que se diga outra coisa) é outra coisa: limita quanto um `accept` espera sem nada a mostrar, e `is_accept_timeout` o distingue das outras falhas. Dentro de um `kmipkit::Error` (`Error::Transport`, como o veem a ABI de C e os bindings), o timeout é do [tipo](1) `Timeout`, e nenhuma outra falha de `accept` é; um listener fechado é do tipo `ListenerClosed`. Cada um vem com uma dica: “aceite de novo” para o timeout, “deixe de aceitar” para o listener fechado."
 
 #: docs/rust/server-requests.md
 msgid "Closing the listener leaves the connections it accepted. To end one that another thread serves, from 1.2.0 on, take its `Closer` before serving it. What the connection is doing, reading or writing, fails at once with an error that `is_closed_here` tells from the others; a handler that is running finishes first. A handler closes its own connection the same way, with a `Closer` it was given: what it answers is not sent."
-msgstr ""
+msgstr "Fechar o listener deixa as conexões que ele aceitou. Para terminar uma que outra thread atende, a partir da 1.2.0, tome seu `Closer` antes de atendê-la. O que a conexão está fazendo, ler ou escrever, falha na hora com um erro que `is_closed_here` distingue dos outros; um handler que está em execução termina antes. Um handler fecha sua própria conexão do mesmo modo, com um `Closer` que lhe foi dado: o que ele responde não é enviado."
 
 #: docs/rust/server-requests.md
 msgid "A server that must stop within a limit closes the listener, then the `Closer` of each connection it still serves."
-msgstr ""
+msgstr "Um servidor que tem que se interromper dentro de um limite fecha o listener, e depois usa o `Closer` de cada conexão que ainda atende."
 
 #: docs/rust/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `Client::serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Um servidor também pode enviar suas requisições em uma conexão que o cliente abriu, depois que os dois trocam de papel com *Set Endpoint Role*. `Client::serve` pede a troca e responde até que o servidor devolva o papel ou feche:"
 
 #: docs/rust/server-requests.md
 msgid "It needs a persistent connection (the default), and waiting for each request is subject to the client's timeout: build the client with `.timeout(None)` to wait for as long as it takes. With `Connection::PerRequest`, or over HTTPS, `serve` fails before anything is sent. A connection that closes or fails while it serves is not used again: the next request opens another."
-msgstr ""
+msgstr "Precisa de uma conexão persistente (o valor padrão), e a espera por cada requisição está sujeita ao timeout do cliente: crie o cliente com `.timeout(None)` para esperar o tempo que for preciso. Com `Connection::PerRequest`, ou sobre HTTPS, `serve` falha antes de enviar qualquer coisa. Uma conexão que se fecha ou falha enquanto atende não é usada de novo: a próxima requisição abre outra."
 
 #: docs/rust/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. Override `Handler::on_query` to say more (a *Vendor Identification*, profiles) or less; `s2c::default_query` is the default answer to start from."
-msgstr ""
+msgstr "Por padrão a biblioteca responde a *Query* com as cinco operações de acima e todos os tipos de objeto da versão do KMIP da conexão. Redefina `Handler::on_query` para dizer mais (uma *Vendor Identification*, perfis) ou menos; `s2c::default_query` é a resposta padrão de que partir."
 
 #: docs/rust/server-requests.md
 msgid "**Synchronous only.** The asynchronous client (`kmipkit::aio`) does not answer the server's requests yet; a tokio program runs a listener on a blocking thread."
-msgstr ""
+msgstr "**Só síncrono.** O cliente assíncrono (`kmipkit::aio`) ainda não responde às requisições do servidor; um programa com tokio executa um listener em uma thread bloqueante."
 
 #: docs/rust/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS and HTTPS on the loopback interface (`crates/kmipkit/tests/s2c.rs`)."
-msgstr ""
+msgstr "**Testado sem um servidor real.** Não se tinha à mão nenhum servidor que envie estas requisições: os testes fazem o papel do servidor com o próprio cliente da biblioteca, sobre TLS e HTTPS reais na interface de loopback (`crates/kmipkit/tests/s2c.rs`)."
 
 #: docs/rust/server-requests.md
 msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
-msgstr ""
+msgstr "Para fazer você mesmo a E/S, `s2c::respond(handler, request_bytes, now)` transforma uma mensagem de requisição codificada em sua resposta codificada, sem tocar em uma conexão, lendo a requisição dentro de `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` recebe outros. `s2c::serve`, `Client::serve` e as conexões de um listener leem cada requisição dentro dos limites com que a conexão foi criada (`Responder::limits`). `kmipkit::protocol::message::request_version` lê, a partir da 1.2.0, só a versão de uma requisição decodificada, para um programa que responde a uma que não consegue ler de outro modo."
 
 #: docs/rust/probe.md
 msgid "The probe from Rust"
-msgstr ""
+msgstr "A sonda a partir de Rust"
 
 #: docs/rust/probe.md
 msgid "Part of the [Rust guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Rust uses it."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). A sonda mede o que um servidor KMIP precisa além do padrão KMIP e o escreve como um [perfil](2), sem deixar no servidor nada seu que possa ser usado. [O guia da sonda](3) diz como ela mede, o que deixa, o que sua conta precisa e como se lê seu relatório; esta página é como Rust a usa."
 
 #: docs/rust/probe.md
 msgid "It is a crate of its own, [`kmipkit-probe`](1), over the public API of `kmipkit`. There are two ways:"
-msgstr ""
+msgstr "É um crate próprio, [`kmipkit-probe`](1), sobre a API pública de `kmipkit`. Há duas maneiras:"
 
 #: docs/rust/probe.md
 msgid "the [command `kmipkit-probe`](1);"
-msgstr ""
+msgstr "o [comando `kmipkit-probe`](1);"
 
 #: docs/rust/probe.md
 msgid "[`kmipkit_probe::run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit_probe::run`](1), para medir a partir do código do próprio programa."
 
 #: docs/rust/probe.md
 msgid "Its [options](1), its files, its output and its exit codes are those of the command of every other language, which is this one. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "Suas [opções](1), seus arquivos, sua saída e seus códigos de saída são os do comando de todas as outras linguagens, que é este. Dê as senhas no ambiente (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), onde outros usuários não as veem."
 
 #: docs/rust/probe.md
 msgid "`kmipkit_probe::command::run(arguments, &stop)` runs it inside a program and gives its exit code. It catches no signal: the program sets `stop`."
-msgstr ""
+msgstr "`kmipkit_probe::command::run(arguments, &stop)` o executa dentro de um programa e dá seu código de saída. Não captura nenhum sinal: é o programa que define `stop`."
 
 #: docs/rust/probe.md
 msgid "Add the crate next to `kmipkit`:"
-msgstr ""
+msgstr "Acrescente o crate ao lado de `kmipkit`:"
 
 #: docs/rust/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. It blocks the thread that calls it: from `async` code, call it with `tokio::task::spawn_blocking`. [`probe.rs`](1) is a whole program, which Ctrl-C stops."
-msgstr ""
+msgstr "Abre suas próprias conexões, portanto recebe opções e não um `Client`, e dura de alguns segundos a minutos. Bloqueia a thread que a chama: a partir de código `async`, chame-a com `tokio::task::spawn_blocking`. [`probe.rs`](1) é um programa inteiro, que Ctrl-C interrompe."
 
 #: docs/rust/probe.md
 msgid "**`run` never fails.** It gives a `Probe` and not a `Result`: options that cannot be, a setting the server refuses, a server that does not answer and a run that was stopped are in `probe.exit` and `probe.problems`. `Options::validate` says what is wrong with the options without running."
-msgstr ""
+msgstr "**`run` nunca falha.** Dá um `Probe` e não um `Result`: opções que não podem ser, uma configuração que o servidor recusa, um servidor que não responde e uma execução que foi interrompida estão em `probe.exit` e `probe.problems`. `Options::validate` diz o que está errado nas opções sem executar."
 
 #: docs/rust/probe.md
 msgid "The reference is on [docs.rs](1)."
-msgstr ""
+msgstr "A referência está em [docs.rs](1)."
 
 #: docs/rust/probe.md
 msgid "`Options::new(host)` has the defaults; each field is public."
-msgstr ""
+msgstr "`Options::new(host)` tem os valores padrão; cada campo é público."
 
 #: docs/rust/probe.md
 msgid "A `TlsConfig`: how the server is verified, who the client is, and the waiting."
-msgstr ""
+msgstr "Uma `TlsConfig`: como se verifica o servidor, quem é o cliente, e as esperas."
 
 #: docs/rust/probe.md
 msgid "The system's authorities, no certificate."
-msgstr ""
+msgstr "As autoridades do sistema, nenhum certificado."
 
 #: docs/rust/probe.md
 msgid "The `Credential`s for every request, in their order, as a client sends them."
-msgstr ""
+msgstr "As `Credential` de cada requisição, em sua ordem, como um cliente as envia."
 
 #: docs/rust/probe.md
 msgid "Where KMIP is over TLS and over HTTPS."
-msgstr ""
+msgstr "Onde está o KMIP sobre TLS e sobre HTTPS."
 
 #: docs/rust/probe.md
 msgid "5696 both, `/kmip`"
-msgstr ""
+msgstr "5696 as duas, `/kmip`"
 
 #: docs/rust/probe.md
 msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quais maneiras de falar com o servidor medir: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Uma em TTLV diz mais: JSON e XML são comparados com ela ([sem ela](1))."
 
 #: docs/rust/probe.md
 msgid "The KMIP versions to measure."
-msgstr ""
+msgstr "As versões do KMIP a medir."
 
 #: docs/rust/probe.md
 msgid "Empty: every one the server answers in."
-msgstr ""
+msgstr "Vazio: todas aquelas em que o servidor responde."
 
 #: docs/rust/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `Exit::Failed`."
-msgstr ""
+msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nada e termina com `Exit::Failed`."
 
 #: docs/rust/probe.md
 msgid "Keep every exchange, [without credentials or key material](1), in `probe.transcript`."
-msgstr ""
+msgstr "Guardar cada troca, [sem credenciais nem material de chave](1), em `probe.transcript`."
 
 #: docs/rust/probe.md
 msgid "A `Transcript` to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr ""
+msgstr "Um `Transcript` a reproduzir em vez de falar com um servidor, com o `run_id` e a `date` de sua execução."
 
 #: docs/rust/probe.md
 msgid "A `Progress` with a function told each request before it is sent: its number and what it asks."
-msgstr ""
+msgstr "Um `Progress` com uma função que é avisada de cada requisição antes de ela ser enviada: seu número e o que ela pergunta."
 
 #: docs/rust/probe.md
 msgid "An `Arc<AtomicBool>` ([below](1))."
-msgstr ""
+msgstr "Um `Arc<AtomicBool>` ([abaixo](1))."
 
 #: docs/rust/probe.md
 msgid "The command line the report shows."
-msgstr ""
+msgstr "A linha de comando que o relatório mostra."
 
 #: docs/rust/probe.md
 msgid "`Exit::Done` (0), `Exit::Failed` (1) or `Exit::NeedsPerson` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`Exit::Done` (0), `Exit::Failed` (1) ou `Exit::NeedsPerson` (2): [os códigos de saída do comando](1)."
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
@@ -2823,19 +2823,19 @@ msgstr "Por que não terminou com `Done`."
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
-msgstr ""
+msgstr "O que o servidor disse de si mesmo: `vendor_identification`, `server_name`, `product_name`, `server_version`."
 
 #: docs/rust/probe.md
 msgid "A `Finding` for each setting: the `setting` by its name in a profile, the `outcome`, the numbers of the requests that show it in the report (`evidence`), and what happened on each channel and version (`details`)."
-msgstr ""
+msgstr "Um `Finding` para cada configuração: o `setting` por seu nome em um perfil, o `outcome`, os números das requisições que o mostram no relatório (`evidence`), e o que aconteceu em cada canal e versão (`details`)."
 
 #: docs/rust/probe.md
 msgid "An `Observation` for each thing it saw that no setting changes: [what else it looks at](1). Its `verdict` is `AsStandard`, `Deviates`, `NotSupported` or `Unclear`."
-msgstr ""
+msgstr "Uma `Observation` para cada coisa que viu e que nenhuma configuração muda: [o que mais ela olha](1). Seu `verdict` é `AsStandard`, `Deviates`, `NotSupported` ou `Unclear`."
 
 #: docs/rust/probe.md
 msgid "A `Checked` for each object it made: which (`made`), what the server answered to *Destroy* (`destroy`) and what remains of it (`remains`)."
-msgstr ""
+msgstr "Um `Checked` para cada objeto que criou: qual (`made`), o que o servidor respondeu a *Destroy* (`destroy`) e o que resta dele (`remains`)."
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
@@ -2843,139 +2843,139 @@ msgstr "Um `Lost` onde não é possível saber se um objeto está lá: `names` e
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
-msgstr ""
+msgstr "As trocas, se `record` as pediu. `Transcript::text` é o que vai para um arquivo, `Transcript::parse` o lê."
 
 #: docs/rust/probe.md
 msgid "The server needs that value."
-msgstr ""
+msgstr "O servidor precisa desse valor."
 
 #: docs/rust/probe.md
 msgid "Not measured."
-msgstr ""
+msgstr "Não medida."
 
 #: docs/rust/probe.md
 msgid "One channel or version needs what another refuses."
-msgstr ""
+msgstr "Um canal ou uma versão precisa do que outro recusa."
 
 #: docs/rust/probe.md
 msgid "`stop` is a flag of the program's. When it becomes true, nothing more is measured, what the run made is destroyed, and `run` returns: `probe.stopped` is true, `probe.exit` is `Exit::Failed`, there is no profile, and the settings that were not reached are `NotProbed` ([the rule is that of every language](1))."
-msgstr ""
+msgstr "`stop` é uma flag do programa. Quando passa a verdadeira, nada mais é medido, o que a execução criou é destruído, e `run` retorna: `probe.stopped` é verdadeiro, `probe.exit` é `Exit::Failed`, não há perfil, e as configurações a que não se chegou são `NotProbed` ([a regra é a de todas as linguagens](1))."
 
 #: docs/rust/probe.md
 msgid "The library catches no signal. A program that is to clean up after Ctrl-C or SIGTERM sets the flag from them, as the [example](1) does with the crate `signal-hook`, and waits for `run` before it ends: Rust does not wait for a thread when `main` returns."
-msgstr ""
+msgstr "A biblioteca não captura nenhum sinal. Um programa que deve limpar depois de Ctrl-C ou SIGTERM define a flag a partir deles, como faz o [exemplo](1) com o crate `signal-hook`, e espera por `run` antes de terminar: Rust não espera por uma thread quando `main` retorna."
 
 #: docs/rust/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `cleanup_run` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Com `ledger`, a execução escreve nesse arquivo o nome de cada objeto antes de pedi-lo, e seu identificador quando o tem. Depois que o processo foi morto, `cleanup_run` destrói o que o arquivo lista, e nada mais:"
 
 #: docs/rust/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it. It is an error only when there is nothing to start from: the ledger cannot be read, or neither it nor `run_id` was given."
-msgstr ""
+msgstr "O servidor e as portas têm que ser os da execução. Pode ser repetido, e nada o interrompe. Só é um erro quando não há de onde partir: o registro do que foi criado não pode ser lido, ou não foram dados nem ele nem `run_id`."
 
 #: docs/rust/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run_id` itself), `cleanup_run` with `run_id` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sem um registro do que foi criado**, um processo que é morto não deixa nada que diga o que ele tinha criado. Se o programa conhece o identificador da execução (ele mesmo definiu `run_id`), `cleanup_run` com `run_id` procura os objetos por seus nomes, o que só funciona em um servidor que procura objetos por nome e diz o *Name* de cada um. Sem nenhum dos dois, os objetos têm que ser encontrados com as ferramentas do servidor: seus nomes começam com `kmipkit-probe-`."
 
 #: docs/rust/probe.md
 msgid "The ledger is the only file `run` and `cleanup_run` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `Exit::Failed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "O registro é o único arquivo que `run` e `cleanup_run` escrevem. A execução precisa de um caminho em que ainda não haja um arquivo: se não consegue criar o arquivo, não mede nada e termina com `Exit::Failed`. Uma vez que não resta nada o arquivo pode ser apagado; a biblioteca não o apaga."
 
 #: docs/rust/vendors.md
 msgid "Part of the [Rust guide](1). KMIP lets a product add tags of its own (`540000` to `54FFFF`) and values to the enumerations of the standard (from `80000000`). A program that uses only what KMIP defines needs nothing of this page. Why the library never takes a vendor's number for anything until the program says whose it is, how the tables are made, and how a vendor is added, is the same in every language and is in [vendors.md](2)."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). O KMIP deixa um produto acrescentar tags próprias (`540000` a `54FFFF`) e valores às enumerações do padrão KMIP (a partir de `80000000`). Um programa que só usa o que o KMIP define não precisa de nada desta página. Por que a biblioteca nunca toma o número de um fabricante por coisa alguma até que o programa diga de quem ele é, como se fazem as tabelas, e como se acrescenta um fabricante, é igual em todas as linguagens e está em [vendors.md](2)."
 
 #: docs/rust/vendors.md
 msgid "What the crate has"
-msgstr ""
+msgstr "O que o crate tem"
 
 #: docs/rust/vendors.md
 msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
-msgstr ""
+msgstr "`kmipkit::vendors` tem um módulo por produto de que a biblioteca tem as tabelas, gerado a partir delas: hoje um, `vendors::cosmian`, para o Cosmian KMS ([o que está incluído](1)). Cada módulo tem as tabelas do produto como dados (`VENDOR`), o produto em uma versão (`version(major, minor, patch)`), suas tags (`Tag`), um enum por enumeração que ele estende, e o trait `Extensions` que lê seus itens de uma resposta ([o módulo gerado](2))."
 
 #: docs/rust/vendors.md
 msgid "A vendor's enumeration value converts into the `Enumerated<..>` of the standard enumeration, so it is accepted wherever that one is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "Um valor de enumeração de um fabricante se converte no `Enumerated<..>` da enumeração do padrão KMIP, portanto é aceito onde quer que ela seja (como um número, para as enumerações para as quais o KMIP não define valores, como *Opaque Data Type*)."
 
 #: docs/rust/vendors.md
 msgid "`Tag::item(value)` and `Tag::structure(fields)` build an item with a vendor's tag."
-msgstr ""
+msgstr "`Tag::item(value)` e `Tag::structure(fields)` montam um item com a tag de um fabricante."
 
 #: docs/rust/vendors.md
 msgid "`attribute` takes a vendor's item as it takes a KMIP attribute: an item is `Attribute::Other(item)`, sent as it is. `extension_field` adds a field of the request payload, not an attribute; it belongs to the call, not to the request structure: a request put in a `Batch` with `into_request()` does not carry it. There, `Batch::extensions(&receipt, fields)` gives it to one request."
-msgstr ""
+msgstr "`attribute` recebe o item de um fabricante como recebe um atributo do KMIP: um item é `Attribute::Other(item)`, enviado como está. `extension_field` acrescenta um campo do conteúdo da requisição, não um atributo; pertence à chamada, não à estrutura da requisição: uma requisição posta em um `Batch` com `into_request()` não o leva. Ali, `Batch::extensions(&receipt, fields)` o dá a uma requisição."
 
 #: docs/rust/vendors.md
 msgid "`.values_as_given()` of a call, of `CallOptions` or of a `Batch` (from 1.5.0 on) sends the values of enumerations as the numbers given, without checking that the KMIP version of the connection defines them: a value of KMIP 3.0 on a 2.1 connection, to a server that accepts it. Everything else is checked as always. A vendor's value never needs it. In a batch, say it before adding the requests."
-msgstr ""
+msgstr "O `.values_as_given()` de uma chamada, de `CallOptions` ou de um `Batch` (a partir da 1.5.0) envia os valores das enumerações como os números dados, sem verificar que a versão do KMIP da conexão os defina: um valor do KMIP 3.0 em uma conexão 2.1, a um servidor que o aceita. Todo o resto é verificado como sempre. O valor de um fabricante nunca precisa disso. Em um lote, diga-o antes de acrescentar as requisições."
 
 #: docs/rust/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). The pair is the name wherever one is taken:"
-msgstr ""
+msgstr "Um *Vendor Attribute* não tem uma tag própria: é nomeado por sua *Vendor Identification* e seu *Attribute Name*, ambos comparados exatamente ([vendors.md](1)). O par é o nome onde quer que se receba um:"
 
 #: docs/rust/vendors.md
 msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "`VendorAttribute::find` dá o *Attribute Value* do primeiro atributo com este nome que tem um, ou `None` se nenhum tem. Uma requisição com uma lista de atributos recebe um com `.vendor_attribute(name, value)`. Os nomes do Cosmian KMS são constantes, cada uma com seu fabricante ([a lista](1)). Um certificado que é válido por um ano:"
 
 #: docs/rust/vendors.md
 msgid "The value is a `ttlv::Value`, which these convert into:"
-msgstr ""
+msgstr "O valor é um `ttlv::Value`, em que se convertem estes:"
 
 #: docs/rust/vendors.md
 msgid "A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribute Name*, and `cosmian::Attribute::VENDOR_IDENTIFICATION` the vendor. For a server that was given another vendor, write the pair: `(\"other\", cosmian::Attribute::Tag.name())`."
-msgstr ""
+msgstr "Uma constante é de um enum, `cosmian::Attribute`: `name()` é o *Attribute Name*, e `cosmian::Attribute::VENDOR_IDENTIFICATION` o fabricante. Para um servidor a que se deu outro fabricante, escreva o par: `(\"other\", cosmian::Attribute::Tag.name())`."
 
 #: docs/rust/vendors.md
 msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
-msgstr ""
+msgstr "Uma estrutura de um fabricante de que os programas precisam com frequência tem um tipo próprio, escrito à mão ao lado do módulo gerado (`crates/kmipkit/src/vendors/structures/`) e alcançado através dele. O Cosmian KMS tem um: `cosmian::CertificateAttributes`, o sujeito e o emissor de *Certify*, com os 24 campos do KMIP 2.1 §4.6 por nome. O servidor recusa a estrutura a menos que todos os campos estejam nela, também os vazios; `to_ttlv()` escreve todos ([interop.md](1))."
 
 #: docs/rust/vendors.md
 msgid "Every response has an `extensions` field: the fields of its payload whose tag is in the extension range, as they arrived ([vendors.md](1)). An attribute the library has no variant for is `Attribute::Other`. A vendor's trait reads them:"
-msgstr ""
+msgstr "Toda resposta tem um campo `extensions`: os campos de seu conteúdo cuja tag está no intervalo de extensões, como chegaram ([vendors.md](1)). Um atributo para o qual a biblioteca não tem uma variante é `Attribute::Other`. O trait de um fabricante os lê:"
 
 #: docs/rust/vendors.md
 msgid "A method returns `None` if the item is not there and fails if it is there with another type (which is what happens when the server is not that vendor's). `ExtensionItems::extension_item(tag)` gives any item by tag, for what no table has."
-msgstr ""
+msgstr "Um método retorna `None` se o item não está ali e falha se está ali com outro tipo (que é o que acontece quando o servidor não é o desse fabricante). `ExtensionItems::extension_item(tag)` dá qualquer item por sua tag, para o que nenhuma tabela tem."
 
 #: docs/rust/vendors.md
 msgid "`Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included. A server's profile may say it too: `profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0. With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct`, before anything is sent ([what \"does not have\" means](1))."
-msgstr ""
+msgstr "`Client::add_vendor` o diz depois de conectar, com o mesmo efeito a partir de então, incluídos os nomes em JSON e XML. O perfil de um servidor também pode dizê-lo: `profiles::cosmian_kms(\"5.30.0\")` declara `vendors::cosmian` na 5.30.0. Com uma versão, uma requisição que usa algo desse fabricante que a versão não tem falha com `Error::NotInProduct`, antes de enviar qualquer coisa ([o que significa “não tem”](1))."
 
 #: docs/rust/vendors.md
 msgid "With `.vendor(..)`, the names of that vendor are read, after those of KMIP. `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection ([why](1))."
-msgstr ""
+msgstr "Com `.vendor(..)`, os nomes desse fabricante são lidos, depois dos do KMIP. `.extension_names(ExtensionNames::ByName)` escreve pelo nome os itens dos fabricantes declarados; o valor padrão, `Hexadecimal`, é a forma do padrão KMIP. Uma chamada ou um lote pode dizê-lo para sua própria mensagem (`client.certify(..).extension_names(ExtensionNames::ByName)`), e o perfil do servidor pode dizê-lo para a conexão ([por quê](1))."
 
 #: docs/rust/vendors.md
 msgid "For a transport built by hand, `TlsTransport::with_naming` and `HttpsTransport::with_naming` take a `codec::Naming` (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); `Settings::naming` makes one from the settings of a client. The codec functions are `json::encode_naming` / `decode_naming` and the same in `xml`; `codec::describe_naming` writes an item as text for a person with what is of its vendors by name."
-msgstr ""
+msgstr "Para um transporte montado à mão, `TlsTransport::with_naming` e `HttpsTransport::with_naming` recebem um `codec::Naming` (que diz também em qual das formas que os Profiles permitem se escrevem os itens do próprio KMIP: [profiles.md](1)); `Settings::naming` faz um a partir das configurações de um cliente. As funções do codec são `json::encode_naming` / `decode_naming` e as mesmas em `xml`; `codec::describe_naming` escreve um item como texto para uma pessoa, com o que é de seus fabricantes por nome."
 
 #: docs/rust/vendors.md
 msgid "An application can describe a vendor this library does not include, in its own code, with the same types the generated modules use:"
-msgstr ""
+msgstr "Uma aplicação pode descrever um fabricante que esta biblioteca não inclui, em seu próprio código, com os mesmos tipos que os módulos gerados usam:"
 
 #: docs/rust/vendors.md
 msgid "Or it reads the description from a file, a `vendor.yaml` in [the format of the library's own tables](1), with the feature `profile-files`: the way the other seven languages have."
-msgstr ""
+msgstr "Ou lê a descrição de um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), com a feature `profile-files`: a maneira que as outras sete linguagens têm."
 
 #: docs/rust/vendors.md
 msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr ""
+msgstr "O arquivo fica carregado durante o resto do programa, e `vendors::find` e `vendors::all` também o têm. O mesmo arquivo carregado de novo não muda nada. Um que não está no formato é recusado com tudo o que está errado, cada coisa com sua linha e o que ela tem que ser: um `vendors::LoadError`, cujo texto tem todas, e cujos `others` são as que vêm depois da primeira (`kmipkit vendor check` diz o mesmo [antes que um programa o faça](1)). Também se recusa um que diz algo diferente das tabelas que a biblioteca tem desse produto. Seus atributos de fabricante são verificados e não guardados: não precisam de nenhuma tabela ([por fabricante e nome](2)). A partir da 1.5.0; um arquivo daquela época, sem `format`, continua sendo carregado."
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
-msgstr ""
+msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valores são pedidos com essa tag: `acme.value_named(tag.id(), \"DarkRed\")`, em que `tag` é a que `acme.tag_named(\"RackColor\")` dá. A partir da 1.6.0."
 
 #: docs/rust/vendors.md
 msgid "To have the types of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "Para ter os tipos do produto na biblioteca, para todos: [acrescentar um fabricante](1)."
 
 #: docs/rust/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or the same method of `aio::Client`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Uma operação que o KMIP não define, cujo número vai de `0x80000000` a `0x8FFFFFFF`, é pedida por seu número e pelos campos de seu *Request Payload*, com `Client::send_operation` (ou o mesmo método de `aio::Client`). O que volta é o *Response Payload* como o servidor o enviou:"
 
 #: docs/rust/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::payload` gives. From 1.4.0 on. The same two take the number of an operation of KMIP, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "É uma chamada como qualquer outra: a versão, as credenciais e o cabeçalho da conexão, seus erros e seu trace. A biblioteca não pode saber o que a operação faz, portanto a requisição só é enviada de novo se nada dela tinha sido enviado. Em um lote é `Batch::add_operation`, cuja resposta `BatchResults::payload` dá. A partir da 1.4.0. Os mesmos dois aceitam o número de uma operação do KMIP, para um conteúdo do próprio programa ([requisições](1))."
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -2983,67 +2983,67 @@ msgstr "As extensões da resposta que não são críticas vêm em `message_exten
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
-msgstr ""
+msgstr "Os de [vendors.md](1)."
 
 #: docs/rust/diagnostics.md
 msgid "Part of the [Rust guide](1). How to find out why something does not work, in the order that usually finds it soonest: the kind of the error and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. What each tool shows, and what it never shows, is the same in every language and is in [diagnostics.md](2); the first failures people meet, with their messages, are in [troubleshooting](3). [`crates/kmipkit/examples/diagnostics.rs`](4) uses every tool on this page."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). Como descobrir por que algo não funciona, na ordem que costuma encontrá-lo mais cedo: o tipo do erro e sua dica, a requisição verificada e vista antes de ser enviada, um trace de cada troca, os logs da própria biblioteca, a mensagem como chegou, e uma resposta que não pôde ser lida. O que cada ferramenta mostra, e o que nunca mostra, é igual em todas as linguagens e está em [diagnostics.md](2); as primeiras falhas que as pessoas encontram, com suas mensagens, estão em [solução de problemas](3). [`crates/kmipkit/examples/diagnostics.rs`](4) usa todas as ferramentas desta página."
 
 #: docs/rust/diagnostics.md
 msgid "`Error::kind()` says which of fifteen kinds a failure is ([the table](1)): what a program decides by before, or instead of, looking inside the error."
-msgstr ""
+msgstr "`Error::kind()` diz de qual de quinze tipos é uma falha ([a tabela](1)): aquilo por que um programa decide antes de olhar dentro do erro, ou em vez disso."
 
 #: docs/rust/diagnostics.md
 msgid "Every variant of `Error`, and the three questions a program asks of one, are in [errors](1)."
-msgstr ""
+msgstr "Cada variante de `Error`, e as três perguntas que um programa faz a um, estão em [erros](1)."
 
 #: docs/rust/diagnostics.md
 msgid "`Error` says what happened. `Error::hint()` says, when the library can tell, what may fix it: a setting to check, an option to turn on, a question to ask the server. It is not part of `Display`, and it is `None` when the error says all there is to say."
-msgstr ""
+msgstr "`Error` diz o que aconteceu. `Error::hint()` diz, quando a biblioteca consegue saber, o que pode corrigi-lo: uma configuração a verificar, uma opção a ativar, uma pergunta a fazer ao servidor. Não faz parte de `Display`, e é `None` quando o erro diz tudo o que há a dizer."
 
 #: docs/rust/diagnostics.md
 msgid "Which failures have a hint is in [diagnostics.md](1)."
-msgstr ""
+msgstr "Quais falhas têm uma dica está em [diagnostics.md](1)."
 
 #: docs/rust/diagnostics.md
 msgid "`validate` makes every check `send` makes and sends nothing; `preview` returns the whole message as text, credentials included, without its secrets ([what they check](1))."
-msgstr ""
+msgstr "`validate` faz todas as verificações que `send` faz e não envia nada; `preview` retorna a mensagem inteira como texto, credenciais incluídas, sem seus segredos ([o que verificam](1))."
 
 #: docs/rust/diagnostics.md
 msgid "For a request built by hand, the one given to `Client::send` or `Client::send_with`, the same two are `Client::validate_request` and `Client::preview_request`, which take the same `CallOptions` as `send_with` (the preview is written in the forms they say: [profiles.md](1)). A `Pool` and an `aio::Pool` have the same two, `validate_request` and `preview_request`, in the version the pool speaks: they need no connection, and neither open one nor wait for one."
-msgstr ""
+msgstr "Para uma requisição montada à mão, a que se dá a `Client::send` ou `Client::send_with`, os mesmos dois são `Client::validate_request` e `Client::preview_request`, que recebem as mesmas `CallOptions` que `send_with` (o que se vê está escrito nas formas que elas dizem: [profiles.md](1)). Um `Pool` e um `aio::Pool` têm os mesmos dois, `validate_request` e `preview_request`, na versão que o pool fala: não precisam de uma conexão, e não abrem uma nem esperam por uma."
 
 #: docs/rust/diagnostics.md
 msgid "The function is given an `Event` as each thing happens: `Request`, `Response` (with the time it took), `Reconnecting`, `Retrying`, `Failed` (with the error and its hint) and, from 1.2.0 on, `Call` (a call ended) and `PoolWaited` ([metrics and traces](1)); from 1.4.0 on, `Cancelled` (the future of an asynchronous call was dropped before the call ended). `to_string()` gives the event as text; a program that logs the exchanges its own way calls its macro there. A trace is the program's, for one client; the library's own lines, for every client, are [its logs](2). `client.set_trace(function)` sets it on a client already connected, and `set_trace` of an `aio::Pool` on the pool; `clear_trace()`, from 1.3.0 on, stops it on either. A function that panics is logged at `error`, `a trace failed; the call goes on`; in a program built with `panic = \"abort\"` the panic ends the program."
-msgstr ""
+msgstr "A função recebe um `Event` à medida que cada coisa acontece: `Request`, `Response` (com o tempo que levou), `Reconnecting`, `Retrying`, `Failed` (com o erro e sua dica) e, a partir da 1.2.0, `Call` (uma chamada terminou) e `PoolWaited` ([métricas e traces](1)); a partir da 1.4.0, `Cancelled` (o future de uma chamada assíncrona foi descartado antes de a chamada terminar). `to_string()` dá o evento como texto; um programa que registra as trocas a seu modo chama ali sua macro. Um trace é do programa, para um cliente; as linhas da própria biblioteca, para todos os clientes, são [seus logs](2). `client.set_trace(function)` o define em um cliente já conectado, e o `set_trace` de um `aio::Pool`, no pool; `clear_trace()`, a partir da 1.3.0, o interrompe em qualquer dos dois. Uma função que entra em panic é registrada no log em `error`, `a trace failed; the call goes on`; em um programa compilado com `panic = \"abort\"` o panic termina o programa."
 
 #: docs/rust/diagnostics.md
 msgid "The function must be `Send + Sync`: it is called on the thread that makes the call, by every client of a pool, so it can be called from several threads at once ([safety](1)). What a trace looks like, and what it never shows, is in [diagnostics.md](2)."
-msgstr ""
+msgstr "A função tem que ser `Send + Sync`: é chamada na thread que faz a chamada, por cada cliente de um pool, portanto pode ser chamada de várias threads ao mesmo tempo ([segurança](1)). Que aspecto tem um trace, e o que ele nunca mostra, está em [diagnostics.md](2)."
 
 #: docs/rust/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. It writes to the [`log`](1) facade, so the lines go to whatever logger the program installs; without one they go nowhere, and a line that is off is never formatted. The crate never installs a logger."
-msgstr ""
+msgstr "A biblioteca pode dizer o que faz: conexões abertas e fechadas, pools, perfis, listeners, cada requisição e resposta em resumo, cada mensagem sem seus segredos. Escreve na fachada [`log`](1), portanto as linhas vão para o logger que o programa instale; sem um não vão a lugar nenhum, e uma linha que está desativada nunca é formatada. O crate nunca instala um logger."
 
 #: docs/rust/diagnostics.md
 msgid "With [`env_logger`](1), which reads `RUST_LOG`:"
-msgstr ""
+msgstr "Com [`env_logger`](1), que lê `RUST_LOG`:"
 
 #: docs/rust/diagnostics.md
 msgid "With `tracing`, `tracing-subscriber` collects the lines of `log` too (its feature `tracing-log`, on by default)."
-msgstr ""
+msgstr "Com `tracing`, `tracing-subscriber` também recolhe as linhas de `log` (sua feature `tracing-log`, ativada por padrão)."
 
 #: docs/rust/diagnostics.md
 msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
-msgstr ""
+msgstr "`KMIPKIT_LOG`, que ativa os logs em um programa de qualquer outra linguagem, é lida pela biblioteca C, não pelo crate: um programa em Rust já tem a maneira de seu logger. Um que também queira respeitá-la pede o nível a `kmipkit::logging::env_level()` e define com ele seu logger, como faz [`examples/diagnostics.rs`](1). `kmipkit::logging` também tem o nome de cada alvo (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
 
 #: docs/rust/diagnostics.md
 msgid "What each level adds, what `conn=N call=M` at the start of every line means, and what a line never carries are the same in every language ([the library's logs](1)). `tests/logs.rs` runs a key's whole life at `trace` and looks for its secrets in the lines."
-msgstr ""
+msgstr "O que cada nível acrescenta, o que significa `conn=N call=M` no começo de cada linha, e o que uma linha nunca leva são iguais em todas as linguagens ([os logs da biblioteca](1)). `tests/logs.rs` executa a vida inteira de uma chave em `trace` e procura seus segredos nas linhas."
 
 #: docs/rust/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte, in `raw_ttlv`, `raw_json` or `raw_xml` (whichever the connection uses): `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`. This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "Toda resposta guarda a mensagem de que foi lida, byte a byte, em `raw_ttlv`, `raw_json` ou `raw_xml` (o que a conexão usa): `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`. Esta sim tem os segredos, e é apagada da memória quando a resposta é descartada ([secrets.md](1))."
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::codec::xml::encode` of a tree gives the standard XML form with everything in it. `Client::send_raw` (and `aio::Client::send_raw`, without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([requests](1)). Which of these shows what, for each way an answer can fail, is in [diagnostics.md](2)."
