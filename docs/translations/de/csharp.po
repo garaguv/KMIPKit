@@ -4637,7 +4637,7 @@ msgstr "Eine Operation, die KMIP nicht definiert und deren Nummer von `0x8000000
 
 #: docs/csharp/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Es ist ein Aufruf wie jeder andere: die Version, die Zugangsdaten und der Header der Verbindung, ihre Fehler und ihr Trace. Die Bibliothek kann nicht wissen, was die Operation tut, die Anfrage wird also nur dann erneut gesendet, wenn nichts davon gesendet worden war. In einem Batch ist es `Batch.AddOperation`, dessen Antwort `BatchResults.Payload` liefert. Ab 1.4.0. Die drei nehmen auch die Nummer einer Operation von KMIP, für ein eigenes Payload des Programms ([Anfragen](1))."
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
@@ -4885,7 +4885,7 @@ msgstr ""
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "Jeder Client gibt seiner Trace-Funktion ([Diagnose](1)) ein Ereignis der Art `EventKind.Call`, wenn ein Aufruf endet, und ein Pool eines der Art `EventKind.PoolWaited`, wenn ein Aufruf auf eine Verbindung gewartet hat. Ein `Call` enthält `Operation` (`Create`, `Get`; `Batch`; `Message` bei einer schon kodierten), `DurationUs`, `ErrorKind` (null, wenn er gelungen ist) und `ResultReason` (den *Result Reason* des Servers, oder null); ein `PoolWaited` enthält `DurationUs`. `Pool.InUse` und `AsyncPool.InUse` sagen, wie viele Verbindungen ausgeliehen sind, neben `Idle` und `Size`."
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"
@@ -4969,7 +4969,7 @@ msgstr ""
 
 #: docs/csharp/jwt.md
 msgid "From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "Von `Read`: Es ist kein öffentlicher Schlüssel, JOSE hat keinen Algorithmus dafür, er ist nicht von dem verlangten Algorithmus, oder es ist ein RSA-Schlüssel mit weniger als 2048 Bits. Von `Sign`: OpenSSL konnte die Signatur hier nicht prüfen, und sie wird nicht herausgegeben"
 
 #: docs/csharp/jwt.md
 msgid "[`JwtExample.cs`](1) signs with Microsoft.IdentityModel, verifies with it and changes the key. How to run it is in the [README of the examples](2)."

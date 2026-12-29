@@ -4785,7 +4785,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`failure.Hint`: [below](1)"
-msgstr ""
+msgstr "`failure.Hint`: [unten](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Detail()`: [errors](1)"
@@ -4793,11 +4793,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [below](1)"
-msgstr ""
+msgstr "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [unten](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.Trace`: [below](1)"
-msgstr ""
+msgstr "`Options.Trace`: [unten](1)"
 
 #: docs/go/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`: [below](1)"
@@ -4805,11 +4805,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`response.RawTTLV`: [below](1)"
-msgstr ""
+msgstr "`response.RawTTLV`: [unten](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.KeepUnreadAnswer`, then `failure.UnreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`Options.KeepUnreadAnswer`, dann `failure.UnreadAnswer()`: [unten](1)"
 
 #: docs/go/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, `\"\"` when there is nothing to add. The library writes it once for every language; the binding puts Go's names in it (`Client.Locate`, `Options.CAFile`) in place of the C ABI's. It is not part of `Error()`, and its words may change between versions: print it, do not match on it ([errors](1))."
@@ -4841,15 +4841,15 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
-msgstr ""
+msgstr "`Message`: nur die Nachricht."
 
 #: docs/go/diagnostics.md
 msgid "`Message`; `Elapsed`, how long the server took."
-msgstr ""
+msgstr "`Message`; `Elapsed`, wie lange der Server gebraucht hat."
 
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
-msgstr ""
+msgstr "Eine Anfrage wird erneut gesendet ([welche](1)), oder das Verbinden wird erneut versucht (`ConnectRetry`)."
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -4869,11 +4869,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**Ihn ändern.** `client.SetTrace(function)` ersetzt ihn an einem verbundenen Client, und `client.SetTrace(nil)` entfernt ihn. An einem von einem `Pool` ausgeliehenen Client gilt das, bis der Client zurückgegeben wird. `SetTrace` eines `AsyncPool` tut es für die von da an gesendeten Anfragen; die vorher gesendeten können noch die alte Funktion aufrufen, bis sie beantwortet sind."
 
 #: docs/go/diagnostics.md
 msgid "`examples/diagnostics` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`examples/internal/common`)."
-msgstr ""
+msgstr "`examples/diagnostics` schneidet immer mit, auf die Standardfehlerausgabe; die anderen Beispiele tun es, wenn `KMIP_TRACE` auf irgendetwas gesetzt ist (`examples/internal/common`)."
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
@@ -5053,7 +5053,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "Von `ReadJWSKey`: Es ist kein öffentlicher Schlüssel, JOSE hat keinen Algorithmus dafür, er ist nicht von dem verlangten Algorithmus, oder es ist ein RSA-Schlüssel mit weniger als 2048 Bits. Von `Sign`: OpenSSL konnte die Signatur hier nicht prüfen, und sie wird nicht herausgegeben"
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."

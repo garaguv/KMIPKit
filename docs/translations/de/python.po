@@ -4679,7 +4679,7 @@ msgstr "Eine Operation, die KMIP nicht definiert und deren Nummer von `0x8000000
 
 #: docs/python/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Es ist ein Aufruf wie jeder andere: die Version, die Zugangsdaten und der Header der Verbindung, ihre Fehler und ihr Trace. Die Bibliothek kann nicht wissen, was die Operation tut, die Anfrage wird also nur dann erneut gesendet, wenn nichts davon gesendet worden war. In einem Batch ist es `Batch.add_operation`, dessen Antwort `BatchResults.get` liefert. Ab 1.4.0. Die drei nehmen auch die Nummer einer Operation von KMIP, für ein eigenes Payload des Programms ([Anfragen](1))."
 
 #: docs/python/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
