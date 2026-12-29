@@ -1759,7 +1759,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "2.77 ms"
-msgstr ""
+msgstr "2.77 ms"
 
 #: docs/performance.md
 msgid "Reusing the session (the default)"
@@ -1767,7 +1767,7 @@ msgstr ""
 
 #: docs/performance.md
 msgid "1.65 ms"
-msgstr ""
+msgstr "1.65 ms"
 
 #: docs/performance.md
 msgid "`kmipkit-bench local --only \"per request\"` measures both."

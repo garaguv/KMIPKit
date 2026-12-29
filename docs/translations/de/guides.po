@@ -12043,7 +12043,7 @@ msgstr "`{\"replaced\", \"id\"}`, oder für ein Paar `{\"replaced\", \"private_k
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"retired\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
+msgstr "`{\"id\", \"retired\": true, \"state\"}`; `state` null, wenn er sich nicht lesen ließ"
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"allowed\", \"denied_usage\": [...], \"denied_count\", \"denied_lease_seconds\"}`; null, and an empty list, for what is not denied"
@@ -12731,7 +12731,7 @@ msgstr ""
 
 #: docs/cli/tokens.md
 msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null, wo es keinen gibt"
 
 #: docs/cli/tokens.md
 msgid "The JWK Set itself, `{\"keys\": [...]}`, with `--json` or without"
@@ -13603,7 +13603,7 @@ msgstr "`kmipkit send` mit `--asynchronous`. Künftig: `kmipkit async poll`, `km
 
 #: docs/cli/coverage.md
 msgid "`kmipkit async poll` with `--out` or `--show`"
-msgstr ""
+msgstr "`kmipkit async poll` mit `--out` oder `--show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
@@ -13707,7 +13707,7 @@ msgstr "Die TLS-Einstellungen prüfen, ohne zu verbinden, und welche falsch ist 
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check` mit `--offline`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
@@ -13911,7 +13911,7 @@ msgstr "Ablehnen oder melden, was die Richtlinie nicht erlaubt; markieren, was e
 
 #: docs/cli/coverage.md
 msgid "`--policy`, with `--policy-mode`"
-msgstr ""
+msgstr "`--policy`, mit `--policy-mode`"
 
 #: docs/cli/coverage.md
 #, fuzzy
@@ -13921,7 +13921,7 @@ msgstr "`kmipkit key create` mit `--recipe`; `kmipkit policy rotate`. Künftig: 
 
 #: docs/cli/coverage.md
 msgid "`kmipkit crypto reencrypt`, with `--old-key`"
-msgstr ""
+msgstr "`kmipkit crypto reencrypt`, mit `--old-key`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
@@ -16129,7 +16129,7 @@ msgstr "Eine versiegelte Datei öffnen"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in einem Terminal; er fragt nach dem Schlüssel und wohin geschrieben wird."
 
 #: docs/editors.md
 msgid "Test the connection to the server"
@@ -20011,7 +20011,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`deprecate` and `restore`"
-msgstr ""
+msgstr "`deprecate` und `restore`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Refuse a file older than the version published last"

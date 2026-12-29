@@ -809,7 +809,7 @@ msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, a
 
 #: docs/rust/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crl_file`: [what is kept, and for how long](1). `disable_session_reuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "Beim kürzeren Handshake wird das Zertifikat des Servers nicht erneut geprüft. Deshalb wird eine Session höchstens fünf Minuten lang angeboten, nur mit genau denselben Optionen und nie mit `crl_file`: [was aufbewahrt wird und wie lange](1). `disable_session_reuse` macht für jede Verbindung einen ganzen Handshake:"
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -2627,19 +2627,19 @@ msgstr "Ein Listener ist ein TLS-Server. Ihm müssen ein Zertifikat zum Vorlegen
 
 #: docs/rust/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `.server_name(name)` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**Jedes Zertifikat dieser Zertifizierungsstelle wird eingelassen**, nicht nur das des KMS. Signiert die Zertifizierungsstelle auch die Zertifikate der Clients des KMS, kann jeder von ihnen diesem Programm Schlüssel schicken. Geben Sie mit `.server_name(name)` an, welche Server erwartet werden (ab 1.6.0), oder verwenden Sie eine Zertifizierungsstelle, die nichts anderes signiert."
 
 #: docs/rust/server-requests.md
 msgid "`.server_name(name)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`.server_name(name)` nimmt Hostnamen und IP-Adressen, und ein Zertifikat für irgendeinen davon genügt. Sie werden so gesucht, wie ein Client den Namen seines Servers sucht: im *Subject Alternative Name* des Zertifikats oder, wenn es dort keinen Hostnamen hat, in seinem *Common Name*."
 
 #: docs/rust/server-requests.md
 msgid "`.crl_file(path)`, or `.crl_pem(pem)` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`.crl_file(path)`, oder `.crl_pem(pem)` im Speicher, enthält die Sperrlisten der Zertifizierungsstellen der Kette, wie [bei einem Client](1): Wessen Zertifikat in einer steht, der wird nicht eingelassen. Die Datei wird für jede Verbindung neu gelesen. Ersetzen Sie sie vor ihrem *Next Update*: **Mit einer abgelaufenen Liste oder einer Datei, die nicht verwendbar ist, wird niemand eingelassen**. Ohne beide sieht nichts nach, ob ein Zertifikat widerrufen wurde. Ab 1.6.0."
 
 #: docs/rust/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`.max_handshakes(n)`), and 16 from one address (`.max_handshakes_per_address(n)`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "Höchstens 64 Server dürfen gleichzeitig in ihrem TLS-Handshake sein (`.max_handshakes(n)`) und 16 von einer Adresse (`.max_handshakes_per_address(n)`): Wer sich darüber hinaus verbindet, dessen Verbindung wird geschlossen, und der Listener läuft weiter. Hinter einem Load-Balancer oder einem NAT, wo alle Server von derselben Adresse kommen, erhöhen Sie den zweiten Wert. Viele Adressen können trotzdem alle Plätze belegen: Stellen Sie den Port hinter eine Firewall, wenn ihn andere als die Server erreichen können. Ab 1.6.0."
 
 #: docs/rust/server-requests.md
 msgid "Setting (`ListenerConfig`)"

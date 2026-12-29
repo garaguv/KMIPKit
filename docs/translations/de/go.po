@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM` nimmt dieselben Listen aus dem Speicher, für ein Programm ohne
 
 #: docs/go/connecting.md
 msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `CRLFile`: [what is kept, and for how long](1). `DisableTLSSessionReuse` makes a whole handshake for every connection:"
-msgstr ""
+msgstr "Beim kürzeren Handshake wird das Zertifikat des Servers nicht erneut geprüft. Deshalb wird eine Session höchstens fünf Minuten lang angeboten, nur mit genau denselben Optionen und nie mit `CRLFile`: [was aufbewahrt wird und wie lange](1). `DisableTLSSessionReuse` macht für jede Verbindung einen ganzen Handshake:"
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1327,7 +1327,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on."
-msgstr ""
+msgstr "Wie viele Items eine solche Anfrage höchstens haben darf, wobei jede Struktur und jedes Feld zählt. Einmal abgefragt, von `ClientOver`. Ab 1.6.0."
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -4523,15 +4523,15 @@ msgstr "Ein Listener ist ein TLS-Server, von `kmipkit.Listen` mit `*kmipkit.List
 
 #: docs/go/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `ServerNames` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**Jedes Zertifikat dieser Zertifizierungsstelle wird eingelassen**, nicht nur das des KMS. Signiert die Zertifizierungsstelle auch die Zertifikate der Clients des KMS, kann jeder von ihnen diesem Programm Schlüssel schicken. Geben Sie mit `ServerNames` an, welche Server erwartet werden (ab 1.6.0), oder verwenden Sie eine Zertifizierungsstelle, die nichts anderes signiert."
 
 #: docs/go/server-requests.md
 msgid "`ServerNames` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`ServerNames` nimmt Hostnamen und IP-Adressen, und ein Zertifikat für irgendeinen davon genügt. Sie werden so gesucht, wie ein Client den Namen seines Servers sucht: im *Subject Alternative Name* des Zertifikats oder, wenn es dort keinen Hostnamen hat, in seinem *Common Name*."
 
 #: docs/go/server-requests.md
 msgid "`CRLFile`, or `CRLPEM` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`CRLFile`, oder `CRLPEM` im Speicher, enthält die Sperrlisten der Zertifizierungsstellen der Kette, wie [bei einem Client](1): Wessen Zertifikat in einer steht, der wird nicht eingelassen. Die Datei wird für jede Verbindung neu gelesen. Ersetzen Sie sie vor ihrem *Next Update*: **Mit einer abgelaufenen Liste oder einer Datei, die nicht verwendbar ist, wird niemand eingelassen**. Ohne beide sieht nichts nach, ob ein Zertifikat widerrufen wurde. Ab 1.6.0."
 
 #: docs/go/server-requests.md
 msgid "Every field of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."

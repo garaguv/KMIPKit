@@ -4321,7 +4321,7 @@ msgstr "Wie lange jedes Warten auf eine Verbindung dauert, bevor der Server erne
 
 #: docs/node/agility.md
 msgid "2 MiB"
-msgstr ""
+msgstr "2 MiB"
 
 #: docs/node/agility.md
 #, fuzzy
