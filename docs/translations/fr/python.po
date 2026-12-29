@@ -2469,7 +2469,7 @@ msgstr ""
 
 #: docs/python/errors.md
 msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "Un `Sent` : comment a été écrite la requête que le serveur a refusée : son opération, l'encodage, les paramètres en vigueur (ceux de l'appel, puis de la connexion, puis de son profil) et le profil. Il dit si un paramètre peut en être la cause. `None` si le serveur ne l'a pas refusée, ou si ce n'est pas la bibliothèque qui l'a écrite. À partir de la 1.6.0."
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -4513,7 +4513,7 @@ msgstr "`incoming` échoue comme le fait `accept`, sauf pour la négociation. Le
 
 #: docs/python/server-requests.md
 msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgstr "`incoming.fileno()`, à partir de la 1.6.0, est le numéro de son socket, pour une option pour laquelle le listener n'a pas de paramètre : `socket.socket(fileno=os.dup(incoming.fileno()))` a les méthodes. Le socket reste à la bibliothèque : on ne le ferme pas, on n'y lit ni n'y écrit, et on ne l'utilise pas après la négociation TLS."
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."

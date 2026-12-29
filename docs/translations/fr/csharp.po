@@ -991,7 +991,7 @@ msgstr "Un transport qui découvre, avant d'écrire quoi que ce soit, qu'il ne p
 
 #: docs/csharp/connecting.md
 msgid "Whatever else `exchange` throws is `ErrorKind.Connection` in the call, and the transport is closed. `new KmipException(kind, why)` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `Timeout`, `Tls` (the handshake failed, so that nothing was sent), `Http` and `InvalidResponse`. A `TimeoutException`, or a `SocketException` of `SocketError.TimedOut`, alone or inside what a stream or an `HttpClient` throws for it, is `Timeout`."
-msgstr ""
+msgstr "Tout ce que `exchange` lève d'autre est `ErrorKind.Connection` dans l'appel, et le transport est fermé. Une `new KmipException(kind, why)` d'un autre type avec lequel échoue une connexion est aussi celle de l'appel, à partir de la 1.6.0 : `Timeout`, `Tls` (la négociation TLS a échoué, donc rien n'a été envoyé), `Http` et `InvalidResponse`. Une `TimeoutException`, ou une `SocketException` de `SocketError.TimedOut`, seule ou à l'intérieur de ce que lève pour elle un flux ou un `HttpClient`, est `Timeout`."
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -1190,10 +1190,8 @@ msgid "Requests are plain mutable C# objects: you can build one once and send it
 msgstr "Les requêtes sont de simples objets C# modifiables : vous pouvez en construire une une seule fois et l'envoyer plusieurs fois, ou la modifier entre deux appels. Les réponses sont des copies entièrement managées : rien dans une réponse ne pointe vers de la mémoire native, et elle reste valide après la libération du client."
 
 #: docs/csharp/requests.md
-#, fuzzy
-#| msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
-msgstr "Les énumérations et les masques sont des constantes `uint` et non des `enum` de C#, pour que les valeurs que le binding ne connaît pas encore (extensions de fournisseur ou éditions plus récentes de KMIP) passent telles quelles. `Kmip.ValueName(Tag.State, value)` renvoie le nom d'une valeur dans la spécification, `Kmip.TagName(tag)` celui d'un tag, et `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` écrit les bits d'un masque joints par `\" | \"`."
+msgstr "Les énumérations et les masques sont des constantes `uint` et non des `enum` de C#, pour que les valeurs que le binding ne connaît pas encore (extensions de fournisseur ou éditions plus récentes de KMIP) passent telles quelles. `Kmip.ValueName(Tag.State, value)` renvoie le nom d'une valeur dans la spécification, `Kmip.TagName(tag)` celui d'un tag, et `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` écrit les bits d'un masque joints par `\" | \"`. Dans l'autre sens, pour un nom qu'un programme lit dans sa configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` et `Kmip.TagFromName(\"Unique Identifier\")` prennent le nom de la spécification ou celui de JSON et XML (`SHA_256`, `UniqueIdentifier`), tel qu'il y est écrit ; `Kmip.ValueInVersion(tag, value, version)` dit si une version de KMIP a une valeur, comme le fait `Kmip.TagInVersion` pour un tag. `Kmip.TagWireName(tag)` et `Kmip.ValueWireName(tag, value)` donnent le nom de JSON et XML ; `Kmip.AllTags()` donne tous les tags, et `Kmip.ValuesOf(tag)` toutes les valeurs de l'énumération que contient un tag, ou tous les bits de son masque. Une *PKCS#11 Function* et un *PKCS#11 Return Code* ont les noms de PKCS#11 (`C_Initialize`, `OK`), qu'un message contient sous la forme de leur numéro. Tout cela à partir de la 1.6.0."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
@@ -1353,7 +1351,7 @@ msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.AttributeReference(attributeTag)`; for a vendor attribute, `Structures.AttributeReference((\"example\", \"tier\"))`, from 1.6.0 on"
-msgstr ""
+msgstr "`Structures.AttributeReference(attributeTag)` ; pour un attribut de fournisseur, `Structures.AttributeReference((\"example\", \"tier\"))`, à partir de la 1.6.0"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
@@ -1557,7 +1555,7 @@ msgstr "Les opérations sans raccourci (*Query*, *Export*, *Import*, *Derive Key
 
 #: docs/csharp/shortcuts.md
 msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. They are extension methods of `Client` and `AsyncPool`, in `OperationShortcuts`, and give an `OperationCall`: any other field is set with `.With(request => ...)`."
-msgstr ""
+msgstr "À partir de la 1.6.0, il y en a un aussi pour chacune des autres opérations, qui prend ce que prend celui de Rust. Ce sont des méthodes d'extension de `Client` et d'`AsyncPool`, dans `OperationShortcuts`, et ils donnent un `OperationCall` : tout autre champ se fixe avec `.With(request => ...)`."
 
 #: docs/csharp/shortcuts.md
 msgid "The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is *Split Key*, and the *Put Function* of `Put` is *New*."
@@ -1673,7 +1671,7 @@ msgstr "**N'importe quel champ de la requête** : `.With(req => req.WithStorage
 
 #: docs/csharp/shortcuts.md
 msgid "**The whole request**: the request form."
-msgstr ""
+msgstr "**La requête entière** : la forme avec requête."
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
@@ -1793,7 +1791,7 @@ msgstr "En KMIP 3.0, un lien peut dire le *Name* de l'objet au lieu de son ident
 
 #: docs/csharp/keys.md
 msgid "`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.ObjectType()` dit l'Object Type d'un objet géré construit comme un item (une *Symmetric Key*, un *Certificate*...), d'après son tag. À partir de la 1.6.0."
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
@@ -2037,7 +2035,7 @@ msgstr "Ce que l'erreur sait comme des valeurs, un `ErrorValues`, pour qu'un pro
 
 #: docs/csharp/errors.md
 msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "Un `Sent` : comment a été écrite la requête que le serveur a refusée : son opération, l'encodage, les paramètres en vigueur (ceux de l'appel, puis de la connexion, puis de son profil) et le profil. Il dit si un paramètre peut en être la cause. `null` si le serveur ne l'a pas refusée, ou si ce n'est pas la bibliothèque qui l'a écrite. À partir de la 1.6.0."
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
@@ -3565,7 +3563,7 @@ msgstr "`pool.Dispose()` ferme les clients qu'il a prêtés, en attendant un app
 
 #: docs/csharp/concurrency.md
 msgid "`pool.CloseNow()`, from 1.6.0 on, closes it without waiting: the calls under way end as they would, and what the pool has is freed then, on the thread pool. Every other call of the pool and of its clients throws `ObjectDisposedException`. A `Dispose()` after it waits."
-msgstr ""
+msgstr "`pool.CloseNow()`, à partir de la 1.6.0, le ferme sans attendre : les appels en cours finissent comme ils auraient fini, et ce qu'a le pool est alors libéré, dans le pool de threads. Tout autre appel du pool et de ses clients lève `ObjectDisposedException`. Un `Dispose()` après elle attend."
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
@@ -3609,11 +3607,11 @@ msgstr "**Fermer sans danger (`Dispose` / `DisposeAsync`).** `Dispose()` rend le
 
 #: docs/csharp/concurrency.md
 msgid "**Closing without waiting (`CloseNow`).** From 1.6.0 on, and from any function. The requests under way end as they would; those that wait for a connection fail with `ErrorKind.Configuration` and are not sent; those sent later fault with `ObjectDisposedException`."
-msgstr ""
+msgstr "**Fermer sans attendre (`CloseNow`).** À partir de la 1.6.0, et depuis n'importe quelle fonction. Les requêtes en cours finissent comme elles auraient fini ; celles qui attendent une connexion échouent avec `ErrorKind.Configuration` et ne sont pas envoyées ; celles envoyées plus tard échouent avec `ObjectDisposedException`."
 
 #: docs/csharp/concurrency.md
 msgid "**Ending an opening.** Cancelling the token of `OpenAsync` ends the opening of the first connection too, from 1.6.0 on, and the task is cancelled."
-msgstr ""
+msgstr "**Mettre fin à une ouverture.** Annuler le jeton d'`OpenAsync` met fin aussi à l'ouverture de la première connexion, à partir de la 1.6.0, et la tâche est annulée."
 
 #: docs/csharp/concurrency.md
 msgid "**Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and `DisposeAsync()` throw `InvalidOperationException` if called from a function that an `AsyncPool` calls, this or another: its trace, its request hook (also when `ValidateRequest` or `PreviewRequest` asks it) or its transport; or from a `LogSink`, which may run on the pool's native thread. So they do in what the transport of the pool does after an `await`, or in a task it started, while its exchange is not answered. It could wait for itself. Any other function, such as a trace of a `Client`, may close it."
@@ -3660,10 +3658,8 @@ msgid "If that is a `KmipException` with `ErrorKind.Configuration`, it says that
 msgstr "Si c'est une `KmipException` avec `ErrorKind.Configuration`, elle dit que rien n'a été envoyé : la requête échoue avec ce type, `NothingWasSent` est vrai, et le transport reste pour la suivante."
 
 #: docs/csharp/concurrency.md
-#, fuzzy
-#| msgid "An exchange that is not answered in 120 seconds, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
 msgid "An exchange that is not answered in the time that `ExchangeTimeout` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit) says, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `LimitNextExchange(timeout)`, which is called before `ExchangeAsync`."
-msgstr "Un échange auquel il n'est pas répondu en 120 secondes, ou dans le `WithExchangeTimeout` de son `Call`, échoue avec `ErrorKind.Timeout`. Une réponse qui vient plus tard est abandonnée. Un transport qui transmet plus loin la limite d'un appel implémente `LimitNextExchange(timeout)`, qui est appelée avant `ExchangeAsync`."
+msgstr "Un échange auquel il n'est pas répondu dans le temps que dit l'`ExchangeTimeout` du transport (à partir de la 1.6.0 ; null : 120 secondes ; négatif : sans limite), ou dans le `WithExchangeTimeout` de son `Call`, échoue avec `ErrorKind.Timeout`. Une réponse qui vient plus tard est abandonnée. Un transport qui transmet plus loin la limite d'un appel implémente `LimitNextExchange(timeout)`, qui est appelée avant `ExchangeAsync`."
 
 #: docs/csharp/concurrency.md
 msgid "The array `ExchangeAsync` is given is filled with zeros when the task ends, or when the transport is closed."
@@ -3895,7 +3891,7 @@ msgstr "`Incoming()` échoue comme le fait `Accept()`, sauf pour la négociation
 
 #: docs/csharp/server-requests.md
 msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgstr "`incoming.SocketHandle`, à partir de la 1.6.0, est le numéro de son socket, pour une option pour laquelle le listener n'a pas de paramètre : `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` a les méthodes. Le socket reste à la bibliothèque : on ne le ferme pas, on n'y lit ni n'y écrit, et on ne l'utilise pas après la négociation TLS."
 
 #: docs/csharp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -3930,10 +3926,8 @@ msgid "`Kmip.Respond(handler, requestBytes)` handles a single raw TTLV server-to
 msgstr "`Kmip.Respond(handler, requestBytes)` traite un seul message brut en TTLV d'une requête du serveur vers le client, sans aucun socket, et renvoie une `Reply` avec `Bytes` et le `Role` qui en résulte (`KmipKit.Spec.EndpointRole`) :"
 
 #: docs/csharp/server-requests.md
-#, fuzzy
-#| msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more. The overload with `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "Il prend aussi `timeStamp`, le *Time Stamp* de la réponse (null : maintenant), et `maxMessageSize` et `maxDepth`, les limites avec lesquelles se lit la requête (0 : 16 MiB et 64 niveaux). À une requête qui les dépasse, il est répondu *Invalid Message*. La requête peut avoir 262 144 items, ou un par tranche de 64 octets de `maxMessageSize` si cela fait plus, ce que cet appel ne change pas. À partir de la 1.6.0, la réponse a au plus les octets que dit le *Maximum Response Size* de la requête, et au plus `maxMessageSize`, ou 64 KiB si cela fait plus : ce qui n'y tient pas est refusé avec *Response Too Large*."
+msgstr "Il prend aussi `timeStamp`, le *Time Stamp* de la réponse (null : maintenant), et `maxMessageSize` et `maxDepth`, les limites avec lesquelles se lit la requête (0 : 16 MiB et 64 niveaux). À une requête qui les dépasse, il est répondu *Invalid Message*. La requête peut avoir 262 144 items, ou un par tranche de 64 octets de `maxMessageSize` si cela fait plus. La surcharge avec `maxMessageItems`, à partir de la 1.6.0, fixe ce nombre. À partir de la 1.6.0, la réponse a au plus les octets que dit le *Maximum Response Size* de la requête, et au plus `maxMessageSize`, ou 64 KiB si cela fait plus : ce qui n'y tient pas est refusé avec *Response Too Large*."
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4492,10 +4486,8 @@ msgid "Property / fluent setter"
 msgstr "Propriété / setter enchaînable"
 
 #: docs/csharp/probe.md
-#, fuzzy
-#| msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
 msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions` and, from 1.6.0 on, `Connection`: `ConnectionMode.PerRequest` is for a server that closes the connection after its answer). Any other setting on `Connection` is refused because the probe controls it."
-msgstr "Les options de la connexion (`Host`, TLS, délais d'attente, `MaxMessageSize`, `MaxDepth`, `WithCredential` (une fois pour chacune), `HttpsPath`, `Versions`). Tout autre paramètre de `Connection` est refusé, parce que c'est la sonde qui en décide."
+msgstr "Les options de la connexion (`Host`, TLS, délais d'attente, `MaxMessageSize`, `MaxDepth`, `WithCredential` (une fois pour chacune), `HttpsPath`, `Versions` et, à partir de la 1.6.0, `Connection` : `ConnectionMode.PerRequest` est pour un serveur qui ferme la connexion après sa réponse). Tout autre paramètre de `Connection` est refusé, parce que c'est la sonde qui en décide."
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
