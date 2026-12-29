@@ -4327,7 +4327,7 @@ msgstr "仕様のものを、キャメルケースにしたもの。ショート
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
-msgstr ""
+msgstr "`kmipkit`、`kmipkit/constants`、`kmipkit/operations`、`kmipkit/types`、`kmipkit/vendors`、`kmipkit/probe`、`kmipkit/telemetry` がエクスポートするものと、このガイドが説明するものです。`kmipkit/internal` は含まれません。これは `kmipkit-agility` のためのもので、そのため、後者は同じマイナーバージョンを求めます。エラー、ヒント、ログのテキストは人のためのもので、変わります。クラス、`code`、`kind`、`origin`、`resultReason` で判断してください。"
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
