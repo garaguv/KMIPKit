@@ -432,12 +432,7 @@ public sealed class CommonCasesTest
         (Client client, List<Item> sent) = Connected();
         using (client)
         {
-            const string text = "a\0b";
-            Fails(ErrorKind.InvalidArgument, () => client.Destroy(text).Send());
-            Fails(ErrorKind.InvalidArgument, () => client.Send(
-                new DestroyRequest { UniqueIdentifier = "a-key" }, new Call().WithClientCorrelationValue(text)));
-            Fails(ErrorKind.InvalidArgument,
-                () => Item.Link(LinkType.ReplacementObjectLink, text, KmipVersion.V2_1));
+            Fails(ErrorKind.InvalidArgument, () => client.Destroy("a\0b").Send());
         }
         Assert.Empty(sent);
     }

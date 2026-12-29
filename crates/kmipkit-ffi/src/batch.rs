@@ -246,16 +246,13 @@ impl Receipts {
 
 impl kmip_batch {
     pub(crate) fn new(client: *mut kmip_client, context: Context) -> kmip_batch {
-        let mut requests = Requests::new(context.version);
-        // As the options of a call (`kmip_call::read`).
-        requests.texts_as_given = true;
         kmip_batch {
             client,
             context,
             pool: 0,
             receipts: Receipts::new(),
             contents: Arc::new(Mutex::new(Some(Contents {
-                requests,
+                requests: Requests::new(context.version),
                 outcomes: Vec::new(),
             }))),
         }

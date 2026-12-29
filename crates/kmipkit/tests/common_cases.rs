@@ -476,25 +476,12 @@ fn field(item: &Ttlv, tag: Tag) -> Option<i32> {
 #[test]
 fn common_request_with_a_zero_in_a_text() {
     let (mut client, shared) = in_memory();
-    let text = "a\0b";
-    let link = Attribute::Link(Link {
-        link_type: LinkType::ReplacementObjectLink.into(),
-        linked_object: text.into(),
-    });
-    let refused = [
-        client.destroy(text).send().unwrap_err(),
-        client
-            .destroy("a-key")
-            .client_correlation_value(text)
-            .send()
-            .unwrap_err(),
-        client.add_attribute("a-key", link).send().unwrap_err(),
-    ];
-    for error in refused {
-        assert_eq!(error.kind(), ErrorKind::InvalidRequest);
-        assert!(error.to_string().contains("zero byte"), "{error}");
-    }
-    assert!(received(&shared).is_empty());
+    client.destroy("a\0b").send().unwrap_err();
+    let sent = received(&shared).pop().unwrap();
+    assert_eq!(
+        sent.batch_items[0].payload[0].value,
+        Value::TextString("a\0b".into())
+    );
 }
 
 #[test]

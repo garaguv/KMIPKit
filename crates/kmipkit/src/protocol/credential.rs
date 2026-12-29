@@ -251,9 +251,7 @@ impl Credential {
                         tag: Tag::Password,
                     });
                 }
-                let value = password.encode(Tag::CredentialValue, version)?;
-                fields::no_zero(value.children())?;
-                credential.put_item(value);
+                credential.put_item(password.encode(Tag::CredentialValue, version)?);
                 return Ok(credential.finish());
             }
             Credential::Certificate(certificate) => {
@@ -271,9 +269,7 @@ impl Credential {
                 return Ok(credential.finish());
             }
         }
-        let value = value.finish();
-        fields::no_zero(value.children())?;
-        credential.put_item(value);
+        credential.put_item(value.finish());
         Ok(credential.finish())
     }
 
@@ -284,13 +280,6 @@ impl Credential {
             fields::enumeration::<CredentialType>(credential.required(Tag::CredentialType)?)?;
         let raw = credential.required(Tag::CredentialValue)?;
         credential.finish()?;
-        // As it came: written from its fields, it would be refused.
-        if fields::no_zero(raw.children()).is_err() {
-            return Ok(Credential::Other {
-                credential_type,
-                value: raw.clone(),
-            });
-        }
 
         // Only for the first ones does KMIP say what the value is, a structure.
         // It does not for the next two, and what is not a password or a

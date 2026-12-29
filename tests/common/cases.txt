@@ -236,10 +236,9 @@ then With a 0 the item has it and it is read as a 0; without it the item has no 
 
 case request_with_a_zero_in_a_text
 row An item whose text has a zero character
-row The same text as an identifier
 server none
-do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`; then one of `a-key` whose Client Correlation Value is that text, and an Add Attribute of a Link to an object with that identifier. In C, whose texts end at a zero, the identifier is given as an item, in the payload of a Destroy.
-then Nothing is sent, and each is an error of the program. In C the whole text is sent. The object `a` is never named.
+do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`.
+then Nothing is sent, and it is an error of the program; or, where a text holds a zero, the whole text is sent. The object `a` is never named.
 
 case secrets_are_not_shown
 row Checking and showing a request without sending it

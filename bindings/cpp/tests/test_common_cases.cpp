@@ -414,12 +414,7 @@ int main() {
         }},
         {"common_request_with_a_zero_in_a_text", [] {
             Connected on;
-            const std::string text("a\0b", 3);
-            (void)error_of([&] { (void)on.client.destroy(text).send(); });
-            CallOptions call{};
-            call.client_correlation_value = text;
-            (void)error_of([&] { (void)on.client.send(destroy("a-key"), call); });
-            (void)error_of([&] { (void)Structures::link(spec::LinkType::ReplacementObjectLink, text); });
+            (void)error_of([&] { (void)on.client.destroy(std::string("a\0b", 3)).send(); });
             KMIP_CHECK(on.sent->empty());
         }},
         {"common_secrets_are_not_shown", [] {

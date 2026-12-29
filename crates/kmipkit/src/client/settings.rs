@@ -602,10 +602,6 @@ pub struct CallOptions {
     /// ([`Call::values_as_given`](super::Call::values_as_given)). From 1.5.0
     /// on.
     pub values_as_given: bool,
-    /// Whether a text with a zero byte is sent, and not refused: for the C
-    /// library, whose texts have none unless the program gave them as items.
-    #[doc(hidden)]
-    pub texts_as_given: bool,
 }
 
 impl CallOptions {

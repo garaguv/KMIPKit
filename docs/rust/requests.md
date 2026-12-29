@@ -198,11 +198,6 @@ connection does not have, and a number that is of no operation, are an
 `Error::InvalidRequest`, and nothing is sent. In a batch it is
 `Batch::add_operation`; the asynchronous client has the same method.
 
-It is also the way to send a text with a zero byte. In the fields of a request (an
-identifier, a link, a name), in a credential and in a *Client Correlation Value* it is an
-`Error::InvalidRequest`, and nothing is sent, as in the other languages: what is
-written in C ends the text there, and would name another object. From 1.6.0 on.
-
 ## A message already encoded
 
 `Client::exchange_message` sends a whole request message that the program

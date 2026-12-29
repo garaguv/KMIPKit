@@ -44,11 +44,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
-- **Breaking**: a text of a request with a zero byte is refused, and nothing is sent: an
-  identifier, a link, a name, a credential, a *Client Correlation Value*. What is written in C
-  ends the text there, and would name another object; the other languages refuse it too, and an
-  envelope already did. An item is the way to send one: the payload of `send_operation`, a field
-  of a vendor, the *Attribute Value* of a vendor attribute or a `Credential::Other`.
 - What `SigningKey::sign`, `sign_digest`, `decrypt` and `byok::wrap` refuse of what they are given,
   before anything is sent, is `Error::KeyArgument` and no longer `Error::Key`. Its kind is the
   same, `Configuration`.

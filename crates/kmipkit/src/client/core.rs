@@ -27,7 +27,6 @@ use crate::logging::{self, Calls, Ids, Scope, log_line_of, log_message_of};
 use crate::profiles::Profile;
 use crate::protocol::Enumerated;
 use crate::protocol::credential::Credential;
-use crate::protocol::fields;
 use crate::protocol::message::{
     RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseMessage,
 };
@@ -278,12 +277,7 @@ impl Core {
         authenticated: bool,
         options: &CallOptions,
     ) -> Result<RequestMessage, Error> {
-        let fields = written(
-            request,
-            self.version,
-            options.values_as_given,
-            options.texts_as_given,
-        )?;
+        let fields = written(request, self.version, options.values_as_given)?;
         self.message_of(O::OPERATION.into(), fields, authenticated, options)
     }
 
@@ -320,24 +314,9 @@ impl Core {
         let of_a_server = message.batch_items.iter().any(|item| {
             item.operation == spec::Operation::Put || item.operation == spec::Operation::Notify
         });
-        let header = &mut message.header;
         own.clone()
             .or(&self.header_fields)
-            .write(header, of_a_server)?;
-        for (tag, text) in [
-            (
-                Tag::ClientCorrelationValue,
-                &header.client_correlation_value,
-            ),
-            (
-                Tag::ServerCorrelationValue,
-                &header.server_correlation_value,
-            ),
-        ] {
-            fields::no_zero_in(tag, text.as_deref().unwrap_or_default())
-                .map_err(Error::InvalidRequest)?;
-        }
-        Ok(())
+            .write(&mut message.header, of_a_server)
     }
 
     /// A message as the tree that would be sent, after every check that
@@ -762,24 +741,18 @@ pub(crate) fn check_limit(limit: Option<Option<Duration>>) -> Result<(), Error> 
 }
 
 /// The payload of `request` in `version`; `as_given`, the values of its
-/// enumerations are not checked ([`CallOptions::values_as_given`]), and with
-/// `texts_as_given` neither are its texts, for the C library.
+/// enumerations are not checked ([`CallOptions::values_as_given`]).
 pub(crate) fn written<O: Operation>(
     request: &O,
     version: Version,
     as_given: bool,
-    texts_as_given: bool,
 ) -> Result<Vec<Ttlv>, Error> {
-    let payload = if as_given {
+    if as_given {
         crate::protocol::as_received(|| request.encode(version))
     } else {
         request.encode(version)
     }
-    .map_err(Error::InvalidRequest)?;
-    if !texts_as_given {
-        fields::no_zero(&payload).map_err(Error::InvalidRequest)?;
-    }
-    Ok(payload)
+    .map_err(Error::InvalidRequest)
 }
 
 /// The fields of a response's payload as the structure they came in.
