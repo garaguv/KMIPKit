@@ -8895,7 +8895,7 @@ msgstr "リースを守る、メモリの中の鍵のコピーです。リース
 
 #: docs/python/operations/obtain-lease.md
 msgid "If the server refuses the lease, the error goes out of `material` and the old copy is not used, which is what a lease is for."
-msgstr ""
+msgstr "サーバーがリースを拒否すると、`material` からエラーが伝わり、古いコピーは使われません。リースは、そのためのものです。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Python)"
@@ -8903,19 +8903,19 @@ msgstr "Get Usage Allocation（Python）"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of the use that the key has left."
-msgstr ""
+msgstr "鍵の残りの使用量のうち、1000 単位を予約します。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "The unit (objects or bytes) is the one in the *Usage Limits* of the key."
-msgstr ""
+msgstr "単位（オブジェクトまたはバイト）は、鍵の *Usage Limits* にあるものです。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "A key that may protect 10 000 files, and a program that encrypts them itself. It reserves the use in blocks, so that it does not ask the server for each file, and it stops when nothing is left."
-msgstr ""
+msgstr "10 000 個のファイルを保護してよい鍵と、それらを自分で暗号化するプログラムです。ファイルごとにサーバーに依頼しなくて済むように、使用量をまとめて予約し、残りがなくなると止まります。"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "What was reserved and not used is lost if the program stops. A smaller block loses less and asks more often."
-msgstr ""
+msgstr "プログラムが止まると、予約して使わなかったものは失われます。予約の量を小さくすると、失うものは減り、依頼の回数は増えます。"
 
 #: docs/python/operations/get-attributes.md
 msgid "Get Attributes (Python)"
@@ -8923,15 +8923,15 @@ msgstr "Get Attributes（Python）"
 
 #: docs/python/operations/get-attributes.md
 msgid "Reads some attributes of a key, each by its tag."
-msgstr ""
+msgstr "鍵の一部の属性を、それぞれタグで指定して読み取ります。"
 
 #: docs/python/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `None`. `client.get_attributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
-msgstr ""
+msgstr "オブジェクトが持たない属性は、レスポンスにありません。`get` は `None` を返します。`client.get_attributes` はタグとアイテムを受け取り、プログラムが作る `GetAttributesRequest` はアイテムだけを受け取ります（高度なサンプルにあるような *Attribute Reference*）。"
 
 #: docs/python/operations/get-attributes.md
 msgid "Reads all of them, for an inventory, and then one attribute of your own (a vendor attribute), which is asked for by its vendor and its name."
-msgstr ""
+msgstr "インベントリのためにすべてを読み取り、その後、独自の属性（ベンダー属性）を 1 つ、ベンダーと名前で指定して読み取ります。"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Get Attribute List (Python)"
@@ -8939,11 +8939,11 @@ msgstr "Get Attribute List（Python）"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Prints which attributes a key has, without their values."
-msgstr ""
+msgstr "鍵がどの属性を持つかを、値なしで表示します。"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Gives a contact to the keys that have none, and does not touch those that have one. The list is enough to decide: the values are not read."
-msgstr ""
+msgstr "連絡先のない鍵に連絡先を付け、すでにある鍵には触れません。リストだけで判断できるので、値は読み取りません。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Add Attribute (Python)"
@@ -8951,15 +8951,15 @@ msgstr "Add Attribute（Python）"
 
 #: docs/python/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays."
-msgstr ""
+msgstr "鍵に 2 つ目の名前を付けます。最初の名前も残ります。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Adds an attribute of your own, that KMIP does not define: to which cost center the key belongs. It has a vendor (your organization), a name and a value, and *Locate* can find keys by it."
-msgstr ""
+msgstr "KMIP が定義しない独自の属性として、鍵がどのコストセンターのものかを追加します。ベンダー（自分の組織）、名前、値があり、*Locate* はこれで鍵を見つけられます。"
 
 #: docs/python/operations/add-attribute.md
 msgid "Use the same vendor and the same spelling in every program: they are what tells one attribute from another."
-msgstr ""
+msgstr "すべてのプログラムで、同じベンダーと同じ綴りを使ってください。属性を互いに区別するのは、これらです。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Set Attribute (Python)"
@@ -8967,15 +8967,15 @@ msgstr "Set Attribute（Python）"
 
 #: docs/python/operations/set-attribute.md
 msgid "Writes who to ask about a key. It does not matter whether the attribute had a value before."
-msgstr ""
+msgstr "鍵についての問い合わせ先を書きます。属性に以前の値があったかどうかは問いません。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Makes an Active key expire in a year: it stops encrypting a month before (*Protect Stop Date*), and is Deactivated on the last day. The server changes the state by itself when the date comes."
-msgstr ""
+msgstr "Active の鍵を 1 年後に期限切れにします。その 1 か月前に暗号化をやめ（*Protect Stop Date*）、最後の日に Deactivated になります。その日付になると、サーバーが自分で状態を変えます。"
 
 #: docs/python/operations/set-attribute.md
 msgid "Make the new key before that day: [Re-key](1)."
-msgstr ""
+msgstr "その日より前に、新しい鍵を作ってください: [Re-key](1)。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Modify Attribute (Python)"
@@ -8983,19 +8983,19 @@ msgstr "Modify Attribute（Python）"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Changes the contact of a key, which has one value."
-msgstr ""
+msgstr "値が 1 つである、鍵の連絡先を変更します。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "The attribute has to exist. To write it whether it exists or not, use [*Set Attribute*](1)."
-msgstr ""
+msgstr "属性は存在していなければなりません。存在するかどうかにかかわらず書くには、[*Set Attribute*](1) を使ってください。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Renames a key that has several names. The request says which of the names is replaced, and the others stay."
-msgstr ""
+msgstr "複数の名前を持つ鍵の名前を変更します。リクエストは、どの名前を置き換えるかを示し、ほかの名前は残ります。"
 
 #: docs/python/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `False`."
-msgstr ""
+msgstr "別のプログラムが先に名前を変更していれば、何も変わらず、関数は `False` を返します。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Delete Attribute (Python)"
@@ -9003,15 +9003,15 @@ msgstr "Delete Attribute（Python）"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes the contact of a key. The attribute is named by its tag."
-msgstr ""
+msgstr "鍵の連絡先を削除します。属性はタグで指定します。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.delete_attribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
-msgstr ""
+msgstr "複数の値を持つ属性では、そのすべてを削除します。`client.delete_attribute` はタグまたはアイテムを受け取り、プログラムが作る `DeleteAttributeRequest` はアイテムだけを受け取ります（*Attribute Reference*）。"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes one of the names of a key and keeps the others. `None` is in the place of the tag, because the value already says which attribute it is."
-msgstr ""
+msgstr "鍵の名前の 1 つを取り除き、ほかの名前を残します。どの属性であるかは値がすでに示しているので、タグの場所は `None` です。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Adjust Attribute (Python)"
@@ -9019,15 +9019,15 @@ msgstr "Adjust Attribute（Python）"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustment_value` it adds one."
-msgstr ""
+msgstr "計算はサーバーが行うので、2 つのプログラムが同時に行っても、互いの変更を打ち消すことはありません。`adjustment_value` がなければ、1 を加えます。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Changes a *Boolean* to its opposite: the key could leave the server, and now it cannot. The answer does not have the new value, so it is read after."
-msgstr ""
+msgstr "*Boolean* を反転させます。鍵は、以前はサーバーから取り出せましたが、これで取り出せなくなります。レスポンスに新しい値はないので、後で読み取ります。"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "When the program knows the value it wants, [*Set Attribute*](1) says it better: doing it twice gives the same result."
-msgstr ""
+msgstr "プログラムが求める値を知っている場合は、[*Set Attribute*](1) のほうが明確です。2 回行っても同じ結果になります。"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypt (Python)"
@@ -9035,15 +9035,15 @@ msgstr "Encrypt（Python）"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV, and the answer has the three things to keep."
-msgstr ""
+msgstr "AES-GCM で暗号化します。IV はサーバーが作り、レスポンスには保存するべき 3 つのものがあります。"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypts a large file in parts, so that it is never whole in memory. The first request says how to encrypt, each answer gives the *Correlation Value* for the next, and the last one gives the tag."
-msgstr ""
+msgstr "大きなファイルを分割して暗号化するので、全体がメモリに置かれることは決してありません。最初のリクエストがどう暗号化するかを示し、各レスポンスが次のリクエストのための *Correlation Value* を返し、最後のレスポンスがタグを返します。"
 
 #: docs/python/operations/encrypt.md
 msgid "A server may keep some bytes until the next part or the last one, so a ciphertext can be shorter than its part: write what arrives, in order."
-msgstr ""
+msgstr "サーバーは、次の部分または最後の部分まで、一部のバイトを保持することがあります。そのため、暗号文が元の部分より短いことがあります。届いたものを、順に書き込んでください。"
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypt (Python)"
@@ -9051,15 +9051,15 @@ msgstr "Decrypt（Python）"
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypts what *Encrypt* returned ([its basic example](1)), with the same parameters."
-msgstr ""
+msgstr "*Encrypt* が返したもの（[その基本のサンプル](1)）を、同じパラメーターで復号します。"
 
 #: docs/python/operations/decrypt.md
 msgid "Ties a ciphertext to its row of a database. The number of the row is given as additional data, which is checked but not encrypted: if someone copies the ciphertext to another row, it does not decrypt."
-msgstr ""
+msgstr "暗号文を、データベースの行と結び付けます。行の番号を、検査はされるものの暗号化はされない追加認証データとして指定します。誰かが暗号文を別の行にコピーしても、復号できません。"
 
 #: docs/python/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it: with another, `decrypt_row` raises. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr ""
+msgstr "KMIP は、*Decrypt* に定めている *Result Reason* のうち、間違ったタグがどれになるかを定めていません（*Cryptographic Failure* はその 1 つです）。それに依存する前に、自分のサーバーがどれを返すかを確認してください。別のものでは、`decrypt_row` がエラーをスローします。理由が何であっても、エラーはデータがないことを意味します。その一部を使うことは、決してしないでください。"
 
 #: docs/python/operations/sign.md
 msgid "Sign (Python)"
@@ -9067,19 +9067,19 @@ msgstr "Sign（Python）"
 
 #: docs/python/operations/sign.md
 msgid "Signs some data with an RSA private key and SHA-256. The server computes the digest."
-msgstr ""
+msgstr "RSA の秘密鍵と SHA-256 で、データに署名します。ダイジェストはサーバーが計算します。"
 
 #: docs/python/operations/sign.md
 msgid "For an elliptic curve key, the algorithm is `ECDSA_WITH_SHA256`."
-msgstr ""
+msgstr "楕円曲線の鍵では、アルゴリズムは `ECDSA_WITH_SHA256` です。"
 
 #: docs/python/operations/sign.md
 msgid "Signs a large file with RSA-PSS. Only its digest goes to the server, 32 bytes, and not the file."
-msgstr ""
+msgstr "大きなファイルに RSA-PSS で署名します。サーバーに送るのは、ファイルではなく、32 バイトのダイジェストだけです。"
 
 #: docs/python/operations/sign.md
 msgid "Who verifies needs the same parameters. Without them, KMIP takes SHA-1 for the mask generator and the length of its block for the salt."
-msgstr ""
+msgstr "検証する側にも、同じパラメーターが必要です。指定しなければ、KMIP では、マスク生成に SHA-1、ソルトにはそのブロックの長さが使われます。"
 
 #: docs/python/operations/signature-verify.md
 msgid "Signature Verify (Python)"
@@ -9087,11 +9087,11 @@ msgstr "Signature Verify（Python）"
 
 #: docs/python/operations/signature-verify.md
 msgid "Checks a signature made with the basic example of [*Sign*](1). The answer to read is the *Validity Indicator*: a wrong signature is not an error."
-msgstr ""
+msgstr "[*Sign*](1) の基本のサンプルで作った署名を検証します。読み取るべき結果は *Validity Indicator* です。間違った署名はエラーではありません。"
 
 #: docs/python/operations/signature-verify.md
 msgid "Checks the RSA-PSS signature of a file from its digest, before installing it. Four things can happen, and only one of them lets the file through."
-msgstr ""
+msgstr "インストールする前に、ファイルの RSA-PSS 署名を、そのダイジェストで検証します。起こりうることは 4 つあり、ファイルを通すのはそのうちの 1 つだけです。"
 
 #: docs/python/operations/mac.md
 msgid "MAC (Python)"
@@ -9099,19 +9099,19 @@ msgstr "MAC（Python）"
 
 #: docs/python/operations/mac.md
 msgid "Computes an HMAC with SHA-256."
-msgstr ""
+msgstr "SHA-256 の HMAC を計算します。"
 
 #: docs/python/operations/mac.md
 msgid "The key needs the usage *MAC Generate* and has to be Active."
-msgstr ""
+msgstr "鍵は、用途 *MAC Generate* が必要で、Active でなければなりません。"
 
 #: docs/python/operations/mac.md
 msgid "Authenticates data that arrives little by little (a log, an export), without keeping it in memory. The first request has the parameters, and each answer gives the *Correlation Value* for the next."
-msgstr ""
+msgstr "少しずつ届くデータ（ログ、エクスポート）を、メモリに保持せずに認証します。最初のリクエストにパラメーターがあり、各レスポンスが次のリクエストのための *Correlation Value* を返します。"
 
 #: docs/python/operations/mac.md
 msgid "The result is the same as with all the data in one request."
-msgstr ""
+msgstr "結果は、すべてのデータを 1 つのリクエストで送った場合と同じです。"
 
 #: docs/python/operations/mac-verify.md
 msgid "MAC Verify (Python)"
@@ -9119,15 +9119,15 @@ msgstr "MAC Verify（Python）"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a code made with [*MAC*](1). A wrong code is not an error: it is in the *Validity Indicator*."
-msgstr ""
+msgstr "[*MAC*](1) で作ったコードを検証します。間違ったコードはエラーではなく、*Validity Indicator* に示されます。"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a token that arrives from outside: the data and its code in base64, joined by a point. Whatever goes wrong (a token cut short, another code, a server that does not answer), the token is not accepted."
-msgstr ""
+msgstr "外部から届くトークンを検証します。データとそのコードを base64 にし、ピリオドでつないだものです。何が問題であっても（途中で切れたトークン、別のコード、応答しないサーバー）、トークンは受け入れられません。"
 
 #: docs/python/operations/mac-verify.md
 msgid "The data is returned only after the check, so the rest of the program cannot use it by mistake before."
-msgstr ""
+msgstr "データは検証の後にだけ返されるので、プログラムのほかの部分が、その前に誤って使うことはありません。"
 
 #: docs/python/operations/hash.md
 msgid "Hash (Python)"
@@ -9135,11 +9135,11 @@ msgstr "Hash（Python）"
 
 #: docs/python/operations/hash.md
 msgid "Computes a SHA-256 digest on the server."
-msgstr ""
+msgstr "サーバーで SHA-256 のダイジェストを計算します。"
 
 #: docs/python/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `hashlib` does the same without sending the file."
-msgstr ""
+msgstr "ファイルのダイジェストを分割して計算します。サーバーの暗号（たとえば認証されたモジュール）を使わなければならないプログラムのためのものです。そうでなければ、`hashlib` で、ファイルを送らずに同じことができます。"
 
 #: docs/python/operations/encapsulate.md
 msgid "Encapsulate (Python)"
@@ -9147,19 +9147,19 @@ msgstr "Encapsulate（Python）"
 
 #: docs/python/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `public_key` is the public key of the other side, registered on this server."
-msgstr ""
+msgstr "ML-KEM の鍵の持ち主のために、シークレットを作ります。`public_key` は、このサーバーに登録した、相手の公開鍵です。"
 
 #: docs/python/operations/encapsulate.md
 msgid "What is sent is not a secret: only who has the private key can open it."
-msgstr ""
+msgstr "送られるものはシークレットではありません。開けるのは、秘密鍵を持つ人だけです。"
 
 #: docs/python/operations/encapsulate.md
 msgid "The whole exchange between two sides, each with its own server. At the end both have the same secret, and they prove it with an HMAC before they use it."
-msgstr ""
+msgstr "それぞれが自身のサーバーを持つ 2 者の間の、やり取り全体です。最後には両方が同じシークレットを持ち、使う前に HMAC でそれを証明します。"
 
 #: docs/python/operations/encapsulate.md
 msgid "The check is needed because a wrong message does not give an error: ML-KEM returns another secret. In a real program each side runs its half, and the message and the codes go from one to the other."
-msgstr ""
+msgstr "この確認が必要なのは、間違ったメッセージがエラーにならないためです。ML-KEM は別のシークレットを返します。実際のプログラムでは、それぞれの側が自身の半分を実行し、メッセージとコードを互いに送ります。"
 
 #: docs/python/operations/decapsulate.md
 msgid "Decapsulate (Python)"
@@ -9167,15 +9167,15 @@ msgstr "Decapsulate（Python）"
 
 #: docs/python/operations/decapsulate.md
 msgid "Recovers the secret that the other side made with [*Encapsulate*](1). `data` is the message it sent."
-msgstr ""
+msgstr "相手が [*Encapsulate*](1) で作ったシークレットを取り出します。`data` は、相手が送ったメッセージです。"
 
 #: docs/python/operations/decapsulate.md
 msgid "The secret stays on the server as an object: the answer has its identifier and not its bytes."
-msgstr ""
+msgstr "シークレットは、オブジェクトとしてサーバーに残ります。レスポンスにあるのはその識別子で、バイト列ではありません。"
 
 #: docs/python/operations/decapsulate.md
 msgid "Uses the secret to get an AES key for the messages of a session. The secret is made with the usage *Derive Key* from the start, and it is not needed after that."
-msgstr ""
+msgstr "シークレットを使い、セッションのメッセージのための AES の鍵を得ます。シークレットには最初から用途 *Derive Key* を付け、その後は必要ありません。"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "RNG Retrieve (Python)"
@@ -9183,7 +9183,7 @@ msgstr "RNG Retrieve（Python）"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks, because a server has a limit for one answer. A server may also return fewer than it was asked for."
-msgstr ""
+msgstr "サーバーには 1 回のレスポンスの制限があるので、多くのバイト列を分割して求めます。サーバーは、求めたより少ない数を返すこともあります。"
 
 #: docs/python/operations/rng-seed.md
 msgid "RNG Seed (Python)"
@@ -9191,15 +9191,15 @@ msgstr "RNG Seed（Python）"
 
 #: docs/python/operations/rng-seed.md
 msgid "Gives the server random bytes to mix into its generator, and reads how many it used."
-msgstr ""
+msgstr "サーバーの生成器に混ぜるランダムなバイト列を渡し、いくつ使われたかを読み取ります。"
 
 #: docs/python/operations/rng-seed.md
 msgid "Adds randomness from a source of your own before asking for random bytes. A server may use only a part of it, or nothing: that is a correct answer, and its random bytes are as good as before."
-msgstr ""
+msgstr "ランダムなバイト列を求める前に、独自の情報源の乱数を追加します。サーバーは、一部だけを使うことも、まったく使わないこともあります。それは正しいレスポンスで、サーバーのランダムなバイト列の質は以前と変わりません。"
 
 #: docs/python/operations/rng-seed.md
 msgid "The same seed does not give the same bytes again, and it is not meant to: for that, [derive a key](1)."
-msgstr ""
+msgstr "同じシードから同じバイト列がもう一度得られるわけではなく、そのためのものでもありません。それには[鍵を導出](1)してください。"
 
 #: docs/python/operations/certify.md
 msgid "Certify (Python)"
@@ -9207,15 +9207,15 @@ msgstr "Certify（Python）"
 
 #: docs/python/operations/certify.md
 msgid "Asks for a certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "サーバーの公開鍵の証明書を求め、読み取ります。サブジェクトは属性に入れます。"
 
 #: docs/python/operations/certify.md
 msgid "Issues a certificate for a key that is not on the server, from a PKCS#10 request (DER) made by another program. It is signed by the authority whose private key is `authority`, and it starts tomorrow and lasts 90 days."
-msgstr ""
+msgstr "別のプログラムが作った PKCS#10 リクエスト（DER）から、サーバーにない鍵の証明書を発行します。秘密鍵が `authority` である認証局が署名し、明日から 90 日間有効です。"
 
 #: docs/python/operations/certify.md
 msgid "Servers differ in how they choose the issuer and the dates of the certificate. Read it after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "証明書の発行者と日付をどう選ぶかは、サーバーによって異なります。発行した後に読み取って確認し、サーバーのドキュメントを参照してください（[ベンダー](1)）。"
 
 #: docs/python/operations/re-certify.md
 msgid "Re-certify (Python)"
@@ -9223,19 +9223,19 @@ msgstr "Re-certify（Python）"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificate_id` is the identifier of the one that is going to expire."
-msgstr ""
+msgstr "証明書を更新します。鍵とサブジェクトは同じで、日付が新しくなります。`certificate_id` は、期限が切れようとしているものの識別子です。"
 
 #: docs/python/operations/re-certify.md
 msgid "The *Name* moves to the new certificate, and the server links the two."
-msgstr ""
+msgstr "*Name* は新しい証明書に移り、サーバーが 2 つをリンクします。"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate with a new PKCS#10 request, to be used from next week, and finds which one is the current one by following the links to the last."
-msgstr ""
+msgstr "来週から使うために、新しい PKCS#10 リクエストで証明書を更新し、最後までリンクをたどって、どれが現在のものかを見つけます。"
 
 #: docs/python/operations/re-certify.md
 msgid "KMIP says to renew a certificate only once, because its *Name* goes to the new one: that is why `newest` is called first. Until the *Offset* passes, go on presenting the old one."
-msgstr ""
+msgstr "KMIP は、証明書の更新を 1 回だけとしています。*Name* が新しい証明書に移るためです。先に `newest` を呼び出しているのは、そのためです。*Offset* が過ぎるまでは、古い証明書を提示し続けてください。"
 
 #: docs/python/operations/validate.md
 msgid "Validate (Python)"
@@ -9243,11 +9243,11 @@ msgstr "Validate（Python）"
 
 #: docs/python/operations/validate.md
 msgid "Asks whether a certificate of the server is valid now."
-msgstr ""
+msgstr "サーバーの証明書が今有効かどうかを問い合わせます。"
 
 #: docs/python/operations/validate.md
 msgid "Checks a chain that the server does not have, as it was on the day a document was signed. The certificates are given as bytes (DER)."
-msgstr ""
+msgstr "サーバーにないチェーンを、文書に署名した日の時点で検証します。証明書は、バイト列（DER）で渡します。"
 
 #: docs/python/operations/re-provision.md
 msgid "Re-Provision (Python)"
@@ -9255,19 +9255,19 @@ msgstr "Re-Provision（Python）"
 
 #: docs/python/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificate_request`, in DER)."
-msgstr ""
+msgstr "PKCS#10 リクエスト（DER の `certificate_request`）から、このクライアントの新しい証明書をサーバーに求めます。"
 
 #: docs/python/operations/re-provision.md
 msgid "From this moment the old certificate is not valid for the server. Read the new one with [*Get*](1) on this same connection, before closing it. If the server refuses that too, somebody else has to read it, or use the way below."
-msgstr ""
+msgstr "この時点から、古い証明書はサーバーにとって有効ではなくなります。この同じ接続を閉じる前に、[*Get*](1) で新しい証明書を読み取ってください。サーバーがそれも拒否する場合は、ほかの誰かが読み取るか、下の方法を使わなければなりません。"
 
 #: docs/python/operations/re-provision.md
 msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it does not have to read it from the server, and it closes the old connection only when another one works with the new certificate: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "クライアントの証明書を、自分の認証局がすでに発行したものに変更します。プログラムは始める前に新しいファイルを持っているので、サーバーから読み取る必要はありません。古い接続を閉じるのは、新しい証明書を使う別の接続が動作してからだけです。サーバーが応答すると古い証明書は使えなくなるので、新しいものが動作するまで、その接続が戻るための唯一の手段です。"
 
 #: docs/python/operations/re-provision.md
 msgid "Save the names of the new files where the program reads them, so that the next start uses them."
-msgstr ""
+msgstr "次に起動したときに使われるように、新しいファイルの名前を、プログラムが読み取る場所に保存してください。"
 
 #: docs/python/operations/discover-versions.md
 msgid "Discover Versions (Python)"
@@ -9275,15 +9275,15 @@ msgstr "Discover Versions（Python）"
 
 #: docs/python/operations/discover-versions.md
 msgid "Prints the KMIP versions of the server, the preferred one first."
-msgstr ""
+msgstr "サーバーの KMIP バージョンを、優先するものから順に表示します。"
 
 #: docs/python/operations/discover-versions.md
 msgid "Chooses the version to work with. The program says which ones it accepts, the preferred one first, and the server answers with those it has too. Then the program connects with the one that was chosen."
-msgstr ""
+msgstr "使うバージョンを選びます。プログラムは、受け入れるものを優先するものから順に示し、サーバーは、自身も対応しているものを返します。その後、プログラムは、選んだバージョンで接続します。"
 
 #: docs/python/operations/discover-versions.md
 msgid "A client does this by itself when its `Options` have no `version` ([the KMIP version](1)). Write it only to choose in another way."
-msgstr ""
+msgstr "`Options` に `version` がなければ、クライアントが自分でこれを行います（[KMIP バージョン](1)）。書く必要があるのは、別の方法で選ぶ場合だけです。"
 
 #: docs/python/operations/query.md
 msgid "Query (Python)"
@@ -9291,15 +9291,15 @@ msgstr "Query（Python）"
 
 #: docs/python/operations/query.md
 msgid "Asks which operations the server has and who made it."
-msgstr ""
+msgstr "サーバーにどの操作があり、開発元がどこかを問い合わせます。"
 
 #: docs/python/operations/query.md
 msgid "Checks at the start that the server has what the program needs, so that it does not fail in the middle of its work."
-msgstr ""
+msgstr "仕事の途中で失敗しないように、プログラムに必要なものがサーバーにあることを、最初に確認します。"
 
 #: docs/python/operations/query.md
 msgid "Some servers do not say their profiles (Cosmian KMS 5.30.0 gives none), and a server may list an operation and refuse it to this client (Utimaco ESKM 8.54.9 does with *Obliterate*, in KMIP 3.0). Treat the answer as a help, and the error of the operation as what counts."
-msgstr ""
+msgstr "サーバーの中には、プロファイルを示さないものがあります（Cosmian KMS 5.30.0 は何も返しません）。また、サーバーは、操作を列挙しながら、このクライアントに対しては拒否することがあります（Utimaco ESKM 8.54.9 は、KMIP 3.0 で *Obliterate* についてそうします）。レスポンスは参考とし、判断は操作のエラーで行ってください。"
 
 #: docs/python/operations/ping.md
 msgid "Ping (Python)"
@@ -9307,15 +9307,15 @@ msgstr "Ping（Python）"
 
 #: docs/python/operations/ping.md
 msgid "If it does not answer, the call raises an error."
-msgstr ""
+msgstr "応答しなければ、呼び出しがエラーをスローします。"
 
 #: docs/python/operations/ping.md
 msgid "A health check for a monitor. It does not wait more than two seconds, and it tells a server that does not answer from one that answers with an error: the first is a problem of the network or the machine, and the second is not."
-msgstr ""
+msgstr "監視のためのヘルスチェックです。2 秒より長くは待たず、応答しないサーバーと、エラーで応答するサーバーを区別します。前者はネットワークまたはマシンの問題で、後者はそうではありません。"
 
 #: docs/python/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connect_timeout_ms`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "この制限は、リクエストの送信とレスポンスの読み取りを対象とします。失われた接続を開き直すときの制限は、接続のもの（`connect_timeout_ms`）です。プログラム独自のトランスポートを使うクライアント（`Client.over`）は、`limit_next_exchange` がある場合だけ、1 回のやり取りを制限します。なければ、呼び出しは何かを送信する前に失敗します。"
 
 #: docs/python/operations/log.md
 msgid "Log (Python)"
@@ -9323,11 +9323,11 @@ msgstr "Log（Python）"
 
 #: docs/python/operations/log.md
 msgid "Leaves a trace of a job in the log of the server, next to the operations it did. Each message has the identifier of the run. The job does not fail if the server cannot write the message."
-msgstr ""
+msgstr "ジョブが行った操作の隣に、サーバーのログにジョブの記録を残します。各メッセージには、実行の識別子があります。サーバーがメッセージを書けなくても、ジョブは失敗しません。"
 
 #: docs/python/operations/log.md
 msgid "Never put a key or a password in a message: other people read that log."
-msgstr ""
+msgstr "メッセージに鍵やパスワードを決して入れないでください。ほかの人がそのログを読みます。"
 
 #: docs/python/operations/login.md
 msgid "Login (Python)"
@@ -9335,19 +9335,19 @@ msgstr "Login（Python）"
 
 #: docs/python/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticket_options` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "チケットを取得し、別の接続のリクエストで、ユーザーとパスワードの代わりに使います。`ticket_options` は、`username` と `password` を除いた、その接続のオプションです。"
 
 #: docs/python/operations/login.md
 msgid "From then on, every request of the new client has the ticket. Treat the ticket as a password."
-msgstr ""
+msgstr "以後、新しいクライアントのすべてのリクエストにチケットが入ります。チケットは、パスワードと同じように扱ってください。"
 
 #: docs/python/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed at the end of the `with` block, whatever happens inside."
-msgstr ""
+msgstr "自動的に終わるセッションです。チケットは 10 分間、100 リクエストまで有効で、中で何が起こっても、`with` ブロックの終わりに閉じられます。"
 
 #: docs/python/operations/login.md
 msgid "*Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "*Logout* は、ログインしたクライアントが送信するので、チケットのリクエストを消費しません。"
 
 #: docs/python/operations/delegated-login.md
 msgid "Delegated Login (Python)"
@@ -9355,19 +9355,19 @@ msgstr "Delegated Login（Python）"
 
 #: docs/python/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt with one key, to give it to another program."
-msgstr ""
+msgstr "別のプログラムに渡すために、1 つの鍵による暗号化だけができるチケットを取得します。"
 
 #: docs/python/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket could encrypt with any key."
-msgstr ""
+msgstr "権限に欠けているフィールドは、制限になりません。*Objects* がなければ、チケットはどの鍵でも暗号化できてしまいます。"
 
 #: docs/python/operations/delegated-login.md
 msgid "A ticket for a job that runs on another machine: for one hour, it may decrypt with one key a thousand times at most, and read the attributes of two. The job uses the ticket from its own client."
-msgstr ""
+msgstr "別のマシンで動作するジョブのためのチケットです。1 時間、1 つの鍵で最大 1000 回復号でき、2 つの鍵の属性を読み取れます。ジョブは、自身のクライアントでチケットを使います。"
 
 #: docs/python/operations/delegated-login.md
 msgid "The order of the fields in a right counts: limits, operations, objects. To send the ticket to the other machine use a protected channel, as for a password."
-msgstr ""
+msgstr "権限のフィールドの順序には意味があります: 制限、操作、オブジェクト。チケットを別のマシンに送るには、パスワードと同じように、保護された経路を使ってください。"
 
 #: docs/python/operations/logout.md
 msgid "Logout (Python)"
@@ -9375,15 +9375,15 @@ msgstr "Logout（Python）"
 
 #: docs/python/operations/logout.md
 msgid "Ends a ticket before its time."
-msgstr ""
+msgstr "チケットを期限の前に終わらせます。"
 
 #: docs/python/operations/logout.md
 msgid "Ends the ticket whatever happens in the work. If the ticket has already expired, that is what was wanted, so it is not an error."
-msgstr ""
+msgstr "仕事で何が起こっても、チケットを終わらせます。チケットの期限がすでに切れていれば、それが望んだ状態なので、エラーではありません。"
 
 #: docs/python/operations/logout.md
 msgid "*Logout* itself is sent with the credentials of `client`, not with the ticket. How another client uses the ticket is in [Login](1)."
-msgstr ""
+msgstr "*Logout* 自身は、チケットではなく、`client` の認証情報で送信されます。別のクライアントがチケットをどう使うかは、[Login](1) にあります。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Python)"
@@ -9391,19 +9391,19 @@ msgstr "Set Endpoint Role（Python）"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection of the client. `client.serve` sends *Set Endpoint Role* and then answers with the [handler](1) until the server ends."
-msgstr ""
+msgstr "クライアントの接続で、サーバーがリクエストを送れるようにします。`client.serve` は、*Set Endpoint Role* を送信し、その後、サーバーが終えるまで[ハンドラー](1)で応答します。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.set_endpoint_role(...)` は、リクエストだけを送信します。その後に必要なことも行う `serve` を使ってください。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server on a thread, while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "別のクライアントが仕事を続けている間に、サーバーの変更をスレッドで受け取るプログラムです。これができないサーバーと、応答が終わる 2 つの場合を区別します。"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` raises `ConfigurationError`."
-msgstr ""
+msgstr "これには、開いたままの TLS 接続が必要です。HTTPS では、`serve` が `ConfigurationError` をスローします。"
 
 #: docs/python/operations/get-constraints.md
 msgid "Get Constraints (Python)"
@@ -9411,15 +9411,15 @@ msgstr "Get Constraints（Python）"
 
 #: docs/python/operations/get-constraints.md
 msgid "Prints the rules that the server applies to new objects."
-msgstr ""
+msgstr "サーバーが新しいオブジェクトに適用する規則を表示します。"
 
 #: docs/python/operations/get-constraints.md
 msgid "Looks at the rules before creating a key, to say what is wrong instead of waiting for the refusal."
-msgstr ""
+msgstr "拒否されるのを待たずに何が問題かを示せるように、鍵を作成する前に規則を確認します。"
 
 #: docs/python/operations/get-constraints.md
 msgid "This takes the length of a rule as the minimum. KMIP does not say if it is the minimum or the only length allowed: see what your server does."
-msgstr ""
+msgstr "ここでは、規則の長さを最小値とみなしています。KMIP は、それが最小値なのか、許可される唯一の長さなのかを定めていません。自分のサーバーの動作を確認してください。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Set Constraints (Python)"
@@ -9427,15 +9427,15 @@ msgstr "Set Constraints（Python）"
 
 #: docs/python/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had. KMIP does not say if the length is the minimum or the only one allowed: see what your server does."
-msgstr ""
+msgstr "リクエストの規則は、サーバーにあったすべてのものを置き換えます。KMIP は、長さが最小値なのか、許可される唯一の値なのかを定めていません。自分のサーバーの動作を確認してください。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Changes one rule and keeps the rest: it reads them all, replaces the one for symmetric keys and writes them back. The second function removes them."
-msgstr ""
+msgstr "1 つの規則を変更し、残りを保ちます。すべてを読み取り、共通鍵のものを置き換え、書き戻します。2 つ目の関数は、規則を取り除きます。"
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr ""
+msgstr "読み取りと書き込みの間に、ほかの誰も規則を変更してはなりません。KMIP には規則をロックする方法がないので、その人が書いたものが失われます。"
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
@@ -9443,15 +9443,15 @@ msgstr "Set Defaults（Python）"
 
 #: docs/python/operations/set-defaults.md
 msgid "From now on, a symmetric key that is asked for without a length has 256 bits. This is for an administrator: it is for all the clients of the server."
-msgstr ""
+msgstr "以後、長さを指定せずに求めた共通鍵は 256 ビットになります。管理者のためのものです。サーバーのすべてのクライアントに適用されます。"
 
 #: docs/python/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaults_information`, it removes them."
-msgstr ""
+msgstr "以前にあったすべてのデフォルトを置き換えます。`defaults_information` がない場合は、それらを取り除きます。"
 
 #: docs/python/operations/set-defaults.md
 msgid "Adds the defaults of one type of object and keeps those of the others. *Query* reads the current ones; there is no other operation that does."
-msgstr ""
+msgstr "1 つのオブジェクトの種類のデフォルトを追加し、ほかの種類のものを保ちます。現在のものは *Query* で読み取ります。それができる操作は、ほかにありません。"
 
 #: docs/python/operations/pkcs11.md
 msgid "PKCS#11 (Python)"
@@ -9459,19 +9459,19 @@ msgstr "PKCS#11（Python）"
 
 #: docs/python/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is given by its number, which is its place in the list of functions of PKCS#11: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "PKCS#11 の最初の関数 `C_Initialize` を呼び出し、その戻り値を読み取ります。関数は、PKCS#11 の関数の一覧での位置である番号で指定します。`Pkcs11Function` に、すべてがあります。"
 
 #: docs/python/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `return_code`; it does not raise an exception."
-msgstr ""
+msgstr "PKCS#11 のエラーは `return_code` にあり、例外はスローされません。"
 
 #: docs/python/operations/pkcs11.md
 msgid "Three calls in a row: initialize, ask who made the module, and finalize. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "続けて 3 回呼び出します。初期化し、モジュールの開発元を問い合わせ、終了処理を行います。毎回、サーバーが最後に返した *Correlation Value* を送ります。サーバーは、それによって、ひと続きのものであることを知ります。間の呼び出しが失敗した場合も、最後にモジュールの終了処理を行います。"
 
 #: docs/python/operations/pkcs11.md
 msgid "How the parameters of each function are encoded is in the PKCS#11 profile of KMIP."
-msgstr ""
+msgstr "各関数のパラメーターのエンコード方法は、KMIP の PKCS#11 プロファイルにあります。"
 
 #: docs/python/operations/interop.md
 msgid "Interop (Python)"
@@ -9479,11 +9479,11 @@ msgstr "Interop（Python）"
 
 #: docs/python/operations/interop.md
 msgid "A small program that runs several cases. Before each one it puts the server back as it was, and it sends the end of the case even if the case fails."
-msgstr ""
+msgstr "複数のケースを実行する小さなプログラムです。それぞれの前にサーバーを元の状態に戻し、ケースが失敗した場合も、その終わりを送信します。"
 
 #: docs/python/operations/interop.md
 msgid "*Reset* puts the server as it was at the start of the test session, so it may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset* は、サーバーを、テストのセッションを始めたときの状態に戻すので、サーバーにあるものを削除することがあります。テスト以外に使うサーバーには、決して送信しないでください。"
 
 #: docs/python/operations/poll.md
 msgid "Poll (Python)"
@@ -9491,7 +9491,7 @@ msgstr "Poll（Python）"
 
 #: docs/python/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks until it is ready."
-msgstr ""
+msgstr "待たずに鍵ペアを求め、その後、できあがるまで問い合わせます。"
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
@@ -9499,11 +9499,11 @@ msgstr "すべてのレスポンスにある `from_poll` は、レスポンス�
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
-msgstr ""
+msgstr "制限を設けて待ちます。長い操作でサーバーが問い合わせであふれないように、間隔を長くしていき、時間が過ぎるとリクエストを取り消します。"
 
 #: docs/python/operations/poll.md
 msgid "If the operation failed, *Poll* raises its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "操作が失敗していれば、*Poll* はその `ServerError` をスローします。サーバーは、*Cancel* を読み取る前に終えることがあります。その場合の対処は [Cancel](1) にあります。"
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
@@ -9515,11 +9515,11 @@ msgstr "Cancel（Python）"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "サーバーがまだ終えていないリクエストを止めます。`correlation_value` は、そのリクエストの [`Pending`](1) とともに届いたものです。"
 
 #: docs/python/operations/cancel.md
 msgid "Cancels the creation of a key and does not leave a key behind. If the cancellation came too late, the answer of the request is read with *Poll* and the key is destroyed."
-msgstr ""
+msgstr "鍵の作成を取り消し、鍵を残しません。取り消しが間に合わなかった場合は、リクエストのレスポンスを *Poll* で読み取り、鍵を破棄します。"
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
@@ -9527,19 +9527,19 @@ msgstr "Process（Python）"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
-msgstr ""
+msgstr "サーバーが後回しにしたリクエストを今完了するよう依頼し、そのレスポンスを読み取ります。*Process* の後、次の *Poll* は「保留中」と応答しません。"
 
 #: docs/python/operations/process.md
 msgid "`correlation_value` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlation_value` は、リクエストの [`Pending`](1) とともに届いたものです。"
 
 #: docs/python/operations/process.md
 msgid "Finishes everything that is waiting, before a maintenance stop for example. *Query Asynchronous Requests* says what there is, so the program does not need to have kept anything."
-msgstr ""
+msgstr "保守のための停止の前などに、待っているものをすべて完了させます。何があるかは *Query Asynchronous Requests* が示すので、プログラムが何かを保存しておく必要はありません。"
 
 #: docs/python/operations/process.md
 msgid "After a *Process* the server finishes the request before it answers the *Poll*, so the whole list can take a long time: use a client with longer [time limits](1)."
-msgstr ""
+msgstr "*Process* の後、サーバーは、リクエストを完了してから *Poll* に応答します。そのため、リスト全体には長い時間がかかることがあります。[制限時間](1)の長いクライアントを使ってください。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
@@ -9547,15 +9547,15 @@ msgstr "Query Asynchronous Requests（Python）"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
-msgstr ""
+msgstr "サーバーがまだ結果を渡していないリクエストを列挙します。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "After a restart, the program goes on with the keys it had asked for. It asks only for the *Create* requests, and it keeps those that have finished and those that are still running apart."
-msgstr ""
+msgstr "再起動の後、プログラムは、求めていた鍵の処理を続けます。*Create* リクエストだけを求め、終わったものと、まだ実行中のものを分けます。"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronous_correlation_values=`."
-msgstr ""
+msgstr "プログラムが相関値を保存していた場合は、`asynchronous_correlation_values=` で、それらだけを求められます。"
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
@@ -9563,11 +9563,11 @@ msgstr "Create User（Python）"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
-msgstr ""
+msgstr "すでにサーバーにある認証情報（[Create Credential](1)）で入る、名前を持つユーザーを作成します。"
 
 #: docs/python/operations/create-user.md
 msgid "Registers a new service: its password, its user and its group, in the order in which each one needs the one before. If a step fails, what was made is removed, so that no credential is left without an owner."
-msgstr ""
+msgstr "新しいサービスを登録します。パスワード、ユーザー、グループを、それぞれが前のものを必要とする順に作ります。どれかの手順が失敗すると、所有者のない認証情報が残らないように、作ったものを取り除きます。"
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
@@ -9575,11 +9575,11 @@ msgstr "Create Group（Python）"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
-msgstr ""
+msgstr "名前を持つグループを作成します。"
 
 #: docs/python/operations/create-group.md
 msgid "Puts the keys of an application in a group and lists its members. A key is in a group when it has a *Group Link* to it."
-msgstr ""
+msgstr "アプリケーションの鍵をグループに入れ、そのメンバーを列挙します。鍵は、グループへの *Group Link* を持つと、そのグループに属します。"
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
@@ -9587,11 +9587,11 @@ msgstr "Create Credential（Python）"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
-msgstr ""
+msgstr "ユーザーのパスワードを作成します。プログラムは環境変数からそれを読み取るので、コードには書かれません。"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates the credential of a service that enters with a TLS certificate, and gives it to the user of that service. There is no secret to keep or to send: the certificate is public."
-msgstr ""
+msgstr "TLS の証明書で入るサービスの認証情報を作成し、そのサービスのユーザーに付けます。証明書は公開のものなので、保管または送信するシークレットはありません。"
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
@@ -9599,19 +9599,19 @@ msgstr "サーバーが送る Put（Python）"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
-msgstr ""
+msgstr "サーバーが送るオブジェクトを保管するハンドラーです。`on_put` から戻ると、受け入れたことになります。レスポンスはライブラリが書きます。"
 
 #: docs/python/operations/server/put.md
 msgid "`client.serve` uses the connection of the client. If it is the server that connects to the program, use a [listener](1) with the same handler."
-msgstr ""
+msgstr "`client.serve` は、クライアントの接続を使います。サーバーの側からプログラムに接続する場合は、同じハンドラーを[リスナー](1)で使ってください。"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that accepts only symmetric keys, replaces the old key when the server says so, and answers only when the new one is on the disk. If it answered first and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "共通鍵だけを受け入れ、サーバーが指定した場合は古い鍵を置き換え、新しい鍵がディスクに書かれてから応答するハンドラーです。先に応答してから失敗すると、サーバーは、クライアントが鍵を持っていると思い込みます。"
 
 #: docs/python/operations/server/put.md
 msgid "If the disk fails, the exception is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "ディスクが失敗した場合は、例外だけで十分です。サーバーは、エラーのテキストなしで *General Failure* を受け取り、鍵を再び送ることができます。"
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
@@ -9619,19 +9619,19 @@ msgstr "サーバーが送る Notify（Python）"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
-msgstr ""
+msgstr "オブジェクトで何が変わったかを表示するハンドラーです。"
 
 #: docs/python/operations/server/notify.md
 msgid "For a server that connects to the program, give the handler to a [listener](1)."
-msgstr ""
+msgstr "サーバーの側からプログラムに接続する場合は、ハンドラーを[リスナー](1)に渡してください。"
 
 #: docs/python/operations/server/notify.md
 msgid "Keeps in order a copy of the keys in memory. The handler only drops the key that changed, which takes no time, and the program reads it again the next time it needs it, with another connection."
-msgstr ""
+msgstr "メモリの中の鍵のコピーを、正しい状態に保ちます。ハンドラーは、変わった鍵を捨てるだけなので、時間はかかりません。プログラムは、次に必要になったときに、別の接続でもう一度読み取ります。"
 
 #: docs/python/operations/server/notify.md
 msgid "A change can be lost if the connection is down when it happens. Empty the cache when you connect again."
-msgstr ""
+msgstr "変更が起こったときに接続が切れていると、その変更が失われることがあります。接続し直したら、キャッシュを空にしてください。"
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
@@ -9639,15 +9639,15 @@ msgstr "サーバーが送る Query（Python）"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "書くものはありません。`on_query` のないハンドラーも、*Query* に応答します。このハンドラーは、受け取る鍵だけを扱います。"
 
 #: docs/python/operations/server/query.md
 msgid "Says which program is answering, for the administrator of a server with many clients, and does not offer *Notify*, which this program does not handle."
-msgstr ""
+msgstr "多くのクライアントを持つサーバーの管理者のために、どのプログラムが応答しているかを示します。このプログラムが扱わない *Notify* は、提供しません。"
 
 #: docs/python/operations/server/query.md
 msgid "Change only what the server asked for: that is what the two `if` are for."
-msgstr ""
+msgstr "サーバーが求めたものだけを変更してください。2 つの `if` は、そのためのものです。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
@@ -9655,15 +9655,15 @@ msgstr "サーバーが送る Discover Versions（Python）"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
-msgstr ""
+msgstr "書くものはありません。ハンドラーが何を行うかにかかわらず、ライブラリが 3.0、2.1、2.0 の順で応答します。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Shows the answer without a server: a client and a handler in the same program, joined by `respond`. It is also a way to test a handler."
-msgstr ""
+msgstr "サーバーなしで、レスポンスを示します。同じプログラムの中のクライアントとハンドラーを、`respond` でつなぎます。ハンドラーをテストする方法にもなります。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`on_message`](1), before the methods for its requests; `on_query` receives it too."
-msgstr ""
+msgstr "どのバージョンを求められたかは、ハンドラーには伝えられません。サーバーが各メッセージで使うバージョンは、そのリクエストのためのメソッドの前に、[`on_message`](1) に伝えられます。`on_query` もそれを受け取ります。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
@@ -9671,63 +9671,63 @@ msgstr "サーバーが送る Set Endpoint Role（Python）"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
-msgstr ""
+msgstr "サーバーが役割を元に戻すまでクライアントの接続で応答を行い、その後、クライアントとして続けます。そうなると `serve` が戻ります。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "A service that is always ready for the server. It goes on after the two ways in which a turn ends: the role given back, and the connection closed (a restart of the server, for example). In the second it connects again."
-msgstr ""
+msgstr "常にサーバーに備えているサービスです。順番が終わる 2 つの場合の、どちらの後も続けます。役割が元に戻された場合と、（サーバーの再起動などで）接続が閉じられた場合です。後者では、接続し直します。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: KMIP does not say that a server sends again what it could not send."
-msgstr ""
+msgstr "接続し直した後は、その間に変わった可能性のあるものをサーバーに問い合わせてください。KMIP は、送れなかったものをサーバーが再び送るとは定めていません。"
 
 #: docs/go/operations.md
 msgid "Part of the [Go guide](1). Each operation of KMIP is a method, and has a page with a basic example, an advanced one, the fields of the request and of the response, and what can go wrong."
-msgstr ""
+msgstr "[Go ガイド](1)の一部です。KMIP の各操作はメソッドで、ページには、基本のサンプル、高度なサンプル、リクエストとレスポンスのフィールド、起こりうる問題があります。"
 
 #: docs/go/operations.md
 msgid "Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx, &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`. `Client`, `Pool` and `AsyncPool` have every one of them, with the same signature ([how calls work](1)). The 24 requests programs write most also have a [shortcut](2), which the examples use."
-msgstr ""
+msgstr "すべてのメソッドは `client.Name(ctx, &kmipkit.NameRequest{...})` の形で、`(*kmipkit.NameResponse, error)` を返します。*Create* は `client.Create(ctx, &kmipkit.CreateRequest{...})` で、`*kmipkit.CreateResponse` を返します。`Client`、`Pool`、`AsyncPool` には、そのすべてが同じシグネチャであります（[呼び出しの仕組み](1)）。プログラムが最もよく書く 24 個のリクエストには[ショートカット](2)もあり、サンプルではそれを使っています。"
 
 #: docs/go/operations.md
 msgid "What is the same in every operation"
-msgstr ""
+msgstr "すべての操作に共通すること"
 
 #: docs/go/operations.md
 msgid "**A required field that was left out**: the compiler does not see it. The library does, before sending: `client.Create(ctx, &kmipkit.CreateRequest{})` returns `KMIPKit: ObjectType: is required`, which names the field of the request. The page of each operation marks the required fields, and `go doc` of each request type says what each field is."
-msgstr ""
+msgstr "**省略された必須のフィールド**: コンパイラーにはわかりません。ライブラリが、送信前に見つけます。`client.Create(ctx, &kmipkit.CreateRequest{})` は `KMIPKit: ObjectType: is required` を返し、リクエストのフィールドの名前を示します。各操作のページが必須のフィールドを示し、各リクエストの型の `go doc` が、それぞれのフィールドが何であるかを示します。"
 
 #: docs/go/operations.md
 msgid "**An operation that the KMIP version of the connection does not have** is refused before anything is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
-msgstr ""
+msgstr "**接続の KMIP バージョンにない操作**は、何かを送信する前に、`NotInVersion` が true の `*Error` で拒否されます（[versioning.md](1)）。"
 
 #: docs/go/operations.md
 msgid "**An operation that the server does not have** is refused by the server (`StatusServer`, reason `ResultReasonOperationNotSupported`). [Query](1) says which ones it has."
-msgstr ""
+msgstr "**サーバーにない操作**は、サーバーが拒否します（`StatusServer`、理由は `ResultReasonOperationNotSupported`）。どれがあるかは [Query](1) でわかります。"
 
 #: docs/go/operations.md
 msgid "This page is complete by construction: a test of the binding (`TestDocumentationLists`) fails if a method is missing from it."
-msgstr ""
+msgstr "このページに漏れがないことは、仕組みで保証されています。メソッドが抜けていれば、バインディングのテスト（`TestDocumentationLists`）が失敗します。"
 
 #: docs/go/operations.md
 msgid "What only a server sends"
-msgstr ""
+msgstr "サーバーだけが送るもの"
 
 #: docs/go/operations.md
 msgid "Usually needs"
-msgstr ""
+msgstr "普通に必要なもの"
 
 #: docs/go/operations.md
 msgid "[*Put*](1)"
-msgstr ""
+msgstr "[*Put*](1)"
 
 #: docs/go/operations.md
 msgid "[*Notify*](1)"
-msgstr ""
+msgstr "[*Notify*](1)"
 
 #: docs/go/operations.md
 msgid "Not methods named after an operation"
-msgstr ""
+msgstr "操作の名前が付いていないメソッド"
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
@@ -9735,11 +9735,11 @@ msgstr "`client.NewBatch()`、`client.SendBatch`（[バッチ](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
-msgstr ""
+msgstr "`client.Retire(ctx, id, reason)`: *Get Attributes*、Active の場合は *Revoke*（KMIP 3.0 では、危殆化の場合を除き *Deactivate*）、*Destroy* を、それぞれ別のメッセージで送信する（[Destroy](1)）"
 
 #: docs/go/operations.md
 msgid "Any request, with the response to fill"
-msgstr ""
+msgstr "値を入れるレスポンスを渡す、任意のリクエスト"
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
@@ -9747,27 +9747,27 @@ msgstr "`client.Send(ctx, request, response)`（[リクエスト](1)）"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
-msgstr ""
+msgstr "`CallOptions` を使う任意のリクエスト（非同期の指定、ベンダーのフィールド）"
 
 #: docs/go/operations.md
 msgid "`client.SendWith(ctx, request, response, options)` ([more than the fields](1))"
-msgstr ""
+msgstr "`client.SendWith(ctx, request, response, options)`（[フィールドより多くのもの](1)）"
 
 #: docs/go/operations.md
 msgid "A response the library does not read into a struct"
-msgstr ""
+msgstr "ライブラリが構造体に読み取らないレスポンス"
 
 #: docs/go/operations.md
 msgid "`client.SendRaw(ctx, request, options)`, `pool.SendRaw` and `pool.GoRaw` of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(ctx, request, options)`、`AsyncPool` の `pool.SendRaw` と `pool.GoRaw`（[リクエスト](1)）"
 
 #: docs/go/operations.md
 msgid "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` and `pool.GoOperation` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(ctx, number, fields, options)`、`pool.SendOperation`、`pool.GoOperation`（[リクエスト](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Exchange(ctx, message, options)`, `pool.Exchange` and `pool.GoExchange` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(ctx, message, options)`、`pool.Exchange`、`pool.GoExchange`（[リクエスト](1)）"
 
 #: docs/go/operations.md
 msgid "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](1))"
@@ -9783,7 +9783,7 @@ msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())`（[アイテ
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
-msgstr ""
+msgstr "`client.Serve(handler)`、`kmipkit.Listen`、`kmipkit.Respond`（[サーバーに応答する](1)）"
 
 #: docs/go/operations/create.md
 msgid "Create (Go)"
@@ -9791,19 +9791,19 @@ msgstr "Create（Go）"
 
 #: docs/go/operations/create.md
 msgid "Part of the [Go guide](1): [every operation](2)."
-msgstr ""
+msgstr "[Go ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/go/operations/create.md
 msgid "An AES key of 256 bits with a name, that may encrypt and decrypt. The program keeps its identifier."
-msgstr ""
+msgstr "暗号化と復号ができる、名前の付いた 256 ビットの AES の鍵です。プログラムは、その識別子を保存します。"
 
 #: docs/go/operations/create.md
 msgid "A key that can be used at once and that never leaves the server in the clear, for a program that does all its cryptography on the server. These attributes have no shortcut of their own, so the request is written whole."
-msgstr ""
+msgstr "すぐに使え、決して平文でサーバーから出ない鍵です。すべての暗号処理をサーバーで行うプログラムのためのものです。これらの属性には専用のショートカットがないので、リクエストの全体を書いています。"
 
 #: docs/go/operations/create.md
 msgid "If the clock of the server is behind the one of the program, the date has not come for the server and the key is Pre-Active for that time."
-msgstr ""
+msgstr "サーバーの時計がプログラムの時計より遅れている場合、サーバーではまだその日時になっていないので、その間、鍵は Pre-Active です。"
 
 #: docs/go/operations/create-key-pair.md
 msgid "Create Key Pair (Go)"
@@ -9811,11 +9811,11 @@ msgstr "Create Key Pair（Go）"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits: the private key signs and the public key verifies."
-msgstr ""
+msgstr "3072 ビットの RSA の鍵ペアです。秘密鍵が署名し、公開鍵が検証します。"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An elliptic curve pair. The curve goes in the *Cryptographic Domain Parameters*, and each key gets a name of its own, for servers where a name belongs to one object. Both keys are activated, so that they can be used."
-msgstr ""
+msgstr "楕円曲線の鍵ペアです。曲線は *Cryptographic Domain Parameters* に入れ、名前が 1 つのオブジェクトだけのものになるサーバーのために、それぞれの鍵に専用の名前を付けます。使えるように、両方の鍵をアクティブ化します。"
 
 #: docs/go/operations/register.md
 msgid "Register (Go)"
@@ -9823,19 +9823,19 @@ msgstr "Register（Go）"
 
 #: docs/go/operations/register.md
 msgid "An AES key of 32 bytes that the program already has."
-msgstr ""
+msgstr "プログラムがすでに持っている、32 バイトの AES の鍵です。"
 
 #: docs/go/operations/register.md
 msgid "`material` is still the program's: call `material.Wipe()` when it is no longer needed."
-msgstr ""
+msgstr "`material` は、まだプログラムのものです。必要がなくなったら、`material.Wipe()` を呼び出してください。"
 
 #: docs/go/operations/register.md
 msgid "A certificate read from a file in DER. It is parsed first, so that a wrong file is found before it is stored, and its common name is the *Name* of the object."
-msgstr ""
+msgstr "DER のファイルから読み取った証明書です。間違ったファイルが保管する前にわかるように、先に解析し、そのコモンネームをオブジェクトの *Name* にします。"
 
 #: docs/go/operations/register.md
 msgid "A private key is stored in the same way, with `kmipkit.PrivateKey` and `KeyFormatTypePKCS8` ([the other objects](1))."
-msgstr ""
+msgstr "秘密鍵も同じように、`kmipkit.PrivateKey` と `KeyFormatTypePKCS8` を使って保管します（[ほかのオブジェクト](1)）。"
 
 #: docs/go/operations/import.md
 msgid "Import (Go)"
@@ -9843,11 +9843,11 @@ msgstr "Import（Go）"
 
 #: docs/go/operations/import.md
 msgid "Copies a key from one server to another, with its identifier and its attributes. `source` and `target` are two clients."
-msgstr ""
+msgstr "鍵を、識別子と属性とともに、サーバーから別のサーバーにコピーします。`source` と `target` は 2 つのクライアントです。"
 
 #: docs/go/operations/import.md
 msgid "An object that may be there already, as when a copy is repeated. The first request does not replace anything. If the server says that the object exists, the program decides whether to send *Replace Existing*."
-msgstr ""
+msgstr "コピーを繰り返すときなど、すでに存在するかもしれないオブジェクトです。最初のリクエストは、何も置き換えません。オブジェクトが存在するとサーバーが示した場合、*Replace Existing* を送信するかどうかをプログラムが決めます。"
 
 #: docs/go/operations/derive-key.md
 msgid "Derive Key (Go)"
@@ -9855,15 +9855,15 @@ msgstr "Derive Key（Go）"
 
 #: docs/go/operations/derive-key.md
 msgid "An AES key from a password, with PBKDF2. The password is in the server as a *Secret Data*, Active and with the usage *Derive Key*."
-msgstr ""
+msgstr "パスワードから、PBKDF2 で AES の鍵を作ります。パスワードは、Active で、用途が *Derive Key* の *Secret Data* としてサーバーにあります。"
 
 #: docs/go/operations/derive-key.md
 msgid "`salt` is at least 16 random bytes, made once and kept: it is not secret. [Create](1) can also make the password."
-msgstr ""
+msgstr "`salt` は、1 回だけ作って保存しておく、少なくとも 16 バイトのランダムなバイト列です。シークレットではありません。パスワードは [Create](1) で作ることもできます。"
 
 #: docs/go/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The identifier of the customer is the derivation data, so a key that is lost can be made again, and what one customer's key protects is not readable with another's."
-msgstr ""
+msgstr "すべて 1 つのマスター鍵から、HKDF で顧客ごとに 1 つの鍵を作ります。顧客の識別子が導出データになるので、失った鍵をもう一度作ることができ、ある顧客の鍵が保護するものを、別の顧客の鍵で読み取ることはできません。"
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
@@ -9875,15 +9875,15 @@ msgstr "Create Split Key（Go）"
 
 #: docs/go/operations/create-split-key.md
 msgid "A new AES key in three parts, made with XOR: all three are needed to have the key again."
-msgstr ""
+msgstr "XOR で 3 つのシェアに分割した、新しい AES の鍵です。鍵を復元するには、3 つすべてが必要です。"
 
 #: docs/go/operations/create-split-key.md
 msgid "A key the server already has, split so that any two of three people can rebuild it. XOR cannot do that: a polynomial method can. Each part is then marked with the person who answers for it."
-msgstr ""
+msgstr "すでにサーバーにある鍵を、3 人のうちの任意の 2 人で復元できるように分割します。XOR ではできず、多項式の方法でできます。その後、それぞれのシェアに、責任を持つ人を記します。"
 
 #: docs/go/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. If only the parts are to stay, destroy it ([Destroy](1)) after a test that [Join Split Key](2) rebuilds it."
-msgstr ""
+msgstr "分割した鍵は、まだ全体がサーバーにあります。シェアだけを残す場合は、[Join Split Key](2) で復元できることを試した後で、破棄してください（[Destroy](1)）。"
 
 #: docs/go/operations/join-split-key.md
 msgid "Join Split Key (Go)"
@@ -9891,15 +9891,15 @@ msgstr "Join Split Key（Go）"
 
 #: docs/go/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts. The result is a new object."
-msgstr ""
+msgstr "3 つのシェアから AES の鍵を復元します。結果は新しいオブジェクトです。"
 
 #: docs/go/operations/join-split-key.md
 msgid "A password that was kept in parts, rebuilt to be used again. It becomes a *Secret Data*, so the request says of which type. The parts are destroyed only when the new object is there."
-msgstr ""
+msgstr "シェアに分けて保管していたパスワードを、もう一度使うために復元します。*Secret Data* になるので、リクエストでどの種類かを示します。シェアを破棄するのは、新しいオブジェクトができてからだけです。"
 
 #: docs/go/operations/join-split-key.md
 msgid "Parts that were not in the request, when there are more than the threshold, have to be destroyed too: together they can still rebuild the secret."
-msgstr ""
+msgstr "シェアがしきい値より多くある場合、リクエストに入れなかったものも破棄しなければなりません。それらを合わせると、まだシークレットを復元できます。"
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
@@ -9907,11 +9907,11 @@ msgstr "Get（Go）"
 
 #: docs/go/operations/get.md
 msgid "The key encrypted with another key of the server, the wrapping key. The key is never in the clear outside the server: who receives it needs the wrapping key to open it."
-msgstr ""
+msgstr "サーバーの別の鍵であるラッピング鍵で暗号化された鍵です。サーバーの外で鍵が平文になることは決してありません。受け取った人が開くには、ラッピング鍵が必要です。"
 
 #: docs/go/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key*, and has to be Active."
-msgstr ""
+msgstr "ラッピング鍵は、用途 *Wrap Key* が必要で、Active でなければなりません。"
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
@@ -9923,11 +9923,11 @@ msgstr "Export（Go）"
 
 #: docs/go/operations/export.md
 msgid "Reads an object with all its attributes, and prints some."
-msgstr ""
+msgstr "オブジェクトをすべての属性とともに読み取り、その一部を表示します。"
 
 #: docs/go/operations/export.md
 msgid "Exports a key wrapped, for another server that has the same wrapping key under the same identifier. What travels between the two servers cannot be read on the way. The answer is ready for [Import](1)."
-msgstr ""
+msgstr "同じ識別子の同じラッピング鍵を持つ別のサーバーのために、鍵をラップしてエクスポートします。2 つのサーバーの間で送られるものを、途中で読み取ることはできません。レスポンスは、そのまま [Import](1) に使えます。"
 
 #: docs/go/operations/locate.md
 msgid "Locate (Go)"
@@ -9935,15 +9935,15 @@ msgstr "Locate（Go）"
 
 #: docs/go/operations/locate.md
 msgid "Finds a key by its name."
-msgstr ""
+msgstr "鍵を名前で見つけます。"
 
 #: docs/go/operations/locate.md
 msgid "Every Active AES key made between two dates, for a report or a rotation. There may be thousands, so they are asked for in pages."
-msgstr ""
+msgstr "報告またはローテーションのために、2 つの日付の間に作られた Active のすべての AES の鍵を求めます。数千ある可能性があるので、ページごとに求めます。"
 
 #: docs/go/operations/locate.md
 msgid "The loop ends at an empty page, not at a short one: a server may return fewer objects than *Maximum Items* allows. If keys are made or retired meanwhile, one may be missed or appear twice; a range that ended in the past and no *State* avoid most of it."
-msgstr ""
+msgstr "ループは、数の少ないページではなく、空のページで終わります。サーバーは、*Maximum Items* が許すより少ないオブジェクトを返すことがあります。その間に鍵が作られるか廃止されると、見落としや重複が起こることがあります。過去に終わる範囲を使い、*State* を指定しなければ、ほとんど避けられます。"
 
 #: docs/go/operations/check.md
 msgid "Check (Go)"
@@ -9951,11 +9951,11 @@ msgstr "Check（Go）"
 
 #: docs/go/operations/check.md
 msgid "Asks whether a key may encrypt. A server says no in one of two ways: with the mask in the answer, as KMIP says, or with an error."
-msgstr ""
+msgstr "鍵で暗号化してよいかどうかを問い合わせます。サーバーが許可しないことを示す方法は 2 つあります。KMIP が定めるとおりにレスポンスのマスクで示すか、エラーで示すかです。"
 
 #: docs/go/operations/check.md
 msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "1 つのメッセージで、鍵を名前で見つけ、検査し、読み取ります。各リクエストは、前のリクエストのオブジェクト（*ID Placeholder*）を対象とします。バッチは最初の失敗で止まるので、使ってはならない鍵は返されません。Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP 0.17.0 は、この *Check* を拒否します。KMIP には、許可しない用途に対する別の応答があります。許可しない値を示し、識別子のない成功で、その後の *Get* には読み取るオブジェクトがありません。鍵を使う前に、*Check* のレスポンスを確認してください。"
 
 #: docs/go/operations/activate.md
 msgid "Activate (Go)"
@@ -9963,15 +9963,15 @@ msgstr "Activate（Go）"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
-msgstr ""
+msgstr "鍵を使えるようにします。"
 
 #: docs/go/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and if the program stops or the connection fails in between, no key is left Pre-Active on the server."
-msgstr ""
+msgstr "1 つのメッセージで、鍵を作り、アクティブ化します。往復が 1 回減り、途中でプログラムが止まっても接続が失敗しても、Pre-Active の鍵がサーバーに残りません。"
 
 #: docs/go/operations/activate.md
 msgid "A key pair is two objects: send one *Activate* for each key."
-msgstr ""
+msgstr "鍵ペアは 2 つのオブジェクトです。それぞれの鍵に 1 つずつ *Activate* を送信してください。"
 
 #: docs/go/operations/revoke.md
 msgid "Revoke (Go)"
@@ -9979,15 +9979,15 @@ msgstr "Revoke（Go）"
 
 #: docs/go/operations/revoke.md
 msgid "A key that is no longer needed. The reason is kept with the key, and the message is for who reads the records later."
-msgstr ""
+msgstr "もう必要のない鍵です。理由は鍵とともに保管され、メッセージは、後で記録を読む人のためのものです。"
 
 #: docs/go/operations/revoke.md
 msgid "That leaves the key Deactivated in KMIP 2.0 and 2.1. In KMIP 3.0 it would be Compromised: use [Deactivate](1) there."
-msgstr ""
+msgstr "KMIP 2.0 と 2.1 では、これで鍵は Deactivated になります。KMIP 3.0 では Compromised になってしまうので、そこでは [Deactivate](1) を使ってください。"
 
 #: docs/go/operations/revoke.md
 msgid "A key that somebody else may have. The request says since when, so that what was signed or encrypted before that date can still be trusted. The state is read after it, to be sure."
-msgstr ""
+msgstr "ほかの人が持っている可能性のある鍵です。リクエストは、いつからかを示すので、その日付より前に署名または暗号化したものは、まだ信頼できます。確認のため、後で状態を読み取ります。"
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
@@ -9999,11 +9999,11 @@ msgstr "Deactivate（Go）"
 
 #: docs/go/operations/deactivate.md
 msgid "Ends the use of a key."
-msgstr ""
+msgstr "鍵の使用を終わらせます。"
 
 #: docs/go/operations/deactivate.md
 msgid "With the reason, for who reads the records later, and a look at the state to be sure that the key is out of use."
-msgstr ""
+msgstr "後で記録を読む人のために理由を付け、鍵が使えなくなったことを状態で確認します。"
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
@@ -10015,15 +10015,15 @@ msgstr "Destroy（Go）"
 
 #: docs/go/operations/destroy.md
 msgid "Destroys a key that is Deactivated, or that was never activated."
-msgstr ""
+msgstr "Deactivated の鍵、または一度もアクティブ化されていない鍵を破棄します。"
 
 #: docs/go/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `client.Retire` is not an operation of KMIP: the library sends *Get Attributes* to read the *State*, then *Revoke* only if the key is Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), and then *Destroy*."
-msgstr ""
+msgstr "状態にかかわらず、鍵を使えなくします。`client.Retire` は KMIP の操作ではありません。ライブラリは、*State* を読み取るために *Get Attributes* を送信し、鍵が Active の場合だけ *Revoke*（KMIP 3.0 では、理由が危殆化の場合を除き *Deactivate*）を、その後 *Destroy* を送信します。"
 
 #: docs/go/operations/destroy.md
 msgid "Each request is a message of its own. If *Destroy* fails after *Revoke*, the key stays revoked: call `Retire` again. When the program knows the state, `kmipkit.WithState(kmipkit.StateActive)` saves the first request."
-msgstr ""
+msgstr "各リクエストは、別々のメッセージです。*Revoke* の後で *Destroy* が失敗すると、鍵は失効したままになります。`Retire` をもう一度呼び出してください。プログラムが状態を知っている場合は、`kmipkit.WithState(kmipkit.StateActive)` で最初のリクエストを省けます。"
 
 #: docs/go/operations/obliterate.md
 msgid "Obliterate (Go)"
@@ -10031,11 +10031,11 @@ msgstr "Obliterate（Go）"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes an object and the record that it existed."
-msgstr ""
+msgstr "オブジェクトと、それが存在したという記録を取り除きます。"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes a key whatever its state, and checks that the server does not know it any more: for data that has to be erased by law or by contract."
-msgstr ""
+msgstr "状態にかかわらず鍵を取り除き、サーバーがもうそれを知らないことを確認します。法律または契約により消去しなければならないデータのためのものです。"
 
 #: docs/go/operations/archive.md
 msgid "Archive (Go)"
@@ -10043,15 +10043,15 @@ msgstr "Archive（Go）"
 
 #: docs/go/operations/archive.md
 msgid "Tells the server that a key may go to slower storage."
-msgstr ""
+msgstr "鍵を低速なストレージに移してもよいことを、サーバーに伝えます。"
 
 #: docs/go/operations/archive.md
 msgid "Lists the archived keys of a project. *Locate* leaves them out unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "プロジェクトの、アーカイブされた鍵を列挙します。*Storage Status Mask* で求めない限り、*Locate* はそれらを除きます。"
 
 #: docs/go/operations/archive.md
 msgid "For both kinds at once, combine it with `StorageStatusMaskOnLineStorage` (`|`). A key that *Archive* was sent for may still be online: the server chooses when to move it."
-msgstr ""
+msgstr "両方を一度に求めるには、`StorageStatusMaskOnLineStorage` と組み合わせてください（`|`）。*Archive* を送信した鍵も、まだオンラインのことがあります。いつ移すかは、サーバーが決めます。"
 
 #: docs/go/operations/recover.md
 msgid "Recover (Go)"
@@ -10059,15 +10059,15 @@ msgstr "Recover（Go）"
 
 #: docs/go/operations/recover.md
 msgid "Brings a key back from the archive and reads it."
-msgstr ""
+msgstr "鍵をアーカイブから元に戻し、その後で読み取ります。"
 
 #: docs/go/operations/recover.md
 msgid "For an archive that takes minutes: the request lets the server answer later, and the program asks from time to time. The connection is free meanwhile, and no timeout has to be raised."
-msgstr ""
+msgstr "数分かかるアーカイブのためのものです。リクエストは、サーバーが後で応答することを許可し、プログラムがときどき問い合わせます。その間、接続は空いていて、タイムアウトを長くする必要はありません。"
 
 #: docs/go/operations/recover.md
 msgid "Give it a context with a deadline (`context.WithTimeout`): it bounds the whole wait."
-msgstr ""
+msgstr "期限のあるコンテキスト（`context.WithTimeout`）を渡してください。待ち時間全体の上限になります。"
 
 #: docs/go/operations/re-key.md
 msgid "Re-key (Go)"
@@ -10075,15 +10075,15 @@ msgstr "Re-key（Go）"
 
 #: docs/go/operations/re-key.md
 msgid "Replaces a key. From now on the program encrypts with the new one."
-msgstr ""
+msgstr "鍵を置き換えます。以後、プログラムは新しい鍵で暗号化します。"
 
 #: docs/go/operations/re-key.md
 msgid "A rotation announced in advance: the new key is made today and becomes Active later, when every program has learnt of it. The server works out the date from the *Offset*, in seconds."
-msgstr ""
+msgstr "事前に知らせるローテーションです。新しい鍵を今日作り、すべてのプログラムがそれを知った後で Active になるようにします。日付は、秒単位の *Offset* からサーバーが計算します。"
 
 #: docs/go/operations/re-key.md
 msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "その日付までは、古い鍵を識別子で探してください。その *Name* は、すでに新しい鍵のものです。サーバーの中には、*Offset* を指定しても、Re-key の後に古い鍵を Deactivated にするものがあります（Cosmian KMS 5.30.0 がそうです）。このようなサーバーでは、*Offset* が過ぎるまで、Active の鍵がありません。"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Go)"
@@ -10091,11 +10091,11 @@ msgstr "Re-key Key Pair（Go）"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Replaces a pair. The request names the private key."
-msgstr ""
+msgstr "鍵ペアを置き換えます。リクエストでは秘密鍵を指定します。"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Moves a service from RSA 2048 to RSA 3072. The attributes of the request are those that change; the rest is copied from the old pair. The new public key then needs a certificate of its own."
-msgstr ""
+msgstr "サービスを RSA 2048 から RSA 3072 に移行します。リクエストの属性は変わるもので、残りは古い鍵ペアからコピーされます。その後、新しい公開鍵には専用の証明書が必要です。"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Obtain Lease (Go)"
@@ -10103,11 +10103,11 @@ msgstr "Obtain Lease（Go）"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Asks for how long a copy of a key may be used."
-msgstr ""
+msgstr "鍵のコピーをどれだけの時間使ってよいかを問い合わせます。"
 
 #: docs/go/operations/obtain-lease.md
 msgid "A copy of a key in memory. While the lease lasts, no request is sent. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "メモリの中の鍵のコピーです。リースが続く間は、リクエストを送信しません。終わると、プログラムは別のリースを求め、変わっている場合に限り、鍵をもう一度読み取ります。"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Go)"
@@ -10115,11 +10115,11 @@ msgstr "Get Usage Allocation（Go）"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*."
-msgstr ""
+msgstr "*Usage Limits* のある鍵を、1000 単位予約します。"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "A key for one gigabyte, used by a program that encrypts with its own copy. It reserves 16 MiB at a time, so it sends few requests and loses little if it stops. When the limit is spent, it has to change to another key."
-msgstr ""
+msgstr "自身のコピーで暗号化するプログラムが使う、1 ギガバイト分の鍵です。一度に 16 MiB ずつ予約するので、リクエストは少なく、止まっても失うものはわずかです。制限を使い切ると、別の鍵に変更しなければなりません。"
 
 #: docs/go/operations/get-attributes.md
 msgid "Get Attributes (Go)"
@@ -10127,11 +10127,11 @@ msgstr "Get Attributes（Go）"
 
 #: docs/go/operations/get-attributes.md
 msgid "Reads some attributes of a key, by their tags."
-msgstr ""
+msgstr "鍵の一部の属性を、タグで指定して読み取ります。"
 
 #: docs/go/operations/get-attributes.md
 msgid "Every attribute of an object, for an inventory or to find out why it cannot be used. One the library cannot read is set apart instead of failing the call. The second function reads an attribute of the program's own, named by its vendor and its name."
-msgstr ""
+msgstr "インベントリのため、または使えない理由を調べるために、オブジェクトのすべての属性を読み取ります。ライブラリが読み取れない属性は、呼び出しを失敗させずに、別に保持されます。2 つ目の関数は、ベンダーと名前で指定した、プログラム独自の属性を読み取ります。"
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
@@ -10143,11 +10143,11 @@ msgstr "Get Attribute List（Go）"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Prints which attributes an object has."
-msgstr ""
+msgstr "オブジェクトがどの属性を持つかを表示します。"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Gives an object a contact only if nobody gave it one. The value that is there is not read and not replaced."
-msgstr ""
+msgstr "誰も付けていない場合に限り、オブジェクトに連絡先を付けます。すでにある値は、読み取りも置き換えもしません。"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
@@ -10159,11 +10159,11 @@ msgstr "Add Attribute（Go）"
 
 #: docs/go/operations/add-attribute.md
 msgid "`kmipkit.Name` writes the name in the form of the connection's version."
-msgstr ""
+msgstr "`kmipkit.Name` は、接続のバージョンの形式で名前を書きます。"
 
 #: docs/go/operations/add-attribute.md
 msgid "An attribute of the program's own, for what KMIP has no attribute for. It is named by who defines it (the *Vendor Identification*) and by its name, so it does not clash with those of other programs."
-msgstr ""
+msgstr "KMIP に対応する属性がないもののための、プログラム独自の属性です。定義した側（*Vendor Identification*）と名前で示すので、ほかのプログラムのものと衝突しません。"
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
@@ -10171,11 +10171,11 @@ msgstr "Set Attribute（Go）"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
-msgstr ""
+msgstr "鍵の責任者を示します。以前の連絡先があったかどうかは問いません。"
 
 #: docs/go/operations/set-attribute.md
 msgid "Makes a key expire in a year. A month before, it stops protecting new data (*Protect Stop Date*) and only decrypts, so that there is time to change to another key."
-msgstr ""
+msgstr "鍵を 1 年後に期限切れにします。その 1 か月前に、新しいデータの保護をやめて（*Protect Stop Date*）復号だけになるので、別の鍵に変更する時間があります。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
@@ -10183,15 +10183,15 @@ msgstr "Modify Attribute（Go）"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
-msgstr ""
+msgstr "値が 1 つの属性を変更します。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The current name says which one, so it also fails if another program changed it first: two programs do not overwrite each other."
-msgstr ""
+msgstr "複数の名前を持つ鍵の、1 つの名前を変更します。どれであるかは現在の名前で示すので、別のプログラムが先に変更していた場合は失敗します。2 つのプログラムが互いに上書きすることはありません。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is."
-msgstr ""
+msgstr "ほかのエラーは、そのまま返されます。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
@@ -10199,11 +10199,11 @@ msgstr "Delete Attribute（Go）"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
-msgstr ""
+msgstr "タグで指定した属性を、すべての値とともに削除します。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The value goes in *Current Attribute*, which the shortcut does not have. The names are read first, so that the key is not left without any."
-msgstr ""
+msgstr "鍵の 1 つの名前を取り除き、ほかの名前を残します。値は、ショートカットにはない *Current Attribute* に入れます。鍵に名前が 1 つもなくならないように、先に名前を読み取ります。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
@@ -10215,19 +10215,19 @@ msgstr "Adjust Attribute（Go）"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
-msgstr ""
+msgstr "鍵の *Protection Period* を 30 日長くします。サーバーが、今ある値に加えます。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute: an interval here."
-msgstr ""
+msgstr "*Adjustment Value* の型は属性の型と同じで、ここでは間隔です。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Takes some days off, and tells the value that is left. The answer of *Adjust Attribute* does not have it, so both requests go in one message: the second reads what the first left."
-msgstr ""
+msgstr "何日か減らし、残りの値を示します。*Adjust Attribute* のレスポンスには残りがないので、両方のリクエストを 1 つのメッセージで送ります。2 つ目が、1 つ目の結果を読み取ります。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "A Boolean is changed with `AdjustmentTypeNegate` and no value."
-msgstr ""
+msgstr "Boolean は、値なしで `AdjustmentTypeNegate` を使って変更します。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
@@ -10243,15 +10243,15 @@ msgstr "Encrypt（Go）"
 
 #: docs/go/operations/encrypt.md
 msgid "AES-GCM with an IV made by the server. The three things the answer brings are kept together."
-msgstr ""
+msgstr "サーバーが作る IV を使う AES-GCM です。レスポンスの 3 つのものを、いっしょに保存します。"
 
 #: docs/go/operations/encrypt.md
 msgid "A file too large for one message, sent in parts. The server ties the parts together with the *Correlation Value* it gives. The IV comes with the first answer and the tag with the last one."
-msgstr ""
+msgstr "1 つのメッセージには大きすぎるファイルを、分割して送ります。サーバーは、自身が返す *Correlation Value* で各部分を結び付けます。IV は最初のレスポンスに、タグは最後のレスポンスにあります。"
 
 #: docs/go/operations/encrypt.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not. If it fails halfway, throw away what was written: without the tag it cannot be checked."
-msgstr ""
+msgstr "すべてのサーバーが、分割したデータを受け付けるわけではありません。PQCToday KMIP 0.17.0 は受け付けません。途中で失敗した場合は、書き込んだものを捨ててください。タグがなければ、検査できません。"
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
@@ -10263,15 +10263,15 @@ msgstr "Decrypt（Go）"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypts what [Encrypt](1) gave: the ciphertext, its IV and its tag, with the same parameters."
-msgstr ""
+msgstr "[Encrypt](1) が返したもの、つまり暗号文、IV、タグを使い、同じパラメーターで復号します。"
 
 #: docs/go/operations/decrypt.md
 msgid "A record encrypted with additional data: here the number of the customer, which is not secret but must not be changed. If the record was moved to another customer, or altered, the server refuses it, and the program must treat that apart from a server that does not answer."
-msgstr ""
+msgstr "追加認証データを付けて暗号化したレコードです。ここでは顧客の番号で、シークレットではありませんが、変更されてはならないものです。レコードが別の顧客に移されるか改変されていれば、サーバーは拒否します。プログラムは、それを、応答しないサーバーとは別に扱わなければなりません。"
 
 #: docs/go/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
-msgstr ""
+msgstr "KMIP は、*Decrypt* に定めている *Result Reason* のうち、これがどれになるかを定めていません（*Cryptographic Failure* はその 1 つで、Cosmian KMS 5.30.0 が、異なる追加認証データに対して返すものです）。それに依存する前に、自分のサーバーがどれを返すかを確認してください。別のものでは、`decryptRecord` はサーバーのエラーをそのまま返します。*Result Reason* が何であっても、使えるデータはありません。"
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
@@ -10279,11 +10279,11 @@ msgstr "Sign（Go）"
 
 #: docs/go/operations/sign.md
 msgid "Signs data with an RSA key. The server computes the SHA-256."
-msgstr ""
+msgstr "RSA の鍵でデータに署名します。SHA-256 はサーバーが計算します。"
 
 #: docs/go/operations/sign.md
 msgid "A large file: the program computes the digest and sends only that. The signature is RSA-PSS. The digest goes in *Digested Data*, so that the server does not hash it again."
-msgstr ""
+msgstr "大きなファイルです。プログラムがダイジェストを計算し、それだけを送ります。署名は RSA-PSS です。サーバーがもう一度ハッシュしないように、ダイジェストは *Digested Data* に入れます。"
 
 #: docs/go/operations/signature-verify.md
 msgid "Signature Verify (Go)"
@@ -10291,11 +10291,11 @@ msgstr "Signature Verify（Go）"
 
 #: docs/go/operations/signature-verify.md
 msgid "Verifies a signature with the public key. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "署名を公開鍵で検証します。結果は *Validity Indicator* で、エラーがないことではありません。"
 
 #: docs/go/operations/signature-verify.md
 msgid "An RSA-PSS signature of a file, of which only the digest is sent. A signature that is wrong, one the server cannot judge and a server that does not answer are three different things: only the first one says that the file was changed."
-msgstr ""
+msgstr "ダイジェストだけを送る、ファイルの RSA-PSS 署名です。間違った署名、サーバーが判断できない署名、応答しないサーバーは、3 つの異なることです。ファイルが変更されたことを示すのは、最初のものだけです。"
 
 #: docs/go/operations/mac.md
 msgid "MAC (Go)"
@@ -10303,15 +10303,15 @@ msgstr "MAC（Go）"
 
 #: docs/go/operations/mac.md
 msgid "An HMAC-SHA256 of some data."
-msgstr ""
+msgstr "データの HMAC-SHA256 です。"
 
 #: docs/go/operations/mac.md
 msgid "The code of a stream, whose length is not known and that does not have to fit in memory. It is sent in parts, and the code comes with the last answer."
-msgstr ""
+msgstr "長さがわからず、メモリに収まる必要もないストリームのコードです。分割して送り、コードは最後のレスポンスにあります。"
 
 #: docs/go/operations/mac.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not."
-msgstr ""
+msgstr "すべてのサーバーが、分割したデータを受け付けるわけではありません。PQCToday KMIP 0.17.0 は受け付けません。"
 
 #: docs/go/operations/mac-verify.md
 msgid "MAC Verify (Go)"
@@ -10319,11 +10319,11 @@ msgstr "MAC Verify（Go）"
 
 #: docs/go/operations/mac-verify.md
 msgid "Checks a code. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "コードを検証します。結果は *Validity Indicator* で、エラーがないことではありません。"
 
 #: docs/go/operations/mac-verify.md
 msgid "A token that comes from outside: the data followed by its code. It is accepted only if the server says that it is valid. Any doubt, such as a short token, an unknown result or no answer, is a refusal."
-msgstr ""
+msgstr "外部から来るトークンで、データとそれに続くコードからなります。サーバーが有効であると示した場合に限り、受け入れます。短いトークン、不明な結果、応答なしなど、疑いがあればすべて拒否します。"
 
 #: docs/go/operations/hash.md
 msgid "Hash (Go)"
@@ -10331,11 +10331,11 @@ msgstr "Hash（Go）"
 
 #: docs/go/operations/hash.md
 msgid "The SHA-256 of some data."
-msgstr ""
+msgstr "データの SHA-256 です。"
 
 #: docs/go/operations/hash.md
 msgid "The digest of a file, sent in parts. The parameters go with every one, and the digest comes with the last answer."
-msgstr ""
+msgstr "分割して送る、ファイルのダイジェストです。パラメーターはすべてのリクエストに入れ、ダイジェストは最後のレスポンスにあります。"
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
@@ -10347,11 +10347,11 @@ msgstr "Encapsulate（Go）"
 
 #: docs/go/operations/encapsulate.md
 msgid "With an ML-KEM public key. The server keeps the shared secret, and the program sends the encapsulation to the holder of the private key."
-msgstr ""
+msgstr "ML-KEM の公開鍵を使います。サーバーが共有シークレットを保管し、プログラムがカプセルを秘密鍵の持ち主に送ります。"
 
 #: docs/go/operations/encapsulate.md
 msgid "The whole exchange between two ends, each with its own client. ML-KEM gives no error when the two secrets differ, so the sender also sends a MAC made with the secret, and the receiver accepts the secret only if it verifies that MAC."
-msgstr ""
+msgstr "それぞれが自身のクライアントを持つ 2 者の間の、やり取り全体です。2 つのシークレットが異なっていても、ML-KEM はエラーを返しません。そこで、送信側はシークレットで作った MAC も送り、受信側は、その MAC を検証できた場合に限り、シークレットを受け入れます。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
@@ -10359,15 +10359,15 @@ msgstr "Decapsulate（Go）"
 
 #: docs/go/operations/decapsulate.md
 msgid "Recovers the secret from what the other end sent."
-msgstr ""
+msgstr "相手が送ったものから、シークレットを取り出します。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Turns the secret into an AES key for the session, without any of them leaving the server. The other end does the same with its secret and gets the same key. The attributes of the request make the secret usable for that and for nothing else."
-msgstr ""
+msgstr "シークレットから、セッションのための AES の鍵を作ります。どちらもサーバーから出ません。相手も自身のシークレットで同じことを行い、同じ鍵を得ます。リクエストの属性により、シークレットはその用途だけに使えるようになります。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Nothing has confirmed yet that the other end has the same key: the first message that decrypts with AES-GCM does, or a MAC ([the whole exchange](1))."
-msgstr ""
+msgstr "相手が同じ鍵を持つことは、まだ何によっても確認されていません。AES-GCM で復号できた最初のメッセージ、または MAC が、それを確認します（[やり取り全体](1)）。"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "RNG Retrieve (Go)"
@@ -10375,7 +10375,7 @@ msgstr "RNG Retrieve（Go）"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "More bytes than a server gives at once, asked for in blocks. The server may return fewer than the request says, so the loop counts what arrived."
-msgstr ""
+msgstr "サーバーが一度に返すより多くのバイト列を、分割して求めます。サーバーは、リクエストが示すより少ない数を返すことがあるので、ループでは届いた数を数えます。"
 
 #: docs/go/operations/rng-seed.md
 msgid "RNG Seed (Go)"
@@ -10383,11 +10383,11 @@ msgstr "RNG Seed（Go）"
 
 #: docs/go/operations/rng-seed.md
 msgid "Gives the server random data of the program's own, and reads how much it used."
-msgstr ""
+msgstr "サーバーにプログラム独自のランダムなデータを渡し、どれだけ使われたかを読み取ります。"
 
 #: docs/go/operations/rng-seed.md
 msgid "Adds the output of a hardware generator to that of the server, and then asks for random bytes. A server that takes no seed still gives good random data, so zero bytes used, or an operation it does not have, do not stop the program."
-msgstr ""
+msgstr "サーバーの生成器の出力に、ハードウェアの生成器の出力を加え、その後、ランダムなバイト列を求めます。シードを使わないサーバーも、良質なランダムなデータを返します。そのため、使われたのが 0 バイトでも、この操作がなくても、プログラムは止まりません。"
 
 #: docs/go/operations/certify.md
 msgid "Certify (Go)"
@@ -10395,11 +10395,11 @@ msgstr "Certify（Go）"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a public key of the server. The subject goes in the attributes. The certificate is then read, in DER."
-msgstr ""
+msgstr "サーバーの公開鍵の証明書です。サブジェクトは属性に入れます。その後、証明書を DER で読み取ります。"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a key that is not in the server, from a certificate request (PKCS#10, in DER) made where the key is. The attributes ask for 90 days. The certificate is checked before it is used: the server decides what it signs."
-msgstr ""
+msgstr "サーバーにない鍵の証明書を、鍵のある場所で作った証明書リクエスト（DER の PKCS#10）から発行します。属性で 90 日を求めます。何に署名するかはサーバーが決めるので、使う前に証明書を検査します。"
 
 #: docs/go/operations/re-certify.md
 msgid "Re-certify (Go)"
@@ -10407,11 +10407,11 @@ msgstr "Re-certify（Go）"
 
 #: docs/go/operations/re-certify.md
 msgid "Renews a certificate. The key is the same."
-msgstr ""
+msgstr "証明書を更新します。鍵は同じです。"
 
 #: docs/go/operations/re-certify.md
 msgid "Finds which certificate is the current one, when all the program has is the identifier of an old one, and renews that. Each renewed certificate has a link to the one that replaced it. An *Offset* of zero makes the new one start now and last as long as the old one did."
-msgstr ""
+msgstr "プログラムが古い証明書の識別子しか持っていない場合に、どれが現在のものかを見つけ、それを更新します。更新された各証明書には、それを置き換えたものへのリンクがあります。*Offset* をゼロにすると、新しい証明書は今から始まり、古い証明書と同じ長さの期間有効です。"
 
 #: docs/go/operations/validate.md
 msgid "Validate (Go)"
@@ -10419,7 +10419,7 @@ msgstr "Validate（Go）"
 
 #: docs/go/operations/validate.md
 msgid "Checks a certificate the server has, as of now. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "サーバーにある証明書を、現時点で検証します。結果は *Validity Indicator* で、エラーがないことではありません。"
 
 #: docs/go/operations/validate.md
 msgid "A chain that came with a signed document, checked at the date of the signature: the certificates may have expired since. The server does not need to have them, only the authority they end at."
@@ -10539,7 +10539,7 @@ msgstr ""
 
 #: docs/go/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`ConnectTimeout`). A client over a transport of the program's own (`ClientOver`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "この制限は、リクエストの送信とレスポンスの読み取りを対象とします。失われた接続を開き直すときの制限は、接続のもの（`ConnectTimeout`）です。プログラム独自のトランスポートを使うクライアント（`ClientOver`）は、`LimitNextExchange` がある場合だけ、1 回のやり取りを制限します。なければ、呼び出しは何かを送信する前に失敗します。"
 
 #: docs/go/operations/log.md
 msgid "Log (Go)"
@@ -11107,7 +11107,7 @@ msgstr "Get Attributes（Node.js）"
 
 #: docs/node/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `null`. `client.getAttributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
-msgstr ""
+msgstr "オブジェクトが持たない属性は、レスポンスにありません。`get` は `null` を返します。`client.getAttributes` はタグとアイテムを受け取り、プログラムが作る `GetAttributesRequest` はアイテムだけを受け取ります（高度なサンプルにあるような *Attribute Reference*）。"
 
 #: docs/node/operations/get-attribute-list.md
 msgid "Get Attribute List (Node.js)"
@@ -11127,7 +11127,7 @@ msgstr "Modify Attribute（Node.js）"
 
 #: docs/node/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `false`."
-msgstr ""
+msgstr "別のプログラムが先に名前を変更していれば、何も変わらず、関数は `false` を返します。"
 
 #: docs/node/operations/delete-attribute.md
 msgid "Delete Attribute (Node.js)"
@@ -11135,11 +11135,11 @@ msgstr "Delete Attribute（Node.js）"
 
 #: docs/node/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
-msgstr ""
+msgstr "複数の値を持つ属性では、そのすべてを削除します。`client.deleteAttribute` はタグまたはアイテムを受け取り、プログラムが作る `DeleteAttributeRequest` はアイテムだけを受け取ります（*Attribute Reference*）。"
 
 #: docs/node/operations/delete-attribute.md
 msgid "Removes one of the names of a key and keeps the others. `null` is in the place of the tag, because the value already says which attribute it is."
-msgstr ""
+msgstr "鍵の名前の 1 つを取り除き、ほかの名前を残します。どの属性であるかは値がすでに示しているので、タグの場所は `null` です。"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "Adjust Attribute (Node.js)"
@@ -11147,7 +11147,7 @@ msgstr "Adjust Attribute（Node.js）"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustmentValue` it adds one."
-msgstr ""
+msgstr "計算はサーバーが行うので、2 つのプログラムが同時に行っても、互いの変更を打ち消すことはありません。`adjustmentValue` がなければ、1 を加えます。"
 
 #: docs/node/operations/encrypt.md
 msgid "Encrypt (Node.js)"
@@ -11191,7 +11191,7 @@ msgstr "Encapsulate（Node.js）"
 
 #: docs/node/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `publicKey` is the public key of the other side, registered on this server."
-msgstr ""
+msgstr "ML-KEM の鍵の持ち主のために、シークレットを作ります。`publicKey` は、このサーバーに登録した、相手の公開鍵です。"
 
 #: docs/node/operations/decapsulate.md
 msgid "Decapsulate (Node.js)"
@@ -11223,7 +11223,7 @@ msgstr "Re-certify（Node.js）"
 
 #: docs/node/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificateId` is the identifier of the one that is going to expire."
-msgstr ""
+msgstr "証明書を更新します。鍵とサブジェクトは同じで、日付が新しくなります。`certificateId` は、期限が切れようとしているものの識別子です。"
 
 #: docs/node/operations/validate.md
 msgid "Validate (Node.js)"
@@ -11235,7 +11235,7 @@ msgstr "Re-Provision（Node.js）"
 
 #: docs/node/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificateRequest`, in DER)."
-msgstr ""
+msgstr "PKCS#10 リクエスト（DER の `certificateRequest`）から、このクライアントの新しい証明書をサーバーに求めます。"
 
 #: docs/node/operations/discover-versions.md
 msgid "Discover Versions (Node.js)"
@@ -11255,7 +11255,7 @@ msgstr ""
 
 #: docs/node/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connectTimeoutMs`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "この制限は、リクエストの送信とレスポンスの読み取りを対象とします。失われた接続を開き直すときの制限は、接続のもの（`connectTimeoutMs`）です。プログラム独自のトランスポートを使うクライアント（`Client.over`）は、`limitNextExchange` がある場合だけ、1 回のやり取りを制限します。なければ、呼び出しは何かを送信する前に失敗します。"
 
 #: docs/node/operations/log.md
 msgid "Log (Node.js)"
@@ -11267,7 +11267,7 @@ msgstr "Login（Node.js）"
 
 #: docs/node/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticketOptions` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "チケットを取得し、別の接続のリクエストで、ユーザーとパスワードの代わりに使います。`ticketOptions` は、`username` と `password` を除いた、その接続のオプションです。"
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
@@ -11287,7 +11287,7 @@ msgstr "Set Endpoint Role（Node.js）"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "`client.setEndpointRole(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.setEndpointRole(...)` は、リクエストだけを送信します。その後に必要なことも行う `serve` を使ってください。"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
@@ -11311,7 +11311,7 @@ msgstr "Set Defaults（Node.js）"
 
 #: docs/node/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaultsInformation`, it removes them."
-msgstr ""
+msgstr "以前にあったすべてのデフォルトを置き換えます。`defaultsInformation` がない場合は、それらを取り除きます。"
 
 #: docs/node/operations/pkcs11.md
 msgid "PKCS#11 (Node.js)"
@@ -11347,7 +11347,7 @@ msgstr "Cancel（Node.js）"
 
 #: docs/node/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlationValue` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "サーバーがまだ終えていないリクエストを止めます。`correlationValue` は、そのリクエストの [`Pending`](1) とともに届いたものです。"
 
 #: docs/node/operations/process.md
 msgid "Process (Node.js)"
@@ -11355,7 +11355,7 @@ msgstr "Process（Node.js）"
 
 #: docs/node/operations/process.md
 msgid "`correlationValue` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlationValue` は、リクエストの [`Pending`](1) とともに届いたものです。"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Node.js)"
@@ -11363,7 +11363,7 @@ msgstr "Query Asynchronous Requests（Node.js）"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronousCorrelationValues`."
-msgstr ""
+msgstr "プログラムが相関値を保存していた場合は、`asynchronousCorrelationValues` で、それらだけを求められます。"
 
 #: docs/node/operations/create-user.md
 msgid "Create User (Node.js)"
@@ -11383,7 +11383,7 @@ msgstr "サーバーが送る Put（Node.js）"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
-msgstr ""
+msgstr "サーバーが送るオブジェクトを保管するハンドラーです。`onPut` から戻ると、受け入れたことになります。レスポンスはライブラリが書きます。"
 
 #: docs/node/operations/server/put.md
 msgid "If the disk fails, throwing is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
@@ -11399,7 +11399,7 @@ msgstr "サーバーが送る Query（Node.js）"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "書くものはありません。`onQuery` のないハンドラーも、*Query* に応答します。このハンドラーは、受け取る鍵だけを扱います。"
 
 #: docs/node/operations/server/query.md
 msgid "Change only what the server asked for: `operations` stays `null` if it did not ask for them, and the `if` leaves out the server information if it did not ask for that."
