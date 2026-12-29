@@ -187,7 +187,7 @@ msgstr "Оно есть больше чем у одного."
 
 #: docs/rust/agility.md
 msgid "The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or its mark names another recipe."
-msgstr "Ключ не таков, как говорит рецепт (начиная с 1.6.0 — и если он *Sensitive* или не *Extractable*), или его метка называет другой рецепт."
+msgstr "Ключ не таков, как говорит рецепт (начиная с 1.6.0 — и в том, что он должен быть *Sensitive* и не *Extractable*), или его метка называет другой рецепт."
 
 #: docs/rust/agility.md
 msgid "The server did not say something that has to be known, or says what cannot be."
@@ -7891,7 +7891,7 @@ msgstr "**`checks/`**: вопросы команды `check` и ответы н�
 
 #: docs/agility/central-server.md
 msgid "**With signed policies (`--trusted`), keep the state folder out of the folder of the policies.** The journal tells an older version, signed in its day, from the one published last, so only the server should be able to write it. Its default place is in the folder of the policies: give `--state` another that nobody else writes in. The server starts all the same, and says it in its log; and so it does when the journal has nothing in it, and the serials there are now are taken as the last."
-msgstr "**С подписанными политиками (`--trusted`) держите папку состояния вне папки политик.** По журналу отличают более старую версию, подписанную в своё время, от опубликованной последней, поэтому записывать в него должен иметь возможность только сервер. По умолчанию он находится в папке политик: укажите в `--state` другую, в которую больше никто не пишет. Сервер всё равно запускается и говорит об этом в своём логе; говорит он и о том, что в журнале ничего нет и что последними считаются те serial, которые есть сейчас."
+msgstr "**С подписанными политиками (`--trusted`) держите папку состояния вне папки политик.** По журналу отличают более старую версию, подписанную в своё время, от опубликованной последней, поэтому возможность записывать в него следует давать только серверу. По умолчанию он находится в папке политик: укажите в `--state` другую, в которую больше никто не пишет. Сервер всё равно запускается и говорит об этом в своём логе; говорит он и о том, что в журнале ничего нет и что последними считаются те serial, которые есть сейчас."
 
 #: docs/agility/central-server.md
 msgid "A version is **in force** if it is the last of its policy and not deprecated, **deprecated** if it is the last and says so, and **replaced** otherwise: all three are read off the journal."
@@ -7907,7 +7907,7 @@ msgstr "О каждом соединении: кто его открыл (суб
 
 #: docs/agility/central-server.md
 msgid "Who a program is and why it refused a version are its own words, not the server's. The commands show them with their control characters escaped; a program of yours that shows what `clients()` or `status.json` give does the same."
-msgstr "Кто такая программа и почему она отклонила версию — это её собственные слова, а не слова сервера. Команды показывают их с экранированными управляющими символами; ваша программа, которая показывает то, что дают `clients()` или `status.json`, должна делать то же."
+msgstr "Кто такая программа и почему она отклонила версию — это её собственные слова, а не слова сервера. Команды показывают их с экранированными управляющими символами; пусть так же поступает и ваша программа, которая показывает то, что дают `clients()` или `status.json`."
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."
@@ -7955,7 +7955,7 @@ msgstr "**Ограничено и то, что он хранит** (начина
 
 #: docs/agility/central-server.md
 msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused."
-msgstr "**Соединение заканчивается вместе со сроком действия сертификата** программы, которая его открыла, так же как было бы отклонено новое."
+msgstr "**Соединение заканчивается вместе со сроком действия сертификата** программы, которая его открыла, поскольку новое было бы отклонено."
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
