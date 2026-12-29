@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Un provider crittografico o un'implementazione di un HSM: le operazioni crittografiche si eseguono nel server KMIP, tranne [la cifratura envelope e l'indice cieco](1) e il controllo di una firma, che si eseguono nel programma. Non è un server KMIP."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.5.1`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
+msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0), con il tag [`cpp-v1.6.0`](1). Pacchetto `kmipkit-cpp` (`find_package(kmipkit-cpp)` e `pkg-config`), con un [changelog](2). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "o in un progetto che aggiunge il binding con `add_subdirectory` o `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` prima di farlo. Se una libreria si trova già (`KMIPKIT_C_LIBRARY`, la `target/` del repository, quella del sistema), si usa quella. Su Linux la libreria dell'archivio usa l'OpenSSL 3 del sistema (`libssl.so.3`), che deve essere installato; su Windows la sua `bin/` deve essere in `PATH` quando si esegue il programma. `cmake --install` non installa la libreria C: per un binding installato, copiala nella cartella `lib` dello stesso prefisso (da `build/_kmipkit/`, o dall'archivio qui sotto), o indicala con `-DKMIPKIT_C_LIBRARY` quando si configura il programma. `kmipkit::openssl_version()` dice con quale OpenSSL si esegue il programma; [FIPS 140](1) dice come eseguirlo con un provider FIPS. `KMIPKIT_AGILITY_CPP_FETCH_C` fa lo stesso per l'[agilità crittografica](2), e in un clone anche per la libreria principale."
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "Scarica l'archivio della libreria C per la tua piattaforma dalla release di GitHub [`v1.5.1`](1) e l'archivio dei sorgenti C++ `kmipkit-cpp-1.5.1.tar.gz` dalla stessa:"
+msgstr "Scarica l'archivio della libreria C per la tua piattaforma dalla release di GitHub [`v1.6.0`](1) e l'archivio dei sorgenti C++ `kmipkit-cpp-1.6.0.tar.gz` dalla stessa:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**Nessun'altra dipendenza**: si compila con CMake 3.21+ e un compilatore C++20 con `kmipkit_c`. Si testa con GCC, Apple Clang e MSVC ([dove](1))."
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "La release [`v1.5.1`](1) ha i sorgenti, `kmipkit-cpp-1.5.1.tar.gz`, e la libreria `kmipkit_c` per la tua piattaforma. Compila i primi con la seconda usando CMake ([come](2)); dalla 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` la seconda la scarica e la controlla CMake stesso ([come](3))."
+msgstr "La release [`v1.6.0`](1) ha i sorgenti, `kmipkit-cpp-1.6.0.tar.gz`, e la libreria `kmipkit_c` per la tua piattaforma. Compila i primi con la seconda usando CMake ([come](2)); dalla 1.1.0, con `-DKMIPKIT_CPP_FETCH_C=ON` la seconda la scarica e la controlla CMake stesso ([come](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: il valore di correlazione asincrono di `PendingError`."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: predicati di nuovo tentativo e di versione. Di un `ConfigurationError`, il primo è false se una chiave, un envelope o un trasferimento non riesce dopo la sua prima richiesta; e di qualsiasi errore, una volta che una chiamata che ne invia più d'una (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) ne ha inviata una (dalla 1.6.0)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: predicati di nuovo tentativo e di versione. Di un `ConfigurationError` di una chiave, un envelope, un cloud o un trasferimento, il primo è false, in qualunque momento sia arrivato; e di qualsiasi errore, una volta che una chiamata che ne invia più d'una (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) ne ha inviata una (dalla 1.6.0)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -2918,8 +2910,8 @@ msgid "The clients of a pool call the trace from several threads, perhaps at onc
 msgstr "I client di un pool chiamano la traccia da più thread, forse insieme: ciò che conta si protegge con un lock."
 
 #: docs/cpp/telemetry.md
-msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr "`Pool::in_use()` dice quante connessioni ha prestato il pool e non ha ancora riavuto, `idle()` quante sono aperte e inutilizzate, e `size()` quante ne apre al massimo; `AsyncPool` ha gli stessi tre, e `in_flight()`, quante richieste e batch inviati con esso non sono finiti. Un programma li legge quando si raccolgono le sue metriche."
+msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many nobody is using, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
+msgstr "`Pool::in_use()` dice quante connessioni ha prestato il pool e non ha ancora riavuto, `idle()` quante non ne sta usando nessuno, e `size()` quante ne apre al massimo; `AsyncPool` ha gli stessi tre, e `in_flight()`, quante richieste e batch inviati con esso non sono finiti. Un programma li legge quando si raccolgono le sue metriche."
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."

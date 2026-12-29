@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "Un server o un proxy KMIP. Una libreria di crittografia: chi calcola è il server. Ciò che si calcola nel programma è [la cifratura envelope e l'indice cieco](1), il controllo di ogni firma fatta per un [token](2) o con una [chiave privata del KMS](3), e l'hash di un messaggio lungo da firmare. Python puro fino in fondo: il protocollo si esegue in codice nativo."
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0): su PyPI come `kmipkit` (`pip install kmipkit`), con il tag `python-v1.5.1`, con un [changelog](1) ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
+msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0): su PyPI come `kmipkit` (`pip install kmipkit`), con il tag `python-v1.6.0`, con un [changelog](1) ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -392,10 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "Nell'ambiente virtuale di un progetto:"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "Il workflow di release pubblica il pacchetto su PyPI con ogni release `python-vX.Y.Z`, di cui la prima è la 0.1.0 e l'ultima la 1.5.1 ([release](1)): la sdist e cinque wheel. pip prende la wheel della macchina quando ce n'è una:"
+msgstr "Il workflow di release pubblica il pacchetto su PyPI con ogni release `python-vX.Y.Z`, di cui la prima è la 0.1.0 e l'ultima la 1.6.0 ([release](1)): la sdist e cinque wheel. pip prende la wheel della macchina quando ce n'è una:"
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -430,10 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "L'OpenSSL della wheel è quello incluso nella sua libreria, che si corregge solo con una nuova release del pacchetto; `kmipkit.openssl_version()` (dalla 1.1.0) dice quale è. Una wheel non può contenere una libreria collegata all'OpenSSL del sistema, come fanno su Linux i jar e i pacchetti NuGet: le regole di `manylinux` non le lasciano collegare `libssl`. Per usare l'OpenSSL del sistema (i suoi aggiornamenti, la sua configurazione, [un provider FIPS](1)), indica con `KMIPKIT_LIBRARY` una libreria che lo colleghi, come fa l'archivio per Linux di una release di C o una compilata dai sorgenti: viene prima di quella della wheel ([come si trova la libreria](2))."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "In qualsiasi altro posto (Linux con musl, una glibc più vecchia della 2.34, un altro processore), pip prende la sdist, `kmipkit-X.Y.Z.tar.gz`. Installa il pacchetto e nessuna libreria: `import kmipkit` funziona, e il primo `Client` o `load_library()` lancia `OSError` finché non si [trova](1) una `kmipkit_c` dell'ABI del pacchetto. Gli archivi di una release di C si compilano per gli stessi sistemi delle wheel, quindi lì la libreria si compila dai sorgenti ([qui sotto](2)), dal tag della release (`c-v1.5.1` per il pacchetto 1.5.1), e `KMIPKIT_LIBRARY` indica il file ([il pacchetto e la libreria](3))."
+msgstr "In qualsiasi altro posto (Linux con musl, una glibc più vecchia della 2.34, un altro processore), pip prende la sdist, `kmipkit-X.Y.Z.tar.gz`. Installa il pacchetto e nessuna libreria: `import kmipkit` funziona, e il primo `Client` o `load_library()` lancia `OSError` finché non si [trova](1) una `kmipkit_c` dell'ABI del pacchetto. Gli archivi di una release di C si compilano per gli stessi sistemi delle wheel, quindi lì la libreria si compila dai sorgenti ([qui sotto](2)), dal tag della release (`c-v1.6.0` per il pacchetto 1.6.0), e `KMIPKIT_LIBRARY` indica il file ([il pacchetto e la libreria](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -500,10 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "Installa quel commit. Provato con uv 0.13.13."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
-msgstr "Lo stesso indirizzo con il tag di una release, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgstr "Lo stesso indirizzo con il tag di una release, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -530,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "che ci sia ogni funzione di cui ha bisogno il pacchetto, e rifiuta una libreria a cui ne manca una: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "Un pacchetto e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il pacchetto, o una più recente ([release](1)). Le versioni dei due sono proprie di ognuno e non serve che siano uguali. Una wheel di una release contiene una libreria simile; per la sdist, al pacchetto 1.5.1 va bene `kmipkit_c` 1.5.1 (la release di C `c-v1.5.1`, ABI 2). Da un clone, il modo semplice di averlo è compilare entrambi dallo stesso checkout. Il controllo non può vedere una libreria che dichiara l'ABI del pacchetto e dispone una struttura in un altro modo (una compilata a parte da sorgenti modificati): compila entrambi da un solo clone."
+msgstr "Un pacchetto e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il pacchetto, o una più recente ([release](1)). Le versioni dei due sono proprie di ognuno e non serve che siano uguali. Una wheel di una release contiene una libreria simile; per la sdist, al pacchetto 1.6.0 va bene `kmipkit_c` 1.6.0 (la release di C `c-v1.6.0`, ABI 2). Da un clone, il modo semplice di averlo è compilare entrambi dallo stesso checkout. Il controllo non può vedere una libreria che dichiara l'ABI del pacchetto e dispone una struttura in un altro modo (una compilata a parte da sorgenti modificati): compila entrambi da un solo clone."
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -564,10 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "`load_library()` senza argomenti la carica subito da dove la si cerca, così che un programma lo scopra all'avvio invece che alla sua prima richiesta; con un percorso, usa quel file e nient'altro. Una volta caricata, la libreria resta per tutta la vita del processo: un altro `load_library(path)` lancia `RuntimeError` (`the KMIPKit library is already loaded`), e un altro `load_library()` non fa nulla."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` è la versione del pacchetto (quella in `pyproject.toml`), `library_version()` quella della libreria, e `abi_version()` l'ABI della libreria. Qui le due versioni sono uguali perché entrambe sono alla `1.5.1`; si pubblicano a parte e non serve che lo siano."
+msgstr "`kmipkit.__version__` è la versione del pacchetto (quella in `pyproject.toml`), `library_version()` quella della libreria, e `abi_version()` l'ABI della libreria. Qui le due versioni sono uguali perché entrambe sono alla `1.6.0`; si pubblicano a parte e non serve che lo siano."
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -594,10 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "Installare un file wheel che hai"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "Una wheel è un solo file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): di una release, degli artefatti del workflow, o creato come qui sopra. Installalo nell'ambiente virtuale del progetto con il suo percorso:"
+msgstr "Una wheel è un solo file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): di una release, degli artefatti del workflow, o creato come qui sopra. Installalo nell'ambiente virtuale del progetto con il suo percorso:"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -704,10 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "Il pacchetto e la libreria C che chiama, dalla radice del repository:"
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` indica il file della libreria (`kmipkit_c.dll` su Windows, `libkmipkit_c.dylib` su macOS); senza, il pacchetto cerca una propria copia e poi una installata nel sistema ([come si trova la libreria](1)). Con il pacchetto di PyPI invece (`pip install kmipkit`, una wheel con la libreria dentro), non servono né cargo né `KMIPKIT_LIBRARY`, ma prendi gli esempi dal tag di quella release (`python-v1.5.1`): quelli di questa directory su `main` possono usare ciò che non è ancora pubblicato."
+msgstr "`KMIPKIT_LIBRARY` indica il file della libreria (`kmipkit_c.dll` su Windows, `libkmipkit_c.dylib` su macOS); senza, il pacchetto cerca una propria copia e poi una installata nel sistema ([come si trova la libreria](1)). Con il pacchetto di PyPI invece (`pip install kmipkit`, una wheel con la libreria dentro), non servono né cargo né `KMIPKIT_LIBRARY`, ma prendi gli esempi dal tag di quella release (`python-v1.6.0`): quelli di questa directory su `main` possono usare ciò che non è ancora pubblicato."
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -770,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Un client del Key Management Interoperability Protocol (KMIP 2.0, 2.1 e 3.0) per Python 3.10 e successivi: ogni operazione della specifica, su TLS o HTTPS, in TTLV, JSON o XML, con batch, un pool di connessioni per i thread, un pool asincrono per `asyncio`, e le risposte a ciò che un server invia al client. Di default scrive ciò che dice KMIP; un server che legge solo alcune delle forme che KMIP permette le riceve dal suo **profilo** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) o da un'impostazione della connessione, di una chiamata o di un batch, così che un solo programma parli con più server con lo stesso codice; `client.detect_profile()` chiede a un server di quale profilo ha bisogno, e un profilo che la libreria non ha si carica da un file a runtime. È la libreria nativa di KMIPKit (Rust, con un'interfaccia C) chiamata con `ctypes`; il pacchetto non ha nessun'altra dipendenza."
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0), con una sola persona che la mantiene. Pubblicata come `python-v1.5.1` su GitHub, da dove il workflow di release pubblica qui la sdist e le wheel ([release](1)); cosa cambia è nel [changelog](2). Solo una versione MAJOR rompe un programma, anche se una MINOR può essere più rigorosa ([stabilità](3))."
+msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0), con una sola persona che la mantiene. Pubblicata come `python-v1.6.0` su GitHub, da dove il workflow di release pubblica qui la sdist e le wheel ([release](1)); cosa cambia è nel [changelog](2). Solo una versione MAJOR rompe un programma, anche se una MINOR può essere più rigorosa ([stabilità](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -2316,10 +2298,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "Un'impostazione non si può usare: un file che non c'è, un certificato o una chiave che non si può leggere, un elenco di suite di cifratura che OpenSSL rifiuta, un host che non è un nome o un indirizzo da solo (`kms.example.com:5696`)."
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
-msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta: lo dice `nothing_was_sent` (dalla 1.6.0)"
+msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta. Per una chiave, un envelope, un cloud o un trasferimento, `nothing_was_sent` è false, in qualunque momento sia arrivato l'errore (dalla 1.6.0)."
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2386,10 +2366,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "L'hook delle richieste (`Options.request_hook`) ha rifiutato la richiesta, o ne ha restituita una che cambia ciò che ha scritto il programma; il suo motivo è nel messaggio ([controllare le richieste](1))."
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
-msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) e che viene rifiutata dopo la prima: lo dice `nothing_was_sent` (dalla 1.6.0)"
+msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento, un compito di [agilità crittografica](1)) e che viene rifiutata dopo la prima: lo dice `nothing_was_sent` (dalla 1.6.0)."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -3864,8 +3842,8 @@ msgid "Gives the connection back."
 msgstr "Restituisce la connessione."
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "Quante connessioni può avere; quante sono aperte e non prestate; quante sono prestate (dalla 1.2.0). In un pool chiuso, un `ClosedError`."
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgstr "Quante connessioni può avere; quante non ne sta usando nessuno; quante sono prestate (dalla 1.2.0). In un pool chiuso, un `ClosedError`."
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3944,8 +3922,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "Come per un client, nella versione che parla il pool. Non hanno bisogno di una connessione: non ne aprono una né la aspettano, non inviano nulla, e ritornano subito."
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "La versione concordata; il massimo di connessioni; quelle aperte e inutilizzate; quelle prestate a una richiesta (dalla 1.2.0); le richieste prese e non ancora concluse."
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgstr "La versione concordata; il massimo di connessioni; quelle che non sta usando nessuno; quelle prestate a una richiesta (dalla 1.2.0); le richieste prese e non ancora concluse."
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -5616,16 +5594,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "Su cosa si può contare oggi, e cosa può cambiare. Le release del progetto e le promesse che valgono per ogni linguaggio sono in [release](1) e [governance](2); l'interfaccia C su cui si basa il pacchetto ha la propria pagina, [stabilità di C](3), e tutto ciò che vi è detto vale qui."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`: `kmipkit.__version__`, e `version` in `pyproject.toml` (`cargo xtask check` dà un errore se sono diverse). È propria del pacchetto: la libreria nativa ha la sua versione (`kmipkit.library_version()`, oggi `1.5.1`) e il suo ABI (`kmipkit.abi_version()`, `2`)."
+msgstr "`1.6.0`: `kmipkit.__version__`, e `version` in `pyproject.toml` (`cargo xtask check` dà un errore se sono diverse). È propria del pacchetto: la libreria nativa ha la sua versione (`kmipkit.library_version()`, oggi `1.6.0`) e il suo ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1, con il tag `python-v1.5.1`. Il workflow di release compila ognuna: la sdist, e una wheel per piattaforma con la libreria dentro ([release](1)), e le pubblica su PyPI, da dove le prende `pip install kmipkit` ([installazione](2))."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.6.0, con il tag `python-v1.6.0`. Il workflow di release compila ognuna: la sdist, e una wheel per piattaforma con la libreria dentro ([release](1)), e le pubblica su PyPI, da dove le prende `pip install kmipkit` ([installazione](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5636,10 +5610,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased* e in [`docs/changes`](2)."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). Un'eccezione: una MINOR può rendere la libreria più rigorosa dove questo rende più sicuro un programma ([dove](2)). La 1.5.0 è l'unica versione che è andata oltre ([perché](3), [cosa modificare](4)). Tra due release, i nomi, le firme e il comportamento di `main` possono cambiare da un commit all'altro."
+msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). Un'eccezione: una MINOR può rendere la libreria più rigorosa dove questo rende più sicuro un programma ([dove](2)). La 1.5.0 è l'unica versione che è andata oltre ([perché](3), [cosa modificare](4)), e la 1.6.0 ha cambiato come [si confrontano](5) due item. Tra due release, i nomi, le firme e il comportamento di `main` possono cambiare da un commit all'altro."
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5654,10 +5626,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "Il pacchetto descrive a `ctypes` ogni funzione e struttura della libreria nativa da una tabella generata dagli header C ([interni](1)), per una sola interfaccia binaria della libreria, il suo ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). Quando carica una libreria, controlla che il suo ABI (`kmip_abi_version()`) sia quello del pacchetto e che ci sia ogni funzione di cui ha bisogno, e rifiuta una libreria di un altro ABI o a cui ne manca una (`load_library(check_abi=False)` accetta comunque una libreria di un altro ABI) ([risoluzione dei problemi](2))."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "Un pacchetto e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il pacchetto, o una più recente ([release](1)). Una wheel di una release contiene una libreria simile. Con la sdist, o da un clone, **installa il pacchetto e compila la libreria dallo stesso checkout** (per la sdist della 1.5.1, il tag `c-v1.5.1`), e ricompilali insieme. Una libreria che dichiara l'ABI del pacchetto e dispone una struttura in un altro modo (compilata a parte da sorgenti modificati, o caricata con il controllo disattivato) si carica e poi legge o scrive la memoria in modo sbagliato; nulla può controllarlo."
+msgstr "Un pacchetto e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il pacchetto, o una più recente ([release](1)). Una wheel di una release contiene una libreria simile. Con la sdist, o da un clone, **installa il pacchetto e compila la libreria dallo stesso checkout** (per la sdist della 1.6.0, il tag `c-v1.6.0`), e ricompilali insieme. Una libreria che dichiara l'ABI del pacchetto e dispone una struttura in un altro modo (compilata a parte da sorgenti modificati, o caricata con il controllo disattivato) si carica e poi legge o scrive la memoria in modo sbagliato; nulla può controllarlo."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
