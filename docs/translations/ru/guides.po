@@ -6931,899 +6931,899 @@ msgstr "Что должен поддерживать KMS"
 
 #: docs/byok.md
 msgid "*Get* with a *Key Wrapping Specification*: *Encrypt*, *No Encoding*, with an RSA public key and RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private keys in PKCS#8."
-msgstr ""
+msgstr "*Get* с *Key Wrapping Specification*: *Encrypt*, *No Encoding*, с открытым ключом RSA и RSA-OAEP. Для RSA AES key wrap — ещё и с ключом AES и `AESKeyWrapPadding`, а закрытые ключи — в PKCS#8."
 
 #: docs/byok.md
 msgid "*Register* of a public key in X.509, with *Wrap Key* as its usage."
-msgstr ""
+msgstr "*Register* открытого ключа в X.509 с использованием *Wrap Key*."
 
 #: docs/byok.md
 msgid "That your user may register, create, activate, revoke and destroy keys."
-msgstr ""
+msgstr "Чтобы ваш пользователь мог регистрировать, создавать, активировать, отзывать и уничтожать ключи."
 
 #: docs/byok.md
 msgid "**Of your key: that it is *Extractable*.** One made with *Extractable* false cannot be taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no obstacle in KMIP, which only asks that it leaves wrapped."
-msgstr ""
+msgstr "**От вашего ключа: чтобы он был *Extractable*.** Ключ, созданный с *Extractable* false, нельзя никуда забрать, ни обёрнутым, ни в открытом виде, и потом это изменить нельзя: создайте другой. *Sensitive* в KMIP не помеха: он требует только, чтобы ключ покидал сервер обёрнутым."
 
 #: docs/byok.md
 msgid "Of the servers with [a report](1). This function was run on Cosmian KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
-msgstr ""
+msgstr "О серверах, для которых есть [отчёт](1). Эту функцию запускали с Cosmian KMS и Utimaco ESKM; о PQCToday судят по тому, что он ответил в своём отчёте:"
 
 #: docs/byok.md
 msgid "Able?"
-msgstr ""
+msgstr "Подходит?"
 
 #: docs/byok.md
 msgid "**Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the \"cloud\" and had the same key. It refuses a *Deactivated* key (*Permission Denied*)."
-msgstr ""
+msgstr "**Да**, проверено 2026-12-23 для трёх облаков с зарегистрированными ключами AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 и Ed25519, а для AWS — с парами, которые создал сервер. Каждый файл открывали здесь закрытым ключом «облака», и ключ в нём был тот же. Он отклоняет ключ в состоянии *Deactivated* (*Permission Denied*)."
 
 #: docs/byok.md
 msgid "**No**, tried on 2026-12-23 for the three clouds with AES, P-256 and RSA keys: it refuses to wrap with an RSA public key (*Cryptographic Failure*, `CRYPTO`). Over KMIP 3.0 it also refuses *Deactivate*, so what was made to wrap stays there: the error names it, and over KMIP 2.1 `kmipkit key revoke` and `kmipkit key destroy` remove it."
-msgstr ""
+msgstr "**Нет**, проверено 2026-12-23 для трёх облаков с ключами AES, P-256 и RSA: он отказывается обёртывать открытым ключом RSA (*Cryptographic Failure*, `CRYPTO`). Через KMIP 3.0 он отклоняет и *Deactivate*, поэтому то, что создано для обёртывания, там остаётся: ошибка это называет, а через KMIP 2.1 его убирают `kmipkit key revoke` и `kmipkit key destroy`."
 
 #: docs/byok.md
 msgid "PQCToday KMIP 0.17.0"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0"
 
 #: docs/byok.md
 msgid "**No**: it refuses to wrap with an RSA public key."
-msgstr ""
+msgstr "**Нет**: он отказывается обёртывать открытым ключом RSA."
 
 #: docs/byok.md
 msgid "**The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program."
-msgstr ""
+msgstr "**KMS не обёртывает открытым ключом RSA.** Ошибка об этом говорит. Запасного пути нет, потому что в любом другом случае ключ, или тот, что его открывает, оказался бы в этой программе в открытом виде."
 
 #: docs/byok.md
 msgid "Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys ([AWS XKS](1), Google EKM), where the key does not leave the KMS."
-msgstr ""
+msgstr "Спросите у производителя KMS его собственный инструмент для этого облака. Или используйте службу облака для внешних ключей ([AWS XKS](1), Google EKM), при которой ключ не покидает KMS."
 
 #: docs/byok.md
 msgid "**The key is not *Extractable*.**"
-msgstr ""
+msgstr "**Ключ не *Extractable*.**"
 
 #: docs/byok.md
 msgid "Make a new key that is, and use it for the cloud."
-msgstr ""
+msgstr "Создайте новый ключ с этим атрибутом и используйте для облака его."
 
 #: docs/byok.md
 msgid "ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE)."
-msgstr ""
+msgstr "Ключи ML-DSA и ML-KEM. AWS и Azure их не импортируют; Google делает это другим способом (HPKE)."
 
 #: docs/byok.md
 msgid "Google's own procedure."
-msgstr ""
+msgstr "Собственная процедура Google."
 
 #: docs/byok.md
 msgid "Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits."
-msgstr ""
+msgstr "Google и P-521; Azure и HMAC или Ed25519; AWS и AES на 128 бит."
 
 #: docs/byok.md
 msgid "The cloud does not import them, whoever wraps them."
-msgstr ""
+msgstr "Облако их не импортирует, кто бы их ни обернул."
 
 #: docs/byok.md
 msgid "Other algorithms of AWS and Google, such as those with SHA-1."
-msgstr ""
+msgstr "Другие алгоритмы AWS и Google, например с SHA-1."
 
 #: docs/byok.md
 msgid "Ask the cloud for those of the table: it is chosen there."
-msgstr ""
+msgstr "Запросите у облака алгоритмы из таблицы: они выбираются там."
 
 #: docs/byok.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise."
-msgstr ""
+msgstr "Асинхронные вызовы, кроме Node.js, где возвращается promise."
 
 #: docs/byok.md
 msgid "It is done once for each key: call it from a thread."
-msgstr ""
+msgstr "Для каждого ключа это делается один раз: вызывайте из потока."
 
 #: docs/byok.md
 msgid "Keeping both copies the same. A key rotated in the KMS is not rotated in the cloud, and one destroyed in the KMS is still in the cloud."
-msgstr ""
+msgstr "Поддержание одинаковых копий. Ключ, ротированный в KMS, в облаке не ротируется, а уничтоженный в KMS в облаке остаётся."
 
 #: docs/byok.md
 msgid "Import each new version, and delete the old one in the cloud."
-msgstr ""
+msgstr "Импортируйте каждую новую версию и удаляйте старую в облаке."
 
 #: docs/byok.md
 msgid "The kind, the length or the curve is not one of [the table](1). Nothing was made."
-msgstr ""
+msgstr "Вида, длины или кривой нет в [таблице](1). Ничего не создано."
 
 #: docs/byok.md
 msgid "The file is not the public key of that cloud. That of AWS is in base64 inside JSON, and is decoded first."
-msgstr ""
+msgstr "Файл — не открытый ключ этого облака. Ключ от AWS записан в base64 внутри JSON, и его сначала нужно декодировать."
 
 #: docs/byok.md
 msgid "The KMS's error, and `(while wrapping ...)`"
-msgstr ""
+msgstr "Ошибка KMS и `(while wrapping ...)`"
 
 #: docs/byok.md
 msgid "The step that failed. The hint says what the KMS lacks."
-msgstr ""
+msgstr "Шаг, который не удался. Подсказка говорит, чего не хватает KMS."
 
 #: docs/byok.md
 msgid "The KMS did not heed the wrapping. The key was erased from memory and not given to you, but **it travelled in clear inside TLS**: decide whether it is still good."
-msgstr ""
+msgstr "KMS не выполнил требование обернуть ключ. Ключ стёрт из памяти и вам не выдан, но **он прошёл в открытом виде внутри TLS**: решите, годится ли он ещё."
 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
-msgstr ""
+msgstr "То, что было создано, не удалось уничтожить. Уничтожьте названные объекты."
 
 #: docs/tape.md
 msgid "The keys of tapes"
-msgstr ""
+msgstr "Ключи для лент"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr ""
+msgstr "Начиная с 1.6.0. Зашифрованная лента сообщает, каким ключом она записана, в нескольких байтах собственного формата — *Key Associated Data* (KAD). Для программы, которая создаёт такие ключи и потом их находит, в KMIP есть профиль *Tape Library Client* (KMIP Profiles, раздел 5.12, одинаковый в KMIP 2.0, 2.1 и 3.0). У каждого ключа должен быть первый из этих атрибутов и следует иметь второй. KMIPKit записывает оба:"
 
 #: docs/tape.md
 msgid "Attribute of the key"
-msgstr ""
+msgstr "Атрибут ключа"
 
 #: docs/tape.md
 msgid "What it is for"
-msgstr ""
+msgstr "Для чего он"
 
 #: docs/tape.md
 msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "*Alternative Name* типа *Uninterpreted Text String*"
 
 #: docs/tape.md
 msgid "The barcode of the cartridge, as a person reads it"
-msgstr ""
+msgstr "Штрихкод картриджа в том виде, в каком его читает человек"
 
 #: docs/tape.md
 msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
-msgstr ""
+msgstr "Тем, кто администрирует KMS: какие ключи относятся к потерянному картриджу"
 
 #: docs/tape.md
 msgid "*Application Specific Information*"
-msgstr ""
+msgstr "*Application Specific Information*"
 
 #: docs/tape.md
 msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
-msgstr ""
+msgstr "Пространство имён, например `LIBRARY-LTO6`, и **идентификатор ключа**: KAD в виде текста"
 
 #: docs/tape.md
 msgid "The program: which key is of the tape in the drive"
-msgstr ""
+msgstr "Программе: какой ключ относится к ленте в приводе"
 
 #: docs/tape.md
 msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
-msgstr ""
+msgstr "Функций три. Ни одна не обращается к KMS: они возвращают атрибуты, которые программа добавляет к *Create* (или *Register*) и к *Locate*, которые отправляет."
 
 #: docs/tape.md
 msgid "The key identifier"
-msgstr ""
+msgstr "Идентификатор ключа"
 
 #: docs/tape.md
 msgid "To create the key"
-msgstr ""
+msgstr "Чтобы создать ключ"
 
 #: docs/tape.md
 msgid "To locate it"
-msgstr ""
+msgstr "Чтобы его найти"
 
 #: docs/tape.md
 msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
-msgstr ""
+msgstr "KMIPKit не обращается к ленточному приводу. KAD записывает на ленту и считывает обратно ваша программа."
 
 #: docs/tape.md
 msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
-msgstr ""
+msgstr "В KAD два поля: одно привод аутентифицирует, другое нет. Идентификатор — это каждый байт в виде двух шестнадцатеричных цифр в верхнем регистре, сначала байты неаутентифицированного KAD, затем аутентифицированного:"
 
 #: docs/tape.md
 msgid "Unauthenticated KAD"
-msgstr ""
+msgstr "Неаутентифицированный KAD"
 
 #: docs/tape.md
 msgid "Authenticated KAD"
-msgstr ""
+msgstr "Аутентифицированный KAD"
 
 #: docs/tape.md
 msgid "Key identifier"
-msgstr ""
+msgstr "Идентификатор ключа"
 
 #: docs/tape.md
 msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
-msgstr ""
+msgstr "**Передавайте каждое поле той длины, какую оно имеет на ленте**, не дополняя нулями до максимума: это уже другие байты, а значит, другой идентификатор, и ключ не найдётся."
 
 #: docs/tape.md
 msgid "One of the two can be empty."
-msgstr ""
+msgstr "Одно из двух может быть пустым."
 
 #: docs/tape.md
 msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
-msgstr ""
+msgstr "Те же байты в другом поле дают тот же идентификатор, если второе поле пусто. В каком поле они находятся, из текста не видно."
 
 #: docs/tape.md
 msgid "The formats"
-msgstr ""
+msgstr "Форматы"
 
 #: docs/tape.md
 msgid "Namespace"
-msgstr ""
+msgstr "Пространство имён"
 
 #: docs/tape.md
 msgid "LTO-4"
-msgstr ""
+msgstr "LTO-4"
 
 #: docs/tape.md
 msgid "32 bytes at most"
-msgstr ""
+msgstr "не более 32 байт"
 
 #: docs/tape.md
 msgid "12 bytes at most"
-msgstr ""
+msgstr "не более 12 байт"
 
 #: docs/tape.md
 msgid "LTO-5"
-msgstr ""
+msgstr "LTO-5"
 
 #: docs/tape.md
 msgid "60 bytes at most"
-msgstr ""
+msgstr "не более 60 байт"
 
 #: docs/tape.md
 msgid "LTO-6"
-msgstr ""
+msgstr "LTO-6"
 
 #: docs/tape.md
 msgid "LTO-7"
-msgstr ""
+msgstr "LTO-7"
 
 #: docs/tape.md
 msgid "the profile gives no limit"
-msgstr ""
+msgstr "профиль не задаёт предела"
 
 #: docs/tape.md
 msgid "Any other, or any LTO"
-msgstr ""
+msgstr "Любой другой или любой LTO"
 
 #: docs/tape.md
 msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
-msgstr ""
+msgstr "KMIPKit проверяет те пределы, которые задаёт профиль, и только их. В последних двух случаях **что принимает привод, должна знать программа**. Ищите ключ в том пространстве имён, в котором он создан. В другом он не найдётся, и это не ошибка."
 
 #: docs/tape.md
 msgid "Before anything is sent, and as each language says that an argument is wrong:"
-msgstr ""
+msgstr "До отправки чего бы то ни было и так, как в каждом языке сообщают о неверном аргументе:"
 
 #: docs/tape.md
 msgid "a KAD longer than its format allows;"
-msgstr ""
+msgstr "KAD длиннее, чем допускает его формат;"
 
 #: docs/tape.md
 msgid "two empty KADs, which identify nothing;"
-msgstr ""
+msgstr "два пустых KAD, которые ничего не идентифицируют;"
 
 #: docs/tape.md
 msgid "an empty barcode."
-msgstr ""
+msgstr "пустой штрихкод."
 
 #: docs/tape.md
 msgid "What is left to the program"
-msgstr ""
+msgstr "Что остаётся программе"
 
 #: docs/tape.md
 msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
-msgstr ""
+msgstr "**KAD, который не повторяется.** Профиль требует, чтобы идентификатор был уникален в своём пространстве имён. Если он одинаков у двух ключей, *Locate* вернёт оба, и ничто не скажет, который из них относится к ленте: считайте ошибкой, если их больше одного."
 
 #: docs/tape.md
 msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
-msgstr ""
+msgstr "**Атрибуты с самого начала.** Штрихкод должен быть у ключа уже тогда, когда он шифрует в первый раз, поэтому задавайте оба при создании. Алгоритм (AES, 256 бит), использование и *Name*, если он нужен, добавляете вы."
 
 #: docs/tape.md
 msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
-msgstr ""
+msgstr "**Никогда не ищите ключ по штрихкоду.** Профиль это запрещает: у перезаписанного картриджа тот же штрихкод, а ключ другой."
 
 #: docs/tape.md
 msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
-msgstr ""
+msgstr "**Не выполняйте *Re-key* для ключа ленты.** Новый ключ получает атрибуты старого, а у старого они тоже остаются, и *Locate* находит оба. То, что записывается заново, получает новый KAD, а значит, и новый ключ, созданный с помощью *Create*."
 
 #: docs/tape.md
 msgid "**An attribute of a vendor with the barcode** (`x-Barcode`), which the profile allows, is not written: the *Alternative Name* has it."
-msgstr ""
+msgstr "**Атрибут производителя со штрихкодом** (`x-Barcode`), который профиль разрешает, не записывается: штрихкод есть в *Alternative Name*."
 
 #: docs/tape.md
 msgid "[Crypto-agility](1) writes its mark in another *Application Specific Information* of the key, with a namespace of its own. KMIP lets a key have several, but not every KMS does ([what each one does](2)): with one that does not, put the mark in another place."
-msgstr ""
+msgstr "[Криптогибкость](1) записывает свою метку в другой *Application Specific Information* ключа, с собственным пространством имён. KMIP позволяет ключу иметь их несколько, но не каждый KMS это делает ([как у каждого](2)): если ваш не позволяет, поместите метку в другое место."
 
 #: docs/tape.md
 msgid "What the KMS has to do"
-msgstr ""
+msgstr "Что должен уметь KMS"
 
 #: docs/tape.md
 msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
-msgstr ""
+msgstr "Хранить оба атрибута и находить ключ по его *Application Specific Information*. Серверы, которые измерил проект, умеют и то и другое ([interop](1)). Эти функции проверены с тестовым сервером из репозитория, а пример на Rust — с Cosmian KMS 5.31.0: он хранит оба атрибута и находит ключ по второму."
 
 #: docs/tape.md
 msgid "The profile"
-msgstr ""
+msgstr "Профиль"
 
 #: docs/tape.md
 msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
-msgstr ""
+msgstr "Программа, которая даёт ключу каждой ленты эти атрибуты и подключается с [настройками TLS из профилей](1), делает то, чего профиль требует от клиента. Какие тесты это показывают, сказано в [профилях клиента](2)."
 
 #: docs/transfer.md
 msgid "Moving the keys of a KMIP server to another"
-msgstr ""
+msgstr "Перенос ключей с одного сервера KMIP на другой"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr ""
+msgstr "Начиная с 1.3.0. Для смены производителя, объединения двух серверов или копии на случай аварии: каждый ключ, секрет, сертификат и другой объект одного сервера (*источника*) создаётся на другом (*приёмнике*) с его атрибутами, состоянием и связями. В итоге получаются отчёт и таблица старых и новых идентификаторов, которая нужна вашим приложениям."
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "То же в программе: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/transfer.md
 msgid "**Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
-msgstr ""
+msgstr "**Из настоящих серверов его запускали только с Cosmian KMS 5.30.0 и Utimaco ESKM 8.54.9 и никогда — с одного на другой**: между двумя соединениями с каждым и между каждым из них и тестовым сервером проекта ([что делает каждый сервер](1)). Начните с пробного прогона, затем перенесите два-три ключа, которые ничего не защищают (`--only`), и посмотрите на них в приёмнике."
 
 #: docs/transfer.md
 msgid "It is **not** the [migration of crypto-agility](1), which moves *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the data stays as it is."
-msgstr ""
+msgstr "Это **не** [миграция криптогибкости](1), которая переводит *данные* со старого ключа на новый, по политике и на одном сервере. Здесь переносятся ключи, а данные остаются как есть."
 
 #: docs/transfer.md
 msgid "Why it is made so: [decision 0062](1)."
-msgstr ""
+msgstr "Почему это сделано так: [решение 0062](1)."
 
 #: docs/transfer.md
 msgid "For each object of the source that your user can see:"
-msgstr ""
+msgstr "Для каждого объекта источника, который видит ваш пользователь:"
 
 #: docs/transfer.md
 msgid "*Get Attributes*: what it is. What cannot be moved is told, and the rest goes on."
-msgstr ""
+msgstr "*Get Attributes*: что это такое. О том, что перенести нельзя, сообщается, а остальное продолжается."
 
 #: docs/transfer.md
 msgid "It looks in the journal, and then in the target, for whether it was moved already."
-msgstr ""
+msgstr "Проверка по журналу, а затем в приёмнике, не был ли объект уже перенесён."
 
 #: docs/transfer.md
 msgid "*Export* or *Get*: its material, [wrapped](1)."
-msgstr ""
+msgstr "*Export* или *Get*: его материал, [обёрнутый](1)."
 
 #: docs/transfer.md
 msgid "*Import* or *Register* in the target, and what is missing after it: attributes, *Activate*, *Revoke* or *Deactivate*."
-msgstr ""
+msgstr "*Import* или *Register* в приёмнике и то, чего после этого не хватает: атрибуты, *Activate*, *Revoke* или *Deactivate*."
 
 #: docs/transfer.md
 msgid "*Get Attributes* in the target: both servers are compared."
-msgstr ""
+msgstr "*Get Attributes* в приёмнике: оба сервера сравниваются."
 
 #: docs/transfer.md
 msgid "At the end, the links between objects (public and private key, certificate, replaced and replacement, wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target."
-msgstr ""
+msgstr "В конце связи между объектами (открытый и закрытый ключ, сертификат, заменённый и заменяющий, обёртывающий ключ...) записываются с новыми идентификаторами. В источнике всё, что делает перенос, только читает. Одно источник меняет сам: *Get*, который отправляется источнику без *Export*, в том числе в пробном прогоне, делает *Fresh* ключа ложным, как любой *Get*. Ключ, который в источнике не был *Fresh*, становится таким и в приёмнике."
 
 #: docs/transfer.md
 msgid "The two ways"
-msgstr ""
+msgstr "Два способа"
 
 #: docs/transfer.md
 msgid "It asks the target what it can do, and uses *Import* if it has it. `--register-only` (`register_only`) makes it use *Register* anyway, for [a server whose *Import* does less than it says](1)."
-msgstr ""
+msgstr "У приёмника спрашивают, что он умеет, и используют *Import*, если он есть. `--register-only` (`register_only`) заставляет всё равно использовать *Register* — для [сервера, чей *Import* делает меньше, чем заявляет](1)."
 
 #: docs/transfer.md
 msgid "Identifier"
-msgstr ""
+msgstr "Идентификатор"
 
 #: docs/transfer.md
 msgid "The same, unless another object of the target has it"
-msgstr ""
+msgstr "Тот же, если его нет у другого объекта приёмника"
 
 #: docs/transfer.md
 msgid "A new one. In KMIP 3.0 the same, if it is a UUID and is free"
-msgstr ""
+msgstr "Новый. В KMIP 3.0 тот же, если это UUID и он свободен"
 
 #: docs/transfer.md
 msgid "The same, reached with *Activate*, *Revoke* or *Deactivate*"
-msgstr ""
+msgstr "То же, достигается через *Activate*, *Revoke* или *Deactivate*"
 
 #: docs/transfer.md
 msgid "When it was made"
-msgstr ""
+msgstr "Когда он создан"
 
 #: docs/transfer.md
 msgid "*Initial Date* is that of the run. The old one is written in *Original Creation Date*"
-msgstr ""
+msgstr "*Initial Date* — дата прогона. Старая записывается в *Original Creation Date*"
 
 #: docs/transfer.md
 msgid "When it was deactivated or compromised"
-msgstr ""
+msgstr "Когда он деактивирован или скомпрометирован"
 
 #: docs/transfer.md
 msgid "That of the run. When the compromise happened (*Compromise Occurrence Date*) is kept"
-msgstr ""
+msgstr "Дата прогона. Время, когда произошла компрометация (*Compromise Occurrence Date*), сохраняется"
 
 #: docs/transfer.md
 msgid "Other attributes only a server sets: *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, counters"
-msgstr ""
+msgstr "Другие атрибуты, которые задаёт только сервер: *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, счётчики"
 
 #: docs/transfer.md
 msgid "The target's"
-msgstr ""
+msgstr "Те, что у приёмника"
 
 #: docs/transfer.md
 msgid "*Usage Limits*"
-msgstr ""
+msgstr "*Usage Limits*"
 
 #: docs/transfer.md
 msgid "With its count"
-msgstr ""
+msgstr "Вместе со счётчиком"
 
 #: docs/transfer.md
 msgid "The count begins again at the total"
-msgstr ""
+msgstr "Счёт начинается заново с полного значения"
 
 #: docs/transfer.md
 msgid "A key that comes wrapped"
-msgstr ""
+msgstr "Ключ, который приходит обёрнутым"
 
 #: docs/transfer.md
 msgid "The target unwraps it and stores the key"
-msgstr ""
+msgstr "Приёмник развёртывает его и хранит сам ключ"
 
 #: docs/transfer.md
 msgid "**The target stores it wrapped**, and needs the wrapping key to use it"
-msgstr ""
+msgstr "**Приёмник хранит его обёрнутым**, и для использования ему нужен обёртывающий ключ"
 
 #: docs/transfer.md
 msgid "That is what KMIP says. What a server does is in the report: after each object, all that the source says and the target does not is under `lost`."
-msgstr ""
+msgstr "Так говорит KMIP. Что делает сервер, видно из отчёта: после каждого объекта в `lost` перечислено всё, что говорит источник и чего не говорит приёмник."
 
 #: docs/transfer.md
 msgid "The key that wraps the others"
-msgstr ""
+msgstr "Ключ, который обёртывает остальные"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr ""
+msgstr "Ни одному ключу не нужно быть между двумя серверами в открытом виде, если у обоих есть один и тот же ключ AES для обёртывания: источник обёртывает им каждый объект (AES Key Wrap with Padding, RFC 5649), а приёмник развёртывает."
 
 #: docs/transfer.md
 msgid "In the source"
-msgstr ""
+msgstr "В источнике"
 
 #: docs/transfer.md
 msgid "In the target"
-msgstr ""
+msgstr "В приёмнике"
 
 #: docs/transfer.md
 msgid "*Get* or *Export* with a *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Get* или *Export* с *Key Wrapping Specification*"
 
 #: docs/transfer.md
 msgid "*Import* with *Key Wrap Type* *Not Wrapped*"
-msgstr ""
+msgstr "*Import* с *Key Wrap Type* *Not Wrapped*"
 
 #: docs/transfer.md
 msgid "AES, of 256 bits if it wraps any so long, Active, for *Wrap Key*"
-msgstr ""
+msgstr "AES, на 256 бит, если он обёртывает ключ такой длины, Active, для *Wrap Key*"
 
 #: docs/transfer.md
 msgid "The same, Active, for *Unwrap Key*"
-msgstr ""
+msgstr "Тот же, Active, для *Unwrap Key*"
 
 #: docs/transfer.md
 msgid "Its *Cryptographic Parameters*"
-msgstr ""
+msgstr "Его *Cryptographic Parameters*"
 
 #: docs/transfer.md
 msgid "*Block Cipher Mode* `AESKeyWrapPadding`: the server refuses what the key does not say"
-msgstr ""
+msgstr "*Block Cipher Mode* `AESKeyWrapPadding`: сервер отклоняет то, чего нет в ключе"
 
 #: docs/transfer.md
 msgid "To have the same key in both:"
-msgstr ""
+msgstr "Чтобы получить один и тот же ключ на обоих:"
 
 #: docs/transfer.md
 msgid "**Without it being in clear anywhere**: the target makes an RSA key pair, its public key is registered in the source, the source wraps a new AES key with it, and the target imports it. The source has to wrap with RSA-OAEP. [The example of Rust](1) does all of it."
-msgstr ""
+msgstr "**Так, чтобы он нигде не был в открытом виде**: приёмник создаёт пару ключей RSA, её открытый ключ регистрируется в источнике, источник обёртывает им новый ключ AES, а приёмник его импортирует. Источник должен уметь обёртывать с RSA-OAEP. Всё это делает [пример на Rust](1)."
 
 #: docs/transfer.md
 msgid "With what the makers of both servers have for this: components, smart cards, a PKCS#11 wrapping."
-msgstr ""
+msgstr "Средствами, которые для этого есть у производителей обоих серверов: компоненты ключа, смарт-карты, обёртывание через PKCS#11."
 
 #: docs/transfer.md
 msgid "*Register* of the same 32 random bytes in both, from a machine you trust, erased afterwards. That key was in clear once, and whoever saw it can open what was wrapped with it."
-msgstr ""
+msgstr "*Register* одних и тех же 32 случайных байт на обоих, с машины, которой вы доверяете, с последующим стиранием. Этот ключ один раз был в открытом виде, и тот, кто его видел, может открыть обёрнутое им."
 
 #: docs/transfer.md
 msgid "Destroy it in both servers when you finish."
-msgstr ""
+msgstr "Когда закончите, уничтожьте его на обоих серверах."
 
 #: docs/transfer.md
 msgid "**Without a wrapping key nothing secret is moved**, unless you say `--allow-clear-material` (`allow_clear_material`). Then the keys pass in clear through the memory of the program, inside TLS on each side. They are erased after use, and are never in the journal, the report, a log or an error. Use it on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are always moved."
-msgstr ""
+msgstr "**Без обёртывающего ключа ничего секретного не переносится**, если только не указать `--allow-clear-material` (`allow_clear_material`). Тогда ключи проходят через память программы в открытом виде, а с каждой стороны — внутри TLS. После использования они стираются и никогда не попадают в журнал, отчёт, лог или ошибку. Используйте это на машине, которой доверили бы все свои ключи. Сертификаты и открытые ключи не секретны и переносятся всегда."
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
-msgstr ""
+msgstr "**Источник, который отвечает ключом в открытом виде, когда его просили обёрнутым, останавливает прогон**, в том числе пробный. Этот ключ стирается и не отправляется, но он уже прошёл в открытом виде внутри TLS, и с остальными было бы то же. То, что источник хранит обёрнутым другим ключом, запрашивается в том виде, в каком хранится; если первый приходит в открытом виде, остальные запрашиваются обёрнутыми обёртывающим ключом, а если его нет и указан `--allow-clear-material`, — в открытом виде. Ключ *Sensitive* никогда не отправляется и не запрашивается в открытом виде. Ключ, о котором источник говорит, что он обёрнут другим ключом или не так, как просили, не отправляется: в отчёте сказано, что объект не перенесён."
 
 #: docs/transfer.md
 msgid "The rehearsal"
-msgstr ""
+msgstr "Пробный прогон"
 
 #: docs/transfer.md
 msgid "`--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what would go in clear it does not, and says so. `--table` is not written."
-msgstr ""
+msgstr "`--dry-run` опрашивает оба сервера и ничего не записывает: ни на одном не появляется новых объектов или атрибутов, и журнал не ведётся. Материал того, что переносится обёрнутым, запрашивается, чтобы узнать об отказе. Материал того, что переносилось бы в открытом виде, не запрашивается, и об этом сообщается. `--table` не записывается."
 
 #: docs/transfer.md
 msgid "It cannot know whether the target will take each object: only making it tells that."
-msgstr ""
+msgstr "Он не может узнать, примет ли приёмник каждый объект: это покажет только создание объекта."
 
 #: docs/transfer.md
 msgid "Stopping and going on"
-msgstr ""
+msgstr "Остановка и продолжение"
 
 #: docs/transfer.md
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it."
-msgstr ""
+msgstr "Останавливайте его как угодно, хоть вместе с машиной: просто запустите ту же команду снова. Журнал — это текстовый файл с идентификаторами того, что начато, и того, что закончено, без ключей. В Unix читать его может только владелец."
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
-msgstr ""
+msgstr "То, что закончено, сравнивается и **не меняется**, потому что им, возможно, уже пользуются. Добавляются только связи с объектами, перенесёнными позже."
 
 #: docs/transfer.md
 msgid "What was cut in the middle is looked for in the target, and finished."
-msgstr ""
+msgstr "То, что прервалось посередине, отыскивается в приёмнике и доводится до конца."
 
 #: docs/transfer.md
 msgid "What somebody destroyed in the target is not made again."
-msgstr ""
+msgstr "То, что кто-то уничтожил в приёмнике, заново не создаётся."
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
-msgstr ""
+msgstr "**Без журнала** объект узнаётся по *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, где NAME — имя, которое вы дали источнику. Для одного и того же сервера всегда используйте одно и то же имя. Два источника в один приёмник — это два имени и два журнала; один источник в два приёмника — два журнала. Если приёмник сохраняет имя, а у объекта из журнала его нет, в отчёте сказано, что объект не перенесён."
 
 #: docs/transfer.md
 msgid "If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and does not search by it, it depends on what it answers:"
-msgstr ""
+msgstr "Если приёмник не сохраняет *Alternative Name*, журнал — это всё, что есть: не потеряйте его. Если сохраняет, но не ищет по нему, всё зависит от того, что он отвечает:"
 
 #: docs/transfer.md
 msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
-msgstr ""
+msgstr "Другие объекты: у каждого объекта приёмника один раз за прогон запрашивается его *Alternative Name*, по запросу на каждый, чтобы найти метки. Если ни один его не дал, у них ещё раз запрашиваются все атрибуты, потому что сервер может не отдавать этот атрибут отдельно."
 
 #: docs/transfer.md
 msgid "None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does."
-msgstr ""
+msgstr "Ничего или отказ: без журнала объект узнаётся только там, где он сохранил свой идентификатор, как при *Import*."
 
 #: docs/transfer.md
 msgid "An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there are: any of them may be what an earlier run moved, so without the journal an object may be moved again."
-msgstr ""
+msgstr "Объект приёмника, ответ о котором не удалось прочитать, не останавливает остальные. Сколько их, сказано в примечании отчёта: любой из них мог быть перенесён предыдущим прогоном, поэтому без журнала объект может быть перенесён ещё раз."
 
 #: docs/transfer.md
 msgid "What was cut goes last in the next run. It may then end as \"the target does not say whether it did\", if nothing else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says."
-msgstr ""
+msgstr "То, что прервалось, в следующем прогоне идёт последним. Оно может закончиться словами «the target does not say whether it did», если не перенесено ничего другого, что показывало бы, что приёмник сохраняет имена или идентификаторы: поищите объект там и сделайте то, что говорит причина."
 
 #: docs/transfer.md
 msgid "The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*."
-msgstr ""
+msgstr "*Alternative Name* остаётся. Когда новых прогонов больше не нужно, его можно удалить с помощью *Delete Attribute*."
 
 #: docs/transfer.md
 msgid "As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each object:"
-msgstr ""
+msgstr "В виде текста, в виде JSON (`--json`), а таблица — в виде CSV (`--table FILE`). О каждом объекте:"
 
 #: docs/transfer.md
 msgid "The old and the new identifier"
-msgstr ""
+msgstr "Старый и новый идентификаторы"
 
 #: docs/transfer.md
 msgid "`moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved`"
-msgstr ""
+msgstr "`moved`; `already_there` — перенесён предыдущим прогоном; `would_move` — в пробном прогоне; `differs` — объект там есть, но серверы говорят о нём разное или сравнить его не удалось; `not_moved`"
 
 #: docs/transfer.md
 msgid "`import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear`"
-msgstr ""
+msgstr "`import` или `register`; `wrapped`, `as_stored` (источник хранит его обёрнутым), `public` или `clear`"
 
 #: docs/transfer.md
 msgid "What both say the same of: type, algorithm, length, usage, *Sensitive*, *Extractable*, state and *Digest*"
-msgstr ""
+msgstr "О чём оба говорят одно и то же: тип, алгоритм, длина, использование, *Sensitive*, *Extractable*, состояние и *Digest*"
 
 #: docs/transfer.md
 msgid "What could not be compared, and why"
-msgstr ""
+msgstr "Что не удалось сравнить и почему"
 
 #: docs/transfer.md
 msgid "**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same, and of the keys it does not take, nothing does."
-msgstr ""
+msgstr "**О том, что это тот же ключ, говорит** *Digest* в `compared` или `Use`; остальное — атрибуты, которые приёмник может просто повторять такими, какими их ему передали. Сравнивается *Digest*, который вычислил приёмник: значение из источника ему никогда не отправляется. Если приёмник не даёт никакого или даёт с другим хешем и *Key Format Type*, в `not_compared` стоит `the material`, а объект всё равно считается `moved`: тогда только `--check-use` показывает, что ключ тот же, а для ключей, которые он не проверяет, не показывает ничто."
 
 #: docs/transfer.md
 msgid "Of the wrapping key itself, its usage and its *Digest* are under `not_compared`: it may be only for *Wrap Key* in the source and only for *Unwrap Key* in the target. That it is the same in both is looked at before anything is moved."
-msgstr ""
+msgstr "У самого обёртывающего ключа использование и *Digest* указаны в `not_compared`: он может быть только для *Wrap Key* в источнике и только для *Unwrap Key* в приёмнике. Что он один и тот же на обоих, проверяется до того, как что-либо переносится."
 
 #: docs/transfer.md
 msgid "`--check-use` (`check_use`) uses each key: the target encrypts and the source decrypts, or the target signs and the signature is verified here with the public key of the source. It takes Active AES keys and private keys that sign (RSA, P-256, P-384, P-521, Ed25519) whose usage allows it, with PSS and SHA-384 or SHA-512 if the *Cryptographic Parameters* of the key say so; of a public key it reads both, and compares them; of the others it says why not. It counts as a use of the key in both servers. If the target refuses, the object `differs` and the reason says so: that is not proof of another key."
-msgstr ""
+msgstr "`--check-use` (`check_use`) использует каждый ключ: приёмник шифрует, а источник расшифровывает, или приёмник подписывает, а подпись проверяется здесь открытым ключом источника. Проверяются ключи AES в состоянии Active и закрытые ключи, которые подписывают (RSA, P-256, P-384, P-521, Ed25519) и которым это разрешено использованием, с PSS и SHA-384 или SHA-512, если так говорят *Cryptographic Parameters* ключа; открытый ключ читается с обоих серверов и сравнивается; об остальных сообщается, почему проверки нет. На обоих серверах это считается использованием ключа. Если приёмник отказывает, объект получает `differs`, и причина это говорит: это не доказывает, что ключ другой."
 
 #: docs/transfer.md
 msgid "A server may give a *Digest* that is not of the key, as Cosmian KMS 5.30.0 does ([below](1)). `Digest: it is not the same key` may be only that: run it again with `--check-use`. If the use is right, the *Digest* is told under `not_compared` and the object no longer `differs`."
-msgstr ""
+msgstr "Сервер может дать *Digest* не от этого ключа, как Cosmian KMS 5.30.0 ([ниже](1)). `Digest: it is not the same key` может означать только это: запустите ещё раз с `--check-use`. Если использование прошло верно, о *Digest* сказано в `not_compared`, и объект больше не `differs`."
 
 #: docs/transfer.md
 msgid "Afterwards"
-msgstr ""
+msgstr "После переноса"
 
 #: docs/transfer.md
 msgid "Keep the source until your applications work with the new identifiers, and until every key you need has *Digest* or `Use` under `compared`, or was tried by hand. Then, with what there is:"
-msgstr ""
+msgstr "Сохраняйте источник, пока ваши приложения не заработают с новыми идентификаторами и пока у каждого нужного вам ключа не будет *Digest* или `Use` в `compared` или вы не проверите его вручную. Затем, пользуясь тем, что есть:"
 
 #: docs/transfer.md
 msgid "Revoke the keys in the source, so that nothing uses them there: `kmipkit key revoke ID --reason superseded`. What still fails in some application is what was forgotten."
-msgstr ""
+msgstr "Отзовите ключи в источнике, чтобы там ими никто не пользовался: `kmipkit key revoke ID --reason superseded`. Если какое-то приложение после этого перестанет работать, значит, о нём забыли."
 
 #: docs/transfer.md
 msgid "After as long as you would need to go back, `kmipkit key destroy ID`."
-msgstr ""
+msgstr "Через то время, в течение которого вам могло бы понадобиться вернуться назад, — `kmipkit key destroy ID`."
 
 #: docs/transfer.md
 msgid "Data sealed with the [envelope](1) has the identifier of its KMS key inside. If the target kept it, there is nothing to do. If it gave another, the target does not find the key of what was sealed before: open those data with the source and seal them with the target (`kmipkit decrypt`, `kmipkit encrypt`) while the source is there."
-msgstr ""
+msgstr "В данных, запечатанных [конвертом](1), записан идентификатор их ключа KMS. Если приёмник его сохранил, делать ничего не нужно. Если он дал другой, приёмник не найдёт ключ того, что запечатано раньше: пока источник доступен, откройте эти данные с источником и запечатайте с приёмником (`kmipkit decrypt`, `kmipkit encrypt`)."
 
 #: docs/transfer.md
 msgid "What each server does"
-msgstr ""
+msgstr "Что делает каждый сервер"
 
 #: docs/transfer.md
 msgid "Transfers were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. PQCToday is read from what it answered in [its report](1)."
-msgstr ""
+msgstr "Перенос запускали на Cosmian KMS и Utimaco ESKM 2026-12-23. О PQCToday судят по его ответам в [его отчёте](1)."
 
 #: docs/transfer.md
 msgid "As the source"
-msgstr ""
+msgstr "Как источник"
 
 #: docs/transfer.md
 msgid "As the target"
-msgstr ""
+msgstr "Как приёмник"
 
 #: docs/transfer.md
 msgid "Cosmian KMS 5.30.0 (KMIP 2.x)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 (KMIP 2.x)"
 
 #: docs/transfer.md
 msgid "Works, wrapped and in clear, for symmetric keys, RSA, EC and Ed25519 pairs, secrets and certificates, in every state. **Use `--check-use`**: the *Digest* of the AES and RSA keys it made is not of the key ([D33](1)), so without it such a key ends as `differs`; and so does one that is not Active, which cannot be used"
-msgstr ""
+msgstr "Работает, в обёрнутом и в открытом виде, для симметричных ключей, пар RSA, EC и Ed25519, секретов и сертификатов, в любом состоянии. **Используйте `--check-use`**: *Digest* созданных им ключей AES и RSA не относится к ключу ([D33](1)), поэтому без него такой ключ получает `differs`; то же с ключом, который не Active, потому что использовать его нельзя"
 
 #: docs/transfer.md
 msgid "Works, with the new state, names and links. It keeps the *Alternative Name* and does not search by it: it gives other objects, so all of them are read once. An EC pair (the public key only, with `--register-only`) becomes one of ECDH there ([D34](1)), and is told as `differs`; Ed25519 does not change. With `--register-only` a wrapped key stays wrapped, and it uses it so"
-msgstr ""
+msgstr "Работает, с новым состоянием, именами и связями. *Alternative Name* он сохраняет, но по нему не ищет: отдаёт другие объекты, поэтому все они читаются по одному разу. Пара EC (с `--register-only` — только открытый ключ) становится там парой ECDH ([D34](1)) и получает `differs`; Ed25519 не меняется. С `--register-only` обёрнутый ключ остаётся обёрнутым, и сервер им так и пользуется"
 
 #: docs/transfer.md
 msgid "Works, wrapped, for symmetric keys, RSA and EC pairs, secrets and certificates, in every state. It does not wrap with RSA-OAEP: the wrapping key has to be put there in another way. A key that is not *Extractable* does not leave"
-msgstr ""
+msgstr "Работает, в обёрнутом виде, для симметричных ключей, пар RSA и EC, секретов и сертификатов, в любом состоянии. С RSA-OAEP он не обёртывает: обёртывающий ключ нужно поместить туда другим способом. Ключ, который не *Extractable*, его не покидает"
 
 #: docs/transfer.md
 msgid "**Use `--register-only`**: its *Import* gives another identifier, and what it makes of an *Active* key can never be revoked nor destroyed. Works, with the new state, names and links, and it finds an object by its *Alternative Name*. It unwraps a key that is registered wrapped, and `--check-use` says that it is the same. What it does not keep: the *Initial Date*, the *Compromise Date*, the *Revocation Reason* of a *Deactivated* key and what was left of *Usage Limits*. It refuses the *Name* of another of its objects, as KMIP says, and *Object Group*. A *Deactivated* key arrives as *Deactivated* over KMIP 2.1 and 3.0, though in 3.0 it refuses the operation *Deactivate*"
-msgstr ""
+msgstr "**Используйте `--register-only`**: его *Import* даёт другой идентификатор, а то, что получается из ключа *Active*, никогда нельзя ни отозвать, ни уничтожить. Работает, с новым состоянием, именами и связями, и объект он находит по *Alternative Name*. Ключ, зарегистрированный обёрнутым, он развёртывает, и `--check-use` говорит, что ключ тот же. Чего он не сохраняет: *Initial Date*, *Compromise Date*, *Revocation Reason* ключа *Deactivated* и остаток *Usage Limits*. Он отклоняет *Name*, который есть у другого его объекта, как говорит KMIP, и *Object Group*. Ключ *Deactivated* приходит как *Deactivated* через KMIP 2.1 и 3.0, хотя в 3.0 саму операцию *Deactivate* он отклоняет"
 
 #: docs/transfer.md
 msgid "PQCToday KMIP 0.17.0 (KMIP 3.0)"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0 (KMIP 3.0)"
 
 #: docs/transfer.md
 msgid "*Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it"
-msgstr ""
+msgstr "*Export* работает. То, что он обёртывает с AES, всегда в TTLV, а не с *No Encoding*, которого просит перенос: только в открытом виде. Его собственные закрытые ключи его не покидают"
 
 #: docs/transfer.md
 msgid "*Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name*"
-msgstr ""
+msgstr "*Import* забывает состояние, и его затем восстанавливают, а обёрнутый ключ сохраняет так, как если бы его байты и были ключом: только в открытом виде. Поиск по *Alternative Name* он отклоняет"
 
 #: docs/transfer.md
 msgid "For another server, or another version, run [the verifications](1) against a test one: they say what it does of what a transfer needs."
-msgstr ""
+msgstr "Для другого сервера или другой версии запустите [верификации](1) на тестовом экземпляре: они говорят, что из нужного переносу он умеет."
 
 #: docs/transfer.md
 msgid "A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
-msgstr ""
+msgstr "Перенос четырёх объектов на Cosmian KMS прерывали на каждом из 48 запросов, а на Utimaco ESKM — на каждом из 32, до и после того, как сервер получил запрос: следующий прогон, с журналом или без него, всегда заканчивался тем, что каждый объект есть ровно один раз."
 
 #: docs/transfer.md
 msgid "Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long some thousands of objects take."
-msgstr ""
+msgstr "Только ваша пара серверов может показать, какие атрибуты отклоняет приёмник, вычисляется ли *Digest* на обоих по одному формату, открывается ли обёрнутый закрытый ключ одного на другом, принимаются ли старые даты и сколько занимают несколько тысяч объектов."
 
 #: docs/transfer.md
 msgid "**A key that is not *Extractable***, or one of an HSM that lets none out"
-msgstr ""
+msgstr "**Ключ, который не *Extractable***, или ключ из HSM, который не выпускает ни одного"
 
 #: docs/transfer.md
 msgid "No KMIP client can move it. Make a new key in the target and [migrate the data](1), or ask both makers for their own tool"
-msgstr ""
+msgstr "Ни один клиент KMIP не может его перенести. Создайте новый ключ в приёмнике и [выполните миграцию данных](1) или спросите у обоих производителей их собственный инструмент"
 
 #: docs/transfer.md
 msgid "A *Sensitive* key without a wrapping key"
-msgstr ""
+msgstr "Ключ *Sensitive* без обёртывающего ключа"
 
 #: docs/transfer.md
 msgid "Give a wrapping key: KMIP lets it leave wrapped"
-msgstr ""
+msgstr "Задайте обёртывающий ключ: KMIP разрешает такому ключу покидать сервер обёрнутым"
 
 #: docs/transfer.md
 msgid "An *Opaque Object* without `--allow-clear-material`"
-msgstr ""
+msgstr "*Opaque Object* без `--allow-clear-material`"
 
 #: docs/transfer.md
 msgid "KMIP cannot wrap it. Allow it for those alone, with `--only`"
-msgstr ""
+msgstr "KMIP не умеет его обёртывать. Разрешите это только для таких объектов, через `--only`"
 
 #: docs/transfer.md
 msgid "**A target without *Import*, with a wrapping key**: the keys stay wrapped there"
-msgstr ""
+msgstr "**Приёмник без *Import*, с обёртывающим ключом**: ключи остаются там обёрнутыми"
 
 #: docs/transfer.md
 msgid "See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key"
-msgstr ""
+msgstr "Посмотрите с `--check-use`, использует ли приёмник их в таком виде. Если он говорит `differs`, не использует: `--allow-clear-material` без обёртывающего ключа"
 
 #: docs/transfer.md
 msgid "**A server of KMIP 3.0 that takes back only a *Reference***"
-msgstr ""
+msgstr "**Сервер KMIP 3.0, который принимает обратно только *Reference***"
 
 #: docs/transfer.md
 msgid "The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it"
-msgstr ""
+msgstr "Журнал, отчёт и `--only` хранят каждый идентификатор как текст, и перенос отправляет его как *Identifier*: такой сервер не находит объект, и ничего не переносится. Используйте с ним KMIP 2.1, если он её поддерживает"
 
 #: docs/transfer.md
 msgid "Objects your user cannot see"
-msgstr ""
+msgstr "Объекты, которых не видит ваш пользователь"
 
 #: docs/transfer.md
 msgid "They are not listed, so the report cannot name them. Run it as a user who sees all"
-msgstr ""
+msgstr "Их нет в списке, поэтому отчёт не может их назвать. Запускайте от имени пользователя, который видит всё"
 
 #: docs/transfer.md
 msgid "A source that does not list all of its objects: it says that it has more, or gives the same page again"
-msgstr ""
+msgstr "Источник, который перечисляет не все свои объекты: говорит, что есть ещё, или снова отдаёт ту же страницу"
 
 #: docs/transfer.md
 msgid "What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only`"
-msgstr ""
+msgstr "То, что он перечислил, переносится, и прогон заканчивается как остановленный, с причиной. Остальные назовите через `--only`"
 
 #: docs/transfer.md
 msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
-msgstr ""
+msgstr "Больше 1,048,576 объектов на сервере: список считается бесконечным"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
-msgstr ""
+msgstr "Назовите те, что нужно перенести, через `--only`"
 
 #: docs/transfer.md
 msgid "Archived objects"
-msgstr ""
+msgstr "Архивированные объекты"
 
 #: docs/transfer.md
 msgid "They are told. *Recover* them in the source, and run it again"
-msgstr ""
+msgstr "О них сообщается. Выполните для них *Recover* в источнике и запустите ещё раз"
 
 #: docs/transfer.md
 msgid "Destroyed objects"
-msgstr ""
+msgstr "Уничтоженные объекты"
 
 #: docs/transfer.md
 msgid "There is nothing to move. Their record stays in the source"
-msgstr ""
+msgstr "Переносить нечего. Запись о них остаётся в источнике"
 
 #: docs/transfer.md
 msgid "Users, groups and credentials of KMIP 3.0"
-msgstr ""
+msgstr "Пользователи, группы и учётные данные KMIP 3.0"
 
 #: docs/transfer.md
 msgid "They are told, and not moved: make them in the target"
-msgstr ""
+msgstr "О них сообщается, но они не переносятся: создайте их в приёмнике"
 
 #: docs/transfer.md
 msgid "Who may use each key: KMIP has no attribute for it"
-msgstr ""
+msgstr "Кто может использовать каждый ключ: в KMIP нет для этого атрибута"
 
 #: docs/transfer.md
 msgid "Give the permissions in the target with its own tools"
-msgstr ""
+msgstr "Выдайте права в приёмнике его собственными инструментами"
 
 #: docs/transfer.md
 msgid "A state the target does not let be reached"
-msgstr ""
+msgstr "Состояние, которого приёмник не даёт достичь"
 
 #: docs/transfer.md
 msgid "It is told as `differs`"
-msgstr ""
+msgstr "Отмечается как `differs`"
 
 #: docs/transfer.md
 msgid "A *State* the source gives and cannot be read"
-msgstr ""
+msgstr "*State*, который источник отдаёт и который не удалось прочитать"
 
 #: docs/transfer.md
 msgid "It is told under `lost`: the object may be revoked or destroyed there. See its state in the target before you use it"
-msgstr ""
+msgstr "О нём сказано в `lost`: возможно, объект там отозван или уничтожен. Прежде чем использовать его, посмотрите его состояние в приёмнике"
 
 #: docs/transfer.md
 msgid "A link to an object that was not moved"
-msgstr ""
+msgstr "Связь с объектом, который не был перенесён"
 
 #: docs/transfer.md
 msgid "It is told. It is written if a later run moves that object"
-msgstr ""
+msgstr "О ней сообщается. Она записывается, если этот объект переносит более поздний прогон"
 
 #: docs/transfer.md
 msgid "Attributes of a KMIP version the target does not speak"
-msgstr ""
+msgstr "Атрибуты версии KMIP, которой приёмник не поддерживает"
 
 #: docs/transfer.md
 msgid "They are told as lost. Between 2.x and 3.0 the links and the names are translated"
-msgstr ""
+msgstr "О них сообщается как о потерянных. Между 2.x и 3.0 связи и имена преобразуются"
 
 #: docs/transfer.md
 msgid "Two servers used at once, with keys that change in both"
-msgstr ""
+msgstr "Два сервера, которые используются одновременно и на обоих меняются ключи"
 
 #: docs/transfer.md
 msgid "It copies what is missing, and does not follow changes"
-msgstr ""
+msgstr "Он копирует недостающее и не отслеживает изменения"
 
 #: docs/transfer.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise"
-msgstr ""
+msgstr "Асинхронные вызовы, кроме Node.js, где возвращается promise"
 
 #: docs/transfer.md
 msgid "It is run once by an operator: call it from a thread"
-msgstr ""
+msgstr "Его один раз запускает оператор: вызывайте из потока"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr ""
+msgstr "Что останавливает его до первого объекта. Что происходит с каждым объектом, сказано в отчёте."
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
-msgstr ""
+msgstr "Буквы, цифры, `-`, `_` и `.`: имя входит в метку"
 
 #: docs/transfer.md
 msgid "It is another file. Each source has its own"
-msgstr ""
+msgstr "Это другой файл. У каждого источника свой"
 
 #: docs/transfer.md
 msgid "Wait for it, or stop it"
-msgstr ""
+msgstr "Дождитесь его или остановите"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
-msgstr ""
+msgstr "Он не Active, не AES, не для обёртывания или, с *Register*, судя по *Digest*, на двух серверах это не один и тот же ключ. С *Import* это примечание в отчёте: приёмник с другим ключом ничего не развернёт"
 
 #: docs/transfer.md
 msgid "The server does not write it as KMIP says, so that the key may not be Active. Use another key"
-msgstr ""
+msgstr "Сервер записывает это не так, как говорит KMIP, поэтому ключ может быть не Active. Используйте другой ключ"
 
 #: docs/transfer.md
 msgid "Your user there has neither *Import* nor *Register*"
-msgstr ""
+msgstr "У вашего пользователя там нет ни *Import*, ни *Register*"
 
 #: docs/transfer.md
 msgid "A refusal of *Locate*"
-msgstr ""
+msgstr "Отказ в *Locate*"
 
 #: docs/transfer.md
 msgid "Your user cannot list the source"
-msgstr ""
+msgstr "Ваш пользователь не может получить список объектов источника"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr ""
+msgstr "Сертификаты: какие скоро истекают и как их продлить"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
-msgstr ""
+msgstr "KMS, который хранит сертификаты, не сообщает, что срок действия одного из них подходит к концу: в KMIP нет атрибута с датами сертификата X.509, а *Deactivation Date* объекта — это другое, и сервер может оставить его пустым. KMIPKit читает каждый сертификат и сообщает это, а когда приходит время, выпускает его заново:"
 
 #: docs/certificates.md
 msgid "**the list**: every certificate the client sees, with its subject, its dates and whether it ends within the time you ask for;"
-msgstr ""
+msgstr "**список**: все сертификаты, которые видит клиент, с субъектом, датами и тем, заканчивается ли срок действия в течение указанного вами времени;"
 
 #: docs/certificates.md
 msgid "**the renewal**: a new certificate for the same key pair or for a new one, with the names and the links KMIP gives a replacement, and the old one kept until you revoke it."
-msgstr ""
+msgstr "**продление**: новый сертификат для той же пары ключей или для новой, с именами и связями, которые KMIP даёт замене, а старый хранится, пока вы его не отзовёте."
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr ""
+msgstr "Они есть в пакетах [криптогибкости](1) (начиная с 1.3.0 для Java, C#, C++, Python и Node.js и с 1.2.0 для Rust, C и Go) и в командной строке (начиная с 1.3.0), и им не нужны ни политика, ни `Guard`: достаточно клиента. Закрытый ключ никогда не запрашивается: он остаётся в KMS."
 
 #: docs/certificates.md
 msgid "The renewal"
-msgstr ""
+msgstr "Продление"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
