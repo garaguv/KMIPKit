@@ -1223,7 +1223,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "Gelesen wird das erste Attribut dieses Namens, und `null` kommt, wenn die Liste keines hat oder es mit einem anderen Typ hat, als KMIP sagt: Sein Item ist weiterhin da, über das Tag. Eines, das eine Struktur ist, wirft, was `fromItem` wirft ([unten](1)). Die Verknüpfungen von KMIP 3.0 (*Private Key Link*, *Next Link* …) sind je ein Attribut, das nur 3.0 hat; *Link* ist das von 2.0 und 2.1."
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."

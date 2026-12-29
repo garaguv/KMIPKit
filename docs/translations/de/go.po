@@ -1291,7 +1291,7 @@ msgstr "Was TLS für die Verbindung vereinbart hat, die der Transport geöffnet 
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "Vor `Exchange` für einen Aufruf mit `CallOptions.ExchangeTimeout` aufgerufen, mit der Zeit, die dieser Austausch dauern darf (negativ: kein Limit). Der Transport hält es ein, weil die Bibliothek `Exchange` nicht unterbrechen kann, und gibt true zurück."
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
@@ -1763,7 +1763,7 @@ msgstr "**Zwei davon haben ein `Tag`**, weil ihr Item eines von zweien haben kan
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Zugangsdaten für den Header einer Anfrage** sind `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` oder, nur in KMIP 3.0, `CredentialPassword` und `CredentialCertificate`: Ihr Item kommt in `Options.Credentials` oder `Client.AddCredential`. Die Zugangsdaten, die KMIP 3.0 als Objekte speichert, sind `PasswordCredential`, `DeviceCredential`, `OTPCredential` und `HashedPasswordCredential`."
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."

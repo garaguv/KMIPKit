@@ -1495,7 +1495,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Zugangsdaten für den Header einer Anfrage** sind `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` oder, nur in KMIP 3.0, `CredentialPassword` und `CredentialCertificate`: Ihr Item kommt in `Options.credentials` oder `client.add_credential`. Die Zugangsdaten, die KMIP 3.0 als Objekte speichert, sind `PasswordCredential`, `DeviceCredential`, `OtpCredential` und `HashedPasswordCredential`."
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."
@@ -1751,11 +1751,11 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it without waiting, and `Batch.add_operation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "Die Felder werden gesendet, wie sie angegeben sind: Die Bibliothek prüft keines davon, und der Server sagt, was daran falsch ist. Der Rest ist wie bei der eigenen Anfrage der Operation: die Zugangsdaten, der Anfrage-Hook, ob sie erneut gesendet wird und dass die Antwort das Objekt betrifft, das das Payload nennt. Eine Operation, die die KMIP-Version der Verbindung nicht hat, und eine Nummer, die zu keiner Operation gehört, sind ein `InvalidRequest`, und nichts wird gesendet. `AsyncPool.send_operation` tut es, ohne zu warten, und `Batch.add_operation` in einem Batch, dessen Antwort `BatchResults.get` liefert."
 
 #: docs/python/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."
-msgstr ""
+msgstr "**Die Zugangsdaten des Clients werden nicht hinzugefügt**: Die Nachricht muss ihre eigenen haben, oder der Server muss den Client an seinem Zertifikat erkennen. Die Nachricht wird gesendet, wie sie ist, und die Antwort wird nicht beurteilt: Eine Ablehnung des Servers ist eine Antwort wie jede andere, keine Exception. Was zur Verbindung gehört, gilt: ihre Größengrenzen, ihre Zeitlimits (`Call.exchange_timeout_ms` für diese Nachricht), ihre Kodierung (eine Verbindung in JSON oder XML übersetzt die beiden), das Wiederöffnen, wenn sie verloren ging, und der Trace. Eine Nachricht, die den Server erreicht haben kann, wird nie erneut gesendet. Der [Anfrage-Hook](1) bekommt sie zu sehen und lässt sie durch oder lehnt sie ab. `AsyncPool.exchange` tut es, ohne zu warten."
 
 #: docs/python/requests.md
 msgid "`Client.over(transport, version)` makes a client that hands each message to an object of the program's ([connecting](1)). Over one that sends nothing, every request of every operation can be validated and previewed in any version: for tests, and for seeing what a request will look like before a server is at hand."
