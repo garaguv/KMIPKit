@@ -11419,8 +11419,8 @@ msgstr "Set Endpoint Role, inviata dal server (Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
-msgstr ""
+msgstr "Serve sulla connessione del client finché il server non restituisce il ruolo, e poi prosegue come client. La promise di `serve` si risolve quando succede."
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: it may not repeat what it could not send."
-msgstr ""
+msgstr "Dopo esserti connesso di nuovo, chiedi al server cosa può essere cambiato nel frattempo: può non ripetere ciò che non ha potuto inviare."
