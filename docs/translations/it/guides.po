@@ -4335,759 +4335,759 @@ msgstr "Una funzione interrogata su ogni richiesta prima dell'invio: inviarla, r
 
 #: docs/configuration.md
 msgid "One rule for every request of the program in one place: an algorithm not allowed, a field every new key must have."
-msgstr ""
+msgstr "Una regola per tutte le richieste del programma in un solo posto: un algoritmo non ammesso, un campo che ogni nuova chiave deve avere."
 
 #: docs/configuration.md
 msgid "How many bytes of an answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) are kept in the error, for `Error::unread_answer` ([diagnostics.md](1)). At most `UnreadAnswer::MAX`, 1 MiB; a longer answer is kept truncated, and says so. Also per call and per batch, before the connection; in `Settings`. No profile sets it."
-msgstr ""
+msgstr "Quanti byte di una risposta arrivata intera e che non si può leggere (TTLV non valido, JSON o XML che non è KMIP) si conservano nell'errore, per `Error::unread_answer` ([diagnostics.md](1)). Al massimo `UnreadAnswer::MAX`, 1 MiB; una risposta più lunga si conserva troncata, e lo dice. Anche per chiamata e per batch, che prevalgono sulla connessione; in `Settings`. Nessun profilo lo imposta."
 
 #: docs/configuration.md
 msgid "Diagnosing a server whose answers are not read, and only then: the answer can hold secrets."
-msgstr ""
+msgstr "La diagnosi di un server le cui risposte non si leggono, e solo allora: la risposta può contenere segreti."
 
 #: docs/configuration.md
 msgid "`keep_unread_answer` is off by default because what it keeps is the server's message as it arrived, keys and passwords included, and nothing hides them: a program that turns it on everywhere would hold secrets in its errors that its logs could reach. It is never shown by the error's `Display` or `Debug`, its hint or the trace; only `Error::unread_answer` gives it, and it is erased from memory with the error ([secrets.md](1)). A call turns it on for itself (`client.get(id).keep_unread_answer(4096)`), or off over the connection (`.keep_unread_answer(0)`). In C and Go 0 leaves it unset and a negative number keeps nothing ([decision 0024](2))."
-msgstr ""
+msgstr "`keep_unread_answer` è disattivato di default perché ciò che conserva è il messaggio del server così com'è arrivato, chiavi e password comprese, e nulla le nasconde: un programma che lo attiva ovunque avrebbe nei suoi errori dei segreti che i suoi log potrebbero raggiungere. Non lo mostrano mai il `Display` o il `Debug` dell'errore, il suo suggerimento o la traccia; lo dà solo `Error::unread_answer`, e si cancella dalla memoria insieme all'errore ([secrets.md](1)). Una chiamata lo attiva per sé (`client.get(id).keep_unread_answer(4096)`), o lo disattiva rispetto alla connessione (`.keep_unread_answer(0)`). In C e Go 0 lo lascia non impostato e un numero negativo non conserva nulla ([decisione 0024](2))."
 
 #: docs/configuration.md
 msgid "They are of the whole process, not of a connection: every client, pool and listener writes to the same place ([the library's logs](1))."
-msgstr ""
+msgstr "Sono di tutto il processo, non di una connessione: ogni client, pool e listener scrive nello stesso posto ([i log della libreria](1))."
 
 #: docs/configuration.md
 msgid "C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade"
-msgstr ""
+msgstr "C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, il logger che il programma installa per la facade `log`"
 
 #: docs/configuration.md
 msgid "The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read."
-msgstr ""
+msgstr "Il livello delle righe (`error`, `warn`, `info`, `debug`, `trace`) e dove vanno: una funzione del programma, o i log propri del suo linguaggio. Prevale sulle due variabili qui sotto; se si chiama prima di ogni altra cosa, quelle non si leggono."
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG`, in the environment"
-msgstr ""
+msgstr "`KMIPKIT_LOG`, nell'ambiente"
 
 #: docs/configuration.md
 msgid "The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error."
-msgstr ""
+msgstr "Lo stesso livello, per un programma in qualsiasi linguaggio tranne Rust che non ne dice nulla, e per `kmipkit-probe`, `kmipkit-verify`, il modulo PKCS#11 e l'immagine per Kubernetes: le righe vanno sullo standard error. Lo legge anche `kmipkit-agility-server`, che senza di esso registra a livello `info`. Si legge una volta sola, al primo uso della libreria C. Un valore che non è un livello lascia i log disattivati e lo dice sullo standard error."
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LOG_FILE`, in the environment"
-msgstr ""
+msgstr "`KMIPKIT_LOG_FILE`, nell'ambiente"
 
 #: docs/configuration.md
 msgid "the standard error"
-msgstr ""
+msgstr "lo standard error"
 
 #: docs/configuration.md
 msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only."
-msgstr ""
+msgstr "Il file a cui si aggiungono le righe di `KMIPKIT_LOG`; si crea leggibile solo dal suo proprietario."
 
 #: docs/configuration.md
 msgid "`-Dkmipkit.log`, in Java"
-msgstr ""
+msgstr "`-Dkmipkit.log`, in Java"
 
 #: docs/configuration.md
 msgid "As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included."
-msgstr ""
+msgstr "Come `KMIPKIT_LOG`, per una sola JVM, sempre sullo standard error: prevale su entrambe le variabili, `KMIPKIT_LOG_FILE` compresa."
 
 #: docs/configuration.md
 msgid "What the program sets wins over the environment. They are off by default because they are for developing and diagnosing: they carry no secret, but they do carry host names and the identifiers and names of objects ([decision 0032](1))."
-msgstr ""
+msgstr "Ciò che imposta il programma prevale sull'ambiente. Sono disattivati di default perché servono a sviluppare e a diagnosticare: non contengono segreti, ma contengono nomi di host e gli identificatori e i nomi degli oggetti ([decisione 0032](1))."
 
 #: docs/configuration.md
 msgid "Unless its logs are turned on, the library writes nothing anywhere by itself: no standard output, no standard error, no file. The one exception is the message of a panic (a defect), which Rust's panic hook prints on standard error. (The [probe](1) writes its ledger where the program says, and its command its files and what it prints.) The library reads the certificate and profile files it is given and, in the C library, the two environment variables above; no other but, in the command of the probe, `KMIPKIT_PROBE_*`: the examples read `KMIP_HOST` and its like, the library does not. OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "A meno che non se ne attivino i log, la libreria non scrive nulla da nessuna parte per conto proprio: né standard output, né standard error, né file. L'unica eccezione è il messaggio di un panic (un difetto), che l'hook dei panic di Rust scrive sullo standard error. (La [sonda](1) scrive il suo registro dove dice il programma, e il suo comando i suoi file e ciò che stampa.) La libreria legge i file dei certificati e dei profili che le si danno e, nella libreria C, le due variabili d'ambiente qui sopra; nessun'altra tranne, nel comando della sonda, `KMIPKIT_PROBE_*`: gli esempi leggono `KMIP_HOST` e simili, la libreria no. OpenSSL legge le proprie (`SSL_CERT_FILE`, `SSL_CERT_DIR`) per trovare le autorità del sistema."
 
 #: docs/configuration.md
 msgid "Listeners"
-msgstr ""
+msgstr "Listener"
 
 #: docs/configuration.md
 msgid "The settings of a listener (`ListenerConfig`), for a program that receives what a server sends, are in [Answering the server](1). These are decisions with a default like those above:"
-msgstr ""
+msgstr "Le impostazioni di un listener (`ListenerConfig`), per un programma che riceve ciò che un server invia, sono in [Rispondere al server](1). Queste sono decisioni con un valore predefinito, come quelle qui sopra:"
 
 #: docs/configuration.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out"
-msgstr ""
+msgstr "5 minuti (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` vuoto, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` omesso"
 
 #: docs/configuration.md
 msgid "How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected."
-msgstr ""
+msgstr "Quanto `Listener::accept` aspetta che un server si connetta prima di dare un errore di timeout (`listener::is_accept_timeout`). Il listener resta utilizzabile: un ciclo che serve accetta di nuovo. `None` (un valore negativo in C, Python, Go e Node.js, una durata negativa in Java, C# e C++) aspetta tutto il tempo che serve. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) non aspetta: prende un server che si è già connesso."
 
 #: docs/configuration.md
 msgid "The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout."
-msgstr ""
+msgstr "Il thread che accetta deve fare altro più spesso tra una connessione e l'altra, oppure un server si connette di rado e i timeout sono rumore. Per fermare un listener, invece, chiudilo: non si aspetta il timeout."
 
 #: docs/configuration.md
 msgid "the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: the timeout)"
-msgstr ""
+msgstr "il `timeout` del listener (30 secondi); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (non impostato: il timeout)"
 
 #: docs/configuration.md
 msgid "How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it."
-msgstr ""
+msgstr "Quanto può durare l'intero handshake TLS con un server, comunque ne siano distribuiti i byte, compreso ciò che il programma legge prima."
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then."
-msgstr ""
+msgstr "Altri possono raggiungere la porta: più breve, perché nessuno tenga occupata una connessione inviando un byte ogni tanto."
 
 #: docs/configuration.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out"
-msgstr ""
+msgstr "120 secondi (`listener::DEFAULT_MESSAGE_TIMEOUT`), come l'`exchange_timeout` del client, o `timeout` se è più lungo, e nessuno se `timeout` è disattivato: un programma che lascia tacere più a lungo l'altra estremità non viene interrotto prima; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` vuoto, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` omesso"
 
 #: docs/configuration.md
 msgid "How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, and it can be off too in every language (C from 1.3.0 on, the others from 1.4.0 on); its command has no way to say it."
-msgstr ""
+msgstr "Quanto può durare un messaggio intero su una connessione, dal primo byte all'ultimo: ciò che si riceve, e la risposta inviata. `timeout` vale per ogni lettura e scrittura, quindi senza questo un'estremità che invia un byte ogni tanto tiene occupata una connessione per sempre. L'attesa del messaggio successivo non è compresa. `None` (un valore negativo in C, Python, Go e Node.js, una durata negativa in Java, C# e C++): nessun limite oltre a `timeout`. Il server centrale dell'agilità crittografica ha la stessa impostazione e lo stesso valore predefinito, e anche lì si può disattivare in ogni linguaggio (C dalla 1.3.0, gli altri dalla 1.4.0); il suo comando non ha modo di dirlo."
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer."
-msgstr ""
+msgstr "Altri possono raggiungere la porta: più breve, qualche secondo in più di quanto impiega un messaggio onesto. Messaggi molto grandi su una linea lenta: più lungo."
 
 #: docs/configuration.md
 msgid "TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out"
-msgstr ""
+msgstr "TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` vuoto, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` omesso"
 
 #: docs/configuration.md
 msgid "The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered."
-msgstr ""
+msgstr "Il TLS più vecchio che il listener accetta da chi si connette. KMIP non ne ammette di più vecchi di 1.2, quindi non se ne offre nessuno."
 
 #: docs/configuration.md
 msgid "the list of Mozilla's \"intermediate\" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default)"
-msgstr ""
+msgstr "l'elenco della configurazione \"intermediate\" di Mozilla per i server (ECDHE e DHE con AES-GCM o ChaCha20-Poly1305) e le tre suite di TLS 1.3 di OpenSSL; C, C++ e Python `cipher_list` / `cipher_suites`, Java e Node.js `cipherList` / `cipherSuites`, C# e Go `CipherList` / `CipherSuites` (non impostate: il valore predefinito)"
 
 #: docs/configuration.md
 msgid "The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake."
-msgstr ""
+msgstr "Le suite di cifratura di TLS 1.2 che il listener accetta e quelle di TLS 1.3, ognuna nella sintassi di OpenSSL: due impostazioni, come per il client. Chi si connette e non ne ha nessuna in comune non completa l'handshake."
 
 #: docs/configuration.md
 msgid "A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out."
-msgstr ""
+msgstr "Una policy o un profilo indica le suite: KMIP Profiles 2.1 (3.1.2) richiede `AES256-SHA256` e `AES128-SHA256` per TLS 1.2, che il valore predefinito lascia fuori."
 
 #: docs/configuration.md
 msgid "The passphrase of the listener's encrypted PEM key."
-msgstr ""
+msgstr "La passphrase della chiave PEM cifrata del listener."
 
 #: docs/configuration.md
 msgid "As for the client."
-msgstr ""
+msgstr "Come per il client."
 
 #: docs/configuration.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood ([profiles.md](1)). `Settings::naming` makes one from a client's settings."
-msgstr ""
+msgstr "Come si scrivono le risposte in JSON e XML, con quanto rigore si leggono le richieste, e i nomi di quali produttori si capiscono ([profiles.md](1)). `Settings::naming` ne crea uno dalle impostazioni di un client."
 
 #: docs/configuration.md
 msgid "The server reads only some forms, as for the client."
-msgstr ""
+msgstr "Il server legge solo alcune forme, come per il client."
 
 #: docs/configuration.md
 msgid "`false`; C, C++ and Python `hand_over_unreadable`, Java and Node.js `handOverUnreadable`, C# and Go `HandOverUnreadable`"
-msgstr ""
+msgstr "`false`; C, C++ e Python `hand_over_unreadable`, Java e Node.js `handOverUnreadable`, C# e Go `HandOverUnreadable`"
 
 #: docs/configuration.md
 msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read (`Error::DecodeText`, and an error of the kind of an invalid response in the others), to answer it itself, or it is answered `400 Bad Request` and nothing else."
-msgstr ""
+msgstr "Su HTTPS, se il programma viene informato di una richiesta il cui JSON o XML non si può leggere (`Error::DecodeText`, e negli altri un errore del tipo di una risposta non valida), per risponderle da sé, o se le si risponde `400 Bad Request` e nient'altro."
 
 #: docs/configuration.md
 msgid "The program is a server of KMIP: it answers a failure of KMIP, and counts it."
-msgstr ""
+msgstr "Il programma è un server KMIP: risponde con un errore di KMIP, e lo conta."
 
 #: docs/configuration.md
 msgid "Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` / `Close()` in the bindings) is not a setting: it interrupts an `accept` that waits, in any thread, within about 10 ms (the listener looks that often), and that `accept` and every later one fail with the kind `ListenerClosed` (13). A loop that serves ends there ([decision 0023](1)). Neither is ending a connection that another thread serves, from 1.2.0 on: `Connection::closer` in Rust, `kmip_connection_close` in C, and the `close()` / `Close()` / `Dispose()` of the connection in the bindings. What the connection was doing fails with the kind `Connection`, at once or, on Windows, within a second."
-msgstr ""
+msgstr "Chiudere un listener (`Listener::close`, `kmip_listener_close`, `close()` / `Close()` nei binding) non è un'impostazione: interrompe un `accept` in attesa, in qualsiasi thread, entro circa 10 ms (il listener controlla con quella frequenza), e quell'`accept` e tutti i successivi danno un errore di tipo `ListenerClosed` (13). Un ciclo che serve finisce lì ([decisione 0023](1)). Non lo è nemmeno terminare una connessione che un altro thread serve, dalla 1.2.0: `Connection::closer` in Rust, `kmip_connection_close` in C, e il `close()` / `Close()` / `Dispose()` della connessione nei binding. Ciò che la connessione stava facendo dà un errore di tipo `Connection`, subito o, su Windows, entro un secondo."
 
 #: docs/configuration.md
 msgid "Loading the library (bindings)"
-msgstr ""
+msgstr "Il caricamento della libreria (binding)"
 
 #: docs/configuration.md
 msgid "A binding that loads the C library at run time checks that it has the binary interface the binding was generated for (`kmip_abi_version()` against `KMIP_ABI_VERSION` of the header, [releases](1)), and refuses it otherwise, saying which file it loaded, its ABI and the one needed. The version of the library is not compared: the binding and the library are released apart, and any release of the library of the same ABI, as new as the binding's or newer, will do."
-msgstr ""
+msgstr "Un binding che carica la libreria C a runtime controlla che abbia l'interfaccia binaria per cui il binding è stato generato (`kmip_abi_version()` rispetto al `KMIP_ABI_VERSION` dell'header, [release](1)), e altrimenti la rifiuta, dicendo quale file ha caricato, il suo ABI e quello necessario. La versione della libreria non si confronta: il binding e la libreria si pubblicano separatamente, e va bene qualsiasi release della libreria con lo stesso ABI, recente quanto quella del binding o di più."
 
 #: docs/configuration.md
 msgid "Java: system property `kmipkit.library.checkAbi=false`"
-msgstr ""
+msgstr "Java: proprietà di sistema `kmipkit.library.checkAbi=false`"
 
 #: docs/configuration.md
 msgid "Whether a library of another ABI is refused when it is loaded ([Java troubleshooting](1))."
-msgstr ""
+msgstr "Se una libreria con un altro ABI si rifiuta quando la si carica ([risoluzione dei problemi in Java](1))."
 
 #: docs/configuration.md
 msgid "Testing a library built apart on purpose, knowing that its structures may not be the jar's."
-msgstr ""
+msgstr "Si prova una libreria compilata a parte di proposito, sapendo che le sue strutture potrebbero non essere quelle del jar."
 
 #: docs/configuration.md
 msgid "Python: `load_library(path, check_abi=False)`"
-msgstr ""
+msgstr "Python: `load_library(path, check_abi=False)`"
 
 #: docs/configuration.md
 msgid "The same, for Python ([Python install](1))."
-msgstr ""
+msgstr "Lo stesso, per Python ([installazione in Python](1))."
 
 #: docs/configuration.md
 msgid "Node.js: `loadLibrary(path, { checkAbi: false })`"
-msgstr ""
+msgstr "Node.js: `loadLibrary(path, { checkAbi: false })`"
 
 #: docs/configuration.md
 msgid "The same, for Node.js ([Node.js install](1))."
-msgstr ""
+msgstr "Lo stesso, per Node.js ([installazione in Node.js](1))."
 
 #: docs/configuration.md
 msgid "C# and C++ have no such setting: a library of another ABI is always refused ([what each does](1)). Neither has Go: it is compiled against the header, and a program started with a library of another ABI stops at once ([Go troubleshooting](2)); the remedy is to build it against the library's headers."
-msgstr ""
+msgstr "C# e C++ non hanno un'impostazione di questo tipo: una libreria con un altro ABI si rifiuta sempre ([cosa fa ognuno](1)). Non ce l'ha nemmeno Go: si compila con l'header, e un programma avviato con una libreria con un altro ABI si ferma subito ([risoluzione dei problemi in Go](2)); il rimedio è compilarlo con gli header della libreria."
 
 #: docs/configuration.md
 msgid "The library inside the packages"
-msgstr ""
+msgstr "La libreria dentro i pacchetti"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility), and are the last place it is looked for: a file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the system finds comes first, and one found of another ABI gives way to the package's ([Java](1), [C#](2)). Go and C++ fetch the release's archive instead, by a command or an option."
-msgstr ""
+msgstr "Dalla 1.1.0 i jar e i pacchetti NuGet contengono la libreria C (nucleo e agilità crittografica), e sono l'ultimo posto in cui la si cerca: un file indicato (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) o uno che trova il sistema viene prima, e uno trovato con un altro ABI cede il posto a quello del pacchetto ([Java](1), [C#](2)). Go e C++ scaricano invece l'archivio della release, con un comando o un'opzione."
 
 #: docs/configuration.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first"
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` o `bundled`; in Java anche `-Dkmipkit.openssl=`, che viene prima"
 
 #: docs/configuration.md
 msgid "Linux: `system` if it loads, else `bundled`; macOS, Windows: `bundled`"
-msgstr ""
+msgstr "Linux: `system` se si carica, altrimenti `bundled`; macOS, Windows: `bundled`"
 
 #: docs/configuration.md
 msgid "Which of the package's libraries is used: the one linked to the system's OpenSSL 3 (`libssl.so.3`, Linux only) or the one with OpenSSL built in. Core and crypto-agility take the same. Another value is an error, and `system` on macOS or Windows too, which says to name a library of your own instead."
-msgstr ""
+msgstr "Quale delle librerie del pacchetto si usa: quella collegata all'OpenSSL 3 del sistema (`libssl.so.3`, solo Linux) o quella con OpenSSL incluso. Il nucleo e l'agilità crittografica prendono la stessa. Un altro valore è un errore, e lo è anche `system` su macOS o Windows, dove si dice di indicare invece una libreria propria."
 
 #: docs/configuration.md
 msgid "`bundled`: the system's OpenSSL is older than the package's and you want the newer one, or the same behaviour on every machine. `system`: to fail rather than run without the system's OpenSSL (its FIPS provider, its updates)."
-msgstr ""
+msgstr "`bundled`: l'OpenSSL del sistema è più vecchio di quello del pacchetto e vuoi il più recente, o lo stesso comportamento su ogni macchina. `system`: per avere un errore piuttosto che funzionare senza l'OpenSSL del sistema (il suo provider FIPS, i suoi aggiornamenti)."
 
 #: docs/configuration.md
 msgid "Java: `-Dkmipkit.library.extractDir=<directory>`"
-msgstr ""
+msgstr "Java: `-Dkmipkit.library.extractDir=<directory>`"
 
 #: docs/configuration.md
 msgid "Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start)."
-msgstr ""
+msgstr "Dove si copia la libreria del jar prima di caricarla (una nuova directory con un nome casuale, accessibile solo al proprietario, rimossa alla fine; su Windows a un avvio successivo)."
 
 #: docs/configuration.md
 msgid "`/tmp` is mounted `noexec`, or is not writable."
-msgstr ""
+msgstr "`/tmp` è montata con `noexec`, o non è scrivibile."
 
 #: docs/configuration.md
 msgid "Go: `kmipkit-library -dir <directory>`"
-msgstr ""
+msgstr "Go: `kmipkit-library -dir <directory>`"
 
 #: docs/configuration.md
 msgid "`kmipkit` under the user's cache directory"
-msgstr ""
+msgstr "`kmipkit` nella directory della cache dell'utente"
 
 #: docs/configuration.md
 msgid "Where [the command](1) unpacks the release archive; `-version`, `-agility-version` another release of the same ABI."
-msgstr ""
+msgstr "Dove [il comando](1) estrae l'archivio della release; `-version`, `-agility-version` un'altra release con lo stesso ABI."
 
 #: docs/configuration.md
 msgid "A build machine with its own cache or a shared directory."
-msgstr ""
+msgstr "Una macchina di build con una cache propria o una directory condivisa."
 
 #: docs/configuration.md
 msgid "C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
-msgstr ""
+msgstr "C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`"
 
 #: docs/configuration.md
 msgid "Whether CMake downloads the release archive of the C library when it does not find it ([C++ install](1))."
-msgstr ""
+msgstr "Se CMake scarica l'archivio della release della libreria C quando non la trova ([installazione in C++](1))."
 
 #: docs/configuration.md
 msgid "A build with no C library installed and network access to GitHub."
-msgstr ""
+msgstr "Una build senza la libreria C installata e con accesso di rete a GitHub."
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LIBRARY` still decides over all of these, and is how a library built with a newer OpenSSL than the package's is used. Python leaves its loading as it was: its wheels carry the library with OpenSSL inside (the `manylinux` rules do not let them link the system's); to use the system's OpenSSL, point `KMIPKIT_LIBRARY` at a library that links it (a Linux archive of a C release, or one built from source; [Python install](1)). The packages of Node.js carry the same libraries as the jars and obey `KMIPKIT_OPENSSL`, before the system's loader is asked ([Node.js install](2)). Every language says which OpenSSL is in use: `openssl_version()` and its like ([releases](3)), and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](4))."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` decide comunque su tutte queste, ed è il modo di usare una libreria compilata con un OpenSSL più recente di quello del pacchetto. Python lascia il suo caricamento com'era: le sue wheel contengono la libreria con OpenSSL incluso (le regole di `manylinux` non permettono di collegarle a quello del sistema); per usare l'OpenSSL del sistema, indica con `KMIPKIT_LIBRARY` una libreria che lo colleghi (un archivio per Linux di una release C, o una compilata dai sorgenti; [installazione in Python](1)). I pacchetti di Node.js contengono le stesse librerie dei jar e obbediscono a `KMIPKIT_OPENSSL`, prima che si interroghi il loader del sistema ([installazione in Node.js](2)). Ogni linguaggio dice quale OpenSSL è in uso: `openssl_version()` e simili ([release](3)), e, dalla 1.5.0, se è in uso il suo modulo FIPS ([FIPS 140](4))."
 
 #: docs/configuration.md
 msgid "The settings of an [envelope](1) (from 1.1.0 on), with the Rust names; each language's page has its own spelling."
-msgstr ""
+msgstr "Le impostazioni di un [envelope](1) (dalla 1.1.0), con i nomi di Rust; la pagina di ogni linguaggio ha la propria grafia."
 
 #: docs/configuration.md
 msgid "The KMS key it seals with, and opens with."
-msgstr ""
+msgstr "La chiave del KMS con cui sigilla, e con cui apre."
 
 #: docs/configuration.md
 msgid "only the envelope's key"
-msgstr ""
+msgstr "solo la chiave dell'envelope"
 
 #: docs/configuration.md
 msgid "Other KMS keys whose data it opens and rewraps."
-msgstr ""
+msgstr "Altre chiavi del KMS di cui apre i dati e ne rifà il wrapping."
 
 #: docs/configuration.md
 msgid "The KMS key was rotated and data sealed with the old one remains."
-msgstr ""
+msgstr "La chiave del KMS è stata ruotata e restano dati sigillati con quella vecchia."
 
 #: docs/configuration.md
 msgid "Whether it opens with whatever key the data names."
-msgstr ""
+msgstr "Se apre con qualsiasi chiave indicata dai dati."
 
 #: docs/configuration.md
 msgid "Every key the client may use is for this, and the program does not know them in advance."
-msgstr ""
+msgstr "Ogni chiave che il client può usare serve a questo, e il programma non le conosce in anticipo."
 
 #: docs/configuration.md
 msgid "64 KiB (16 bytes to 16 MiB)"
-msgstr ""
+msgstr "64 KiB (da 16 byte a 16 MiB)"
 
 #: docs/configuration.md
 msgid "The size of the segments it seals: memory per stream, and how much is written before a failure is found."
-msgstr ""
+msgstr "La dimensione dei segmenti che sigilla: la memoria per ogni stream, e quanto si scrive prima di scoprire un errore."
 
 #: docs/configuration.md
 msgid "Very large files on a machine with memory to spare, or tiny values where 16 bytes per segment matter."
-msgstr ""
+msgstr "File molto grandi su una macchina con memoria in abbondanza, o valori minuscoli in cui contano 16 byte per segmento."
 
 #: docs/configuration.md
 msgid "`suite(number)` (from 1.5.0 on)"
-msgstr ""
+msgstr "`suite(number)` (dalla 1.5.0)"
 
 #: docs/configuration.md
 msgid "1 (1 or 2)"
-msgstr ""
+msgstr "1 (1 o 2)"
 
 #: docs/configuration.md
 msgid "How it encrypts what it seals: with nonces made by KMIPKit (1) or inside the cryptographic module (2). It reads both."
-msgstr ""
+msgstr "Come cifra ciò che sigilla: con nonce creati da KMIPKit (1) o dentro il modulo crittografico (2). Legge entrambe."
 
 #: docs/configuration.md
 msgid "A validated module (FIPS 140) is asked for, and every program that reads has 1.5.0. [The two suites](1)."
-msgstr ""
+msgstr "Si chiede un modulo validato (FIPS 140), e ogni programma che legge ha la 1.5.0. [Le due suite](1)."
 
 #: docs/configuration.md
 msgid "Whether one data key seals several messages, up to so many (2^32 at most) and so long. A revoked KMS key still seals for that time."
-msgstr ""
+msgstr "Se una chiave dati sigilla più messaggi, fino a un certo numero (2^32 al massimo) e per un certo tempo. Una chiave del KMS revocata sigilla ancora per quel tempo."
 
 #: docs/configuration.md
 msgid "The KMS cannot take one *Encrypt* per message. [What it costs](1)."
-msgstr ""
+msgstr "Il KMS non regge un *Encrypt* per messaggio. [Quanto costa](1)."
 
 #: docs/configuration.md
 msgid "`reuse_data_key_bytes(bytes)` (from 1.3.0 on)"
-msgstr ""
+msgstr "`reuse_data_key_bytes(bytes)` (dalla 1.3.0)"
 
 #: docs/configuration.md
 msgid "1 GiB (`REUSE_BYTES`; 1 TiB at most)"
-msgstr ""
+msgstr "1 GiB (`REUSE_BYTES`; 1 TiB al massimo)"
 
 #: docs/configuration.md
 msgid "How many bytes a reused data key seals."
-msgstr ""
+msgstr "Quanti byte sigilla una chiave dati riutilizzata."
 
 #: docs/configuration.md
 msgid "One leaked data key must open less, or large files share one."
-msgstr ""
+msgstr "Una chiave dati trapelata deve aprire meno, o dei file grandi ne condividono una."
 
 #: docs/configuration.md
 msgid "Whether opened data keys are kept, up to so many and so long. A revoked KMS key still opens for that time."
-msgstr ""
+msgstr "Se si conservano le chiavi dati aperte, fino a un certo numero e per un certo tempo. Una chiave del KMS revocata apre ancora per quel tempo."
 
 #: docs/configuration.md
 msgid "The same data, or data sealed with a reused key, is opened again and again. [What it costs](1)."
-msgstr ""
+msgstr "Gli stessi dati, o dati sigillati con una chiave riutilizzata, si aprono più e più volte. [Quanto costa](1)."
 
 #: docs/configuration.md
 msgid "Crypto-agility (a package of its own)"
-msgstr ""
+msgstr "Agilità crittografica (un pacchetto a parte)"
 
 #: docs/configuration.md
 msgid "The settings of [`kmipkit-agility`](1), for a program that installs it; without it, nothing here exists. The Rust names, as in [the Rust page](2)."
-msgstr ""
+msgstr "Le impostazioni di [`kmipkit-agility`](1), per un programma che lo installa; senza di esso, nulla di ciò che c'è qui esiste. I nomi di Rust, come nella [pagina di Rust](2)."
 
 #: docs/configuration.md
 msgid "none: the mode is asked for (`Mode::default()` is `Off`)"
-msgstr ""
+msgstr "nessuno: la modalità si chiede (`Mode::default()` è `Off`)"
 
 #: docs/configuration.md
 msgid "Whether the policies refuse and fill in (`Enforce`), only report (`Warn`), or do nothing (`Off`)."
-msgstr ""
+msgstr "Se le policy rifiutano e riempiono (`Enforce`), segnalano soltanto (`Warn`), o non fanno nulla (`Off`)."
 
 #: docs/configuration.md
 msgid "Trying a policy before enforcing it: `Warn`."
-msgstr ""
+msgstr "Provare una policy prima di farla rispettare: `Warn`."
 
 #: docs/configuration.md
 msgid "Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](1)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`)."
-msgstr ""
+msgstr "Dove la guardia scrive, in ogni oggetto creato sotto le sue policy, quali policy e versioni erano ([il contrassegno](1)): *Application Specific Information*, un *Vendor Attribute*, la *Description*, o da nessuna parte (`Off`)."
 
 #: docs/configuration.md
 msgid "The server refuses the attribute."
-msgstr ""
+msgstr "Il server rifiuta l'attributo."
 
 #: docs/configuration.md
 msgid "`RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages"
-msgstr ""
+msgstr "`RotateOptions::offset(seconds)`, che si passa a `rotate` e `rotate_if_due`; `offset` negli altri linguaggi"
 
 #: docs/configuration.md
 msgid "none: the new key is *Active* at once"
-msgstr ""
+msgstr "nessuno: la nuova chiave è *Active* subito"
 
 #: docs/configuration.md
 msgid "How long after a rotation the new key becomes *Active* ([an overlap](1))."
-msgstr ""
+msgstr "Quanto tempo dopo una rotazione la nuova chiave diventa *Active* ([una sovrapposizione](1))."
 
 #: docs/configuration.md
 msgid "Programs need time to learn of the new key, on a server that leaves the old one *Active*."
-msgstr ""
+msgstr "I programmi hanno bisogno di tempo per sapere della nuova chiave, su un server che lascia *Active* quella vecchia."
 
 #: docs/configuration.md
 msgid "`InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages"
-msgstr ""
+msgstr "`InventoryOptions::page_size(keys)`, che si passa a `inventory`; la dimensione della pagina negli altri linguaggi"
 
 #: docs/configuration.md
 msgid "How many keys each *Locate* of the inventory asks for."
-msgstr ""
+msgstr "Quante chiavi chiede ogni *Locate* dell'inventario."
 
 #: docs/configuration.md
 msgid "The server is slow with long answers, or has a limit on their size."
-msgstr ""
+msgstr "Il server è lento con le risposte lunghe, o ha un limite alla loro dimensione."
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::through_the_client(allowed)`, given to `reencrypt`; an option of the same name in the other languages, as those that follow"
-msgstr ""
+msgstr "`ReencryptOptions::through_the_client(allowed)`, che si passa a `reencrypt`; un'opzione con lo stesso nome negli altri linguaggi, come quelle che seguono"
 
 #: docs/configuration.md
 msgid "`false`: the plaintext does not leave the server"
-msgstr ""
+msgstr "`false`: il testo in chiaro non lascia il server"
 
 #: docs/configuration.md
 msgid "Whether the plaintext may come to the program and go back ([why](1))."
-msgstr ""
+msgstr "Se il testo in chiaro può arrivare al programma e tornare indietro ([perché](1))."
 
 #: docs/configuration.md
 msgid "The server cannot re-encrypt without it, as Cosmian KMS 5.30.0, and the program may see the data."
-msgstr ""
+msgstr "Il server non può cifrare di nuovo senza di questo, come Cosmian KMS 5.30.0, e il programma può vedere i dati."
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::parameters(parameters)`, given to `reencrypt`"
-msgstr ""
+msgstr "`ReencryptOptions::parameters(parameters)`, che si passa a `reencrypt`"
 
 #: docs/configuration.md
 msgid "none: the key's own"
-msgstr ""
+msgstr "nessuno: quelli della chiave"
 
 #: docs/configuration.md
 msgid "The *Cryptographic Parameters* of the new data."
-msgstr ""
+msgstr "I *Cryptographic Parameters* dei nuovi dati."
 
 #: docs/configuration.md
 msgid "The key has none, or the mode needs *Random IV*."
-msgstr ""
+msgstr "La chiave non ne ha, o la modalità ha bisogno di *Random IV*."
 
 #: docs/configuration.md
 msgid "`VerifyOptions::one_is_enough(enough)`, given to `verify_dual`"
-msgstr ""
+msgstr "`VerifyOptions::one_is_enough(enough)`, che si passa a `verify_dual`"
 
 #: docs/configuration.md
 msgid "`false`: both signatures"
-msgstr ""
+msgstr "`false`: entrambe le firme"
 
 #: docs/configuration.md
 msgid "Whether one valid signature is enough ([two signatures](1))."
-msgstr ""
+msgstr "Se basta una sola firma valida ([due firme](1))."
 
 #: docs/configuration.md
 msgid "The verifier does not know one of the algorithms yet."
-msgstr ""
+msgstr "Chi verifica non conosce ancora uno degli algoritmi."
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the policies refuse its key or its parameters, or none is in force."
-msgstr ""
+msgstr "Se una firma conta anche quando le policy ne rifiutano la chiave o i parametri, o non ce n'è nessuna in vigore."
 
 #: docs/configuration.md
 msgid "Verifying what was signed before the policy changed."
-msgstr ""
+msgstr "Si verifica ciò che è stato firmato prima che la policy cambiasse."
 
 #: docs/configuration.md
 msgid "Whether a signature counts although the server does not say the private key."
-msgstr ""
+msgstr "Se una firma conta anche quando il server non dice qual è la chiave privata."
 
 #: docs/configuration.md
 msgid "The public keys were imported alone, and the program knows by other means that the private ones are safe."
-msgstr ""
+msgstr "Le chiavi pubbliche sono state importate da sole, e il programma sa per altre vie che quelle private sono al sicuro."
 
 #: docs/configuration.md
 msgid "none: no thread; the program calls `refresh`"
-msgstr ""
+msgstr "nessuno: nessun thread; il programma chiama `refresh`"
 
 #: docs/configuration.md
 msgid "How often the store reads its source again."
-msgstr ""
+msgstr "Ogni quanto l'archivio rilegge la sua origine."
 
 #: docs/configuration.md
 msgid "Policies should come into force by themselves."
-msgstr ""
+msgstr "Le policy dovrebbero entrare in vigore da sole."
 
 #: docs/configuration.md
 msgid "Rules no policy from outside can lower."
-msgstr ""
+msgstr "Regole che nessuna policy esterna può abbassare."
 
 #: docs/configuration.md
 msgid "Something must never be allowed, whatever a server says."
-msgstr ""
+msgstr "Qualcosa non deve mai essere ammesso, qualunque cosa dica un server."
 
 #: docs/configuration.md
 msgid "Which keys a policy must be signed with."
-msgstr ""
+msgstr "Con quali chiavi deve essere firmata una policy."
 
 #: docs/configuration.md
 msgid "The source of the policies is not fully trusted."
-msgstr ""
+msgstr "L'origine delle policy non è del tutto attendibile."
 
 #: docs/configuration.md
 msgid "none: no file is written"
-msgstr ""
+msgstr "nessuno: non si scrive nessun file"
 
 #: docs/configuration.md
 msgid "Where the highest serial of each signed policy is kept, so that a restart takes no older version."
-msgstr ""
+msgstr "Dove si conserva il numero di serie più alto di ogni policy firmata, perché un riavvio non prenda una versione più vecchia."
 
 #: docs/configuration.md
 msgid "With signatures, on a program that restarts."
-msgstr ""
+msgstr "Con le firme, in un programma che si riavvia."
 
 #: docs/configuration.md
 msgid "What the guards do when the source cannot be read: keep the last valid policies, or refuse every request of the guards that enforce."
-msgstr ""
+msgstr "Cosa fanno le guardie quando l'origine non si può leggere: tenere le ultime policy valide, o rifiutare ogni richiesta delle guardie che le fanno rispettare."
 
 #: docs/configuration.md
 msgid "A program must not run on policies it cannot check."
-msgstr ""
+msgstr "Un programma non deve funzionare con policy che non può controllare."
 
 #: docs/configuration.md
 msgid "1 second to 5 minutes"
-msgstr ""
+msgstr "da 1 secondo a 5 minuti"
 
 #: docs/configuration.md
 msgid "The waits before a lost connection to a central server is opened again."
-msgstr ""
+msgstr "Le attese prima di riaprire una connessione persa con un server centrale."
 
 #: docs/configuration.md
 msgid "Many programs share one central server."
-msgstr ""
+msgstr "Molti programmi condividono un solo server centrale."
 
 #: docs/configuration.md
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options."
-msgstr ""
+msgstr "Le impostazioni del server centrale, il programma `kmipkit-agility-server`, sono nella [sua pagina](1). Un server centrale dentro un programma sceglie anche la versione minima di TLS, l'elenco di suite di TLS 1.2, le suite di TLS 1.3, quanto aspetta ogni lettura e scrittura e una connessione, quanto può durare un messaggio intero, e il messaggio più grande e l'annidamento più profondo che accetta, con i nomi e i valori predefiniti di [un listener](2): in Rust, nel `ListenerConfig` che gli si dà; negli altri linguaggi, nelle sue opzioni."
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust, not the times of the `ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero is refused, and an `accept_timeout` of zero does not wait, which keeps a thread busy: do not give it), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
-msgstr ""
+msgstr "**Zero, e non indicato**, sono la stessa cosa in queste impostazioni, in ogni linguaggio: un tempo, un numero o una dimensione di zero è il valore predefinito (in Rust, non i tempi del `ListenerConfig` di un server centrale: un `timeout` o un `message_timeout` di zero si rifiuta, e un `accept_timeout` di zero non aspetta, il che tiene occupato un thread: non indicarlo), e un intervallo di zero per `StoreBuilder::every` è nessun aggiornamento periodico. Un intervallo sopra zero e sotto 10 ms è di 10 ms."
 
 #: docs/configuration.md
 msgid "In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`, `VerifyOptions` and `CentralOptions` ([the page](1))."
-msgstr ""
+msgstr "In C++ le impostazioni sono i campi di `StoreOptions`, `ReencryptOptions`, `VerifyOptions` e `CentralOptions` ([la pagina](1))."
 
 #: docs/configuration.md
 msgid "Not everything fixed is a decision of the client's:"
-msgstr ""
+msgstr "Non tutto ciò che è fisso è una decisione del client:"
 
 #: docs/configuration.md
 msgid "**What KMIP fixes.** The headers of an HTTPS request, the layout of a message, that TLS is 1.2 or later."
-msgstr ""
+msgstr "**Ciò che fissa KMIP.** Gli header di una richiesta HTTPS, la struttura di un messaggio, che TLS sia 1.2 o successivo."
 
 #: docs/configuration.md
 msgid "**Forms that are not a choice.** A Long Integer beyond ±2^52 or a Big Integer is a hexadecimal string in JSON (a JSON number cannot hold it); hexadecimal digits are upper case; the optional `name` beside a tag in hexadecimal is left out ([profiles.md](1))."
-msgstr ""
+msgstr "**Forme che non sono una scelta.** Un Long Integer oltre ±2^52 o un Big Integer è una stringa esadecimale in JSON (un numero JSON non può contenerlo); le cifre esadecimali sono maiuscole; il `name` opzionale accanto a un tag in esadecimale si omette ([profiles.md](1))."
 
 #: docs/configuration.md
 msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused."
-msgstr ""
+msgstr "**Ciò che protegge il client da un server guasto e nessun programma ha bisogno di regolare.** Una riga di una risposta HTTP più lunga di 8 KiB, o più di 100 header, si rifiuta."
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
-msgstr ""
+msgstr "**`TCP_NODELAY`**, sempre attivo: una richiesta KMIP è una sola piccola scrittura che deve partire subito."
 
 #: docs/configuration.md
 msgid "**How often a listener looks for a connection or a close**: every 10 ms. It bounds how long `close` takes to interrupt an `accept`, and keeps the library without `unsafe` code for it."
-msgstr ""
+msgstr "**Ogni quanto un listener controlla se c'è una connessione o una chiusura**: ogni 10 ms. Limita quanto impiega `close` a interrompere un `accept`, ed evita alla libreria del codice `unsafe` per questo."
 
 #: docs/configuration.md
 msgid "**The `size` at the start of every C structure** a program gives or the library writes into (requests, options, `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, responses, `kmip_buffer`): it is how the ABI grows without breaking, not a choice. Start each from its `_INIT` macro ([C memory](1))."
-msgstr ""
+msgstr "**Il `size` all'inizio di ogni struttura C** che un programma dà o in cui la libreria scrive (richieste, opzioni, `kmip_retry`, `kmip_vendor`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, risposte, `kmip_buffer`): è il modo in cui l'ABI cresce senza rompersi, non una scelta. Inizia ognuna dalla sua macro `_INIT` ([memoria in C](1))."
 
 #: docs/configuration.md
 msgid "If you need one of these changed, that is a reason to open an issue, not to fork: the rule is that a decision of the client's is a setting ([decision 0017](1))."
-msgstr ""
+msgstr "Se hai bisogno di cambiarne una, è un motivo per aprire una issue, non per fare un fork: la regola è che una decisione del client è un'impostazione ([decisione 0017](1))."
 
 #: docs/configuration.md
 msgid "Tests"
-msgstr ""
+msgstr "Test"
 
 #: docs/configuration.md
 msgid "`crates/kmipkit/tests/settings.rs` checks every default listed here that can be observed, and that each setting changes what it says, for both clients; `crates/kmipkit/tests/s2c.rs` does it for the listener (the 5 minutes of `accept_timeout`, a timeout that is accepted again, closing); `crates/kmipkit/tests/profiles.rs` checks what reaches the wire for each setting of [server compatibility](1), for the connection and for a call, and which level wins."
-msgstr ""
+msgstr "`crates/kmipkit/tests/settings.rs` controlla ogni valore predefinito elencato qui che si può osservare, e che ogni impostazione cambi ciò che dice, per entrambi i client; `crates/kmipkit/tests/s2c.rs` lo fa per il listener (i 5 minuti di `accept_timeout`, un timeout dopo il quale si accetta di nuovo, la chiusura); `crates/kmipkit/tests/profiles.rs` controlla ciò che arriva in rete per ogni impostazione della [compatibilità con i server](1), per la connessione e per una chiamata, e quale livello prevale."
 
 #: docs/configuration.md
 msgid "In Terraform"
-msgstr ""
+msgstr "In Terraform"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [Terraform provider](1) has the settings a connection needs, with the names and the environment variables of the [command line](2), but for `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` and `KMIP_SERVER`, which it does not read ([its arguments](3)). It decides four itself: a pool of 10 connections, Terraform's own parallelism; an attribute it cannot read is left out rather than an error; nothing connects until an object needs it; and its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "Dalla 1.3.0, il [provider di Terraform](1) ha le impostazioni di cui ha bisogno una connessione, con i nomi e le variabili d'ambiente della [riga di comando](2), tranne `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` e `KMIP_SERVER`, che non legge ([i suoi argomenti](3)). Quattro le decide da sé: un pool di 10 connessioni, il parallelismo proprio di Terraform; un attributo che non può leggere si omette invece di essere un errore; nulla si connette finché un oggetto non ne ha bisogno; e il suo OpenSSL è il proprio, quindi senza `ca` considera attendibile ciò che indicano `SSL_CERT_FILE` e `SSL_CERT_DIR` e non le autorità del sistema."
 
 #: docs/configuration.md
 msgid "In Kubernetes"
-msgstr ""
+msgstr "In Kubernetes"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given."
-msgstr ""
+msgstr "Dalla 1.3.0, un [`KmipConnection`](1) ha le impostazioni di una connessione, con i nomi della riga di comando nella forma di Kubernetes (`serverName`, `kmipVersion`). Tre le decide da sé: un client per ogni controllo, senza pool; nessun modo di saltare la verifica del server; e nessuna autorità tranne quella indicata."
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
-msgstr ""
+msgstr "Nel modulo PKCS#11"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr ""
+msgstr "Dalla 1.3.0, il [modulo PKCS#11](1) legge il file di configurazione della riga di comando, e tre impostazioni proprie in esso, `pool`, `pool-wait` e `remember-labels` (dalla 1.6.0). Tre le decide da sé: una richiesta che è andata persa si invia un'altra volta, anche per firmare, cifrare e decifrare; un attributo che non può leggere si omette; e, nei file pubblicati, il suo OpenSSL è il proprio, quindi senza `ca` considera attendibile ciò che indicano `SSL_CERT_FILE` e `SSL_CERT_DIR` e non le autorità del sistema."
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
-msgstr ""
+msgstr "In Spring Boot e ASP.NET Core"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on, the [Spring Boot starter](1) and [`KmipKit.AspNetCore`](2) make these settings from the framework's configuration, with the names of the [command line](3). Skipping the verification of the server is only in code there. The few they decide themselves, each with its setting:"
-msgstr ""
+msgstr "Dalla 1.1.0, lo [starter di Spring Boot](1) e [`KmipKit.AspNetCore`](2) creano queste impostazioni dalla configurazione del framework, con i nomi della [riga di comando](3). Lì saltare la verifica del server si può solo nel codice. Le poche che decidono da sé, ognuna con la sua impostazione:"
 
 #: docs/configuration.md
 msgid "A service uses the server from several threads; the library's own default is no pool."
-msgstr ""
+msgstr "Un servizio usa il server da più thread; il valore predefinito della libreria è nessun pool."
 
 #: docs/configuration.md
 msgid "off: connect at the first use"
-msgstr ""
+msgstr "disattivato: connettersi al primo uso"
 
 #: docs/configuration.md
 msgid "An application starts when its KMS is down, and its health says so."
-msgstr ""
+msgstr "Un'applicazione si avvia quando il suo KMS non è disponibile, e lo dice il suo stato di salute."
 
 #: docs/configuration.md
 msgid "`kmipkit.health.timeout`, the `timeout` of `AddKmip`"
-msgstr ""
+msgstr "`kmipkit.health.timeout`, il `timeout` di `AddKmip`"
 
 #: docs/configuration.md
 msgid "5 seconds"
-msgstr ""
+msgstr "5 secondi"
 
 #: docs/configuration.md
 msgid "A health endpoint must answer soon, whatever the request timeout."
-msgstr ""
+msgstr "Un endpoint di salute deve rispondere presto, qualunque sia il timeout delle richieste."
 
 #: docs/connections.md
 msgid "Connections: reconnecting, retries, pools and threads"
-msgstr ""
+msgstr "Connessioni: riconnessione, nuovi tentativi, pool e thread"
 
 #: docs/connections.md
 msgid "What the client does about the connection, so that programs do not have to: it opens it again when it is lost, sends again what is safe to send again and nothing else, and shares a few connections among many threads. It works the same in every language. The settings are named as in Rust, as in [configuration.md](1); each language's connecting page shows them in its own code ([Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)). The reasons are in [decision 0014](10)."
-msgstr ""
+msgstr "Cosa fa il client riguardo alla connessione, perché non debbano farlo i programmi: la riapre quando si perde, invia di nuovo ciò che si può inviare di nuovo senza rischi e nient'altro, e condivide poche connessioni tra molti thread. Funziona allo stesso modo in ogni linguaggio. Le impostazioni hanno i nomi di Rust, come in [configuration.md](1); la pagina sulla connessione di ogni linguaggio le mostra nel proprio codice ([Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)). I motivi sono nella [decisione 0014](10)."
 
 #: docs/connections.md
 msgid "[One client, one connection](1), [A pool for several threads](2)"
-msgstr ""
+msgstr "[Un client, una connessione](1), [Un pool per più thread](2)"
 
 #: docs/connections.md
 msgid "What happens when the server closes an idle connection"
-msgstr ""
+msgstr "Cosa succede quando il server chiude una connessione inattiva"
 
 #: docs/connections.md
 msgid "[A lost connection is opened again](1)"
-msgstr ""
+msgstr "[Una connessione persa si riapre](1)"
 
 #: docs/connections.md
 msgid "Whether a request can be performed twice by a retry"
-msgstr ""
+msgstr "Se un nuovo tentativo può eseguire due volte una richiesta"
 
 #: docs/connections.md
 msgid "[What is sent again, and what is not](1)"
-msgstr ""
+msgstr "[Cosa si invia di nuovo, e cosa no](1)"
 
 #: docs/connections.md
 msgid "How long a call can wait"
-msgstr ""
+msgstr "Quanto può aspettare una chiamata"
 
 #: docs/connections.md
 msgid "[Timeouts](1)"
-msgstr ""
+msgstr "[Timeout](1)"
 
 #: docs/connections.md
 msgid "How to use it from asynchronous code"
-msgstr ""
+msgstr "Come usarlo da codice asincrono"
 
 #: docs/connections.md
 msgid "[From asynchronous code](1)"
-msgstr ""
+msgstr "[Da codice asincrono](1)"
 
 #: docs/connections.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once; to use the server from several threads at once, use a [pool](1). How each language holds this is in its concurrency page ([Rust](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)); in C, the caller keeps the rule."
-msgstr ""
+msgstr "Un client è una connessione e serve una richiesta alla volta. Si può passare da un thread a un altro, ma due thread non possono usarlo insieme; per usare il server da più thread insieme, usa un [pool](1). Come lo garantisce ogni linguaggio è nella sua pagina sulla concorrenza ([Rust](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)); in C, la regola la rispetta chi chiama."
 
 #: docs/connections.md
 msgid "Everything on this page is a setting of the client, said once where the client is made and the same for every request:"
-msgstr ""
+msgstr "Tutto ciò che c'è in questa pagina è un'impostazione del client, che si dice una volta dove si crea il client ed è la stessa per ogni richiesta:"
 
 #: docs/connections.md
 msgid "Whether the connection stays open between requests (`Persistent`) or one is opened and closed for each (`PerRequest`)."
-msgstr ""
+msgstr "Se la connessione resta aperta tra una richiesta e l'altra (`Persistent`) o se ne apre e chiude una per ciascuna (`PerRequest`)."
 
 #: docs/connections.md
 msgid "Whether, how many times and how far apart a request is sent again when the connection fails."
-msgstr ""
+msgstr "Se, quante volte e a che distanza si invia di nuovo una richiesta quando la connessione non riesce."
 
 #: docs/connections.md
 msgid "once, at once"
-msgstr ""
+msgstr "una volta, subito"
 
 #: docs/connections.md
 msgid "How many connections (and so how many requests at once) the threads of the program share."
-msgstr ""
+msgstr "Quante connessioni (e quindi quante richieste insieme) condividono i thread del programma."
 
 #: docs/connections.md
 msgid "no pool: one client"
-msgstr ""
+msgstr "nessun pool: un solo client"
 
 #: docs/connections.md
 msgid "How long to wait for the server: each read and write, opening the connection, and a whole exchange ([timeouts](1))."
-msgstr ""
+msgstr "Quanto aspettare il server: ogni lettura e scrittura, l'apertura della connessione, e un intero scambio ([timeout](1))."
 
 #: docs/connections.md
 msgid "30 seconds; opening, the same; a whole exchange, 120 seconds"
-msgstr ""
+msgstr "30 secondi; l'apertura, lo stesso; un intero scambio, 120 secondi"
 
 #: docs/connections.md
 msgid "Persistent, or one connection per request"
-msgstr ""
+msgstr "Persistente, o una connessione per richiesta"
 
 #: docs/connections.md
 msgid "By default a client keeps its connection open: one TLS handshake serves every request. With `.connection(Connection::PerRequest)` it opens a connection for each message and closes it when the response arrives, so nothing stays open while the program is idle. That costs a handshake per request (about 2.4 ms between two machines of one cloud zone, against 120 µs for a request on an open connection: [performance](1)); it is for servers or networks that do not keep idle connections, and for programs that talk to the server rarely. The certificates are read once either way: a client makes OpenSSL's context on its first connection and keeps it."
-msgstr ""
+msgstr "Di default un client tiene aperta la sua connessione: un solo handshake TLS serve per tutte le richieste. Con `.connection(Connection::PerRequest)` apre una connessione per ogni messaggio e la chiude quando arriva la risposta, quindi non resta nulla di aperto mentre il programma è inattivo. Costa un handshake per richiesta (circa 2.4 ms tra due macchine della stessa zona di un cloud, contro 120 µs per una richiesta su una connessione aperta: [prestazioni](1)); è per i server o le reti che non mantengono le connessioni inattive, e per i programmi che parlano di rado con il server. In entrambi i casi i certificati si leggono una volta sola: un client crea il contesto di OpenSSL alla prima connessione e lo conserva."
 
 #: docs/connections.md
 msgid "Retries work the same either way. A pool of per-request clients keeps nothing open and still limits how many requests are in flight. `Client::serve`, which answers the server's own requests, needs a persistent connection."
-msgstr ""
+msgstr "I nuovi tentativi funzionano allo stesso modo in entrambi i casi. Un pool di client per richiesta non tiene nulla di aperto e limita comunque quante richieste sono in corso. `Client::serve`, che risponde alle richieste del server stesso, ha bisogno di una connessione persistente."
 
 #: docs/connections.md
 msgid "A lost connection is opened again"
-msgstr ""
+msgstr "Una connessione persa si riapre"
 
 #: docs/connections.md
 msgid "A server may close a connection that stays idle, and a network may drop it. A client made by `Client::builder(...).connect()` remembers how it connected, and opens a new connection, speaking the KMIP version agreed the first time, in two cases. A client is never left unusable."
-msgstr ""
+msgstr "Un server può chiudere una connessione che resta inattiva, e una rete può farla cadere. Un client creato con `Client::builder(...).connect()` ricorda come si è connesso, e apre una nuova connessione, con la versione di KMIP negoziata la prima volta, in due casi. Un client non resta mai inutilizzabile."
 
 #: docs/connections.md
 msgid "**The server closed the connection while it was idle.** Before it writes a request, the client looks, without waiting, at whether the connection was closed, or holds bytes nobody asked for (an answer in them could be taken for the answer to the request). If so, it opens another and sends the request there, **whatever the request is**: nothing had been sent. It is not a repetition, so it does not depend on `retry`."
-msgstr ""
+msgstr "**Il server ha chiuso la connessione mentre era inattiva.** Prima di scrivere una richiesta, il client guarda, senza aspettare, se la connessione è stata chiusa, o se contiene byte che nessuno ha chiesto (una risposta in essi si potrebbe prendere per la risposta alla richiesta). Se è così, ne apre un'altra e invia lì la richiesta, **qualunque sia la richiesta**: non si era inviato nulla. Non è una ripetizione, quindi non dipende da `retry`."
 
 #: docs/connections.md
 msgid "**An exchange fails.** The client discards the connection, and the next request opens another. Whether the request that failed is sent again is [below](1)."
-msgstr ""
+msgstr "**Uno scambio non riesce.** Il client scarta la connessione, e la richiesta successiva ne apre un'altra. Se la richiesta non riuscita si invia di nuovo è [qui sotto](1)."
 
 #: docs/connections.md
 msgid "**What the look cannot see**: a server that closes the connection just after it, while the request is on its way, and a network that dropped the connection without telling anyone (a firewall that forgets idle connections). The request then fails during the exchange. One that only reads is sent again; a *Create* or an *Encrypt* returns the error, because nobody can tell whether the server did it. Where that happens often, open a connection per request, or use the client more often than the idle time of the server or the firewall."
-msgstr ""
+msgstr "**Ciò che quel controllo non può vedere**: un server che chiude la connessione subito dopo, mentre la richiesta è in viaggio, e una rete che ha fatto cadere la connessione senza dirlo a nessuno (un firewall che dimentica le connessioni inattive). Allora la richiesta non riesce durante lo scambio. Una che legge soltanto si invia di nuovo; un *Create* o un *Encrypt* restituisce l'errore, perché nessuno può sapere se il server l'ha eseguita. Dove succede spesso, apri una connessione per richiesta, o usa il client più spesso del tempo di inattività del server o del firewall."
 
 #: docs/connections.md
 msgid "A client made with `Client::over(transport, version)` was given its transport and cannot open another: it does not look at it before a request, reconnects nothing and repeats nothing. When an exchange fails in a way that leaves the connection in an unknown state (a timeout, a broken connection, an answer that could not be framed), it drops the transport, which closes it, so that a late answer is never read as the answer to the next request; every call after that fails with a connection error, without sending anything. Make a new client over a new transport then. An answer that came back whole keeps the transport, even one that cannot be read: the error says what is wrong with it, and the next request goes over the same transport. The same holds for a transport of your own in every binding (C `kmip_client_over` and `kmip_async_pool_over`, whose `close` is called then; Java and Python `Client.over` and `AsyncPool.over`; C# `Client.Over` and `AsyncPool.Over`; C++ `Client::over` and `AsyncPool::over`; Go `kmipkit.ClientOver` and `kmipkit.AsyncPoolOver`; Node.js `Client.over` and `AsyncPool.over`)."
