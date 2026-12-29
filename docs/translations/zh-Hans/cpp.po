@@ -3,479 +3,479 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/cpp.md
 msgid "KMIPKit for C++"
-msgstr ""
+msgstr "用于 C++ 的 KMIPKit"
 
 #: docs/cpp.md
 msgid "`kmipkit::cpp` is a C++20 client library for [KMIP](1), the OASIS protocol spoken by key management servers (KMS) and HSM front ends. It lets a C++ program create, store, retrieve and use keys, certificates and secrets on a KMIP server, with handles that close themselves and typed exceptions. It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "`kmipkit::cpp` 是用于 [KMIP](1) 的 C++20 客户端库；KMIP 是密钥管理服务器（KMS）和 HSM 前端所使用的 OASIS 协议。它让 C++ 程序在 KMIP 服务器上创建、存储、取得和使用密钥、证书和机密，具有自行关闭的句柄和类型化的异常。它只需要 C++20 标准库和 `kmipkit_c`。"
 
 #: docs/cpp.md
 msgid "Every client-to-server operation of those versions is a method on `kmipkit::Client` taking its request struct ([the list](1)); the ones asked most also have fluent shortcuts, 24 in all, as in Rust (`client.create_aes_key(256).name(\"k\").send()`, [shortcuts](2)). Server-to-client operations are answered via `kmipkit::Handler` ([guide](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `kmipkit::Client` 的一个方法，接受其请求结构（[列表](1)）；最常用的操作还有链式快捷方法，与 Rust 一样共 24 个（`client.create_aes_key(256).name(\"k\").send()`，[快捷方法](2)）。对服务器到客户端的操作通过 `kmipkit::Handler` 作出响应（[指南](3)）。"
 
 #: docs/cpp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 via OpenSSL inside `kmipkit_c`."
-msgstr ""
+msgstr "TTLV、JSON 或 XML；直接基于 TLS（端口 5696）或作为 HTTPS 请求。TLS 1.2 和 1.3 由 `kmipkit_c` 内的 OpenSSL 提供。"
 
 #: docs/cpp.md
 msgid "Blocking RAII `Client`, thread-safe `Pool`, and non-blocking `AsyncPool` returning `std::future<T>`. Move-only handles; `Secret` erases its buffer on destruction."
-msgstr ""
+msgstr "阻塞式的 RAII `Client`、线程安全的 `Pool`，以及返回 `std::future<T>` 的非阻塞 `AsyncPool`。句柄只能移动；`Secret` 在析构时擦除其缓冲区。"
 
 #: docs/cpp.md
 msgid "A C++20 wrapper over the Rust library behind its [C ABI](1). Public headers under `include/kmipkit/` never include `<kmipkit.h>`, preventing C macro pollution."
-msgstr ""
+msgstr "位于 [C ABI](1) 之后的 Rust 库的 C++20 封装。`include/kmipkit/` 之下的公共头文件绝不包含 `<kmipkit.h>`，以避免 C 宏污染。"
 
 #: docs/cpp.md
 msgid "A C++20 compiler with its standard library (built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older one is tried), CMake 3.21+, and `kmipkit_c`: the archive of its C release (fetched by CMake with `KMIPKIT_CPP_FETCH_C` from 1.1.0 on), or built from the same commit (with Rust 1.94 and OpenSSL 3: [platforms.md](1))."
-msgstr ""
+msgstr "C++20 编译器及其标准库（使用 `ubuntu-latest` 的 GCC、`macos-latest` 的 Apple Clang 和 `windows-latest` 的 MSVC 构建和测试；没有试用过更旧的编译器），CMake 3.21+，以及 `kmipkit_c`：来自其 C 发布版本的归档（自 1.1.0 起可由 CMake 用 `KMIPKIT_CPP_FETCH_C` 获取），或从同一个提交构建（使用 Rust 1.94 和 OpenSSL 3：[platforms.md](1)）。"
 
 #: docs/cpp.md
 msgid "Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux 和 macOS（x86-64 和 arm64）以及 Windows（x86-64）。每次更改时在 CI 中于 Linux、macOS 和 Windows 上测试（[在哪里测试](1)）。"
 
 #: docs/cpp.md
 msgid "Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](1))."
-msgstr ""
+msgstr "只有 C++20 标准库和 `kmipkit_c`；除非后者构建时内置 OpenSSL，否则在其运行的地方需要 OpenSSL 3（[构建](1)）。"
 
 #: docs/cpp.md
 msgid "A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](1) and the check of a signature, which run in the program. Not a KMIP server."
-msgstr ""
+msgstr "密码 provider 或 HSM 实现：密码运算在 KMIP 服务器上运行，只有[信封加密和盲索引](1)以及签名的检查在程序中运行。它也不是 KMIP 服务器。"
 
 #: docs/cpp.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.5.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外。目前针对三台真实的服务器测试过（[测试了什么](3)）。见[稳定性](4)。"
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "从其他语言使用它：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[Python](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/cpp.md
 msgid "The binding is released as sources, built with CMake 3.21 or later. From 1.1.0 on the option `KMIPKIT_CPP_FETCH_C` downloads the library `kmipkit_c` for your platform, from the release the binding was made with, and checks it against the release's checksums, when it is not installed. On Linux x86-64:"
-msgstr ""
+msgstr "该绑定以源代码形式发布，用 CMake 3.21 或更高版本构建。自 1.1.0 起，选项 `KMIPKIT_CPP_FETCH_C` 会在没有安装库 `kmipkit_c` 时，从创建该绑定时所用的发布版本下载适用于你的平台的库，并对照该发布版本的校验和检查它。在 Linux x86-64 上："
 
 #: docs/cpp.md
 msgid "Without the option, the library is found installed, or named with `-DKMIPKIT_C_INCLUDE_DIR` and `-DKMIPKIT_C_LIBRARY`, as up to 1.0.0."
-msgstr ""
+msgstr "没有该选项时，与 1.0.0 及之前一样，查找已安装的库，或用 `-DKMIPKIT_C_INCLUDE_DIR` 和 `-DKMIPKIT_C_LIBRARY` 指明它。"
 
 #: docs/cpp.md
 msgid "Other platforms, and building from a clone, are in [installing and building](1)."
-msgstr ""
+msgstr "其他平台以及从克隆的仓库构建，见[安装和构建](1)。"
 
 #: docs/cpp.md
 msgid "`cmake --install` does not install the C library. Copy the one it downloaded next to the binding, where the package looks for it:"
-msgstr ""
+msgstr "`cmake --install` 不会安装 C 库。请把它所下载的库复制到绑定旁边，软件包会在那里查找它："
 
 #: docs/cpp.md
 msgid "Then consume it in your own `CMakeLists.txt`, configured with `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"`:"
-msgstr ""
+msgstr "然后在你自己的 `CMakeLists.txt` 中使用它，并用 `-DCMAKE_PREFIX_PATH=\"$HOME/.local\"` 配置："
 
 #: docs/cpp.md
 msgid "Or via `pkg-config`, once `make install` in `crates/kmipkit-ffi` has installed the C library's `kmipkit.pc` too ([how](1)):"
-msgstr ""
+msgstr "或通过 `pkg-config` 使用，前提是 `crates/kmipkit-ffi` 中的 `make install` 也已安装 C 库的 `kmipkit.pc`（[做法](1)）："
 
 #: docs/cpp.md
 msgid "[Installing and building](1) covers prebuilt C release archives, CMake options (`KMIPKIT_C_INCLUDE_DIR`, `KMIPKIT_C_LIBRARY`), `FetchContent` / `add_subdirectory`, Windows/macOS/Linux runtime library paths, and CTest."
-msgstr ""
+msgstr "[安装和构建](1)涵盖预构建的 C 发布归档、CMake 选项（`KMIPKIT_C_INCLUDE_DIR`、`KMIPKIT_C_LIBRARY`）、`FetchContent` / `add_subdirectory`、Windows/macOS/Linux 的运行时库路径，以及 CTest。"
 
 #: docs/cpp.md
 msgid "[`bindings/cpp/examples/quickstart.cpp`](1) connects to a server, has it make an AES-256 key, reads the key back and destroys it. It uses nothing of the other examples, to be the first file of a project:"
-msgstr ""
+msgstr "[`bindings/cpp/examples/quickstart.cpp`](1) 连接到服务器，让它创建一个 AES-256 密钥，读回该密钥并将其销毁。它不使用其他示例的任何内容，可以作为项目的第一个文件："
 
 #: docs/cpp.md
 msgid "**No KMIP server at hand?** Run the repository's test server in one terminal:"
-msgstr ""
+msgstr "**手边没有 KMIP 服务器？** 请在一个终端中运行仓库的测试服务器："
 
 #: docs/cpp.md
 msgid "Then, with the binding and its examples built in the clone ([how](1)), run the example with the first port it printed, which is KMIP over TLS:"
-msgstr ""
+msgstr "然后，在克隆的仓库中构建绑定及其示例之后（[做法](1)），用它所输出的第一个端口（即基于 TLS 的 KMIP）运行示例："
 
 #: docs/cpp.md
 msgid "Every operation has a request struct (`CreateRequest`, `GetRequest`, ...) and a method on `Client` (`client.create(req)`, `client.get(req)`). The ones used most also have fluent shortcuts ending in `.send()`, 24 in all:"
-msgstr ""
+msgstr "每个操作都有一个请求结构（`CreateRequest`、`GetRequest`……）和 `Client` 上的一个方法（`client.create(req)`、`client.get(req)`）。最常用的操作还有以 `.send()` 结尾的链式快捷方法，共 24 个："
 
 #: docs/cpp.md
 msgid "**`Client`** is a move-only RAII connection opened with `Client::connect(options)`. Its destructor closes the underlying native handle cleanly."
-msgstr ""
+msgstr "**`Client`** 是只能移动的 RAII 连接，用 `Client::connect(options)` 打开。它的析构函数会正常关闭其背后的本机句柄。"
 
 #: docs/cpp.md
 msgid "**Requests and responses** are plain C++ value structs. Secret fields use `kmipkit::Secret` (zeroed on destruction); every request and response also exposes `.wipe() noexcept`."
-msgstr ""
+msgstr "**请求和响应**是普通的 C++ 值结构。机密字段使用 `kmipkit::Secret`（在析构时清零）；每个请求和响应还提供 `.wipe() noexcept`。"
 
 #: docs/cpp.md
 msgid "**Errors** throw `kmipkit::Error` (subclass of `std::runtime_error`), with two families: `ServerError`, the server answered and refused, and `LibraryError`, every other. Under them there is a class for each `ErrorKind` (`PendingError`, `ConfigurationError`, `ConnectionError`, `TlsError`, `TimeoutError`, `InvalidRequestError`, ...) ([errors](1))."
-msgstr ""
+msgstr "**错误**会抛出 `kmipkit::Error`（`std::runtime_error` 的子类），分为两类：`ServerError`，表示服务器作出响应并拒绝；`LibraryError`，表示其他所有情况。在它们之下，每个 `ErrorKind` 都有一个类（`PendingError`、`ConfigurationError`、`ConnectionError`、`TlsError`、`TimeoutError`、`InvalidRequestError`……）（[错误](1)）。"
 
 #: docs/cpp.md
 msgid "**Protocol constants** live in `kmipkit::spec` (`spec::Tag`, `spec::ObjectType`, `spec::CryptographicUsageMask`, ...). Bitmasks support `|`, `&`, `^`, `~`, and `has(...)`. The field `interface` of *PKCS#11* is `interface_`: the other name is a macro of `windows.h`."
-msgstr ""
+msgstr "**协议常量**位于 `kmipkit::spec` 中（`spec::Tag`、`spec::ObjectType`、`spec::CryptographicUsageMask`……）。位掩码支持 `|`、`&`、`^`、`~` 和 `has(...)`。*PKCS#11* 的字段 `interface` 为 `interface_`：原来的名称是 `windows.h` 的一个宏。"
 
 #: docs/cpp.md
 msgid "**C++ keywords**: `register`, `export` and `import` are named `register_object`, `export_object` and `import_object` on `Client` and `AsyncPool`, and `add_register_object`, `add_export_object` and `add_import_object` on `Batch`."
-msgstr ""
+msgstr "**C++ 关键字**：在 `Client` 和 `AsyncPool` 上，`register`、`export` 和 `import` 命名为 `register_object`、`export_object` 和 `import_object`；在 `Batch` 上为 `add_register_object`、`add_export_object` 和 `add_import_object`。"
 
 #: docs/cpp.md
 msgid "In the pages of this guide, a fragment that is not a whole function takes these as given: `client` (a connected `Client`), `async_pool` (an `AsyncPool`), `listener` (a `Listener`), `handler` (a `Handler`), `opts` (a `ClientOptions`) and `req` (a `CreateRequest`); `key`, `certificate` and the like are identifiers (`std::string`), and `data`, `signature` and the like, bytes (`std::vector<std::uint8_t>`). [`guide_given.hpp`](1) declares them all."
-msgstr ""
+msgstr "在本指南的各页中，不是完整函数的代码片段把以下内容视为已有：`client`（已连接的 `Client`）、`async_pool`（`AsyncPool`）、`listener`（`Listener`）、`handler`（`Handler`）、`opts`（`ClientOptions`）和 `req`（`CreateRequest`）；`key`、`certificate` 等为标识符（`std::string`），`data`、`signature` 等为字节（`std::vector<std::uint8_t>`）。[`guide_given.hpp`](1) 声明了全部这些内容。"
 
 #: docs/cpp.md
 msgid "Each topic corresponds to a runnable example under [`bindings/cpp/examples/`](1)."
-msgstr ""
+msgstr "每个主题对应 [`bindings/cpp/examples/`](1) 之下一个可以运行的示例。"
 
 #: docs/cpp.md
 msgid "Build, install, link with CMake or pkg-config"
-msgstr ""
+msgstr "构建、安装，用 CMake 或 pkg-config 链接"
 
 #: docs/cpp.md
 msgid "Connect: TLS, mTLS, HTTPS, JSON/XML, credentials, profiles"
-msgstr ""
+msgstr "连接：TLS、双向 TLS、HTTPS、JSON/XML、凭据、profile"
 
 #: docs/cpp.md
 msgid "Write the common operations fluently"
-msgstr ""
+msgstr "以链式方式编写常用操作"
 
 #: docs/cpp.md
 msgid "Build any request, read responses, attributes and `Item` trees"
-msgstr ""
+msgstr "构造任何请求，读取响应、属性和 `Item` 树"
 
 #: docs/cpp.md
 msgid "Create, activate, rotate, retire, wrap, export and certify keys"
-msgstr ""
+msgstr "创建、激活、轮换、退役、包装、导出密钥，以及签发证书"
 
 #: docs/cpp.md
 msgid "Encrypt, decrypt, sign, verify, MAC, hash and RNG on the server"
-msgstr ""
+msgstr "在服务器上加密、解密、签名、验证、计算 MAC 和哈希以及生成随机数"
 
 #: docs/cpp.md
 msgid "Handle typed exceptions, hints and server reasons"
-msgstr ""
+msgstr "处理类型化的异常、提示和服务器的原因"
 
 #: docs/cpp.md
 msgid "Diagnose failures, preview/validate requests and capture logs"
-msgstr ""
+msgstr "诊断失败，预览和检查请求，获取日志"
 
 #: docs/cpp.md
 msgid "[Diagnostics](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[诊断](1)、[故障排查](2)"
 
 #: docs/cpp.md
 msgid "Every KMIP operation has its own reference page with basic and advanced C++20 examples: [all operations](1), including [server-sent operations](2)."
-msgstr ""
+msgstr "每个 KMIP 操作都有自己的参考页面，带有基本和高级的 C++20 示例：[所有操作](1)，包括[由服务器发送的操作](2)。"
 
 #: docs/cpp.md
 msgid "Every field of `ClientOptions`, `CallOptions`, `ListenerOptions`, `RetryPolicy` and `Naming`, with its default"
-msgstr ""
+msgstr "`ClientOptions`、`CallOptions`、`ListenerOptions`、`RetryPolicy` 和 `Naming` 的每个字段及其默认值"
 
 #: docs/cpp.md
 msgid "Send several requests in one message; handle asynchronous responses"
-msgstr ""
+msgstr "在一条消息中发送多个请求；处理异步响应"
 
 #: docs/cpp.md
 msgid "Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids, rotate and migrate keys, and follow the policies of a folder, a KMS or a central server (a package of its own)"
-msgstr ""
+msgstr "把密码技术放在策略文件中：按配方创建密钥，拒绝策略所禁止的内容，轮换和迁移密钥，并遵循文件夹、KMS 或中央服务器的策略（单独的软件包）"
 
 #: docs/cpp.md
 msgid "Share connections across threads with `Pool` and `AsyncPool`"
-msgstr ""
+msgstr "用 `Pool` 和 `AsyncPool` 在多个线程之间共用连接"
 
 #: docs/cpp.md
 msgid "Answer server-to-client *Put*, *Notify* and *Query*"
-msgstr ""
+msgstr "对服务器到客户端的 *Put*、*Notify* 和 *Query* 作出响应"
 
 #: docs/cpp.md
 msgid "Measure what a server differs in and write its profile"
-msgstr ""
+msgstr "实测服务器有哪些不同，并写出其 profile"
 
 #: docs/cpp.md
 msgid "Use vendor extensions (`kmipkit::vendors::cosmian`)"
-msgstr ""
+msgstr "使用厂商扩展（`kmipkit::vendors::cosmian`）"
 
 #: docs/cpp.md
 msgid "None: the samples of that page"
-msgstr ""
+msgstr "没有：使用该页面的示例代码"
 
 #: docs/cpp.md
 msgid "Every setting and its default"
-msgstr ""
+msgstr "每个设置及其默认值"
 
 #: docs/cpp.md
 msgid "[cpp/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[cpp/settings.md](1)；何时更改每个设置：[configuration.md](2)"
 
 #: docs/cpp.md
 msgid "Reconnection, retries and pools"
-msgstr ""
+msgstr "重新连接、重试和连接池"
 
 #: docs/cpp.md
 msgid "[cpp/operations.md](1)"
-msgstr ""
+msgstr "[cpp/operations.md](1)"
 
 #: docs/cpp.md
 msgid "Every shortcut across languages"
-msgstr ""
+msgstr "各语言中的每个快捷方法"
 
 #: docs/cpp.md
 msgid "[cpp/shortcuts.md](1), [shortcuts.md](2)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1)、[shortcuts.md](2)"
 
 #: docs/cpp.md
 msgid "[cpp/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[cpp/errors.md](1)、[diagnostics.md](2)"
 
 #: docs/cpp.md
 msgid "RAII, thread safety, callbacks and `Secret` zeroization"
-msgstr ""
+msgstr "RAII、线程安全、回调和 `Secret` 的清零"
 
 #: docs/cpp.md
 msgid "[cpp/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[cpp/safety.md](1)、[secrets.md](2)"
 
 #: docs/cpp.md
 msgid "What is stable, what may change, supported compilers"
-msgstr ""
+msgstr "哪些是稳定的，哪些可能改变，所支持的编译器"
 
 #: docs/cpp.md
 msgid "[cpp/stability.md](1)"
-msgstr ""
+msgstr "[cpp/stability.md](1)"
 
 #: docs/cpp.md
 msgid "How the binding is generated and tested"
-msgstr ""
+msgstr "如何生成和测试绑定"
 
 #: docs/cpp.md
 msgid "[cpp/internals.md](1)"
-msgstr ""
+msgstr "[cpp/internals.md](1)"
 
 #: docs/cpp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "如果程序希望能够更换为另一个库，可以把该库放在自己的一个接口之后，其中只有它所做的少数几件事（`encrypt`、`decrypt`、`new_key`……）；[采用](1)说明了做法。库中没有任何内容妨碍这样做：标识符是文本，密钥和数据以字节形式给出。留在服务器那一侧的内容（密钥、它们的名称和属性）属于 KMIP，而不属于该库：其他任何 KMIP 客户端都能读取。"
 
 #: docs/cpp/install.md
 msgid "Part of the [C++ guide](1). `kmipkit::cpp` is a C++20 static library (`libkmipkit_cpp.a` / `kmipkit_cpp.lib`) that links against `kmipkit_c` of ABI 2: the one whose headers it is built with, or a newer one."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。`kmipkit::cpp` 是一个 C++20 静态库（`libkmipkit_cpp.a` / `kmipkit_cpp.lib`），链接到 ABI 为 2 的 `kmipkit_c`：即构建时所用头文件所属的版本，或更新的版本。"
 
 #: docs/cpp/install.md
 msgid "Prerequisites"
-msgstr ""
+msgstr "先决条件"
 
 #: docs/cpp/install.md
 msgid "**A C++20 compiler with its standard library**: the headers use `std::span` and `std::stop_token`. It is built and tested with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest` ([below](1)); no older compiler is tested."
-msgstr ""
+msgstr "**C++20 编译器及其标准库**：头文件使用 `std::span` 和 `std::stop_token`。使用 `ubuntu-latest` 的 GCC、`macos-latest` 的 Apple Clang 和 `windows-latest` 的 MSVC 构建和测试（[见下文](1)）；没有测试更旧的编译器。"
 
 #: docs/cpp/install.md
 msgid "**CMake 3.21** or later."
-msgstr ""
+msgstr "**CMake 3.21** 或更高版本。"
 
 #: docs/cpp/install.md
 msgid "**`kmipkit_c` (ABI 2)** headers (`kmipkit.h`, `kmipkit_constants.h`, `kmipkit_operations.h`) and shared or static library (`libkmipkit_c.so`, `libkmipkit_c.dylib`, or `kmipkit_c.dll.lib` + `kmipkit_c.dll`)."
-msgstr ""
+msgstr "**`kmipkit_c`（ABI 2）**的头文件（`kmipkit.h`、`kmipkit_constants.h`、`kmipkit_operations.h`）以及共享库或静态库（`libkmipkit_c.so`、`libkmipkit_c.dylib`，或 `kmipkit_c.dll.lib` + `kmipkit_c.dll`）。"
 
 #: docs/cpp/install.md
 msgid "No other C++ libraries are required at compile time or runtime."
-msgstr ""
+msgstr "在编译时和运行时都不需要其他 C++ 库。"
 
 #: docs/cpp/install.md
 msgid "Fetching the C library with CMake"
-msgstr ""
+msgstr "用 CMake 获取 C 库"
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on, the option `KMIPKIT_CPP_FETCH_C` (off by default) lets CMake get `kmipkit_c` when it does not find it: it downloads the archive of the C release this binding was released with, for this platform, from GitHub over HTTPS, checks it against the SHA-256 that the checksums of the release give (`file(DOWNLOAD ... EXPECTED_HASH)`), checks that no entry or link leaves the archive's directory, and unpacks it under the build directory (`_kmipkit/`); its header and library are then used, and the programs get an rpath to it. With the C++ source archive:"
-msgstr ""
+msgstr "自 1.1.0 起，选项 `KMIPKIT_CPP_FETCH_C`（默认关闭）允许 CMake 在找不到 `kmipkit_c` 时获取它：它通过 HTTPS 从 GitHub 下载与该绑定一起发布的 C 发布版本中适用于该平台的归档，对照发布版本的校验和所给出的 SHA-256 检查它（`file(DOWNLOAD ... EXPECTED_HASH)`），检查没有任何条目或链接超出归档的目录，并将其解压到构建目录之下（`_kmipkit/`）；然后使用它的头文件和库，各程序得到指向它的 rpath。使用 C++ 源代码归档时："
 
 #: docs/cpp/install.md
 msgid "or in a project that adds the binding with `add_subdirectory` or `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` before it. A library already found (`KMIPKIT_C_LIBRARY`, the repository's `target/`, the system's) is used instead. On Linux the archive's library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on Windows its `bin/` must be in `PATH` when the program runs. `cmake --install` does not install the C library: for an installed binding, copy it to the `lib` folder of the same prefix (from `build/_kmipkit/`, or from the archive below), or name it with `-DKMIPKIT_C_LIBRARY` when the program is configured. `kmipkit::openssl_version()` says which OpenSSL the program runs with; [FIPS 140](1) says how to run it with a FIPS provider. `KMIPKIT_AGILITY_CPP_FETCH_C` does the same for [crypto-agility](2), and in a clone for the core's library too."
-msgstr ""
+msgstr "或在用 `add_subdirectory` 或 `FetchContent` 加入该绑定的项目中，在此之前使用 `set(KMIPKIT_CPP_FETCH_C ON)`。如果已经找到库（`KMIPKIT_C_LIBRARY`、仓库的 `target/`、系统的），则改为使用它。在 Linux 上，归档中的库使用系统的 OpenSSL 3（`libssl.so.3`），必须已安装；在 Windows 上，程序运行时其 `bin/` 必须在 `PATH` 中。`cmake --install` 不会安装 C 库：对于已安装的绑定，请将其复制到同一前缀的 `lib` 文件夹（从 `build/_kmipkit/`，或从下面的归档），或在配置程序时用 `-DKMIPKIT_C_LIBRARY` 指明它。`kmipkit::openssl_version()` 说明程序运行时使用哪个 OpenSSL；[FIPS 140](1) 说明如何使用 FIPS provider 运行它。`KMIPKIT_AGILITY_CPP_FETCH_C` 对[密码敏捷性](2)做同样的事，在克隆的仓库中也用于核心库。"
 
 #: docs/cpp/install.md
 msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
-msgstr ""
+msgstr "请从 GitHub 发布页 [`v1.5.1`](1) 下载适用于你的平台的 C 库归档，并从同一处下载 C++ 源代码归档 `kmipkit-cpp-1.5.1.tar.gz`："
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
-msgstr ""
+msgstr "请按 [releases.md](1) 所述，对照校验和验证所下载的内容。"
 
 #: docs/cpp/install.md
 msgid "From a repository clone"
-msgstr ""
+msgstr "从克隆的仓库"
 
 #: docs/cpp/install.md
 msgid "Inside the repository, CMake automatically discovers `crates/kmipkit-ffi/include` and `target/{debug,release}/libkmipkit_c.*`:"
-msgstr ""
+msgstr "在仓库内部，CMake 会自动找到 `crates/kmipkit-ffi/include` 和 `target/{debug,release}/libkmipkit_c.*`："
 
 #: docs/cpp/install.md
 msgid "CMake options"
-msgstr ""
+msgstr "CMake 选项"
 
 #: docs/cpp/install.md
 msgid "auto-detected"
-msgstr ""
+msgstr "自动检测"
 
 #: docs/cpp/install.md
 msgid "Directory containing `kmipkit.h`."
-msgstr ""
+msgstr "含有 `kmipkit.h` 的目录。"
 
 #: docs/cpp/install.md
 msgid "Path to `libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib`."
-msgstr ""
+msgstr "`libkmipkit_c.so` / `.dylib` / `kmipkit_c.dll.lib` 的路径。"
 
 #: docs/cpp/install.md
 msgid "From 1.1.0 on: download the release archive of `kmipkit_c` when it is not found ([above](1))."
-msgstr ""
+msgstr "自 1.1.0 起：在找不到 `kmipkit_c` 时下载其发布归档（[见上文](1)）。"
 
 #: docs/cpp/install.md
 msgid "Build CTest integration suites under `tests/`."
-msgstr ""
+msgstr "构建 `tests/` 之下的 CTest 集成测试。"
 
 #: docs/cpp/install.md
 msgid "Build the examples under `examples/`."
-msgstr ""
+msgstr "构建 `examples/` 之下的各示例。"
 
 #: docs/cpp/install.md
 msgid "From 1.4.0 on: build the example and the test of the [adapter for OpenTelemetry](1), which need opentelemetry-cpp."
-msgstr ""
+msgstr "自 1.4.0 起：构建[用于 OpenTelemetry 的适配器](1)的示例和测试，它们需要 opentelemetry-cpp。"
 
 #: docs/cpp/install.md
 msgid "Compile with `-Werror` / `/WX`."
-msgstr ""
+msgstr "使用 `-Werror` / `/WX` 编译。"
 
 #: docs/cpp/install.md
 msgid "Using `kmipkit::cpp` in your project"
-msgstr ""
+msgstr "在你的项目中使用 `kmipkit::cpp`"
 
 #: docs/cpp/install.md
 msgid "CMake (`find_package`)"
-msgstr ""
+msgstr "CMake（`find_package`）"
 
 #: docs/cpp/install.md
 msgid "If installed to a custom prefix, pass `-DCMAKE_PREFIX_PATH=/path/to/prefix`. The package looks for `kmipkit_c` in its own prefix and in those; elsewhere, pass `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`. The installed package may be moved."
-msgstr ""
+msgstr "如果安装到自定义的前缀，请传入 `-DCMAKE_PREFIX_PATH=/path/to/prefix`。软件包在自己的前缀和这些前缀中查找 `kmipkit_c`；如果在其他位置，请传入 `-DKMIPKIT_C_LIBRARY=/path/to/libkmipkit_c.so`。已安装的软件包可以移动。"
 
 #: docs/cpp/install.md
 msgid "CMake (`add_subdirectory` / `FetchContent`)"
-msgstr ""
+msgstr "CMake（`add_subdirectory` / `FetchContent`）"
 
 #: docs/cpp/install.md
 msgid "Set `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY` before calling `add_subdirectory(bindings/cpp)`, then link `kmipkit::cpp`."
-msgstr ""
+msgstr "请在调用 `add_subdirectory(bindings/cpp)` 之前设置 `KMIPKIT_C_INCLUDE_DIR` 和 `KMIPKIT_C_LIBRARY`，然后链接 `kmipkit::cpp`。"
 
 #: docs/cpp/install.md
 msgid "`kmipkit-cpp.pc` requires the C library's `kmipkit.pc`, which neither `cargo build` nor the install above writes: it comes in the C release archive, or with `make install` in `crates/kmipkit-ffi` ([building](1))."
-msgstr ""
+msgstr "`kmipkit-cpp.pc` 需要 C 库的 `kmipkit.pc`，而 `cargo build` 和上面的安装都不会写出它：它来自 C 发布归档，或由 `crates/kmipkit-ffi` 中的 `make install` 提供（[构建](1)）。"
 
 #: docs/cpp/install.md
 msgid "Runtime library path"
-msgstr ""
+msgstr "运行时的库路径"
 
 #: docs/cpp/install.md
 msgid "Because `kmipkit::cpp` links against `kmipkit_c`:"
-msgstr ""
+msgstr "由于 `kmipkit::cpp` 链接到 `kmipkit_c`："
 
 #: docs/cpp/install.md
 msgid "**Linux**: install `libkmipkit_c.so` into a standard library path, pass `-Wl,-rpath,<dir>`, or set `LD_LIBRARY_PATH=<dir>`."
-msgstr ""
+msgstr "**Linux**：把 `libkmipkit_c.so` 安装到标准的库路径，传入 `-Wl,-rpath,<dir>`，或设置 `LD_LIBRARY_PATH=<dir>`。"
 
 #: docs/cpp/install.md
 msgid "**macOS**: set `DYLD_LIBRARY_PATH=<dir>` or add `-Wl,-rpath,<dir>`."
-msgstr ""
+msgstr "**macOS**：设置 `DYLD_LIBRARY_PATH=<dir>`，或加上 `-Wl,-rpath,<dir>`。"
 
 #: docs/cpp/install.md
 msgid "**Windows**: place `kmipkit_c.dll` (and OpenSSL DLLs if dynamically linked) next to your `.exe` or on `PATH`."
-msgstr ""
+msgstr "**Windows**：把 `kmipkit_c.dll`（如果为动态链接，还有 OpenSSL 的 DLL）放在 `.exe` 旁边或 `PATH` 中。"
 
 #: docs/cpp/install.md
 msgid "Every pull request and every push to `main` builds the binding, runs its CTest suites and `cmake --install` on:"
-msgstr ""
+msgstr "每个拉取请求以及每次推送到 `main` 时，都会在以下系统上构建绑定，运行其 CTest 测试以及 `cmake --install`："
 
 #: docs/cpp/install.md
 msgid "`ubuntu-latest` (Linux x86-64, GCC)"
-msgstr ""
+msgstr "`ubuntu-latest`（Linux x86-64，GCC）"
 
 #: docs/cpp/install.md
 msgid "`macos-latest` (macOS arm64, Apple Clang)"
-msgstr ""
+msgstr "`macos-latest`（macOS arm64，Apple Clang）"
 
 #: docs/cpp/install.md
 msgid "`windows-latest` (Windows x86-64, MSVC)"
-msgstr ""
+msgstr "`windows-latest`（Windows x86-64，MSVC）"
 
 #: docs/cpp/install.md
 msgid "and builds the verification battery `verifications/cpp` on Linux. The battery runs against Cosmian KMS 5.30.0 every night, with those of the other languages ([interop](1))."
-msgstr ""
+msgstr "并在 Linux 上构建验证用例集 `verifications/cpp`。该用例集每晚与其他语言的用例集一起针对 Cosmian KMS 5.30.0 运行（[互操作](1)）。"
 
 #: bindings/cpp/examples/README.md
 msgid "Examples in C++"
-msgstr ""
+msgstr "C++ 示例"
 
 #: bindings/cpp/examples/README.md
 msgid "Complete programs in C++20, one per task, that run against any KMIP server. They are the examples of the other languages, step by step, and print the same. The full guide is [`docs/cpp.md`](1)."
-msgstr ""
+msgstr "完整的 C++20 程序，每项任务一个，可以针对任何 KMIP 服务器运行。它们就是其他语言的示例，步骤逐一对应，输出相同。完整的指南为 [`docs/cpp.md`](1)。"
 
 #: bindings/cpp/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. One file that uses nothing of the others, to copy as the start of a project"
-msgstr ""
+msgstr "第一个请求：连接，创建一个密钥，读回它，销毁它。单独的一个文件，不使用其他示例的任何内容，可以复制作为项目的开始"
 
 #: bindings/cpp/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first against a new server**"
-msgstr ""
+msgstr "使用双向 TLS 连接；询问服务器提供哪些 KMIP 版本、操作和对象；输出所协商的 TLS 版本、密码套件和密钥交换组。**对于新的服务器，请先运行它**"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.retire` (revoked only if Active, then destroyed)"
-msgstr ""
+msgstr "创建一个密钥，按名称查找它，激活它，轮换它，并用 `client.retire` 使其退役（只在 Active 时吊销，然后销毁）"
 
 #: bindings/cpp/examples/README.md
 msgid "Encrypt and decrypt (AES-GCM, with additional authenticated data) with a key that never leaves the server"
-msgstr ""
+msgstr "用从不离开服务器的密钥加密和解密（AES-GCM，带有附加认证数据）"
 
 #: bindings/cpp/examples/README.md
 msgid "Create a key pair; sign (RSASSA-PSS) on the server and verify"
-msgstr ""
+msgstr "创建密钥对；在服务器上签名（RSASSA-PSS）并验证"
 
 #: bindings/cpp/examples/README.md
 msgid "Take a key out of the server wrapped with another key (AES Key Wrap)"
-msgstr ""
+msgstr "用另一个密钥包装一个密钥并将其从服务器取出（AES Key Wrap）"
 
 #: bindings/cpp/examples/README.md
 msgid "Have the server issue an X.509 certificate for a key pair; write it as PEM. Also how a vendor's extension is used"
-msgstr ""
+msgstr "让服务器为密钥对签发 X.509 证书；将其写为 PEM。还展示如何使用厂商的扩展"
 
 #: bindings/cpp/examples/README.md
 msgid "Share a pool of connections between threads; retries"
-msgstr ""
+msgstr "在多个线程之间共用连接池；重试"
 
 #: bindings/cpp/examples/README.md
 msgid "The asynchronous pool, with `std::future`: requests in flight without a thread for each"
-msgstr ""
+msgstr "异步连接池，使用 `std::future`：进行中的请求不需要各占一个线程"
 
 #: bindings/cpp/examples/README.md
 msgid "Several requests in one message: create a key and get it through a placeholder; what a failed request does to the others"
-msgstr ""
+msgstr "一条消息中的多个请求：创建一个密钥并通过占位符取得它；失败的请求对其他请求有什么影响"
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
-msgstr ""
+msgstr "信封加密：在本地用由 KMS 密钥保护的自有密钥密封数据，将其解封，并看到另一个上下文遭到拒绝（[指南](1)）"
 
 #: bindings/cpp/examples/README.md
 msgid "Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`)"
-msgstr ""
+msgstr "更换加密数据所用的密钥，而明文不会到达程序（`Batch::ephemeral`）"
 
 #: bindings/cpp/examples/README.md
 msgid "A rule every request passes before it leaves: refuse it, or add fields to it"
-msgstr ""
+msgstr "每个请求在离开之前都要通过的规则：拒绝它，或向它加入字段"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent ([the guide](1)); from 1.2.0 on"
-msgstr ""
+msgstr "根据跟踪的事件得到每个调用的指标，以及连接池已借出的连接（[指南](1)）；自 1.2.0 起"
 
 #: bindings/cpp/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry (`kmipkit::Telemetry`), with the span of each call under that of the program ([the guide](1)); from 1.4.0 on. Built with `-DKMIPKIT_CPP_OPENTELEMETRY=ON`: it needs opentelemetry-cpp"
-msgstr ""
+msgstr "通过 OpenTelemetry 得到每个调用的指标和 span（`kmipkit::Telemetry`），每个调用的 span 位于程序的 span 之下（[指南](1)）；自 1.4.0 起。用 `-DKMIPKIT_CPP_OPENTELEMETRY=ON` 构建：它需要 opentelemetry-cpp"
 
 #: bindings/cpp/examples/README.md
 msgid "The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "TLS 库为签名而调用的回调，使用从不离开 KMS 的私钥和一个连接池（[指南](1)）。自 1.3.0 起"
 
 #: bindings/cpp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC ([the guide](1)). From 1.4.0 on. Built only with `KMIPKIT_CPP_BORINGSSL`, as below"
-msgstr ""
+msgstr "私钥从不离开 KMS 的 TLS 服务器，用于 Windows、macOS 和 Linux，使用 BoringSSL 或 AWS-LC（[指南](1)）。自 1.4.0 起。只有使用 `KMIPKIT_CPP_BORINGSSL` 时才会构建，如下所述"
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
@@ -483,183 +483,183 @@ msgstr "来自 KMS 的程序设置，启动时读取一次：[`config_secret.hpp
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
-msgstr ""
+msgstr "两台需要不同内容的服务器，使用同样的代码：一台按 KMIP 的规定，一台使用其服务器 profile（Cosmian KMS 5.30.0）；以及一个带有自己设置的请求。询问每台服务器是哪个产品以及有哪个适用于它的 profile，程序只输出这些内容"
 
 #: bindings/cpp/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, take the library's logs (`ScopedLogger`)"
-msgstr ""
+msgstr "跟踪各消息，在发送之前预览和检查请求，区分服务器的错误和库的错误，读取错误的提示和详细信息，接收库的日志（`ScopedLogger`）"
 
 #: bindings/cpp/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); Ctrl-C stops it and nothing is left on the server"
-msgstr ""
+msgstr "从程序自己的代码中实测服务器在标准之外需要什么（[指南](1)）；Ctrl-C 会停止它，并且不会在服务器上留下任何内容"
 
 #: bindings/cpp/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify*. Runs until stopped (Ctrl-C)"
-msgstr ""
+msgstr "接受服务器所打开的连接，并对其 *Put* 和 *Notify* 作出响应。一直运行到停止（Ctrl-C）"
 
 #: bindings/cpp/examples/README.md
 msgid "`common.hpp` has what they share (the options read from the environment, how a failure is reported, the removal of what an example made) and is not an example."
-msgstr ""
+msgstr "`common.hpp` 含有它们共用的内容（从环境中读取的选项、如何报告失败、移除示例所创建的内容），它不是示例。"
 
 #: bindings/cpp/examples/README.md
 msgid "`tls_key.cpp` needs BoringSSL, whose CMake package is called `OpenSSL`: add `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`, and the build has it and a test that runs it. On Linux, if `libkmipkit_c.so` uses the OpenSSL of the system (as one built here does, and those of the releases for Linux too), add also `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`: without it the BoringSSL in the program answers the calls that the library makes to OpenSSL."
-msgstr ""
+msgstr "`tls_key.cpp` 需要 BoringSSL，后者的 CMake 软件包名为 `OpenSSL`：请加上 `-DKMIPKIT_CPP_BORINGSSL=ON -DCMAKE_PREFIX_PATH=<where BoringSSL is installed>`，这样构建中就有它以及运行它的测试。在 Linux 上，如果 `libkmipkit_c.so` 使用系统的 OpenSSL（在这里构建的库就是如此，用于 Linux 的发布版本的库也是如此），还要加上 `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--exclude-libs,ALL`：没有它时，程序中的 BoringSSL 会接管库对 OpenSSL 的调用。"
 
 #: bindings/cpp/examples/README.md
 msgid "Host name of the server"
-msgstr ""
+msgstr "服务器的主机名"
 
 #: bindings/cpp/examples/README.md
 msgid "Port"
-msgstr ""
+msgstr "端口"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM file with the authority that signed the server's certificate"
-msgstr ""
+msgstr "含有为服务器证书签名的 CA 的 PEM 文件"
 
 #: bindings/cpp/examples/README.md
 msgid "PEM files with the client certificate and its private key"
-msgstr ""
+msgstr "含有客户端证书及其私钥的 PEM 文件"
 
 #: bindings/cpp/examples/README.md
 msgid "Set to anything to print every message exchanged, without its secrets"
-msgstr ""
+msgstr "设为任意值时，输出所交互的每条消息，不含其机密信息"
 
 #: bindings/cpp/examples/README.md
 msgid "`per-request`: a connection for each request, for a server that closes it after each answer"
-msgstr ""
+msgstr "`per-request`：每个请求一个连接，用于在每次响应之后关闭连接的服务器"
 
 #: bindings/cpp/examples/README.md
 msgid "one that stays open"
-msgstr ""
+msgstr "一个保持打开的连接"
 
 #: bindings/cpp/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server: every example connects with it. For `profiles.cpp`, the profile of the second server"
-msgstr ""
+msgstr "服务器的 profile 的产品和版本，对于该服务器为 `Cosmian KMS 5.30.0`：每个示例都使用它连接。对于 `profiles.cpp`，为第二台服务器的 profile"
 
 #: bindings/cpp/examples/README.md
 msgid "none (`profiles.cpp`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "没有（`profiles.cpp`：`Cosmian KMS 5.30.0`）"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)"
-msgstr ""
+msgstr "用于 `profiles.cpp`：`KMIP_HOST` 上第二台服务器的端口，以及它是否使用 HTTPS（这时采用 JSON）"
 
 #: bindings/cpp/examples/README.md
 msgid "For `profiles.cpp`: a profile to load first, from its file"
-msgstr ""
+msgstr "用于 `profiles.cpp`：首先要从其文件加载的 profile"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the HTTPS port of the server"
-msgstr ""
+msgstr "用于 `probe.cpp`：服务器的 HTTPS 端口"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: the table of vendor extensions to try (`cosmian`)"
-msgstr ""
+msgstr "用于 `probe.cpp`：要尝试的厂商扩展表（`cosmian`）"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: what the server is, for the profile it writes"
-msgstr ""
+msgstr "用于 `probe.cpp`：服务器是什么，用于它所写出的 profile"
 
 #: bindings/cpp/examples/README.md
 msgid "For `probe.cpp`: set to anything to send only requests that change nothing"
-msgstr ""
+msgstr "用于 `probe.cpp`：设为任意值时，只发送不更改任何内容的请求"
 
 #: bindings/cpp/examples/README.md
 msgid "For `diagnostics.cpp`: set to anything to receive the library's logs in the program"
-msgstr ""
+msgstr "用于 `diagnostics.cpp`：设为任意值时，在程序中接收库的日志"
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's, and `KMIP_CA` the authority of the servers it accepts"
-msgstr ""
+msgstr "用于 `listener.cpp`：要监听的地址。这时 `KMIP_CERT` 和 `KMIP_KEY` 属于监听器，`KMIP_CA` 是它所接受的服务器的 CA"
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
-msgstr ""
+msgstr "服务器证书中的名称；`1` 表示基于 HTTPS 的 KMIP；`json` 或 `xml`"
 
 #: bindings/cpp/examples/README.md
 msgid "`KMIP_HOST`; TLS; TTLV"
-msgstr ""
+msgstr "`KMIP_HOST`；TLS；TTLV"
 
 #: bindings/cpp/examples/README.md
 msgid "`1` does not check the server's certificate: for a test only"
-msgstr ""
+msgstr "`1` 表示不检查服务器的证书：只用于测试"
 
 #: bindings/cpp/examples/README.md
 msgid "checked"
-msgstr ""
+msgstr "进行检查"
 
 #: bindings/cpp/examples/README.md
 msgid "Every example removes what it creates. When one fails it prints what happened and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "每个示例都会移除自己所创建的内容。失败时，它会输出发生了什么，并在库能够判断时输出应检查什么的提示。"
 
 #: bindings/cpp/README.md
 msgid "C++20 client library for **KMIP 2.0, 2.1, and 3.0** over the KMIPKit C ABI (`kmipkit_c`). It needs only the C++20 standard library and `kmipkit_c`."
-msgstr ""
+msgstr "基于 KMIPKit C ABI（`kmipkit_c`）的、用于 **KMIP 2.0、2.1 和 3.0** 的 C++20 客户端库。它只需要 C++20 标准库和 `kmipkit_c`。"
 
 #: bindings/cpp/README.md
 msgid "**KMIP 2.0, 2.1 and 3.0**: all 66 KMIP operations (client-to-server and server-to-client), 24 fluent shortcuts, batching with typed receipts, a hook that checks every request before it leaves, TTLV / JSON / XML encodings over TLS and HTTPS."
-msgstr ""
+msgstr "**KMIP 2.0、2.1 和 3.0**：全部 66 个 KMIP 操作（客户端到服务器和服务器到客户端）、24 个链式快捷方法、带有类型化回执的批处理、在每个请求离开之前检查它的钩子，以及基于 TLS 和 HTTPS 的 TTLV / JSON / XML 编码。"
 
 #: bindings/cpp/README.md
 msgid "**A C++20 API**: RAII handles (`Client`, `Pool`, `AsyncPool`, `Listener`, `Batch`, `Secret`), typed exception hierarchy (`kmipkit::Error` and subclasses with `ErrorOrigin` and `UnreadAnswer`), `std::future<T>` + `std::stop_token` asynchronous pool, C++20 designated initializers, and public headers that never include the C header."
-msgstr ""
+msgstr "**C++20 API**：RAII 句柄（`Client`、`Pool`、`AsyncPool`、`Listener`、`Batch`、`Secret`）、类型化的异常层次（`kmipkit::Error` 及其子类，具有 `ErrorOrigin` 和 `UnreadAnswer`）、使用 `std::future<T>` + `std::stop_token` 的异步连接池、C++20 指定初始化器，以及绝不包含 C 头文件的公共头文件。"
 
 #: bindings/cpp/README.md
 msgid "**Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr ""
+msgstr "**信封加密**（自 1.1.0 起）：`kmipkit::Envelope` 在程序中用由 KMS 密钥保护的自有密钥密封数据，并在不再次加密数据的情况下轮换 KMS 密钥（[信封加密](1)）。"
 
 #: bindings/cpp/README.md
 msgid "**From 1.3.0 on**: [the keys of a server moved to another](1), [a key of the KMS taken to a cloud](2), [JSON Web Tokens signed in the KMS](3), [a key of the KMS for a TLS library](4) and [a row found by an encrypted value](5)."
-msgstr ""
+msgstr "**自 1.3.0 起**：[把一台服务器的密钥转移到另一台](1)、[把 KMS 的密钥带到云中](2)、[在 KMS 中签名的 JSON Web Token](3)、[用于 TLS 库的 KMS 密钥](4)，以及[按加密的值查找行](5)。"
 
 #: bindings/cpp/README.md
 msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler against `kmipkit_c`. It is tested with GCC, Apple Clang and MSVC ([where](1))."
-msgstr ""
+msgstr "**没有其他依赖项**：用 CMake 3.21+ 和 C++20 编译器针对 `kmipkit_c` 构建。使用 GCC、Apple Clang 和 MSVC 测试（[在哪里](1)）。"
 
 #: bindings/cpp/README.md
 msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr ""
+msgstr "发布页 [`v1.5.1`](1) 含有源代码 `kmipkit-cpp-1.5.1.tar.gz`，以及适用于你的平台的库 `kmipkit_c`。请用 CMake 针对后者构建前者（[做法](2)）；自 1.1.0 起，`-DKMIPKIT_CPP_FETCH_C=ON` 使 CMake 自行下载并检查后者（[做法](3)）。"
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
-msgstr ""
+msgstr "在仓库的根目录中："
 
 #: bindings/cpp/README.md
 msgid "Quick example"
-msgstr ""
+msgstr "简短的示例"
 
 #: bindings/cpp/README.md
 msgid "See [`docs/cpp.md`](1) for installation, connecting, operations, shortcuts, batches, pools, server-to-client requests, profiles, diagnostics, and safety."
-msgstr ""
+msgstr "安装、连接、操作、快捷方法、批处理、连接池、服务器到客户端的请求、profile、诊断和安全，见 [`docs/cpp.md`](1)。"
 
 #: docs/cpp/connecting.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/connect.cpp`](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/connect.cpp`](2)。"
 
 #: docs/cpp/connecting.md
 msgid "TLS and mutual TLS"
-msgstr ""
+msgstr "TLS 和双向 TLS"
 
 #: docs/cpp/connecting.md
 msgid "A connection starts from `kmipkit::ClientOptions`:"
-msgstr ""
+msgstr "连接从 `kmipkit::ClientOptions` 开始："
 
 #: docs/cpp/connecting.md
 msgid "Certificates and keys can also be passed in memory (`ca_pem`, `certificate_pem`, `key_pem`, `key_passphrase`) or as a PKCS#12 bundle (`pkcs12` + `pkcs12_password`). Private keys and passwords are stored in `kmipkit::Secret` and zeroed on destruction or `opts.wipe()`."
-msgstr ""
+msgstr "证书和密钥也可以在内存中传入（`ca_pem`、`certificate_pem`、`key_pem`、`key_passphrase`），或作为 PKCS#12 包传入（`pkcs12` + `pkcs12_password`）。私钥和密码存放在 `kmipkit::Secret` 中，在析构时或调用 `opts.wipe()` 时清零。"
 
 #: docs/cpp/connecting.md
 msgid "To verify the server certificate against a hostname different from `host`, set `opts.server_name`. To restrict TLS versions or cipher suites, configure `opts.minimum_tls_version`, `opts.maximum_tls_version`, `opts.cipher_list` (TLS 1.2) and `opts.cipher_suites` (TLS 1.3)."
-msgstr ""
+msgstr "要以不同于 `host` 的主机名验证服务器证书，请设置 `opts.server_name`。要限制 TLS 版本或密码套件，请配置 `opts.minimum_tls_version`、`opts.maximum_tls_version`、`opts.cipher_list`（TLS 1.2）和 `opts.cipher_suites`（TLS 1.3）。"
 
 #: docs/cpp/connecting.md
 msgid "`client.tls_details()` is an optional `kmipkit::TlsDetails`, with `version`, `cipher_suite` and `group`."
-msgstr ""
+msgstr "`client.tls_details()` 是一个可选的 `kmipkit::TlsDetails`，含有 `version`、`cipher_suite` 和 `group`。"
 
 #: docs/cpp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`), and check the group agreed on."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时会抛出 `ConfigurationError`。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`opts.minimum_tls_version = kmipkit::TlsVersion::Tls1_3`），并检查所协商的组。"
 
 #: docs/cpp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -671,59 +671,59 @@ msgstr "`ClientOptions::check_tls` 会像连接时那样读取文件并把一切
 
 #: docs/cpp/connecting.md
 msgid "Transports and encodings"
-msgstr ""
+msgstr "传输方式和编码"
 
 #: docs/cpp/connecting.md
 msgid "The default is TTLV over TLS (`https = false`, `encoding = Encoding::Ttlv`, port 5696). Enable HTTPS and select JSON, XML, or TTLV encoding on `ClientOptions`. The port stays 5696 if it is not said; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "默认为基于 TLS 的 TTLV（`https = false`、`encoding = Encoding::Ttlv`、端口 5696）。请在 `ClientOptions` 上启用 HTTPS，并选择 JSON、XML 或 TTLV 编码。没有指明端口时仍为 5696；Cosmian KMS 的 HTTPS 在 9998，如下所示："
 
 #: docs/cpp/connecting.md
 msgid "Available values of `kmipkit::Encoding`:"
-msgstr ""
+msgstr "`kmipkit::Encoding` 可用的值："
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Ttlv`: binary TTLV."
-msgstr ""
+msgstr "`Encoding::Ttlv`：二进制的 TTLV。"
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json`: KMIP JSON."
-msgstr ""
+msgstr "`Encoding::Json`：KMIP JSON。"
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Xml`: KMIP XML."
-msgstr ""
+msgstr "`Encoding::Xml`：KMIP XML。"
 
 #: docs/cpp/connecting.md
 msgid "Each one goes straight over TLS or over HTTPS, as `https` says; the profiles of KMIP define JSON and XML over HTTPS, which is where servers read them."
-msgstr ""
+msgstr "每种都可以直接基于 TLS 或基于 HTTPS，由 `https` 指定；KMIP 的各 profile 规定 JSON 和 XML 基于 HTTPS，服务器也是在那里读取它们。"
 
 #: docs/cpp/connecting.md
 msgid "In addition to mutual TLS, pass a username and password on `ClientOptions`:"
-msgstr ""
+msgstr "除双向 TLS 之外，还可以在 `ClientOptions` 上传入用户名和密码："
 
 #: docs/cpp/connecting.md
 msgid "The other types of KMIP (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are *Credential* structures, given as items (from 1.4.0 on):"
-msgstr ""
+msgstr "KMIP 的其他类型（设备、证明、一次性密码、哈希后的密码、票据，以及 KMIP 3.0 中的密码和证书）是 *Credential* 结构，以条目形式给出（自 1.4.0 起）："
 
 #: docs/cpp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is attached to an open connection with `client.add_credential(item)` and removed with `client.remove_credential(item)`. An `AsyncPool` has both too, for every thread that shares it ([changing the pool](1)). With a `Pool`, it is added to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "程序之后得到的凭据，例如 *Login* 的票据，用 `client.add_credential(item)` 附加到已打开的连接，并用 `client.remove_credential(item)` 移除。`AsyncPool` 也有这两个方法，对共用它的每个线程有效（[更改连接池](1)）。使用 `Pool` 时，将其加入它所借出的每个客户端，在那里持续到归还该客户端。"
 
 #: docs/cpp/connecting.md
 msgid "`Structures::username_password_credential` copies the password into an `Item`, which erases it when destroyed."
-msgstr ""
+msgstr "`Structures::username_password_credential` 把密码复制到 `Item` 中，后者在析构时将其擦除。"
 
 #: docs/cpp/connecting.md
 msgid "`Client::over(transport, version)` speaks KMIP over a `kmipkit::CustomTransport` instead of TLS. Without a `version` the client asks the server which to speak; with one, it asks nothing. The messages are in TTLV unless the transport says another encoding."
-msgstr ""
+msgstr "`Client::over(transport, version)` 通过 `kmipkit::CustomTransport` 而不是 TLS 使用 KMIP。没有给出 `version` 时，客户端会询问服务器使用哪个版本；给出时则不询问任何内容。除非传输指明另一种编码，否则消息为 TTLV。"
 
 #: docs/cpp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)`. The call fails with a `ConfigurationError` whose `nothing_was_sent()` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `throw kmipkit::LibraryError(kmipkit::ErrorKind::Configuration, why)` 说明。调用以 `nothing_was_sent()` 为 true 的 `ConfigurationError` 失败。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/cpp/connecting.md
 msgid "Besides `exchange` and `close`, a transport may override these. From 1.4.0 on."
-msgstr ""
+msgstr "除 `exchange` 和 `close` 之外，传输还可以重写以下方法。自 1.4.0 起。"
 
 #: docs/cpp/connecting.md
 msgid "`Encoding::Json` or `Encoding::Xml`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -739,15 +739,15 @@ msgstr "对于带有 `CallOptions::exchange_timeout` 的调用，在 `exchange` 
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "这样的调用会抛出 `ConfigurationError`，不发送任何内容"
 
 #: docs/cpp/connecting.md
 msgid "A `kmipkit::Responder` (often the transport itself, which derives from both): `receive()` gives the next request of the server, or none if it closed the connection, and `reply(response)` sends the response to it, for [`client.serve`](1)."
-msgstr ""
+msgstr "一个 `kmipkit::Responder`（往往就是传输本身，它从两者派生）：`receive()` 给出服务器的下一个请求，如果服务器关闭了连接则没有；`reply(response)` 发送对它的响应，用于 [`client.serve`](1)。"
 
 #: docs/cpp/connecting.md
 msgid "`serve` throws a `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve` 会抛出 `ConfigurationError`，不发送任何内容"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
@@ -759,83 +759,83 @@ msgstr "基于流的传输读取响应的前 8 个字节，用 `kmipkit::message
 
 #: docs/cpp/connecting.md
 msgid "For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "对于 `AsyncPool` 有不阻塞线程的 `kmipkit::AsyncTransport`，具有同样的 `encoding()` 和 `tls_details()`。连接池自行计算每个调用的时间，并将其告知 `limit_next_exchange(timeout)`，后者在这里不返回任何内容：[基于你自己的传输](1)。"
 
 #: docs/cpp/connecting.md
 msgid "KMIP version negotiation"
-msgstr ""
+msgstr "KMIP 版本的协商"
 
 #: docs/cpp/connecting.md
 msgid "By default `Client::connect` sends *Discover Versions* and takes the first version of the server's answer that the client also speaks (2.0, 2.1 and 3.0), which is usually the newest. You can restrict the versions, or speak one without asking the server:"
-msgstr ""
+msgstr "默认情况下，`Client::connect` 发送 *Discover Versions*，并使用服务器响应中第一个客户端也支持的版本（2.0、2.1 和 3.0），通常是最新的。你可以限制各版本，或使用一个版本而不询问服务器："
 
 #: docs/cpp/connecting.md
 msgid "`client.version()` says which one is spoken, also after the client is closed; `version_name(client.version())` is its text."
-msgstr ""
+msgstr "`client.version()` 说明使用的是哪个版本，在客户端关闭之后也可以使用；`version_name(client.version())` 是它的文本。"
 
 #: docs/cpp/connecting.md
 msgid "A profile says in what a server differs from the standard. Those of Cosmian KMS and Utimaco ESKM are built in ([profiles](1)). Apply one by product name and version before connecting:"
-msgstr ""
+msgstr "profile 说明服务器在哪些方面与标准不同。Cosmian KMS 和 Utimaco ESKM 的 profile 是内置的（[profile](1)）。请在连接之前按产品名称和版本应用一个："
 
 #: docs/cpp/connecting.md
 msgid "List every available profile with `kmipkit::Profile::all()`."
-msgstr ""
+msgstr "用 `kmipkit::Profile::all()` 列出每个可用的 profile。"
 
 #: docs/cpp/connecting.md
 msgid "On an open connection, ask the server who it is and look up matching profiles:"
-msgstr ""
+msgstr "在已打开的连接上，询问服务器是什么，并查找相符的 profile："
 
 #: docs/cpp/connecting.md
 msgid "Detecting only suggests: nothing is applied to the connection. `detected.text` says it in a sentence. When no profile is for the server's version, `detected.profiles` is empty and `detected.nearest` is the profile of the nearest older version: not one for this server, only what the program may decide to try. `Profile::identify(answer)` does the same with a *Query* answer the program already has."
-msgstr ""
+msgstr "检测只是建议：不会对连接应用任何内容。`detected.text` 用一句话说明它。当没有针对服务器版本的 profile 时，`detected.profiles` 为空，`detected.nearest` 是最接近的更旧版本的 profile：它不是针对这台服务器的，只是程序可以决定试用的内容。`Profile::identify(answer)` 对程序已有的 *Query* 响应做同样的事。"
 
 #: docs/cpp/connecting.md
 msgid "`Profile::check(product, version)` throws, naming the products or the versions the library knows, if it has no such profile: for a program that reads its server from a configuration, to say so before it connects. A `Profile` has `entries()`, each setting it changes with the note of why, and `settings()`."
-msgstr ""
+msgstr "如果库没有这样的 profile，`Profile::check(product, version)` 会抛出异常，指明库所知道的产品或版本：用于从配置中读取服务器的程序，以便在连接之前说明这一点。`Profile` 有 `entries()`，即它所更改的每个设置及其原因的说明，以及 `settings()`。"
 
 #: docs/cpp/connecting.md
 msgid "Custom profiles (for example generated by `kmipkit-probe` or `Probe::run`) can be loaded from disk or YAML text and registered into the process registry:"
-msgstr ""
+msgstr "自定义的 profile（例如由 `kmipkit-probe` 或 `Probe::run` 生成的）可以从磁盘或 YAML 文本加载，并登记到进程的登记表中："
 
 #: docs/cpp/connecting.md
 msgid "The version is the one of your server: a file may have entries for several. `Profile::from_string` does the same with a text. `Profile::load` and `Profile::load_text` only register the profiles, for `Profile::find`. `Profile::validate(yaml)` checks a text as they would, without loading it: it throws saying where and what is wrong."
-msgstr ""
+msgstr "版本就是你的服务器的版本：一个文件可以含有多个版本的条目。`Profile::from_string` 对文本做同样的事。`Profile::load` 和 `Profile::load_text` 只登记 profile，供 `Profile::find` 使用。`Profile::validate(yaml)` 像它们那样检查文本，但不加载：它会抛出异常，说明哪里有误以及有什么错误。"
 
 #: docs/cpp/connecting.md
 msgid "See [profiles.md](1) for the profile file format and precedence."
-msgstr ""
+msgstr "profile 文件的格式和优先顺序见 [profiles.md](1)。"
 
 #: docs/cpp/connecting.md
 msgid "Use `Query` to inspect supported operations, object types and server identification:"
-msgstr ""
+msgstr "用 `Query` 查看所支持的操作、对象类型和服务器身份："
 
 #: docs/cpp/requests.md
 msgid "Part of the [C++ guide](1)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。"
 
 #: docs/cpp/requests.md
 msgid "Request and response structs"
-msgstr ""
+msgstr "请求结构和响应结构"
 
 #: docs/cpp/requests.md
 msgid "Every KMIP operation has a generated `<Operation>Request` and `<Operation>Response` struct in `kmipkit/generated/operations.hpp` (included by `<kmipkit/kmipkit.hpp>`). Every struct supports C++20 designated initializers and exposes `static constexpr spec::Operation operation` plus `wipe() noexcept`."
-msgstr ""
+msgstr "每个 KMIP 操作在 `kmipkit/generated/operations.hpp`（由 `<kmipkit/kmipkit.hpp>` 包含）中都有所生成的 `<Operation>Request` 和 `<Operation>Response` 结构。每个结构都支持 C++20 指定初始化器，并提供 `static constexpr spec::Operation operation` 和 `wipe() noexcept`。"
 
 #: docs/cpp/requests.md
 msgid "Every response also carries a `ResponseInfo info` field containing:"
-msgstr ""
+msgstr "每个响应还带有字段 `ResponseInfo info`，其中含有："
 
 #: docs/cpp/requests.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml`: raw response bytes when available, each a `Secret` (they hold the same keys and data as the response)."
-msgstr ""
+msgstr "`raw_ttlv`、`raw_json`、`raw_xml`：可用时为响应的原始字节，每个都是 `Secret`（它们含有与响应相同的密钥和数据）。"
 
 #: docs/cpp/requests.md
 msgid "`extensions`: any vendor extension items returned by the server."
-msgstr ""
+msgstr "`extensions`：服务器返回的任何厂商扩展条目。"
 
 #: docs/cpp/requests.md
 msgid "`unread_attributes`: attributes preserved when `unreadable_attributes = UnreadableAttributes::Keep`."
-msgstr ""
+msgstr "`unread_attributes`：当 `unreadable_attributes = UnreadableAttributes::Keep` 时所保留的属性。"
 
 #: docs/cpp/requests.md
 msgid "Identifiers (`Id`)"
@@ -843,47 +843,47 @@ msgstr "标识符（`Id`）"
 
 #: docs/cpp/requests.md
 msgid "KMIP identifies objects by text string, by placeholder (inside a batch), by batch item index, or, in KMIP 3.0, by name/reference:"
-msgstr ""
+msgstr "KMIP 用文本字符串、占位符（在批处理内部）、批处理条目的索引，或在 KMIP 3.0 中用名称或引用来标识对象："
 
 #: docs/cpp/requests.md
 msgid "An identifier that is missing cannot be written in a shortcut, and is never taken for the placeholder, which is said with `Id::placeholder()`; an empty text (`Id::of(\"\")`) is sent as it is, and the server says that there is no such object. In a request written with its fields, a field that needs an `Id` and has none (`Id{}`) is refused before it is sent."
-msgstr ""
+msgstr "在快捷方法中无法写出缺失的标识符，也绝不会把它当作占位符，占位符要用 `Id::placeholder()` 指明；空文本（`Id::of(\"\")`）会按原样发送，由服务器说明没有这样的对象。在用字段编写的请求中，如果需要 `Id` 的字段没有它（`Id{}`），会在发送之前遭到拒绝。"
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference."
-msgstr ""
+msgstr "`Id::by_name(name)` 和 `Id::reference(name)` 是 KMIP 3.0 的两种形式：具有该 *Name* 的对象，以及引用。"
 
 #: docs/cpp/requests.md
 msgid "In the same way, the data of a cryptographic operation in a batch can be what an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or `OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on `sign`, `signature_verify`, `mac` and `mac_verify` too. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](1))."
-msgstr ""
+msgstr "同样，批处理中密码运算的数据可以是先前某个操作所给出的内容：`OperationData::output_of(spec::Data::Decrypt)`，或用 `OperationData::output_of(index)` 指明批处理的第 n 个数据，从 0 开始计数；负数往回计数。快捷方法 `encrypt` 和 `decrypt` 接受它来代替字节，自 1.3.0 起 `sign`、`signature_verify`、`mac` 和 `mac_verify` 也是如此。要使该输出也不离开服务器，请把先前的请求标记为 ephemeral（[批处理](1)）。"
 
 #: docs/cpp/requests.md
 msgid "Shortcut methods on `Client` and `AsyncPool` have overloads accepting both `std::string_view` and `kmipkit::Id`."
-msgstr ""
+msgstr "`Client` 和 `AsyncPool` 上的快捷方法有接受 `std::string_view` 和 `kmipkit::Id` 的重载。"
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::Attributes` is a fluent builder around KMIP attribute `Item`s:"
-msgstr ""
+msgstr "`kmipkit::Attributes` 是围绕 KMIP 属性 `Item` 的链式 builder："
 
 #: docs/cpp/requests.md
 msgid "Typed fluent builders (`name`, `object_group`, `object_type`, `state`, `unique_identifier`, `cryptographic_algorithm`, `cryptographic_length`, `cryptographic_domain_parameters`, `cryptographic_parameters`, `usage`, `sensitive`, `always_sensitive`, `extractable`, `never_extractable`, `activation_date`, `deactivation_date`, `process_start_date`, `protect_stop_date`, `lease_time`, `link`, `vendor_attribute`) and low-level TTLV helpers (`add_integer`, `add_long_integer`, `add_enumeration`, `add_mask`, `add_boolean`, `add_text`, `add_bytes`, `add_date_time`, `add_interval`, `add_item`) cover every KMIP attribute. `link(type, id, version)` takes the version of the client, since KMIP 3.0 has an attribute for each type of link. `append(other)` adds the attributes of another list, and `add_raw(item)` adds one that is sent without being checked. Inspect attributes returned by *Get Attributes* via `attrs.items()`, `attrs.at(index)`, `attrs.get(tag)` and `attrs.all(tag)`, or by name: `attrs.name()`, `attrs.state()`, `attrs.usage()`, `attrs.object_type()`, `attrs.cryptographic_algorithm()`, `attrs.cryptographic_length()` and `attrs.unique_identifier()`, each empty if the list does not have it. `attrs.is_raw(index)` says whether one was added with `add_raw`."
-msgstr ""
+msgstr "类型化的链式方法（`name`、`object_group`、`object_type`、`state`、`unique_identifier`、`cryptographic_algorithm`、`cryptographic_length`、`cryptographic_domain_parameters`、`cryptographic_parameters`、`usage`、`sensitive`、`always_sensitive`、`extractable`、`never_extractable`、`activation_date`、`deactivation_date`、`process_start_date`、`protect_stop_date`、`lease_time`、`link`、`vendor_attribute`）和底层的 TTLV 辅助方法（`add_integer`、`add_long_integer`、`add_enumeration`、`add_mask`、`add_boolean`、`add_text`、`add_bytes`、`add_date_time`、`add_interval`、`add_item`）涵盖每个 KMIP 属性。`link(type, id, version)` 接受客户端的版本，因为 KMIP 3.0 为每种链接类型各有一个属性。`append(other)` 加入另一个列表的属性，`add_raw(item)` 加入一个不作检查就发送的属性。请通过 `attrs.items()`、`attrs.at(index)`、`attrs.get(tag)` 和 `attrs.all(tag)` 查看 *Get Attributes* 所返回的属性，或按名称查看：`attrs.name()`、`attrs.state()`、`attrs.usage()`、`attrs.object_type()`、`attrs.cryptographic_algorithm()`、`attrs.cryptographic_length()` 和 `attrs.unique_identifier()`，如果列表中没有则为空。`attrs.is_raw(index)` 说明某个属性是否是用 `add_raw` 加入的。"
 
 #: docs/cpp/requests.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a method that adds it, with the type of its value, and one of the same name, without arguments, that reads it, so that no tag is needed:"
-msgstr ""
+msgstr "自 1.4.0 起，KMIP 的每个属性还有一个以其值的类型加入它的方法，以及一个同名而没有参数的读取它的方法，这样就不需要标签："
 
 #: docs/cpp/requests.md
 msgid "The first attribute of that name is read, and `std::nullopt` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what its `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `std::nullopt`：它的条目仍在那里，可以按标签取得。为结构的属性会抛出与其 `from_item` 相同的内容（[见下文](1)）。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/cpp/requests.md
 msgid "Structures that KMIP allows to vary in shape (managed objects, cryptographic parameters, revocation reasons, vendor extensions) are represented as `kmipkit::Item`, a recursive value tree matching TTLV:"
-msgstr ""
+msgstr "KMIP 允许其形状变化的结构（托管对象、密码参数、吊销原因、厂商扩展）表示为 `kmipkit::Item`，即与 TTLV 相对应的递归值树："
 
 #: docs/cpp/requests.md
 msgid "Use `kmipkit::Structures` helpers for common KMIP objects (`key_block`, `symmetric_key`, `public_key`, `private_key`, `certificate`, `secret_data`, `opaque_object`, `revocation_reason`, `link`, `name`, `attribute_reference`, `vendor_attribute`, `unique_identifier`, `username_password_credential`, `key_wrapping_specification`, `cryptographic_domain_parameters`) and `kmipkit::CryptographicParameters` for cipher/hash/padding parameters. Those with an identifier inside (`link`, `unique_identifier`, `key_wrapping_specification`) take the KMIP version to write it for, `client.version()`; `client.unique_identifier(tag, text)` makes an identifier with another tag, for the version of that client."
-msgstr ""
+msgstr "对于常见的 KMIP 对象，请使用 `kmipkit::Structures` 的辅助函数（`key_block`、`symmetric_key`、`public_key`、`private_key`、`certificate`、`secret_data`、`opaque_object`、`revocation_reason`、`link`、`name`、`attribute_reference`、`vendor_attribute`、`unique_identifier`、`username_password_credential`、`key_wrapping_specification`、`cryptographic_domain_parameters`），对于加密算法、哈希和填充的参数，请使用 `kmipkit::CryptographicParameters`。其中含有标识符的那些（`link`、`unique_identifier`、`key_wrapping_specification`）接受书写它时所针对的 KMIP 版本，即 `client.version()`；`client.unique_identifier(tag, text)` 为该客户端的版本创建带有另一个标签的标识符。"
 
 #: docs/cpp/requests.md
 msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say."
