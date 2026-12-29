@@ -127,7 +127,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Each starts from a program of [`bindings/go/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Cada um parte de um programa de [`bindings/go/examples/`](1) que é executado contra qualquer servidor KMIP."
 
 #: docs/go.md
 msgid "Add it to a module, find the native library, build for another system, ship it"
@@ -891,15 +891,15 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate` then sends the subject in Cosmian's own structure. For `profiles`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `certificate` envia então o sujeito na estrutura própria da Cosmian. Para `profiles`: o perfil do segundo servidor; o primeiro não tem nenhum."
 
 #: bindings/go/examples/README.md
 msgid "none, standard KMIP (`profiles`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nenhum, KMIP padrão (`profiles`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Para `profiles`: a porta do segundo servidor, em `KMIP_HOST`, e se ele fala HTTPS (então em JSON)."
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
@@ -1047,7 +1047,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`InsecureSkipVerification: true` aceita qualquer certificado. A conexão está então criptografada mas não autenticada: quem conseguir interceptá-la lê e muda cada mensagem. É para testes contra servidores com certificados descartáveis, e para mais nada."
 
 #: docs/go/connecting.md
 msgid "A KMIP server identifies the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. The certificate and its private key are given in one of three forms:"
@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM` recebe as mesmas listas a partir da memória, para um programa 
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.CheckTLS` lê os arquivos e dá tudo ao OpenSSL, como se faz ao conectar, e não guarda nada. Nada é enviado e nenhum nome é resolvido, portanto um programa pode dizer ao iniciar o que está errado em sua configuração:"
 
 #: docs/go/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -1235,7 +1235,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default `Connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "Por padrão `Connect` pergunta ao servidor quais versões ele fala (*Discover Versions*) e usa a primeira de sua lista que o cliente também tenha. O programa pode restringir isso:"
 
 #: docs/go/connecting.md
 msgid "`client.Version()` says which one the connection speaks (`Version30`, `Version21`, `Version20`; it prints as `2.1`). The methods are the same in every version. What a version does not have is refused before it is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
@@ -2251,7 +2251,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`kmipkit.ErrServer`**: o servidor respondeu em KMIP, e sua resposta não é um sucesso. Recusou ou falhou (`StatusServer`), o fará mais tarde (`StatusPending`), ou o pulou em um lote (`StatusNotPerformed`). A mensagem começa com `KMIP server: ` e nomeia a operação, o motivo e as próprias palavras do servidor."
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."
@@ -2411,7 +2411,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Every connection of the pool was in use for as long as `Options.PoolWait` allows."
-msgstr ""
+msgstr "Todas as conexões do pool estiveram em uso durante todo o tempo que `Options.PoolWait` permite."
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2515,11 +2515,11 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
-msgstr ""
+msgstr "Um *Locate* que não encontra nada: uns `UniqueIdentifiers` vazios."
 
 #: docs/go/errors.md
 msgid "A request of a batch that failed: `SendBatch` succeeds, and `results.Err(receipt)` returns that request's error."
-msgstr ""
+msgstr "Uma requisição de um lote que falhou: `SendBatch` tem sucesso, e `results.Err(receipt)` retorna o erro dessa requisição."
 
 #: docs/go/errors.md
 msgid "A panic in a trace function: it is recovered and logged, and the request goes on ([safety](1))."
@@ -2607,7 +2607,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.Accept()`"
-msgstr ""
+msgstr "`no server connected to the listener in time` de `listener.Accept()`"
 
 #: docs/go/troubleshooting.md
 msgid "Goroutines that do not wake up, a cancelled context that changes nothing, many threads"
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Dê a porta à parte (`Options.Port`), e um endereço IPv6 como `::1` ou `fe80::1%eth0`."
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
@@ -2811,11 +2811,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
-msgstr ""
+msgstr "Envia HTTPS (`HTTPS: true`)"
 
 #: docs/go/troubleshooting.md
 msgid "Sends JSON or XML (`Encoding`)"
-msgstr ""
+msgstr "Envia JSON ou XML (`Encoding`)"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."

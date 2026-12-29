@@ -2187,7 +2187,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
-msgstr ""
+msgstr "Programa: [`batch.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
@@ -2255,7 +2255,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
-msgstr ""
+msgstr "Programa: [`reencrypt.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "Programa: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."

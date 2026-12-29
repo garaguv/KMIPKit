@@ -591,15 +591,15 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `certificate.ts` envia então o sujeito na estrutura própria da Cosmian. Para `profiles.ts`: o perfil do segundo servidor; o primeiro não tem nenhum."
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nenhum, KMIP padrão (`profiles.ts`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Para `profiles.ts`: a porta do segundo servidor, em `KMIP_HOST`, e se ele fala HTTPS (então em JSON)."
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -835,7 +835,7 @@ msgstr "O arquivo precisa da lista de **todas** as autoridades certificadoras da
 
 #: docs/node/connecting.md
 msgid "`checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`checkTls` lê os arquivos e dá tudo ao OpenSSL, como se faz ao conectar, e não guarda nada. Nada é enviado e nenhum nome é resolvido, portanto um programa pode dizer ao iniciar o que está errado em sua configuração:"
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"

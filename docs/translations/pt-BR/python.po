@@ -687,15 +687,15 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `certificate.py` envia então o sujeito na estrutura própria da Cosmian. Para `profiles.py`: o perfil do segundo servidor; o primeiro não tem nenhum."
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nenhum, KMIP padrão (`profiles.py`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Para `profiles.py`: a porta do segundo servidor, em `KMIP_HOST`, e se ele fala HTTPS (então em JSON)."
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` lê os arquivos e dá tudo ao OpenSSL, como se faz ao conectar, e não guarda nada. Nada é enviado e nenhum nome é resolvido, portanto um programa pode dizer ao iniciar o que está errado em sua configuração:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "Uma senha ou um token que vive no KMS, lido quando o programa inicia: a configuração tem seu nome (`name=database-password`) ou seu Unique Identifier. As regras que segue, e como mudar um segredo, estão em [segredos na configuração de um programa](1). Aceita um *Secret Data*, e nenhum outro objeto dessa página, e aceita um cujo *State* o KMS não dá. Copie esta função, de [`config_secret.py`](2):"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Dê a porta à parte (`Options.port`), e um endereço IPv6 como `::1` ou `fe80::1%eth0`."
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
@@ -2743,7 +2743,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "O usuário não tem permissão para fazer isso com esse objeto (seu certificado ou sua credencial), ou o objeto pertence a outro usuário; ou a política do servidor o nega no estado do objeto: o Cosmian KMS 5.30.0 nega um *Get* de uma chave Deactivated, que cada *Re-key* deixa para trás, e a dá com `client.export(unique_identifier=key_id)` ([D17](1)). A dica nomeia as duas causas. Qual destes dois motivos um servidor dá para um estado pode diferir."
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "Para ver o que o servidor respondeu, como itens, `client.send_raw(request)` envia a requisição como sempre e dá o conteúdo sem interpretar. Nada é posto à parte nem reescrito, diga `unreadable_attributes` o que disser ([perfis](1)):"
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "Programa: [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
