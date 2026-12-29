@@ -54,18 +54,21 @@ parola che qui manca la aggiunge nella stessa modifica.
 | agree on (a version, a group) | negoziare |
 | answer (noun, verb) | risposta, rispondere |
 | application | applicazione |
+| archive (of a release; PKCS#12) | archivio |
 | argument | argomento |
+| arm (of a `match`) | ramo |
 | attacker | attaccante |
 | attribute | attributo |
 | authentication tag | tag di autenticazione |
 | authority (of certificates) | autorità |
 | balancer | bilanciatore |
-| C ABI | ABI C: «l'ABI C» |
 | batch, batch item | batch, elemento del batch |
+| battery (a verification program) | batteria di verifica; *suite* è ognuna delle sue parti (`kmip`, `data`) |
 | blocking | bloccante |
 | breaking change | modifica incompatibile |
 | build (to), building | compilare, compilazione |
 | built-in (a profile) | integrato |
+| C ABI | ABI C: «l'ABI C» |
 | call | chiamata |
 | catch, throw (an exception) | intercettare, lanciare |
 | certificate, client certificate, server's certificate | certificato, certificato client, certificato del server |
@@ -74,22 +77,29 @@ parola che qui manca la aggiunge nella stessa modifica.
 | claim (of a server) | ciò che dichiara, dichiarazione |
 | clean up (the probe) | fare pulizia |
 | command line | riga di comando |
+| completion function | funzione di completamento |
 | compromise (the reason of a *Revoke*) | compromissione |
 | connect, connection | connettersi, connessione |
 | credential | credenziale |
 | crypto-agility | agilità crittografica |
 | cryptography | crittografia |
+| cryptoperiod | crittoperiodo |
 | data key | chiave dati, plurale «chiavi dati» |
+| data source, resource (Terraform); write-only | data source, risorsa; di sola scrittura |
 | database, row, column | database, riga, colonna |
 | default (noun), by default | valore predefinito, di default |
 | delete, remove | eliminare, rimuovere |
 | dependency | dipendenza |
+| deprecate (a policy) | deprecare |
 | deprecated | deprecato |
 | derive | derivare |
 | destroy | distruggere |
 | directory, folder | directory, cartella |
+| dry run | prova a vuoto |
+| due (to rotate) | è ora di ruotarla |
 | encoding | codifica |
 | encrypt, decrypt, encryption | cifrare, decifrare, cifratura; mai *criptare* |
+| enforce | far rispettare; *Enforce* e *Warn* se sono i nomi delle modalità |
 | envelope encryption | cifratura envelope |
 | environment variable | variabile d'ambiente |
 | erase (a secret) | cancellare |
@@ -102,15 +112,22 @@ parola che qui manca la aggiunge nella stessa modifica.
 | feature (of the library; of Cargo) | funzionalità; feature |
 | field | campo |
 | fill (a field) | riempire; mai *compilare*, che è *build* |
+| finding (of a guard) | rilievo |
 | fingerprint (of a value) | impronta |
+| floor (a policy no other can lower) | policy minima |
 | free (memory) | liberare |
+| from source | dai sorgenti |
+| garbage collector | garbage collector |
 | guard (of crypto-agility) | guardia |
 | guide | guida |
+| handle (of the C ABI) | handle, maschile |
 | harmless | innocuo |
 | hint | suggerimento |
 | identifier | identificatore |
 | idle (a connection) | inattiva |
 | in flight | in corso |
+| in force, put in force (a policy) | in vigore, mettere in vigore |
+| in place (to change, to rename) | sul posto |
 | in the clear, plain | in chiaro |
 | install | installare, installazione |
 | integer, enumeration, structure (not as a name of KMIP) | intero, enumerazione, struttura |
@@ -123,14 +140,18 @@ parola che qui manca la aggiunge nella stessa modifica.
 | key manager | gestore di chiavi |
 | key material | materiale della chiave |
 | key, key pair | chiave, coppia di chiavi |
+| keyword argument | argomento con nome |
 | known gap | lacuna nota |
+| leak | leak di memoria |
 | ledger (of the probe) | registro degli oggetti creati |
 | lenient | tollerante |
+| lent (memory, a client of a pool) | prestato |
 | library, shared library | libreria, libreria condivisa |
 | life of a key | ciclo di vita di una chiave |
 | link (a library), static linking | collegare, collegamento statico |
 | lock | lock |
 | managed object | oggetto gestito |
+| mark (of the policies, on a key) | contrassegno |
 | mask, usage mask | maschera, maschera d'uso |
 | measure | misurare |
 | memory | memoria |
@@ -142,6 +163,9 @@ parola che qui manca la aggiunge nella stessa modifica.
 | off, on | disattivato, attivato |
 | operation | operazione |
 | option, setting | opzione, impostazione |
+| pack (of policies, for a standard) | pacchetto di policy |
+| panic | panic, maschile; «va in panic» |
+| peer | l'altra estremità |
 | perform (a request) | eseguire |
 | placeholder | segnaposto |
 | play back (a transcript), transcript | riprodurre, trascrizione |
@@ -149,6 +173,8 @@ parola che qui manca la aggiunge nella stessa modifica.
 | private key, public key | chiave privata, chiave pubblica |
 | probe | sonda; «sondare» |
 | program | programma |
+| push (a new version, an object) | inviare |
+| re-encrypt | cifrare di nuovo |
 | receipt | ricevuta |
 | recipe | ricetta |
 | refinements, to refine (a shortcut) | affinamenti, affinare |
@@ -156,9 +182,10 @@ parola che qui manca la aggiunge nella stessa modifica.
 | rehearsal | simulazione |
 | release (noun, verb) | release, pubblicare |
 | renew, renewal | rinnovare, rinnovo |
+| replaced key | chiave sostituita |
 | report | rapporto; una segnalazione, se è di un problema |
-| request, response | richiesta, risposta |
 | request hook | hook delle richieste |
+| request, response | richiesta, risposta |
 | retire (an object) | ritirare |
 | retry | nuovo tentativo, ritentare |
 | revocation list | lista di revoca |
@@ -171,6 +198,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | sample | esempio |
 | seal, open (an envelope) | sigillare, aprire |
 | secret | segreto |
+| serial (of a policy) | numero di serie |
 | server profile | profilo del server; «il profilo di un server», «i profili dei server» |
 | shared secret | segreto condiviso |
 | shortcut | scorciatoia |
@@ -179,23 +207,28 @@ parola che qui manca la aggiunge nella stessa modifica.
 | source, target (of a transfer) | origine, destinazione |
 | specification, standard | specifica, standard |
 | split key, share | chiave divisa, parte |
+| standard input, output, error | standard input, standard output, standard error |
 | state | stato |
 | store (of policies, of keys) | archivio |
 | store (to) | salvare |
 | straight over TLS | direttamente su TLS |
 | support (to) | supportare |
 | tag (of KMIP; of Git) | tag |
+| take a key out of use | ritirarla dall'uso |
+| tape, tape library, drive | nastro, libreria di nastri, unità |
 | test vector | vettore di test |
 | threat model | modello delle minacce |
 | throwaway certificates | certificati usa e getta |
 | trace | traccia |
 | transport | trasporto |
 | trusted (a certificate, an authority) | attendibile |
+| unset (a setting) | non impostata |
 | upgrade | aggiornare, aggiornamento |
 | usage limits | limiti d'uso |
 | vendor, vendor extension | produttore, estensione del produttore |
 | verification | verifica |
 | warning (the block) | avviso |
+| win over, come before (a setting) | prevalere su |
 | wrap, unwrap | fare il wrapping, annullare il wrapping |
 | wrapped key | chiave con wrapping |
 | wrapping key | chiave di wrapping |

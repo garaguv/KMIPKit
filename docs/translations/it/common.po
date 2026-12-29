@@ -7219,7 +7219,7 @@ msgstr "una (`[Version.V2_1]`)"
 
 #: docs/python/connecting.md
 msgid "What a server says it supports and what it does are not always the same: the [verification battery](1) tries everything and writes what it found."
-msgstr "Ciò che un server dice di supportare e ciò che fa non sono sempre la stessa cosa: la [suite di verifica](1) prova tutto e scrive cosa ha trovato."
+msgstr "Ciò che un server dice di supportare e ciò che fa non sono sempre la stessa cosa: la [batteria di verifica](1) prova tutto e scrive cosa ha trovato."
 
 #: docs/python/connecting.md
 msgid "A transport may have more than `exchange` and `close`. From 1.4.0 on."
