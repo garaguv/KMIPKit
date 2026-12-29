@@ -955,11 +955,11 @@ msgstr "`tag_name`, `value_name`, `mask_describe`, `version_name` und `link_tag`
 
 #: docs/cpp/requests.md
 msgid "More than the fields: a call"
-msgstr ""
+msgstr "Mehr als die Felder: ein Aufruf"
 
 #: docs/cpp/requests.md
 msgid "To attach per-call overrides (asynchronous indicator, custom vendor extension items, server-compatibility settings, or an exchange timeout), pass `kmipkit::CallOptions` to `client.send(req, call_opts)` or `client.send_raw(req, call_opts)`:"
-msgstr ""
+msgstr "Um Einstellungen für einen einzelnen Aufruf mitzugeben (Asynchronous Indicator, eigene Items von Herstellererweiterungen, Einstellungen zur Serverkompatibilität oder einen Timeout für den Austausch), übergeben Sie `kmipkit::CallOptions` an `client.send(req, call_opts)` oder `client.send_raw(req, call_opts)`:"
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
@@ -971,463 +971,463 @@ msgstr "**Die Zugangsdaten des Clients werden nicht hinzugefügt**: Die Nachrich
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
-msgstr ""
+msgstr "`client.send_raw(req)` und `client.send_raw(req, call)` führen jede Operation aus und geben das rohe Payload der Antwort als `kmipkit::Item` zurück, ohne es in ein typisiertes Antwort-Struct zu lesen. Dieselbe Methode gibt es an `AsyncPool`."
 
 #: docs/cpp/shortcuts.md
 msgid "Part of the [C++ guide](1). See also [the shortcuts, language by language](2)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Siehe auch [die Kurzformen, Sprache für Sprache](2)."
 
 #: docs/cpp/shortcuts.md
 msgid "The 22 operations used most often have fluent builder methods directly on `kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has three. Each builder fills the underlying request struct, lets you refine fields with chained methods, and sends the request with `.send()` (returning `Response` on `Client` or `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any shortcut with `.validate()`, `.preview()`, and `.request()`. The identifier may be a text or an `Id`, such as `Batch::id_placeholder()`."
-msgstr ""
+msgstr "Die 22 am häufigsten verwendeten Operationen haben verkettbare Builder-Methoden direkt an `kmipkit::Client` und `kmipkit::AsyncPool`: 24 Kurzformen, da *Create* drei hat. Jeder Builder füllt das Anfrage-Struct darunter aus, lässt Sie Felder mit verketteten Methoden ergänzen und sendet die Anfrage mit `.send()` (das an `Client` `Response` und an `AsyncPool` `std::future<Response>` zurückgibt). Vor dem Senden sehen oder prüfen Sie jede Kurzform mit `.validate()`, `.preview()` und `.request()`. Die Kennung darf ein Text oder eine `Id` sein, etwa `Batch::id_placeholder()`."
 
 #: docs/cpp/shortcuts.md
 msgid "A shortcut that is kept is sent where its client was open when it was made, also if the client has moved since; if that was closed or destroyed, it throws `LibraryError` and sends nothing."
-msgstr ""
+msgstr "Eine aufbewahrte Kurzform wird dorthin gesendet, wo ihr Client offen war, als sie erzeugt wurde, auch wenn der Client seitdem verschoben wurde; wurde er geschlossen oder zerstört, wirft sie `LibraryError` und sendet nichts."
 
 #: docs/cpp/shortcuts.md
 msgid "The 24 shortcuts"
-msgstr ""
+msgstr "Die 24 Kurzformen"
 
 #: docs/cpp/shortcuts.md
 msgid "Shortcut"
-msgstr ""
+msgstr "Kurzform"
 
 #: docs/cpp/shortcuts.md
 msgid "Create Key Pair"
-msgstr ""
+msgstr "Create Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Get Attributes"
-msgstr ""
+msgstr "Get Attributes"
 
 #: docs/cpp/shortcuts.md
 msgid "Activate"
-msgstr ""
+msgstr "Activate"
 
 #: docs/cpp/shortcuts.md
 msgid "Revoke"
-msgstr ""
+msgstr "Revoke"
 
 #: docs/cpp/shortcuts.md
 msgid "Destroy"
-msgstr ""
+msgstr "Destroy"
 
 #: docs/cpp/shortcuts.md
 msgid "Add Attribute"
-msgstr ""
+msgstr "Add Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Set Attribute"
-msgstr ""
+msgstr "Set Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Modify Attribute"
-msgstr ""
+msgstr "Modify Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Delete Attribute"
-msgstr ""
+msgstr "Delete Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "`client.delete_attribute(key, spec::Tag::Comment).send()`; for a vendor's attribute, a [reference](1) instead of the tag"
-msgstr ""
+msgstr "`client.delete_attribute(key, spec::Tag::Comment).send()`; für das Attribut eines Herstellers eine [Referenz](1) statt des Tags"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key"
-msgstr ""
+msgstr "Re-key"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key Key Pair"
-msgstr ""
+msgstr "Re-key Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Certify"
-msgstr ""
+msgstr "Certify"
 
 #: docs/cpp/shortcuts.md
 msgid "Signature Verify"
-msgstr ""
+msgstr "Signature Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC"
-msgstr ""
+msgstr "MAC"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC Verify"
-msgstr ""
+msgstr "MAC Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "Every builder also takes what is said for one call: `.call(CallOptions)`, `.settings(Settings)`, one method for each setting (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` and `.message_extension(extension)`."
-msgstr ""
+msgstr "Jeder Builder nimmt auch, was für einen einzelnen Aufruf gesagt wird: `.call(CallOptions)`, `.settings(Settings)`, eine Methode für jede Einstellung (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)` …), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` und `.message_extension(extension)`."
 
 #: docs/cpp/shortcuts.md
 msgid "Each builder has methods for the fields of its own request:"
-msgstr ""
+msgstr "Jeder Builder hat Methoden für die Felder seiner eigenen Anfrage:"
 
 #: docs/cpp/shortcuts.md
 msgid "Builder of"
-msgstr ""
+msgstr "Builder von"
 
 #: docs/cpp/shortcuts.md
 msgid "Its methods"
-msgstr ""
+msgstr "Seine Methoden"
 
 #: docs/cpp/shortcuts.md
 msgid "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)`"
-msgstr ""
+msgstr "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (oder `attribute`), `private_attribute(item)`, `public_attribute(item)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all"
-msgstr ""
+msgstr "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: die verlangten Attribute; keines verlangt alle"
 
 #: docs/cpp/shortcuts.md
 msgid "`compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point"
-msgstr ""
+msgstr "`compromise_occurrence_date(seconds)`, oder `compromised_at(when)` mit einem Zeitpunkt"
 
 #: docs/cpp/shortcuts.md
 msgid "`current_attribute(item)`: the value to change, of an attribute that has several"
-msgstr ""
+msgstr "`current_attribute(item)`: der zu ändernde Wert, bei einem Attribut, das mehrere hat"
 
 #: docs/cpp/shortcuts.md
 msgid "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, and for *Decrypt* `authenticated_encryption_tag`"
-msgstr ""
+msgstr "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data` und bei *Decrypt* `authenticated_encryption_tag`"
 
 #: docs/cpp/shortcuts.md
 msgid "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
 
 #: docs/cpp/shortcuts.md
 msgid "The six cryptographic ones work in parts too: `first_part()` on the first request (*Init Indicator*), `correlation_value(bytes)` with the value the answer before gave, and `last_part()` on the last (*Final Indicator*)."
-msgstr ""
+msgstr "Die sechs kryptografischen arbeiten auch in Teilen: `first_part()` an der ersten Anfrage (*Init Indicator*), `correlation_value(bytes)` mit dem Wert, den die Antwort davor geliefert hat, und `last_part()` an der letzten (*Final Indicator*)."
 
 #: docs/cpp/shortcuts.md
 msgid "For any other field, take the request with `.into_request()`, change it and send it with `client.send(req)`."
-msgstr ""
+msgstr "Für jedes andere Feld nehmen Sie die Anfrage mit `.into_request()`, ändern sie und senden sie mit `client.send(req)`."
 
 #: docs/cpp/shortcuts.md
 msgid "`client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound helper that safely takes a key out of service regardless of its current state:"
-msgstr ""
+msgstr "`client.retire(id, reason)` (und `async_pool.retire(id, reason)`) ist eine zusammengesetzte Hilfe, die einen Schlüssel sicher außer Betrieb nimmt, in welchem Zustand er auch ist:"
 
 #: docs/cpp/shortcuts.md
 msgid "Reads the object's state (*Get Attributes*), unless `known_state` is passed."
-msgstr ""
+msgstr "Liest den Zustand des Objekts (*Get Attributes*), es sei denn, `known_state` wird übergeben."
 
 #: docs/cpp/shortcuts.md
 msgid "If *Active*, sends *Revoke* (or *Deactivate* in KMIP 3.0 when not compromised)."
-msgstr ""
+msgstr "Ist es *Active*, sendet es *Revoke* (oder in KMIP 3.0 *Deactivate*, wenn es nicht kompromittiert ist)."
 
 #: docs/cpp/shortcuts.md
 msgid "Sends *Destroy*."
-msgstr ""
+msgstr "Sendet *Destroy*."
 
 #: docs/cpp/shortcuts.md
 msgid "`retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason (`KeyCompromise`), or nobody will know."
-msgstr ""
+msgstr "`retire` nimmt einen Text oder eine `Id`: Aus einer Antwort übergeben Sie `created.unique_identifier`, das eine *Reference* von KMIP 3.0 sein kann. Ein offengelegter Schlüssel braucht seinen eigenen Grund (`KeyCompromise`), sonst weiß es niemand."
 
 #: docs/cpp/keys.md
 msgid "Part of the [C++ guide](1). Complete examples: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3), and [`certificate.cpp`](4)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Vollständige Beispiele: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3) und [`certificate.cpp`](4)."
 
 #: docs/cpp/keys.md
 msgid "Newly created keys start in the *Pre-Active* state. Activate a key before encrypting or signing, rotate it with *Re-key*, and retire it when it is no longer needed:"
-msgstr ""
+msgstr "Neu erzeugte Schlüssel beginnen im Zustand *Pre-Active*. Aktivieren Sie einen Schlüssel, bevor Sie verschlüsseln oder signieren, rotieren Sie ihn mit *Re-key*, und nehmen Sie ihn außer Betrieb, wenn er nicht mehr gebraucht wird:"
 
 #: docs/cpp/keys.md
 msgid "Read attributes with `get_attributes`, mutate them with `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute`, or `adjust_attribute`, and search by attributes with `locate`:"
-msgstr ""
+msgstr "Lesen Sie Attribute mit `get_attributes`, ändern Sie sie mit `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute` oder `adjust_attribute`, und suchen Sie mit `locate` nach Attributen:"
 
 #: docs/cpp/keys.md
 msgid "Build managed objects using `Structures::key_block` + `Structures::symmetric_key` (or `public_key`, `private_key`, `secret_data`, `opaque_object`), upload them with `register_object`, and extract raw key material from a *Get* response with `client.key_bytes(object)`:"
-msgstr ""
+msgstr "Bauen Sie verwaltete Objekte mit `Structures::key_block` + `Structures::symmetric_key` (oder `public_key`, `private_key`, `secret_data`, `opaque_object`), laden Sie sie mit `register_object` hoch, und entnehmen Sie rohes Schlüsselmaterial aus der Antwort eines *Get* mit `client.key_bytes(object)`:"
 
 #: docs/cpp/keys.md
 msgid "To export a key wrapped under a Key Encryption Key (KEK), set `key_wrapping_specification` on `GetRequest` or `ExportRequest` to the item of a [`types::KeyWrappingSpecification`](1) (see [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` makes the usual one in one call; its last argument is the KMIP version to write it for (`client.version()`)."
-msgstr ""
+msgstr "Um einen Schlüssel verpackt mit einem Key Encryption Key (KEK) zu exportieren, setzen Sie `key_wrapping_specification` an `GetRequest` oder `ExportRequest` auf das Item einer [`types::KeyWrappingSpecification`](1) (siehe [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` erzeugt die übliche in einem Aufruf; ihr letztes Argument ist die KMIP-Version, für die sie zu schreiben ist (`client.version()`)."
 
 #: docs/cpp/keys.md
 msgid "It gives a `std::string`, which any library of settings takes. If the secret cannot be read it throws, and the program should end there: do not go on with an empty password. The text is the program's own copy, and nothing erases it ([what is not erased](1)). For a new value, restart the program. [`config_secret.cpp`](2) uses it."
-msgstr ""
+msgstr "Sie liefert einen `std::string`, den jede Bibliothek für Einstellungen nimmt. Lässt sich das Geheimnis nicht lesen, wirft sie, und das Programm sollte dort enden: Machen Sie nicht mit einem leeren Passwort weiter. Der Text ist die eigene Kopie des Programms, und nichts löscht ihn ([was nicht gelöscht wird](1)). Für einen neuen Wert starten Sie das Programm neu. [`config_secret.cpp`](2) verwendet sie."
 
 #: docs/cpp/keys.md
 msgid "Register an X.509 certificate with `Structures::certificate` or ask a KMIP CA to certify a public key from a PKCS#10 CSR:"
-msgstr ""
+msgstr "Registrieren Sie ein X.509-Zertifikat mit `Structures::certificate`, oder lassen Sie eine KMIP-CA einen öffentlichen Schlüssel aus einem PKCS#10-CSR zertifizieren:"
 
 #: docs/cpp/cryptography.md
 msgid "Part of the [C++ guide](1). Complete examples: [`encrypt.cpp`](2) and [`sign.cpp`](3)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Vollständige Beispiele: [`encrypt.cpp`](2) und [`sign.cpp`](3)."
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr ""
+msgstr "Jede Operation auf dieser Seite wird auf dem KMIP-Server ausgeführt; private und symmetrische Schlüssel müssen das KMS nicht verlassen. Um im Programm zu verschlüsseln, mit einem Schlüssel, den ein Schlüssel des Servers schützt, verwenden Sie den [Envelope](1)."
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."
-msgstr ""
+msgstr "`enc.data` und `dec.data` sind `std::optional<Secret>`, der entschlüsselte Klartext wird also automatisch aus dem Speicher gelöscht, wenn `dec` seinen Gültigkeitsbereich verlässt."
 
 #: docs/cpp/cryptography.md
 msgid "For multi-part streaming encryption, decryption, signing, MAC or hashing, set `correlation_value`, `init_indicator`, and `final_indicator` on `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest`, or `HashRequest`."
-msgstr ""
+msgstr "Um in mehreren Teilen zu verschlüsseln, zu entschlüsseln, zu signieren oder einen MAC oder Hash zu berechnen, setzen Sie `correlation_value`, `init_indicator` und `final_indicator` an `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest` oder `HashRequest`."
 
 #: docs/cpp/errors.md
 msgid "Part of the [C++ guide](1). See also [error kinds](2)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Siehe auch [Fehlerarten](2)."
 
 #: docs/cpp/errors.md
 msgid "Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from `std::runtime_error`, of one of two families:"
-msgstr ""
+msgstr "Jeder Fehler in `kmipkit::cpp` wirft einen `kmipkit::Error`, der von `std::runtime_error` ableitet, aus einer von zwei Familien:"
 
 #: docs/cpp/errors.md
 msgid "`ServerError`: the server answered, and it was not a success. Under it are `PendingError` and `NotPerformedError`."
-msgstr ""
+msgstr "`ServerError`: Der Server hat geantwortet, und es war kein Erfolg. Darunter sind `PendingError` und `NotPerformedError`."
 
 #: docs/cpp/errors.md
 msgid "`LibraryError`: every other, with no KMIP answer to act on. Under it is every other class below, one for each `ErrorKind`."
-msgstr ""
+msgstr "`LibraryError`: jeder andere, ohne KMIP-Antwort, nach der man handeln könnte. Darunter ist jede andere Klasse unten, eine für jede `ErrorKind`."
 
 #: docs/cpp/errors.md
 msgid "A `catch` of a class goes before that of its family."
-msgstr ""
+msgstr "Ein `catch` einer Klasse kommt vor dem ihrer Familie."
 
 #: docs/cpp/errors.md
 msgid "Exception class"
-msgstr ""
+msgstr "Klasse der Exception"
 
 #: docs/cpp/errors.md
 msgid "When thrown"
-msgstr ""
+msgstr "Wann geworfen"
 
 #: docs/cpp/errors.md
 msgid "The KMIP server responded with a non-Success `Result Status`. The family of the next two."
-msgstr ""
+msgstr "Der KMIP-Server hat mit einem anderen `Result Status` als Success geantwortet. Die Familie der nächsten beiden."
 
 #: docs/cpp/errors.md
 msgid "The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`."
-msgstr ""
+msgstr "Der Server hat eine asynchrone Anfrage angenommen (`Result Status = Pending`). Hat `correlation_value()`."
 
 #: docs/cpp/errors.md
 msgid "A batch item was not performed because an earlier item failed."
-msgstr ""
+msgstr "Ein Batch-Element wurde nicht ausgeführt, weil ein früheres fehlgeschlagen ist."
 
 #: docs/cpp/errors.md
 msgid "Invalid client, TLS, or profile configuration before connecting."
-msgstr ""
+msgstr "Ungültige Konfiguration von Client, TLS oder Profil, vor dem Verbinden."
 
 #: docs/cpp/errors.md
 msgid "TCP connection failed or dropped unexpectedly."
-msgstr ""
+msgstr "Die TCP-Verbindung ist fehlgeschlagen oder unerwartet abgebrochen."
 
 #: docs/cpp/errors.md
 msgid "Connect or exchange timed out."
-msgstr ""
+msgstr "Beim Verbinden oder beim Austausch ist die Zeit abgelaufen."
 
 #: docs/cpp/errors.md
 msgid "The `std::stop_token` of the call was stopped ([cancellation](1)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on."
-msgstr ""
+msgstr "Das `std::stop_token` des Aufrufs wurde angehalten ([abbrechen](1)). Seine `kind()` ist `ErrorKind::Cancelled`. `nothing_was_sent()` sagt, ob sie nicht gesendet wurde. Ab 1.4.0."
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed."
-msgstr ""
+msgstr "Der TLS-Handshake oder die Verifikation des Zertifikats ist fehlgeschlagen."
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
-msgstr ""
+msgstr "Der HTTPS-Transport hat einen Fehler auf HTTP-Ebene zurückgegeben."
 
 #: docs/cpp/errors.md
 msgid "Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`)."
-msgstr ""
+msgstr "Die Anfrage hat die Prüfung nicht bestanden oder wird in der vereinbarten KMIP-Version nicht unterstützt (`is_not_in_version()`)."
 
 #: docs/cpp/errors.md
 msgid "Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set)."
-msgstr ""
+msgstr "Die Antwort ließ sich nicht dekodieren (`unread_answer()` enthält rohe Bytes, wenn `keep_unread_answer` gesetzt ist)."
 
 #: docs/cpp/errors.md
 msgid "`Pool::get()` timed out waiting for a free connection."
-msgstr ""
+msgstr "Die Zeit von `Pool::get()` ist beim Warten auf eine freie Verbindung abgelaufen."
 
 #: docs/cpp/errors.md
 msgid "Client and server share no compatible KMIP version."
-msgstr ""
+msgstr "Client und Server haben keine gemeinsame KMIP-Version."
 
 #: docs/cpp/errors.md
 msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()` was called."
-msgstr ""
+msgstr "`Listener::accept()` oder `Listener::incoming()` ist zurückgekehrt, weil `close()` aufgerufen wurde."
 
 #: docs/cpp/errors.md
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Der Anfrage-Hook (`ClientOptions::request_hook`) hat die Anfrage abgelehnt oder eine zurückgegeben, die ändert, was das Programm geschrieben hat: Es wurde nichts gesendet, und sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
-msgstr ""
+msgstr "Versiegelte Daten der [Envelope-Verschlüsselung](1) lassen sich nicht öffnen: Sie wurden verändert, oder der Kontext oder der KMS-Schlüssel ist nicht der, mit dem sie versiegelt wurden; dafür gibt es eine einzige Meldung, die nicht sagt, was davon zutrifft. Oder es sind keine versiegelten Daten, und die Meldung sagt, was nicht stimmt (`ErrorKind::Integrity`, ab 1.1.0)."
 
 #: docs/cpp/errors.md
 msgid "A mistake of the program: a value that cannot be, or an object misused. Nothing was sent."
-msgstr ""
+msgstr "Ein Fehler des Programms: ein unmöglicher Wert oder ein falsch verwendetes Objekt. Es wurde nichts gesendet."
 
 #: docs/cpp/errors.md
 msgid "An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on."
-msgstr ""
+msgstr "Ein `InvalidArgumentError`: ein nach seinem `close()` verwendetes Objekt oder ein Batch nach dem Senden. Ab 1.4.0."
 
 #: docs/cpp/errors.md
 msgid "Unexpected internal error."
-msgstr ""
+msgstr "Unerwarteter interner Fehler."
 
 #: docs/cpp/errors.md
 msgid "The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](1))."
-msgstr ""
+msgstr "Die Familie von allen außer den ersten dreien. Als eigene Klasse ein Fehler des Bindings: eine andere ABI-Version, ein Objekt, aus dem verschoben wurde, oder eine Funktion, die die `kmipkit_c` des Programms nicht hat ([Stabilität](1))."
 
 #: docs/cpp/errors.md
 msgid "Catching and inspecting errors"
-msgstr ""
+msgstr "Fehler fangen und ansehen"
 
 #: docs/cpp/errors.md
 msgid "Accessors on `kmipkit::Error`"
-msgstr ""
+msgstr "Zugriffsmethoden von `kmipkit::Error`"
 
 #: docs/cpp/errors.md
 msgid "`message()`: what happened. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed."
-msgstr ""
+msgstr "`message()`: was geschehen ist. Sie beginnt mit `KMIPKit: ` oder, wenn der Server sie gesendet hat, mit `KMIP server: `; die Worte eines Servers werden nie geändert."
 
 #: docs/cpp/errors.md
 msgid "`what()`: the message, and after it the hint, if there is one: `the message (hint: the hint)`."
-msgstr ""
+msgstr "`what()`: die Meldung und danach der Hinweis, wenn es einen gibt: `the message (hint: the hint)`."
 
 #: docs/cpp/errors.md
 msgid "`kind()`: `kmipkit::ErrorKind` enum (identical numbering across all KMIPKit bindings)."
-msgstr ""
+msgstr "`kind()`: das Enum `kmipkit::ErrorKind` (in allen Bindings von KMIPKit gleich nummeriert)."
 
 #: docs/cpp/errors.md
 msgid "`origin()` / `from_server()` / `from_library()`: whether the server or the local library produced the error."
-msgstr ""
+msgstr "`origin()` / `from_server()` / `from_library()`: ob der Fehler vom Server oder von der lokalen Bibliothek kommt."
 
 #: docs/cpp/errors.md
 msgid "`hint()`: actionable suggestion translated to C++ names (`ClientOptions::ca_file`, `Profile::find`, ...)."
-msgstr ""
+msgstr "`hint()`: ein umsetzbarer Vorschlag, in C++-Namen übersetzt (`ClientOptions::ca_file`, `Profile::find` …)."
 
 #: docs/cpp/errors.md
 msgid "`detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add."
-msgstr ""
+msgstr "`detail()`: was OpenSSL oder das System gesagt hat oder wo in der Antwort das Problem ist; leer, wenn nichts hinzuzufügen ist."
 
 #: docs/cpp/errors.md
 msgid "`result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them."
-msgstr ""
+msgstr "`result_status()`, `result_reason()`, `result_message()`: die Felder der KMIP-Antwort des Servers. `result_message()` ist, wie der Server sie geschrieben hat, einschließlich Steuerzeichen: Zum Ausgeben oder Loggen verwenden Sie `message()`, das sie maskiert."
 
 #: docs/cpp/errors.md
 msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
-msgstr ""
+msgstr "`correlation_value()`: der Correlation Value einer asynchronen Operation, an `PendingError`."
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates."
-msgstr ""
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: Abfragen zu Wiederholung und Version."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`closed_here()`: ob die `Connection` eines Listeners endete, weil dieses Programm sie geschlossen hat, und nicht verloren ging ([beenden](1)). Ab 1.5.0."
 
 #: docs/cpp/errors.md
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr ""
+msgstr "`values()`: was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requested_identifier` und `answered_identifier` (eine Antwort zu einem anderen Objekt), `unreadable_attributes` (die Tags der nicht gelesenen Attribute), `server_versions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `item_name` mit `kmip_version` oder mit `product` und `product_version` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `product_versions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parent_tag`, `expected_tag`, `expected_type` und `found_type` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlv_problem` (ein `TtlvProblem`; eine Nummer ohne Namen ist eines einer neueren kmipkit_c), `ttlv_offset` und `ttlv_value` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `item_path` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profile_file`, `profile_line`, `profile_column` und `profile_key` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist leer oder 0. `std::nullopt`, wenn der Fehler nichts davon hat."
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
-msgstr ""
+msgstr "`unread_answer()`: der Anfang einer Antwort, die sich nicht lesen ließ, wenn `keep_unread_answer` ihn verlangt hat; sonst `std::nullopt`. Er kann Geheimnisse enthalten: nicht für ein Log ([Diagnose](1))."
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
-msgstr ""
+msgstr "Nach einem fehlgeschlagenen *Create* oder *Destroy* zählt, ob der Server es getan haben kann:"
 
 #: docs/cpp/errors.md
 msgid "If `nothing_was_sent()` is true, asking again cannot make a second key. The library already repeats what is safe to repeat ([what is sent again](1))."
-msgstr ""
+msgstr "Ist `nothing_was_sent()` true, kann ein erneutes Verlangen keinen zweiten Schlüssel erzeugen. Die Bibliothek wiederholt schon, was sich sicher wiederholen lässt ([was erneut gesendet wird](1))."
 
 #: docs/cpp/errors.md
 msgid "Decide by `result_reason()`, not by the text of the message, which differs between servers:"
-msgstr ""
+msgstr "Entscheiden Sie nach `result_reason()`, nicht nach dem Text der Meldung, der sich zwischen Servern unterscheidet:"
 
 #: docs/cpp/errors.md
 msgid "From an `AsyncPool`"
-msgstr ""
+msgstr "Aus einem `AsyncPool`"
 
 #: docs/cpp/errors.md
 msgid "The error of a request is thrown by the `get()` of its future, not by the call that made it. So is the `ClosedError` of a request to a closed pool, and the `CancelledError` of a stopped `std::stop_token`."
-msgstr ""
+msgstr "Den Fehler einer Anfrage wirft das `get()` ihres Futures, nicht der Aufruf, der sie gemacht hat. Ebenso den `ClosedError` einer Anfrage an einen geschlossenen Pool und den `CancelledError` eines angehaltenen `std::stop_token`."
 
 #: docs/cpp/errors.md
 msgid "A signature or a MAC that is not valid: the call succeeds, and `validity_indicator` is not `ValidityIndicator::Valid` ([cryptography](1))."
-msgstr ""
+msgstr "Eine Signatur oder ein MAC, der nicht gültig ist: Der Aufruf gelingt, und `validity_indicator` ist nicht `ValidityIndicator::Valid` ([Kryptografie](1))."
 
 #: docs/cpp/errors.md
 msgid "A *Locate* that finds nothing: `unique_identifiers` is empty."
-msgstr ""
+msgstr "Ein *Locate*, das nichts findet: `unique_identifiers` ist leer."
 
 #: docs/cpp/errors.md
 msgid "A request of a batch that failed: `send()` succeeds, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "Eine fehlgeschlagene Anfrage eines Batches: `send()` gelingt, und `results.get(receipt)` wirft den Fehler dieser Anfrage ([Batches](1))."
 
 #: docs/cpp/errors.md
 msgid "What a trace function throws: it goes to the logger as `a trace failed; the call goes on`, with its `what()`, and the request goes on."
-msgstr ""
+msgstr "Was eine Trace-Funktion wirft: Es geht als `a trace failed; the call goes on` mit seinem `what()` an den Logger, und die Anfrage läuft weiter."
 
 #: docs/cpp/troubleshooting.md
 msgid "Part of the [C++ guide](1). The things that go wrong first, in the order they tend to: building, starting, connecting, the requests. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Was zuerst schiefgeht, in der Reihenfolge, in der es meist geschieht: das Bauen, das Starten, das Verbinden, die Anfragen. Jeder Eintrag enthält, was zu sehen und was zu tun ist."
 
 #: docs/cpp/troubleshooting.md
 msgid "Catch `kmipkit::Error` and print its `message()` and its `hint()`: the hint is often the answer ([errors](1)). `detail()` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "Fangen Sie `kmipkit::Error`, und geben Sie `message()` und `hint()` davon aus: Der Hinweis ist oft die Antwort ([Fehler](1)). `detail()` enthält, was OpenSSL oder das System gesagt hat. Um zu sehen, was die Bibliothek getan hat, bevor sie fehlschlug, führen Sie das Programm noch einmal mit `KMIPKIT_LOG=debug` aus ([die Logs der Bibliothek](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "What fails when connecting, or in a request, fails in the C library, under the binding: the messages are the same in C and in C++, and [the C page](1) has each with its cause. This page has what is of C++, and for the rest says where to go there ([reading the C page](2))."
-msgstr ""
+msgstr "Was beim Verbinden oder in einer Anfrage fehlschlägt, schlägt in der C-Bibliothek unter dem Binding fehl: Die Meldungen sind in C und in C++ dieselben, und [die C-Seite](1) enthält jede mit ihrer Ursache. Diese Seite enthält, was zu C++ gehört, und sagt für den Rest, wohin dort zu gehen ist ([die C-Seite lesen](2))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
-msgstr ""
+msgstr "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the C library](1)"
-msgstr ""
+msgstr "[CMake findet die C-Bibliothek nicht](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
-msgstr ""
+msgstr "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Downloading the C library fails](1)"
-msgstr ""
+msgstr "[Das Herunterladen der C-Bibliothek schlägt fehl](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
-msgstr ""
+msgstr "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the binding](1)"
-msgstr ""
+msgstr "[CMake findet das Binding nicht](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
-msgstr ""
+msgstr "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is installed and the C library is not next to it: [copy it, or name it](1)"
-msgstr ""
+msgstr "Das Binding ist installiert, und die C-Bibliothek liegt nicht daneben: [Kopieren Sie sie, oder nennen Sie sie](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "The compiler refuses `std::span` or `std::stop_token` in the headers"
-msgstr ""
+msgstr "Der Compiler lehnt `std::span` oder `std::stop_token` in den Headern ab"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The program is not compiled as C++20](1)"
-msgstr ""
+msgstr "[Das Programm wird nicht als C++20 kompiliert](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Another ABI](1)"
-msgstr ""
+msgstr "[Eine andere ABI](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A library older than the headers](1)"
-msgstr ""
+msgstr "[Eine Bibliothek, die älter ist als die Header](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
@@ -1435,167 +1435,167 @@ msgstr "`ConnectionError`: `the other end closed the connection`, oder `TlsError
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"
-msgstr ""
+msgstr "[Die Dateien lassen sich nicht lesen](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`TimeoutError` in the first request, or `HttpError` with `404 Not Found`"
-msgstr ""
+msgstr "`TimeoutError` bei der ersten Anfrage, oder `HttpError` mit `404 Not Found`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The port or the path is another](1)"
-msgstr ""
+msgstr "[Der Port oder der Pfad ist ein anderer](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Not of the version of the connection](1)"
-msgstr ""
+msgstr "[Nicht in der Version der Verbindung](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The server refuses](1); decide [by its reason](2)"
-msgstr ""
+msgstr "[Der Server lehnt ab](1); entscheiden Sie [nach seinem Grund](2)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The library does not read the answer](1), [the answer is about another object](2), [a server that is not as the standard](3)"
-msgstr ""
+msgstr "[Die Bibliothek liest die Antwort nicht](1), [die Antwort betrifft ein anderes Objekt](2), [ein Server, der nicht dem Standard folgt](3)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An object that is closed, or moved from](1)"
-msgstr ""
+msgstr "[Ein Objekt, das geschlossen ist oder aus dem verschoben wurde](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A function of yours uses what called it](1)"
-msgstr ""
+msgstr "[Eine Funktion von Ihnen verwendet, was sie aufgerufen hat](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A batch sent twice, or the wrong way](1)"
-msgstr ""
+msgstr "[Ein zweimal oder falsch gesendeter Batch](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "Nothing is thrown where the request is made"
-msgstr ""
+msgstr "Wo die Anfrage gemacht wird, wird nichts geworfen"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The error of an asynchronous request](1)"
-msgstr ""
+msgstr "[Der Fehler einer asynchronen Anfrage](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`std::bad_optional_access`, or an exception that `catch (const kmipkit::Error&)` does not catch"
-msgstr ""
+msgstr "`std::bad_optional_access`, oder eine Exception, die `catch (const kmipkit::Error&)` nicht fängt"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An exception that is not a kmipkit::Error](1)"
-msgstr ""
+msgstr "[Eine Exception, die kein kmipkit::Error ist](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "A call that does not return"
-msgstr ""
+msgstr "Ein Aufruf, der nicht zurückkehrt"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the C library"
-msgstr ""
+msgstr "CMake findet die C-Bibliothek nicht"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is built against the C library, `kmipkit_c`, and CMake looks for it in the repository and then in the system. One of three:"
-msgstr ""
+msgstr "Das Binding wird gegen die C-Bibliothek `kmipkit_c` gebaut, und CMake sucht sie im Repository und dann im System. Eines von dreien:"
 
 #: docs/cpp/troubleshooting.md
 msgid "with the archive of a release of the C library, pass `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` and `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([from a release archive](1));"
-msgstr ""
+msgstr "mit dem Archiv eines Releases der C-Bibliothek übergeben Sie `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` und `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([aus einem Release-Archiv](1));"
 
 #: docs/cpp/troubleshooting.md
 msgid "from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` downloads that archive ([how](1));"
-msgstr ""
+msgstr "ab 1.1.0 lädt `-DKMIPKIT_CPP_FETCH_C=ON` dieses Archiv herunter ([wie](1));"
 
 #: docs/cpp/troubleshooting.md
 msgid "inside the repository, build it first: `cargo build -p kmipkit-ffi` ([from a clone](1))."
-msgstr ""
+msgstr "im Repository bauen Sie sie zuerst: `cargo build -p kmipkit-ffi` ([aus einem Klon](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "`Could not find kmipkit.h` is the same for its header, and `-DKMIPKIT_C_INCLUDE_DIR`."
-msgstr ""
+msgstr "`Could not find kmipkit.h` ist dasselbe für ihren Header und `-DKMIPKIT_C_INCLUDE_DIR`."
 
 #: docs/cpp/troubleshooting.md
 msgid "Downloading the C library fails"
-msgstr ""
+msgstr "Das Herunterladen der C-Bibliothek schlägt fehl"
 
 #: docs/cpp/troubleshooting.md
 msgid "With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:"
-msgstr ""
+msgstr "Mit `KMIPKIT_CPP_FETCH_C` hält CMake beim Konfigurieren an und sagt, warum:"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message has"
-msgstr ""
+msgstr "Die Meldung enthält"
 
 #: docs/cpp/troubleshooting.md
 msgid "GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`."
-msgstr ""
+msgstr "GitHub lässt sich nicht erreichen, oder das Release gibt es nicht. Hinter einem Proxy liest CMake `https_proxy`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked."
-msgstr ""
+msgstr "Das Archiv ist nicht das, das die Prüfsummen des Releases aufführen: ein Proxy, der Downloads umschreibt, oder eine beschädigte Datei. Es wird nichts entpackt."
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not one of a release. Nothing is unpacked."
-msgstr ""
+msgstr "Das Archiv ist keines eines Releases. Es wird nichts entpackt."
 
 #: docs/cpp/troubleshooting.md
 msgid "No archive is released for this system: [build the C library](1)."
-msgstr ""
+msgstr "Für dieses System wird kein Archiv veröffentlicht: [Bauen Sie die C-Bibliothek](1)."
 
 #: docs/cpp/troubleshooting.md
 msgid "Or download and check the archive yourself ([from a release archive](1))."
-msgstr ""
+msgstr "Oder laden Sie das Archiv selbst herunter und prüfen es ([aus einem Release-Archiv](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the binding"
-msgstr ""
+msgstr "CMake findet das Binding nicht"
 
 #: docs/cpp/troubleshooting.md
 msgid "`find_package(kmipkit-cpp CONFIG REQUIRED)` fails with `Could not find a package configuration file provided by \"kmipkit-cpp\"` when the binding was installed to a prefix that CMake does not look in: pass `-DCMAKE_PREFIX_PATH=<prefix>` ([using it in your project](1))."
-msgstr ""
+msgstr "`find_package(kmipkit-cpp CONFIG REQUIRED)` schlägt mit `Could not find a package configuration file provided by \"kmipkit-cpp\"` fehl, wenn das Binding in einem Präfix installiert wurde, in dem CMake nicht sucht: Übergeben Sie `-DCMAKE_PREFIX_PATH=<prefix>` ([es in Ihrem Projekt verwenden](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program is not compiled as C++20"
-msgstr ""
+msgstr "Das Programm wird nicht als C++20 kompiliert"
 
 #: docs/cpp/troubleshooting.md
 msgid "The headers need C++20: they use `std::span` and `std::stop_token`. A target that links `kmipkit::cpp` with CMake is compiled as C++20 without asking. With `pkg-config`, or a compiler called by hand, say it: `-std=c++20` (`/std:c++20` with MSVC). A compiler whose standard library lacks them is too old ([which are tested](1))."
-msgstr ""
+msgstr "Die Header brauchen C++20: Sie verwenden `std::span` und `std::stop_token`. Ein Target, das `kmipkit::cpp` mit CMake linkt, wird von selbst als C++20 kompiliert. Mit `pkg-config` oder einem von Hand aufgerufenen Compiler sagen Sie es: `-std=c++20` (`/std:c++20` mit MSVC). Ein Compiler, dessen Standardbibliothek sie nicht hat, ist zu alt ([welche getestet sind](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "Starting"
-msgstr ""
+msgstr "Starten"
 
 #: docs/cpp/troubleshooting.md
 msgid "`kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library that the system looks for when the program starts:"
-msgstr ""
+msgstr "`kmipkit::cpp` ist im Programm, und `kmipkit_c` ist eine dynamische Bibliothek, die das System sucht, wenn das Programm startet:"
 
 #: docs/cpp/troubleshooting.md
 msgid "Install the library in a folder of the system and run `ldconfig`, link with `-Wl,-rpath,<folder>`, or set `LD_LIBRARY_PATH`."
-msgstr ""
+msgstr "Installieren Sie die Bibliothek in einem Ordner des Systems, und führen Sie `ldconfig` aus, linken Sie mit `-Wl,-rpath,<folder>`, oder setzen Sie `LD_LIBRARY_PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "Link with `-Wl,-rpath,<folder>`, or set `DYLD_LIBRARY_PATH`."
-msgstr ""
+msgstr "Linken Sie mit `-Wl,-rpath,<folder>`, oder setzen Sie `DYLD_LIBRARY_PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "The program ends with `0xc0000135`"
-msgstr ""
+msgstr "Das Programm endet mit `0xc0000135`"
 
 #: docs/cpp/troubleshooting.md
 msgid "Put `kmipkit_c.dll`, and the DLLs of OpenSSL if it uses them, next to the program or in `PATH`."
-msgstr ""
+msgstr "Legen Sie `kmipkit_c.dll` und, wenn sie sie verwendet, die DLLs von OpenSSL neben das Programm oder in `PATH`."
 
 #: docs/cpp/troubleshooting.md
 msgid "[The C page](1) has more."
-msgstr ""
+msgstr "[Die C-Seite](1) hat mehr."
 
 #: docs/cpp/troubleshooting.md
 msgid "Another ABI"
-msgstr ""
+msgstr "Eine andere ABI"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`, when the program connects, opens a pool, sets the logger or runs the probe: the `kmipkit_c` it found is of another ABI than the one the binding was built for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or build the binding and the program again with the headers of the library in use ([C ABI compatibility](1))."
-msgstr ""
+msgstr "`LibraryError` mit `kmipkit_c ABI version mismatch: expected 2, loaded 1`, wenn das Programm sich verbindet, einen Pool öffnet, den Logger setzt oder die Sonde ausführt: Die gefundene `kmipkit_c` hat eine andere ABI als die, für die das Binding gebaut wurde (`kmipkit::kExpectedAbiVersion`). Installieren Sie die `kmipkit_c` mit dieser ABI, oder bauen Sie das Binding und das Programm mit den Headern der verwendeten Bibliothek neu ([Kompatibilität mit der C-ABI](1))."
 
 #: docs/cpp/troubleshooting.md
 msgid "A library older than the headers"
@@ -2311,7 +2311,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "Part of the [C++ guide](1). Complete examples: [`pool.cpp`](2) and [`async_pool.cpp`](3)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). Vollständige Beispiele: [`pool.cpp`](2) und [`async_pool.cpp`](3)."
 
 #: docs/cpp/concurrency.md
 msgid "A single `kmipkit::Client` owns one network connection and serializes calls through an internal mutex. For concurrent throughput across multiple threads, use `Pool` or `AsyncPool`."
