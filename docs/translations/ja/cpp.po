@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "暗号プロバイダーや HSM の実装ではありません。暗号の操作は KMIP サーバーで実行されます。例外は、プログラムの中で実行される[エンベロープ暗号化とブラインドインデックス](1)、および署名の検証です。KMIP サーバーでもありません。"
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（最初の安定版は 1.0.0）。タグは [`cpp-v1.5.1`](1) です。`kmipkit-cpp` としてパッケージ化され（`find_package(kmipkit-cpp)` と `pkg-config`）、[変更履歴](2)があります。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.0（最初の安定版は 1.0.0）。タグは [`cpp-v1.6.0`](1) です。`kmipkit-cpp` としてパッケージ化され（`find_package(kmipkit-cpp)` と `pkg-config`）、[変更履歴](2)があります。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "または、`add_subdirectory` か `FetchContent` でバインディングを追加するプロジェクトでは、その前に `set(KMIPKIT_CPP_FETCH_C ON)` を指定します。すでに見つかったライブラリ（`KMIPKIT_C_LIBRARY`、リポジトリの `target/`、システムのもの）があれば、代わりにそれが使われます。Linux では、アーカイブのライブラリはシステムの OpenSSL 3（`libssl.so.3`）を使うので、インストールされていなければなりません。Windows では、プログラムの実行時に、その `bin/` が `PATH` に入っていなければなりません。`cmake --install` は、C ライブラリをインストールしません。インストールしたバインディングでは、（`build/_kmipkit/` または下のアーカイブから）同じプレフィックスの `lib` フォルダーにコピーするか、プログラムの構成時に `-DKMIPKIT_C_LIBRARY` で指定してください。`kmipkit::openssl_version()` は、プログラムがどの OpenSSL で動作しているかを示します。FIPS プロバイダーで動作させる方法は [FIPS 140](1) にあります。`KMIPKIT_AGILITY_CPP_FETCH_C` は、[クリプトアジリティ](2)について同じことを行い、クローンではコアのライブラリについても行います。"
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "GitHub のリリース [`v1.5.1`](1) からプラットフォーム用の C ライブラリのアーカイブを、同じリリースから C++ のソースアーカイブ `kmipkit-cpp-1.5.1.tar.gz` をダウンロードしてください。"
+msgstr "GitHub のリリース [`v1.6.0`](1) からプラットフォーム用の C ライブラリのアーカイブを、同じリリースから C++ のソースアーカイブ `kmipkit-cpp-1.6.0.tar.gz` をダウンロードしてください。"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**ほかの依存関係なし**: CMake 3.21 以降と C++20 コンパイラーで、`kmipkit_c` に対してビルドします。GCC、Apple Clang、MSVC でテストしています（[環境](1)）。"
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "リリース [`v1.5.1`](1) には、ソース `kmipkit-cpp-1.5.1.tar.gz` と、プラットフォーム用のライブラリ `kmipkit_c` があります。CMake で、前者を後者に対してビルドします（[方法](2)）。1.1.0 以降、`-DKMIPKIT_CPP_FETCH_C=ON` を指定すると、CMake が自分で後者をダウンロードし、照合します（[方法](3)）。"
+msgstr "リリース [`v1.6.0`](1) には、ソース `kmipkit-cpp-1.6.0.tar.gz` と、プラットフォーム用のライブラリ `kmipkit_c` があります。CMake で、前者を後者に対してビルドします（[方法](2)）。1.1.0 以降、`-DKMIPKIT_CPP_FETCH_C=ON` を指定すると、CMake が自分で後者をダウンロードし、照合します（[方法](3)）。"
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: `PendingError` の、非同期の相関トークン。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`: 再試行とバージョンのための判定。`ConfigurationError` では、鍵、エンベロープ、移送が最初のリクエストの後に失敗した場合、1 つ目は false です。どのエラーでも、複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）が 1 つでも送った後は false です（1.6.0 以降）。"
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`: 再試行とバージョンのための判定。鍵、エンベロープ、クラウド、移送の `ConfigurationError` では、いつ起きたかにかかわらず、1 つ目は false です。どのエラーでも、複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）が 1 つでも送った後は false です（1.6.0 以降）。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."

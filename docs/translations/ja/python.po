@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP サーバーやプロキシではありません。暗号ライブラリでもなく、計算するのはサーバーです。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](1)、[トークン](2)または [KMS の秘密鍵](3)で行う署名それぞれの検証、署名する長いメッセージのハッシュです。すべてが純粋な Python でもありません。プロトコルはネイティブコードで動作します。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（最初の安定版は 1.0.0）。PyPI の `kmipkit`（`pip install kmipkit`）で、タグは `python-v1.5.1` です。[変更履歴](1)があります（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.0（最初の安定版は 1.0.0）。PyPI の `kmipkit`（`pip install kmipkit`）で、タグは `python-v1.6.0` です。[変更履歴](1)があります（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -392,10 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "プロジェクトの仮想環境に:"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "リリースのワークフローが、リリース `python-vX.Y.Z` のたびにパッケージを PyPI に公開します。最初は 0.1.0、最新は 1.5.1 です（[リリース](1)）。sdist と 5 つの wheel があります。マシン用の wheel があれば、pip はそれを使います。"
+msgstr "リリースのワークフローが、リリース `python-vX.Y.Z` のたびにパッケージを PyPI に公開します。最初は 0.1.0、最新は 1.6.0 です（[リリース](1)）。sdist と 5 つの wheel があります。マシン用の wheel があれば、pip はそれを使います。"
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -430,10 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "wheel の OpenSSL は、そのライブラリに内蔵されたもので、修正されるのはパッケージの新しいリリースによってだけです。どれかは `kmipkit.openssl_version()`（1.1.0 以降）が示します。wheel には、Linux の jar や NuGet パッケージのように、システムの OpenSSL にリンクするライブラリを入れられません。`manylinux` の規則が `libssl` へのリンクを認めないからです。システムの OpenSSL（その更新、設定、[FIPS プロバイダー](1)）を使うには、C のリリースの Linux のアーカイブのものや、ソースからビルドしたもののように、それにリンクするライブラリを `KMIPKIT_LIBRARY` で指定してください。wheel のものより優先されます（[ライブラリの見つけ方](2)）。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "それ以外（musl の Linux、2.34 より古い glibc、別のプロセッサー）では、pip は sdist `kmipkit-X.Y.Z.tar.gz` を使います。パッケージだけをインストールし、ライブラリはインストールしません。`import kmipkit` は動作しますが、最初の `Client` または `load_library()` は、パッケージの ABI の `kmipkit_c` が[見つかる](1)まで `OSError` を送出します。C のリリースのアーカイブは wheel と同じシステム用にビルドされているので、そのような環境では、リリースのタグ（パッケージ 1.5.1 では `c-v1.5.1`）のソースからライブラリをビルドし（[下記](2)）、`KMIPKIT_LIBRARY` でファイルを指定します（[パッケージとライブラリ](3)）。"
+msgstr "それ以外（musl の Linux、2.34 より古い glibc、別のプロセッサー）では、pip は sdist `kmipkit-X.Y.Z.tar.gz` を使います。パッケージだけをインストールし、ライブラリはインストールしません。`import kmipkit` は動作しますが、最初の `Client` または `load_library()` は、パッケージの ABI の `kmipkit_c` が[見つかる](1)まで `OSError` を送出します。C のリリースのアーカイブは wheel と同じシステム用にビルドされているので、そのような環境では、リリースのタグ（パッケージ 1.6.0 では `c-v1.6.0`）のソースからライブラリをビルドし（[下記](2)）、`KMIPKIT_LIBRARY` でファイルを指定します（[パッケージとライブラリ](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -500,10 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "そのコミットをインストールします。uv 0.13.13 で試しました。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
-msgstr "リリースのタグを付けた同じアドレス `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgstr "リリースのタグを付けた同じアドレス `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -530,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "パッケージに必要なすべての関数があること。1 つでもなければ拒否します: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。2 つのバージョンはそれぞれ独自のもので、等しい必要はありません。リリースの wheel には、そのようなライブラリが入っています。sdist では、パッケージ 1.5.1 に `kmipkit_c` 1.5.1（C のリリース `c-v1.5.1`、ABI 2）が合います。クローンからは、同じチェックアウトから両方をビルドするのが簡単です。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの）は、この検査では分かりません。両方を 1 つのクローンからビルドしてください。"
+msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。2 つのバージョンはそれぞれ独自のもので、等しい必要はありません。リリースの wheel には、そのようなライブラリが入っています。sdist では、パッケージ 1.6.0 に `kmipkit_c` 1.6.0（C のリリース `c-v1.6.0`、ABI 2）が合います。クローンからは、同じチェックアウトから両方をビルドするのが簡単です。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの）は、この検査では分かりません。両方を 1 つのクローンからビルドしてください。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -564,10 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "引数なしの `load_library()` は、上の順で探して今すぐ読み込みます。プログラムが、最初のリクエストではなく起動時に問題を知るためです。パスを渡すと、そのファイルだけを使います。読み込まれたライブラリは、プロセスが終わるまで残ります。もう一度 `load_library(path)` を呼び出すと `RuntimeError`（`the KMIPKit library is already loaded`）が送出され、もう一度 `load_library()` を呼び出しても何も起こりません。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` はパッケージのバージョン（`pyproject.toml` のもの）、`library_version()` はライブラリのバージョン、`abi_version()` はライブラリの ABI です。ここで 2 つのバージョンが等しいのは、どちらも `1.5.1` だからです。別々にリリースされ、等しい必要はありません。"
+msgstr "`kmipkit.__version__` はパッケージのバージョン（`pyproject.toml` のもの）、`library_version()` はライブラリのバージョン、`abi_version()` はライブラリの ABI です。ここで 2 つのバージョンが等しいのは、どちらも `1.6.0` だからです。別々にリリースされ、等しい必要はありません。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -594,10 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "手元の wheel ファイルのインストール"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "wheel は 1 つのファイルです（`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`）: リリースのもの、ワークフローの成果物のもの、または上のようにビルドしたもの。パスを指定して、プロジェクトの仮想環境にインストールします。"
+msgstr "wheel は 1 つのファイルです（`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`）: リリースのもの、ワークフローの成果物のもの、または上のようにビルドしたもの。パスを指定して、プロジェクトの仮想環境にインストールします。"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -704,10 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "パッケージと、それが呼び出す C ライブラリを、リポジトリのルートから:"
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` は、ライブラリのファイルを指定します（Windows では `kmipkit_c.dll`、macOS では `libkmipkit_c.dylib`）。なければ、パッケージは自身のコピーを探し、次にシステムにインストールされたものを探します（[ライブラリの見つけ方](1)）。代わりに PyPI のパッケージ（`pip install kmipkit`、ライブラリの入った wheel）を使えば、cargo も `KMIPKIT_LIBRARY` も必要ありません。ただし、サンプルはそのリリースのタグ（`python-v1.5.1`）のものを使ってください。`main` のこのディレクトリのものは、まだリリースされていないものを使うことがあります。"
+msgstr "`KMIPKIT_LIBRARY` は、ライブラリのファイルを指定します（Windows では `kmipkit_c.dll`、macOS では `libkmipkit_c.dylib`）。なければ、パッケージは自身のコピーを探し、次にシステムにインストールされたものを探します（[ライブラリの見つけ方](1)）。代わりに PyPI のパッケージ（`pip install kmipkit`、ライブラリの入った wheel）を使えば、cargo も `KMIPKIT_LIBRARY` も必要ありません。ただし、サンプルはそのリリースのタグ（`python-v1.6.0`）のものを使ってください。`main` のこのディレクトリのものは、まだリリースされていないものを使うことがあります。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -770,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Python 3.10 以降のための、Key Management Interoperability Protocol（KMIP 2.0、2.1、3.0）のクライアントです。TLS または HTTPS で、TTLV、JSON、XML を使う仕様のすべての操作、バッチ、スレッドのための接続のプール、`asyncio` のための非同期プール、サーバーがクライアントに送るものへの応答があります。デフォルトでは、KMIP が定めるとおりに書きます。KMIP が許す形の一部だけを読み取るサーバーには、**プロファイル**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）、または接続、1 つの呼び出し、バッチの設定で対応するので、1 つのプログラムが、同じコードで複数のサーバーと通信できます。`client.detect_profile()` は、どのプロファイルが必要かをサーバーに尋ね、ライブラリにないプロファイルは、実行時にファイルから読み込みます。KMIPKit のネイティブライブラリ（C のインターフェイスを持つ Rust）を `ctypes` で呼び出します。パッケージにほかの依存関係はありません。"
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "バージョン 1.5.1（最初の安定版は 1.0.0）。メンテナーは 1 人です。GitHub で `python-v1.5.1` としてリリースされ、リリースのワークフローがそこから sdist と wheel をここに公開します（[リリース](1)）。変更は[変更履歴](2)にあります。プログラムを壊すのは MAJOR バージョンだけですが、MINOR がより厳しくなることはあります（[安定性](3)）。"
+msgstr "バージョン 1.6.0（最初の安定版は 1.0.0）。メンテナーは 1 人です。GitHub で `python-v1.6.0` としてリリースされ、リリースのワークフローがそこから sdist と wheel をここに公開します（[リリース](1)）。変更は[変更履歴](2)にあります。プログラムを壊すのは MAJOR バージョンだけですが、MINOR がより厳しくなることはあります（[安定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -2316,10 +2298,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "設定を使えません: 存在しないファイル、読み取れない証明書または鍵、OpenSSL が拒否する暗号のリスト、名前またはアドレスだけではないホスト（`kms.example.com:5696`）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
-msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。鍵、エンベロープ、クラウド、移送のエラーでは、いつ起きたかにかかわらず、`nothing_was_sent` は false です（1.6.0 以降）。"
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2386,10 +2366,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "リクエストフック（`Options.request_hook`）が、リクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。理由はメッセージにあります（[リクエストの検査](1)）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
-msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）。"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -5616,16 +5594,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "今日頼れるものと、変わる可能性のあるものです。プロジェクトのリリースと、すべての言語に当てはまる約束は、[リリース](1)と[ガバナンス](2)にあります。パッケージのもとになる C のインターフェイスには専用のページ [C の安定性](3)があり、そこで述べていることはすべて、ここにも当てはまります。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`: `kmipkit.__version__` と、`pyproject.toml` の `version`（異なれば `cargo xtask check` が失敗します）。パッケージ自身のもので、ネイティブライブラリには、独自のバージョン（`kmipkit.library_version()`、今日は `1.5.1`）と ABI（`kmipkit.abi_version()`、`2`）があります。"
+msgstr "`1.6.0`: `kmipkit.__version__` と、`pyproject.toml` の `version`（異なれば `cargo xtask check` が失敗します）。パッケージ自身のもので、ネイティブライブラリには、独自のバージョン（`kmipkit.library_version()`、今日は `1.6.0`）と ABI（`kmipkit.abi_version()`、`2`）があります。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 で、最新のタグは `python-v1.5.1` です。リリースのワークフローが、それぞれについて、sdist と、ライブラリの入ったプラットフォームごとの wheel をビルドし（[リリース](1)）、PyPI に公開します。`pip install kmipkit` は、そこから取得します（[インストール](2)）。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0 で、最新のタグは `python-v1.6.0` です。リリースのワークフローが、それぞれについて、sdist と、ライブラリの入ったプラットフォームごとの wheel をビルドし（[リリース](1)）、PyPI に公開します。`pip install kmipkit` は、そこから取得します（[インストール](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5636,10 +5610,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下と [`docs/changes`](2) にあります。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。2 つのリリースの間では、`main` の名前、シグネチャ、動作がコミットごとに変わることがあります。"
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。また、1.6.0 では、2 つのアイテムの[比較方法](5)が変わりました。2 つのリリースの間では、`main` の名前、シグネチャ、動作がコミットごとに変わることがあります。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5654,10 +5626,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "パッケージは、C のヘッダーから生成した表を使って（[内部](1)）、ライブラリの 1 つのバイナリインターフェイス、つまり ABI（`kmipkit._ffi.KMIP_ABI_VERSION`、`2`）について、ネイティブライブラリのすべての関数と構造体を `ctypes` に記述します。ライブラリを読み込むときに、その ABI（`kmip_abi_version()`）がパッケージのもので、必要なすべての関数があることを検査し、別の ABI のもの、または関数がないものを拒否します（`load_library(check_abi=False)` は、別の ABI のライブラリでも受け付けます）（[トラブルシューティング](2)）。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。リリースの wheel には、そのようなライブラリが入っています。sdist を使うか、クローンから使う場合は、**同じチェックアウトからパッケージをインストールし、ライブラリをビルドしてください**（1.5.1 の sdist では、タグ `c-v1.5.1`）。ビルドし直すときも、両方を一緒に行います。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの、または検査を無効にして読み込んだもの）は、読み込まれた後、メモリを誤って読み書きします。それを検査できるものはありません。"
+msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。リリースの wheel には、そのようなライブラリが入っています。sdist を使うか、クローンから使う場合は、**同じチェックアウトからパッケージをインストールし、ライブラリをビルドしてください**（1.6.0 の sdist では、タグ `c-v1.6.0`）。ビルドし直すときも、両方を一緒に行います。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの、または検査を無効にして読み込んだもの）は、読み込まれた後、メモリを誤って読み書きします。それを検査できるものはありません。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
