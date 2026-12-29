@@ -61,6 +61,16 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
   “erro”.
 - **Verificar.** *Verify* e *check* são “verificar”; *Signature Verify* e os
   outros nomes não se traduzem.
+- **Os termos do Regulamento (UE) 2024/2847** (Cyber Resilience Act) são os do
+  texto oficial em português, mesmo quando no Brasil se diria de outra forma:
+  “fabricante”, “produto com elementos digitais”, “administrador de software de
+  código-fonte aberto” (*open-source software steward*, sempre inteiro, para não
+  se confundir com o administrador de um sistema), “software livre e de
+  código-fonte aberto”, “vulnerabilidade ativamente explorada”, “incidente
+  grave”, “período de apoio”, “requisitos essenciais”, “diligência devida”,
+  “declaração de conformidade”, “marcação CE”; *report* é “notificar”. Só *legal
+  person* muda: “pessoa jurídica”, porque “pessoa coletiva” não se usa no Brasil.
+  Fora do regulamento, *open source* é “código aberto”.
 
 ## Os termos
 
