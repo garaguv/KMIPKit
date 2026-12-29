@@ -4761,7 +4761,7 @@ msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제�
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "번호가 `0x80000000`에서 `0x8FFFFFFF`인, KMIP가 정의하지 않는 작업은 그 번호와 *Request Payload*의 필드로 `Client.SendOperation`(또는 `AsyncPool.SendOperation`과 `AsyncPool.GoOperation`)을 사용해 요청합니다. 돌아오는 것은 서버가 보낸 그대로의 *Response Payload*입니다:"
 
 #: docs/go/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. All of them take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
@@ -5293,7 +5293,7 @@ msgstr ""
 
 #: docs/go/envelope.md
 msgid "`kmipkit.EnvelopeInfo` (bytes) and `kmipkit.EnvelopeInfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS `Key` it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmipkit.EnvelopeInfo`(바이트)와 `kmipkit.EnvelopeInfoFile`(경로)은 KMS 없이 헤더를 읽습니다. 헤더가 지정하는 KMS `Key`, `SegmentSize`, `HeaderSize`, `SealedSize`, `PlaintextSize`가 있는 `SealedInfo`입니다. 데이터를 열기 전에는 어느 것도 인증되지 않습니다."
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
