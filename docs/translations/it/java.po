@@ -4119,11 +4119,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quali modi di parlare con il server misurare: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Uno in TTLV dice di più: JSON e XML si confrontano con esso ([senza](1))."
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "Ciò che dice il server. [Se non lo dice](1), l'esecuzione non misura nulla e termina con `FAILED`."
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4191,7 +4191,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "Il registro è l'unico file che scrivono `Probe.run` e `Probe.cleanup`. L'esecuzione ha bisogno di un percorso in cui non ci sia ancora un file: se non può creare il file, non misura nulla e termina con `ProbeExit.FAILED`. Quando non resta nulla il file si può eliminare; la libreria non lo fa."
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
@@ -4513,7 +4513,7 @@ msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezz
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.java`](1) fa tutto questo, fino a un messaggio che una parte cifra e l'altra decifra. Come eseguirlo, e le sue variabili, sono nel [README degli esempi](2)."
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**In rete.** Tutto viaggia dentro TLS. Un programma che disattiva la verifica (`insecureSkipVerification(true)`) ha la cifratura senza sapere chi c'è all'altra estremità."
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
@@ -5745,7 +5745,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
-msgstr ""
+msgstr "Il numero di ogni `ErrorKind` (`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."

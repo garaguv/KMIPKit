@@ -2711,7 +2711,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` di un `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
@@ -2723,7 +2723,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` di un `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
-msgstr ""
+msgstr "`request.object_type = ...` di un `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
@@ -2991,15 +2991,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_get_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_attributes_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_get_attributes_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_activate_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
@@ -3007,7 +3007,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
@@ -3027,15 +3027,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_re_key_request`"
 
 #: docs/c/shortcuts.md
 msgid "`private_key_unique_identifier` of a `kmip_re_key_key_pair_request`"
-msgstr ""
+msgstr "`private_key_unique_identifier` di un `kmip_re_key_key_pair_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_certify_request`"
-msgstr ""
+msgstr "`unique_identifier` di un `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
@@ -6257,11 +6257,11 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quali modi di parlare con il server misurare: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Uno in TTLV dice di più: JSON e XML si confrontano con esso ([senza](1))."
 
 #: docs/c/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`."
-msgstr ""
+msgstr "Ciò che dice il server. [Se non lo dice](1), l'esecuzione non misura nulla e termina con `KMIP_PROBE_EXIT_FAILED`."
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
@@ -6285,7 +6285,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) o `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [i codici di uscita del comando](1)."
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
@@ -6349,7 +6349,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Con `ledger`, l'esecuzione scrive in quel file il nome di ogni oggetto prima di chiederlo, e il suo identificatore quando ce l'ha. Dopo che il processo è stato ucciso, `kmip_probe_cleanup` distrugge ciò che elenca il file, e nient'altro:"
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
@@ -6357,7 +6357,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Senza un registro**, un processo ucciso non lascia nulla che dica cosa aveva creato. Se il programma conosce l'identificatore dell'esecuzione (ha impostato esso stesso `run`), `kmip_probe_cleanup` con `run` cerca gli oggetti con i loro nomi, il che funziona solo in un server che cerca gli oggetti per nome e dice il *Name* di ognuno. Senza nessuno dei due, gli oggetti si devono trovare con gli strumenti del server: i loro nomi cominciano con `kmipkit-probe-`."
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
@@ -7091,7 +7091,7 @@ msgstr "L'algoritmo fissa le dimensioni, quindi la richiesta non ha una lunghezz
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.c`](1) fa tutto questo, fino a un messaggio che una parte cifra e l'altra decifra. Come eseguirlo, e le sue variabili, sono nel [README degli esempi](2)."
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer` prende un client di ogni server, un nome per l'origine che scegli e conservi, il file del journal e le opzioni, e dà un rapporto:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
@@ -8003,7 +8003,7 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): una sezione per release; ciò che è su `main` e non è ancora pubblicato è sotto *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."

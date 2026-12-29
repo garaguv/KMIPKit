@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Transport.Exchange` di un `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "Ciò che dice il server. [Se non lo dice](1), l'esecuzione non misura nulla e termina con `ProbeExitFailed`."
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
@@ -4651,7 +4651,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Con `Ledger`, l'esecuzione scrive in quel file il nome di ogni oggetto prima di chiederlo, e il suo identificatore quando ce l'ha. Dopo che il processo è stato ucciso, `kmipkit.ProbeCleanup` distrugge ciò che elenca il file, e nient'altro:"
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4659,11 +4659,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Senza un registro**, un processo ucciso non lascia nulla che dica cosa aveva creato. Se il programma conosce l'identificatore dell'esecuzione (ha impostato esso stesso `Run`), `ProbeCleanup` con `Run` cerca gli oggetti con i loro nomi, il che funziona solo in un server che cerca gli oggetti per nome e dice il *Name* di ognuno. Senza nessuno dei due, gli oggetti si devono trovare con gli strumenti del server: i loro nomi cominciano con `kmipkit-probe-`."
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "Il registro è l'unico file che scrivono `Probe` e `ProbeCleanup`. L'esecuzione ha bisogno di un percorso in cui non ci sia ancora un file: se non può creare il file, non misura nulla e termina con `ProbeExitFailed`. Quando non resta nulla il file si può eliminare; la libreria non lo fa."
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
@@ -5013,7 +5013,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`examples/post_quantum`](1) fa tutto questo, fino a un messaggio che una parte cifra e l'altra decifra. Come eseguirlo, e le sue variabili, sono nel [README degli esempi](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` prende un client di ogni server, un nome per l'origine che scegli e conservi, il file del journal e le opzioni, e dà un rapporto:"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**In rete.** Tutto viaggia dentro TLS. Un programma che disattiva la verifica (`InsecureSkipVerification: true`) ha la cifratura senza sapere chi c'è all'altra estremità."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
