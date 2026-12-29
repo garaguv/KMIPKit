@@ -773,6 +773,8 @@ void what_a_profile_says() {
     answer.server_information = Item::structure(
         Tag::ServerInformation,
         {Item::text(Tag::ServerName, kCosmian), Item::text(Tag::ServerVersion, "5.30.0")});
+    // Nothing else of the answer is looked at: C could not hold this one.
+    answer.application_namespaces = {std::string("a\0b", 3)};
     const DetectedProfile detected = Profile::identify(answer);
     KMIP_CHECK_EQ(detected.product + " " + detected.version, std::string("Cosmian KMS 5.30.0"));
     KMIP_CHECK_EQ(detected.server_name, std::string(kCosmian));

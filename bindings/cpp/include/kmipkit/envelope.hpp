@@ -117,7 +117,7 @@ public:
     /// Erases the data keys kept to seal and to open with, without waiting for the calls running:
     /// the next message of each kind asks the KMS. For when the KMS key was revoked or a permission
     /// withdrawn.
-    void clear_data_keys();
+    void clear_data_keys() const;
 
     /// Seals `data`, bound to `context`, with one *Encrypt* of `client`.
     [[nodiscard]] std::vector<std::uint8_t> seal(
