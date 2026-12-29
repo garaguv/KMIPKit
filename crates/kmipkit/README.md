@@ -45,7 +45,7 @@ version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.0/docs/rust/stability.md)). Releases are tagged `rust-vX.Y.Z`, built
 by CI and published to crates.io ([releases](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.0/docs/releases.md)); what
 each changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/rust-v1.6.0/crates/kmipkit/CHANGELOG.md). It is tested against the test cases OASIS
-publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one
+publishes and against three real servers, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one
 maintainer.
 
 ## Features

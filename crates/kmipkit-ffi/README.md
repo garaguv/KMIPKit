@@ -30,7 +30,7 @@ per platform, built by CI, on GitHub
 changes is in the [changelog](CHANGELOG.md). The ABI number changes only when a program built
 against an older header could no longer use the library
 ([stability](../../docs/c/stability.md)). Tested against three real servers so
-far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](../../docs/interop.md)). It has one
+far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](../../docs/interop.md)). It has one
 maintainer.
 
 ## Features

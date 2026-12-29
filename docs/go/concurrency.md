@@ -239,7 +239,7 @@ takes the requests the others build, as a `Client` does.
   never closed is given back when the garbage collector finds it, which
   may be much later: until then the pool has one connection fewer.
 - **`Size`** is the most connections the pool may have, **`Idle`** how
-  many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
+  many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed.
   **`Closed`** (from 1.3.0 on) is whether it is.
 - **`ValidateRequest` and `PreviewRequest`** are those of a client
   ([diagnostics](diagnostics.md#checking-and-previewing-a-request))
