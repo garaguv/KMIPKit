@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "`kmip_batch_send` n'échoue que si le message n'a pas pu être échangé ou si la réponse n'est pas du KMIP valide. Une requête que refuse le serveur n'est pas un échec de `kmip_batch_send` : son erreur est ce que renvoie `kmip_batch_get_<operation>` pour cette requête."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "`kmip_batch_get_<operation>` renvoie"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5385,7 +5385,7 @@ msgstr "Programme : [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Une requête d'un lot peut demander au serveur de garder ses *Data* au lieu de les renvoyer (*Ephemeral*), et une requête ultérieure du même lot peut nommer cette sortie à la place d'octets (`KMIP_DATA_OUTPUT_OF`). Des données passent ainsi à une nouvelle clé, ou à un nouvel algorithme, sans que le texte en clair arrive jamais au programme :"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
