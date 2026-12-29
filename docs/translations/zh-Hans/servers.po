@@ -6619,68 +6619,68 @@ msgstr "每种语言的密码敏捷性示例（策略、文件夹形式的存储
 
 #: verifications/cosmian/README.md
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
-msgstr ""
+msgstr "工作流 `interop.yml` 每晚运行它，然后针对该服务器运行试用 KMIPKit 行为的各套件，并在另一个任务中运行 `examples.sh` 和 `agility-examples.sh`：每个示例都必须正常结束。八个程序对每项检查的结论必须相同，并且 Rust 报告的摘要必须与已发布的相同。如果某项更改本来就要改变它（增加了一项检查、修正了库），则在同一个提交中重新制作报告，并由 `cargo xtask server-pages --report` 把它的各表和各项检查复制到[该服务器的页面](1)："
 
 #: verifications/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."
-msgstr ""
+msgstr "通过 `127.0.0.1` 连接服务器，这是容器监听的唯一地址：如果使用 `localhost`，在该名称同时具有 `::1` 的系统上会试用 IPv6 检查，摘要就会与已发布的不同。"
 
 #: verifications/cosmian/README.md
 msgid "Each `start.sh` begins with an empty database; `docker rm -f cosmian-kms` throws it away."
-msgstr ""
+msgstr "每次运行 `start.sh` 都从空的数据库开始；`docker rm -f cosmian-kms` 会将其丢弃。"
 
 #: verifications/pqctoday/README.md
 msgid "PQCToday KMIP server for the verification battery"
-msgstr ""
+msgstr "用于验证用例集的 PQCToday KMIP 服务器"
 
 #: verifications/pqctoday/README.md
 msgid "The KMIP 3.0 server of [PQCToday](1) (`pqctoday-kmip`), set up as the published report of it ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)) was made: KMIP 3.0 only, in TTLV over TLS 1.3 on port 5696, with client certificates, everything kept in memory. It is a server written in Rust on a PKCS#11 engine of its own, aimed at post-quantum algorithms, under the AGPL-3.0; there is no image of it, so it is built from its sources."
-msgstr ""
+msgstr "[PQCToday](1) 的 KMIP 3.0 服务器（`pqctoday-kmip`），设置与制作其已发布的报告（[`docs/interop/pqctoday-kmip-0.17.0.md`](2)）时相同：只有 KMIP 3.0，在端口 5696 上使用基于 TLS 1.3 的 TTLV，使用客户端证书，一切都保存在内存中。它是用 Rust 编写的服务器，基于自己的 PKCS#11 引擎，面向后量子算法，采用 AGPL-3.0；它没有镜像，因此从源代码构建。"
 
 #: verifications/pqctoday/README.md
 msgid "Starts the server in the background and waits until the port answers. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). Its log and process number go to `DIR/server.log` and `DIR/server.pid`. `PQCTODAY_KMIP` names its program. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there."
-msgstr ""
+msgstr "在后台启动服务器，并等待端口响应。如果 `DIR` 中没有证书，会先用 [`../cosmian/certs.sh`](1) 创建。它的日志和进程号写到 `DIR/server.log` 和 `DIR/server.pid`。`PQCTODAY_KMIP` 指明它的程序。使用 `KMIPKIT_START_UNLESS=HOST:PORT` 时，如果那里有程序响应，则不启动。"
 
 #: verifications/pqctoday/README.md
 msgid "The server closes the connection after each answer, so the verification runs with `--connection per-request`."
-msgstr ""
+msgstr "服务器在每次响应后都会关闭连接，因此验证程序使用 `--connection per-request` 运行。"
 
 #: verifications/pqctoday/README.md
 msgid "Built from the commit `e8ee385` of 2026-11-22 (version 0.17.0 of the crate `pqctoday-kmip`). Only the folders `kmip` and `rust` (its PKCS#11 engine) are needed:"
-msgstr ""
+msgstr "从 2026-11-22 的提交 `e8ee385` 构建（crate `pqctoday-kmip` 的 0.17.0 版本）。只需要文件夹 `kmip` 和 `rust`（它的 PKCS#11 引擎）："
 
 #: verifications/pqctoday/README.md
 msgid "Then, from this repository:"
-msgstr ""
+msgstr "然后，在本仓库中："
 
 #: verifications/pqctoday/README.md
 msgid "`cargo xtask verify` leaves the report of each language in its `--output`; `cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` copies the tables and the checks of the Rust one into [the page of the server](1)."
-msgstr ""
+msgstr "`cargo xtask verify` 把每种语言的报告放在它的 `--output` 中；`cargo xtask server-pages --report OUTPUT/rust/pqctoday-kmip-0.17.0-results.md` 把 Rust 报告的各表和各项检查复制到[该服务器的页面](1)。"
 
 #: verifications/pqctoday/README.md
 msgid "Each start begins with nothing stored; stopping the server throws it away. Never run it with Cosmian KMS or another server on the same port."
-msgstr ""
+msgstr "每次启动时都没有存储任何内容；停止服务器会丢弃其中的内容。绝不要让它与 Cosmian KMS 或另一台服务器在同一个端口上运行。"
 
 #: verifications/post-quantum/README.md
 msgid "A key pair of ML-DSA-65 and one of ML-KEM-768"
-msgstr ""
+msgstr "一个 ML-DSA-65 密钥对和一个 ML-KEM-768 密钥对"
 
 #: verifications/post-quantum/README.md
 msgid "For the checks that register a post-quantum key in a server: everybody has these keys, so they are for tests only. The seeds are the bytes 0 to 31 (ML-DSA) and 0 to 63 (ML-KEM)."
-msgstr ""
+msgstr "用于在服务器中注册后量子密钥的检查：每个人都有这些密钥，因此它们只用于测试。种子为字节 0 到 31（ML-DSA）和 0 到 63（ML-KEM）。"
 
 #: verifications/post-quantum/README.md
 msgid "The private key in PKCS#8, with the seed and the key (RFC 9881 and RFC 9935, the choice `both`)"
-msgstr ""
+msgstr "PKCS#8 形式的私钥，含有种子和密钥（RFC 9881 和 RFC 9935，选择 `both`）"
 
 #: verifications/post-quantum/README.md
 msgid "Its public key, a SubjectPublicKeyInfo"
-msgstr ""
+msgstr "它的公钥，一个 SubjectPublicKeyInfo"
 
 #: verifications/post-quantum/README.md
 msgid "In the two private keys the seed starts at the byte 30, and the key 4 bytes after the seed ends and goes on to the end of the file. Those are the *Seed* and the *Key* of a *Seed Private Key*."
-msgstr ""
+msgstr "在两个私钥中，种子从第 30 个字节开始，密钥从种子结束之后 4 个字节处开始，一直到文件末尾。它们就是 *Seed Private Key* 的 *Seed* 和 *Key*。"
 
 #: verifications/post-quantum/README.md
 msgid "Made with OpenSSL 3.5.5:"
-msgstr ""
+msgstr "用 OpenSSL 3.5.5 创建："
