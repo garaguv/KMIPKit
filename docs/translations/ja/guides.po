@@ -13587,543 +13587,543 @@ msgstr "`remember-labels: 5` を指定すると、その *Locate* はほとん�
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
-msgstr ""
+msgstr "特に、多くのサービスが 1 つの鍵を使う場合は、頼りにする前に自分の環境で測定してください。"
 
 #: docs/aws-external-key-store.md
 msgid "Who makes the random bytes"
-msgstr ""
+msgstr "ランダムなバイト列を作るもの"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy asks the module for the IV of each encryption: [the module's OpenSSL makes it](1), and not the KMIP server."
-msgstr ""
+msgstr "プロキシは、暗号化のたびに IV をモジュールに求めます。作るのは KMIP サーバーではなく、[モジュールの OpenSSL](1) です。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "kmipkit-pkcs11"
-msgstr ""
+msgstr "kmipkit-pkcs11"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers, 2.0, 2.1 or 3.0. A program that speaks PKCS#11 (OpenSSL, nginx, SSH, Java) uses the keys of the KMS without changing its code, and the keys never leave the KMS."
-msgstr ""
+msgstr "トークンが KMIP サーバー（2.0、2.1、3.0）である PKCS#11 モジュールです。PKCS#11 に対応するプログラム（OpenSSL、nginx、SSH、Java）は、コードを変えずに KMS の鍵を使えます。鍵が KMS から出ることは決してありません。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It signs with RSA (PKCS#1 v1.5, PSS) and with the curves P-256, P-384 and P-521, and encrypts with AES (CBC, GCM). It makes and destroys nothing."
-msgstr ""
+msgstr "RSA（PKCS#1 v1.5、PSS）と、曲線 P-256、P-384、P-521 で署名し、AES（CBC、GCM）で暗号化します。何も作成せず、何も破棄しません。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It is also a provider of OpenSSL 3 and 4, for the TLS of Python, Node.js and nginx, on Windows and macOS too."
-msgstr ""
+msgstr "OpenSSL 3 と 4 のプロバイダーにもなります。Python、Node.js、nginx の TLS のためのもので、Windows と macOS でも使えます。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "The guide, with the configuration of each program: [docs/pkcs11.md](1). Why it is as it is: [decision 0055](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0. The released files have OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`), but for those for Linux named `system-openssl`: they use the OpenSSL 3 of the system, with its FIPS provider if the system has it on ([which to take](4))."
-msgstr ""
+msgstr "各プログラムの設定を説明するガイド: [docs/pkcs11.md](1)。このようにした理由: [決定記録 0055](2)。変更点: [CHANGELOG.md](3)。ライセンス: Apache-2.0。リリースされたファイルは OpenSSL を内蔵し、OpenSSL には独自のライセンスがあります（`LICENSE-OpenSSL.txt`）。ただし、`system-openssl` という名前の Linux 用のものは除きます。それらはシステムの OpenSSL 3 を使い、システムで有効なら、その FIPS プロバイダーも使います（[どちらを選ぶか](4)）。"
 
 #: docs/editors.md
 msgid "Editors"
-msgstr ""
+msgstr "エディター"
 
 #: docs/editors.md
 msgid "KMIPKit helps in the editor in two ways, from 1.1.0 on:"
-msgstr ""
+msgstr "KMIPKit は、1.1.0 以降、エディターを 2 つの方法で支援します。"
 
 #: docs/editors.md
 msgid "**JSON Schemas** of its YAML files, which any editor with a YAML language server reads: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key, and a mark on a key the format does not have."
-msgstr ""
+msgstr "YAML ファイルの **JSON Schema**。YAML 言語サーバーのあるエディターなら、どれでも読み取れます。すべてのキーと、KMIP のすべての名前（フィールド、操作、オブジェクトの種類、アルゴリズム、マスクのビット）の補完、各キーの説明、形式にないキーへの印が得られます。"
 
 #: docs/editors.md
 msgid "**Plugins** for [VS Code](1) (and the editors that take its extensions) and for the [JetBrains IDEs](2): the schemas applied by file name, snippets in Rust, C, C++, Java, Python, Go, YAML and (VS Code only) C#, TypeScript and JavaScript, and the checks of the [command line `kmipkit`](3) on a policy."
-msgstr ""
+msgstr "[VS Code](1)（とその拡張機能を使えるエディター）と [JetBrains IDE](2) の**プラグイン**。ファイル名で適用されるスキーマ、Rust、C、C++、Java、Python、Go、YAML と（VS Code だけ）C#、TypeScript、JavaScript のスニペット、ポリシーに対する[コマンドライン `kmipkit`](3) の検査があります。"
 
 #: docs/editors.md
 msgid "The plugins are thin: what they check, the tool checks, and the tool is what decides ([decision 0046](1))."
-msgstr ""
+msgstr "プラグインは薄いものです。検査するのはツールで、判断するのもツールです（[決定記録 0046](1)）。"
 
 #: docs/editors.md
 msgid "The schemas"
-msgstr ""
+msgstr "スキーマ"
 
 #: docs/editors.md
 msgid "Schema"
-msgstr ""
+msgstr "スキーマ"
 
 #: docs/editors.md
 msgid "Its format"
-msgstr ""
+msgstr "その形式"
 
 #: docs/editors.md
 msgid "A policy of crypto-agility"
-msgstr ""
+msgstr "クリプトアジリティのポリシー"
 
 #: docs/editors.md
 msgid "`clients.yaml` of a central server"
-msgstr ""
+msgstr "中央サーバーの `clients.yaml`"
 
 #: docs/editors.md
 msgid "[Who is given which policy](1)"
-msgstr ""
+msgstr "[誰にどのポリシーを渡すか](1)"
 
 #: docs/editors.md
 msgid "A server profile"
-msgstr ""
+msgstr "サーバープロファイル"
 
 #: docs/editors.md
 msgid "What a vendor's product adds to KMIP"
-msgstr ""
+msgstr "ベンダーの製品が KMIP に追加するもの"
 
 #: docs/editors.md
 msgid "[The file of a vendor](1)"
-msgstr ""
+msgstr "[ベンダーのファイル](1)"
 
 #: docs/editors.md
 msgid "The configuration file of `kmipkit`"
-msgstr ""
+msgstr "`kmipkit` の設定ファイル"
 
 #: docs/editors.md
 msgid "[The configuration file](1)"
-msgstr ""
+msgstr "[設定ファイル](1)"
 
 #: docs/editors.md
 msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
-msgstr ""
+msgstr "安定したアドレスは、このサイトのものです: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`。ポリシーのスキーマにある KMIP の名前は、ライブラリと同じ仕様の表から作られます（`cargo xtask codegen` が書きます）。テストが、スキーマと読み取り側の一致を保ちます。リポジトリのすべてのサンプルが両方で正しいと判断され、誤ったファイルのセットが両方で拒否されます。スキーマでは、読み取り側が検査するすべてを調べることはできません（数値のフィールドの型、自身の規則が拒否するレシピ、`clients.yaml` が示す存在しないポリシー）。それは `kmipkit policy validate` ででき、ベンダーのファイルでは `kmipkit vendor check` でできます。"
 
 #: docs/editors.md
 msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code without the plugin), the first line of a file names its schema:"
-msgstr ""
+msgstr "YAML 言語サーバーのある**任意のエディター**（Neovim、Helix、Emacs、Sublime Text、Zed、プラグインなしの VS Code）では、ファイルの 1 行目でスキーマを指定します。"
 
 #: docs/editors.md
 msgid "The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`."
-msgstr ""
+msgstr "`kmip-clients`、`kmip-profile`、`kmip-vendor`、`kmipkit-cli` でも同じです。"
 
 #: docs/editors.md
 msgid "VS Code"
-msgstr ""
+msgstr "VS Code"
 
 #: docs/editors.md
 msgid "The extension `kmipkit.kmipkit`, in [`ides/vscode`](1). It also works in the editors that take VS Code extensions (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "拡張機能 `kmipkit.kmipkit` です。[`ides/vscode`](1) にあります。VS Code の拡張機能を使えるエディター（VSCodium、Cursor、Gitpod、Eclipse Theia）でも動作します。"
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-X.Y.Z.vsix` of the [GitHub release](1):"
-msgstr ""
+msgstr "[GitHub のリリース](1)のファイル `kmipkit-X.Y.Z.vsix` から**インストールします**。"
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
-msgstr ""
+msgstr "または、コマンドパレットの *Extensions: Install from VSIX...* を使います。VS Code Marketplace と Open VSX に登録されれば、`KMIPKit` という名前で見つかります。スキーマを適用する [Red Hat の YAML 拡張機能](1)も、いっしょにインストールされます。取り除いてもかまわず、その場合に使えなくなるのはスキーマだけです。"
 
 #: docs/editors.md
 msgid "**What it gives:**"
-msgstr ""
+msgstr "**得られるもの:**"
 
 #: docs/editors.md
 msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
-msgstr ""
+msgstr "`*.kmip-policy.yaml`、`*.kmip-profile.yaml`、`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml`、`kmipkit/config.yaml` という名前のファイルのためのスキーマ。`clients.yaml` は、同じ名前のほかのファイルと区別できないので、上のように 1 行目でスキーマを指定します。"
 
 #: docs/editors.md
 msgid "Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (and decrypt), `kmip-envelope` (seal and open), `kmip-guard` (a client whose requests follow a policy) in each language; `kmip-policy` and `kmip-policy-full` in YAML. They are taken from the compiled examples of the repository, and `cargo xtask codegen --check` fails when an example no longer has a name a snippet uses."
-msgstr ""
+msgstr "スニペット: 各言語の `kmip-connect`、`kmip-create-key`、`kmip-encrypt`（復号も含む）、`kmip-envelope`（シールと開封）、`kmip-guard`（リクエストがポリシーに従うクライアント）と、YAML の `kmip-policy`、`kmip-policy-full`。リポジトリのコンパイル済みのサンプルから作られ、スニペットが使う名前がサンプルからなくなると、`cargo xtask codegen --check` が失敗します。"
 
 #: docs/editors.md
 msgid "Commands, *KMIPKit:* in the command palette:"
-msgstr ""
+msgstr "コマンドパレットの *KMIPKit:* のコマンド:"
 
 #: docs/editors.md
 msgid "What it runs"
-msgstr ""
+msgstr "実行するもの"
 
 #: docs/editors.md
 msgid "Validate this policy"
-msgstr ""
+msgstr "このポリシーを検証する"
 
 #: docs/editors.md
 msgid "`kmipkit policy validate FILE --json`: the problems are shown in the file, at their line and column. Also on every save of a policy (`kmipkit.validateOnSave`). No server."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`: 問題を、ファイルの中の行と列の位置に表示します。ポリシーを保存するたびにも実行します（`kmipkit.validateOnSave`）。サーバーは使いません。"
 
 #: docs/editors.md
 msgid "Check this policy against the server"
-msgstr ""
+msgstr "このポリシーをサーバーと照合する"
 
 #: docs/editors.md
 msgid "`kmipkit policy check FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy check FILE`。端末で実行します。"
 
 #: docs/editors.md
 msgid "Inventory of the server's keys against this policy"
-msgstr ""
+msgstr "このポリシーに対するサーバーの鍵のインベントリ"
 
 #: docs/editors.md
 msgid "`kmipkit policy inventory FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`。端末で実行します。"
 
 #: docs/editors.md
 msgid "Seal a file (envelope encryption)"
-msgstr ""
+msgstr "ファイルをシールする（エンベロープ暗号化）"
 
 #: docs/editors.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`。端末で実行し、鍵と書き込み先を尋ねます。"
 
 #: docs/editors.md
 msgid "Open a sealed file"
-msgstr ""
+msgstr "シールしたファイルを開く"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`。端末で実行します。"
 
 #: docs/editors.md
 msgid "Test the connection to the server"
-msgstr ""
+msgstr "サーバーへの接続をテストする"
 
 #: docs/editors.md
 msgid "`kmipkit config check`, in a terminal."
-msgstr ""
+msgstr "`kmipkit config check`。端末で実行します。"
 
 #: docs/editors.md
 msgid "The commands that reach a server take the connection the tool has: its configuration file, its variables (`KMIP_HOST`...), a password from `KMIP_PASSWORD` or asked in the terminal ([the connection](1))."
-msgstr ""
+msgstr "サーバーに接続するコマンドは、ツールの接続を使います。その設定ファイル、変数（`KMIP_HOST` など）、`KMIP_PASSWORD` から取得するか端末で尋ねるパスワードです（[接続](1)）。"
 
 #: docs/editors.md
 msgid "**Settings:**"
-msgstr ""
+msgstr "**設定:**"
 
 #: docs/editors.md
 msgid "The tool: its name on the `PATH`, or its full path."
-msgstr ""
+msgstr "ツール: `PATH` にある名前、または完全なパス。"
 
 #: docs/editors.md
 msgid "The server of the configuration file the commands use (`--server`). Empty: its `default:`."
-msgstr ""
+msgstr "コマンドが使う、設定ファイルのサーバー（`--server`）。空の場合: その `default:`。"
 
 #: docs/editors.md
 msgid "The full path of the configuration file (`--config`). Empty: the tool's own."
-msgstr ""
+msgstr "設定ファイルの完全なパス（`--config`）。空の場合: ツール自身のもの。"
 
 #: docs/editors.md
 msgid "Validate a policy when it is saved."
-msgstr ""
+msgstr "保存するときにポリシーを検証する。"
 
 #: docs/editors.md
 msgid "JetBrains IDEs"
-msgstr ""
+msgstr "JetBrains IDEs"
 
 #: docs/editors.md
 msgid "One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later, in [`ides/jetbrains`](1)."
-msgstr ""
+msgstr "1 つのプラグイン `io.github.kmipkit` で、IntelliJ IDEA、PyCharm、GoLand、Rider、CLion、RustRover の 2025.3 以降に対応します。[`ides/jetbrains`](1) にあります。"
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr ""
+msgstr "[GitHub のリリース](1)のファイル `kmipkit-jetbrains-X.Y.Z.zip` から**インストールします**: *Settings | Plugins | (the gear) | Install Plugin from Disk...*。JetBrains Marketplace に登録されれば、そこで `KMIPKit` という名前で見つかります。"
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
-msgstr ""
+msgstr "VS Code と同じファイル名のためのスキーマ（これらの IDE に同梱されている YAML と JSON のプラグインを使います）。`clients.yaml` などのほかのファイルは、*Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* で、スキーマのアドレスを指定して対応付けます。"
 
 #: docs/editors.md
 msgid "Live templates, the same as the snippets of VS Code (one source for both), but for C#, TypeScript and JavaScript: Rider's C# templates are ReSharper's, which a plugin of the platform does not give."
-msgstr ""
+msgstr "ライブテンプレート。VS Code のスニペットと同じもの（両方の元は 1 つ）ですが、C#、TypeScript、JavaScript は除きます。Rider の C# のテンプレートは ReSharper のもので、プラットフォームのプラグインからは提供できません。"
 
 #: docs/editors.md
 msgid "*Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it saves the file and runs `kmipkit policy validate FILE --json`. The problems of a policy (`*.kmip-policy.yaml`, or one that names the policy's schema in its first line) are also shown in the editor, for the file as last saved."
-msgstr ""
+msgstr "*Tools | KMIPKit: Validate This Policy*（エディターのメニューにもあります）: ファイルを保存し、`kmipkit policy validate FILE --json` を実行します。ポリシー（`*.kmip-policy.yaml`、または 1 行目でポリシーのスキーマを指定したもの）の問題は、最後に保存したファイルについて、エディターにも表示されます。"
 
 #: docs/editors.md
 msgid "**Settings:** *Settings | Tools | KMIPKit*, the path of the tool (default `kmipkit`). It is a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**設定:** *Settings | Tools | KMIPKit* の、ツールのパス（デフォルトは `kmipkit`）。プロジェクトではなく、IDE の設定です。"
 
 #: docs/editors.md
 msgid "**A workspace or a project that is not trusted runs nothing**: no command, no validation. In VS Code it cannot set the tool's path, its configuration file or its server either; in JetBrains, the tool's path is not a setting of a project at all."
-msgstr ""
+msgstr "**信頼されていないワークスペースやプロジェクトでは、何も実行されません**: コマンドも検証も実行されません。VS Code では、そのようなワークスペースは、ツールのパス、設定ファイル、サーバーの設定もできません。JetBrains では、ツールのパスは、そもそもプロジェクトの設定ではありません。"
 
 #: docs/editors.md
 msgid "**The tool is run as a program with a list of arguments, never through a shell**: a file named `a;rm -rf ~` is a file name."
-msgstr ""
+msgstr "**ツールは、引数のリストを渡すプログラムとして実行され、シェルを通すことは決してありません**: `a;rm -rf ~` という名前のファイルは、ただのファイル名です。"
 
 #: docs/editors.md
 msgid "**What is sent where:** the plugins send nothing anywhere. The schemas are in the plugins (a file that names its schema by its address makes the editor download it from this site). `policy validate` reads files and needs no server; the other commands talk to the server you configured, through the tool, as it would from a terminal."
-msgstr ""
+msgstr "**何がどこに送信されるか:** プラグインは、どこにも何も送信しません。スキーマはプラグインに含まれています（スキーマをアドレスで指定したファイルでは、エディターがこのサイトからダウンロードします）。`policy validate` はファイルを読み取るだけで、サーバーは必要ありません。ほかのコマンドは、端末から実行する場合と同じように、ツールを通して、設定したサーバーと通信します。"
 
 #: docs/editors.md
 msgid "Visual Studio"
-msgstr ""
+msgstr "Visual Studio"
 
 #: docs/editors.md
 msgid "Not now: [decision 0046](1) says why. In Visual Studio there are the libraries' IntelliSense and the guides of [C#](2) and [C++](3); a policy is checked with `kmipkit policy validate`, from its terminal."
-msgstr ""
+msgstr "今はありません。理由は[決定記録 0046](1) にあります。Visual Studio では、ライブラリの IntelliSense と、[C#](2) と [C++](3) のガイドを使えます。ポリシーは、その端末から `kmipkit policy validate` で検査します。"
 
 #: docs/editors.md
 msgid "For SchemaStore"
-msgstr ""
+msgstr "SchemaStore のために"
 
 #: docs/editors.md
 msgid "When the schemas are published, they can be offered to [SchemaStore](1), which editors read to find a schema by file name without any plugin. The entries for its `src/api/json/catalog.json`, to submit by a pull request to `SchemaStore/schemastore` (not submitted yet):"
-msgstr ""
+msgstr "スキーマが公開されれば、[SchemaStore](1) に提供できます。エディターは、これを読み取り、プラグインなしで、ファイル名からスキーマを見つけます。`SchemaStore/schemastore` へのプルリクエストで提出する、`src/api/json/catalog.json` の項目は次のとおりです（まだ提出していません）。"
 
 #: docs/editors.md
 msgid "`clients.yaml` and `config.yaml` are too common a name for a catalog entry: they keep the comment."
-msgstr ""
+msgstr "`clients.yaml` と `config.yaml` は、カタログの項目にするには一般的すぎる名前なので、コメントで指定します。"
 
 #: ides/vscode/README.md
 msgid "KMIPKit for VS Code"
-msgstr ""
+msgstr "VS Code 用の KMIPKit"
 
 #: ides/vscode/README.md
 msgid "Help for [KMIPKit](1), a KMIP client, in the editor. It also works in the editors that take VS Code extensions from Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "KMIP クライアントである [KMIPKit](1) のための、エディターでの支援です。Open VSX から VS Code の拡張機能を使えるエディター（VSCodium、Cursor、Gitpod、Eclipse Theia）でも動作します。"
 
 #: ides/vscode/README.md
 msgid "**Policies of crypto-agility, server profiles and the files of vendors are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
-msgstr ""
+msgstr "**クリプトアジリティのポリシー、サーバープロファイル、ベンダーのファイルを、入力中に検査します**: すべてのキーと、KMIP のすべての名前（フィールド、操作、オブジェクトの種類、アルゴリズム、マスクのビット）の補完、ポインターを置いたときの各キーの説明、形式にないキーへの印。対象は、`*.kmip-policy.yaml`、`*.kmip-profile.yaml`、`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml` という名前のファイルと、ツールの設定ファイル `kmipkit/config.yaml` です。ほかのファイル（中央サーバーの `clients.yaml`、別の名前のポリシー）では、1 行目でスキーマを指定します。"
 
 #: ides/vscode/README.md
 msgid "This needs the [YAML extension of Red Hat](1), installed with this one."
-msgstr ""
+msgstr "これには、いっしょにインストールされる [Red Hat の YAML 拡張機能](1)が必要です。"
 
 #: ides/vscode/README.md
 msgid "**Snippets** for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) and for YAML (`kmip-policy`, `kmip-policy-full`), taken from the project's compiled examples."
-msgstr ""
+msgstr "**スニペット**: Rust、C、C++、Java、C#、Python、Go、TypeScript、JavaScript（`kmip-connect`、`kmip-create-key`、`kmip-encrypt`、`kmip-envelope`、`kmip-guard`）と、YAML（`kmip-policy`、`kmip-policy-full`）のためのもので、プロジェクトのコンパイル済みのサンプルから作られています。"
 
 #: ides/vscode/README.md
 msgid "**Commands** (`KMIPKit:` in the command palette) that run the [command line `kmipkit`](1), which must be installed:"
-msgstr ""
+msgstr "**コマンド**（コマンドパレットの `KMIPKit:`）は、[コマンドライン `kmipkit`](1) を実行します。先にインストールしておかなければなりません。"
 
 #: ides/vscode/README.md
 msgid "Runs"
-msgstr ""
+msgstr "実行するもの"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy validate FILE --json`, without a server; its problems are shown in the file. Also on save."
-msgstr ""
+msgstr "サーバーなしの `kmipkit policy validate FILE --json`。問題をファイルの中に表示します。保存するときにも実行します。"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy check FILE`, in a terminal"
-msgstr ""
+msgstr "端末での `kmipkit policy check FILE`"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy inventory FILE`, in a terminal"
-msgstr ""
+msgstr "端末での `kmipkit policy inventory FILE`"
 
 #: ides/vscode/README.md
 msgid "Seal a file"
-msgstr ""
+msgstr "ファイルをシールする"
 
 #: ides/vscode/README.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal"
-msgstr ""
+msgstr "端末での `kmipkit encrypt FILE --key-id ID --out FILE.sealed`"
 
 #: ides/vscode/README.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal"
-msgstr ""
+msgstr "端末での `kmipkit decrypt FILE.sealed --out FILE`"
 
 #: ides/vscode/README.md
 msgid "`kmipkit config check`, in a terminal"
-msgstr ""
+msgstr "端末での `kmipkit config check`"
 
 #: ides/vscode/README.md
 msgid "The connection is the tool's: its configuration file, its variables (`KMIP_HOST`...), and a password asked in the terminal."
-msgstr ""
+msgstr "接続はツールのものです: 設定ファイル、変数（`KMIP_HOST` など）、端末で尋ねるパスワード。"
 
 #: ides/vscode/README.md
 msgid "The server of the configuration file (`--server`)."
-msgstr ""
+msgstr "設定ファイルのサーバー（`--server`）。"
 
 #: ides/vscode/README.md
 msgid "The full path of the configuration file (`--config`)."
-msgstr ""
+msgstr "設定ファイルの完全なパス（`--config`）。"
 
 #: ides/vscode/README.md
 msgid "The tool is run as a program with a list of arguments, never through a shell, so a file name is never read as a command. In a workspace that is not trusted nothing is run, and the workspace cannot set the tool's path, its configuration file or its server. The extension sends nothing anywhere: only the tool talks to the server you configure."
-msgstr ""
+msgstr "ツールは、引数のリストを渡すプログラムとして実行され、シェルを通すことは決してありません。そのため、ファイル名がコマンドとして解釈されることは決してありません。信頼されていないワークスペースでは何も実行されず、ワークスペースは、ツールのパス、設定ファイル、サーバーを設定できません。拡張機能は、どこにも何も送信しません。設定したサーバーと通信するのは、ツールだけです。"
 
 #: ides/vscode/README.md
 msgid "The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "ガイド: [エディター](1)。ライセンス: Apache-2.0。"
 
 #: ides/jetbrains/README.md
 msgid "KMIPKit for JetBrains IDEs"
-msgstr ""
+msgstr "JetBrains IDE 用の KMIPKit"
 
 #: ides/jetbrains/README.md
 msgid "One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later: help for [KMIPKit](1), a KMIP client, in the editor. Plugin id `io.github.kmipkit`."
-msgstr ""
+msgstr "IntelliJ IDEA、PyCharm、GoLand、Rider、CLion、RustRover の 2025.3 以降のための 1 つのプラグインです。KMIP クライアントである [KMIPKit](1) を使う人を、エディターで支援します。プラグインの ID は `io.github.kmipkit` です。"
 
 #: ides/jetbrains/README.md
 msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
-msgstr ""
+msgstr "**スキーマ。** クリプトアジリティのポリシー（`*.kmip-policy.yaml`）、サーバープロファイル（`*.kmip-profile.yaml`）、ベンダーが KMIP に追加するもの（`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml`）、ツールの設定ファイル（`kmipkit/config.yaml`）で、すべてのキーと KMIP のすべての名前の補完、各キーの説明、形式にないキーへの印が得られます（これらの IDE に同梱されている YAML と JSON のプラグインを使います）。ほかのファイルは、*Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* で、スキーマのアドレスを指定して対応付けます。`clients.yaml` では `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` です。"
 
 #: ides/jetbrains/README.md
 msgid "**Live templates** for Rust, C, C++, Java, Python, Go and YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, taken from the project's compiled examples. Rider's C# templates are ReSharper's, which a plugin of the platform does not give: in C#, use the [examples](1)."
-msgstr ""
+msgstr "Rust、C、C++、Java、Python、Go、YAML のための**ライブテンプレート**: `kmip-connect`、`kmip-create-key`、`kmip-encrypt`、`kmip-envelope`、`kmip-guard`、`kmip-policy`、`kmip-policy-full`。プロジェクトのコンパイル済みのサンプルから作られています。Rider の C# のテンプレートは ReSharper のもので、プラットフォームのプラグインからは提供できません。C# では、[サンプル](1)を使ってください。"
 
 #: ides/jetbrains/README.md
 msgid "**Validation.** *Tools | KMIPKit: Validate This Policy* (also in the editor's menu) saves the file and runs `kmipkit policy validate FILE --json`; the problems of a policy are also shown in the editor, for the file as last saved. The tool is the [command line `kmipkit`](1), which must be installed; its path is set in *Settings | Tools | KMIPKit*, a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**検証。** *Tools | KMIPKit: Validate This Policy*（エディターのメニューにもあります）は、ファイルを保存し、`kmipkit policy validate FILE --json` を実行します。ポリシーの問題は、最後に保存したファイルについて、エディターにも表示されます。ツールは[コマンドライン `kmipkit`](1) で、先にインストールしておかなければなりません。パスは *Settings | Tools | KMIPKit* で設定します。プロジェクトではなく、IDE の設定です。"
 
 #: ides/jetbrains/README.md
 msgid "Nothing runs in a project that is not trusted. The tool is run as a program with a list of arguments, never through a shell. The plugin sends nothing anywhere; `policy validate` needs no server."
-msgstr ""
+msgstr "信頼されていないプロジェクトでは、何も実行されません。ツールは、引数のリストを渡すプログラムとして実行され、シェルを通すことは決してありません。プラグインは、どこにも何も送信しません。`policy validate` にサーバーは必要ありません。"
 
 #: ides/jetbrains/README.md
 msgid "Build: `./gradlew buildPlugin test` (JDK 21 or later; the wrapper checks the SHA-256 of the Gradle it downloads). The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "ビルド: `./gradlew buildPlugin test`（JDK 21 以降。ラッパーは、ダウンロードする Gradle の SHA-256 を確認します）。ガイド: [エディター](1)。ライセンス: Apache-2.0。"
 
 #: docs/shortcuts.md
 msgid "Shortcuts: the short way to write the requests people write most"
-msgstr ""
+msgstr "ショートカット: よく書くリクエストの短い書き方"
 
 #: docs/shortcuts.md
 msgid "Every operation of KMIP can be sent from every language as a request with its fields ([the request form](1)). The Rust client also has a short way for each operation, a *call*: one method that takes what the operation needs, refined by more methods. Each binding has the same shortcuts, written as its language writes such things ([decision 0028](2)):"
-msgstr ""
+msgstr "KMIP のすべての操作は、どの言語からも、フィールドを持つリクエストとして送信できます（[リクエスト形式](1)）。Rust のクライアントには、さらに、操作ごとの短い書き方である *呼び出し* があります。操作に必要なものを受け取る 1 つのメソッドで、ほかのメソッドで指定を追加します。どのバインディングにも同じショートカットがあり、その言語での一般的な書き方になっています（[決定記録 0028](2)）。"
 
 #: docs/shortcuts.md
 msgid "The same request"
-msgstr ""
+msgstr "同じリクエスト"
 
 #: docs/shortcuts.md
 msgid "The whole list, with the Rust name of each"
-msgstr ""
+msgstr "Rust での名前を示した一覧の全体"
 
 #: docs/shortcuts.md
 msgid "[rust/shortcuts.md](1)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[java/shortcuts.md](1)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[csharp/shortcuts.md](1)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[cpp/shortcuts.md](1)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[python/shortcuts.md](1)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[go/shortcuts.md](1)"
-msgstr ""
+msgstr "[go/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[node/shortcuts.md](1)"
-msgstr ""
+msgstr "[node/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
-msgstr ""
+msgstr "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`、続いて `kmip_attributes_add_name`、`kmip_attributes_add_usage`"
 
 #: docs/shortcuts.md
 msgid "[c/shortcuts.md](1)"
-msgstr ""
+msgstr "[c/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "A shortcut builds the same request the request form builds: what it sends is the same, and so is everything that can be done with a request (send it, put it in a batch, send it without waiting, validate it, preview it). The request form stays, for every field the shortcuts do not cover."
-msgstr ""
+msgstr "ショートカットは、リクエスト形式と同じリクエストを作ります。送信されるものは同じで、リクエストに対してできることもすべて同じです（送信する、バッチに入れる、待たずに送信する、検査する、プレビューする）。ショートカットが扱わないすべてのフィールドのために、リクエスト形式も引き続き使えます。"
 
 #: docs/shortcuts.md
 msgid "What the shortcuts fill"
-msgstr ""
+msgstr "ショートカットが設定するもの"
 
 #: docs/shortcuts.md
 msgid "These are the defaults: what a shortcut puts in the request that its arguments do not say. They are the same in every language."
-msgstr ""
+msgstr "これらはデフォルト、つまり、引数で指定していないもののうち、ショートカットがリクエストに入れるものです。どの言語でも同じです。"
 
 #: docs/shortcuts.md
 msgid "Shortcut (Rust)"
-msgstr ""
+msgstr "ショートカット（Rust）"
 
 #: docs/shortcuts.md
 msgid "What it fills besides its arguments"
-msgstr ""
+msgstr "引数のほかに設定するもの"
 
 #: docs/shortcuts.md
 msgid "*Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list"
-msgstr ""
+msgstr "*Object Type* に *Symmetric Key*。属性 *Cryptographic Algorithm* と *Cryptographic Length* を、リストの先頭に"
 
 #: docs/shortcuts.md
 msgid "as `create_symmetric_key`, with the algorithm *AES*"
-msgstr ""
+msgstr "`create_symmetric_key` と同じ。アルゴリズムは *AES*"
 
 #: docs/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys)"
-msgstr ""
+msgstr "*Common Attributes* に *Cryptographic Algorithm* と *Cryptographic Length*（両方の鍵）"
 
 #: docs/shortcuts.md
 msgid "*Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*)"
-msgstr ""
+msgstr "オブジェクトから読み取った *Object Type*（*Symmetric Key* オブジェクトの種類は *Symmetric Key*）"
 
 #: docs/shortcuts.md
 msgid "the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same"
-msgstr ""
+msgstr "種類が *Uninterpreted Text String* の属性 *Name*。鍵ペアには設定しない: 鍵ペアは 2 つのオブジェクトで、KMIP の名前は 1 つのオブジェクトだけのもの。種類を指定せずに属性のリストに追加した *Name*（C、Java、C#、Python、Go、Node.js では種類 0、C++ では引数の省略）も同じ"
 
 #: docs/shortcuts.md
 msgid "a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "*Private Key Attributes* と *Public Key Attributes* に、それぞれ 1 つの *Name*"
 
 #: docs/shortcuts.md
 msgid "*Create*, *Register*"
-msgstr ""
+msgstr "*Create*, *Register*"
 
 #: docs/shortcuts.md
 msgid "a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "*Private Key Attributes* と *Public Key Attributes* に、それぞれ 1 つの *Cryptographic Usage Mask*"
 
 #: docs/shortcuts.md
 msgid "an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](1))"
-msgstr ""
+msgstr "そのタグの属性を指す *Attribute Reference*。タグの代わりに指定した *Attribute Reference* は、そのまま送信される（[タグ、または Attribute Reference](1)）"
 
 #: docs/shortcuts.md
 msgid "the same, for the attribute to delete"
-msgstr ""
+msgstr "削除する属性について同じ"
 
 #: docs/shortcuts.md
 msgid "the cryptographic operations"
-msgstr ""
+msgstr "暗号の操作"
 
 #: docs/shortcuts.md
 msgid "*Init Indicator* true, *Final Indicator* true"
-msgstr ""
+msgstr "*Init Indicator* は true、*Final Indicator* は true"
 
 #: docs/shortcuts.md
 msgid "Every other shortcut copies its arguments into the fields of the same meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*)."
-msgstr ""
+msgstr "ほかのすべてのショートカットは、引数を、同じ意味のフィールドにコピーします（`encrypt(id, data)` は *Encrypt* の *Unique Identifier* と *Data*、`.iv(bytes)` はその *IV/Counter/Nonce* です）。"
 
 #: docs/shortcuts.md
 msgid "No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too (§4.16). Some servers assume both, and others refuse the request."
-msgstr ""
+msgstr "*Cryptographic Parameters* を設定するショートカットはありません。鍵がそれを持っていなければ、リクエストに必要です。KMIP には *Block Cipher Mode* のデフォルトがなく、AES-GCM では *Tag Length* も必要です（§4.16）。両方を補うサーバーもあれば、リクエストを拒否するサーバーもあります。"
 
 #: docs/shortcuts.md
 msgid "Shortcuts in each language"
-msgstr ""
+msgstr "各言語のショートカット"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "Rust のクライアントには、クライアントが送信する 64 個の操作のそれぞれに、呼び出しがあります。バインディングには、そのうち 24 個があります。プログラムが最もよく使う書き始めと、それぞれの追加の指定です。ほかの操作と、ショートカットが扱わないフィールドには、すべてに対応するリクエスト形式を使います。[rust/shortcuts.md](1) は、Rust のクライアントのすべての呼び出しと追加の指定を列挙し、バインディングにどれがあるかを示します。"
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
-msgstr ""
+msgstr "各言語のバッチ"
 
 #: docs/shortcuts.md
 msgid "A batch is the same thing everywhere: requests added one by one, each giving a receipt; one message; each result asked for with its receipt. It starts from the client, or the asynchronous pool, that sends it."
-msgstr ""
+msgstr "バッチは、どの言語でも同じものです。リクエストを 1 つずつ追加し、それぞれがレシートを返します。1 つのメッセージになり、各結果をそのレシートで取得します。バッチは、送信するクライアントまたは非同期プールから始めます。"
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "開始"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "追加"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "送信"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "結果"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,155 +14131,155 @@ msgstr "`batch.add(request)` または `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`。操作ごとに 1 つのメソッド"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`。レスポンスにはすでに値が入っている"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`。操作ごとに 1 つのメソッド"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "全体は、各ガイドのバッチのページにあります: [Rust](1)、[Java](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)、[C](8)。"
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "オブジェクトを使わないようにするには、その状態によって、1 つまたは 2 つの操作が必要です。KMIP がオブジェクトを破棄できるのは、Pre-Active または Deactivated の状態だけで（KMIP 2.1 §6.1.15）、Compromised のものは Destroyed Compromised になります（状態モデル、§4.57）。そのため、Active のオブジェクトは先に失効させます。また、サーバーは、Active でないオブジェクトの失効を拒否することがあります（Cosmian KMS 5.30.0 は、理由が危殆化である場合を除き、Pre-Active のものについて拒否します）。そこで、どの言語にも *廃止* があります。これは、標準の操作を使いやすくした、このライブラリの機能で、KMIP の操作ではありません。次のものを、それぞれ別のメッセージで送信します。"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "オブジェクトの *State* の *Get Attributes*。プログラムが、知っている状態を渡した場合は送信しません。読み取るのは状態だけです。レスポンスの中の、ライブラリが読み取れない属性は、オプションが何を指定していても除かれます。"
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "状態が *Active* の場合だけ、指定した理由での *Revoke*。KMIP 3.0 の *Revoke* は、オブジェクトを常に Compromised にするので（§6.1.51）、そこでは、理由が危殆化（*Key Compromise*、*CA Compromise*、*AA Compromise*）でない限り、*Deactivate* になります。KMIP の非アクティブ化の理由は、失効の理由より少ないので、送信するコードは *Unspecified* で、メッセージは、理由のメッセージ、またはそのコードの名前（`Superseded`）です。"
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*。そのレスポンスを返します。"
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**オブジェクトは破棄され、元に戻すことはできません**: その鍵でしか開けないものは失われます。"
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "サーバーが状態を示さないオブジェクトは、失効させずに破棄します。最初に失敗したリクエストで、呼び出しはそのエラーで終わり、それまでに行われたことはそのまま残ります。"
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "識別子は、サーバーが返したものを、返されたとおりに指定します。KMIP 3.0 のサーバーは、オブジェクトを *Reference* で名付け、それ以外を受け付けないことがあります。*ID Placeholder* と、バッチの中の位置は拒否され、何も送信されません。各リクエストは別々のメッセージになり、それらが指せる前のリクエストがないためです。"
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "廃止"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "状態がすでにわかっている場合"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "3 番目の引数に `spec::State::Active`"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "3 番目の引数に `State.ACTIVE`"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "0 の代わりに `KMIP_STATE_ACTIVE`"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "理由は *Revocation Reason* です。Rust では `RevocationReason::new(code)`、バインディングでは、その構造体のアイテムを、それぞれの方法で作ります: Java `Structures.revocationReason(code)`、C# `Structures.RevocationReason(code)`、C++ `Structures::revocation_reason(code)`、Python `RevocationReason(...).to_item()`、Go `kmipkit.RevocationReason{...}.Item()`、Node.js `revocationReason(code)`、C `kmip_item_revocation_reason`。"
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "廃止を使える場所"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "廃止は、ショートカットが何かを送信できるところなら、どこでも使えます。すべてのクライアント、プールが貸し出すクライアント、すべての非同期プールです。非同期プールでは、ほかのショートカットと同じように戻ります（future、コルーチン、コールバック）。非同期プールは、呼び出し元をブロックせずに、自身の 1 つの接続で、リクエストを順に送信します。"
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "クライアント（と、プールが貸し出すもの）"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "同期プール自身"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`: プールはクライアントを貸し出し、独自の呼び出しを持たない"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await`（`aio::Pool` は `aio::Client` を貸し出す）"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`: Rust と同じ"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`: Rust と同じ"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "`client.retire(..)`。すぐに送信する"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`。`std::future<DestroyResponse>` を返す"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`: Go のプールには、クライアントのメソッドがある"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`。プールのほかのメソッドと同じく、レスポンスを待つ"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`: Rust と同じ"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`、続いて `kmip_retire`: Rust と同じ"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`。完了時の関数が `kmip_destroy_response` を受け取る"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**バッチでは使えません。** バッチは、サーバーがまとめて実行するリクエストを入れた 1 つのメッセージです。廃止は最大 3 つのメッセージで、2 つ目と 3 つ目は、1 つ目のレスポンスによって決まります。そのため、専用のリクエストがありません。ショートカットごとにメソッドがある Python の `Batch` にも `retire` はなく、どの言語の `retire` も、`batch.add` に渡せるものを返しません。バッチでは、廃止が送信するもの、つまり（Active とわかっているオブジェクトについて）*Revoke*、続いて *Destroy* を、それぞれのショートカットのリクエストで書いてください。"
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "タグ、または Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "Rust の `delete_attribute(id, ...)` と、`get_attributes` の `.attribute(...)` は、`impl Into<AttributeReference>` を受け取ります。どのバインディングも、同じ 3 つの形を受け取ります。"
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**タグ**: そのタグの属性を指す *Attribute Reference*。標準の属性（*State*）でも、ベンダーのタグを持つ属性でもかまいません。"
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**ベンダー属性の名前**: *Vendor Identification* と *Attribute Name*（[vendors.md](1)）。"
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "***Attribute Reference* のアイテム**: そのまま送信されます。"
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,687 +14287,687 @@ msgstr "タグ"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "ベンダー属性の名前"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "アイテム"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "`kmip_item_structure` で作る"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "ショートカットをテストする場所"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "Node.js を除く各バインディングは、すべてのショートカットが作るリクエストが、リクエスト形式の作るものと同じであることを検査します: Java と C# では `ShortcutsTest`、C++ では `tests/test_shortcuts.cpp`（一部）、Python では `tests/test_shortcuts.py`、Go では `shortcuts_test.go`、C では `crates/kmipkit-ffi` の C のテスト（`tests/c/abi.c`）。その後、リポジトリのテストサーバーが実行できる操作のものを、そこに送信します（[テスト](1)）。サーバーが実行しない操作のショートカット（*Certify*、*Sign*、*MAC* など）は、リクエスト形式と比べるだけか、送信して「対応していない」と拒否されます。後者は、メッセージが届いたことを示します。Node.js のテストは、一部をそのサーバーに送信し、比べることはしません。"
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "ショートカットは、どのバインディングでも同じです。Rust の呼び出しと同じ、すべて必須の引数を受け取り、同じデフォルトを設定します。言語が何かを加えている場合は、同じリクエストを使いやすくしたもので（Java と C# では文字列または `Id` の識別子、Python ではライブラリが知らないオブジェクトのための `object_type=`）、各バインディングのページに示されています。Go では、1 つだけ少ないものがあります。暗号のショートカットのデータは、バイト列だけです。ほかの言語でここに指定できる、バッチの前のリクエストの出力は、ショートカットが作るリクエストで指定します（[go/shortcuts.md](1)）。"
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "OASIS テストケースプレーヤー: `kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "OASIS は、KMIP 2.0、2.1、3.0 とともに、609 個のテストケースを公開しています。リクエストと、それぞれに続く、適合するサーバーが返すレスポンスを入れたファイルです。変更せずに [`tests/vectors/oasis/`](1) に置いてあります。`kmipkit-oasis-player` は、ケースのリクエストを実行中のサーバーに送信し、返ってきたものをケースと比べます。ケースごとに、サーバーが合格したかどうかと、最初の違いがどこにあるかを示します。"
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "測定するのは**サーバー**です。これらのファイルを読み取るほかのテスト（[testing.md](1)）が測定するのはライブラリで、そのすべてのメッセージを読み書きできることを確認します。"
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "このクレートはリポジトリにあり、公開されていません（[決定記録 0051](1)）。"
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[レポートと終了コード](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[失敗するとわかっているケース](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[ケースを再生する方法](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[レスポンスを比べる方法](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[できないこと](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[テストの方法](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "これは、4 つのサーバープロファイル（Baseline、Symmetric Key Lifecycle、Symmetric Key Foundry、Basic Cryptographic）の、KMIP 2.1 の必須のケース 49 個を再生します。"
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "サーバー。必須です。その証明書は、この名前のものでなければなりません。"
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "ポート。TLS での TTLV 用、`--https` を指定した場合は HTTPS 用です。指定しなければ 5696 です。"
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "TLS で直接ではなく、HTTPS を使います。"
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "同じく HTTPS を、このパスで使います。指定しなければ `/kmip` です。"
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv`（指定しない場合）、`json`、`xml` のいずれか。後の 2 つは HTTPS を使います。それらのレスポンスは、*Profiles* が定義する形式だけで読み取ります。"
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "サーバーの証明書の認証局。PEM です。"
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "クライアント証明書とその鍵。PEM です。両方を指定します。"
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "ケース: フォルダーと、その中のフォルダーにあるすべての `*.txt`。必須です。"
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "この名前のケースだけ。`*` は任意のテキストです。複数回指定すると、どれかのパターンに合うケースになります。"
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "失敗するとわかっているケース（[下](1)）。"
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "レポートをここにも書きます。"
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "ケースの名前は、`.txt` を除いたファイルの名前です: `BL-M-1-21`。ケースは、パスの順に再生します。"
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "レポートと終了コード"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "ケースごとに 1 行を、最後に数を示します。同じ行を、標準出力と、`--report` のファイルに書きます。"
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "行"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "すべてのレスポンスが、ケースのとおりだった。"
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "1 つがそうではなかった。行には最初のものを示します: ステップ（最初のリクエストがステップ 1）、アイテム、ケースが期待するもの、サーバーが送ったもの。操作の結果が異なる場合は、サーバーの理由とメッセージが続きます。"
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "失敗し、`--expect-fail` に含まれている。ファイルに書かれた理由を最後に示します。接続を開けなかったケースは、再生されていません。ファイルに何が書かれていても `FAIL` です。"
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "合格し、`--expect-fail` に含まれている。"
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "値は、ライブラリがツリーを書くのと同じように、型、値の順に、KMIP の名前で書きます。レポートには、サーバーが送ったものが、鍵マテリアルも含めて入ることがあります。ケースが使うのは、テスト用の鍵だけです。"
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "プログラムの終了コード:"
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "選んだすべてのケースが合格した、または失敗して `--expect-fail` に含まれている。"
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "ケースが失敗した。または `--expect-fail` のケースが合格した: その行をファイルから取り除かなければなりません。これにより、ファイルが古くなることはありません。"
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "何も再生しなかった: オプションの誤り、読み取れないファイル、またはその名前のケースがない。"
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "失敗するとわかっているケース"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail` にはテキストファイルを指定します。各行は、ケースの名前、空白、失敗する理由です。理由は必須です。空の行と、`#` で始まる行は無視されます。"
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "ファイルにあって、選んだものに含まれないケースは無視されるので、1 つのファイルを、`--only` の異なる実行で使えます。"
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "ケースを再生する方法"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**ケースごとに 1 つの接続**を使い、最初のリクエストの前に開き、最後のリクエストの後に閉じます。"
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "各リクエストは、ケースにあるとおりに、生のツリーとして送信します。プレーヤーは、ライブラリの型付きのリクエストを使わないので、それでは書けないものを送信し、拒否されるレスポンスを読み取れます。"
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**シンボル。** ケースは、値が実行ごとに異なるところに、`$UNIQUE_IDENTIFIER_0`、`$DATA_1` などを書きます。シンボルを含む最初のレスポンスがその値を決め、後のリクエストがその値を使います。まだどのレスポンスも値を決めていない、リクエストの中のシンボル（*Import* でクライアントが選ぶ識別子の `$UNIQUE_IDENTIFIER_RANDOM_0`）には、その実行のために作った値が入ります。"
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**時刻。** `$NOW` は、ケースが始まった秒です。`$NOW-3600` は、その 1 時間前です。"
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**違いがあった後も、ケースの残りを送信します。** ケースの最後のリクエストは、作ったものを失効させ、破棄します。サーバーに残ったものは、次のケースの *Locate* で見つかってしまいます。レポートには最初の違いだけを示し、そのレスポンスの識別子は、ほかのレスポンスのものと同じように使います。接続が失敗した場合、ケースはそこで終わります。"
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "レスポンスを比べる方法"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "アイテムを 1 つずつ、順に比べます。同じタグ、同じ型、同じ値でなければなりません。KMIP Profiles 2.1 の 4.1 節（*Permitted Test Case Variations*）は、異なってもよいものを列挙し、それ以外の違いは適合しないと定めています。規則を、*Profiles* での文言とともに示します。これらは [`compare.rs`](1) の先頭にある定数です。"
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "異なってもよいもの"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "オブジェクトを示すシンボルの値（`$UNIQUE_IDENTIFIER_0`、`$SHORT_UNIQUE_IDENTIFIER_0`）"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "最初のレスポンスが値を決めます。後のものは、すべて同じ値でなければなりません。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1、*Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "ほかのシンボルの値（`$DATA_0`、`$KEY_MATERIAL`、`$TICKET_VALUE` など）"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "その型の任意の値。次のリクエストが使うのは、最後の値です: ケースは、複数の値に 1 つの名前を使います。"
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "レスポンスの `$NOW`"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "任意の日時。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1、*Time Stamp*、および \"not specified in the request\"（リクエストで指定されていない）日付"
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "レスポンスの `$NOW-3600` など"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "ケースのリクエストに同じシンボルがあれば、リクエストで指定した秒。"
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1: リクエストが決めた日付は変わらない"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*、*Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "任意の値。アイテムはなければなりません。"
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*、*Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "あってもなくてもよく、内容は任意です。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1、\"may or may not be included\"（含まれても含まれなくてもよい）"
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "ケースにないところにあってもかまいません。"
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*、*Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "任意の内容。アイテムはなければなりません。"
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Query* のレスポンスの *Vendor Identification*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "任意の値。"
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "*Attributes* の中の属性"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "任意の順序で、ケースにないものを含んでもかまいません。ケースにあるものは、すべてなければなりません。"
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2、\"any permutation\"（任意の順列）、および 4.1.1、\"additional attributes\"（追加の属性）"
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "*Query* のレスポンス"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "ケースのアイテム。任意の順序で、ケースにないものを含んでもかまいません。"
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1: サーバーは、自身の操作とオブジェクトの種類を報告する。***Profiles* は、順序が変わってもよいとは述べていません。ケースがそれを示しています。** ケースどうしが矛盾するためです。`SASED-M-1` には *Query*、*Locate*、*Destroy* がこの順にあり、`QS-M-1` には同じものが名前の順にあります"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "3 つのバージョンの `MSGENC-HTTPS-M-1`、`MSGENC-XML-M-1`、`MSGENC-JSON-M-1` での、*Query* のレスポンスの操作とオブジェクトの種類"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "任意。ただし、それぞれ少なくとも 1 つ。"
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
-msgstr ""
+msgstr "5.3.3、5.4.4、5.5.4。これらのケースだけ: \"The specific list of operations and object types returned in the response MAY vary\"（レスポンスで返される操作とオブジェクトの種類の具体的なリストは、異なってもよい）"
 
 #: docs/oasis-player.md
 msgid "The answer to *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions* のレスポンス"
 
 #: docs/oasis-player.md
 msgid "The versions of the case, in its order, with others between them."
-msgstr ""
+msgstr "ケースのバージョンを、その順序で。間にほかのバージョンがあってもかまいません。"
 
 #: docs/oasis-player.md
 msgid "The answer to *Get Attribute List*"
-msgstr ""
+msgstr "*Get Attribute List* のレスポンス"
 
 #: docs/oasis-player.md
 msgid "The names of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "ケースの名前。任意の順序で、ケースにないものを含んでもかまいません。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional attributes\". The cases give no order to keep: SKFF-M-9-30 has the same 26 names in one order, and SKFF-M-10-30, 11 and 12 in another"
-msgstr ""
+msgstr "4.1.1、\"additional attributes\"（追加の属性）。ケースには、守るべき順序がありません: SKFF-M-9-30 と、SKFF-M-10-30、11、12 には、同じ 26 個の名前が別の順序であります"
 
 #: docs/oasis-player.md
 msgid "A text that has the name of the case (the *Name* of an object)"
-msgstr ""
+msgstr "ケースの名前を含むテキスト（オブジェクトの *Name*）"
 
 #: docs/oasis-player.md
 msgid "May have something before it: `tenant7/BL-M-1-21`."
-msgstr ""
+msgstr "その前に何かがあってもかまいません: `tenant7/BL-M-1-21`。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional vendor or application prefixes\""
-msgstr ""
+msgstr "4.1.1、\"additional vendor or application prefixes\"（ベンダーまたはアプリケーションの追加の接頭辞）"
 
 #: docs/oasis-player.md
 msgid "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, the authentication tag and a wrapped *Key Value*, **of a key the server generated**"
-msgstr ""
+msgstr "**サーバーが生成した鍵の**、*Key Material*、*Digest Value*、*Data*、*Signature Data*、*MAC Data*、*IV/Counter/Nonce*、認証タグ、ラップされた *Key Value*"
 
 #: docs/oasis-player.md
 msgid "Any value ([below](1))."
-msgstr ""
+msgstr "任意の値（[下](1)）。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"generated by the server\""
-msgstr ""
+msgstr "4.1.1、\"generated by the server\"（サーバーが生成したもの）"
 
 #: docs/oasis-player.md
 msgid "*Data* in the answer to *RNG Retrieve*"
-msgstr ""
+msgstr "*RNG Retrieve* のレスポンスの *Data*"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1、\"inherently contains variable output\"（本質的に変化する出力を含む）"
 
 #: docs/oasis-player.md
 msgid "What *Encrypt* and *Sign* give when they draw a random number: RSA encryption, RSASSA-PSS, ECDSA, DSA, an IV of the server. The parameters may be those of the request or those the key was registered with."
-msgstr ""
+msgstr "乱数を使う場合の *Encrypt* と *Sign* の結果: RSA 暗号化、RSASSA-PSS、ECDSA、DSA、サーバーの IV。パラメーターは、リクエストのものでも、鍵を登録したときのものでもかまいません。"
 
 #: docs/oasis-player.md
 msgid "Any value: that it opens or is valid is for a later request of the case, if it has one."
-msgstr ""
+msgstr "任意の値: それを開けることや、それが有効であることは、ケースにあれば、後のリクエストで確かめられます。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"the operation inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1、\"the operation inherently contains variable output\"（操作が本質的に変化する出力を含む）"
 
 #: docs/oasis-player.md
 msgid "A *Big Integer*"
-msgstr ""
+msgstr "*Big Integer*"
 
 #: docs/oasis-player.md
 msgid "Compared as a number: TTLV pads it to eight bytes."
-msgstr ""
+msgstr "数値として比べます: TTLV は 8 バイトになるように詰めます。"
 
 #: docs/oasis-player.md
 msgid "not a variation"
-msgstr ""
+msgstr "変化ではない"
 
 #: docs/oasis-player.md
 msgid "A server that adds a *Client Correlation Value* or a *Server Correlation Value* to the header of its responses, or leaves one out, has that difference in the first step of every case. `play_with_any_correlation` plays a case without looking at those two, to see what comes after: it is not the conformance of the Profiles."
-msgstr ""
+msgstr "レスポンスのヘッダーに *Client Correlation Value* または *Server Correlation Value* を追加するサーバーや、それを省くサーバーでは、すべてのケースの最初のステップにその違いが出ます。`play_with_any_correlation` は、その後に何があるかを調べるために、この 2 つを見ずにケースを再生します。これは *Profiles* への適合を示すものではありません。"
 
 #: docs/oasis-player.md
 msgid "Read strictly, where the Profiles leave room:"
-msgstr ""
+msgstr "*Profiles* に解釈の余地があるところでは、厳密に読みます。"
 
 #: docs/oasis-player.md
 msgid "an item whose value may vary must still be there (*Server Correlation Value* in the header of every response whose case has one);"
-msgstr ""
+msgstr "値が異なってもよいアイテムも、なければなりません（ケースにある場合の、すべてのレスポンスのヘッダーの *Server Correlation Value*）。"
 
 #: docs/oasis-player.md
 msgid "an attribute of the case must be in the response, also *Object Group* and the attributes of a vendor;"
-msgstr ""
+msgstr "ケースの属性は、*Object Group* とベンダーの属性も含めて、レスポンスになければなりません。"
 
 #: docs/oasis-player.md
 msgid "*Key Format Type* and the *Hashing Algorithm* of a digest are compared."
-msgstr ""
+msgstr "*Key Format Type* と、ダイジェストの *Hashing Algorithm* は比べます。"
 
 #: docs/oasis-player.md
 msgid "Keys the server generated"
-msgstr ""
+msgstr "サーバーが生成した鍵"
 
 #: docs/oasis-player.md
 msgid "A case that creates a key on the server and then reads it has the key of the server the case was written with: SKFF-M-5-21 expects `ff52f70583d7321722c6d4e5e4605071`. No other server draws that key, and the Profiles let it vary. So does everything that comes of that key: its digest, and what *Encrypt*, *Sign* or *MAC* give with it."
-msgstr ""
+msgstr "サーバーで鍵を作成し、それを読み取るケースには、ケースを書いたときのサーバーの鍵が入っています。SKFF-M-5-21 は `ff52f70583d7321722c6d4e5e4605071` を期待します。ほかのどのサーバーもこの鍵を生成せず、*Profiles* も異なることを認めています。その鍵から得られるものも、すべて同じです。ダイジェストと、それを使った *Encrypt*、*Sign*、*MAC* の結果です。"
 
 #: docs/oasis-player.md
 msgid "The player follows which objects the server generated: those that *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* and *Create Split Key* make, and a key that *Derive Key* makes from one of them. In a batch item that is about such an object (it names it, or its request does), the values of the row above are not compared. For an object the case registers, they are: its key is the case's, and so is its ciphertext."
-msgstr ""
+msgstr "プレーヤーは、サーバーがどのオブジェクトを生成したかを追跡します。*Create*、*Create Key Pair*、*Re-key*、*Re-key Key Pair*、*Create Split Key* が作るものと、*Derive Key* がそのどれかから作る鍵です。このようなオブジェクトについてのバッチの項目（それ自身またはそのリクエストが、オブジェクトを示すもの）では、上の行の値を比べません。ケースが登録するオブジェクトでは、比べます。鍵はケースのもので、暗号文もそうです。"
 
 #: docs/oasis-player.md
 msgid "Fourteen of the 49 cases above need this rule: SKFF-M-5 to 12, SKLC-M-1 to 3 and CS-BC-M-1 to 3."
-msgstr ""
+msgstr "上の 49 個のケースのうち 14 個に、この規則が必要です: SKFF-M-5 から 12、SKLC-M-1 から 3、CS-BC-M-1 から 3。"
 
 #: docs/oasis-player.md
 msgid "What it cannot do"
-msgstr ""
+msgstr "できないこと"
 
 #: docs/oasis-player.md
 msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
-msgstr ""
+msgstr "**609 個のケースのうち 14 個は、読み取れません。** KMIP が定義していない 2 つの名前を使っていて、ライブラリの XML デコーダーが拒否するためです（[既知の逸脱](1)）: 3 つのバージョンの `TC-CERTATTR-1` と `TC-PKCS12-1`、`TC-PKCS12-3-30`、7 つの `TC-DLOGIN` のケース。必須のケースはありません。プレーヤーは、このようなケースを、理由とともに失敗として報告します。"
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
-msgstr ""
+msgstr "**ケースのエンコーディングを選びません。** HTTPS、JSON、XML のプロファイルのもの（`MSGENC-*`）も、ほかと同じように、`--encoding` が指定するとおりに再生します。`--only` を使い、それぞれ別に実行してください。"
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
-msgstr ""
+msgstr "**サーバーを準備しません。** ケースによっては、最初のリクエストの前に存在していなければならないオブジェクト、ユーザー、設定があります。"
 
 #: docs/oasis-player.md
 msgid "**It sends the values of the case.** When a case encrypts with a generated key and then sends the ciphertext back in *Decrypt*, the player sends the ciphertext written in the case, not the one the server gave. With a mode that checks the ciphertext (padding, an authentication tag), such a case fails. None of the 49 above is one."
-msgstr ""
+msgstr "**ケースの値を送信します。** 生成された鍵で暗号化し、その暗号文を *Decrypt* で送り返すケースでは、プレーヤーは、サーバーが返した暗号文ではなく、ケースに書かれた暗号文を送信します。暗号文を検査するモード（パディング、認証タグ）では、このようなケースは失敗します。上の 49 個には 1 つもありません。"
 
 #: docs/oasis-player.md
 msgid "**No user name and password.** The cases that need them carry them in their requests."
-msgstr ""
+msgstr "**ユーザー名とパスワードはありません。** それらが必要なケースでは、リクエストの中に入っています。"
 
 #: docs/oasis-player.md
 msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player` で、プレーヤー自身のもののほかにはサーバーを使わずにテストします。"
 
 #: docs/oasis-player.md
 msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr ""
+msgstr "**再生用のテストダブル**（ライブラリの `replay`）は、クライアントに対して、ケースが示すものを、シンボルごとに独自の値を入れて返します。`tests/replay.rs` は、TLS を使って、すべてのケースをこれに対して再生します。読み取れる 595 個が、上の 49 個も含めて合格し、テストダブルは、各リクエストもケースのとおりであったことを検査します。読み取れない 14 個は、理由とともにそこに列挙されていて、再び読み取れるようになったケースがあると、一覧から外すまでテストが失敗します。"
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
-msgstr ""
+msgstr "**別のものを返すテストダブル**: 失敗の結果、別の識別子、別の鍵、足りないアイテム、余分なアイテム。ケースは失敗し、プレーヤーが示すステップとアイテムをテストが検査します。"
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr ""
+msgstr "**すべてのレスポンスのすべてのアイテム**を、1 つずつ、変更し、次に省きます（`compare.rs`）。ケースのものではない約 78,000 個のレスポンスを区別でき、規則が認める 6,600 個は合格します。"
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
-msgstr ""
+msgstr "**プレーヤーの代わりにライブラリのクライアント**: `tests/client_profiles.rs` は、各クライアントプロファイルの必須のケースを、型付きのリクエストで送信します（[KMIP のクライアントプロファイル](1)）。"
 
 #: docs/oasis-player.md
 msgid "**The program**: its report, its status, `--expect-fail` in both directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML profiles, each in its encoding."
-msgstr ""
+msgstr "**プログラム**: レポート、終了コード、両方向の `--expect-fail`、何も再生しない実行、および HTTPS、JSON、XML のプロファイルのケースを、それぞれのエンコーディングで。"
 
 #: docs/oasis-player.md
 msgid "The example is not built with those of the other pages, which are tests of the library: this crate is not one of its dependencies."
-msgstr ""
+msgstr "このサンプルは、ライブラリのテストであるほかのページのものといっしょにはビルドされません。このクレートは、ライブラリの依存関係ではないためです。"
 
 #: docs/oasis-player.md
 msgid "`play` takes any `kmipkit::transport::Transport`. `replay` is the replay double: it takes a `kmipkit::transport::Responder`, such as a connection a `kmipkit::transport::listener::Listener` accepted. `case_files` lists the cases of a folder."
-msgstr ""
+msgstr "`play` は、任意の `kmipkit::transport::Transport` を受け取ります。`replay` は再生用のテストダブルで、`kmipkit::transport::listener::Listener` が受け入れた接続のような `kmipkit::transport::Responder` を受け取ります。`case_files` は、フォルダーのケースを列挙します。"
 
 #: docs/secrets.md
 msgid "Freeing memory does not clear it. A key that the library held in a `Vec<u8>` stays in the process until something else overwrites it, and can end up in a core dump, in swap, or in the answer to a bug that reads memory it should not. KMIPKit overwrites with zeros the memory it controls that may hold a secret, using the [`zeroize`](1) crate so that the compiler cannot optimize the write away. The reasons are in [decision 0011](2)."
-msgstr ""
+msgstr "メモリを解放しても、中身は消えません。ライブラリが `Vec<u8>` に保持していた鍵は、ほかのものが上書きするまでプロセスに残り、コアダンプ、スワップ、または、読み取るべきでないメモリを読み取る不具合の応答に入り込むことがあります。KMIPKit は、シークレットを保持している可能性がある、自身が管理するメモリを、ゼロで上書きします。[`zeroize`](1) クレートを使うので、コンパイラーが最適化でこの書き込みを取り除くことはできません。理由は[決定記録 0011](2) にあります。"
 
 #: docs/secrets.md
 msgid "This reduces how long a secret lives in memory. It does not make the process safe to inspect while it runs: see [What is not erased](1)."
-msgstr ""
+msgstr "これにより、シークレットがメモリに存在する時間が短くなります。実行中のプロセスを調べられても安全になるわけではありません。[消去されないもの](1)を参照してください。"
 
 #: docs/secrets.md
 msgid "It is the same in every language, because the memory is the library's. A binding copies a secret into its own language's memory when the program asks for it (a `byte[]`, a `bytes`), and that copy is the program's: each language's guide says what it offers for it."
-msgstr ""
+msgstr "メモリはライブラリのものなので、どの言語でも同じです。プログラムが求めると、バインディングは、シークレットを自身の言語のメモリにコピーします（`byte[]`、`bytes`）。そのコピーはプログラムのもので、各言語が何を用意しているかは、そのガイドにあります。"
 
 #: docs/secrets.md
 msgid "What a program needs to know is short:"
-msgstr ""
+msgstr "プログラムが知っておくべきことは、わずかです。"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr ""
+msgstr "何も呼び出す必要はありません。ライブラリが保持する鍵、平文、パスワードは、それを保持する値が手放されるときに上書きされます。"
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
-msgstr ""
+msgstr "プログラムが作ったコピーは、プログラムが消去します。"
 
 #: docs/secrets.md
 msgid "Secrets do not show in what the library prints: a `Secret` prints as `<redacted>`, and traces, previews and the library's own logs, at any level, leave out every byte string ([diagnostics.md](1)). Two things do show everything and are not for a log: the message as it arrived (`raw_ttlv`, `raw_json`, `raw_xml`) and, in Rust, the debug form of a raw tree ([what shows in logs](2)). A third does when a program asks for it: the answer that could not be read, kept in the error by `keep_unread_answer` (off by default) and given only by `unread_answer` ([below](3))."
-msgstr ""
+msgstr "ライブラリが表示するものに、シークレットは現れません。`Secret` は `<redacted>` と表示され、トレース、プレビュー、ライブラリ自身のログは、どのレベルでも、すべてのバイト列を除きます（[diagnostics.md](1)）。すべてを示すものが 2 つあり、ログには使えません。届いたままのメッセージ（`raw_ttlv`、`raw_json`、`raw_xml`）と、Rust での、生のツリーのデバッグ形式です（[ログに現れるもの](2)）。プログラムが求めた場合には、3 つ目があります。`keep_unread_answer`（デフォルトで無効）によってエラーに保持され、`unread_answer` だけが返す、読み取れなかったレスポンスです（[下](3)）。"
 
 #: docs/secrets.md
 msgid "An error never quotes a value that can be a key. When a JSON or XML message cannot be read, the error says where and why: for a Byte String or a Big Integer, its type, its length and the first character that is wrong, never the value; for any other value, the value only if it has at most 24 characters (twelve bytes in hexadecimal), and otherwise its length; text found where none belongs, only its length."
-msgstr ""
+msgstr "エラーは、鍵である可能性のある値を決して引用しません。JSON または XML のメッセージを読み取れない場合、エラーは、場所と理由を示します。Byte String と Big Integer では、型、長さ、誤っている最初の文字を示し、値は決して示しません。ほかの値では、24 文字以下（16 進数で 12 バイト）の場合に限って値を示し、そうでなければ長さを示します。あるべきでないところにあるテキストでは、長さだけを示します。"
 
 #: docs/secrets.md
 msgid "TTLV keeps fewer copies than JSON or XML ([below](1))."
-msgstr ""
+msgstr "TTLV は、JSON や XML よりコピーを作ることが少なくなります（[下](1)）。"
 
 #: docs/secrets.md
 msgid "What is erased, and when"
-msgstr ""
+msgstr "何が、いつ消去されるか"
 
 #: docs/secrets.md
 msgid "`protocol` types"
-msgstr ""
+msgstr "`protocol` の型"
 
 #: docs/secrets.md
 msgid "The fields listed below"
-msgstr ""
+msgstr "下に挙げるフィールド"
 
 #: docs/secrets.md
 msgid "They are `Secret<Vec<u8>>` or `Secret<String>` (`src/secret.rs`), erased when dropped."
-msgstr ""
+msgstr "`Secret<Vec<u8>>` または `Secret<String>`（`src/secret.rs`）で、ドロップされるときに消去されます。"
 
 #: docs/secrets.md
 msgid "Every Byte String, Big Integer and string of every tree"
-msgstr ""
+msgstr "すべてのツリーの、すべての Byte String、Big Integer、文字列"
 
 #: docs/secrets.md
 msgid "`impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all."
-msgstr ""
+msgstr "`impl Drop for Value`。ツリーからは鍵と証明書を区別できないので、すべてを消去します。"
 
 #: docs/secrets.md
 msgid "Allocates the buffer once, at its final size: a buffer that grows leaves copies behind."
-msgstr ""
+msgstr "バッファーを、最終的なサイズで 1 回だけ確保します。大きくなっていくバッファーは、コピーを残します。"
 
 #: docs/secrets.md
 msgid "The encoded request"
-msgstr ""
+msgstr "エンコードされたリクエスト"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
-msgstr ""
+msgstr "`Client::round_trip` の `Zeroizing<Vec<u8>>`。"
 
 #: docs/secrets.md
 msgid "The text of a trace or a preview ([diagnostics.md](1))"
-msgstr ""
+msgstr "トレースまたはプレビューのテキスト（[diagnostics.md](1)）"
 
 #: docs/secrets.md
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
-msgstr ""
+msgstr "シークレットを含まないので、消去しません。`codec::describe` は、すべての Byte String と Big Integer、および認証情報が保持するものを除きます。"
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
-msgstr ""
+msgstr "サーバーが送ったままのレスポンスメッセージ。すべてのレスポンスが `raw_ttlv`、`raw_json`、`raw_xml` に保持する"
 
 #: docs/secrets.md
 msgid "`Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read."
-msgstr ""
+msgstr "`Raw`（`protocol/operations/raw.rs`）が、共有の `Secret` に保持します。そのメッセージから読み取った最後のレスポンスがドロップされるときに消去されます。途中で作られるコピー（JSON または XML のメッセージを変換した TTLV、HTTP のボディ）は、読み取られるとすぐに消去されます。"
 
 #: docs/secrets.md
 msgid "The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`)"
-msgstr ""
+msgstr "読み取れなかったレスポンスの先頭。呼び出しで指定した場合に、エラーに保持される（`keep_unread_answer`）"
 
 #: docs/secrets.md
 msgid "`UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`."
-msgstr ""
+msgstr "`UnreadAnswer` が `Secret<Vec<u8>>` に保持し、`text()` は、最終的なサイズで 1 回だけ書かれた `Secret<String>` を返します。エラーがドロップされるときに消去されます。その `Debug` は、エンコーディングとサイズを示し、バイト列は伏せます。C では、`kmip_error` がバイト列とテキストを `Secret` に保持し、`kmip_error_free` で消去されます。"
 
 #: docs/secrets.md
 msgid "The encoded request received from the server"
-msgstr ""
+msgstr "サーバーから受信した、エンコードされたリクエスト"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `s2c::serve`."
-msgstr ""
+msgstr "`s2c::serve` の `Zeroizing<Vec<u8>>`。"
 
 #: docs/secrets.md
 msgid "What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request"
-msgstr ""
+msgstr "接続から読み取るもの: TTLV メッセージ、TLS から読み取った JSON または XML のドキュメント、HTTP のレスポンスまたはリクエストのボディ"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once."
-msgstr ""
+msgstr "最初のバイトから `Zeroizing<Vec<u8>>` です。読み取りが失敗した場合や、非同期の呼び出しが取り消された場合も同じです。大きくなっていくバッファー（ドキュメント、チャンク形式のボディ）は、古いものを消去する `transport::reserve_erasing` を通して大きいバッファーに移るので、コピーを残しません。長さがわかっているボディは、1 回だけ確保されます。"
 
 #: docs/secrets.md
 msgid "What is written to the connection; the JSON or XML text received"
-msgstr ""
+msgstr "接続に書き込むもの。受信した JSON または XML のテキスト"
 
 #: docs/secrets.md
 msgid "`Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it)."
-msgstr ""
+msgstr "`Encoding::write` は `Zeroizing` を返し、`Encoding::read` はテキストを消去します。読み取れないテキストも消去されます。1 MiB までのその先頭は、`UnreadAnswer` として `transport::Error::DecodeText` に入り、クライアントは、設定で保持するようになっていない限り、すぐにそれを消去します（リスナーと `Client::serve` が保持することは決してありません）。"
 
 #: docs/secrets.md
 msgid "The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key"
-msgstr ""
+msgstr "TLS の識別情報の PEM データと PKCS#12 アーカイブ、そのパスワード、暗号化された PEM の鍵のパスフレーズ"
 
 #: docs/secrets.md
 msgid "`Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set."
-msgstr ""
+msgstr "`TlsConfig` と `ListenerConfig`、およびそれらから読み取ったすべてのコピーで `Zeroizing` です。`Debug` は、設定されているかどうかだけを示します。"
 
 #: docs/secrets.md
 msgid "The secret fields"
-msgstr ""
+msgstr "シークレットのフィールド"
 
 #: docs/secrets.md
 msgid "A field is a `Secret` if its **tag** can hold a secret, whoever sends it:"
-msgstr ""
+msgstr "フィールドは、その**タグ**がシークレットを保持しうるなら、誰が送るものであっても `Secret` です。"
 
 #: docs/secrets.md
 msgid "`Bytes`; the private numbers of the transparent keys (`key`, `x`, `d`, `private_exponent`, `p` and `q` of RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` and `key` of *Seed Private Key*. Public numbers and domain parameters are plain `Vec<u8>`."
-msgstr ""
+msgstr "`Bytes`。透過的な鍵の秘密の数値（`key`、`x`、`d`、`private_exponent`、RSA の `p` と `q`、`prime_exponent_p`、`prime_exponent_q`、`crt_coefficient`）。*Seed Private Key* の `seed` と `key`。公開の数値とドメインパラメーターは、普通の `Vec<u8>` です。"
 
 #: docs/secrets.md
 msgid "`password`, `salted_password`, `otp_seed`, both hashes"
-msgstr ""
+msgstr "`password`、`salted_password`、`otp_seed`、2 つのハッシュ"
 
 #: docs/secrets.md
 msgid "every `password`, `one_time_password`, `hashed_password`, `ticket_value`"
-msgstr ""
+msgstr "すべての `password`、`one_time_password`、`hashed_password`、`ticket_value`"
 
 #: docs/secrets.md
 msgid "`Data` and every *Data* field of a payload"
-msgstr ""
+msgstr "`Data` と、ペイロードのすべての *Data* フィールド"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr ""
+msgstr "*Encrypt*、*Decrypt*、*Sign*、*MAC*、*Hash*、*RNG Retrieve*、*RNG Seed*、*Encapsulate*、*Decapsulate* などのデータ。両方向とも。暗号文も消去されます: タグからは、どちらであるかがわかりません。"
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
-msgstr ""
+msgstr "ラップされた鍵のバイト列: *Wrapping Method* が *MAC/sign* の場合、暗号化されていません"
 
 #: docs/secrets.md
 msgid "the input and output parameters (they can carry a PIN)"
-msgstr ""
+msgstr "入力と出力のパラメーター（PIN を含むことがある）"
 
 #: docs/secrets.md
 msgid "Initialization vectors, signatures, MACs, salts, certificates and correlation values are not secrets and stay `Vec<u8>`."
-msgstr ""
+msgstr "初期化ベクトル、署名、MAC、ソルト、証明書、相関値はシークレットではなく、`Vec<u8>` のままです。"
 
 #: docs/secrets.md
 msgid "An answer kept because it could not be read"
-msgstr ""
+msgstr "読み取れなかったために保持されるレスポンス"
 
 #: docs/secrets.md
 msgid "A program diagnosing a server can ask for the answer it cannot read to be kept in the error (`keep_unread_answer`, [configuration](1)). That answer is the server's message as it arrived: whatever keys, passwords or plaintext it carries are in it, and nothing tells them apart. So:"
-msgstr ""
+msgstr "サーバーを診断するプログラムは、読み取れないレスポンスをエラーに保持するよう求めることができます（`keep_unread_answer`、[設定](1)）。そのレスポンスは、届いたままのサーバーのメッセージです。それが運ぶ鍵、パスワード、平文は、すべてその中にあり、それらを区別するものはありません。そのため、次のようになっています。"
 
 #: docs/secrets.md
 msgid "It is **off by default**, and no profile turns it on."
-msgstr ""
+msgstr "**デフォルトで無効**で、有効にするプロファイルはありません。"
 
 #: docs/secrets.md
 msgid "It is **never printed** by the library: not in the error's message, `Display`, `Debug` or `repr`, not in its hint or detail, not in a trace or a log. Only the accessor gives it: `Error::unread_answer` in Rust, `kmip_error_unread_answer` and `kmip_error_unread_answer_text` in C, the exception's or error's own in each binding."
@@ -16595,7 +16595,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr ""
+msgstr "`envelope.key()`。`&str` を返す"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
@@ -16727,7 +16727,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr ""
+msgstr "`key, err := guard.Key(ctx, client, name)`。`string` を返す"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
