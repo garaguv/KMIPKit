@@ -779,707 +779,707 @@ msgstr "没有自己的算法。TLS 以及它在客户端进行的一切密码�
 
 #: docs/evaluating/licensing.md
 msgid "Third-party material in the repository"
-msgstr ""
+msgstr "仓库中的第三方材料"
 
 #: docs/evaluating/licensing.md
 msgid "The OASIS test cases and tables extracted from the OASIS specification, under OASIS's terms. They are not part of what a program links."
-msgstr ""
+msgstr "OASIS 的测试用例，以及从 OASIS 规范中提取的表，适用 OASIS 的条款。它们不属于程序所链接的内容。"
 
 #: docs/evaluating/licensing.md
 msgid "The licence of KMIPKit"
-msgstr ""
+msgstr "KMIPKit 的许可证"
 
 #: docs/evaluating/licensing.md
 msgid "Apache License, Version 2.0. Where it is declared:"
-msgstr ""
+msgstr "Apache License, Version 2.0。声明它的地方："
 
 #: docs/evaluating/licensing.md
 msgid "The text of the licence, unmodified."
-msgstr ""
+msgstr "许可证的文本，未经修改。"
 
 #: docs/evaluating/licensing.md
 msgid "`license = \"Apache-2.0\"`, inherited by every crate."
-msgstr ""
+msgstr "`license = \"Apache-2.0\"`，由每个 crate 继承。"
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, which `cargo package` puts in the crate published on crates.io."
-msgstr ""
+msgstr "文本的副本，`cargo package` 会把它放入发布到 crates.io 的 crate。"
 
 #: docs/evaluating/licensing.md
 msgid "`<license><name>Apache-2.0</name>`; the build copies the root `LICENSE` into the jar and the sources jar as `META-INF/LICENSE`."
-msgstr ""
+msgstr "`<license><name>Apache-2.0</name>`；构建时会把根目录的 `LICENSE` 作为 `META-INF/LICENSE` 复制到 jar 和源代码 jar 中。"
 
 #: docs/evaluating/licensing.md
 msgid "`<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>`; `dotnet pack` copies the root `LICENSE` into the `.nupkg`."
-msgstr ""
+msgstr "`<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>`；`dotnet pack` 会把根目录的 `LICENSE` 复制到 `.nupkg` 中。"
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, which goes in the source archive of a release."
-msgstr ""
+msgstr "文本的副本，会放入发布版本的源代码归档。"
 
 #: docs/evaluating/licensing.md
 msgid "`license = \"Apache-2.0\"`, with a copy of the text in `bindings/python/LICENSE`"
-msgstr ""
+msgstr "`license = \"Apache-2.0\"`，文本的副本在 `bindings/python/LICENSE` 中"
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, where Go's tools look for it."
-msgstr ""
+msgstr "文本的副本，放在 Go 的工具查找它的位置。"
 
 #: docs/evaluating/licensing.md
 msgid "`\"license\": \"Apache-2.0\"`, with a copy of the text in `bindings/node/LICENSE`"
-msgstr ""
+msgstr "`\"license\": \"Apache-2.0\"`，文本的副本在 `bindings/node/LICENSE` 中"
 
 #: docs/evaluating/licensing.md
 msgid "What a reviewer will notice, said here first:"
-msgstr ""
+msgstr "审阅者会注意到的内容，在这里先行说明："
 
 #: docs/evaluating/licensing.md
 msgid "**No `NOTICE` file.** Apache-2.0 asks redistributors to keep one if it exists; none does."
-msgstr ""
+msgstr "**没有 `NOTICE` 文件。** Apache-2.0 要求再分发者在它存在时予以保留；这里没有。"
 
 #: docs/evaluating/licensing.md
 msgid "**No copyright line.** The appendix of `LICENSE` is the unfilled template, and source files carry no copyright or SPDX header. The copyright belongs to the authors of the commits; the bindings' manifests name them \"The KMIPKit contributors\"."
-msgstr ""
+msgstr "**没有版权行。** `LICENSE` 的附录是未填写的模板，源文件没有版权或 SPDX 声明头。版权属于各提交的作者；各绑定的清单文件把他们称为“The KMIPKit contributors”。"
 
 #: docs/evaluating/licensing.md
 msgid "**No contributor licence agreement; a sign-off instead.** There is no CLA. Contributions are under Apache-2.0 by its section 5 (\"Submission of Contributions\"), and from commit `300a3a8` (2026-12-10) on, every commit is signed off under the [Developer Certificate of Origin 1.1](1), except merge commits and Dependabot's; CI checks the commits of each pull request the same way ([CONTRIBUTING](2); [decision 0026](3)). The commits before it carry no sign-off; every one of them has the maintainer as its author ([governance](4))."
-msgstr ""
+msgstr "**没有贡献者许可协议；改为签署。** 没有 CLA。贡献根据 Apache-2.0 第 5 节（“Submission of Contributions”）采用该许可证；从提交 `300a3a8`（2026-12-10）起，每个提交都按 [Developer Certificate of Origin 1.1](1) 签署，合并提交和 Dependabot 的提交除外；CI 以同样的方式检查每个拉取请求的提交（[CONTRIBUTING](2)；[决策 0026](3)）。在它之前的提交没有签署；它们的作者全部是维护者（[治理](4)）。"
 
 #: docs/evaluating/licensing.md
 msgid "The licences of the dependencies"
-msgstr ""
+msgstr "各依赖的许可证"
 
 #: docs/evaluating/licensing.md
 msgid "The crates a program links when it uses the library, with the asynchronous client and profile files included (the 32 of [the dependency tree](1), on Linux):"
-msgstr ""
+msgstr "程序使用该库时链接的 crate，包括异步客户端和 profile 文件（即[依赖树](1)中的 32 个，在 Linux 上）："
 
 #: docs/evaluating/licensing.md
 msgid "Licence expression"
-msgstr ""
+msgstr "许可证表达式"
 
 #: docs/evaluating/licensing.md
 msgid "Crates"
-msgstr ""
+msgstr "Crate"
 
 #: docs/evaluating/licensing.md
 msgid "`MIT OR Apache-2.0` (also written `MIT/Apache-2.0`, `Apache-2.0 OR MIT`)"
-msgstr ""
+msgstr "`MIT OR Apache-2.0`（也写成 `MIT/Apache-2.0`、`Apache-2.0 OR MIT`）"
 
 #: docs/evaluating/licensing.md
 msgid "`arraydeque`, `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `openssl-macros`, `pin-project-lite`, `proc-macro2`, `quote`, `roxmltree`, `saphyr-parser`, `serde_core`, `serde_json`, `socket2`, `syn` (two versions), `thiserror`, `thiserror-impl`, `tokio-openssl`, `zeroize`"
-msgstr ""
+msgstr "`arraydeque`, `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `openssl-macros`, `pin-project-lite`, `proc-macro2`, `quote`, `roxmltree`, `saphyr-parser`, `serde_core`, `serde_json`, `socket2`, `syn` (two versions), `thiserror`, `thiserror-impl`, `tokio-openssl`, `zeroize`"
 
 #: docs/evaluating/licensing.md
 msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers the character tables it carries)"
-msgstr ""
+msgstr "`unicode-ident`（只由编译器使用；Unicode 许可证涵盖它带有的字符表）"
 
 #: docs/evaluating/licensing.md
 msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
-msgstr ""
+msgstr "每一个都可以按 MIT 或 Apache-2.0 使用。没有异步客户端时，不包括 `bytes`、`mio`、`pin-project-lite`、`socket2`、`tokio` 和 `tokio-openssl`；没有 profile 文件时（Rust 库的默认情况），不包括 `arraydeque`、`saphyr-parser`、`thiserror`、`thiserror-impl` 和第二个 `syn`。`nix` 属于探测工具，用于 Linux 和 macOS。"
 
 #: docs/evaluating/licensing.md
 msgid "MIT and Apache-2.0 both ask that their notice travel with copies. If you ship a binary that contains KMIPKit, your usual tool for collecting the notices of Rust crates (for example `cargo about` or `cargo license`) collects these; the project does not ship a ready-made attribution file."
-msgstr ""
+msgstr "MIT 和 Apache-2.0 都要求其声明随副本一同提供。如果你分发含有 KMIPKit 的二进制文件，你用来收集 Rust crate 声明的惯用工具（例如 `cargo about` 或 `cargo license`）会收集到它们；本项目不提供现成的署名文件。"
 
 #: docs/evaluating/licensing.md
 msgid "How CI keeps the licences to this list"
-msgstr ""
+msgstr "CI 如何使许可证不超出该列表"
 
 #: docs/evaluating/licensing.md
 msgid "[`deny.toml`](1) allows four licences and nothing else: `Apache-2.0`, `MIT`, `Unicode-3.0` and `Zlib`. A crate that cannot be taken under one of them fails the `cargo-deny` job ([`dependencies.yml`](2)), which runs on every change and every day, over the whole workspace: the library, the tools and the tests."
-msgstr ""
+msgstr "[`deny.toml`](1) 只允许四种许可证：`Apache-2.0`、`MIT`、`Unicode-3.0` 和 `Zlib`。不能按其中之一使用的 crate 会使 `cargo-deny` 任务失败（[`dependencies.yml`](2)），该任务在每次更改时以及每天运行，针对整个工作区：库、工具和测试。"
 
 #: docs/evaluating/licensing.md
 msgid "`Zlib` is there for the repository's tooling, not for the library: `crates/xtask` reads the OASIS `.docx` files with a zip library. The policy has nine exceptions, each for one crate, and none of those crates is in the library:"
-msgstr ""
+msgstr "`Zlib` 是为仓库的工具准备的，而不是为库：`crates/xtask` 用一个 zip 库读取 OASIS 的 `.docx` 文件。该政策有九个例外，每个针对一个 crate，其中没有一个在库中："
 
 #: docs/evaluating/licensing.md
 msgid "Crate"
-msgstr ""
+msgstr "Crate"
 
 #: docs/evaluating/licensing.md
 msgid "Where it is"
-msgstr ""
+msgstr "所在位置"
 
 #: docs/evaluating/licensing.md
 msgid "`libfuzzer-sys` (LLVM's fuzzing engine)"
-msgstr ""
+msgstr "`libfuzzer-sys`（LLVM 的模糊测试引擎）"
 
 #: docs/evaluating/licensing.md
 msgid "The fuzzers of `fuzz/`"
-msgstr ""
+msgstr "`fuzz/` 的模糊测试器"
 
 #: docs/evaluating/licensing.md
 msgid "The image for [Kubernetes](1), which has their text"
-msgstr ""
+msgstr "用于 [Kubernetes](1) 的镜像，其中有它们的文本"
 
 #: docs/evaluating/licensing.md
 msgid "Only builds that image"
-msgstr ""
+msgstr "只用于构建该镜像"
 
 #: docs/evaluating/licensing.md
 msgid "The build of the [PKCS#11 module](1), which does not use it: the linker leaves it out"
-msgstr ""
+msgstr "[PKCS#11 模块](1)的构建，模块并不使用它：链接器会将其排除"
 
 #: docs/evaluating/licensing.md
 msgid "The tests and the example of a [TLS server whose key is in the KMS](1)"
-msgstr ""
+msgstr "[密钥在 KMS 中的 TLS 服务器](1)的测试和示例"
 
 #: docs/evaluating/licensing.md
 msgid "Built from source, KMIPKit links to the OpenSSL of the system it is built on; it does not contain or redistribute OpenSSL. The exception is the feature `vendored-openssl`, which builds OpenSSL in. These files of a release are made so, and contain OpenSSL ([which and why](1)): the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels; the jars, the NuGet packages and the npm packages; the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which carries its source; the version is in `Cargo.lock`, and the `README.txt` of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under Apache-2.0. If you distribute OpenSSL with your product, inside one of those files or beside it, its licence is yours to comply with, as for any program that uses TLS."
-msgstr ""
+msgstr "从源代码构建时，KMIPKit 链接到构建它的系统的 OpenSSL；它不包含也不再分发 OpenSSL。例外是 feature `vendored-openssl`，它会内置 OpenSSL。发布版本的以下文件就是这样构建的，内含 OpenSSL（[哪些以及原因](1)）：C 库、探测工具和命令行的 macOS 和 Windows 归档；Python wheel；jar、NuGet 包和 npm 包；Terraform provider、PKCS#11 模块（自 1.5.0 起，其 `-system-openssl` 归档除外）以及用于 Kubernetes 的镜像。该 OpenSSL 来自 crate `openssl-src`（`MIT/Apache-2.0`），它带有 OpenSSL 的源代码；版本在 `Cargo.lock` 中，C 库的每个 macOS 和 Windows 归档的 `README.txt` 也写明了它。OpenSSL 3.0 及更高版本本身采用 Apache-2.0。如果你随产品分发 OpenSSL，无论是在这些文件之内还是与之并列，都由你负责遵守它的许可证，与任何使用 TLS 的程序一样。"
 
 #: docs/evaluating/licensing.md
 msgid "The bindings"
-msgstr ""
+msgstr "各绑定"
 
 #: docs/evaluating/licensing.md
 msgid "No binding has a run-time dependency, so there is no other licence to list: Java uses the JDK, C# the libraries of .NET, and C++, Python, Go and Node.js their standard libraries ([what each binding adds](1)). The tools that build and test them (Maven's plugins, JUnit, the .NET SDK, xUnit, CMake, hatchling, pytest, ruff, mypy) are not distributed with the library."
-msgstr ""
+msgstr "没有任何绑定有运行时依赖，因此没有其他许可证需要列出：Java 使用 JDK，C# 使用 .NET 的库，C++、Python、Go 和 Node.js 使用各自的标准库（[每个绑定增加什么](1)）。构建和测试它们的工具（Maven 的插件、JUnit、.NET SDK、xUnit、CMake、hatchling、pytest、ruff、mypy）不随库分发。"
 
 #: docs/evaluating/licensing.md
 msgid "The Terraform provider and the image for Kubernetes"
-msgstr ""
+msgstr "Terraform provider 和用于 Kubernetes 的镜像"
 
 #: docs/evaluating/licensing.md
 msgid "These two are programs apart, with dependencies of their own that no other package has:"
-msgstr ""
+msgstr "这两者是独立的程序，有其他包都没有的自己的依赖："
 
 #: docs/evaluating/licensing.md
 msgid "**The [Terraform provider](1)** is built with HashiCorp's modules for providers (`terraform-plugin-framework`, `terraform-plugin-go` and what they bring). HashiCorp's own, all but `go-hclog` (MIT), are under the Mozilla Public License 2.0, a copyleft licence that covers their files; they are used unchanged. All the modules are in `bindings/go-terraform/go.mod` and in the SBOM of the release. Its section 3.2 asks who gives the program to say where the source of those files is: `LICENSE-third-party.txt`, in the zip of each platform after 1.3.0, has the licence of every Go module and the address of its source."
-msgstr ""
+msgstr "**[Terraform provider](1)** 使用 HashiCorp 用于编写 provider 的模块构建（`terraform-plugin-framework`、`terraform-plugin-go` 以及它们带来的模块）。HashiCorp 自己的模块，除 `go-hclog`（MIT）外，都采用 Mozilla Public License 2.0，这是一种涵盖其文件的 copyleft 许可证；使用时未作更改。所有模块都在 `bindings/go-terraform/go.mod` 和发布版本的 SBOM 中。该许可证第 3.2 节要求提供程序的一方说明这些文件的源代码在哪里：1.3.0 之后每个平台的 zip 中都有 `LICENSE-third-party.txt`，其中有每个 Go 模块的许可证及其源代码的地址。"
 
 #: docs/evaluating/licensing.md
 msgid "**The [image for Kubernetes](1)** has some two hundred crates under the licences `deny.toml` allows; their texts are in the image, in `LICENSE-third-party.txt`."
-msgstr ""
+msgstr "**[用于 Kubernetes 的镜像](1)** 有大约两百个 crate，采用 `deny.toml` 允许的许可证；它们的文本在镜像的 `LICENSE-third-party.txt` 中。"
 
 #: docs/evaluating/licensing.md
 msgid "What is in the repository that is not KMIPKit's"
-msgstr ""
+msgstr "仓库中不属于 KMIPKit 的内容"
 
 #: docs/evaluating/licensing.md
 msgid "Whose, and under what"
-msgstr ""
+msgstr "属于谁，适用什么条款"
 
 #: docs/evaluating/licensing.md
 msgid "The 609 XML test cases OASIS publishes with the KMIP *Profiles* and *Test Cases* of 2.0, 2.1 and 3.0, copied unchanged. Used by the tests only."
-msgstr ""
+msgstr "OASIS 随 KMIP 2.0、2.1 和 3.0 的 *Profiles* 和 *Test Cases* 发布的 609 个 XML 测试用例，原样复制。只由测试使用。"
 
 #: docs/evaluating/licensing.md
 msgid "Copyright © OASIS Open. The OASIS documents allow copying \"in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included\"; the [folder's README](1) has the sources."
-msgstr ""
+msgstr "Copyright © OASIS Open。OASIS 的文档允许复制：“in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included”（全部或部分复制，没有任何限制，前提是包含上述版权声明和本节）；[该文件夹的 README](1) 有各来源。"
 
 #: docs/evaluating/licensing.md
 msgid "The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them. Two tables more have those of PKCS#11, taken from its headers."
-msgstr ""
+msgstr "KMIP 的标签、枚举和掩码的名称和编号，为 CSV 格式，从 OASIS 规范中提取。库的常量由它们生成。另有两个表是 PKCS#11 的名称和编号，取自其头文件。"
 
 #: docs/evaluating/licensing.md
 msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The headers of PKCS#11, one of OASIS and one in the public domain, are in [`spec/README.md`](1)."
-msgstr ""
+msgstr "同样的文档。`spec/sources.csv` 有每份文档的 SHA-256。PKCS#11 的头文件，一个属于 OASIS，一个属于公有领域，见 [`spec/README.md`](1)。"
 
 #: docs/evaluating/licensing.md
 msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."
-msgstr ""
+msgstr "Cosmian KMS 为 KMIP 增加的内容的名称和编号，取自它的公开仓库；每一行都注明了来源。"
 
 #: docs/evaluating/licensing.md
 msgid "Cosmian's product; see [`vendors/README.md`](1) for the rule on what may be published there."
-msgstr ""
+msgstr "Cosmian 的产品；关于哪些内容可以在那里发布的规则，见 [`vendors/README.md`](1)。"
 
 #: docs/evaluating/licensing.md
 msgid "What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046)."
-msgstr ""
+msgstr "两台服务器的文档所说的支持内容，改写为数据：Cosmian 的公开文档，以及 Utimaco 的 *ESKM User Guide*（Document No. 2021-0046）。"
 
 #: docs/evaluating/licensing.md
 msgid "A description of each document, with its source."
-msgstr ""
+msgstr "对每份文档的说明及其来源。"
 
 #: docs/evaluating/licensing.md
 msgid "The OASIS specification documents themselves are not in the repository."
-msgstr ""
+msgstr "OASIS 规范文档本身不在仓库中。"
 
 #: docs/evaluating/licensing.md
 msgid "KMIP and patents"
-msgstr ""
+msgstr "KMIP 与专利"
 
 #: docs/evaluating/licensing.md
 msgid "KMIP is an OASIS standard. Its specification states that it \"is provided under the RF on RAND Terms Mode of the OASIS IPR Policy\" and refers to the KMIP Technical Committee's page for any patent disclosures (<https://www.oasis-open.org/committees/kmip/ipr.php>). This project is not a member of that committee and cannot speak for it; whether implementing KMIP touches anyone's patents is a question for that page and for your counsel. What the project gives is what Apache-2.0 gives: a patent licence from its contributors for their contributions."
-msgstr ""
+msgstr "KMIP 是 OASIS 标准。其规范说明它 “is provided under the RF on RAND Terms Mode of the OASIS IPR Policy”（按 OASIS 知识产权政策的 RF on RAND Terms 模式提供），并指引读者到 KMIP 技术委员会的页面查看任何专利披露（<https://www.oasis-open.org/committees/kmip/ipr.php>）。本项目不是该委员会的成员，不能代为表态；实现 KMIP 是否涉及任何人的专利，应查看该页面并咨询你的法律顾问。本项目所给予的就是 Apache-2.0 所给予的：贡献者就其贡献授予的专利许可。"
 
 #: docs/evaluating/licensing.md
 msgid "Cryptography, for an export or compliance review"
-msgstr ""
+msgstr "密码功能，供出口或合规审查使用"
 
 #: docs/evaluating/licensing.md
 msgid "The facts, checked in the code:"
-msgstr ""
+msgstr "以下事实已在代码中核对："
 
 #: docs/evaluating/licensing.md
 msgid "**KMIPKit implements no cryptographic algorithm.** There is no cipher, hash, signature, key derivation or random number generator written in its source: each is OpenSSL's. `grep -rn \"openssl::\" crates/*/src` lists every use of cryptographic code of the crates."
-msgstr ""
+msgstr "**KMIPKit 没有实现任何密码算法。** 它的源代码中没有编写任何加密算法、哈希、签名、密钥派生或随机数生成器：全部是 OpenSSL 的。`grep -rn \"openssl::\" crates/*/src` 会列出各 crate 对密码代码的每处使用。"
 
 #: docs/evaluating/licensing.md
 msgid "**What the library calls OpenSSL for**, on the program's own machine:"
-msgstr ""
+msgstr "**库调用 OpenSSL 的用途**，在程序自己的机器上："
 
 #: docs/evaluating/licensing.md
 msgid "TLS 1.2 and 1.3 connections (as a client, and as a server only in the optional listener), and reading X.509 certificates, private keys and PKCS#12 archives for them (`transport/`);"
-msgstr ""
+msgstr "TLS 1.2 和 1.3 连接（作为客户端；只有在可选的监听器中才作为服务器），以及为其读取 X.509 证书、私钥和 PKCS#12 归档（`transport/`）；"
 
 #: docs/evaluating/licensing.md
 msgid "[envelope encryption](1), which encrypts and decrypts data in the program: AES-256-GCM, HKDF-SHA-256, KBKDF with HMAC-SHA-256, SHA-256 and random keys (`envelope.rs`, and `module.rs` for its suite 2);"
-msgstr ""
+msgstr "[信封加密](1)，在程序中加密和解密数据：AES-256-GCM、HKDF-SHA-256、使用 HMAC-SHA-256 的 KBKDF、SHA-256 和随机密钥（`envelope.rs`，其套件 2 还有 `module.rs`）；"
 
 #: docs/evaluating/licensing.md
 msgid "[blind indexes](1): HMAC-SHA-256 and a random key (`blind_index.rs`);"
-msgstr ""
+msgstr "[盲索引](1)：HMAC-SHA-256 和一个随机密钥（`blind_index.rs`）；"
 
 #: docs/evaluating/licensing.md
 msgid "[signing tokens](1) and [signing with a key of the KMS](2): the server signs; the library hashes long messages (SHA-256, SHA-384, SHA-512), checks the signature with the public key (RSA, ECDSA, EdDSA, ML-DSA) and computes the SHA-256 that names a key (`signing.rs`, `jws.rs`);"
-msgstr ""
+msgstr "[签署令牌](1)以及[用 KMS 的密钥签名](2)：由服务器签名；库对长消息计算哈希（SHA-256、SHA-384、SHA-512），用公钥检查签名（RSA、ECDSA、EdDSA、ML-DSA），并计算用来命名密钥的 SHA-256（`signing.rs`、`jws.rs`）；"
 
 #: docs/evaluating/licensing.md
 msgid "[taking a key to a cloud](1): reading the cloud's public key; the server wraps the key (`byok.rs`);"
-msgstr ""
+msgstr "[把密钥带到云中](1)：读取云的公钥；由服务器包装密钥（`byok.rs`）；"
 
 #: docs/evaluating/licensing.md
 msgid "random identifiers (`byok.rs`, `transfer.rs`) and a constant-time comparison of two byte strings (`secret.rs`, `envelope.rs`)."
-msgstr ""
+msgstr "随机标识符（`byok.rs`、`transfer.rs`），以及对两个字节串的恒定时间比较（`secret.rs`、`envelope.rs`）。"
 
 #: docs/evaluating/licensing.md
 msgid "**What \"encrypt\" means in its interface.** `client.encrypt(...)`, `sign(...)`, `create_aes_key(...)` are requests to the KMIP server. The computation happens on the server; the library carries the request and the answer. Only `Envelope`, `BlindIndex` and what is built on them compute on the program's side."
-msgstr ""
+msgstr "**接口中“加密”的含义。** `client.encrypt(...)`、`sign(...)`、`create_aes_key(...)` 是发给 KMIP 服务器的请求。计算在服务器上进行；库传递请求和响应。只有 `Envelope`、`BlindIndex` 以及基于它们的功能才在程序一侧计算。"
 
 #: docs/evaluating/licensing.md
 msgid "**Other packages compute too**, with OpenSSL as well: [crypto-agility](1) signs and verifies policies and hashes them; the [PKCS#11 module](2) hashes, verifies signatures and gives random bytes; the [command line](3) seals and opens files with the envelope. The Java and C# packages hash with Java and .NET a message of more than 1 MiB that they [sign with a key of the KMS](4)."
-msgstr ""
+msgstr "**其他包也会进行计算**，同样使用 OpenSSL：[密码敏捷性](1)对策略签名、验证和计算哈希；[PKCS#11 模块](2)计算哈希、验证签名并给出随机字节；[命令行](3)用信封密封和解封文件。Java 和 C# 的包在[用 KMS 的密钥签名](4)时，对超过 1 MiB 的消息用 Java 和 .NET 计算哈希。"
 
 #: docs/evaluating/licensing.md
 msgid "**Key material passes through it.** A program can ask the server for a key (*Get*, *Export*) or send it one (*Register*, *Import*). The library then holds that key in memory for as long as the program keeps it ([secrets.md](1))."
-msgstr ""
+msgstr "**密钥材料会经过它。** 程序可以向服务器请求密钥（*Get*、*Export*），或向它发送密钥（*Register*、*Import*）。这时只要程序保留该密钥，库就会在内存中持有它（[secrets.md](1)）。"
 
 #: docs/evaluating/licensing.md
 msgid "**Some prebuilt files carry OpenSSL** ([the list](1)); a build from source, and the Linux archives of the C libraries, the probe and the command line, link the system's."
-msgstr ""
+msgstr "**有些预构建的文件带有 OpenSSL**（[列表](1)）；从源代码构建时，以及 C 库、探测工具和命令行的 Linux 归档，链接系统的 OpenSSL。"
 
 #: docs/evaluating/licensing.md
 msgid "**The verification programs are different.** `verifications/` (the programs that test a server) do compute with OpenSSL on their own side, to check the server's answers. They are test tools, not part of the library."
-msgstr ""
+msgstr "**验证程序则不同。** `verifications/`（测试服务器的程序）确实会在自己一侧用 OpenSSL 计算，以检查服务器的响应。它们是测试工具，不属于库。"
 
 #: docs/evaluating/licensing.md
 msgid "So the library is software that uses cryptography from OpenSSL, for transport security and to encrypt data in the program, and manages keys held elsewhere. The project has not obtained an export classification and has filed no notification with any authority; if your organisation needs one, the list above is what it starts from."
-msgstr ""
+msgstr "因此，该库是使用 OpenSSL 密码功能的软件，用于传输安全和在程序中加密数据，并管理保存在别处的密钥。本项目没有取得出口分类认定，也没有向任何机构提交通知；如果你的组织需要，上面的列表就是起点。"
 
 #: docs/evaluating/licensing.md
 msgid "What the project is under the European Cyber Resilience Act is in [Preparing an audit](1)."
-msgstr ""
+msgstr "本项目在欧洲《网络韧性法案》中的定位，见[准备审计](1)。"
 
 #: docs/evaluating/licensing.md
 msgid "KMIPKit is not affiliated with or endorsed by OASIS, nor by any vendor whose product is named in this repository. Product names are used to say what was tested."
-msgstr ""
+msgstr "KMIPKit 与 OASIS 以及本仓库中提到其产品的任何厂商都没有隶属关系，也没有得到它们的认可。使用产品名称是为了说明测试过什么。"
 
 #: docs/evaluating/governance.md
 msgid "Governance and maintenance"
-msgstr ""
+msgstr "治理与维护"
 
 #: docs/evaluating/governance.md
 msgid "Who maintains KMIPKit, how changes and decisions are made, what a version number means today, what support exists, and what the library does with your data. Stated as it is."
-msgstr ""
+msgstr "由谁维护 KMIPKit，更改和决策如何作出，目前版本号的含义，有什么支持，以及库如何处理你的数据。如实陈述。"
 
 #: docs/evaluating/governance.md
 msgid "Who maintains it?"
-msgstr ""
+msgstr "由谁维护？"
 
 #: docs/evaluating/governance.md
 msgid "One person, the owner of the repository."
-msgstr ""
+msgstr "一个人，即仓库的所有者。"
 
 #: docs/evaluating/governance.md
 msgid "Is there an organisation behind it?"
-msgstr ""
+msgstr "背后有组织吗？"
 
 #: docs/evaluating/governance.md
 msgid "None is named."
-msgstr ""
+msgstr "没有公布。"
 
 #: docs/evaluating/governance.md
 msgid "How long has it existed?"
-msgstr ""
+msgstr "它存在多久了？"
 
 #: docs/evaluating/governance.md
 msgid "The history of the repository starts on 2026-12-07."
-msgstr ""
+msgstr "仓库的历史始于 2026-12-07。"
 
 #: docs/evaluating/governance.md
 msgid "Is there a release?"
-msgstr ""
+msgstr "有发布版本吗？"
 
 #: docs/evaluating/governance.md
 msgid "Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr ""
+msgstr "有，1.5.1，除编辑器插件外的所有包，每个包都有自己的版本、变更日志和 Git 标签，由 CI 发布。在它之前，1.5.0 包括每个包，1.4.0、1.3.0、1.2.0 和 1.1.0 包括其中大多数；更早的有最初十五个包的 1.0.0；再之前，Rust、C、Java、Python 和 Go 有四个（0.1.0 到 0.4.0），profile 探测工具有两个（0.1.0 和 0.2.0）；C#、C++ 和密码敏捷性从 1.0.0 开始；命令行、与框架的集成和编辑器插件从 1.1.0 开始；Node.js、Terraform provider、用于 Kubernetes 的镜像和 PKCS#11 模块从 1.3.0 开始。它们发布到 crates.io、Maven Central、PyPI、NuGet 和 npm，Go 模块通过 Git 标签发布，用于 Kubernetes 的镜像在 `ghcr.io` 上，其余的在各自的 GitHub 发布页上。"
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
-msgstr ""
+msgstr "承诺什么兼容性？"
 
 #: docs/evaluating/governance.md
 msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
-msgstr ""
+msgstr "语义化版本：自 1.0.0 起，只有 MAJOR 版本才会使程序不兼容，1.5.0 除外。C 库有一个 ABI 编号，说明二进制文件是否匹配。有几项内容已经永久固定：见[稳定性](1)。"
 
 #: docs/evaluating/governance.md
 msgid "What support is there?"
-msgstr ""
+msgstr "有什么支持？"
 
 #: docs/evaluating/governance.md
 msgid "The issue tracker of the repository, answered by the maintainer when he can. No contract, no response times."
-msgstr ""
+msgstr "仓库的 issue 跟踪器，由维护者在有时间时答复。没有合同，没有响应时间。"
 
 #: docs/evaluating/governance.md
 msgid "How do I report a vulnerability?"
-msgstr ""
+msgstr "如何报告漏洞？"
 
 #: docs/evaluating/governance.md
 msgid "Privately, as [`SECURITY.md`](1) says."
-msgstr ""
+msgstr "私下报告，做法见 [`SECURITY.md`](1)。"
 
 #: docs/evaluating/governance.md
 msgid "Telemetry, data collection?"
-msgstr ""
+msgstr "遥测、数据收集？"
 
 #: docs/evaluating/governance.md
 msgid "If the maintainer stops?"
-msgstr ""
+msgstr "如果维护者停止维护呢？"
 
 #: docs/evaluating/governance.md
 msgid "The licence lets you keep and change the code, and everything needed to build, test and regenerate it is in the repository."
-msgstr ""
+msgstr "许可证允许你保留并更改代码，构建、测试和重新生成它所需的一切都在仓库中。"
 
 #: docs/evaluating/governance.md
 msgid "Who maintains it"
-msgstr ""
+msgstr "由谁维护"
 
 #: docs/evaluating/governance.md
 msgid "One maintainer: the owner of the repository, [garaguv](1) on GitHub, who reviews and merges every pull request. `git shortlog -sn` shows two authors: the maintainer and Dependabot. There is no second maintainer, no company, foundation or sponsor named behind the project, and no list of adopters."
-msgstr ""
+msgstr "一名维护者：仓库的所有者，GitHub 上的 [garaguv](1)，负责审阅并合并每个拉取请求。`git shortlog -sn` 显示两个作者：维护者和 Dependabot。没有第二名维护者，没有公布项目背后的公司、基金会或赞助者，也没有采用者列表。"
 
 #: docs/evaluating/governance.md
 msgid "For a dependency in a product, that is the main risk of this project, and there is no way to write around it. What limits it:"
-msgstr ""
+msgstr "对产品中的依赖来说，这是本项目的主要风险，用文字无法回避。以下内容可以限制它："
 
 #: docs/evaluating/governance.md
 msgid "**The licence.** Apache-2.0: you may keep using, changing and distributing the code whatever happens to the project ([licensing](1))."
-msgstr ""
+msgstr "**许可证。** Apache-2.0：无论项目发生什么，你都可以继续使用、更改和分发代码（[许可证](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "**Nothing is kept outside the repository.** The source, the tables every protocol number is generated from, the generators, the tests, the 609 OASIS test cases, the fuzzers and the CI definitions are all in it. The only input that is not is the OASIS specification itself, which is public; the tables record the SHA-256 of each file they came from."
-msgstr ""
+msgstr "**没有任何内容保存在仓库之外。** 源代码、用来生成每个协议编号的表、生成器、测试、609 个 OASIS 测试用例、模糊测试器和 CI 定义都在其中。唯一不在其中的输入是 OASIS 规范本身，它是公开的；各表记录了其来源文件的 SHA-256。"
 
 #: docs/evaluating/governance.md
 msgid "**It is written to be taken over.** One request and one response type per operation, each a table that reads like the specification's ([adding-an-operation.md](1)); the reasons for every structural choice are written down ([decisions/](2)); rules that matter are enforced by a command, not by memory ([CONTRIBUTING.md](3))."
-msgstr ""
+msgstr "**它的编写方式便于他人接手。** 每个操作有一个请求类型和一个响应类型，每个都是一张读起来与规范中的表相同的表（[adding-an-operation.md](1)）；每项结构性选择的理由都有书面记录（[decisions/](2)）；重要的规则由命令强制执行，而不是靠记忆（[CONTRIBUTING.md](3)）。"
 
 #: docs/evaluating/governance.md
 msgid "**It can be wrapped and left** ([adoption](1))."
-msgstr ""
+msgstr "**可以将其包装，也可以离开它**（[采用](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "How changes are made"
-msgstr ""
+msgstr "更改如何进行"
 
 #: docs/evaluating/governance.md
 msgid "The rules are [decision 0026](1), amended by [decision 0027](2); [branching](3) is the guide for contributors."
-msgstr ""
+msgstr "规则是[决策 0026](1)，由[决策 0027](2) 修订；[分支](3)是写给贡献者的指南。"
 
 #: docs/evaluating/governance.md
 msgid "**By pull request, the maintainer's too.** Since 2026-12-26 a ruleset lets `main` change only by a pull request with the required checks passed, and nobody can go around it. CI checks a contribution from anyone else and the maintainer reviews and merges it; its workflows run with a read-only token and no secret, and those of a first-time contributor only once the maintainer allows them."
-msgstr ""
+msgstr "**通过拉取请求，维护者也不例外。** 自 2026-12-26 起，一个规则集使 `main` 只能通过已通过必需检查的拉取请求来更改，没有人可以绕过它。来自其他任何人的贡献由 CI 检查，由维护者审阅并合并；其工作流以只读令牌运行，没有任何机密信息，首次贡献者的工作流要经维护者允许才能运行。"
 
 #: docs/evaluating/governance.md
 msgid "Still, **no second person reviews the maintainer's changes** before they land: no approval is required while there is one maintainer, as GitHub lets nobody approve their own pull request. The fuzzers and CodeQL run on each pull request, and are not among [the checks it requires](1)."
-msgstr ""
+msgstr "尽管如此，**维护者的更改在合入之前没有第二个人审阅**：只有一名维护者时不要求批准，因为 GitHub 不允许任何人批准自己的拉取请求。模糊测试器和 CodeQL 在每个拉取请求上运行，但不在[必需的检查](1)之列。"
 
 #: docs/evaluating/governance.md
 msgid "**What else is protected**, by GitHub's rulesets: the branches a release is stabilised or a released version fixed on (`release/*`, `hotfix/*`) cannot be force-pushed or deleted, and change only by pull request with the code owners' review and the checks passed (the maintainer may push to them); the release tags cannot be moved or deleted, and only the release workflow and the maintainer create them ([what GitHub enforces](1))."
-msgstr ""
+msgstr "**还有哪些受到保护**，通过 GitHub 的规则集：用来稳定发布版本或修复已发布版本的分支（`release/*`、`hotfix/*`）不能强制推送或删除，并且只能通过有代码所有者审阅且已通过检查的拉取请求来更改（维护者可以直接推送）；发布版本的 Git 标签不能移动或删除，只有发布工作流和维护者可以创建（[GitHub 强制执行什么](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "**Branch names are part of the model.** A pull request comes from a branch named `feature/`, `fix/`, `doc/`, `chore/`, `release/`, `hotfix/<package>-X.Y.Z` or `dependabot/`, and goes only where that name may go: a release branch, for instance, is a freeze that takes no feature. A required check, `branch names`, enforces it on `main`, on the `release/` and on the `hotfix/` branches: on a pull request that breaks the model it fails, and its log says the allowed names; it does not close the pull request. GitHub cannot refuse the name of a branch on this plan, so a branch of any name can still be pushed by someone with write access (only the maintainer today); it cannot be merged by a pull request. On the `release/` and `hotfix/` branches the maintainer can go around the check; on `main`, nobody ([what checks the names](1))."
-msgstr ""
+msgstr "**分支名称是该模型的一部分。** 拉取请求来自名为 `feature/`、`fix/`、`doc/`、`chore/`、`release/`、`hotfix/<package>-X.Y.Z` 或 `dependabot/` 的分支，并且只能合入该名称允许的地方：例如，发布分支处于冻结状态，不接受任何功能。必需的检查 `branch names` 在 `main`、`release/` 和 `hotfix/` 分支上强制执行这一点：对于违反该模型的拉取请求，它会失败，其日志会说明允许的名称；它不会关闭拉取请求。在当前的套餐中，GitHub 不能拒绝分支的名称，因此有写权限的人（目前只有维护者）仍可以推送任意名称的分支；但不能通过拉取请求将其合并。在 `release/` 和 `hotfix/` 分支上，维护者可以绕过该检查；在 `main` 上，没有人可以（[由什么检查名称](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "**Who reviews what** is in [`.github/CODEOWNERS`](1): one person today, written per area (the library, C, each binding but that of Node.js, the tables, the workflows) so that another can take one on."
-msgstr ""
+msgstr "**由谁审阅什么**，写在 [`.github/CODEOWNERS`](1) 中：目前是一个人，按领域书写（库、C、除 Node.js 外的每个绑定、各表、工作流），以便其他人可以承担其中之一。"
 
 #: docs/evaluating/governance.md
 msgid "**Contributors sign off** every commit (the [Developer Certificate of Origin](1), checked by CI); there is no contributor licence agreement. Everyone who takes part follows the [code of conduct](2) (the Contributor Covenant 2.1), reported privately through the repository's private reporting."
-msgstr ""
+msgstr "**贡献者要签署**每个提交（[Developer Certificate of Origin](1)，由 CI 检查）；没有贡献者许可协议。每位参与者都要遵守[行为准则](2)（Contributor Covenant 2.1），违反行为通过仓库的私密报告渠道私下报告。"
 
 #: docs/evaluating/governance.md
 msgid "**The checks are many**, and they are the same for everyone: formatting, Clippy with warnings as errors, the tests on three systems, generated code compared with its sources, the dependency policy, the fuzzers, static analysis ([testing.md](1), [security](2))."
-msgstr ""
+msgstr "**检查有很多**，并且对所有人都一样：格式、把警告当作错误的 Clippy、在三种系统上的测试、把生成的代码与其来源比较、依赖政策、模糊测试器、静态分析（[testing.md](1)、[安全](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "**Contributions** are welcome as pull requests; [CONTRIBUTING.md](1) has the rules."
-msgstr ""
+msgstr "欢迎以拉取请求的形式提交**贡献**；规则见 [CONTRIBUTING.md](1)。"
 
 #: docs/evaluating/governance.md
 msgid "How decisions are recorded"
-msgstr ""
+msgstr "决策如何记录"
 
 #: docs/evaluating/governance.md
 msgid "Every decision that shapes the library has a record in [`docs/decisions/`](1): the context, what was decided and what follows from it; [the index](2) lists them. A record is never rewritten to change a decision: a new one supersedes it and both stay, so the history of why is in the repository, not in someone's head."
-msgstr ""
+msgstr "每项影响库的形态的决策，在 [`docs/decisions/`](1) 中都有一份记录：背景、决定了什么，以及由此产生的结果；[索引](2)列出了它们。绝不会通过改写记录来改变决策：由新的记录取代旧的，两者都保留，因此各项理由的历史在仓库中，而不是在某个人的头脑里。"
 
 #: docs/evaluating/governance.md
 msgid "Decisions about one server are recorded apart: each difference found between a server and the standard, with the evidence and what was done about it, in [`docs/interop/`](1), and each piece of code written for one server is marked where it is ([interop.md](2))."
-msgstr ""
+msgstr "关于某一台服务器的决策单独记录：在服务器与标准之间发现的每个差异，连同依据和处理方式，都在 [`docs/interop/`](1) 中；为某一台服务器编写的每段代码都在所在之处作了标记（[interop.md](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Releases and versions"
-msgstr ""
+msgstr "发布版本和版本号"
 
 #: docs/evaluating/governance.md
 msgid "What exists today ([versions and releases](1) has all of it; the reasons are in [decision 0021](2)):"
-msgstr ""
+msgstr "目前的情况（全部内容见[版本和发布版本](1)；理由见[决策 0021](2)）："
 
 #: docs/evaluating/governance.md
 msgid "One per package, each with its own tag: the Rust crate (`rust-vX.Y.Z`), the C library `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), the Go module (`bindings/go/vX.Y.Z`), the profile probe (`probe-vX.Y.Z`) and crypto-agility in each language (`rust-agility-vX.Y.Z` and so on); [the whole list](1). Semantic Versioning, by compatibility."
-msgstr ""
+msgstr "每个包一个，各有自己的 Git 标签：Rust crate（`rust-vX.Y.Z`）、C 库 `kmipkit_c`（`c-vX.Y.Z`）、Java（`java-vX.Y.Z`）、C#（`csharp-vX.Y.Z`）、C++（`cpp-vX.Y.Z`）、Python（`python-vX.Y.Z`）、Go 模块（`bindings/go/vX.Y.Z`）、profile 探测工具（`probe-vX.Y.Z`），以及每种语言的密码敏捷性（`rust-agility-vX.Y.Z` 等）；[完整列表](1)。按兼容性执行语义化版本。"
 
 #: docs/evaluating/governance.md
 msgid "The C library's binary interface"
-msgstr ""
+msgstr "C 库的二进制接口"
 
 #: docs/evaluating/governance.md
 msgid "An ABI number of its own, `2` from 1.5.0 on and `1` before (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI."
-msgstr ""
+msgstr "它自己的 ABI 编号，自 1.5.0 起为 `2`，之前为 `1`（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。只有当用旧头文件构建的程序不能再使用该库时，它才会改变；CI 会检查它，每个绑定都会拒绝其他 ABI 的库。"
 
 #: docs/evaluating/governance.md
 msgid "Tags and releases"
-msgstr ""
+msgstr "Git 标签和发布版本"
 
 #: docs/evaluating/governance.md
 msgid "1.5.1, of all but the plugins of the editors; before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; 1.0.0 of the first fifteen; 0.1.0 to 0.4.0 of Rust, C, Java, Python and Go, and 0.1.0 and 0.2.0 of the profile probe. Releases are built by the workflow [`release.yml`](1), from a commit whose checks all passed, on `main` or on a `release/` or `hotfix/` branch; the first release of each package was started by hand, the later ones start by themselves. The release tags are protected: never moved or deleted."
-msgstr ""
+msgstr "1.5.1，除编辑器插件外的所有包；在它之前，1.5.0 包括每个包，1.4.0、1.3.0、1.2.0 和 1.1.0 包括其中大多数；最初十五个包的 1.0.0；Rust、C、Java、Python 和 Go 的 0.1.0 到 0.4.0，以及 profile 探测工具的 0.1.0 和 0.2.0。发布版本由工作流 [`release.yml`](1) 构建，来源是所有检查都已通过的提交，位于 `main` 或 `release/`、`hotfix/` 分支上；每个包的第一个发布版本由人工启动，之后的自动启动。发布版本的 Git 标签受到保护：绝不移动或删除。"
 
 #: docs/evaluating/governance.md
 msgid "What a release has"
-msgstr ""
+msgstr "发布版本包含什么"
 
 #: docs/evaluating/governance.md
 msgid "From KMIPKit 1.4.0 on, the files of every package in [one release](1); before, a release for each package. Checksums, an SBOM (the two editor plugins, after 1.2.0) and a build provenance attestation of each file ([what a release contains](2))."
-msgstr ""
+msgstr "自 KMIPKit 1.4.0 起，每个包的文件都在[同一个发布版本](1)中；之前每个包各有一个发布版本。包括校验和、SBOM（两个编辑器插件自 1.2.0 之后才有），以及每个文件的构建来源证明（[发布版本包含什么](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Published packages"
-msgstr ""
+msgstr "已发布的包"
 
 #: docs/evaluating/governance.md
 msgid "The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Central, `kmipkit` on PyPI, `KmipKit` on NuGet, and crypto-agility next to each, published with each release by the release workflow after the maintainer approved each job; `kmipkit` and `kmipkit-agility` on npm, whose first version, 1.3.0, was published by hand; the image for Kubernetes on `ghcr.io`; the Go module is fetched by its tag; the C library, the sources of the C++ binding, the Terraform provider, the PKCS#11 module and the plugins of the editors are the files of their GitHub releases ([registries](1))."
-msgstr ""
+msgstr "crates.io 上的 crate `kmipkit`、Maven Central 上的 `io.github.kmipkit:kmipkit`、PyPI 上的 `kmipkit`、NuGet 上的 `KmipKit`，以及与各包并列的密码敏捷性，随每个发布版本由发布工作流在维护者批准每个任务之后发布；npm 上的 `kmipkit` 和 `kmipkit-agility`，其第一个版本 1.3.0 由人工发布；`ghcr.io` 上用于 Kubernetes 的镜像；Go 模块通过其 Git 标签获取；C 库、C++ 绑定的源代码、Terraform provider、PKCS#11 模块和编辑器插件是各自 GitHub 发布页上的文件（[各 registry](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "每个包一个，`CHANGELOG.md` 与其版本放在一起：每个发布版本一节，尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/evaluating/governance.md
 msgid "Branches"
-msgstr ""
+msgstr "分支"
 
 #: docs/evaluating/governance.md
 msgid "`main`. A release can be stabilised on a branch `release/<package>-X.Y.Z` (one package) or `release/<name>` (several), and a published version fixed on `hotfix/<package>-X.Y.Z`, cut from its tag; all are kept and protected ([branching](1)). Changes come on `feature/`, `fix/`, `doc/` and `chore/` branches. No long-term-support branch: an older line is fixed, when it is, from its tag."
-msgstr ""
+msgstr "`main`。一个发布版本可以在分支 `release/<package>-X.Y.Z`（一个包）或 `release/<name>`（多个包）上稳定，已发布的版本可以在从其 Git 标签创建的 `hotfix/<package>-X.Y.Z` 上修复；它们都会保留并受到保护（[分支](1)）。更改来自 `feature/`、`fix/`、`doc/` 和 `chore/` 分支。没有长期支持分支：需要修复较旧的版本线时，从其 Git 标签进行。"
 
 #: docs/evaluating/governance.md
 msgid "Release process"
-msgstr ""
+msgstr "发布流程"
 
 #: docs/evaluating/governance.md
 msgid "Written: [making a release](1)."
-msgstr ""
+msgstr "已写成文档：[制作发布版本](1)。"
 
 #: docs/evaluating/governance.md
 msgid "If you evaluate or use a release, record its version; if you use a commit between releases, record the commit you built ([how](1))."
-msgstr ""
+msgstr "如果你评估或使用某个发布版本，请记录它的版本；如果使用两个发布版本之间的提交，请记录你构建的提交（[做法](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
-msgstr ""
+msgstr "自 1.0.0 起，在任何语言中，只有 MAJOR 版本才会使程序不兼容，1.5.0 是唯一的例外（[发布版本](1)）；已弃用的内容会在移除之前提前一个 MINOR 版本公布。在两个发布版本之间，`main` 的接口可能随提交而改变。以下内容绝不改变，或由机器检查："
 
 #: docs/evaluating/governance.md
 msgid "The promise"
-msgstr ""
+msgstr "承诺"
 
 #: docs/evaluating/governance.md
 msgid "Where it is written"
-msgstr ""
+msgstr "写在哪里"
 
 #: docs/evaluating/governance.md
 msgid "The number of each kind of error (`ErrorKind`, the statuses of C and of every binding)"
-msgstr ""
+msgstr "每个错误类别的编号（`ErrorKind`，C 和每个绑定的状态）"
 
 #: docs/evaluating/governance.md
 msgid "Never changes, never reused; a new kind gets the next number."
-msgstr ""
+msgstr "绝不改变，绝不重复使用；新类别使用下一个编号。"
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0018](1); a test holds the list."
-msgstr ""
+msgstr "[决策 0018](1)；由一个测试保存该列表。"
 
 #: docs/evaluating/governance.md
 msgid "The names of KMIP's things"
-msgstr ""
+msgstr "KMIP 各项内容的名称"
 
 #: docs/evaluating/governance.md
 msgid "They are the specification's, generated from its tables. They change only if the specification does."
-msgstr ""
+msgstr "它们就是规范中的名称，由规范的表生成。只有规范改变时才会改变。"
 
 #: docs/evaluating/governance.md
 msgid "What is sent on the wire by default"
-msgstr ""
+msgstr "默认发送的内容"
 
 #: docs/evaluating/governance.md
 msgid "What KMIP says. Anything a particular server needs is an option that is off by default, never a change of the default."
-msgstr ""
+msgstr "KMIP 的规定。某台服务器所需的任何内容都是默认关闭的选项，绝不会改变默认行为。"
 
 #: docs/evaluating/governance.md
 msgid "[Decision 0013](1)"
-msgstr ""
+msgstr "[决策 0013](1)"
 
 #: docs/evaluating/governance.md
 msgid "The C ABI, from the first release on"
-msgstr ""
+msgstr "C ABI，自第一个发布版本起"
 
 #: docs/evaluating/governance.md
 msgid "Numbers of statuses and constants never change; a structure only grows at its end; a function keeps its signature."
-msgstr ""
+msgstr "状态和常量的编号绝不改变；结构只在末尾扩展；函数保持其签名。"
 
 #: docs/evaluating/governance.md
 msgid "The ABI number of the C library"
-msgstr ""
+msgstr "C 库的 ABI 编号"
 
 #: docs/evaluating/governance.md
 msgid "Changes only when a program built against an older header could no longer use the library. `cargo xtask ffi --since <old abi.txt>` fails a break under the same number, and the release workflow runs it against the last C release; every binding refuses a library of another ABI."
-msgstr ""
+msgstr "只有当用旧头文件构建的程序不能再使用该库时才会改变。如果在编号不变的情况下破坏了兼容性，`cargo xtask ffi --since <old abi.txt>` 会失败，发布工作流会用它对照上一个 C 发布版本进行检查；每个绑定都会拒绝其他 ABI 的库。"
 
 #: docs/evaluating/governance.md
 msgid "[Releases](1); [decision 0021](2)"
-msgstr ""
+msgstr "[发布版本](1)；[决策 0021](2)"
 
 #: docs/evaluating/governance.md
 msgid "1.94, built on every change."
-msgstr ""
+msgstr "1.94，在每次更改时构建。"
 
 #: docs/evaluating/governance.md
 msgid "`rust-version` in `Cargo.toml`; `msrv` in `ci.yml`"
-msgstr ""
+msgstr "`Cargo.toml` 中的 `rust-version`；`ci.yml` 中的 `msrv`"
 
 #: docs/evaluating/governance.md
 msgid "What is not promised: that a program written for 0.x builds with 1.0.0 (each guide says what changed); when the minimum Rust, Java, .NET, C++, Python, Go or Node.js version may be raised; anything about KMIP 3.0 beyond following the standard, which is itself still a draft. What each language's guide says about its own interface is under \"Stability\" there: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "没有承诺的内容：为 0.x 编写的程序可以用 1.0.0 构建（各指南说明了改变的内容）；何时可能提高 Rust、Java、.NET、C++、Python、Go 或 Node.js 的最低版本；关于 KMIP 3.0，除了遵循仍是草案的标准之外的任何内容。各语言的指南对自己接口的说明在其“稳定性”部分：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/evaluating/governance.md
 msgid "Support"
-msgstr ""
+msgstr "支持"
 
 #: docs/evaluating/governance.md
 msgid "**Questions and bugs:** the issue tracker of the repository on GitHub. The maintainer answers when he can."
-msgstr ""
+msgstr "**问题和缺陷：** GitHub 上该仓库的 issue 跟踪器。维护者在有时间时答复。"
 
 #: docs/evaluating/governance.md
 msgid "**Vulnerabilities:** privately, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "**漏洞：** 私下报告，见 [`SECURITY.md`](1)。"
 
 #: docs/evaluating/governance.md
 msgid "**Which versions:** the latest release of each package gets fixes, as a PATCH of its latest MINOR; no backports to older MINORs ([what is supported](1))."
-msgstr ""
+msgstr "**哪些版本：** 每个包的最新发布版本会得到修复，以其最新 MINOR 版本的 PATCH 形式；不向更早的 MINOR 版本向后移植（[支持哪些内容](1)）。"
 
 #: docs/evaluating/governance.md
 msgid "**What there is not:** paid support, a support contract, guaranteed response or fix times, a mailing list, a chat, security patches for old versions."
-msgstr ""
+msgstr "**没有提供的内容：** 付费支持、支持合同、有保证的响应或修复时间、邮件列表、聊天、旧版本的安全补丁。"
 
 #: docs/evaluating/governance.md
 msgid "If your policy requires a supplier with a contract behind a dependency, this project does not meet it today."
-msgstr ""
+msgstr "如果你的政策要求依赖背后有签订合同的供应商，本项目目前不符合。"
 
 #: docs/evaluating/governance.md
 msgid "Which servers it is known to work with"
-msgstr ""
+msgstr "已知可以与哪些服务器配合"
 
 #: docs/evaluating/governance.md
 msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr ""
+msgstr "三台：Cosmian KMS 5.30.0（KMIP 2.0 和 2.1，TTLV 和 JSON）、Utimaco ESKM 8.54.9（KMIP 2.0、2.1 和 3.0，TTLV），以及 PQCToday KMIP 服务器 0.17.0，它是实验室服务器（KMIP 3.0，TTLV），发现的每个差异都有书面记录（[互操作](1)）。对其他任何服务器，库按标准的规定行事，而那台服务器没有试过。用来验证的程序在仓库中，你可以在决定之前针对自己的服务器运行它：一条命令，一份报告（[`verifications/`](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
-msgstr ""
+msgstr "隐私和遥测"
 
 #: docs/evaluating/governance.md
 msgid "**No telemetry.** The library collects nothing and reports nothing, to the project or to anyone."
-msgstr ""
+msgstr "**没有遥测。** 库不收集任何内容，也不向项目或任何人报告任何内容。"
 
 #: docs/evaluating/governance.md
 msgid "**Network.** It opens connections to the host and port the program gives it, and to nothing else. It listens only if the program starts a listener, on the address the program gives. It makes no other request: no update check, no download."
-msgstr ""
+msgstr "**网络。** 它只打开到程序所给的主机和端口的连接。只有当程序启动监听器时它才监听，使用程序所给的地址。它不发出任何其他请求：没有更新检查，没有下载。"
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr ""
+msgstr "**文件。** 它只读写程序指定的文件：它读取证书、密钥和 PKCS#12 文件，以及要求它加载的 [profile](1)（没有指定其他 CA 时，由 OpenSSL 读取系统的 CA）；它读写[信封加密](2)所密封、解封或重新包装的文件（每个结果都先写入旁边的临时文件），以及[在服务器之间转移密钥](3)的转移记录。如果开启了日志，它还会写入 `KMIPKIT_LOG_FILE` 指定的文件；当程序运行[探测工具](4)时，还会在程序所说的位置写入其台账（它的命令还会在 `--out` 中写出 profile 和报告）。"
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
-msgstr ""
+msgstr "**环境。** Rust 库自身不读取任何环境变量。C 库以及通过它的每种语言读取 `KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE`，用来开启其日志；探测工具的命令从 `KMIPKIT_PROBE_*` 读取其选项。各绑定读取其文档中说明的变量，用来查找原生库（例如 Python 中的 `KMIPKIT_LIBRARY`）。"
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr ""
+msgstr "**日志。** 默认关闭；由程序或 `KMIPKIT_LOG` 开启后，它们送往程序的日志记录器、标准错误或文件，绝不通过网络，并且不含密钥、密码或数据（[诊断](1)）。它提供给程序写入日志的内容会隐藏密钥材料（[安全](2)）。"
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
-msgstr ""
+msgstr "这些可以在源代码中核对：Rust 库的所有网络访问都在 `crates/kmipkit/src/transport/` 中，读取证书和密钥也在那里；其他文件的读写在 `crates/kmipkit/src/` 的 `profiles/loaded.rs`、`envelope.rs` 和 `transfer.rs` 中。C 库还增加了日志文件（`crates/kmipkit-probe/src/logs/`，与探测工具共用）和探测工具的文件（`crates/kmipkit-probe/src/`）。"
 
 #: docs/evaluating/governance.md
 msgid "The verification programs are different by purpose: they talk to the server you point them at and write a report in the directory you choose."
-msgstr ""
+msgstr "验证程序的行为有意不同：它们与你指定的服务器通信，并把报告写入你选择的目录。"
 
 #: docs/performance.md
 msgid "Performance"
-msgstr ""
+msgstr "性能"
 
 #: docs/performance.md
 msgid "How fast KMIPKit is, and where the time of a call goes: in the library, in TLS and the network, or in the server. Everything here was measured with `kmipkit-bench` (`crates/kmipkit-bench`), which anyone can run again ([below](1))."
-msgstr ""
+msgstr "KMIPKit 有多快，以及一次调用的时间花在哪里：在库中，在 TLS 和网络中，还是在服务器中。这里的所有内容都用 `kmipkit-bench`（`crates/kmipkit-bench`）测量，任何人都可以再次运行它（[见下文](1)）。"
 
 #: docs/performance.md
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr ""
+msgstr "**于 2026-12-12 在两台小型 AWS 机器上测量**（us-east-1，同一个可用区）：客户端为 `c7i-flex.large`，服务器为 `m7i-flex.large`，各 2 个虚拟处理器（Intel Xeon Platinum 8488C），Ubuntu 24.04，以 release 方式构建的 KMIPKit 0.3.0。两次运行得到的数字相差在百分之几以内。由于每一侧只有 2 个处理器，同时使用很多连接的那些行显示的是机器的极限，而不是库的极限；要看到更多，请在更大的机器上[运行它](1)。"
 
 #: docs/performance.md
 msgid "Three ways of measuring"
-msgstr ""
+msgstr "三种测量方式"
 
 #: docs/performance.md
 msgid "A call to a KMS takes the time of the library, of TLS and the network, and of the server. To tell them apart, the same calls are measured three ways:"
-msgstr ""
+msgstr "对 KMS 的一次调用，耗时包括库、TLS 和网络，以及服务器。为了区分它们，同样的调用用三种方式测量："
 
 #: docs/performance.md
 msgid "What answers"
-msgstr ""
+msgstr "由谁响应"
 
 #: docs/performance.md
 msgid "What is measured"
-msgstr ""
+msgstr "测量什么"
 
 #: docs/performance.md
 msgid "**Without a network**"
-msgstr ""
+msgstr "**不经过网络**"
 
 #: docs/performance.md
 msgid "A server in the same process, which answers at once from a cache"
-msgstr ""
+msgstr "同一进程中的服务器，从缓存中立即响应"
 
 #: docs/performance.md
 msgid "The library alone: building the request, writing it, reading the response, checking it"
-msgstr ""
+msgstr "只有库：构造请求、写出请求、读取响应、检查响应"
 
 #: docs/performance.md
 msgid "**An instant server**"
