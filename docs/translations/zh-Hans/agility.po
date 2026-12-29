@@ -7775,412 +7775,412 @@ msgstr "对于每个连接：由谁打开（其证书的主体），从哪里，
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."
-msgstr ""
+msgstr "程序用 `Source::central(connect)` 代替 `Source::kmip(connect, names)` 从服务器读取策略，其中 `connect` 打开到服务器的连接（[在 Rust 中](1)）。共有两个连接，都由程序打开，因此防火墙和 NAT 不构成障碍。"
 
 #: docs/agility/central-server.md
 msgid "**When the connection is lost**, the store opens it again after a wait that doubles from 1 second to 5 minutes, less a random part of up to half, so that a thousand programs do not all come back at once. The waits are a setting of the store. If the first attempt fails, the policies [cannot be had](1) until one works: with \"refuse\", that can be as long as the longest wait after the server is back."
-msgstr ""
+msgstr "**连接丢失时**，存储在等待之后重新打开它，等待时间从 1 秒加倍增长到 5 分钟，并减去最多一半的随机部分，这样一千个程序不会全部同时恢复连接。等待时间是存储的一项设置。如果第一次尝试失败，则在某次尝试成功之前[无法取得策略](1)：使用“拒绝”时，在服务器恢复之后，这可能持续到最长的等待时间。"
 
 #: docs/agility/central-server.md
 msgid "**A server that says nothing** for longer than the client's timeout (30 seconds by default) is taken for gone, and the connection opened again: keep `--ping` well under it."
-msgstr ""
+msgstr "**如果服务器没有任何消息**的时间超过客户端的超时（默认 30 秒），就视为它已消失，并重新打开连接：请使 `--ping` 明显小于该超时。"
 
 #: docs/agility/central-server.md
 msgid "**The server's certificate** must be one the program's client trusts, for the name it connects to."
-msgstr ""
+msgstr "**服务器的证书**必须是程序的客户端所信任的证书，并且适用于它所连接的名称。"
 
 #: docs/agility/central-server.md
 msgid "**A store that is closed**, or let go with no guard of it in use, refuses what the server sends from then on; the server closes its connection at its next question."
-msgstr ""
+msgstr "**已关闭的存储**，或在没有使用中的守卫的情况下放弃的存储，从那时起会拒绝服务器发送的内容；服务器在下一次询问时关闭其连接。"
 
 #: docs/agility/central-server.md
 msgid "**Whoever controls the server, or its folder, controls the cryptography of every program that listens to it.** Give each program a [floor](1) of what must never be allowed, and sign the policies ([signed policies](2)) with a key the server does not hold: then a server taken can only send what was signed, and no older version than the one in force."
-msgstr ""
+msgstr "**谁控制服务器或它的文件夹，谁就控制每个监听它的程序的密码技术。** 请给每个程序一个 [floor](1)，规定绝不能允许的内容，并用服务器不持有的密钥为策略签名（[已签名的策略](2)）：这样，被攻陷的服务器只能发送已签名的内容，而不能发送比生效版本更旧的版本。"
 
 #: docs/agility/central-server.md
 msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. From 1.5.1 on, every connection makes a whole handshake: the server gives no TLS ticket and keeps no session, so the certificate, its dates and its authority are looked at each time. In the other languages this is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
-msgstr ""
+msgstr "**双向 TLS**：服务器只接受证书由 `--ca` 的 CA 签名的程序，程序也只接受其客户端所信任的服务器。自 1.5.1 起，每个连接都进行完整的握手：服务器不给出 TLS 票据，也不保留会话，因此每次都会查看证书、其日期及其 CA。在其他语言中，这在原生库中实现，它必须是 `kmipkit_agility_c` 1.5.1 或更新的版本。在 Rust 中，接受任何人的监听器（`insecure_accept_anyone`）会使服务器无法启动。"
 
 #: docs/agility/central-server.md
 msgid "**A program sees only the policies its line gives it**: it cannot list or read the others. Who a program is, is the Common Name of its certificate, so whoever signs the certificates decides who is who: use an authority of its own for the programs of the policy server, not the one of the KMS. A program can answer as it likes, and its answers are kept under its certificate's subject."
-msgstr ""
+msgstr "**程序只能看到它那一行给它的策略**：它无法列出或读取其他策略。程序是谁，取决于其证书的 Common Name，因此由签署证书的人决定谁是谁：请为策略服务器的各程序使用专用的 CA，而不要使用 KMS 的 CA。程序可以随意回答，它的回答保存在其证书的主体之下。"
 
 #: docs/agility/central-server.md
 msgid "**A check tells the server what KMSs a program uses**: the name it gave each, the product and the version, or the kind of failure if it could not be asked: never the text of the error, which may have paths and addresses of the program. Only those it registered with `check_with`, and a program that registers none tells nothing. Whoever can write in the state folder can ask. A program's answer is not trusted: at most 1 MiB of it is read, and it is shown with its control characters escaped."
-msgstr ""
+msgstr "**检查会让服务器得知程序使用哪些 KMS**：程序给每个 KMS 所起的名称、产品和版本，或者在无法询问时失败的类别：绝不包括错误的文本，其中可能有程序的路径和地址。只包括用 `check_with` 注册的 KMS；没有注册任何 KMS 的程序不会透露任何内容。能写入状态文件夹的任何人都可以询问。不信任程序的回答：最多读取其中 1 MiB，并在显示时对控制字符进行转义。"
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
-msgstr ""
+msgstr "**没有任何消息的连接会关闭**：如果 TLS 握手没有结束，在 5 秒之内（`--handshake-timeout`，总计时间，无论字节如何分散到达）；如果握手已结束而没有发送请求，在 10 秒之内（`--timeout`）；如果已开始发送请求而字节缓慢到达，在 120 秒之内（`--message-timeout`）；如果正在监听，则在没有回答服务器的询问时。最多同时进行 64 个握手，来自同一地址的最多 8 个（对于 IPv6，为一个 64 位网络）；超出的连接会立即关闭。很多地址仍可以每次占用全部握手 5 秒：如果各程序以外的人能够访问该端口，请把它放在防火墙之后。"
 
 #: docs/agility/central-server.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary ([what a policy is not](1))."
-msgstr ""
+msgstr "客户端中的策略是程序的护栏，而不是安全边界（[策略不是什么](1)）。"
 
 #: docs/agility/central-server.md
 msgid "It is small on purpose: one thread and one TLS connection per program that listens, plus one per program that reads, closed when left idle. It suits hundreds or a few thousands of programs, not a hundred thousand. Past `--max-connections`, new connections wait; the system's limit of open files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on many systems, about 500 programs). After an error accepting (out of open files, say), the server pauses, up to a second, and logs it once. Each server reads its own folder: two servers behind one name need the same folder, copied or shared, and a program listens to one of them at a time."
-msgstr ""
+msgstr "它有意保持小型：每个正在监听的程序使用一个线程和一个 TLS 连接，每个正在读取的程序再使用一个，空闲时关闭。它适合数百或数千个程序，不适合十万个。超过 `--max-connections` 之后，新的连接会等待；系统的打开文件数限制必须允许这么多连接（在 Linux 和 macOS 上为 `ulimit -n`：很多系统默认为 1024，约 500 个程序）。接受连接时发生错误之后（例如打开的文件过多），服务器会暂停最多一秒，并记入日志一次。每台服务器读取自己的文件夹：同一个名称之后的两台服务器需要相同的文件夹，可以复制或共享，程序一次只监听其中一台。"
 
 #: docs/agility/clients-format.md
 msgid "Who is given which policy: `clients.yaml`"
-msgstr ""
+msgstr "谁得到哪个策略：`clients.yaml`"
 
 #: docs/agility/clients-format.md
 msgid "The [central server](1) gives each program the policies one line of `clients.yaml` names, and nothing else ([decision 0037](2)). A program is the **Common Name** (CN) of the certificate it connects with: not something it says of itself, so a program cannot choose its own policies. Whoever signs the certificates says who is who."
-msgstr ""
+msgstr "[中央服务器](1)把 `clients.yaml` 中一行所指明的策略给每个程序，没有其他内容（[决策 0037](2)）。程序以它连接时所用证书的 **Common Name**（CN）来识别：这不是它对自己的说明，因此程序无法选择自己的策略。由签署证书的人决定谁是谁。"
 
 #: docs/agility/clients-format.md
 msgid "The file is in the server's folder (or where `--clients` says), next to the policies, and is read again with them. It is required: without a valid one the server does not start."
-msgstr ""
+msgstr "该文件在服务器的文件夹中（或在 `--clients` 所指明的位置），与策略放在一起，并随它们一起再次读取。它是必需的：没有有效的文件，服务器不会启动。"
 
 #: docs/agility/clients-format.md
 msgid "`1`: the version of this format."
-msgstr ""
+msgstr "`1`：该格式的版本。"
 
 #: docs/agility/clients-format.md
 msgid "The lines, in order."
-msgstr ""
+msgstr "各行，按顺序。"
 
 #: docs/agility/clients-format.md
 msgid "A Common Name, or a list of them; `*` in one is any text, none included (`pay-*`, `*-eu`, `*`). Quote `\"*\"` alone: YAML reads a bare `*` as something else."
-msgstr ""
+msgstr "一个 Common Name，或它们的列表；其中的 `*` 代表任意文本，包括空文本（`pay-*`、`*-eu`、`*`）。单独使用时请给 `\"*\"` 加上引号：YAML 会把没有引号的 `*` 读作其他内容。"
 
 #: docs/agility/clients-format.md
 msgid "The names of the policies given (the `name:` inside each), one or a list, each once; `[]` for none."
-msgstr ""
+msgstr "所给出的策略的名称（每个策略内部的 `name:`），一个或一个列表，每个只出现一次；`[]` 表示没有。"
 
 #: docs/agility/clients-format.md
 msgid "A key the format does not have is a mistake, as in a policy. An editor checks the file as it is typed with its JSON Schema, named in its first line ([editors](1)):"
-msgstr ""
+msgstr "与策略一样，格式中没有的键是错误。编辑器用其 JSON Schema 在输入时检查该文件，在第一行中指明它（[编辑器](1)）："
 
 #: docs/agility/clients-format.md
 msgid "A whole folder, with its policies, is among the [samples](1): [`by-client/`](2)."
-msgstr ""
+msgstr "[示例](1)中有一个完整的文件夹及其策略：[`by-client/`](2)。"
 
 #: docs/agility/clients-format.md
 msgid "How a program's line is found"
-msgstr ""
+msgstr "如何找到程序的那一行"
 
 #: docs/agility/clients-format.md
 msgid "**From the top, the first line whose `cn` matches decides, and only that one.** What a program is given is read off one line: nothing is added up or taken out."
-msgstr ""
+msgstr "**从上到下，以 `cn` 匹配的第一行为准，并且只以这一行为准。** 程序得到什么，从一行中就能看出：不会累加，也不会减去。"
 
 #: docs/agility/clients-format.md
 msgid "**To keep a policy from a program**, give it a line of its own, higher up, without that policy."
-msgstr ""
+msgstr "**要使某个程序得不到某个策略**，请在更靠上的位置为它单独写一行，其中不含该策略。"
 
 #: docs/agility/clients-format.md
 msgid "**To give a program policies of its own**, a line of its own, higher up, with them."
-msgstr ""
+msgstr "**要给某个程序专用的策略**，请在更靠上的位置为它单独写一行，其中含有这些策略。"
 
 #: docs/agility/clients-format.md
 msgid "**`policies: []`** gives a program no policy, on purpose: its store applies nothing but its local floor."
-msgstr ""
+msgstr "**`policies: []`** 有意不给程序任何策略：它的存储只应用其本地 floor。"
 
 #: docs/agility/clients-format.md
 msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
-msgstr ""
+msgstr "**没有任何行匹配的程序**会遭到拒绝：除询问服务器是谁之外，每个请求都以 *Permission Denied* 失败，并关闭连接。它的存储在第一次请求守卫时失败，并说明原因。服务器会记入日志，并在客户端中显示它，没有任何策略。"
 
 #: docs/agility/clients-format.md
 msgid "**A certificate without a Common Name** matches no line, not even `\"*\"`: it is refused."
-msgstr ""
+msgstr "**没有 Common Name 的证书**不与任何行匹配，即使是 `\"*\"` 也不匹配：它会遭到拒绝。"
 
 #: docs/agility/clients-format.md
 msgid "Names are compared as they are written: `Pay-07` is not `pay-07`."
-msgstr ""
+msgstr "名称按所写的内容比较：`Pay-07` 不是 `pay-07`。"
 
 #: docs/agility/clients-format.md
 msgid "When it changes"
-msgstr ""
+msgstr "当它改变时"
 
 #: docs/agility/clients-format.md
 msgid "The server reads it again every `--every`, with the policies:"
-msgstr ""
+msgstr "服务器每隔 `--every` 随策略一起再次读取它："
 
 #: docs/agility/clients-format.md
 msgid "**A policy given to a program that listens** is sent to it (*Put*), and its store puts it in force with the others."
-msgstr ""
+msgstr "**给正在监听的程序的策略**会发送给它（*Put*），它的存储使该策略与其他策略一起生效。"
 
 #: docs/agility/clients-format.md
 msgid "**A policy no longer given to it** is told (*Notify*): its store reads its set again and stops applying it (`Withdrawn`), or, if the program asks for signed policies, keeps it and says so (`Kept`): only a signed deprecation takes a signed policy away ([the policy format](1)). It also keeps one that the others do not go together without (it fills in what another requires), until they no longer need it."
-msgstr ""
+msgstr "**不再给它的策略**会告知它（*Notify*）：它的存储再次读取集合并停止应用该策略（`Withdrawn`）；如果程序要求已签名的策略，则保留它并说明这一点（`Kept`）：只有已签名的弃用才能收回已签名的策略（[策略的格式](1)）。如果其他策略没有它就不能一起使用（它填写了另一个策略所要求的内容），也会保留它，直到它们不再需要它。"
 
 #: docs/agility/clients-format.md
 msgid "**A program that only reads** gets the new assignments at its next read."
-msgstr ""
+msgstr "**只进行读取的程序**在下一次读取时得到新的分配。"
 
 #: docs/agility/clients-format.md
 msgid "**A program whose line is gone** is refused from then on, like one that never had one: its store can no longer read its policies, so it treats them as unavailable (`KeepLast` keeps those in force, `Refuse` refuses every request) and says so to the server, which shows them `kept`. To take policies away from a program, give it a line with fewer."
-msgstr ""
+msgstr "**相应的行已消失的程序**，从那时起会遭到拒绝，与从来没有相应行的程序相同：它的存储不再能读取其策略，因此把它们视为不可用（`KeepLast` 保留生效的策略，`Refuse` 拒绝每个请求），并告知服务器，服务器把它们显示为 `kept`。要从程序收回策略，请给它一行策略较少的内容。"
 
 #: docs/agility/clients-format.md
 msgid "Mistakes"
-msgstr ""
+msgstr "错误"
 
 #: docs/agility/clients-format.md
 msgid "A file that cannot be read, is not valid, or names a policy that is not published (no file of the folder says it, or its file is not valid or not signed) is not put in force: the server logs it once and keeps the last valid assignments. A policy file removed, or broken, by mistake takes nothing away: while the assignments in force name it, its last version stays published, and new assignments may still name it. At start, the same mistakes keep the server from starting, and it says the shortest assignments that would do:"
-msgstr ""
+msgstr "无法读取、无效，或指明了没有发布的策略的文件（文件夹中没有文件写有它，或其文件无效或没有签名）不会生效：服务器会记入日志一次，并保留最后的有效分配。误删或误损坏的策略文件不会收回任何内容：只要生效的分配仍指明它，其最后的版本就保持发布，并且新的分配仍可以指明它。在启动时，同样的错误会使服务器无法启动，它会说明满足要求的最短分配："
 
 #: docs/agility/clients-format.md
 msgid "`CentralBuilder::clients(path)` sets the file (`CLIENTS_FILE`, `clients.yaml` in the folder, by default), and `CentralServer::clients()` says, for each connection, the policies its line gives it (`ClientReport::policies`; `None` if no line matched) ([in Rust](1))."
-msgstr ""
+msgstr "`CentralBuilder::clients(path)` 设置该文件（默认为 `CLIENTS_FILE`，即文件夹中的 `clients.yaml`），`CentralServer::clients()` 对每个连接说明它那一行给它的策略（`ClientReport::policies`；没有匹配的行时为 `None`）（[在 Rust 中](1)）。"
 
 #: crates/kmipkit-agility/README.md
 msgid "kmipkit-agility"
-msgstr ""
+msgstr "kmipkit-agility"
 
 #: crates/kmipkit-agility/README.md
 msgid "Crypto-agility for [KMIPKit](1): a policy kept outside the program says how each kind of key is made and what cryptography is refused, so that a program can change algorithms without changing its code."
-msgstr ""
+msgstr "用于 [KMIPKit](1) 的密码敏捷性：保存在程序之外的策略说明如何创建每一种密钥以及拒绝什么密码技术，这样程序不必更改代码就能更换算法。"
 
 #: crates/kmipkit-agility/README.md
 msgid "The same code is the crate's documentation, where it is compiled."
-msgstr ""
+msgstr "同样的代码就是该 crate 的文档，在那里会进行编译。"
 
 #: crates/kmipkit-agility/README.md
 msgid "The policy can be kept up to date by a store instead, from a folder or a KMIP server, refreshed in the background, and optionally only if signed (by any key OpenSSL verifies with):"
-msgstr ""
+msgstr "也可以由存储使策略保持最新，来自文件夹或 KMIP 服务器，在后台刷新，并可以选择只接受已签名的策略（用 OpenSSL 能用来验证的任何密钥签名）："
 
 #: crates/kmipkit-agility/README.md
 msgid "A central server of policies, `kmipkit-agility-server` (or `CentralServer` in a program), pushes each new version to every program that listens to it (`Source::central`) over standard KMIP, and keeps what each answered. Its command `check` (`Policy::check` in a program) says, before a policy is published, whether each KMS can make the keys it asks for."
-msgstr ""
+msgstr "策略的中央服务器 `kmipkit-agility-server`（或程序中的 `CentralServer`）通过标准的 KMIP 把每个新版本推送给监听它的每个程序（`Source::central`），并保存每个程序的回答。它的命令 `check`（程序中为 `Policy::check`）会在发布策略之前说明每个 KMS 能否创建策略所要求的密钥。"
 
 #: crates/kmipkit-agility/README.md
 msgid "`Guard::key` finds the key in use by its name, `Guard::rotate` and `rotate_if_due` (`rotate_every: 90 days` in the recipe) give it new material, and `Guard::inventory` says which keys are no longer as the policy says."
-msgstr ""
+msgstr "`Guard::key` 按名称查找正在使用的密钥，`Guard::rotate` 和 `rotate_if_due`（配方中的 `rotate_every: 90 days`）为它提供新的材料，`Guard::inventory` 说明哪些密钥不再符合策略。"
 
 #: crates/kmipkit-agility/README.md
 msgid "`certificates` says which certificates of a KMIP server end soon, and `renew_certificate` renews one ([certificates](1)). They need no policy. Nor does the function `inventory`, which says what keys are in it; with both, `Inventory::cbom_with` writes a CycloneDX CBOM."
-msgstr ""
+msgstr "`certificates` 说明 KMIP 服务器的哪些证书即将到期，`renew_certificate` 续期一个证书（[证书](1)）。它们不需要策略。函数 `inventory` 也不需要，它说明服务器中有哪些密钥；使用两者时，`Inventory::cbom_with` 写出 CycloneDX CBOM。"
 
 #: crates/kmipkit-agility/README.md
 msgid "The package is optional: without it, KMIPKit sends exactly what it sends today. It is a guard rail for the program, not a security boundary."
-msgstr ""
+msgstr "该包是可选的：没有它时，KMIPKit 所发送的内容与现在完全相同。它是程序的护栏，而不是安全边界。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[Crypto-agility](1): what a policy says and how it is applied, in every language."
-msgstr ""
+msgstr "[密码敏捷性](1)：策略说明什么以及如何应用，适用于每种语言。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[The format of a policy](1), with an example of every kind of rule, and [sample policies](2), from one of five lines to a company's baseline."
-msgstr ""
+msgstr "[策略的格式](1)，每种规则都有示例；以及[示例策略](2)，从只有五行的到公司的基线。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[Policies for standards](1): PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS, to start from."
-msgstr ""
+msgstr "[针对各标准的策略](1)：PCI DSS、NIST SP 800-57、CNSA 2.0 和西班牙的 ENS，用作起点。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[The central server of policies](1): how to run it, and what it does."
-msgstr ""
+msgstr "[策略的中央服务器](1)：如何运行，以及它做什么。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[Crypto-agility in Rust](1): the API, and the examples `policy`, `policy_rollout`, `policy_tag`, `policy_async`, `policy_store`, `policy_from_kmip`, `policy_signed`, `policy_central`, `policy_targeting`, `policy_deprecate`, `policy_check`, `policy_rotate`, `policy_migrate`, `certificate_expiry` and `kms_cbom`."
-msgstr ""
+msgstr "[Rust 中的密码敏捷性](1)：API，以及示例 `policy`、`policy_rollout`、`policy_tag`、`policy_async`、`policy_store`、`policy_from_kmip`、`policy_signed`、`policy_central`、`policy_targeting`、`policy_deprecate`、`policy_check`、`policy_rotate`、`policy_migrate`、`certificate_expiry` 和 `kms_cbom`。"
 
 #: crates/kmipkit-agility/README.md
 msgid "[Decision 0036](1): why it is a package of its own, and what comes next."
-msgstr ""
+msgstr "[决策 0036](1)：为什么它是一个单独的包，以及接下来的内容。"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "kmipkit-agility-ffi"
-msgstr ""
+msgstr "kmipkit-agility-ffi"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "The C library of [crypto-agility](1): policies kept outside the program, applied to every request a client sends, and keys made as their recipes say, found by name, rotated and migrated, behind the header [`include/kmipkit_agility.h`](2)."
-msgstr ""
+msgstr "[密码敏捷性](1)的 C 库：保存在程序之外的策略，应用于客户端发送的每个请求；以及按其配方创建、按名称查找、轮换和迁移的密钥，位于头文件 [`include/kmipkit_agility.h`](2) 之后。"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "It is a library of its own, `kmipkit_agility_c`, next to the core's `kmipkit_c` ([`crates/kmipkit-ffi`](1)); a program links both. What passes between them is TTLV and values of C, never a type of either."
-msgstr ""
+msgstr "它是一个单独的库 `kmipkit_agility_c`，与核心的 `kmipkit_c`（[`crates/kmipkit-ffi`](1)）并列；程序同时链接两者。两者之间传递的是 TTLV 和 C 的值，从不传递其中任何一方的类型。"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "The guide: [Crypto-agility in C](1). The examples: [`examples/policy.c`](2) (a policy, keys by recipe), [`examples/policy_rollout.c`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.c`](4) (only signed policies, and no older version), [`examples/policy_tag.c`](5) (which policies a key was made under), [`examples/policy_async.c`](6) (one guard for an asynchronous pool), [`examples/store.c`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.c`](8) (a policy kept on the KMS, and replaced), [`examples/central.c`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.c`](10) (which policies each program is given), [`examples/policy_deprecate.c`](11) (a policy deprecated, and restored), [`examples/policy_check.c`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.c`](13) (a key by its name, rotated, and the inventory), [`examples/policy_migrate.c`](14) (a key and its data moved to what the policy says now, and two signatures), [`examples/certificate_expiry.c`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.c`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests ([`tests/c.rs`](17)) build a C program with both libraries, shared and static, under the sanitizers, and run it against the fake server of the core's tests. Changes: [CHANGELOG.md](18)."
-msgstr ""
+msgstr "指南：[C 中的密码敏捷性](1)。示例：[`examples/policy.c`](2) （一个策略，按配方创建的密钥）、[`examples/policy_rollout.c`](3) （先在警告模式下试用、再强制执行的更严格的策略）、[`examples/policy_signed.c`](4) （只接受已签名的策略，并且不接受旧版本）、[`examples/policy_tag.c`](5) （密钥是在哪些策略下创建的）、[`examples/policy_async.c`](6) （用于异步连接池的一个守卫）、[`examples/store.c`](7) （使用文件夹的存储，在程序运行期间更改）、[`examples/policy_from_kmip.c`](8) （保存在 KMS 上并替换的策略）、[`examples/central.c`](9) （一个中央服务器，以及监听它的程序）、[`examples/policy_targeting.c`](10) （每个程序得到哪些策略）、[`examples/policy_deprecate.c`](11) （弃用并恢复的策略）、[`examples/policy_check.c`](12) （各 KMS 能否创建策略的密钥）、[`examples/policy_rotate.c`](13) （按名称取得密钥、轮换，以及清单）、[`examples/policy_migrate.c`](14) （使密钥及其数据符合策略目前所说的内容，以及两个签名）、[`examples/certificate_expiry.c`](15) （即将到期的证书及其续期）和 [`examples/kms_cbom.c`](16) （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试（[`tests/c.rs`](17)）用两个库的共享版本和静态版本，在 sanitizer 下构建一个 C 程序，并针对核心测试所用的模拟服务器运行它。变更：[CHANGELOG.md](18)。"
 
 #: crates/kmipkit-agility-ffi/README.md
 msgid "Released as an archive per platform, `kmipkit_agility_c-X.Y.Z-<platform>`, tagged `c-agility-vX.Y.Z` ([how to use it](1))."
-msgstr ""
+msgstr "以每个平台一个归档的形式发布，`kmipkit_agility_c-X.Y.Z-<platform>`，Git 标签为 `c-agility-vX.Y.Z`（[如何使用](1)）。"
 
 #: bindings/java-agility/README.md
 msgid "kmipkit-agility for Java"
-msgstr ""
+msgstr "用于 Java 的 kmipkit-agility"
 
 #: bindings/java-agility/README.md
 msgid "[Crypto-agility](1) in Java: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). Maven coordinates `io.github.kmipkit:kmipkit-agility`, package `io.github.kmipkit.agility`."
-msgstr ""
+msgstr "Java 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。Maven 坐标为 `io.github.kmipkit:kmipkit-agility`，包为 `io.github.kmipkit.agility`。"
 
 #: bindings/java-agility/README.md
 msgid "It is a package of its own, next to the core's jar ([`bindings/java`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's jar runs on `kmipkit_c`. From 1.1.0 on each jar carries its library for the five platforms of a release (up to 1.0.0 both came as archives of the releases of the two C libraries); the jar is on Maven Central ([how to use it](3))."
-msgstr ""
+msgstr "它是一个单独的包，与核心的 jar（[`bindings/java`](1)）并列，不使用密码敏捷性的程序不需要它。它基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](2)）运行，如同核心的 jar 基于 `kmipkit_c` 运行。自 1.1.0 起，每个 jar 都带有自己的库，适用于发布版本的五个平台（在 1.0.0 及之前，两者以两个 C 库的发布归档形式提供）；该 jar 在 Maven Central 上（[如何使用](3)）。"
 
 #: bindings/java-agility/README.md
 msgid "The guide: [Crypto-agility in Java](1). The examples: [`examples/PolicyExample.java`](2) (a policy, keys by recipe), [`examples/PolicyRolloutExample.java`](3) (a stricter policy tried in warn mode, then enforced), [`examples/PolicySignedExample.java`](4) (only signed policies, and no older version), [`examples/PolicyTagExample.java`](5) (which policies a key was made under), [`examples/PolicyAsyncExample.java`](6) (one guard for an asynchronous pool), [`examples/StoreExample.java`](7) (a store of a folder, changed while the program runs), [`examples/PolicyFromKmipExample.java`](8) (a policy kept on the KMS, and replaced), [`examples/CentralExample.java`](9) (a central server, and a program that listens to it), [`examples/PolicyTargetingExample.java`](10) (which policies each program is given), [`examples/PolicyDeprecateExample.java`](11) (a policy deprecated, and restored), [`examples/PolicyCheckExample.java`](12) (whether the KMSs can make the keys of a policy), [`examples/PolicyRotateExample.java`](13) (a key by its name, its rotation and the inventory), [`examples/PolicyMigrateExample.java`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/CertificateExpiryExample.java`](15) (the certificates that expire soon, and their renewal) and [`examples/KmsCbomExample.java`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "指南：[Java 中的密码敏捷性](1)。示例：[`examples/PolicyExample.java`](2) （一个策略，按配方创建的密钥）、[`examples/PolicyRolloutExample.java`](3) （先在警告模式下试用、再强制执行的更严格的策略）、[`examples/PolicySignedExample.java`](4) （只接受已签名的策略，并且不接受旧版本）、[`examples/PolicyTagExample.java`](5) （密钥是在哪些策略下创建的）、[`examples/PolicyAsyncExample.java`](6) （用于异步连接池的一个守卫）、[`examples/StoreExample.java`](7) （使用文件夹的存储，在程序运行期间更改）、[`examples/PolicyFromKmipExample.java`](8) （保存在 KMS 上并替换的策略）、[`examples/CentralExample.java`](9) （一个中央服务器，以及监听它的程序）、[`examples/PolicyTargetingExample.java`](10) （每个程序得到哪些策略）、[`examples/PolicyDeprecateExample.java`](11) （弃用并恢复的策略）、[`examples/PolicyCheckExample.java`](12) （各 KMS 能否创建策略的密钥）、[`examples/PolicyRotateExample.java`](13) （按名称取得密钥、它的轮换以及清单）、[`examples/PolicyMigrateExample.java`](14) （另一长度的密钥、重新加密它的数据，以及两个签名）、[`examples/CertificateExpiryExample.java`](15) （即将到期的证书及其续期）和 [`examples/KmsCbomExample.java`](16) （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试针对核心测试所用的模拟服务器运行该包和各示例，并检查指南是否展示了该包所具有的内容。变更：[CHANGELOG.md](17)。"
 
 #: bindings/csharp-agility/README.md
 msgid "KmipKit.Agility for C#"
-msgstr ""
+msgstr "用于 C# 的 KmipKit.Agility"
 
 #: bindings/csharp-agility/README.md
 msgid "[Crypto-agility](1) in C#: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The NuGet package, the assembly and the namespace are `KmipKit.Agility`."
-msgstr ""
+msgstr "C# 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。NuGet 包、程序集和命名空间都是 `KmipKit.Agility`。"
 
 #: bindings/csharp-agility/README.md
 msgid "It is a package of its own, next to the core's ([`KmipKit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as `KmipKit` runs on `kmipkit_c`; the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package carries its library for the five platforms of a release; up to 1.0.0 both came as archives, one per platform, of the releases of the two C libraries."
-msgstr ""
+msgstr "它是一个单独的包，与核心的包（[`KmipKit`](1)）并列，不使用密码敏捷性的程序不需要它。它基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](2)）运行，如同 `KmipKit` 基于 `kmipkit_c` 运行；环境变量 `KMIPKIT_AGILITY_LIBRARY` 指明它的文件。自 1.1.0 起，每个包都带有自己的库，适用于发布版本的五个平台；在 1.0.0 及之前，两者以两个 C 库的发布归档形式提供，每个平台一个。"
 
 #: bindings/csharp-agility/README.md
 msgid "The guide: [Crypto-agility in C#](1). The examples, in [`examples/`](2): `PolicyExample` (a policy, keys by recipe), `PolicyRolloutExample` (a stricter policy tried in warn mode, then enforced), `PolicySignedExample` (only signed policies, and no older version), `PolicyTagExample` (which policies a key was made under), `PolicyAsyncExample` (one guard for an asynchronous pool), `StoreExample` (a store of a folder, changed while the program runs), `PolicyFromKmipExample` (a policy kept on the KMS, and replaced), `CentralExample` (a central server, and a program that listens to it), `PolicyTargetingExample` (which policies each program is given), `PolicyDeprecateExample` (a policy deprecated, and restored), `PolicyCheckExample` (whether the KMSs can make the keys of a policy), `PolicyRotateExample` (a key by its name, its rotation and the inventory), `PolicyMigrateExample` (a key of another length, its data encrypted again, and two signatures), `CertificateExpiryExample` (the certificates that expire soon, and their renewal) and `KmsCbomExample` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "指南：[C# 中的密码敏捷性](1)。示例在 [`examples/`](2) 中：`PolicyExample` （一个策略，按配方创建的密钥）、`PolicyRolloutExample` （先在警告模式下试用、再强制执行的更严格的策略）、`PolicySignedExample` （只接受已签名的策略，并且不接受旧版本）、`PolicyTagExample` （密钥是在哪些策略下创建的）、`PolicyAsyncExample` （用于异步连接池的一个守卫）、`StoreExample` （使用文件夹的存储，在程序运行期间更改）、`PolicyFromKmipExample` （保存在 KMS 上并替换的策略）、`CentralExample` （一个中央服务器，以及监听它的程序）、`PolicyTargetingExample` （每个程序得到哪些策略）、`PolicyDeprecateExample` （弃用并恢复的策略）、`PolicyCheckExample` （各 KMS 能否创建策略的密钥）、`PolicyRotateExample` （按名称取得密钥、它的轮换以及清单）、`PolicyMigrateExample` （另一长度的密钥、重新加密它的数据，以及两个签名）、`CertificateExpiryExample` （即将到期的证书及其续期）和 `KmsCbomExample` （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试针对核心测试所用的模拟服务器运行该包和各示例，并检查指南是否展示了该包所具有的内容。变更：[CHANGELOG.md](3)。"
 
 #: bindings/cpp-agility/README.md
 msgid "kmipkit-agility for C++"
-msgstr ""
+msgstr "用于 C++ 的 kmipkit-agility"
 
 #: bindings/cpp-agility/README.md
 msgid "[Crypto-agility](1) in C++: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). CMake package and pkg-config name `kmipkit-agility-cpp`, target `kmipkit::agility_cpp`, namespace `kmipkit::agility`."
-msgstr ""
+msgstr "C++ 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。CMake 包和 pkg-config 名称为 `kmipkit-agility-cpp`，目标为 `kmipkit::agility_cpp`，命名空间为 `kmipkit::agility`。"
 
 #: bindings/cpp-agility/README.md
 msgid "It is a package of its own, next to the core's binding ([`bindings/cpp`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not installed, and in a clone the core's too ([how](3))."
-msgstr ""
+msgstr "它是一个单独的包，与核心的绑定（[`bindings/cpp`](1)）并列，不使用密码敏捷性的程序不需要它。它基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](2)）运行，如同核心的绑定基于 `kmipkit_c` 运行。自 1.1.0 起，没有安装它时，CMake 可以用 `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` 获取它的发布归档，在克隆的仓库中还会获取核心的归档（[做法](3)）。"
 
 #: bindings/cpp-agility/README.md
 msgid "The guide: [Crypto-agility in C++](1). The examples: [`examples/policy.cpp`](2) (a policy, keys by recipe), [`examples/policy_rollout.cpp`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.cpp`](4) (only signed policies, and no older version), [`examples/policy_tag.cpp`](5) (which policies a key was made under), [`examples/policy_async.cpp`](6) (one guard for an asynchronous pool), [`examples/store.cpp`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.cpp`](8) (a policy kept on the KMS, and replaced), [`examples/central.cpp`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.cpp`](10) (which policies each program is given), [`examples/policy_deprecate.cpp`](11) (a policy deprecated, and restored), [`examples/policy_check.cpp`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.cpp`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate.cpp`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry.cpp`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.cpp`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "指南：[C++ 中的密码敏捷性](1)。示例：[`examples/policy.cpp`](2) （一个策略，按配方创建的密钥）、[`examples/policy_rollout.cpp`](3) （先在警告模式下试用、再强制执行的更严格的策略）、[`examples/policy_signed.cpp`](4) （只接受已签名的策略，并且不接受旧版本）、[`examples/policy_tag.cpp`](5) （密钥是在哪些策略下创建的）、[`examples/policy_async.cpp`](6) （用于异步连接池的一个守卫）、[`examples/store.cpp`](7) （使用文件夹的存储，在程序运行期间更改）、[`examples/policy_from_kmip.cpp`](8) （保存在 KMS 上并替换的策略）、[`examples/central.cpp`](9) （一个中央服务器，以及监听它的程序）、[`examples/policy_targeting.cpp`](10) （每个程序得到哪些策略）、[`examples/policy_deprecate.cpp`](11) （弃用并恢复的策略）、[`examples/policy_check.cpp`](12) （各 KMS 能否创建策略的密钥）、[`examples/policy_rotate.cpp`](13) （按名称取得密钥、它的轮换以及清单）、[`examples/policy_migrate.cpp`](14) （另一长度的密钥、重新加密它的数据，以及两个签名）、[`examples/certificate_expiry.cpp`](15) （即将到期的证书及其续期）和 [`examples/kms_cbom.cpp`](16) （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试针对核心测试所用的模拟服务器运行该包和各示例，并检查指南是否展示了该包所具有的内容。变更：[CHANGELOG.md](17)。"
 
 #: bindings/cpp-agility/README.md
 msgid "Released as the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`, tagged `cpp-agility-vX.Y.Z` ([how to build it](1)); the commands above are for a clone of the repository."
-msgstr ""
+msgstr "以源代码归档 `kmipkit-agility-cpp-X.Y.Z.tar.gz` 的形式发布，Git 标签为 `cpp-agility-vX.Y.Z`（[如何构建](1)）；上面的命令用于克隆的仓库。"
 
 #: bindings/python-agility/README.md
 msgid "kmipkit-agility for Python"
-msgstr ""
+msgstr "用于 Python 的 kmipkit-agility"
 
 #: bindings/python-agility/README.md
 msgid "[Crypto-agility](1) in Python: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The distribution `kmipkit-agility`, the module `kmipkit_agility`."
-msgstr ""
+msgstr "Python 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。发行包为 `kmipkit-agility`，模块为 `kmipkit_agility`。"
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
-msgstr ""
+msgstr "它是一个单独的包，与核心的包（[`kmipkit`](1)）并列，不使用密码敏捷性的程序不需要它。它通过 `ctypes` 基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](2)）运行，如同 `kmipkit` 基于 `kmipkit_c` 运行。用于 Linux、macOS 和 Windows 的 wheel 带有该库："
 
 #: bindings/python-agility/README.md
 msgid "From a clone of the repository, or with a library of your own, the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file:"
-msgstr ""
+msgstr "使用克隆的仓库或你自己的库时，环境变量 `KMIPKIT_AGILITY_LIBRARY` 指明它的文件："
 
 #: bindings/python-agility/README.md
 msgid "Both packages from the same checkout: what is not released yet of this one may use what is not released yet of the other."
-msgstr ""
+msgstr "两个包要来自同一份检出内容：该包尚未发布的内容可能会使用另一个包尚未发布的内容。"
 
 #: bindings/python-agility/README.md
 msgid "The guide: [Crypto-agility in Python](1). The examples, in [`examples/`](2): `policy.py` (a policy, keys by recipe), `policy_rollout.py` (a stricter policy tried in warn mode, then enforced), `policy_signed.py` (only signed policies, and no older version), `policy_tag.py` (which policies a key was made under), `policy_async.py` (one guard for an asynchronous pool), `store.py` (a store of a folder, changed while the program runs), `policy_from_kmip.py` (a policy kept on the KMS, and replaced), `central.py` (a central server, and a program that listens to it), `policy_targeting.py` (which policies each program is given), `policy_deprecate.py` (a policy deprecated, and restored), `policy_check.py` (whether the KMSs can make the keys of a policy), `policy_rotate.py` (a key by its name, its rotation and the inventory), `policy_migrate.py` (a key of another length, its data encrypted again, and two signatures), `certificate_expiry.py` (the certificates that expire soon, and their renewal) and `kms_cbom.py` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "指南：[Python 中的密码敏捷性](1)。示例在 [`examples/`](2) 中：`policy.py` （一个策略，按配方创建的密钥）、`policy_rollout.py` （先在警告模式下试用、再强制执行的更严格的策略）、`policy_signed.py` （只接受已签名的策略，并且不接受旧版本）、`policy_tag.py` （密钥是在哪些策略下创建的）、`policy_async.py` （用于异步连接池的一个守卫）、`store.py` （使用文件夹的存储，在程序运行期间更改）、`policy_from_kmip.py` （保存在 KMS 上并替换的策略）、`central.py` （一个中央服务器，以及监听它的程序）、`policy_targeting.py` （每个程序得到哪些策略）、`policy_deprecate.py` （弃用并恢复的策略）、`policy_check.py` （各 KMS 能否创建策略的密钥）、`policy_rotate.py` （按名称取得密钥、它的轮换以及清单）、`policy_migrate.py` （另一长度的密钥、重新加密它的数据，以及两个签名）、`certificate_expiry.py` （即将到期的证书及其续期）和 `kms_cbom.py` （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试针对核心测试所用的模拟服务器运行该包和各示例，并检查指南是否展示了该包所具有的内容。变更：[CHANGELOG.md](3)。"
 
 #: bindings/go-agility/README.md
 msgid "kmipkit-agility for Go"
-msgstr ""
+msgstr "用于 Go 的 kmipkit-agility"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr ""
+msgstr "Go 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。模块为 `github.com/garaguv/KMIPKit/bindings/go-agility`，包为 `agility`。"
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr ""
+msgstr "它是一个单独的模块，与核心的模块（[`bindings/go`](1)）并列，不使用密码敏捷性的程序既不构建也不链接它。它通过 cgo 基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](2)）运行，如同核心基于 `kmipkit_c` 运行。两者以归档形式提供，每个平台一个，在 GitHub 的发布页中；自 1.1.0 起，`go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` 会获取它们。"
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "指南：[Go 中的密码敏捷性](1)。示例：[`examples/policy`](2) （一个策略，按配方创建的密钥）、[`examples/policy_rollout`](3) （先在警告模式下试用、再强制执行的更严格的策略）、[`examples/policy_signed`](4) （只接受已签名的策略，并且不接受旧版本）、[`examples/policy_tag`](5) （密钥是在哪些策略下创建的）、[`examples/policy_async`](6) （用于异步连接池的一个守卫）、[`examples/store`](7) （使用文件夹的存储，在程序运行期间更改）、[`examples/policy_from_kmip`](8) （保存在 KMS 上并替换的策略）、[`examples/central`](9) （一个中央服务器，以及监听它的程序）、[`examples/policy_targeting`](10) （每个程序得到哪些策略）、[`examples/policy_deprecate`](11) （弃用并恢复的策略）、[`examples/policy_check`](12) （各 KMS 能否创建策略的密钥）、[`examples/policy_rotate`](13) （按名称取得密钥、它的轮换以及清单）、[`examples/policy_migrate`](14) （另一长度的密钥、重新加密它的数据，以及两个签名）、[`examples/certificate_expiry`](15) （即将到期的证书及其续期）和 [`examples/kms_cbom`](16) （以 CBOM 形式给出 KMS 的密钥和证书，不使用策略）。测试针对核心测试所用的模拟服务器运行该包和各示例，并检查指南是否展示了该包所具有的内容。变更：[CHANGELOG.md](17)。"
 
 #: bindings/node-agility/README.md
 msgid "kmipkit-agility for Node.js"
-msgstr ""
+msgstr "用于 Node.js 的 kmipkit-agility"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr ""
+msgstr "Node.js 和 TypeScript 中的[密码敏捷性](1)：保存在程序之外的策略，应用于客户端发送的每个请求；按其配方创建、轮换、迁移和列出的密钥；以及从文件夹、KMS 或[中央服务器](2)保持最新的策略。"
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr ""
+msgstr "它是一个单独的包，与核心的包（[`kmipkit`](1)）并列，不使用密码敏捷性的程序不需要它："
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."
-msgstr ""
+msgstr "它基于密码敏捷性的 C 库 `kmipkit_agility_c`（[`crates/kmipkit-agility-ffi`](1)）运行，该包为与 `kmipkit` 相同的系统带有该库。访问它的 addon 就是 `kmipkit` 的 addon，因此两个包的次版本必须相同：如果不同，npm 会加以说明。"
 
 #: bindings/node-agility/README.md
 msgid "The guide: [Crypto-agility in Node.js](1)."
-msgstr ""
+msgstr "指南：[Node.js 中的密码敏捷性](1)。"
 
 #: bindings/node-agility/README.md
 msgid "In [`examples/`](1), which Node.js runs as they are:"
-msgstr ""
+msgstr "在 [`examples/`](1) 中，Node.js 可以直接运行它们："
 
 #: bindings/node-agility/README.md
 msgid "A policy, and keys by recipe."
-msgstr ""
+msgstr "一个策略，以及按配方创建的密钥。"
 
 #: bindings/node-agility/README.md
 msgid "A stricter policy tried in warn mode, then enforced."
-msgstr ""
+msgstr "先在警告模式下试用、再强制执行的更严格的策略。"
 
 #: bindings/node-agility/README.md
 msgid "Only signed policies, and no older version."
-msgstr ""
+msgstr "只接受已签名的策略，并且不接受旧版本。"
 
 #: bindings/node-agility/README.md
 msgid "Which policies a key was made under."
-msgstr ""
+msgstr "密钥是在哪些策略下创建的。"
 
 #: bindings/node-agility/README.md
 msgid "One guard for an asynchronous pool."
-msgstr ""
+msgstr "用于异步连接池的一个守卫。"
 
 #: bindings/node-agility/README.md
 msgid "A store of a folder, changed while the program runs."
-msgstr ""
+msgstr "使用文件夹的存储，在程序运行期间更改。"
 
 #: bindings/node-agility/README.md
 msgid "A policy kept on the KMS, and replaced."
-msgstr ""
+msgstr "保存在 KMS 上并替换的策略。"
 
 #: bindings/node-agility/README.md
 msgid "A central server, and a program that listens to it."
-msgstr ""
+msgstr "一个中央服务器，以及监听它的程序。"
 
 #: bindings/node-agility/README.md
 msgid "Which policies each program is given."
-msgstr ""
+msgstr "每个程序得到哪些策略。"
 
 #: bindings/node-agility/README.md
 msgid "A policy deprecated, and restored."
-msgstr ""
+msgstr "弃用并恢复的策略。"
 
 #: bindings/node-agility/README.md
 msgid "Whether the KMSs can make the keys of a policy."
-msgstr ""
+msgstr "各 KMS 能否创建策略的密钥。"
 
 #: bindings/node-agility/README.md
 msgid "A key by its name, its rotation and the inventory."
-msgstr ""
+msgstr "按名称取得密钥、它的轮换以及清单。"
 
 #: bindings/node-agility/README.md
 msgid "A key of another length, its data encrypted again, and two signatures."
-msgstr ""
+msgstr "另一长度的密钥、重新加密它的数据，以及两个签名。"
 
 #: bindings/node-agility/README.md
 msgid "The certificates that expire soon, and their renewal."
-msgstr ""
+msgstr "即将到期的证书及其续期。"
 
 #: bindings/node-agility/README.md
 msgid "The keys and the certificates of the KMS in a CBOM, without policies."
-msgstr ""
+msgstr "以 CBOM 形式给出 KMS 的密钥和证书，不使用策略。"
 
 #: bindings/node-agility/README.md
 msgid "In a clone of the repository, with `kmipkit` built first:"
-msgstr ""
+msgstr "在克隆的仓库中，先构建 `kmipkit`："
 
 #: bindings/node-agility/README.md
 msgid "The environment variables `KMIPKIT_LIBRARY` and `KMIPKIT_AGILITY_LIBRARY` name the files of the two C libraries, to use some of your own. The tests run the package and the examples against the test server of the repository. Changes: [CHANGELOG.md](1)."
-msgstr ""
+msgstr "环境变量 `KMIPKIT_LIBRARY` 和 `KMIPKIT_AGILITY_LIBRARY` 指明两个 C 库的文件，用于使用你自己的库。测试针对仓库的测试服务器运行该包和各示例。变更：[CHANGELOG.md](1)。"
