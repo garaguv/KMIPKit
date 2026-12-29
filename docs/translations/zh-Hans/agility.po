@@ -3943,15 +3943,15 @@ msgstr "在有新证书之前，续期失败时为 `AgilityError`，其 `status`
 
 #: docs/node/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `inspect` of `node:util` ([`certificate-expiry.ts`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "文本来自服务器：在送往终端之前请对其转义，如示例用 `node:util` 的 `inspect` 所做的那样（[`certificate-expiry.ts`](1)）。没有参数时它列出证书，给出标识符时它续期该证书："
 
 #: docs/node/agility.md
 msgid "Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](1). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "客户端可以看到的每个密钥，不与任何内容对照：给出 `Inventory` 的 promise，与 [`guard.inventory`](1) 的相同。对于每个密钥，`madeUnder` 和 `today.rules` 为 `'not asked'`，`policies` 为空，`recipe` 和 `due` 为 `null`。`error` 还说明服务器给出的哪个属性无法读取。"
 
 #: docs/node/agility.md
 msgid "The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed."
-msgstr ""
+msgstr "包含由 `certificates` 给出的 `CertificateInventory` 的 CBOM，用于这个清单或守卫的清单。`inventory.cbom()` 只含有密钥。不发送任何请求。它写出其中现有的密钥和证书，对于你的程序更改过的副本也是如此。"
 
 #: docs/node/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms-cbom.ts`](1) prints the CBOM of a KMS and changes nothing:"
@@ -3959,19 +3959,19 @@ msgstr "清单的文本来自服务器：在送往终端之前请对其转义。
 
 #: docs/node/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, or `null` if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name."
-msgstr ""
+msgstr "如果密钥 `name` 与配方目前所说的不符，则替换它：得到 `Rotated`；如果没有需要做的事，则为 `null`。新密钥在得到名称之前以 `MIGRATING_SUFFIX` 命名。"
 
 #: docs/node/agility.md
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`."
-msgstr ""
+msgstr "用正在使用的密钥加密旧密钥所加密的内容：得到 `Encrypted`；如果数据已经由该密钥加密，则为 `null`。`ReencryptOptions`：`cryptographicParameters`，新数据的参数（使用 GCM、CCM、CTR 或 ChaCha20 时，要带有 *Random IV*），以及 `throughTheClient`。"
 
 #: docs/node/agility.md
 msgid "Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order."
-msgstr ""
+msgstr "对 `data` 的两个签名，使用两个 `SignWith` 的密钥：得到两个 `KeySignature`，顺序相同。"
 
 #: docs/node/agility.md
 msgid "Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`."
-msgstr ""
+msgstr "只有当两个签名符合要求时，才给出每个签名是什么，即两个 `SignatureCheck`。`VerifyDualOptions`：`oneIsEnough`、`acceptDenied`、`withoutPrivateKey`。"
 
 #: docs/node/agility.md
 msgid "All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then."
@@ -3983,31 +3983,31 @@ msgstr "`recipe`、`name`，以及需要时的 `cryptographicParameters`。"
 
 #: docs/node/agility.md
 msgid "`publicKey`, `signature`, `cryptographicParameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `signDual` gives from a server that names its keys so; not there if it is not one (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(publicKey)`."
-msgstr ""
+msgstr "`publicKey`、`signature`、`cryptographicParameters` 和 `reference`：后者说明公钥是否为 KMIP 3.0 的 *Reference*，对于以这种方式指明密钥的服务器，在 `signDual` 所给出的内容中也是如此；如果不是则没有它（自 1.4.0 起）。请把它与其余内容一起保存；在你自己的请求中，这样的密钥为 `Id.reference(publicKey)`。"
 
 #: docs/node/agility.md
 msgid "The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`."
-msgstr ""
+msgstr "`state`（`VALID`、`INVALID`、`DENIED`、`UNKNOWN`），对于后两种还有 `why`。"
 
 #: docs/node/agility.md
 msgid "By default each is as safe as it can be. `throughTheClient` lets the plaintext come to this program and go back: it is never given nor logged, and the package and the library erase the memory it was in. `oneIsEnough` accepts one valid signature; `acceptDenied`, one whose key or parameters the policies in force refuse, or when none is in force; `withoutPrivateKey`, one whose private key the server does not say."
-msgstr ""
+msgstr "默认情况下，每个都尽可能安全。`throughTheClient` 允许明文到达该程序再返回：它绝不会给出，也不会记入日志，包和库都会擦除它所在的内存。`oneIsEnough` 接受一个有效的签名；`acceptDenied` 接受生效的策略拒绝其密钥或参数的签名，或没有任何策略生效时的签名；`withoutPrivateKey` 接受服务器没有说明其私钥的签名。"
 
 #: docs/node/agility.md
 msgid "They fail as a rotation does, and with four statuses more:"
-msgstr ""
+msgstr "它们失败的方式与轮换相同，另有四种状态："
 
 #: docs/node/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `error.unfinished` is an `Unfinished`: the key `named`, or `null`; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr ""
+msgstr "属于迁移：有更早的一次迁移的密钥，而它无法继续该迁移。`error.unfinished` 是 `Unfinished`：`named` 密钥，或 `null`；`replaced` 的各密钥，**数据在它们之下：不要销毁它们**；以及新密钥 `waiting`。消息会说明应该怎么做。"
 
 #: docs/node/agility.md
 msgid "The signatures are not what was asked for. `error.checks` is what each is; `null` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
-msgstr ""
+msgstr "签名与所要求的不符。`error.checks` 说明每个签名是什么；如果因为同一个密钥或同一个签名出现两次，或两个密钥的算法和长度相同而没有查看它们，则为 `null`。"
 
 #: docs/node/agility.md
 msgid "A migration may have two more kinds of problem, `'not linked'` and `'other names'` ([what to do with each](1)). With `'name not moved'` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so."
-msgstr ""
+msgstr "迁移还可能有另外两种问题，即 `'not linked'` 和 `'other names'`（[每一项应如何处理](1)）。出现 `'name not moved'` 表示它在完成之前停止：请再次调用它。如果创建密钥的请求失败而没有响应，服务器可能已经创建了它：下一次调用会找到它并加以说明。"
 
 #: docs/node/agility.md
 msgid "[`policy-migrate.ts`](1) does it all, in a policy that asks for 256 bits where it asked for 128. The migration:"
@@ -4019,59 +4019,59 @@ msgstr "更严格的策略先在 Warn 模式下试用：每个请求仍会发出
 
 #: docs/node/agility.md
 msgid "Warn mode is the program's own setting. A rule that says `warn` in the policy reports in every program that has it ([the two ways, as samples](1)). `onFinding(null)` stops the listener, once it was told of what the guard had already found; so does disposing of the guard."
-msgstr ""
+msgstr "Warn 模式是程序自己的设置。策略中写有 `warn` 的规则，会在使用该策略的每个程序中报告（[两种方式的示例](1)）。`onFinding(null)` 会停止监听函数，在把守卫已经发现的内容告知它之后；释放守卫也有同样的效果。"
 
 #: docs/node/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `TAG_NAMESPACE` ([the mark](1)); as a vendor attribute, with `TAG_VENDOR` and `TAG_ATTRIBUTE`. The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`policy-tag.ts`](2)). Reading the mark:"
-msgstr ""
+msgstr "守卫把它们写入密钥，放在命名空间为 `TAG_NAMESPACE` 的 *Application Specific Information* 中（[标记](1)）；作为厂商属性时，使用 `TAG_VENDOR` 和 `TAG_ATTRIBUTE`。程序用 *Get Attributes* 读回它，用同样的文本执行 *Locate* 可以找到在相同版本下、按相同配方创建的每个密钥（[`policy-tag.ts`](2)）。读取标记："
 
 #: docs/node/agility.md
 msgid "The client keeps apart the attributes it cannot read (`UnreadableAttributes.KEEP`), so that another attribute of the answer does not hide the mark. What it prints against the test server:"
-msgstr ""
+msgstr "客户端把无法读取的属性单独保留（`UnreadableAttributes.KEEP`），这样响应中的其他属性就不会掩盖标记。它针对测试服务器输出的内容："
 
 #: docs/node/agility.md
 msgid "The public key of a pair is named as the private one, with `PUBLIC_SUFFIX` after it."
-msgstr ""
+msgstr "密钥对的公钥名称与私钥相同，并在后面加上 `PUBLIC_SUFFIX`。"
 
 #: docs/node/agility.md
 msgid "`createKey` takes an `AsyncPool` as it takes a client, and so do [the other tasks](1). The hook is in the options of the pool: every connection asks the same guard ([`policy-async.ts`](2)):"
-msgstr ""
+msgstr "`createKey` 可以像接受客户端那样接受 `AsyncPool`，[其他任务](1)也是如此。钩子在连接池的选项中：每个连接都询问同一个守卫（[`policy-async.ts`](2)）："
 
 #: docs/node/agility.md
 msgid "`new Store(source, options)` (`StoreOptions`): `everyMs` (a thread of the store's own; without it, the program calls `refresh()`), `floor` (what no version may be weaker than), `signedBy`, `reconnectMs: [shortest, longest]`, `rememberSerials` and `whenUnavailable` (`Unavailable.KEEP_LAST` or `REFUSE`). Nothing is read until the first `guard()`, which fails with `UNAVAILABLE` if the source cannot give its policies. `policies()` gives each with its fingerprint (`Stored`). Keep the store while you want it to read and to tell (`onChange`): a guard keeps the store that made it, and a store that nothing refers to is closed when it is collected."
-msgstr ""
+msgstr "`new Store(source, options)`（`StoreOptions`）：`everyMs`（存储自己的线程；没有它时，由程序调用 `refresh()`）、`floor`（任何版本都不能比它更弱）、`signedBy`、`reconnectMs: [shortest, longest]`、`rememberSerials` 和 `whenUnavailable`（`Unavailable.KEEP_LAST` 或 `REFUSE`）。在第一次 `guard()` 之前不读取任何内容；如果来源无法给出其策略，它以 `UNAVAILABLE` 失败。`policies()` 给出每个策略及其 fingerprint（`Stored`）。只要希望存储继续读取和通知（`onChange`），就请保留它：守卫会保留创建它的存储，而没有任何内容引用的存储会在回收时关闭。"
 
 #: docs/node/agility.md
 msgid "A `Connection` is the store's own, apart from the program's clients: `host`, `certificateFile` and `keyFile` (required: mutual TLS), `port`, `caFile`, `version`, `profile` (`[product, version]`) and `timeoutMs`."
-msgstr ""
+msgstr "`Connection` 归存储自己所有，独立于程序的客户端：`host`、`certificateFile` 和 `keyFile`（必需：双向 TLS）、`port`、`caFile`、`version`、`profile`（`[product, version]`）和 `timeoutMs`。"
 
 #: docs/node/agility.md
 msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr ""
+msgstr "可以用 `OptionsConnection`，即 `{ options }`，来代替 `Connection`，它接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.checkWith` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/node/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`, `Source.central` and `store.checkWith` take it (`AnyConnection` is the type of the three). The store calls it for each connection it opens. From 1.5.0 on."
-msgstr ""
+msgstr "存储每次连接时，都会重新读取连接所指明的文件。密码、内存中的证书或主机则不会：如果其中某项在存储存在期间会改变，请给出一个函数（`ConnectionFunction`），它返回 `Connection` 或 `OptionsConnection`，或给出其中之一的 promise。`Source.kmip`、`Source.central` 和 `store.checkWith` 都接受它（`AnyConnection` 是这三者的类型）。存储每打开一个连接都会调用它。自 1.5.0 起。"
 
 #: docs/node/agility.md
 msgid "**It runs on the event loop**, and the thread that connects waits for its answer, so a loop that is busy for long makes the store wait. Two calls may be in progress at once."
-msgstr ""
+msgstr "**它在事件循环上运行**，而进行连接的线程会等待它的回答，因此长时间繁忙的事件循环会使存储等待。可能同时有两次调用正在进行。"
 
 #: docs/node/agility.md
 msgid "**If it throws or rejects**, or gives something else, it is as if the server could not be reached: the first `guard()` fails with `UNAVAILABLE`, and later `whenUnavailable` says what happens. The text of the error is in that error and in the logs, so it must have no password. A central server is never told it."
-msgstr ""
+msgstr "**如果它抛出异常或拒绝**，或给出其他内容，就如同无法连接服务器：第一次 `guard()` 以 `UNAVAILABLE` 失败，之后由 `whenUnavailable` 决定会发生什么。该错误的文本会出现在前述失败的错误和日志中，因此其中不得有密码。绝不会把它告知中央服务器。"
 
 #: docs/node/agility.md
 msgid "**It has to answer.** The store waits for it, and so do `refresh()`, `close()` and the `checkWith` that replaces it. The `timeoutMs` of the connection does not count it: give a limit to what it waits for. Once `close()` began it is not called any more."
-msgstr ""
+msgstr "**它必须给出回答。** 存储会等待它，`refresh()`、`close()` 以及替换它的 `checkWith` 也是如此。连接的 `timeoutMs` 不包括它：请为它所等待的内容设置限制。一旦 `close()` 开始，就不再调用它。"
 
 #: docs/node/agility.md
 msgid "**It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()` and `close()` fail with `ERR_KMIP_REENTRANT`."
-msgstr ""
+msgstr "**它不能使用自己的存储**：在它内部，`refresh()`、`guard()`、`checkWith()` 和 `close()` 以 `ERR_KMIP_REENTRANT` 失败。"
 
 #: docs/node/agility.md
 msgid "The copies the library makes of a password are wiped. A text of JavaScript cannot be ([secrets](1))."
-msgstr ""
+msgstr "库所制作的密码副本会擦除。JavaScript 的文本则无法擦除（[机密信息](1)）。"
 
 #: docs/node/agility.md
 msgid "A folder, changed while the program runs ([`store.ts`](1)):"
@@ -4079,15 +4079,15 @@ msgstr "在程序运行期间更改的文件夹（[`store.ts`](1)）："
 
 #: docs/node/agility.md
 msgid "The `kind` of a `Change` is a `ChangeKind`: `APPLIED`, `INVALID` (the version in force stays), `UNAVAILABLE`, `AVAILABLE`, `DEPRECATED`, `WITHDRAWN` or `KEPT`."
-msgstr ""
+msgstr "`Change` 的 `kind` 是 `ChangeKind`：`APPLIED`、`INVALID`（生效的版本保留）、`UNAVAILABLE`、`AVAILABLE`、`DEPRECATED`、`WITHDRAWN` 或 `KEPT`。"
 
 #: docs/node/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`policy-from-kmip.ts`](1)). The store reads it with a connection of its own, and again when the program calls `refresh()`, or every `everyMs`:"
-msgstr ""
+msgstr "策略是一个 *Opaque Object*，其 *Name* 就是策略的名称，位于创建密钥的服务器上（[`policy-from-kmip.ts`](1)）。存储用自己的连接读取它，并在程序调用 `refresh()` 时再次读取，或每隔 `everyMs` 读取："
 
 #: docs/node/agility.md
 msgid "What it prints against the test server (the name changes with each run):"
-msgstr ""
+msgstr "它针对测试服务器输出的内容（名称在每次运行中都会改变）："
 
 #: docs/node/agility.md
 msgid "A store given trusted keys (`signedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy-signed.ts`](2)):"
@@ -4095,95 +4095,95 @@ msgstr "得到受信任密钥的存储（`signedBy`）只接受用其中某个�
 
 #: docs/node/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be published. It **keeps the process running** until `close()`; one started in a worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a `Listener.accept` without a limit keeps it. It has `address`, `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of its version; from 1.4.0 on), `status()` (the JSON of its `status.json`) and `check` ([below](2)). `CentralStatus.of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is `null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would round a `serial` over 2^53: there it is a `bigint`. `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are its commands."
-msgstr ""
+msgstr "[中央服务器](1)把其文件夹中的策略提供给 `clients.yaml` 所指明的各程序，并推送每个新版本。如果文件夹或 `clients.yaml` 不能发布，`CentralServer.start(options)` 会失败。它**使进程保持运行**，直到 `close()`；在 worker（`node:worker_threads`）中启动的服务器随 worker 一同结束，前提是该 worker 没有正在进行的调用：没有时间限制的 `Listener.accept` 会使其继续存在。它有 `address`、`port`（已关闭的服务器仍会给出）、`refresh()`（有新版本的策略的名称）、`policies()`（它所给出的每个策略一个 `PublishedPolicy`，含有其 `name` 及其版本的 `uniqueIdentifier`；自 1.4.0 起）、`status()`（其 `status.json` 的 JSON）和 `check`（[见下文](2)）。`CentralStatus.of(json)` 读取它，或读取某个 `status.json` 的文本：它的 `policies`（每个都是 `PolicyStatus`）、`clients`（`ClientStatus`，每个策略有一个 `PolicyStanding` 及其 `StandingState`）、`problems`，以及 `hasTrouble`，即是否有需要人工处理的内容：一个问题，一个在 `clients.yaml` 中没有相应行的程序（它的 `line` 为 `null`），或一个遭到程序拒绝的策略（自 1.5.0 起）。`JSON.parse` 会对大于 2^53 的 `serial` 进行舍入：而在这里它是 `bigint`。`validate(folder, options)`（`ValidateOptions`）、`deprecate` 和 `restore` 是它的各命令。"
 
 #: docs/node/agility.md
 msgid "The policies"
-msgstr ""
+msgstr "各策略"
 
 #: docs/node/agility.md
 msgid "Its certificate, and the authorities of the programs' certificates"
-msgstr ""
+msgstr "它的证书，以及各程序证书的 CA"
 
 #: docs/node/agility.md
 msgid "Below"
-msgstr ""
+msgstr "见下文"
 
 #: docs/node/agility.md
 msgid "Where it listens; port 0 is any free port"
-msgstr ""
+msgstr "它在哪里监听；端口 0 表示任意空闲端口"
 
 #: docs/node/agility.md
 msgid "1 s, 10 s"
-msgstr ""
+msgstr "1 秒、10 秒"
 
 #: docs/node/agility.md
 msgid "How often it reads the folder, and asks each program whether it is there"
-msgstr ""
+msgstr "多久读取一次文件夹，以及多久询问一次每个程序是否仍在"
 
 #: docs/node/agility.md
 msgid "The keys every policy must be signed by"
-msgstr ""
+msgstr "每个策略必须由其中之一签名的密钥"
 
 #: docs/node/agility.md
 msgid "`clients.yaml` and `.state`, in the folder"
-msgstr ""
+msgstr "文件夹中的 `clients.yaml` 和 `.state`"
 
 #: docs/node/agility.md
 msgid "The assignments; where it keeps the serials it published"
-msgstr ""
+msgstr "分配；它保存已发布序号的位置"
 
 #: docs/node/agility.md
 msgid "`[64, 8]`, 5 s, 2048"
-msgstr ""
+msgstr "`[64, 8]`、5 秒、2048"
 
 #: docs/node/agility.md
 msgid "TLS handshakes at once in all and from one address, how long one may take, and connections open"
-msgstr ""
+msgstr "总共以及来自同一地址同时进行的 TLS 握手数量、一次握手可以用多长时间，以及打开的连接数量"
 
 #: docs/node/agility.md
 msgid "How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below"
-msgstr ""
+msgstr "每次读取和写入等待多久，因此也是等待程序下一个请求的时间；负数表示没有限制。自 1.4.0 起，以下两行也是如此"
 
 #: docs/node/agility.md
 msgid "5 min"
-msgstr ""
+msgstr "5 分钟"
 
 #: docs/node/agility.md
 msgid "How long each wait for a connection lasts before the server waits again; negative, for as long as it takes"
-msgstr ""
+msgstr "服务器每次等待连接持续多久，之后再次等待；负数表示需要多久就等多久"
 
 #: docs/node/agility.md
 msgid "The largest message accepted, in bytes, and the deepest nesting, at most 128"
-msgstr ""
+msgstr "所接受的最大消息，以字节为单位，以及最深嵌套，最多为 128"
 
 #: docs/node/agility.md
 msgid "120 s, or `timeoutMs` if that is longer or for ever"
-msgstr ""
+msgstr "120 秒；如果 `timeoutMs` 更长或没有限制，则为它"
 
 #: docs/node/agility.md
 msgid "How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on)"
-msgstr ""
+msgstr "一条完整消息可以用多长时间，无论字节如何分散到达；负数表示除 `timeoutMs` 之外没有限制（自 1.4.0 起）"
 
 #: docs/node/agility.md
 msgid "Mozilla's \"intermediate\" list for servers; the three suites of TLS 1.3"
-msgstr ""
+msgstr "Mozilla 用于服务器的“intermediate”列表；TLS 1.3 的三个套件"
 
 #: docs/node/agility.md
 msgid "The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out."
-msgstr ""
+msgstr "接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，采用 OpenSSL 的语法。KMIP Profiles 2.1（3.1.2）要求 TLS 1.2 的 `'AES256-SHA256:AES128-SHA256'`，而默认值不包括它们。"
 
 #: docs/node/agility.md
 msgid "Zero is the default of each."
-msgstr ""
+msgstr "零表示每一项的默认值。"
 
 #: docs/node/agility.md
 msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (not given: an empty one)."
-msgstr ""
+msgstr "内存中的 PKCS#12 归档，含有证书、证书链和密钥，以及它的密码（没有给出：空密码）。"
 
 #: docs/node/agility.md
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`. From 1.4.0 on."
-msgstr ""
+msgstr "`central.clients()` 给出它所知道的每个连接，包括打开的和最近结束的 256 个，每个一个 `ClientReport`：`number`、`identity`（其证书的主体）、`address`（从哪里连接）、`connected`、`listening`、`policies`（如果 `clients.yaml` 中没有匹配的行，则为 null）和 `deliveries`。`Delivery` 是最后发送给它的某个策略的版本：`policy`、`object`（它的 *Unique Identifier*）、`answer`（`DeliveryAnswer`：`'applied'`、`'refused'`、`'failed'` 或 `'kept'`）和 `why`。自 1.4.0 起。"
 
 #: docs/node/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.ts`](1)):"
@@ -4195,35 +4195,35 @@ msgstr "由服务器的 `clients.yaml`（[它的格式](1)）按各程序证书�
 
 #: docs/node/agility.md
 msgid "`deprecate` writes a new version of the policy's file, with `deprecated: true` and its serial raised by one; its rules and recipes stay in it, and `restore` takes it back. A signed one is signed again, with the `SigningKey` of the third argument. A program that listens stops applying the policy, and the server's status says so ([`policy-deprecate.ts`](1)):"
-msgstr ""
+msgstr "`deprecate` 写出策略文件的新版本，带有 `deprecated: true`，序号加一；其规则和配方保留在其中，`restore` 会将其恢复。已签名的文件用第三个参数的 `SigningKey` 重新签名。正在监听的程序会停止应用该策略，服务器的状态会说明这一点（[`policy-deprecate.ts`](1)）："
 
 #: docs/node/agility.md
 msgid "Before a policy is published, a check says whether a KMS can make the keys of its recipes, and why ([what each means](1)). Only a *Query* is sent to the KMS, and the policy is not applied."
-msgstr ""
+msgstr "在发布策略之前，一项检查会说明 KMS 能否创建其配方的密钥，以及原因（[各自的含义](1)）。只向 KMS 发送一次 *Query*，并且不应用该策略。"
 
 #: docs/node/agility.md
 msgid "Checks the server of `client`, a `Client` or, from 1.4.0 on, an `AsyncPool`: a `KmsReport`. The *Query* passes its hook, as any other request, and is sent with what `call` (a `Call` of the core) says; its `signal` is looked at before it is sent, and cancels it in a pool (from 1.4.0 on)."
-msgstr ""
+msgstr "检查 `client` 的服务器，它是 `Client`，或自 1.4.0 起的 `AsyncPool`：得到 `KmsReport`。*Query* 与其他任何请求一样，会经过其钩子，并按 `call`（核心的 `Call`）所说的发送；在发送之前会查看它的 `signal`，在连接池中它会取消该请求（自 1.4.0 起）。"
 
 #: docs/node/agility.md
 msgid "The same report from the answer to a *Query* of `Policy.CHECK_ASKS` that the program sent itself: nothing is sent. `answer` is its payload, as `sendRaw` gives it, and `version` the version of KMIP it was asked over. An `AgilityError` if it cannot be read."
-msgstr ""
+msgstr "同样的报告，根据程序自己发送的、对 `Policy.CHECK_ASKS` 的 *Query* 的响应：不发送任何内容。`answer` 是它的载荷，与 `sendRaw` 所给出的相同，`version` 是询问时所用的 KMIP 版本。如果无法读取，则为 `AgilityError`。"
 
 #: docs/node/agility.md
 msgid "Lets a central server check the KMS of `connection`, under `name`. The store connects for each check. A program that registers none answers that it has none."
-msgstr ""
+msgstr "允许中央服务器检查 `connection` 的 KMS，名称为 `name`。存储为每次检查进行连接。没有注册任何连接的程序会回答自己没有。"
 
 #: docs/node/agility.md
 msgid "Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `waitMs` (an hour at most; 0 does not wait). A `CheckAnswer` for each, and for each program it knows that is not connected."
-msgstr ""
+msgstr "询问每个正在监听且 Common Name 与 `cn` 匹配的程序（`*` 表示任意文本），并最多等待 `waitMs`（最多一小时；0 表示不等待）。每个这样的程序，以及它所知道的每个没有连接的程序，各有一个 `CheckAnswer`。"
 
 #: docs/node/agility.md
 msgid "Has the server that runs with the state folder `state` do it, as [the command `check`](1). `FAILED`, and why, if the policy is not valid or no server answers."
-msgstr ""
+msgstr "让使用状态文件夹 `state` 运行的服务器来做，与[命令 `check`](1) 相同。如果策略无效或没有服务器回答，则为 `FAILED` 以及原因。"
 
 #: docs/node/agility.md
 msgid "What the server says it is (`vendorIdentification`, `serverName`, `productName`, `serverVersion`), the `version` of KMIP, `measured` (the `product` and `version` whose verification it was compared with, or `null`) and `recipes`."
-msgstr ""
+msgstr "服务器如何说明自己（`vendorIdentification`、`serverName`、`productName`、`serverVersion`）、KMIP 的 `version`、`measured`（用来比较的验证所属的 `product` 和 `version`，或 `null`）以及 `recipes`。"
 
 #: docs/node/agility.md
 msgid "`recipe` (its name), `can` (`'yes'`, `'no'` or `'unknown'`) and `why`."
@@ -4231,15 +4231,15 @@ msgstr "`recipe`（它的名称）、`can`（`'yes'`、`'no'` 或 `'unknown'`）
 
 #: docs/node/agility.md
 msgid "`cn`, `connection` (its number in the server's status, or `null`), `outcome` and `hasTrouble`: it did not answer, or one of its KMSs could not be asked or answers *no* for a recipe."
-msgstr ""
+msgstr "`cn`、`connection`（它在服务器状态中的编号，或 `null`）、`outcome` 和 `hasTrouble`：它没有回答，或它的某个 KMS 无法询问，或对某个配方回答*否*。"
 
 #: docs/node/agility.md
 msgid "`state` (`'checked'`, `'no connections'`, `'invalid'`, `'unsupported'`, `'not connected'`, `'no answer'`, `'failed'`; `'other'`, one of a later library), `connections` (with `'checked'`, a `KmsCheck` for each: its `name`, and its `report` or the `error`) and `why` (with `'invalid'` and `'failed'`)."
-msgstr ""
+msgstr "`state`（`'checked'`、`'no connections'`、`'invalid'`、`'unsupported'`、`'not connected'`、`'no answer'`、`'failed'`；`'other'`，更新的库中的状态）、`connections`（为 `'checked'` 时，每个连接一个 `KmsCheck`：它的 `name`，以及 `report` 或 `error`）和 `why`（为 `'invalid'` 和 `'failed'` 时）。"
 
 #: docs/node/agility.md
 msgid "The names, `why` and the `error` of a KMS come from the programs and their KMSs: take that text as untrusted, and escape it before it goes to a terminal or a log, as the example does."
-msgstr ""
+msgstr "KMS 的名称、`why` 和 `error` 来自各程序及其 KMS：请把这些文本视为不可信，并在送往终端或日志之前对其转义，如示例所做的那样。"
 
 #: docs/node/agility.md
 msgid "The example checks its own KMS, and then has a central server ask ([`policy-check.ts`](1)):"
@@ -4247,243 +4247,243 @@ msgstr "该示例检查自己的 KMS，然后让中央服务器询问（[`policy
 
 #: docs/agility.md
 msgid "Crypto-agility: policies outside the program"
-msgstr ""
+msgstr "密码敏捷性：程序之外的策略"
 
 #: docs/agility.md
 msgid "Crypto-agility is being able to change the cryptography a program uses (retire an algorithm, lengthen keys, move to post-quantum ones) without changing the program. KMIPKit does it with a package of its own, `kmipkit-agility`, and policies kept outside the program ([decision 0036](1))."
-msgstr ""
+msgstr "密码敏捷性是指能够更改程序所使用的密码技术（淘汰某种算法、加长密钥、改用后量子算法），而不更改程序。KMIPKit 用一个单独的包 `kmipkit-agility` 以及保存在程序之外的策略来实现它（[决策 0036](1)）。"
 
 #: docs/agility.md
 msgid "The package is optional. A program that does not use it gets no new dependency, and KMIPKit sends exactly what it sends without it."
-msgstr ""
+msgstr "该包是可选的。不使用它的程序不会得到新的依赖，KMIPKit 所发送的内容与没有该包时完全相同。"
 
 #: docs/agility.md
 msgid "What a policy says"
-msgstr ""
+msgstr "策略说明什么"
 
 #: docs/agility.md
 msgid "A policy is a YAML file ([its format](1); an editor completes and checks it with [its schema](2)) with two sections:"
-msgstr ""
+msgstr "策略是一个 YAML 文件（[它的格式](1)；编辑器可以用[它的 schema](2) 补全和检查），有两个部分："
 
 #: docs/agility.md
 msgid "**Recipes say how each kind of key is made.** The program asks for a \"payments-dek\", and the key is made as the recipe says: AES, 256 bits, to encrypt and decrypt. The program names no algorithm, so moving to another one is editing the policy, not the program."
-msgstr ""
+msgstr "**配方说明如何创建每一种密钥。** 程序请求一个 “payments-dek”，密钥按配方所说创建：AES，256 位，用于加密和解密。程序不指明任何算法，因此改用另一种算法时，编辑的是策略，而不是程序。"
 
 #: docs/agility.md
 msgid "**Rules say what is refused**, on any field of any operation, by the names of the specification: no DES key is made, symmetric keys are 256 bits, encryption is GCM, SHA-1 is reported, every key has a name, keys named `payments-*` go in the group `payments`."
-msgstr ""
+msgstr "**规则说明拒绝什么**，针对任何操作的任何字段，使用规范中的名称：不创建 DES 密钥，对称密钥为 256 位，加密使用 GCM，报告 SHA-1，每个密钥都有名称，名为 `payments-*` 的密钥放入 `payments` 组。"
 
 #: docs/agility.md
 msgid "[Sample policies](1) go from this one to a company's baseline, each with what it refuses and what it lets pass. [Policies for standards](2) (PCI DSS, NIST SP 800-57, CNSA 2.0 and Spain's ENS) are to start from, each rule with the clause it comes from."
-msgstr ""
+msgstr "[示例策略](1)从这一个到公司的基线都有，每个都说明它拒绝什么、放行什么。[针对各标准的策略](2)（PCI DSS、NIST SP 800-57、CNSA 2.0 和西班牙的 ENS）用作起点，每条规则都注明其来源条款。"
 
 #: docs/agility.md
 msgid "The whole path"
-msgstr ""
+msgstr "完整的过程"
 
 #: docs/agility.md
 msgid "From the file somebody writes to the request that is refused. Each step has its section below, and its calls in the page of [each language](1)."
-msgstr ""
+msgstr "从某人编写的文件，到遭到拒绝的请求。每一步在下面都有相应的部分，其调用见[各语言](1)的页面。"
 
 #: docs/agility.md
 msgid "flowchart LR\n    A[\"Whoever administers<br/>the policies<br/>writes, signs\"]\n    subgraph Sources[\"Where policies are kept\"]\n        F[\"A folder\"]\n        K[\"The KMS:<br/>Opaque Objects\"]\n        C[\"The central server:<br/>its folder, clients.yaml\"]\n    end\n    subgraph Program[\"The program\"]\n        S[\"Store<br/>checks each version:<br/>format, signature, serial,<br/>floor, the set\"]\n        G[\"Guard<br/>Enforce, Warn or Off\"]\n        P[\"The program's calls\"]\n        L[\"Client<br/>request hook\"]\n    end\n    KMS[(\"KMIP server\")]\n    A --> F\n    A --> K\n    A --> C\n    F -- \"read, every interval\" --> S\n    K -- \"read, every interval\" --> S\n    C -- \"read, then pushed (Put)\" --> S\n    S -. \"its answer\" .-> C\n    S -- \"the set in force\" --> G\n    P --> L\n    L -- \"every request\" --> G\n    G -- \"send, fill in<br/>or refuse\" --> L\n    L -- \"what was not refused\" --> KMS\n"
-msgstr ""
+msgstr "flowchart LR\n    A[\"管理策略的人<br/>编写、签名\"]\n    subgraph Sources[\"策略保存在哪里\"]\n        F[\"文件夹\"]\n        K[\"KMS：<br/>Opaque Objects\"]\n        C[\"中央服务器：<br/>其文件夹、clients.yaml\"]\n    end\n    subgraph Program[\"程序\"]\n        S[\"存储<br/>检查每个版本：<br/>格式、签名、序号、<br/>floor、策略集合\"]\n        G[\"守卫<br/>Enforce、Warn 或 Off\"]\n        P[\"程序的调用\"]\n        L[\"客户端<br/>请求钩子\"]\n    end\n    KMS[(\"KMIP 服务器\")]\n    A --> F\n    A --> K\n    A --> C\n    F -- \"每隔一段时间读取\" --> S\n    K -- \"每隔一段时间读取\" --> S\n    C -- \"读取，然后推送（Put）\" --> S\n    S -. \"它的回答\" .-> C\n    S -- \"生效的集合\" --> G\n    P --> L\n    L -- \"每个请求\" --> G\n    G -- \"发送、填写<br/>或拒绝\" --> L\n    L -- \"没有遭到拒绝的内容\" --> KMS\n"
 
 #: docs/agility.md
 msgid "**Somebody writes a policy**: a YAML file with recipes and rules ([the format](1), [samples](2), [for standards](3)). It may be signed: one last line, made with a key the programs trust."
-msgstr ""
+msgstr "**某人编写策略**：含有配方和规则的 YAML 文件（[格式](1)、[示例](2)、[针对各标准](3)）。它可以签名：最后加上一行，用各程序所信任的密钥生成。"
 
 #: docs/agility.md
 msgid "**It is kept outside the program**: in a folder, on the KMS itself as an *Opaque Object*, or in the folder of a central server, which gives each program the policies its certificate's name is assigned ([the store](1), [the central server](2)). The simplest program reads one file itself and needs none of this."
-msgstr ""
+msgstr "**它保存在程序之外**：在文件夹中，在 KMS 本身中作为 *Opaque Object*，或在中央服务器的文件夹中；中央服务器按程序证书的名称，把分配给它的策略交给每个程序（[存储](1)、[中央服务器](2)）。最简单的程序自己读取一个文件，不需要这些。"
 
 #: docs/agility.md
 msgid "**The program's store reads it and keeps it up to date**: at an interval, when the program asks, or at once when a central server pushes a new version. Each version is checked whole before it is put in force: its format, its signature and that its `serial` is higher (if the program asks for signed policies), the program's own floor, and that it goes together with the other policies of the set. A version that fails is reported, and the one in force stays."
-msgstr ""
+msgstr "**程序的存储读取它并使其保持最新**：每隔一段时间，在程序要求时，或在中央服务器推送新版本时立即进行。每个版本在生效之前都会经过完整检查：它的格式，它的签名以及 `serial` 是否更高（如果程序要求已签名的策略），程序自己的 floor，以及它能否与集合中的其他策略一起使用。没有通过的版本会报告，生效的版本保留。"
 
 #: docs/agility.md
 msgid "**A guard applies the set to every request**, before it leaves the client ([how it is applied](1)): first the rules that fill in what the program left out, then the others in order. The first refusal stops the request: nothing is sent, and the call fails with the policy, the rule and the reason."
-msgstr ""
+msgstr "**守卫把该集合应用于每个请求**，在请求离开客户端之前（[如何应用](1)）：先应用填写程序所省略内容的规则，然后按顺序应用其他规则。第一次拒绝会使请求停止：不发送任何内容，调用失败并给出策略、规则和原因。"
 
 #: docs/agility.md
 msgid "**Warn or Enforce is the guard's mode.** In Warn everything is sent as written and what would be refused is reported: the way to try a policy on a running program. In Enforce it is refused."
-msgstr ""
+msgstr "**Warn 或 Enforce 是守卫的模式。** 在 Warn 下，一切都按所写的内容发送，并报告将会遭到拒绝的内容：这是对正在运行的程序试用策略的方式。在 Enforce 下则会拒绝。"
 
 #: docs/agility.md
 msgid "**If the policies cannot be had** (the folder, the KMS or the central server cannot be read), the guards keep the last valid set, or refuse every request until it is back: the program chooses. Either way it is reported when it starts and when it ends."
-msgstr ""
+msgstr "**如果无法取得策略**（无法读取文件夹、KMS 或中央服务器），守卫会保留最后一个有效的集合，或拒绝每个请求直到恢复：由程序选择。无论哪种方式，在开始和结束时都会报告。"
 
 #: docs/agility.md
 msgid "**An older version cannot come back** to a store that asks for signatures: it takes only a higher `serial`. With a file of its own for the serials, not after a restart either ([signed policies](1))."
-msgstr ""
+msgstr "对于要求签名的存储，**旧版本不能恢复使用**：它只接受更高的 `serial`。如果有自己的文件保存序号，则重新启动之后也不能（[已签名的策略](1)）。"
 
 #: docs/agility.md
 msgid "**Before a policy is published**, a check says whether each KMS can make the keys of its recipes ([can the KMS do it](1))."
-msgstr ""
+msgstr "**在发布策略之前**，一项检查会说明每个 KMS 能否创建其配方的密钥（[KMS 能否做到](1)）。"
 
 #: docs/agility.md
 msgid "**Keys are made by recipe**, and marked with the policies they were made under ([the mark](1)). The **inventory** then says, of each key, which policies made it and whether today's rules would allow it ([the inventory](2))."
-msgstr ""
+msgstr "**密钥按配方创建**，并标记它们是在哪些策略下创建的（[标记](1)）。之后**清单**会对每个密钥说明是由哪些策略创建的，以及今天的规则是否会允许它（[清单](2)）。"
 
 #: docs/agility.md
 msgid "**When a recipe says `rotate_every`**, the program rotates the key when it is due: new material, the same algorithm ([rotating a key](1))."
-msgstr ""
+msgstr "**当配方写有 `rotate_every` 时**，程序在密钥到期时轮换它：新的材料，相同的算法（[轮换密钥](1)）。"
 
 #: docs/agility.md
 msgid "**When a recipe changes its algorithm or its length**, the program migrates the key: a new key takes the name ([replacing a key](1)); then it re-encrypts what the old key encrypted ([re-encrypting](2)), and signs with two keys while verifiers learn the new algorithm ([two signatures](3)). A deadline is a later version of the policy, which refuses what the earlier one reported ([a sample](4))."
-msgstr ""
+msgstr "**当配方更改其算法或长度时**，程序迁移密钥：新密钥取得名称（[替换密钥](1)）；然后重新加密旧密钥所加密的内容（[重新加密](2)），并在验证方逐步了解新算法期间用两个密钥签名（[两个签名](3)）。截止日期就是策略的一个后续版本，它会拒绝之前版本所报告的内容（[示例](4)）。"
 
 #: docs/agility.md
 msgid "The library starts nothing by itself in steps 9 to 11: the program calls each, when it decides ([what it is not](1))."
-msgstr ""
+msgstr "在第 9 到 11 步中，库不会自行启动任何内容：由程序在自己决定时调用每一步（[它不是什么](1)）。"
 
 #: docs/agility.md
 msgid "How it is applied"
-msgstr ""
+msgstr "如何应用"
 
 #: docs/agility.md
 msgid "A **guard** holds a policy and a mode, and gives the client a [request hook](1): every request the client sends, single or in a batch, from the synchronous or the asynchronous client, from every client of a pool, goes through the policy before it leaves."
-msgstr ""
+msgstr "**守卫**持有策略和模式，并向客户端提供[请求钩子](1)：客户端发送的每个请求，无论是单个的还是批处理中的，来自同步客户端还是异步客户端，以及来自连接池的每个客户端，在离开之前都会经过策略。"
 
 #: docs/agility.md
 msgid "Mode"
-msgstr ""
+msgstr "模式"
 
 #: docs/agility.md
 msgid "Enforce"
-msgstr ""
+msgstr "Enforce"
 
 #: docs/agility.md
 msgid "What the policy refuses is not sent: the call fails with the error *Refused*, whose message names the policy, the rule and why. Fields the policy fills in are added."
-msgstr ""
+msgstr "不发送策略所拒绝的内容：调用以错误 *Refused* 失败，其消息指明策略、规则和原因。策略所填写的字段会加上。"
 
 #: docs/agility.md
 msgid "Warn"
-msgstr ""
+msgstr "Warn"
 
 #: docs/agility.md
 msgid "Everything is sent as the program wrote it, and what the policy would have refused or filled in is reported, every rule of it: to try a policy before enforcing it."
-msgstr ""
+msgstr "一切都按程序所写的内容发送，并报告策略将会拒绝或填写的内容，包括它的每条规则：用于在强制执行之前试用策略。"
 
 #: docs/agility.md
 msgid "Nothing: for a program that turns the layer on and off from its own configuration."
-msgstr ""
+msgstr "不做任何事：用于从自己的配置开启和关闭该层的程序。"
 
 #: docs/agility.md
 msgid "The default mode is Off ([decision 0036](1)), but making a guard asks for one all the same, so that a program says what it is for. What the policy does is logged under the target `kmipkit::agility`, which starts with `kmipkit` like [the library's own lines](2), and given to a function of the program's, if it gives one. A rule that warns is reported in Warn and Enforce modes; Off reports nothing."
-msgstr ""
+msgstr "默认模式为 Off（[决策 0036](1)），但创建守卫时仍要求给出模式，使程序说明其用途。策略所做的事记在 target `kmipkit::agility` 之下，它以 `kmipkit` 开头，与[库自己的日志行](2)相同；如果程序给出了函数，也会交给该函数。发出警告的规则在 Warn 和 Enforce 模式下都会报告；Off 不报告任何内容。"
 
 #: docs/agility.md
 msgid "A new policy can be put in force while the program runs; the requests sent from then on follow it, and a request already on its way finishes under the one it started with."
-msgstr ""
+msgstr "可以在程序运行期间使新策略生效；此后发送的请求遵循它，已经在进行中的请求则在其开始时的策略下完成。"
 
 #: docs/agility.md
 msgid "Which policies each object was made under"
-msgstr ""
+msgstr "每个对象是在哪些策略下创建的"
 
 #: docs/agility.md
 msgid "The guard writes in each object made under its policies which ones they were, in which version and serial, and, for a key made by recipe, which recipe: an attribute of the object, so that it stays with it on the server. By default it is *Application Specific Information*, the attribute KMIP has for what an application attaches to an object, with its own namespace, `kmipkit-agility`, and a short JSON text written the same way every time:"
-msgstr ""
+msgstr "守卫在其策略之下创建的每个对象中写入是哪些策略、哪个版本和序号；对于按配方创建的密钥，还写入是哪个配方：它是对象的一个属性，因此随对象一起留在服务器上。默认使用 *Application Specific Information*，即 KMIP 供应用附加到对象上的内容使用的属性，带有自己的命名空间 `kmipkit-agility`，以及一段每次书写方式都相同的简短 JSON 文本："
 
 #: docs/agility.md
 msgid "The version is the first 16 digits of the SHA-256 of the policy's file: the central server names a version `<name>-<those digits>` in its history. A *Locate* with that namespace and that text finds every object made under the same versions the same way: a key made by recipe says the recipe too, so its text is not that of an object made through the hook."
-msgstr ""
+msgstr "版本是策略文件的 SHA-256 的前 16 个数字：中央服务器在其历史中把一个版本命名为 `<name>-<those digits>`。使用该命名空间和该文本的 *Locate*，可以找到以同样方式在相同版本下创建的每个对象：按配方创建的密钥还会写明配方，因此它的文本与通过钩子创建的对象不同。"
 
 #: docs/agility.md
 msgid "**What it names.** The policies of the set, not the program's local floor. A policy signed again with the same text is not a new version for a store that already has it (the rules are the same), so its guards keep marking the version they took, while a program that starts afterwards marks the new file's digits: the server's history keeps both."
-msgstr ""
+msgstr "**它指明什么。** 指明集合中的各策略，而不包括程序的本地 floor。用同样的文本重新签名的策略，对于已经具有它的存储来说不是新版本（规则相同），因此其守卫会继续标记所接受的那个版本，而之后启动的程序会标记新文件的数字：服务器的历史会保留两者。"
 
 #: docs/agility.md
 msgid "**When.** In Enforce mode, in every request that makes an object (*Create*, *Create Key Pair*, in its common attributes, *Register*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Import*) and has attributes; in Warn mode, never, because the policies were not applied. A key made by recipe is marked in any mode: it was made as the recipe says. Never in a *Locate*, which it would narrow."
-msgstr ""
+msgstr "**何时标记。** 在 Enforce 模式下，在每个创建对象并带有属性的请求中（*Create*、*Create Key Pair* 的共同属性、*Register*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Import*）；在 Warn 模式下从不标记，因为没有应用策略。按配方创建的密钥在任何模式下都会标记：它是按配方所说创建的。在 *Locate* 中从不标记，否则会缩小其范围。"
 
 #: docs/agility.md
 msgid "**Never over the program's.** A request that has a mark of this namespace already, in any of its lists of attributes, keeps it. A *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
-msgstr ""
+msgstr "**绝不覆盖程序的内容。** 如果请求的任何一个属性列表中已有该命名空间的标记，则保留它。*Description* 只有在恰好是上面的 JSON 对象时才是标记。规则看不到标记：针对 *Application Specific Information* 的规则只应用于程序自己的内容。"
 
 #: docs/agility.md
 msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own (another namespace), or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
-msgstr ""
+msgstr "**程序写了该属性时不标记。** 如果创建对象的请求带有程序自己的 *Application Specific Information*（另一个命名空间），或者当标记放在 *Vendor Attribute* 中时带有程序自己的厂商属性，则不带标记发送：请求钩子可以增加字段，但绝不能为程序已写的字段增加第二个，KMIPKit 会拒绝这样做的钩子。该请求既不会遭到拒绝也不会更改，守卫会报告类别为 `NotMarked` 的发现并说明原因。"
 
 #: docs/agility.md
 msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark can go in a *Vendor Attribute* (`kmipkit`, `agility-policy`), in the *Description* (only if the request has none), or nowhere. The creation fails with the server's error otherwise: nothing is retried without it."
-msgstr ""
+msgstr "**放在其他位置，或关闭。** 对于拒绝该属性的服务器，标记可以放在 *Vendor Attribute*（`kmipkit`、`agility-policy`）中，放在 *Description* 中（只在请求没有它时），或不放在任何位置。否则创建会以服务器的错误失败：不会在去掉标记后重试。"
 
 #: docs/agility.md
 msgid "Works: written by *Create*, *Create Key Pair* (on both keys) and *Register*, read back, found by *Locate*, and given by *Re-key* to the new key (2026-12-13). The [examples of every language](1) run against it every night ([`agility-examples.sh`](2)). But it refuses **two** instances in one request (`duplicate field`), which KMIP allows. The guard never sends two: a program that writes its own gets no mark (see above), and a policy cannot `fill` one."
-msgstr ""
+msgstr "可用：由 *Create*、*Create Key Pair*（在两个密钥上）和 *Register* 写入，可以读回，可以用 *Locate* 找到，并由 *Re-key* 交给新密钥（2026-12-13）。[每种语言的示例](1)每晚都针对它运行（[`agility-examples.sh`](2)）。但它会拒绝一个请求中的**两个**实例（`duplicate field`），而 KMIP 允许这样。守卫绝不会发送两个：程序写入自己的内容时不会有标记（见上文），策略也不能用 `fill` 填写它。"
 
 #: docs/agility.md
 msgid "Works: written by the guard, read back, found by *Locate*, kept by *Register* and given by *Re-key* to the new key, in KMIP 2.0, 2.1 and 3.0 ([2026-12-16](1)). It takes two instances in one request."
-msgstr ""
+msgstr "可用：由守卫写入，可以读回，可以用 *Locate* 找到，由 *Register* 保留，并由 *Re-key* 交给新密钥，在 KMIP 2.0、2.1 和 3.0 中（[2026-12-16](1)）。它接受一个请求中有两个实例。"
 
 #: docs/agility.md
 msgid "The calls are in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), and why they are so in [decision 0039](9)."
-msgstr ""
+msgstr "各调用见各语言的页面（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)），为什么这样设计见[决策 0039](9)。"
 
 #: docs/agility.md
 msgid "The key in use, by its name"
-msgstr ""
+msgstr "按名称取得正在使用的密钥"
 
 #: docs/agility.md
 msgid "A program asks for a key by its *Name*, and gets the identifier of the one that is *Active*. If none is, or more than one is, that is an error: the library does not choose. The two keys of a pair have a name each."
-msgstr ""
+msgstr "程序按 *Name* 请求密钥，得到处于 *Active* 状态的那个密钥的标识符。如果没有这样的密钥，或有多个，则为错误：库不作选择。密钥对的两个密钥各有自己的名称。"
 
 #: docs/agility.md
 msgid "A key just made is *Pre-Active*: the program activates it (*Activate*), each key of a pair, before it is found by name. Nothing is remembered: a program that asks again after a rotation gets the new key."
-msgstr ""
+msgstr "刚创建的密钥为 *Pre-Active*：由程序激活它（*Activate*），密钥对的每个密钥都要激活，之后才能按名称找到。不会记住任何内容：轮换之后再次请求的程序会得到新密钥。"
 
 #: docs/agility.md
 msgid "**Keep the identifier of the key with the data it encrypts**, not its name. After a rotation the name leads to the new key, and the old data needs the old one."
-msgstr ""
+msgstr "**请把密钥的标识符与它所加密的数据保存在一起**，而不是它的名称。轮换之后，该名称指向新密钥，而旧数据需要旧密钥。"
 
 #: docs/agility.md
 msgid "Rotating a key"
-msgstr ""
+msgstr "轮换密钥"
 
 #: docs/agility.md
 msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*. The server makes a new key with the same attributes and moves the name to it in one step."
-msgstr ""
+msgstr "轮换为密钥提供新的材料：使用 *Re-key* 或 *Re-key Key Pair*。服务器创建具有相同属性的新密钥，并在同一步中把名称移给它。"
 
 #: docs/agility.md
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them."
-msgstr ""
+msgstr "在发送 *Re-key* 之前，会把正在使用的密钥与配方比较。如果它的类型、算法、长度或用途掩码不同，则拒绝轮换，错误中会说明两个值：*Re-key* 不会更改它们。如果服务器没有说明其中某一项，也会拒绝。"
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
-msgstr ""
+msgstr "如果它的标记指明了另一个配方，同样会拒绝轮换。没有标记的密钥，或标记没有指明配方的密钥，只按其属性比较。因此，只要还有按某个配方创建的密钥，就请保留该配方的名称。"
 
 #: docs/agility.md
 msgid "*Re-key* gives the new key the *Protect Stop Date* and the *Deactivation Date* of the old one. If one has passed, the new key could not protect data, and the rotation is refused. The way out is a new key, made by the recipe."
-msgstr ""
+msgstr "*Re-key* 会把旧密钥的 *Protect Stop Date* 和 *Deactivation Date* 交给新密钥。如果其中之一已过，新密钥将无法保护数据，因此拒绝轮换。解决办法是按配方创建一个新密钥。"
 
 #: docs/agility.md
 msgid "The new key ends *Active*, so the next program that asks by name uses it."
-msgstr ""
+msgstr "新密钥最终为 *Active*，因此下一个按名称请求的程序会使用它。"
 
 #: docs/agility.md
 msgid "The old key is left as the server leaves it. The library destroys and revokes nothing. KMIP leaves it as it was; Cosmian KMS 5.30.0 deactivates it at once, and it still decrypts."
-msgstr ""
+msgstr "旧密钥保持服务器所留下的状态。库不会销毁或吊销任何内容。KMIP 使它保持原样；Cosmian KMS 5.30.0 会立即停用它，而它仍可以解密。"
 
 #: docs/agility.md
 msgid "The [mark](1) is written again on the new key, with the policies in force now."
-msgstr ""
+msgstr "[标记](1)会在新密钥上重新写入，使用目前生效的策略。"
 
 #: docs/agility.md
 msgid "The answer has the identifiers of both keys, the state of each as read afterwards, and the problems. Once the server has made the new key the rotation does not fail: if something is not as it should be, the answer says what, with the identifier of the new key. **Look at the problems.**"
-msgstr ""
+msgstr "结果中有两个密钥的标识符、之后读取的各自状态，以及各个问题。一旦服务器创建了新密钥，轮换就不会失败：如果有内容不符合应有的状态，结果会说明是什么，并带有新密钥的标识符。**请查看各个问题。**"
 
 #: docs/agility.md
 msgid "Each problem has a kind and a text:"
-msgstr ""
+msgstr "每个问题都有类别和文本："
 
 #: docs/agility.md
 msgid "The problem"
-msgstr ""
+msgstr "问题"
 
 #: docs/agility.md
 msgid "A new key does not have the name"
-msgstr ""
+msgstr "新密钥没有该名称"
 
 #: docs/agility.md
 msgid "Another program rotated the key first, or the server does not move names. Ask for the key by name, and use that one; nothing uses the new key."
