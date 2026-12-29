@@ -5855,7 +5855,7 @@ msgstr "Uma resposta que chega tarde"
 
 #: docs/c/pools.md
 msgid "If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks."
-msgstr ""
+msgstr "Se o tempo da chamada se esgotou ou ela foi cancelada, ou o pool foi liberado, a resposta é ignorada e o objeto de resposta é liberado. Uma resposta atrasada tem que ser dada do mesmo modo, ou vaza."
 
 #: docs/c/pools.md
 msgid "An answer that never comes"
