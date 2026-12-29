@@ -145,6 +145,13 @@ spec:
                 description: How often the connection is tried again, in seconds.
                 minimum: 10.0
                 type: integer
+              requireSubjectAltName:
+                default: false
+                description: |-
+                  Looks for the name of the server only in the Subject Alternative Name of
+                  its certificate. Default: `false`, a certificate with no host name there
+                  is taken by its Common Name.
+                type: boolean
               secretName:
                 description: |-
                   The Secret of this namespace that says who the client is: `tls.crt`
