@@ -4719,7 +4719,7 @@ msgstr "64 niveaux"
 
 #: docs/c/options.md
 msgid "262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr "262 144, ou un par tranche de 64 octets de `max_message_size` si cela fait plus"
+msgstr "262 144, ou un par tranche de 64 octets de `max_message_size` si cela fait plus"
 
 #: docs/c/options.md
 msgid "Server compatibility"
@@ -5551,7 +5551,7 @@ msgstr "Le nombre maximal d'items d'une telle requête, en comptant chaque struc
 
 #: docs/java/connecting.md
 msgid "262,144, or one for each 64 bytes of `maxMessageSize` if that is more"
-msgstr "262 144, ou un par tranche de 64 octets de `maxMessageSize` si cela fait plus"
+msgstr "262 144, ou un par tranche de 64 octets de `maxMessageSize` si cela fait plus"
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
@@ -6931,7 +6931,7 @@ msgstr "Membre"
 
 #: docs/csharp/connecting.md
 msgid "262,144, or one for each 64 bytes of `MaxMessageSize` if that is more"
-msgstr "262 144, ou un par tranche de 64 octets de `MaxMessageSize` si cela fait plus"
+msgstr "262 144, ou un par tranche de 64 octets de `MaxMessageSize` si cela fait plus"
 
 #: docs/csharp/requests.md
 msgid "Property"

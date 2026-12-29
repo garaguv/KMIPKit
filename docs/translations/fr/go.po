@@ -4203,7 +4203,7 @@ msgstr "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw`
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
-msgstr "Donc : **une goroutine qui attend dans un appel d'un `Client` ou d'un `Pool` retient un thread du système.** Mille goroutines qui envoient par un `Pool` de dix connexions sont dix threads qui envoient et jusqu'à 990 threads qui attendent dans `Pool.Acquire`, chacun un vrai thread avec sa pile. Go permet 10 000 threads par défaut (`runtime/debug.SetMaxThreads`) et arrête le programme au-delà."
+msgstr "Donc : **une goroutine qui attend dans un appel d'un `Client` ou d'un `Pool` retient un thread du système.** Mille goroutines qui envoient par un `Pool` de dix connexions sont dix threads qui envoient et jusqu'à 990 threads qui attendent dans `Pool.Acquire`, chacun un vrai thread avec sa pile. Go permet 10 000 threads par défaut (`runtime/debug.SetMaxThreads`) et arrête le programme au-delà."
 
 #: docs/go/concurrency.md
 msgid "To keep the number of threads bounded, either use the `AsyncPool`, whose waits are on channels and whose requests in flight are advanced by one thread of the library whatever their number, or bound the goroutines that call with a semaphore the size of the pool, so that the waiting happens in Go:"

@@ -8911,7 +8911,7 @@ msgstr "L'unité (objets ou octets) est celle des *Usage Limits* de la clé."
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "A key that may protect 10 000 files, and a program that encrypts them itself. It reserves the use in blocks, so that it does not ask the server for each file, and it stops when nothing is left."
-msgstr "Une clé qui peut protéger 10 000 fichiers, et un programme qui les chiffre lui-même. Il réserve l'usage par blocs, pour ne pas demander au serveur à chaque fichier, et s'arrête quand il ne reste rien."
+msgstr "Une clé qui peut protéger 10 000 fichiers, et un programme qui les chiffre lui-même. Il réserve l'usage par blocs, pour ne pas demander au serveur à chaque fichier, et s'arrête quand il ne reste rien."
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "What was reserved and not used is lost if the program stops. A smaller block loses less and asks more often."

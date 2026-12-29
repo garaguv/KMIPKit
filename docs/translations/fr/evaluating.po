@@ -1527,7 +1527,7 @@ msgstr "*Get* de Cosmian KMS, une connexion, une requête après l'autre"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr "**3 300 par seconde**, p50 284 µs, p99 613 µs"
+msgstr "**3 300 par seconde**, p50 284 µs, p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
@@ -1535,7 +1535,7 @@ msgstr "La même chose du serveur instantané : la bibliothèque, TLS et le ré
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr "**7 750 par seconde**, p50 120 µs, p99 359 µs"
+msgstr "**7 750 par seconde**, p50 120 µs, p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"

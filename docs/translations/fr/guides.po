@@ -9371,7 +9371,7 @@ msgstr "Taille de segment"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr "Octets de données par segment, de 16 à 16 777 216 (16 MiB) ; 65 536 par défaut."
+msgstr "Octets de données par segment, de 16 à 16 777 216 (16 MiB) ; 65 536 par défaut."
 
 #: docs/envelope/format.md
 msgid "Salt"
@@ -15891,7 +15891,7 @@ msgstr "Sceller un fichier (chiffrement d'enveloppe)"
 
 #: docs/editors.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal; it asks for the key and where to write."
-msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, dans un terminal ; elle demande la clé et où écrire."
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, dans un terminal ; elle demande la clé et où écrire"
 
 #: docs/editors.md
 msgid "Open a sealed file"
@@ -15899,7 +15899,7 @@ msgstr "Ouvrir un fichier scellé"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in a terminal; it asks for the key and where to write."
-msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, dans un terminal ; elle demande la clé et où écrire."
+msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, dans un terminal ; elle demande la clé et où écrire"
 
 #: docs/editors.md
 msgid "Test the connection to the server"
@@ -16043,7 +16043,7 @@ msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, dans un terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, in a terminal; it asks for the key and where to write"
-msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, dans un terminal ; elle demande la clé et où écrire."
+msgstr "`kmipkit decrypt FILE.sealed --key-id ID --out FILE`, dans un terminal ; elle demande la clé et où écrire"
 
 #: ides/vscode/README.md
 msgid "`kmipkit config check`, in a terminal"

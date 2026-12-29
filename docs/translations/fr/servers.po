@@ -1823,7 +1823,7 @@ msgstr "une clé donnée deux fois dans un même mapping, et une clé que cette 
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr "un fichier de plus de 64 KiB (65 536 octets), des mappings et des listes imbriqués sur plus de quatre niveaux, une liste de plus de 256 éléments ;"
+msgstr "un fichier de plus de 64 KiB (65 536 octets), des mappings et des listes imbriqués sur plus de quatre niveaux, une liste de plus de 256 éléments ;"
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
