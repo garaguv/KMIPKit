@@ -2813,7 +2813,7 @@ msgstr "Имена в JSON и XML, текст для человека и про�
 
 #: docs/cpp/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems()` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "Каждая из ошибок — это ещё и значение, со строкой, столбцом, ключом и описанием: `problems()` у ошибки. А `validate_vendor(text)` проверяет текст файла, не загружая его, как это делает `kmipkit vendor check`: при этом файл без `format` отклоняется. И то и другое — начиная с 1.6.0."
 
 #: docs/cpp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or `AsyncPool::send_operation` and `send_operation_then`). What comes back is the *Response Payload* as the server sent it:"

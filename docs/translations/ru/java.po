@@ -1637,7 +1637,7 @@ msgstr ""
 
 #: docs/java/shortcuts.md
 msgid "The *Object Type* of `import_` is read from the object, that of `createSplitKey` is *Split Key*, and the *Put Function* of `put` is *New*."
-msgstr ""
+msgstr "*Object Type* для `import_` берётся из объекта, для `createSplitKey` — это *Split Key*, а *Put Function* для `put` — это *New*."
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
@@ -4491,7 +4491,7 @@ msgstr "Запрос отправляется снова ([что именно](
 
 #: docs/java/diagnostics.md
 msgid "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
-msgstr ""
+msgstr "`operation()`, `durationMicros()`, `errorKind()`, `resultReason()`; `nothingWasSent()` (начиная с 1.6.0) для отменённого вызова говорит, точно ли известно, что ничего из него не отправлено."
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."

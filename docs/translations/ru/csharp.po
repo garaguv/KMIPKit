@@ -1561,7 +1561,7 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "The *Object Type* of `Import` is read from the object, that of `CreateSplitKey` is *Split Key*, and the *Put Function* of `Put` is *New*."
-msgstr ""
+msgstr "*Object Type* для `Import` берётся из объекта, для `CreateSplitKey` — это *Split Key*, а *Put Function* для `Put` — это *New*."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
@@ -2037,7 +2037,7 @@ msgstr "То, что ошибка знает в виде значений, `Erro
 
 #: docs/csharp/errors.md
 msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `null` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "`Sent`: как был записан запрос, отклонённый сервером: его операция, кодировка, действовавшие настройки (из вызова, затем из соединения, затем из его профиля) и профиль. По нему видно, может ли причина быть в настройке. `null`, если отклонил его не сервер или если записала его не библиотека. Начиная с 1.6.0."
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
@@ -4895,7 +4895,7 @@ msgstr "Когда вызов заканчивается, один раз, вм�
 
 #: docs/csharp/diagnostics.md
 msgid "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
-msgstr ""
+msgstr "`Operation`, `DurationUs`, `ErrorKind`, `ResultReason`; `NothingWasSent` (начиная с 1.6.0) для отменённого вызова говорит, точно ли известно, что ничего из него не отправлено."
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."
