@@ -35,6 +35,13 @@ import java.util.function.Consumer;
  */
 @SuppressWarnings("restricted")
 public final class Store extends Owned {
+    /** The shortest interval of a store or a central server: one above zero and under it is it. */
+    public static final Duration SHORTEST_INTERVAL = Duration.ofMillis(10);
+    /** The shortest wait before a lost connection to a central server is opened again, unless told otherwise. */
+    public static final Duration DEFAULT_RECONNECT_SHORTEST = Duration.ofSeconds(1);
+    /** The longest one ({@link Builder#reconnect}). */
+    public static final Duration DEFAULT_RECONNECT_LONGEST = Duration.ofMinutes(5);
+
     /** What a store does when a policy cannot be had. */
     public enum Unavailable {
         /** Keep the last valid version in force (the default). */
@@ -337,6 +344,10 @@ public final class Store extends Owned {
      * @param connection how to connect to the KMS (copied now)
      */
     public void checkWith(String name, Connection connection) {
+        if (connection.needsAClient()) {
+            checkWith(name, () -> connection);
+            return;
+        }
         try (Arena arena = Arena.ofConfined()) {
             connection.with(arena, kms -> checkWith(arena, name, kms, null));
         }

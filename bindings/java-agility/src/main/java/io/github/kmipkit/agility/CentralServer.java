@@ -21,6 +21,29 @@ import java.util.Objects;
  * serves on threads of its own until it is closed.
  */
 public final class CentralServer extends Owned {
+    /** How often it reads its folder, unless told otherwise. */
+    public static final Duration DEFAULT_EVERY = Duration.ofSeconds(1);
+    /** How often it asks each client whether it is there. */
+    public static final Duration DEFAULT_PING = Duration.ofSeconds(10);
+    /** Its TLS handshakes at once. */
+    public static final int DEFAULT_HANDSHAKES = 64;
+    /** Those from one address. */
+    public static final int DEFAULT_HANDSHAKES_PER_ADDRESS = 8;
+    /** How long a handshake may take. */
+    public static final Duration DEFAULT_HANDSHAKE_TIMEOUT = Duration.ofSeconds(5);
+    /** Its connections open at once. */
+    public static final int DEFAULT_MAX_CONNECTIONS = 2048;
+    /** Those with one Common Name. */
+    public static final int DEFAULT_MAX_CONNECTIONS_PER_CLIENT = 256;
+    /** The largest answer to a check it reads, in bytes. */
+    public static final int DEFAULT_MAX_MESSAGE_SIZE = 2 * 1024 * 1024;
+    /** The file of the assignments, in the folder of the policies. */
+    public static final String CLIENTS_FILE = "clients.yaml";
+    /** The state folder, in the folder of the policies. */
+    public static final String STATE_FOLDER = ".state";
+    /** The file of the status, in the state folder. */
+    public static final String STATUS_FILE = "status.json";
+
     private final String address;
     private final int port;
 
@@ -94,6 +117,10 @@ public final class CentralServer extends Owned {
         private long maxDepth;
         private long maxConnections;
         private long maxConnectionsPerClient;
+        private Path crlFile;
+        private byte[] crlPem;
+        private List<String> serverNames = List.of();
+        private long maxMessageItems;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
         private String cipherSuites;
@@ -381,6 +408,62 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * The certificate revocation lists (CRL) in which the certificate of each
+         * client, and those of its chain, are looked for: a revoked one is not let
+         * in. The file is read again for each connection, and while it cannot be used,
+         * or its <em>Next Update</em> has passed, nobody is let in. Unless set,
+         * nothing is looked for.
+         *
+         * @param path a PEM file: the list of every authority of the chain, one after another
+         * @return this
+         * @since 1.6.0
+         */
+        public Builder crlFile(Path path) {
+            this.crlFile = path;
+            return this;
+        }
+
+        /**
+         * The same lists in memory, those of the server while it runs; with
+         * {@link #crlFile}, all count.
+         *
+         * @param pem the lists, in PEM
+         * @return this
+         * @since 1.6.0
+         */
+        public Builder crlPem(byte[] pem) {
+            this.crlPem = copy(pem);
+            return this;
+        }
+
+        /**
+         * Lets in only the clients whose certificate is for one of these names, as
+         * {@link io.github.kmipkit.ListenerOptions} does. Unless set, or empty, any that
+         * the authorities signed.
+         *
+         * @param names host names or IP addresses
+         * @return this
+         * @since 1.6.0
+         */
+        public Builder serverNames(List<String> names) {
+            this.serverNames = List.copyOf(names);
+            return this;
+        }
+
+        /**
+         * The most items of a message of a client, counting each structure and each
+         * field; 16,384 unless set, or with 0.
+         *
+         * @param items how many
+         * @return this
+         * @since 1.6.0
+         */
+        public Builder maxMessageItems(long items) {
+            this.maxMessageItems = Native.count(items, "maxMessageItems");
+            return this;
+        }
+
+        /**
          * The oldest version of TLS accepted from whoever connects: one that
          * offers only older versions fails the handshake. Null, the default:
          * TLS 1.2. From 1.2.0 on, as {@link #messageTimeout}.
@@ -463,6 +546,15 @@ public final class CentralServer extends Owned {
                 set(options, "max_message_size", maxMessageSize);
                 set(options, "max_depth", maxDepth);
                 set(options, "max_connections_per_client", maxConnectionsPerClient);
+                set(options, "crl_file", Native.c(arena, crlFile));
+                Steps.put(arena, options, Native.CENTRAL_OPTIONS, "crl_pem", crlPem);
+                MemorySegment names = arena.allocate(ADDRESS, Math.max(1, serverNames.size()));
+                for (int index = 0; index < serverNames.size(); index++) {
+                    names.setAtIndex(ADDRESS, index, Native.c(arena, serverNames.get(index)));
+                }
+                set(options, "server_names", names);
+                set(options, "server_names_count", serverNames.size());
+                set(options, "max_message_items", maxMessageItems);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "pkcs12", pkcs12);

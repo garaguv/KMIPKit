@@ -7,9 +7,12 @@ import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.ObjIntConsumer;
 
 /**
  * The library's logs in Java: each line the C library writes, given to the
@@ -44,6 +47,14 @@ final class Logs {
 
     /** Whether the JVM's end turns the logs off. */
     private static final AtomicBoolean HOOKED = new AtomicBoolean();
+
+    /** The {@code kmip_log_set} of the other libraries of KMIPKit in the program. */
+    private static final List<ObjIntConsumer<MemorySegment>> OTHERS = new CopyOnWriteArrayList<>();
+
+    /** What the program said last, for a library loaded later; null if nothing. */
+    private static volatile Said said;
+
+    private record Said(int level, MemorySegment function) {}
 
     /** Whether this thread is in {@link #line}. */
     private static final ThreadLocal<Boolean> IN_LINE = ThreadLocal.withInitial(() -> false);
@@ -207,11 +218,24 @@ final class Logs {
         }
     }
 
+    /** The logs of another library go where these do, from now on. */
+    static void also(ObjIntConsumer<MemorySegment> set) {
+        setting(() -> {
+            OTHERS.add(set);
+            Said last = said;
+            if (last != null) {
+                set.accept(last.function(), last.level());
+            }
+        });
+    }
+
     private static void set(int level, MemorySegment function) {
         int status = Native.kmip_log_set(level, function, MemorySegment.NULL);
         if (status != 0) {
             throw KmipException.ofBinding(ErrorKind.of(status), "the library refused the level of its logs");
         }
+        said = new Said(level, function);
+        OTHERS.forEach(set -> set.accept(function, level));
     }
 
     /**
@@ -235,6 +259,7 @@ final class Logs {
             MethodHandle set = Library.function("kmip_log_set",
                 FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
             int status = (int) set.invokeExact(number, MemorySegment.NULL, MemorySegment.NULL);
+            said = new Said(number, MemorySegment.NULL);
         } catch (Throwable failure) {
             // The logs are a help: the library works without them.
             System.err.println("KMIPKit: -D" + PROPERTY + " cannot turn the library's logs on: " + failure.getMessage());

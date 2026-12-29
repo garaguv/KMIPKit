@@ -29,7 +29,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.ObjIntConsumer;
 
 /**
  * The C libraries the jars carry, from 1.1.0 on: the one that suits this
@@ -94,6 +96,42 @@ public final class NativeLibraries {
             MemorySegment given = options.write(marshal, MemorySegment.NULL);
             use.accept(given, options.credentialsApart(marshal, given));
         }
+    }
+
+    /**
+     * Whether only a client of this library can do what {@code options} say: it
+     * calls a trace or a request hook.
+     *
+     * @param options the options
+     * @return whether they have one
+     * @since 1.6.0
+     */
+    public static boolean needAClient(ClientOptions options) {
+        return options.trace() != null || options.requestHook() != null;
+    }
+
+    /**
+     * Gives {@code client} to another library of KMIPKit, which closes it when it is
+     * done with it: to the program it is closed from here on.
+     *
+     * @param client the client, which nothing is using
+     * @param take what takes the pointer to its {@code kmip_relay}
+     * @throws IllegalStateException if it is closed, or in a call on this thread
+     * @since 1.6.0
+     */
+    public static void relay(Client client, Consumer<MemorySegment> take) {
+        client.relay(take);
+    }
+
+    /**
+     * The logs of another library of KMIPKit go where those of this one do, now and
+     * whenever {@link Kmip#enableLogging} or {@link Kmip#disableLogging} is called.
+     *
+     * @param set its {@code kmip_log_set}: the level and the function
+     * @since 1.6.0
+     */
+    public static void logsToo(ObjIntConsumer<MemorySegment> set) {
+        Logs.also(set);
     }
 
     /** The platform as a release names it, or null where the jars carry no library. */

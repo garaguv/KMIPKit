@@ -389,6 +389,8 @@ final class Upcalls {
                 Object target = TARGETS.remove(user.address());
                 if (target instanceof Transport transport) {
                     transport.close();
+                } else if (target instanceof Client.Relayed relayed) {
+                    relayed.close();
                 }
             });
         }
