@@ -1334,8 +1334,6 @@ msgid "Its functions are called on the thread that uses the connection, the prog
 msgstr "クライアントの関数は、接続を使うスレッド、つまりプログラムのスレッドまたはライブラリのスレッドで呼び出されます。ストアが閉じられた少し後に呼び出されることもあります。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "**What its trace, its hook and its transport use lives until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
 msgid "**What its trace, its hook and its transport use must live until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
 msgstr "**トレース、フック、トランスポートが使うものは、クライアントが解放されるまで存在しなければなりません**。中央サーバーの場合、それは `kmip_agility_store_free` の後になることがあります。そのとき、クライアントはサーバーを待っているかもしれず、サーバーが何かを送るか、クライアントのタイムアウトが過ぎたときに解放されるためです。その後に解放するものがあるプログラムは、`kmip_client_relay` で `kmip_relay` に値を入れ、`close` に自分の関数を、`close_user` にそれを呼び出すときに渡すものを入れます。その関数の中では、まず `kmip_client_free` でクライアントを解放します。そして、この構造体を `kmip_agility_connecting_relay` に渡します。`kmip_relay` の残り、`kmip_relay_give`、および `KMIP_RELAY_MESSAGE`、`KMIP_RELAY_CLOSED`、`KMIP_RELAY_FAILED` は、2 つのライブラリが互いに伝えるものです。プログラムは、どれも使いません。"
 
@@ -5096,10 +5094,8 @@ msgid "When there is nothing more, ask for the result."
 msgstr "ほかに何もなくなったら、結果を求めます。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by itself."
 msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name. A migration that was cut stays as it is until the program begins it again, and then goes on with the [new key it had made](1), if it can."
-msgstr "最後まで行わない作業は閉じます。サーバーがすでに新しい鍵を作っていれば、呼び出しを取り消したときと同じように、結果にそれがあります。作業はプログラムのメモリの中にあります。途中でプログラムが終わった場合は、もう一度始めてください。途切れたローテーションは、鍵を名前で探すと分かります。移行は、自分で続きから進みます。"
+msgstr "最後まで行わない作業は閉じます。サーバーがすでに新しい鍵を作っていれば、呼び出しを取り消したときと同じように、結果にそれがあります。作業はプログラムのメモリの中にあります。途中でプログラムが終わった場合は、もう一度始めてください。途切れたローテーションは、鍵を名前で探すと分かります。途切れた移行は、プログラムがもう一度始めるまでそのままで、始めると、可能であれば、[作ってあった新しい鍵](1)で続きを行います。"
 
 #: docs/agility.md
 msgid "The requests may have a plaintext: do not log them, nor write them to a disk."
@@ -5630,10 +5626,8 @@ msgid "The reports as JSON"
 msgstr "JSON でのレポート"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
 msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a field, and does not change one; the order of the fields says nothing. No document has the bytes of a cryptographic key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
-msgstr "レポートを保存する、または別のプログラムに渡すプログラムは、それぞれを 1 つの JSON ドキュメントとして得られます。8 つの言語で同じで、[C ライブラリ](1)が返すのはこれだけです。後のバージョンは、キーを追加することはありますが、変更することはありません。キーの順序に意味はありません。どのドキュメントにも、鍵、パスワード、PIN はありません。サーバーとプログラムのテキストは、届いたままで入っています。JSON では制御文字がエスケープされますが、表示する側は、もう一度エスケープする必要があります。"
+msgstr "レポートを保存する、または別のプログラムに渡すプログラムは、それぞれを 1 つの JSON ドキュメントとして得られます。8 つの言語で同じで、[C ライブラリ](1)が返すのはこれだけです。後のバージョンは、フィールドを追加することはありますが、変更することはありません。フィールドの順序に意味はありません。どのドキュメントにも、暗号鍵のバイト列、パスワード、PIN はありません。サーバーとプログラムのテキストは、届いたままで入っています。JSON では制御文字がエスケープされますが、表示する側は、もう一度エスケープする必要があります。"
 
 #: docs/agility.md
 msgid "[What a KMS can do of a policy](1) (from 1.6.0 on)"
@@ -5656,10 +5650,8 @@ msgid "[Its certificates](1)"
 msgstr "[その証明書](1)"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. For the keys that a program left, the [CSV and the CBOM](1) are written from the fields in every language."
 msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. The [CSV and the CBOM](1) of an inventory that the program filtered have the keys that remain in it, in every language."
-msgstr "Rust では `to_json()`、Java では `json()`、C# では `Json`、C++、Python、Node.js では `json`、Go では `JSON` です。Go では、最初のものは `KMSReport` です。Rust と、Java の最初の 3 つでは、値が持つフィールドから書かれます。ほかでは、ライブラリが返したもので、プログラムが作った値では空または null です。プログラムが絞り込んで残した鍵については、[CSV と CBOM](1) は、どの言語でもフィールドから書かれます。"
+msgstr "Rust では `to_json()`、Java では `json()`、C# では `Json`、C++、Python、Node.js では `json`、Go では `JSON` です。Go では、最初のものは `KMSReport` です。Rust と、Java の最初の 3 つでは、値が持つフィールドから書かれます。ほかでは、ライブラリが返したもので、プログラムが作った値では空または null です。プログラムが絞り込んだインベントリの [CSV と CBOM](1) には、どの言語でも、残っている鍵が入ります。"
 
 #: docs/agility.md
 msgid "A `KmsReport`:"

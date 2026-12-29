@@ -3746,10 +3746,8 @@ msgid "The time of an exchange of an asynchronous transport of the program: `asy
 msgstr "プログラムの非同期トランスポートでのやり取りの時間: `async_transport_with_a_time_of_its_own`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The settings of [server compatibility]: `settings_in_each_place`."
 msgid "The settings of [server compatibility](1): `settings_in_each_place`."
-msgstr "[サーバー互換性] の設定: `settings_in_each_place`。"
+msgstr "[サーバー互換性](1)の設定: `settings_in_each_place`。"
 
 #: docs/languages.md
 msgid "How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`."

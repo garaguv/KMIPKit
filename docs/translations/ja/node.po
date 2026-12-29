@@ -3182,8 +3182,6 @@ msgid "`listener.close()` ends the `accept` that waits, and releases the port. T
 msgstr "`listener.close()` は、待っている `accept` を終わらせ、ポートを解放します。前に受け入れた接続は続き、`connection.close()` がそれぞれを終わらせます。その `serve` は、`closedHere` が true の `ConnectionFailure` で失敗します。接続は失われたのではなく、プログラムが閉じました。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合は待たず、`serve` は、その関数が終わったときに失敗します。`listener.closed` と `connection.closed` は、`close` が呼び出されたかどうかを示します。"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "1.6.0 以降の `incoming.socket` は、そのソケットの番号（ファイル記述子、Windows では `SOCKET`）で、リスナーに設定がないオプションのためのものです。ネイティブモジュールで使います。Node.js は、自分が開いていないソケットのオプションを設定しません。ソケットは引き続きライブラリのものです。閉じたり、読み書きしたり、ハンドシェイクの後に使ったりしないでください。"
 
@@ -3300,10 +3298,8 @@ msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
 msgstr "`crlFile`、`crlFiles`（リスト）、`crlPem`"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
-msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。指定したすべてのものの、どのリストも対象になる。1.6.0 以降"
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。3 つすべてのリストが対象になる。1.6.0 以降"
 
 #: docs/node/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"
