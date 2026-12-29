@@ -703,7 +703,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
-msgstr ""
+msgstr "关于连接的一切都在 `ClientOptions` 中说明一次，由 `Client.Connect` 读取："
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
@@ -739,7 +739,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.WithCaFile(\"ca.pem\")`。这时只信任该 CA，而不信任系统的 CA。"
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `new KmipException(ErrorKind.Configuration, why)` 说明。调用以该类别失败，`NothingWasSent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -987,31 +987,31 @@ msgstr "`Json` 或 `Xml`：传给 `Exchange` 的是该格式的文本，它返�
 
 #: docs/csharp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "TLS 为传输所打开的连接协商的内容，用于 `client.TlsDetails()`。每次使用后者时都会询问。"
 
 #: docs/csharp/connecting.md
 msgid "Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "对于带有 `WithExchangeTimeout` 的调用，在 `Exchange` 之前调用，给出该次交互可以使用的时间（负数：没有限制）。由于库无法中断 `Exchange`，由传输遵守该限制，并返回 true。"
 
 #: docs/csharp/connecting.md
 msgid "Such a call fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "这样的调用以 `Configuration` 失败，不发送任何内容"
 
 #: docs/csharp/connecting.md
 msgid "`Receive()` and `Reply(response)`, of the interface `IResponder`"
-msgstr ""
+msgstr "`Receive()` 和 `Reply(response)`，属于接口 `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](1): the class implements `ITransport` and `IResponder`."
-msgstr ""
+msgstr "服务器的下一个请求（null：它关闭了连接）以及对它的响应，用于 [`client.Serve`](1)：该类要实现 `ITransport` 和 `IResponder`。"
 
 #: docs/csharp/connecting.md
 msgid "`Serve` fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "`Serve` 以 `Configuration` 失败，不发送任何内容"
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageSize` and `MaxDepth`, of `IResponder`"
-msgstr ""
+msgstr "`MaxMessageSize` 和 `MaxDepth`，属于 `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on."
@@ -1023,7 +1023,7 @@ msgstr "基于流的传输读取响应的前 8 个字节，用 `Kmip.MessageLeng
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "对于 `AsyncPool` 有 `IAsyncTransport`，它的 `ExchangeAsync` 以 `Task<byte[]>` 返回响应，并有同样的 `Encoding` 和 `TlsDetails`。连接池自行计算每个调用的时间，并将其告知 `LimitNextExchange(timeout)`，后者在这里不返回任何内容：[基于你自己的传输](1)。"
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."

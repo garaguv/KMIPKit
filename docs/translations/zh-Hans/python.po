@@ -659,7 +659,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
-msgstr ""
+msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请求离开之前看到它的函数，拒绝不属于 AES 的 *Create* 以及每个 *Create Key Pair*，并把 *Create* 的密钥放入一个组。*Register*、*Import*、*Derive Key* 以及其他创建密钥的操作会放行（`Options.request_hook`，[指南](1)）。"
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
@@ -699,7 +699,7 @@ msgstr "用于 `profiles.py`：第二台服务器在 `KMIP_HOST` 上的端口，
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "用于 `profiles.py`：首先要从其文件加载的 profile（[加载 profile](1)），之后 `KMIP_PROFILE` 可以指明它。"
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -939,7 +939,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "不知道自己在与哪台服务器通信的程序可以询问它。`client.detect_profile()` 发送一次 *Query*（*Query Server Information*），并给出 `DetectedProfile`：服务器说明自己是什么，以及有哪个适用于它的 profile，内置的或[已加载的](1)（[profiles.md](2)）。**它只是建议**：连接完全保持原样，不会更改任何设置，也没有任何连接会自行询问这一点。由程序决定是否使用该 profile 重新连接："
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "在程序运行期间，**已加载的 profile 归库所有**：`Profile.find`、`Profile.all()`（在内置的之后）、`detect_profile()` 和错误的提示都像看到内置的 profile 一样看到它。它绝不会释放或更改，并且可以从任何线程使用。"
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**profile 只设置[服务器兼容性](1)的各设置**：绝不设置 TLS、凭据、主机、端口、`identifier_check` 或 `keep_unread_answer`。"
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."

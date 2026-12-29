@@ -547,7 +547,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请求离开之前看到它的函数，拒绝不属于 AES 的 *Create* 以及每个 *Create Key Pair*，并把 *Create* 的密钥放入一个组。*Register*、*Import*、*Derive Key* 以及其他创建密钥的操作会放行（`Options.requestHook`，[指南](1)）。"
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
@@ -603,7 +603,7 @@ msgstr "用于 `profiles.ts`：第二台服务器在 `KMIP_HOST` 上的端口，
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "用于 `profiles.ts`：首先要从其文件加载的 profile（[加载 profile](1)），之后 `KMIP_PROFILE` 可以指明它。"
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."

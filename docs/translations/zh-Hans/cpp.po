@@ -731,11 +731,11 @@ msgstr "`Encoding::Json` 或 `Encoding::Xml`：传给 `exchange` 的是该格式
 
 #: docs/cpp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is."
-msgstr ""
+msgstr "TLS 为传输所打开的连接协商的内容，用于 `client.tls_details()`。每次使用后者时都会询问。"
 
 #: docs/cpp/connecting.md
 msgid "Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true."
-msgstr ""
+msgstr "对于带有 `CallOptions::exchange_timeout` 的调用，在 `exchange` 之前调用，给出该次交互可以使用的时间（负数：没有限制）。由于库无法中断 `exchange`，由传输遵守该限制，并返回 true。"
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
@@ -751,7 +751,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_size()` 和 `max_depth()`，属于 `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."

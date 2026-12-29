@@ -1295,147 +1295,147 @@ msgstr "快捷方法会拒绝缺失的标识符（`null`）：绝不会把它当
 
 #: docs/java/requests.md
 msgid "A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "响应文本中的零字节以 U+FFFD 给出；`Item` 含有完整的文本。"
 
 #: docs/java/requests.md
 msgid "Besides its own fields:"
-msgstr ""
+msgstr "除自身的字段之外："
 
 #: docs/java/requests.md
 msgid "The response message as it arrived, in the encoding it came in; null in the other two ([diagnostics](1))."
-msgstr ""
+msgstr "到达时的响应消息，采用到达时所用的编码；另外两个为 null（[诊断](1)）。"
 
 #: docs/java/requests.md
 msgid "The fields with a vendor's tag ([vendor extensions](1))."
-msgstr ""
+msgstr "带有厂商标签的字段（[厂商扩展](1)）。"
 
 #: docs/java/requests.md
 msgid "The attributes kept as they arrived when the client was told `UnreadableAttributes.KEEP` ([interop.md](1))."
-msgstr ""
+msgstr "向客户端指定 `UnreadableAttributes.KEEP` 时，按到达时的样子保留的属性（[interop.md](1)）。"
 
 #: docs/java/requests.md
 msgid "Everything a server knows about an object besides its bytes is an attribute: its name, state, algorithm, length, usage mask, dates, links to other objects. `Attributes` is a list of them. Its `add*` methods record one and return the list, so that they chain; the tag says which attribute, the method which type its value has:"
-msgstr ""
+msgstr "服务器所知道的关于对象的一切，除其字节之外，都是属性：它的名称、状态、算法、长度、用途掩码、日期、指向其他对象的链接。`Attributes` 是属性的列表。它的各 `add*` 方法记录一个属性并返回该列表，因此可以连在一起；标签说明是哪个属性，方法说明其值的类型："
 
 #: docs/java/requests.md
 msgid "An attribute whose value is of that type."
-msgstr ""
+msgstr "值为该类型的属性。"
 
 #: docs/java/requests.md
 msgid "The *Cryptographic Usage Mask*, from 1.3.0 on; `addMask` with its tag in any version."
-msgstr ""
+msgstr "*Cryptographic Usage Mask*，自 1.3.0 起；在任何版本中都可以使用带有其标签的 `addMask`。"
 
 #: docs/java/requests.md
 msgid "The *Name* attribute, a structure the method builds."
-msgstr ""
+msgstr "*Name* 属性，由该方法构造的结构。"
 
 #: docs/java/requests.md
 msgid "An attribute that is a structure (*Link*, *Digest*...), or a vendor's, built as an `Item`."
-msgstr ""
+msgstr "为结构的属性（*Link*、*Digest*……），或厂商的属性，构造为 `Item`。"
 
 #: docs/java/requests.md
 msgid "Any item, sent as it is and not checked."
-msgstr ""
+msgstr "任何条目，按原样发送，不作检查。"
 
 #: docs/java/requests.md
 msgid "The library checks each attribute against the specification (its type, and that the version of the connection has it) when the request is sent or validated, not when it is added: a mistake is a `KmipException` of the kind `INVALID_REQUEST` then. `addRaw` is the way around the check, for an attribute a server reads its own way."
-msgstr ""
+msgstr "库在发送或检查请求时，而不是在加入属性时，对照规范检查每个属性（它的类型，以及连接的版本是否具有它）：错误在那时成为类别为 `INVALID_REQUEST` 的 `KmipException`。`addRaw` 可以绕过该检查，用于服务器以自有方式读取的属性。"
 
 #: docs/java/requests.md
 msgid "What a response returns (`client.getAttributes(...).attributes()`) is the same class, read with `first(tag)`, `all(tag)`, `at(index)`, `name()`, or a `for` loop over its items. [Keys](1) shows reading and changing the attributes of an object on the server."
-msgstr ""
+msgstr "响应所返回的内容（`client.getAttributes(...).attributes()`）是同一个类，用 `first(tag)`、`all(tag)`、`at(index)`、`name()` 或对其条目的 `for` 循环读取。[密钥](1)展示了如何读取和更改服务器上对象的属性。"
 
 #: docs/java/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `null`：它的条目仍在那里，可以按标签取得。为结构的属性会抛出与 `of` 相同的内容（[见下文](1)）。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/java/requests.md
 msgid "An `Item` is a tag, a type and a value, or other items inside. Anything the specification defines can be written as one. An item cannot change: it is built with a factory per type, and read with a getter per type, which returns null if the item is not of that type."
-msgstr ""
+msgstr "`Item` 是一个标签、一个类型和一个值，或其内部的其他条目。规范所定义的任何内容都可以写成条目。条目不能更改：用每种类型的工厂方法构造，用每种类型的读取方法读取；如果条目不是该类型，读取方法返回 null。"
 
 #: docs/java/requests.md
 msgid "`children()`, `child(tag)`, `childrenWith(tag)`, `find(tag)` (at any depth), `at(index)`, `count()`"
-msgstr ""
+msgstr "`children()`、`child(tag)`、`childrenWith(tag)`、`find(tag)`（任意深度）、`at(index)`、`count()`"
 
 #: docs/java/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds)"
-msgstr ""
+msgstr "`Item.dateTime`（秒）、`Item.dateTimeExtended`（微秒）"
 
 #: docs/java/requests.md
 msgid "`Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.interval`（秒）"
 
 #: docs/java/requests.md
 msgid "The fields of a structure can be given in any order: the library writes them as the specification orders them."
-msgstr ""
+msgstr "结构的各字段可以按任意顺序给出：库按规范的顺序书写它们。"
 
 #: docs/java/requests.md
 msgid "`equals` and `hashCode` compare tag, type and value all the way down."
-msgstr ""
+msgstr "`equals` 和 `hashCode` 逐层比较标签、类型和值。"
 
 #: docs/java/requests.md
 msgid "The library checks an item when it is used (sent, encoded), not when it is built: a tag that is not one is an `INVALID_ARGUMENT` then."
-msgstr ""
+msgstr "库在使用条目（发送、编码）时检查它，而不是在构造时检查：不是标签的标签在那时为 `INVALID_ARGUMENT`。"
 
 #: docs/java/requests.md
 msgid "`toString()` and `describe()` show the size of bytes and of secret texts, never their content ([secrets](1)). `describe(naming)` writes what is of the products of a `Naming` by its name instead of its number ([vendors](2)). From 1.4.0 on."
-msgstr ""
+msgstr "`toString()` 和 `describe()` 显示字节和机密文本的大小，绝不显示其内容（[机密信息](1)）。`describe(naming)` 对属于 `Naming` 的各产品的内容使用名称而不是编号（[厂商](2)）。自 1.4.0 起。"
 
 #: docs/java/requests.md
 msgid "`Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.decode(encoding, bytes)` 读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。对于程序不信任的字节，`Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级。超出其中之一的内容为 `INVALID_ARGUMENT`。自 1.4.0 起。"
 
 #: docs/java/requests.md
 msgid "An identifier inside an item is written with `client.uniqueIdentifier(tag, text)`, which gives it the type the connection's KMIP version uses (a Text String before 3.0, an Identifier from 3.0). Inside an item the library cannot know which."
-msgstr ""
+msgstr "条目内部的标识符用 `client.uniqueIdentifier(tag, text)` 书写，它采用连接的 KMIP 版本所使用的类型（3.0 之前为 Text String，自 3.0 起为 Identifier）。在条目内部，库无法知道是哪一种。"
 
 #: docs/java/requests.md
 msgid "`client.keyBytes(object)` gives the key of a managed object, whatever the format the server sent it in ([keys](1))."
-msgstr ""
+msgstr "`client.keyBytes(object)` 给出托管对象的密钥，无论服务器以何种格式发送它（[密钥](1)）。"
 
 #: docs/java/requests.md
 msgid "The structures almost every program sends have a builder of their own, which makes the item from named fields, as the Rust API does, with no tag to write:"
-msgstr ""
+msgstr "几乎每个程序都会发送的那些结构有自己的 builder，与 Rust API 一样根据具名字段创建条目，不需要书写标签："
 
 #: docs/java/requests.md
 msgid "In Java"
-msgstr ""
+msgstr "在 Java 中"
 
 #: docs/java/requests.md
 msgid "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection)."
-msgstr ""
+msgstr "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`：每个字段一个设置方法，也包括 KMIP 3.0 的字段（在更旧的连接上，会在发送之前遭到拒绝）。"
 
 #: docs/java/requests.md
 msgid "`Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`)"
-msgstr ""
+msgstr "`Structures.name(value)`，用于 `newAttribute`（在属性列表中使用 `Attributes.addName`）"
 
 #: docs/java/requests.md
 msgid "*Attribute Reference*, of *Adjust Attribute* and *Delete Attribute*"
-msgstr ""
+msgstr "*Attribute Reference*，用于 *Adjust Attribute* 和 *Delete Attribute*"
 
 #: docs/java/requests.md
 msgid "`Structures.attributeReference(tag)`; for a vendor attribute, `Structures.attributeReference(new VendorAttributeName(vendor, name))`. From 1.5.0 on."
-msgstr ""
+msgstr "`Structures.attributeReference(tag)`；对于厂商属性，使用 `Structures.attributeReference(new VendorAttributeName(vendor, name))`。自 1.5.0 起。"
 
 #: docs/java/requests.md
 msgid "`Structures.cryptographicDomainParameters(recommendedCurve, qlength)`, 0 for one left out"
-msgstr ""
+msgstr "`Structures.cryptographicDomainParameters(recommendedCurve, qlength)`，不给出其中之一时为 0"
 
 #: docs/java/requests.md
 msgid "*Key Block* in the clear, and the objects of *Register* around it"
-msgstr ""
+msgstr "明文形式的 *Key Block*，以及包含它的 *Register* 的对象"
 
 #: docs/java/requests.md
 msgid "`Structures.keyBlock(format, material, algorithm, length)`; `Structures.symmetricKey(block)`, `privateKey`, `publicKey`, `secretData(type, block)`; `Structures.certificate(type, der)` ([keys](1))"
-msgstr ""
+msgstr "`Structures.keyBlock(format, material, algorithm, length)`；`Structures.symmetricKey(block)`、`privateKey`、`publicKey`、`secretData(type, block)`；`Structures.certificate(type, der)`（[密钥](1)）"
 
 #: docs/java/requests.md
 msgid "`ProtocolVersion.all(response.protocolVersions())` reads those of *Discover Versions*; `toString()` is `\"2.1\"`; `new ProtocolVersion(2, 1).item()` writes one"
-msgstr ""
+msgstr "`ProtocolVersion.all(response.protocolVersions())` 读取 *Discover Versions* 的各版本；`toString()` 为 `\"2.1\"`；`new ProtocolVersion(2, 1).item()` 写出一个"
 
 #: docs/java/requests.md
 msgid "Cosmian KMS's *Certificate Attributes*"
-msgstr ""
+msgstr "Cosmian KMS 的 *Certificate Attributes*"
 
 #: docs/java/requests.md
 msgid "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1443,15 +1443,15 @@ msgstr "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes`（[厂商](1)�
 
 #: docs/java/requests.md
 msgid "Each gives an ordinary `Item`: what it built can be read, changed with `with`, or sent where any item goes."
-msgstr ""
+msgstr "每个都给出普通的 `Item`：它所构造的内容可以读取，可以用 `with` 更改，或发送到条目可以放置的任何地方。"
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `io.github.kmipkit.types`, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. A field is set with the method of its name and read with the one without argument, `item()` makes the item that a request, a list of attributes or another item takes, and `of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "自 1.4.0 起，Rust API 中以类型形式具有的每个 KMIP 结构，都是 `io.github.kmipkit.types` 中具有同样字段的类：`UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject`、`KeyBlock` 等。字段用同名的方法设置，用没有参数的同名方法读取；`item()` 创建请求、属性列表或另一个条目所接受的条目，`of(item)` 读取响应中的条目。位于另一个结构内部的结构按原样给出，中间不需要条目："
 
 #: docs/java/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`INVALID_ARGUMENT`) that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值就是其编号。如果某个字段在类中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为指明它的 `KmipException`（`INVALID_ARGUMENT`），仍可以按标签读取条目。"
 
 #: docs/java/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
@@ -1459,211 +1459,211 @@ msgstr "**`KeyBlock` 的密钥是以下三者之一**：`keyMaterial`，即大�
 
 #: docs/java/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.credential` or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`，或只用于 KMIP 3.0 的 `CredentialPassword` 和 `CredentialCertificate`：它的条目放入 `ClientOptions.credential` 或 `client.addCredential`。KMIP 3.0 以对象形式存储的凭据为 `PasswordCredential`、`DeviceCredential`、`OtpCredential` 和 `HashedPasswordCredential`。"
 
 #: docs/java/requests.md
 msgid "**Secrets are not shown.** `toString()` says how many bytes there are and that there is a password, not what they are ([secrets](1))."
-msgstr ""
+msgstr "**不显示机密信息。** `toString()` 说明有多少字节以及有密码，而不说明其内容（[机密信息](1)）。"
 
 #: docs/java/requests.md
 msgid "`equals` compares the fields. Bytes and lists are copied when they are set and when they are read."
-msgstr ""
+msgstr "`equals` 比较各字段。字节和列表在设置时和读取时都会复制。"
 
 #: docs/java/requests.md
 msgid "`Call` says what a request is sent with besides its fields. `client.send` takes it:"
-msgstr ""
+msgstr "`Call` 说明请求在其字段之外随什么一起发送。`client.send` 接受它："
 
 #: docs/java/requests.md
 msgid "A shortcut takes the same `Call` with `.call(call)`, and sets its *Asynchronous Indicator* and fields of a vendor with `.asynchronous(...)` and `.extensionField(...)` ([shortcuts](1)). Each of the three is in [settings](2); a server that answers later is in [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "快捷方法用 `.call(call)` 接受同样的 `Call`，并用 `.asynchronous(...)` 和 `.extensionField(...)` 设置其 *Asynchronous Indicator* 和厂商字段（[快捷方法](1)）。这三项都见[设置](2)；稍后响应的服务器见[批处理和异步操作](3)。"
 
 #: docs/java/requests.md
 msgid "A `Call` also says how its own request is written in JSON and XML, and how its response is read, before what the connection and its profile say ([profiles.md](1)): `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` and `unreadableAttributes`; and with `keepUnreadAnswer` how much of an answer that cannot be read the exception keeps ([settings](2)); and with `identifierCheck` whether its response must be about the object the request named ([settings](3)). What it does not say, the connection decides. The same `Call` goes to `client.validateRequest(request, call)` and `client.previewRequest(request, call)`, which check and show the request as it would be sent with it:"
-msgstr ""
+msgstr "`Call` 还说明在 JSON 和 XML 中如何书写自己的请求以及如何读取其响应，优先于连接及其 profile 所指定的内容（[profiles.md](1)）：`tagNames`、`enumerationNames`、`maskNames`、`extensionNames`、`jsonNumbers`、`jsonDateTimes`、`structureTypes`、`xmlNamespace`、`textReading` 和 `unreadableAttributes`；用 `keepUnreadAnswer` 说明异常保留多少无法读取的响应（[设置](2)）；用 `identifierCheck` 说明其响应是否必须涉及请求所指明的对象（[设置](3)）。它没有指定的内容由连接决定。同样的 `Call` 可以交给 `client.validateRequest(request, call)` 和 `client.previewRequest(request, call)`，它们按照请求随之发送时的样子对请求进行检查和显示："
 
 #: docs/java/requests.md
 msgid "A call cannot change what the connection shares with every call: TLS, the transport, the encoding and the KMIP version."
-msgstr ""
+msgstr "调用不能更改连接与每个调用共用的内容：TLS、传输、编码和 KMIP 版本。"
 
 #: docs/java/requests.md
 msgid "`client.sendRaw(request)` (or `sendRaw(request, call)`, with what the call adds) sends the request as always and returns the payload of the response as an `Item`, without reading it into a record. It is for a server that does not answer as KMIP says, where `client.send` fails with `INVALID_RESPONSE`. Nothing is set apart or rewritten: with `UnreadableAttributes.KEEP` in the call or the connection, the attributes a typed response would put in `unreadAttributes()` are still where the server put them ([profiles](1)):"
-msgstr ""
+msgstr "`client.sendRaw(request)`（或 `sendRaw(request, call)`，带有调用所增加的内容）照常发送请求，并以 `Item` 形式返回响应的载荷，而不将其读取为 record。它用于不按 KMIP 的规定响应的服务器，在那里 `client.send` 以 `INVALID_RESPONSE` 失败。不会分离或改写任何内容：即使在调用或连接中使用了 `UnreadableAttributes.KEEP`，类型化的响应会放入 `unreadAttributes()` 的那些属性，仍在服务器放置它们的位置（[profile](1)）："
 
 #: docs/java/requests.md
 msgid "`AsyncPool.sendRaw(request)` and `sendRaw(request, call)` do the same without waiting, with the same guarantee: the future completes with the payload as the server sent it, nothing set apart whatever `unreadableAttributes` says, or fails with a `KmipException` as `send` does."
-msgstr ""
+msgstr "`AsyncPool.sendRaw(request)` 和 `sendRaw(request, call)` 不等待地做同样的事，并具有同样的保证：future 以服务器所发送的载荷完成，无论 `unreadableAttributes` 如何设置都不会分离任何内容；或像 `send` 那样以 `KmipException` 失败。"
 
 #: docs/java/requests.md
 msgid "A payload that cannot be read at all (TTLV that is not valid, JSON or XML that is not KMIP) fails the raw send too; `keepUnreadAnswer` on the call or the connection keeps it in the exception, `error.unreadAnswer()` ([exceptions](1))."
-msgstr ""
+msgstr "完全无法读取的载荷（无效的 TTLV，不是 KMIP 的 JSON 或 XML）也会使原始发送失败；调用或连接上的 `keepUnreadAnswer` 会将其保留在异常中，即 `error.unreadAnswer()`（[异常](1)）。"
 
 #: docs/java/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an `Item`, unread:"
-msgstr ""
+msgstr "自 1.5.0 起，`client.sendOperation` 接受 KMIP 操作的编号，以及你所写的 *Request Payload* 的各字段：用于其自身请求所没有的字段。响应的载荷以 `Item` 形式返回，不作读取："
 
 #: docs/java/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.INVALID_REQUEST`, and nothing is sent. `AsyncPool.sendOperation` does it without waiting, and `Batch.addOperation` in a batch, whose answer `BatchResults.payload` gives."
-msgstr ""
+msgstr "字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余内容与该操作自己的请求相同：凭据、请求钩子、是否再次发送，以及响应是否涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `ErrorKind.INVALID_REQUEST`，并且不发送任何内容。`AsyncPool.sendOperation` 不等待地做这件事，`Batch.addOperation` 在批处理中做这件事，其响应由 `BatchResults.payload` 给出。"
 
 #: docs/java/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."
-msgstr ""
+msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是异常。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `Call.exchangeTimeout`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`AsyncPool.exchange` 不等待地做这件事。"
 
 #: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
-msgstr ""
+msgstr "名称就是规范的名称，采用 Java 的大小写形式。"
 
 #: docs/java/requests.md
 msgid "*Import*, and the field *Interface* of *PKCS#11*"
-msgstr ""
+msgstr "*Import*，以及 *PKCS#11* 的字段 *Interface*"
 
 #: docs/java/requests.md
 msgid "`client.import_(...)`, `Pkcs11Request.interface_(...)`: keywords of Java end with `_`"
-msgstr ""
+msgstr "`client.import_(...)`、`Pkcs11Request.interface_(...)`：Java 的关键字以 `_` 结尾"
 
 #: docs/java/requests.md
 msgid "No number of KMIP is written by hand anywhere: the constants are generated from the specification's tables ([how it is made](1))."
-msgstr ""
+msgstr "任何地方都没有手工书写 KMIP 的数字：各常量由规范的表生成（[如何构造](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "Shortcuts: the Rust calls in Java"
-msgstr ""
+msgstr "快捷方法：用 Java 编写 Rust 的调用"
 
 #: docs/java/shortcuts.md
 msgid "Part of the [Java guide](1). The Rust client starts a request with a method that takes what the operation always needs, and adds the rest with methods of what it returns. `Client` and `AsyncPool` have the same shortcuts, with the same names in Java's case ([decision 0028](2)):"
-msgstr ""
+msgstr "[Java 指南](1)的一部分。Rust 客户端用一个接受该操作始终需要的内容的方法开始请求，并用所返回对象的方法加入其余内容。`Client` 和 `AsyncPool` 有同样的快捷方法，名称相同，采用 Java 的大小写形式（[决策 0028](2)）："
 
 #: docs/java/shortcuts.md
 msgid "That is the request form's"
-msgstr ""
+msgstr "它就是请求形式的"
 
 #: docs/java/shortcuts.md
 msgid "The shortcut builds that same `CreateRequest`, and what is sent is the same, byte for byte. What each shortcut puts in its request besides its arguments (here the object type, the algorithm and the length, first in the list) is the same in every language, and listed once in [shortcuts.md](1)."
-msgstr ""
+msgstr "快捷方法构造的正是同一个 `CreateRequest`，所发送的内容逐字节相同。每个快捷方法在其参数之外放入请求的内容（这里为对象类型、算法和长度，位于列表最前），在每种语言中都相同，统一列在 [shortcuts.md](1) 中。"
 
 #: docs/java/shortcuts.md
 msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "[请求形式](1)仍然保留：它具有每个操作的每个字段，对于没有快捷方法涵盖的操作或字段，应使用它（[见下文](2)）。"
 
 #: docs/java/shortcuts.md
 msgid "**A start** is a method of `Client` (from the interface `Shortcuts`) and of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same operation that takes a request: `client.get(key)` beside `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have them."
-msgstr ""
+msgstr "**起始方法**是 `Client`（来自接口 `Shortcuts`）和 `AsyncPool`（来自 `AsyncShortcuts`）的方法，与同一操作的接受请求的方法并列：`client.get(key)` 与 `client.get(new GetRequest()...)`。`Pool` 借出的 `Client` 也有它们。"
 
 #: docs/java/shortcuts.md
 msgid "**It returns the request being prepared**: a `CreateCall`, a `GetCall`... (one class per operation that has something to refine; `OperationCall` for the others). Its methods add to the request and return it, so that they chain. Nothing is sent until `.send()`."
-msgstr ""
+msgstr "**它返回正在准备的请求**：`CreateCall`、`GetCall`……（每个有附加设置的操作一个类；其他操作使用 `OperationCall`）。它的方法向请求加入内容并返回该请求，因此可以连在一起。在 `.send()` 之前不会发送任何内容。"
 
 #: docs/java/shortcuts.md
 msgid "**What `send()` returns** is the type parameter of the class: the response from a `Client` (`CreateCall<CreateResponse>`), a `CompletableFuture` of it from an `AsyncPool` (`CreateCall<CompletableFuture<CreateResponse>>`)."
-msgstr ""
+msgstr "**`send()` 返回什么**由该类的类型参数决定：来自 `Client` 时为响应（`CreateCall<CreateResponse>`），来自 `AsyncPool` 时为响应的 `CompletableFuture`（`CreateCall<CompletableFuture<CreateResponse>>`）。"
 
 #: docs/java/shortcuts.md
 msgid "**Arguments** are as in the request form: an identifier is a `String` (what the server gave) or an `Id` (any of its forms, a placeholder of a batch among them); data are `byte[]`; algorithms, masks and tags are the `int` constants of `io.github.kmipkit.spec`; a structure is an `Item`."
-msgstr ""
+msgstr "**参数**与请求形式中相同：标识符为 `String`（服务器所给的内容）或 `Id`（它的任何形式，包括批处理的占位符）；数据为 `byte[]`；算法、掩码和标签为 `io.github.kmipkit.spec` 的 `int` 常量；结构为 `Item`。"
 
 #: docs/java/shortcuts.md
 msgid "A shortcut can be sent again, or changed and sent again. It is for one thread at a time, like a request."
-msgstr ""
+msgstr "快捷方法可以再次发送，也可以更改后再次发送。与请求一样，它一次由一个线程使用。"
 
 #: docs/java/shortcuts.md
 msgid "The 24 of [the Rust shortcuts](1), the requests programs write most. Each takes Rust's arguments in Rust's order; where Rust takes an identifier, Java takes a `String` or an `Id`. None takes `null`: it throws `NullPointerException` before anything is sent."
-msgstr ""
+msgstr "[Rust 快捷方法](1)中的 24 个，即程序最常编写的请求。每个都按 Rust 的顺序接受 Rust 的参数；在 Rust 接受标识符的地方，Java 接受 `String` 或 `Id`。它们都不接受 `null`：会在发送任何内容之前抛出 `NullPointerException`。"
 
 #: docs/java/shortcuts.md
 msgid "A start has the name of the operation's method of the request form when Rust's call does (`register(Item)` and `register(RegisterRequest)`, `get(String)`, `get(Id)` and `get(GetRequest)`): Java chooses by the type of the argument, so the common calls are written as in Rust. A `null` written as is has no type to choose by, and `client.register(null)` does not compile (*reference to register is ambiguous*); neither method would take it anyway. A variable that may be null has its type, and chooses: `client.register(object)` with `Item object` is the shortcut."
-msgstr ""
+msgstr "当 Rust 的调用与请求形式中该操作的方法同名时，起始方法也与之同名（`register(Item)` 和 `register(RegisterRequest)`，`get(String)`、`get(Id)` 和 `get(GetRequest)`）：Java 按参数的类型选择，因此常用的调用与 Rust 中的写法相同。直接书写的 `null` 没有可供选择的类型，`client.register(null)` 无法编译（*reference to register is ambiguous*）；而且两个方法都不会接受它。可能为 null 的变量有自己的类型，由此作出选择：对于 `Item object`，`client.register(object)` 就是快捷方法。"
 
 #: docs/java/shortcuts.md
 msgid "Returns, from a `Client`"
-msgstr ""
+msgstr "从 `Client` 返回"
 
 #: docs/java/shortcuts.md
 msgid "`client.register(object)`, the object an `Item` (`Structures.symmetricKey(...)`...)"
-msgstr ""
+msgstr "`client.register(object)`，对象为 `Item`（`Structures.symmetricKey(...)`……）"
 
 #: docs/java/shortcuts.md
 msgid "`client.revoke(id, reason)`, the reason from `Structures.revocationReason(code)`"
-msgstr ""
+msgstr "`client.revoke(id, reason)`，原因来自 `Structures.revocationReason(code)`"
 
 #: docs/java/shortcuts.md
 msgid "`client.deleteAttribute(id, attributeTag)`, or `client.deleteAttribute(id, reference)` with an *Attribute Reference* item"
-msgstr ""
+msgstr "`client.deleteAttribute(id, attributeTag)`，或使用 *Attribute Reference* 条目的 `client.deleteAttribute(id, reference)`"
 
 #: docs/java/shortcuts.md
 msgid "The data of the six cryptographic calls is a `byte[]` or, from 1.3.0 on, an `OperationData`: in a [batch](1), `OperationData.outputOf(...)`, what an earlier request produced (`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`)."
-msgstr ""
+msgstr "六个密码运算调用的数据为 `byte[]`，自 1.3.0 起也可以是 `OperationData`：在[批处理](1)中，`OperationData.outputOf(...)` 就是先前某个请求所产生的内容（`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`）。"
 
 #: docs/java/shortcuts.md
 msgid "`register` reads the *Object Type* from the object, and refuses an item that is not a managed object (`INVALID_ARGUMENT`) before anything is sent. `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the attribute in any of three forms:"
-msgstr ""
+msgstr "`register` 从对象中读取 *Object Type*，并在发送任何内容之前拒绝不是托管对象的条目（`INVALID_ARGUMENT`）。`deleteAttribute` 以及 *Get Attributes* 的 `.attribute(...)` 以三种形式之一接受属性："
 
 #: docs/java/shortcuts.md
 msgid "**its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor, `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;"
-msgstr ""
+msgstr "**它的标签**，为 `int`（`Tag.CONTACT_INFORMATION`，或厂商的标签 `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`），由此创建 *Attribute Reference*；不是标签的数字为 `INVALID_ARGUMENT`；"
 
 #: docs/java/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**厂商属性的名称**，为 `VendorAttributeName`：它的厂商和名称（[厂商](1)）；"
 
 #: docs/java/shortcuts.md
 msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
-msgstr ""
+msgstr "***Attribute Reference* 本身**，为 `Item`，按原样发送。"
 
 #: docs/java/shortcuts.md
 msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr ""
+msgstr "KMIP 的其他操作（*Query*、*Export*、*Derive Key*……）在 Java 中没有快捷方法：Rust 对它们以及对上述起始方法的调用见 [rust/operations.md](1)；在 Java 中使用请求形式，即 `client.query(new QueryRequest()...)`，如[操作](2)所列。"
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
-msgstr ""
+msgstr "向请求加入内容的方法。每个都在相应 Rust 调用具有它的那些类上，而不在其他任何地方。"
 
 #: docs/java/shortcuts.md
 msgid "`.name(text)`: a *Name* of type *Uninterpreted Text String*"
-msgstr ""
+msgstr "`.name(text)`：类型为 *Uninterpreted Text String* 的 *Name*"
 
 #: docs/java/shortcuts.md
 msgid "`CreateCall`, `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall`"
-msgstr ""
+msgstr "`CreateCall`、`RegisterCall`、`LocateCall`（要查找的名称）、`ReKeyCall`、`CertifyCall`"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(item)`: one more attribute, as an `Item`"
-msgstr ""
+msgstr "`.attribute(item)`：再增加一个属性，为 `Item`"
 
 #: docs/java/shortcuts.md
 msgid "`.vendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.vendorAttribute(name, value)`：[厂商属性](1)的名称及其值"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(mask)`: the *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "`.usage(mask)`：*Cryptographic Usage Mask*"
 
 #: docs/java/shortcuts.md
 msgid "`.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.name(privateName, publicName)`：每个密钥一个名称，因为在 KMIP 中一个名称只属于一个对象"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(privateMask, publicMask)`: a mask for each key"
-msgstr ""
+msgstr "`.usage(privateMask, publicMask)`：每个密钥一个掩码"
 
 #: docs/java/shortcuts.md
 msgid "`.keyFormat(format)`: *Key Format Type*"
-msgstr ""
+msgstr "`.keyFormat(format)`：*Key Format Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyWrapType(type)`: *Key Wrap Type*"
-msgstr ""
+msgstr "`.keyWrapType(type)`：*Key Wrap Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyCompression(type)`: *Key Compression Type*"
-msgstr ""
+msgstr "`.keyCompression(type)`：*Key Compression Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.wrappedWith(item)`: *Key Wrapping Specification*"
-msgstr ""
+msgstr "`.wrappedWith(item)`：*Key Wrapping Specification*"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(attributeTag)`, or `.attribute(reference)` with an *Attribute Reference* item: one more *Attribute Reference*"
-msgstr ""
+msgstr "`.attribute(attributeTag)`，或使用 *Attribute Reference* 条目的 `.attribute(reference)`：再增加一个 *Attribute Reference*"
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
@@ -1671,159 +1671,159 @@ msgstr "`.compromisedAt(seconds)`，或 `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
-msgstr ""
+msgstr "`.replacing(item)`：*Current Attribute*"
 
 #: docs/java/shortcuts.md
 msgid "`.parameters(parameters)`: *Cryptographic Parameters*, a `new CryptographicParameters()...` (from 1.3.0 on) or its `item()`"
-msgstr ""
+msgstr "`.parameters(parameters)`：*Cryptographic Parameters*，为 `new CryptographicParameters()...`（自 1.3.0 起）或其 `item()`"
 
 #: docs/java/shortcuts.md
 msgid "`.iv(bytes)`: *IV/Counter/Nonce*"
-msgstr ""
+msgstr "`.iv(bytes)`：*IV/Counter/Nonce*"
 
 #: docs/java/shortcuts.md
 msgid "`.additionalData(bytes)`: *Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "`.additionalData(bytes)`：*Authenticated Encryption Additional Data*"
 
 #: docs/java/shortcuts.md
 msgid "`.tag(bytes)`: *Authenticated Encryption Tag*"
-msgstr ""
+msgstr "`.tag(bytes)`：*Authenticated Encryption Tag*"
 
 #: docs/java/shortcuts.md
 msgid "The attributes a refinement adds come after those the start fills, in the order given: `createAesKey(256).name(\"k\").usage(...)` sends the algorithm, the length, the name and the mask, in that order."
-msgstr ""
+msgstr "附加设置所加入的属性位于起始方法所填写的属性之后，按给出的顺序：`createAesKey(256).name(\"k\").usage(...)` 依次发送算法、长度、名称和掩码。"
 
 #: docs/java/shortcuts.md
 msgid "Sends the request with its call: the response, or its future."
-msgstr ""
+msgstr "连同其调用设置一起发送请求：得到响应或其 future。"
 
 #: docs/java/shortcuts.md
 msgid "The request, to put in a [batch](1), send later or keep. It is the object the shortcut fills, not a copy."
-msgstr ""
+msgstr "请求，用于放入[批处理](1)、之后发送或保留。它就是快捷方法所填写的对象，而不是副本。"
 
 #: docs/java/shortcuts.md
 msgid "Changes any field of the request ([below](1))."
-msgstr ""
+msgstr "更改请求的任何字段（[见下文](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "a setting of the call, `.mask_names(...)`..."
-msgstr ""
+msgstr "调用的设置，`.mask_names(...)`……"
 
 #: docs/java/shortcuts.md
 msgid "What the request is sent with: a [`Call`](1)."
-msgstr ""
+msgstr "请求随什么一起发送：一个 [`Call`](1)。"
 
 #: docs/java/shortcuts.md
 msgid "The *Asynchronous Indicator* of that call."
-msgstr ""
+msgstr "该调用的 *Asynchronous Indicator*。"
 
 #: docs/java/shortcuts.md
 msgid "A vendor's field after the request's, in that call."
-msgstr ""
+msgstr "该调用中位于请求字段之后的厂商字段。"
 
 #: docs/java/shortcuts.md
 msgid "Checks the request without sending it."
-msgstr ""
+msgstr "检查请求而不发送它。"
 
 #: docs/java/shortcuts.md
 msgid "The message as text, without its secrets. Nothing is sent."
-msgstr ""
+msgstr "文本形式的消息，不含其机密信息。不发送任何内容。"
 
 #: docs/java/shortcuts.md
 msgid "The same starts on an `AsyncPool` return the same classes, whose `send()` returns at once with a `CompletableFuture`:"
-msgstr ""
+msgstr "`AsyncPool` 上的同样的起始方法返回同样的类，其 `send()` 立即返回 `CompletableFuture`："
 
 #: docs/java/shortcuts.md
 msgid "A request that fails gives a future that fails with the `KmipException` (`join()` wraps it in a `CompletionException`, which `KmipException.from(failure)` unwraps), as `pool.send(request)` does. `validate()` and `preview()` of a shortcut of the pool are those of the pool ([concurrency](1))."
-msgstr ""
+msgstr "失败的请求给出以 `KmipException` 失败的 future（`join()` 将其包装在 `CompletionException` 中，由 `KmipException.from(failure)` 取出），与 `pool.send(request)` 相同。连接池的快捷方法的 `validate()` 和 `preview()` 就是连接池的相应方法（[并发](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "A batch takes requests: `.request()` gives the one a shortcut built."
-msgstr ""
+msgstr "批处理接受请求：`.request()` 给出快捷方法所构造的请求。"
 
 #: docs/java/shortcuts.md
 msgid "What `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` add is not in the request: a batch says those for its whole message (`batch.asynchronous(...)`, `batch.maskNames(...)`: [batches](1))."
-msgstr ""
+msgstr "`.call(...)`、`.asynchronous(...)` 和 `.extensionField(...)` 所加入的内容不在请求中：批处理为其整条消息指定这些内容（`batch.asynchronous(...)`、`batch.maskNames(...)`：[批处理](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "They are `client.validateRequest(request, call)` and `client.previewRequest(request, call)` on the shortcut's request and call ([diagnostics](1))."
-msgstr ""
+msgstr "它们就是对快捷方法的请求和调用设置使用 `client.validateRequest(request, call)` 和 `client.previewRequest(request, call)`（[诊断](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` gives the [`Call`](1) the request is sent with: the settings of this request where servers differ, before those of the connection and of its profile ([profiles.md](2)). `.asynchronous(indicator)` and `.extensionField(item)` set that call's fields, and make one if none was given:"
-msgstr ""
+msgstr "`.call(call)` 给出随请求一起发送的 [`Call`](1)：即在各服务器不同之处该请求的设置，优先于连接及其 profile 的设置（[profiles.md](2)）。`.asynchronous(indicator)` 和 `.extensionField(item)` 设置该调用的字段，如果没有给出则创建一个："
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` replaces the call given before; what `.asynchronous` and `.extensionField` do after it, they do to that `Call` object, which the shortcut then holds. `.call(null)` goes back to nothing more than the request."
-msgstr ""
+msgstr "`.call(call)` 会替换之前给出的调用；`.asynchronous` 和 `.extensionField` 在其后所做的更改，作用于该 `Call` 对象，此后由快捷方法持有。`.call(null)` 则恢复为除请求之外没有其他内容。"
 
 #: docs/java/shortcuts.md
 msgid "Three ways, from the shortest:"
-msgstr ""
+msgstr "有三种方式，从最短的开始："
 
 #: docs/java/shortcuts.md
 msgid "**Any attribute** of the calls that take attributes is `.attribute(item)`: Rust's one method per attribute (`.extractable(false)`) is `.attribute(Item.bool(Tag.EXTRACTABLE, false))`."
-msgstr ""
+msgstr "对于接受属性的调用，**任何属性**都是 `.attribute(item)`：Rust 为每个属性提供的方法（`.extractable(false)`）就是 `.attribute(Item.bool(Tag.EXTRACTABLE, false))`。"
 
 #: docs/java/shortcuts.md
 msgid "**Any field** of the request is `.with(request -> ...)`, which gets the request itself: every setter of the [request form](1) is there."
-msgstr ""
+msgstr "请求的**任何字段**都是 `.with(request -> ...)`，它得到请求本身：[请求形式](1)的每个设置方法都在那里。"
 
 #: docs/java/shortcuts.md
 msgid "**An operation with no shortcut** is the request form."
-msgstr ""
+msgstr "**没有快捷方法的操作**使用请求形式。"
 
 #: docs/java/shortcuts.md
 msgid "Is"
-msgstr ""
+msgstr "是什么"
 
 #: docs/java/shortcuts.md
 msgid "The starts, as default methods: of `Client` and of `AsyncPool`. Sealed: only those two implement them."
-msgstr ""
+msgstr "各起始方法，为默认方法：属于 `Client` 和 `AsyncPool`。是密封的：只有这两者实现它们。"
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` is the request, `T` what `send()` returns, `S` the class itself. Rust's `kmipkit::client::Call`."
-msgstr ""
+msgstr "每个快捷方法都具有的内容：`send`、`request`、`with`、`call`、`asynchronous`、`extensionField`、`validate`、`preview`。`Q` 是请求，`T` 是 `send()` 所返回的内容，`S` 是该类自身。即 Rust 的 `kmipkit::client::Call`。"
 
 #: docs/java/shortcuts.md
 msgid "`attribute`, for the calls that take attributes."
-msgstr ""
+msgstr "`attribute`，用于接受属性的调用。"
 
 #: docs/java/shortcuts.md
 msgid "`name` too, for those of one object."
-msgstr ""
+msgstr "还有 `name`，用于针对单个对象的调用。"
 
 #: docs/java/shortcuts.md
 msgid "`parameters`, `firstPart`, `nextPart`, `lastPart`, for the six cryptographic calls."
-msgstr ""
+msgstr "`parameters`、`firstPart`、`nextPart`、`lastPart`，用于六个密码运算调用。"
 
 #: docs/java/shortcuts.md
 msgid "One per operation with refinements."
-msgstr ""
+msgstr "每个有附加设置的操作一个。"
 
 #: docs/java/shortcuts.md
 msgid "The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "没有附加设置的操作：*Activate*、*Destroy*、*Add Attribute*、*Set Attribute*、*Delete Attribute*、*Re-key Key Pair*。"
 
 #: docs/java/shortcuts.md
 msgid "A variable of a shortcut is written with its class, as above (`CreateCall<CreateResponse> call = client.createAesKey(256)`), or with `var`. The Javadoc of each method names its Rust equivalent."
-msgstr ""
+msgstr "快捷方法的变量用其类书写，如上所示（`CreateCall<CreateResponse> call = client.createAesKey(256)`），或使用 `var`。每个方法的 Javadoc 都指明其 Rust 对应内容。"
 
 #: docs/java/shortcuts.md
 msgid "`client.retire(id, reason)` is Rust's `client.retire`: not the shortcut of one request but a `RetireCall` that sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(State.DEACTIVATED)` gives the state the program knows and saves the first. An `AsyncPool` has it too: `pool.retire(id, reason).send()` returns at once with a `CompletableFuture<DestroyResponse>`, and the pool sends the requests one after the other on one of its connections (`RetireCall<T>` is typed by what `send()` returns, as the other shortcuts are). It has no request to put in a batch ([where retire is](1))."
-msgstr ""
+msgstr "`client.retire(id, reason)` 就是 Rust 的 `client.retire`：它不是单个请求的快捷方法，而是最多发送三个请求的 `RetireCall`，每个都在自己的消息中（对 *State* 的 *Get Attributes*；只在对象为 Active 时的 *Revoke*，在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*；*Destroy*），并返回 *Destroy* 的响应。`.state(State.DEACTIVATED)` 给出程序所知道的状态，从而省去第一个请求。`AsyncPool` 也有它：`pool.retire(id, reason).send()` 立即返回 `CompletableFuture<DestroyResponse>`，连接池在它的一个连接上逐个发送各请求（与其他快捷方法一样，`RetireCall<T>` 的类型由 `send()` 所返回的内容决定）。它没有可以放入批处理的请求（[退役在哪里](1)）。"
 
 #: docs/java/shortcuts.md
 msgid "`ShortcutsTest` (bindings/java/src/test/java/io/github/kmipkit) sends every start, with every refinement, to the echo server of the repository's test server, and checks that the document it received is the one the request form sends; it compares the requests and their previews too, from a `Client` and from an `AsyncPool`. It makes a round trip with each shortcut the test server carries out (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Encrypt* and *Decrypt*), alone and in a batch, and with *Re-key*; sends *Re-key Key Pair* for a symmetric key, which the server refuses as the wrong type of object, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) to be refused as not supported, which shows the message went through, checks that a `null` literal does not compile where a start and the request form share a name, and checks that the 24 starts and the refinements of [the Rust shortcuts](1) are here under their Rust names. `GuideTest` checks that this page lists each of them ([how the guide is checked](2))."
-msgstr ""
+msgstr "`ShortcutsTest`（bindings/java/src/test/java/io/github/kmipkit）把每个起始方法连同每个附加设置发送给仓库测试服务器的回显服务器，并检查它所收到的文档就是请求形式所发送的文档；它还比较各请求及其预览，包括来自 `Client` 的和来自 `AsyncPool` 的。对于测试服务器所执行的每个快捷方法（*Create*、*Register*、*Get*、*Get Attributes*、按名称 *Locate*、*Activate*、*Revoke*、*Destroy*、*Add*、*Set*、*Modify* 和 *Delete Attribute*、*Encrypt* 和 *Decrypt*），它单独地、在批处理中以及使用 *Re-key* 各进行一次往返；为对称密钥发送 *Re-key Key Pair*，服务器会以对象类型错误为由拒绝它；并发送其他快捷方法（*Create Key Pair*、*Certify*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify*），它们会以不支持为由遭到拒绝，这表明消息已经通过；检查在起始方法与请求形式同名之处直接书写的 `null` 无法编译；并检查 [Rust 快捷方法](1)的 24 个起始方法和各附加设置都以其 Rust 名称存在于此。`GuideTest` 检查本页是否列出了其中每一个（[如何检查指南](2)）。"
 
 #: docs/java/keys.md
 msgid "Part of the [Java guide](1). The programs named here are in [`bindings/java/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。这里提到的程序在 [`bindings/java/examples/`](2) 中，那里说明了如何运行它们。"
 
 #: docs/java/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from Java. The requests are started with the [shortcuts](2), named as the Rust client's calls; the operations that have none are written in the [request form](3)."
-msgstr ""
+msgstr "KMIP 服务器上的密钥是一个*对象*，具有服务器所选的标识符、一组*属性*（它的名称、算法、长度、可以用于什么）和一个*状态*。[kmip.md](1) 解释了该模型；本页说明如何在 Java 中使用它。各请求用[快捷方法](2)开始，其名称与 Rust 客户端的调用相同；没有快捷方法的操作以[请求形式](3)编写。"
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
@@ -1831,75 +1831,75 @@ msgstr "程序：[`KeyLifecycle.java`](1)。"
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之后变为 *Active*，并在退役时吊销（*Deactivated* 或 *Compromised*）。KMIP 只在 *Pre-Active* 或 *Deactivated* 状态下销毁对象（KMIP 2.1 §6.1.15），*Compromised* 的对象会变为 *Destroyed Compromised*（状态模型，§4.57），因此要先使 Active 的密钥停止使用（*Revoke*，或在 KMIP 3.0 中为 *Deactivate*）：这适用于每台服务器。库不检查状态；由服务器检查。服务器可能不强制执行该规则；Cosmian KMS 5.30.0 会强制执行（它以 *Wrong Key Lifecycle State* 拒绝，见[验证](1)）。KMIP 没有规定 *Re-key* 会更改旧密钥的状态：有些服务器在 Re-key 之后使其成为 Deactivated（Cosmian KMS 5.30.0 就是如此），这时不必吊销就可以销毁它。Cosmian KMS 5.30.0 还会拒绝吊销仍为 Pre-Active 的密钥，除非原因是泄露。`client.retire(id, reason)` 在每种状态下都会采取正确的做法（见下文）。"
 
 #: docs/java/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 会拒绝对 Deactivated 密钥的 *Get*，因此每次 Re-key 之后都会拒绝对旧密钥的 *Get*：*Permission Denied*，`DENIED`。这是服务器的策略，而不是客户端的身份问题，错误的提示会说明两者；`client.export(new ExportRequest().uniqueIdentifier(id))` 可以给出该密钥（[D17](1)）。"
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
-msgstr ""
+msgstr "以原因 `KEY_COMPROMISE`（或 `CA_COMPROMISE`）**吊销**会使密钥成为 *Compromised*；其他任何原因会使其成为 *Deactivated*，但在 KMIP 3.0 中同样为 *Compromised*（见上文）。`.compromisedAt(seconds)`（或使用 `Instant`）说明从何时起。"
 
 #: docs/java/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.deactivate(...)` and `client.obliterate(...)`, which an older connection refuses before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**销毁**会擦除密钥材料；服务器可能保留属性。KMIP 3.0 增加了 `client.deactivate(...)` 和 `client.obliterate(...)`，较旧的连接会在发送之前拒绝它们（[versioning.md](1)）。"
 
 #: docs/java/keys.md
 msgid "**Archive and recover** (`client.archive`, `client.recover`) move an object to and from offline storage, where the server has it."
-msgstr ""
+msgstr "**归档和恢复**（`client.archive`、`client.recover`）把对象移入和移出离线存储，前提是服务器具有它。"
 
 #: docs/java/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. `send()` sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate* instead, unless the reason is a compromise); and *Destroy*, whose response it returns. An object whose state the server does not give is destroyed without revoking it. `.state(State.DEACTIVATED)` gives the state the program knows and saves the *Get Attributes*. The first request that fails throws, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**无论状态如何都使其退役。** `client.retire(id, reason)` 是该库基于标准操作提供的便利功能，不是 KMIP 的操作。`send()` 会发送以下请求，每个都在自己的消息中：对对象 *State* 的 *Get Attributes*（只读取状态：无论选项如何指定，响应中库无法读取的属性都会放在一边）；带有原因的 *Revoke*，只在状态为 *Active* 时发送（在 KMIP 3.0 中改为 *Deactivate*，除非原因是泄露）；以及 *Destroy*，并返回其响应。如果服务器没有给出对象的状态，则不吊销就销毁该对象。`.state(State.DEACTIVATED)` 给出程序所知道的状态，从而省去 *Get Attributes*。第一个失败的请求会抛出异常，已完成的内容保持完成（[使对象退役](1)）。"
 
 #: docs/java/keys.md
 msgid "The program leaves nothing behind when a step fails: it retires what it created in a `finally`. A program of yours that creates keys in a test should do the same."
-msgstr ""
+msgstr "当某一步失败时，该程序不会留下任何内容：它在 `finally` 中使自己创建的内容退役。你的程序如果在测试中创建密钥，也应该这样做。"
 
 #: docs/java/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); what both share goes in the common attributes:"
-msgstr ""
+msgstr "密钥对是两个对象。每个都有自己的用途掩码和自己的名称（在 KMIP 中一个名称只属于一个对象）；两者共用的内容放在共同属性中："
 
 #: docs/java/keys.md
 msgid "An elliptic curve pair says its curve in the common attributes, with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "椭圆曲线密钥对在共同属性中用 *Cryptographic Domain Parameters* 说明其曲线："
 
 #: docs/java/keys.md
 msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attribute for one key only."
-msgstr ""
+msgstr "`.privateKeyAttribute(item)` 和 `.publicKeyAttribute(item)` 只为一个密钥增加属性。"
 
 #: docs/java/keys.md
 msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr ""
+msgstr "由另一个对象派生的密钥，这里使用 PBKDF2，从服务器所持有的机密派生（*Derive Key* 没有快捷方法：使用请求形式）："
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "不是密钥的机密（密码、种子）是 *Secret Data* 对象，用 [*Register*](1) 存储。拆分密钥使用 `client.createSplitKey` 和 `client.joinSplitKey`。服务器有哪些算法、长度和曲线，由服务器决定：[测试了什么](2)列出了本项目所测试的各服务器的情况。"
 
 #: docs/java/keys.md
 msgid "How `Attributes` and `Item` are built and read is in [requests, responses, attributes and items](1). This section is the operations on an object's attributes."
-msgstr ""
+msgstr "如何构造和读取 `Attributes` 和 `Item`，见[请求、响应、属性和条目](1)。本部分讲述针对对象属性的操作。"
 
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
-msgstr ""
+msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中是带有 *Link Type* 的 *Link*，在 3.0 中则为每种链接各有一个属性（*Replacement Object Link*……）。`Item.linkTag(linkType, version)` 是该链接在某个版本中的标签，`Item.link(linkType, id, version)` 创建该属性，`item.asLink()` 以 `Item.Link` 形式读取任何一种形式的链接："
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
-msgstr ""
+msgstr "**更改属性。** 属性是带有该属性自身标签的条目："
 
 #: docs/java/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied* (`error.resultReason()`)."
-msgstr ""
+msgstr "可以更改什么以及何时可以更改，由服务器决定：大多数描述密钥自身的属性（算法、长度）是只读的，服务器会响应 *Attribute Read Only* 或 *Permission Denied*（`error.resultReason()`）。"
 
 #: docs/java/keys.md
 msgid "**An attribute the library cannot read.** An attribute of a newer KMIP version or a vendor's own is kept whole, as the item it is. One that is not encoded as KMIP says makes the response fail, unless the client was made with `.unreadableAttributes(UnreadableAttributes.KEEP)`; then the response is read without it and `response.unreadAttributes()` has it as it arrived ([interop.md](1))."
-msgstr ""
+msgstr "**库无法读取的属性。** 更新的 KMIP 版本的属性或厂商自有的属性会按原样作为条目完整保留。没有按 KMIP 的规定编码的属性会使响应失败，除非创建客户端时使用了 `.unreadableAttributes(UnreadableAttributes.KEEP)`；这时会读取不含该属性的响应，而 `response.unreadAttributes()` 按到达时的样子含有它（[interop.md](1)）。"
 
 #: docs/java/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `locatedItems()`, when the server sends it, is how many objects match in all; it is null when it does not."
-msgstr ""
+msgstr "没有属性时，*Locate* 返回客户端可以看到的每个对象。当服务器发送 `locatedItems()` 时，它说明总共有多少个对象匹配；没有发送时为 null。"
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
@@ -1907,15 +1907,15 @@ msgstr "程序：[`WrapExport.java`](1)。"
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
-msgstr ""
+msgstr "`got.object()` 是 `Item` 形式的托管对象：含有 *Key Block* 的 *Symmetric Key*，其中有格式、算法和长度。当密钥以字节形式到达时（Raw、PKCS#1、PKCS#8、X.509 等格式），`client.keyBytes(object)` 给出它；当对象没有字节形式的密钥时，例如已包装的密钥，则抛出 `KmipException`。`.keyFormat(KeyFormatType.PKCS_8)` 要求某种格式。"
 
 #: docs/java/keys.md
 msgid "The response holds the key too, in Java's memory, until the garbage collector frees it; Java cannot erase it for you ([secrets](1))."
-msgstr ""
+msgstr "响应也含有该密钥，位于 Java 的内存中，直到垃圾收集器将其释放；Java 无法为你擦除它（[机密信息](1)）。"
 
 #: docs/java/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear. *Key Wrapping Specification* is a structure with a [class of its own](1):"
-msgstr ""
+msgstr "**取出，经过包装。** 服务器在返回密钥之前用另一个密钥加密它，因此它在传输和存放时绝不会是明文。*Key Wrapping Specification* 是一个有[自己的类](1)的结构："
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
@@ -1923,19 +1923,19 @@ msgstr "包装密钥需要 `CryptographicUsageMask.WRAP_KEY`，并且必须处�
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
-msgstr ""
+msgstr "**放入。** *Register* 存储程序所具有的对象。`Structures` 构造大多数程序所注册的对象，即包含明文 *Key Block* 的对象，`register` 从对象中读取 *Object Type*："
 
 #: docs/java/keys.md
 msgid "The item copied the bytes: erasing `material` does not erase the item's copy, which lives until the garbage collector frees it. `Structures.privateKey(keyBlock)` and `Structures.publicKey(keyBlock)` are the keys of a pair (in `PKCS_8`, `PKCS_1` or `X_509`), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` a secret, and `Structures.certificate(CertificateType.X_509, der)` a certificate. The other kinds of object (opaque objects, split keys, PGP keys) are built as the structure the specification gives each, with `Item.structure`."
-msgstr ""
+msgstr "条目复制了字节：擦除 `material` 不会擦除条目的副本，后者会一直存在到垃圾收集器将其释放。`Structures.privateKey(keyBlock)` 和 `Structures.publicKey(keyBlock)` 是密钥对的两个密钥（采用 `PKCS_8`、`PKCS_1` 或 `X_509`），`Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` 是机密，`Structures.certificate(CertificateType.X_509, der)` 是证书。其他种类的对象（不透明对象、拆分密钥、PGP 密钥）用 `Item.structure` 按规范为每种规定的结构构造。"
 
 #: docs/java/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had (neither has a shortcut: the request form):"
-msgstr ""
+msgstr "**从一台服务器到另一台。** *Export* 返回对象及其全部属性，*Import* 以它原有的标识符将其存储到其他位置（两者都没有快捷方法：使用请求形式）："
 
 #: docs/java/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). With Spring Boot there is nothing to write: [its starter](2) reads `${kmip@name=...}` in any setting. For another program, this function takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy the method `secret` of this program:"
-msgstr ""
+msgstr "存放在 KMS 中的密码或令牌，在程序启动时读取：配置中含有其名称（`name=database-password`）或其 Unique Identifier。它所遵循的规则以及如何更换机密，见[程序配置中的机密](1)。使用 Spring Boot 时不需要编写任何内容：[它的 starter](2) 会在任何设置中读取 `${kmip@name=...}`。对于其他程序，该函数接受 *Secret Data*，不接受那一页中的其他任何对象，并且接受 KMS 没有给出 *State* 的对象。请复制该程序的方法 `secret`："
 
 #: docs/java/keys.md
 msgid "It gives a `String`, which any library of settings takes: `setPassword` of HikariCP, a `Properties`, or a field of your own class. Leave that field out of its `toString`: a record shows all of them. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
