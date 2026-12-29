@@ -1027,7 +1027,7 @@ msgstr "`reencrypt` の `KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT`"
 
 #: docs/c/agility.md
 msgid "The plaintext comes to this program and goes back. It is never given nor logged, and the two libraries wipe the memory it was in."
-msgstr "平文がこのプログラムに届き、送り返されます。プログラムに渡されることも、ログに記録されることも決してなく、2 つのライブラリは、平文があったメモリを消去します。"
+msgstr "平文がこのプログラムに届き、送り返されます。呼び出し元に渡されることも、ログに記録されることも決してなく、2 つのライブラリは、平文があったメモリを消去します。"
 
 #: docs/c/agility.md
 msgid "`KMIP_AGILITY_OPTION_ONE_IS_ENOUGH`, of `verify_dual`"
@@ -1811,7 +1811,7 @@ msgstr "オプションがなければ、それぞれが可能なかぎり安全
 
 #: docs/java/agility.md
 msgid "Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again."
-msgstr "平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、C ライブラリのメモリは消去されますが、**平文があったすべての `byte[]` が消去されるわけではありません**。コアのパッケージがいくつか作り、ガベージコレクターがどれかをコピーしている可能性があります。それらは、もう一度使われるまでヒープに残ります。"
+msgstr "平文がこのプログラムに届き、送り返されることを許可します。呼び出し元に渡されることも、ログに記録されることも決してなく、C ライブラリのメモリは消去されますが、**平文があったすべての `byte[]` が消去されるわけではありません**。コアのパッケージがいくつか作り、ガベージコレクターがどれかをコピーしている可能性があります。それらは、もう一度使われるまでヒープに残ります。"
 
 #: docs/java/agility.md
 msgid "Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own."
@@ -2731,7 +2731,7 @@ msgstr "`state`（`Valid`、`Invalid`、`Denied`、`Unknown`）と、最後の 2
 
 #: docs/cpp/agility.md
 msgid "Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and of this package is wiped, but **not every copy the core's binding makes** of a message on its way."
-msgstr "平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、C ライブラリとこのパッケージのメモリは消去されますが、途中のメッセージについて **コアのバインディングが作るすべてのコピーが消去されるわけではありません**。"
+msgstr "平文がこのプログラムに届き、送り返されることを許可します。呼び出し元に渡されることも、ログに記録されることも決してなく、C ライブラリとこのパッケージのメモリは消去されますが、途中のメッセージについて **コアのバインディングが作るすべてのコピーが消去されるわけではありません**。"
 
 #: docs/cpp/agility.md
 msgid "They fail as a rotation does, and with four statuses more of `AgilityError`:"
@@ -3131,7 +3131,7 @@ msgstr "`state`（`VALID`、`INVALID`、`DENIED`、`UNKNOWN`）と、最後の 2
 
 #: docs/python/agility.md
 msgid "By default each is as safe as it can be. `through_the_client` lets the plaintext come to this program and go back: it is never given nor logged, and the memory of the C libraries is wiped, but **Python cannot wipe the `bytes` it was in**, which stay in the memory of the process until it is used again. `one_is_enough` accepts one valid signature; `accept_denied`, one whose key or parameters the policies in force refuse, or when none is in force; `without_private_key`, one whose private key the server does not say."
-msgstr "デフォルトでは、それぞれが可能なかぎり安全です。`through_the_client` は、平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、C ライブラリのメモリは消去されますが、**Python は、平文があった `bytes` を消去できません**。それらは、もう一度使われるまでプロセスのメモリに残ります。`one_is_enough` は、有効な署名 1 つで受け入れます。`accept_denied` は、有効なポリシーが鍵またはパラメーターを拒否する署名を、または有効なポリシーがない場合に、受け入れます。`without_private_key` は、サーバーが秘密鍵を示さない署名を受け入れます。"
+msgstr "デフォルトでは、それぞれが可能なかぎり安全です。`through_the_client` は、平文がこのプログラムに届き、送り返されることを許可します。呼び出し元に渡されることも、ログに記録されることも決してなく、C ライブラリのメモリは消去されますが、**Python は、平文があった `bytes` を消去できません**。それらは、もう一度使われるまでプロセスのメモリに残ります。`one_is_enough` は、有効な署名 1 つで受け入れます。`accept_denied` は、有効なポリシーが鍵またはパラメーターを拒否する署名を、または有効なポリシーがない場合に、受け入れます。`without_private_key` は、サーバーが秘密鍵を示さない署名を受け入れます。"
 
 #: docs/python/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The attribute `unfinished` is an `Unfinished`: the key `named`, or None; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
@@ -3547,7 +3547,7 @@ msgstr "`options` は nil でもかまいません。その場合、それぞれ
 
 #: docs/go/agility.md
 msgid "Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and the slices of this module are wiped; but **those of the core's module, and what the Go runtime copied, are not**: they stay in the memory of the process until it is used again."
-msgstr "平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、C ライブラリのメモリとこのモジュールのスライスは消去されますが、**コアのモジュールのものと、Go のランタイムがコピーしたものは消去されません**。それらは、もう一度使われるまでプロセスのメモリに残ります。"
+msgstr "平文がこのプログラムに届き、送り返されることを許可します。呼び出し元に渡されることも、ログに記録されることも決してなく、C ライブラリのメモリとこのモジュールのスライスは消去されますが、**コアのモジュールのものと、Go のランタイムがコピーしたものは消去されません**。それらは、もう一度使われるまでプロセスのメモリに残ります。"
 
 #: docs/go/agility.md
 msgid "Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); nil for the key's own."
@@ -3991,7 +3991,7 @@ msgstr "`state`（`VALID`、`INVALID`、`DENIED`、`UNKNOWN`）と、最後の 2
 
 #: docs/node/agility.md
 msgid "By default each is as safe as it can be. `throughTheClient` lets the plaintext come to this program and go back: it is never given nor logged, and the package and the library erase the memory it was in. `oneIsEnough` accepts one valid signature; `acceptDenied`, one whose key or parameters the policies in force refuse, or when none is in force; `withoutPrivateKey`, one whose private key the server does not say."
-msgstr "デフォルトでは、それぞれが可能なかぎり安全です。`throughTheClient` は、平文がこのプログラムに届き、送り返されることを許可します。プログラムに渡されることも、ログに記録されることも決してなく、パッケージとライブラリは、平文があったメモリを消去します。`oneIsEnough` は、有効な署名 1 つで受け入れます。`acceptDenied` は、有効なポリシーが鍵またはパラメーターを拒否する署名を、または有効なポリシーがない場合に、受け入れます。`withoutPrivateKey` は、サーバーが秘密鍵を示さない署名を受け入れます。"
+msgstr "デフォルトでは、それぞれが可能なかぎり安全です。`throughTheClient` は、平文がこのプログラムに届き、送り返されることを許可します。呼び出し元に渡されることも、ログに記録されることも決してなく、パッケージとライブラリは、平文があったメモリを消去します。`oneIsEnough` は、有効な署名 1 つで受け入れます。`acceptDenied` は、有効なポリシーが鍵またはパラメーターを拒否する署名を、または有効なポリシーがない場合に、受け入れます。`withoutPrivateKey` は、サーバーが秘密鍵を示さない署名を受け入れます。"
 
 #: docs/node/agility.md
 msgid "They fail as a rotation does, and with four statuses more:"
