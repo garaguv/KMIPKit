@@ -195,7 +195,7 @@ msgstr "프로그램이 벤더의 읽기 함수로 요청할 때까지 아무것
 
 #: docs/vendors.md
 msgid "In a trace, a preview and the text of an item, a product that is declared gives the names of its tags and of the values of its enumerations. A text or a number under a tag of a vendor is `(hidden)` there, declared or not ([what a trace never shows](1)): read it from the item."
-msgstr ""
+msgstr "선언한 제품이면 트레이스, 미리 보기, 항목의 텍스트에 그 태그와 열거형 값의 이름이 나옵니다. 벤더의 태그 아래에 있는 텍스트나 숫자는 선언했든 하지 않았든 거기에서 `(hidden)`입니다([트레이스가 절대 보여 주지 않는 것](1)). 항목에서 직접 읽으세요."
 
 #: docs/vendors.md
 msgid "The version of the product"
@@ -2039,15 +2039,15 @@ msgstr "[C 라이브러리](1)와, 컴파일한 예제 [`kmipkit_probe.c`](2)"
 
 #: docs/probe.md
 msgid "[`kmipkit`](1), from 1.6.0 on"
-msgstr ""
+msgstr "[`kmipkit`](1), 1.6.0부터"
 
 #: docs/probe.md
 msgid "[`kmipkit probe`](1), with the connection of its other commands, and the options of this page after `--`"
-msgstr ""
+msgstr "[`kmipkit probe`](1). 다른 명령과 같은 연결을 쓰고, 이 페이지의 옵션은 `--` 뒤에 씁니다"
 
 #: docs/probe.md
 msgid "Nothing else."
-msgstr ""
+msgstr "그 밖에는 없습니다."
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2323,11 +2323,11 @@ msgstr "정리를 계속합니다. 어떤 Ctrl-C도 이를 끊지 않습니다. 
 
 #: docs/probe.md
 msgid "With `--cleanup`, while no server has answered it"
-msgstr ""
+msgstr "`--cleanup`에서, 아직 어떤 서버도 응답하지 않은 동안"
 
 #: docs/probe.md
 msgid "It ends, from 1.6.0 on: nothing was changed yet. Once one has answered, the cleanup goes on to its end."
-msgstr ""
+msgstr "1.6.0부터는 끝납니다. 아직 아무것도 바뀌지 않았습니다. 서버가 하나라도 응답한 뒤에는 정리를 끝까지 계속합니다."
 
 #: docs/probe.md
 msgid "When the program ends"
@@ -2358,10 +2358,8 @@ msgid "**A ledger is not believed.** Time has passed and the file may have chang
 msgstr "**생성 기록을 그대로 믿지 않습니다.** 시간이 지났고 파일이 바뀌었을 수 있으므로, 객체마다 프로브의 것임이 증명되어야 합니다. 서버가 정확히 생성 기록에 있는 이름만 있고 다른 이름은 없다고 하고, 타입도 같다고 해야 합니다. 다르다고 하거나, 없다고 하거나, 읽을 수 없는 것을 주거나, 응답하지 않으면 객체를 건드리지 않으며, 보고서의 *Objects that may be left* 아래에 있습니다. 예외가 하나 있습니다. 이름 없는 인증서로, 생성 기록이 인증서라고 하고, 서버도 그렇게 말하고, 주체가 프로브가 붙이는 것(`O=KMIPKit probe`, 그리고 `CN`에 이름)일 때입니다. Cosmian KMS 5.30.0은 인증서의 이름을 보관하지 않으므로, 거기서는 실행의 인증서를 이렇게 증명합니다. 그 서버가 주체를 읽지 않는 동안 만든 인증서는 증명할 수 없으므로 직접 파기해야 합니다."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. A server that opens connections and answers nothing is asked at most 13 times, each waited for as [above](1). Of a query in the HTTPS path, which may be a credential, the ledger has only a digest, which no message nor report has. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr "생성 기록에는 그 실행의 서버(호스트, 두 포트, HTTPS 경로, 인증서를 확인하는 이름)가 있으며, `--cleanup`은 다른 서버의 생성 기록으로는 아무것도 하지 않습니다. 그때와 똑같이 지정하세요. 실행이 동작한다고 확인한 전송 방식, 버전, 설정도 있으며 이를 먼저 시도하므로, 표준 형식을 읽지 않는 서버도 정리합니다. 객체를 만든 포트가 응답하지 않으면 다른 포트에 물으며, 거기서는 프로브의 것임이 증명된 객체만 인정합니다. 거기에 없다고 해서 사라졌다는 뜻은 아닙니다. HTTPS 경로에 있는, 자격 증명일 수 있는 쿼리는 생성 기록에 다이제스트만 있습니다. Unix에서는 심볼릭 링크이거나, 다른 사용자의 것이거나, 다른 사용자가 쓸 수 있는 생성 기록을 거부합니다."
+msgstr "생성 기록에는 그 실행의 서버(호스트, 두 포트, HTTPS 경로, 인증서를 확인하는 이름)가 있으며, `--cleanup`은 다른 서버의 생성 기록으로는 아무것도 하지 않습니다. 그때와 똑같이 지정하세요. 실행이 동작한다고 확인한 전송 방식, 버전, 설정도 있으며 이를 먼저 시도하므로, 표준 형식을 읽지 않는 서버도 정리합니다. 객체를 만든 포트가 응답하지 않으면 다른 포트에 물으며, 거기서는 프로브의 것임이 증명된 객체만 인정합니다. 거기에 없다고 해서 사라졌다는 뜻은 아닙니다. 연결은 열지만 아무 응답도 하지 않는 서버에는 최대 13번 물으며, 매번 [위에서처럼](1) 기다립니다. HTTPS 경로에 있는, 자격 증명일 수 있는 쿼리는 생성 기록에 다이제스트만 있으며, 이 다이제스트는 어떤 메시지나 보고서에도 나오지 않습니다. Unix에서는 심볼릭 링크이거나, 다른 사용자의 것이거나, 다른 사용자가 쓸 수 있는 생성 기록을 거부합니다."
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
@@ -2404,10 +2402,8 @@ msgid "Also *Create Key Pair*, *Activate*, *Certify*"
 msgstr "추가로 *Create Key Pair*, *Activate*, *Certify*"
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured. So it is, from 1.6.0 on, if *Locate* gives more identifiers than the probe remembers, 64 MiB of them: it could not tell an object of its own from the others."
-msgstr "다른 키에 접근할 수 없는 전용 계정이 가장 안전합니다. 서버가 *Create*를 거부하면 객체가 필요한 설정은 측정하지 않고 보고서에 이유를 적으며, 나머지는 측정합니다."
+msgstr "다른 키에 접근할 수 없는 전용 계정이 가장 안전합니다. 서버가 *Create*를 거부하면 객체가 필요한 설정은 측정하지 않고 보고서에 이유를 적으며, 나머지는 측정합니다. 1.6.0부터는 *Locate*가 프로브가 기억할 수 있는 양(64 MiB)보다 많은 식별자를 줄 때도 마찬가지입니다. 자신의 객체를 다른 객체와 구별할 수 없기 때문입니다."
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
@@ -2690,10 +2686,8 @@ msgid "If the library already has a profile of that product and version, it does
 msgstr "라이브러리에 그 제품과 버전의 프로필이 이미 있으면, 다른 내용의 프로필은 불러오지 않습니다. 둘이 어디에서 다른지는 보고서에 있습니다. 그래도 자신의 것을 시험하려면 `--product`로 다른 이름을 붙이세요."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`. A program with more rights than who started it (setuid) reads none of the variables, from 1.6.0 on."
-msgstr "연결의 옵션은 `kmipkit-verify`의 것과 이름이 같으며, 몇 가지가 더 있습니다. 각각 환경에서도 지정할 수 있습니다. `--tls-port`는 `KMIPKIT_PROBE_TLS_PORT`입니다. 플래그가 우선합니다. 값이 없는 옵션의 변수는 대소문자와 관계없이 `1`, `true`, `yes`, `on`이거나 `0`, `false`, `no`, `off`입니다. 다른 값이거나 비어 있으면 명령은 그렇다고 알리고 아무것도 하지 않습니다. 해당하는 옵션이 없는 `KMIPKIT_PROBE_...` 변수, UTF-8이 아닌 변수, 값이 빠진 옵션도 마찬가지입니다(`--`로 시작하는 값은 `--product=--x`로 지정합니다). 놓친 것이 `--read-only`일 수도 있기 때문입니다."
+msgstr "연결의 옵션은 `kmipkit-verify`의 것과 이름이 같으며, 몇 가지가 더 있습니다. 각각 환경에서도 지정할 수 있습니다. `--tls-port`는 `KMIPKIT_PROBE_TLS_PORT`입니다. 플래그가 우선합니다. 값이 없는 옵션의 변수는 대소문자와 관계없이 `1`, `true`, `yes`, `on`이거나 `0`, `false`, `no`, `off`입니다. 다른 값이거나 비어 있으면 명령은 그렇다고 알리고 아무것도 하지 않습니다. 해당하는 옵션이 없는 `KMIPKIT_PROBE_...` 변수, UTF-8이 아닌 변수, 값이 빠진 옵션도 마찬가지입니다(`--`로 시작하는 값은 `--product=--x`로 지정합니다). 놓친 것이 `--read-only`일 수도 있기 때문입니다. 1.6.0부터, 시작한 사용자보다 권한이 많은 프로그램(setuid)은 이 변수들을 하나도 읽지 않습니다."
 
 #: docs/probe.md
 msgid "The server. The only one required."
@@ -5261,7 +5255,7 @@ msgstr "`tools`는 옵션이 가리키는 곳에 있는 프로그램을 하나�
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes, retires and destroys a key, changes its attributes, takes keys and certificates from files and back, restores the backup of a key, encrypts, signs and makes tokens with keys of the server, seals and opens a file, gives a secret to a program, sends an operation written in a file, fetches a policy that the server keeps, and says what the server says of itself"
-msgstr ""
+msgstr "[`kmipkit`](1)이 하는 일: 키를 만들고, 찾고, 폐기하고, 사용 종료하고, 파기합니다. 키의 속성을 바꿉니다. 파일에서 키와 인증서를 가져오고 다시 파일로 내보냅니다. 키의 백업을 복원합니다. 서버의 키로 암호화하고, 서명하고, 토큰을 만듭니다. 파일을 봉인하고 엽니다. 프로그램에 시크릿을 줍니다. 파일에 쓴 작업을 보냅니다. 서버가 보관하는 정책을 가져옵니다. 서버가 자신에 대해 밝히는 내용을 알려 줍니다"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
@@ -6640,10 +6634,8 @@ msgid "The examples of crypto-agility of every language (a policy, a store of a 
 msgstr "시작한 서버를 상대로 `DIR`의 인증서를 써서 실행하는, 모든 언어의 암호 민첩성 예제(정책, 폴더 저장소, 중앙 서버, KMS가 할 수 있는 것의 확인, 교체, 마이그레이션, 만료되는 인증서)와 [봉투 암호화](1) 예제. 중앙 서버의 인증서는 KMS의 것입니다. 파일의 머리말에 있는 대로 먼저 빌드합니다."
 
 #: verifications/cosmian/README.md
-#, fuzzy
-#| msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
 msgid "The workflow `interop.yml` runs that every night, then the suites that try what KMIPKit does with the server, and in another job `examples.sh` and `agility-examples.sh`: every example must end well. `../check-examples.sh` runs the same two against the test server of the repository. The eight programs must say the same of every check, and the summary of the Rust report must be the published one. When a change is meant to move it (a check added, a fix of the library), the report is made again in the same commit, and `cargo xtask server-pages --report` copies its tables and checks into [the page of the server](1):"
-msgstr "`interop.yml` 워크플로가 매일 밤 이를 실행하고, 그다음 KMIPKit이 서버로 하는 일을 시험하는 테스트 모음을, 다른 작업(job)에서 `examples.sh`와 `agility-examples.sh`를 실행합니다. 모든 예제가 제대로 끝나야 합니다. 여덟 프로그램은 모든 검사에 대해 같은 말을 해야 하고, Rust 보고서의 요약은 게시된 것이어야 합니다. 변경이 이를 바꾸려는 것이면(검사 추가, 라이브러리 수정) 같은 커밋에서 보고서를 다시 만들고, `cargo xtask server-pages --report`가 그 표와 검사를 [서버의 페이지](1)로 복사합니다:"
+msgstr "`interop.yml` 워크플로가 매일 밤 이를 실행하고, 그다음 KMIPKit이 서버로 하는 일을 시험하는 테스트 모음을, 다른 작업(job)에서 `examples.sh`와 `agility-examples.sh`를 실행합니다. 모든 예제가 제대로 끝나야 합니다. `../check-examples.sh`는 같은 두 스크립트를 저장소의 테스트 서버로 실행합니다. 여덟 프로그램은 모든 검사에 대해 같은 말을 해야 하고, Rust 보고서의 요약은 게시된 것이어야 합니다. 변경이 이를 바꾸려는 것이면(검사 추가, 라이브러리 수정) 같은 커밋에서 보고서를 다시 만들고, `cargo xtask server-pages --report`가 그 표와 검사를 [서버의 페이지](1)로 복사합니다:"
 
 #: verifications/cosmian/README.md
 msgid "The server is reached by `127.0.0.1`, the only address the container listens on: by `localhost`, a system where that name also has `::1` would try the IPv6 check, and the summary would not be the published one."

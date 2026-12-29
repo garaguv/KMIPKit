@@ -77,6 +77,7 @@
 | answer (noun, verb) | 응답, 응답하다 |
 | application | 애플리케이션 |
 | approved (FIPS 140) | 승인된 |
+| archive, archived (*Archive*) | 보관 처리하다, 보관 처리된 |
 | argument | 인수 |
 | arm (of a `match`) | 갈래 |
 | asynchronous, synchronous | 비동기, 동기 |
@@ -98,6 +99,7 @@
 | C ABI | C ABI |
 | call | 호출 |
 | callback | 콜백 |
+| central server | 중앙 서버 |
 | certificate, client certificate | 인증서, 클라이언트 인증서 |
 | changelog | 변경 이력 |
 | check | 확인, 확인하다; 자동으로 하는 것은 "검사" |
@@ -111,6 +113,8 @@
 | compromise (the reason of a *Revoke*) | 침해 |
 | configuration (of a program) | 구성 |
 | connection | 연결 |
+| constraints (*Set Constraints*) | 제약 |
+| correlation value | 상관 값 |
 | crate | 크레이트 |
 | credential | 자격 증명 |
 | critical (a *Message Extension*) | 필수(critical) |
@@ -145,6 +149,7 @@
 | feature (of the library; of Cargo) | 기능; feature |
 | field | 필드 |
 | file | 파일 |
+| finding (of a review) | 발견 사항 |
 | fingerprint (of a value) | 지문 |
 | flag (that a program sets) | 플래그 |
 | front end (of an HSM) | 프런트엔드 |
@@ -246,8 +251,10 @@
 | seal, open (an envelope) | 봉인하다, 열다 |
 | sealed data | 봉인한 데이터 |
 | secret | 시크릿 |
+| serial (of a policy) | 일련번호 |
 | server | 서버 |
 | server profile | 서버 프로필 |
+| session (of TLS); to offer, to reuse a session | 세션; 제시하다, 재사용하다 |
 | shared secret | 공유 비밀 |
 | shortcut | 단축 호출 |
 | sign, signature, verify | 서명하다, 서명, 검증하다 |
@@ -261,6 +268,7 @@
 | store (of policies) | 저장소 |
 | stream | 스트림 |
 | suite (of the envelope; of tests) | 스위트; 테스트 모음 |
+| to share (a file, a certificate) | 함께 쓰다 |
 | two signatures (of crypto-agility) | 이중 서명 |
 | supply chain | 공급망 |
 | support, to take (what a server does) | 지원하다 |
