@@ -87,6 +87,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The text of what the library refuses in the middle of a task (a rotation, a migration, a
   re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
   requests before it were sent.
+- `nothing_was_sent` is false of the error of a request that the hook of the program refuses in the middle of a task,
+  when others were sent before. It was true.
 - The working directory is not searched for the library on macOS either
   ([docs/python/install.md](../../docs/python/install.md#how-the-library-is-found)).
 - The copy of the credentials that a connection of a store makes, that of the *Cryptographic

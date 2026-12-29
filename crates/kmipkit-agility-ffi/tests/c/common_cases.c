@@ -319,6 +319,46 @@ static void common_agility_page_of_size_zero(struct connected on)
     kmip_agility_created_free(&key);
 }
 
+/* Refuses every Re-key, or every request if `user` is not null. */
+static void not_now(void *user, const uint8_t *message, size_t length, kmip_verdict *verdict)
+{
+    kmip_item *read = NULL;
+    uint32_t operation = 0;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_item_get_enumeration(kmip_item_find(read, KMIP_TAG_OPERATION), &operation));
+    if (user != NULL || operation == KMIP_OPERATION_RE_KEY) {
+        kmip_verdict_refuse(verdict, "not now", NULL);
+    }
+    kmip_item_free(read);
+}
+
+static void common_agility_later_request_refused(struct connected on)
+{
+    static const char name[] = "c-common-refused";
+    kmip_agility_created made = make(on, "dek", name);
+    for (int every = 0; every < 2; every++) {
+        kmip_agility_step rotated = KMIP_AGILITY_STEP_INIT;
+        kmip_agility_error *other = NULL;
+        kmip_error *why = NULL;
+        CHECK(kmip_client_set_request_hook(on.client, not_now, every ? &failures : NULL, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(kmip_agility_rotate(on.client, on.guard, "dek", name, NULL, &rotated, &other, &why)
+              == KMIP_STATUS_REFUSED);
+        CHECK(other == NULL && why != NULL && strstr(kmip_error_message(why), "not now") != NULL);
+        CHECK(kmip_error_nothing_was_sent(why) == (every == 1));
+        kmip_error_free(why);
+        kmip_agility_step_free(&rotated);
+    }
+    CHECK(kmip_client_set_request_hook(on.client, kmip_agility_hook, on.guard, NULL)
+          == KMIP_STATUS_OK);
+    kmip_agility_step key = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(on.client, on.guard, name, &key, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(key.unique_identifier.text != NULL
+          && strcmp(key.unique_identifier.text, made.unique_identifier.text) == 0);
+    kmip_agility_step_free(&key);
+    kmip_agility_created_free(&made);
+}
+
 /* That `status` is of a list that did not end in 100 ms. */
 static void ends_in_time(kmip_status status, char *json, kmip_agility_error *error)
 {
@@ -768,6 +808,7 @@ int main(void)
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
     common_agility_inventory_as_it_is_now(on); /* first: its key is the only one */
     common_agility_page_of_size_zero(on);
+    common_agility_later_request_refused(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
     common_agility_old_keys_of_a_reencryption(on);
     tasks_over_the_asynchronous_pool(on);

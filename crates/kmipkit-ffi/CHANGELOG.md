@@ -29,6 +29,8 @@ says so, and the heading of the release gives the new number.
   the three of one connection, as `kmip_async_pool_copy_tls_details` gives those of a pool.
 - `kmip_error_has_unread_answer`: whether an answer arrived whole and could not be read, kept or
   not.
+- `kmip_error_set_later_request`: for a function that sends several requests, says of the error of one that
+  others were sent before it. `kmipkit_agility.h` uses it.
 - `KMIP_PKCS_11_RETURN_CODE_*`: the return codes of PKCS#11
   (`KMIP_PKCS_11_RETURN_CODE_OK` is 0), for the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML

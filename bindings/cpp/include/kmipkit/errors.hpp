@@ -147,6 +147,14 @@ struct ErrorValues {
     std::string setting{};
 };
 
+class Error;
+
+namespace detail {
+/// Says of `error` that the call it ends had sent other requests before: `nothing_was_sent()` is false. For
+/// another library of KMIPKit (`kmipkit::agility`). Not for programs.
+void set_later_request(Error& error) noexcept;
+} // namespace detail
+
 /// Base exception thrown for all KMIPKit errors.
 class Error : public std::runtime_error {
 public:
@@ -216,8 +224,12 @@ public:
     }
 
 private:
+    friend void detail::set_later_request(Error& error) noexcept;
+
     Fields fields_;
 };
+
+inline void detail::set_later_request(Error& error) noexcept { error.fields_.nothing_was_sent = false; }
 
 /// An error of the library, with no KMIP answer to act on: its own refusal, the settings, the
 /// network, a time that ran out. The other family is `ServerError`. One that has no class below is

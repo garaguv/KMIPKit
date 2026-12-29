@@ -78,7 +78,7 @@ catch (KmipException error)
 | `Detail` | Technical detail (OpenSSL/OS error or parse location), or `null`. Never contains secrets. |
 | `ResultStatus`, `ResultReason`, `ResultMessage` | KMIP refusal fields for `ErrorKind.Server` (`0`, `0`, `null` otherwise). |
 | `CorrelationValue` | `byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`; empty otherwise. |
-| `NothingWasSent` | `true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on). |
+| `NothingWasSent` | `true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](agility.md)) has sent one, whatever stops it (from 1.6.0 on). |
 | `ClosedHere` | `true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on. |
 | `IsConnectionFailure` | `true` for transport/connection failures. |
 | `IsNotInVersion` | `true` when a feature is absent from the negotiated KMIP version. |
@@ -199,7 +199,7 @@ to its specification name.
 | `NoCommonVersion` | 11 | Server supports none of the client's allowed KMIP versions. | *Discover Versions* only. |
 | `Http` | 12 | HTTPS returned non-200 status or invalid HTTP. | Perhaps. |
 | `ListenerClosed` | 13 | `Listener.Accept()` or `Listener.Incoming()` ended because `Listener.Dispose()` was called. Not a failure. | No. |
-| `Refused` | 14 | The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on). |
+| `Refused` | 14 | The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on). |
 | `Integrity` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `InvalidArgument` | 100 | Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML. | No. |
 | `Internal` | 101 | Library panic caught at C boundary (a bug to report) or OS thread spawn failure. | Unknown (`NothingWasSent` clarifies). |

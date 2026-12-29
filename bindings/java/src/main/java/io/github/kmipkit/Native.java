@@ -222,6 +222,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ERROR_SET_LATER_REQUEST =
+        Library.function("kmip_error_set_later_request", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Says of the error of a request that the call it ends had sent others before: from then on
+     * {@code kmip_error_nothing_was_sent} is false of it. For a function that sends several requests, as
+     * those of {@code kmipkit_agility.h} do. Null is accepted. From 1.6.0 on.
+     */
+    static void kmip_error_set_later_request(MemorySegment error) {
+        try {
+            KMIP_ERROR_SET_LATER_REQUEST.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ERROR_IS_CONNECTION_FAILURE =
         Library.function("kmip_error_is_connection_failure", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
 
@@ -7267,6 +7283,7 @@ final class Native {
         "kmip_error_result_message",
         "kmip_error_correlation_value",
         "kmip_error_nothing_was_sent",
+        "kmip_error_set_later_request",
         "kmip_error_is_connection_failure",
         "kmip_error_closed_here",
         "kmip_error_is_not_in_version",

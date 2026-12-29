@@ -132,7 +132,7 @@ public class KmipException : Exception
     public byte[] CorrelationValue => (byte[])_correlationValue.Clone();
 
     /// <summary>Whether the request definitely never reached the server and is safe to retry.</summary>
-    public bool NothingWasSent { get; }
+    public bool NothingWasSent { get; internal set; }
 
     /// <summary>Whether this error indicates a connection/transport failure.</summary>
     public bool IsConnectionFailure { get; }

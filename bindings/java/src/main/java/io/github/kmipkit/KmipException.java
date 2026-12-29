@@ -49,7 +49,7 @@ public class KmipException extends RuntimeException {
     private final int resultReason;
     private final String resultMessage;
     private final byte[] correlationValue;
-    private final boolean nothingWasSent;
+    private boolean nothingWasSent;
     private final boolean connectionFailure;
     private final boolean closedHere;
     private final boolean notInVersion;
@@ -367,6 +367,15 @@ public class KmipException extends RuntimeException {
      */
     public boolean nothingWasSent() {
         return nothingWasSent;
+    }
+
+    /**
+     * Says that the call this error ends had sent other requests before, so
+     * that {@link #nothingWasSent()} is false. For kmipkit-agility: it is not
+     * an API for programs and may change in any release.
+     */
+    public final void setLaterRequest() {
+        nothingWasSent = false;
     }
 
     /**

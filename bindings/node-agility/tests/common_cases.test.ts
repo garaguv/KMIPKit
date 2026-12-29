@@ -7,7 +7,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
-import { AsyncPool, BlockCipherMode, Client, cryptographicParameters, Status, Tag } from 'kmipkit';
+import {
+  AsyncPool,
+  BlockCipherMode,
+  Client,
+  cryptographicParameters,
+  Refused,
+  Status,
+  Tag,
+} from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
 import {
@@ -111,6 +119,27 @@ test('common_agility_page_of_size_zero', async () => {
   const made = await make(guard, client, 'dek', 'node-common-page');
   const { keys } = await guard.inventory(client, 0);
   assert.ok(keys.some(({ uniqueIdentifier }) => uniqueIdentifier === made));
+});
+
+test('common_agility_later_request_refused', async () => {
+  const { guard, client } = await connected(server, policy());
+  const name = 'node-common-refused';
+  const made = await make(guard, client, 'dek', name);
+  for (const only of [Operation.RE_KEY, null]) {
+    await client.setRequestHook((message) =>
+      only === null || message.find(Tag.OPERATION)?.getEnumeration() === only
+        ? { refuse: 'not now' }
+        : 'send',
+    );
+    await assert.rejects(guard.rotate(client, 'dek', name), (error) => {
+      assert.ok(error instanceof Refused);
+      assert.match(error.message, /not now/);
+      assert.equal(error.nothingWasSent, only === null);
+      return true;
+    });
+  }
+  await client.setRequestHook(guard.hook);
+  assert.equal(await guard.key(client, name), made);
 });
 
 test('common_agility_listener_with_times_of_zero', async () => {

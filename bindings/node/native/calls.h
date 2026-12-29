@@ -104,6 +104,10 @@ static void call_kmip_error_nothing_was_sent(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->b = ((bool (*)(const kmip_error *))f)(a[0].p);
 }
+static void call_kmip_error_set_later_request(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(kmip_error *))f)(a[0].p);
+}
 static void call_kmip_error_is_connection_failure(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(const kmip_error *))f)(a[0].p);
@@ -4112,6 +4116,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_error_result_message", call_kmip_error_result_message, "p", 'p'},
     {"kmip_error_correlation_value", call_kmip_error_correlation_value, "p", 's'},
     {"kmip_error_nothing_was_sent", call_kmip_error_nothing_was_sent, "p", 'b'},
+    {"kmip_error_set_later_request", call_kmip_error_set_later_request, "p", 'v'},
     {"kmip_error_is_connection_failure", call_kmip_error_is_connection_failure, "p", 'b'},
     {"kmip_error_closed_here", call_kmip_error_closed_here, "p", 'b'},
     {"kmip_error_is_not_in_version", call_kmip_error_is_not_in_version, "p", 'b'},

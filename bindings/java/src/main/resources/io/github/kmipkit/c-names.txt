@@ -2024,6 +2024,7 @@ kmip_error_origin	KmipException.origin()
 kmip_error_result_message	KmipException.resultMessage()
 kmip_error_result_reason	KmipException.resultReason()
 kmip_error_result_status	KmipException.resultStatus()
+kmip_error_set_later_request	KmipException.setLaterRequest()
 kmip_error_status	KmipException.status()
 kmip_error_unread_answer	KmipException.unreadAnswer()
 kmip_error_values	ErrorValues

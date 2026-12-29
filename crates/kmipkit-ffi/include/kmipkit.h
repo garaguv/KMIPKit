@@ -830,6 +830,13 @@ kmip_bytes kmip_error_correlation_value(const kmip_error *error);
 bool kmip_error_nothing_was_sent(const kmip_error *error);
 
 /**
+ * Says of the error of a request that the call it ends had sent others before: from then on
+ * `kmip_error_nothing_was_sent` is false of it. For a function that sends several requests, as
+ * those of `kmipkit_agility.h` do. Null is accepted. From 1.6.0 on.
+ */
+void kmip_error_set_later_request(kmip_error *error);
+
+/**
  * Whether the connection is what failed (and connecting again may help).
  */
 bool kmip_error_is_connection_failure(const kmip_error *error);

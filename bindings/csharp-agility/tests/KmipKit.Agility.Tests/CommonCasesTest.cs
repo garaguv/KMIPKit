@@ -100,6 +100,23 @@ public class CommonCasesTest
         Assert.Contains(on.Guard.Inventory(on.Client, pageSize: 0).Keys, key => key.UniqueIdentifier == made);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CommonAgilityLaterRequestRefused(bool every)
+    {
+        using Connected on = RotationTest.On();
+        string name = "csharp-common-refused-" + every;
+        Id made = on.Make("dek", name);
+        on.Before = message => every || message.Find(Spec.Tag.Operation)!.EnumerationValue == Spec.Operation.ReKey
+            ? Verdict.Refuse("not now") : null;
+        var refused = Assert.ThrowsAny<KmipException>(() => on.Guard.Rotate(on.Client, "dek", name));
+        Assert.Equal((ErrorKind.Refused, every), (refused.Kind, refused.NothingWasSent));
+        Assert.Contains("not now", refused.Message, StringComparison.Ordinal);
+        on.Before = null;
+        Assert.Equal(made, on.Guard.Key(on.Client, name));
+    }
+
     [Fact]
     public void CommonAgilityListenerWithTimesOfZero()
     {

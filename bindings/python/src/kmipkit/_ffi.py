@@ -3082,6 +3082,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_result_message": (c_char_p, (c_void_p,)),
     "kmip_error_correlation_value": (kmip_bytes, (c_void_p,)),
     "kmip_error_nothing_was_sent": (c_bool, (c_void_p,)),
+    "kmip_error_set_later_request": (None, (c_void_p,)),
     "kmip_error_is_connection_failure": (c_bool, (c_void_p,)),
     "kmip_error_closed_here": (c_bool, (c_void_p,)),
     "kmip_error_is_not_in_version": (c_bool, (c_void_p,)),

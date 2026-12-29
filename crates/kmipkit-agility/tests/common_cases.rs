@@ -12,11 +12,11 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::EncryptRequest;
 use kmipkit::spec::{BlockCipherMode, Operation};
-use kmipkit::{Client, ErrorKind, Version};
+use kmipkit::{Client, ErrorKind, Version, client::Verdict};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
-    ReencryptOptions, RenewOptions, SignWith, SigningKey, Source, Status, Store, TrustedKey,
-    VerifyOptions, certificates, inventory, renew_certificate,
+    ReencryptOptions, RenewOptions, RotateOptions, SignWith, SigningKey, Source, Status, Store,
+    TrustedKey, VerifyOptions, certificates, inventory, renew_certificate,
 };
 
 /// The fields of each `data` line of the case `name`.
@@ -215,6 +215,31 @@ fn common_agility_page_of_size_zero() {
     let inventory = guard.inventory(&mut client, options).unwrap();
     assert_eq!(inventory.keys.len(), 1);
     assert_eq!(inventory.keys[0].names, ["a-key"]);
+}
+
+#[test]
+fn common_agility_later_request_refused() {
+    let (mut client, _, guard) = connected(Version::V2_1);
+    let made = active(&mut client, &guard, "dek", "a-key");
+    for (only, nothing_was_sent) in [(Some(Operation::ReKey), false), (None, true)] {
+        client.set_request_hook(move |message| {
+            let asked = message.batch_items[0].operation.known();
+            match only.is_none() || asked == only {
+                true => Verdict::Refuse("not now".into()),
+                false => Verdict::Send,
+            }
+        });
+        let rotated = guard.rotate(&mut client, "dek", "a-key", RotateOptions::default());
+        let KeyError::Client(error) = rotated.unwrap_err() else {
+            panic!("not of the client");
+        };
+        assert_eq!(error.kind(), ErrorKind::Refused);
+        assert!(error.to_string().contains("not now"), "{error}");
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+    client.set_request_hook(guard.hook());
+    let key = guard.key(&mut client, "a-key").unwrap();
+    assert_eq!(key, made.unique_identifier);
 }
 
 #[test]

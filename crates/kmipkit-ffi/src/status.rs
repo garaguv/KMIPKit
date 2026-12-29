@@ -1029,6 +1029,19 @@ pub unsafe extern "C" fn kmip_error_nothing_was_sent(error: *const kmip_error) -
     })
 }
 
+/// Says of the error of a request that the call it ends had sent others before: from then on
+/// `kmip_error_nothing_was_sent` is false of it. For a function that sends several requests, as
+/// those of `kmipkit_agility.h` do. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_error_set_later_request(error: *mut kmip_error) {
+    guard_void(|| {
+        // SAFETY: null, or an error this library returned and nobody else uses now.
+        if let Some(error) = unsafe { error.as_mut() } {
+            error.nothing_was_sent = false;
+        }
+    })
+}
+
 /// Whether the connection is what failed (and connecting again may help).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_error_is_connection_failure(error: *const kmip_error) -> bool {

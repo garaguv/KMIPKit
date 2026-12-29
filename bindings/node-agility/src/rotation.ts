@@ -340,7 +340,8 @@ export async function runSteps(
             tellSteps(steps, null, signal.reason, true);
           } else {
             failure = await exchange(client, steps, step, makes ? null : signal);
-            sent ||= !(failure instanceof KmipError && failure.nothingWasSent);
+            if (!(failure instanceof KmipError && failure.nothingWasSent)) sent = true;
+            else if (sent) Object.assign(failure, { nothingWasSent: false });
           }
         } finally {
           lib().kmip_agility_step_free(step.address);

@@ -797,6 +797,12 @@ server test
 do Makes two pairs of keys, each with the recipe of its own. The policy in force has only the first recipe; at the first request of a double signature with both keys, the program puts in force another that has only the second.
 then The signature is refused, and no Sign was sent.
 
+case agility_later_request_refused
+row A hook that sees, fills or refuses each request
+server test
+do Makes an active key by recipe. Then sets a hook that refuses every Re-key with the words `not now`, and rotates the key; and one that refuses every request with them, and rotates it again.
+then Both are an error of the kind Refused, with those words, and there is no new key. The first, which had sent other requests before, does not say that nothing was sent, and the second one does.
+
 case agility_reference_stays_one
 row The key to verify, decrypt or renew with
 server test
