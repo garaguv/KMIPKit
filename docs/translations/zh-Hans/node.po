@@ -631,7 +631,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.ts`](1) 含有它们共用的内容（读取这些变量、报告错误、创建密钥、移除对象）；它不是示例。"
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."

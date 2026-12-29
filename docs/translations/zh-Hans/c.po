@@ -1551,119 +1551,119 @@ msgstr "用于 [`kmip_client_serve`](1)：`receive` 等待服务器的下一个�
 
 #: docs/c/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `kmip_client_serve`. 0: 16 MiB and 64 levels. From 1.5.0 on."
-msgstr ""
+msgstr "`receive` 可以给出的最大请求及其最深嵌套。更大的请求会结束 `kmip_client_serve`。0：16 MiB 和 64 级。自 1.5.0 起。"
 
 #: docs/c/connecting.md
 msgid "The `kmip_transport` structure"
-msgstr ""
+msgstr "`kmip_transport` 结构"
 
 #: docs/c/connecting.md
 msgid "Started from `KMIP_TRANSPORT_INIT`, which sets its `size`. Read during `kmip_client_over`; it can be a local variable."
-msgstr ""
+msgstr "从 `KMIP_TRANSPORT_INIT` 开始，它设置其 `size`。在 `kmip_client_over` 期间读取；可以是局部变量。"
 
 #: docs/c/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `kmip_reply_fail_unsent(reply, why)`. The call fails with `KMIP_STATUS_CONFIGURATION`, `kmip_error_nothing_was_sent` is true, and the transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `kmip_reply_fail_unsent(reply, why)` 说明。调用以 `KMIP_STATUS_CONFIGURATION` 失败，`kmip_error_nothing_was_sent` 为 true，并且不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/c/connecting.md
 msgid "Such a client is not a TLS connection, so the settings of `kmip_options` do not apply to it; the transport does its own waiting. The client cannot open the transport again and repeats nothing: once an exchange has failed and `close` has been called, every later call fails with `KMIP_STATUS_CONNECTION` without sending anything. Free it and make a new client over a new transport. A reply given with `kmip_reply_set` keeps the transport even when it cannot be read: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and the next one uses the same transport."
-msgstr ""
+msgstr "这样的客户端不是 TLS 连接，因此 `kmip_options` 的设置不适用于它；由传输自己进行等待。客户端不能再次打开该传输，也不重复任何内容：一旦某次交互失败并调用了 `close`，之后的每个调用都以 `KMIP_STATUS_CONNECTION` 失败，不发送任何内容。请释放它，并基于新的传输创建新的客户端。用 `kmip_reply_set` 给出的回复即使无法读取也会保留该传输：调用以 `KMIP_STATUS_INVALID_RESPONSE` 失败，下一个调用使用同一个传输。"
 
 #: docs/c/connecting.md
 msgid "From `encoding` on, the fields are of 1.4.0, but those that say 1.5.0."
-msgstr ""
+msgstr "从 `encoding` 起的各字段属于 1.4.0，注明 1.5.0 的除外。"
 
 #: docs/c/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmip_message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "基于流的传输读取响应的前 8 个字节，用 `kmip_message_length` 查询整条消息有多长，然后读取其余部分。如果到达的内容不是 KMIP 消息的开头，或消息大于所给的限制（没有给出时为 16 MiB），则失败。自 1.4.0 起。"
 
 #: docs/c/connecting.md
 msgid "A transport that does not block a thread while it waits, for an asynchronous pool, is a `kmip_async_transport` ([pools](1))."
-msgstr ""
+msgstr "在等待时不阻塞线程的、用于异步连接池的传输是 `kmip_async_transport`（[连接池](1)）。"
 
 #: docs/c/messages.md
 msgid "How KMIP looks in C"
-msgstr ""
+msgstr "KMIP 在 C 中的样子"
 
 #: docs/c/messages.md
 msgid "Part of the [C guide](1). A KMIP operation has a request and a response, each a list of fields that the specification names. In C each is a structure with those fields; this page is how each kind of field is written, and the three things that are not plain fields: attributes, items and constants."
-msgstr ""
+msgstr "[C 指南](1)的一部分。KMIP 操作有请求和响应，各为规范所命名的字段列表。在 C 中，每个都是具有这些字段的结构；本页讲述每种字段如何书写，以及不是普通字段的三种内容：属性、条目和常量。"
 
 #: docs/c/messages.md
 msgid "A request and a response"
-msgstr ""
+msgstr "请求和响应"
 
 #: docs/c/messages.md
 msgid "For every operation `x` of KMIP the header has `kmip_x_request`, `KMIP_X_REQUEST_INIT`, `kmip_x_response` and the function `kmip_x` ([the list](1)). The fields have the names the specification gives them, in lower case with `_`: *Unique Identifier* is `unique_identifier`, *Key Format Type* is `key_format_type`."
-msgstr ""
+msgstr "对于 KMIP 的每个操作 `x`，头文件都有 `kmip_x_request`、`KMIP_X_REQUEST_INIT`、`kmip_x_response` 和函数 `kmip_x`（[列表](1)）。各字段使用规范给出的名称，写成带 `_` 的小写形式：*Unique Identifier* 为 `unique_identifier`，*Key Format Type* 为 `key_format_type`。"
 
 #: docs/c/messages.md
 msgid "Starts as"
-msgstr ""
+msgstr "从什么开始"
 
 #: docs/c/messages.md
 msgid "Its `_INIT` macro: the first field, `size`, is `sizeof` the structure, and the rest is zero."
-msgstr ""
+msgstr "它的 `_INIT` 宏：第一个字段 `size` 为该结构的 `sizeof`，其余为零。"
 
 #: docs/c/messages.md
 msgid "Its `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`): the same `size`, and the rest zero. The library writes only the fields that fit in `size`."
-msgstr ""
+msgstr "同样是它的 `_INIT` 宏（`KMIP_GET_RESPONSE_INIT`）：同样的 `size`，其余为零。库只写入 `size` 中容纳得下的字段。"
 
 #: docs/c/messages.md
 msgid "Filled by"
-msgstr ""
+msgstr "由谁填写"
 
 #: docs/c/messages.md
 msgid "The program."
-msgstr ""
+msgstr "程序。"
 
 #: docs/c/messages.md
 msgid "The library, when the call succeeds."
-msgstr ""
+msgstr "库，在调用成功时。"
 
 #: docs/c/messages.md
 msgid "Owns"
-msgstr ""
+msgstr "拥有"
 
 #: docs/c/messages.md
 msgid "Nothing: it points to what the program has."
-msgstr ""
+msgstr "没有：它指向程序所具有的内容。"
 
 #: docs/c/messages.md
 msgid "Everything its fields point to, through its second field, `owner`."
-msgstr ""
+msgstr "其字段所指向的一切，通过它的第二个字段 `owner`。"
 
 #: docs/c/messages.md
 msgid "A request or a response that did not start from its `_INIT` macro is refused (`KMIP_STATUS_INVALID_ARGUMENT`: `the size field of the structure is not set`). The size is how the library tells which version of the header the program was compiled against ([stability](1))."
-msgstr ""
+msgstr "没有从其 `_INIT` 宏开始的请求或响应会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`：`the size field of the structure is not set`）。库通过该大小得知程序是针对哪个版本的头文件编译的（[稳定性](1)）。"
 
 #: docs/c/messages.md
 msgid "The fields"
-msgstr ""
+msgstr "各字段"
 
 #: docs/c/messages.md
 msgid "In an optional field, zero or null means \"not given\": the field is absent."
-msgstr ""
+msgstr "在可选字段中，零或空指针表示“没有给出”：即没有该字段。"
 
 #: docs/c/messages.md
 msgid "Absent when"
-msgstr ""
+msgstr "表示没有的方式"
 
 #: docs/c/messages.md
 msgid "`.text` is null (and `.kind` is 0)"
-msgstr ""
+msgstr "`.text` 为空指针（并且 `.kind` 为 0）"
 
 #: docs/c/messages.md
 msgid "`const char *`, UTF-8, ending in a zero byte"
-msgstr ""
+msgstr "`const char *`，UTF-8，以零字节结尾"
 
 #: docs/c/messages.md
 msgid "`kmip_bytes`: `.data` and `.len`"
-msgstr ""
+msgstr "`kmip_bytes`：`.data` 和 `.len`"
 
 #: docs/c/messages.md
 msgid "`.data` is null. Empty is not absent: a non-null pointer with `.len` 0."
-msgstr ""
+msgstr "`.data` 为空指针。空内容不等于没有：非空指针且 `.len` 为 0。"
 
 #: docs/c/messages.md
 msgid "`uint32_t`, a `KMIP_<ENUMERATION>_<VALUE>`"
@@ -1671,627 +1671,627 @@ msgstr "`uint32_t`，返回 `KMIP_<ENUMERATION>_<VALUE>`"
 
 #: docs/c/messages.md
 msgid "Integer, Long Integer, Interval, Date Time, Boolean, when required"
-msgstr ""
+msgstr "Integer、Long Integer、Interval、Date Time、Boolean，为必需时"
 
 #: docs/c/messages.md
 msgid "never"
-msgstr ""
+msgstr "从不"
 
 #: docs/c/messages.md
 msgid "The same, when optional"
-msgstr ""
+msgstr "同上，为可选时"
 
 #: docs/c/messages.md
 msgid "A pointer to one: `const int32_t *`, `const bool *`..."
-msgstr ""
+msgstr "指向一个值的指针：`const int32_t *`、`const bool *`……"
 
 #: docs/c/messages.md
 msgid "Bit mask, optional"
-msgstr ""
+msgstr "位掩码，可选"
 
 #: docs/c/messages.md
 msgid "*Data* of a cryptographic operation"
-msgstr ""
+msgstr "密码运算的 *Data*"
 
 #: docs/c/messages.md
 msgid "`.data` is null (and `.kind` is 0)"
-msgstr ""
+msgstr "`.data` 为空指针（并且 `.kind` 为 0）"
 
 #: docs/c/messages.md
 msgid "Any other structure; a managed object; one attribute"
-msgstr ""
+msgstr "其他任何结构；托管对象；一个属性"
 
 #: docs/c/messages.md
 msgid "Several of something"
-msgstr ""
+msgstr "多个同类内容"
 
 #: docs/c/messages.md
 msgid "A list: `.items` and `.count`"
-msgstr ""
+msgstr "列表：`.items` 和 `.count`"
 
 #: docs/c/messages.md
 msgid "`.items` is null"
-msgstr ""
+msgstr "`.items` 为空指针"
 
 #: docs/c/messages.md
 msgid "The header says of each field which of these it is, and for an enumeration or an item, which: \"Values of `ObjectType`\" are the constants `KMIP_OBJECT_TYPE_*`; \"An item with tag `CryptographicParameters`\" is a `kmip_item` whose tag is `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "头文件对每个字段说明它属于哪一种；对于枚举或条目，还说明是哪一个：“Values of `ObjectType`” 就是常量 `KMIP_OBJECT_TYPE_*`；“An item with tag `CryptographicParameters`” 就是标签为 `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS` 的 `kmip_item`。"
 
 #: docs/c/messages.md
 msgid "An optional number has no spare value to mean \"absent\", so it is a pointer:"
-msgstr ""
+msgstr "可选的数字没有多余的值可以表示“没有”，因此它是指针："
 
 #: docs/c/messages.md
 msgid "Dates are seconds since 1970-01-01 UTC (`int64_t`); intervals are seconds (`uint32_t`)."
-msgstr ""
+msgstr "日期为自 1970-01-01 UTC 起的秒数（`int64_t`）；时间间隔为秒数（`uint32_t`）。"
 
 #: docs/c/messages.md
 msgid "Lists"
-msgstr ""
+msgstr "列表"
 
 #: docs/c/messages.md
 msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
-msgstr ""
+msgstr "每个列表都是一个指针和一个计数。在请求中，它指向程序的数组；在响应中，它指向响应内部。如果程序的列表为空指针而计数不为 0，则会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`）：自 1.4.0 起；在此之前，会读取为空列表。"
 
 #: docs/c/messages.md
 msgid "Of"
-msgstr ""
+msgstr "内容"
 
 #: docs/c/messages.md
 msgid "Enumeration values or masks (`uint32_t`)"
-msgstr ""
+msgstr "枚举值或掩码（`uint32_t`）"
 
 #: docs/c/messages.md
 msgid "Texts (`const char *`)"
-msgstr ""
+msgstr "文本（`const char *`）"
 
 #: docs/c/messages.md
 msgid "Byte strings (`kmip_bytes`)"
-msgstr ""
+msgstr "字节串（`kmip_bytes`）"
 
 #: docs/c/messages.md
 msgid "Identifiers (`kmip_id`)"
-msgstr ""
+msgstr "标识符（`kmip_id`）"
 
 #: docs/c/messages.md
 msgid "Items (`const kmip_item *`)"
-msgstr ""
+msgstr "条目（`const kmip_item *`）"
 
 #: docs/c/messages.md
 msgid "Products, in `kmip_options` only (`kmip_vendor`, each element starting with its `size`, the same in all)"
-msgstr ""
+msgstr "产品，只在 `kmip_options` 中（`kmip_vendor`，每个元素以其 `size` 开头，所有元素的都相同）"
 
 #: docs/c/messages.md
 msgid "Identifiers: `kmip_id`"
-msgstr ""
+msgstr "标识符：`kmip_id`"
 
 #: docs/c/messages.md
 msgid "An identifier is almost always the text a server returned, and then only `.text` is set. The other forms the specification allows are the other kinds:"
-msgstr ""
+msgstr "标识符几乎总是服务器返回的文本，这时只设置 `.text`。规范所允许的其他形式是其他的类别："
 
 #: docs/c/messages.md
 msgid "The identifier is"
-msgstr ""
+msgstr "标识符是"
 
 #: docs/c/messages.md
 msgid "Uses"
-msgstr ""
+msgstr "使用"
 
 #: docs/c/messages.md
 msgid "The text a server gave."
-msgstr ""
+msgstr "服务器给出的文本。"
 
 #: docs/c/messages.md
 msgid "The object of an earlier operation of the same batch: a value of the *Unique Identifier* enumeration, almost always `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER`."
-msgstr ""
+msgstr "同一批处理中先前某个操作的对象：*Unique Identifier* 枚举的一个值，几乎总是 `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER`。"
 
 #: docs/c/messages.md
 msgid "A *Reference*."
-msgstr ""
+msgstr "一个 *Reference*。"
 
 #: docs/c/messages.md
 msgid "A *Name Reference*: the *Name* of the object."
-msgstr ""
+msgstr "一个 *Name Reference*：对象的 *Name*。"
 
 #: docs/c/messages.md
 msgid "An identifier left out (a `.text` that is null) is not refused in C, which cannot tell it from one not wanted: the request is sent without it, and in a batch the server takes the placeholder. The other languages refuse it in their shortcuts, but for Python, Node.js and Go, which warn. An empty text is sent as it is. Look at an identifier that comes from elsewhere before giving it, and say the placeholder when it is what you mean."
-msgstr ""
+msgstr "在 C 中不会拒绝省略的标识符（`.text` 为空指针），因为无法把它与有意不给出的区分开：会发送不带标识符的请求，而在批处理中服务器会使用占位符。其他语言会在其快捷方法中拒绝它，但 Python、Node.js 和 Go 除外，它们会发出警告。空文本会按原样发送。请在给出来自其他地方的标识符之前先查看它；如果想使用占位符，请明确写出。"
 
 #: docs/c/messages.md
 msgid "A zero byte in a text of a response is given as U+FFFD; a `kmip_item` has the text whole (`kmip_item_get_text`)."
-msgstr ""
+msgstr "响应文本中的零字节以 U+FFFD 给出；`kmip_item` 含有完整的文本（`kmip_item_get_text`）。"
 
 #: docs/c/messages.md
 msgid "A `kmip_id` read from a response can be assigned to a request as it is (`destroy.unique_identifier = created.unique_identifier`), as long as the response lives until the call returns."
-msgstr ""
+msgstr "从响应中读取的 `kmip_id` 可以按原样赋给请求（`destroy.unique_identifier = created.unique_identifier`），只要响应一直存在到调用返回。"
 
 #: docs/c/messages.md
 msgid "Data: `kmip_data`"
-msgstr ""
+msgstr "数据：`kmip_data`"
 
 #: docs/c/messages.md
 msgid "The *Data* of *Encrypt*, *Sign*, *MAC* and the like is bytes, and then only `.data` and `.len` are set. In a batch it can instead be what an earlier operation of the batch produced:"
-msgstr ""
+msgstr "*Encrypt*、*Sign*、*MAC* 等操作的 *Data* 是字节，这时只设置 `.data` 和 `.len`。在批处理中，它也可以是批处理中先前某个操作所产生的内容："
 
 #: docs/c/messages.md
 msgid "The data is"
-msgstr ""
+msgstr "数据是"
 
 #: docs/c/messages.md
 msgid "The bytes."
-msgstr ""
+msgstr "这些字节。"
 
 #: docs/c/messages.md
 msgid "The output of an earlier operation of the batch: a value of the *Data* enumeration (`KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...)."
-msgstr ""
+msgstr "批处理中先前某个操作的输出：*Data* 枚举的一个值（`KMIP_DATA_ENCRYPT`、`KMIP_DATA_HASH`……）。"
 
 #: docs/c/messages.md
 msgid "The nth data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "批处理的第 n 个数据，从 0 开始计数；负数往回计数。"
 
 #: docs/c/messages.md
 msgid "The three kinds and the values of the *Data* enumeration all start with `KMIP_DATA_`. The kinds go in `.kind`; the values of the enumeration go in `.number`."
-msgstr ""
+msgstr "这三个类别以及 *Data* 枚举的值都以 `KMIP_DATA_` 开头。类别放在 `.kind` 中；枚举的值放在 `.number` 中。"
 
 #: docs/c/messages.md
 msgid "What every response has besides its fields"
-msgstr ""
+msgstr "每个响应在其字段之外还有什么"
 
 #: docs/c/messages.md
 msgid "The whole response message as it arrived, in the encoding it arrived in; the other two have a null `.data`. It holds every secret of the response: not for a log ([diagnostics](1))."
-msgstr ""
+msgstr "整条响应消息，按到达时的样子，采用到达时所用的编码；另外两个的 `.data` 为空指针。它含有响应的每项机密信息：不能记入日志（[诊断](1)）。"
 
 #: docs/c/messages.md
 msgid "The fields of the payload with a vendor's tag, as items ([vendors](1))."
-msgstr ""
+msgstr "载荷中带有厂商标签的字段，以条目形式（[厂商](1)）。"
 
 #: docs/c/messages.md
 msgid "With `KMIP_UNREADABLE_ATTRIBUTES_KEEP`, the attributes the library could not read, as they arrived ([options](1))."
-msgstr ""
+msgstr "使用 `KMIP_UNREADABLE_ATTRIBUTES_KEEP` 时，库无法读取的属性，按到达时的样子（[选项](1)）。"
 
 #: docs/c/messages.md
 msgid "Every tag, enumeration value and mask bit of KMIP 2.0, 2.1 and 3.0 is a constant of `kmipkit_constants.h`, generated from the tables of the specifications. The name is the specification's, in capitals:"
-msgstr ""
+msgstr "KMIP 2.0、2.1 和 3.0 的每个标签、枚举值和掩码位都是 `kmipkit_constants.h` 的一个常量，由规范的表生成。名称与规范相同，写成大写："
 
 #: docs/c/messages.md
 msgid "Value of an enumeration"
-msgstr ""
+msgstr "枚举的值"
 
 #: docs/c/messages.md
 msgid "Bit of a mask"
-msgstr ""
+msgstr "掩码的位"
 
 #: docs/c/messages.md
 msgid "Type of an item"
-msgstr ""
+msgstr "条目的类型"
 
 #: docs/c/messages.md
 msgid "What a vendor adds"
-msgstr ""
+msgstr "厂商增加的内容"
 
 #: docs/c/messages.md
 msgid "`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES` ([vendors](1))"
-msgstr ""
+msgstr "`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`（[厂商](1)）"
 
 #: docs/c/messages.md
 msgid "The numbers are KMIP's own, the ones that travel in a message. A constant is in the header if any of the three versions has it; one that the version of the connection does not have is refused before anything is sent."
-msgstr ""
+msgstr "这些数字就是 KMIP 自己的数字，即消息中传输的数字。只要三个版本之一具有某个常量，它就在头文件中；连接的版本所没有的常量会在发送任何内容之前遭到拒绝。"
 
 #: docs/c/messages.md
 msgid "The name of a tag in the specification: `\"Unique Identifier\"`. Null for a tag the standard does not define."
-msgstr ""
+msgstr "标签在规范中的名称：`\"Unique Identifier\"`。对于标准没有定义的标签为空指针。"
 
 #: docs/c/messages.md
 msgid "The name of a value of the enumeration the tag holds: `kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` is `\"Active\"`. The enumeration of an operation is `KMIP_TAG_OPERATION`; of a *Result Reason*, `KMIP_TAG_RESULT_REASON`. Null for a value the standard does not define."
-msgstr ""
+msgstr "标签所含枚举的某个值的名称：`kmip_value_name(KMIP_TAG_STATE, KMIP_STATE_ACTIVE)` 为 `\"Active\"`。操作的枚举为 `KMIP_TAG_OPERATION`；*Result Reason* 的枚举为 `KMIP_TAG_RESULT_REASON`。对于标准没有定义的值为空指针。"
 
 #: docs/c/messages.md
 msgid "Every bit of a mask by name: `\"Encrypt \\| Decrypt\"`. To free with `kmip_string_free`."
-msgstr ""
+msgstr "掩码每个位的名称：`\"Encrypt \\| Decrypt\"`。用 `kmip_string_free` 释放。"
 
 #: docs/c/messages.md
 msgid "Whether a KMIP version (`KMIP_VERSION_*`) has the tag."
-msgstr ""
+msgstr "某个 KMIP 版本（`KMIP_VERSION_*`）是否具有该标签。"
 
 #: docs/c/messages.md
 msgid "Those are the names of the specification, with spaces. A trace, a preview and `kmip_item_describe` write the names of the JSON and XML encodings instead, without spaces: `SymmetricKey`."
-msgstr ""
+msgstr "这些是规范中的名称，带有空格。跟踪、预览和 `kmip_item_describe` 所写的则是 JSON 和 XML 编码的名称，没有空格：`SymmetricKey`。"
 
 #: docs/c/messages.md
 msgid "An attribute is a value with the tag that says which attribute it is. The attributes of a request are a list, a `kmip_attributes`, built with the tag and the value:"
-msgstr ""
+msgstr "属性是一个值以及说明它是哪个属性的标签。请求的属性是一个列表，即 `kmip_attributes`，用标签和值构造："
 
 #: docs/c/messages.md
 msgid "The value of the attribute is"
-msgstr ""
+msgstr "属性的值是"
 
 #: docs/c/messages.md
 msgid "An Integer (*Cryptographic Length*)"
-msgstr ""
+msgstr "Integer（*Cryptographic Length*）"
 
 #: docs/c/messages.md
 msgid "A bit mask (*Cryptographic Usage Mask*): an Integer, given unsigned as the constants are"
-msgstr ""
+msgstr "位掩码（*Cryptographic Usage Mask*）：一个 Integer，与各常量一样以无符号形式给出"
 
 #: docs/c/messages.md
 msgid "The attribute *Cryptographic Usage Mask*, without its tag: Rust's `.usage(mask)` ([shortcuts](1))"
-msgstr ""
+msgstr "属性 *Cryptographic Usage Mask*，不需要给出其标签：即 Rust 的 `.usage(mask)`（[快捷方法](1)）"
 
 #: docs/c/messages.md
 msgid "A Long Integer"
-msgstr ""
+msgstr "Long Integer"
 
 #: docs/c/messages.md
 msgid "An Enumeration (*Cryptographic Algorithm*, *State*)"
-msgstr ""
+msgstr "Enumeration（*Cryptographic Algorithm*、*State*）"
 
 #: docs/c/messages.md
 msgid "A Boolean (*Sensitive*, *Extractable*)"
-msgstr ""
+msgstr "Boolean（*Sensitive*、*Extractable*）"
 
 #: docs/c/messages.md
 msgid "A Text String (*Object Group*)"
-msgstr ""
+msgstr "Text String（*Object Group*）"
 
 #: docs/c/messages.md
 msgid "A Byte String"
-msgstr ""
+msgstr "Byte String"
 
 #: docs/c/messages.md
 msgid "A Date Time, in seconds since 1970-01-01 UTC (*Activation Date*)"
-msgstr ""
+msgstr "Date Time，自 1970-01-01 UTC 起的秒数（*Activation Date*）"
 
 #: docs/c/messages.md
 msgid "An Interval, in seconds"
-msgstr ""
+msgstr "Interval，以秒为单位"
 
 #: docs/c/messages.md
 msgid "The attribute *Name*: the text and its type (`KMIP_NAME_TYPE_*`; 0 is *Uninterpreted Text String*)"
-msgstr ""
+msgstr "属性 *Name*：文本及其类型（`KMIP_NAME_TYPE_*`；0 为 *Uninterpreted Text String*）"
 
 #: docs/c/messages.md
 msgid "Any item: a structure (*Link*, *Cryptographic Parameters*, a vendor's attribute). The list takes the item."
-msgstr ""
+msgstr "任何条目：结构（*Link*、*Cryptographic Parameters*、厂商的属性）。列表会接管该条目。"
 
 #: docs/c/messages.md
 msgid "An item sent as it is, unchecked ([vendors](1)). The list takes the item."
-msgstr ""
+msgstr "按原样发送、不作检查的条目（[厂商](1)）。列表会接管该条目。"
 
 #: docs/c/messages.md
 msgid "Each returns `false`, and adds nothing, if the list is null, the tag is not a tag, or the value is not one (a null item; a text that is null or not UTF-8; an item nested more than 128 levels deep, the most that is read). The list stays as it was, and the call that uses it fails with `KMIP_STATUS_INVALID_ARGUMENT`, before anything is sent, with what was not added and why: make another list. (A message has 64 levels at most: a request with an item that takes it further fails with `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent.) The calls can be chained and checked once, as above. `kmip_item_add` does the same with a structure. From 1.4.0 on, the [logs](1) say it too, as a warning:"
-msgstr ""
+msgstr "如果列表为空指针、标签不是标签，或值不是相应的值（空的条目；为空指针或不是 UTF-8 的文本；嵌套深于 128 级的条目，这是所能读取的最大深度），则每个函数都返回 `false`，并且不加入任何内容。列表保持原样，而使用它的调用会在发送任何内容之前以 `KMIP_STATUS_INVALID_ARGUMENT` 失败，并说明没有加入什么以及原因：请创建另一个列表。（消息最多有 64 级：如果某个条目使请求超过它，则以 `KMIP_STATUS_INVALID_REQUEST` 失败，不发送任何内容。）各调用可以连在一起，只检查一次，如上所示。`kmip_item_add` 对结构也是如此。自 1.4.0 起，[日志](1)也会以警告形式说明这一点："
 
 #: docs/c/messages.md
 msgid "The values are checked later, when the request that carries the list is sent: each attribute against the specification (its type, and whether the KMIP version of the connection has it), before anything goes to the server. A mistake is `KMIP_STATUS_INVALID_REQUEST` with a message that names the attribute. An Integer given for *Cryptographic Algorithm*, which is an Enumeration:"
-msgstr ""
+msgstr "值在之后检查，即发送带有该列表的请求时：在向服务器发送任何内容之前，每个属性都会对照规范检查（它的类型，以及连接的 KMIP 版本是否具有它）。错误为 `KMIP_STATUS_INVALID_REQUEST`，消息中指明该属性。为属于 Enumeration 的 *Cryptographic Algorithm* 给出 Integer 时："
 
 #: docs/c/messages.md
 msgid "The attributes of a response are a list too, read by tag or by position. Each attribute is an item:"
-msgstr ""
+msgstr "响应的属性也是一个列表，按标签或按位置读取。每个属性都是一个条目："
 
 #: docs/c/messages.md
 msgid "The first attribute with that tag, or null"
-msgstr ""
+msgstr "带有该标签的第一个属性，或空指针"
 
 #: docs/c/messages.md
 msgid "How many, and each"
-msgstr ""
+msgstr "有多少个，以及每一个"
 
 #: docs/c/messages.md
 msgid "The text of the first *Name*, to free with `kmip_string_free`"
-msgstr ""
+msgstr "第一个 *Name* 的文本，用 `kmip_string_free` 释放"
 
 #: docs/c/messages.md
 msgid "All of them accept a null list (a response without attributes) and answer null or 0."
-msgstr ""
+msgstr "它们都接受空的列表指针（没有属性的响应），并返回空指针或 0。"
 
 #: docs/c/messages.md
 msgid "From 1.4.0 on, each attribute of KMIP also has a function that adds it, with the type of its value, and one that reads it, so that no tag is needed: `kmip_attributes_add_<name>` and `kmip_attributes_get_<name>`, or `kmip_attributes_copy_<name>` for a text, to free with `kmip_string_free`:"
-msgstr ""
+msgstr "自 1.4.0 起，KMIP 的每个属性还有一个以其值的类型加入它的函数，以及一个读取它的函数，这样就不需要标签：`kmip_attributes_add_<name>` 和 `kmip_attributes_get_<name>`；对于文本则为 `kmip_attributes_copy_<name>`，用 `kmip_string_free` 释放："
 
 #: docs/c/messages.md
 msgid "One that cannot be added (a text that is not UTF-8, a structure that lacks a field) is `false`, or the status that says what the structure lacks: the list stays without it."
-msgstr ""
+msgstr "无法加入的属性（不是 UTF-8 的文本、缺少某个字段的结构）为 `false`，或为说明该结构缺少什么的状态：列表中不会有它。"
 
 #: docs/c/messages.md
 msgid "The first attribute of that name is read, and `false` (a null pointer for a text or bytes) if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure ([below](1)) says in `found` whether it is there, and fails if it cannot be read. The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `false`（对于文本或字节为空指针）：它的条目仍在那里，可以按标签取得。为结构的属性（[见下文](1)）在 `found` 中说明是否存在，如果无法读取则失败。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/c/messages.md
 msgid "A field that is a structure of the specification (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*, a managed object) is given as an item: a tag with a value, or a structure of items. This is what makes the header complete: there is nothing in the protocol that cannot be written this way."
-msgstr ""
+msgstr "为规范中结构的字段（*Cryptographic Parameters*、*Key Wrapping Specification*、*Revocation Reason*、托管对象）以条目形式给出：一个带有值的标签，或由条目组成的结构。正因如此，头文件是完整的：协议中没有任何内容不能以这种方式书写。"
 
 #: docs/c/messages.md
 msgid "`kmip_item_add` takes the item it is given, whatever happens ([memory](1)), and returns whether it was added. The items of a structure can be added in any order: the library writes them in the order of the specification."
-msgstr ""
+msgstr "无论结果如何，`kmip_item_add` 都会接管所给的条目（[内存](1)），并返回是否已加入。结构的条目可以按任意顺序加入：库按规范的顺序书写它们。"
 
 #: docs/c/messages.md
 msgid "The structures almost every program builds have a function that makes them from named fields ([below](1)): the same parameters are `kmip_item_cryptographic_parameters`."
-msgstr ""
+msgstr "几乎每个程序都会构造的那些结构，有由具名字段创建它们的函数（[见下文](1)）：同样的参数为 `kmip_item_cryptographic_parameters`。"
 
 #: docs/c/messages.md
 msgid "What the Rust API has as types (`CryptographicParameters`, `RevocationReason`, `KeyBlock`...), C has as functions that make the item from named fields. Each is written by the Rust type, so the item is what the specification says, and each returns null if what it was given is not valid (a structure without its size, text that is not UTF-8, a required value that is 0)."
-msgstr ""
+msgstr "Rust API 中以类型形式具有的内容（`CryptographicParameters`、`RevocationReason`、`KeyBlock`……），在 C 中为由具名字段创建条目的函数。每个都由 Rust 类型写出，因此条目符合规范；如果所给的内容无效（没有大小的结构、不是 UTF-8 的文本、为 0 的必需值），则每个函数都返回空指针。"
 
 #: docs/c/messages.md
 msgid "Makes"
-msgstr ""
+msgstr "创建"
 
 #: docs/c/messages.md
 msgid "*Cryptographic Parameters* from a `kmip_cryptographic_parameters` (`KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT`): an enumeration left out with 0, a number or Boolean with a null pointer, bytes with null `data`. The fields of KMIP 3.0 make a request of an older version fail when it is sent."
-msgstr ""
+msgstr "由 `kmip_cryptographic_parameters`（`KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT`）创建 *Cryptographic Parameters*：不给出枚举时为 0，不给出数字或布尔值时为空指针，不给出字节时 `data` 为空指针。KMIP 3.0 的字段会使更旧版本的请求在发送时失败。"
 
 #: docs/c/messages.md
 msgid "`cryptographic_parameters` of *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *Hash*...; an attribute"
-msgstr ""
+msgstr "*Encrypt*、*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*Hash* 等的 `cryptographic_parameters`；一个属性"
 
 #: docs/c/messages.md
 msgid "*Cryptographic Domain Parameters*; 0 leaves either out"
-msgstr ""
+msgstr "*Cryptographic Domain Parameters*；0 表示不给出其中之一"
 
 #: docs/c/messages.md
 msgid "An attribute of *Create Key Pair* (`kmip_attributes_add_item`)"
-msgstr ""
+msgstr "*Create Key Pair* 的一个属性（`kmip_attributes_add_item`）"
 
 #: docs/c/messages.md
 msgid "*Revocation Reason*; `message` may be null"
-msgstr ""
+msgstr "*Revocation Reason*；`message` 可以为空指针"
 
 #: docs/c/messages.md
 msgid "`revocation_reason` of *Revoke*"
-msgstr ""
+msgstr "*Revoke* 的 `revocation_reason`"
 
 #: docs/c/messages.md
 msgid "*Attribute Reference* to the attribute of a tag (a standard one, or one with a tag of a vendor): an Enumeration whose value is the tag; a vendor attribute, named by its vendor and its name, has `kmip_item_vendor_attribute_reference` ([vendors](1))"
-msgstr ""
+msgstr "对某个标签（标准的，或带有厂商标签的）的属性的 *Attribute Reference*：值为该标签的 Enumeration；由厂商和名称指明的厂商属性使用 `kmip_item_vendor_attribute_reference`（[厂商](1)）"
 
 #: docs/c/messages.md
 msgid "`attribute_reference` of *Delete Attribute*, `attribute_references` of *Get Attributes*"
-msgstr ""
+msgstr "*Delete Attribute* 的 `attribute_reference`、*Get Attributes* 的 `attribute_references`"
 
 #: docs/c/messages.md
 msgid "*Name* of type *Uninterpreted Text String*, sent as the connection's version writes it (a structure in 2.x, text in 3.0)"
-msgstr ""
+msgstr "类型为 *Uninterpreted Text String* 的 *Name*，按连接版本的写法发送（在 2.x 中为结构，在 3.0 中为文本）"
 
 #: docs/c/messages.md
 msgid "`new_attribute` of *Add Attribute*, *Modify Attribute*; a list of attributes"
-msgstr ""
+msgstr "*Add Attribute*、*Modify Attribute* 的 `new_attribute`；属性列表"
 
 #: docs/c/messages.md
 msgid "*Key Block* in the clear; 0 leaves the algorithm or the length out"
-msgstr ""
+msgstr "明文形式的 *Key Block*；0 表示不给出算法或长度"
 
 #: docs/c/messages.md
 msgid "What the objects below hold"
-msgstr ""
+msgstr "以下各对象所含的内容"
 
 #: docs/c/messages.md
 msgid "The object around a key block, which they take ([memory](1))"
-msgstr ""
+msgstr "包含密钥块的对象，它们会接管该密钥块（[内存](1)）"
 
 #: docs/c/messages.md
 msgid "`object` of *Register*"
-msgstr ""
+msgstr "*Register* 的 `object`"
 
 #: docs/c/messages.md
 msgid "*Secret Data* around a key block they take (`KMIP_KEY_FORMAT_TYPE_OPAQUE` usually)"
-msgstr ""
+msgstr "包含密钥块的 *Secret Data*，它会接管该密钥块（通常为 `KMIP_KEY_FORMAT_TYPE_OPAQUE`）"
 
 #: docs/c/messages.md
 msgid "*Certificate* (DER for `KMIP_CERTIFICATE_TYPE_X_509`)"
-msgstr ""
+msgstr "*Certificate*（对于 `KMIP_CERTIFICATE_TYPE_X_509` 为 DER）"
 
 #: docs/c/messages.md
 msgid "Cosmian KMS's *Certificate Attributes* from a `kmip_cosmian_certificate_attributes` (`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`), every field written, a null one empty"
-msgstr ""
+msgstr "由 `kmip_cosmian_certificate_attributes`（`KMIP_COSMIAN_CERTIFICATE_ATTRIBUTES_INIT`）创建 Cosmian KMS 的 *Certificate Attributes*，写出每个字段，为空指针的写为空内容"
 
 #: docs/c/messages.md
 msgid "*Certify* on that server ([vendors](1))"
-msgstr ""
+msgstr "该服务器上的 *Certify*（[厂商](1)）"
 
 #: docs/c/messages.md
 msgid "The fields of `kmip_cryptographic_parameters` are those of *Cryptographic Parameters*, by the same names; seven are of KMIP 3.0 (`kem_algorithm`, `deterministic`, `context_string`, `input_key_material`, `internal`, `external_mu`, `random`) and make a request of an older version fail when it is sent:"
-msgstr ""
+msgstr "`kmip_cryptographic_parameters` 的字段就是 *Cryptographic Parameters* 的字段，名称相同；其中七个属于 KMIP 3.0（`kem_algorithm`、`deterministic`、`context_string`、`input_key_material`、`internal`、`external_mu`、`random`），会使更旧版本的请求在发送时失败："
 
 #: docs/c/messages.md
 msgid "Left out with"
-msgstr ""
+msgstr "不给出时用"
 
 #: docs/c/messages.md
 msgid "Enumerations (`KMIP_<FIELD>_*`)"
-msgstr ""
+msgstr "枚举（`KMIP_<FIELD>_*`）"
 
 #: docs/c/messages.md
 msgid "Numbers (`const int32_t *`)"
-msgstr ""
+msgstr "数字（`const int32_t *`）"
 
 #: docs/c/messages.md
 msgid "Booleans (`const bool *`)"
-msgstr ""
+msgstr "布尔值（`const bool *`）"
 
 #: docs/c/messages.md
 msgid "Bytes (`kmip_bytes`)"
-msgstr ""
+msgstr "字节（`kmip_bytes`）"
 
 #: docs/c/messages.md
 msgid "null `data`"
-msgstr ""
+msgstr "为空指针的 `data`"
 
 #: docs/c/messages.md
 msgid "The versions of a *Discover Versions* response are items too: `kmip_item_get_protocol_version(item, &version)` reads one as the header numbers versions (`KMIP_VERSION_2_1` for 2.1; a version this library does not speak, such as 1.4, is numbered the same way), and `kmip_version_name(version)` writes it as people do, `\"2.1\"`: text of the library, not freed. The same name prints `kmip_client_version(client)`."
-msgstr ""
+msgstr "*Discover Versions* 响应的各版本也是条目：`kmip_item_get_protocol_version(item, &version)` 按头文件为版本编号的方式读取一个（2.1 为 `KMIP_VERSION_2_1`；该库不支持的版本，例如 1.4，以同样的方式编号），`kmip_version_name(version)` 按人们的写法给出它，`\"2.1\"`：是库的文本，不要释放。同一个函数也可以输出 `kmip_client_version(client)`。"
 
 #: docs/c/messages.md
 msgid "Making an item"
-msgstr ""
+msgstr "创建条目"
 
 #: docs/c/messages.md
 msgid "A structure, empty"
-msgstr ""
+msgstr "结构，空的"
 
 #: docs/c/messages.md
 msgid "Integer, Long Integer"
-msgstr ""
+msgstr "Integer、Long Integer"
 
 #: docs/c/messages.md
 msgid "Big Integer: two's complement, big endian"
-msgstr ""
+msgstr "Big Integer：二进制补码，大端序"
 
 #: docs/c/messages.md
 msgid "An Integer that is a bit mask, given unsigned"
-msgstr ""
+msgstr "为位掩码的 Integer，以无符号形式给出"
 
 #: docs/c/messages.md
 msgid "The three types KMIP 3.0 adds for identifiers"
-msgstr ""
+msgstr "KMIP 3.0 为标识符增加的三种类型"
 
 #: docs/c/messages.md
 msgid "The identifier of an object inside a structure, in the type the KMIP version gives it"
-msgstr ""
+msgstr "结构内部的对象标识符，采用该 KMIP 版本所规定的类型"
 
 #: docs/c/messages.md
 msgid "A Text String, Identifier, Reference or Name Reference (`KMIP_ITEM_TYPE_*`) of `len` bytes, zero bytes included, which C text cannot hold: what `kmip_item_get_text` gives of an item that was read. From 1.4.0 on"
-msgstr ""
+msgstr "长度为 `len` 字节的 Text String、Identifier、Reference 或 Name Reference（`KMIP_ITEM_TYPE_*`），包括 C 文本不能容纳的零字节：即 `kmip_item_get_text` 对所读取的条目给出的内容。自 1.4.0 起"
 
 #: docs/c/messages.md
 msgid "A copy"
-msgstr ""
+msgstr "一个副本"
 
 #: docs/c/messages.md
 msgid "Each returns null if it cannot make the item (a tag that is not one, a text that is null or not UTF-8), and `kmip_item_add` refuses a null child, so a mistake anywhere shows in the one check at the end."
-msgstr ""
+msgstr "如果无法创建条目（标签不是标签、文本为空指针或不是 UTF-8），每个函数都返回空指针，而 `kmip_item_add` 会拒绝空的子条目，因此任何地方的错误都会在最后的一次检查中显现。"
 
 #: docs/c/messages.md
 msgid "The type of an item inside a structure must be the one the KMIP version of the connection expects. It differs between versions for few fields: an identifier inside a structure is a Text String in 2.x and an Identifier in 3.0, and `kmip_item_unique_identifier` builds the right one from `kmip_client_version(client)`."
-msgstr ""
+msgstr "结构内部条目的类型必须是连接的 KMIP 版本所要求的类型。只有少数字段在各版本之间不同：结构内部的标识符在 2.x 中为 Text String，在 3.0 中为 Identifier，`kmip_item_unique_identifier` 会根据 `kmip_client_version(client)` 构造正确的类型。"
 
 #: docs/c/messages.md
 msgid "Some items that are often needed:"
-msgstr ""
+msgstr "一些经常需要的条目："
 
 #: docs/c/messages.md
 msgid "An *Attribute Reference* (*Get Attributes*, *Delete Attribute*)"
-msgstr ""
+msgstr "*Attribute Reference*（*Get Attributes*、*Delete Attribute*）"
 
 #: docs/c/messages.md
 msgid "`kmip_item_attribute_reference(KMIP_TAG_STATE)`: an Enumeration whose value is the tag of the attribute ([above](1))"
-msgstr ""
+msgstr "`kmip_item_attribute_reference(KMIP_TAG_STATE)`：值为属性标签的 Enumeration（[见上文](1)）"
 
 #: docs/c/messages.md
 msgid "An attribute alone (*Add Attribute*, *Set Attribute*)"
-msgstr ""
+msgstr "单独的属性（*Add Attribute*、*Set Attribute*）"
 
 #: docs/c/messages.md
 msgid "The item of the attribute: `kmip_item_text(KMIP_TAG_OBJECT_GROUP, \"payments\")`; a *Name*, `kmip_item_name(\"payments-key\")`"
-msgstr ""
+msgstr "该属性的条目：`kmip_item_text(KMIP_TAG_OBJECT_GROUP, \"payments\")`；对于 *Name* 为 `kmip_item_name(\"payments-key\")`"
 
 #: docs/c/messages.md
 msgid "The key that wraps, inside *Encryption Key Information*"
-msgstr ""
+msgstr "用来包装的密钥，在 *Encryption Key Information* 内部"
 
 #: docs/c/messages.md
 msgid "A *Link*"
-msgstr ""
+msgstr "一个 *Link*"
 
 #: docs/c/messages.md
 msgid "`kmip_item_link(KMIP_LINK_TYPE_PRIVATE_KEY_LINK, private_key, kmip_client_version(client))`: a *Link* in KMIP 2.x, and in 3.0, which has none, the attribute of that kind of link"
-msgstr ""
+msgstr "`kmip_item_link(KMIP_LINK_TYPE_PRIVATE_KEY_LINK, private_key, kmip_client_version(client))`：在 KMIP 2.x 中为 *Link*；3.0 没有它，因此在 3.0 中为该种链接的属性"
 
 #: docs/c/messages.md
 msgid "Reading an item"
-msgstr ""
+msgstr "读取条目"
 
 #: docs/c/messages.md
 msgid "What a response holds as an item (a key, a certificate, an attribute) is read with:"
-msgstr ""
+msgstr "响应中以条目形式含有的内容（密钥、证书、属性）用以下函数读取："
 
 #: docs/c/messages.md
 msgid "Its tag, and its type (`KMIP_ITEM_TYPE_*`); 0 for a null item"
-msgstr ""
+msgstr "它的标签和类型（`KMIP_ITEM_TYPE_*`）；对于空的条目为 0"
 
 #: docs/c/messages.md
 msgid "The first item with that tag directly inside a structure"
-msgstr ""
+msgstr "直接位于结构内部的、带有该标签的第一个条目"
 
 #: docs/c/messages.md
 msgid "The first item with that tag at any depth"
-msgstr ""
+msgstr "任意深度上带有该标签的第一个条目"
 
 #: docs/c/messages.md
 msgid "The items of a structure, by position"
-msgstr ""
+msgstr "结构的各条目，按位置"
 
 #: docs/c/messages.md
 msgid "The value, through a pointer; `false`, and the pointer untouched, if the item is null or of another type"
-msgstr ""
+msgstr "值，通过指针给出；如果条目为空或为其他类型，则为 `false`，并且不改动指针所指的内容"
 
 #: docs/c/messages.md
 msgid "The text or the bytes inside the item, as a `kmip_bytes` (no zero byte at the end of a text); `.data` null if the item has none"
-msgstr ""
+msgstr "条目内部的文本或字节，以 `kmip_bytes` 给出（文本末尾没有零字节）；如果条目没有，则 `.data` 为空指针"
 
 #: docs/c/messages.md
 msgid "The text as C text, to free with `kmip_string_free`; null if it has a zero byte, which C text cannot hold"
-msgstr ""
+msgstr "以 C 文本形式给出的文本，用 `kmip_string_free` 释放；如果其中有 C 文本不能容纳的零字节，则为空指针"
 
 #: docs/c/messages.md
 msgid "The whole item as text for a person, with what may be secret hidden; to free with `kmip_string_free`"
-msgstr ""
+msgstr "供人阅读的整个条目的文本，隐藏可能是机密的内容；用 `kmip_string_free` 释放"
 
 #: docs/c/messages.md
 msgid "The same, with the items and values of the products in the `vendors` of a `kmip_naming` by their names instead of their numbers ([vendors](1)). From 1.4.0 on"
-msgstr ""
+msgstr "同上，对于 `kmip_naming` 的 `vendors` 中各产品的条目和值，使用名称而不是编号（[厂商](1)）。自 1.4.0 起"
 
 #: docs/c/messages.md
 msgid "Every one of them accepts a null item, so a path can be followed without checking each step:"
-msgstr ""
+msgstr "它们都接受空的条目，因此可以沿着路径读取，而不必检查每一步："
 
 #: docs/c/messages.md
 msgid "For the commonest reading there is one function: `kmip_object_key_bytes` gives the bytes of the key or secret of an object, in any format whose *Key Material* is bytes, as long as it is not wrapped; on anything else (a certificate, a wrapped key) it fails and says what to read instead ([keys](1))."
-msgstr ""
+msgstr "对于最常见的读取有一个函数：`kmip_object_key_bytes` 给出对象的密钥或机密的字节，适用于 *Key Material* 为字节的任何格式，只要它没有经过包装；对于其他任何内容（证书、已包装的密钥），它会失败并说明应改为读取什么（[密钥](1)）。"
 
 #: docs/c/messages.md
 msgid "Items and the three encodings"
-msgstr ""
+msgstr "条目和三种编码"
 
 #: docs/c/messages.md
 msgid "An item can be written to and read from TTLV, JSON or XML without a connection: to store one, or to read a message captured elsewhere."
-msgstr ""
+msgstr "可以在没有连接的情况下，以 TTLV、JSON 或 XML 写出和读取条目：用于存储它，或读取在其他地方捕获的消息。"
 
 #: docs/c/messages.md
 msgid "`KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML` are the three. `kmip_item_encode_naming` and `kmip_item_decode_naming` are the same with a vendor's names ([vendors](1))."
-msgstr ""
+msgstr "三者为 `KMIP_ENCODING_TTLV`、`KMIP_ENCODING_JSON` 和 `KMIP_ENCODING_XML`。`kmip_item_encode_naming` 和 `kmip_item_decode_naming` 做同样的事，并使用厂商的名称（[厂商](1)）。"
 
 #: docs/c/messages.md
 msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read."
-msgstr ""
+msgstr "`kmip_item_decode` 读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。对于程序不信任的字节，`kmip_item_decode_with`（自 1.4.0 起）接受两个限制：三种编码的最大字节数，以及最深的嵌套。0 表示各自的默认值，即 16 MiB 和 64 级；深度最多为 128。超出限制的内容与其他任何无法读取的内容一样，为 `KMIP_STATUS_INVALID_ARGUMENT`。"
 
 #: docs/c/messages.md
 msgid "Every structure as a structure of C"
-msgstr ""
+msgstr "以 C 结构形式给出的每个结构"
 
 #: docs/c/messages.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a structure of C too, with the same fields: `kmip_usage_limits`, `kmip_key_wrapping_specification`, `kmip_digest`, `kmip_split_key`, `kmip_opaque_object`, `kmip_key_block` and the rest, all in `kmipkit_operations.h`. Each has three functions:"
-msgstr ""
+msgstr "自 1.4.0 起，Rust API 中以类型形式具有的每个 KMIP 结构，也是具有同样字段的 C 结构：`kmip_usage_limits`、`kmip_key_wrapping_specification`、`kmip_digest`、`kmip_split_key`、`kmip_opaque_object`、`kmip_key_block` 等，都在 `kmipkit_operations.h` 中。每个都有三个函数："
 
 #: docs/c/messages.md
 msgid "Makes the item that a request, a list of attributes or another item takes, to free with `kmip_item_free`"
-msgstr ""
+msgstr "创建请求、属性列表或另一个条目所接受的条目，用 `kmip_item_free` 释放"
 
 #: docs/c/messages.md
 msgid "Fills the structure with what an item of a response says"
-msgstr ""
+msgstr "用响应中某个条目所说的内容填写该结构"
 
 #: docs/c/messages.md
 msgid "Frees what `_from_item` gave, and erases its secrets"
-msgstr ""
+msgstr "释放 `_from_item` 所给出的内容，并擦除其机密信息"
 
 #: docs/c/messages.md
 msgid "A structure starts from its `_INIT` macro, and an absent field is what it is in a request: 0 for an enumeration, a null pointer for a number, a text or a structure, null `data` for bytes. One inside another is given by its address, with no item in between:"
-msgstr ""
+msgstr "结构从其 `_INIT` 宏开始，表示没有某个字段的方式与请求中相同：枚举为 0，数字、文本或结构为空指针，字节的 `data` 为空指针。位于另一个结构内部的结构以其地址给出，中间不需要条目："
 
 #: docs/c/messages.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is given as its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an error that names it, `KMIP_STATUS_INVALID_ARGUMENT`: the structure is left as it was and the item can still be read with `kmip_item_*`."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值以其编号给出。如果某个字段在结构中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为指明它的错误 `KMIP_STATUS_INVALID_ARGUMENT`：该结构保持原样，仍可以用 `kmip_item_*` 读取条目。"
 
 #: docs/c/messages.md
 msgid "**The key of a `kmip_key_block` is one of three**: `key_material`, the bytes of most formats; `key_material_structure`, an item that `kmip_transparent_rsa_private_key` and the other transparent formats make and read (and `kmip_seed_private_key`); or `wrapped_key_value`, with `key_wrapping_data`."
@@ -2303,63 +2303,63 @@ msgstr "**其中两个类有 `tag`**，因为它们的条目可能带有两种�
 
 #: docs/c/messages.md
 msgid "**A credential for a request's header** is `kmip_credential_device`, `kmip_credential_attestation`, `kmip_credential_one_time_password`, `kmip_credential_hashed_password`, `kmip_credential_ticket`, `kmip_credential_username_and_password` or, in KMIP 3.0 only, `kmip_credential_password` and `kmip_credential_certificate`: its item goes in `credentials` of `kmip_options` or in `kmip_client_add_credential`. The credentials KMIP 3.0 stores as objects are `kmip_password_credential`, `kmip_device_credential`, `kmip_otp_credential` and `kmip_hashed_password_credential`."
-msgstr ""
+msgstr "**用于请求头部的凭据**为 `kmip_credential_device`、`kmip_credential_attestation`、`kmip_credential_one_time_password`、`kmip_credential_hashed_password`、`kmip_credential_ticket`、`kmip_credential_username_and_password`，或只用于 KMIP 3.0 的 `kmip_credential_password` 和 `kmip_credential_certificate`：它的条目放入 `kmip_options` 的 `credentials` 或 `kmip_client_add_credential`。KMIP 3.0 以对象形式存储的凭据为 `kmip_password_credential`、`kmip_device_credential`、`kmip_otp_credential` 和 `kmip_hashed_password_credential`。"
 
 #: docs/c/messages.md
 msgid "`kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free` are the functions behind all of them, with the number of the type (`KMIP_TYPE_USAGE_LIMITS`...): what a binding for another language calls."
-msgstr ""
+msgstr "`kmip_type_to_item`、`kmip_type_from_item` 和 `kmip_type_free` 是它们背后的函数，使用类型的编号（`KMIP_TYPE_USAGE_LIMITS`……）：供其他语言的绑定调用。"
 
 #: docs/c/messages.md
 msgid "More than the fields of a request"
-msgstr ""
+msgstr "请求字段之外的内容"
 
 #: docs/c/messages.md
 msgid "Three things travel with a request that are not fields of its payload, and a request may be written and read in forms of its own. They are given in a `kmip_call`, to `kmip_send_with`: `kmip_send` with one parameter more."
-msgstr ""
+msgstr "有三项内容随请求一起传输，但不是其载荷的字段；请求还可以用自己的形式书写和读取。它们在 `kmip_call` 中给出，交给 `kmip_send_with`：即多一个参数的 `kmip_send`。"
 
 #: docs/c/messages.md
 msgid "Field of `kmip_call`"
-msgstr ""
+msgstr "`kmip_call` 的字段"
 
 #: docs/c/messages.md
 msgid "0: nothing is said, which a server takes as Prohibited"
-msgstr ""
+msgstr "0：没有指定，服务器会将其视为 Prohibited"
 
 #: docs/c/messages.md
 msgid "Whether the server may answer later: `KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL`, `_MANDATORY` or `_PROHIBITED` ([batches](1))."
-msgstr ""
+msgstr "服务器是否可以稍后响应：`KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL`、`_MANDATORY` 或 `_PROHIBITED`（[批处理](1)）。"
 
 #: docs/c/messages.md
 msgid "Fields of a vendor sent after those of the request ([vendors](1))."
-msgstr ""
+msgstr "在请求的字段之后发送的厂商字段（[厂商](1)）。"
 
 #: docs/c/messages.md
 msgid "Send enumeration values as the numbers given, without checking that the KMIP version of the connection defines them ([vendors](1))."
-msgstr ""
+msgstr "按所给的数字发送枚举值，而不检查连接的 KMIP 版本是否定义了它们（[厂商](1)）。"
 
 #: docs/c/messages.md
 msgid "`mask_names`, `enumeration_names` and the other settings of a message"
-msgstr ""
+msgstr "`mask_names`、`enumeration_names` 以及消息的其他设置"
 
 #: docs/c/messages.md
 msgid "0: what the connection says"
-msgstr ""
+msgstr "0：按连接所指定的"
 
 #: docs/c/messages.md
 msgid "The forms of JSON and XML and how strictly the response is read, for this request only ([options](1))."
-msgstr ""
+msgstr "JSON 和 XML 的形式以及读取响应时有多严格，只用于该请求（[选项](1)）。"
 
 #: docs/c/messages.md
 msgid "`kmip_send` and `kmip_send_with` take the operation as a number (`KMIP_OPERATION_*`) and the two structures as `void *`: the compiler cannot check that they are the ones of that operation, so prefer the typed function when there is no `kmip_call` to give. `kmip_request_validate`, `kmip_request_preview`, `kmip_send_raw`, `kmip_async_send_with`, `kmip_async_send_raw`, `kmip_async_request_validate` and `kmip_async_request_preview` take a `kmip_call` too; null is the same as `KMIP_CALL_INIT`."
-msgstr ""
+msgstr "`kmip_send` 和 `kmip_send_with` 以数字形式接受操作（`KMIP_OPERATION_*`），以 `void *` 形式接受两个结构：编译器无法检查它们是否属于该操作，因此在没有 `kmip_call` 需要给出时，请优先使用类型化的函数。`kmip_request_validate`、`kmip_request_preview`、`kmip_send_raw`、`kmip_async_send_with`、`kmip_async_send_raw`、`kmip_async_request_validate` 和 `kmip_async_request_preview` 也接受 `kmip_call`；空指针与 `KMIP_CALL_INIT` 相同。"
 
 #: docs/c/messages.md
 msgid "`kmip_send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and its *Request Payload* as an item with the fields you write: for a field that its own structure does not have. The payload of the answer comes back as an item, unread:"
-msgstr ""
+msgstr "自 1.5.0 起，`kmip_send_operation` 接受 KMIP 操作的编号，以及作为条目给出的、含有你所写字段的 *Request Payload*：用于其自身结构所没有的字段。响应的载荷以条目形式返回，不作读取："
 
 #: docs/c/messages.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own function: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are a `KMIP_STATUS_INVALID_REQUEST`, and nothing is sent. `kmip_async_send_operation` does it without waiting, and `kmip_batch_add_operation` in a batch, whose answer `kmip_batch_get_payload` gives."
-msgstr ""
+msgstr "字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余内容与该操作自己的函数相同：凭据、请求钩子、是否再次发送，以及响应是否涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `KMIP_STATUS_INVALID_REQUEST`，并且不发送任何内容。`kmip_async_send_operation` 不等待地做这件事，`kmip_batch_add_operation` 在批处理中做这件事，其响应由 `kmip_batch_get_payload` 给出。"
 
 #: docs/c/messages.md
 msgid "`kmip_client_exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -2367,123 +2367,123 @@ msgstr "`kmip_client_exchange` 通过客户端的连接发送一条由程序编�
 
 #: docs/c/messages.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`kmip_call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `kmip_async_exchange` does it without waiting: the `response` of its completion function is a `const kmip_bytes *`, lent for the call."
-msgstr ""
+msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据，或服务器必须能通过证书识别客户端。消息按原样发送，对响应不作判断：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（针对该消息为 `kmip_call.exchange_timeout_ms`）、编码（使用 JSON 或 XML 的连接会转换两者）、丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。[请求钩子](1)会看到它，并放行或拒绝它。`kmip_async_exchange` 不等待地做这件事：其完成函数的 `response` 是 `const kmip_bytes *`，在该次调用期间借出。"
 
 #: docs/c/memory.md
 msgid "Memory: who frees what"
-msgstr ""
+msgstr "内存：由谁释放什么"
 
 #: docs/c/memory.md
 msgid "Part of the [C guide](1). The header has no hidden allocator, no reference counts and nothing to initialise. It has three rules. This page is those rules, with a program for each."
-msgstr ""
+msgstr "[C 指南](1)的一部分。头文件没有隐藏的分配器，没有引用计数，也不需要初始化。它有三条规则。本页讲述这些规则，每条都有一个程序。"
 
 #: docs/c/memory.md
 msgid "The three rules"
-msgstr ""
+msgstr "三条规则"
 
 #: docs/c/memory.md
 msgid "**What you give is only read during the call.** A request, its texts, its attribute list, the options: the library copies what it needs before the function returns. You still own everything you gave and free it whenever you like."
-msgstr ""
+msgstr "**你给出的内容只在调用期间读取。** 请求、它的文本、它的属性列表、选项：库在函数返回之前复制所需的内容。你仍拥有自己给出的一切，可以在任何时候释放。"
 
 #: docs/c/memory.md
 msgid "**What the library gives you belongs to an object that you free, once, with that object's function.** A pointer inside such an object lives exactly as long as the object. Nothing the library gives is freed with `free()`."
-msgstr ""
+msgstr "**库给你的内容属于某个对象，由你用该对象的函数释放一次。** 这种对象内部的指针与该对象存在的时间完全相同。库给出的任何内容都不能用 `free()` 释放。"
 
 #: docs/c/memory.md
 msgid "**What a function of yours is called with is lent.** An event, a response, an error, a request of a server: each lives only until your function returns. Copy what you keep, and free nothing."
-msgstr ""
+msgstr "**调用你的函数时传入的内容是借出的。** 事件、响应、错误、服务器的请求：每个都只存在到你的函数返回。请复制要保留的内容，不要释放任何内容。"
 
 #: docs/c/memory.md
 msgid "The one to never get wrong is the second half of rule 2: **a pointer you read from a response dies in `kmip_response_free`**. Copy the identifier before freeing the response it came in."
-msgstr ""
+msgstr "绝不能弄错的是规则 2 的后半部分：**从响应中读取的指针在 `kmip_response_free` 时失效**。请在释放标识符所在的响应之前复制标识符。"
 
 #: docs/c/memory.md
 msgid "The exceptions are few:"
-msgstr ""
+msgstr "例外很少："
 
 #: docs/c/memory.md
 msgid "**Rule 1: seven functions take the item they are given.** It is theirs, even when they fail ([which](1))."
-msgstr ""
+msgstr "**规则 1：有七个函数会接管所给的条目。** 条目归它们所有，即使它们失败也是如此（[是哪些](1)）。"
 
 #: docs/c/memory.md
 msgid "**Rule 1: a function you give is kept**, and the `user` pointer given with it: a trace, a request hook, a log function, a completion, a transport, a handler. Both must stay valid as long as what uses them ([callbacks](1))."
-msgstr ""
+msgstr "**规则 1：你给出的函数会保留**，与它一起给出的 `user` 指针也是如此：跟踪、请求钩子、日志函数、完成函数、传输、处理程序。两者都必须在使用它们的内容存在期间一直有效（[回调](1)）。"
 
 #: docs/c/memory.md
 msgid "**Rule 2: what belongs to the library is never freed.** It lives as long as the program:"
-msgstr ""
+msgstr "**规则 2：属于库的内容绝不释放。** 它与程序存在的时间相同："
 
 #: docs/c/memory.md
 msgid "the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`, `kmip_vendor_product` and `kmip_vendor_product_at` return;"
-msgstr ""
+msgstr "`kmip_status_name`、`kmip_tag_name`、`kmip_value_name`、`kmip_version_name`、`kmip_library_version`、`kmip_openssl_version`、`kmip_vendor_product` 和 `kmip_vendor_product_at` 所返回的文本；"
 
 #: docs/c/memory.md
 msgid "the entries that `kmip_vendor_tag_at` and `kmip_vendor_value_at` return;"
-msgstr ""
+msgstr "`kmip_vendor_tag_at` 和 `kmip_vendor_value_at` 所返回的条目；"
 
 #: docs/c/memory.md
 msgid "the profiles (`kmip_profile_at`, `kmip_profile_find`, `kmip_profile_load_file`, `kmip_detected_profile_at`, `kmip_detected_nearest`), loaded ones included, their texts (`kmip_profile_product`...) and their entries (`kmip_profile_entry_at`)."
-msgstr ""
+msgstr "各 profile（`kmip_profile_at`、`kmip_profile_find`、`kmip_profile_load_file`、`kmip_detected_profile_at`、`kmip_detected_nearest`），包括已加载的，以及它们的文本（`kmip_profile_product`……）和条目（`kmip_profile_entry_at`）。"
 
 #: docs/c/memory.md
 msgid "The list copied the name when it was added, and the library read the list during `kmip_create`. Nothing of the request is remembered after the call: not by a client, not by a batch (`kmip_batch_add` copies the request), not by the asynchronous pool (`kmip_async_send` copies it before it returns)."
-msgstr ""
+msgstr "列表在加入名称时就复制了它，库在 `kmip_create` 期间读取了该列表。调用之后不会记住请求的任何内容：客户端不会，批处理不会（`kmip_batch_add` 会复制请求），异步连接池也不会（`kmip_async_send` 在返回之前复制它）。"
 
 #: docs/c/memory.md
 msgid "The same holds for `kmip_options`: `kmip_connect`, `kmip_pool_new` and `kmip_async_pool_new` copy the host, the paths and the PEM bytes. Only its functions are kept, as said above: `trace` with `trace_user`, and `request_hook` with `request_hook_user`."
-msgstr ""
+msgstr "`kmip_options` 也是如此：`kmip_connect`、`kmip_pool_new` 和 `kmip_async_pool_new` 会复制主机、路径和 PEM 字节。如上所述，只保留它的函数：`trace` 及 `trace_user`，以及 `request_hook` 及 `request_hook_user`。"
 
 #: docs/c/memory.md
 msgid "The functions that take what they are given"
-msgstr ""
+msgstr "会接管所给内容的函数"
 
 #: docs/c/memory.md
 msgid "Seven functions take what they are given. It is theirs from then on, also when they fail: then it is freed, not handed back."
-msgstr ""
+msgstr "有七个函数会接管所给的内容。从那时起内容归它们所有，它们失败时也是如此：这时会释放该内容，而不会交还。"
 
 #: docs/c/memory.md
 msgid "What it takes"
-msgstr ""
+msgstr "它接管什么"
 
 #: docs/c/memory.md
 msgid "The item added"
-msgstr ""
+msgstr "所加入的条目"
 
 #: docs/c/memory.md
 msgid "The key block ([structures from named fields](1))"
-msgstr ""
+msgstr "密钥块（[由具名字段构造的结构](1)）"
 
 #: docs/c/memory.md
 msgid "That is why an item can be built inside the call that adds it, as `kmip_item_integer` is above: there is no pointer left to free."
-msgstr ""
+msgstr "正因如此，可以在加入条目的调用内部构造条目，如上面的 `kmip_item_integer`：不会留下需要释放的指针。"
 
 #: docs/c/memory.md
 msgid "An item given to a request (`request.cryptographic_parameters = parameters`) is not taken. The request only points to it, and you free it with `kmip_item_free` after the call."
-msgstr ""
+msgstr "交给请求的条目（`request.cryptographic_parameters = parameters`）不会被接管。请求只是指向它，由你在调用之后用 `kmip_item_free` 释放。"
 
 #: docs/c/memory.md
 msgid "What a response owns"
-msgstr ""
+msgstr "响应拥有什么"
 
 #: docs/c/memory.md
 msgid "A response structure starts from its `_INIT` macro and is filled by the library. Every response has the same two fields first:"
-msgstr ""
+msgstr "响应结构从其 `_INIT` 宏开始，由库填写。每个响应都有同样的前两个字段："
 
 #: docs/c/memory.md
 msgid "`size`, which the macro sets to the `sizeof` the program was compiled with. The library writes only the fields that fit in it. So a program built with an older header is not written past, and one built with a newer header keeps zero in the fields this library does not know."
-msgstr ""
+msgstr "`size`，由宏设为程序编译时的 `sizeof`。库只写入其中容纳得下的字段。因此，对用较旧头文件构建的程序不会越界写入，而用较新头文件构建的程序，在该库所不认识的字段中保持为零。"
 
 #: docs/c/memory.md
 msgid "`owner`, which the macro leaves null. It holds everything the other fields point to: texts, bytes, items, lists, the raw message."
-msgstr ""
+msgstr "`owner`，宏使其为空指针。它持有其他字段所指向的一切：文本、字节、条目、列表、原始消息。"
 
 #: docs/c/memory.md
 msgid "Start a response from its `_INIT` macro (`KMIP_GET_RESPONSE_INIT`)"
-msgstr ""
+msgstr "从其 `_INIT` 宏开始一个响应（`KMIP_GET_RESPONSE_INIT`）"
 
 #: docs/c/memory.md
 msgid "`kmip_response_free` is then right whether the call filled it or not: the cleanup is the same on every path."
-msgstr ""
+msgstr "这样，无论调用是否填写了它，`kmip_response_free` 都是正确的：清理在每条路径上都相同。"
 
 #: docs/c/memory.md
 msgid "A response without its `size` is refused"

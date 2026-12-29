@@ -911,7 +911,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `ErrorKind.CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimumTlsVersion(TlsVersion.TLS_1_3)`), and check the group agreed on (`client.tlsDetails()`)."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时是类别为 `ErrorKind.CONFIGURATION` 的错误。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`.minimumTlsVersion(TlsVersion.TLS_1_3)`），并检查所协商的组（`client.tlsDetails()`）。"
 
 #: docs/java/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `ErrorKind.CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."

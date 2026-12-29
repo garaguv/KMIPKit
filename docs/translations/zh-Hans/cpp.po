@@ -479,7 +479,7 @@ msgstr ""
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
-msgstr ""
+msgstr "来自 KMS 的程序设置，启动时读取一次：[`config_secret.hpp`](1) 中有可供复制的函数（[指南](2)）。自 1.5.0 起"
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
@@ -1907,7 +1907,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
-msgstr ""
+msgstr "或 `PerRequest`：每个请求打开并关闭一个连接。"
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"

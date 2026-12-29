@@ -903,7 +903,7 @@ msgstr "用于 `profiles`：第二台服务器在 `KMIP_HOST` 上的端口，以
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "用于 `profiles`：首先要加载的 profile，来自采用 [profile 格式](1)的文件（`kmipkit.LoadProfileFile`），之后 `KMIP_PROFILE` 可以指明它。"
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1) 含有它们共用的内容（读取这些变量、报告错误、创建密钥、移除对象）；它不是示例。"
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时是类别为 `StatusConfiguration` 的错误。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`MinimumTLSVersion: kmipkit.TLS13`），并检查所协商的组（`client.TLSDetails()`）。"
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
