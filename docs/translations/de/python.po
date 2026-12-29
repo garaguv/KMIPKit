@@ -4667,11 +4667,11 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Ein Produkt, das die Bibliothek nicht hat, wird in einer Datei beschrieben, einer `vendor.yaml` in [dem Format der eigenen Tabellen der Bibliothek](1), die `load_vendor` für den Rest des Programms liest (`load_vendor_text` ihren Text). Von da an nimmt die Bibliothek den Namen des Produkts überall, wo sie einen nimmt:"
 
 #: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Eine eigene Enumeration des Produkts hat den Namen ihres Tags, und ihre Werte werden mit diesem Tag abgefragt, wie die von KMIP mit dem Tag von KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. Ab 1.6.0."
 
 #: docs/python/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.send_operation` (or `AsyncPool.send_operation`). What comes back is the *Response Payload* as the server sent it:"

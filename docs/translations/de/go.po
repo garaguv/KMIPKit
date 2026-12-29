@@ -4751,7 +4751,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Ein Produkt, das die Bibliothek nicht hat, wird in einer Datei beschrieben, einer `vendor.yaml` in [dem Format der eigenen Tabellen der Bibliothek](1), die `LoadVendor` für den Rest des Programms liest (`ParseVendor` ihren Text). Von da an nimmt die Bibliothek den Namen des Produkts überall, wo sie einen nimmt:"
 
 #: docs/go/vendors.md
 #, fuzzy
