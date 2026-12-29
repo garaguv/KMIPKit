@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
-msgstr ""
+msgstr "Eine falsche TLS-Einstellung lässt den Start fehlschlagen, mit ihrem Namen: eine Datei von `KmipKit:Ca` oder `KmipKit:CrlFile`, die sich nicht lesen lässt oder etwas anderes enthält, oder ein Name in einer Liste, den OpenSSL nicht hat. Eine falsche beim Zertifikat oder beim Schlüssel lässt die erste Verbindung fehlschlagen, die mit `KmipKit:ConnectAtStart` beim Start ist. Ab 1.5.0."
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
@@ -4287,7 +4287,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr ""
+msgstr "Kein Objekt hat diesen Namen, es wurde vernichtet, oder das Zertifikat von `KmipKit:Cert` darf es nicht sehen."
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
-msgstr ""
+msgstr "Der Server ist langsam oder antwortet nicht; auch der Pool kann ausgelastet sein (`PoolSize`)."
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
@@ -5289,7 +5289,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "`Dispose()` von"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."
