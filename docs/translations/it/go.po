@@ -2527,7 +2527,7 @@ msgstr "Un panic in una funzione di traccia: si recupera e si registra nei log, 
 
 #: docs/go/errors.md
 msgid "`Error()`, `Message`, `Hint` and `Detail()` carry no key, data or password: the library writes them without ([secrets](1)). Nor does any verb of `fmt` on an `*Error`: what `KeepUnreadAnswer` kept is given by `UnreadAnswer()` alone, and that is not for a log. They do carry the server's *Result Message*, identifiers of objects, host names and paths of certificate files."
-msgstr "`Error()`, `Message`, `Hint` e `Detail()` non contengono chiavi, dati né password: la libreria li scrive senza ([segreti](1)). Nemmeno con nessun verbo di `fmt` su un `*Error`: ciò che ha conservato `KeepUnreadAnswer` lo dà solo `UnreadAnswer()`, e non è per un log. Contengono però il *Result Message* del server, identificatori di oggetti, nomi di host e percorsi dei file dei certificati."
+msgstr "`Error()`, `Message`, `Hint` e `Detail()` non contengono chiavi, dati né password: la libreria li scrive senza ([segreti](1)). E non li mostra nessun verbo di `fmt` su un `*Error`: ciò che ha conservato `KeepUnreadAnswer` lo dà solo `UnreadAnswer()`, e non è per un log. Contengono però il *Result Message* del server, identificatori di oggetti, nomi di host e percorsi dei file dei certificati."
 
 #: docs/go/errors.md
 msgid "A `Status` is an `error` (so that `errors.Is` can take it), and `fmt` prints an `error` with its `Error` method rather than `String`: the two return the same name, so `fmt.Println(failure.Kind)` prints `SERVER`, as `failure.Kind.String()` does; `%d` gives the number."
