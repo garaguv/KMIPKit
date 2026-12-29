@@ -1066,12 +1066,14 @@ then It is an error of the kind InvalidPolicy that says `zero character`: it is 
 case agility_values_of_a_rule
 row Policies in YAML
 server none
-do Reads the policy of each line. The first lists the bytes of an IV, in hexadecimal, of digits alone and with letters; the second a whole number and one in hexadecimal; the third a number and a word, of a field whose type the library does not know; the fourth something else than a number, of a field that holds one.
+do Reads the policy of each line. The first lists the bytes of an IV, in hexadecimal, of digits alone and with letters; the second a whole number and one in hexadecimal; the third a number and a word, of a field whose type the library does not know; the fourth something else than a number, of a field that holds one; the fifth and the sixth a recipe that is rotated every 106751 days, the most there may be, and every 106752.
 then It is read, if the line says `taken`; if it says `refused`, it is an error of the kind InvalidPolicy.
 data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a2049562f436f756e7465722f4e6f6e63650a2020202064656e793a205b2230303030303030303030303030303031222c202230303030303030303030303030303061225d0a
 data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a205075626c6963204578706f6e656e740a2020202064656e793a205b332c202230783131225d0a
 data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a204170706c69636174696f6e20446174610a2020202064656e793a205b342c206162635d0a
 data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a20546167204c656e6774680a2020202064656e793a205b342c2038625d0a
+data taken 666f726d61743a20310a6e616d653a20610a726563697065733a0a2020613a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020726f746174655f65766572793a2031303637353120646179730a
+data refused 666f726d61743a20310a6e616d653a20610a726563697065733a0a2020613a0a202020206f626a6563745f747970653a2053796d6d6574726963204b65790a20202020726f746174655f65766572793a2031303637353220646179730a
 
 case agility_empty_list_of_signers
 row Policies in YAML
@@ -1142,8 +1144,8 @@ then Both renewals have no problem and give the same new certificate, which the 
 case agility_task_a_request_at_a_time
 row The same tasks a request at a time
 server test
-do Encrypts a text with AES-GCM under the key of a recipe. Rotates that key by its name a request at a time, sending each with the client, and once asks for the next one without having given the answer. Encrypts the text again in the same way, where two requests go in one message. Reads the inventory without policies in the same way, and says of the first request for a key that it failed. Then begins another rotation, and says of its first request that it failed.
-then To ask without the answer is an error that changes nothing. The name leads to the new key, and the text is under it. The inventory is whole, and one key has as its error what the program said. The last rotation ends with the failure that the program gave (in Rust and C, with the one that says that a request failed), and there is no new key.
+do Encrypts a text with AES-GCM under the key of a recipe. Rotates that key by its name a request at a time, sending each with the client, and once asks for the next one without having given the answer. Encrypts the text again in the same way, where two requests go in one message. Reads the inventory without policies in the same way, and says of the first request for a key that it failed. Then begins another rotation, and says of its first request that it failed. Last, begins with another guard to ask for the key by its name, closes that guard, and does the task to its end.
+then To ask without the answer is an error that changes nothing. The name leads to the new key, and the text is under it. The inventory is whole, and one key has as its error what the program said. The last rotation ends with the failure that the program gave (in Rust and C, with the one that says that a request failed), and there is no new key. The task that had begun gives the key without its guard.
 
 case agility_cancelled_check_ends_its_request
 row A task over the asynchronous pool that makes nothing
@@ -1191,8 +1193,8 @@ then The store has the policy with the first server, with the empty list in memo
 case agility_vendor_of_the_program
 row A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility
 server none
-do Makes a source of a central server with the options of a client that name the product `Acme KMS`, and one of a connection with the profile of `Common KMS` 1.0.0. Loads vendors/example.yaml and the text of that profile into the core, once each, and makes both again. In C, tells the core before what the library of crypto-agility loads with. In Rust, where there is one list, makes only the last ones, with a client.
-then The first two are refused, and the last two are taken.
+do Makes a source of a central server with the options of a client that name the product `Acme KMS`, and one of a connection with the profile of `Common KMS` 1.0.0. Loads vendors/example.yaml and the text of that profile into the core, once each, and makes both again. In C, tells the core before what the library of crypto-agility loads with. In Rust, where there is one list, makes only the last ones, with a client. Then loads into the core a profile of `Cosmian KMS` that is known by the vendor `acme`, and asks a policy what a server that answers a Query with that vendor can do; in Java, C#, Python and Node.js, in a program of its own that has read the policy before anything else, and makes no connection.
+then The first two are refused, and the last two are taken. The report is that of a server measured as `Cosmian KMS`.
 
 case agility_log_of_the_program
 row The log of crypto-agility

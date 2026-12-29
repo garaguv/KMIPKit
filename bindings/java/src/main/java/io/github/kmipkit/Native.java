@@ -7934,7 +7934,8 @@ final class Native {
      * It returns 0 if it understood every one that is critical. It returns
      * {@code KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION} if it did not, or if it
      * understands none: they are ignored if none is critical, and the whole
-     * message is refused if one is, as KMIP asks. Any other reason refuses
+     * message is refused if one is, as KMIP asks, with the words of the library
+     * if the refusal has no message or an empty one. Any other reason refuses
      * the whole message: nothing of it is performed. Null: none is
      * understood. From 1.5.0 on.
      */

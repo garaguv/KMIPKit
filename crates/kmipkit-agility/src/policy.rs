@@ -732,7 +732,7 @@ fn read_recipe(name: String, at: Position, node: Node) -> Result<Recipe, Problem
                 at,
                 &fields.key("rotate_every"),
                 format!(
-                    "{text:?}: a whole number, 1 or more, then one space and days or hours (90 days)"
+                    "{text:?}: a whole number, 1 or more, then one space and days or hours (90 days), and at most {MOST_DAYS} days"
                 ),
             )
         })?),
@@ -749,6 +749,10 @@ fn read_recipe(name: String, at: Position, node: Node) -> Result<Recipe, Problem
     })
 }
 
+/// The longest `rotate_every`, some 292 years: the most that the durations of every
+/// language hold (Go counts nanoseconds in 64 bits).
+const MOST_DAYS: u64 = 106_751;
+
 /// The time `text` says: `90 days`, `12 hours`, `1 day`.
 fn interval(text: &str) -> Option<Duration> {
     let (number, unit) = text.split_once(' ')?;
@@ -762,7 +766,8 @@ fn interval(text: &str) -> Option<Duration> {
         return None;
     }
     let number: u32 = number.parse().ok().filter(|number| *number > 0)?;
-    Some(Duration::from_secs(u64::from(number) * seconds))
+    let seconds = u64::from(number) * seconds;
+    (seconds <= MOST_DAYS * 86_400).then(|| Duration::from_secs(seconds))
 }
 
 /// A mapping of attributes by the names of the specification.

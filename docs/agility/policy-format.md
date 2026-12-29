@@ -117,7 +117,7 @@ recipes:
 | `attributes` | no | The attributes of the object; for a key pair, of both keys (*Common Attributes*). |
 | `private_key_attributes` | no | For a `Key Pair` only: the attributes of the private key. |
 | `public_key_attributes` | no | For a `Key Pair` only: the attributes of the public key. |
-| `rotate_every` | no | How old a key may be before [`rotate_if_due`](../agility.md#rotating-a-key) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it. |
+| `rotate_every` | no | How old a key may be before [`rotate_if_due`](../agility.md#rotating-a-key) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. At most 106,751 days, some 292 years, which is what every language can hold. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it. |
 
 `rotate_every` is for the program: it rotates nothing by itself, and is not
 sent to the server. To have the server rotate the key, if it does that,

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"runtime/cgo"
+	"strings"
 	"time"
 	"unsafe"
 
@@ -126,8 +127,11 @@ func (k *KMSCheck) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	delete(fields, "name")
-	report, err := json.Marshal(fields)
-	k.Report.JSON = string(report)
+	var report strings.Builder
+	encoder := json.NewEncoder(&report)
+	encoder.SetEscapeHTML(false) // as the library writes it
+	err := encoder.Encode(fields)
+	k.Report.JSON = strings.TrimSuffix(report.String(), "\n")
 	return err
 }
 

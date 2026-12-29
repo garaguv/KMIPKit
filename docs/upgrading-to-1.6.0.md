@@ -59,6 +59,7 @@ The names are those of Rust, C, C++ and Python; each language has them in its ow
 | Signing with two keys, and `reencrypt`, with a guard that enforces | Are refused also if a rule requires a field of the *Cryptographic Parameters* that neither the parameters nor the key say, or refuses the algorithm, the length or the curve of the key in use | Say the field in the parameters, or [migrate the key](agility.md#another-algorithm-migration) |
 | Verifying two signatures that do not say their *Cryptographic Parameters* | Looks at those of the private key too: those of the public key do not stand for them | Give each signature its parameters ([two signatures](agility.md#two-signatures)) |
 | What a program writes where the mark of the policies goes, and is not a mark | Is the program's: the rules see it, and the object is not marked, which the guard reports | Write it in another attribute ([the mark](agility.md#which-policies-each-object-was-made-under)) |
+| A recipe with a `rotate_every` of more than 106,751 days, some 292 years | The policy is not valid. It was read, and Go could not give the recipe | Leave `rotate_every` out: the key is never due ([recipes](agility/policy-format.md#recipes)) |
 | Very large sources | 1,024 policies and 16 MiB for each source, which a server has ten minutes to give; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed | Divide them |
 
 Of a central server, inside a program or `kmipkit-agility-server`:

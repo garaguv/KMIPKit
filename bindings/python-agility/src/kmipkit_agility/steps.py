@@ -43,12 +43,17 @@ class ByHand:
     def __init__(self, version: Version) -> None:
         self.version = version
 
+    async def begun(self) -> None:
+        """The library has what it was given: the first request waits for `Steps.next`."""
+        await Asked([])
+
 
 class Steps(Generic[_T]):
     """A task that asks for its requests, and sends none: the library says each
     one and what the answers mean, and the program sends it as it wants, with a
     client, in a queue of its own, or the next one tomorrow.
-    `Guard.rotate_steps` and the other functions with that ending begin one.
+    `Guard.rotate_steps` and the other functions with that ending begin one:
+    they take what they are given then, and raise what is wrong in it.
     From 1.6.0 on.
 
     Until `next` gives none: send what it gave, and give its answer
@@ -60,8 +65,8 @@ class Steps(Generic[_T]):
     with `close` or as a context manager."""
 
     def __init__(self, version: Version, begin: Callable[[Any], Coroutine[Any, Any, _T]]) -> None:
-        self._begin, self._by = begin, ByHand(version)
-        self._task: Coroutine[Any, Any, _T] | None = None
+        self._task = begin(ByHand(version))
+        self._task.send(None)  # until ByHand.begun
         self._asked: list[Step] = []
         self._given: list[Any] = []
         self._ended = False
@@ -126,11 +131,7 @@ class Steps(Generic[_T]):
         cancelled."""
         if self._ended:
             return
-        stop = asyncio.CancelledError("the task was closed")
-        if self._task is None:
-            self._ended, self._failure = True, stop
-        else:
-            self._go(stop)
+        self._go(asyncio.CancelledError("the task was closed"))
 
     def __enter__(self) -> Steps[_T]:
         return self
@@ -146,8 +147,6 @@ class Steps(Generic[_T]):
     def _go(self, answers: list[Any] | BaseException | None) -> None:
         """Goes on with the task until it asks again, or ends."""
         self._asked, self._given = [], []
-        if self._task is None:
-            self._task = self._begin(self._by)
         try:
             if isinstance(answers, BaseException):
                 asked = self._task.throw(answers)

@@ -335,6 +335,12 @@ fn common_agility_task_a_request_at_a_time() {
     let failed = run(&guard, &mut client, rotation("dek", false), 0).0;
     assert!(matches!(failed, Err(StepsError::Sending)), "{failed:?}");
     assert_eq!(guard.key(&mut client, "k").unwrap(), newer);
+
+    let mut begun = guard.steps(Asked::Key { name: "k".into() }, version);
+    drop(guard);
+    let next = begun.next(None);
+    let found = go_on(begun, next, &mut client, usize::MAX).0.unwrap();
+    assert_eq!(found.key.unwrap().unique_identifier, newer);
 }
 
 /// A server of KMIP 3.0 may write the identifiers of a *Locate* as references:

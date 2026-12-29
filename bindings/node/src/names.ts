@@ -709,6 +709,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_load_problem.key': 'LoadProblem.key',
   'kmip_load_problem.line': 'LoadProblem.line',
   'kmip_load_problem.message': 'LoadProblem.message',
+  'kmip_loaded_also': 'loadLibrary',
   'kmip_locate': 'Client.locate',
   'kmip_log': 'Client.log',
   'kmip_log_level': 'loggingLevel',

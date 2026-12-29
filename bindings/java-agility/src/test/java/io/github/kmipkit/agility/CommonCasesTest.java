@@ -337,6 +337,12 @@ class CommonCasesTest {
             assertTrue(byHand(Inventory.readSteps(version, 0, null), on.client).complete());
             assertTrue(byHand(Certificates.listSteps(version, Duration.ZERO, 0, null), on.client).complete());
             assertNull(byHand(on.guard.migrateSteps(version, "dek", name), on.client));
+
+            Steps<Id> begun;
+            try (Policy policy = Policy.fromYaml(AgilityTest.POLICY); Guard guard = Guard.of(policy, Mode.ENFORCE)) {
+                begun = guard.keySteps(version, name);
+            }
+            assertEquals(newer, byHand(begun, on.client));
         }
     }
 
@@ -459,7 +465,7 @@ class CommonCasesTest {
     }
 
     @Test
-    void commonAgilityVendorOfTheProgram() {
+    void commonAgilityVendorOfTheProgram() throws Exception {
         Connection vendor = new Connection(new ClientOptions().host("kms.example.com")
             .vendor(Vendor.of("Acme KMS")));
         Connection profile = new Connection("kms.example.com").profile("Common KMS", "1.0.0")
@@ -472,6 +478,7 @@ class CommonCasesTest {
         Profile.loadText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
         Source.central(vendor).close();
         Source.central(profile).close();
+        assertEquals("Cosmian KMS", LoadingTest.measured());
     }
 
     @Test

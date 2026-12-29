@@ -1115,6 +1115,19 @@ static void common_agility_task_a_request_at_a_time(struct connected on)
     CHECK(kmip_agility_key(on.client, on.guard, name, &same, NULL, NULL) == KMIP_STATUS_OK);
     CHECK(strcmp(same.unique_identifier.text, newer.unique_identifier.text) == 0);
     kmip_agility_step_free(&same);
+
+    kmip_agility_policy *policy = NULL;
+    kmip_agility_guard *closed = NULL;
+    CHECK(kmip_agility_policy_from_yaml("format: 1\nname: orders\n", &policy, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_guard_new(policy, KMIP_AGILITY_MODE_ENFORCE, &closed, NULL) == KMIP_STATUS_OK);
+    kmip_agility_policy_free(policy);
+    task.kind = KMIP_AGILITY_TASK_KEY;
+    CHECK(kmip_agility_guard_start(closed, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard_free(closed);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(by_hand(on.client, steps, &step) == KMIP_STATUS_OK);
+    CHECK(strcmp(step.unique_identifier.text, newer.unique_identifier.text) == 0);
+    kmip_agility_step_free(&step);
     kmip_agility_step_free(&newer);
     kmip_response_free(&response);
     kmip_item_free(parameters);

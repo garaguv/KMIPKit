@@ -2172,6 +2172,9 @@ def test_message_extensions_of_the_server() -> None:
     ]
     # One it does not understand and is critical refuses the message; so does a failure.
     assert answered(acme, "other", True) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])
+    # Without words of its own, the refusal has those of the library.
+    said = Item.decode(kmipkit.respond(acme, extended("other", True))[0]).find(Tag.RESULT_MESSAGE)
+    assert said is not None and "critical Message Extension" in (said.get_text() or "")
     assert answered(acme, "broken", False) == (ResultReason.GENERAL_FAILURE, [])
     # Without the method none is understood, and that of "acme" is critical.
     assert answered(Handler(), "other", False) == (ResultReason.UNKNOWN_MESSAGE_EXTENSION, [])

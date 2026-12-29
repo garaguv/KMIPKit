@@ -10,6 +10,7 @@ import java.lang.foreign.Linker;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -123,8 +124,8 @@ public final class NativeLibraries {
         client.relay(take);
     }
 
-    /** Whether the library of this jar is in use, and so may have something loaded. */
-    static volatile boolean inUse;
+    /** What the other libraries are given what is loaded with, until the library of this jar is in use; then null. */
+    private static List<MemorySegment> loadedToo = new ArrayList<>();
 
     /**
      * Gives another library of KMIPKit the server profiles and the vendors that the
@@ -134,9 +135,43 @@ public final class NativeLibraries {
      * @since 1.6.0
      */
     public static void loadedToo(MemorySegment function) {
-        if (inUse) {
-            // It refuses only a null.
-            int status = Native.kmip_loaded_also(function);
+        synchronized (NativeLibraries.class) {
+            if (loadedToo != null) {
+                loadedToo.add(function);
+                return;
+            }
+        }
+        give(List.of(function));
+    }
+
+    /**
+     * The library of this jar is in use from here on. Called while {@link Library} is
+     * being initialized.
+     */
+    static void inUse() {
+        List<MemorySegment> others;
+        synchronized (NativeLibraries.class) {
+            others = loadedToo;
+            loadedToo = null;
+        }
+        if (!others.isEmpty()) {
+            give(others);
+        }
+    }
+
+    private static void give(List<MemorySegment> others) {
+        // Not that of Native, whose initialization may be what loads the library.
+        MethodHandle also = Library.function("kmip_loaded_also",
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
+        try {
+            for (MemorySegment function : others) {
+                // It refuses only a null.
+                int status = (int) also.invokeExact(function);
+            }
+        } catch (UnsupportedOperationException older) {
+            // A library before 1.6.0, which the program named, gives nothing.
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
         }
     }
 

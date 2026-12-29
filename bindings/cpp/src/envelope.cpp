@@ -237,7 +237,7 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
     return *this;
 }
 
-void Envelope::clear_data_keys() {
+void Envelope::clear_data_keys() const {
     const auto state = live(state_);
     const std::lock_guard lock(state->changing);
     kmip_error* error = nullptr;

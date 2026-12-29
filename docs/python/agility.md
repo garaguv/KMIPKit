@@ -335,6 +335,7 @@ async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
 
 From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the
 client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+It takes what it is given at that moment, and raises what is wrong in it: the guard may be closed after it.
 
 | With a `Client` | A request at a time |
 |---|---|

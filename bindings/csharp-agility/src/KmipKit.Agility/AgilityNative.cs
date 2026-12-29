@@ -24,7 +24,7 @@ internal static unsafe partial class AgilityNative
     internal const uint Abi = 2;
 
     // PublicationOnly: a failure is not kept, and the next call looks again.
-    private static readonly Lazy<nint> Loaded = new(LoadWithLogs, LazyThreadSafetyMode.PublicationOnly);
+    private static readonly Lazy<nint> Loaded = new(LoadWithTheCore, LazyThreadSafetyMode.PublicationOnly);
 
     static AgilityNative()
     {
@@ -47,19 +47,18 @@ internal static unsafe partial class AgilityNative
         };
     }
 
-    /// <summary>
-    /// The profiles and the vendors that the program loaded into the core are in this library too.
-    /// </summary>
-    internal static void ShareLoaded() =>
-        Library.LoadedToo(NativeLibrary.GetExport(Loaded.Value, "kmip_agility_loaded"));
-
-    private static nint LoadWithLogs()
+    private static nint LoadWithTheCore()
     {
         nint loaded = Load();
         // Two threads that load it at once say it twice, which changes nothing.
         if (NativeLibrary.TryGetExport(loaded, "kmip_agility_log_set", out nint set))
         {
             Logs.Also((level, function, user) => ((delegate* unmanaged[Cdecl]<uint, nint, nint, uint>)set)(level, function, user));
+        }
+        // The profiles and the vendors that the program loads into the core are in this library too.
+        if (NativeLibrary.TryGetExport(loaded, "kmip_agility_loaded", out nint given))
+        {
+            Library.LoadedToo(given);
         }
         return loaded;
     }

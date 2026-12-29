@@ -726,16 +726,6 @@ final class Native {
         "kmip_agility_check_with_server", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_FREE = function("kmip_agility_central_free", ofVoid(ADDRESS));
 
-    /**
-     * The profiles and the vendors that the program loaded into the core are in this
-     * library too. If the core is not in use, there are none.
-     */
-    static void shareLoaded() {
-        if (LOOKUP != null) {
-            NativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
-        }
-    }
-
     static {
         if (LOOKUP != null) {
             MethodHandle set = function("kmip_agility_log_set", of(JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
@@ -746,6 +736,8 @@ final class Native {
                     throw new IllegalStateException(failure);
                 }
             });
+            // The profiles and the vendors that the program loads into the core are in this library too.
+            NativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
         }
     }
 }

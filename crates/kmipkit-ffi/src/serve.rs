@@ -118,7 +118,8 @@ pub struct kmip_handler {
     /// It returns 0 if it understood every one that is critical. It returns
     /// `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` if it did not, or if it
     /// understands none: they are ignored if none is critical, and the whole
-    /// message is refused if one is, as KMIP asks. Any other reason refuses
+    /// message is refused if one is, as KMIP asks, with the words of the library
+    /// if the refusal has no message or an empty one. Any other reason refuses
     /// the whole message: nothing of it is performed. Null: none is
     /// understood. From 1.5.0 on.
     pub on_message_extensions: Option<
@@ -278,7 +279,9 @@ impl Handler for Foreign {
             )
         };
         confirmed(reason, &refusal, self.handler.confirms)?;
-        if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none() {
+        if reason == ResultReason::UnknownMessageExtension.value()
+            && refusal.message.as_deref().is_none_or(str::is_empty)
+        {
             return s2c::default_message_extensions(extensions);
         }
         if reason == ResultReason::UnknownMessageExtension.value()
@@ -1543,6 +1546,32 @@ mod tests {
             let answered =
                 foreign.on_message_extensions(Operation::Put.into(), &[extension], Version::V2_1);
             assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
+        }
+        // Without words of its own, not even with an empty message, the refusal has the library's.
+        for confirms in [false, true] {
+            let mut accepts = (unknown, confirms);
+            let mut foreign = Foreign {
+                handler: kmip_handler {
+                    size: size_of::<kmip_handler>(),
+                    user: (&raw mut accepts).cast(),
+                    on_put: None,
+                    on_notify: None,
+                    on_query: None,
+                    on_message: None,
+                    on_message_extensions: Some(confirm_extensions),
+                    confirms,
+                },
+                version: Version::V2_1,
+            };
+            let critical = [MessageExtension {
+                vendor_identification: "example".into(),
+                criticality_indicator: true,
+                vendor_extension: Vec::new(),
+            }];
+            let answered =
+                foreign.on_message_extensions(Operation::Put.into(), &critical, Version::V2_1);
+            let words = s2c::default_message_extensions(&critical).unwrap_err();
+            assert_eq!(answered.unwrap_err().message, words.message);
         }
     }
 

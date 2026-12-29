@@ -220,7 +220,11 @@ DetectedProfile Profile::identify(const QueryResponse& answer) {
     detail::Arena arena;
     kmip_query_response c_res = {};
     c_res.size = sizeof(c_res);
-    arena.write(answer, c_res);
+    // Only what it is identified by: nothing is asked of the rest.
+    QueryResponse says;
+    says.vendor_identification = answer.vendor_identification;
+    says.server_information = answer.server_information;
+    arena.write(says, c_res);
 
     kmip_detected* detected = nullptr;
     kmip_error* err = nullptr;

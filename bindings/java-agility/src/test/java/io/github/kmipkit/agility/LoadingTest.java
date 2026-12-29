@@ -3,7 +3,11 @@ package io.github.kmipkit.agility;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.Item;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.NativeLibraries;
+import io.github.kmipkit.Profile;
+import io.github.kmipkit.spec.Tag;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +30,10 @@ class LoadingTest {
         private Where() {}
 
         public static void main(String[] arguments) throws IOException {
+            if (Boolean.getBoolean("measured")) {
+                measure();
+                return;
+            }
             try {
                 Policy.fromYaml(AgilityTest.POLICY).close();
                 Path maps = Path.of("/proc/self/maps");
@@ -38,6 +46,23 @@ class LoadingTest {
                 System.out.println("none: " + none.getMessage());
             }
         }
+
+        /** Loads a profile into the core once this library is loaded, without a connection of it. */
+        private static void measure() {
+            try (Policy policy = Policy.fromYaml(AgilityTest.POLICY)) {
+                Profile.loadText("format: 1\nproduct: Cosmian KMS\nidentifies:\n  vendor_identification: acme\n  version_from: server_version\n"
+                    + "versions: [9.9.9]\nsource: by hand\nsettings: []\n");
+                KmsReport report = policy.checkAnswer(Item.structure(Tag.RESPONSE_PAYLOAD,
+                    Item.text(Tag.VENDOR_IDENTIFICATION, "acme")), KmipVersion.V2_1);
+                System.out.println(report.measured() == null ? "none" : report.measured().product());
+            }
+        }
+    }
+
+    /** The product that a server is measured as, by a profile that a program of its own loads. */
+    static String measured() throws IOException, InterruptedException {
+        return run(Path.of("").toAbsolutePath(), System.getProperty("java.class.path"), "-Dmeasured=true",
+            "-Dkmipkit.agility.library.path=" + LIBRARY);
     }
 
     private static String run(Path directory, String classPath, String... properties)
