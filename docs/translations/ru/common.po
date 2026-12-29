@@ -5771,7 +5771,7 @@ msgstr "Использует ли запрос то, чего нет в верс
 
 #: docs/java/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
-msgstr "Всё, что неверно в отклонённом файле производителя ([ваш собственный производитель](1)), по отдельности: строка, столбец, ключ и в чём ошибка; для профиля — только первая ошибка. Начиная с 1.6.0. Список из `LoadProblem`."
+msgstr "Всё, что неверно в отклонённом файле производителя ([свой производитель](1)), по отдельности: строка, столбец, ключ и в чём ошибка; для профиля — только первая ошибка. Начиная с 1.6.0. Список из `LoadProblem`."
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
