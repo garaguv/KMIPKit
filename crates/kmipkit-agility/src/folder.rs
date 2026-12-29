@@ -79,6 +79,20 @@ fn read(path: PathBuf) -> File {
 /// The bytes of the file at `path`, of at most `most`. A pipe, which would
 /// block, or anything else that is not a file is an error.
 pub fn read_file(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
+    read_with(path, most, 0)
+}
+
+/// [`read_file`], where a link is an error too. On Windows it is up to who calls
+/// it to look first.
+pub(crate) fn read_no_link(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
+    #[cfg(unix)]
+    let flags = libc::O_NOFOLLOW;
+    #[cfg(not(unix))]
+    let flags = 0;
+    read_with(path, most, flags)
+}
+
+fn read_with(path: &Path, most: usize, flags: i32) -> std::io::Result<Vec<u8>> {
     let not_a_file = || std::io::Error::other("not a file");
     if !std::fs::metadata(path)?.is_file() {
         return Err(not_a_file());
@@ -88,7 +102,9 @@ pub fn read_file(path: &Path, most: usize) -> std::io::Result<Vec<u8>> {
     // Another may be in its place by now: a pipe is opened without waiting for
     // who writes in it, and what it is is looked at once it is open.
     #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK | flags);
+    #[cfg(not(unix))]
+    let _ = flags;
     let file = options.open(path)?;
     if !file.metadata()?.is_file() {
         return Err(not_a_file());
@@ -136,6 +152,21 @@ mod tests {
         assert!(name_of(b"- a\n").unwrap_err().contains("mapping"));
         assert!(name_of(b"name: [a]\n").is_err());
         assert!(name_of(&[0xff, 0xfe]).unwrap_err().contains("UTF-8"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_is_followed_only_where_it_may_be() {
+        let folder = std::env::temp_dir().join(format!("kmipkit-link-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let (file, link) = (folder.join("file"), folder.join("link"));
+        std::fs::write(&file, "name: a").unwrap();
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink(&file, &link).unwrap();
+        assert_eq!(read_file(&link, 7).unwrap(), b"name: a");
+        assert_eq!(read_no_link(&file, 7).unwrap(), b"name: a");
+        read_no_link(&link, 7).unwrap_err();
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     /// What is looked at is the file that was opened: one put in its place

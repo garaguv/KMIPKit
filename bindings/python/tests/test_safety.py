@@ -1221,9 +1221,10 @@ def test_a_text_that_is_not_unicode_is_refused_by_name_without_showing_it() -> N
         ("a text of KMIP", lambda: Item.text(Tag.PASSWORD, f"{wrong}\0")),
     ]
     for name, call in calls:
-        with pytest.raises(ValueError, match=f"{name} is not valid Unicode text") as raised:
+        with pytest.raises(UnicodeEncodeError, match=f"{name} is not valid Unicode text") as raised:
             call()
         error = raised.value
+        assert str(pickle.loads(pickle.dumps(error))) == str(error)
         assert MARKER not in f"{error!r} {vars(error)}"
         assert error.__cause__ is None and error.__context__ is None
 

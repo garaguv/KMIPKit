@@ -769,14 +769,25 @@ fn a_policy_taken_away_while_the_list_is_read_is_not_an_error() {
 }
 
 #[test]
+fn a_list_in_pages_is_read_whole() {
+    let source = central(&["a", "b"], 1, |server| {
+        (server.longest_page, server.says_located_items) = (1, false);
+    });
+    let store = Store::builder(source).build();
+    let guard = store.guard(Mode::Enforce).unwrap();
+    assert!(store.refresh().is_empty());
+    assert_eq!(guard.policies().len(), 2);
+}
+
+#[test]
 fn a_list_the_server_cuts_short_takes_no_policy_away() {
     // The first read has three searches; the next list gives one of two.
-    let source = central(&["a", "b"], 3, |server| server.longest_page = 1);
+    let source = central(&["a", "b"], 3, |server| server.furthest = 1);
     let store = Store::builder(source).build();
     let guard = store.guard(Mode::Enforce).unwrap();
     let changes = store.refresh();
     assert_eq!(changes[0].kind, ChangeKind::Unavailable, "{changes:?}");
-    assert!(changes[0].message.contains("found 2"), "{changes:?}");
+    assert!(changes[0].message.contains("says it has 2"), "{changes:?}");
     assert_eq!(guard.policies().len(), 2);
 }
 

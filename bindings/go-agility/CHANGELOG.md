@@ -102,8 +102,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
   be put in force.
 - With `RefuseAll`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
 - A file of a folder of policies that is changed for a pipe while it is read is not waited for.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.

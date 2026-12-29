@@ -2695,7 +2695,8 @@ pub unsafe extern "C" fn kmip_pool_size(pool_pointer: *const kmip_pool) -> usize
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::size))
 }
 
-/// How many connections are open and not in use.
+/// How many connections nobody is using. One that was closed, after a failure, a cancelled
+/// request or each request, counts too: its next request opens it again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_idle(pool_pointer: *const kmip_pool) -> usize {
     guard_value(0, || pool(pool_pointer).map_or(0, Pool::idle))

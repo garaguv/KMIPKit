@@ -280,8 +280,28 @@ def test_a_value_is_never_written_in_the_text_of_a_statement(servers: Servers) -
         )
 
 
-def test_the_module_can_be_loaded_again() -> None:
-    importlib.reload(kmipkit.sqlalchemy)
+def test_the_module_can_be_loaded_again(servers: Servers) -> None:
+    with Pool(options(servers), 1) as pool:
+        with pool.get() as client:
+            key = kms_key(client)
+        with Envelope(key) as envelope:
+            table = Table(
+                "customers",
+                MetaData(),
+                Column("iban", EncryptedString(envelope, pool, "customers.iban")),
+                Column("kind", Enum("person", "company", validate_strings=True)),
+            )
+            engine = create_engine("sqlite://", poolclass=StaticPool)
+            table.metadata.create_all(engine)
+            with engine.begin() as connection:
+                connection.execute(table.insert(), {"iban": IBAN, "kind": "person"})
+            importlib.reload(kmipkit.sqlalchemy)
+            # The statement is compiled already.
+            with engine.connect() as connection, pytest.raises(StatementError) as raised:
+                connection.execute(table.insert(), {"iban": IBAN, "kind": "neither"})
+            assert "ES91" not in shown(raised.value)
+            assert str(raised.value).count("without its parameters") == 1
+            engine.dispose()
 
 
 def test_what_was_opened_is_erased(servers: Servers) -> None:

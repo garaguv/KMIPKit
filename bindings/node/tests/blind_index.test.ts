@@ -104,6 +104,19 @@ test('common_blind_index_key_of_a_column', async () => {
   }
 });
 
+test('the context of a new key is the one that was given, although its buffer grows', async () => {
+  const envelope = closing(new Envelope(await kmsKey()));
+  const buffer = new ArrayBuffer(CONTEXT.length, { maxByteLength: 1 << 16 });
+  const context = new Uint8Array(buffer); // As long as the buffer is.
+  context.set(CONTEXT);
+  // Both at once: the second waits for the client.
+  const keys = [0, 1].map(() => BlindIndex.newKey(envelope, client, context));
+  buffer.resize(1 << 16);
+  for (const key of await Promise.all(keys)) {
+    (await BlindIndex.openBound(envelope, client, key, CONTEXT)).dispose();
+  }
+});
+
 test('a new key outlives its KMS key, and what is no key does not open', async () => {
   const [old, rotated] = [await kmsKey(), await kmsKey()];
   const [first, second] = [closing(new Envelope(old)), closing(new Envelope(rotated))];

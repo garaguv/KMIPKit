@@ -76,8 +76,10 @@ fi
 # The types of the package it names, which cgo makes from the header; nothing is linked.
 printf 'Name: kmipkit\nDescription: The header\nVersion: 0\nCflags: -I%s\n' \
   "$PWD/crates/kmipkit-ffi/include" > "$out/kmipkit.pc"
+packages=()
+for vendor in vendors/*/; do packages+=("./$(basename "$vendor")"); done
 PKG_CONFIG_PATH="$out" CGO_LDFLAGS="-Wl,--unresolved-symbols=ignore-all" \
-  go -C bindings/go vet ./acme ./cosmian
+  go -C bindings/go vet "${packages[@]}"
 
 echo "== Node.js"
 (cd bindings/node && npm ci --ignore-scripts --no-audit --no-fund && npm run build && npx --no-install tsc --noEmit)

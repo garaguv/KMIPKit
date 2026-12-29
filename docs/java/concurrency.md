@@ -102,7 +102,7 @@ static List<Item> fetchAll(ClientOptions options, List<String> keys) throws Exce
   request that needs others says so with a `Call`. An `AsyncPool`
   [can be changed](#changing-the-asynchronous-pool).
 - `pool.size()` is the most connections it may have; `pool.idle()` how many
-  are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent.
+  nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent.
   On a closed pool the three throw `IllegalStateException`.
 - Closing the pool closes the clients it lent first, waiting for a request
   one of them is making. Using one afterwards throws

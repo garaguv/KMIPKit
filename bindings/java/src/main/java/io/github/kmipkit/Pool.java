@@ -212,7 +212,8 @@ public final class Pool implements AutoCloseable {
     }
 
     /**
-     * How many connections are open and not in use.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      *
      * @return how many
      */

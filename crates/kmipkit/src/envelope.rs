@@ -415,7 +415,7 @@ impl Envelope {
         mut sealed: &[u8],
         contexts: &[&[u8]],
     ) -> Result<(Secret<Vec<u8>>, usize), Error> {
-        let header = Header::read(&mut sealed).map_err(Error::before_sending)?;
+        let header = Header::read(&mut sealed)?;
         let keys = self.opened_keys(client, &header)?;
         for (which, context) in contexts.iter().enumerate() {
             let mut opened = Secret::new(Vec::with_capacity(sealed.len()));
@@ -456,8 +456,7 @@ impl Envelope {
             return Err(Error::Envelope(format!(
                 "a segment size of {} is not between {MIN_SEGMENT_SIZE} and {MAX_SEGMENT_SIZE}",
                 self.segment
-            ))
-            .before_sending());
+            )));
         }
         let suite = match u8::try_from(self.suite) {
             Ok(suite @ (SUITE_1 | SUITE_2)) => suite,
@@ -465,8 +464,7 @@ impl Envelope {
                 return Err(Error::Envelope(format!(
                     "the suite {} is not known: it is 1 or 2",
                     self.suite
-                ))
-                .before_sending());
+                )));
             }
         };
         let bound = bound(suite, self.segment);
@@ -507,7 +505,7 @@ impl Envelope {
         mut writer: impl Write,
         context: &[u8],
     ) -> Result<(), Error> {
-        let header = Header::read(&mut reader).map_err(Error::before_sending)?;
+        let header = Header::read(&mut reader)?;
         let keys = self.opened_keys(client, &header)?;
         open_with(&keys, &header, &mut reader, &mut writer, context)
     }
@@ -523,35 +521,36 @@ impl Envelope {
         target: impl AsRef<Path>,
         context: &[u8],
     ) -> Result<(), Error> {
-        let mut input = open_input(source.as_ref())?;
-        // A pipe says it has no bytes: it is sealed as a stream.
-        let size = input.metadata().map_or(0, |metadata| metadata.len());
-        let mut output = Partial::beside(target.as_ref()).map_err(Error::before_sending)?;
-        if size > 0 && self.reuse.is_some() {
-            let known = (&input).take(size);
-            self.seal_known(client, known, &mut output.file, context, Some(size))?;
-            // One that grew meanwhile has more than what counted for the data
-            // key: it is sealed again, as a stream.
-            let more = input
-                .read(&mut [0])
-                .map_err(|error| io_error("the data to seal cannot be read", &error))?;
-            if more == 0 {
+        client.whole_call(|client| {
+            let mut input = open_input(source.as_ref())?;
+            // A pipe says it has no bytes: it is sealed as a stream.
+            let size = input.metadata().map_or(0, |metadata| metadata.len());
+            let mut output = Partial::beside(target.as_ref())?;
+            if size > 0 && self.reuse.is_some() {
+                let known = (&input).take(size);
+                self.seal_known(client, known, &mut output.file, context, Some(size))?;
+                // One that grew meanwhile has more than what counted for the data
+                // key: it is sealed again, as a stream.
+                let more = input
+                    .read(&mut [0])
+                    .map_err(|error| io_error("the data to seal cannot be read", &error))?;
+                if more == 0 {
+                    return output.finish();
+                }
+                input
+                    .rewind()
+                    .map_err(|error| io_error("the data to seal cannot be read", &error))?;
+                output
+                    .file
+                    .set_len(0)
+                    .and_then(|()| output.file.rewind())
+                    .map_err(|error| io_error("the sealed data cannot be written", &error))?;
+                (self.seal_known(client, input, &mut output.file, context, None))?;
                 return output.finish();
             }
-            input
-                .rewind()
-                .map_err(|error| io_error("the data to seal cannot be read", &error))?;
-            output
-                .file
-                .set_len(0)
-                .and_then(|()| output.file.rewind())
-                .map_err(|error| io_error("the sealed data cannot be written", &error))?;
-            (self.seal_known(client, input, &mut output.file, context, None))
-                .map_err(Error::after_sending)?;
-            return output.finish();
-        }
-        self.seal_known(client, input, &mut output.file, context, None)?;
-        output.finish()
+            self.seal_known(client, input, &mut output.file, context, None)?;
+            output.finish()
+        })
     }
 
     /// Opens the file `source` into the file `target`. The plaintext is
@@ -570,7 +569,7 @@ impl Envelope {
         context: &[u8],
     ) -> Result<(), Error> {
         let input = open_sealed(source.as_ref())?;
-        let mut output = Partial::beside(target.as_ref()).map_err(Error::before_sending)?;
+        let mut output = Partial::beside(target.as_ref())?;
         self.open_stream(client, input, &mut output.file, context)?;
         output.finish()
     }
@@ -600,8 +599,11 @@ impl Envelope {
     ///
     /// `source` is a regular file, or a link to one. A `target` that is a link
     /// is an error, unless it leads to `source`: then the file both lead to is
-    /// the one rewrapped. If another file takes its place meanwhile, that one
-    /// is left as it is and the call fails (on Unix).
+    /// the one rewrapped. On Unix that name is looked at again just before the
+    /// rename: if another file has taken its place, that one is left as it is
+    /// and the call fails. The system cannot look and rename in one step, so a
+    /// file put there between the two is replaced: programs that write the same
+    /// file take turns.
     pub fn rewrap_file(
         &self,
         client: &mut Client,
@@ -610,6 +612,7 @@ impl Envelope {
         new_key: impl Into<Identifier>,
     ) -> Result<(), Error> {
         let (source, target) = (source.as_ref(), target.as_ref());
+        name_of(target)?;
         // In place, the path is followed here and never again: the file that is
         // read is the one of that name in that folder, and so is the one that is
         // replaced, whatever the path leads to by then.
@@ -618,29 +621,30 @@ impl Envelope {
             .filter(|place| fs::canonicalize(source).is_ok_and(|its| its == *place));
         let target = place.as_deref().unwrap_or(target);
         let (input, mut output) = if place.is_some() {
-            let opened = || {
+            let opened = || -> Result<_, Error> {
                 let folder = folder(target)?;
                 let input =
                     (folder.open(name_of(target)?)).map_err(|error| unread(target, &error))?;
                 Ok((input, Partial::within(folder, target)?))
             };
-            opened().map_err(Error::before_sending)?
+            opened()?
         } else {
             let input = open_sealed(source)?;
             if target.is_symlink() {
                 return Err(Error::Envelope(format!(
                     "`{}` is a link: give the file it leads to",
                     target.display()
-                ))
-                .before_sending());
+                )));
             }
-            let output = Partial::beside(target).map_err(Error::before_sending)?;
+            let output = Partial::beside(target)?;
             (input, output)
         };
         self.rewrap_stream(client, &input, &mut output.file, &new_key.into())?;
         #[cfg(unix)]
         if place.is_some() {
             output.keep_owner_and_mode(&output.of_target(&input)?)?;
+            // Open until it is replaced: no other file is then taken for it.
+            return output.finish_over(Some(&input));
         } else if let Ok(old) = fs::symlink_metadata(target)
             && old.is_file()
         {
@@ -696,16 +700,17 @@ impl Envelope {
         mut writer: impl Write,
         new_key: &Identifier,
     ) -> Result<(), Error> {
-        let header = Header::read(&mut reader).map_err(Error::before_sending)?;
-        let data_key = self.unwrap(client, &header)?;
-        Keys::derive(&data_key, &header.fixed)?.check(&header.fixed)?;
-        let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])
-            .map_err(Error::after_sending)?;
-        let failed = |error: io::Error| io_error("the data cannot be copied", &error);
-        writer.write_all(&header.fixed).map_err(failed)?;
-        writer.write_all(&part).map_err(failed)?;
-        io::copy(&mut reader, &mut writer).map_err(failed)?;
-        writer.flush().map_err(failed)
+        client.whole_call(|client| {
+            let header = Header::read(&mut reader)?;
+            let data_key = self.unwrap(client, &header)?;
+            Keys::derive(&data_key, &header.fixed)?.check(&header.fixed)?;
+            let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])?;
+            let failed = |error: io::Error| io_error("the data cannot be copied", &error);
+            writer.write_all(&header.fixed).map_err(failed)?;
+            writer.write_all(&part).map_err(failed)?;
+            io::copy(&mut reader, &mut writer).map_err(failed)?;
+            writer.flush().map_err(failed)
+        })
     }
 
     /// The data keys kept, once erased those past a limit and, in a process
@@ -761,10 +766,9 @@ impl Envelope {
         drop(state);
         let made = Instant::now();
         let mut key = Secret::new(vec![0; KEY]);
-        openssl::rand::rand_bytes(key.value_mut())
-            .map_err(|error| crypto(&error).before_sending())?;
+        openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
         // What it refuses by itself, it does before its one request.
-        let part = wrap(client, &self.key, &key, bound).map_err(Error::before_sending)?;
+        let part = wrap(client, &self.key, &key, bound)?;
         let reused = Reused {
             key: key.clone(),
             part: part.clone(),
@@ -841,8 +845,7 @@ impl Envelope {
         }
         Err(Error::Envelope(format!(
             "the data was sealed with the KMS key {key:?}, which this envelope does not accept"
-        ))
-        .before_sending())
+        )))
     }
 
     /// The data key of `header`, decrypted by the KMS.
@@ -890,7 +893,7 @@ impl std::fmt::Debug for Envelope {
 /// names and its sizes. Nothing of it is authenticated until it is opened.
 pub fn info(sealed: &[u8]) -> Result<Info, Error> {
     let mut reader = sealed;
-    let header = Header::read(&mut reader).map_err(Error::before_sending)?;
+    let header = Header::read(&mut reader)?;
     let header_size = (sealed.len() - reader.len()) as u64;
     described(header, header_size, sealed.len() as u64)
 }
@@ -900,10 +903,10 @@ pub fn info_file(path: impl AsRef<Path>) -> Result<Info, Error> {
     let mut file = open_sealed(path.as_ref())?;
     let size = file
         .metadata()
-        .map_err(|error| io_error("the sealed file cannot be read", &error).before_sending())?
+        .map_err(|error| io_error("the sealed file cannot be read", &error))?
         .len();
     let mut counted = Counted(&mut file, 0);
-    let header = Header::read(&mut counted).map_err(Error::before_sending)?;
+    let header = Header::read(&mut counted)?;
     let header_size = counted.1;
     described(header, header_size, size)
 }
@@ -1433,13 +1436,12 @@ fn unwritten(path: &Path, error: &io::Error) -> Error {
 
 /// What is sealed: a pipe too.
 fn open_input(path: &Path) -> Result<File, Error> {
-    File::open(path).map_err(|error| unread(path, &error).before_sending())
+    File::open(path).map_err(|error| unread(path, &error))
 }
 
 /// A file of sealed data.
 fn open_sealed(path: &Path) -> Result<File, Error> {
-    open_regular(OpenOptions::new().read(true), path, true)
-        .map_err(|error| unread(path, &error).before_sending())
+    open_regular(OpenOptions::new().read(true), path, true).map_err(|error| unread(path, &error))
 }
 
 fn folder(target: &Path) -> Result<Folder, Error> {
@@ -1447,8 +1449,12 @@ fn folder(target: &Path) -> Result<Folder, Error> {
 }
 
 fn name_of(target: &Path) -> Result<&OsStr, Error> {
-    target
-        .file_name()
+    // A name that something follows, `/` or `/.`, is that of a folder.
+    let ends = |name: &&OsStr| {
+        let whole = target.as_os_str().as_encoded_bytes();
+        whole.ends_with(name.as_encoded_bytes())
+    };
+    (target.file_name().filter(ends))
         .ok_or_else(|| Error::Envelope(format!("`{}` is not a file", target.display())))
 }
 
@@ -1548,8 +1554,20 @@ impl Partial {
         self.target.with_file_name(&self.name)
     }
 
-    fn finish(mut self) -> Result<(), Error> {
+    fn finish(self) -> Result<(), Error> {
+        self.finish_over(None)
+    }
+
+    /// [`Partial::finish`], over `input` and no other file, where a system can
+    /// tell ([`Partial::of_target`]).
+    fn finish_over(mut self, input: Option<&File>) -> Result<(), Error> {
         (self.file.sync_all()).map_err(|error| unwritten(&self.path(), &error))?;
+        #[cfg(unix)]
+        if let Some(input) = input {
+            self.of_target(input)?;
+        }
+        #[cfg(not(unix))]
+        let _ = input;
         (self.folder.rename(&self.name, name_of(&self.target)?))
             .map_err(|error| unwritten(&self.target, &error))?;
         self.done = true;
@@ -1620,6 +1638,37 @@ mod tests {
         ends.join().unwrap();
         assert_eq!(fs::read_to_string(&target).unwrap(), "new");
         fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// Two programs that rewrap one file at once: the second looks again when its
+    /// new file is on the disk.
+    #[cfg(unix)]
+    #[test]
+    fn a_file_that_another_program_replaced_is_not_replaced() {
+        let target = std::env::temp_dir().join(format!("kmipkit-again-{}", std::process::id()));
+        fs::write(&target, b"old").unwrap();
+        let input = File::open(&target).unwrap();
+        let (first, second) = (Partial::beside(&target), Partial::beside(&target));
+        let (first, second) = (first.unwrap(), second.unwrap());
+        (&first.file).write_all(b"first").unwrap();
+        // Both have looked once.
+        first.of_target(&input).unwrap();
+        second.of_target(&input).unwrap();
+        first.finish_over(Some(&input)).unwrap();
+        let why = second.finish_over(Some(&input)).unwrap_err().to_string();
+        assert!(why.contains("another file took its place"), "{why}");
+        assert_eq!(fs::read(&target).unwrap(), b"first");
+        fs::remove_file(&target).unwrap();
+    }
+
+    #[test]
+    fn a_name_that_ends_as_a_folder_is_not_a_file() {
+        for name in ["report/", "report/.", "report//", "a/..", "", "/"] {
+            assert!(name_of(Path::new(name)).is_err(), "{name}");
+        }
+        for name in ["report", "a/report", "a/a", "x.", "./x"] {
+            assert!(name_of(Path::new(name)).is_ok(), "{name}");
+        }
     }
 
     #[cfg(unix)]

@@ -40,10 +40,12 @@ func find(ctx context.Context, client *kmipkit.Client, kad []byte) error {
 	if err != nil {
 		return err
 	}
+	defer got.Wipe()
 	key, err := kmipkit.ObjectKeyBytes(got.Object, client.Version())
 	if err != nil {
 		return err
 	}
+	defer key.Wipe()
 	fmt.Printf("found the key of the tape: %d bits\n", len(key)*8)
 	return nil
 }

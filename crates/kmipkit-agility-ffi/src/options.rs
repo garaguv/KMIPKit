@@ -419,11 +419,21 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
 /// `vendors` has as many elements as it says.
 unsafe fn products_of(vendors: &kmip_list<kmip_vendor>) -> Result<Vec<Product>, Failure> {
     let mut products = Vec::new();
-    if vendors.items.is_null() || vendors.count == 0 {
+    if vendors.count == 0 {
         return Ok(products);
+    }
+    if vendors.items.is_null() {
+        return Err(Failure::argument("options.vendors is null"));
     }
     // SAFETY: a list of the caller, of structures that start with their size.
     let step = unsafe { vendors.items.cast::<usize>().read() };
+    // Before anything is stepped over.
+    if step < size_of::<usize>() || vendors.count > isize::MAX as usize / step {
+        return Err(Failure::argument(
+            "options.vendors: its count, or the size of its first element, is not one: start each \
+             from its _INIT macro",
+        ));
+    }
     for index in 0..vendors.count {
         // SAFETY: the same: each is `step` bytes after the one before.
         let vendor = unsafe {

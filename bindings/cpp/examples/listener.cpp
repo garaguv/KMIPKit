@@ -83,8 +83,8 @@ void example() {
     options.certificate_file = required("KMIP_CERT");
     options.key_file = required("KMIP_KEY");
     options.ca_file = required("KMIP_CA");
-    if (auto name = examples::env_or("KMIP_SERVER_NAME"); !name.empty()) {
-        options.server_names.push_back(name);
+    if (const char* name = std::getenv("KMIP_SERVER_NAME"); name != nullptr) {
+        options.server_names.emplace_back(name);
     }
 
     const auto listener = Listener::bind(options);

@@ -94,8 +94,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - The copy of the credentials that a connection of a store makes, that of the *Cryptographic
   Parameters* of `reencrypt`, `sign_dual` and `verify_dual`, and that of the message that a
   guard judges are wiped when the call ends.
-- A `key_passphrase` or a `pkcs12_password` that is not valid Unicode is a `ValueError` that
-  names the option, without the text. So is any other text for the library.
+- The `UnicodeEncodeError` of a `key_passphrase` or a `pkcs12_password` that is not valid Unicode
+  names the option, and has nothing of the text. So does that of any other text for the library.
 - The error of a `rotate_every` too long for a `timedelta` writes the name of the recipe
   between quotes, with its control characters escaped.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
@@ -110,8 +110,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
   be put in force.
 - With `Unavailable.REFUSE`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
 - A file of a folder of policies that is changed for a pipe while it is read is not waited for.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.

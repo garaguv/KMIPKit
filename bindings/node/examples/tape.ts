@@ -21,9 +21,9 @@ async function find(client: Client, kad: Uint8Array): Promise<void> {
   const [key, ...others] = (await client.locate({ attributes })).uniqueIdentifiers ?? [];
   if (key === undefined || others.length > 0) throw new Error('not one key for this tape');
   const { object } = await client.get(key);
-  console.log(
-    `found the key of the tape: ${String(object.keyBytes(client.version).length * 8)} bits`,
-  );
+  const bytes = object.keyBytes(client.version);
+  console.log(`found the key of the tape: ${String(bytes.length * 8)} bits`);
+  bytes.fill(0);
 }
 
 await run(async (client) => {

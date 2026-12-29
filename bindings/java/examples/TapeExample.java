@@ -9,6 +9,7 @@ import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Tag;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -33,6 +34,7 @@ public final class TapeExample {
         }
         byte[] key = client.keyBytes(client.get(keys.get(0)).send().object());
         System.out.println("found the key of the tape: " + key.length * 8 + " bits");
+        Arrays.fill(key, (byte) 0);
     }
 
     /** Runs the example. */

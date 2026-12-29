@@ -138,7 +138,7 @@ func run() error {
 	// if that authority signs others too, is for the name of the server: what
 	// arrives here is key material to trust.
 	var names []string
-	if name := os.Getenv("KMIP_SERVER_NAME"); name != "" {
+	if name, given := os.LookupEnv("KMIP_SERVER_NAME"); given {
 		names = append(names, name)
 	}
 	listener, err := kmipkit.Listen(&kmipkit.ListenerOptions{

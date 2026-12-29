@@ -281,7 +281,8 @@ export class Pool {
     return lib().kmip_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and not in use. */
+  /** How many connections nobody is using. One that was closed, after a failure, a cancelled
+   * request or each request, counts too: its next request opens it again. */
   get idle(): number {
     return lib().kmip_pool_idle(this.#life.handle);
   }
@@ -587,7 +588,8 @@ export class AsyncPool extends Operations<'client'> {
     return lib().kmip_async_pool_size(this.#life.handle);
   }
 
-  /** How many connections are open and waiting to be used. */
+  /** How many connections nobody is using. One that was closed, after a failure, a cancelled
+   * request or each request, counts too: its next request opens it again. */
   get idle(): number {
     return lib().kmip_async_pool_idle(this.#life.handle);
   }

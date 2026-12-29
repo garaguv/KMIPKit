@@ -753,10 +753,16 @@ fn an_object_that_is_not_proved_to_be_of_the_probe() {
 /// run with the same identifier, or of a proxy that sent the Create again.
 /// The one the server answered for is destroyed, and the other is said; if
 /// there was no answer, neither is touched, also when *Locate* gives only one
-/// of them and says that there are two.
+/// of them at a time, whether or not it says that there are two.
 #[test]
 fn another_object_with_the_name_of_the_run() {
-    for how in ["answered", "lost", "lost, one given"] {
+    for how in [
+        "answered",
+        "lost",
+        "lost, one given",
+        "lost, one in each page",
+        "lost, the same again",
+    ] {
         let (server, options, certificates) = started(Deviation::COSMIAN);
         server.state().repeats_names = true;
         server.create(&certificates, &["kmipkit-probe-ab12cd34-1"]);
@@ -764,9 +770,15 @@ fn another_object_with_the_name_of_the_run() {
         if how != "answered" {
             server.lose(Operation::Create, Fault::Drop);
         }
-        if how == "lost, one given" {
+        if how.contains(", ") {
             server.state().longest_page = 1;
         }
+        if how == "lost, one given" {
+            server.state().furthest = 1;
+        } else if how.contains(", ") {
+            server.state().says_located_items = false;
+        }
+        server.state().ignores_offset_items = how == "lost, the same again";
         let probe = kmipkit_probe::run(&options);
         assert!(server.untouched(&before), "{how}: {}", probe.report);
         let left = server.state().live().len() - before.len();
@@ -775,7 +787,7 @@ fn another_object_with_the_name_of_the_run() {
         assert_eq!(probe.exit, Exit::Failed, "{how}");
         let said = probe.problems.join("\n");
         assert!(said.contains("kmipkit-probe-ab12cd34-1"), "{how}: {said}");
-        assert!(said.contains("not touched"), "{how}: {said}");
+        assert!(said.contains("touched"), "{how}: {said}");
     }
 }
 

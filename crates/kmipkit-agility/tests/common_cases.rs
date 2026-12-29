@@ -97,6 +97,17 @@ fn common_agility_name_with_a_zero() {
 }
 
 #[test]
+fn common_agility_values_of_a_rule() {
+    for row in rows("agility_values_of_a_rule") {
+        let read = Policy::from_yaml(&text(row[1]));
+        match row[0] {
+            "taken" => drop(read.unwrap()),
+            _ => assert!(matches!(read, Err(PolicyError::Invalid(_))), "{read:?}"),
+        }
+    }
+}
+
+#[test]
 fn common_agility_interval_of_a_recipe() {
     for row in rows("agility_interval_of_a_recipe") {
         let policy = Policy::from_yaml(&format!(
@@ -328,6 +339,10 @@ fn common_agility_old_keys_of_a_reencryption() {
         if row[1] == "ctr" {
             data.cryptographic_parameters = Some(of(BlockCipherMode::Ctr));
             data.authenticated_encryption_tag = None;
+        }
+        if row[1] == "cut" {
+            let tag = data.authenticated_encryption_tag.as_mut().unwrap();
+            tag.truncate(12);
         }
         let mut options = ReencryptOptions::default().parameters(gcm.clone());
         if row[2] != "none" {

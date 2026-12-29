@@ -82,8 +82,8 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
 - Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`,
   `SetTrace`, `SetRequestHook`, `SetUnreadableAttributes`) last only until the
   client is disposed back to the pool.
-- `pool.Size` is the maximum capacity; `pool.Idle` is the number of currently
-  open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
+- `pool.Size` is the maximum capacity; `pool.Idle` is the number of those that
+  nobody is using, closed and to be opened again or not, and `pool.InUse` (from 1.2.0 on) that of the lent ones.
   On a closed pool the three throw `ObjectDisposedException`.
 - `pool.Dispose()` closes the clients it lent, waiting for a call one of them is
   making, then the pool. Using such a client afterwards throws

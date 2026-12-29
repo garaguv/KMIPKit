@@ -82,7 +82,7 @@ def private_key(pool: Pool, private_key: str | Id, public_key: str | Id) -> _RSA
 
 
 def _refused(what: str) -> ConfigurationError:
-    return ConfigurationError(f"KMIPKit: {what}", nothing_was_sent=True)
+    return ConfigurationError(f"KMIPKit: {what}")
 
 
 def _no_material() -> NoReturn:

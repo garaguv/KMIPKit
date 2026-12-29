@@ -6,7 +6,6 @@
 #[path = "../../kmipkit-cli/src/server.rs"]
 #[allow(dead_code)]
 mod server;
-pub use server::every_page;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

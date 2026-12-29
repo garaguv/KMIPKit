@@ -53,8 +53,10 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   more than 64 names is not renewed.
 - Breaking: what a rotation, a migration, a re-encryption, a renewal, a dual signature, an inventory or
   `Guard::key` refuses once it has asked the server something is an `Error::LaterRequest`, with the
-  error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
-  `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
+  error of before inside. So is what a `KeyError` other than `Client` becomes when it is made an `Error`,
+  but for a `NotVerified` refused before any request, as its new field `nothing_was_sent` says: an
+  `Error::Refused` alone.
+  `Error::nothing_was_sent` is false for an `Error::LaterRequest`; it was true. `kind` answers as before, and a `match` on the
   variant looks at `cause()`.
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
@@ -111,8 +113,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   be put in force.
 - With `WhenUnavailable::Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
 - A file of a folder of policies that is changed for a pipe while it is read is not waited for.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.

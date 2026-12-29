@@ -129,9 +129,9 @@ is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its
 is seen by every user of the machine (`ps`), and a configuration file is
 copied and shared. It comes from `KMIP_PASSWORD`, else from the password
 file, which must be readable by its owner only (`chmod 600`; the tool refuses
-it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot
-stop the echo (on Windows the
-prompt echoes it: use the variable or the file there). Without a terminal
+it otherwise), else it is asked on the terminal, which does not show it as you type it. From 1.6.0 on, if the
+terminal cannot hide it, it is not asked: the command stops with an error that names the variable and
+the file. On Windows it is always so: use one of the two there. Without a terminal
 and without those, no password is sent. If `--server NAME` names a server of the
 configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of
 another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the
@@ -239,7 +239,7 @@ when it is given `-`, over one connection:
 kmipkit key activate - < identifiers.txt
 ```
 
-Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong,
+Each line is an identifier as it is, its spaces too; an empty line is ignored. One that fails, or that is wrong,
 does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is
 wrong usage: nothing was done. If the
 server does not answer any more, the rest are not tried, and it says so. What asks for a `yes`

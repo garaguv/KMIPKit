@@ -52,12 +52,13 @@ export class BlindIndex {
     const bound = context === undefined ? null : bytes(context, 'context');
     return await Envelope.within(envelope, client, (keep) => {
       const out = keep.struct(ffi.kmip_buffer);
-      const c = bound === null ? null : keep.bytes(bound);
+      // Its length with its copy: the program may grow its buffer before the call.
+      const [c, cl] = bound === null ? [null, 0] : [keep.bytes(bound), bound.length];
       return {
         call: (given, of, error) =>
           bound === null
             ? off().kmip_blind_index_new_key(given, of, out.address, error)
-            : off().kmip_blind_index_new_key_for(given, of, c, bound.length, out.address, error),
+            : off().kmip_blind_index_new_key_for(given, of, c, cl, out.address, error),
         read: () => takeBuffer(out),
       };
     });

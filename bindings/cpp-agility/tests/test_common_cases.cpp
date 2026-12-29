@@ -79,6 +79,8 @@ void common_agility_old_keys_of_a_reencryption() {
         if (row[1] == "ctr") {
             data.cryptographic_parameters = parameters(spec::BlockCipherMode::CTR);
             data.authenticated_encryption_tag.reset();
+        } else if (row[1] == "cut") {
+            data.authenticated_encryption_tag.value().resize(12);
         }
         ReencryptOptions again{.cryptographic_parameters = gcm};
         if (row[2] != "none") {
@@ -118,6 +120,16 @@ int main() {
                     fails(Status::InvalidArgument, [&] { (void)CentralStatus::of(status); });
                 } else {
                     KMIP_CHECK_EQ(CentralStatus::of(status).has_trouble, row[0] == "true");
+                }
+            }
+        }},
+        {"common_agility_values_of_a_rule", [] {
+            for (const auto& row : rows("agility_values_of_a_rule")) {
+                const std::string yaml = unhex(row[1]);
+                if (row[0] == "taken") {
+                    (void)Policy::from_yaml(yaml);
+                } else {
+                    fails(Status::InvalidPolicy, [&] { (void)Policy::from_yaml(yaml); });
                 }
             }
         }},

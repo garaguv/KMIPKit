@@ -1031,7 +1031,8 @@ public sealed class AsyncPool implements AsyncOperations, AsyncShortcuts, AutoCl
     }
 
     /**
-     * How many connections are open and waiting to be used.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      *
      * @return how many
      */

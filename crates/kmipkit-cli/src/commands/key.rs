@@ -246,7 +246,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     let skipped = number(args, "offset", "a number")?.unwrap_or(0);
     let skipped = i32::try_from(skipped).unwrap_or(i32::MAX);
     let most = i32::try_from(limit).unwrap_or(i32::MAX).saturating_add(1);
-    let (found, more) = located(client, limit, skipped, |call| {
+    let (found, more) = located(client, limit, skipped, None, |call| {
         // One more than the limit, to know whether there are more.
         let mut call = call.maximum_items(most);
         if args.on("archived") {
@@ -270,6 +270,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         Some(false) => {}
     }
     if args.on("ids") {
+        let found: Vec<String> = found.iter().map(ToString::to_string).collect();
         // Written in another way, it would be the identifier of another object.
         let is_line = |id: &String| !id.is_empty() && one_line(id) == *id;
         if let Some(id) = (found.iter()).find(|id| !args.on("json") && !is_line(id)) {
@@ -287,12 +288,12 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     let mut keys = Vec::new();
     let mut text = String::new();
     for id in &found {
-        let key = describe(client, &id.as_str().into()).unwrap_or_else(|failure| {
+        let key = describe(client, id).unwrap_or_else(|failure| {
             let error = match failure {
                 Failure::Kmip(error) => error.to_string(),
                 Failure::Usage(message) | Failure::Other(message, _) => message,
             };
-            json!({"id": id, "error": error})
+            json!({"id": id.to_string(), "error": error})
         });
         text.push_str(&match key["error"].as_str() {
             Some(error) => {

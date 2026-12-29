@@ -6,7 +6,7 @@ use crate::protocol::objects::{KeyBlock, ManagedObject};
 use crate::protocol::operations::{Operation as Request, PingRequest};
 use crate::protocol::{Identifier, operations};
 use crate::spec::{CryptographicAlgorithm, PutFunction, Tag};
-use crate::ttlv::{Ttlv, Value};
+use crate::ttlv::{TagId, Ttlv, Value};
 
 const NOW: i64 = 1_800_000_000;
 
@@ -538,12 +538,16 @@ fn a_response_is_no_larger_than_the_server_or_the_limits_say() {
         // As many bytes as the answer has are enough for it.
         let (whole, _) = within(None, 1, false);
         let exact = i32::try_from(whole.message.len()).unwrap();
-        let (reply, performed) = within(Some(exact + 16), 1, false);
+        let (reply, performed) = within(Some(exact), 1, false);
         assert!(items(&reply)[0].is_success() && performed == 1);
+        let (reply, performed) = within(Some(exact - 1), 1, false);
+        assert!(too_large(&items(&reply)[0]) && performed == 0);
         // One that has room for nothing is told so.
-        let (reply, performed) = within(Some(100), 1, false);
-        assert!(too_large(&items(&reply)[0]));
-        assert_eq!(performed, 0);
+        for room in [100, 0, -1, i32::MIN] {
+            let (reply, performed) = within(Some(room), 1, false);
+            assert!(too_large(&items(&reply)[0]));
+            assert_eq!(performed, 0);
+        }
     }
 
     // Without a word of the server, the limits.
@@ -569,6 +573,98 @@ fn a_response_is_no_larger_than_the_server_or_the_limits_say() {
     // With room, each is answered.
     let reply = respond(&mut Recorder::default(), &request, NOW);
     assert_eq!(items(&reply).len(), 1000);
+}
+
+/// However little room there is and however long the numbers of the requests,
+/// what was performed is answered.
+#[test]
+fn what_was_performed_is_always_answered() {
+    for version in [Version::V2_0, Version::V2_1] {
+        for room in (0..1500).step_by(4) {
+            let mut requests = Vec::new();
+            for (number, length) in [(1, 1), (2, 160), (3, 8), (4, 400)] {
+                let mut request = item(&put("k"), version);
+                request.unique_batch_item_id = Some(vec![number; length]);
+                requests.push(request);
+            }
+            let mut request = RequestMessage::new(version, requests);
+            request.header.maximum_response_size = Some(room);
+            let request = ttlv::encode(&request.encode().unwrap()).unwrap();
+            let mut handler = Recorder::default();
+            let reply = respond(&mut handler, &request, NOW);
+            let answers = items(&reply);
+            let performed = answers.iter().filter(|answer| answer.is_success());
+            assert_eq!(performed.count(), handler.puts.len(), "{version} {room}");
+            let fits = i32::try_from(reply.message.len()).unwrap() <= room;
+            assert!(fits || handler.puts.is_empty(), "{version} {room}");
+        }
+    }
+}
+
+/// One request that the version does not have, or whose answer cannot be
+/// written, does not take the answers of the others.
+#[test]
+fn an_answer_that_cannot_be_written_leaves_the_others() {
+    let version = Version::V2_0;
+    let ping = RequestBatchItem::new(Operation::Ping, Vec::new());
+    // KMIP 2.0 has no Ping: a server writes its number.
+    let mut request = RequestMessage::new(version, vec![item(&put("a"), version); 3]);
+    request.header.batch_error_continuation_option =
+        Some(BatchErrorContinuationOption::Continue.into());
+    for (number, item) in (1u8..).zip(&mut request.batch_items) {
+        item.unique_batch_item_id = Some(vec![number]);
+    }
+    request.batch_items[1].operation = Enumerated::Unknown(Operation::Ping.value());
+    let mut handler = Recorder::default();
+    let request = ttlv::encode(&request.encode().unwrap()).unwrap();
+    let answers = items(&respond(&mut handler, &request, NOW));
+    assert_eq!(handler.puts.len(), 2);
+    assert!(answers.len() == 3 && answers[0].is_success() && answers[2].is_success());
+    assert_eq!(answers[1].operation, Some(ping.operation));
+    let reason = answers[1].result_reason;
+    assert_eq!(reason, Some(ResultReason::OperationNotSupported.into()));
+
+    /// Answers an extension with one deeper than a message can be, or with what
+    /// is no tag, and counts the objects it is given.
+    struct Unwritable(bool, usize);
+    impl Handler for Unwritable {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            self.1 += 1;
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_message_extensions(
+            &mut self,
+            _: Enumerated<Operation>,
+            extensions: &[MessageExtension],
+            _: Version,
+        ) -> Result<Vec<MessageExtension>, Refusal> {
+            let mut answer = extensions.to_vec();
+            if !self.0 {
+                answer[0].vendor_extension = vec![Ttlv::new(TagId::REFUSED, Value::Integer(1))];
+                return Ok(answer);
+            }
+            // The message, its item and the extension are around it.
+            for _ in 0..Limits::default().max_depth - 3 {
+                let inside = std::mem::take(&mut answer[0].vendor_extension);
+                answer[0].vendor_extension = vec![Ttlv::structure(Tag::VendorExtension, inside)];
+            }
+            Ok(answer)
+        }
+    }
+    let version = Version::V2_1;
+    let deep = extended(item(&put("b"), version), "example", false);
+    let request = message(version, vec![item(&put("a"), version), deep]);
+    for is_deep in [true, false] {
+        let mut handler = Unwritable(is_deep, 0);
+        let answers = items(&respond(&mut handler, &request, NOW));
+        assert!(answers.len() == 2 && answers[0].is_success());
+        let reason = answers[1].result_reason;
+        assert_eq!(reason, Some(ResultReason::GeneralFailure.into()));
+        assert_eq!(handler.1, 1);
+    }
 }
 
 /// `request` with one extension of the vendor `vendor`.

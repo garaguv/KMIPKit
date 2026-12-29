@@ -1163,6 +1163,23 @@ test('an identifier or data left out is an error', async () => {
   assert.equal(batch.length, 5);
 });
 
+test('a trace that throws is told although the stack of its error is no text', async () => {
+  const warned = new Promise<Error & { detail?: string }>((resolve) => {
+    process.on('warning', function heard(warning) {
+      if (!warning.message.includes('no text')) return;
+      process.off('warning', heard);
+      resolve(warning);
+    });
+  });
+  const thrown = Object.assign(new Error('no text'), { stack: [{ frame: 1 }] });
+  const trace = (): unknown => Promise.reject(thrown);
+  const one = closing(await Client.connect(server.options({ trace })));
+  await one.discoverVersions();
+  const { message, detail } = await warned;
+  assert.equal(message, 'a trace failed; the call goes on: no text');
+  assert.ok(!detail);
+});
+
 test('a trace that throws is told in the words of every language, on one line', async () => {
   const warned = new Promise<Error & { detail?: string }>((resolve) => {
     process.on('warning', function heard(warning) {

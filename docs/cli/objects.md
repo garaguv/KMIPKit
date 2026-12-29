@@ -91,8 +91,8 @@ bytes.
 |---|---|
 | `--key-format NAME` | From 1.6.0 on. `pem` or `der`: a private or a public key, which the file says, as `openssl` writes them; it is sent in PKCS#8 or in X.509. Or a *Key Format Type* of KMIP, `pkcs1` for example, whose bytes are sent as they are. Default: `raw` |
 | `--algorithm NAME` | AES by default for raw bytes. Of PEM and DER the file says it, but for the newest ones: then it is needed |
-| `--length BITS` | From 1.6.0 on. That of the file if it is not given |
-| `--name NAME`, `--usage LIST`, `--attribute NAME=VALUE`, `--activate`, `--dry-run` | As in `key create`. The usage of a public key is `verify` by default |
+| `--length BITS` | From 1.6.0 on. That of the file if it is not given. Of raw bytes it has to be the one they have, but for DES and 3DES, whose bytes have parity |
+| `--name NAME`, `--usage LIST`, `--attribute NAME=VALUE`, `--activate`, `--dry-run` | As in `key create`. The usage of a public key is `verify` by default. An algorithm or a length in `--attribute` that is not that of the key is wrong usage |
 | `--passphrase-file FILE` | From 1.6.0 on. The passphrase of an encrypted private key, in a file that only its owner can read |
 | `--wrapped-with ID`, `--wrap-mode NAME` | From 1.6.0 on. The key came wrapped by this one of the server, as `key export` writes it. The server keeps it so, and needs the other one to use it. If its length is not one of AES, `--length` says it |
 

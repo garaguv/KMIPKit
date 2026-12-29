@@ -117,6 +117,7 @@ MAKE: dict[str, Callable[[str], Item]] = {
     "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
     "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
     "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
+    "number": lambda value: Item.big_integer(Tag.COMMENT, int(value)),
     "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
     "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
     "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),

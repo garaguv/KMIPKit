@@ -94,6 +94,12 @@ public sealed class BlindIndexTest
             Assert.Equal(ErrorKind.Configuration, Assert.ThrowsAny<KmipException>(unnamed).Kind);
         }
 
+        // A key that is missing is not an empty one.
+        Assert.Throws<ArgumentNullException>(
+            () => BlindIndex.OpenBound(envelope, client, (byte[])null!, "customers.iban"u8));
+        Assert.Throws<ArgumentNullException>(
+            () => BlindIndex.BindKey(envelope, client, (byte[])null!, "customers.iban"u8));
+
         byte[] sevens = new byte[32];
         Array.Fill(sevens, (byte)7);
         foreach (string[] row in Cases.Rows("blind_index_key_of_a_column"))

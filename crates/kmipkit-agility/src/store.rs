@@ -12,10 +12,10 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
-use kmipkit::protocol::operations::LocateResponse;
 use kmipkit::spec::{ObjectType, ResultReason, Tag};
 use kmipkit::{Client, Error};
 use openssl::hash::{MessageDigest, hash};
@@ -210,8 +210,7 @@ impl Source {
                     let mut listing = Listing::default();
                     let mut total = 0;
                     for name in names {
-                        in_time(until)?;
-                        let fetched = from_kmip(client, &name, held_of(&name))?;
+                        let fetched = from_kmip(client, &name, held_of(&name), until)?;
                         if let Fetched::New(_, text) = &fetched {
                             add(&mut total, text.len()).map_err(Failed::Answer)?;
                         }
@@ -302,15 +301,36 @@ impl Failed {
     }
 }
 
-/// What a *Locate* found, if the server gave all of it: a policy missing
-/// from a part would pass for one taken away.
-fn located(found: LocateResponse) -> Result<Vec<Identifier>, Failed> {
-    let given = found.unique_identifiers.len();
-    match found.located_items {
-        Some(all) if usize::try_from(all).map_or(true, |all| all > given) => Err(Failed::Answer(
-            format!("Locate: the server says it found {all} objects, and gave {given}"),
-        )),
-        _ => Ok(found.unique_identifiers),
+/// The *Opaque Object*s of the server, or those named `name`, page after page: one
+/// more than `most` at least if there are more, and an error if they are not known to
+/// be all ([`Pages`]): a policy missing from a part would pass for one taken away.
+/// Stops at `until`.
+fn located(
+    client: &mut Client,
+    name: Option<&str>,
+    most: usize,
+    until: Instant,
+) -> Result<Vec<Identifier>, Failed> {
+    let (mut found, mut offset) = (Pages::default(), 0);
+    loop {
+        in_time(until)?;
+        let mut call = client
+            .locate()
+            .attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()));
+        if let Some(name) = name {
+            call = call.name(name);
+        }
+        if offset > 0 {
+            call = call.offset_items(offset);
+        }
+        let page = call.send().map_err(|error| Failed::of("Locate", error))?;
+        let after = found.add(page.unique_identifiers, page.located_items);
+        match after {
+            _ if found.ids.len() > most => return Ok(found.ids),
+            After::Ask(next) => offset = next,
+            After::Whole => return Ok(found.ids),
+            After::Part(why) => return Err(Failed::Answer(format!("Locate: {why}"))),
+        }
     }
 }
 
@@ -332,12 +352,7 @@ fn in_time(until: Instant) -> Result<(), Failed> {
 /// The names of the policies a central server gives this program: the
 /// *Name* of each *Opaque Object* its *Locate* finds. Stops at `until`.
 fn given(client: &mut Client, until: Instant) -> Result<Vec<String>, Failed> {
-    let found = client
-        .locate()
-        .attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()))
-        .send()
-        .map_err(|error| Failed::of("Locate", error))
-        .and_then(located)?;
+    let found = located(client, None, MAX_POLICIES, until)?;
     if found.len() > MAX_POLICIES {
         return Err(Failed::Answer(format!(
             "Locate: the server gave {} objects, and a program takes at most {MAX_POLICIES} policies",
@@ -373,20 +388,19 @@ fn given(client: &mut Client, until: Instant) -> Result<Vec<String>, Failed> {
 }
 
 /// The policy `name` from a KMIP server.
-fn from_kmip(client: &mut Client, name: &str, held: &[String]) -> Result<Fetched, Failed> {
-    let found = client
-        .locate()
-        .attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()))
-        .name(name)
-        .send()
-        .map_err(|error| Failed::of("Locate", error))
-        .and_then(located)?;
+fn from_kmip(
+    client: &mut Client,
+    name: &str,
+    held: &[String],
+    until: Instant,
+) -> Result<Fetched, Failed> {
+    let found = located(client, Some(name), 1, until)?;
     let id = match &found[..] {
         [id] => id.clone(),
         [] => return Err(Failed::Gone(format!("no object is named {name:?}"))),
         more => {
             return Err(Failed::Answer(format!(
-                "{} objects are named {name:?}: names are unique on a server that follows KMIP, and the store reads only one",
+                "at least {} objects are named {name:?}: names are unique on a server that follows KMIP, and the store reads only one",
                 more.len()
             )));
         }
@@ -624,6 +638,9 @@ struct Set {
     /// content of that version, as [`StoreBuilder::remember_serials`] keeps
     /// them.
     remembered: HashMap<String, Vec<Seen>>,
+    /// The turn with their file, or why there is none, from the first version
+    /// that is compared with them until they are written.
+    turn: Option<Result<Turn, String>>,
     /// The names the source gave at its last read.
     given: Vec<String>,
     /// The files whose policy is not known at the last read, and why, so
@@ -761,22 +778,40 @@ fn load_serials(path: &Path) -> Result<HashMap<String, Vec<Seen>>, String> {
     Ok(serials)
 }
 
-/// Writes `serials` to `path` whole: to a file beside it, then renamed. A
-/// serial there that is higher than the one here stays: another process of the
-/// program may keep its own in the same file. They take turns, with the file
-/// `<path>.lock`.
-fn save_serials(path: &Path, serials: &HashMap<String, Vec<Seen>>) -> Result<(), String> {
-    let wrong = |error: std::io::Error| error.to_string();
-    let mut turn = path.as_os_str().to_owned();
-    turn.push(".lock");
-    let turn = std::fs::File::create(turn).map_err(wrong)?;
-    // A file system without locks: two that write at once may lose one.
-    let _ = turn.lock();
-    let mut all = load_serials(path)?;
-    for (name, own) in serials {
-        let there = all.entry(name.clone()).or_default();
-        own.iter().for_each(|one| see(there, one.clone()));
+/// The turn of this process with the file of serials, which others of the program
+/// may keep theirs in, until it is dropped: with the file `<path>.lock`.
+#[derive(Clone)]
+struct Turn {
+    _lock: Arc<std::fs::File>,
+    /// What the file has: nobody else writes in it meanwhile.
+    there: HashMap<String, Vec<Seen>>,
+}
+
+impl Turn {
+    fn take(path: &Path) -> Result<Turn, String> {
+        let mut turn = path.as_os_str().to_owned();
+        turn.push(".lock");
+        let mut options = std::fs::OpenOptions::new();
+        // Whoever can write beside it may have put a link there: what it leads to
+        // is neither emptied nor opened.
+        options.write(true).create(true).truncate(false);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::custom_flags(
+            &mut options,
+            libc::O_NOFOLLOW | libc::O_NONBLOCK,
+        );
+        let lock = options.open(turn).map_err(|error| error.to_string())?;
+        // A file system without locks: two that write at once may lose one.
+        let _ = lock.lock();
+        Ok(Turn {
+            _lock: Arc::new(lock),
+            there: load_serials(path)?,
+        })
     }
+}
+
+/// Writes `serials` to `path` whole: to a file beside it, then renamed.
+fn save_serials(path: &Path, serials: &HashMap<String, Vec<Seen>>) -> Result<(), String> {
     let entry = |one: &Seen| {
         serde_json::json!({
             "serial": one.serial,
@@ -785,17 +820,17 @@ fn save_serials(path: &Path, serials: &HashMap<String, Vec<Seen>>) -> Result<(),
         })
     };
     let mut entries = serde_json::Map::new();
-    for (name, seen) in all {
+    for (name, seen) in serials {
         let Some(highest) = seen.iter().max_by_key(|one| one.serial) else {
             continue;
         };
         let mut written = entry(highest);
         let key = |one: &Seen| one.key.clone().unwrap_or_default();
         written["keys"] = seen.iter().map(|one| (key(one), entry(one))).collect();
-        entries.insert(name, written);
+        entries.insert(name.clone(), written);
     }
     let text = format!("{:#}\n", serde_json::Value::Object(entries));
-    crate::admin::write_whole(path, text.as_bytes()).map_err(wrong)
+    crate::admin::write_whole(path, text.as_bytes()).map_err(|error| error.to_string())
 }
 
 fn invalid(message: String) -> PolicyError {
@@ -819,12 +854,27 @@ impl Shared {
         Ok(hex(&sha256(signed.unwrap_or(text).as_bytes())?))
     }
 
+    /// Takes the turn with the file of serials, if there is one, until
+    /// [`commit`](Shared::commit): what other processes took is remembered here
+    /// too, and of two versions of one serial, theirs.
+    fn take_turn(&self, set: &mut Set) {
+        let Some(path) = self.serials.as_ref().filter(|_| set.turn.is_none()) else {
+            return;
+        };
+        let turn = Turn::take(path);
+        for (name, there) in turn.iter().flat_map(|turn| &turn.there) {
+            let own = set.remembered.entry(name.clone()).or_default();
+            there.iter().for_each(|one| see(own, one.clone()));
+        }
+        set.turn = Some(turn);
+    }
+
     /// The policy in `text`, given as `name`, if it can be put in the set as
     /// far as it goes alone: valid, signed if the store wants it, and later
     /// than the version in force (or than the one remembered) if signed.
     fn version(
         &self,
-        set: &Set,
+        set: &mut Set,
         name: &str,
         text: &str,
         content: &str,
@@ -857,9 +907,12 @@ impl Shared {
                 ),
             }));
         }
-        // After a restart: the version remembered, or a later one.
-        if set.member(name).is_none()
-            && !self.trusted.is_empty()
+        if !self.trusted.is_empty() {
+            self.take_turn(set);
+        }
+        // After a restart, or if another process took it: the version remembered,
+        // or a later one.
+        if !self.trusted.is_empty()
             && let Some(seen) = set.remembered.get(name)
             && let Some(last) = not_after(&counted(seen, &self.trusted), policy.serial(), content)
         {
@@ -1003,9 +1056,19 @@ impl Shared {
     /// version in force and not remembered could be taken back by an older
     /// one after a restart.
     fn commit(&self, set: &mut Set, before: Set) -> Result<(), String> {
+        if set.remembered != before.remembered {
+            self.take_turn(set);
+        }
+        // Until it is written.
+        let turn = set.turn.take();
         if let Some(path) = &self.serials
             && set.remembered != before.remembered
-            && let Err(error) = save_serials(path, &set.remembered)
+            && let Some(turn) = &turn
+            && let Err(error) = match turn {
+                Ok(turn) if turn.there == set.remembered => Ok(()),
+                Ok(_) => save_serials(path, &set.remembered),
+                Err(why) => Err(why.clone()),
+            }
         {
             let guards = std::mem::take(&mut set.guards);
             *set = Set { guards, ..before };
@@ -1569,7 +1632,9 @@ impl Shared {
         if change.is_none()
             && let Some((_, why)) = set.reported.get(name)
         {
-            return Err(Pushed::Invalid(why.clone()));
+            let why = why.clone();
+            set.turn = None;
+            return Err(Pushed::Invalid(why));
         }
         // Of a policy the server does not give, nothing is kept of a version that
         // cannot go in later.
@@ -1754,9 +1819,10 @@ impl StoreBuilder {
     /// before is read: the serials in it, of which it does not say the key,
     /// count whatever the keys, and stay when it is written.
     ///
-    /// The processes of one program may give the same `path`: each keeps the
-    /// serials of the others that are higher than its own, and they take turns
-    /// with the file `<path>.lock`. Two programs give two paths: each asks for
+    /// The processes of one program may give the same `path`: before each new
+    /// version, a process reads the file again, takes nothing older than what the
+    /// others took, and keeps their higher serials. They take turns with the file
+    /// `<path>.lock`. Two programs give two paths: each asks for
     /// every policy of its file.
     pub fn remember_serials(mut self, path: impl Into<PathBuf>) -> StoreBuilder {
         self.serials = Some(path.into());

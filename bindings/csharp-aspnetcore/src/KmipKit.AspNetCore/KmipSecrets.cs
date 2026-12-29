@@ -113,6 +113,62 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
             each => $"\\u{{{(int)each.Value[0]:x}}}");
     }
 
+    /// <summary>The most objects a name may bring, page after page: a KMS that always gives others would never end.</summary>
+    private const int Most = 100_000;
+
+    /// <summary>
+    /// The objects of every page of a Locate, each once; <paramref name="page"/> is given how many came in the pages before.
+    /// They are all once as many different ones came as the KMS says there are, or once a page comes empty. A page with
+    /// nothing new proves nothing: it is of a KMS that does not look at Offset Items, or that gives an object twice and has
+    /// others after it; so one is let pass, and not two together. Not to know that they are all is an error: another may
+    /// have the name too.
+    /// </summary>
+    internal static IReadOnlyCollection<Id> EveryPage(
+        Func<int, (IReadOnlyList<Id> Ids, int? Total)> page, Func<string, Exception> refused)
+    {
+        var known = new HashSet<Id>();
+        List<Id> all = [];
+        int received = 0;
+        int total = -1;
+        bool again = false;
+        while (true)
+        {
+            (IReadOnlyList<Id> given, int? located) = page(received);
+            int before = all.Count;
+            foreach (Id id in given)
+            {
+                if (OfObject(id) is null)
+                {
+                    throw refused($"the KMS answered with {Shown(id)}, which is not the identifier of an object");
+                }
+                if (known.Add(id))
+                {
+                    all.Add(id);
+                }
+            }
+            received += given.Count;
+            total = Math.Max(total, located ?? -1);
+            if (all.Count > Most)
+            {
+                throw refused($"the KMS gives more than {Most} objects for that name");
+            }
+            // One that comes twice may be counted twice too.
+            if ((total >= 0 && all.Count >= total) || (given.Count == 0 && received >= total))
+            {
+                return all;
+            }
+            bool repeated = again;
+            again = all.Count == before;
+            if (given.Count == 0 || (again && repeated))
+            {
+                throw refused(total >= 0
+                    ? $"the KMS says that {total} objects have that name, and gives {all.Count}"
+                    : $"more objects of the KMS than the {all.Count} it gives may have that name: asked for the next ones, "
+                        + "it gave the same again");
+            }
+        }
+    }
+
     private string? Read(Client client, string key, string reference, TimeSpan limit)
     {
         InvalidOperationException Refused(string why) => Wrong(key, $"{reference}: {why}");
@@ -123,61 +179,72 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         {
             throw Refused("it names no object: name=NAME or a UNIQUE-IDENTIFIER");
         }
-        List<Id> candidates = [];
-        if (name is null)
-        {
-            candidates.Add(Id.Of(reference));
-        }
-        else
-        {
-            LocateResponse located = client.Locate().WithName(name).Send();
-            IReadOnlyList<Id> given = located.UniqueIdentifiers ?? [];
-            candidates.AddRange(given
-                .Select(id => OfObject(id) ?? throw Refused($"the KMS answered with {Shown(id)}, which is not the identifier of an object"))
-                .Distinct());
-            // A server may give the first ones alone, and say how many there are.
-            if (given.Count > 0 && located.LocatedItems > given.Count)
-            {
-                throw Refused($"{located.LocatedItems} objects of the KMS have that name");
-            }
-        }
-        var found = new List<(Id Id, uint? State)>();
-        // Each is a request more, and the server says how many there are.
-        bool limited = limit >= TimeSpan.Zero && candidates.Count > 1;
-        long start = Stopwatch.GetTimestamp();
+        // Each object of a name is a request more, and the server says how many there are: the time to go through them, from
+        // the first answer on.
+        long start = 0;
 
         // What is left of the limit; an error if nothing is.
-        TimeSpan Left()
+        TimeSpan Left(int objects)
         {
             TimeSpan left = limit - Stopwatch.GetElapsedTime(start);
             return left > TimeSpan.Zero ? left : throw new KmipException(ErrorKind.Timeout,
-                $"the KMS gave {candidates.Count} objects for that name, "
+                $"the KMS gave {objects} objects for that name, "
                 + "and to look at them took longer than KmipKit:ExchangeTimeout");
         }
 
+        // What `ask` gives in the time that is left.
+        T Within<T>(int objects, Func<Call, T> ask)
+        {
+            if (limit < TimeSpan.Zero)
+            {
+                return ask(new Call());
+            }
+            T answer;
+            try
+            {
+                answer = ask(new Call().WithExchangeTimeout(Left(objects)));
+            }
+            catch (KmipException failure) when (failure.Kind == ErrorKind.Timeout)
+            {
+                Left(objects);
+                throw;
+            }
+            Left(objects);
+            return answer;
+        }
+
+        (IReadOnlyList<Id>, int?) Page(int received)
+        {
+            var asked = client.Locate().WithName(name!);
+            LocateResponse located;
+            if (received == 0)
+            {
+                located = asked.Send();
+                start = Stopwatch.GetTimestamp();
+            }
+            else
+            {
+                located = Within(received, call => asked.WithOffsetItems(received).WithCall(call).Send());
+            }
+            return (located.UniqueIdentifiers ?? [], located.LocatedItems);
+        }
+
+        IReadOnlyCollection<Id> candidates = name is null ? [Id.Of(reference)] : EveryPage(Page, Refused);
+        var found = new List<(Id Id, uint? State)>();
         foreach (Id id in candidates)
         {
-            Call call = limited ? new Call().WithExchangeTimeout(Left()) : new Call();
             GetAttributesResponse answer;
             try
             {
                 var asked = client.GetAttributes(id).WithAttribute(Tag.State);
                 // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
-                answer = (name is null ? asked : asked.WithAttribute(Tag.Name)).WithCall(call).Send();
+                answer = name is null ? asked.Send()
+                    : Within(candidates.Count, call => asked.WithAttribute(Tag.Name).WithCall(call).Send());
             }
             catch (KmipException failure) when (failure.ResultReason
                 is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed)
             {
                 continue;
-            }
-            catch (KmipException failure) when (limited && failure.Kind == ErrorKind.Timeout)
-            {
-                Left();
-                throw;
-            }
-            if (limited)
-            {
-                Left();
             }
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.UnreadAttributes.Any(each => each.Tag is Tag.State or Tag.Name))

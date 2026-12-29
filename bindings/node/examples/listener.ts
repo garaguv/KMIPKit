@@ -85,7 +85,7 @@ const listener = await Listener.bind({
   certificateFile: required('KMIP_CERT'),
   keyFile: required('KMIP_KEY'),
   caFile: required('KMIP_CA'),
-  serverNames: serverName ? [serverName] : [],
+  serverNames: serverName === undefined ? [] : [serverName],
 });
 process.once('SIGINT', () => void listener.close());
 // The port is the one asked for, or the one the system chose for port 0.

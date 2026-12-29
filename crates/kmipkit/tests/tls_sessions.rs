@@ -264,6 +264,51 @@ fn serve_failing(certificates: &Certificates, tls: SslVersion) -> Server {
     serve_accepting(move || acceptor.clone(), 0, |_, response| response)
 }
 
+/// A server that does not answer in time who offers it a session.
+fn serve_silent(certificates: &Certificates, tls: SslVersion) -> Server {
+    let mut acceptor = certificates.acceptor_with_sessions(tls);
+    acceptor.set_servername_callback(|ssl, _| {
+        if ssl.session_reused() {
+            // For longer than the client waits. It makes one handshake after
+            // another, and the next one waits for this.
+            std::thread::sleep(PATIENCE + std::time::Duration::from_secs(1));
+        }
+        Ok(())
+    });
+    let acceptor = acceptor.build();
+    serve_accepting(move || acceptor.clone(), 0, |_, response| response)
+}
+
+/// How long the client of [`serve_silent`] waits.
+const PATIENCE: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Its silence is a failure like any other: a whole handshake follows.
+#[test]
+fn a_server_that_does_not_answer_a_session_is_connected_to_without_one() {
+    let certificates = Certificates::new();
+    let server = serve_silent(&certificates, SslVersion::TLS1_2);
+    let config = config(&certificates).timeout(Some(PATIENCE));
+    let mut client = builder(server.port, config).connect().unwrap();
+    for _ in 0..3 {
+        client.send(&discover()).unwrap();
+    }
+    // Connecting, the three requests, and one more: that which failed.
+    assert_eq!(counts(&server).0, 5);
+}
+
+#[cfg(feature = "tokio")]
+#[tokio::test]
+async fn the_asynchronous_client_connects_to_it_without_one_too() {
+    let certificates = Certificates::new();
+    let server = serve_silent(&certificates, SslVersion::TLS1_3);
+    let builder = builder(server.port, config(&certificates).timeout(Some(PATIENCE)));
+    let mut client = builder.connect_async().await.unwrap();
+    for _ in 0..3 {
+        client.send(&discover()).await.unwrap();
+    }
+    assert_eq!(counts(&server).0, 5);
+}
+
 /// The client connects again without one, once: it offers it none after that.
 #[test]
 fn a_server_that_fails_at_a_session_is_offered_none_again() {

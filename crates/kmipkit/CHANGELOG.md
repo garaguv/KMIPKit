@@ -69,10 +69,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Changed
 
-- The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
-  is sent ends with `; nothing was sent`.
+- `Error::nothing_was_sent` is false of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`, which may
+  come after a request, also when the call ended before it sent anything. It was true.
 - Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is
-  sent: an identifier, a link, a name, a credential, a *Client Correlation Value*. A text of C ends at
+  sent: an identifier, a link, a name, a credential, a *Client Correlation Value*, the vendor of a *Message Extension*. A text of C ends at
   that byte, so another program would name another object; the other languages refused it already, and so
   did an envelope. Use a text without it. To send one all the same, make the item: the payload of
   `send_operation`, a field of a vendor, the *Attribute Value* of a vendor attribute or a
@@ -158,8 +158,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, or has too many
-  to read each, a note of the report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, has too many
+  to read each, or gives a list that may not be whole, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero byte in
   one of its identifiers has no line, since it would be read as another: it is in the JSON.

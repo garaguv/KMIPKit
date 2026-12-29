@@ -391,6 +391,30 @@ def run(arguments: list[str], env: dict[str, str]) -> str:
     return result.stdout.replace("\r\n", "\n")
 
 
+def test_the_example_listener_refuses_an_empty_name(servers: Servers) -> None:
+    folder = servers.ca.parent
+    env = dict(
+        os.environ,
+        KMIP_LISTEN="127.0.0.1:0",
+        KMIP_CERT=str(folder / "server.pem"),
+        KMIP_KEY=str(folder / "server.key"),
+        KMIP_CA=str(folder / "ca.pem"),
+        KMIP_SERVER_NAME="",
+    )
+    result = subprocess.run(
+        [sys.executable, "examples/listener.py"],
+        cwd=PYTHON,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "a server name of the listener is empty" in result.stdout + result.stderr
+
+
 def run_listener(certificates: Path) -> str:
     """Runs examples/listener.py, sends it a *Put* and a *Notify* as a server
     would (with this package's own client), and gives what it printed."""

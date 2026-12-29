@@ -99,6 +99,9 @@ fn world() -> &'static World {
         endless.server.state.lock().unwrap().lists_for_ever = Some(|_| Duration::from_millis(100));
         stuck.server.state.lock().unwrap().lists_for_ever =
             Some(|page| Duration::from_secs(if page > 3 { 60 } else { 0 }));
+        let unsure = Kms::new("module-unsure");
+        unsure.aes("only", 256);
+        unsure.server.state.lock().unwrap().ignores_offset_items = true;
         for key in 0..12 {
             paged.aes(&format!("paged-{key}"), 256);
         }
@@ -109,7 +112,7 @@ fn world() -> &'static World {
         let paged_settings = paged.settings(paged.server.port);
         // Nobody listens on port 1.
         kms.config(&format!(
-            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n  waiting:\n{}    pool: 1\n    find-timeout: 1\n  refers:\n{}",
+            "default: default\nservers:\n  again:\n{}  default:\n{}    pool: 2\n  user:\n{}    username: web\n  down:\n{}    timeout: 2\n  moody:\n{}  links:\n{}  young:\n{}  garbled:\n{}  listed:\n{}    crl-file: '{}'\n    groups: secp384r1\n  known:\n{}    key-passphrase-file: '{}'\n    device-serial-number: serial-1\n    device-password-file: '{}'\n    connection: per-request\n  slow:\n{}    pool: 1\n    pool-wait: 1\n    exchange-timeout: 3\n  labels:\n{}    remember-labels: 3600\n  brief:\n{}    remember-labels: 1\n  endless:\n{}    find-timeout: 2\n  stuck:\n{}    find-timeout: 2\n  hurried:\n{paged_settings}    find-timeout: 1\n  patient:\n{paged_settings}    find-timeout: 60\n  waiting:\n{}    pool: 1\n    find-timeout: 1\n  refers:\n{}  unsure:\n{}",
             again.settings(again.server.port),
             kms.settings(kms.server.port),
             user.settings(user.server.port),
@@ -130,6 +133,7 @@ fn world() -> &'static World {
             stuck.settings(stuck.server.port),
             waiting.settings(waiting.server.port),
             refers.settings(refers.server.port),
+            unsure.settings(unsure.server.port),
         ));
         // SAFETY: every test begins here, and waits until this ends; no other
         // thread reads the environment.
@@ -269,6 +273,7 @@ fn the_tokens_are_the_servers_of_the_file() {
         ("refers", false),
         ("slow", false),
         ("stuck", false),
+        ("unsure", false),
         ("user", true),
         ("waiting", false),
         ("young", false),
@@ -852,6 +857,23 @@ fn a_page_at_a_time_is_every_object() {
     let found = every();
     world.again.server.state.lock().unwrap().locates_twice = false;
     assert_eq!(found, names.len());
+}
+
+/// The KMS gives the same again when it is asked for more, and does not say how many
+/// it has: another may have the label, and the list is what there is.
+#[test]
+fn a_label_that_another_may_have_is_an_error() {
+    let session = world().session("unsure");
+    let class = Attribute::Class(ObjectClass::SECRET_KEY);
+    assert_eq!(
+        session
+            .find_objects(std::slice::from_ref(&class))
+            .unwrap()
+            .len(),
+        1
+    );
+    let found = session.find_objects(&[class, Attribute::Label(b"only".to_vec())]);
+    assert_eq!(code(found), RvError::DeviceError);
 }
 
 #[test]

@@ -204,8 +204,11 @@ func TestNothingPrintsSecrets(t *testing.T) {
 	values["a struct with *Options"] = struct{ Connection *kmipkit.Options }{options}
 	listener := &kmipkit.ListenerOptions{Address: "127.0.0.1:0"}
 	fill(reflect.ValueOf(listener).Elem(), 0)
+	listener.HTTPSPath = "/kmip?token=" + marker
 	values["*ListenerOptions"] = listener
 	values["ListenerOptions"] = *listener
+	encoded, err := json.Marshal(listener)
+	expect(t, err == nil && strings.Contains(string(encoded), `"HTTPSPath":"/kmip"`), string(encoded))
 	expect(t, options.Password == marker && options.PKCS12Password == marker && string(options.KeyPEM) == marker &&
 		listener.PKCS12Password == marker && string(listener.PKCS12) == marker, "the options hold the secrets")
 	get := &kmipkit.GetResponse{}

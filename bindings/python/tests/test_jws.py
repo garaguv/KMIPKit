@@ -131,8 +131,8 @@ def test_common_key_error_after_the_server_was_asked(servers: Servers) -> None:
             byok.wrap(client, key, Cloud.AWS, b"none")
     assert not read.value.nothing_was_sent
     assert not rewrapped.value.nothing_was_sent
-    assert wrapped.value.nothing_was_sent
-    assert unsealed.value.nothing_was_sent
+    assert not wrapped.value.nothing_was_sent
+    assert not unsealed.value.nothing_was_sent
 
 
 def test_common_later_request_refused(servers: Servers) -> None:

@@ -103,8 +103,8 @@ public class JwsKeyTest
         var wrapped = Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, "none"u8.ToArray()));
         Assert.Equal((ErrorKind.Configuration, false), (read.Kind, read.NothingWasSent));
         Assert.Equal((ErrorKind.Configuration, false), (rewrapped.Kind, rewrapped.NothingWasSent));
-        Assert.Equal((ErrorKind.Configuration, true), (wrapped.Kind, wrapped.NothingWasSent));
-        Assert.Equal((ErrorKind.Configuration, true), (unsealed.Kind, unsealed.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, false), (wrapped.Kind, wrapped.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, false), (unsealed.Kind, unsealed.NothingWasSent));
     }
 
     [Fact]

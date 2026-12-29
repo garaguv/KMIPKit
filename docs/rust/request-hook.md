@@ -121,7 +121,7 @@ match client.destroy(&key).send() {
 ```
 
 `error.kind()` is `ErrorKind::Refused` (number 14),
-`error.kind().nothing_was_sent()` is true, and the message starts with
+`error.nothing_was_sent()` is true, and the message starts with
 `KMIPKit: the request was refused before it was sent: ` and the reason.
 
 ## A whole program
@@ -248,7 +248,7 @@ fn main() -> ExitCode {
     {
         Err(error @ Error::Refused(_)) => {
             assert_eq!(error.kind(), ErrorKind::Refused);
-            assert!(error.kind().nothing_was_sent());
+            assert!(error.nothing_was_sent());
             println!("refused: {error}");
         }
         Ok(created) => {

@@ -610,7 +610,7 @@ class ServeTest {
             String command = "posts " + listener.port() + " silent";
             CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
             while (!posting.isDone()) {
-                // Its time ends, although a handshake is under way.
+                // Its time ends, or the handshake of the one that says nothing.
                 KmipException ended = assertThrows(KmipException.class, listener::accept);
                 assertTrue(ended.kind() == ErrorKind.TIMEOUT || ended.kind() == ErrorKind.TLS, ended.toString());
             }

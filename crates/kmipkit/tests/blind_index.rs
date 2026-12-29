@@ -216,4 +216,13 @@ fn a_key_that_cannot_be_sealed_again_does_not_say_that_nothing_was_sent() {
     let error = BlindIndex::bind_key(&envelope, &mut client, &sealed, b"iban").unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Refused);
     assert!(!error.nothing_was_sent(), "{error}");
+
+    // Opened with a data key that is kept, the refused request was the first.
+    client.clear_request_hook();
+    let keeps = Envelope::new(&key).cache_data_keys(1, std::time::Duration::from_secs(60));
+    BlindIndex::open(&keeps, &mut client, &sealed, b"iban").unwrap();
+    client.set_request_hook(|_| Verdict::Refuse("not now".into()));
+    let error = BlindIndex::bind_key(&keeps, &mut client, &sealed, b"iban").unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Refused);
+    assert!(error.nothing_was_sent(), "{error}");
 }

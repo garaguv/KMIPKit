@@ -176,6 +176,23 @@ static void common_agility_name_with_a_zero(void)
     kmip_agility_error_free(error);
 }
 
+static void values_of_a_rule(const row *row)
+{
+    char yaml[FIELD];
+    unhex(row->field[1], (uint8_t *)yaml);
+    kmip_agility_policy *read = NULL;
+    const bool is_taken = strcmp(row->field[0], "taken") == 0;
+    CHECK(kmip_agility_policy_from_yaml(yaml, &read, NULL)
+          == (is_taken ? KMIP_STATUS_OK : KMIP_AGILITY_STATUS_INVALID_POLICY));
+    CHECK((read != NULL) == is_taken);
+    kmip_agility_policy_free(read);
+}
+
+static void common_agility_values_of_a_rule(void)
+{
+    rows("agility_values_of_a_rule", values_of_a_rule);
+}
+
 static void interval(const row *row)
 {
     char text[sizeof DEK + FIELD + 64];
@@ -733,6 +750,9 @@ static void encrypted_again(const row *row)
         data.cryptographic_parameters = (kmip_bytes){stream.data, stream.len};
         data.authenticated_encryption_tag = none;
     }
+    if (strcmp(row->field[1], "cut") == 0) {
+        data.authenticated_encryption_tag.len = 12;
+    }
     kmip_agility_old_key key = KMIP_AGILITY_OLD_KEY_INIT;
     key.unique_identifier = strcmp(row->field[2], "other") == 0
         ? another_key
@@ -817,6 +837,7 @@ int main(void)
     common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
     common_agility_name_with_a_zero();
+    common_agility_values_of_a_rule();
     common_agility_interval_of_a_recipe();
     common_agility_two_policies_do_not_sign_together();
     common_agility_reference_stays_one();

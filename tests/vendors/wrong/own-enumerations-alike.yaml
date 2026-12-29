@@ -1,0 +1,11 @@
+format: 1
+product: Acme KMS
+short_name: acme
+tags:
+  rows:
+    - { value: "54A001", name: Object-Type, type: Enumeration }
+enumerations:
+  Object-Type:
+    rows:
+      - { value: "80000001", name: Local }
+#! 6:32 tags[0].name: in the code, "Object-Type" would have the same name as the enumeration "Object Type" of KMIP; write another: `name: Acme Object Type`

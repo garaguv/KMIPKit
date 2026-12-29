@@ -415,7 +415,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`.
 - The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`.
 - Moving keys from a server to another: `transfer_of_a_key`.
-- Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`.
+- Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.

@@ -131,14 +131,14 @@ int main(int argc, char** argv) {
             KMIP_CHECK(!rewrapped.nothing_was_sent());
             const auto unsealed = error_of<ConfigurationError>(
                 [&] { (void)other.seal(client, data, {}); }, ErrorKind::Configuration);
-            KMIP_CHECK(unsealed.nothing_was_sent());
+            KMIP_CHECK(!unsealed.nothing_was_sent());
             const auto read = error_of<ConfigurationError>(
                 [&] { (void)JwsKey(client, key); }, ErrorKind::Configuration);
             KMIP_CHECK(!read.nothing_was_sent());
             const std::vector<std::uint8_t> none{'n', 'o', 'n', 'e'};
             const auto wrapped = error_of<ConfigurationError>(
                 [&] { (void)Byok::wrap(client, key, Cloud::Aws, none); }, ErrorKind::Configuration);
-            KMIP_CHECK(wrapped.nothing_was_sent());
+            KMIP_CHECK(!wrapped.nothing_was_sent());
         }},
         {"common_later_request_refused", [&] {
             auto client = connected();

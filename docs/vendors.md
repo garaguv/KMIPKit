@@ -452,7 +452,10 @@ Their *Vendor Identification* is `cosmian`.
 
 Cosmian's rows are `verified` in 5.30.0: they were read from its sources
 at that tag and no older version was checked ([interop.md](interop.md)). One vendor
-attribute, `hsm-label`, was `introduced` in 5.31.0.
+attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in
+[a page of its own](https://github.com/Cosmian/kms/blob/develop/documentation/docs/kmip_support/vendor_attributes.md),
+which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a
+client uses, and those are not here.
 
 ## Limits
 

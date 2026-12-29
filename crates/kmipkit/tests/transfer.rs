@@ -65,6 +65,8 @@ enum How {
     Unavailable,
     /// The server does it, and says that it is not done yet.
     Pending,
+    /// The same, without the value to ask for it with.
+    PendingUnnamed,
     /// The server refuses it for now: *Server Limit Exceeded*.
     Limited,
 }
@@ -103,12 +105,12 @@ impl Transport for Line {
         }
         let answer = self.server.exchange(request)?;
         match how {
-            Some(How::Pending) => {
+            Some(How::Pending | How::PendingUnnamed) => {
                 return answered(ResponseBatchItem {
                     result_status: ResultStatus::OperationPending.into(),
                     result_reason: None,
                     result_message: None,
-                    asynchronous_correlation_value: Some(vec![1]),
+                    asynchronous_correlation_value: (how == Some(How::Pending)).then(|| vec![1]),
                     ..refusal
                 });
             }
@@ -1502,6 +1504,46 @@ fn what_was_destroyed_in_the_target_is_not_made_again() {
     }
 }
 
+/// A target whose *Locate* gives fewer objects at a time than it is asked for:
+/// what is destroyed is looked for in every page, and the report says if there
+/// may be more.
+#[test]
+fn what_was_destroyed_is_looked_for_in_every_page() {
+    for repeats in [false, true] {
+        let moves = Moves::GetAndRegister;
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.target(|target| {
+            target.ignores_alternative_names = true;
+            for index in 0..15 {
+                let key = KeyBlock::raw(vec![1; 32], CryptographicAlgorithm::Aes, 256);
+                let key = ManagedObject::SymmetricKey(key);
+                target.place(&format!("gone-{index}"), key, State::Destroyed, Vec::new());
+            }
+        });
+        let options = TransferOptions::new()
+            .allow_clear_material(true)
+            .only(["password"]);
+        let first = pair.run(&options);
+        let id = of(&first, "password").target_id.clone().unwrap();
+        let mut to = Client::over(pair.to.clone(), Version::V2_1);
+        to.destroy(&id).send().unwrap();
+        std::fs::remove_file(&pair.journal).unwrap();
+        pair.target(|target| {
+            target.longest_page = 10;
+            target.ignores_offset_items = repeats;
+        });
+        let report = pair.run(&options);
+        let told = |note: &&String| note.contains("archived and destroyed");
+        let told = report.notes.iter().filter(told).count();
+        assert_eq!(told, usize::from(repeats), "{report:#?}");
+        let outcome = match repeats {
+            true => TransferOutcome::Moved,
+            false => TransferOutcome::NotMoved,
+        };
+        assert_eq!(of(&report, "password").outcome, outcome, "{report:#?}");
+    }
+}
+
 /// Cosmian KMS 5.30.0 gives a *Digest* that is not of the *Key Material* of the
 /// keys it made.
 #[test]
@@ -1853,9 +1895,7 @@ fn what_no_object_can_go_without_is_an_error() {
         assert!(matches!(error, Error::Transfer(_)), "{error:?}");
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert!(error.to_string().contains(why), "{error}");
-        // Only the journal is read before either server is asked.
-        let journal = error.to_string().contains(&*pair.journal.to_string_lossy());
-        assert_eq!(error.nothing_was_sent(), journal, "{error}");
+        assert!(!error.nothing_was_sent(), "{error}");
         assert_eq!(pair.target(|target| target.stored()), 1);
     };
     // The name.
@@ -2050,6 +2090,19 @@ fn a_key_that_is_not_fresh_does_not_become_so() {
         assert!(!its("aes-old").contains(&Attribute::Fresh(true)));
         assert!(lost(of(&report, "aes-old"), "Fresh: "), "{report:#?}");
     }
+}
+
+/// Asked for again without what a server may refuse, there would be two.
+#[test]
+fn a_registration_that_is_pending_is_not_asked_for_again() {
+    let moves = Moves::GetAndRegister;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.source(|source| say(source, "aes", Attribute::Fresh(false)));
+    pair.cut(Operation::Register, 0, How::PendingUnnamed);
+    let options = TransferOptions::new().allow_clear_material(true);
+    let report = pair.run(&options.only(["aes"]));
+    assert_eq!(pair.moved("aes").len(), 1, "{report:#?}");
+    assert!(!pair.journal().contains("failed"), "{}", pair.journal());
 }
 
 #[test]

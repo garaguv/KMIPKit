@@ -96,7 +96,8 @@ public sealed class Pool : IDisposable
     /// <summary>Maximum number of connections this pool may open.</summary>
     public int Size => _lock.Use(h => checked((int)Native.kmip_pool_size(h)));
 
-    /// <summary>Number of currently open idle connections.</summary>
+    /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
+    /// request or each request, counts too: its next request opens it again.</summary>
     public int Idle => _lock.Use(h => checked((int)Native.kmip_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>

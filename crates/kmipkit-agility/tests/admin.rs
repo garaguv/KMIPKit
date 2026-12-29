@@ -1402,3 +1402,42 @@ fn why_a_client_is_gone_is_cut_in_the_log() {
     });
     assert!(line.len() < 700, "{} characters", line.len());
 }
+
+/// A key that signs is compared with what it published, whatever another did: one
+/// that is trusted no more does not stop the one that came after it.
+#[test]
+fn what_is_older_is_of_the_key_that_signs() {
+    let key_id = |signing: &openssl::pkey::PKey<openssl::pkey::Private>| {
+        let public = signing.public_key_to_der().unwrap();
+        let digest = openssl::sha::sha256(&public);
+        digest.map(|byte| format!("{byte:02x}")).concat()
+    };
+    let [one, other] = [(); 2].map(|()| openssl::pkey::PKey::generate_ed25519().unwrap());
+    let of = |key: &openssl::pkey::PKey<openssl::pkey::Private>| {
+        SigningKey::from_pem(&key.private_key_to_pem_pkcs8().unwrap()).unwrap()
+    };
+    let folder = folder("older-of-each-key");
+    std::fs::create_dir_all(folder.join(".state")).unwrap();
+    let line = |serial: u64, key: &str| {
+        format!(
+            "{{\"time\":1,\"policy\":\"payments\",\"version\":\"payments-{serial:016x}\",\"serial\":{serial},\"deprecated\":false,\"file\":\"a\",\"key\":\"{key}\"}}\n"
+        )
+    };
+    let journal = line(100, &key_id(&one)) + &line(2, &key_id(&other));
+    std::fs::write(folder.join(".state/journal.jsonl"), journal).unwrap();
+    // The last one published is of the other key, and lower.
+    let older = of(&one).sign(&policy("payments", 50, "DES")).unwrap();
+    write(&folder, "pay", &older);
+    let why = deprecate(&folder, "payments", Some(&of(&one))).unwrap_err();
+    assert!(why.contains("50 is not above 100"), "{why}");
+    // And the highest is of a key that does not sign now.
+    let newer = of(&other).sign(&policy("payments", 3, "DES")).unwrap();
+    write(&folder, "pay", &newer);
+    deprecate(&folder, "payments", Some(&of(&other))).unwrap();
+    let written = std::fs::read_to_string(folder.join("pay.yaml")).unwrap();
+    assert!(written.contains("serial: 4"), "{written}");
+    let older = of(&other).sign(&policy("payments", 1, "DES")).unwrap();
+    write(&folder, "pay", &older);
+    let why = deprecate(&folder, "payments", Some(&of(&other))).unwrap_err();
+    assert!(why.contains("1 is not above 2"), "{why}");
+}

@@ -10,6 +10,7 @@ import io.github.kmipkit.Id;
 import io.github.kmipkit.ImportRequest;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.LocateResponse;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.Structures;
 import io.github.kmipkit.spec.CertificateType;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.FutureTask;
 import java.util.stream.Stream;
@@ -359,6 +361,27 @@ class KmipSecretsTest {
         }
         assertThat(failure("kmip@name=" + name, "--kmipkit.port=" + port))
             .containsPattern("one\\\\u\\{a}WARN two\\\\u\\{1b}\\[2K\\\\u\\{2028}x{50,120}\\.\\.\\. is not text in UTF-8");
+    }
+
+    /** They are all if the server says how many, or if it has no more after them; the same ones again say nothing. */
+    @Test
+    void theObjectsOfANameAreAllOfThem() {
+        List<Id> two = List.of(Id.of("a"), Id.of("b"));
+        assertThat(everyPage(two, 1, null, true)).containsExactlyElementsOf(two);
+        assertThat(everyPage(two, 1, 2, true)).containsExactlyElementsOf(two);
+        assertThat(everyPage(two, 2, 2, false)).containsExactlyElementsOf(two);
+        assertThat(everyPage(List.of(), 1, null, true)).isEmpty();
+        List<Id> twice = List.of(Id.of("a"), Id.of("a"), Id.of("b"), Id.of("b"));
+        assertThat(everyPage(twice, 1, null, true)).containsExactlyElementsOf(two);
+        assertThatThrownBy(() -> everyPage(two, 1, null, false)).hasMessageContaining("the same again");
+        assertThatThrownBy(() -> everyPage(two, 1, 2, false)).hasMessageContaining("says that 2 objects");
+        assertThatThrownBy(() -> everyPage(two, 1, 3, true)).hasMessageContaining("says that 3 objects");
+    }
+
+    /** Of a server that has {@code ids}, gives {@code size} at a time and looks at Offset Items or not. */
+    private static Set<Id> everyPage(List<Id> ids, int size, Integer total, boolean looks) {
+        return KmipSecrets.everyPage(received -> new LocateResponse(total,
+            ids.stream().skip(looks ? received : 0).limit(size).toList(), null, null, null, null, null, null));
     }
 
     /** A server may name any number of objects, and answer each in time. */

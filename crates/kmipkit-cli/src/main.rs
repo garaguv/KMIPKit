@@ -129,7 +129,12 @@ pub fn write_out(bytes: &[u8]) -> std::io::Result<()> {
 /// Says it on the standard output. A closed pipe (`| head`) is not a failure of
 /// the command, and anything else is.
 pub fn say(text: &str) -> Result<(), Failure> {
-    match write_out(text.as_bytes()) {
+    say_bytes(text.as_bytes())
+}
+
+/// The same of bytes that are not text.
+pub fn say_bytes(bytes: &[u8]) -> Result<(), Failure> {
+    match write_out(bytes) {
         Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => {
             Err(Failure::Other(format!("standard output: {error}"), None))
         }

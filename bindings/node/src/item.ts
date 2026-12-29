@@ -196,21 +196,23 @@ function vendorValueOf(value: VendorAttributeValue): Item {
  */
 export class Item {
   readonly #owned: Owned;
+  /** About how many bytes it takes in the library, as the collector was told. */
+  readonly #kept = { bytes: 0 };
 
   private constructor(handle: Pointer) {
-    let kept = 0;
+    const kept = this.#kept; // What frees it must not refer to it.
     this.#owned = new Owned(
       this,
       handle,
       (freed) => {
         lib().kmip_item_free(freed);
-        addon().kept(-kept);
+        addon().kept(-kept.bytes);
       },
       'item',
     );
     // An item of many bytes is a small object of JavaScript, which would collect it too late.
-    kept = lib().kmip_item_memory(handle);
-    addon().kept(kept);
+    kept.bytes = lib().kmip_item_memory(handle);
+    addon().kept(kept.bytes);
   }
 
   /** The item of a handle the caller gives away. @internal */
@@ -499,6 +501,9 @@ export class Item {
         const why = 'it is not a structure, or the item is nested too deep';
         throw new RangeError(`cannot add to ${inspect(this)}: ${why}`);
       }
+      const more = child.#kept.bytes;
+      this.#kept.bytes += more;
+      addon().kept(more);
     }
     return this;
   }

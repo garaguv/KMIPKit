@@ -554,10 +554,7 @@ impl Steps {
                         KeyError::Client(Error::Refused(message)) if told.contains(&message) => {
                             StepsError::Sending
                         }
-                        KeyError::Client(why) if self.sent && why.nothing_was_sent() => {
-                            StepsError::Key(Error::LaterRequest(Box::new(why)).into())
-                        }
-                        error => StepsError::Key(error),
+                        error => StepsError::Key(error.after(self.sent)),
                     })
             }
         }

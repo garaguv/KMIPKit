@@ -99,6 +99,7 @@ impl Default for Limits {
 pub fn decode(bytes: &[u8]) -> Result<Ttlv, DecodeError> {
     let limits = Limits {
         max_message_size: usize::MAX,
+        max_message_items: usize::MAX,
         ..Limits::default()
     };
     decode_with(bytes, &limits)

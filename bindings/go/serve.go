@@ -8,6 +8,7 @@ import "C"
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"runtime"
 	"runtime/cgo"
@@ -433,6 +434,15 @@ func (o ListenerOptions) Format(state fmt.State, verb rune) {
 	shown := plain(o)
 	shown.HTTPSPath, _, _ = strings.Cut(shown.HTTPSPath, "?")
 	fmt.Fprintf(state, fmt.FormatString(state, verb), shown)
+}
+
+// MarshalJSON writes the options as encoding/json does, with HTTPSPath up to its
+// query, as Format. From 1.6.0 on.
+func (o ListenerOptions) MarshalJSON() ([]byte, error) {
+	type plain ListenerOptions
+	shown := plain(o)
+	shown.HTTPSPath, _, _ = strings.Cut(shown.HTTPSPath, "?")
+	return json.Marshal(shown)
 }
 
 // Listen starts listening.

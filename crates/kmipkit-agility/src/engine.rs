@@ -227,6 +227,12 @@ fn among(field: Tag, values: &Values, value: &Value, every: bool) -> bool {
         (Values::Enumeration(known), Value::Enumeration(number)) => {
             known.iter().any(|(value, _)| value == number)
         }
+        // A Key Wrapping Specification of KMIP 3.0 names an attribute by a text.
+        (Values::Enumeration(known), Value::TextString(name))
+            if field == Tag::AttributeReference =>
+        {
+            known.iter().any(|(_, text)| text == name)
+        }
         (Values::Mask(bits, _), Value::Integer(set)) => {
             let set = *set as u32;
             if every {

@@ -474,6 +474,13 @@ test('a target that is closed while it takes the data ends the call', async () =
     assert.equal(target.listenerCount('error'), 0);
     assert.equal(target.listenerCount('close'), 0);
   }
+  // One that tells its error and not that it closed.
+  const begun = Promise.withResolvers<void>();
+  const target = new Writable({ emitClose: false, write: () => begun.resolve() });
+  const sealing = envelope.sealStream(client, Readable.from([data(100)]), target, CONTEXT);
+  await begun.promise;
+  target.destroy(new Error('the reader went away'));
+  await assert.rejects(sealing, /the reader went away/);
   // The client is free.
   await envelope.seal(client, data(1), CONTEXT);
 });

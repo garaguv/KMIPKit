@@ -504,9 +504,10 @@ fn marked(
             "{path} is signed: give the signing key (--sign-with) to sign the new version"
         ));
     }
-    if let Some(signing) = signing {
-        let key = signing.trusted().map_err(|error| error.to_string())?;
-        crate::signature::verified(text, &[key]).map_err(|why| {
+    let key = signing.map(SigningKey::trusted).transpose();
+    let key = key.map_err(|error| error.to_string())?;
+    if let Some(key) = &key {
+        crate::signature::verified(text, std::slice::from_ref(key)).map_err(|why| {
             format!(
                 "{path}: {why}; it is not signed again: read what it says, and sign it yourself (SigningKey::sign) if it is right"
             )
@@ -520,8 +521,9 @@ fn marked(
         ));
     }
     let id = version_id(name, &crate::store::sha256(&file.bytes)?);
-    let last = published.get(name).map(|known| &known.last);
-    if let Some(why) = not_above(last.as_slice(), &id, policy.serial(), signing.is_some()) {
+    let seen = published.get(name);
+    let seen = seen.map_or_else(Vec::new, |known| known.counted(key.as_slice()));
+    if let Some(why) = not_above(&seen, &id, policy.serial(), signing.is_some()) {
         return Err(format!(
             "{path}: {why}: it is an older version; put back the last one, which the server keeps in {HISTORY}/ of its state folder"
         ));

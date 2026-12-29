@@ -42,6 +42,7 @@
 use crate::Error;
 use crate::protocol;
 use crate::protocol::attributes::{AlternativeName, ApplicationSpecificInformation, Attribute};
+use crate::protocol::fields::no_zero_in;
 use crate::spec::{AlternativeNameType, Tag};
 
 /// The format of a tape: which *Application Namespace* its key is in, and how
@@ -133,7 +134,8 @@ pub fn key_identifier(
 ///
 /// # Errors
 ///
-/// [`Error::InvalidRequest`] as [`key_identifier`], and if `barcode` is empty.
+/// [`Error::InvalidRequest`] as [`key_identifier`], and if `barcode` is empty
+/// or has a zero byte.
 pub fn attributes_to_create(
     format: TapeFormat,
     unauthenticated_kad: &[u8],
@@ -147,6 +149,7 @@ pub fn attributes_to_create(
             "the barcode of the tape is empty".into(),
         ));
     }
+    no_zero_in(Tag::AlternativeNameValue, barcode).map_err(Error::InvalidRequest)?;
     let mut attributes = vec![Attribute::AlternativeName(AlternativeName {
         value: barcode.into(),
         name_type: AlternativeNameType::UninterpretedTextString.into(),

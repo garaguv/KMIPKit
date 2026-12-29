@@ -255,7 +255,7 @@ mod docs_evaluating_adoption_1 {
 
         impl From<Error> for ServiceError {
             fn from(error: Error) -> ServiceError {
-                if error.kind().nothing_was_sent() {
+                if error.nothing_was_sent() {
                     ServiceError::NotSent(error.to_string())
                 } else {
                     ServiceError::Failed(error.to_string())

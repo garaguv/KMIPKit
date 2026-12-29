@@ -897,6 +897,24 @@ fn all_the_policies_are_fetched_or_none() {
     assert!(names.all(|name| !left(&name)));
 }
 
+/// Its time is also for the pages of the list, however many come.
+#[test]
+fn a_list_of_policies_that_does_not_end_is_given_up() {
+    let lab = Lab::new("policy-fetch-time");
+    lab.server.state.lock().unwrap().lists_for_ever =
+        Some(|_| std::time::Duration::from_millis(200));
+    let began = std::time::Instant::now();
+    let ran = lab.run(&["policy", "fetch", "--time-limit", "1"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(began.elapsed().as_secs() < 20, "{}", ran.err);
+    // One page that takes longer than what is left does not hold it either.
+    lab.server.state.lock().unwrap().lists_for_ever = Some(|_| std::time::Duration::from_secs(8));
+    let began = std::time::Instant::now();
+    let ran = lab.run(&["policy", "fetch", "--time-limit", "1"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(began.elapsed().as_secs() < 8, "{}", ran.err);
+}
+
 /// What says that it is a policy may be of another program.
 #[test]
 fn what_is_no_policy_is_not_shown() {

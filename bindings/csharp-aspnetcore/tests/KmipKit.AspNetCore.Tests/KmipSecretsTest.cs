@@ -57,6 +57,28 @@ public sealed class KmipSecretsTest
         return host.Services.GetRequiredService<IOptions<Mail>>().Value.Password;
     }
 
+    /// <summary>They are all if the KMS says how many, or if it has no more after them; the same ones again say nothing.</summary>
+    [Fact]
+    public void TheObjectsOfANameAreAllOfThem()
+    {
+        // Of a KMS that has `ids`, gives `size` at a time and looks at Offset Items or not.
+        static string Every(string ids, int size, int? total, bool looks) =>
+            string.Concat(KmipSecretsProvider.EveryPage(
+                received => (ids.Skip(looks ? received : 0).Take(size).Select(each => Id.Of(each.ToString())).ToArray(), total),
+                why => new InvalidOperationException(why)));
+
+        Assert.Equal("ab", Every("ab", 1, null, true));
+        Assert.Equal("ab", Every("ab", 1, 2, true));
+        Assert.Equal("ab", Every("ab", 2, 2, false));
+        Assert.Equal("", Every("", 1, null, true));
+        Assert.Equal("ab", Every("aabb", 1, null, true));
+        string Refusal(int? total, bool looks) =>
+            Assert.Throws<InvalidOperationException>(() => Every("ab", 1, total, looks)).Message;
+        Assert.Contains("the same again", Refusal(null, false));
+        Assert.Contains("says that 2 objects", Refusal(2, false));
+        Assert.Contains("says that 3 objects", Refusal(3, true));
+    }
+
     private static string Failure(string reference, bool optional = false, Dictionary<string, string?>? changes = null) =>
         Assert.Throws<InvalidOperationException>(() => Builder(reference, optional, changes)).ToString();
 

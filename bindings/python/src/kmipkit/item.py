@@ -301,7 +301,8 @@ class Item:
         """A Big Integer: the bytes of its two's complement, big endian, or an
         `int`."""
         if isinstance(value, int) and not isinstance(value, bool):
-            length = max(1, (value.bit_length() + 8) // 8)
+            # The fewest bytes: -128 is `80`, where `(-128).bit_length()` is 8.
+            length = (value if value >= 0 else ~value).bit_length() // 8 + 1
             value = value.to_bytes(length, "big", signed=True)
         tag = _tag(tag)
         return cls._own(

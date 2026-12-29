@@ -51,6 +51,7 @@ internal static class BatchExample
         {
             byte[] material = client.KeyBytes(results.Get(fetched).Object!);
             Console.WriteLine($"one message created {key} and returned its {material.Length} bytes");
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(material);
             Destroy(client, key);
             key = null;
         }

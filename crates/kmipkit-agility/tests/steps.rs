@@ -543,7 +543,10 @@ recipes:
         let done = run(verify(b"another".to_vec().into(), signatures));
         assert!(matches!(
             done,
-            Err(StepsError::Key(KeyError::NotVerified { .. }))
+            Err(StepsError::Key(KeyError::NotVerified {
+                nothing_was_sent: false,
+                ..
+            }))
         ));
     }
 }

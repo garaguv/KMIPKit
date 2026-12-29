@@ -8,7 +8,7 @@ TLS and the network, or in the server. Everything here was measured with
 > **Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one
 > availability zone): the client a `c7i-flex.large` and the server a
 > `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C),
-> Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same
+> Ubuntu 24.04, KMIPKit 0.3.0 built in release, Cosmian KMS 5.30.0. Two runs gave the same
 > numbers within a few percent. With 2 processors on each side, the rows
 > with many connections at once show the limit of the machines, not of the
 > library; [run it](#measuring-it-yourself) on bigger ones to see more.
@@ -31,10 +31,10 @@ percentile.
 
 ## In short
 
-| | Result |
+| Measured on 2026-12-12 | Result |
 |---|---|
 | The library's own time for a *Get* of a key | **3.3 µs** |
-| *Get* from Cosmian KMS, one connection, one request after another | **3,300 per second**, p50 284 µs, p99 613 µs |
+| *Get* from Cosmian KMS 5.30.0, one connection, one request after another | **3,300 per second**, p50 284 µs, p99 613 µs |
 | The same from the instant server: the library, TLS and the network | **7,750 per second**, p50 120 µs, p99 359 µs |
 | From the instant server, in batches of 100 | **207,000 *Get* per second** |
 | From the instant server, 64 connections at once | **91,000 *Get* per second** (the client's 2 processors are the limit) |
@@ -66,7 +66,7 @@ network outweigh.
 
 ### The transport and the encoding
 
-| *Get*, one connection | Instant server, p50 | Cosmian KMS, p50 | Cosmian KMS, per second |
+| *Get*, one connection | Instant server, p50 | Cosmian KMS 5.30.0, p50 | Cosmian KMS 5.30.0, per second |
 |---|---:|---:|---:|
 | TTLV over TLS | 120 µs | 294 µs | 3,200 |
 | TTLV over HTTPS | 146 µs | 327 µs | 2,950 |
@@ -92,7 +92,7 @@ either way.
 
 ### Connections
 
-| *Get*, TTLV over TLS | Instant server, p50 | Per second | Cosmian KMS, p50 | Per second |
+| *Get*, TTLV over TLS | Instant server, p50 | Per second | Cosmian KMS 5.30.0, p50 | Per second |
 |---|---:|---:|---:|---:|
 | The connection kept open (the default) | 116 µs | 8,080 | 287 µs | 3,260 |
 | A new connection for each request (`Connection::PerRequest`) | 2.37 ms | 419 | 2.51 ms | 395 |
@@ -120,7 +120,7 @@ process, on a machine that was doing other work):
 
 ### Batches
 
-| *Get*, one connection | Instant server, time of the message | *Get* per second | Cosmian KMS, time of the message | *Get* per second |
+| *Get*, one connection | Instant server, time of the message | *Get* per second | Cosmian KMS 5.30.0, time of the message | *Get* per second |
 |---|---:|---:|---:|---:|
 | 1 per message | 125 µs | 7,450 | 295 µs | 3,150 |
 | 10 per message | 151 µs | 61,300 | 1.06 ms | 8,880 |
@@ -135,7 +135,7 @@ batch, so beyond 10 its batches gain little.
 
 ### Concurrency
 
-| *Get*, TTLV over TLS | At once | Instant server, per second | p50 | p99 | Cosmian KMS, per second | p50 | p99 |
+| *Get*, TTLV over TLS | At once | Instant server, per second | p50 | p99 | Cosmian KMS 5.30.0, per second | p50 | p99 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Synchronous pool, threads | 1 | 7,850 | 118 µs | 363 µs | 3,160 | 297 µs | 638 µs |
 | | 4 | 27,400 | 147 µs | 259 µs | 6,510 | 597 µs | 1.09 ms |

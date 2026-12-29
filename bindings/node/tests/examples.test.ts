@@ -144,6 +144,17 @@ test('the example profiles talks to two servers', async () => {
   assert.match(printed, /^the standard:\n.*\n {2}created a key of 256 bits.*\nCosmian KMS 5.30.0/);
 });
 
+test('the example listener refuses an empty name of the servers, and does not take any', async () => {
+  const env = {
+    KMIP_LISTEN: '127.0.0.1:0',
+    KMIP_CERT: server.file('server.pem'),
+    KMIP_KEY: server.file('server.key'),
+    KMIP_CA: server.file('ca.pem'),
+    KMIP_SERVER_NAME: '',
+  };
+  await assert.rejects(run('examples/listener.ts', env), /a server name of the listener is empty/);
+});
+
 test('the example listener answers a server', async () => {
   const printed = await runListener(server);
   assert.match(printed, /^listening on .*\nconnection from .*\nput: key-1 \(New, /);

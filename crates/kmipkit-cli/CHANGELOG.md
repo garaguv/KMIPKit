@@ -140,6 +140,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   that is set is wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD` or
   `KMIP_DEVICE_PASSWORD_FILE`, and for `credential-file` and `KMIP_CREDENTIAL_FILE`.
   With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- Breaking: the password is asked for on a terminal only once it does not show what is typed. If it cannot be so, and always on
+  Windows, it is an error: `KMIP_PASSWORD` or `--password-file` gives it ([docs/cli.md](../../docs/cli.md#the-connection)).
 - Breaking: `-` is the standard input for `key show`, `activate`, `revoke`, `destroy` and `rotate`, which took it for an
   identifier, and for `key import`, which took it for the name of a file. Such a file is `./-`, and such an object is
   named by a line `-` of the standard input. `key revoke` and `key destroy` need `--yes` with it
@@ -171,7 +173,6 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   is shown as `\n`, and a tab and the line separators of Unicode are escaped. Some commands did it already.
 - An output that cannot be written, as on a full disk, ends with exit status 1. A reader that went away (`| head`) is still no
   failure.
-- The password is asked for on a terminal only once it does not show what is typed.
 - The error of an option that does not exist has the name of the option, and not its value.
 - The commands that `kmipkit key create --activate` suggests when the key is not activated have its
   identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.

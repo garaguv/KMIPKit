@@ -89,12 +89,20 @@ def flag(value: object, what: str) -> bool:
     return value
 
 
+class NotUnicode(UnicodeEncodeError):
+    """Python's error of half a surrogate pair, without the value, which may be
+    a password: it only names the field."""
+
+    def __str__(self) -> str:
+        return self.reason
+
+
 def utf8(value: str, what: str) -> bytes:
-    """`value` in UTF-8. Python's error of half a surrogate pair has the whole
-    value, which may be a password: this one only names the field."""
+    """`value` in UTF-8."""
     with contextlib.suppress(UnicodeEncodeError):
         return value.encode("utf-8")
-    raise ValueError(f"{what} is not valid Unicode text")
+    # Out of the `with`, so that Python's error is not kept as the context.
+    raise NotUnicode("utf-8", "", 0, 0, f"{what} is not valid Unicode text")
 
 
 def text(value: object, what: str) -> bytes:

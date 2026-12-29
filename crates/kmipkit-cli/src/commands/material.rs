@@ -131,6 +131,17 @@ pub fn read_key(args: &Args, path: &str) -> Result<ManagedObject, Failure> {
         Format::Unsaid | Format::Kmip(KeyFormatType::Raw) => {
             let bits = i32::try_from(bytes.len() * 8).map_err(|_| too_long())?;
             let algorithm = said.unwrap_or(CryptographicAlgorithm::Aes);
+            // The bytes of these have parity, which their length does not count.
+            let parity = [
+                CryptographicAlgorithm::Des,
+                CryptographicAlgorithm::TripleDes,
+            ];
+            let other = length.filter(|length| (*length as usize).div_ceil(8) != bytes.len());
+            if let Some(length) = other.filter(|_| !parity.contains(&algorithm)) {
+                return Err(Failure::Usage(format!(
+                    "--length {length}: the key of {path} has {bits} bits"
+                )));
+            }
             let block = KeyBlock::raw(bytes, algorithm, length.unwrap_or(bits));
             Ok(ManagedObject::SymmetricKey(block))
         }

@@ -109,25 +109,27 @@ fn text_of(children: &[Ttlv], tag: Tag) -> Option<&str> {
         })
 }
 
-/// Whether `item` is a guard's mark: rules do not see it, so that a rule
-/// on *Application Specific Information* or *Description* cannot refuse
-/// it, nor be satisfied by it.
+/// Whether `item` is a guard's mark, by where it is and what it says: rules do
+/// not see it, so that a rule on *Application Specific Information* or
+/// *Description* cannot refuse it, nor be satisfied by it.
 pub(crate) fn is_mark(item: &Ttlv) -> bool {
     match (item.tag.known(), &item.value) {
         (Some(Tag::ApplicationSpecificInformation), Value::Structure(children)) => {
             text_of(children, Tag::ApplicationNamespace) == Some(TAG_NAMESPACE)
+                && text_of(children, Tag::ApplicationData).is_some_and(is_mark_text)
         }
         (Some(Tag::Attribute), Value::Structure(children)) => {
             text_of(children, Tag::VendorIdentification) == Some(TAG_VENDOR.0)
                 && text_of(children, Tag::AttributeName) == Some(TAG_VENDOR.1)
+                && text_of(children, Tag::AttributeValue).is_some_and(is_mark_text)
         }
         (Some(Tag::Description), Value::TextString(text)) => is_mark_text(text),
         _ => false,
     }
 }
 
-/// Whether `text` is a mark. A description that only starts like one is the
-/// program's, and rules see it.
+/// Whether `text` is a mark. One that only starts like it is the program's, and
+/// rules see it.
 fn is_mark_text(text: &str) -> bool {
     parse(text).is_some()
 }

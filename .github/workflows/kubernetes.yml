@@ -1,8 +1,7 @@
 name: Kubernetes
 
 # What runs in Kubernetes (crates/kmipkit-kubernetes, docs/kubernetes.md):
-# the tests of the operator and of the CSI provider, against a false API
-# server and a false KMS; and the image, in a cluster (kubernetes-build.yml).
+# its tests, and the image, in a cluster (kubernetes-build.yml).
 
 on:
   push:
@@ -26,30 +25,7 @@ concurrency:
 
 permissions: {}
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
-  test:
-    name: test
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: crates/kmipkit-kubernetes
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install Rust
-        run: |
-          rustup toolchain install stable --profile minimal --component clippy,rustfmt
-          rustup default stable
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
-
   image:
     name: image
     permissions:

@@ -110,7 +110,7 @@ fn main() -> ExitCode {
     {
         Err(error @ Error::Refused(_)) => {
             assert_eq!(error.kind(), ErrorKind::Refused);
-            assert!(error.kind().nothing_was_sent());
+            assert!(error.nothing_was_sent());
             println!("refused: {error}");
         }
         Ok(created) => {

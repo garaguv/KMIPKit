@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,18 @@ class CommonCasesTest {
             List<Policy> policies = guard.policies();
             assertEquals(List.of("orders"), policies.stream().map(Policy::name).toList());
             policies.forEach(Policy::close);
+        }
+    }
+
+    @Test
+    void commonAgilityValuesOfARule() throws IOException {
+        for (String[] row : rows("agility_values_of_a_rule")) {
+            if (row[0].equals("taken")) {
+                Policy.fromYaml(utf8(row[1])).close();
+            } else {
+                assertEquals(AgilityException.INVALID_POLICY, assertThrows(AgilityException.class,
+                    () -> Policy.fromYaml(utf8(row[1]))).status());
+            }
         }
     }
 
@@ -182,8 +195,10 @@ class CommonCasesTest {
                 "other", List.of(new OldKey(other, gcm)));
             for (String[] row : rows("agility_old_keys_of_a_reencryption")) {
                 boolean stream = row[1].equals("ctr");
+                byte[] tag = kept.authenticatedEncryptionTag();
+                tag = row[1].equals("cut") ? Arrays.copyOf(tag, 12) : tag;
                 Encrypted data = new Encrypted(row[0].equals("other") ? other : kept.id(), kept.data(),
-                    kept.ivCounterNonce(), stream ? null : kept.authenticatedEncryptionTag(),
+                    kept.ivCounterNonce(), stream ? null : tag,
                     kept.authenticatedEncryptionAdditionalData(), stream ? ctr : gcm);
                 ReencryptOptions options =
                     new ReencryptOptions().cryptographicParameters(gcm).oldKeys(lists.get(row[2]));

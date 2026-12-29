@@ -405,3 +405,59 @@ fn a_description_mark_does_not_keep_the_vendor_mark_out() {
     let sent = last(&shared);
     assert!(sent.contains("agility-policy"), "{sent}");
 }
+
+/// In any of its places, a mark is what a guard writes: another text there is the
+/// program's, and the rules see it.
+#[test]
+fn what_is_not_a_mark_is_the_program_s_wherever_it_is() {
+    use kmipkit::protocol::attributes::{
+        ApplicationSpecificInformation, Attribute, VendorAttribute,
+    };
+    use kmipkit_agility::FindingKind;
+    use std::sync::{Arc, Mutex};
+    let mark = r#"{"policies":[{"name":"p","version":"00","serial":1}]}"#;
+    let information = |data: &str| {
+        Attribute::ApplicationSpecificInformation(ApplicationSpecificInformation {
+            namespace: TAG_NAMESPACE.to_string(),
+            data: Some(data.to_string()),
+        })
+    };
+    let vendor = |data: &str| {
+        Attribute::Vendor(VendorAttribute {
+            vendor_identification: "kmipkit".to_string(),
+            attribute_name: "agility-policy".to_string(),
+            attribute_value: Some(Value::TextString(data.to_string())),
+        })
+    };
+    for (place, field, attribute) in [
+        (
+            PolicyTag::ApplicationSpecificInformation,
+            "Application Data",
+            &information as &dyn Fn(&str) -> Attribute,
+        ),
+        (PolicyTag::VendorAttribute, "Attribute Value", &vendor),
+    ] {
+        let text = format!(
+            "format: 1\nname: strict\nrules:\n  - rule: data\n    field: {field}\n    deny: [forbidden, \"*policies*\"]\n"
+        );
+        let guard = Guard::new(Policy::from_yaml(&text).unwrap(), Mode::Enforce);
+        guard.set_tag(place);
+        let not_marked = Arc::new(Mutex::new(0));
+        let count = Arc::clone(&not_marked);
+        guard.on_finding(move |finding| {
+            *count.lock().unwrap() += usize::from(finding.kind == FindingKind::NotMarked);
+        });
+        let (mut client, _) = client(&guard);
+        let mut create = |data: &str| {
+            let request = client.create_symmetric_key(CryptographicAlgorithm::Aes, 256);
+            request.attribute(attribute(data)).send().map(drop)
+        };
+        let refused = create("forbidden").unwrap_err().to_string();
+        assert!(refused.contains("\"data\""), "{refused}");
+        // One of the program's that is: the rules do not see it.
+        create(mark).unwrap();
+        *not_marked.lock().unwrap() = 0;
+        create("another text").unwrap();
+        assert_eq!(*not_marked.lock().unwrap(), 1);
+    }
+}

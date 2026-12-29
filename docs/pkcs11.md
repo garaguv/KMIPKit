@@ -115,8 +115,12 @@ the key when the module is [a provider of OpenSSL](#as-a-provider-of-openssl).
 ```
 
 - **When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was
-  `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so
+  `find-timeout`. The part that it had read is not given. The objects that it had read are remembered, so
   the next search has fewer to read.
+- **A search by a label is an error too if the KMS may have more objects with it** than it gives: it says so (*Located
+  Items*), or gives the same ones again when it is asked for the next (*Offset Items*). A program takes the first that it
+  is given, and another may have the label. Look the key up by its `CKA_ID` (`id=`) then. A search without a label gives what
+  there is, and the log has a warning.
 - **The default is above what a token that works takes.** The most that one can hold, some 850,000 pairs of EC keys, is read
   with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20.
 - **A program that looks for a few keys can have much less**, as a TLS server or SSH: with `object=web`, a search is some five

@@ -107,6 +107,7 @@ class CommonCasesTest {
             case "integer" -> Item.integer(tag, Integer.parseInt(value));
             case "long" -> Item.longInteger(tag, Long.parseLong(value));
             case "big" -> Item.bigInteger(tag, unhex(value));
+            case "number" -> Item.bigInteger(tag, new java.math.BigInteger(value).toByteArray());
             case "enumeration" -> Item.enumeration(tag, Integer.parseUnsignedInt(value));
             case "boolean" -> Item.bool(tag, Boolean.parseBoolean(value));
             case "text" -> Item.text(tag, utf8(value));

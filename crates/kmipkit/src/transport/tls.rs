@@ -603,7 +603,8 @@ impl TlsConfig {
     pub(super) fn open(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
         let mut offered = true;
         let mut opened = self.open_once(host, port, &mut offered);
-        if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+        // Whatever the failure is, one of time too: some servers never answer.
+        if let (true, Err(error)) = (offered, &opened) {
             lines::whole_handshake(host, port, error);
             opened = self
                 .open_once(host, port, &mut false)
@@ -1732,6 +1733,8 @@ pub(super) struct Socket {
     deadline: Option<Deadline>,
     /// How long after the next byte that arrives the deadline is.
     from_next_byte: Option<Duration>,
+    /// [`has_moved`](Socket::has_moved).
+    moved: bool,
 }
 
 /// When the exchange under way must end, and the timeouts of each read and
@@ -1760,7 +1763,13 @@ impl Socket {
             write,
             deadline: None,
             from_next_byte: None,
+            moved: false,
         }
+    }
+
+    /// Whether a byte came or went since this was last asked.
+    pub(super) fn has_moved(&mut self) -> bool {
+        std::mem::take(&mut self.moved)
     }
 
     /// The connection, for whoever may shut it down from another thread.
@@ -1938,6 +1947,7 @@ impl Read for Socket {
             self.wait_to_read()?;
         }
         let read = self.uninterrupted(TcpStream::read_timeout, |mut tcp| tcp.read(buffer))?;
+        self.moved |= read > 0;
         if read > 0
             && let Some(limit) = self.from_next_byte
         {
@@ -1950,10 +1960,12 @@ impl Read for Socket {
 impl Write for Socket {
     fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
         self.within_deadline(false)?;
-        if self.waits_in_steps() {
-            return self.write_in_steps(bytes);
-        }
-        self.uninterrupted(TcpStream::write_timeout, |mut tcp| tcp.write(bytes))
+        let written = match self.waits_in_steps() {
+            true => self.write_in_steps(bytes),
+            false => self.uninterrupted(TcpStream::write_timeout, |mut tcp| tcp.write(bytes)),
+        }?;
+        self.moved |= written > 0;
+        Ok(written)
     }
 
     fn flush(&mut self) -> io::Result<()> {

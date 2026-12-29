@@ -750,7 +750,7 @@ test('common_listener_that_nobody_holds', { timeout: 60_000 }, async () => {
   let answer = '';
   const posting = server.say(`posts ${one.port} silent`, 'posts').then((said) => (answer = said));
   while (answer === '') {
-    // Its time ends, although a handshake is under way.
+    // Its time ends, or the handshake of the one that says nothing.
     await assert.rejects(
       one.accept(),
       (error) => error instanceof k.TimeoutFailure || error instanceof k.TlsError,

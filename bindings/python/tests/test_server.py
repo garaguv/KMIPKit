@@ -1041,7 +1041,7 @@ def test_common_listener_that_nobody_holds(servers: Servers) -> None:
         posting = threading.Thread(target=lambda: said.append(servers.posts(port, "silent")))
         posting.start()
         while posting.is_alive():
-            # Its time ends, although a handshake is under way.
+            # Its time ends, or the handshake of the one that says nothing.
             with pytest.raises((kmipkit.TimeoutFailure, kmipkit.TlsError)):
                 listener.accept()
         assert said == ["closed"]

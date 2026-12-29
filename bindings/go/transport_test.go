@@ -656,7 +656,7 @@ func TestCommonListenerThatNobodyHolds(t *testing.T) {
 	posting := make(chan string, 1)
 	go func() { posting <- s.ask(t, fmt.Sprint("posts ", limited.Port(), " silent")) }()
 	for answer = ""; answer == ""; {
-		// Its time ends, although a handshake is under way.
+		// Its time ends, or the handshake of the one that says nothing.
 		_, err := limited.Accept()
 		expect(t, errors.Is(err, kmipkit.StatusTimeout) || errors.Is(err, kmipkit.StatusTLS), fmt.Sprint(err))
 		select {

@@ -28,7 +28,10 @@
    there means it to be read.
 4. **`accept` makes the handshakes of several servers beside each other**, on the thread that called it, with sockets that do not wait. It looks at the
    port every 10 ms anyway. So no program has to change to stop being held by a server that says nothing, and no language needs a thread for it. No thread
-   of the library's own: the C library may be unloaded, and a thread in it would have to be waited for.
+   of the library's own: the C library may be unloaded, and a thread in it would have to be waited for. The time of `accept` is for somebody to connect,
+   as it was: when it is over, `accept` still waits for the handshakes that are under way, and the first that ends, well or not, ends it. So a program with a short
+   `accept_timeout` gets a server that is slow, and is held no longer than one handshake may take. Each read and write of them has the
+   `timeout`, as when they were made one by one. While no thread is in `accept` their time stops.
 5. **A handshake has 30 seconds at most unless it is told otherwise**, whatever the `timeout` is. That one is also the wait for the next request, which a
    program may make as long as it wants.
 6. **At most 64 handshakes at once, and 16 from one address.** Who comes after is closed. The central server of crypto-agility has the

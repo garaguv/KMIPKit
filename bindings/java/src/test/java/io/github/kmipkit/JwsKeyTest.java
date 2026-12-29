@@ -101,7 +101,7 @@ class JwsKeyTest {
             assertEquals(ErrorKind.CONFIGURATION, read.kind());
             assertEquals(ErrorKind.CONFIGURATION, wrapped.kind());
             assertFalse(read.nothingWasSent(), read.toString());
-            assertTrue(wrapped.nothingWasSent(), wrapped.toString());
+            assertFalse(wrapped.nothingWasSent(), wrapped.toString());
             try (Envelope envelope = new Envelope(key); Envelope none = new Envelope(tooLong)) {
                 byte[] sealed = envelope.seal(client, data, new byte[0]);
                 KmipException rewrapped = assertThrows(KmipException.class,
@@ -111,7 +111,7 @@ class JwsKeyTest {
                 assertEquals(ErrorKind.CONFIGURATION, rewrapped.kind());
                 assertEquals(ErrorKind.CONFIGURATION, unsealed.kind());
                 assertFalse(rewrapped.nothingWasSent(), rewrapped.toString());
-                assertTrue(unsealed.nothingWasSent(), unsealed.toString());
+                assertFalse(unsealed.nothingWasSent(), unsealed.toString());
             }
         }
     }

@@ -642,7 +642,7 @@ request with the file of a vendor alone, which the others ignore
 [`terraform.yml`](../.github/workflows/terraform.yml), the
 [Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
 and the newest Terraform and OpenTofu, and its program for each platform, built
-as it is released (`terraform-build.yml`, which the release workflow calls too)
+as it is released (all in `terraform-build.yml`, which the release workflow calls too)
 and tried with Terraform on Linux, macOS and Windows;
 [`kubernetes.yml`](../.github/workflows/kubernetes.yml), what runs in
 [Kubernetes](kubernetes.md#build-and-test-it): its tests, and its image, built as it

@@ -5,7 +5,6 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
-use std::time::Instant;
 
 use kmipkit::codec::Naming;
 use kmipkit::protocol::Identifier;
@@ -22,8 +21,8 @@ use kmipkit_agility::{
 use serde_json::{Value, json};
 
 use super::{
-    DRY_RUN, TIME_LIMIT, YES, all_located, fill, from_hex, hex, in_time, line, listing, new_folder,
-    no_folder, until,
+    DRY_RUN, TIME_LIMIT, Until, YES, all_located, fill, from_hex, hex, in_time, line, listing,
+    new_folder, no_folder, until,
 };
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::{policy, trusted};
@@ -649,16 +648,19 @@ fn verify(args: &Args) -> Result<Done, Failure> {
 // --- The policies that a server keeps ---------------------------------------
 
 /// The *Opaque Objects* of the server, those with this name if it is given.
-fn opaque(client: &mut Client, name: Option<&str>) -> Result<Vec<Identifier>, Failure> {
+fn opaque(
+    client: &mut Client,
+    name: Option<&str>,
+    until: Until,
+) -> Result<Vec<Identifier>, Failure> {
     let hint = "nothing is fetched: one that is missing may be the one that refuses";
-    let ids = all_located(client, hint, |call| {
+    all_located(client, hint, Some(until), |call| {
         let call = call.attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()));
         match name {
             Some(name) => call.name(name),
             None => call,
         }
-    })?;
-    Ok(ids.into_iter().map(Identifier::from).collect())
+    })
 }
 
 /// Why the text of an object of a server is no policy, without a word of it: it
@@ -696,7 +698,7 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     args.value(FETCHED.name).map(no_folder).transpose()?;
     let mut ids = Vec::new();
     for name in &args.operands {
-        match &opaque(client, Some(name))?[..] {
+        match &opaque(client, Some(name), until)?[..] {
             [id] => ids.push((Some(name), id.clone())),
             found => {
                 let many = found.len();
@@ -708,7 +710,11 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         }
     }
     if args.operands.is_empty() {
-        ids.extend(opaque(client, None)?.into_iter().map(|id| (None, id)));
+        ids.extend(
+            opaque(client, None, until)?
+                .into_iter()
+                .map(|id| (None, id)),
+        );
     }
     // As many as a program takes of a central server.
     if ids.len() > MOST_POLICIES {
@@ -723,8 +729,8 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
     let (mut texts, mut policies, mut text) = (Vec::new(), Vec::new(), String::new());
     let (mut all, mut others, mut bytes) = (true, 0, 0);
     for (name, id) in ids {
-        in_time(until)?;
-        let ManagedObject::OpaqueObject(object) = client.get(&id).send()?.object else {
+        let call = client.get(&id).timeout(Some(in_time(until)?));
+        let ManagedObject::OpaqueObject(object) = call.send()?.object else {
             return Err(failed(
                 &one_line(&id.to_string()),
                 "it is not an Opaque Object",
@@ -881,7 +887,7 @@ fn to_migrate(
     guard: &Guard,
     keys: &[InventoryKey],
     only: Option<(&str, &str)>,
-    until: Instant,
+    until: Until,
 ) -> Result<Vec<ToMigrate>, Failure> {
     let policies = guard.policies();
     let of = |name: &str| policies.iter().find_map(|policy| policy.recipe(name));

@@ -237,6 +237,9 @@ struct environment {
 struct slot {
     void *handle;
     void (*free)(void *);
+    /* The call that was given the slot ended: until then the library may be
+     * writing the handle, without the lock. */
+    bool filled;
     int running; /* The calls on other threads that use it. */
     struct slot *next;
 };
@@ -248,7 +251,8 @@ static struct slot *slot_of(struct environment *owner, const struct function *fu
     for (struct slot *slot = owner->slots; slot != NULL; slot = slot->next)
         for (size_t i = 0; function->parameters[i] != 0; i++)
             if (function->parameters[i] == 'p' && arguments[i].p != NULL &&
-                (arguments[i].p == slot->handle || arguments[i].p == (void *)&slot->handle))
+                (arguments[i].p == (void *)&slot->handle ||
+                 (slot->filled && arguments[i].p == slot->handle)))
                 return slot;
     return NULL;
 }
@@ -381,7 +385,10 @@ static void run_job(struct job *job) {
     job->message = NULL;
     struct block *left = NULL;
     lock(&owner->lock);
-    if (job->slot != NULL) job->slot->running--;
+    if (job->slot != NULL) {
+        job->slot->running--;
+        job->slot->filled = true;
+    }
     if (--owner->running == 0) {
         left = owner->left;
         owner->left = NULL;

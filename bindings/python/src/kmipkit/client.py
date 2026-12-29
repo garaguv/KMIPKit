@@ -2067,7 +2067,11 @@ class Pool(Uncopied):
 
     @property
     def idle(self) -> int:
-        """How many connections are open and not in use."""
+        """How many connections nobody is using.
+
+        One that was closed, after a failure, a cancelled request or each
+        request, counts too: its next request opens it again.
+        """
         with self._life.call() as pool:
             idle: int = _lib().kmip_pool_idle(pool)
         return idle

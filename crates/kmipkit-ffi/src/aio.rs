@@ -576,7 +576,8 @@ pub unsafe extern "C" fn kmip_async_pool_size(pool_pointer: *const kmip_async_po
     guard_value(0, || pool(pool_pointer).map_or(0, |pool| pool.pool.size()))
 }
 
-/// How many connections are open and waiting to be used.
+/// How many connections nobody is using. One that was closed, after a failure, a cancelled
+/// request or each request, counts too: its next request opens it again.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_async_pool_idle(pool_pointer: *const kmip_async_pool) -> usize {
     guard_value(0, || pool(pool_pointer).map_or(0, |pool| pool.pool.idle()))

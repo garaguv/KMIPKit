@@ -1230,3 +1230,58 @@ fn an_unfinished_migration_says_each_key_once_and_on_one_line() {
     let waiting = unfinished.waiting.iter().map(Identifier::to_string);
     assert_eq!(waiting.collect::<Vec<_>>(), ["8", "7"]);
 }
+
+/// The new key has the name already, and keeps the one it had until then only if
+/// the server does not take it away.
+#[test]
+fn the_name_of_a_migration_is_taken_away_at_its_end() {
+    let (mut client, shared, guard) = connected(Version::V2_1);
+    shared.0.lock().unwrap().repeats_names = true;
+    let old = active(&mut client, &guard, "dek", "k").unique_identifier;
+    guard.set_policy(after());
+    // Not Active: the key in use is the old one.
+    let waiting = format!("k{MIGRATING_SUFFIX}");
+    let new = guard.create_key(&mut client, "dek", &waiting).unwrap();
+    let new = new.unique_identifier;
+    add(
+        &mut client,
+        &old,
+        link(LinkType::ReplacementObjectLink, &new),
+    );
+    add(&mut client, &new, link(LinkType::ReplacedObjectLink, &old));
+    add(&mut client, &new, named("k"));
+    let migrated = guard.migrate(&mut client, "dek", "k").unwrap().unwrap();
+    assert_eq!(migrated.problems, []);
+    assert_eq!(migrated.created.unique_identifier, new);
+    assert_eq!(names(&mut client, &new), ["k"]);
+    assert_eq!(names(&mut client, &old), [] as [&str; 0]);
+}
+
+/// Of a pair, the public key that waits is looked at too before anything changes.
+#[test]
+fn a_public_key_that_is_not_right_is_told_before_anything_changes() {
+    for linked in [true, false] {
+        let (mut client, shared, guard, [old, new]) = half_done("signing", Version::V2_1);
+        if linked {
+            // The old one says that another replaces it.
+            let other = active(&mut client, &guard, "signing", "other");
+            let replaced = link(LinkType::ReplacementObjectLink, &other.public_key.unwrap());
+            add(&mut client, old.public_key.as_ref().unwrap(), replaced);
+        } else {
+            let text = "format: 1
+name: payments
+recipes:
+  signing:
+    object_type: Key Pair
+    attributes: {Cryptographic Algorithm: Ed25519, Cryptographic Length: 256}
+    private_key_attributes: {Cryptographic Usage Mask: [Sign]}
+    public_key_attributes: {Cryptographic Usage Mask: [Verify, Encrypt]}
+";
+            guard.set_policy(Policy::from_yaml(text).unwrap());
+        }
+        shared.0.lock().unwrap().received.clear();
+        let error = guard.migrate(&mut client, "signing", "k").unwrap_err();
+        unfinished(error, &[&old.unique_identifier, &new.unique_identifier]);
+        assert!(!writes(&shared), "{linked}");
+    }
+}

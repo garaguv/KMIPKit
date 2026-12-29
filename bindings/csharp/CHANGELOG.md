@@ -137,10 +137,9 @@ interface the binding was generated for (`Abi.AbiVersion`).
   meanwhile, and agreeing on a version of KMIP. It was true.
 - `Client.TlsDetails()` gives the version, the cipher suite and the group of one connection, also over
   a transport that connects again meanwhile.
-- An error of the kind Configuration that comes after the server was asked, or may, does not say that
-  nothing was sent: an object that is not a public key, a signature that cannot be checked here, an
-  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
-  asking the servers. The message of one that comes before ends with `; nothing was sent`.
+- An error of the kind Configuration of a signing key, an envelope, a wrapping for a cloud or a transfer
+  does not say that nothing was sent: it may come after the server was asked, as for a signature that cannot be
+  checked here. It was true, and is false also of one that comes before.
 - The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
@@ -154,8 +153,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
   transfer (`kmipkit-transfer:`): it is told under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, or has too many
-  to read each, a note of the report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, has too many
+  to read each, or gives a list that may not be whole, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
   character in one of its identifiers has no line, since it would be read as another: it is in the
