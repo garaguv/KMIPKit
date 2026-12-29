@@ -54,6 +54,10 @@ fn once<T: Copy>(found: &Found<T>, tag: Tag, find: impl FnOnce() -> T) -> T {
 /// no enumeration.
 fn values(tag: Tag) -> &'static [(u32, &'static str)] {
     static VALUES: Found<&[(u32, &str)]> = LazyLock::new(Mutex::default);
+    // Their names are of PKCS#11: KMIP lists none, and the schema of a policy neither.
+    if matches!(tag, Tag::Pkcs11Function | Tag::Pkcs11ReturnCode) {
+        return &[];
+    }
     once(&VALUES, tag, || {
         let named = |value| spec::value_name(tag, value).map(|name| (value, name));
         // Kept for ever: the tables are, and there is one for each tag.
