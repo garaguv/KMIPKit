@@ -1527,7 +1527,7 @@ msgstr "*Get* de Cosmian KMS, une connexion, une requête après l'autre"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr "**3,300 par seconde**, p50 284 µs, p99 613 µs"
+msgstr "**3 300 par seconde**, p50 284 µs, p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
@@ -1535,7 +1535,7 @@ msgstr "La même chose du serveur instantané : la bibliothèque, TLS et le ré
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr "**7,750 par seconde**, p50 120 µs, p99 359 µs"
+msgstr "**7 750 par seconde**, p50 120 µs, p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
@@ -1543,7 +1543,7 @@ msgstr "Du serveur instantané, par lots de 100"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr "**207,000 *Get* par seconde**"
+msgstr "**207 000 *Get* par seconde**"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
@@ -1551,7 +1551,7 @@ msgstr "Du serveur instantané, 64 connexions simultanées"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr "**91,000 *Get* par seconde** (les 2 processeurs du client sont la limite)"
+msgstr "**91 000 *Get* par seconde** (les 2 processeurs du client sont la limite)"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
@@ -1955,7 +1955,7 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr "Chaque travailleur a sa propre connexion. Avec le serveur instantané, le débit croît avec les connexions jusqu'à ce que les 2 processeurs du client soient occupés, vers 90,000 par seconde. Cosmian KMS, sur ses 2 processeurs, donne environ 6,600 par seconde à partir de 4 connexions : au-delà, plus de connexions font seulement attendre chaque appel plus longtemps. **Le pool synchrone et le pool asynchrone font la même chose**, à quelques pour cent près."
+msgstr "Chaque travailleur a sa propre connexion. Avec le serveur instantané, le débit croît avec les connexions jusqu'à ce que les 2 processeurs du client soient occupés, vers 90 000 par seconde. Cosmian KMS, sur ses 2 processeurs, donne environ 6 600 par seconde à partir de 4 connexions : au-delà, plus de connexions font seulement attendre chaque appel plus longtemps. **Le pool synchrone et le pool asynchrone font la même chose**, à quelques pour cent près."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
@@ -1979,11 +1979,11 @@ msgstr "Sceller"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr "84 µs, 10,900 par seconde"
+msgstr "84 µs, 10 900 par seconde"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr "13 µs, 71,200 par seconde"
+msgstr "13 µs, 71 200 par seconde"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
@@ -1995,11 +1995,11 @@ msgstr "Ouvrir"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr "68 µs, 13,600 par seconde"
+msgstr "68 µs, 13 600 par seconde"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr "12 µs, 82,500 par seconde"
+msgstr "12 µs, 82 500 par seconde"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
@@ -5095,7 +5095,7 @@ msgstr "**Deux crates en sont faites : `crates/kmipkit-ffi`, l'ABI C, et `crate
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
-msgstr "Elle n'ajoute aucun comportement. Chacune de ses fonctions convertit ce que donne C vers les types de Rust, appelle la bibliothèque et reconvertit la réponse ([décision 0019](1)). Environ 24,000 lignes de code, sans compter les lignes vides, les commentaires ni les tests ; 9,800 d'entre elles, dans `src/generated.rs`, sont générées à partir des sources Rust par `cargo xtask ffi`."
+msgstr "Elle n'ajoute aucun comportement. Chacune de ses fonctions convertit ce que donne C vers les types de Rust, appelle la bibliothèque et reconvertit la réponse ([décision 0019](1)). Environ 24 000 lignes de code, sans compter les lignes vides, les commentaires ni les tests ; 9 800 d'entre elles, dans `src/generated.rs`, sont générées à partir des sources Rust par `cargo xtask ffi`."
 
 #: docs/evaluating/security.md
 msgid "The contract is short and stated once, at the top of the header: who owns what and for how long ([c-abi.md](1))."
@@ -6819,7 +6819,7 @@ msgstr "Les fabricants de produits comportant des éléments numériques signale
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr "Le logiciel libre et open source est couvert quand il est mis à disposition sur le marché, dans une activité commerciale ; celui que son auteur ne monétise pas n'est pas considéré comme commercial (42, 43). Un intendant est une personne morale (70, 71 ; [open source](1))."
+msgstr "Le logiciel libre et ouvert est couvert quand il est mis à disposition sur le marché, dans une activité commerciale ; celui que son auteur ne monétise pas n'est pas considéré comme commercial (42, 43). Un intendant est une personne morale (70, 71 ; [open source](1))."
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
@@ -6827,7 +6827,7 @@ msgstr "Faire payer le logiciel fait de quelqu'un son fabricant (51), et des don
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr "Un fabricant qui met un logiciel libre dans son produit répond de ce produit, et doit exercer une diligence raisonnable sur le composant (88, sur l'article 13(5))."
+msgstr "Un fabricant qui met un logiciel libre dans son produit répond de ce produit, et doit faire preuve de diligence raisonnable concernant le composant (88, sur l'article 13(5))."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"

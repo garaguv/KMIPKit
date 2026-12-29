@@ -7695,7 +7695,7 @@ msgstr "Get Usage Allocation (C++)"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
-msgstr "Réserver 1,000 unités des *Usage Limits* d'une clé : des octets ou des objets, selon son *Usage Limits Unit* :"
+msgstr "Réserver 1 000 unités des *Usage Limits* d'une clé : des octets ou des objets, selon son *Usage Limits Unit* :"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Check whether the requested allocation is available before claiming it:"
@@ -9963,7 +9963,7 @@ msgstr "Activate (Go)"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
-msgstr "Met une clé en service."
+msgstr "Met une clé qui sert."
 
 #: docs/go/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and if the program stops or the connection fails in between, no key is left Pre-Active on the server."

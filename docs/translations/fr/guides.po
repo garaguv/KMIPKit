@@ -5027,7 +5027,7 @@ msgstr "`ReencryptOptions::old_key(key)`, donné à `reencrypt`, une fois pour c
 
 #: docs/configuration.md
 msgid "none: the key in use and those it replaced, as the server's links say, with a tag that is checked"
-msgstr "aucune : la clé en service et celles qu'elle a remplacées, comme le disent les liens du serveur, avec un tag d'authentification qui est vérifié"
+msgstr "aucune : la clé qui sert et celles qu'elle a remplacées, comme le disent les liens du serveur, avec un tag d'authentification qui est vérifié"
 
 #: docs/configuration.md
 msgid "The old keys whose data is encrypted again, each with the *Cryptographic Parameters* of its data ([what is refused](1))."
@@ -6567,7 +6567,7 @@ msgstr "**Utilisez une clé RSA avec un seul algorithme.** Le `kid` est celui de
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr "ML-DSA a besoin d'un [serveur KMIP 3.0](1), d'OpenSSL 3.5 ou ultérieur dans le programme (pour vérifier chaque signature), et d'un destinataire qui connaît la RFC 9964, de 2026 : voyez si sa bibliothèque la connaît. Un jeton de ML-DSA-65 a 4,412 caractères de signature."
+msgstr "ML-DSA a besoin d'un [serveur KMIP 3.0](1), d'OpenSSL 3.5 ou ultérieur dans le programme (pour vérifier chaque signature), et d'un destinataire qui connaît la RFC 9964, de 2026 : voyez si sa bibliothèque la connaît. Un jeton de ML-DSA-65 a 4 412 caractères de signature."
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
@@ -10243,7 +10243,7 @@ msgstr "Une empreinte plus courte"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr "KMIPKit ne coupe pas les empreintes. Une empreinte plus courte fait que des valeurs différentes la partagent, ce qui brouille qui est égal à qui, mais ne sauve pas une colonne avec peu de valeurs, et a un prix. Un programme qui le veut peut stocker les premiers chiffres de l'empreinte (4 chiffres font 65,536 groupes), et alors :"
+msgstr "KMIPKit ne coupe pas les empreintes. Une empreinte plus courte fait que des valeurs différentes la partagent, ce qui brouille qui est égal à qui, mais ne sauve pas une colonne avec peu de valeurs, et a un prix. Un programme qui le veut peut stocker les premiers chiffres de l'empreinte (4 chiffres font 65 536 groupes), et alors :"
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
@@ -12435,7 +12435,7 @@ msgstr "L'autre côté : à partir de ce fichier et de la clé privée `ID`, le
 
 #: docs/cli/crypto.md
 msgid "What the old key `ID` encrypted, encrypted with the key in use of a recipe: after [`kmipkit policy rotate`](1) or a migration ([the guide](2)). For files of `kmipkit encrypt` use [`kmipkit rewrap-all`](3), which does not touch the data."
-msgstr "Ce qu'a chiffré l'ancienne clé `ID`, chiffré avec la clé en service d'une recette : après [`kmipkit policy rotate`](1) ou une migration ([le guide](2)). Pour les fichiers de `kmipkit encrypt`, utilisez [`kmipkit rewrap-all`](3), qui ne touche pas aux données."
+msgstr "Ce qu'a chiffré l'ancienne clé `ID`, chiffré avec la clé qui sert d'une recette : après [`kmipkit policy rotate`](1) ou une migration ([le guide](2)). Pour les fichiers de `kmipkit encrypt`, utilisez [`kmipkit rewrap-all`](3), qui ne touche pas aux données."
 
 #: docs/cli/crypto.md
 msgid "The policies, as in any command. Required"
@@ -12471,11 +12471,11 @@ msgstr "Sans `--old-key`, la clé `ID` doit être celle en service, ou une qu'el
 
 #: docs/cli/crypto.md
 msgid "With [`--policy-mode warn`](1), what the policies do not allow of the key in use is asked first, and then done and said, as everything else."
-msgstr "Avec [`--policy-mode warn`](1), ce que les politiques ne permettent pas de la clé en service est d'abord demandé, puis fait et dit, comme tout le reste."
+msgstr "Avec [`--policy-mode warn`](1), ce que les politiques ne permettent pas de la clé qui sert est d'abord demandé, puis fait et dit, comme tout le reste."
 
 #: docs/cli/crypto.md
 msgid "The result is decrypted and compared before it is written. If the key in use encrypted the data already, in the same way, there is nothing to do and no file is made. The *additional data* stay the same."
-msgstr "Le résultat est déchiffré et comparé avant d'être écrit. Si la clé en service a déjà chiffré les données, de la même façon, il n'y a rien à faire et aucun fichier n'est créé. Les *données additionnelles* restent les mêmes."
+msgstr "Le résultat est déchiffré et comparé avant d'être écrit. Si la clé qui sert a déjà chiffré les données, de la même façon, il n'y a rien à faire et aucun fichier n'est créé. Les *données additionnelles* restent les mêmes."
 
 #: docs/cli/crypto.md
 msgid "**Keep the new file, its IV and its tag before you let go of the old ones**, and the old key until the last of its data is moved: nothing here says when that is. In a mode without a tag (CBC, CTR) a wrong `--iv` gives other data and no error, and that is what is encrypted again."
@@ -16903,7 +16903,7 @@ msgstr "**Une doublure qui répond autre chose** : un résultat qui est un éch
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr "**Chaque item de chaque réponse**, changé puis omis, un à la fois (`compare.rs`) : quelque 78,000 réponses qui ne sont pas celles du cas sont distinguées, et les 6,600 que permettent les règles réussissent."
+msgstr "**Chaque item de chaque réponse**, changé puis omis, un à la fois (`compare.rs`) : quelque 78 000 réponses qui ne sont pas celles du cas sont distinguées, et les 6 600 que permettent les règles réussissent."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
