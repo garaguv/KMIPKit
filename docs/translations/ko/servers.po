@@ -3,791 +3,791 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/vendors.md
 msgid "KMIP lets a vendor add things of its own, each in a range of its own:"
-msgstr ""
+msgstr "KMIP에서는 벤더가 자체적인 것을 추가할 수 있으며, 종류마다 자체 범위가 있습니다:"
 
 #: docs/vendors.md
 msgid "What KMIP leaves to vendors"
-msgstr ""
+msgstr "KMIP가 벤더에게 남겨 둔 것"
 
 #: docs/vendors.md
 msgid "How it is written here"
-msgstr ""
+msgstr "여기에서 쓰는 방법"
 
 #: docs/vendors.md
 msgid "A tag: a field of a payload or of the *Server Information*, or an attribute"
-msgstr ""
+msgstr "태그: 페이로드나 *Server Information*의 필드, 또는 속성"
 
 #: docs/vendors.md
 msgid "`540000` to `54FFFF`"
-msgstr ""
+msgstr "`540000`부터 `54FFFF`까지"
 
 #: docs/vendors.md
 msgid "`tags` of the vendor's file: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
-msgstr ""
+msgstr "벤더 파일의 `tags`: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. 필드는 호출의 `extensions`에 넣고 거기로 돌아옵니다. *Server Information*의 필드는 그 자체 목록에 있습니다"
 
 #: docs/vendors.md
 msgid "A value of an enumeration: an algorithm, an object type, a result reason, a type of credential"
-msgstr ""
+msgstr "열거형의 값: 알고리즘, 객체 타입, 결과 사유, 자격 증명의 타입"
 
 #: docs/vendors.md
 msgid "`80000000` to `8FFFFFFF`"
-msgstr ""
+msgstr "`80000000`부터 `8FFFFFFF`까지"
 
 #: docs/vendors.md
 msgid "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes"
-msgstr ""
+msgstr "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`. 표준 값이 들어가는 모든 곳에 씁니다"
 
 #: docs/vendors.md
 msgid "An enumeration of its own: the values of a tag of the vendor whose type is *Enumeration*"
-msgstr ""
+msgstr "자체 열거형: 타입이 *Enumeration*인 벤더 태그의 값"
 
 #: docs/vendors.md
 msgid "`enumerations`, under the name of the tag: `Acme.RackColor.DARK_RED`. A plain number, which goes in the item with that tag"
-msgstr ""
+msgstr "태그의 이름 아래에 있는 `enumerations`: `Acme.RackColor.DARK_RED`. 그 태그가 있는 항목에 들어가는 단순한 숫자입니다"
 
 #: docs/vendors.md
 msgid "An operation, which is a value of *Operation*"
-msgstr ""
+msgstr "작업. *Operation*의 값입니다"
 
 #: docs/vendors.md
 msgid "`enumerations`, under `Operation`; sent with `send_operation` and `add_operation` of a batch"
-msgstr ""
+msgstr "`Operation` 아래에 있는 `enumerations`. `send_operation`과 배치의 `add_operation`으로 보냅니다"
 
 #: docs/vendors.md
 msgid "A bit of a mask"
-msgstr ""
+msgstr "마스크의 비트"
 
 #: docs/vendors.md
 msgid "*Cryptographic Usage Mask* `XXX00000`; *Storage Status Mask* and *Protection Storage Mask* `XXXXXXX0`, and `XXXX0000` in 3.0; *Object Class Mask* `XXXX0000`"
-msgstr ""
+msgstr "*Cryptographic Usage Mask* `XXX00000`. *Storage Status Mask*와 *Protection Storage Mask* `XXXXXXX0`, 3.0에서는 `XXXX0000`. *Object Class Mask* `XXXX0000`"
 
 #: docs/vendors.md
 msgid "`masks`: `Acme.CryptographicUsageMask.TOKENIZE`. Only the bits that no version of KMIP uses: `FF000000` of the first, `FFFF0000` of the others"
-msgstr ""
+msgstr "`masks`: `Acme.CryptographicUsageMask.TOKENIZE`. KMIP의 어떤 버전도 사용하지 않는 비트만 쓸 수 있습니다: 첫 번째 마스크는 `FF000000`, 나머지는 `FFFF0000`"
 
 #: docs/vendors.md
 msgid "A *Vendor Attribute*: an attribute with a name in place of a tag"
-msgstr ""
+msgstr "*Vendor Attribute*: 태그 대신 이름이 있는 속성"
 
 #: docs/vendors.md
 msgid "Any name, beside the *Vendor Identification*"
-msgstr ""
+msgstr "*Vendor Identification*과 함께 쓰는 아무 이름"
 
 #: docs/vendors.md
 msgid "`attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS` ([below](1))"
-msgstr ""
+msgstr "`attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`([아래](1))"
 
 #: docs/vendors.md
 msgid "A *Message Extension*: what goes beside the payload of a request or of its answer"
-msgstr ""
+msgstr "*Message Extension*: 요청이나 그 응답의 페이로드 옆에 들어가는 것"
 
 #: docs/vendors.md
 msgid "Any fields, beside the *Vendor Identification*"
-msgstr ""
+msgstr "*Vendor Identification*과 함께 쓰는 아무 필드"
 
 #: docs/vendors.md
 msgid "`message_extensions` of a call, of a request of a batch and of a response, in the vendors page of each language"
-msgstr ""
+msgstr "호출, 배치의 요청, 응답의 `message_extensions`. 언어마다의 벤더 페이지에 있습니다"
 
 #: docs/vendors.md
 msgid "This library treats them as it treats the standard, with one difference that everything else follows from: **two vendors may use the same number for different things**, so a vendor's items are never merged with the specification's or with another vendor's."
-msgstr ""
+msgstr "이 라이브러리는 이들을 표준처럼 다루지만 한 가지 차이가 있으며, 나머지는 모두 여기에서 나옵니다. **두 벤더가 같은 번호를 다른 것에 사용할 수 있으므로**, 벤더의 항목은 명세의 것이나 다른 벤더의 것과 절대 합치지 않습니다."
 
 #: docs/vendors.md
 msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor. **If you make a KMS and want your product here, go to [Adding a vendor](12)**: you write one file."
-msgstr ""
+msgstr "KMIP가 정의한 것만 사용하는 프로그램에는 이 페이지의 어떤 것도 필요 없습니다. 설정도 import도 없습니다. 이 페이지는 한 제품이 추가하는 것을 사용하는 프로그램을 위한 것입니다. 사용하려면 [보내기](1), [받기](2), [포함된 것](3)을 읽고, 그다음 코드가 있는 언어마다의 벤더 페이지를 읽으세요([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)). 나머지는 어떻게 만들어졌고 벤더를 어떻게 추가하는지에 관한 것입니다. **KMS를 만들고 있고 그 제품을 여기에 넣고 싶다면 [벤더 추가하기](12)로 가세요.** 파일 하나만 작성하면 됩니다."
 
 #: docs/vendors.md
 msgid "The decision and its reasons are in [decision 0012](1)."
-msgstr ""
+msgstr "결정과 그 이유는 [결정 0012](1)에 있습니다."
 
 #: docs/vendors.md
 msgid "A vendor's tables are not a **server profile** ([profiles.md](1)): the tables say what a product adds to KMIP, a profile says how a connection talks to that product (the forms it reads, what it sends that is not KMIP). A profile may name its product's tables, and then a connection with the profile is told the product as `.vendor(..)` would (`profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0)."
-msgstr ""
+msgstr "벤더의 표는 **서버 프로필**([profiles.md](1))이 아닙니다. 표는 제품이 KMIP에 무엇을 추가하는지 말하고, 프로필은 연결이 그 제품과 어떻게 통신하는지(읽는 형식, KMIP가 아닌데 보내는 것) 말합니다. 프로필은 자기 제품의 표를 지정할 수 있으며, 그러면 그 프로필을 쓰는 연결은 `.vendor(..)`를 쓴 것처럼 제품을 알게 됩니다(`profiles::cosmian_kms(\"5.30.0\")`은 `vendors::cosmian`을 5.30.0으로 선언합니다)."
 
 #: docs/vendors.md
 msgid "**The code says whose an item is by the type it names.** `vendors::cosmian::RecommendedCurve::CurveEd25519` and another vendor's value with the same number are different Rust types. Nothing global is configured, and the connection stays generic."
-msgstr ""
+msgstr "**항목이 누구의 것인지는 코드가 지정하는 타입이 말해 줍니다.** `vendors::cosmian::RecommendedCurve::CurveEd25519`와, 번호가 같은 다른 벤더의 값은 서로 다른 Rust 타입입니다. 전역으로 구성하는 것은 없으며, 연결은 범용으로 남습니다."
 
 #: docs/vendors.md
 msgid "**Sending: the vendor's item goes where the standard one would.**"
-msgstr ""
+msgstr "**보내기: 벤더의 항목은 표준 항목이 들어갈 자리에 들어갑니다.**"
 
 #: docs/vendors.md
 msgid "**Receiving: nothing is interpreted until the caller asks.** A response arrives with a tag `540001` and the library cannot know whose it is. It keeps the item as it came; the caller reads it with the vendor's trait."
-msgstr ""
+msgstr "**받기: 호출한 쪽이 요청할 때까지 아무것도 해석하지 않습니다.** 태그가 `540001`인 응답이 도착해도 라이브러리는 누구의 것인지 알 수 없습니다. 항목을 온 그대로 보관하고, 호출한 쪽이 벤더의 트레이트로 읽습니다."
 
 #: docs/vendors.md
 msgid "**A row may say the versions of the product it exists in**; one that says none exists in every version."
-msgstr ""
+msgstr "**행에는 그것이 있는 제품 버전을 적을 수 있습니다.** 적지 않은 행은 모든 버전에 있습니다."
 
 #: docs/vendors.md
 msgid "A vendor's enumeration value goes wherever the standard one would: it is accepted wherever the standard enumeration is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "벤더의 열거형 값은 표준 값이 들어갈 모든 곳에 들어갑니다. 표준 열거형을 받는 모든 곳에서 받습니다(*Opaque Data Type*처럼 KMIP가 값을 정의하지 않은 열거형에서는 숫자로)."
 
 #: docs/vendors.md
 msgid "An item with a vendor's tag goes as an attribute, with the same method as a KMIP attribute (`attribute` in Rust, Java and C++, `WithAttribute` in C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js, `kmip_attributes_add_item` in C), or as a field of the request payload. Such a field belongs to the call, not to the request: a request put in a batch does not carry it. In a batch it is given to one request, by its receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
-msgstr ""
+msgstr "벤더의 태그가 있는 항목은 KMIP 속성과 같은 메서드로 속성으로 넣거나(Rust, Java, C++의 `attribute`, C#과 Go의 `WithAttribute`, Python과 Node.js에서 `Attributes`의 `add_item`과 `addItem`, C의 `kmip_attributes_add_item`), 요청 페이로드의 필드로 넣습니다. 이런 필드는 요청이 아니라 호출에 속하므로, 배치에 넣은 요청은 이를 담고 가지 않습니다. 배치에서는 접수 번호로 요청 하나에 지정합니다(`Batch::extensions`, C에서는 `kmip_batch_set_extensions`)."
 
 #: docs/vendors.md
 msgid "KMIP has two ways for a vendor's attribute. One has a tag of the vendor (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an *Attribute Reference* goes, as a standard attribute is. The other is a *Vendor Attribute*: an *Attribute* structure that names itself by its *Vendor Identification* and its *Attribute Name*, with a value of any type. Any program can make up one: many servers store what they do not know."
-msgstr ""
+msgstr "KMIP에는 벤더의 속성을 나타내는 방법이 두 가지 있습니다. 하나는 벤더의 태그가 있고(`cosmian::Tag::CertificateAttributes`), 표준 속성처럼 *Attribute Reference*가 들어가는 곳에서 그 태그로 지정합니다. 다른 하나는 *Vendor Attribute*입니다. *Vendor Identification*과 *Attribute Name*으로 스스로 이름을 밝히는 *Attribute* 구조체이며, 값의 타입은 무엇이든 될 수 있습니다. 어떤 프로그램이든 만들어 낼 수 있고, 많은 서버가 자신이 모르는 것도 저장합니다."
 
 #: docs/vendors.md
 msgid "Every language does the same four things with one, of any vendor, by the pair of its vendor and its name:"
-msgstr ""
+msgstr "어떤 벤더의 것이든, 모든 언어는 벤더와 이름의 쌍으로 같은 네 가지 일을 합니다:"
 
 #: docs/vendors.md
 msgid "Set it"
-msgstr ""
+msgstr "설정하기"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes"
-msgstr ""
+msgstr "속성이 들어가는 곳에 `VendorAttribute::new(name, value)`, 그리고 속성 목록이 있는 요청의 `.vendor_attribute(name, value)`"
 
 #: docs/vendors.md
 msgid "Ask for it"
-msgstr ""
+msgstr "요청하기"
 
 #: docs/vendors.md
 msgid "Read its value"
-msgstr ""
+msgstr "값 읽기"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has"
-msgstr ""
+msgstr "`VendorAttribute::find(&attributes, name)`: 이 이름을 가진 것 중 값이 있는 첫 번째 것의 값. 값이 있는 것이 없으면 아무것도 반환하지 않습니다"
 
 #: docs/vendors.md
 msgid "Delete it"
-msgstr ""
+msgstr "삭제하기"
 
 #: docs/vendors.md
 msgid "The code is in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). The names of a product are constants, each with its vendor (`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the program gives it."
-msgstr ""
+msgstr "코드는 언어마다의 페이지에 있습니다([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). 제품의 이름들은 상수이며, 각각 벤더가 함께 있습니다(`cosmian::Attribute::RequestedValidityDays`). 프로그램이 지정하지 않으면 어느 것도 절대 보내지 않습니다."
 
 #: docs/vendors.md
 msgid "Those of each product are in [What is included](1). The ones of Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
-msgstr ""
+msgstr "제품마다의 것은 [포함된 것](1)에 있습니다. Cosmian KMS의 것은 *Vendor Identification*이 서버의 기본값인 `cosmian`입니다. 다른 값(`KMS_VENDOR_IDENTIFICATION`)으로 시작한 서버는 대신 그 값을 받으며, 그때는 프로그램이 쌍을 직접 씁니다."
 
 #: docs/vendors.md
 msgid "Vendor structures by name"
-msgstr ""
+msgstr "이름으로 다루는 벤더 구조체"
 
 #: docs/vendors.md
 msgid "**What a structure of a vendor has today** is its tag, as a constant of every language, and in the documentation of that constant the names of its fields (`fields` of the file). A program puts the fields in and reads them by their tags: `acme::Tag::RackLocation.structure(fields)` in Rust, `Item.structure(tag, ...)` in the others."
-msgstr ""
+msgstr "**현재 벤더의 구조체에 있는 것**은 모든 언어의 상수로 된 태그와, 그 상수의 문서에 있는 필드의 이름(파일의 `fields`)입니다. 프로그램은 태그로 필드를 넣고 읽습니다: Rust에서는 `acme::Tag::RackLocation.structure(fields)`, 나머지에서는 `Item.structure(tag, ...)`."
 
 #: docs/vendors.md
 msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Cosmian KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
-msgstr ""
+msgstr "필드를 이름으로 다루는 타입은 파일에서 만들지 않습니다. 많은 프로그램에 필요한 구조체를 위해 라이브러리에 손으로 작성한 코드입니다. Cosmian KMS에는 하나 있습니다(`crates/kmipkit/src/vendors/structures/`). *Certify*의 주체와 발급자인 *Certificate Attributes*이며, KMIP 2.1 §4.6의 필드 24개를 이름으로 다룹니다. 서버는 비어 있는 것까지 모든 필드가 들어 있지 않으면 이 구조체를 거부하며, 이 타입은 모두 씁니다([interop.md](1))."
 
 #: docs/vendors.md
 msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
-msgstr ""
+msgstr "모든 언어에 있습니다: Rust `kmipkit::vendors::cosmian::CertificateAttributes`([벤더](1)), C `kmip_item_cosmian_certificate_attributes`([벤더](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes`([벤더](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes`([벤더](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes`([벤더](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes`([벤더](6)), Go `cosmian.CertificateAttributes`([벤더](7)), Node.js `Cosmian.certificateAttributes`([벤더](8))."
 
 #: docs/vendors.md
 msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
-msgstr ""
+msgstr "모든 응답은 페이로드에서 태그가 확장 범위에 있는 필드를 도착한 그대로 보관합니다(Rust에서는 `extensions` 필드). 예상하지 않은 필드가 내는 오류는 내지 않습니다. 페이로드에 속하지 않는 KMIP의 필드는 여전히 오류입니다. 라이브러리가 KMIP 속성으로 읽을 수 없는 속성은 도착한 그대로 통째로 보관합니다."
 
 #: docs/vendors.md
 msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
-msgstr ""
+msgstr "프로그램이 벤더의 읽기 함수로 요청할 때까지 아무것도 해석하지 않습니다. 읽기 함수는 벤더의 태그마다 하나씩 응답과 속성 목록에 있고, 벤더가 확장하는 열거형마다 하나씩 있습니다. 항목이 없으면 아무것도 주지 않고, 다른 타입으로 있으면 실패합니다(서버가 그 벤더의 것이 아닐 때 일어나는 일입니다). 어떤 표에도 없는 것을 위해, 모든 항목은 태그로도 읽을 수 있습니다."
 
 #: docs/vendors.md
 msgid "The version of the product"
-msgstr ""
+msgstr "제품의 버전"
 
 #: docs/vendors.md
 msgid "A client may be told what it talks to (`.vendor(..)`; each language's page shows it). It is optional, and never changes what a request means."
-msgstr ""
+msgstr "클라이언트에 무엇과 통신하는지 알려 줄 수 있습니다(`.vendor(..)`. 언어마다의 페이지에서 보여 줍니다). 선택 사항이며, 요청의 의미를 절대 바꾸지 않습니다."
 
 #: docs/vendors.md
 msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them, and so one that says no version. Items of other vendors, and numbers no table has, are not judged."
-msgstr ""
+msgstr "버전을 알려 주면, 그 벤더의 것 중 그 버전에 없는 것을 사용하는 요청은 아무것도 보내기 전에 `Error::NotInProduct`(종류 `InvalidRequest`)로 실패합니다. \"없다\"는 것은 `introduced`로 표시된 행보다 오래되었거나, 행의 `until`보다 나중이라는 뜻입니다. `verified`로 표시된 행은 이전 버전에 대해 아무것도 말하지 않으므로 이전 버전에서 절대 실패하지 않으며, 버전을 적지 않은 행도 마찬가지입니다. 다른 벤더의 항목과 어떤 표에도 없는 번호는 판단하지 않습니다."
 
 #: docs/vendors.md
 msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
-msgstr ""
+msgstr "Profiles는 벤더의 항목에 이름을 주지 않습니다. 16진수로 쓰며(`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), 이 라이브러리도 기본적으로 그렇게 씁니다. 자체 이름을 쓰고 그것만 읽는 제품도 있을 수 있습니다. Cosmian KMS 5.30.0은 자신의 *Certificate Attributes*를 이름으로만 읽습니다([interop.md](1))."
 
 #: docs/vendors.md
 msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
-msgstr ""
+msgstr "**읽기.** 이름이 누구의 것인지 아무도 말할 수 없는 시점에 텍스트를 변환하므로, 이것만은 연결이 알아야 합니다. `.vendor(..)`가 있으면 KMIP의 이름 다음으로 그 벤더의 이름을 읽습니다. 16진수는 항상 읽습니다."
 
 #: docs/vendors.md
 msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection."
-msgstr ""
+msgstr "**쓰기.** `.extension_names(ExtensionNames::ByName)`은 선언한 벤더의 항목을 이름으로 씁니다. 기본값인 `Hexadecimal`이 표준 형식입니다. 호출이나 배치는 자신의 메시지에 대해(`client.certify(..).extension_names(ExtensionNames::ByName)`), 서버의 프로필은 연결에 대해 이를 지정할 수 있습니다."
 
 #: docs/vendors.md
 msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
-msgstr ""
+msgstr "KMIP도 사용하는 벤더의 이름은 KMIP의 것으로 둡니다(표에서 `wire_name`을 비워 두며, 그러지 않으면 생성이 실패합니다). Cosmian KMS는 자신의 `88800006`을 *X25519MLKEM768*이라고 부르는데, 이는 KMIP 3.0이 `0000005C`에 붙인 이름입니다."
 
 #: docs/vendors.md
 msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
-msgstr ""
+msgstr "직접 만든 전송 방식과 단독으로 인코딩하는 항목은 같은 선택을 *naming*으로 받습니다(KMIP 자체의 항목을 Profiles가 허용하는 형식 중 어느 것으로 쓰는지도 지정합니다: [profiles.md](1)). 방법은 언어마다의 벤더 페이지에 있습니다."
 
 #: docs/vendors.md
 msgid "Adding a vendor"
-msgstr ""
+msgstr "벤더 추가하기"
 
 #: docs/vendors.md
 msgid "For whoever makes a KMS, or knows one well. **You write one file and send it.** You need not know KMIPKit, nor any of its languages: the code of the eight is made from your file, by us. The example is a product that does not exist, Acme KMS."
-msgstr ""
+msgstr "KMS를 만들거나 잘 아는 사람을 위한 절입니다. **파일 하나를 작성해서 보내면 됩니다.** KMIPKit이나 그 언어를 알 필요가 없습니다. 여덟 언어의 코드는 보내 준 파일로 저희가 만듭니다. 예제는 실제로 없는 제품인 Acme KMS입니다."
 
 #: docs/vendors.md
 msgid "flowchart LR\n  copy[\"Copy the example\"] --> fill[\"Fill it in\"] --> check[\"Check it:<br/>kmipkit vendor check\"] --> send[\"Send that file:<br/>a pull request\"]\n  send --> ours[\"We make the code<br/>from it, and test it\"] --> out[\"The next release,<br/>in eight languages\"]\n"
-msgstr ""
+msgstr "flowchart LR\n  copy[\"예제 복사\"] --> fill[\"채우기\"] --> check[\"확인:<br/>kmipkit vendor check\"] --> send[\"그 파일 보내기:<br/>pull request\"]\n  send --> ours[\"파일로 코드를<br/>만들고 테스트\"] --> out[\"다음 릴리스에<br/>여덟 언어로\"]\n"
 
 #: docs/vendors.md
 msgid "See first that it may be published"
-msgstr ""
+msgstr "먼저 게시해도 되는지 확인하기"
 
 #: docs/vendors.md
 msgid "What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A file that may not be published, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
-msgstr ""
+msgstr "파일에 있는 것은 이 저장소의 라이선스로 영원히 공개됩니다. 자신의 제품의 번호와 이름은 게시할 수 있습니다. 비밀 유지 계약이 걸린 문서의 것은 소유자가 서면으로 허락하지 않으면 게시할 수 없습니다. 게시할 수 없거나 공개하고 싶지 않은 파일도 프로그램에서 사용할 수 있습니다: [자체 벤더 정의하기](1)."
 
 #: docs/vendors.md
 msgid "1. Copy the example"
-msgstr ""
+msgstr "1. 예제 복사하기"
 
 #: docs/vendors.md
 msgid "[`vendors/example.yaml`](1) has everything a vendor can add, and explains each key where it is used: what it is, what happens without it, and a common mistake. Save it as `vendor.yaml`, anywhere."
-msgstr ""
+msgstr "[`vendors/example.yaml`](1)에는 벤더가 추가할 수 있는 모든 것이 있고, 키마다 쓰이는 곳에서 설명합니다: 무엇인지, 없으면 어떻게 되는지, 흔한 실수. 아무 곳에나 `vendor.yaml`로 저장하세요."
 
 #: docs/vendors.md
 msgid "You will need much less. This is a whole file:"
-msgstr ""
+msgstr "실제로는 훨씬 적게 필요합니다. 다음은 완전한 파일입니다:"
 
 #: docs/vendors.md
 msgid "2. Fill it in"
-msgstr ""
+msgstr "2. 채우기"
 
 #: docs/vendors.md
 msgid "Change what it says for what your product has, and delete the rest. [The page of the format](1) has every key in a table. With the first line of the example, an editor completes the keys and marks the mistakes while you write ([which editors](2))."
-msgstr ""
+msgstr "내용을 제품에 있는 것으로 바꾸고 나머지는 지우세요. [형식 페이지](1)에 모든 키가 표로 있습니다. 예제의 첫 줄이 있으면, 작성하는 동안 편집기가 키를 완성해 주고 실수를 표시합니다([어떤 편집기인지](2))."
 
 #: docs/vendors.md
 msgid "Four things are easy to get wrong:"
-msgstr ""
+msgstr "틀리기 쉬운 것이 네 가지 있습니다:"
 
 #: docs/vendors.md
 msgid "**`wire_name`** is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name that KMIP gives to something else, leave it out."
-msgstr ""
+msgstr "**`wire_name`** 은 서버가 JSON과 XML에 쓰는 이름을 글자 그대로 옮긴 것입니다. 서버가 숫자를 쓰거나, KMIP가 다른 것에 붙인 이름을 쓴다면 빼세요."
 
 #: docs/vendors.md
 msgid "**`since`** is the version where the thing appeared. If all you know is that it is in the oldest version you looked at, say so: `since_is: verified`."
-msgstr ""
+msgstr "**`since`** 는 그것이 처음 나온 버전입니다. 살펴본 가장 오래된 버전에 있다는 것만 안다면 그렇게 적으세요: `since_is: verified`."
 
 #: docs/vendors.md
 msgid "**`client`** of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
-msgstr ""
+msgstr "벤더 속성의 **`client`** 는 클라이언트가 보낼 수 있으면 `sets`, 서버만 쓰면 `reads`입니다."
 
 #: docs/vendors.md
 msgid "**`evidence`** is where a reader can see that it is so: a page of a manual and its date. It is for a file written by somebody who does not make the product; if the product is yours, leave it out. It never says where code goes: nothing in the file does."
-msgstr ""
+msgstr "**`evidence`** 는 읽는 사람이 사실을 확인할 수 있는 곳입니다: 매뉴얼의 페이지와 그 날짜. 제품을 만들지 않는 사람이 작성한 파일을 위한 것이므로, 자신의 제품이면 빼세요. 코드가 어디로 가는지는 절대 말하지 않으며, 파일의 다른 어떤 것도 마찬가지입니다."
 
 #: docs/vendors.md
 msgid "3. Check it"
-msgstr ""
+msgstr "3. 확인하기"
 
 #: docs/vendors.md
 msgid "[Install the command line](1) and run it on your file. It needs no server, nor a copy of this repository:"
-msgstr ""
+msgstr "[명령줄을 설치](1)하고 파일에 대해 실행하세요. 서버도 이 저장소의 사본도 필요 없습니다:"
 
 #: docs/vendors.md
 msgid "It says all that is wrong at once, each with its line, what it must be, and an example of the right thing. When it says `valid`, the file is good for us."
-msgstr ""
+msgstr "잘못된 것을 한꺼번에 모두 알려 주며, 각각 줄, 어떠해야 하는지, 올바른 예가 함께 나옵니다. `valid`라고 나오면 받아들일 수 있는 파일입니다."
 
 #: docs/vendors.md
 msgid "If you can, try it against your server too: [load the file in a program](1), and see that the server takes and gives what the file says. We do not have your server."
-msgstr ""
+msgstr "가능하면 사용 중인 서버에서도 시험해 보세요. [프로그램에서 파일을 불러오고](1), 서버가 파일에 적힌 것을 받고 주는지 확인하세요. 저희에게는 그 서버가 없습니다."
 
 #: docs/vendors.md
 msgid "4. Send it"
-msgstr ""
+msgstr "4. 보내기"
 
 #: docs/vendors.md
 msgid "A pull request with that file and nothing else, in a folder of `vendors/` with the short name of the product: `vendors/acme/vendor.yaml`."
-msgstr ""
+msgstr "그 파일만 있고 다른 것은 없는 pull request를 보내세요. 파일은 `vendors/` 안에, 제품의 짧은 이름으로 된 폴더에 둡니다: `vendors/acme/vendor.yaml`."
 
 #: docs/vendors.md
 msgid "**From the browser**, with nothing installed:"
-msgstr ""
+msgstr "**브라우저에서**, 아무것도 설치하지 않고:"
 
 #: docs/vendors.md
 msgid "Open <https://github.com/garaguv/KMIPKit/new/main/vendors>. GitHub makes a copy of the repository for you."
-msgstr ""
+msgstr "<https://github.com/garaguv/KMIPKit/new/main/vendors>를 여세요. GitHub가 저장소의 사본을 만들어 줍니다."
 
 #: docs/vendors.md
 msgid "Name the file `acme/vendor.yaml` and paste yours."
-msgstr ""
+msgstr "파일의 이름을 `acme/vendor.yaml`로 하고 내용을 붙여 넣으세요."
 
 #: docs/vendors.md
 msgid "*Commit changes*. In the description, write as the last line `Signed-off-by: Your Name <your address>`, with the address that GitHub shows as that of the commit: [what it says](1)."
-msgstr ""
+msgstr "*Commit changes*를 누르세요. 설명의 마지막 줄에 `Signed-off-by: Your Name <your address>`를 쓰세요. 주소는 GitHub가 커밋의 것으로 보여 주는 주소입니다: [무슨 뜻인지](1)."
 
 #: docs/vendors.md
 msgid "*Propose changes*, and *Create pull request*. Say in it which version of the product you tried the file with, if you did."
-msgstr ""
+msgstr "*Propose changes*를 누르고 *Create pull request*를 누르세요. 파일을 시험해 보았다면 제품의 어떤 버전에서 했는지 적어 주세요."
 
 #: docs/vendors.md
 msgid "**With git**: in a branch of your fork, whatever its name,"
-msgstr ""
+msgstr "**git으로**: 이름과 관계없이 포크의 브랜치에서,"
 
 #: docs/vendors.md
 msgid "What happens next"
-msgstr ""
+msgstr "그다음 일어나는 일"
 
 #: docs/vendors.md
 msgid "**A check runs on your pull request, `vendor file`.** It does what you did in step 3, makes the code of the eight languages from the file, and compiles it. It says what is wrong in its page, as the command does. If it is your first pull request here, it waits until the maintainer lets it run."
-msgstr ""
+msgstr "**pull request에서 `vendor file` 검사를 실행합니다.** 3단계에서 한 것과 같은 일을 하고, 파일로 여덟 언어의 코드를 만들어 컴파일합니다. 명령과 마찬가지로 잘못된 것을 페이지에 알려 줍니다. 여기에 보내는 첫 pull request라면 관리자가 실행을 허용할 때까지 기다립니다."
 
 #: docs/vendors.md
 msgid "**GitHub also says that other checks are expected.** They are not for you: they are those of the code, which is not in your pull request. Yours is not merged as it is."
-msgstr ""
+msgstr "**GitHub는 다른 검사도 예상된다고 표시합니다.** 이는 보낸 사람과 관계없습니다. pull request에 없는 코드에 대한 검사입니다. 보내 준 pull request는 그대로 병합하지 않습니다."
 
 #: docs/vendors.md
 msgid "**We review the file**: that it may be published, that each `wire_name` is what the server writes and each `since` what is known, and that the names are clear to somebody who does not know the product. We ask in the pull request."
-msgstr ""
+msgstr "**저희가 파일을 검토합니다.** 게시해도 되는지, `wire_name`마다 서버가 쓰는 것인지, `since`마다 알려진 것인지, 제품을 모르는 사람에게도 이름이 분명한지 봅니다. 질문은 pull request에 남깁니다."
 
 #: docs/vendors.md
 msgid "**We make the code from it**, in another pull request that has your commit, with your name, and the code, the changelogs and [the table of this page](1). When that one is merged, yours is closed."
-msgstr ""
+msgstr "**파일로 코드를 만듭니다.** 별도의 pull request에, 보낸 사람의 이름이 있는 커밋과 함께 코드, 변경 이력, [이 페이지의 표](1)를 넣습니다. 그것이 병합되면 보내 준 것을 닫습니다."
 
 #: docs/vendors.md
 msgid "**It comes out in the next release** of the eight packages. Until then your users load the same file from their programs, and when the release comes they delete that line."
-msgstr ""
+msgstr "여덟 패키지의 **다음 릴리스에 나옵니다.** 그때까지 사용자는 프로그램에서 같은 파일을 불러오고, 릴리스가 나오면 그 줄을 지웁니다."
 
 #: docs/vendors.md
 msgid "To change something later, send the file again. A row is not taken away when a version of the product drops it: it gets an `until`."
-msgstr ""
+msgstr "나중에 무언가를 바꾸려면 파일을 다시 보내세요. 제품의 어떤 버전이 무언가를 없애도 행은 제거하지 않고 `until`을 붙입니다."
 
 #: docs/vendors.md
 msgid "What each block becomes"
-msgstr ""
+msgstr "블록마다 무엇이 되는지"
 
 #: docs/vendors.md
 msgid "You do not need this to write the file: it is where each thing goes, for the curious. The names are those of the example."
-msgstr ""
+msgstr "파일을 작성하는 데는 필요 없습니다. 궁금한 사람을 위해 각각이 어디로 가는지 보여 줍니다. 이름은 예제의 것입니다."
 
 #: docs/vendors.md
 msgid "Block"
-msgstr ""
+msgstr "블록"
 
 #: docs/vendors.md
 msgid "Rust and C++"
-msgstr ""
+msgstr "Rust와 C++"
 
 #: docs/vendors.md
 msgid "Java, Python and Node.js"
-msgstr ""
+msgstr "Java, Python, Node.js"
 
 #: docs/vendors.md
 msgid "`enumerations`, of KMIP"
-msgstr ""
+msgstr "`enumerations`, KMIP의 것"
 
 #: docs/vendors.md
 msgid "`enumerations`, an operation"
-msgstr ""
+msgstr "`enumerations`, 작업"
 
 #: docs/vendors.md
 msgid "`enumerations`, of your own"
-msgstr ""
+msgstr "`enumerations`, 자체의 것"
 
 #: docs/vendors.md
 msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself. A vendor attribute is the pair of its *Vendor Identification* and its *Attribute Name*. The `description` of a row, its type, its versions and its fields are the documentation of the constant."
-msgstr ""
+msgstr "각각 KMIP의 것이 들어갈 자리에 들어갑니다. 작업은 번호로 보냅니다: Rust에서는 `acme::Operation::Tokenize.value()`, C++에서는 `to_raw(acme::Operation::Tokenize)`, 나머지에서는 상수 자체. 벤더 속성은 *Vendor Identification*과 *Attribute Name*의 쌍입니다. 행의 `description`과 그 타입, 버전, 필드는 상수의 문서가 됩니다."
 
 #: docs/vendors.md
 msgid "The `type` of a tag, or of a vendor attribute, says how its value is written and read:"
-msgstr ""
+msgstr "태그나 벤더 속성의 `type`은 값을 쓰고 읽는 방법을 말합니다:"
 
 #: docs/vendors.md
 msgid "Rust, `Value::`"
-msgstr ""
+msgstr "Rust, `Value::`"
 
 #: docs/vendors.md
 msgid "C, `kmip_item_`"
-msgstr ""
+msgstr "C, `kmip_item_`"
 
 #: docs/vendors.md
 msgid "Java and Node.js, `Item.`"
-msgstr ""
+msgstr "Java와 Node.js, `Item.`"
 
 #: docs/vendors.md
 msgid "C# and Go (`Item.` and `kmipkit.`)"
-msgstr ""
+msgstr "C#과 Go(`Item.`과 `kmipkit.`)"
 
 #: docs/vendors.md
 msgid "C++ and Python, `Item::` and `Item.`"
-msgstr ""
+msgstr "C++와 Python, `Item::`과 `Item.`"
 
 #: docs/vendors.md
 msgid "Big Integer"
-msgstr ""
+msgstr "Big Integer"
 
 #: docs/vendors.md
 msgid "`bool`; in Node.js, `boolean`"
-msgstr ""
+msgstr "`bool`. Node.js에서는 `boolean`"
 
 #: docs/vendors.md
 msgid "`Bool`; in Go, `Boolean`"
-msgstr ""
+msgstr "`Bool`. Go에서는 `Boolean`"
 
 #: docs/vendors.md
 msgid "For the maintainer"
-msgstr ""
+msgstr "관리자를 위한 내용"
 
 #: docs/vendors.md
 msgid "A pull request with a vendor's file is never merged as it is: `main` would have a file without its code. Everything else ignores it (the workflows have `paths-ignore: vendors/*/vendor.yaml`), so the checks that `main` requires stay pending and GitHub does not let it in. From an up-to-date `main`, with nothing changed:"
-msgstr ""
+msgstr "벤더의 파일이 있는 pull request는 절대 그대로 병합하지 않습니다. 그러면 `main`에 코드가 없는 파일이 생깁니다. 다른 모든 것은 이를 무시하므로(워크플로에 `paths-ignore: vendors/*/vendor.yaml`이 있습니다), `main`이 요구하는 검사가 대기 중으로 남고 GitHub가 병합을 막습니다. 최신 `main`에서, 변경한 것이 없는 상태로 실행하세요:"
 
 #: docs/vendors.md
 msgid "`123` is the number of the pull request. It takes the file **as data**: nothing of the fork runs, and the generator is that of `main`. It refuses a pull request that touches anything but one `vendor.yaml`, a file that is not valid, and a commit without the sign-off of its author, and says what to answer to the vendor. Then, in a branch `feature/vendor-<short name>`:"
-msgstr ""
+msgstr "`123`은 pull request의 번호입니다. 파일을 **데이터로** 가져옵니다. 포크의 것은 아무것도 실행하지 않으며, 생성기는 `main`의 것입니다. `vendor.yaml` 하나 외에 다른 것을 건드리는 pull request, 유효하지 않은 파일, 작성자의 서명(sign-off)이 없는 커밋을 거부하고, 벤더에게 무엇이라고 답할지 알려 줍니다. 그다음 `feature/vendor-<short name>` 브랜치에서:"
 
 #: docs/vendors.md
 msgid "it puts the vendor's commits, with their author and their sign-off;"
-msgstr ""
+msgstr "작성자와 서명을 유지한 채 벤더의 커밋을 넣습니다."
 
 #: docs/vendors.md
 msgid "it makes the code of the eight languages, and the table of [what is included](1);"
-msgstr ""
+msgstr "여덟 언어의 코드와 [포함된 것](1)의 표를 만듭니다."
 
 #: docs/vendors.md
 msgid "it adds the line of each changelog, and commits all that, signed off by you."
-msgstr ""
+msgstr "변경 이력마다 줄을 추가하고, 실행한 사람의 서명과 함께 모두 커밋합니다."
 
 #: docs/vendors.md
 msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
-msgstr ""
+msgstr "아무것도 푸시하지 않습니다. 마지막에 출력하는 것이 남은 일입니다: 브랜치를 푸시하고 pull request를 여는 것. 이 pull request가 벤더의 것을 닫습니다."
 
 #: docs/vendors.md
 msgid "In a clone, `cargo xtask vendor check` checks every file of `vendors/`, `cargo xtask generate` makes the code after a change, and CI fails if one is not as the other says ([code generation](1)). The generated module of Rust, `crates/kmipkit/src/vendors/generated/<short name>.rs`, has:"
-msgstr ""
+msgstr "복제한 저장소에서 `cargo xtask vendor check`는 `vendors/`의 모든 파일을 확인하고, `cargo xtask generate`는 변경 뒤에 코드를 만듭니다. 둘이 서로 맞지 않으면 CI가 실패합니다([코드 생성](1)). 생성된 Rust 모듈 `crates/kmipkit/src/vendors/generated/<short name>.rs`에는 다음이 있습니다:"
 
 #: docs/vendors.md
 msgid "The tables as data (`Vendor`)."
-msgstr ""
+msgstr "데이터로 된 표(`Vendor`)."
 
 #: docs/vendors.md
 msgid "The product at a version (`Product`)."
-msgstr ""
+msgstr "한 버전의 제품(`Product`)."
 
 #: docs/vendors.md
 msgid "One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
-msgstr ""
+msgstr "태그마다 배리언트 하나: `id()`, `entry()`, `item(value)`, `structure(fields)`."
 
 #: docs/vendors.md
 msgid "One enum per extended enumeration or mask, and per enumeration of the vendor's own"
-msgstr ""
+msgstr "확장한 열거형이나 마스크마다, 그리고 벤더 자체의 열거형마다 enum 하나"
 
 #: docs/vendors.md
 msgid "`value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`."
-msgstr ""
+msgstr "`value()`, `from_value()`, `read()`, `entry()`, 그리고 표준 `Enumerated`로의 변환."
 
 #: docs/vendors.md
 msgid "One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`."
-msgstr ""
+msgstr "벤더 속성마다 배리언트 하나: `name()`, 그리고 `Attribute::VENDOR_IDENTIFICATION`."
 
 #: docs/vendors.md
 msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
-msgstr ""
+msgstr "태그마다 읽기 메서드가 하나씩 있는 트레이트. 이름은 `<short name>_<tag>`입니다."
 
 #: docs/vendors.md
 msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr ""
+msgstr "프로그램은 KMIPKit에 없거나 게시할 수 없는 제품도 누구를 기다리지 않고 사용할 수 있습니다. 실행할 때 같은 `vendor.yaml`을 같은 검사와 함께 읽습니다. 거부된 파일은 오류 하나의 텍스트로 잘못된 것을 모두, 각각의 줄과 함께 알려 줍니다. 파일을 프로그램과 함께 배포하거나, 그 텍스트를 프로그램 안에 넣습니다."
 
 #: docs/vendors.md
 msgid "From a file"
-msgstr ""
+msgstr "파일에서"
 
 #: docs/vendors.md
 msgid "From its text"
-msgstr ""
+msgstr "텍스트에서"
 
 #: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
-msgstr ""
+msgstr "[Rust](1)(`profile-files` feature)"
 
 #: docs/vendors.md
 msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr ""
+msgstr "제품의 이름을 주며, 그때부터 라이브러리는 Cosmian KMS를 아는 것처럼 그 이름으로 제품을 압니다: JSON과 XML에서의 이름, 사람이 읽는 메시지 텍스트, 버전 확인. 프로그램이 얻지 못하는 것은 상수입니다. 이름으로 번호를 요청하거나(`vendor_tag`, `vendor_value`) 자체 상수를 작성합니다. Rust 프로그램은 자신의 코드에서 라이브러리의 타입으로 제품을 설명할 수도 있습니다. KMIPKit 1.5.0용으로 작성한 파일도 여전히 불러옵니다([형식의 버전](1))."
 
 #: docs/vendors.md
 msgid "What is included"
-msgstr ""
+msgstr "포함된 것"
 
 #: docs/vendors.md
 msgid "Product"
-msgstr ""
+msgstr "제품"
 
 #: docs/vendors.md
 msgid "Tags"
-msgstr ""
+msgstr "태그"
 
 #: docs/vendors.md
 msgid "Values of enumerations"
-msgstr ""
+msgstr "열거형의 값"
 
 #: docs/vendors.md
 msgid "Bits of masks"
-msgstr ""
+msgstr "마스크의 비트"
 
 #: docs/vendors.md
 msgid "Vendor attributes"
-msgstr ""
+msgstr "벤더 속성"
 
 #: docs/vendors.md
 msgid "[Cosmian KMS](1)"
-msgstr ""
+msgstr "[Cosmian KMS](1)"
 
 #: docs/vendors.md
 msgid "26, in 7 enumerations"
-msgstr ""
+msgstr "열거형 7개에 26개"
 
 #: docs/vendors.md
 msgid "The vendor attributes of Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS의 벤더 속성"
 
 #: docs/vendors.md
 msgid "Their *Vendor Identification* is `cosmian`."
-msgstr ""
+msgstr "*Vendor Identification*은 `cosmian`입니다."
 
 #: docs/vendors.md
 msgid "*Attribute Name*"
-msgstr ""
+msgstr "*Attribute Name*"
 
 #: docs/vendors.md
 msgid "sets it"
-msgstr ""
+msgstr "설정함"
 
 #: docs/vendors.md
 msgid "verified in 5.30.0 (earlier versions not checked)"
-msgstr ""
+msgstr "5.30.0에서 확인함(이전 버전은 확인하지 않음)"
 
 #: docs/vendors.md
 msgid "A JSON array of texts; Get Attributes gives it only when it is asked for"
-msgstr ""
+msgstr "텍스트의 JSON 배열. Get Attributes는 요청할 때만 줌"
 
 #: docs/vendors.md
 msgid "X509 Extension"
-msgstr ""
+msgstr "X509 Extension"
 
 #: docs/vendors.md
 msgid "For Certify: a configuration file of OpenSSL with a section v3_ca"
-msgstr ""
+msgstr "Certify용: v3_ca 절이 있는 OpenSSL 구성 파일"
 
 #: docs/vendors.md
 msgid "Requested Validity Days"
-msgstr ""
+msgstr "Requested Validity Days"
 
 #: docs/vendors.md
 msgid "For Certify"
-msgstr ""
+msgstr "Certify용"
 
 #: docs/vendors.md
 msgid "Wrapping Key ID"
-msgstr ""
+msgstr "Wrapping Key ID"
 
 #: docs/vendors.md
 msgid "The key that wraps the new object"
-msgstr ""
+msgstr "새 객체를 래핑하는 키"
 
 #: docs/vendors.md
 msgid "PGP User ID"
-msgstr ""
+msgstr "PGP User ID"
 
 #: docs/vendors.md
 msgid "For Create Key Pair; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create Key Pair용. 서버의 FIPS 빌드에는 없음"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Structure"
-msgstr ""
+msgstr "Covercrypt Access Structure"
 
 #: docs/vendors.md
 msgid "For Create Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create Key Pair용: JSON. 서버의 FIPS 빌드에는 없음"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Policy"
-msgstr ""
+msgstr "Covercrypt Access Policy"
 
 #: docs/vendors.md
 msgid "For Create: the policy as UTF-8 text; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Create용: UTF-8 텍스트로 된 정책. 서버의 FIPS 빌드에는 없음"
 
 #: docs/vendors.md
 msgid "Covercrypt Attributes"
-msgstr ""
+msgstr "Covercrypt Attributes"
 
 #: docs/vendors.md
 msgid "For Locate: a JSON array of texts; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Locate용: 텍스트의 JSON 배열. 서버의 FIPS 빌드에는 없음"
 
 #: docs/vendors.md
 msgid "Covercrypt Rekey Action"
-msgstr ""
+msgstr "Covercrypt Rekey Action"
 
 #: docs/vendors.md
 msgid "For Re-key Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "Re-key Key Pair용: JSON. 서버의 FIPS 빌드에는 없음"
 
 #: docs/vendors.md
 msgid "Crypto Officer Ceremony"
-msgstr ""
+msgstr "Crypto Officer Ceremony"
 
 #: docs/vendors.md
 msgid "For Create Split Key: the text true; its vendor is always cosmian"
-msgstr ""
+msgstr "Create Split Key용: 텍스트 true. 벤더는 항상 cosmian"
 
 #: docs/vendors.md
 msgid "Split Key Source"
-msgstr ""
+msgstr "Split Key Source"
 
 #: docs/vendors.md
 msgid "reads it"
-msgstr ""
+msgstr "읽음"
 
 #: docs/vendors.md
 msgid "On each share; its vendor is always cosmian"
-msgstr ""
+msgstr "조각마다 있음. 벤더는 항상 cosmian"
 
 #: docs/vendors.md
 msgid "Share Wrapping Key"
-msgstr ""
+msgstr "Share Wrapping Key"
 
 #: docs/vendors.md
 msgid "HSM Label"
-msgstr ""
+msgstr "HSM Label"
 
 #: docs/vendors.md
 msgid "introduced in 5.31.0"
-msgstr ""
+msgstr "5.31.0에 도입됨"
 
 #: docs/vendors.md
 msgid "On a key of an HSM"
-msgstr ""
+msgstr "HSM의 키에 있음"
 
 #: docs/vendors.md
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr ""
+msgstr "Cosmian의 행은 5.30.0에서 `verified`입니다. 그 태그의 소스에서 읽었고 이전 버전은 확인하지 않았습니다([interop.md](1)). 벤더 속성 하나인 `hsm-label`은 5.31.0에서 `introduced`되었습니다."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
-msgstr ""
+msgstr "벤더 항목은 두 곳에서 보관합니다: 응답 페이로드의 필드와 속성. KMIP의 다른 구조체(예를 들어 *Key Block*) 안에 있는 벤더 필드는 여전히 예상하지 않은 필드입니다."
 
 #: docs/vendors.md
 msgid "A request payload received by this library (server-to-client operations) does not keep vendor fields."
-msgstr ""
+msgstr "이 라이브러리가 받는 요청 페이로드(서버에서 클라이언트로 오는 작업)는 벤더 필드를 보관하지 않습니다."
 
 #: docs/vendors.md
 msgid "An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no request of its own: it is asked for by its number and the fields of its payload, with `Client::send_operation` and `Batch::add_operation` (1.4.0). It can be neither checked nor previewed without sending it."
-msgstr ""
+msgstr "벤더의 작업(*Operation*의 `8XXXXXXX` 값)에는 자체 요청이 없습니다. 번호와 페이로드의 필드로 `Client::send_operation`과 `Batch::add_operation`을 통해 요청합니다(1.4.0). 보내지 않고 확인하거나 미리 볼 수는 없습니다."
 
 #: docs/vendors.md
 msgid "The standard *Vendor Attribute* structure (`Attribute::Vendor`) and *Message Extension* are part of KMIP, not of this: they work without any table. The version of the product declared for a connection does not refuse a vendor attribute that the version does not have."
-msgstr ""
+msgstr "표준 *Vendor Attribute* 구조체(`Attribute::Vendor`)와 *Message Extension*은 여기에 속하지 않고 KMIP의 일부입니다. 어떤 표 없이도 동작합니다. 연결에 선언한 제품의 버전은, 그 버전에 없는 벤더 속성을 거부하지 않습니다."
 
 #: docs/vendors.md
 msgid "`send_raw` and `send_operation` send the *Message Extensions* of their call, and give the payload of the answer, without those of the answer. A critical one is an error there too."
-msgstr ""
+msgstr "`send_raw`와 `send_operation`은 호출의 *Message Extension*을 보내고, 응답의 것은 빼고 응답의 페이로드를 줍니다. 여기서도 critical인 것은 오류입니다."
 
 #: docs/vendors.md
 msgid "A `vendor.yaml` loaded by a program is known to the library that loaded it. The library of [crypto-agility](1) is another, with the tables built into it only. The key `vendor` of a profile file takes only those too: the program names a product it loaded in the vendors of the connection."
-msgstr ""
+msgstr "프로그램이 불러온 `vendor.yaml`은 이를 불러온 라이브러리만 압니다. [암호 민첩성](1)의 라이브러리는 별도이며, 내장된 표만 있습니다. 프로필 파일의 `vendor` 키도 내장된 것만 받습니다. 불러온 제품은 프로그램이 연결의 벤더에 지정합니다."
 
 #: docs/profiles.md
 msgid "Server profiles and settings"
-msgstr ""
+msgstr "서버 프로필과 설정"
 
 #: docs/profiles.md
 msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in what they do where they do not follow KMIP. This library does what KMIP says unless it is told otherwise, and keeps what each known server needs in a **profile**: the settings that make the client work with one product at one version, each with the reason."
-msgstr ""
+msgstr "KMIP 서버는 서로 다릅니다. KMIP가 두 가지를 허용하는 곳에서 읽는 형식이 다르고, KMIP를 따르지 않는 곳에서 하는 일이 다릅니다. 이 라이브러리는 달리 지시하지 않으면 KMIP가 정한 대로 하며, 알려진 서버마다 필요한 것을 **프로필**에 보관합니다. 프로필은 클라이언트가 한 제품의 한 버전과 동작하게 하는 설정이며, 각각 이유가 있습니다."
 
 #: docs/profiles.md
 msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
-msgstr ""
+msgstr "이 페이지의 예제는 처음 작성한 것이라서 Cosmian KMS 5.30.0의 프로필을 사용합니다. 여기의 어떤 것도 그 프로필에만 해당하지 않습니다. 내장된 것이든 파일에서 불러온 것이든 모든 프로필을 같은 방법으로 사용합니다."
 
 #: docs/profiles.md
 msgid "[Three levels](1): the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "[세 단계](1): 호출, 연결, 프로필, 그리고 표준."
 
 #: docs/profiles.md
 msgid "[Profiles](1): which exist, how to choose one, and what an unknown version does."
-msgstr ""
+msgstr "[프로필](1): 어떤 것이 있고, 어떻게 고르며, 알 수 없는 버전이면 어떻게 되는지."
 
 #: docs/profiles.md
 msgid "[Detecting the profile of a server](1): asking the server what it is, and which profile there is for it."
-msgstr ""
+msgstr "[서버의 프로필 감지하기](1): 서버에 무엇인지 묻고, 어떤 프로필이 있는지 알아보기."
 
 #: docs/profiles.md
 msgid "[Loading a profile at run time](1): a profile in a file, for a server the library has none for."
-msgstr ""
+msgstr "[실행 중에 프로필 불러오기](1): 라이브러리에 프로필이 없는 서버를 위한, 파일로 된 프로필."
 
 #: docs/profiles.md
 msgid "[Making a profile with the probe](1): measuring a server there is no profile for."
-msgstr ""
+msgstr "[프로브로 프로필 만들기](1): 프로필이 없는 서버 측정하기."
 
 #: docs/profiles.md
 msgid "[Every point where servers differ](1): the inventory, with the default, the setting, and who may change it."
-msgstr ""
+msgstr "[서버마다 다른 모든 점](1): 기본값, 설정, 누가 바꿀 수 있는지가 있는 목록."
 
 #: docs/profiles.md
 msgid "[Adding a profile](1)."
-msgstr ""
+msgstr "[프로필 추가하기](1)."
 
 #: docs/profiles.md
 msgid "The decisions are [0022](1) and [0031](2); the format of a profile is [profiles/format.md](3); the program that writes one is [probe.md](4); what the library does for each server it was tested against is in [interop.md](5)."
-msgstr ""
+msgstr "결정은 [0022](1)와 [0031](2)입니다. 프로필의 형식은 [profiles/format.md](3)에, 이를 작성하는 프로그램은 [probe.md](4)에, 테스트한 서버마다 라이브러리가 하는 일은 [interop.md](5)에 있습니다."
 
 #: docs/profiles.md
 msgid "Three levels"
-msgstr ""
+msgstr "세 단계"
 
 #: docs/profiles.md
 msgid "What a message uses is decided, the most specific first, by:"
-msgstr ""
+msgstr "메시지가 무엇을 사용할지는 가장 구체적인 것부터 다음 순서로 정합니다:"
 
 #: docs/profiles.md
 msgid "**The call**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch` (`client.batch().mask_names(..)`), and `CallOptions` for a request built by hand (`send_with`, `send_raw`, `validate_request`, `preview_request`); the asynchronous client has the same. In C, `kmip_call` and `kmip_batch_set_call`."
-msgstr ""
+msgstr "**호출**: `Call`(`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch`(`client.batch().mask_names(..)`), 직접 만든 요청에는 `CallOptions`(`send_with`, `send_raw`, `validate_request`, `preview_request`). 비동기 클라이언트에도 같은 것이 있습니다. C에서는 `kmip_call`과 `kmip_batch_set_call`입니다."
 
 #: docs/profiles.md
 msgid "**The connection**: `Client::builder(host)` and the pools made from it, or `Client::set_settings` later ([on a live connection](1)). In C, `kmip_options`, or `kmip_client_set_settings` later."
-msgstr ""
+msgstr "**연결**: `Client::builder(host)`와 이것으로 만든 풀, 또는 나중에 `Client::set_settings`([열려 있는 연결에서](1)). C에서는 `kmip_options`, 또는 나중에 `kmip_client_set_settings`입니다."
 
 #: docs/profiles.md
 msgid "**The server's profile**, if the connection has one (`ClientBuilder::profile`; in C, `profile_product` and `profile_version` of `kmip_options`)."
-msgstr ""
+msgstr "연결에 있다면 **서버의 프로필**(`ClientBuilder::profile`. C에서는 `kmip_options`의 `profile_product`와 `profile_version`)."
 
 #: docs/profiles.md
 msgid "**The standard**, for what none of them says."
-msgstr ""
+msgstr "이 중 어느 것도 말하지 않는 것에는 **표준**."
 
 #: docs/profiles.md
 msgid "The result does not depend on the order in which a builder is told things: `.mask_names(..)` before or after `.profile(..)` comes first either way. `Settings` holds the same choices as values, for a program that reads them from its configuration (`ClientBuilder::settings`, `Call::settings`, `Settings::or` to merge two)."
-msgstr ""
+msgstr "결과는 빌더에 지정하는 순서에 달려 있지 않습니다. `.profile(..)` 앞에 있든 뒤에 있든 `.mask_names(..)`가 우선합니다. 구성에서 설정을 읽는 프로그램을 위해, `Settings`가 같은 선택을 값으로 담습니다(`ClientBuilder::settings`, `Call::settings`, 둘을 합치는 `Settings::or`)."
 
 #: docs/profiles.md
 msgid "A program that talks to several servers makes one client for each, with that server's profile, and the same calls go to all of them: it never asks which server it is talking to."
-msgstr ""
+msgstr "여러 서버와 통신하는 프로그램은 서버마다 그 프로필로 클라이언트를 하나씩 만들고, 모두에 같은 호출을 보냅니다. 어느 서버와 통신하는지 절대 묻지 않습니다."
 
 #: docs/profiles.md
 msgid "Every language has every setting, the profile, and the three levels; only the spelling changes. Each value is an enumeration of the language; what is not given (`null`, `None`, `0`) is left to the next level. The pages of each language say more: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "모든 언어에 모든 설정, 프로필, 세 단계가 있으며, 표기만 다릅니다. 값은 각각 그 언어의 열거형이고, 지정하지 않은 것(`null`, `None`, `0`)은 다음 단계에 맡깁니다. 자세한 내용은 언어마다의 페이지에 있습니다: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/profiles.md
 msgid "Every profile, built in and loaded"
-msgstr ""
+msgstr "내장된 것과 불러온 것을 포함한 모든 프로필"
 
 #: docs/profiles.md
 msgid "`profiles::tables()` (`profiles::ALL`: the built-in ones)"
-msgstr ""
+msgstr "`profiles::tables()`(`profiles::ALL`: 내장된 것)"
 
 #: docs/profiles.md
 msgid "A profile"
-msgstr ""
+msgstr "프로필 하나"
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
@@ -795,127 +795,127 @@ msgstr "`kmip_profile_find(product, version, &profile, &error)` 또는 `kmip_pro
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
-msgstr ""
+msgstr "...설정하는 것과 그 이유"
 
 #: docs/profiles.md
 msgid "...as settings"
-msgstr ""
+msgstr "...설정으로"
 
 #: docs/profiles.md
 msgid "...its name and product"
-msgstr ""
+msgstr "...이름과 제품"
 
 #: docs/profiles.md
 msgid "...where it comes from"
-msgstr ""
+msgstr "...어디에서 왔는지"
 
 #: docs/profiles.md
 msgid "Which profile a server needs"
-msgstr ""
+msgstr "서버에 필요한 프로필"
 
 #: docs/profiles.md
 msgid "`client.detect_profile()` (also `.await` on `aio::Client`), `profiles::identify(&answer)`: `Detected`"
-msgstr ""
+msgstr "`client.detect_profile()`(`aio::Client`에서는 `.await`도), `profiles::identify(&answer)`: `Detected`"
 
 #: docs/profiles.md
 msgid "A profile from a file"
-msgstr ""
+msgstr "파일의 프로필"
 
 #: docs/profiles.md
 msgid "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (feature `profile-files`)"
-msgstr ""
+msgstr "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate`(`profile-files` feature)"
 
 #: docs/profiles.md
 msgid "...for a connection"
-msgstr ""
+msgstr "...연결에"
 
 #: docs/profiles.md
 msgid "`profile_product`, `profile_version` of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options`의 `profile_product`, `profile_version`"
 
 #: docs/profiles.md
 msgid "`profile` of the `Options`"
-msgstr ""
+msgstr "`Options`의 `profile`"
 
 #: docs/profiles.md
 msgid "The connection's settings"
-msgstr ""
+msgstr "연결의 설정"
 
 #: docs/profiles.md
 msgid "fields of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options`의 필드"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Options`"
-msgstr ""
+msgstr "`Options`의 `maskNames`"
 
 #: docs/profiles.md
 msgid "A call's settings"
-msgstr ""
+msgstr "호출의 설정"
 
 #: docs/profiles.md
 msgid "`client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`client.create(..).mask_names(..)`, `send_with`, `send_raw`, `validate_request`, `preview_request`에는 `CallOptions`"
 
 #: docs/profiles.md
 msgid "fields of `kmip_call`"
-msgstr ""
+msgstr "`kmip_call`의 필드"
 
 #: docs/profiles.md
 msgid "`Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call.maskNames(..)`. `send`, `sendRaw`, `validateRequest`, `previewRequest`에 넘김(`Client`와 `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "`Call.WithMaskNames(..)`, given to `Send`, `SendRaw` (of `Client`), `SendAsync`, `SendRawAsync` (of `AsyncPool`), `ValidateRequest`, `PreviewRequest` (of both)"
-msgstr ""
+msgstr "`Call.WithMaskNames(..)`. `Send`, `SendRaw`(`Client`), `SendAsync`, `SendRawAsync`(`AsyncPool`), `ValidateRequest`, `PreviewRequest`(둘 다)에 넘김"
 
 #: docs/profiles.md
 msgid "`CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`CallOptions::mask_names`. `send`, `send_raw`, `validate_request`, `preview_request`에 넘김(`Client`와 `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "`Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`Call(mask_names=..)`. 모든 작업과 `send`, `send_raw`, `validate_request`, `preview_request`의 `call=`"
 
 #: docs/profiles.md
 msgid "`CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw`"
-msgstr ""
+msgstr "`CallOptions.MaskNames`. `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, 그리고 `AsyncPool.Go`, `GoRaw`, `SendRaw`에 넘김"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call`의 `maskNames`: 모든 작업의 `call`, 그리고 `send`, `sendRaw`, `validateRequest`, `previewRequest`의 마지막 인수(`Client`와 `AsyncPool`)"
 
 #: docs/profiles.md
 msgid "A batch's settings"
-msgstr ""
+msgstr "배치의 설정"
 
 #: docs/profiles.md
 msgid "The settings as one value"
-msgstr ""
+msgstr "값 하나로 된 설정"
 
 #: docs/profiles.md
 msgid "`Settings`, a plain object: `{ ...b, ...a }`"
-msgstr ""
+msgstr "평범한 객체인 `Settings`: `{ ...b, ...a }`"
 
 #: docs/profiles.md
 msgid "...given to a connection, a call, a batch"
-msgstr ""
+msgstr "...연결, 호출, 배치에 넘김"
 
 #: docs/profiles.md
 msgid "`.settings(s)` of the builder, `Call`, `Batch`, `CallOptions`"
-msgstr ""
+msgstr "빌더, `Call`, `Batch`, `CallOptions`의 `.settings(s)`"
 
 #: docs/profiles.md
 msgid "the fields of `kmip_options`, `kmip_call`"
-msgstr ""
+msgstr "`kmip_options`, `kmip_call`의 필드"
 
 #: docs/profiles.md
 msgid "A client already connected"
-msgstr ""
+msgstr "이미 연결된 클라이언트"
 
 #: docs/profiles.md
 msgid "A listener's forms"
-msgstr ""
+msgstr "리스너의 형식"
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
@@ -923,131 +923,131 @@ msgstr "`kmip_listener_options`의 `naming`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
-msgstr ""
+msgstr "`ListenerOptions`의 `naming`"
 
 #: docs/profiles.md
 msgid "Two servers, one with a profile, and a call with a setting of its own"
-msgstr ""
+msgstr "하나에는 프로필이 있는 서버 두 개와, 자체 설정이 있는 호출"
 
 #: docs/profiles.md
 msgid "The settings, with the values of each (the default first):"
-msgstr ""
+msgstr "설정과 각각의 값(기본값이 첫 번째):"
 
 #: docs/profiles.md
 msgid "C constants"
-msgstr ""
+msgstr "C 상수"
 
 #: docs/profiles.md
 msgid "`negotiation` (the connection only): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
-msgstr ""
+msgstr "`negotiation`(연결에만): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
 
 #: docs/profiles.md
 msgid "`identifier_check` (no profile sets it): `IdentifierCheck::{Match, Off}`"
-msgstr ""
+msgstr "`identifier_check`(설정하는 프로필 없음): `IdentifierCheck::{Match, Off}`"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n"
-msgstr ""
+msgstr "`keep_unread_answer`(바이트 수, 진단용. 설정하는 프로필 없음): `Some(0)`은 없음, `Some(n)`은 최대 n"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that"
-msgstr ""
+msgstr "`keep_unread_answer`, `int64_t`: 0은 지정하지 않음, 음수는 없음, 양수는 최대 그 값"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: `Integer`, `null`은 지정하지 않음, 0은 없음"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int?`, `null`은 지정하지 않음, 0은 없음"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `std::optional<std::int64_t>`, 비어 있으면 지정하지 않음, 0은 없음"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `int`, `None` nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`: `int`, `None`은 지정하지 않음, 0은 없음"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int`, 0 nothing said, negative none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`: `int`, 0은 지정하지 않음, 음수는 없음"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: a number, left out nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`: 숫자, 생략하면 지정하지 않음, 0은 없음"
 
 #: docs/profiles.md
 msgid "In Go the constants join the type and the value: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. A `Naming` (for a listener, and for encoding an item by hand) says the same with flags, as `kmip_naming` does: `mask_numbers`, `hexadecimal_tags`... in each language's spelling."
-msgstr ""
+msgstr "Go에서는 상수에 타입과 값이 함께 들어갑니다: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. `Naming`(리스너와, 항목을 직접 인코딩하는 데 씀)은 `kmip_naming`처럼 플래그로 같은 것을 말합니다: 언어마다의 표기로 된 `mask_numbers`, `hexadecimal_tags`..."
 
 #: docs/profiles.md
 msgid "A value of an entry is the language's own: `Setting::MaskNames(MaskNames::Number)` in Rust, `KMIP_MASK_NAMES_NUMBER` (with `value_name` `\"Number\"`) in C, `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go. The note is the same text everywhere."
-msgstr ""
+msgstr "항목의 값은 언어 자체의 것입니다: Rust의 `Setting::MaskNames(MaskNames::Number)`, C의 `KMIP_MASK_NAMES_NUMBER`(`value_name`은 `\"Number\"`), Java, Python, Node.js의 `MaskNames.NUMBER`, C#의 `MaskNames.Number`, C++의 `MaskNames::Number`, Go의 `MaskNamesNumber`. 설명은 어디서나 같은 텍스트입니다."
 
 #: docs/profiles.md
 msgid "Changing the settings of a live connection"
-msgstr ""
+msgstr "열려 있는 연결의 설정 바꾸기"
 
 #: docs/profiles.md
 msgid "`set_settings` (in each language's spelling) changes the settings of one connection: what it says comes over what the connection had, what it does not say stays, and a call still comes first. It applies to the calls that start after it returns, and to the connections the client opens again."
-msgstr ""
+msgstr "`set_settings`(언어마다의 표기로)는 연결 하나의 설정을 바꿉니다. 지정하는 것은 연결에 있던 것을 덮고, 지정하지 않는 것은 남으며, 호출은 여전히 우선합니다. 반환한 뒤에 시작하는 호출과, 클라이언트가 다시 여는 연결에 적용됩니다."
 
 #: docs/profiles.md
 msgid "**A client** serves one call at a time. In C the caller keeps that rule, as for every function that takes a `kmip_client`; Java, C#, C++, Python, Go and Node.js hold a lock, so a change made from another thread waits for the call in progress and is never seen half-way by one."
-msgstr ""
+msgstr "**클라이언트**는 한 번에 호출 하나를 처리합니다. C에서는 `kmip_client`를 받는 모든 함수처럼 호출하는 쪽이 이 규칙을 지킵니다. Java, C#, C++, Python, Go, Node.js는 잠금을 가지고 있으므로, 다른 스레드에서 한 변경은 진행 중인 호출을 기다리며 호출이 중간 상태를 보는 일은 절대 없습니다."
 
 #: docs/profiles.md
 msgid "**A client lent by a pool** keeps the change until it goes back to the pool, which lends it again as the pool's options say: the next borrower never sees what the last one set."
-msgstr ""
+msgstr "**풀이 빌려준 클라이언트**는 풀로 돌아갈 때까지 변경을 유지하고, 풀은 풀의 옵션대로 다시 빌려줍니다. 다음에 빌리는 쪽은 앞서 빌린 쪽이 설정한 것을 절대 보지 않습니다."
 
 #: docs/profiles.md
 msgid "**A pool** has no settings to change once made. Its threads (tasks, goroutines) share them, and what a request would use would depend on when it ran. A request that needs other settings says so itself: a call, or a batch."
-msgstr ""
+msgstr "**풀**에는 만든 뒤에 바꿀 설정이 없습니다. 풀의 스레드(태스크, 고루틴)가 설정을 함께 쓰므로, 요청이 무엇을 사용할지가 언제 실행되었는지에 달려 있게 되기 때문입니다. 다른 설정이 필요한 요청은 호출이나 배치로 스스로 지정합니다."
 
 #: docs/profiles.md
 msgid "**An asynchronous pool** can be changed: `aio::Pool::set_settings` in Rust, `kmip_async_pool_set_settings` in C, `AsyncPool.setSettings` in Java, `AsyncPool.set_settings` in Python, `AsyncPool::set_settings` in C++ and `AsyncPool.SetSettings` in C# and Go, `AsyncPool.setSettings` in Node.js. The change does not wait, and holds for the requests that take a connection after it; one already on a connection keeps what it had."
-msgstr ""
+msgstr "**비동기 풀**은 바꿀 수 있습니다: Rust의 `aio::Pool::set_settings`, C의 `kmip_async_pool_set_settings`, Java의 `AsyncPool.setSettings`, Python의 `AsyncPool.set_settings`, C++의 `AsyncPool::set_settings`, C#과 Go의 `AsyncPool.SetSettings`, Node.js의 `AsyncPool.setSettings`. 변경은 기다리지 않으며, 그 뒤에 연결을 얻는 요청에 적용됩니다. 이미 연결을 얻은 요청은 가지고 있던 것을 유지합니다."
 
 #: docs/profiles.md
 msgid "Negotiation is not among them: the version is agreed once, when the connection opens."
-msgstr ""
+msgstr "협상은 여기에 들어 있지 않습니다. 버전은 연결을 열 때 한 번 정합니다."
 
 #: docs/profiles.md
 msgid "The profiles built into the library:"
-msgstr ""
+msgstr "라이브러리에 내장된 프로필:"
 
 #: docs/profiles.md
 msgid "Versions known"
-msgstr ""
+msgstr "알려진 버전"
 
 #: docs/profiles.md
 msgid "Vendor tables"
-msgstr ""
+msgstr "벤더 표"
 
 #: docs/profiles.md
 msgid "What it sets, and the server measured"
-msgstr ""
+msgstr "설정하는 것과 측정한 서버"
 
 #: docs/profiles.md
 msgid "Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS"
 
 #: docs/profiles.md
 msgid "[Cosmian KMS](1); 5.31.0 needs the same"
-msgstr ""
+msgstr "[Cosmian KMS](1). 5.31.0에도 같은 것이 필요함"
 
 #: docs/profiles.md
 msgid "Utimaco ESKM"
-msgstr ""
+msgstr "Utimaco ESKM"
 
 #: docs/profiles.md
 msgid "A server that is not in the table gets its profile from a file ([loading one](1)), which [the probe](2) writes."
-msgstr ""
+msgstr "표에 없는 서버는 [프로브](2)가 작성하는 파일에서 프로필을 얻습니다([불러오기](1))."
 
 #: docs/profiles.md
 msgid "`profiles::find(product, version)` finds one by the product's name, in any case (`\"Cosmian KMS\"`), or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`, also the name of a built-in profile's function): for a program whose configuration names the server. It finds the profiles built into the library and those [loaded](1); `profiles::tables()` lists them all, `profiles::ALL` the built-in ones."
-msgstr ""
+msgstr "`profiles::find(product, version)`는 대소문자와 관계없이 제품의 이름으로(`\"Cosmian KMS\"`), 또는 소문자로 쓰고 단어 사이에 `_`를 넣은 프로필의 이름으로(`\"cosmian_kms\"`, 내장 프로필의 함수 이름이기도 함) 프로필을 찾습니다. 구성에서 서버의 이름을 지정하는 프로그램을 위한 것입니다. 라이브러리에 내장된 프로필과 [불러온](1) 프로필을 찾습니다. `profiles::tables()`는 모두를, `profiles::ALL`은 내장된 것을 나열합니다."
 
 #: docs/profiles.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error, `profiles::Error::UnknownVersion`, that lists the known ones and, if there is an older one, says to ask for it explicitly:"
