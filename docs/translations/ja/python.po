@@ -5087,19 +5087,19 @@ msgstr "`kmipkit.Envelope(key)` は、KMS の鍵（その *Unique Identifier*: *
 
 #: docs/python/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, raise `kmipkit.Integrity` (`Status.INTEGRITY`), with one message that does not say which. Data sealed with a KMS key the envelope does not accept raises `ConfigurationError` before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか KMS の鍵では、`kmipkit.Integrity`（`Status.INTEGRITY`）が送出されます。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない KMS の鍵でシールしたデータでは、何かを送信する前に `ConfigurationError` が送出されます。"
 
 #: docs/python/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`."
-msgstr ""
+msgstr "1 つの列のもので、同時に多数のスレッドで使え、KMS に問い合わせるのは開くときだけです。`fingerprint` は`str` またはバイト列を受け取り、`None` には `None` を返します。"
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "`seconds` の間、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/python/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "開いたデータ鍵を、最大 `entries` 個、それぞれ `seconds` の間保持します。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/python/envelope.md
 msgid "A negative number or time is a `ValueError`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `str`, or an `Id` if it was given one. All are from 1.4.0 on."
@@ -5107,23 +5107,23 @@ msgstr ""
 
 #: docs/python/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running, and a function that one of them calls (a stream, a trace, a request hook) may call it (from 1.4.0 on). What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**データ鍵を再利用またはキャッシュしている間は、失効した KMS の鍵も機能し続けます**。指定した時間が過ぎるまで続きます。`envelope.clear_data_keys()`（1.3.0 以降）は、保持しているデータ鍵を消去するので、次の呼び出しは KMS に問い合わせます。設定とは異なり、実行中の呼び出しを待たず、その 1 つが呼び出す関数（ストリーム、トレース、リクエストフック）から呼び出してもかまいません（1.4.0 以降）。これらの設定のほかの代償と、数値の選び方は、[envelope.md](1) にあります。"
 
 #: docs/python/envelope.md
 msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`seal_stream` と `open_stream` は、バイナリのファイルオブジェクト（`read`）を終わりまで読み取り、別のもの（`write`）に、セグメントごとに書き出します。どちらも閉じません（型チェッカーのための型は `kmipkit.envelope.Reader` と `Writer` です）。ストリームが送出したものは、呼び出しが送出します。ストリームは、呼び出しのクライアントを使うことも、エンベロープを閉じることも、その設定を変えることもできません: `RuntimeError`（1.3.0 までは、変更が呼び出しをいつまでも待ちました）。そのクライアントのトレースまたはリクエストフックの中でも同じです。"
 
 #: docs/python/envelope.md
 msgid "`write` gives how many bytes it took, as in Python's `io`, and is called again with the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now: `BlockingIOError`. `None` from any other object says nothing, and counts as all."
-msgstr ""
+msgstr "`write` は、Python の `io` と同じように、受け取ったバイト数を返し、すべてを受け取るまで、残りとともに再び呼び出されます（1.4.0 以降。それより前は、残りが失われていました）。1 バイトも受け取らなければ `OSError` です。`io.RawIOBase` の `None` は、今は何も受け取れないことを示します: `BlockingIOError`。ほかのオブジェクトの `None` は何も示さず、すべてを受け取ったとみなします。"
 
 #: docs/python/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` raises, discard everything it wrote."
-msgstr ""
+msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`open_stream` が例外を送出した場合は、書き出したものをすべて破棄してください。"
 
 #: docs/python/envelope.md
 msgid "`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files`（1.2.0 以降）は、シールした多数のファイルを、その場で、エンベロープ自身の鍵に移します。すでにその鍵の下にあるファイルはそのままにします。ほかは、エンベロープが受け入れる鍵の下になければなりません。毎回、それぞれのファイルのヘッダーを読み取るので、止まった後にもう一度実行すると、続きから進みます。失敗したファイルは、例外とともにレポート（`RewrapReport`）の `failed` にあり、ほかのファイルは移されます。ファイルが何を保つかと、古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/python/envelope.md
 msgid "`Envelope.info` (bytes) and `Envelope.info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
@@ -5131,63 +5131,63 @@ msgstr "`Envelope.info`（バイト列）と `Envelope.info_file`（パス）は
 
 #: docs/python/field-encryption.md
 msgid "Encrypted columns with SQLAlchemy"
-msgstr ""
+msgstr "SQLAlchemy での暗号化列"
 
 #: docs/python/field-encryption.md
 msgid "From 1.2.0 on. A column that SQLAlchemy seals on write and opens on read, with the program's envelope. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "1.2.0 以降。プログラムのエンベロープを使って、SQLAlchemy が書き込むときにシールし、読み取るときに開く列です。何が保存され、シールした列では何ができず、コンテキストがどう働くかは、[すべての言語に共通のページ](1)にあります。先にそれを読んでください。"
 
 #: docs/python/field-encryption.md
 msgid "The types are in `kmipkit.sqlalchemy`, for SQLAlchemy 2, an extra of the package:"
-msgstr ""
+msgstr "型は、SQLAlchemy 2 のための、パッケージの extra である `kmipkit.sqlalchemy` にあります。"
 
 #: docs/python/field-encryption.md
 msgid "`EncryptedString(envelope, pool, context)` is a text column, in base64; `EncryptedBytes(envelope, pool, context)` a binary one. Each value takes a client from the pool. Neither `Envelope` nor `Pool` connects when it is made, so both can be made where the tables are declared."
-msgstr ""
+msgstr "`EncryptedString(envelope, pool, context)` は base64 のテキストの列、`EncryptedBytes(envelope, pool, context)` はバイナリの列です。値ごとに、プールからクライアントを取り出します。`Envelope` も `Pool` も、作るときには接続しないので、どちらも、テーブルを宣言するところで作れます。"
 
 #: docs/python/field-encryption.md
 msgid "They work in a `Table` of SQLAlchemy Core too. With `AsyncSession` the conversion still is synchronous: the event loop waits for the KMS. Use the settings below, or keep those queries out of the loop."
-msgstr ""
+msgstr "SQLAlchemy Core の `Table` でも動作します。`AsyncSession` でも変換は同期です。イベントループは KMS を待ちます。下の設定を使うか、それらのクエリをループの外に置いてください。"
 
 #: docs/python/field-encryption.md
 msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(column, fingerprint, index)` once, after the class is declared. Each time the attribute of an object is set, the fingerprint is set too, `None` for `None`. A query compares the column with `index.fingerprint(value)`."
-msgstr ""
+msgstr "上の例にあります: `String(64)` の列と、クラスを宣言した後に 1 回だけの `fingerprint_of(column, fingerprint, index)`。オブジェクトの属性を設定するたびに、フィンガープリントも設定され、`None` には `None` です。クエリは、列を `index.fingerprint(value)` と比較します。"
 
 #: docs/python/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "フィンガープリントの鍵は、`BlindIndex.new_key(envelope, client)` または[コマンドライン](1)で 1 回だけ作り、プログラムの設定とともに保管します。"
 
 #: docs/python/field-encryption.md
 msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
-msgstr ""
+msgstr "`BlindIndex(envelope, client, sealed_key, context)` は、KMS に 1 回だけ問い合わせます。テーブルを宣言するところではなく、プログラムの起動時に作ってください。"
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
-msgstr ""
+msgstr "`normalised` のように、値は、設定する前と検索する前に、1 つの書き方に揃えてください。"
 
 #: docs/python/field-encryption.md
 msgid "**A `Table` of SQLAlchemy Core, and an `insert()` or `update()` of many rows, do not set the attribute of an object**: give them both columns."
-msgstr ""
+msgstr "**SQLAlchemy Core の `Table` と、多数の行の `insert()` または `update()` は、オブジェクトの属性を設定しません**。両方の列を渡してください。"
 
 #: docs/python/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column, with a second call of `fingerprint_of`. The walk, with SQL, which does not go through the types:"
-msgstr ""
+msgstr "[手順](1)は、どちらでも同じです。別の鍵は、`fingerprint_of` の 2 回目の呼び出しを使う、別の列です。型を通らない SQL での、行の処理:"
 
 #: docs/python/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint."
-msgstr ""
+msgstr "ここの値は、シールする前に正規化されています。そうでなければ、フィンガープリントの前にそれぞれを正規化してください。"
 
 #: docs/python/field-encryption.md
 msgid "Make the envelope with the new key and `accept` the old one, then move the stored values with SQL, which does not go through the type ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "新しい鍵のエンベロープを作り、`accept` に古い鍵を指定した後、型を通らない SQL で、保存された値を移します（[プログラムの実行中も安全な理由](1)）。"
 
 #: docs/python/field-encryption.md
 msgid "Each value is a transaction of its own, so none waits for the KMS."
-msgstr ""
+msgstr "それぞれの値が独立したトランザクションなので、KMS を待つものはありません。"
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "これらの型のエラーは、そのテキストにも、もとになったエラーにも、平文の値を持ちません。SQLAlchemy 自身が書くものは、いつもどおりです。データベースのエラーと `echo=True` のログは、送信したとおりのパラメーター、つまりシールした値を示し、暗号化していない列のパラメーターは平文です。これらの型の値を含むステートメントは、テキストに平文の値を書いてしまう `literal_binds` ではコンパイルできません。"
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5195,7 +5195,7 @@ msgstr "行を読み取るときの `Integrity`"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
-msgstr ""
+msgstr "値が変更されたか、別の列のものです。または、シールされたことがありません。その場合は、メッセージが `this is not sealed data` と示します。"
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
@@ -5203,15 +5203,15 @@ msgstr "行を読み取るときの `binascii.Error`"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
-msgstr ""
+msgstr "テキストの列に、ほとんどの平文の値のように、base64 ではないものが入っています。たまたま base64 であるものは `Integrity` になります。"
 
 #: docs/python/field-encryption.md
 msgid "`ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made"
-msgstr ""
+msgstr "行を書き込むとき、またはクエリを行うときの `ConnectionFailure`、`ServerError`、`PoolTimeout` など"
 
 #: docs/python/field-encryption.md
 msgid "The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one."
-msgstr ""
+msgstr "KMS またはプールが失敗しました。エラーは KMIPKit 自身のもので、`StatementError` の中にはありません。SQLAlchemy は、そのテキストに、平文の値であるパラメーターを書いてしまうからです。"
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
@@ -5219,123 +5219,123 @@ msgstr "行を書き込むときの `ValueError`"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
-msgstr ""
+msgstr "値がテキストではないか（`EncryptedBytes` ではバイト列ではないか）、有効な Unicode ではない、サロゲートペアの半分を含んでいます。エラーは列を示し、値は決して示しません。"
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` that names `literal_binds` when a statement is compiled"
-msgstr ""
+msgstr "ステートメントをコンパイルするときの、`literal_binds` を示す `ValueError`"
 
 #: docs/python/field-encryption.md
 msgid "See above: send the value as a parameter."
-msgstr ""
+msgstr "上記を参照してください。値はパラメーターとして送信します。"
 
 #: docs/python/safety.md
 msgid "Safety: closing, native code, values and secrets"
-msgstr ""
+msgstr "安全性: 閉じること、ネイティブコード、値、シークレット"
 
 #: docs/python/safety.md
 msgid "What a reviewer asks of a Python package that calls native code: when its objects end, what crosses into C and how it is checked, and where secrets go. The same questions for the library itself are answered in [secrets.md](1) and the [C guide](2)."
-msgstr ""
+msgstr "ネイティブコードを呼び出す Python パッケージについて、レビューする人が尋ねること: オブジェクトがいつ終わるか、何が C に渡り、どう検査されるか、シークレットがどこに行くか。ライブラリ自体についての同じ質問への答えは、[secrets.md](1) と [C のガイド](2)にあります。"
 
 #: docs/python/safety.md
 msgid "When connections end, and what closing waits for"
-msgstr ""
+msgstr "接続がいつ終わるかと、閉じるときに何を待つか"
 
 #: docs/python/safety.md
 msgid "[Closing](1)"
-msgstr ""
+msgstr "[閉じること](1)"
 
 #: docs/python/safety.md
 msgid "What runs in native code, and what can crash the process"
-msgstr ""
+msgstr "ネイティブコードで何が動作し、何がプロセスをクラッシュさせうるか"
 
 #: docs/python/safety.md
 msgid "[Native code](1)"
-msgstr ""
+msgstr "[ネイティブコード](1)"
 
 #: docs/python/safety.md
 msgid "What is refused before it crosses to C"
-msgstr ""
+msgstr "C に渡る前に何が拒否されるか"
 
 #: docs/python/safety.md
 msgid "[Values](1)"
-msgstr ""
+msgstr "[値](1)"
 
 #: docs/python/safety.md
 msgid "What a server can make the library do"
-msgstr ""
+msgstr "サーバーがライブラリに何をさせうるか"
 
 #: docs/python/safety.md
 msgid "[What a faulty or malicious server can do](1)"
-msgstr ""
+msgstr "[欠陥のある、または悪意のあるサーバーができること](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
-msgstr ""
+msgstr "何が消去され、`repr` が何を示し、ログまたはトレースバックが何を示しうるか"
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"
-msgstr ""
+msgstr "[シークレット](1)"
 
 #: docs/python/safety.md
 msgid "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection` hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a `BlindIndex`: the keys they keep, which `close()` erases. Each is a context manager and has `close()`:"
-msgstr ""
+msgstr "`Client`、`Pool`、`AsyncPool`、`AsyncClient`、`Listener`、`Incoming`、`Connection` は、ネイティブのオブジェクト（接続、その TLS の状態、スレッド）を持ちます。`Envelope` と `BlindIndex` も、保持している鍵を持ち、`close()` がそれを消去します。それぞれコンテキストマネージャーで、`close()` があります。"
 
 #: docs/python/safety.md
 msgid "`close()` stops new calls at once (they raise `ValueError: the client is closed`), waits for the calls in progress on other threads, and frees the native object. Closing again does nothing; `closed` says whether it is closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a `Listener`, a `Connection` and an `Envelope`; a `BlindIndex` has no `closed`."
-msgstr ""
+msgstr "`close()` は、すぐに新しい呼び出しを止め（`ValueError: the client is closed` が送出されます）、ほかのスレッドで進行中の呼び出しを待ち、ネイティブのオブジェクトを解放します。もう一度閉じても何も起こりません。閉じられているかどうかは、`Client` と、1.3.0 以降は `Pool`、`AsyncPool`、`Listener`、`Connection`、`Envelope` の `closed` が示します。`BlindIndex` に `closed` はありません。"
 
 #: docs/python/safety.md
 msgid "A `Listener` first interrupts an `accept` that waits, in any thread (that `accept` raises `ListenerClosed` within a few milliseconds), so closing it does not wait for a server to connect ([stopping](1)). A `Connection` ends the `serve` in progress the same way: it raises `ConnectionFailure`, once the handler's method that is running returns."
-msgstr ""
+msgstr "`Listener` は、どのスレッドでも、待っている `accept` を先に中断するので（その `accept` は数ミリ秒以内に `ListenerClosed` を送出します）、閉じるときにサーバーの接続を待つことはありません（[停止](1)）。`Connection` も同じように、進行中の `serve` を終わらせます。それは、実行中のハンドラーのメソッドが戻ると、`ConnectionFailure` を送出します。"
 
 #: docs/python/safety.md
 msgid "A `Pool` closes the clients it lent (each after the call it is in) before itself. An `AsyncPool` closes those it lent, and waits for every request in flight ([concurrency](1)). An `AsyncClient` waits for nothing: its requests in flight end, and then its connection goes back."
-msgstr ""
+msgstr "`Pool` は、自身より先に、貸し出したクライアントを（それぞれ実行中の呼び出しの後に）閉じます。`AsyncPool` は、貸し出したものを閉じ、処理中のすべてのリクエストを待ちます（[並行性](1)）。`AsyncClient` は何も待ちません。処理中のリクエストが終わった後、その接続が戻ります。"
 
 #: docs/python/safety.md
 msgid "An object nobody closed is closed when the garbage collector takes it, by a `weakref.finalize`, and at the exit of the interpreter. That finalizer waits at most a second for a call in progress (a daemon thread may still be in one at exit); after that the native object is left to the end of the process rather than freed under the call. Closing explicitly is what guarantees that a connection ends when the program says. An `AsyncPool` is kept alive by its requests in flight and is freed on a thread of its own ([an `AsyncPool` nobody closed](1))."
-msgstr ""
+msgstr "誰も閉じなかったオブジェクトは、ガベージコレクターが回収するときに `weakref.finalize` によって、またはインタープリターの終了時に閉じられます。そのファイナライザーは、進行中の呼び出しを最大 1 秒待ちます（終了時に、デーモンスレッドがまだ呼び出し中のことがあります）。その後、ネイティブのオブジェクトは、呼び出しの下で解放されるのではなく、プロセスの終わりに任されます。プログラムが示すときに接続が終わることを保証するのは、明示的に閉じることです。`AsyncPool` は、処理中のリクエストによって存続し、専用のスレッドで解放されます（[誰も閉じなかった `AsyncPool`](1)）。"
 
 #: docs/python/safety.md
 msgid "The native object is freed once, however many threads close it at the same time, and each `close()` returns when it is done. A closed object no longer keeps the trace, the hook or the transport it was given."
-msgstr ""
+msgstr "いくつのスレッドが同時に閉じても、ネイティブのオブジェクトは 1 回だけ解放され、それぞれの `close()` は、それが終わると戻ります。閉じたオブジェクトは、渡されたトレース、フック、トランスポートをもう保持しません。"
 
 #: docs/python/safety.md
 msgid "A function the library is calling (a trace, a request hook, a transport, a handler) cannot close the object that is calling it, nor the `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`, which ends when the handler's method returns. The `close` of a transport may call its client's: it does nothing more."
-msgstr ""
+msgstr "ライブラリが呼び出している関数（トレース、リクエストフック、トランスポート、ハンドラー）は、それを呼び出しているオブジェクトも、それを貸し出した `Pool` も閉じられません: `RuntimeError`。ハンドラーは自身の `Connection` を閉じられ、それはハンドラーのメソッドが戻ると終わります。トランスポートの `close` が、そのクライアントのものを呼び出してもかまいません。それ以上何も起こりません。"
 
 #: docs/python/safety.md
 msgid "Items, `Attributes` and responses hold no connection: they are freed by the garbage collector like any object, with nothing to close."
-msgstr ""
+msgstr "アイテム、`Attributes`、レスポンスは接続を持ちません。ほかのオブジェクトと同じようにガベージコレクターが解放し、閉じるものはありません。"
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr ""
+msgstr "すべての呼び出しは、`ctypes` を通してライブラリの C のインターフェイス（`kmipkit_c`）に入ります。C のヘッダーと一緒に生成される表から、関数ごとに宣言されています（[内部](1)）。ライブラリは Rust です。その中のパニックは C の境界で捕捉され、クラッシュにはなりません。ステータスを返す呼び出しは `InternalError` を送出します。ステータスなしで値を返す少数のもの（アイドル中の接続の数、フィールドの読み取り）は、代わりに空の値（0、`None`、空のバイト列）を返し、非同期プールが失ったリクエストは、その awaitable から `InternalError` を送出します。パニックはライブラリの欠陥なので、報告してください。それでもプロセスを終わらせうるのは、ネイティブコードを持つどのプロセスも終わらせうるものです: パッケージを生成したときの対象ではないライブラリ（別の ABI であるか、関数がなければ、読み込むときに拒否されます。同じ名前のままシグネチャが変わった場合は検出されません。パッケージとライブラリのバージョン番号は、一緒に進めるためのものです）と、パッケージまたはライブラリの欠陥。"
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
-msgstr ""
+msgstr "ネイティブのオブジェクトを持つものは、pickle 化できません。元のものがなくなった後や別のプロセスでは、コピーは意味のないアドレスになるからです。`Item`、`Attributes`、それらを持つレスポンス、`Client`、`Pool` などは `TypeError` で拒否します。`copy.copy` は `Item` をコピーしますが、`Client` も、同じように閉じるものもコピーしません。プロセスの間でアイテムを移すには、`item.encode(Encoding.TTLV)` を送り、受け取り側で `Item.decode` してください。例外は正しく pickle 化できます。"
 
 #: docs/python/safety.md
 msgid "Every value is checked in Python, before it crosses into C, against the C type of the field it goes to; what does not fit is a `TypeError` or a `ValueError` naming the field, never a number silently cut short or a text silently cut at a zero byte (`Recorder` is [the transport that sends nothing](1)):"
-msgstr ""
+msgstr "すべての値は、C に渡る前に、入るフィールドの C の型と、Python で照合されます。合わないものは、フィールドを示す `TypeError` または `ValueError` になり、黙って切り詰められた数値や、ゼロのバイトで黙って切られたテキストになることは決してありません（`Recorder` は[何も送信しないトランスポート](1)です）。"
 
 #: docs/python/safety.md
 msgid "Accepted"
-msgstr ""
+msgstr "受け付けるもの"
 
 #: docs/python/safety.md
 msgid "A number"
-msgstr ""
+msgstr "数値"
 
 #: docs/python/safety.md
 msgid "an `int` (an `IntEnum` is one) within the range of its C type"
-msgstr ""
+msgstr "C の型の範囲内の `int`（`IntEnum` もその 1 つ）"
 
 #: docs/python/safety.md
 msgid "a `bool`, a `float`, out of range"
-msgstr ""
+msgstr "`bool`、`float`、範囲外のもの"
 
 #: docs/python/safety.md
 msgid "`True` or `False`"
@@ -5343,119 +5343,119 @@ msgstr "`True` または `False`"
 
 #: docs/python/safety.md
 msgid "anything else, `0` and `1` too"
-msgstr ""
+msgstr "ほかのもの。`0` と `1` も"
 
 #: docs/python/safety.md
 msgid "A text"
-msgstr ""
+msgstr "テキスト"
 
 #: docs/python/safety.md
 msgid "a `str` without a zero byte; that of an `Item` can have one"
-msgstr ""
+msgstr "ゼロのバイトのない `str`。`Item` のものは含んでもかまわない"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte"
-msgstr ""
+msgstr "`bytes`、ゼロのバイト"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
-msgstr ""
+msgstr "`bytes`、`bytearray`、`memoryview`（連続したもの）"
 
 #: docs/python/safety.md
 msgid "`str`, a list of numbers"
-msgstr ""
+msgstr "`str`、数値のリスト"
 
 #: docs/python/safety.md
 msgid "A path"
-msgstr ""
+msgstr "パス"
 
 #: docs/python/safety.md
 msgid "a `str` or an `os.PathLike`"
-msgstr ""
+msgstr "`str` または `os.PathLike`"
 
 #: docs/python/safety.md
 msgid "An identifier"
-msgstr ""
+msgstr "識別子"
 
 #: docs/python/safety.md
 msgid "a `str` or an `Id`"
-msgstr ""
+msgstr "`str` または `Id`"
 
 #: docs/python/safety.md
 msgid "What the library then checks (that a value exists in the version of the connection, that a request can be written) raises `InvalidRequest` before anything is sent ([diagnostics](1)). mypy finds most of the type mistakes earlier ([types](2))."
-msgstr ""
+msgstr "その後にライブラリが検査するもの（値が接続のバージョンにあること、リクエストを書けること）では、何かを送信する前に `InvalidRequest` が送出されます（[診断](1)）。型の誤りのほとんどは、mypy がより早く見つけます（[型](2)）。"
 
 #: docs/python/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Python, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "ネットワークから読み取るすべてのものは、Python ではなく Rust ライブラリが読み取ります。上限があり、誤りはエラーになります。"
 
 #: docs/python/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます（どちらも `Options.max_message_size` と `Options.max_depth` で変えられます。リスナーが読み取るものについては、`ListenerOptions` に同じ 2 つがあります。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
-msgstr ""
+msgstr "有効な KMIP ではないレスポンスは `InvalidResponse` になり、黙って飛ばされることは決してありません。読み取ったものでライブラリがパニックを起こしても、クラッシュではなく `InternalError` になります（[ネイティブコード](1)）。"
 
 #: docs/python/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off (`insecure_skip_verification`)."
-msgstr ""
+msgstr "サーバーの証明書とその名前は、プログラムが無効にしない限り（`insecure_skip_verification`）、検証されます。"
 
 #: docs/python/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is unpickled, evaluated or turned into Python objects by name, and nothing is loaded or run: the package copies what the library read into its dataclasses, `Item`s, `int`s, `str`s and `bytes`. What the server wrote in its *Result Message* is kept as the server wrote it, and the server's requests to a listener reach a `Handler` the same way."
-msgstr ""
+msgstr "パーサーにはファジングを行っています。その範囲と、含まれないものは、[security.md](1) にあります。受け取ったものが、unpickle されることも、評価されることも、名前によって Python のオブジェクトに変えられることもなく、何も読み込まれず、実行されません。パッケージは、ライブラリが読み取ったものを、dataclass、`Item`、`int`、`str`、`bytes` にコピーします。サーバーが *Result Message* に書いたものは、サーバーが書いたまま保持され、リスナーへのサーバーのリクエストも、同じように `Handler` に届きます。"
 
 #: docs/python/safety.md
 msgid "Bytes given to the library are copied once into a C buffer, without another copy in Python, and handed over; when a field can hold a secret (key material, *Data*, `key_pem`, `pkcs12`, passwords inside items), that buffer is overwritten with zeros when the call returns. The library erases its own copies of every secret when it is done with them, as in every language ([secrets.md](1))."
-msgstr ""
+msgstr "ライブラリに渡すバイト列は、Python に別のコピーを作らずに、C のバッファーに 1 回だけコピーされて渡されます。フィールドがシークレットを含むことがある場合（鍵マテリアル、*Data*、`key_pem`、`pkcs12`、アイテムの中のパスワード）、そのバッファーは、呼び出しが戻るときにゼロで上書きされます。ライブラリは、すべての言語と同じように、使い終わったシークレットの自身のコピーをすべて消去します（[secrets.md](1)）。"
 
 #: docs/python/safety.md
 msgid "Comparing two items and checking a request with a hook make no other copy that stays: the hook's `Item` is read from the library's memory, and what a `Fill` sends is written there."
-msgstr ""
+msgstr "2 つのアイテムの比較と、フックによるリクエストの検査では、残るコピーはほかに作られません。フックの `Item` はライブラリのメモリから読み取られ、`Fill` が送信するものはそこに書かれます。"
 
 #: docs/python/safety.md
 msgid "What is in Python's memory is the program's, and Python cannot erase it:"
-msgstr ""
+msgstr "Python のメモリにあるものはプログラムのもので、Python では消去できません。"
 
 #: docs/python/safety.md
 msgid "Python holds"
-msgstr ""
+msgstr "Python が持つもの"
 
 #: docs/python/safety.md
 msgid "Erased?"
-msgstr ""
+msgstr "消去されるか"
 
 #: docs/python/safety.md
 msgid "The `bytes` a program passes (`data=b\"...\"`)"
-msgstr ""
+msgstr "プログラムが渡す `bytes`（`data=b\"...\"`）"
 
 #: docs/python/safety.md
 msgid "No: an immutable `bytes` cannot be overwritten. Pass a `bytearray` and zero it after the call (`buffer[:] = bytes(len(buffer))`) to leave no copy of the package's."
-msgstr ""
+msgstr "いいえ: 不変の `bytes` は上書きできません。パッケージのコピーを残さないようにするには、`bytearray` を渡し、呼び出しの後にゼロにしてください（`buffer[:] = bytes(len(buffer))`）。"
 
 #: docs/python/safety.md
 msgid "A `str`: `password`, `pkcs12_password`, `Item.text`"
-msgstr ""
+msgstr "`str`: `password`、`pkcs12_password`、`Item.text`"
 
 #: docs/python/safety.md
 msgid "No: neither the `str` nor its UTF-8 copy can be erased."
-msgstr ""
+msgstr "いいえ: `str` も、その UTF-8 のコピーも消去できません。"
 
 #: docs/python/safety.md
 msgid "What a response returns as `bytes` (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
-msgstr ""
+msgstr "レスポンスが `bytes` として返すもの（`DecryptResponse.data`、`key_bytes()`、`get_bytes()`）"
 
 #: docs/python/safety.md
 msgid "No: a new `bytes` object, the program's. The library's copy is erased."
-msgstr ""
+msgstr "いいえ: 新しい `bytes` オブジェクトで、プログラムのものです。ライブラリのコピーは消去されます。"
 
 #: docs/python/safety.md
 msgid "An `Item` (a key in `GetResponse.object`)"
-msgstr ""
+msgstr "`Item`（`GetResponse.object` の鍵）"
 
 #: docs/python/safety.md
 msgid "Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy."
-msgstr ""
+msgstr "はい: 値はライブラリのメモリにあり、アイテムが回収されるときに消去されます。`get_bytes` または `key_bytes` で読み取ると、Python のコピーができます。"
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
@@ -5463,79 +5463,79 @@ msgstr "レスポンスの `raw_ttlv`、`raw_json`、`raw_xml`"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."
-msgstr ""
+msgstr "いいえ: 鍵マテリアルも含めて、メッセージのすべてが入った `bytes` です。"
 
 #: docs/python/safety.md
 msgid "The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](1))"
-msgstr ""
+msgstr "プログラム独自のトランスポートに渡されるリクエスト（`Transport.exchange(request)`、`AsyncTransport.exchange(request)`、[独自のトランスポート](1)）"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](1))."
-msgstr ""
+msgstr "いいえ: 呼び出しのためにライブラリのバッファーからコピーした `bytes` で、鍵マテリアルも含めて、メッセージのすべてが入っています。パッケージもトランスポートも上書きできず、コレクターが回収するとなくなります。`exchange` が返すものもプログラムのもので、パッケージが消去するのは、ライブラリに渡すコピーだけです。Java、C#、Go は、`exchange` が戻るとリクエストのコピーを消去します（[secrets.md](1)）。"
 
 #: docs/python/safety.md
 msgid "The request the guard of [`kmipkit-agility`](1) judges, or one given to `guard.decide`"
-msgstr ""
+msgstr "[`kmipkit-agility`](1) のガードが判定するリクエスト、または `guard.decide` に渡したもの"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` with everything in the message, key material included, that goes when it is collected."
-msgstr ""
+msgstr "いいえ: 鍵マテリアルも含めて、メッセージのすべてが入った `bytes` で、回収されるとなくなります。"
 
 #: docs/python/safety.md
 msgid "`KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer`"
-msgstr ""
+msgstr "`keep_unread_answer` を指定した場合だけの `KmipError.unread_answer`（`data` と `text`）"
 
 #: docs/python/safety.md
 msgid "No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](1))."
-msgstr ""
+msgstr "いいえ: ライブラリのエラーからコピーした `bytes` と `str` です。ライブラリは、エラーを解放するときに自身のコピーを消去します。鍵やパスワードも含めて、レスポンスにあったものは何でも含むことがあります（[診断](1)）。"
 
 #: docs/python/safety.md
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr ""
+msgstr "シークレットを含むことがあるフィールドは、dataclass（設定、リクエスト、レスポンス）の `repr` に含まれません。アイテムは、`describe()` と同じように値を示しますが、Byte String と Big Integer（鍵、ダイジェスト）はサイズだけを示し、パスワードは示しません。"
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr ""
+msgstr "`Attributes` も、属性を同じように示します。`describe()`、トレース、プレビューは、すべての Byte String と Big Integer をサイズだけで示し、パスワードはまったく示しません（[診断](1)）。テキストは 1 行に収まります。改行やほかの制御文字はエスケープして書かれるので（`\\n`）、テキストが別のアイテムに見えることはありません。生のメッセージは、どの `repr` にも含まれません。"
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
-msgstr ""
+msgstr "トレースバックとログの中"
 
 #: docs/python/safety.md
 msgid "A `KmipError` holds no key material: the library's messages name tags, values of enumerations and identifiers; the server's *Result Message* is what the server wrote ([exceptions](1)). The exception is `unread_answer`, the start of an answer that could not be read: `None` unless `keep_unread_answer` asks for it (it is off by default), and shown by no `str`, `repr`, hint or trace; the `UnreadAnswer` shows only its encoding and sizes. A program that prints its `text` or `data` prints what the server sent, secrets included: keep it for diagnosing, not for a log others read."
-msgstr ""
+msgstr "`KmipError` は鍵マテリアルを持ちません。ライブラリのメッセージは、タグ、列挙型の値、識別子を示し、サーバーの *Result Message* はサーバーが書いたものです（[例外](1)）。唯一の例外は、読み取れなかったレスポンスの先頭部分である `unread_answer` です。`keep_unread_answer` で求めない限り `None` で（デフォルトでは無効です）、どの `str`、`repr`、ヒント、トレースも示しません。`UnreadAnswer` が示すのは、エンコーディングとサイズだけです。その `text` または `data` を表示するプログラムは、シークレットも含めて、サーバーが送ったものを表示します。ほかの人が読むログのためではなく、診断のために使ってください。"
 
 #: docs/python/safety.md
 msgid "`detail` (OpenSSL's errors, the system's) and the [library's logs](1), at any level, have no key, password or data in them. The logs do name hosts, objects and their identifiers: keep their file as the program's other logs."
-msgstr ""
+msgstr "`detail`（OpenSSL のエラー、システムのエラー）と[ライブラリのログ](1)には、どのレベルでも、鍵、パスワード、データは含まれません。ログは、ホスト、オブジェクト、その識別子を示します。そのファイルは、プログラムのほかのログと同じように扱ってください。"
 
 #: docs/python/safety.md
 msgid "A standard traceback shows source lines, not the values of variables. Tools that do show locals (`traceback.TracebackException(..., capture_locals=True)`, some error-reporting services, a debugger) show them through `repr`, so the rules above hold for the package's objects; a program's own `bytes` of a key are shown as they are."
-msgstr ""
+msgstr "標準のトレースバックは、変数の値ではなく、ソースの行を示します。ローカル変数を示すツール（`traceback.TracebackException(..., capture_locals=True)`、一部のエラー報告サービス、デバッガー）は `repr` を通して示すので、パッケージのオブジェクトには上の規則が当てはまります。プログラム自身の鍵の `bytes` は、そのまま示されます。"
 
 #: docs/python/safety.md
 msgid "Of its own, the package logs only a handler's unexpected exception ([answering the server](1)), with its traceback."
-msgstr ""
+msgstr "パッケージ自身がログに記録するのは、ハンドラーの予期しない例外（[サーバーへの応答](1)）だけで、トレースバックが付きます。"
 
 #: docs/python/safety.md
 msgid "`raw_ttlv` and the others, and anything decoded from them with `encode(Encoding.XML)`, are not for a log."
-msgstr ""
+msgstr "`raw_ttlv` などと、それらからデコードして `encode(Encoding.XML)` したものは、ログのためのものではありません。"
 
 #: docs/python/stability.md
 msgid "What can be relied on today, and what can change. The project's releases and the promises that hold for every language are in [releases](1) and [governance](2); the C interface the package is built on has its own page, [C stability](3), and everything said there holds here."
-msgstr ""
+msgstr "今日頼れるものと、変わる可能性のあるものです。プロジェクトのリリースと、すべての言語に当てはまる約束は、[リリース](1)と[ガバナンス](2)にあります。パッケージのもとになる C のインターフェイスには専用のページ [C の安定性](3)があり、そこで述べていることはすべて、ここにも当てはまります。"
 
 #: docs/python/stability.md
 msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`: `kmipkit.__version__` と、`pyproject.toml` の `version`（異なれば `cargo xtask check` が失敗します）。パッケージ自身のもので、ネイティブライブラリには、独自のバージョン（`kmipkit.library_version()`、今日は `1.5.1`）と ABI（`kmipkit.abi_version()`、`2`）があります。"
 
 #: docs/python/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 で、最新のタグは `python-v1.5.1` です。リリースのワークフローが、それぞれについて、sdist と、ライブラリの入ったプラットフォームごとの wheel をビルドし（[リリース](1)）、PyPI に公開します。`pip install kmipkit` は、そこから取得します（[インストール](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
-msgstr ""
+msgstr "分類子（classifier）"
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5543,67 +5543,67 @@ msgstr "[`bindings/python/CHANGELOG.md`](1): リリースごとに 1 つの節�
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr ""
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。2 つのリリースの間では、`main` の名前、シグネチャ、動作がコミットごとに変わることがあります。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
-msgstr ""
+msgstr "メンテナー"
 
 #: docs/python/stability.md
 msgid "One."
-msgstr ""
+msgstr "1 人。"
 
 #: docs/python/stability.md
 msgid "The package describes every function and structure of the native library to `ctypes` from a table generated from the C headers ([internals](1)), for one binary interface of the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads a library, it checks that its ABI (`kmip_abi_version()`) is the package's and that every function it needs is there, and refuses a library of another ABI or that lacks one (`load_library(check_abi=False)` takes a library of another ABI anyway) ([troubleshooting](2))."
-msgstr ""
+msgstr "パッケージは、C のヘッダーから生成した表を使って（[内部](1)）、ライブラリの 1 つのバイナリインターフェイス、つまり ABI（`kmipkit._ffi.KMIP_ABI_VERSION`、`2`）について、ネイティブライブラリのすべての関数と構造体を `ctypes` に記述します。ライブラリを読み込むときに、その ABI（`kmip_abi_version()`）がパッケージのもので、必要なすべての関数があることを検査し、別の ABI のもの、または関数がないものを拒否します（`load_library(check_abi=False)` は、別の ABI のライブラリでも受け付けます）（[トラブルシューティング](2)）。"
 
 #: docs/python/stability.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr ""
+msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。リリースの wheel には、そのようなライブラリが入っています。sdist を使うか、クローンから使う場合は、**同じチェックアウトからパッケージをインストールし、ライブラリをビルドしてください**（1.5.1 の sdist では、タグ `c-v1.5.1`）。ビルドし直すときも、両方を一緒に行います。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの、または検査を無効にして読み込んだもの）は、読み込まれた後、メモリを誤って読み書きします。それを検査できるものはありません。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
-msgstr ""
+msgstr "`Status` の番号と、それぞれの例外クラス"
 
 #: docs/python/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1)). A test checks that every class is in [the exceptions](2)."
-msgstr ""
+msgstr "ライブラリのエラーの種類で、番号が変わることは決してありません（[決定 0018](1)）。すべてのクラスが[例外の一覧](2)にあることを、テストが検査します。"
 
 #: docs/python/stability.md
 msgid "Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`)"
-msgstr ""
+msgstr "どの種類がどこから来るか（`error.origin` と、クラスが `KmipServerError` と `KmipLibraryError` のどちらの下にあるか）"
 
 #: docs/python/stability.md
 msgid "The names and numbers of `kmipkit.constants`"
-msgstr ""
+msgstr "`kmipkit.constants` の名前と番号"
 
 #: docs/python/stability.md
 msgid "KMIP's, generated from the tables of the specification and named as it names them. They change only if the specification does (KMIP 3.0 is still a draft at OASIS)."
-msgstr ""
+msgstr "KMIP のもので、仕様の表から生成され、仕様と同じ名前です。変わるのは、仕様が変わった場合だけです（KMIP 3.0 は OASIS ではまだドラフトです）。"
 
 #: docs/python/stability.md
 msgid "The specification's, in snake case; the methods are those of the Rust library."
-msgstr ""
+msgstr "仕様のものを、スネークケースにしたもの。メソッドは Rust ライブラリのものです。"
 
 #: docs/python/stability.md
 msgid "The generated modules match the headers"
-msgstr ""
+msgstr "生成されたモジュールがヘッダーと一致すること"
 
 #: docs/python/stability.md
 msgid "`cargo xtask python --check` fails in CI if they do not."
-msgstr ""
+msgstr "一致しなければ、CI で `cargo xtask python --check` が失敗します。"
 
 #: docs/python/stability.md
 msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export (their `__all__`), and what this guide describes. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve` export nothing that `kmipkit` does not: import their names from `kmipkit`. The modules whose name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading `_`."
-msgstr ""
+msgstr "公開インターフェイスは、`kmipkit`、`kmipkit.constants`、`kmipkit.operations`、`kmipkit.structures`、`kmipkit.vendors`、`kmipkit.errors`、`kmipkit.aio`、`kmipkit.probe`、`kmipkit.envelope`、`kmipkit.blind_index`、`kmipkit.byok`、`kmipkit.tape`、`kmipkit.transfer`、`kmipkit.jws`、`kmipkit.cryptography`、`kmipkit.sqlalchemy`、`kmipkit.telemetry` がエクスポートするもの（それぞれの `__all__`）と、このガイドが説明するものです。`kmipkit.client`、`kmipkit.item`、`kmipkit.attributes`、`kmipkit.batch`、`kmipkit.serve` は、`kmipkit` がエクスポートしないものをエクスポートしません。それらの名前は `kmipkit` からインポートしてください。名前が `_` で始まるモジュール（`_ffi`、`_library`、`_convert`、`_values`、`_life`、`_names`、`_core`、`_logs`、`_shortcuts`、`_vendor_cosmian`）は含まれず、先頭に `_` があるほかのものも同じです。"
 
 #: docs/python/stability.md
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "[公開インターフェイス](1)は、MAJOR リリースまでそのままです: クラス、メソッド、キーワード引数の名前、引数が受け取るもの、レスポンスのフィールド、例外クラス。MINOR リリースは、下の方法で追加します。"
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
-msgstr ""
+msgstr "生成されたクラスは、C のヘッダーに従います。そこで操作に加わったフィールドは、メソッドとリクエストクラスのキーワード引数が 1 つ増えることになり、キーワードで渡すプログラムでは何も壊れません。レスポンスのフィールドも 1 つ増え、壊れるのは、位置引数で自分でレスポンスを組み立てるか、`dataclasses.astuple` で展開するコードだけです。レスポンスは `response.unique_identifier` のようにフィールドで読み取れば、そのような変更の影響を受けません。"
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5611,80 +5611,80 @@ msgstr "[プローブ](1)が返すもののうち、`ProbeOutcome`、`ProbeRemai
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."
-msgstr ""
+msgstr "ありません。レスポンスが返すのは普通の `int` なので、まだメンバーのない番号もそのまま受け取られ、`value_name` はそれに `None` を返します。"
 
 #: docs/python/stability.md
 msgid "A field of a request or a response"
-msgstr ""
+msgstr "リクエストまたはレスポンスのフィールド"
 
 #: docs/python/stability.md
 msgid "Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the 24 shortcuts take first, by position or by name, in Rust's order ([shortcuts](1)). New fields come with a default."
-msgstr ""
+msgstr "フィールドはキーワードで渡してください。操作のメソッドが受け取るのはキーワードだけです。ただし、24 のショートカットが最初に受け取る Rust の呼び出しの引数は除きます。それらは、Rust の順序で、位置または名前で渡せます（[ショートカット](1)）。新しいフィールドにはデフォルトがあります。"
 
 #: docs/python/stability.md
 msgid "A kind of error (`Status`)"
-msgstr ""
+msgstr "エラーの種類（`Status`）"
 
 #: docs/python/stability.md
 msgid "A kind of a newer native library that this package does not know is raised as an `InternalError`, of kind `Status.INTERNAL`. Catch `KmipError` last, as [what to catch](1) does, and a new subclass is caught too."
-msgstr ""
+msgstr "より新しいネイティブライブラリの、このパッケージが知らない種類は、種類 `Status.INTERNAL` の `InternalError` として送出されます。[何を捕捉するか](1)に示すように、`KmipError` を最後に捕捉すれば、新しいサブクラスも捕捉されます。"
 
 #: docs/python/stability.md
 msgid "`message`, `hint`, `detail` and the lines of the logs are for people, and change between versions: decide by the class, `kind`, `origin` and `result_reason`."
-msgstr ""
+msgstr "`message`、`hint`、`detail` とログの行は人のためのもので、バージョンによって変わります。クラス、`kind`、`origin`、`result_reason` で判断してください。"
 
 #: docs/python/stability.md
 msgid "`Event.kind` is a plain `int` for a kind this package has no `EventKind` member for: ignore what you do not know."
-msgstr ""
+msgstr "このパッケージに `EventKind` のメンバーがない種類では、`Event.kind` は普通の `int` です。知らないものは無視してください。"
 
 #: docs/python/stability.md
 msgid "A new field of `Options`, `Call`, `Batch` and `Settings`, with a default that keeps today's behaviour."
-msgstr ""
+msgstr "`Options`、`Call`、`Batch`、`Settings` の新しいフィールド。デフォルトは、今日の動作を保ちます。"
 
 #: docs/python/stability.md
 msgid "A [shortcut](1), or a keyword of one"
-msgstr ""
+msgstr "[ショートカット](1)、またはそのキーワード"
 
 #: docs/python/stability.md
 msgid "A new method or keyword argument; nothing changes for what exists."
-msgstr ""
+msgstr "新しいメソッドまたはキーワード引数。既存のものは何も変わりません。"
 
 #: docs/python/stability.md
 msgid "Read the changelog of the package between the two versions."
-msgstr ""
+msgstr "2 つのバージョンの間の、パッケージの変更履歴を読んでください。"
 
 #: docs/python/stability.md
 msgid "Install the new version (`pip install kmipkit==X.Y.Z`, or the new pin in the project's requirements). mypy (`--strict` finds the most) finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "新しいバージョンをインストールしてください（`pip install kmipkit==X.Y.Z`、またはプロジェクトの要件での新しい固定）。名前が変わったものは、mypy（最も多く見つけるのは `--strict`）が見つけます。見つけられないのは動作の変更で、読むべき項目はそれらです: デフォルト、何が再試行されるか、何が検査されるか。"
 
 #: docs/python/stability.md
 msgid "A wheel carries its library: a fix of the library reaches a program as a new release of the package, whose wheels carry the fixed library ([releases](1)). With the sdist, the library is built again from the `kmipkit_c` of the same GitHub release, or a newer one of the same ABI."
-msgstr ""
+msgstr "wheel にはライブラリが入っています。ライブラリの修正は、修正したライブラリが wheel に入った、パッケージの新しいリリースとしてプログラムに届きます（[リリース](1)）。sdist では、同じ GitHub のリリースの、または同じ ABI のより新しい `kmipkit_c` から、ライブラリをビルドし直します。"
 
 #: docs/python/stability.md
 msgid "**A program that installs commits of `main`** stays at one commit and writes down which (`git rev-parse HEAD`, or the commit in the Git address: [install](1)); to move, it reads `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, installs the package and builds the library again, both from the new commit, and deploys them together, never one of them alone ([the package and the library](2))."
-msgstr ""
+msgstr "**`main` のコミットをインストールするプログラム** は、1 つのコミットに留まり、どれかを記録します（`git rev-parse HEAD`、または Git のアドレスの中のコミット: [インストール](1)）。進めるには、`git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit` を読み、どちらも新しいコミットから、パッケージをインストールし、ライブラリをビルドし直し、一緒にデプロイします。決して一方だけにしないでください（[パッケージとライブラリ](2)）。"
 
 #: docs/python/stability.md
 msgid "A program that keeps the package behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "パッケージを独自のインターフェイスの背後に置いたプログラムなら、変更する場所は 1 か所で済みます（[方法](1)）。"
 
 #: docs/python/stability.md
 msgid "Python versions"
-msgstr ""
+msgstr "Python のバージョン"
 
 #: docs/python/stability.md
 msgid "Python 3.10 and later, as `requires-python` says; CI tests the oldest and the newest, 3.10 and 3.15 ([install](1)). There is no policy yet for when a version stops being supported. The free-threaded build is not tested."
-msgstr ""
+msgstr "`requires-python` が示すとおり、Python 3.10 以降です。CI は、最も古いものと最も新しいもの、3.10 と 3.15 でテストします（[インストール](1)）。あるバージョンへの対応をいつやめるかの方針は、まだありません。フリースレッド版はテストしていません。"
 
 #: docs/python/stability.md
 msgid "A wheel for a system other than the five of the release (Linux on musl, a glibc older than 2.34, Windows on arm64): there pip takes the sdist, and the library is built from source ([from PyPI](1))."
-msgstr ""
+msgstr "リリースの 5 つのシステム以外（musl の Linux、2.34 より古い glibc、arm64 の Windows）のための wheel。そこでは pip は sdist を使い、ライブラリはソースからビルドします（[PyPI から](1)）。"
 
 #: docs/python/stability.md
 msgid "A list of what changed between two commits other than the commit log; the changelog lists what changes between releases."
-msgstr ""
+msgstr "2 つのコミットの間で何が変わったかの、コミットログ以外の一覧。リリースの間の変更は、変更履歴に載っています。"
 
 #: docs/python/stability.md
 msgid "A pure-Python implementation, or one that does not need the native library."
-msgstr ""
+msgstr "純粋な Python の実装、またはネイティブライブラリを必要としないもの。"
