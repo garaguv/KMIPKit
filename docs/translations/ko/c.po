@@ -4249,7 +4249,7 @@ msgstr ""
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "포트는 따로 지정하고(`kmip_options.port`), IPv6 주소는 `::1`이나 `fe80::1%eth0`으로 쓰세요."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"

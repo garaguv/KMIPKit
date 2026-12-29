@@ -3027,7 +3027,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최대 바이트 수. 더 많이 응답하게 될 서버는 대신 거부합니다(`ResultReason.ResponseTooLarge`). 라이브러리가 읽는 한도인 `ClientOptions.MaxMessageSize`에서 가져오는 일은 절대 없습니다. 0은 거부합니다."
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."

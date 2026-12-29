@@ -1499,11 +1499,11 @@ msgstr "`ErrorKind`는 안정된 부분입니다: 열다섯 종류이며, 각각
 
 #: docs/rust/errors.md
 msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
-msgstr "`error.nothing_was_sent()`는 종류가 말하는 것이며(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), 열린 적 없는 연결에도 참입니다: 그 주소에서 수신하는 것이 없었거나, 호스트 이름에 주소가 없거나, 연결이나 TLS 핸드셰이크가 너무 오래 걸린 경우. 이들의 종류는 요청을 전달했을 수 있는, 도중에 끊긴 연결처럼 `Connection`이나 `Timeout`입니다. 앞선 실패로 연결이 닫힌 뒤 `Client::over`로 만든 클라이언트의 모든 호출에도 참입니다. 종류가 무엇이든 `Error::Byok`에는 절대 참이 아닙니다. 실패한 요청 앞의 요청들은 보냈을 수 있기 때문입니다."
+msgstr "`error.nothing_was_sent()`는 종류가 말하는 것이며(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), 열린 적 없는 연결에도 참입니다: 그 주소에서 수신하는 것이 없었거나, 호스트 이름에 주소가 없거나, 연결이나 TLS 핸드셰이크가 너무 오래 걸린 경우. 이들의 종류는 요청을 전달했을 수 있는, 도중에 끊긴 연결처럼 `Connection`이나 `Timeout`입니다. `Client::over`로 만든 클라이언트에서, 앞선 실패로 연결이 닫힌 뒤의 모든 호출에도 참입니다. 종류가 무엇이든 `Error::Byok`에는 절대 참이 아닙니다. 실패한 요청 앞의 요청들은 보냈을 수 있기 때문입니다."
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
-msgstr ""
+msgstr "라이브러리는 되풀이해도 안전한 것은 이미 되풀이합니다([connections.md](1)). 프로그램에 도달한 오류는 라이브러리가 다시 시도하지 않았거나 할 수 없었던 것입니다."
 
 #: docs/rust/errors.md
 msgid "When the server understood the request and refused it, the error is `Error::Server` with the three things KMIP returns, and a fourth of the library's: `sent`, how the request was written (the encoding, the settings of the call and the connection, the server's profile), which `error.hint()` reads to say whether a setting of JSON and XML or the profile may be what is missing ([hints](1)):"
@@ -1511,675 +1511,675 @@ msgstr ""
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
-msgstr ""
+msgstr "*Result Reason*은 `Enumerated<ResultReason>`입니다. KMIP가 정의하는 것은 `Known(..)`, 벤더의 것은 `Unknown(number)`입니다. KMIP에는 일부 실패에 사유가 둘 이상 있으므로(없는 객체는 *Item Not Found*일 수도 *Object Not Found*일 수도 있음), 사용하는 서버가 실제로 보내는 사유와 비교하세요. [추적](1)이 이를 보여 줍니다."
 
 #: docs/rust/errors.md
 msgid "Error variants"
-msgstr ""
+msgstr "오류의 변형"
 
 #: docs/rust/errors.md
 msgid "`Error` is `#[non_exhaustive]`: a `match` needs a `_` arm, and a variant can be added without breaking programs."
-msgstr ""
+msgstr "`Error`는 `#[non_exhaustive]`입니다. `match`에는 `_` 갈래가 필요하며, 프로그램의 호환성을 깨지 않고 변형을 추가할 수 있습니다."
 
 #: docs/rust/errors.md
 msgid "A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](1). From 1.5.0 on."
-msgstr ""
+msgstr "TLS의 설정을 사용할 수 없습니다: 읽을 수 없는 파일, PEM이 아닌 인증서나 키, OpenSSL이 거부하는 암호 목록. `setting`은 어느 것인지를 [모든 언어에서 같은 단어](1)로 말합니다. 1.5.0부터."
 
 #: docs/rust/errors.md
 msgid "Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "다른 설정을 사용할 수 없습니다: 이름이나 주소만이 아닌 호스트(`kms.example.com:5696`)."
 
 #: docs/rust/errors.md
 msgid "`Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock`"
-msgstr ""
+msgstr "`Connection`, 또는 `io::Error`가 `TimedOut`이나 `WouldBlock`이면 `Timeout`"
 
 #: docs/rust/errors.md
 msgid "The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other."
-msgstr ""
+msgstr "연결을 열 수 없었거나, 끊겼거나, 서버가 제때 응답하지 않았습니다. `is_connection_failure()`는 이들에 참이며 `Byok` 안에서도 그렇고, 다른 것에는 참이 아닙니다."
 
 #: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
-msgstr ""
+msgstr "도착한 것이 이 포트에서 KMIP 메시지처럼 시작하지 않거나(HTTPS 포트에 TTLV로 말함), 한도보다 큽니다."
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request."
-msgstr ""
+msgstr "요청을 연결의 JSON이나 XML로 쓸 수 없습니다. XML에는 탭, 줄 바꿈, 캐리지 리턴 외의 제어 문자를 담을 수 없습니다. 아무것도 보내지 않았습니다. TTLV에는 모든 요청을 담을 수 있습니다."
 
 #: docs/rust/errors.md
 msgid "A listener was closed (`Listener::close`), perhaps while `accept` waited in another thread. Nothing was sent: stop accepting ([answering the server](1))."
-msgstr ""
+msgstr "어쩌면 다른 스레드에서 `accept`가 기다리는 동안 리스너가 닫혔습니다(`Listener::close`). 아무것도 보내지 않았습니다. 수락을 멈추세요([서버에 응답하기](1))."
 
 #: docs/rust/errors.md
 msgid "The request hook ([`ClientBuilder::request_hook`](1)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent."
-msgstr ""
+msgstr "요청 훅([`ClientBuilder::request_hook`](1))이 이 이유로 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 아무것도 보내지 않았습니다."
 
 #: docs/rust/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "[봉투 암호화](1)로 봉인한 데이터가 열리지 않습니다. 바뀌었거나, 컨텍스트나 KMS 키가 다르거나, 봉인한 데이터가 아닙니다. 1.1.0부터."
 
 #: docs/rust/errors.md
 msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on."
-msgstr ""
+msgstr "봉투가 요청받은 것을 할 수 없습니다: 범위를 벗어난 설정, 받아들이지 않는 KMS 키, 읽거나 쓸 수 없는 파일이나 스트림. 1.1.0부터."
 
 #: docs/rust/errors.md
 msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
-msgstr ""
+msgstr "[토큰에 서명](1)하려고 읽은 키로 할 수 없습니다: 공개 키가 아니거나, JOSE에 이 키를 위한 알고리즘이 없거나, 너무 짧습니다. [`SigningKey`](2)도 마찬가지이며, 없는 해시나 패딩을 요청했을 때도 그렇습니다. [클라우드](3)가 가져오지 않는 키도 그렇습니다. 1.3.0부터."
 
 #: docs/rust/errors.md
 msgid "That of `error`"
-msgstr ""
+msgstr "`error`의 종류"
 
 #: docs/rust/errors.md
 msgid "Wrapping a key [for a cloud](1) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on."
-msgstr ""
+msgstr "[클라우드를 위해](1) 키를 래핑하는 일이 요청 중 하나에서 멈추었습니다. `step`은 어느 것인지와, KMS에 남은 것이 있으면 그것을 말합니다. `error`는 실패한 것이며 `cause()`로 얻습니다. 1.3.0부터."
 
 #: docs/rust/errors.md
 msgid "[Moving the objects of a server to another](1) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on."
-msgstr ""
+msgstr "[한 서버의 객체를 다른 서버로 이전](1)하는 일을 시작할 수 없습니다: 원본의 이름, 저널, 래핑 키를 사용할 수 없거나, 대상이 객체를 만들지 않습니다. 1.3.0부터."
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
-msgstr ""
+msgstr "요청을 연결의 KMIP 버전으로 쓸 수 없습니다. `protocol::Error::NotInVersion`은 버전에 없는 것을 말합니다."
 
 #: docs/rust/errors.md
 msgid "The request is too large or too deeply nested to encode."
-msgstr ""
+msgstr "요청이 인코딩하기에 너무 크거나 너무 깊이 중첩되어 있습니다."
 
 #: docs/rust/errors.md
 msgid "The request uses something of a vendor that the declared version of its product does not have ([vendors.md](1))."
-msgstr ""
+msgstr "요청이, 제품의 선언된 버전에 없는 벤더의 것을 사용합니다([vendors.md](1))."
 
 #: docs/rust/errors.md
 msgid "The response is not valid KMIP in the connection's version."
-msgstr ""
+msgstr "응답이 연결의 버전에서 유효한 KMIP가 아닙니다."
 
 #: docs/rust/errors.md
 msgid "The response would be valid without these attributes, which are not as KMIP defines them. `UnreadableAttributes::Keep` reads it without them."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 이 속성들이 없으면 응답이 유효합니다. `UnreadableAttributes::Keep`은 이들을 빼고 응답을 읽습니다."
 
 #: docs/rust/errors.md
 msgid "The response is not valid TTLV. `answer` is its start as it arrived, if the call was told to keep it ([below](1))."
-msgstr ""
+msgstr "응답이 유효한 TTLV가 아닙니다. `answer`는 호출에 보관하라고 지정했으면 도착한 그대로의 앞부분입니다([아래](1))."
 
 #: docs/rust/errors.md
 msgid "The response arrived whole, in JSON or XML, and is not KMIP in that encoding: a value by a name KMIP does not define, a document that is not JSON or XML. `error.path` says where (`ResponseMessage/BatchItem/...`); `answer` as for `Decode`."
-msgstr ""
+msgstr "응답이 JSON이나 XML로 온전히 도착했지만 그 인코딩의 KMIP가 아닙니다: KMIP가 정의하지 않는 이름의 값, JSON이나 XML이 아닌 문서. `error.path`는 위치를 말합니다(`ResponseMessage/BatchItem/...`). `answer`는 `Decode`와 같습니다."
 
 #: docs/rust/errors.md
 msgid "Valid KMIP, but not an answer to the request."
-msgstr ""
+msgstr "유효한 KMIP이지만 요청에 대한 응답이 아닙니다."
 
 #: docs/rust/errors.md
 msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
-msgstr ""
+msgstr "응답이 요청이 지정한 것과 다른 객체에 관한 것입니다. KMIP는 응답이 요청의 객체를 지정한다고 정합니다. 서버는 둘 중 어느 쪽에든 요청을 수행했을 수 있으므로 그 객체를 확인하세요. `.identifier_check(IdentifierCheck::Off)`는 비교를 멈춥니다([결정 0029](1))."
 
 #: docs/rust/errors.md
 msgid "The server refused or failed. `sent` (`Option<Box<client::Sent>>`) is how a client of this library wrote the request: `None` for an error made otherwise."
-msgstr ""
+msgstr "서버가 거부했거나 실패했습니다. `sent`(`Option<Box<client::Sent>>`)는 이 라이브러리의 클라이언트가 요청을 어떻게 썼는지입니다. 다른 방법으로 만든 오류이면 `None`입니다."
 
 #: docs/rust/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait` allows."
-msgstr ""
+msgstr "`pool_wait`가 허용하는 시간 동안 풀의 모든 연결이 사용 중이었습니다."
 
 #: docs/rust/errors.md
 msgid "The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on."
-msgstr ""
+msgstr "풀이나 클라이언트를 빌려준 풀이 `Pool::close`로 닫혔습니다. 1.5.0부터."
 
 #: docs/rust/errors.md
 msgid "The server offers none of the KMIP versions the client may speak. `server` is what it offers."
-msgstr ""
+msgstr "서버가 클라이언트가 쓸 수 있는 KMIP 버전을 하나도 제공하지 않습니다. `server`는 서버가 제공하는 것입니다."
 
 #: docs/rust/errors.md
 msgid "The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with everything there is to say: what failed and, after `: error:`, its technical detail, which for a handshake is what OpenSSL said (`...: error:0A000086:SSL routines:...`). A client's error gives the two apart, the first in its message and the second in `detail()`. The words are for a person and can change."
-msgstr ""
+msgstr "`Configuration`, `Setting`, `Handshake`, `Encoding`의 텍스트는 말할 것이 모두 있는 한 줄입니다: 실패한 것, 그리고 `: error:` 뒤에 기술적인 세부 정보. 핸드셰이크에서는 OpenSSL이 말한 것입니다(`...: error:0A000086:SSL routines:...`). 클라이언트의 오류는 둘을 나누어 첫 번째를 메시지에, 두 번째를 `detail()`에 둡니다. 문구는 사람을 위한 것이며 바뀔 수 있습니다."
 
 #: docs/rust/errors.md
 msgid "`transport::Error` is `#[non_exhaustive]` too: a `match` on it needs a `_` arm. A listener's accept timeout is `transport::Error::Io` (kind `Timeout`), told apart from a read that timed out by `listener::is_accept_timeout`: it is not a failure, and a loop that serves accepts again."
-msgstr ""
+msgstr "`transport::Error`도 `#[non_exhaustive]`입니다. 이에 대한 `match`에는 `_` 갈래가 필요합니다. 리스너의 수락 타임아웃은 `transport::Error::Io`(종류 `Timeout`)이며, `listener::is_accept_timeout`이 시간이 초과된 읽기와 구별합니다. 실패가 아니며, 서비스하는 반복문은 다시 수락합니다."
 
 #: docs/rust/errors.md
 msgid "A transport used on its own (`Transport::exchange`) reports a JSON or XML message it cannot read as `transport::Error::DecodeText` (with the start of the answer, up to `UnreadAnswer::MAX`, in its `answer`); a client turns that into `Error::DecodeText`, keeping of the answer only what its setting says, so a response that cannot be read is never a `Transport` error. A request the server sends to `Client::serve` that cannot be read keeps the transport's error, `Transport(transport::Error::DecodeText { .. })`, of kind `InvalidResponse`."
-msgstr ""
+msgstr "단독으로 사용하는 전송(`Transport::exchange`)은 읽을 수 없는 JSON이나 XML 메시지를 `transport::Error::DecodeText`로 보고합니다(`answer`에 최대 `UnreadAnswer::MAX`까지 응답의 앞부분이 있음). 클라이언트는 이를 `Error::DecodeText`로 바꾸고 설정이 말하는 만큼만 응답을 보관하므로, 읽을 수 없는 응답이 `Transport` 오류가 되는 일은 절대 없습니다. 서버가 `Client::serve`로 보낸 읽을 수 없는 요청은 전송의 오류를 유지합니다: 종류가 `InvalidResponse`인 `Transport(transport::Error::DecodeText { .. })`."
 
 #: docs/rust/errors.md
 msgid "Finding or loading a profile has an error of its own, `profiles::Error` (`#[non_exhaustive]`), not a `client::Error`: nothing is sent."
-msgstr ""
+msgstr "프로필을 찾거나 불러오는 데는 `client::Error`가 아닌 자체 오류 `profiles::Error`(`#[non_exhaustive]`)가 있습니다. 아무것도 보내지 않습니다."
 
 #: docs/rust/errors.md
 msgid "`profiles::find` knows no profile of that product, built in or loaded."
-msgstr ""
+msgstr "`profiles::find`가 아는, 내장되거나 불러온 그 제품의 프로필이 없습니다."
 
 #: docs/rust/errors.md
 msgid "The version is not `major.minor.patch`."
-msgstr ""
+msgstr "버전이 `major.minor.patch`가 아닙니다."
 
 #: docs/rust/errors.md
 msgid "The profile was not prepared for that version; `known` are the versions it was. A newer server may have fixed what the profile works around, or broken something else: the message suggests the nearest older version, to ask for explicitly."
-msgstr ""
+msgstr "프로필이 그 버전에 준비되지 않았습니다. `known`은 준비된 버전들입니다. 더 새로운 서버는 프로필이 우회하는 것을 고쳤을 수도, 다른 것을 망가뜨렸을 수도 있습니다. 메시지는 명시적으로 요청할, 더 오래된 버전 중 가장 가까운 것을 제안합니다."
 
 #: docs/rust/errors.md
 msgid "A profile file or text was refused, or could not be read (`load_file`, `load_str`, `Profile::from_file`; feature `profile-files`). `LoadError` has the file, and, for what is wrong in its text, the line, the column and the key ([loading a profile](1))."
-msgstr ""
+msgstr "프로필 파일이나 텍스트가 거부되었거나 읽을 수 없었습니다(`load_file`, `load_str`, `Profile::from_file`. `profile-files` feature). `LoadError`에는 파일이 있고, 텍스트에 잘못된 것이 있으면 줄, 열, 키가 있습니다([프로필 불러오기](1))."
 
 #: docs/rust/errors.md
 msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
-msgstr ""
+msgstr "`Decode`와 `DecodeText`는 무엇이 어디에서 잘못되었는지 말하며, 다른 어떤 것도 응답을 보여 주지 않습니다. 추적은 읽은 메시지로 만들고, 원시 전송도 같은 인코딩에서 똑같이 실패합니다. 보관하라고 지정한 연결이나 호출은(`keep_unread_answer(bytes)`, 기본적으로 꺼짐, [구성](1)) 응답의 앞부분을 오류에 넣고, `error.unread_answer()`가 이를 줍니다(보관하는 것과 기본적으로 꺼져 있는 이유: [진단](2)):"
 
 #: docs/rust/errors.md
 msgid "The start of the answer, exactly as it arrived."
-msgstr ""
+msgstr "응답의 앞부분. 정확히 도착한 그대로."
 
 #: docs/rust/errors.md
 msgid "Whether only its start was kept (the answer was longer than the limit)."
-msgstr ""
+msgstr "앞부분만 보관했는지(응답이 한도보다 길었음)."
 
 #: docs/rust/errors.md
 msgid "The encoding it arrived in."
-msgstr ""
+msgstr "도착한 인코딩."
 
 #: docs/rust/errors.md
 msgid "A `Secret<String>` for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only the start was kept."
-msgstr ""
+msgstr "사람을 위한 `Secret<String>`: JSON과 XML은 그대로, TTLV는 16진수로. 앞부분만 보관했으면 마지막 줄은 `[truncated: 12 of 93 bytes kept]`."
 
 #: docs/rust/errors.md
 msgid "**It can hold secrets** (keys, passwords, plaintext), as the server sent them: neither `{}` nor `{:?}` of the error shows it (`{:?}` gives its sizes and `bytes: <redacted>`), nor the hint or the trace. It is erased from memory when the error is dropped ([secrets](1)). `UnreadAnswer::MAX`, 1 MiB, is the most kept whatever the limit. `tests/https.rs` and `tests/client.rs` check it, for JSON, XML and TTLV."
-msgstr ""
+msgstr "서버가 보낸 그대로의 **시크릿이 있을 수 있습니다**(키, 비밀번호, 평문). 오류의 `{}`도 `{:?}`도 이를 보여 주지 않으며(`{:?}`는 크기와 `bytes: <redacted>`를 줌), 힌트나 추적도 보여 주지 않습니다. 오류를 드롭할 때 메모리에서 지웁니다([시크릿](1)). 한도가 무엇이든 최대 `UnreadAnswer::MAX`인 1 MiB까지 보관합니다. `tests/https.rs`와 `tests/client.rs`가 JSON, XML, TTLV에 대해 이를 확인합니다."
 
 #: docs/rust/errors.md
 msgid "`Error` implements `std::error::Error`; `source()` is the error below it (the `transport::Error`, and under that the `std::io::Error`). It is `Send`, `Sync` and `'static`, so it goes into `Box<dyn Error + Send + Sync>` and into the error types built on that."
-msgstr ""
+msgstr "`Error`는 `std::error::Error`를 구현합니다. `source()`는 그 아래의 오류입니다(`transport::Error`, 그리고 그 아래의 `std::io::Error`). `Send`, `Sync`, `'static`이므로 `Box<dyn Error + Send + Sync>`와, 이를 바탕으로 만든 오류 타입에 들어갑니다."
 
 #: docs/rust/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `Display`, so that the message of an error stays what happened; print it next to the error, as the examples do (`report` in [`examples/common/mod.rs`](1)). It is `None` when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()`는 프로그램을 작성하거나 실행하는 사람을 위한 조언입니다: 확인할 설정, 켤 옵션. 오류의 메시지가 일어난 일로 남도록 `Display`에는 들어 있지 않습니다. 예제들처럼 오류 옆에 출력하세요([`examples/common/mod.rs`](1)의 `report`). 더할 것이 없으면 `None`입니다. 텍스트는 사람을 위한 것이며 버전에 따라 바뀔 수 있으므로 이와 비교하지 마세요."
 
 #: docs/rust/errors.md
 msgid "A hint of a refusal fits the connection it came on: the error carries how the request was written (`sent`). When the server could not read a value, the hint names a setting of JSON and XML only on a connection in JSON or XML whose request was written that way (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), and the server's profile only on a connection that has none. Over TTLV, a value of an enumeration the server does not know (*Unknown Enumeration*) is just that: the hint says to check the values given. When the server sends something KMIP does not define (`UnreadableAttributes`, `InvalidResponse`, an answer in JSON or XML that cannot be read), the hint names the setting that reads past it and the profiles: a profile sets everything a known server needs ([profiles](1))."
-msgstr ""
+msgstr "거부의 힌트는 거부가 온 연결에 맞습니다. 오류에는 요청이 어떻게 쓰였는지가 있습니다(`sent`). 서버가 값을 읽을 수 없었으면, 힌트는 요청이 그렇게 쓰인 JSON이나 XML 연결에서만 JSON과 XML의 설정을 말하고(`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), 서버의 프로필은 프로필이 없는 연결에서만 말합니다. TTLV에서는 서버가 모르는 열거형의 값(*Unknown Enumeration*)은 말 그대로이므로, 힌트는 지정한 값을 확인하라고 합니다. 서버가 KMIP가 정의하지 않는 것을 보내면(`UnreadableAttributes`, `InvalidResponse`, 읽을 수 없는 JSON이나 XML 응답), 힌트는 이를 넘어 읽게 하는 설정과 프로필을 말합니다. 프로필은 알려진 서버에 필요한 모든 것을 설정합니다([프로필](1))."
 
 #: docs/rust/errors.md
 msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
-msgstr ""
+msgstr "일부 거부에는 인코딩과 관계없이 자체 힌트가 있습니다. *Wrong Key Lifecycle State*는 상태마다 허용하는 것을 말하고 `client.revoke()`와 `client.retire()`를 알려 줍니다. *Permission Denied*는 두 원인, 즉 클라이언트의 신원과 객체의 상태를 모두 말합니다(Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하고 `client.export()`로 줍니다). Cosmian KMS가 *Certify*의 주체를 거부하면 `cosmian::CertificateAttributes`를, 연결에 프로필이 없으면 프로필도 알려 줍니다([문제 해결](1)). 이름 때문에 거부된 마스크는 비트가 하나이든(`Encrypt`) 여러 개이든(`Encrypt|Decrypt`) 알아봅니다."
 
 #: docs/rust/errors.md
 msgid "A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read and to ask the server which profile it needs: `client.detect_profile()`, which names the product and its profile ([profiles](1)). Every hint that names the profiles says the same, and names the profiles loaded at run time with those built in (`profiles::find(\"Acme KMS\", \"2.4.1\")` for a loaded one)."
-msgstr ""
+msgstr "프로필이 없는 JSON이나 XML 연결에서 형식이 잘못되었다고 거부된 요청(*Invalid Message*, *Invalid Field*, 또는 사유 없음)에는, 더 정확한 것을 모를 때, 서버마다 읽는 형식이 다르며 어떤 프로필이 필요한지 서버에 물으라는 힌트가 있습니다: 제품과 그 프로필을 알려 주는 `client.detect_profile()`([프로필](1)). 프로필을 말하는 모든 힌트가 같은 말을 하며, 실행 중에 불러온 프로필도 내장된 것과 함께 말합니다(불러온 것이면 `profiles::find(\"Acme KMS\", \"2.4.1\")`)."
 
 #: docs/rust/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validity_indicator` set to `Invalid` ([cryptography](1))."
-msgstr ""
+msgstr "검증되지 않는 서명이나 MAC: 호출은 성공하고 `validity_indicator`가 `Invalid`로 설정됩니다([암호 기능](1))."
 
 #: docs/rust/errors.md
 msgid "*Locate* that finds nothing: an empty `unique_identifiers`."
-msgstr ""
+msgstr "아무것도 찾지 못한 *Locate*: 빈 `unique_identifiers`."
 
 #: docs/rust/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(..)` returns that request's error."
-msgstr ""
+msgstr "배치에서 실패한 요청: `batch.send()`는 성공하고, `results.get(..)`이 그 요청의 오류를 반환합니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Part of the [Rust guide](1). The things that go wrong first, in the order they tend to: building, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 처음에 잘못되는 것들을 보통 일어나는 순서대로 다룹니다: 빌드, 연결, 첫 요청, 그 뒤의 요청. 항목마다 보이는 것과 할 일이 있습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Every error and hint shown here is what the library printed when the case was reproduced, with OpenSSL 3.5 on Linux, against the test server of this repository. The text that starts with `error:` is OpenSSL's (its code, its part, its function and its reason, as OpenSSL writes them, without the file and line of its source) and changes with its version; the rest is the library's."
-msgstr ""
+msgstr "여기에 나오는 모든 오류와 힌트는 Linux에서 OpenSSL 3.5로, 이 저장소의 테스트 서버를 상대로 그 경우를 재현했을 때 라이브러리가 출력한 것입니다. `error:`로 시작하는 텍스트는 OpenSSL의 것이며(OpenSSL이 쓰는 대로의 코드, 부분, 함수, 이유. 소스의 파일과 줄은 제외) 버전에 따라 바뀝니다. 나머지는 라이브러리의 것입니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Print both the error and its hint, as [`quickstart.rs`](1) does. The hint is often the answer:"
-msgstr ""
+msgstr "[`quickstart.rs`](1)처럼 오류와 힌트를 모두 출력하세요. 힌트가 답인 경우가 많습니다:"
 
 #: docs/rust/troubleshooting.md
 msgid "A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](1)). What OpenSSL or the system said is in `error.detail()`. To see what the library did before it failed, **turn on its logs**: with `env_logger` in the program, run it again with `RUST_LOG=kmipkit=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "`KMIP server: `로 시작하는 메시지는 서버의 거부이고, `KMIPKit: `으로 시작하는 메시지에는 그 뒤에 KMIP 응답이 없었습니다([어느 것이 어느 것인지](1)). OpenSSL이나 시스템이 말한 것은 `error.detail()`에 있습니다. 라이브러리가 실패하기 전에 한 일을 보려면 **로그를 켜세요**. 프로그램에 `env_logger`가 있으면 `RUST_LOG=kmipkit=debug`로 다시 실행하세요([라이브러리의 로그](2))."
 
 #: docs/rust/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when building"
-msgstr ""
+msgstr "빌드할 때 `Could not find directory of OpenSSL installation`"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request waits and then fails, or `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "첫 요청이 기다리다가 실패하거나, `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
 
 #: docs/rust/troubleshooting.md
 msgid "A response that cannot be read (`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
-msgstr ""
+msgstr "읽을 수 없는 응답(`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()`에서 `no server connected to the listener in time`"
 
 #: docs/rust/troubleshooting.md
 msgid "`the listener was closed` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()`에서 `the listener was closed`"
 
 #: docs/rust/troubleshooting.md
 msgid "The listener was closed: [stop accepting](1)"
-msgstr ""
+msgstr "리스너가 닫혔습니다: [수락 멈추기](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no method named extractable found`, `could not find aio in kmipkit` when compiling"
-msgstr ""
+msgstr "컴파일할 때 `no method named extractable found`, `could not find aio in kmipkit`"
 
 #: docs/rust/troubleshooting.md
 msgid "[It does not compile](1)"
-msgstr ""
+msgstr "[컴파일되지 않습니다](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers ([platforms.md](1))."
-msgstr ""
+msgstr "크레이트 `openssl-sys`에서 `Could not find directory of OpenSSL installation`으로 시작하는 메시지와 함께 빌드가 멈춥니다. 라이브러리는 시스템의 OpenSSL에 링크하며 그 헤더가 필요합니다([platforms.md](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "Debian, Ubuntu"
-msgstr ""
+msgstr "Debian, Ubuntu"
 
 #: docs/rust/troubleshooting.md
 msgid "`brew install openssl@3`; the `openssl` crate looks in Homebrew by itself"
-msgstr ""
+msgstr "`brew install openssl@3`. `openssl` 크레이트는 스스로 Homebrew에서 찾음"
 
 #: docs/rust/troubleshooting.md
 msgid "Install an OpenSSL build and set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR` to its `lib` and `include` directories, as [`ci.yml`](1) does"
-msgstr ""
+msgstr "OpenSSL 빌드를 설치하고, [`ci.yml`](1)처럼 `OPENSSL_LIB_DIR`과 `OPENSSL_INCLUDE_DIR`을 그 `lib`와 `include` 디렉터리로 설정함"
 
 #: docs/rust/troubleshooting.md
 msgid "Anywhere, OpenSSL in an unusual place"
-msgstr ""
+msgstr "어디서든, OpenSSL이 흔하지 않은 곳에 있을 때"
 
 #: docs/rust/troubleshooting.md
 msgid "Set `OPENSSL_DIR` to the directory that has `lib` and `include`"
-msgstr ""
+msgstr "`OPENSSL_DIR`을 `lib`와 `include`가 있는 디렉터리로 설정함"
 
 #: docs/rust/troubleshooting.md
 msgid "The variables are the `openssl` crate's, and [its documentation](1) has them all. Its `vendored` feature builds OpenSSL from source and puts it inside the program ([installation](2)). No test of this project runs with it: only the release workflow builds with it, for the prebuilt C libraries of macOS and Windows and the Python wheels."
-msgstr ""
+msgstr "이 변수들은 `openssl` 크레이트의 것이며, 모두 [그 문서](1)에 있습니다. `vendored` feature는 소스에서 OpenSSL을 빌드해 프로그램 안에 넣습니다([설치](2)). 이 프로젝트의 어떤 테스트도 이것으로 실행하지 않습니다. 릴리스 워크플로만 macOS와 Windows의 미리 빌드한 C 라이브러리와 Python 휠을 위해 이것으로 빌드합니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `ca_file` the client trusts the system's authorities, and a KMIP server's certificate is usually signed by a private one. Give it:"
-msgstr ""
+msgstr "괄호 안의 말은 OpenSSL의 이유입니다. `self-signed certificate in certificate chain`과 `unable to get local issuer certificate`는 서버의 인증서에 서명한 인증 기관이 클라이언트가 신뢰하는 것이 아니라는 뜻입니다. `ca_file`이 없으면 클라이언트는 시스템의 인증 기관을 신뢰하는데, KMIP 서버의 인증서는 보통 사설 인증 기관이 서명합니다. 이를 지정하세요:"
 
 #: docs/rust/troubleshooting.md
 msgid "To see the certificate the server presents:"
-msgstr ""
+msgstr "서버가 제시하는 인증서를 보려면:"
 
 #: docs/rust/troubleshooting.md
 msgid "`insecure_skip_verification()` makes the error go away by not checking who the server is. It is for a test with throwaway certificates ([Connecting](1))."
-msgstr ""
+msgstr "`insecure_skip_verification()`은 서버가 누구인지 확인하지 않음으로써 오류를 없앱니다. 한 번 쓰고 버리는 인증서로 하는 테스트를 위한 것입니다([연결](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one the client connected to. This is usual when connecting by IP address or through a tunnel. Say which name the certificate has:"
-msgstr ""
+msgstr "`IP address mismatch`나 `hostname mismatch`: 인증서는 신뢰하지만 클라이언트가 연결한 이름이 아닌 다른 이름에 발급된 것입니다. IP 주소나 터널로 연결할 때 흔합니다. 인증서에 있는 이름을 지정하세요:"
 
 #: docs/rust/troubleshooting.md
 msgid "The server asks every client for a certificate and this one sent none, or sent one the server does not trust (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Most KMIP servers know the user by that certificate:"
-msgstr ""
+msgstr "서버가 모든 클라이언트에 인증서를 요구하는데, 이 클라이언트는 보내지 않았거나 서버가 신뢰하지 않는 것을 보냈습니다(`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). 대부분의 KMIP 서버는 그 인증서로 사용자를 압니다:"
 
 #: docs/rust/troubleshooting.md
 msgid "With TLS 1.3 the server's refusal arrives after the handshake, with the first message, so the kind of this error is `Connection` and not `Tls`. If the server has closed the connection before the client reads, the same failure reads `the other end closed the connection`."
-msgstr ""
+msgstr "TLS 1.3에서 서버의 거부는 핸드셰이크 뒤에 첫 메시지와 함께 도착하므로, 이 오류의 종류는 `Tls`가 아니라 `Connection`입니다. 클라이언트가 읽기 전에 서버가 연결을 닫았으면 같은 실패가 `the other end closed the connection`으로 나옵니다."
 
 #: docs/rust/troubleshooting.md
 msgid "If the certificate is right and the server still refuses, the server's own log says why: the library sees only the alert."
-msgstr ""
+msgstr "인증서가 올바른데도 서버가 거부하면 서버 자체의 로그가 이유를 말합니다. 라이브러리는 알림(alert)만 봅니다."
 
 #: docs/rust/troubleshooting.md
 msgid "They are read when connecting, and the error is of the kind `Configuration`: nothing was sent. `TlsConfig::check` says it before ([how](1))."
-msgstr ""
+msgstr "연결할 때 읽으며, 오류의 종류는 `Configuration`입니다. 아무것도 보내지 않았습니다. `TlsConfig::check`가 미리 알려 줍니다([방법](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "The path is wrong or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "경로가 틀렸거나 프로그램에 파일을 읽을 권한이 없습니다. 상대 경로는 프로그램을 실행하는 곳이 기준입니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate was given twice, or the key is in DER. Convert it with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "파일이 PEM 개인 키가 아닙니다. 인증서를 두 번 지정했거나 키가 DER입니다. `openssl pkey -inform DER -in key.der -out key.pem`으로 변환하세요."
 
 #: docs/rust/troubleshooting.md
 msgid "The two files of `identity_files` are not a pair."
-msgstr ""
+msgstr "`identity_files`의 두 파일이 한 쌍이 아닙니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase with `TlsConfig::key_passphrase` ([Connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM 키가 암호화되어 있습니다. `TlsConfig::key_passphrase`로 패스프레이즈를 지정하세요([연결](1)). 터미널에서는 아무것도 묻지 않습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `Configuration`: nothing was sent."
-msgstr ""
+msgstr "호스트는 이름이나 주소만입니다. 포트가 들어 있거나 대괄호로 묶은 IPv6 주소이면 무언가를 조회하기 전에 종류 `Configuration`으로 거부합니다. 아무것도 보내지 않았습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Give the port apart (`ClientBuilder::port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "포트는 따로 지정하고(`ClientBuilder::port`), IPv6 주소는 `::1`이나 `fe80::1%eth0`으로 쓰세요."
 
 #: docs/rust/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve (the error is of the `io::ErrorKind` `NotFound`; what the system said is in `error.detail()`). In both, nothing was sent: `error.nothing_was_sent()` is true, and asking again is safe whatever the operation. A firewall that drops packets without refusing gives neither: `connect()` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `Timeout`. `connect_timeout` makes that shorter ([configuration.md](1))."
-msgstr ""
+msgstr "첫 번째는 틀린 포트, 실행 중이 아닌 서버, 또는 거부하는 방화벽입니다. 두 번째는 주소를 찾을 수 없는 호스트 이름입니다(오류는 `io::ErrorKind`의 `NotFound`이며, 시스템이 말한 것은 `error.detail()`에 있음). 둘 다 아무것도 보내지 않았습니다. `error.nothing_was_sent()`가 참이며, 작업이 무엇이든 다시 요청해도 안전합니다. 거부하지 않고 패킷을 버리는 방화벽에서는 어느 것도 나오지 않습니다. `connect()`가 연결 타임아웃(달리 지정하지 않으면 30초)까지 기다린 뒤 종류 `Timeout`으로 실패합니다. `connect_timeout`으로 이를 줄입니다([configuration.md](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels in two ways, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "클라이언트와 서버가 그 포트에서 같은 것으로 말하지 않습니다. KMIP는 보통 각각 자체 포트에서 두 가지 방법으로, 세 가지 인코딩으로 오갑니다:"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing, until the timeout (30 seconds by default): `the server did not answer in time`, kind `Timeout`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "타임아웃(기본값 30초)까지 아무것도 없다가 `the server did not answer in time`, 종류 `Timeout`. 서버는 HTTP 요청을 기다리고 있음."
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS (`.https()`)"
-msgstr ""
+msgstr "HTTPS를 보냄(`.https()`)"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(..)`)"
-msgstr ""
+msgstr "JSON이나 XML을 보냄(`.encoding(..)`)"
 
 #: docs/rust/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `Http`"
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`, 종류 `Http`"
 
 #: docs/rust/troubleshooting.md
 msgid "The hint of the first case names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer."
-msgstr ""
+msgstr "첫 번째 경우의 힌트는 타임아웃과 HTTPS를 모두 말합니다. 서버로 보내는 맨 첫 요청이 시간 초과되면 타임아웃을 늘리기 전에 포트와 전송 방식을 살펴보세요."
 
 #: docs/rust/troubleshooting.md
 msgid "What to do: find out from the server's documentation which port takes what, and say it in the builder ([Connecting](1)):"
-msgstr ""
+msgstr "할 일: 어느 포트가 무엇을 받는지 서버의 문서에서 알아내고 빌더에 지정하세요([연결](1)):"
 
 #: docs/rust/troubleshooting.md
 msgid "A connection that the server closes on the first request can also be a client certificate it wanted and did not get ([above](1))."
-msgstr ""
+msgstr "첫 요청에서 서버가 닫는 연결은, 서버가 요구했지만 받지 못한 클라이언트 인증서 때문일 수도 있습니다([위](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`connect()` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list that the client has too. A server that speaks only KMIP 1.x cannot be used with this library. If the builder was limited with `.versions([...])`, widen it. A server that does not answer *Discover Versions* can be told the version instead, which asks nothing:"
-msgstr ""
+msgstr "`connect()`는 서버에 어떤 버전을 쓰는지 묻고(*Discover Versions*), 그 목록에서 클라이언트에도 있는 첫 번째 것을 사용합니다. KMIP 1.x만 쓰는 서버는 이 라이브러리로 사용할 수 없습니다. 빌더를 `.versions([...])`로 제한했으면 넓히세요. *Discover Versions*에 응답하지 않는 서버에는 대신 버전을 지정할 수 있으며, 그러면 아무것도 묻지 않습니다:"
 
 #: docs/rust/troubleshooting.md
 msgid "(The message above is the library's, shown with the versions a KMIP 1.x server would offer; that case was not reproduced against a server.)"
-msgstr ""
+msgstr "(위의 메시지는 라이브러리의 것이며, KMIP 1.x 서버가 제공할 버전으로 보여 준 것입니다. 이 경우는 서버를 상대로 재현하지 않았습니다.)"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing was sent (kind `InvalidRequest`). The library knows what each KMIP version has, and refuses to send a request the agreed version does not define instead of letting the server answer something obscure. `client.version()` says which version the connection speaks; [operations.md](1) marks the calls that are not in all three. A program that must work with servers of several versions asks before:"
-msgstr ""
+msgstr "아무것도 보내지 않았습니다(종류 `InvalidRequest`). 라이브러리는 KMIP 버전마다 무엇이 있는지 알며, 협상한 버전이 정의하지 않는 요청은 서버가 알기 어려운 응답을 하게 두는 대신 보내기를 거부합니다. `client.version()`은 연결이 어떤 버전을 쓰는지 말하고, [operations.md](1)는 세 버전 모두에 있지는 않은 호출을 표시합니다. 여러 버전의 서버와 동작해야 하는 프로그램은 먼저 묻습니다:"
 
 #: docs/rust/troubleshooting.md
 msgid "The kind is `Server`: the request arrived, was understood and was refused. The message names the operation and KMIP's *Result Reason*, and quotes the server's own message."
-msgstr ""
+msgstr "종류는 `Server`입니다. 요청이 도착해 이해되었고 거부되었습니다. 메시지는 작업과 KMIP의 *Result Reason*을 말하고 서버 자체의 메시지를 인용합니다."
 
 #: docs/rust/troubleshooting.md
 msgid "No server has every operation. [Ask it](1) what it has."
-msgstr ""
+msgstr "모든 작업이 있는 서버는 없습니다. 무엇이 있는지 [서버에 물으세요](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "사용자가 그 객체에 그 일을 할 수 없거나(인증서나 자격 증명), 객체가 다른 사용자의 것입니다. 또는 서버의 정책이 객체의 상태 때문에 거부합니다. Cosmian KMS 5.30.0은 *Re-key*할 때마다 남는 Deactivated인 키의 *Get*을 거부하고, `client.export(id)`로 줍니다([D17](1)). 힌트는 두 원인을 모두 말합니다. 상태에 대해 서버가 이 두 사유 중 어느 것을 주는지는 다를 수 있습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 *Certify*의 주체를, 속성으로 주는(`.attribute(subject)`) 자체 구조체 `vendors::cosmian::CertificateAttributes`에서만 읽습니다([벤더](1)). 힌트가 그렇게 말하며, 연결에 프로필이 없으면 프로필도 알려 줍니다."
 
 #: docs/rust/troubleshooting.md
 msgid "How to read the reason in code is in [errors](1)."
-msgstr ""
+msgstr "코드에서 사유를 읽는 방법은 [오류](1)에 있습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The kind `InvalidResponse` (`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "종류 `InvalidResponse`(`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): 응답이 KMIP가 그 요청에 정의한 것이 아닙니다. 서버는 요청받은 것을 했을 수 있습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. A message that does not give a tree (`Decode`, `DecodeText`) is not in it: the trace has only the failure, and the error says where in the message and what was found. To see such an answer, `.keep_unread_answer(4096)` on the builder or the call keeps its start in the error: `error.unread_answer()` ([errors](2)). It can hold secrets: turn it on only while diagnosing."
-msgstr ""
+msgstr "[추적](1)을 켜고 메시지를 살펴보세요. 트리가 되지 않는 메시지(`Decode`, `DecodeText`)는 거기에 없습니다. 추적에는 실패만 있고, 오류가 메시지의 어디에서 무엇이 발견되었는지 말합니다. 그런 응답을 보려면 빌더나 호출의 `.keep_unread_answer(4096)`으로 앞부분을 오류에 보관하세요: `error.unread_answer()`([오류](2)). 시크릿이 있을 수 있으므로 진단하는 동안에만 켜세요."
 
 #: docs/rust/troubleshooting.md
 msgid "If the error is `UnreadableAttributes`, its hint names the setting: `.unreadable_attributes(UnreadableAttributes::Keep)` reads the rest and keeps those attributes as they arrived. If the error is `DecodeText`, the message is JSON or XML that is not KMIP, and the hint says what may cause it. A server that writes names of its own is read with its profile (`ClientBuilder::profile`, [profiles](1)). The same request over TTLV, which has no names, may be read, and there `Client::send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "오류가 `UnreadableAttributes`이면 힌트가 설정을 말합니다. `.unreadable_attributes(UnreadableAttributes::Keep)`은 나머지를 읽고 그 속성들을 도착한 그대로 보관합니다. 오류가 `DecodeText`이면 메시지는 KMIP가 아닌 JSON이나 XML이며, 힌트가 무엇 때문일 수 있는지 말합니다. 자체 이름을 쓰는 서버는 그 프로필로 읽습니다(`ClientBuilder::profile`, [프로필](1)). 이름이 없는 TTLV로는 같은 요청을 읽을 수도 있으며, 거기에서는 `Client::send_raw`(아래 참고)가 서버의 응답을 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "Over JSON or XML, a server that does not read every enumeration by name may take `.enumeration_names(EnumerationNames::Hexadecimal)`, and one that refuses masks by name, `.mask_names(MaskNames::Number)`. When the server's refusal says so, the hint of the error names the setting and the profiles."
-msgstr ""
+msgstr "JSON이나 XML에서, 모든 열거형을 이름으로 읽지는 않는 서버는 `.enumeration_names(EnumerationNames::Hexadecimal)`을, 이름으로 된 마스크를 거부하는 서버는 `.mask_names(MaskNames::Number)`를 받아들일 수 있습니다. 서버의 거부가 그렇게 말하면 오류의 힌트가 설정과 프로필을 알려 줍니다."
 
 #: docs/rust/troubleshooting.md
 msgid "To see what the server answered, as items, `Client::send_raw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "서버가 응답한 것을 항목으로 보려면, `Client::send_raw`가 평소처럼 요청을 보내고 읽지 않은 페이로드를 줍니다. `unreadable_attributes`가 무엇이든 따로 두거나 다시 쓰는 것은 없습니다([프로필](1)):"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client has the same, `kmipkit::aio::Client::send_raw`, with the same guarantee: `client.send_raw(&request, &options).await`."
-msgstr ""
+msgstr "비동기 클라이언트에도 같은 `kmipkit::aio::Client::send_raw`가 있으며 보장도 같습니다: `client.send_raw(&request, &options).await`."
 
 #: docs/rust/troubleshooting.md
 msgid "These settings are off by default because the default is what KMIP says; the server's profile (`ClientBuilder::profile`) sets those it needs, and [profiles.md](1) lists every point where servers differ. `client.detect_profile()` asks the server what it is and names its profile, if the library has one; a server it has none for gets one as a file, loaded at run time ([profiles](2)). [interop.md](3) has the rule and what each tested server needed."
-msgstr ""
+msgstr "기본값은 KMIP가 정한 것이므로 이 설정들은 기본적으로 꺼져 있습니다. 서버의 프로필(`ClientBuilder::profile`)은 필요한 것을 설정하며, 서버마다 다른 모든 점은 [profiles.md](1)에 나열되어 있습니다. `client.detect_profile()`은 서버에 무엇인지 묻고, 라이브러리에 프로필이 있으면 그것을 알려 줍니다. 프로필이 없는 서버는 실행 중에 불러오는 파일로 프로필을 얻습니다([프로필](2)). 규칙과, 테스트한 서버마다 필요했던 것은 [interop.md](3)에 있습니다."
 
 #: docs/rust/troubleshooting.md
 msgid "`Error::IdentifierMismatch`, of kind `InvalidResponse`:"
-msgstr ""
+msgstr "종류가 `InvalidResponse`인 `Error::IdentifierMismatch`:"
 
 #: docs/rust/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "KMIP는 객체 하나에 대한 작업(*Get*, *Activate*, *Destroy*, *Encrypt*...)의 응답이 그 객체를 지정한다고 정하는데, 이 응답은 다른 객체를 지정합니다. 요청은 보냈습니다. 서버가 다른 요청과 혼동해 둘 중 어느 객체에든 수행했을 수 있습니다. 계속하기 전에 그 객체를 확인하세요."
 
 #: docs/rust/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is told apart with `.identifier_check(IdentifierCheck::Off)`, on the builder for the connection or on one call ([configuration](1), [decision 0029](2))."
-msgstr ""
+msgstr "식별자를 자체 형식으로 쓰는 서버(같은 객체를 다르게 표기함)에는, 연결이면 빌더에서, 또는 호출 하나에서 `.identifier_check(IdentifierCheck::Off)`를 지정합니다([구성](1), [결정 0029](2))."
 
 #: docs/rust/troubleshooting.md
 msgid "This happens only when `pool_wait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is dropped, so the usual cause is a client kept in a variable across work that does not use it ([A pool for several threads](1))."
-msgstr ""
+msgstr "`pool_wait`를 설정했을 때만 일어납니다. 기본적으로 `pool.get()`은 얼마가 걸리든 기다립니다. 클라이언트는 드롭할 때 풀로 돌아가므로, 보통은 클라이언트를 사용하지 않는 작업 동안에도 변수에 두고 있는 것이 원인입니다([여러 스레드를 위한 풀](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "It does not compile"
-msgstr ""
+msgstr "컴파일되지 않습니다"
 
 #: docs/rust/troubleshooting.md
 msgid "The compiler says"
-msgstr ""
+msgstr "컴파일러가 말하는 것"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `extractable` (or `sensitive`, `comment`, `cryptographic_usage_mask`...) for a call"
-msgstr ""
+msgstr "호출에 `extractable`이라는(또는 `sensitive`, `comment`, `cryptographic_usage_mask`...) 메서드가 없음"
 
 #: docs/rust/troubleshooting.md
 msgid "The methods named after an attribute come from a trait: add `use kmipkit::client::WithAttributes;`."
-msgstr ""
+msgstr "속성의 이름을 딴 메서드는 트레이트에 있습니다. `use kmipkit::client::WithAttributes;`를 추가하세요."
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `name` for `create_key_pair`"
-msgstr ""
+msgstr "`create_key_pair`에 `name`이라는 메서드가 없음"
 
 #: docs/rust/troubleshooting.md
 msgid "One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` ([why](1))."
-msgstr ""
+msgstr "이름 하나가 두 키 모두에 가게 됩니다. `private_key_attribute`와 `public_key_attribute`로 각각 이름을 주세요([이유](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "It cannot find `aio` in `kmipkit`, or `connect_async` in `ClientBuilder`"
-msgstr ""
+msgstr "`kmipkit`에서 `aio`를, 또는 `ClientBuilder`에서 `connect_async`를 찾을 수 없음"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client is behind a feature: `features = [\"tokio\"]` in `Cargo.toml`."
-msgstr ""
+msgstr "비동기 클라이언트에는 feature가 필요합니다: `Cargo.toml`의 `features = [\"tokio\"]`."
 
 #: docs/rust/troubleshooting.md
 msgid "A call cannot be sent to another thread, or `client` is borrowed"
-msgstr ""
+msgstr "호출을 다른 스레드로 보낼 수 없거나 `client`가 빌려져 있음"
 
 #: docs/rust/troubleshooting.md
 msgid "A call borrows its client until `send`. One client is one connection, used by one thread at a time: use a pool ([safety](1))."
-msgstr ""
+msgstr "호출은 `send`까지 클라이언트를 빌립니다. 클라이언트 하나는 연결 하나이며 한 번에 한 스레드가 사용합니다. 풀을 사용하세요([안전](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`` non-exhaustive patterns: `_` not covered `` on a `match` of `ErrorKind`, `transport::Error`, `End` or another enum of the library, or `cannot create non-exhaustive struct using struct expression` for `Limits`, `Naming`..."
-msgstr ""
+msgstr "`ErrorKind`, `transport::Error`, `End`나 라이브러리의 다른 열거형에 대한 `match`에서 `` non-exhaustive patterns: `_` not covered ``, 또는 `Limits`, `Naming`...에서 `cannot create non-exhaustive struct using struct expression`"
 
 #: docs/rust/troubleshooting.md
 msgid "Those types are `#[non_exhaustive]`: add a `_` arm, and build the struct from `default()` (or `new`) and change its fields ([stability](1))."
-msgstr ""
+msgstr "이 타입들은 `#[non_exhaustive]`입니다. `_` 갈래를 추가하고, 구조체는 `default()`(또는 `new`)에서 만들어 필드를 바꾸세요([안정성](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`?` cannot convert the error in `main`"
-msgstr ""
+msgstr "`?`가 `main`에서 오류를 변환할 수 없음"
 
 #: docs/rust/troubleshooting.md
 msgid "`kmipkit::Error` implements `std::error::Error`: return `Result<(), Box<dyn std::error::Error>>` or `Result<(), kmipkit::Error>`."
-msgstr ""
+msgstr "`kmipkit::Error`는 `std::error::Error`를 구현합니다. `Result<(), Box<dyn std::error::Error>>`나 `Result<(), kmipkit::Error>`를 반환하세요."
 
 #: docs/rust/troubleshooting.md
 msgid "[Diagnostics](1): validating and previewing a request without a server, and a trace of every message sent and received."
-msgstr ""
+msgstr "[진단](1): 서버 없이 요청을 검증하고 미리 보기, 그리고 보내고 받은 모든 메시지의 추적."
 
 #: docs/rust/troubleshooting.md
 msgid "[`examples/diagnostics.rs`](1) does both."
-msgstr ""
+msgstr "[`examples/diagnostics.rs`](1)는 둘 다 합니다."
 
 #: docs/rust/troubleshooting.md
 msgid "The issue tracker of the repository. Say the server and its version, the KMIP version of the connection (`client.version()`), the error, its hint and its detail, and the library's logs at `debug` or the trace of the exchange. Neither shows key material ([what a trace never shows](1)), but read it before posting it: it has identifiers and names."
-msgstr ""
+msgstr "저장소의 이슈 트래커. 서버와 그 버전, 연결의 KMIP 버전(`client.version()`), 오류와 그 힌트와 세부 정보, 그리고 `debug`인 라이브러리의 로그나 교환의 추적을 알려 주세요. 둘 다 키 자료를 보여 주지 않지만([추적이 절대 보여 주지 않는 것](1)) 식별자와 이름이 있으므로 게시하기 전에 읽어 보세요."
 
 #: docs/rust/settings.md
 msgid "Part of the [Rust guide](1). Every setting of the Rust client, which type it belongs to, and where it is given. What each setting decides, its default, and when to change it is the same in every language and is in [configuration.md](2), which names the settings as Rust does."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. Rust 클라이언트의 모든 설정, 속한 타입, 지정하는 곳을 다룹니다. 설정마다 무엇을 정하는지, 기본값, 바꿀 때는 모든 언어에서 같으며, 설정을 Rust와 같은 이름으로 부르는 [configuration.md](2)에 있습니다."
 
 #: docs/rust/settings.md
 msgid "Everything about a connection to a server: made by `Client::builder(host)`."
-msgstr ""
+msgstr "서버로 가는 연결에 관한 모든 것: `Client::builder(host)`로 만듭니다."
 
 #: docs/rust/settings.md
 msgid "TLS: whom to trust, who the client is, the server's name, TLS versions and cipher suites, and the three timeouts."
-msgstr ""
+msgstr "TLS: 누구를 신뢰하는지, 클라이언트가 누구인지, 서버의 이름, TLS 버전과 암호 스위트, 그리고 타임아웃 세 개."
 
 #: docs/rust/settings.md
 msgid "When a request, or connecting, is tried again after the connection failed."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청이나 연결을 언제 다시 시도하는지."
 
 #: docs/rust/settings.md
 msgid "Whether the connection stays open between requests."
-msgstr ""
+msgstr "요청 사이에 연결을 열어 두는지."
 
 #: docs/rust/settings.md
 msgid "The largest and most deeply nested message read."
-msgstr ""
+msgstr "읽을 수 있는 가장 크고 가장 깊이 중첩된 메시지."
 
 #: docs/rust/settings.md
 msgid "A KMIP credential sent with every request."
-msgstr ""
+msgstr "모든 요청과 함께 보내는 KMIP 자격 증명."
 
 #: docs/rust/settings.md
 msgid "A server product at a version, whose settings the library keeps: built in, or loaded from a file ([format](1)). `client.detect_profile()` says which one a server needs."
-msgstr ""
+msgstr "라이브러리가 설정을 보관하는, 한 버전의 서버 제품: 내장되었거나 파일에서 불러온 것([형식](1)). `client.detect_profile()`은 서버에 어느 것이 필요한지 말합니다."
 
 #: docs/rust/settings.md
 msgid "The settings of [server compatibility](1) as one value."
-msgstr ""
+msgstr "값 하나로 된 [서버 호환성](1)의 설정."
 
 #: docs/rust/settings.md
 msgid "`.settings(s)` of the builder, of a call, of a batch and of `CallOptions`; `Client::set_settings`"
-msgstr ""
+msgstr "빌더, 호출, 배치, `CallOptions`의 `.settings(s)`. `Client::set_settings`"
 
 #: docs/rust/settings.md
 msgid "What a request built by hand is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "직접 만든 요청을 필드 외에 무엇과 함께 보내는지와 자체 설정."
 
 #: docs/rust/settings.md
 msgid "Where servers connect to, and how the answers are written."
-msgstr ""
+msgstr "서버가 연결하는 곳과 응답을 쓰는 방법."
 
 #: docs/rust/settings.md
 msgid "`Listener::bind` ([answering the server](1))"
-msgstr ""
+msgstr "`Listener::bind`([서버에 응답하기](1))"
 
 #: docs/rust/settings.md
 msgid "The builder"
-msgstr ""
+msgstr "빌더"
 
 #: docs/rust/settings.md
 msgid "Every setting of a connection is set once, on `Client::builder(host)`, where the client is made. The asynchronous client (`connect_async`, `pool_async`) takes the same builder, and every setting means the same for it."
-msgstr ""
+msgstr "연결의 모든 설정은 클라이언트를 만드는 `Client::builder(host)`에서 한 번 지정합니다. 비동기 클라이언트(`connect_async`, `pool_async`)도 같은 빌더를 사용하며, 모든 설정의 의미가 같습니다."
 
 #: docs/rust/settings.md
 msgid "A builder is `Clone`, `Send` and `Sync`: it can be kept and connected from several times ([safety](1))."
-msgstr ""
+msgstr "빌더는 `Clone`, `Send`, `Sync`입니다. 보관해 두고 여러 번 연결할 수 있습니다([안전](1))."
 
 #: docs/rust/settings.md
 msgid "TLS settings and the builder"
-msgstr ""
+msgstr "TLS 설정과 빌더"
 
 #: docs/rust/settings.md
 msgid "`TlsConfig::timeout`, `TlsConfig::connect_timeout` and `TlsConfig::exchange_timeout` are the same three settings as the builder's, for a transport used on its own ([timeouts](1)). On a builder, what the builder is told counts over what its `TlsConfig` says, whichever is called first; what the builder is not told comes from the `TlsConfig`, and what neither is told is the default."
-msgstr ""
+msgstr "`TlsConfig::timeout`, `TlsConfig::connect_timeout`, `TlsConfig::exchange_timeout`은 단독으로 사용하는 전송을 위한, 빌더의 것과 같은 세 설정입니다([타임아웃](1)). 빌더에서는 어느 것을 먼저 호출하든 빌더에 지정한 것이 그 `TlsConfig`의 것보다 우선합니다. 빌더에 지정하지 않은 것은 `TlsConfig`에서 오고, 어느 쪽에도 지정하지 않은 것은 기본값입니다."
 
 #: docs/rust/settings.md
 msgid "How to say whom to trust and who the client is, with examples, is in [connecting](1)."
-msgstr ""
+msgstr "누구를 신뢰하고 클라이언트가 누구인지 지정하는 방법은 예제와 함께 [연결](1)에 있습니다."
 
 #: docs/rust/settings.md
 msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "`Limits`는 나중에 추가하는 한도가 호환성을 깨지 않도록 `#[non_exhaustive]`입니다. `Limits::default()`(16 MiB, 64단계)에서 시작해 원하는 필드를 바꾸세요. 1.4.0부터 0인 필드는 기본값입니다(전에는 0이면 아무것도 읽지 못했음). `Limits::DEEPEST`(128)를 넘는 깊이는 받아들이지 않습니다. 어떤 메시지도 읽는 스레드의 스택을 넘치게 할 수 없도록, 더 큰 `max_depth`는 128로 봅니다."
 
 #: docs/rust/settings.md
 msgid "Per-call and per-batch settings"
-msgstr ""
+msgstr "호출별, 배치별 설정"
 
 #: docs/rust/settings.md
 msgid "The settings of how the library behaves with a server can be said at three levels: the server's profile, the connection, and one call or batch, each over the one before ([profiles.md](1)). A call and a batch (`client.batch().mask_names(..)`, [batches](2)) have one method per setting, with the builder's names:"
-msgstr ""
+msgstr "라이브러리가 서버와 어떻게 동작할지에 대한 설정은 세 단계에서 지정할 수 있습니다: 서버의 프로필, 연결, 그리고 호출이나 배치 하나. 각각 앞의 것보다 우선합니다([profiles.md](1)). 호출과 배치(`client.batch().mask_names(..)`, [배치](2))에는 설정마다 빌더와 이름이 같은 메서드가 하나씩 있습니다:"
 
 #: docs/rust/settings.md
 msgid "`Settings::or` joins two: what the first says, and the second for what it does not. `keep_unread_answer(bytes)` is a setting of a call too, for one request while diagnosing ([diagnostics](1)). 0 keeps nothing, whatever the connection says."
-msgstr ""
+msgstr "`Settings::or`는 둘을 합칩니다: 첫 번째가 말하는 것, 그리고 말하지 않는 것은 두 번째의 것. `keep_unread_answer(bytes)`도 진단하는 동안 요청 하나를 위한 호출의 설정입니다([진단](1)). 0이면 연결이 무엇이라고 하든 아무것도 보관하지 않습니다."
 
 #: docs/rust/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields`, or `CallOptions::header_fields`) or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "라이브러리는 *Request Header*에 자신이 아는 것을 씁니다: 버전, 자격 증명, 요청의 수. 다음 필드는 프로그램만 말할 수 있으며, 연결에(`ClientBuilder::header_fields`), 호출에(`Call::header_fields`, 또는 `CallOptions::header_fields`), 배치에(`Batch::header_fields`) 지정합니다. 필드마다, 값을 말하는 것 중 가장 가까운 것을 따릅니다. 1.4.0부터."
 
 #: docs/rust/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientBuilder::limits`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최대 바이트 수. 더 많이 응답하게 될 서버는 대신 거부합니다(`ResultReason::ResponseTooLarge`). 라이브러리가 읽는 한도인 `ClientBuilder::limits`에서 가져오는 일은 절대 없습니다. 0은 거부합니다."
 
 #: docs/rust/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` or `TimeStamp::At(seconds)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, `TimeStamp::At(seconds)`."
 
 #: docs/rust/settings.md
 msgid "`aio::Client` and `aio::Pool` have the same methods; on the pool they hold for the clients taken from then on ([changing the pool](1))."
-msgstr ""
+msgstr "`aio::Client`와 `aio::Pool`에도 같은 메서드가 있습니다. 풀에서는 그때부터 가져가는 클라이언트에 적용됩니다([풀 바꾸기](1))."
 
 #: docs/rust/settings.md
 msgid "Changes"
-msgstr ""
+msgstr "바꾸는 것"
 
 #: docs/rust/settings.md
 msgid "The settings of the connection from now on, over those it had; a call still comes first. `client.settings()` gives what the connection has, its profile's included."
-msgstr ""
+msgstr "지금부터의 연결 설정. 있던 것보다 우선하며, 호출이 여전히 가장 우선합니다. `client.settings()`는 프로필의 것을 포함해 연결에 있는 것을 줍니다."
 
 #: docs/rust/settings.md
 msgid "A credential sent with every request from now on."
-msgstr ""
+msgstr "지금부터 모든 요청과 함께 보내는 자격 증명."
 
 #: docs/rust/settings.md
 msgid "Stops sending a credential equal to `c`, added or given to the builder; whether there was one."
-msgstr ""
+msgstr "추가했거나 빌더에 준, `c`와 같은 자격 증명을 더 이상 보내지 않음. 있었는지를 반환합니다."
 
 #: docs/rust/settings.md
 msgid "Which product the server is, with the same effect as `ClientBuilder::vendor`, JSON and XML names included ([vendors](1))."
-msgstr ""
+msgstr "서버가 어떤 제품인지. JSON과 XML의 이름까지 `ClientBuilder::vendor`와 효과가 같습니다([벤더](1))."
 
 #: docs/rust/settings.md
 msgid "The same as the builder's `unreadable_attributes`."
-msgstr ""
+msgstr "빌더의 `unreadable_attributes`와 같음."
 
 #: docs/rust/settings.md
 msgid "`client.set_trace(function)`, `client.clear_trace()` (from 1.3.0 on)"
-msgstr ""
+msgstr "`client.set_trace(function)`, `client.clear_trace()`(1.3.0부터)"
 
 #: docs/rust/settings.md
 msgid "Who is told about every exchange from now on, or nobody ([diagnostics](1))."
-msgstr ""
+msgstr "지금부터 모든 교환을 누구에게 알리는지. 아무에게도 알리지 않을 수도 있음([진단](1))."
 
 #: docs/rust/settings.md
 msgid "The function asked about every request from now on, or none, as the builder's `request_hook` ([checking requests](1))."
-msgstr ""
+msgstr "지금부터 모든 요청에 대해 묻는 함수. 없을 수도 있음. 빌더의 `request_hook`과 같음([요청 확인하기](1))."
 
 #: docs/rust/settings.md
 msgid "They apply to the calls that start after them, and to the connections the client opens again. On a client lent by a pool they last until it goes back to the pool, which lends it again as its builder says ([safety](1)). The version is not among them: it is agreed once, when the connection opens."
-msgstr ""
+msgstr "그 뒤에 시작하는 호출과 클라이언트가 다시 여는 연결에 적용됩니다. 풀이 빌려준 클라이언트에서는 풀로 돌아갈 때까지 유지되며, 풀은 빌더가 말하는 대로 다시 빌려줍니다([안전](1)). 버전은 여기에 없습니다. 연결을 열 때 한 번 협상하기 때문입니다."
 
 #: docs/rust/settings.md
 msgid "None. The library reads no environment variable by itself: `KMIPKIT_LOG` only when the program calls `kmipkit::logging::env_level()` ([the library's logs](1), [configuration.md](2)); the examples read `KMIP_HOST` and its like, and OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "없습니다. 라이브러리는 스스로 환경 변수를 읽지 않습니다. `KMIPKIT_LOG`는 프로그램이 `kmipkit::logging::env_level()`을 호출할 때만 읽습니다([라이브러리의 로그](1), [configuration.md](2)). 예제는 `KMIP_HOST` 등을 읽고, OpenSSL은 시스템의 인증 기관을 찾기 위해 자체 변수(`SSL_CERT_FILE`, `SSL_CERT_DIR`)를 읽습니다."
 
 #: docs/rust/batches.md
 msgid "Part of the [Rust guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."

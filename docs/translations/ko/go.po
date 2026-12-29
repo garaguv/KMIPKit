@@ -2411,7 +2411,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Every connection of the pool was in use for as long as `Options.PoolWait` allows."
-msgstr ""
+msgstr "`Options.PoolWait`가 허용하는 시간 동안 풀의 모든 연결이 사용 중이었습니다."
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2515,7 +2515,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
-msgstr ""
+msgstr "아무것도 찾지 못한 *Locate*: 빈 `UniqueIdentifiers`."
 
 #: docs/go/errors.md
 msgid "A request of a batch that failed: `SendBatch` succeeds, and `results.Err(receipt)` returns that request's error."
@@ -2607,7 +2607,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.Accept()`"
-msgstr ""
+msgstr "`listener.Accept()`에서 `no server connected to the listener in time`"
 
 #: docs/go/troubleshooting.md
 msgid "Goroutines that do not wake up, a cancelled context that changes nothing, many threads"
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "포트는 따로 지정하고(`Options.Port`), IPv6 주소는 `::1`이나 `fe80::1%eth0`으로 쓰세요."
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
@@ -2811,11 +2811,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
-msgstr ""
+msgstr "HTTPS를 보냄(`HTTPS: true`)"
 
 #: docs/go/troubleshooting.md
 msgid "Sends JSON or XML (`Encoding`)"
-msgstr ""
+msgstr "JSON이나 XML을 보냄(`Encoding`)"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."

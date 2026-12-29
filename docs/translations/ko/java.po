@@ -2171,7 +2171,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
-msgstr ""
+msgstr "`poolWait`가 허용하는 시간 동안 풀의 모든 연결이 사용 중이었습니다."
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2531,11 +2531,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "호스트는 이름이나 주소만입니다. 포트가 들어 있거나 대괄호로 묶은 IPv6 주소이면 무언가를 조회하기 전에 종류 `CONFIGURATION`으로 거부합니다. 아무것도 보내지 않았습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Give the port apart (`ClientOptions.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "포트는 따로 지정하고(`ClientOptions.port`), IPv6 주소는 `::1`이나 `fe80::1%eth0`으로 쓰세요."
 
 #: docs/java/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve. In both, nothing left the program: `nothingWasSent()` is true. A firewall that drops packets without refusing gives neither: `Client.connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `.connectTimeout(Duration.ofSeconds(2))` makes that shorter. The JVM's proxy settings (`https.proxyHost`, `socksProxyHost`) do not apply: the connection is made by the native library."
@@ -2547,11 +2547,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
-msgstr ""
+msgstr "HTTPS를 보냄(`.https(true)`)"
 
 #: docs/java/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(...)`)"
-msgstr ""
+msgstr "JSON이나 XML을 보냄(`.encoding(...)`)"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"
@@ -3259,7 +3259,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최대 바이트 수. 더 많이 응답하게 될 서버는 대신 거부합니다(`ResultReason.RESPONSE_TOO_LARGE`). 라이브러리가 읽는 한도인 `ClientOptions.maxMessageSize`에서 가져오는 일은 절대 없습니다. 0은 거부합니다."
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."

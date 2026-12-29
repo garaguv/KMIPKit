@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최대 바이트 수. 더 많이 응답하게 될 서버는 대신 거부합니다(`ResultReason.RESPONSE_TOO_LARGE`). 라이브러리가 읽는 한도인 `Options.maxMessageSize`에서 가져오는 일은 절대 없습니다. 0은 거부합니다."
 
 #: docs/node/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`."
