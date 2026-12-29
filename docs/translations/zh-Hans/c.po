@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "只有当消息无法交互或响应不是有效的 KMIP 时，`kmip_batch_send` 才会失败。服务器所拒绝的请求不是 `kmip_batch_send` 的失败：`kmip_batch_get_<operation>` 对该请求返回的就是它的错误。"
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "`kmip_batch_get_<operation>` 返回"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5385,7 +5385,7 @@ msgstr "程序：[`reencrypt.c`](1)。"
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "批处理中的请求可以要求服务器保留其 *Data* 而不返回（*Ephemeral*），同一批处理中之后的请求可以指明该输出来代替字节（`KMIP_DATA_OUTPUT_OF`）。这样，数据改用新密钥或新算法时，明文绝不会到达程序："
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "你的 `on_put`。"
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "你的 `on_notify`。"
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保留 TLS 会话，也不给出会话票据。除非它接受任何人（`insecure_accept_anyone`），否则每次都会查看证书、其日期及其 CA。"
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."

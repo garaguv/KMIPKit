@@ -2675,147 +2675,147 @@ msgstr "`listener.close()` 可以从任何线程停止监听器：正在等待�
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."
-msgstr ""
+msgstr "接受超时（除非另行指定，为 5 分钟）是另一回事：它限制一次 `accept` 在没有结果的情况下等待多久，`is_accept_timeout` 用来与其他失败区分。在 `kmipkit::Error` 内部（`Error::Transport`，即 C ABI 和各绑定所看到的），该超时的[类别](1)为 `Timeout`，`accept` 的其他任何失败都不是该类别；已关闭的监听器的类别为 `ListenerClosed`。两者各有提示：对于超时为“再次接受连接”，对于已关闭的监听器为“停止接受连接”。"
 
 #: docs/rust/server-requests.md
 msgid "Closing the listener leaves the connections it accepted. To end one that another thread serves, from 1.2.0 on, take its `Closer` before serving it. What the connection is doing, reading or writing, fails at once with an error that `is_closed_here` tells from the others; a handler that is running finishes first. A handler closes its own connection the same way, with a `Closer` it was given: what it answers is not sent."
-msgstr ""
+msgstr "关闭监听器不影响它已接受的连接。要结束由另一个线程处理的连接，自 1.2.0 起，请在开始处理它之前取得它的 `Closer`。连接正在进行的读取或写入会立即失败，其错误可用 `is_closed_here` 与其他错误区分；正在运行的处理程序会先完成。处理程序以同样的方式关闭自己的连接，使用交给它的 `Closer`：它的响应不会发送。"
 
 #: docs/rust/server-requests.md
 msgid "A server that must stop within a limit closes the listener, then the `Closer` of each connection it still serves."
-msgstr ""
+msgstr "必须在一定时间内停止的服务器，先关闭监听器，然后关闭仍在处理的每个连接的 `Closer`。"
 
 #: docs/rust/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `Client::serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "服务器也可以在客户端所打开的连接上发送它的请求，在双方用 *Set Endpoint Role* 互换角色之后。`Client::serve` 要求互换，并持续响应，直到服务器交还角色或关闭连接："
 
 #: docs/rust/server-requests.md
 msgid "It needs a persistent connection (the default), and waiting for each request is subject to the client's timeout: build the client with `.timeout(None)` to wait for as long as it takes. With `Connection::PerRequest`, or over HTTPS, `serve` fails before anything is sent. A connection that closes or fails while it serves is not used again: the next request opens another."
-msgstr ""
+msgstr "它需要持久连接（默认），等待每个请求受客户端超时的限制：要需要多久就等多久，请用 `.timeout(None)` 构造客户端。使用 `Connection::PerRequest` 或 HTTPS 时，`serve` 会在发送任何内容之前失败。在处理期间关闭或失败的连接不会再次使用：下一个请求会打开另一个。"
 
 #: docs/rust/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. Override `Handler::on_query` to say more (a *Vendor Identification*, profiles) or less; `s2c::default_query` is the default answer to start from."
-msgstr ""
+msgstr "默认情况下，库用上面的五个操作以及连接的 KMIP 版本的每种对象类型来响应 *Query*。重写 `Handler::on_query` 可以说明更多内容（*Vendor Identification*、profile）或更少内容；`s2c::default_query` 是可以作为起点的默认响应。"
 
 #: docs/rust/server-requests.md
 msgid "**Synchronous only.** The asynchronous client (`kmipkit::aio`) does not answer the server's requests yet; a tokio program runs a listener on a blocking thread."
-msgstr ""
+msgstr "**只支持同步。** 异步客户端（`kmipkit::aio`）尚不能响应服务器的请求；使用 tokio 的程序在阻塞线程上运行监听器。"
 
 #: docs/rust/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS and HTTPS on the loopback interface (`crates/kmipkit/tests/s2c.rs`)."
-msgstr ""
+msgstr "**没有使用真实的服务器测试。** 手边没有发送这些请求的服务器：测试用库自己的客户端扮演服务器，在回环接口上使用真实的 TLS 和 HTTPS（`crates/kmipkit/tests/s2c.rs`）。"
 
 #: docs/rust/server-requests.md
 msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
-msgstr ""
+msgstr "要自己进行 I/O，`s2c::respond(handler, request_bytes, now)` 把一条已编码的请求消息转换为已编码的响应，不涉及连接，并在 `Limits::default()` 之内读取请求；`s2c::respond_with(handler, request_bytes, now, &limits)` 接受其他限制。`s2c::serve`、`Client::serve` 以及监听器的连接，在创建连接时所用的限制之内读取每个请求（`Responder::limits`）。自 1.2.0 起，`kmipkit::protocol::message::request_version` 只读取已解码请求的版本，用于对无法以其他方式读取的请求作出响应的程序。"
 
 #: docs/rust/probe.md
 msgid "The probe from Rust"
-msgstr ""
+msgstr "从 Rust 使用探测工具"
 
 #: docs/rust/probe.md
 msgid "Part of the [Rust guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Rust uses it."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。探测工具实测 KMIP 服务器在标准之外需要什么，并把它写成 [profile](2)，而不在服务器上留下任何可以使用的自有内容。[探测工具的指南](3)说明了它如何实测、留下什么、其账户需要什么，以及如何阅读其报告；本页说明 Rust 如何使用它。"
 
 #: docs/rust/probe.md
 msgid "It is a crate of its own, [`kmipkit-probe`](1), over the public API of `kmipkit`. There are two ways:"
-msgstr ""
+msgstr "它是一个单独的 crate [`kmipkit-probe`](1)，基于 `kmipkit` 的公开 API。有两种方式："
 
 #: docs/rust/probe.md
 msgid "the [command `kmipkit-probe`](1);"
-msgstr ""
+msgstr "[命令 `kmipkit-probe`](1)；"
 
 #: docs/rust/probe.md
 msgid "[`kmipkit_probe::run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit_probe::run`](1)，从程序自己的代码中实测。"
 
 #: docs/rust/probe.md
 msgid "Its [options](1), its files, its output and its exit codes are those of the command of every other language, which is this one. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "它的[选项](1)、文件、输出和退出码与其他每种语言的命令相同，因为就是同一个命令。请通过环境提供密码（`KMIPKIT_PROBE_PASSWORD`、`KMIPKIT_PROBE_PKCS12_PASSWORD`），其他用户在那里看不到。"
 
 #: docs/rust/probe.md
 msgid "`kmipkit_probe::command::run(arguments, &stop)` runs it inside a program and gives its exit code. It catches no signal: the program sets `stop`."
-msgstr ""
+msgstr "`kmipkit_probe::command::run(arguments, &stop)` 在程序内部运行它，并给出其退出码。它不捕获任何信号：由程序设置 `stop`。"
 
 #: docs/rust/probe.md
 msgid "Add the crate next to `kmipkit`:"
-msgstr ""
+msgstr "把该 crate 与 `kmipkit` 一起加入："
 
 #: docs/rust/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. It blocks the thread that calls it: from `async` code, call it with `tokio::task::spawn_blocking`. [`probe.rs`](1) is a whole program, which Ctrl-C stops."
-msgstr ""
+msgstr "它打开自己的连接，因此接受选项而不是 `Client`，并持续数秒到数分钟。它会阻塞调用它的线程：从 `async` 代码中，请用 `tokio::task::spawn_blocking` 调用。[`probe.rs`](1) 是一个完整的程序，可以用 Ctrl-C 停止。"
 
 #: docs/rust/probe.md
 msgid "**`run` never fails.** It gives a `Probe` and not a `Result`: options that cannot be, a setting the server refuses, a server that does not answer and a run that was stopped are in `probe.exit` and `probe.problems`. `Options::validate` says what is wrong with the options without running."
-msgstr ""
+msgstr "**`run` 从不失败。** 它给出 `Probe` 而不是 `Result`：不可能的选项、服务器所拒绝的设置、没有响应的服务器以及已停止的运行，都在 `probe.exit` 和 `probe.problems` 中。`Options::validate` 说明选项有什么错误，而不进行运行。"
 
 #: docs/rust/probe.md
 msgid "The reference is on [docs.rs](1)."
-msgstr ""
+msgstr "参考在 [docs.rs](1) 上。"
 
 #: docs/rust/probe.md
 msgid "`Options::new(host)` has the defaults; each field is public."
-msgstr ""
+msgstr "`Options::new(host)` 含有默认值；每个字段都是公开的。"
 
 #: docs/rust/probe.md
 msgid "A `TlsConfig`: how the server is verified, who the client is, and the waiting."
-msgstr ""
+msgstr "`TlsConfig`：如何验证服务器、客户端是谁，以及等待时间。"
 
 #: docs/rust/probe.md
 msgid "The system's authorities, no certificate."
-msgstr ""
+msgstr "系统的 CA，没有证书。"
 
 #: docs/rust/probe.md
 msgid "The `Credential`s for every request, in their order, as a client sends them."
-msgstr ""
+msgstr "用于每个请求的各 `Credential`，按其顺序，与客户端发送它们的方式相同。"
 
 #: docs/rust/probe.md
 msgid "Where KMIP is over TLS and over HTTPS."
-msgstr ""
+msgstr "基于 TLS 和基于 HTTPS 的 KMIP 在哪里。"
 
 #: docs/rust/probe.md
 msgid "5696 both, `/kmip`"
-msgstr ""
+msgstr "两者都是 5696，`/kmip`"
 
 #: docs/rust/probe.md
 msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "实测与服务器通信的哪些方式：`Channel::TtlvTls`、`TtlvHttps`、`JsonHttps`、`XmlHttps`。使用 TTLV 的通道能说明更多：JSON 和 XML 与它比较（[没有它时](1)）。"
 
 #: docs/rust/probe.md
 msgid "The KMIP versions to measure."
-msgstr ""
+msgstr "要实测的 KMIP 版本。"
 
 #: docs/rust/probe.md
 msgid "Empty: every one the server answers in."
-msgstr ""
+msgstr "空：服务器所响应的每个版本。"
 
 #: docs/rust/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `Exit::Failed`."
-msgstr ""
+msgstr "服务器所说的内容。[如果它没有说明](1)，该次运行不进行任何实测，并以 `Exit::Failed` 结束。"
 
 #: docs/rust/probe.md
 msgid "Keep every exchange, [without credentials or key material](1), in `probe.transcript`."
-msgstr ""
+msgstr "把每次交互保留在 `probe.transcript` 中，[不含凭据和密钥材料](1)。"
 
 #: docs/rust/probe.md
 msgid "A `Transcript` to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr ""
+msgstr "要回放的 `Transcript`，代替与服务器通信，使用其运行的 `run_id` 和 `date`。"
 
 #: docs/rust/probe.md
 msgid "A `Progress` with a function told each request before it is sent: its number and what it asks."
-msgstr ""
+msgstr "带有一个函数的 `Progress`，在每个请求发送之前告知该函数：它的编号以及它请求什么。"
 
 #: docs/rust/probe.md
 msgid "An `Arc<AtomicBool>` ([below](1))."
-msgstr ""
+msgstr "`Arc<AtomicBool>`（[见下文](1)）。"
 
 #: docs/rust/probe.md
 msgid "The command line the report shows."
-msgstr ""
+msgstr "报告所显示的命令行。"
 
 #: docs/rust/probe.md
 msgid "`Exit::Done` (0), `Exit::Failed` (1) or `Exit::NeedsPerson` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`Exit::Done`（0）、`Exit::Failed`（1）或 `Exit::NeedsPerson`（2）：[命令的退出码](1)。"
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
@@ -2823,19 +2823,19 @@ msgstr "没有以 `Done` 结束的原因。"
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
-msgstr ""
+msgstr "服务器对自己的说明：`vendor_identification`、`server_name`、`product_name`、`server_version`。"
 
 #: docs/rust/probe.md
 msgid "A `Finding` for each setting: the `setting` by its name in a profile, the `outcome`, the numbers of the requests that show it in the report (`evidence`), and what happened on each channel and version (`details`)."
-msgstr ""
+msgstr "每个设置一个 `Finding`：`setting`，按其在 profile 中的名称；`outcome`；报告中证明它的请求编号（`evidence`）；以及在每个通道和版本上的情况（`details`）。"
 
 #: docs/rust/probe.md
 msgid "An `Observation` for each thing it saw that no setting changes: [what else it looks at](1). Its `verdict` is `AsStandard`, `Deviates`, `NotSupported` or `Unclear`."
-msgstr ""
+msgstr "它所看到的、没有任何设置能改变的每件事各有一个 `Observation`：[它还查看什么](1)。它的 `verdict` 为 `AsStandard`、`Deviates`、`NotSupported` 或 `Unclear`。"
 
 #: docs/rust/probe.md
 msgid "A `Checked` for each object it made: which (`made`), what the server answered to *Destroy* (`destroy`) and what remains of it (`remains`)."
-msgstr ""
+msgstr "它所创建的每个对象一个 `Checked`：是哪一个（`made`），服务器对 *Destroy* 的响应（`destroy`），以及它还剩下什么（`remains`）。"
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
@@ -2843,139 +2843,139 @@ msgstr "无法得知对象是否存在时，给出一个 `Lost`：`names` 和 `w
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
-msgstr ""
+msgstr "各次交互，如果 `record` 要求了它们。`Transcript::text` 是写入文件的内容，`Transcript::parse` 读取它。"
 
 #: docs/rust/probe.md
 msgid "The server needs that value."
-msgstr ""
+msgstr "服务器需要该值。"
 
 #: docs/rust/probe.md
 msgid "Not measured."
-msgstr ""
+msgstr "没有实测。"
 
 #: docs/rust/probe.md
 msgid "One channel or version needs what another refuses."
-msgstr ""
+msgstr "某个通道或版本需要的值，遭到另一个拒绝。"
 
 #: docs/rust/probe.md
 msgid "`stop` is a flag of the program's. When it becomes true, nothing more is measured, what the run made is destroyed, and `run` returns: `probe.stopped` is true, `probe.exit` is `Exit::Failed`, there is no profile, and the settings that were not reached are `NotProbed` ([the rule is that of every language](1))."
-msgstr ""
+msgstr "`stop` 是程序的一个标志。当它变为 true 时，不再进行任何实测，销毁本次运行所创建的内容，然后 `run` 返回：`probe.stopped` 为 true，`probe.exit` 为 `Exit::Failed`，没有 profile，尚未处理到的设置为 `NotProbed`（[规则与每种语言的相同](1)）。"
 
 #: docs/rust/probe.md
 msgid "The library catches no signal. A program that is to clean up after Ctrl-C or SIGTERM sets the flag from them, as the [example](1) does with the crate `signal-hook`, and waits for `run` before it ends: Rust does not wait for a thread when `main` returns."
-msgstr ""
+msgstr "库不捕获任何信号。要在 Ctrl-C 或 SIGTERM 之后进行清理的程序，由这些信号设置该标志，如[示例](1)用 crate `signal-hook` 所做的那样，并在结束之前等待 `run`：当 `main` 返回时，Rust 不会等待线程。"
 
 #: docs/rust/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `cleanup_run` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "使用 `ledger` 时，运行会在请求创建每个对象之前把其名称写入该文件，并在得到标识符时写入标识符。在进程被强行终止之后，`cleanup_run` 销毁该文件所列的内容，不涉及其他任何内容："
 
 #: docs/rust/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it. It is an error only when there is nothing to start from: the ledger cannot be read, or neither it nor `run_id` was given."
-msgstr ""
+msgstr "服务器和端口必须是该次运行所用的。它可以重复运行，并且没有任何方式能停止它。只有在没有可作为起点的内容时才是错误：台账无法读取，或既没有给出台账也没有给出 `run_id`。"
 
 #: docs/rust/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run_id` itself), `cleanup_run` with `run_id` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**没有台账时**，被强行终止的进程不会留下任何内容来说明它创建了什么。如果程序知道该次运行的标识符（自己设置了 `run_id`），带有 `run_id` 的 `cleanup_run` 会按名称查找各对象，这只在能按名称查找对象并说明每个对象的 *Name* 的服务器上可用。两者都没有时，必须用服务器的工具查找这些对象：它们的名称以 `kmipkit-probe-` 开头。"
 
 #: docs/rust/probe.md
 msgid "The ledger is the only file `run` and `cleanup_run` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `Exit::Failed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "台账是 `run` 和 `cleanup_run` 写出的唯一文件。运行需要一个还没有文件的路径：如果无法创建该文件，则不进行任何实测，并以 `Exit::Failed` 结束。当不再留有任何内容时，可以删除该文件；库不会删除它。"
 
 #: docs/rust/vendors.md
 msgid "Part of the [Rust guide](1). KMIP lets a product add tags of its own (`540000` to `54FFFF`) and values to the enumerations of the standard (from `80000000`). A program that uses only what KMIP defines needs nothing of this page. Why the library never takes a vendor's number for anything until the program says whose it is, how the tables are made, and how a vendor is added, is the same in every language and is in [vendors.md](2)."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。KMIP 允许产品增加自己的标签（`540000` 到 `54FFFF`），以及为标准的枚举增加值（从 `80000000` 开始）。只使用 KMIP 所定义内容的程序不需要本页的任何内容。为什么在程序说明厂商的编号属于谁之前，库绝不对其作任何解读；如何制作各表；以及如何增加厂商，在每种语言中都相同，见 [vendors.md](2)。"
 
 #: docs/rust/vendors.md
 msgid "What the crate has"
-msgstr ""
+msgstr "该 crate 具有什么"
 
 #: docs/rust/vendors.md
 msgid "`kmipkit::vendors` has a module per product the library has the tables of, generated from them: today one, `vendors::cosmian`, for Cosmian KMS ([what is included](1)). Each module has the product's tables as data (`VENDOR`), the product at a version (`version(major, minor, patch)`), its tags (`Tag`), one enum per enumeration it extends, and the trait `Extensions` that reads its items from a response ([the generated module](2))."
-msgstr ""
+msgstr "对于库具有其表的每个产品，`kmipkit::vendors` 都有一个由表生成的模块：目前有一个，即用于 Cosmian KMS 的 `vendors::cosmian`（[包括哪些内容](1)）。每个模块都有以数据形式给出的产品的表（`VENDOR`）、某个版本的产品（`version(major, minor, patch)`）、它的标签（`Tag`）、它所扩展的每个枚举各一个 enum，以及从响应中读取其条目的 trait `Extensions`（[所生成的模块](2)）。"
 
 #: docs/rust/vendors.md
 msgid "A vendor's enumeration value converts into the `Enumerated<..>` of the standard enumeration, so it is accepted wherever that one is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "厂商的枚举值可以转换为标准枚举的 `Enumerated<..>`，因此凡是接受标准枚举的地方都接受它（对于 KMIP 没有定义任何值的枚举，例如 *Opaque Data Type*，则以数字形式）。"
 
 #: docs/rust/vendors.md
 msgid "`Tag::item(value)` and `Tag::structure(fields)` build an item with a vendor's tag."
-msgstr ""
+msgstr "`Tag::item(value)` 和 `Tag::structure(fields)` 构造带有厂商标签的条目。"
 
 #: docs/rust/vendors.md
 msgid "`attribute` takes a vendor's item as it takes a KMIP attribute: an item is `Attribute::Other(item)`, sent as it is. `extension_field` adds a field of the request payload, not an attribute; it belongs to the call, not to the request structure: a request put in a `Batch` with `into_request()` does not carry it. There, `Batch::extensions(&receipt, fields)` gives it to one request."
-msgstr ""
+msgstr "`attribute` 接受厂商条目的方式与接受 KMIP 属性相同：条目为 `Attribute::Other(item)`，按原样发送。`extension_field` 增加的是请求载荷的字段，而不是属性；它属于调用，而不属于请求结构：用 `into_request()` 放入 `Batch` 的请求不会带有它。在那里，由 `Batch::extensions(&receipt, fields)` 把它交给某个请求。"
 
 #: docs/rust/vendors.md
 msgid "`.values_as_given()` of a call, of `CallOptions` or of a `Batch` (from 1.5.0 on) sends the values of enumerations as the numbers given, without checking that the KMIP version of the connection defines them: a value of KMIP 3.0 on a 2.1 connection, to a server that accepts it. Everything else is checked as always. A vendor's value never needs it. In a batch, say it before adding the requests."
-msgstr ""
+msgstr "调用、`CallOptions` 或 `Batch` 的 `.values_as_given()`（自 1.5.0 起）会按所给的数字发送枚举的值，而不检查连接的 KMIP 版本是否定义了它们：用于在 2.1 的连接上向接受它的服务器发送 KMIP 3.0 的值。其他一切照常检查。厂商的值从不需要它。在批处理中，请在加入各请求之前指定它。"
 
 #: docs/rust/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). The pair is the name wherever one is taken:"
-msgstr ""
+msgstr "*Vendor Attribute* 没有自己的标签：它由其 *Vendor Identification* 和 *Attribute Name* 来指明，两者都按确切内容比较（[vendors.md](1)）。在需要名称的任何地方，这一对就是名称："
 
 #: docs/rust/vendors.md
 msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "`VendorAttribute::find` 给出具有该名称且有值的第一个属性的 *Attribute Value*；如果都没有，则为 `None`。带有属性列表的请求用 `.vendor_attribute(name, value)` 接受它。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/rust/vendors.md
 msgid "The value is a `ttlv::Value`, which these convert into:"
-msgstr ""
+msgstr "该值是 `ttlv::Value`，以下类型可以转换为它："
 
 #: docs/rust/vendors.md
 msgid "A constant is of an enum, `cosmian::Attribute`: `name()` is the *Attribute Name*, and `cosmian::Attribute::VENDOR_IDENTIFICATION` the vendor. For a server that was given another vendor, write the pair: `(\"other\", cosmian::Attribute::Tag.name())`."
-msgstr ""
+msgstr "常量属于一个 enum，即 `cosmian::Attribute`：`name()` 是 *Attribute Name*，`cosmian::Attribute::VENDOR_IDENTIFICATION` 是厂商。对于设置了其他厂商的服务器，请自己书写这一对：`(\"other\", cosmian::Attribute::Tag.name())`。"
 
 #: docs/rust/vendors.md
 msgid "A vendor's structure that programs need often has a type of its own, written by hand next to the generated module (`crates/kmipkit/src/vendors/structures/`) and reached through it. Cosmian KMS has one: `cosmian::CertificateAttributes`, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too; `to_ttlv()` writes them all ([interop.md](1))."
-msgstr ""
+msgstr "程序经常需要的厂商结构有自己的类型，手工编写在所生成的模块旁边（`crates/kmipkit/src/vendors/structures/`），并通过该模块使用。Cosmian KMS 有一个：`cosmian::CertificateAttributes`，即 *Certify* 的主体和签发者，按名称提供 KMIP 2.1 §4.6 的 24 个字段。除非每个字段都在其中，包括空的，否则服务器会拒绝该结构；`to_ttlv()` 会写出全部字段（[interop.md](1)）。"
 
 #: docs/rust/vendors.md
 msgid "Every response has an `extensions` field: the fields of its payload whose tag is in the extension range, as they arrived ([vendors.md](1)). An attribute the library has no variant for is `Attribute::Other`. A vendor's trait reads them:"
-msgstr ""
+msgstr "每个响应都有 `extensions` 字段：其载荷中标签位于扩展范围的字段，按到达时的样子（[vendors.md](1)）。库没有相应变体的属性为 `Attribute::Other`。厂商的 trait 读取它们："
 
 #: docs/rust/vendors.md
 msgid "A method returns `None` if the item is not there and fails if it is there with another type (which is what happens when the server is not that vendor's). `ExtensionItems::extension_item(tag)` gives any item by tag, for what no table has."
-msgstr ""
+msgstr "如果条目不存在，方法返回 `None`；如果存在但类型不同（当服务器不属于该厂商时就会这样），则失败。对于没有任何表包含的内容，`ExtensionItems::extension_item(tag)` 按标签给出任何条目。"
 
 #: docs/rust/vendors.md
 msgid "`Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included. A server's profile may say it too: `profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0. With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct`, before anything is sent ([what \"does not have\" means](1))."
-msgstr ""
+msgstr "`Client::add_vendor` 在连接之后指明它，从那时起效果相同，包括 JSON 和 XML 的名称。服务器的 profile 也可以指明它：`profiles::cosmian_kms(\"5.30.0\")` 声明 `vendors::cosmian`，版本为 5.30.0。给出版本时，如果请求使用了该厂商的某项内容而该版本没有它，会在发送任何内容之前以 `Error::NotInProduct` 失败（[“没有它”的含义](1)）。"
 
 #: docs/rust/vendors.md
 msgid "With `.vendor(..)`, the names of that vendor are read, after those of KMIP. `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection ([why](1))."
-msgstr ""
+msgstr "使用 `.vendor(..)` 时，会在 KMIP 的名称之后读取该厂商的名称。`.extension_names(ExtensionNames::ByName)` 按名称书写所声明厂商的条目；默认的 `Hexadecimal` 是标准形式。调用或批处理可以针对自己的消息指定它（`client.certify(..).extension_names(ExtensionNames::ByName)`），服务器的 profile 可以针对连接指定它（[原因](1)）。"
 
 #: docs/rust/vendors.md
 msgid "For a transport built by hand, `TlsTransport::with_naming` and `HttpsTransport::with_naming` take a `codec::Naming` (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); `Settings::naming` makes one from the settings of a client. The codec functions are `json::encode_naming` / `decode_naming` and the same in `xml`; `codec::describe_naming` writes an item as text for a person with what is of its vendors by name."
-msgstr ""
+msgstr "对于手工构造的传输，`TlsTransport::with_naming` 和 `HttpsTransport::with_naming` 接受 `codec::Naming`（它还说明 KMIP 自己的条目采用 Profiles 允许的哪种形式：[profiles.md](1)）；`Settings::naming` 根据客户端的设置创建它。编解码函数为 `json::encode_naming` / `decode_naming`，`xml` 中也有同样的函数；`codec::describe_naming` 把条目写成供人阅读的文本，对其各厂商的内容使用名称。"
 
 #: docs/rust/vendors.md
 msgid "An application can describe a vendor this library does not include, in its own code, with the same types the generated modules use:"
-msgstr ""
+msgstr "应用可以在自己的代码中描述该库没有包括的厂商，使用与所生成的模块相同的类型："
 
 #: docs/rust/vendors.md
 msgid "Or it reads the description from a file, a `vendor.yaml` in [the format of the library's own tables](1), with the feature `profile-files`: the way the other seven languages have."
-msgstr ""
+msgstr "也可以启用 feature `profile-files`，从文件读取描述，即采用[库自己的表的格式](1)的 `vendor.yaml`：其他七种语言使用的就是这种方式。"
 
 #: docs/rust/vendors.md
 msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr ""
+msgstr "文件在加载之后对程序的其余部分一直有效，`vendors::find` 和 `vendors::all` 中也会有它。再次加载同一个文件不会改变任何内容。不符合格式的文件会遭到拒绝，并指出所有错误，每个都带有所在行以及必须是什么：即 `vendors::LoadError`，其文本含有全部错误，其 `others` 是第一个之后的那些（`kmipkit vendor check` 会[在程序之前](1)给出同样的结论）。如果其内容与库所具有的该产品的表不同，同样会遭到拒绝。对其厂商属性会进行检查，但不保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/rust/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
-msgstr ""
+msgstr "产品自己的枚举使用其标签的名称，用该标签请求它的值：`acme.value_named(tag.id(), \"DarkRed\")`，其中 `tag` 由 `acme.tag_named(\"RackColor\")` 给出。自 1.6.0 起。"
 
 #: docs/rust/vendors.md
 msgid "To have the types of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "要使产品的类型进入库中供所有人使用：[增加一个厂商](1)。"
 
 #: docs/rust/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or the same method of `aio::Client`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "KMIP 没有定义的操作，其编号为 `0x80000000` 到 `0x8FFFFFFF`，用它的编号及其 *Request Payload* 的字段来请求，使用 `Client::send_operation`（或 `aio::Client` 的同名方法）。返回的是服务器所发送的 *Response Payload*："
 
 #: docs/rust/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::payload` gives. From 1.4.0 on. The same two take the number of an operation of KMIP, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "它与其他任何调用一样：使用连接的版本、凭据和头部，以及它的错误和跟踪。库无法知道该操作做什么，因此只有在完全没有发送过请求的任何内容时才会再次发送。在批处理中为 `Batch::add_operation`，其响应由 `BatchResults::payload` 给出。自 1.4.0 起。这两者也接受 KMIP 操作的编号，用于程序自己的载荷（[请求](1)）。"
 
 #: docs/rust/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -2983,223 +2983,223 @@ msgstr "响应中非关键的扩展出现在响应的 `message_extensions` 中�
 
 #: docs/rust/vendors.md
 msgid "Those of [vendors.md](1)."
-msgstr ""
+msgstr "见 [vendors.md](1) 的限制。"
 
 #: docs/rust/diagnostics.md
 msgid "Part of the [Rust guide](1). How to find out why something does not work, in the order that usually finds it soonest: the kind of the error and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. What each tool shows, and what it never shows, is the same in every language and is in [diagnostics.md](2); the first failures people meet, with their messages, are in [troubleshooting](3). [`crates/kmipkit/examples/diagnostics.rs`](4) uses every tool on this page."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。如何查明某件事不能工作的原因，按通常最快找到原因的顺序：错误的类别及其提示，在发送之前检查和查看请求，跟踪每次交互，库自己的日志，到达时的消息，以及无法读取的响应。每个工具显示什么以及绝不显示什么，在每种语言中都相同，见 [diagnostics.md](2)；人们最先遇到的失败及其消息，见[故障排查](3)。[`crates/kmipkit/examples/diagnostics.rs`](4) 使用了本页的每个工具。"
 
 #: docs/rust/diagnostics.md
 msgid "`Error::kind()` says which of fifteen kinds a failure is ([the table](1)): what a program decides by before, or instead of, looking inside the error."
-msgstr ""
+msgstr "`Error::kind()` 说明失败属于十五种类别中的哪一种（[表](1)）：程序在查看错误内部之前，或不查看内部时，据此作出决定。"
 
 #: docs/rust/diagnostics.md
 msgid "Every variant of `Error`, and the three questions a program asks of one, are in [errors](1)."
-msgstr ""
+msgstr "`Error` 的每个变体，以及程序对错误提出的三个问题，见[错误](1)。"
 
 #: docs/rust/diagnostics.md
 msgid "`Error` says what happened. `Error::hint()` says, when the library can tell, what may fix it: a setting to check, an option to turn on, a question to ask the server. It is not part of `Display`, and it is `None` when the error says all there is to say."
-msgstr ""
+msgstr "`Error` 说明发生了什么。`Error::hint()` 在库能够判断时说明可能的解决办法：应检查的设置、应开启的选项、应向服务器询问的问题。它不属于 `Display`；当错误已说明全部内容时，它为 `None`。"
 
 #: docs/rust/diagnostics.md
 msgid "Which failures have a hint is in [diagnostics.md](1)."
-msgstr ""
+msgstr "哪些失败有提示，见 [diagnostics.md](1)。"
 
 #: docs/rust/diagnostics.md
 msgid "`validate` makes every check `send` makes and sends nothing; `preview` returns the whole message as text, credentials included, without its secrets ([what they check](1))."
-msgstr ""
+msgstr "`validate` 进行 `send` 所进行的每项检查，而不发送任何内容；`preview` 以文本形式返回整条消息，包括凭据，但不含其中的机密信息（[它们检查什么](1)）。"
 
 #: docs/rust/diagnostics.md
 msgid "For a request built by hand, the one given to `Client::send` or `Client::send_with`, the same two are `Client::validate_request` and `Client::preview_request`, which take the same `CallOptions` as `send_with` (the preview is written in the forms they say: [profiles.md](1)). A `Pool` and an `aio::Pool` have the same two, `validate_request` and `preview_request`, in the version the pool speaks: they need no connection, and neither open one nor wait for one."
-msgstr ""
+msgstr "对于手工构造的请求，即交给 `Client::send` 或 `Client::send_with` 的请求，相应的两个方法为 `Client::validate_request` 和 `Client::preview_request`，它们与 `send_with` 接受同样的 `CallOptions`（预览按其所说的形式书写：[profiles.md](1)）。`Pool` 和 `aio::Pool` 也有同样的 `validate_request` 和 `preview_request`，使用连接池所用的版本：它们不需要连接，既不打开连接也不等待连接。"
 
 #: docs/rust/diagnostics.md
 msgid "The function is given an `Event` as each thing happens: `Request`, `Response` (with the time it took), `Reconnecting`, `Retrying`, `Failed` (with the error and its hint) and, from 1.2.0 on, `Call` (a call ended) and `PoolWaited` ([metrics and traces](1)); from 1.4.0 on, `Cancelled` (the future of an asynchronous call was dropped before the call ended). `to_string()` gives the event as text; a program that logs the exchanges its own way calls its macro there. A trace is the program's, for one client; the library's own lines, for every client, are [its logs](2). `client.set_trace(function)` sets it on a client already connected, and `set_trace` of an `aio::Pool` on the pool; `clear_trace()`, from 1.3.0 on, stops it on either. A function that panics is logged at `error`, `a trace failed; the call goes on`; in a program built with `panic = \"abort\"` the panic ends the program."
-msgstr ""
+msgstr "每件事发生时，会把一个 `Event` 交给该函数：`Request`、`Response`（带有所用的时间）、`Reconnecting`、`Retrying`、`Failed`（带有错误及其提示），自 1.2.0 起还有 `Call`（一次调用结束）和 `PoolWaited`（[指标和跟踪](1)）；自 1.4.0 起还有 `Cancelled`（在调用结束之前丢弃了异步调用的 future）。`to_string()` 以文本形式给出事件；以自己的方式记录各次交互的程序，在那里调用自己的宏。跟踪属于程序，针对一个客户端；库自己的、针对每个客户端的日志行，是[它的日志](2)。`client.set_trace(function)` 在已连接的客户端上设置它，`aio::Pool` 的 `set_trace` 则在连接池上设置；自 1.3.0 起，`clear_trace()` 在两者上都可以停止它。函数 panic 时会以 `error` 级别记入日志，`a trace failed; the call goes on`；在使用 `panic = \"abort\"` 构建的程序中，panic 会使程序结束。"
 
 #: docs/rust/diagnostics.md
 msgid "The function must be `Send + Sync`: it is called on the thread that makes the call, by every client of a pool, so it can be called from several threads at once ([safety](1)). What a trace looks like, and what it never shows, is in [diagnostics.md](2)."
-msgstr ""
+msgstr "该函数必须是 `Send + Sync`：它在进行调用的线程上，由连接池的每个客户端调用，因此可能同时从多个线程调用（[安全](1)）。跟踪是什么样子以及绝不显示什么，见 [diagnostics.md](2)。"
 
 #: docs/rust/diagnostics.md
 msgid "The library can say what it does: connections opened and closed, pools, profiles, listeners, each request and response in short, each message without its secrets. It writes to the [`log`](1) facade, so the lines go to whatever logger the program installs; without one they go nowhere, and a line that is off is never formatted. The crate never installs a logger."
-msgstr ""
+msgstr "库可以说明自己做了什么：打开和关闭的连接、连接池、profile、监听器、每个请求和响应的概要、不含机密信息的每条消息。它写入 [`log`](1) 门面，因此各行送往程序所安装的日志记录器；没有日志记录器时不会送往任何地方，已关闭的行从不格式化。该 crate 从不安装日志记录器。"
 
 #: docs/rust/diagnostics.md
 msgid "With [`env_logger`](1), which reads `RUST_LOG`:"
-msgstr ""
+msgstr "使用读取 `RUST_LOG` 的 [`env_logger`](1)："
 
 #: docs/rust/diagnostics.md
 msgid "With `tracing`, `tracing-subscriber` collects the lines of `log` too (its feature `tracing-log`, on by default)."
-msgstr ""
+msgstr "使用 `tracing` 时，`tracing-subscriber` 也会收集 `log` 的各行（它的 feature `tracing-log`，默认开启）。"
 
 #: docs/rust/diagnostics.md
 msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
-msgstr ""
+msgstr "`KMIPKIT_LOG` 用来在其他任何语言的程序中开启日志，由 C 库而不是该 crate 读取：Rust 程序已经有自己日志记录器的方式。如果程序也想遵循它，可以用 `kmipkit::logging::env_level()` 查询级别，并据此设置自己的日志记录器，如 [`examples/diagnostics.rs`](1) 所做的那样。`kmipkit::logging` 还含有每个 target 的名称（`logging::CLIENT`、`TRANSPORT`、`POOL`、`PROFILES`、`LISTENER`、`FFI`）。"
 
 #: docs/rust/diagnostics.md
 msgid "What each level adds, what `conn=N call=M` at the start of every line means, and what a line never carries are the same in every language ([the library's logs](1)). `tests/logs.rs` runs a key's whole life at `trace` and looks for its secrets in the lines."
-msgstr ""
+msgstr "每个级别增加什么、每行开头的 `conn=N call=M` 是什么意思，以及日志行绝不含有什么，在每种语言中都相同（[库的日志](1)）。`tests/logs.rs` 在 `trace` 级别运行一个密钥的整个生命周期，并在各行中查找它的机密信息。"
 
 #: docs/rust/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte, in `raw_ttlv`, `raw_json` or `raw_xml` (whichever the connection uses): `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`. This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "每个响应都逐字节保留从中读取它的消息，在 `raw_ttlv`、`raw_json` 或 `raw_xml` 中（取决于连接使用哪一种）：`raw_ttlv.bytes()`、`raw_json.text()`、`raw_xml.text()`。它确实含有机密信息，并在丢弃响应时从内存中擦除（[secrets.md](1)）。"
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::codec::xml::encode` of a tree gives the standard XML form with everything in it. `Client::send_raw` (and `aio::Client::send_raw`, without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([requests](1)). Which of these shows what, for each way an answer can fail, is in [diagnostics.md](2)."
-msgstr ""
+msgstr "对树使用 `kmipkit::codec::xml::encode`，会给出含有全部内容的标准 XML 形式。`Client::send_raw`（以及不阻塞的 `aio::Client::send_raw`）发送请求，并以树的形式给出其响应的载荷，不作读取，每个属性都在服务器放置的位置上（[请求](1)）。对于响应可能失败的每种方式，其中哪一个会显示什么，见 [diagnostics.md](2)。"
 
 #: docs/rust/diagnostics.md
 msgid "The setting `keep_unread_answer` keeps the start of an answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) in the error, and `Error::unread_answer` gives it:"
-msgstr ""
+msgstr "设置 `keep_unread_answer` 会在错误中保留完整到达却无法读取的响应的开头（无效的 TTLV，`Error::Decode`；不是 KMIP 的 JSON 或 XML，`Error::DecodeText`），由 `Error::unread_answer` 给出："
 
 #: docs/rust/diagnostics.md
 msgid "What a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)) makes it print:"
-msgstr ""
+msgstr "当服务器以 KMIP 所没有的标签响应时（`kmipkit-test-server --unreadable`，[testing.md](1)），它输出的内容："
 
 #: docs/rust/diagnostics.md
 msgid "One call can ask for it alone (`client.get(&id).keep_unread_answer(4096)`), a batch too, and a call can turn it off over the connection with 0. The answer is an `UnreadAnswer`: at most the limit given, and never more than `UnreadAnswer::MAX`, 1 MiB. A longer answer is kept truncated: `is_truncated()` says so, `length()` is the whole answer's, and `text()` ends with `[truncated: 4096 of 10000 bytes kept]`. `bytes()` is what arrived; `text()` is it for a person, TTLV in hexadecimal, as a `Secret<String>`. It is never in the error's `Display` or `Debug`, which give its sizes only, and it is erased from memory with the error. Why it is off by default, and what it does not cover, is in [diagnostics.md](1)."
-msgstr ""
+msgstr "可以只为单个调用（`client.get(&id).keep_unread_answer(4096)`）或批处理请求它，调用也可以用 0 关闭连接上的该设置。得到的是 `UnreadAnswer`：最多为所给的限制，并且绝不超过 `UnreadAnswer::MAX`，即 1 MiB。更长的响应会截断保留：`is_truncated()` 说明这一点，`length()` 是整个响应的长度，`text()` 以 `[truncated: 4096 of 10000 bytes kept]` 结尾。`bytes()` 是到达的内容；`text()` 是供人阅读的形式，TTLV 为十六进制，类型为 `Secret<String>`。它绝不出现在错误的 `Display` 或 `Debug` 中，它们只给出其大小，并且它随错误一起从内存中擦除。为什么它默认关闭，以及它不涵盖什么，见 [diagnostics.md](1)。"
 
 #: docs/rust/diagnostics.md
 msgid "Which OpenSSL"
-msgstr ""
+msgstr "使用哪个 OpenSSL"
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::openssl_version()` (from 1.1.0 on) is the OpenSSL the program runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's, or the one built in when the program turns on OpenSSL's feature `vendored` ([platforms](1)). Whether an advisory of OpenSSL concerns the program is a question of this version."
-msgstr ""
+msgstr "`kmipkit::openssl_version()`（自 1.1.0 起）是程序运行时所用的 OpenSSL，采用 OpenSSL 自己的说法（`\"OpenSSL 3.5.5 27 Jan 2026\"`）：系统的，或在程序启用 OpenSSL 的 feature `vendored` 时为内置的（[平台](1)）。OpenSSL 的某个公告是否与程序有关，取决于该版本。"
 
 #: docs/rust/telemetry.md
 msgid "Metrics and traces in Rust"
-msgstr ""
+msgstr "Rust 中的指标和跟踪"
 
 #: docs/rust/telemetry.md
 msgid "Every client gives its [trace](1) an `Event::Call` when a call ends, and a pool an `Event::PoolWaited` when a call waited for a connection. A program that has its own metrics reads them:"
-msgstr ""
+msgstr "每个客户端在调用结束时向其[跟踪](1)给出 `Event::Call`，连接池在调用曾等待连接时给出 `Event::PoolWaited`。有自己指标的程序可以读取它们："
 
 #: docs/rust/telemetry.md
 msgid "`error` is an `ErrorKind`, `None` when the call succeeded; `reason` is the server's *Result Reason* as KMIP spells it."
-msgstr ""
+msgstr "`error` 是 `ErrorKind`，调用成功时为 `None`；`reason` 是服务器的 *Result Reason*，采用 KMIP 的写法。"
 
 #: docs/rust/telemetry.md
 msgid "**A call whose future is dropped**, from 1.4.0 on. An asynchronous call that `tokio::time::timeout` or `select!` gives up, or whose task is aborted, never returns: its trace is given an `Event::Cancelled` with the `operation` and the `duration` it had taken, in the place of its `Call`, by whoever drops the future. Its `sent` (from 1.5.0 on) is `false` if the server certainly received nothing of it, and `true` if it may have done it. Before 1.4.0 such a call left no event. A future dropped while it waited for a connection (`pool.get()`) had made no call, and has no event: nothing was sent. The adapter below measures a cancelled call as any other, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "**其 future 被丢弃的调用**，自 1.4.0 起。由 `tokio::time::timeout` 或 `select!` 放弃的异步调用，或其任务已中止的异步调用，绝不会返回：丢弃该 future 的一方会向其跟踪给出 `Event::Cancelled` 来代替它的 `Call`，带有 `operation` 和已用的 `duration`。如果服务器肯定没有收到它的任何内容，其 `sent`（自 1.5.0 起）为 `false`；如果服务器可能已经执行了它，则为 `true`。在 1.4.0 之前，这样的调用不留下任何事件。在等待连接（`pool.get()`）期间丢弃的 future 没有进行过调用，因此没有事件：没有发送任何内容。下面的适配器像其他任何调用一样测量已取消的调用，`error.type` 为 `CANCELLED`。"
 
 #: docs/rust/telemetry.md
 msgid "A pool says how many connections it has lent with `in_use()`, next to `idle()` and `size()` (the asynchronous pool too)."
-msgstr ""
+msgstr "连接池用 `in_use()` 说明它借出了多少个连接，此外还有 `idle()` 和 `size()`（异步连接池也有）。"
 
 #: docs/rust/telemetry.md
 msgid "The feature `opentelemetry` adds `kmipkit::telemetry::Telemetry`, which uses the crate `opentelemetry` (the API, 0.33) and the global providers the program installs, or its own:"
-msgstr ""
+msgstr "feature `opentelemetry` 会增加 `kmipkit::telemetry::Telemetry`，它使用 crate `opentelemetry`（API，0.33）以及程序所安装的全局 provider，或程序自己的 provider："
 
 #: docs/rust/telemetry.md
 msgid "`Telemetry::new()` makes the instruments, with the global meter and tracer providers. `Telemetry::with_providers(&meters, &tracers)`, from 1.3.0 on, makes them with those the program gives, such as an `SdkMeterProvider` and an `SdkTracerProvider`, and leaves the global ones alone."
-msgstr ""
+msgstr "`Telemetry::new()` 使用全局的 meter provider 和 tracer provider 创建各仪表。自 1.3.0 起，`Telemetry::with_providers(&meters, &tracers)` 使用程序所给的 provider 创建它们，例如 `SdkMeterProvider` 和 `SdkTracerProvider`，而不涉及全局的那些。"
 
 #: docs/rust/telemetry.md
 msgid "`record(&event)` is what the trace calls: a `Call` becomes a measure and a span, a `Cancelled` too, and a `PoolWaited` a measure; the other events are not used."
-msgstr ""
+msgstr "`record(&event)` 是跟踪所调用的函数：`Call` 变为一个度量值和一个 span，`Cancelled` 也是如此，`PoolWaited` 变为一个度量值；不使用其他事件。"
 
 #: docs/rust/telemetry.md
 msgid "The span of a call is made when the call ends, so its parent is the span that is current then: with `aio`, in the task that made the call (or that dropped its future)."
-msgstr ""
+msgstr "调用的 span 在调用结束时创建，因此它的父 span 是那时的当前 span：使用 `aio` 时，为进行该调用（或丢弃其 future）的任务中的当前 span。"
 
 #: docs/rust/telemetry.md
 msgid "`observe_pool(name, &pool)` and, with `tokio`, `observe_async_pool` report the connections of a pool while it lives, or until `stop_observing_pool(&pool)` or `stop_observing_async_pool(&pool)`, from 1.4.0 on, which leave the other pools observed."
-msgstr ""
+msgstr "`observe_pool(name, &pool)`，以及使用 `tokio` 时的 `observe_async_pool`，会在连接池存在期间报告其连接，或直到调用 `stop_observing_pool(&pool)` 或 `stop_observing_async_pool(&pool)` 为止（自 1.4.0 起），后两者不影响对其他连接池的观察。"
 
 #: docs/rust/telemetry.md
 msgid "The program installs the SDK with its exporter (OTLP, Prometheus) before it makes the `Telemetry`. This example keeps what is measured in memory and prints it:"
-msgstr ""
+msgstr "程序在创建 `Telemetry` 之前安装 SDK 及其导出器（OTLP、Prometheus）。该示例把测量的内容保存在内存中并输出："
 
 #: docs/rust/telemetry.md
 msgid "To log the trace as well, call both from one function: `.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`."
-msgstr ""
+msgstr "要同时把跟踪记入日志，请从一个函数中调用两者：`.trace(move |event| { recorder.record(event); eprintln!(\"{event}\") })`。"
 
 #: docs/rust/post-quantum.md
 msgid "Post-quantum keys in Rust"
-msgstr ""
+msgstr "Rust 中的后量子密钥"
 
 #: docs/rust/post-quantum.md
 msgid "[`post_quantum.rs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.rs`](1) 完成全部内容，直到由一方加密、另一方解密的消息。如何运行以及它的变量，见[示例的 README](2)。"
 
 #: docs/rust/jwt.md
 msgid "Signing JSON Web Tokens in Rust"
-msgstr ""
+msgstr "在 Rust 中签署 JSON Web Token"
 
 #: docs/rust/jwt.md
 msgid "An RSA key signs with RS256, and an Ed25519 or Ed448 key with EdDSA; for [another algorithm of the key](1), say which:"
-msgstr ""
+msgstr "RSA 密钥使用 RS256 签名，Ed25519 或 Ed448 密钥使用 EdDSA；如果要使用[该密钥的其他算法](1)，请指明："
 
 #: docs/rust/jwt.md
 msgid "A `JwsKey` is shared by reference among threads, each with a client of the [pool](1)."
-msgstr ""
+msgstr "`JwsKey` 按引用在各线程之间共用，每个线程有自己的来自[连接池](1)的客户端。"
 
 #: docs/rust/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `key.jwk()` is the JSON Web Key of one alone."
-msgstr ""
+msgstr "程序在 `/.well-known/jwks.json` 上响应的内容：用来签名的密钥，以及仍在发布或已经发布的其他密钥。`key.jwk()` 是单个密钥的 JSON Web Key。"
 
 #: docs/rust/jwt.md
 msgid "`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with the algorithm asked for, or OpenSSL could not check the signature here. `Error::UnexpectedResponse`: the signature of the server is not right for the public key; each one is checked before it is given. Any other error is of the *Get* or the *Sign*."
-msgstr ""
+msgstr "`Error::Key`，类别为 `Configuration`：该密钥不能签署令牌，或不能使用所要求的算法，或 OpenSSL 无法在这里检查签名。`Error::UnexpectedResponse`：服务器的签名与公钥不符；每个签名在给出之前都会检查。其他任何错误都来自 *Get* 或 *Sign*。"
 
 #: docs/rust/jwt.md
 msgid "It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with a `Client` of its own."
-msgstr ""
+msgstr "它是同步的。使用 `kmipkit::aio` 时，请在 `spawn_blocking` 中用单独的 `Client` 调用它。"
 
 #: docs/rust/jwt.md
 msgid "[`jwt.rs`](1) writes the tokens, verifies them with the crate `josekit` and changes the key. The library does not depend on josekit."
-msgstr ""
+msgstr "[`jwt.rs`](1) 写出令牌，用 crate `josekit` 验证它们，并更换密钥。库不依赖 josekit。"
 
 #: docs/rust/platform-keys.md
 msgid "A key of the KMS for rustls and others, in Rust"
-msgstr ""
+msgstr "在 Rust 中把 KMS 的密钥用于 rustls 和其他库"
 
 #: docs/rust/platform-keys.md
 msgid "A `SigningKey` is a pair of the KMS. The public key is read once with one *Get*:"
-msgstr ""
+msgstr "`SigningKey` 是 KMS 的一个密钥对。用一次 *Get* 读取公钥："
 
 #: docs/rust/platform-keys.md
 msgid "`sign` takes the message, and says the signature with the hash and the padding of KMIP:"
-msgstr ""
+msgstr "`sign` 接受消息，并用 KMIP 的哈希和填充来指明签名："
 
 #: docs/rust/platform-keys.md
 msgid "`sign_digest(client, hash, padding, digest)` is for a library that has hashed already. Its hash is a `HashingAlgorithm`, not an `Option`, and an Ed25519 key cannot use it. Not every server signs a digest as it is: [who hashes](1)."
-msgstr ""
+msgstr "`sign_digest(client, hash, padding, digest)` 用于已经进行过哈希的库。它的哈希是 `HashingAlgorithm` 而不是 `Option`，Ed25519 密钥不能使用它。并非每台服务器都会按原样对摘要签名：[由谁进行哈希](1)。"
 
 #: docs/rust/platform-keys.md
 msgid "A `SigningKey` is shared by reference among threads, each with a client of the [pool](1). It is synchronous: with `kmipkit::aio`, call it in `spawn_blocking` with a `Client` of its own."
-msgstr ""
+msgstr "`SigningKey` 按引用在各线程之间共用，每个线程有自己的来自[连接池](1)的客户端。它是同步的：使用 `kmipkit::aio` 时，请在 `spawn_blocking` 中用单独的 `Client` 调用它。"
 
 #: docs/rust/platform-keys.md
 msgid "With rustls"
-msgstr ""
+msgstr "使用 rustls"
 
 #: docs/rust/platform-keys.md
 msgid "rustls signs through two traits, `SigningKey` and `Signer`. [The example](1) has both over a pool, `KmsKey` and `KmsSigner`, to copy: some fifty lines, that work with any provider of rustls. A `CertifiedKey` made with it goes into `ServerConfig` with `with_cert_resolver`, and into `ClientConfig` with `with_client_cert_resolver`."
-msgstr ""
+msgstr "rustls 通过两个 trait 签名，即 `SigningKey` 和 `Signer`。[示例](1)基于连接池实现了两者，即 `KmsKey` 和 `KmsSigner`，可供复制：约五十行，适用于 rustls 的任何 provider。用它创建的 `CertifiedKey` 通过 `with_cert_resolver` 放入 `ServerConfig`，通过 `with_client_cert_resolver` 放入 `ClientConfig`。"
 
 #: docs/rust/platform-keys.md
 msgid "KMIPKit does not depend on rustls. A trait of another crate would bind the version of yours to that of KMIPKit."
-msgstr ""
+msgstr "KMIPKit 不依赖 rustls。另一个 crate 的 trait 会把你所用的版本与 KMIPKit 的版本绑定在一起。"
 
 #: docs/rust/platform-keys.md
 msgid "rustls calls the signer in the thread that has the connection. In a server with tokio, that stops the others of that thread for one call to the KMS; if it matters, do the handshake in `spawn_blocking`."
-msgstr ""
+msgstr "rustls 在持有连接的线程中调用签名者。在使用 tokio 的服务器中，这会使该线程的其他连接停顿一次 KMS 调用的时间；如果这有影响，请在 `spawn_blocking` 中进行握手。"
 
 #: docs/rust/platform-keys.md
 msgid "With another crate"
-msgstr ""
+msgstr "使用其他 crate"
 
 #: docs/rust/platform-keys.md
 msgid "`x509-cert` and `rcgen` make certificates with a signer of the program: implement their trait over `sign` in the same way. The crates `openssl` and `native-tls` take no signer: [PKCS#11](1)."
-msgstr ""
+msgstr "`x509-cert` 和 `rcgen` 用程序的签名者创建证书：请以同样的方式基于 `sign` 实现它们的 trait。crate `openssl` 和 `native-tls` 不接受签名者：[PKCS#11](1)。"
 
 #: docs/rust/byok.md
 msgid "Taking a key of the KMS to a cloud, in Rust"
-msgstr ""
+msgstr "在 Rust 中把 KMS 的密钥带到云"
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -3207,15 +3207,15 @@ msgstr "`byok::wrap` 接收密钥在 KMS 中的标识符以及云平台所给的
 
 #: docs/rust/byok.md
 msgid "Cloud"
-msgstr ""
+msgstr "云"
 
 #: docs/rust/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. `kek_id` is the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "密钥传输 blob，用于 `az keyvault key import --byok-file`。`kek_id` 是密钥交换密钥的 `kid`，带有其版本"
 
 #: docs/rust/byok.md
 msgid "What the cloud does not import, or a wrapping key that is not one of it, is `Error::Key`, and nothing was made in the KMS. What fails later is `Error::Byok`, with the step in its message and what the KMS lacks in its `hint()`; `cause()` is the error itself, for the *Result Reason* of the server."
-msgstr ""
+msgstr "云不能导入的内容，或不属于该云的包装密钥，为 `Error::Key`，并且没有在 KMS 中创建任何内容。之后的失败为 `Error::Byok`，其消息中有所在的步骤，`hint()` 中有 KMS 所缺少的内容；`cause()` 是错误本身，用于取得服务器的 *Result Reason*。"
 
 #: docs/rust/byok.md
 msgid "[The example](1) makes a key in the KMS and writes the file for AWS:"
