@@ -8463,244 +8463,244 @@ msgstr "**Segreti.** La libreria sovrascrive con zeri ciò che ha allocato per c
 
 #: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
-msgstr ""
+msgstr "Da dentro la libreria si chiamano nove tipi di funzione del programma. Ognuno ha un puntatore del programma, che gli si ridà come primo argomento, ed è così che un binding ritrova il proprio oggetto. Si chiama `user`, o `context` per i log e gli stream."
 
 #: docs/c/bindings.md
 msgid "The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread."
-msgstr ""
+msgstr "Il thread che fa la richiesta. Con un pool: qualsiasi thread che lo usa, forse più d'uno insieme. Con un pool asincrono: il thread del pool."
 
 #: docs/c/bindings.md
 msgid "The client or the pool is freed (1)."
-msgstr ""
+msgstr "Non si libera il client o il pool (1)."
 
 #: docs/c/bindings.md
 msgid "As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "Come una traccia. Con un pool asincrono, anche il thread dentro `kmip_async_request_validate` o `kmip_async_request_preview`."
 
 #: docs/c/bindings.md
 msgid "As a trace (1)."
-msgstr ""
+msgstr "Come una traccia (1)."
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread, once per request accepted."
-msgstr ""
+msgstr "Il thread del pool asincrono, una volta per ogni richiesta accettata."
 
 #: docs/c/bindings.md
 msgid "It has been called."
-msgstr ""
+msgstr "Non si è chiamato."
 
 #: docs/c/bindings.md
 msgid "The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`."
-msgstr ""
+msgstr "Lo stesso. Il client che riceve è di chi chiama: un binding il cui programma non aspetta più lo libera lì, con `kmip_async_client_free`."
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` e `close` di un `kmip_transport`"
 
 #: docs/c/bindings.md
 msgid "`close` has been called."
-msgstr ""
+msgstr "Non si è chiamato `close`."
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` e `close` di un `kmip_async_transport`"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`."
-msgstr ""
+msgstr "Il thread del pool asincrono; `close` anche nel thread dentro `kmip_async_pool_free` o `kmip_async_pool_over`."
 
 #: docs/c/bindings.md
 msgid "`close` has been called (2)."
-msgstr ""
+msgstr "Non si è chiamato `close` (2)."
 
 #: docs/c/bindings.md
 msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler`"
-msgstr ""
+msgstr "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` di un `kmip_handler`"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
-msgstr ""
+msgstr "Il thread dentro `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` o `kmip_respond_with`."
 
 #: docs/c/bindings.md
 msgid "That call returns."
-msgstr ""
+msgstr "Non ritorna quella chiamata."
 
 #: docs/c/bindings.md
 msgid "A later `kmip_log_set`, called from outside the function, returns ([the library's logs](1))."
-msgstr ""
+msgstr "Non ritorna un `kmip_log_set` successivo, chiamato da fuori della funzione ([i log della libreria](1))."
 
 #: docs/c/bindings.md
 msgid "The thread that called `kmip_probe_run`."
-msgstr ""
+msgstr "Il thread che ha chiamato `kmip_probe_run`."
 
 #: docs/c/bindings.md
 msgid "`kmip_probe_run` returns."
-msgstr ""
+msgstr "Non ritorna `kmip_probe_run`."
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`."
-msgstr ""
+msgstr "Il thread dentro `kmip_envelope_seal_stream` o `kmip_envelope_open_stream`."
 
 #: docs/c/bindings.md
 msgid "A trace replaced with `kmip_async_pool_set_trace` stays valid until every request sent before that call returned has completed. A request hook replaced with `kmip_async_pool_set_request_hook`, also until the calls of `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned. A binding that does not count them keeps the old function until the pool is freed."
-msgstr ""
+msgstr "Una traccia sostituita con `kmip_async_pool_set_trace` resta valida finché non è finita ogni richiesta inviata prima che quella chiamata ritornasse. Un hook delle richieste sostituito con `kmip_async_pool_set_request_hook`, anche finché non sono ritornate le chiamate di `kmip_async_request_validate` e `kmip_async_request_preview` in corso. Un binding che non le conta tiene la vecchia funzione finché non si libera il pool."
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_reply` is the binding's until it gives it back, exactly once, from any thread, even after the pool was freed ([pools](1))."
-msgstr ""
+msgstr "Il `kmip_async_reply` è del binding finché non lo restituisce, esattamente una volta, da qualsiasi thread, anche dopo che si è liberato il pool ([pool](1))."
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread is named `kmipkit-async`: one per pool, started by the library. The functions of a stream return 0, or another number to fail the call."
-msgstr ""
+msgstr "Il thread del pool asincrono si chiama `kmipkit-async`: uno per pool, avviato dalla libreria. Le funzioni di uno stream restituiscono 0, o un altro numero per far dare un errore alla chiamata."
 
 #: docs/c/bindings.md
 msgid "What that asks of a binding:"
-msgstr ""
+msgstr "Cosa chiede questo a un binding:"
 
 #: docs/c/bindings.md
 msgid "**A thread the language did not start.** The completions of an asynchronous pool arrive on `kmipkit-async`, which is neither the language's nor the program's. The language must accept a call from such a thread:"
-msgstr ""
+msgstr "**Un thread che non ha avviato il linguaggio.** I completamenti di un pool asincrono arrivano in `kmipkit-async`, che non è né del linguaggio né del programma. Il linguaggio deve accettare una chiamata da un thread simile:"
 
 #: docs/c/bindings.md
 msgid "What C calls"
-msgstr ""
+msgstr "Cosa chiama C"
 
 #: docs/c/bindings.md
 msgid "An upcall stub"
-msgstr ""
+msgstr "Uno stub di upcall"
 
 #: docs/c/bindings.md
 msgid "An `[UnmanagedCallersOnly]` method"
-msgstr ""
+msgstr "Un metodo `[UnmanagedCallersOnly]`"
 
 #: docs/c/bindings.md
 msgid "A plain function"
-msgstr ""
+msgstr "Una semplice funzione"
 
 #: docs/c/bindings.md
 msgid "A `CFUNCTYPE`, which takes the interpreter lock"
-msgstr ""
+msgstr "Un `CFUNCTYPE`, che prende il lock dell'interprete"
 
 #: docs/c/bindings.md
 msgid "An exported function"
-msgstr ""
+msgstr "Una funzione esportata"
 
 #: docs/c/bindings.md
 msgid "A function of the addon, which passes it to the thread of JavaScript through a thread-safe function of Node-API"
-msgstr ""
+msgstr "Una funzione dell'addon, che la passa al thread di JavaScript attraverso una thread-safe function di Node-API"
 
 #: docs/c/bindings.md
 msgid "**Keep the function and its `user` alive.** A function pointer made for a closure, and the object `user` names, must not be collected while the library may call them:"
-msgstr ""
+msgstr "**Mantieni in vita la funzione e il suo `user`.** Il puntatore a funzione creato per una closure, e l'oggetto che indica `user`, non devono essere raccolti dal garbage collector finché la libreria può chiamarli:"
 
 #: docs/c/bindings.md
 msgid "Makes its stubs in a global arena"
-msgstr ""
+msgstr "Crea i suoi stub in un'arena globale"
 
 #: docs/c/bindings.md
 msgid "The methods are static, and `user` is a number, the key of a table"
-msgstr ""
+msgstr "I metodi sono statici, e `user` è un numero, la chiave di una tabella"
 
 #: docs/c/bindings.md
 msgid "Keeps the object on the heap until the last call"
-msgstr ""
+msgstr "Tiene l'oggetto nello heap fino all'ultima chiamata"
 
 #: docs/c/bindings.md
 msgid "Gives C a `cgo.Handle`, a small integer, instead of a Go pointer"
-msgstr ""
+msgstr "Dà a C un `cgo.Handle`, un piccolo intero, invece di un puntatore di Go"
 
 #: docs/c/bindings.md
 msgid "Keeps the `CFUNCTYPE` object of each function referenced for as long as C may call it"
-msgstr ""
+msgstr "Mantiene referenziato l'oggetto `CFUNCTYPE` di ogni funzione finché C può chiamarla"
 
 #: docs/c/bindings.md
 msgid "The addon gives C a small structure with a number, the key of a table in JavaScript, and frees it when C calls it no more"
-msgstr ""
+msgstr "L'addon dà a C una piccola struttura con un numero, la chiave di una tabella in JavaScript, e la libera quando C non la chiama più"
 
 #: docs/c/bindings.md
 msgid "**Nothing may unwind into the library.** An exception, a panic or a `longjmp` that leaves a callback crosses frames of Rust, which is undefined behaviour. Catch everything inside the callback and carry it to the caller's side."
-msgstr ""
+msgstr "**Nulla può fare l'unwinding dello stack dentro la libreria.** Un'eccezione, un panic o un `longjmp` che esce da una callback attraversa dei frame di Rust, il che è un comportamento non definito. Intercetta tutto dentro la callback e portalo dalla parte di chi chiama."
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
-msgstr ""
+msgstr "**Ritorna presto da un completamento.** L'unico thread del pool consegna ogni risposta: passa la risposta al meccanismo proprio del linguaggio (`CompletableFuture`, `Task`, `std::future`, un future di `asyncio`, un canale, una promise) e ritorna."
 
 #: docs/c/bindings.md
 msgid "**What a callback is called with is lent.** Copy what is kept before returning ([what is lent](1))."
-msgstr ""
+msgstr "**Ciò con cui si chiama una callback è prestato.** Copia ciò che si tiene prima di ritornare ([cosa è prestato](1))."
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "Le regole che segue un programma C sono le stesse ([le callback e quanto devono vivere](1))."
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "Tradurre gli stati in errori"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "Uno stato è un numero che non cambia significato: da 1 a 15 sono i tipi di errore di ogni linguaggio, 100, 101 e 102 quelli dell'ABI stesso ([ogni stato](1)). Un binding li traduce negli errori del suo linguaggio e conserva il numero, il messaggio, il suggerimento, se non si è inviato nulla, e il *Result Reason* del server, tutte cose che danno le funzioni `kmip_error_*`."
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "La libreria scrive i suoi messaggi e suggerimenti con i nomi dell'ABI C (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). Un binding li sostituisce con i propri nomi, da una tabella che va dai nomi di C ai suoi e che scrive il suo generatore, quindi i suggerimenti restano giusti quando cambia l'ABI:"
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "La tabella"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java, C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`c-names.txt`, letto da `CNames.java` e `CNames.cs`"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "Cosa si genera, e cosa si scrive a mano"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "Generato dagli header e da `spec/`"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "Scritto a mano"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "La richiesta e la risposta di ogni operazione, i tag, le enumerazioni, le maschere e le costanti dei produttori, il layout di ogni struttura C, la tabella dei nomi per i suggerimenti."
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "Il caricamento della libreria; client e pool che si chiudono nel modo del linguaggio; gli errori; il pool asincrono nello stile del linguaggio; la copia dei valori in entrata e in uscita; le scorciatoie del client Rust ([shortcuts.md](1))."
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` e `node` scrivono la parte generata, e `cargo xtask generate` li esegue tutti; ognuno ha `--check`, che esegue la CI, quindi un'operazione aggiunta alla libreria arriva a ogni binding eseguendo un solo comando, e non si può dimenticare. Un nuovo binding conviene farlo allo stesso modo: un generatore in `crates/xtask` che legge gli header, e un piccolo runtime."
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "Le scorciatoie ([decisione 0028](1)) sono lo stesso insieme in ogni binding, scritte nel suo stile sulle richieste che ha già. Un binding costruisce i propri oggetti di richiesta, quindi non chiama le funzioni C che riempiono una richiesta C (`kmip_create_request_set_*`); usa `kmip_item_object_type` per il tipo di oggetto di *Register* e `kmip_item_attribute_reference` per un *Attribute Reference*, così che questi li decida una volta sola la libreria."
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "Testare un binding"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**Il server di test.** `crates/kmipkit-test-server` è il server simulato dei test di Rust come programma ([senza un server KMIP a portata di mano](1)). Stampa le sue porte, e a ogni riga del suo standard input dice quanti oggetti contiene, quindi un test può controllare di non averne lasciato nessuno."
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**La batteria.** Ogni binding ha la verifica di un server in `verifications/<language>`, con gli stessi controlli di quella di Rust: il suo rapporto contro un server deve avere gli stessi numeri del rapporto di Rust contro lo stesso server ([`verifications/c`](1) è quella in C)."
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**La documentazione.** Un binding controlla il codice della sua guida: `GuideTest` ed `ExamplesTest` in Java e C#, il test `guide` di C++, `docs_test.go` in Go, il test della documentazione di Python, `docs.test.ts` in Node.js ([testing.md](1))."
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Tutto ciò che può fare Rust.** Un binding è completo o non è finito: ogni operazione, impostazione, pool, batch, traccia, estensione dei produttori, il listener e il pool asincrono."
