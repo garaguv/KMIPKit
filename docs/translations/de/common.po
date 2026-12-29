@@ -5535,7 +5535,7 @@ msgstr "Lädt es mit allen Versionen, ohne eines zurückzugeben: Danach liefert 
 
 #: docs/java/connecting.md
 msgid "**Loading the same profile twice gives the first**, an equal `Profile`. A profile of a product and version the library already has is refused unless it says exactly the same: a loaded profile never replaces one. At most 256 profile files are loaded in one program."
-msgstr "**Dasselbe Profil zweimal zu laden ergibt das erste**, ein gleiches `Profile`. Ein Profil für ein Produkt und eine Version, die die Bibliothek schon hat, wird abgelehnt, außer es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. In einem Programm werden höchstens 256 Profildateien geladen."
+msgstr "**Dasselbe Profil zweimal zu laden ergibt das erste**, ein gleiches `Profile`. Ein Profil für ein Produkt und eine Version, die es in der Bibliothek schon gibt, wird abgelehnt, außer es sagt genau dasselbe: Ein geladenes Profil ersetzt nie eines. In einem Programm werden höchstens 256 Profildateien geladen."
 
 #: docs/java/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the options, it is sent with each one:"

@@ -91,7 +91,7 @@ msgstr "Das hier ist ein fehlendes `KMIP_CA`. Eine `DllNotFoundException` ist di
 
 #: docs/csharp.md
 msgid "The shortcuts are the Rust client's calls, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a property and fluent `With...` setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in PascalCase (`create_aes_key` ist `CreateAesKey`), für die 24 Anfragen, die Programme am häufigsten schreiben ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einer Property und einem verkettbaren `With...`-Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
+msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in PascalCase (`create_aes_key` ist `CreateAesKey`), für die 24 Anfragen, die in Programmen am häufigsten vorkommen ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einer Property und einem verkettbaren `With...`-Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
 
 #: docs/csharp.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.Connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It implements `IDisposable`."
@@ -659,7 +659,7 @@ msgstr "Ein Client des Key Management Interoperability Protocol (KMIP 2.0, 2.1 u
 
 #: bindings/csharp/README.md
 msgid "The calls are the Rust client's, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.Create(new CreateRequest()...)`), with a property and fluent `With...` setter for every field."
-msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in PascalCase (`create_aes_key` ist `CreateAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die Programme am häufigsten schreiben. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.Create(new CreateRequest()...)`), mit einer Property und einem verkettbaren `With...`-Setter für jedes Feld."
+msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in PascalCase (`create_aes_key` ist `CreateAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die in Programmen am häufigsten vorkommen. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.Create(new CreateRequest()...)`), mit einer Property und einem verkettbaren `With...`-Setter für jedes Feld."
 
 #: bindings/csharp/README.md
 msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, concurrency, troubleshooting. The examples, one per task, are in [`examples`](2)."
@@ -1059,7 +1059,7 @@ msgstr "Teil der [C#-Anleitung](1). Wie die Begriffe von KMIP in C# aussehen: Fe
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr "Diese Seite behandelt die Anfrageform: eine Anfrageklasse je Operation, mit einer Property und einem verkettbaren `With...`-Setter je Feld, der Methode der Operation an `Client` oder `AsyncPool` übergeben. Die [Kurzformen](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) bauen dieselben Anfrageobjekte für die 22 Operationen, die Programme am häufigsten schreiben. Verwenden Sie die Anfrageform:"
+msgstr "Diese Seite behandelt die Anfrageform: eine Anfrageklasse je Operation, mit einer Property und einem verkettbaren `With...`-Setter je Feld, der Methode der Operation an `Client` oder `AsyncPool` übergeben. Die [Kurzformen](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) bauen dieselben Anfrageobjekte für die 22 Operationen, die in Programmen am häufigsten vorkommen. Verwenden Sie die Anfrageform:"
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"

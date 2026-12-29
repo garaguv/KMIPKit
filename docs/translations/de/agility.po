@@ -1247,7 +1247,7 @@ msgstr "Lädt die [Datei eines Herstellers](1) in diese Bibliothek, für die `ve
 
 #: docs/c/agility.md
 msgid "What the program gives to the core once, `kmip_loaded_also(kmip_agility_loaded)`, so that each profile and each file of a vendor that it loads there, before or after, is loaded here too. From 1.6.0 on."
-msgstr "Was das Programm dem Kern einmal übergibt, `kmip_loaded_also(kmip_agility_loaded)`, damit jedes Profil und jede Datei eines Herstellers, die es dort lädt, davor oder danach, auch hier geladen wird. Ab 1.6.0."
+msgstr "Was das Programm dem Kern einmal übergibt, `kmip_loaded_also(kmip_agility_loaded)`, damit jedes Profil und jede Datei eines Herstellers, das oder die dort vom Programm geladen wird, davor oder danach, auch hier geladen wird. Ab 1.6.0."
 
 #: docs/c/agility.md
 msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."

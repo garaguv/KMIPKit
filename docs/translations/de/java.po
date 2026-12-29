@@ -99,7 +99,7 @@ msgstr "**In einem eigenen Projekt** fügen Sie die Abhängigkeit aus [Installat
 
 #: docs/java.md
 msgid "The shortcuts are the Rust client's calls, with the same names in Java's case (`create_aes_key` is `createAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`), für die 24 Anfragen, die Programme am häufigsten schreiben ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einem Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
+msgstr "Die Kurzformen sind die Aufrufe des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`), für die 24 Anfragen, die in Programmen am häufigsten vorkommen ([Kurzformen](1)). Unter jeder liegt die Anfrageform, die jede der gut sechzig Operationen hat: eine Anfrageklasse je Operation, mit einem Setter je Feld von KMIP, der Methode ihrer Operation übergeben. Die Kurzform oben baut genau diese Anfrage:"
 
 #: docs/java.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It is `AutoCloseable`."
@@ -783,7 +783,7 @@ msgstr "Ein Client des Key Management Interoperability Protocol (KMIP 2.0, 2.1 u
 
 #: bindings/java/README.md
 msgid "The calls are the Rust client's, with the same names in Java's case (`create_aes_key` is `createAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.create(new CreateRequest()...)`), with a setter for every field."
-msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die Programme am häufigsten schreiben. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.create(new CreateRequest()...)`), mit einem Setter für jedes Feld."
+msgstr "Die Aufrufe sind die des Rust-Clients, mit denselben Namen in der Schreibweise von Java (`create_aes_key` ist `createAesKey`): Die [Kurzformen](1) beginnen die Anfragen, die in Programmen am häufigsten vorkommen. Jede Operation von KMIP hat auch ihre Anfrageklasse (`connected.create(new CreateRequest()...)`), mit einem Setter für jedes Feld."
 
 #: bindings/java/README.md
 msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, threads, troubleshooting. The examples, one program per task, are in [`examples`](2)."
@@ -1143,7 +1143,7 @@ msgstr "Teil der [Java-Anleitung](1). Wie die Dinge von KMIP in Java aussehen: d
 
 #: docs/java/requests.md
 msgid "This page is the request form: a request object per operation, with a setter per field, given to the method of its operation. The [shortcuts](1) (`client.createAesKey(256).name(\"k\").send()`) build the same objects for the 24 requests programs write most, and are what the other pages start with. The request form is the one to use:"
-msgstr "Diese Seite ist die Anfrageform: ein Anfrageobjekt je Operation, mit einem Setter je Feld, der Methode seiner Operation übergeben. Die [Kurzformen](1) (`client.createAesKey(256).name(\"k\").send()`) bauen dieselben Objekte für die 24 Anfragen, die Programme am häufigsten schreiben, und mit ihnen beginnen die anderen Seiten. Die Anfrageform ist zu verwenden:"
+msgstr "Diese Seite ist die Anfrageform: ein Anfrageobjekt je Operation, mit einem Setter je Feld, der Methode seiner Operation übergeben. Die [Kurzformen](1) (`client.createAesKey(256).name(\"k\").send()`) bauen dieselben Objekte für die 24 Anfragen, die in Programmen am häufigsten vorkommen, und mit ihnen beginnen die anderen Seiten. Die Anfrageform ist zu verwenden:"
 
 #: docs/java/requests.md
 msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
@@ -1583,7 +1583,7 @@ msgstr "Eine Kurzform lässt sich noch einmal senden oder ändern und noch einma
 
 #: docs/java/shortcuts.md
 msgid "The 24 of [the Rust shortcuts](1), the requests programs write most. Each takes Rust's arguments in Rust's order; where Rust takes an identifier, Java takes a `String` or an `Id`. None takes `null`: it throws `NullPointerException` before anything is sent."
-msgstr "Die 24 von [den Rust-Kurzformen](1), die Anfragen, die Programme am häufigsten schreiben. Jede nimmt die Argumente von Rust in der Reihenfolge von Rust; wo Rust eine Kennung nimmt, nimmt Java einen `String` oder eine `Id`. Keine nimmt `null`: Es wirft `NullPointerException`, bevor etwas gesendet wird."
+msgstr "Die 24 von [den Rust-Kurzformen](1), die Anfragen, die in Programmen am häufigsten vorkommen. Jede nimmt die Argumente von Rust in der Reihenfolge von Rust; wo Rust eine Kennung nimmt, nimmt Java einen `String` oder eine `Id`. Keine nimmt `null`: Es wirft `NullPointerException`, bevor etwas gesendet wird."
 
 #: docs/java/shortcuts.md
 msgid "A start has the name of the operation's method of the request form when Rust's call does (`register(Item)` and `register(RegisterRequest)`, `get(String)`, `get(Id)` and `get(GetRequest)`): Java chooses by the type of the argument, so the common calls are written as in Rust. A `null` written as is has no type to choose by, and `client.register(null)` does not compile (*reference to register is ambiguous*); neither method would take it anyway. A variable that may be null has its type, and chooses: `client.register(object)` with `Item object` is the shortcut."

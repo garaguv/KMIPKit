@@ -103,7 +103,7 @@ msgstr "Eine Anfrage ganz schreiben, eine Antwort lesen, jede Struktur von KMIP 
 
 #: docs/rust.md
 msgid "Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement"
-msgstr "Die Anfragen schreiben, die Programme am häufigsten schreiben: `create_aes_key(256).name(..)`, `encrypt(key, data)`; jeder Aufruf und jede Ergänzung"
+msgstr "Die Anfragen schreiben, die in Programmen am häufigsten vorkommen: `create_aes_key(256).name(..)`, `encrypt(key, data)`; jeder Aufruf und jede Ergänzung"
 
 #: docs/rust.md
 msgid "Find out why something fails; see an answer that cannot be read; see a payload the library will not read (`send_raw`)"
@@ -1091,7 +1091,7 @@ msgstr "Eine Kurzform baut dieselbe Anfrage wie die Anfrageform ([Anfragen](1)).
 
 #: docs/rust/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"), with their refinements. Java, C#, C++ and Go have the other calls too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of each operation takes every field. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
-msgstr "Der Rust-Client hat einen Aufruf für jede der 64 Operationen, die ein Client sendet. Die Bindings haben die 24 Anfänge unten, die, die Programme am häufigsten schreiben (mit „alle“ gekennzeichnet), mit ihren Ergänzungen. Java, C#, C++ und Go haben ab 1.6.0 auch die anderen Aufrufe, mit denselben Argumenten; in Python und Node.js nimmt die Methode jeder Operation jedes Feld. Jeder Aufruf, mit den Argumenten, die er immer braucht, steht unter [Operationen](1) und in der rustdoc von `kmipkit::Client`."
+msgstr "Der Rust-Client hat einen Aufruf für jede der 64 Operationen, die ein Client sendet. Die Bindings haben die 24 Anfänge unten, die, die in Programmen am häufigsten vorkommen (mit „alle“ gekennzeichnet), mit ihren Ergänzungen. Java, C#, C++ und Go haben ab 1.6.0 auch die anderen Aufrufe, mit denselben Argumenten; in Python und Node.js nimmt die Methode jeder Operation jedes Feld. Jeder Aufruf, mit den Argumenten, die er immer braucht, steht unter [Operationen](1) und in der rustdoc von `kmipkit::Client`."
 
 #: docs/rust/shortcuts.md
 msgid "Builds"

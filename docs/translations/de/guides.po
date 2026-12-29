@@ -3223,7 +3223,7 @@ msgstr "Diese Aufgaben, die Zertifikate eingeschlossen, und ob ein Server die Sc
 
 #: docs/languages.md
 msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later ([how](1))"
-msgstr "Dieselben Aufgaben, eine Anfrage nach der anderen, die das Programm auf seine eigene Weise sendet: in einer eigenen Warteschlange, oder die nächste später ([wie](1))"
+msgstr "Dieselben Aufgaben, eine Anfrage nach der anderen, vom Programm auf seine eigene Weise gesendet: in einer eigenen Warteschlange, oder die nächste später ([wie](1))"
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key says which [(22)](1)"
@@ -3443,7 +3443,7 @@ msgstr "Ein Fehler in dem, womit eine Aufgabe [eine Anfrage nach der anderen](1)
 
 #: docs/languages.md
 msgid "Go and Rust: the function that begins the task gives no error. In Go the first `Next` gives no request, and `Result` has the error; in Rust `next` gives it. The rest: the function that begins the task fails."
-msgstr "Go und Rust: Die Funktion, die die Aufgabe beginnt, liefert keinen Fehler. In Go liefert das erste `Next` keine Anfrage, und `Result` hat den Fehler; in Rust liefert ihn `next`. Die übrigen: Die Funktion, die die Aufgabe beginnt, schlägt fehl."
+msgstr "Go und Rust: Die Funktion, mit der die Aufgabe beginnt, liefert keinen Fehler. In Go liefert das erste `Next` keine Anfrage, und `Result` hat den Fehler; in Rust liefert ihn `next`. Die übrigen: Die Funktion, mit der die Aufgabe beginnt, schlägt fehl."
 
 #: docs/languages.md
 msgid "In Go look at `Result` as soon as `Next` gives no request"
@@ -3975,7 +3975,7 @@ msgstr "**(1)** Er nimmt einen Client, sendet und gibt ihn zurück, auch nach ei
 
 #: docs/languages.md
 msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request, for every operation, which is as short. There is a function only for each one that fills more than its arguments ([shortcuts](2))."
-msgstr "**(2)** In den anderen gibt es für jede eine Methode am Client. In Go gibt es für jede eine Funktion, die die Anfrage erstellt, etwa `NewEncryptRequest`, und die Methode ihrer Operation sendet sie ([Kurzformen](1)). In C füllt das Programm bei jeder Operation die Struktur der Anfrage aus, was ebenso kurz ist. Eine Funktion gibt es nur für jede, die mehr als ihre Argumente ausfüllt ([Kurzformen](2))."
+msgstr "**(2)** In den anderen gibt es für jede eine Methode am Client. In Go gibt es für jede eine Funktion zum Erstellen der Anfrage, etwa `NewEncryptRequest`, und die Methode ihrer Operation sendet sie ([Kurzformen](1)). In C füllt das Programm bei jeder Operation die Struktur der Anfrage aus, was ebenso kurz ist. Eine Funktion gibt es nur für jede, die mehr als ihre Argumente ausfüllt ([Kurzformen](2))."
 
 #: docs/languages.md
 msgid "**(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does."
@@ -4091,7 +4091,7 @@ msgstr "**(30)** In Rust ist es der `TcpStream`. In den anderen ist es seine Num
 
 #: docs/languages.md
 msgid "**(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library."
-msgstr "**(31)** Die Funktion, die jede Verbindung liefert, liefert einen Client. In C mit `kmip_agility_connecting_client`; in den anderen Sprachen dürfen ein Trace und ein Anfrage-Hook auch in den Optionen des Speichers stehen, der daraus jedes Mal einen solchen Client macht. Der Client wird vielleicht noch einen Moment, nachdem der Speicher geschlossen wurde, verwendet und dann geschlossen. In Rust ist es ein Client wie jeder andere, da es nur eine Bibliothek gibt."
+msgstr "**(31)** Die Funktion für die Verbindungen liefert jedes Mal einen Client. In C mit `kmip_agility_connecting_client`; in den anderen Sprachen dürfen ein Trace und ein Anfrage-Hook auch in den Optionen des Speichers stehen, der daraus jedes Mal einen solchen Client macht. Der Client wird vielleicht noch einen Moment, nachdem der Speicher geschlossen wurde, verwendet und dann geschlossen. In Rust ist es ein Client wie jeder andere, da es nur eine Bibliothek gibt."
 
 #: docs/languages.md
 msgid "**(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js."
@@ -6371,7 +6371,7 @@ msgstr "[Kryptoagilität](1) (ab 1.6.0)"
 
 #: docs/diagnostics.md
 msgid "Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
-msgstr "Rust: derselbe Logger. C: `kmip_agility_log_set`, wie `kmip_log_set`, das sie nicht erreicht: Ein Programm ruft beide auf. Die anderen Sprachen: der Aufruf oben, dessen Zeilen dann die von beiden sind. Das Ziel ist `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
+msgstr "Rust: derselbe Logger. C: `kmip_agility_log_set`, wie `kmip_log_set`, von dem sie nicht erreicht wird: Ein Programm ruft beide auf. Die anderen Sprachen: der Aufruf oben, dessen Zeilen dann die von beiden sind. Das Ziel ist `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used."
@@ -14195,7 +14195,7 @@ msgstr "Diese Aufgaben, die Zertifikate eingeschlossen, und ob ein Server die Sc
 
 #: docs/cli/coverage.md
 msgid "The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how)"
-msgstr "Dieselben Aufgaben, eine Anfrage nach der anderen, die das Programm auf seine eigene Weise sendet: in einer eigenen Warteschlange, oder die nächste später (wie)"
+msgstr "Dieselben Aufgaben, eine Anfrage nach der anderen, vom Programm auf seine eigene Weise gesendet: in einer eigenen Warteschlange, oder die nächste später (wie)"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command does the task to its end"
@@ -16715,7 +16715,7 @@ msgstr "Kurzformen in jeder Sprache"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each operation, and from 1.6.0 on so do Java, C#, C++ and Go. The 24 that programs write most have refinements of their own; the others take what Rust's take, and any other field is set with `with` (in Go, in the request that the function gives). In Python and Node.js the method of each operation takes every field. C has functions for four requests, and the program fills the structure of the rest. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr "Der Rust-Client hat einen Aufruf für jede Operation, und ab 1.6.0 haben ihn auch Java, C#, C++ und Go. Die 24, die Programme am häufigsten schreiben, haben eigene Ergänzungen; die anderen haben dieselben Argumente wie in Rust, und jedes andere Feld wird mit `with` gesetzt (in Go in der Anfrage, die von der Funktion geliefert wird). In Python und Node.js nimmt die Methode jeder Operation jedes Feld. C hat Funktionen für vier Anfragen, und bei den übrigen füllt das Programm die Struktur aus. [rust/shortcuts.md](1) führt jeden Aufruf und jede Ergänzung des Rust-Clients auf und sagt, welche davon die Bindings haben."
+msgstr "Der Rust-Client hat einen Aufruf für jede Operation, und ab 1.6.0 haben ihn auch Java, C#, C++ und Go. Die 24, die in Programmen am häufigsten vorkommen, haben eigene Ergänzungen; die anderen haben dieselben Argumente wie in Rust, und jedes andere Feld wird mit `with` gesetzt (in Go in der Anfrage, die von der Funktion geliefert wird). In Python und Node.js nimmt die Methode jeder Operation jedes Feld. C hat Funktionen für vier Anfragen, und bei den übrigen füllt das Programm die Struktur aus. [rust/shortcuts.md](1) führt jeden Aufruf und jede Ergänzung des Rust-Clients auf und sagt, welche davon die Bindings haben."
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
