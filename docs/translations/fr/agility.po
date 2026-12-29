@@ -1529,7 +1529,7 @@ msgstr ""
 
 #: docs/c/agility.md
 msgid "`server_names`, with `server_names_count`"
-msgstr ""
+msgstr "`server_names`, avec `server_names_count`"
 
 #: docs/c/agility.md
 msgid "none: any certificate of the authorities"
@@ -5689,7 +5689,7 @@ msgstr ""
 
 #: docs/agility.md
 msgid "A `KmsReport`:"
-msgstr ""
+msgstr "Un `KmsReport` :"
 
 #: docs/agility.md
 msgid "What the server says it is, or null"
