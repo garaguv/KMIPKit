@@ -603,7 +603,7 @@ msgstr "最初のリクエスト: 接続し、サーバーに鍵を作らせ、�
 
 #: bindings/java/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1))."
-msgstr "KMS から取得するプログラムの設定。プログラムの起動時にパスワードを名前で読み取り、取得できなければ起動しません（[ガイド](1)）。1.3.0 以降。"
+msgstr "KMS から取得するプログラムの設定。プログラムの起動時にパスワードを名前で読み取り、取得できなければ起動しません（[ガイド](1)）。"
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
@@ -2971,7 +2971,7 @@ msgstr "プールのサイズは、`Pool.open(options, size)` と `AsyncPool.ope
 
 #: docs/java/settings.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them."
-msgstr "クライアントがサーバーと合意してよい KMIP バージョン。サーバーのリスト（サーバーの優先順）のうち、この中にある最初のものになります。1 つしかない場合も、サーバーに問い合わせます。"
+msgstr "クライアントがサーバーと合意してよい KMIP バージョン。サーバーのリスト（サーバーの優先順）のうち、この中にある最初のものになります。"
 
 #: docs/java/settings.md
 msgid "The largest response read, in bytes. 0 is the default."
@@ -4667,7 +4667,7 @@ msgstr "Java でのテープの鍵"
 
 #: docs/java/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
-msgstr "`Tape` には 3 つの関数があります。どれも KMS には問い合わせません。そのうち 2 つは属性のリストを返し、プログラムがリクエストの残りをそれに追加します。鍵を作るには、次のようにします。"
+msgstr "`Tape` には 3 つの関数があります。どれも KMS には問い合わせません。そのうち 2 つは属性のリストを返し、プログラムがリクエストの残りをそれに追加します。"
 
 #: docs/java/tape.md
 msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."

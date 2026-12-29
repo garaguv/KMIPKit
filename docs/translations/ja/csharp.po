@@ -1815,7 +1815,7 @@ msgstr "必要なら、DER のバイト列を直接 `new X509Certificate2(der)` 
 
 #: docs/csharp/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr "リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。プログラムがその鍵を *Certificate Sign* 付きで作るのは、そのためです。"
+msgstr "リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。"
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
@@ -4219,7 +4219,7 @@ msgstr "Healthy"
 
 #: docs/csharp/aspnetcore.md
 msgid "In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr "`version`: このクライアントが使っている KMIP バージョン。`openssl`: ライブラリのもの。`fips`: [その FIPS モジュールを使っているか](1)すべてデータの中にあります。"
+msgstr "データの中に、`version`: このクライアントが使っている KMIP バージョン、`openssl`: ライブラリのもの、`fips`: [その FIPS モジュールを使っているか](1)。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy: it took the client"
@@ -4243,7 +4243,7 @@ msgstr "liveness ではなく readiness に使ってください。アプリケ�
 
 #: docs/csharp/aspnetcore.md
 msgid "It never shows the password or a key. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "パスワードや鍵を示すことは決してありません。次のチェックが来たときに、まだサーバーを待っているチェックがあれば、重複して行わず、次のものがそれを待ちます。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Envelope and Data Protection"
@@ -4855,7 +4855,7 @@ msgstr "ログの行が、鍵、パスワード、平文、暗号文を含むこ
 
 #: docs/csharp/diagnostics.md
 msgid "`AsyncPool.Dispose()` throws `InvalidOperationException` in a sink: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "ログの受け取り先の中での `AsyncPool.Dispose()` は、`InvalidOperationException` をスローします。行がそのプールのスレッドのものである可能性があり、その場合、それを待つことになるためです。"
 
 #: docs/csharp/diagnostics.md
 msgid "Every `Response` and `BatchResults` retains a copy of the wire bytes in the connection's encoding (`null` in the other two). **Raw bytes contain everything the server sent, including raw key material** — never log them ([secrets](1)). You can decode them with `Item.Decode(Encoding.Ttlv, raw)` and call `.Describe()` for a redacted view."
@@ -5619,7 +5619,7 @@ msgstr "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog の形式で、リ
 
 #: docs/csharp/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。"
 
 #: docs/csharp/stability.md
 msgid "The package and `kmipkit_c`"
