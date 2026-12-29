@@ -2043,7 +2043,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientOptions::max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: die meisten Bytes TTLV, die das Programm empfangen kann. Ein Server, der mit mehr antworten würde, lehnt stattdessen ab (`ResultReason::ResponseTooLarge`). Sie wird nie aus `ClientOptions::max_message_size` genommen, was die Bibliothek liest. 0 wird abgelehnt."
 
 #: docs/cpp/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` with `time_stamp_at`."
@@ -2215,7 +2215,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Ein Server führt die Anfragen in der Reihenfolge aus, in der sie hinzugefügt wurden. `Batch::any_order` lässt ihn die Reihenfolge wählen (die *Batch Order Option*, false), wenn keine das Objekt einer anderen nennt. Nur KMIP 2.0 und 2.1: 3.0 hat kein solches Feld, und den Batch zu senden ist ein `ErrorKind::InvalidRequest`, ohne dass etwas gesendet wird. Ab 1.4.0."
 
 #: docs/cpp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind::InvalidResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."

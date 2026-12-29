@@ -3435,7 +3435,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: die meisten Bytes TTLV, die das Programm empfangen kann. Ein Server, der mit mehr antworten würde, lehnt stattdessen ab (`ResultReason.RESPONSE_TOO_LARGE`). Sie wird nie aus `Options.max_message_size` genommen, was die Bibliothek liest. 0 wird abgelehnt."
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Ein Server führt die Anfragen in der Reihenfolge aus, in der sie hinzugefügt wurden. `Batch(client, any_order=True)` lässt ihn die Reihenfolge wählen (die *Batch Order Option*, false), wenn keine das Objekt einer anderen nennt. Nur KMIP 2.0 und 2.1: 3.0 hat kein solches Feld, und den Batch zu senden ist ein `InvalidRequest`, ohne dass etwas gesendet wird. Ab 1.4.0."
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) ist ein vollständiges Programm."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."

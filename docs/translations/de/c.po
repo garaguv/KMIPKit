@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "`kmip_batch_send` schlägt nur fehl, wenn sich die Nachricht nicht austauschen ließ oder die Antwort kein gültiges KMIP ist. Eine Anfrage, die der Server ablehnt, ist kein Fehler von `kmip_batch_send`: Ihr Fehler ist, was `kmip_batch_get_<operation>` für diese Anfrage zurückgibt."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "`kmip_batch_get_<operation>` gibt zurück"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5385,7 +5385,7 @@ msgstr "Programm: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Eine Anfrage eines Batches kann vom Server verlangen, ihre *Data* zu behalten, statt sie zurückzugeben (*Ephemeral*), und eine spätere Anfrage desselben Batches kann diese Ausgabe statt Bytes nennen (`KMIP_DATA_OUTPUT_OF`). So kommen Daten zu einem neuen Schlüssel oder einem neuen Algorithmus, ohne dass der Klartext je das Programm erreicht:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "Ihr `on_put`."
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "Ihr `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
