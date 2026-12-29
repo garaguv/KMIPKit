@@ -2171,7 +2171,7 @@ msgstr "서버가 객체를 만들면 프로브는 가장 먼저 그 *Name*과 *
 
 #: docs/probe.md
 msgid "A creating answer that gives a name, a placeholder or a number in the place of the identifier gives none: the object is looked for by its name."
-msgstr "만드는 작업의 응답이 식별자 자리에 이름, 플레이스홀더, 숫자를 주면 식별자를 주지 않은 것으로 봅니다. 객체는 이름으로 찾습니다."
+msgstr "만드는 작업의 응답이 식별자 자리에 이름, 자리 표시자, 숫자를 주면 식별자를 주지 않은 것으로 봅니다. 객체는 이름으로 찾습니다."
 
 #: docs/probe.md
 msgid "Before any search by name, the probe asks *Locate* for a name no object has. If the server gives something for it, nothing that *Locate* gives is used."
@@ -3631,7 +3631,7 @@ msgstr "JSON에서 Enumeration `IDPlaceholder`로 쓴 *Unique Identifier*를 식
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr "같은 설정입니다. `EnumerationNames::Hexadecimal`이면 플레이스홀더가 `\"0x00000001\"`로 전송되고 서버가 받아들입니다. 기본값으로는 이 때문에 JSON에서 `a_batch_creates_activates_and_reads_a_key`가 실패합니다(차이 D2)."
+msgstr "같은 설정입니다. `EnumerationNames::Hexadecimal`이면 자리 표시자가 `\"0x00000001\"`로 전송되고 서버가 받아들입니다. 기본값으로는 이 때문에 JSON에서 `a_batch_creates_activates_and_reads_a_key`가 실패합니다(차이 D2)."
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."

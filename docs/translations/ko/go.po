@@ -171,7 +171,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.Probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "서버에 표준 외에 필요한 것을 측정하고 프로필 쓰기: `kmipkit.Probe`와 명령 `kmipkit-probe`"
 
 #: docs/go.md
 msgid "Talk to a server that reads only some forms of JSON and XML: its profile, the settings of a connection, a call or a batch; several servers at once; list the profiles; change the settings of a connected client"
