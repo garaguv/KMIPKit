@@ -98,6 +98,7 @@ that is not in these pages, is an error.
 | A receipt of another batch is refused | Not for a command line: there is one batch, that of the file |
 | A batch has its requests as they were when they were added | Not for a command line: there is one batch, that of the file |
 | A batch is sent once, and stays as it was if nothing was sent | Not for a command line: there is one batch, that of the file |
+| The settings of a batch taken back after an attempt that sent nothing | Not for a command line: each command sends its message once, with the options it was given |
 | A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others | `kmipkit send`: it is refused, and nothing is sent |
 | An identifier that is an empty text is sent, and is never the *ID Placeholder* | `kmipkit send` |
 | An optional text that is given and empty is sent empty | `kmipkit send` |
@@ -120,6 +121,8 @@ that is not in these pages, is an error.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
+| The same text as an identifier, in a link or in an option is refused, and nothing is sent | An argument of a command cannot have one. In a file for `kmipkit send`, the item is sent whole |
+| Whether two items are equal: the tag, the type and the value of each and of all that is inside | Not for a command line: a function to compare two items in a program; a script has `--json` |
 | Checking and showing a request without sending it (`validate`, `preview`) | `--dry-run` |
 | The same with a pool for threads, without a connection | `kmipkit message show` |
 
@@ -151,6 +154,7 @@ that is not in these pages, is an error.
 |---|---|
 | *Username and Password*, in the options of the connection | `--username`, `--password-file` |
 | Any other, in the options of the connection | `--credential-file` |
+| A user name goes before the other credentials of the options, also in the command line and in the PKCS#11 module | `--username` and `--device-serial-number` together |
 | Any, added to an open client or asynchronous pool, and taken away | Not for a command line: the credentials are of the connection, and a command has one |
 | A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket* | `--device-serial-number` and its like; `--credential-file` |
 | The same for *Password* and *Certificate* (KMIP 3.0) | `--credential-file`; `kmipkit credential create` |
@@ -168,6 +172,7 @@ that is not in these pages, is an error.
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
+| The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | `kmipkit config check` |
 | The same: asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | `--connect-timeout`, `--timeout`, `--exchange-timeout` |
 | Opening the connection again, and retrying what is safe to send again | `--retry` |
@@ -224,6 +229,8 @@ that is not in these pages, is an error.
 | What | With |
 |---|---|
 | The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read | Every command: its kind, its message with the reason of the server, and a hint; with `--json` too |
+| The encoding of an answer that cannot be read, kept or not | Not for a command line: it is the one the command was told to speak |
+| An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent | Every command: the message of an error that comes before anything is sent ends with `; nothing was sent` |
 | Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile... | Every command, in its message |
 | Whether a field of a structure is missing or not expected, as values | Every command, in its message |
 | A cancelled call told from one that ran out of time | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
@@ -277,14 +284,14 @@ that is not in these pages, is an error.
 | A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too | Not for a command line: a command ends its store when it ends |
 | The keys that a server of KMIP 3.0 names with a *Reference*: they say so in every result | Every command: an identifier of the server is a text |
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so | `kmipkit certificate renew` with `--public-key` |
-| The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*, when it is renewed, migrated or signs with another | `kmipkit certificate renew`. To come: `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
+| The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*, when it is renewed, migrated or signs with another | `kmipkit certificate renew`, `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
 | Whether a server can make the keys of a policy | `kmipkit policy check` |
 | The central server of policies, its commands and its state | `kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](../agility/central-server.md) |
 | How many connections one client may have with a central server, and when the server wrote its status | `kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status` |
 | Its certificate in PKCS#12 or from memory | `kmipkit policy server` with `--pkcs12`; from memory is for a program |
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit policy server` with `--timeout`, `--message-timeout`, `--handshake-timeout`, `--max-message-size`; without limit, and the depth, are for a program |
 | Its status, field by field, and whether something in it needs a person | `kmipkit policy server status` |
-| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | `kmipkit policy server`: an option that is not given is the default, and a zero is refused |
+| A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory | `kmipkit policy server`: an option that is not given is the default, and a zero is refused |
 | How long an inventory, or the list of the certificates, may take in all | `--time-limit`, in every command that lists them |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit policy server status`, and the log of `kmipkit policy server`; the object of each delivery is for a program |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies |
