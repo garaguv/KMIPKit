@@ -811,7 +811,7 @@ msgstr "作業ごとに 1 つずつの、任意の KMIP サーバーに対して
 
 #: bindings/go/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. A whole program that uses nothing of the others, to copy as the `main.go` of a new module."
-msgstr "最初のリクエスト。接続し、鍵を作成し、読み戻し、破棄します。ほかのファイルを何も使わない 完全なプログラムなので、新しいモジュールの `main.go` としてコピーできます。"
+msgstr "最初のリクエスト。接続し、鍵を作成し、読み戻し、破棄します。ほかのファイルを何も使わない完全なプログラムなので、新しいモジュールの `main.go` としてコピーできます。"
 
 #: bindings/go/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first** against a new server."
