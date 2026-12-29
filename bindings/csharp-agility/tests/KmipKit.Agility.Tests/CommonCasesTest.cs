@@ -17,7 +17,7 @@ namespace KmipKit.Agility.Tests;
 public class CommonCasesTest
 {
     /// <summary>The fields of each <c>data</c> line of the case <paramref name="name"/>.</summary>
-    private static string[][] Rows(string name)
+    internal static string[][] Rows(string name)
     {
         string[][] rows = [.. File.ReadAllLines(
                 Path.Combine(TestServer.Repository, "tests", "common", "cases.txt"))

@@ -179,6 +179,9 @@ void the_same_over_an_asynchronous_pool() {
     KMIP_CHECK(renewed.problems.empty());
     KMIP_CHECK_EQ(renewed.replaced.unique_identifier, old);
     KMIP_CHECK_EQ(renewed.created.unique_identifier, named(client, "web").unique_identifier);
+    // By its identifier as a text: the one it has already.
+    const Renewed again = renew_certificate_async(pool, old.text).get();
+    KMIP_CHECK_EQ(again.created.unique_identifier, renewed.created.unique_identifier);
 }
 
 /// It asks for nothing more: it has one problem, and not one for each thing not read.

@@ -653,6 +653,26 @@ static void limits_of_a_server(kmip_agility_central_options options,
     kmip_agility_central_free(central);
 }
 
+static void common_agility_central_server_with_a_depth(kmip_agility_central_options options,
+                                                       kmip_agility_connection connection)
+{
+    kmip_options opts = KMIP_OPTIONS_INIT;
+    opts.host = connection.host;
+    opts.ca_file = connection.ca_file;
+    opts.certificate_file = connection.certificate_file;
+    opts.key_file = connection.key_file;
+    for (size_t depth = 0; depth < 2; depth++) {
+        options.max_depth = depth;
+        kmip_agility_central *central = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, NULL) == KMIP_STATUS_OK);
+        opts.port = kmip_agility_central_port(central);
+        kmip_client *client = NULL;
+        CHECK((kmip_connect(&opts, &client, NULL) == KMIP_STATUS_OK) == (depth == 0));
+        kmip_client_free(client);
+        kmip_agility_central_free(central);
+    }
+}
+
 static void common_agility_listener_with_times_of_zero(kmip_agility_central_options options,
                                                        kmip_agility_connection connection)
 {
@@ -987,6 +1007,7 @@ int main(void)
     message_timeout_of_a_server(options, connection);
     limits_of_a_server(options, connection);
     common_agility_listener_with_times_of_zero(options, connection);
+    common_agility_central_server_with_a_depth(options, connection);
     trouble_of_a_status();
     options_of_a_server(options, connection);
     pause_ms(300);
