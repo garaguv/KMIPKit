@@ -3923,7 +3923,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.pool_wait_ms` says."
-msgstr ""
+msgstr "**Для остальных это на одно соединение меньше**, пока его не закроют. Если заняты все, `acquire` ждёт столько, сколько говорит `Options.pool_wait_ms`."
 
 #: docs/python/concurrency.md
 msgid "**A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no connection: a client that was already on its way goes back by itself."
@@ -4379,7 +4379,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept` делает две вещи: ждёт подключения сервера и выполняет с ним рукопожатие TLS. Сервер, который подключается и молчит, удерживает этот вызов столько, сколько может длиться рукопожатие (`handshake_timeout_ms`). Начиная с 1.4.0 `listener.incoming()` только ждёт и даёт `Incoming`: его `peer` — это адрес сервера, а `handshake()`, в собственном потоке, даёт `Connection`:"
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`probe.py`](1) is a whole program."
-msgstr ""
+msgstr "Зонд открывает собственные соединения, поэтому принимает параметры, а не `Client`, и длится от нескольких секунд до минут. [`probe.py`](1) — целая программа."
 
 #: docs/python/probe.md
 msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` before anything is sent, `TypeError` or `ValueError` for a value of another type. A setting the server refuses, a server that does not answer and a run that was stopped are results: `result.exit` says how it ended and `result.problems` why."
@@ -4483,7 +4483,7 @@ msgstr "То, что говорит сервер. [Если он этого не
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
-msgstr ""
+msgstr "Сохранять каждый обмен, без учётных данных и ключевого материала, в `result.transcript`."
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
@@ -4623,7 +4623,7 @@ msgstr ""
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
-msgstr ""
+msgstr "Для сервера, у которого задан другой производитель, напишите пару сами: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
@@ -4679,7 +4679,7 @@ msgstr "Операция, которой нет в KMIP и номер котор
 
 #: docs/python/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.add_operation`, whose answer `BatchResults.get` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Это такой же вызов, как любой другой: версия, учётные данные и заголовок соединения, его ошибки и трассировка. Что делает операция, библиотека знать не может, поэтому запрос отправляется снова, только если из него ничего не было отправлено. В батче это `Batch.add_operation`, ответ которой даёт `BatchResults.get`. Начиная с 1.4.0. Все три принимают и номер операции KMIP, для собственной полезной нагрузки программы ([запросы](1))."
 
 #: docs/python/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."

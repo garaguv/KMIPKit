@@ -3623,75 +3623,75 @@ msgstr "`Pool.open(options, size)` даёт до `size` соединений, к
 
 #: docs/java/concurrency.md
 msgid "`pool.get()` waits for a connection; `pool.tryGet()` returns an empty `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it, `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it waits for as long as it takes."
-msgstr ""
+msgstr "`pool.get()` ждёт соединения; `pool.tryGet()` вместо этого возвращает пустой `Optional`. Ожидание ограничивает `ClientOptions.poolWait`: по истечении `get` выбрасывает `KmipException` вида `POOL_TIMEOUT`. По умолчанию ждёт сколько потребуется."
 
 #: docs/java/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(request)` и `pool.send(request, call)` отправляют один запрос, не беря клиента: пул берёт его сам и в конце получает обратно. Для нескольких запросов подряд или для кратких вызовов (`client.encrypt(...)`) возьмите клиента. Начиная с 1.5.0."
 
 #: docs/java/concurrency.md
 msgid "`pool.validateRequest(request)` and `pool.previewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validateRequest(request)` и `pool.previewRequest(request)` проверяют и показывают запрос без клиента из пула: соединение им не нужно, и ничего они не отправляют. Запрос проверяется для той версии KMIP, которую согласовало первое соединение; пока его нет — для самой новой из тех, которые допускают параметры. Начиная с 1.4.0 ([диагностика](1))."
 
 #: docs/java/concurrency.md
 msgid "A client of a pool is a `Client` like any other. Closing it gives the connection back; it does not close the connection."
-msgstr ""
+msgstr "Клиент из пула — это такой же `Client`, как любой другой. Закрытие возвращает соединение, а не закрывает его."
 
 #: docs/java/concurrency.md
 msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) lasts until it is given back: the next borrower has the pool's settings. The pool itself has no settings to change once opened: its threads share them, and a request that needs others says so with a `Call`. An `AsyncPool` [can be changed](1)."
-msgstr ""
+msgstr "То, что изменили у выданного клиента (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`), действует, пока его не вернут: у следующего получателя настройки пула. У самого пула после открытия настроек, которые можно изменить, нет: они общие для его потоков, а запрос, которому нужны другие, говорит об этом через `Call`. `AsyncPool` [изменить можно](1)."
 
 #: docs/java/concurrency.md
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr ""
+msgstr "`pool.size()` — это сколько соединений у него может быть самое большее; `pool.idle()` — сколько открыто и не используется; `pool.inUse()` (начиная с 1.2.0) — сколько выдано. У закрытого пула все три выбрасывают `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
-msgstr ""
+msgstr "При закрытии пула сначала закрываются выданные им клиенты, и он ждёт запроса, который выполняет один из них. Использование такого клиента после этого выбрасывает `IllegalStateException`, как и `pool.get()`, который ждёт в другом потоке в момент закрытия пула."
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
-msgstr ""
+msgstr "Сколько соединений: столько, сколько запросов должно выполняться одновременно. С платформенными потоками их может быть больше, чем соединений; остальные ждут в `pool.get()`."
 
 #: docs/java/concurrency.md
 msgid "Virtual threads"
-msgstr ""
+msgstr "Виртуальные потоки"
 
 #: docs/java/concurrency.md
 msgid "A call into the native library **pins** the virtual thread to its carrier thread for as long as the call lasts: the JVM cannot unmount a thread that is inside native code. A request to the server is such a call, and so is the wait inside `pool.get()`. Two consequences:"
-msgstr ""
+msgstr "Вызов нативной библиотеки **закрепляет** виртуальный поток за потоком-носителем на всё время вызова: JVM не может снять поток, который находится внутри нативного кода. Запрос к серверу — именно такой вызов, как и ожидание внутри `pool.get()`. Отсюда два следствия:"
 
 #: docs/java/concurrency.md
 msgid "**A virtual thread in a request holds a carrier thread** until the server answers. With the default scheduler there are as many carriers as processors, so at most that many requests are in flight from virtual threads, whatever the size of the pool."
-msgstr ""
+msgstr "**Виртуальный поток в запросе удерживает поток-носитель**, пока сервер не ответит. С планировщиком по умолчанию носителей столько же, сколько процессоров, поэтому из виртуальных потоков одновременно выполняется не больше стольких запросов, какого бы размера ни был пул."
 
 #: docs/java/concurrency.md
 msgid "**Many virtual threads waiting in `pool.get()` can stop the program.** Each waiter pins a carrier. When every carrier is pinned by a waiter, the threads that hold the connections cannot be scheduled to give them back, and nothing moves again."
-msgstr ""
+msgstr "**Много виртуальных потоков, ждущих в `pool.get()`, могут остановить программу.** Каждый ждущий закрепляет носителя. Когда все носители закреплены за ждущими, потоки, которые держат соединения, не могут получить процессор, чтобы их вернуть, и больше ничего не движется."
 
 #: docs/java/concurrency.md
 msgid "The second was reproduced on this project's machine (Java 25, 20 processors) with 2000 virtual threads, each doing `try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on timing: three of six runs stopped for good, the others finished. With 20 threads it never stopped. With `poolWait` set to two seconds no run stopped for good, but in four of five some threads (20 to 139 of the 2000) failed with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the standstill, it does not remove the cause."
-msgstr ""
+msgstr "Второе воспроизведено на машине этого проекта (Java 25, 20 процессоров) с 2000 виртуальных потоков, каждый из которых выполнял `try (Client client = pool.get()) { ... }` с `Pool` из 4. Это зависит от моментов времени: три прогона из шести остановились навсегда, остальные закончились. С 20 потоками остановки не было ни разу. С `poolWait`, равным двум секундам, ни один прогон не остановился навсегда, но в четырёх из пяти некоторые потоки (от 20 до 139 из 2000) завершились с `POOL_TIMEOUT`, хотя соединения не использовались: тайм-аут прерывает застой, но не устраняет причину."
 
 #: docs/java/concurrency.md
 msgid "So, from virtual threads, do not wait in `pool.get()`. Either of these two was run five times with the same 2000 threads and finished every time:"
-msgstr ""
+msgstr "Поэтому из виртуальных потоков не ждите в `pool.get()`. Каждый из следующих двух способов запускали пять раз с теми же 2000 потоков, и каждый раз он доходил до конца:"
 
 #: docs/java/concurrency.md
 msgid "**Use the asynchronous pool, and wait on its future.** Waiting on a `CompletableFuture` is Java's own wait: the virtual thread unmounts, and no carrier is held."
-msgstr ""
+msgstr "**Используйте асинхронный пул и ждите его future.** Ожидание `CompletableFuture` — это ожидание самой Java: виртуальный поток снимается с носителя, и ни один носитель не удерживается."
 
 #: docs/java/concurrency.md
 msgid "**Or keep the `Pool` and wait in Java before asking it.** A `Semaphore` with as many permits as the pool has connections makes the wait a Java wait; `pool.get()` then returns at once. The request itself still pins a carrier while it lasts."
-msgstr ""
+msgstr "**Или оставьте `Pool` и ждите в Java, прежде чем обращаться к нему.** `Semaphore`, в котором разрешений столько же, сколько соединений в пуле, превращает ожидание в ожидание Java; тогда `pool.get()` возвращается сразу. Сам запрос всё равно закрепляет носителя, пока длится."
 
 #: docs/java/concurrency.md
 msgid "Which to choose, measured with 1000 virtual threads against the test server, 8 connections ([decision 0048](1)): the `Semaphore` and `Pool` gave about twice the requests per second of the `AsyncPool`, but each request held a carrier, and with 4 carriers other virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1 ms. Take the `AsyncPool` when the virtual threads do other work, or the server is slow; the `Pool` when they only call the server."
-msgstr ""
+msgstr "Что выбрать, измерено с 1000 виртуальных потоков и тестовым сервером, 8 соединений ([решение 0048](1)): `Semaphore` с `Pool` дал примерно вдвое больше запросов в секунду, чем `AsyncPool`, но каждый запрос удерживал носителя, и с 4 носителями другие виртуальные потоки ждали его до 26 ms; с `AsyncPool` — меньше 1 ms. Берите `AsyncPool`, если виртуальные потоки делают и другую работу или сервер медленный; `Pool` — если они только обращаются к серверу."
 
 #: docs/java/concurrency.md
 msgid "Neither pattern is part of the project's automated tests. Holding the carrier in native calls is how the JVM works in every version that has virtual threads so far. Flight Recorder does **not** report it: a thread that waits in native code never tries to park, so there is no `jdk.VirtualThreadPinned` event. `jcmd <pid> Thread.dump_to_file` lists the virtual threads and where each one is."
-msgstr ""
+msgstr "Ни один из двух способов не входит в автоматические тесты проекта. Удержание носителя в нативных вызовах — это то, как JVM работает во всех вышедших версиях, где есть виртуальные потоки. Flight Recorder об этом **не** сообщает: поток, который ждёт в нативном коде, не пытается приостановиться, поэтому события `jdk.VirtualThreadPinned` нет. Виртуальные потоки и место, где находится каждый, перечисляет `jcmd <pid> Thread.dump_to_file`."
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
@@ -3699,71 +3699,71 @@ msgstr "Программа: [`AsyncPoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."
-msgstr ""
+msgstr "`AsyncPool` отправляет запрос и сразу возвращается с `CompletableFuture` для ответа. Все выполняющиеся запросы продвигаются в одном потоке, который принадлежит библиотеке: тысяча запросов — это один поток, а не тысяча. У него есть каждая операция `Client`, с теми же именами (интерфейс `AsyncOperations`), и те же [краткие вызовы](1) (интерфейс `AsyncShortcuts`), `send()` которых возвращает future; есть и `pool.retire(id, reason).send()` ([вывод из эксплуатации](2)), и `pool.detectProfile()` — future от `Client.detectProfile()` ([профиль сервера](3))."
 
 #: docs/java/concurrency.md
 msgid "**Opening connects.** `AsyncPool.open` opens the first connection, to agree on the KMIP version: a server that cannot be reached fails here, with a `KmipException`. (`Pool.open` opens nothing until the first `get`.)"
-msgstr ""
+msgstr "**При открытии он подключается.** `AsyncPool.open` открывает первое соединение, чтобы согласовать версию KMIP: недоступный сервер завершает ошибкой именно этот вызов, с `KmipException`. (`Pool.open` ничего не открывает до первого `get`.)"
 
 #: docs/java/concurrency.md
 msgid "**The options are the same** as for a `Client`, and mean the same. `size` is the most connections, and so the most requests on the wire at once; the rest wait their turn inside the library, without a thread each."
-msgstr ""
+msgstr "**Параметры те же**, что у `Client`, и значат то же. `size` — это наибольшее число соединений, а значит, и запросов, которые передаются одновременно; остальные ждут своей очереди внутри библиотеки, не занимая по потоку каждый."
 
 #: docs/java/concurrency.md
 msgid "**Failures arrive in the future.** A refusal of the server completes the future exceptionally with a `KmipException`, and so does a request the library refuses to send (one the connection's KMIP version does not have): the method itself does not throw. `join()` throws the failure wrapped in a `CompletionException`, `get()` in an `ExecutionException`: `getCause()` is the `KmipException`. On a pool that is closed, the future has failed already, with an `IllegalStateException`."
-msgstr ""
+msgstr "**Сбои приходят в future.** Отказ сервера завершает future исключением `KmipException`, как и запрос, который библиотека отказывается отправлять (тот, которого нет в версии KMIP соединения): сам метод исключения не выбрасывает. `join()` выбрасывает сбой, обёрнутый в `CompletionException`, `get()` — в `ExecutionException`: `KmipException` — это `getCause()`. У закрытого пула future уже завершён, с `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "**Where the future completes.** The response is read on the library's thread and the future is completed on an `Executor`: by default `ForkJoinPool.commonPool()`, or the one given to `AsyncPool.open(options, size, executor)`. So what is chained to a future (`thenApply`, `thenCompose`) runs on that executor and cannot hold up the other answers. `Runnable::run` as the executor completes futures on the library's own thread: what is chained must then never block. If the executor throws instead of taking a completion (it is full, or shut down), the common pool completes that future."
-msgstr ""
+msgstr "**Где завершается future.** Ответ читается в потоке библиотеки, а future завершается на `Executor`: по умолчанию — `ForkJoinPool.commonPool()` или тот, который передан в `AsyncPool.open(options, size, executor)`. Поэтому то, что присоединено к future (`thenApply`, `thenCompose`), выполняется на этом executor и не может задержать остальные ответы. С `Runnable::run` в качестве executor future завершаются в собственном потоке библиотеки: тогда присоединённому нельзя блокироваться никогда. Если executor вместо того, чтобы принять завершение, выбрасывает исключение (он заполнен или остановлен), этот future завершает общий пул."
 
 #: docs/java/concurrency.md
 msgid "**Cancelling a future cancels its request.** After `future.cancel(true)` one that was waiting for a connection is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). The `CancellationException` is Java's own and does not say whether the request had left, because `cancel` answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on) gives a future that says it soon after: `false` is that the server received nothing. Cancel the future that the pool returned: `thenApply` and its like give another, whose `cancel` does not reach the request, and `orTimeout` stops the waiting, not the request."
-msgstr ""
+msgstr "**Отмена future отменяет его запрос.** После `future.cancel(true)` запрос, который ждал соединения, не отправляется; соединение уже отправленного закрывается, а следующий запрос открывает другое. Соединение, на котором ничего не выполняется, остаётся открытым. **Сервер всё равно мог это выполнить**: там ничего не отменяется. Чтобы узнать это, прежде чем отправлять снова, найдите через *Locate* то, что он создал, по данному ему имени или прочитайте состояние того, что он изменил ([было ли что-то отправлено](1)). `CancellationException` — это исключение самой Java, и ушёл ли запрос, оно не говорит, потому что `cancel` отвечает раньше, чем это узнаёт библиотека. `AsyncPool.wasSent(future)` (начиная с 1.5.0) даёт future, который вскоре об этом говорит: `false` значит, что сервер ничего не получил. Отменяйте тот future, который вернул пул: `thenApply` и подобные дают другой, `cancel` которого до запроса не доходит, а `orTimeout` прекращает ожидание, а не запрос."
 
 #: docs/java/concurrency.md
 msgid "**A call's settings.** `pool.send(request, call)` sends one request with a `Call`, as `client.send` does; the pool's own settings [can be changed](1) too."
-msgstr ""
+msgstr "**Настройки вызова.** `pool.send(request, call)` отправляет один запрос с `Call`, как `client.send`; настройки самого пула тоже [можно изменить](1)."
 
 #: docs/java/concurrency.md
 msgid "**A response the library will not read.** `pool.sendRaw(request)` (or `sendRaw(request, call)`) completes with the payload as the server sent it ([requests](1))."
-msgstr ""
+msgstr "**Ответ, который библиотека не читает.** `pool.sendRaw(request)` (или `sendRaw(request, call)`) завершается полезной нагрузкой, какой её отправил сервер ([запросы](1))."
 
 #: docs/java/concurrency.md
 msgid "**Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a `CompletableFuture<BatchResults>` ([batches](1))."
-msgstr ""
+msgstr "**Батчи.** `pool.batch()` создаёт батч, `sendAsync()` которого даёт `CompletableFuture<BatchResults>` ([батчи](1))."
 
 #: docs/java/concurrency.md
 msgid "**Counters.** `pool.inFlight()` is how many requests have not been answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`."
-msgstr ""
+msgstr "**Счётчики.** `pool.inFlight()` — это сколько запросов ещё без ответа; `pool.size()`, `pool.idle()` и `pool.inUse()` — как у `Pool`."
 
 #: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**При закрытии он ждёт** всех ответов, а затем останавливает поток библиотеки. Клиенты, взятые через [`pool.get()`](1), закрываются. С начала закрытия запрос, отправляемый через пул (в том числе из того, что присоединено к его future), завершается с `IllegalStateException`, а не ждёт. Закрытие в потоке библиотеки (в функции, присоединённой с `Runnable::run`, в трассировке, хуке запросов или транспорте этого или другого `AsyncPool`) или в хуке запросов, который спрашивают его собственные `validateRequest` или `previewRequest`, выбрасывает `IllegalStateException`, потому что ждало бы само себя. Из любой другой функции, например из трассировки `Client`, закрывать его можно."
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "Каждый запрос берёт любое свободное соединение. Для нескольких, которые должны пройти по одному и тому же, например для сессии, которую сервер привязывает к соединению, `pool.get()` даёт `AsyncClient`. Чтобы вернуть соединение, закройте его. Начиная с 1.5.0."
 
 #: docs/java/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `poolWait` says."
-msgstr ""
+msgstr "**Для остальных это на одно соединение меньше**, пока его не закроют. Если заняты все, `get` ждёт столько, сколько говорит `poolWait`."
 
 #: docs/java/concurrency.md
 msgid "**Cancelling the future of `get`** never loses a connection: a client that was on its way goes back by itself. `orTimeout` does not cancel, but a client that arrives after it goes back too."
-msgstr ""
+msgstr "**Отмена future от `get`** никогда не теряет соединение: клиент, который был в пути, возвращается сам. `orTimeout` не отменяет, но клиент, который приходит после него, тоже возвращается."
 
 #: docs/java/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the library's thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr ""
+msgstr "**Закрытие не ждёт**, и делать это можно в потоке библиотеки: сначала заканчиваются его выполняющиеся запросы. Клиент, потерянный без закрытия, возвращается, когда его находит сборщик мусора, а этого может и не случиться."
 
 #: docs/java/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` and `setRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "То, что сказано в параметрах, можно изменить во время использования пула теми же методами, что у подключённого клиента: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` и `setRequestHook` ([что делает каждый](1)). Например, чтобы обновить тикет:"
 
 #: docs/java/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a future completed there) included."
-msgstr ""
+msgstr "Они ничего не отправляют и не ждут, что бы ни выполнялось. Вызывать их может любой поток, в том числе собственный поток библиотеки (из трассировки или из future, который завершается в нём)."
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -3771,87 +3771,87 @@ msgstr "Старую трассировку ещё могут вызывать �
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: `exchange` starts sending the message and returns the `CompletionStage` of the answer."
-msgstr ""
+msgstr "`AsyncPool.over(transport, version)` — это [`Client.over`](1) для `AsyncPool`. Транспорт — это `AsyncTransport`: `exchange` начинает отправку сообщения и возвращает `CompletionStage` с ответом."
 
 #: docs/java/concurrency.md
 msgid "The pool has one connection: `exchange` is called for one request at a time, on the library's thread, and must not block. The stage may be completed at once or later, on any thread."
-msgstr ""
+msgstr "У пула одно соединение: `exchange` вызывается для одного запроса за раз, в потоке библиотеки, и блокироваться ей нельзя. Завершить stage можно сразу или позже, в любом потоке."
 
 #: docs/java/concurrency.md
 msgid "What `exchange` throws, or what the stage fails with, fails the request with the kind `CONNECTION` and its message; so does an answer of null."
-msgstr ""
+msgstr "То, что выбрасывает `exchange` или с чем завершается stage, завершает запрос с видом `CONNECTION` и своим сообщением; как и ответ, равный null."
 
 #: docs/java/concurrency.md
 msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says that nothing was sent: the request fails with that kind, `nothingWasSent()` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "Если этот сбой — `KmipException` вида `CONFIGURATION`, он говорит, что ничего не отправлено: запрос завершается с этим видом, `nothingWasSent()` равно true, а транспорт остаётся для следующего."
 
 #: docs/java/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
-msgstr ""
+msgstr "Обмен, на который нет ответа за 120 секунд или за `exchangeTimeout` из его `Call`, завершается с видом `TIMEOUT`. Более поздний ответ отбрасывается. Транспорт, который передаёт ограничение вызова дальше, реализует `limitNextExchange(timeout)`, который вызывается перед `exchange`."
 
 #: docs/java/concurrency.md
 msgid "The array `exchange` is given is filled with zeros when the stage ends, or when the transport is closed."
-msgstr ""
+msgstr "Массив, переданный `exchange`, заполняется нулями, когда завершается stage или закрывается транспорт."
 
 #: docs/java/concurrency.md
 msgid "`close()` is called once: when an exchange fails, runs out of time or is cancelled, before the future of its request completes, or when the pool is closed."
-msgstr ""
+msgstr "`close()` вызывается один раз: если обмен не удался, его время истекло или он отменён — до завершения future этого запроса, или при закрытии пула."
 
 #: docs/java/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with the kind `CONNECTION` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Открыть транспорт снова пул не может: после сбоя каждый запрос завершается с видом `CONNECTION`, ничего не отправив. Создайте новый пул поверх нового транспорта."
 
 #: docs/java/concurrency.md
 msgid "Without a version (null), `AsyncPool.over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Без версии (null) `AsyncPool.over` спрашивает другую сторону и ждёт ответа: ему не должен быть нужен поток, который сделал вызов."
 
 #: docs/java/concurrency.md
 msgid "Failures and other libraries"
-msgstr ""
+msgstr "Сбои и другие библиотеки"
 
 #: docs/java/concurrency.md
 msgid "**Unwrapping a failure.** What fails in a future is a `KmipException`, but the method that waits for the future throws it wrapped: `join()` in a `CompletionException` (unchecked), `get()` in an `ExecutionException` (checked). The `KmipException`, with its kind, its hint and what the server said, is the cause. `KmipException.from(failure)` gives it, as an `Optional`, whichever of the two wraps it (and however many times), or the failure itself if it is not wrapped; it is empty for any other failure (an `IllegalStateException` of a closed pool, say):"
-msgstr ""
+msgstr "**Как развернуть сбой.** То, чем завершается future, — это `KmipException`, но метод, который ждёт future, выбрасывает его обёрнутым: `join()` — в `CompletionException` (непроверяемое), `get()` — в `ExecutionException` (проверяемое). `KmipException`, со своим видом, подсказкой и тем, что сказал сервер, — это причина. `KmipException.from(failure)` даёт его, как `Optional`, какое бы из двух его ни обёртывало (и сколько бы раз), или сам сбой, если он не обёрнут; для любого другого сбоя (например, `IllegalStateException` закрытого пула) он пуст:"
 
 #: docs/java/concurrency.md
 msgid "With `get()`, catch `ExecutionException` (and `InterruptedException`) and unwrap it the same way. Inside a chain, `exceptionally` and `handle` receive the failure wrapped in a `CompletionException` when it comes through a stage before them, and unwrapped when it does not: `KmipException.from` takes both."
-msgstr ""
+msgstr "С `get()` перехватывайте `ExecutionException` (и `InterruptedException`) и разворачивайте так же. Внутри цепочки `exceptionally` и `handle` получают сбой обёрнутым в `CompletionException`, если он пришёл через предыдущую стадию, и необёрнутым, если нет: `KmipException.from` принимает и то, и другое."
 
 #: docs/java/concurrency.md
 msgid "`getCause()` and `instanceof` do the same by hand. `AsyncPoolExample.java` unwraps in its `main`."
-msgstr ""
+msgstr "Вручную то же делают `getCause()` и `instanceof`. `AsyncPoolExample.java` разворачивает сбой в своём `main`."
 
 #: docs/java/concurrency.md
 msgid "The library's thread is a daemon thread it starts itself; it is not a thread of any Java executor, and it does not keep the JVM alive."
-msgstr ""
+msgstr "Поток библиотеки — это поток-демон, который она запускает сама; он не принадлежит ни одному executor в Java и не удерживает JVM от завершения."
 
 #: docs/java/concurrency.md
 msgid "**From a reactive library.** A `CompletableFuture` is what `Mono.fromFuture`, Kotlin's `await()` and Scala's `FutureConverters` take. None of those is tested by this project."
-msgstr ""
+msgstr "**Из реактивной библиотеки.** `CompletableFuture` — это то, что принимают `Mono.fromFuture`, `await()` из Kotlin и `FutureConverters` из Scala. Ничего из этого проект не тестирует."
 
 #: docs/java/concurrency.md
 msgid "A trace (`ClientOptions.trace`, `client.setTrace`) of a `Client`"
-msgstr ""
+msgstr "Трассировка (`ClientOptions.trace`, `client.setTrace`) у `Client`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called the client."
-msgstr ""
+msgstr "Поток, который вызвал клиента."
 
 #: docs/java/concurrency.md
 msgid "The library's thread: it must be quick and must not block."
-msgstr ""
+msgstr "Поток библиотеки: она должна быть быстрой, и блокироваться ей нельзя."
 
 #: docs/java/concurrency.md
 msgid "A request hook (`ClientOptions.requestHook`, `client.setRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "Хук запросов (`ClientOptions.requestHook`, `client.setRequestHook`) у `Client` или `Pool`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called the client, before the request is sent."
-msgstr ""
+msgstr "Поток, который вызвал клиента, до отправки запроса."
 
 #: docs/java/concurrency.md
 msgid "The library's thread: it must be quick and must not block. In `validateRequest` and `previewRequest`, the thread that calls them."
-msgstr ""
+msgstr "Поток библиотеки: он должен быть быстрым, и блокироваться ему нельзя. В `validateRequest` и `previewRequest` — поток, который их вызывает."
 
 #: docs/java/concurrency.md
 msgid "A `Transport`"
@@ -3859,55 +3859,55 @@ msgstr "`Transport`"
 
 #: docs/java/concurrency.md
 msgid "An `AsyncTransport`"
-msgstr ""
+msgstr "`AsyncTransport`"
 
 #: docs/java/concurrency.md
 msgid "The library's thread; its `close` too, or the thread that closes the pool. Neither may block."
-msgstr ""
+msgstr "Поток библиотеки; его `close` — тоже или поток, который закрывает пул. Блокироваться нельзя ни тому, ни другому."
 
 #: docs/java/concurrency.md
 msgid "The functions of a `Handler`"
-msgstr ""
+msgstr "Функции из `Handler`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called `serve` (or `Kmip.respond`)."
-msgstr ""
+msgstr "Поток, который вызвал `serve` (или `Kmip.respond`)."
 
 #: docs/java/concurrency.md
 msgid "The thread that measures, `kmipkit-probe`."
-msgstr ""
+msgstr "Поток, который измеряет, `kmipkit-probe`."
 
 #: docs/java/concurrency.md
 msgid "The `System.Logger` of the library's logs"
-msgstr ""
+msgstr "`System.Logger` для логов библиотеки"
 
 #: docs/java/concurrency.md
 msgid "The thread that writes the line: the caller's, or one of the library's."
-msgstr ""
+msgstr "Поток, который пишет строку: поток вызывающего кода или один из потоков библиотеки."
 
 #: docs/java/concurrency.md
 msgid "The streams of `Envelope.sealStream` and `openStream`"
-msgstr ""
+msgstr "Потоки данных в `Envelope.sealStream` и `openStream`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called it."
-msgstr ""
+msgstr "Поток, который его вызвал."
 
 #: docs/java/concurrency.md
 msgid "What is chained to a future of an `AsyncPool`"
-msgstr ""
+msgstr "То, что присоединено к future от `AsyncPool`"
 
 #: docs/java/concurrency.md
 msgid "The pool's executor."
-msgstr ""
+msgstr "Executor пула."
 
 #: docs/java/concurrency.md
 msgid "What these functions may and may not do is in [safety](1)."
-msgstr ""
+msgstr "Что этим функциям можно делать, а что нельзя, сказано в разделе [безопасность](1)."
 
 #: docs/java/server-requests.md
 msgid "Part of the [Java guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "Часть [руководства по Java](1). В KMIP есть пять операций *от сервера к клиенту*, в которых запрос отправляет сервер, а отвечает клиент:"
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
@@ -3923,119 +3923,119 @@ msgstr "Библиотека; чтобы сказать больше — `Handle
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Чтобы читать их (начиная с 1.5.0), задайте `onMessageExtensions` у `Handler`. Она вызывается один раз для каждого запроса, у которого они есть, до выполнения любого запроса сообщения, и получает операцию, список её расширений (каждое — `MessageExtension`: *Vendor Identification*, *Criticality Indicator* и *Vendor Extension*) и версию KMIP. Возвращает она расширения, которые нужно поместить в ответ, или null, если их нет. Если она не понимает критическое, она выбрасывает `KmipRefusal` с `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, и отклоняется всё сообщение; тот же отказ, если критических нет, означает, что они не учитываются. Любой другой отказ отклоняет всё сообщение."
 
 #: docs/java/server-requests.md
 msgid "A `Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.serve`), or message by message (`Kmip.respond`)."
-msgstr ""
+msgstr "Что с ними делать, говорит `Handler`. Работает он в одном из трёх мест: на соединениях, которые сервер открывает с `Listener`, на собственном соединении клиента (`client.serve`) или сообщение за сообщением (`Kmip.respond`)."
 
 #: docs/java/server-requests.md
 msgid "Program: [`ListenerExample.java`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
-msgstr ""
+msgstr "Программа: [`ListenerExample.java`](1). Ей нужны сертификат, который она предъявляет, и центр, который подписал принимаемые серверы:"
 
 #: docs/java/server-requests.md
 msgid "With a server that connects, pushes a key and then says an attribute of it changed, it prints:"
-msgstr ""
+msgstr "С сервером, который подключается, отправляет ключ, а затем сообщает, что изменился его атрибут, она печатает:"
 
 #: docs/java/server-requests.md
 msgid "The program gives the handler one function per request it wants to answer:"
-msgstr ""
+msgstr "Программа даёт обработчику по функции на каждый запрос, на который хочет отвечать:"
 
 #: docs/java/server-requests.md
 msgid "`connection.serve(handler)` reads each request, calls the handler, writes the response and returns when the server closes the connection. `accept()` waits for the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise, and then throws a `KmipException` of kind `TIMEOUT`, whose hint says \"accept again\": nothing is wrong and the listener is still usable, so a loop that serves goes on. With `Duration.ZERO` it does not wait: it takes a server that has already connected, or throws `TIMEOUT` at once. A server that is not accepted is the kind `TLS` ([below](1)), and a listener closed by another thread is `LISTENER_CLOSED`, the end of the loop ([stopping](2))."
-msgstr ""
+msgstr "`connection.serve(handler)` читает каждый запрос, вызывает обработчик, записывает ответ и возвращается, когда сервер закрывает соединение. `accept()` ждёт тайм-аут приёма, 5 минут, если `ListenerOptions.acceptTimeout` не говорит иное, а затем выбрасывает `KmipException` вида `TIMEOUT`, подсказка которого — \"accept again\": всё в порядке, и слушателем по-прежнему можно пользоваться, поэтому цикл, который обслуживает серверы, продолжается. С `Duration.ZERO` он не ждёт: берёт сервер, который уже подключился, или сразу выбрасывает `TIMEOUT`. Непринятый сервер — это вид `TLS` ([ниже](1)), а слушатель, закрытый другим потоком, — `LISTENER_CLOSED`, конец цикла ([остановка](2))."
 
 #: docs/java/server-requests.md
 msgid "returns"
-msgstr ""
+msgstr "возвращается"
 
 #: docs/java/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (`io.github.kmipkit.spec.ResultReason`) and message."
-msgstr ""
+msgstr "*Operation Failed* с этим *Result Reason* (`io.github.kmipkit.spec.ResultReason`) и сообщением."
 
 #: docs/java/server-requests.md
 msgid "throws anything else"
-msgstr ""
+msgstr "выбрасывает что-либо ещё"
 
 #: docs/java/server-requests.md
 msgid "*Operation Failed*, *General Failure*, with the fixed message \"the client failed to handle the request\"."
-msgstr ""
+msgstr "*Operation Failed*, *General Failure*, с постоянным сообщением \"the client failed to handle the request\"."
 
 #: docs/java/server-requests.md
 msgid "was not set"
-msgstr ""
+msgstr "не задана"
 
 #: docs/java/server-requests.md
 msgid "What a function throws by accident may say what the server should not know (a path, a stack trace), so it is not sent: it is logged, with its stack trace, at `ERROR` on the `System.Logger` named `io.github.kmipkit` (`a handler failed; the request is refused`), and the connection goes on. The fixed message and the log are the same in Python and Go; C# writes the line to `System.Diagnostics.Trace`, and C++ to the library's logs, if they are on."
-msgstr ""
+msgstr "То, что функция выбрасывает случайно, может говорить то, чего серверу знать не следует (путь, трассировку стека), поэтому оно не отправляется: оно пишется в лог, с трассировкой стека, на уровне `ERROR` в `System.Logger` с именем `io.github.kmipkit` (`a handler failed; the request is refused`), и соединение продолжает работать. Постоянное сообщение и лог в Python и Go такие же; C# пишет строку в `System.Diagnostics.Trace`, а C++ — в логи библиотеки, если они включены."
 
 #: docs/java/server-requests.md
 msgid "The request a function receives (`PutRequest`, `NotifyRequest`) is a copy in Java; it stays valid after the function returns. An object that arrives in a *Put* is key material, now in Java's memory ([secrets](1)). `Kmip.objectKeyBytes(object, version)` or `object.find(Tag.KEY_MATERIAL)` reads its bytes."
-msgstr ""
+msgstr "Запрос, который получает функция (`PutRequest`, `NotifyRequest`), — это копия в Java; он остаётся действительным после её возврата. Объект, который приходит в *Put*, — это ключевой материал, теперь уже в памяти Java ([секреты](1)). Его байты читает `Kmip.objectKeyBytes(object, version)` или `object.find(Tag.KEY_MATERIAL)`."
 
 #: docs/java/server-requests.md
 msgid "`onMessage`, if set, is told the KMIP version (`KmipVersion`) of each message the server sends, before the other functions are called for its requests: a *Put* or a *Notify* is written in that version, which `Kmip.objectKeyBytes` needs. It answers nothing; what it throws is logged, and the serving goes on."
-msgstr ""
+msgstr "`onMessage`, если задана, получает версию KMIP (`KmipVersion`) каждого сообщения сервера, прежде чем для его запросов вызываются остальные функции: *Put* или *Notify* записан в этой версии, и она нужна `Kmip.objectKeyBytes`. Она ни на что не отвечает; то, что она выбрасывает, пишется в лог, и обслуживание продолжается."
 
 #: docs/java/server-requests.md
 msgid "The functions run on the thread that called `serve`, inside that call: [what they may do](1)."
-msgstr ""
+msgstr "Функции выполняются в потоке, который вызвал `serve`, внутри этого вызова: [что им можно делать](1)."
 
 #: docs/java/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener.bind` throws a `KmipException` of the kind `CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "Слушатель — это сервер TLS. Ему нужно дать сертификат, который он предъявляет, и центр, который подписал сертификаты принимаемых серверов; без любого из них `Listener.bind` выбрасывает `KmipException` вида `CONFIGURATION`. **Войти может только сервер с сертификатом от этого центра**: то, что сюда приходит, — это ключевой материал, которому предстоит доверять."
 
 #: docs/java/server-requests.md
 msgid "Every setter of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."
-msgstr ""
+msgstr "Все методы `ListenerOptions` со значениями по умолчанию — в разделе [настройки](1); TLS выполняет OpenSSL, как и у клиента, с теми версиями и наборами шифров, которые называет [руководство по Rust](2)."
 
 #: docs/java/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone(true)`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the jar does it, and one of your own, or installed on the system ([which is used](1)), has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "Начиная с 1.5.1 каждое соединение выполняет полное рукопожатие: слушатель не хранит сессий TLS и не выдаёт для них тикетов. Если только он не принимает любого (`insecureAcceptAnyone(true)`), сертификат, его даты и центр проверяются каждый раз. Это делает нативная библиотека: та, что внутри jar, — да, а ваша собственная или установленная в системе ([какая используется](1)) должна быть `kmipkit_c` 1.5.1 или новее."
 
 #: docs/java/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` throw a `KmipException` of the kind `TLS`; the listener is still usable, and the example goes on to the next connection:"
-msgstr ""
+msgstr "Если сервер не принят, `listener.accept()` выбрасывает `KmipException` вида `TLS`; слушателем по-прежнему можно пользоваться, и пример переходит к следующему соединению:"
 
 #: docs/java/server-requests.md
 msgid "`connection.peer()` (the address, as text) and `connection.peerCertificate()` (DER, or null) tell servers apart. From 1.3.0 on both answer in any thread, inside a function of the handler too, and once the connection is closed. `listener.port()` is the port it listens on, for an address given with port 0, and `listener.address()` the whole address (`\"127.0.0.1:5697\"`, from 1.4.0 on)."
-msgstr ""
+msgstr "Различать серверы позволяют `connection.peer()` (адрес текстом) и `connection.peerCertificate()` (DER или null). Начиная с 1.3.0 оба отвечают в любом потоке, в том числе внутри функции обработчика и после закрытия соединения. `listener.port()` — это порт, на котором он слушает, если в адресе указан порт 0, а `listener.address()` — весь адрес (`\"127.0.0.1:5697\"`, начиная с 1.4.0)."
 
 #: docs/java/server-requests.md
 msgid "In JSON or XML, the listener answers in the forms of the standard and reads the requests leniently, as a client does unless told otherwise. A server that reads only some of the forms KMIP allows is answered in those with a `Naming` ([settings](1), [profiles.md](2)):"
-msgstr ""
+msgstr "В JSON и XML слушатель отвечает в формах стандарта, а запросы читает нестрого, как и клиент, если не сказано иное. Серверу, который читает только некоторые из форм, допускаемых KMIP, в них отвечают с помощью `Naming` ([настройки](1), [profiles.md](2)):"
 
 #: docs/java/server-requests.md
 msgid "A listener has no profile: what a profile sets for a client, the `Naming` says with flags of the same meaning (`maskNumbers` for `MaskNames.NUMBER`...)."
-msgstr ""
+msgstr "Профиля у слушателя нет: то, что профиль задаёт для клиента, говорят флаги `Naming` с тем же смыслом (`maskNumbers` для `MaskNames.NUMBER`...)."
 
 #: docs/java/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread. One `Handler` can serve them all, once its functions are set; the functions are then called from each thread and must be safe for that."
-msgstr ""
+msgstr "`accept` выдаёт одно соединение, а `serve` остаётся на нём до его конца. Чтобы обслуживать несколько сразу, отдавайте каждое соединение своему потоку. Один `Handler` может обслуживать их все, когда его функции заданы; тогда они вызываются из каждого потока и должны быть к этому готовы."
 
 #: docs/java/server-requests.md
 msgid "Use platform threads for this: `serve` waits in native code, which pins a virtual thread to its carrier ([virtual threads](1))."
-msgstr ""
+msgstr "Используйте для этого платформенные потоки: `serve` ждёт в нативном коде и закрепляет виртуальный поток за носителем ([виртуальные потоки](1))."
 
 #: docs/java/server-requests.md
 msgid "`accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshakeTimeout`). From 1.4.0 on `incoming()` only waits, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept()` делает две вещи: ждёт подключения сервера и выполняет с ним рукопожатие TLS. Сервер, который подключается и молчит, удерживает этот вызов столько, сколько может длиться рукопожатие (`handshakeTimeout`). Начиная с 1.4.0 `incoming()` только ждёт и даёт `Incoming`: его `peer()` — это адрес сервера, а `handshake()`, в собственном потоке, даёт `Connection`:"
 
 #: docs/java/server-requests.md
 msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an `Incoming` whose handshake was not made closes its connection, and `isClosed()` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "`incoming()` завершается ошибкой так же, как `accept()`, кроме рукопожатия. Закрытие `Incoming`, рукопожатие для которого не выполнено, закрывает его соединение, а нельзя ли уже выполнить рукопожатие, говорит `isClosed()`."
 
 #: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "Первое из этих чтений начинает отсчёт времени рукопожатия (`handshakeTimeout`), общего для них всех и самого рукопожатия. По истечении чтение завершается с `KmipException` вида `TIMEOUT`; если другая сторона закроет соединение раньше — вида `CONNECTION`. После любого из них соединение бесполезно: закройте его."
 
 #: docs/java/server-requests.md
 msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accept()` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the accept timeout, and throws a `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after it. `close()` waits for that `accept()` to return, then releases the port, and `listener.isClosed()` is true from then on. The connections already accepted are not touched: `connection.close()`, from another thread, ends its `serve`, which throws a `KmipException` of the kind `CONNECTION` at once (or when the handler's function it is in returns), and waits for that. A handler's function may call it for its own connection: it returns at once, and `serve` throws when that function has returned. `closedHere()` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "`listener.close()`, из любого потока, останавливает цикл, который принимает: ожидающий `accept()` прерывается за несколько миллисекунд (библиотека проверяет каждые 10 ms), каким бы ни был тайм-аут приёма, и выбрасывает `KmipException` вида `LISTENER_CLOSED`; как и каждый следующий `accept()`. `close()` ждёт возврата этого `accept()`, затем освобождает порт, и с этого момента `listener.isClosed()` равно true. Уже принятые соединения не затрагиваются: `connection.close()`, из другого потока, завершает его `serve`, который сразу (или когда вернётся функция обработчика, в которой он находится) выбрасывает `KmipException` вида `CONNECTION`, и ждёт этого. Функция обработчика может вызвать его для собственного соединения: он возвращается сразу, а `serve` выбрасывает исключение, когда вернётся эта функция. `closedHere()` исключения в обоих случаях равно true: соединение не потеряно, его закрыла программа."
 
 #: docs/java/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
-msgstr ""
+msgstr "Рукопожатие, которое уже выполняется, когда слушателя закрывают, сначала заканчивается; на всё рукопожатие отведён `ListenerOptions.handshakeTimeout` (`timeout`, если он не задан). `Thread.interrupt()` не прерывает ни `accept()`, ни `serve`, которые ждут в нативном коде: для этого есть `close()`. Сколько `serve` ждёт следующего запроса сервера, ограничивает `ListenerOptions.timeout` (30 секунд, если не сказано иное): по истечении `serve` выбрасывает `KmipException` вида `TIMEOUT`. Целое сообщение, как бы ни были растянуты его байты, ограничивает `ListenerOptions.messageTimeout` (120 секунд или `timeout`, если он больше; если он выключен — без ограничения)."
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4043,43 +4043,43 @@ msgstr "Сервер может отправлять свои запросы и 
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
-msgstr ""
+msgstr "Нужно постоянное соединение прямо поверх TLS (по умолчанию): через HTTPS или с отдельным соединением на каждый запрос он завершается с видом `CONFIGURATION` до отправки чего бы то ни было. Ожидание каждого запроса подчиняется тайм-ауту клиента: чтобы ждать сколько потребуется, создайте клиента с `.timeout(Duration.ofSeconds(-1))`."
 
 #: docs/java/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. `onQuery` receives that answer and returns the one to send; `QueryResponse` is a record, and its `with...` methods copy it with one field changed:"
-msgstr ""
+msgstr "По умолчанию библиотека отвечает на *Query* пятью операциями выше и всеми типами объектов версии KMIP соединения. `onQuery` получает этот ответ и возвращает тот, который нужно отправить; `QueryResponse` — это record, и его методы `with...` копируют его, меняя одно поле:"
 
 #: docs/java/server-requests.md
 msgid "For a program that carries the messages itself, `Kmip.respond(handler, requestBytes)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "Для программы, которая передаёт сообщения сама, `Kmip.respond(handler, requestBytes)` превращает одно сообщение с запросом, в TTLV, в сообщение с ответом, не касаясь соединения:"
 
 #: docs/java/server-requests.md
 msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` задаёт *Time Stamp* ответа (null: сейчас) и пределы, в которых читается запрос (0: 16 MiB и 64 уровня). На запрос сверх этих пределов отвечает *Invalid Message*."
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "На соединении слушателя `receive()` и `reply(response)` делают то же, что `serve`, по одному сообщению: для программы, которая что-то делает между двумя из них. Если сервер закрыл соединение, `receive()` возвращает null. Времена и ограничения — те же, что у слушателя."
 
 #: docs/java/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable(true)`, `receive()` throws a `KmipException` of the kind `INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "На запрос через HTTPS, JSON или XML которого прочитать не удалось, отвечают `400 Bad Request`, и программа об этом не узнаёт. С `ListenerOptions.handOverUnreadable(true)` `receive()` выбрасывает `KmipException` вида `INVALID_RESPONSE`, как и без HTTPS, а соединение продолжает работать: ответьте через `reply` и принимайте снова. `serve` завершается с этой ошибкой, не отвечая; после `reply` его можно вызвать снова. Отвечать нужно тем же, чем `respond` отвечает на то, что не является KMIP: *Invalid Message*."
 
 #: docs/java/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with the kind `HTTP`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "На запрос, заголовок HTTP которого прочитать не удалось, отвечают `400 Bad Request`, а на превышающий наибольший размер — `413 Content Too Large`. Тогда `receive()` и `serve` завершаются с видом `HTTP`, и соединение закончено: следующий `receive()` даёт null."
 
 #: docs/java/probe.md
 msgid "The probe from Java"
-msgstr ""
+msgstr "Зонд из Java"
 
 #: docs/java/probe.md
 msgid "Part of the [Java guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Java uses it."
-msgstr ""
+msgstr "Часть [руководства по Java](1). Зонд измеряет, что нужно серверу KMIP сверх стандарта, и записывает это как [профиль](2), не оставляя на сервере ничего своего, чем можно воспользоваться. Как он измеряет, что оставляет, что нужно его учётной записи и как читать его отчёт, сказано в [руководстве по зонду](3); эта страница — о том, как им пользуется Java."
 
 #: docs/java/probe.md
 msgid "the [command](1): the jar itself, with `java -jar`;"
-msgstr ""
+msgstr "[команда](1): сам jar, через `java -jar`;"
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
@@ -4087,35 +4087,35 @@ msgstr "[`Probe.run`](1), чтобы измерять из собственно�
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
-msgstr ""
+msgstr "Обоим нужна нативная библиотека, собранная с зондом, как в релизах. С собранной без него они завершаются `UnsupportedOperationException`, которое называет функцию."
 
 #: docs/java/probe.md
 msgid "With the jar ([from a release's files](1)):"
-msgstr ""
+msgstr "С jar ([из файлов релиза](1)):"
 
 #: docs/java/probe.md
 msgid "It is in every release from 0.3.0 on. From 1.1.0 on the jar has the native library inside; set `KMIPKIT_LIBRARY` to the path of one only to use another, or with an older jar. `java -jar` needs no flag: its manifest allows the native access. On a class path it is the class `io.github.kmipkit.Probe`."
-msgstr ""
+msgstr "Он есть в каждом релизе начиная с 0.3.0. Начиная с 1.1.0 нативная библиотека есть внутри jar; задавайте `KMIPKIT_LIBRARY`, путь к ней, только чтобы использовать другую или с более старым jar. Для `java -jar` флаг не нужен: нативный доступ разрешает его манифест. В class path это класс `io.github.kmipkit.Probe`."
 
 #: docs/java/probe.md
 msgid "`Probe.command(arguments)` runs it inside a program and gives its exit code. It writes on the standard output and error of the process, not on `System.out`; interrupting the thread stops it as Ctrl-C does."
-msgstr ""
+msgstr "`Probe.command(arguments)` запускает её внутри программы и даёт её код завершения. Пишет она в стандартный вывод и вывод ошибок процесса, а не в `System.out`; прерывание потока останавливает её так же, как Ctrl-C."
 
 #: docs/java/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`ProbeExample.java`](1) is a whole program."
-msgstr ""
+msgstr "Зонд открывает собственные соединения, поэтому принимает параметры, а не `Client`, и длится от нескольких секунд до минут. [`ProbeExample.java`](1) — целая программа."
 
 #: docs/java/probe.md
 msgid "**What is an exception.** Only options that cannot be: a `KmipException` of kind `INVALID_ARGUMENT`, before anything is sent. A setting the server refuses, a server that does not answer and a run that was interrupted are results: `exit()` says how it ended and `problems()` why."
-msgstr ""
+msgstr "**Что вызывает исключение.** Только недопустимые параметры: `KmipException` вида `INVALID_ARGUMENT`, до отправки чего бы то ни было. Настройка, которую отклонил сервер, сервер, который не отвечает, и прерванный прогон — это результаты: чем он закончился, говорит `exit()`, а почему — `problems()`."
 
 #: docs/java/probe.md
 msgid "Setter"
-msgstr ""
+msgstr "Setter"
 
 #: docs/java/probe.md
 msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr ""
+msgstr "`ClientOptions` с `host`, методами TLS, ожиданиями (`timeout`, `connectTimeout`, `exchangeTimeout`), пределами ответа (`maxMessageSize`, `maxDepth`), `credential` (по разу на каждые), `httpsPath`, а в `versions` — измеряемыми версиями. Остальное зонд решает сам: любой другой заданный параметр отклоняется, с указанием имени."
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4127,31 +4127,31 @@ msgstr "То, что говорит сервер. [Если он этого не
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
-msgstr ""
+msgstr "`LocalDate` для заметок профиля."
 
 #: docs/java/probe.md
 msgid "`false`: objects are made where a setting needs one, and destroyed."
-msgstr ""
+msgstr "`false`: там, где настройке нужен объект, он создаётся и уничтожается."
 
 #: docs/java/probe.md
 msgid "Keep every exchange, without credentials or key material, in `transcript()`."
-msgstr ""
+msgstr "Сохранять каждый обмен, без учётных данных и ключевого материала, в `transcript()`."
 
 #: docs/java/probe.md
 msgid "A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. It must not call `System.exit`, which would wait for the run, and the run for it."
-msgstr ""
+msgstr "`ProbeOptions.Progress`, которому сообщают о каждом запросе до отправки: его номер и что он спрашивает. Вызывает его поток, который измеряет (`kmipkit-probe`), а не тот, который вызвал `Probe.run`; то, что он выбрасывает, отбрасывается. Ему нельзя вызывать `System.exit`: он ждал бы прогона, а прогон — его."
 
 #: docs/java/probe.md
 msgid "A record: a copy in Java, with nothing to close. A text that is not there is null; a list is never null."
-msgstr ""
+msgstr "Record: копия в Java, в которой нечего закрывать. Текст, которого нет, равен null; список никогда не равен null."
 
 #: docs/java/probe.md
 msgid "A `ProbeExit`: `DONE` (0), `FAILED` (1) or `NEEDS_PERSON` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit`: `DONE` (0), `FAILED` (1) или `NEEDS_PERSON` (2), [коды завершения команды](1)."
 
 #: docs/java/probe.md
 msgid "The profile, as text; null if it could not be written."
-msgstr ""
+msgstr "Профиль текстом; null, если записать его не удалось."
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
@@ -4159,35 +4159,35 @@ msgstr "В `ProbeObject` есть `uniqueIdentifier`, `name` и `kind` объе�
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
-msgstr ""
+msgstr "Эти классы и `ProbeExit` — не `enum` из Java: каждая константа — это один объект, который сравнивают через `==`, а число, которое даёт более новая нативная библиотека и которого этот jar не знает, сохраняется в `number()`."
 
 #: docs/java/probe.md
 msgid "Whatever ends the run, its objects are destroyed first. It can be asked at any moment and as many times as wanted: [the rule is that of every language](1)."
-msgstr ""
+msgstr "Чем бы ни закончился прогон, сначала уничтожаются его объекты. Просить об остановке можно в любой момент и сколько угодно раз: [правило то же, что на каждом языке](1)."
 
 #: docs/java/probe.md
 msgid "**Interrupting the thread** that called (`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`) stops it: the measuring is done by a thread of its own, so the one that called can be told while it waits. What is under way is waited for (at most the connection's `exchangeTimeout`), no other request is sent but those of the cleanup, and `Probe.run` returns a result with `stopped()`, `ProbeExit.FAILED`, no profile, the settings that were not reached as `NOT_PROBED`, and what remains of each object. It throws no `InterruptedException`, so that the result is not lost, and the thread stays interrupted. One that was interrupted before it called gets the same, and nothing is sent. From the progress function, interrupt the thread that called, or the current one: the request it was told of is not sent."
-msgstr ""
+msgstr "**Прерывание потока**, который вызвал (`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`), останавливает его: измеряет отдельный поток, поэтому вызвавшему можно сообщить об этом, пока он ждёт. То, что уже выполняется, доводится до конца (не дольше `exchangeTimeout` соединения), никаких запросов, кроме запросов очистки, больше не отправляется, и `Probe.run` возвращает результат с `stopped()`, `ProbeExit.FAILED`, без профиля, с настройками, до которых он не дошёл, в виде `NOT_PROBED`, и с тем, что осталось от каждого объекта. `InterruptedException` он не выбрасывает, чтобы результат не потерялся, а поток остаётся прерванным. Поток, прерванный до вызова, получает то же, и ничего не отправляется. Из функции хода работы прерывайте вызвавший поток или текущий: запрос, о котором ей сообщили, не отправляется."
 
 #: docs/java/probe.md
 msgid "**The end of the JVM** (Ctrl-C, SIGTERM, `System.exit`) stops it too, and waits for the cleanup: while it runs, the probe has a shutdown hook. Nothing has to be done for it. The result is then lost with the JVM; the ledger says what the run had made."
-msgstr ""
+msgstr "**Завершение JVM** (Ctrl-C, SIGTERM, `System.exit`) тоже останавливает его и ждёт очистки: пока зонд работает, у него есть shutdown hook. Делать для этого ничего не нужно. Результат тогда теряется вместе с JVM; что создал прогон, говорит ведомость."
 
 #: docs/java/probe.md
 msgid "If the JVM is killed"
-msgstr ""
+msgstr "Если JVM убита"
 
 #: docs/java/probe.md
 msgid "`kill -9`, `Runtime.halt` and a crash of the JVM leave no time for a cleanup. With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it; `Probe.cleanup` then destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`kill -9`, `Runtime.halt` и аварийное завершение JVM не оставляют времени на очистку. С `ledger` прогон записывает в этот файл имя каждого объекта до того, как запросить его, а его идентификатор — когда получит; затем `Probe.cleanup` уничтожает то, что перечислено в файле, и ничего больше:"
 
 #: docs/java/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: an interruption waits, and so does the end of the JVM."
-msgstr ""
+msgstr "Сервер и порты должны быть те же, что у прогона. Очистку можно повторять, и после начала её ничто не останавливает: прерывание ждёт, как и завершение JVM."
 
 #: docs/java/probe.md
 msgid "**Without a ledger**, a JVM that is killed leaves nothing that says what the run had made. If the program knows the identifier of the run (it set `run` itself), `Probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Без ведомости** после убитой JVM не остаётся ничего, что говорило бы, что создал прогон. Если программа знает идентификатор прогона (сама задала `run`), `Probe.cleanup` с `run` ищет объекты по именам, а это работает только с сервером, который ищет объекты по имени и сообщает *Name* каждого. Без того и другого объекты придётся искать инструментами сервера: их имена начинаются с `kmipkit-probe-`."
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
@@ -4195,81 +4195,79 @@ msgstr "Ведомость — единственный файл, который
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
-msgstr ""
+msgstr "Часть [руководства по Java](1). KMIP позволяет производителю добавлять собственные теги и значения перечислений. Программе, которая использует только то, что определяет KMIP, ничего с этой страницы не нужно. Правила, одинаковые на каждом языке, — в [vendors.md](2), там же — [что включено](3): сегодня это таблицы одного продукта, Cosmian KMS. Эта страница — о том, как это пишется в Java."
 
 #: docs/java/vendors.md
 msgid "The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's."
-msgstr ""
+msgstr "Теги и значения продукта, в виде констант `int`, и его имя (`Cosmian.PRODUCT`). Генерируется из тех же таблиц, что и в библиотеке."
 
 #: docs/java/vendors.md
 msgid "Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](1))."
-msgstr ""
+msgstr "Сообщает это клиенту: с самого начала или с этого момента. В обоих случаях запрос, который использует то, чего нет в этой версии продукта, завершается ошибкой, не отправляясь, а имена продукта в JSON и XML (его теги, перечисления...) читаются; записываются они только с `ExtensionNames.BY_NAME` ([ниже](1))."
 
 #: docs/java/vendors.md
 msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
-msgstr ""
+msgstr "*Certificate Attributes* для Cosmian KMS, субъект в *Certify* в том виде, в каком его читает этот сервер ([ниже](1))."
 
 #: docs/java/vendors.md
 msgid "A vendor's field of a request, sent after the request's own."
-msgstr ""
+msgstr "Поле производителя в запросе, которое отправляется после полей самого запроса."
 
 #: docs/java/vendors.md
 msgid "The same numbers found by name, at run time."
-msgstr ""
+msgstr "Те же числа, найденные по имени, во время работы программы."
 
 #: docs/java/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Всё, что добавляет продукт, каждое — `VendorEntry` с числом (`value`), именами (`name` — для людей, `wireName` — в JSON и XML), типом тега (`itemType`) или перечислением значения (`enumeration` и `tags`, которые его содержат) и версиями продукта, в которых это есть (`since`, `until`; `introduced` — появилось ли это в первой из них или это лишь самая старая из проверенных) (начиная с 1.4.0)."
 
 #: docs/java/vendors.md
 msgid "Because the constants of the binding are `int`, a vendor's value goes where the standard one would, with nothing to convert:"
-msgstr ""
+msgstr "Поскольку константы биндинга — это `int`, значение производителя ставится туда же, куда и стандартное, и преобразовывать ничего не нужно:"
 
 #: docs/java/vendors.md
 msgid "The constants are inside the class of the product by their kind: a tag is in `Cosmian.Tag`, and a value in the class of the standard enumeration it extends (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "Константы находятся внутри класса продукта, по видам: тег — в `Cosmian.Tag`, а значение — в классе стандартного перечисления, которое оно расширяет (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) — целая программа, которая отправляет атрибут производителя (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Запрос со списком атрибутов принимает его через `.vendorAttribute(name, value)`, а `Attributes` — через `addVendorAttribute(name, value)`. Имена Cosmian KMS — это константы, каждая со своим производителем ([список](1)). Сертификат, который действителен год:"
 
 #: docs/java/vendors.md
 msgid "For a server that was given another vendor, write the pair: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
-msgstr ""
+msgstr "Для сервера, у которого задан другой производитель, напишите пару сами: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
 msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
-msgstr ""
+msgstr "KMIP задаёт субъект и издателя сертификата, который создаёт *Certify*, отдельным атрибутом на каждое поле: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [ключи](1)). Cosmian KMS 5.30.0 их отклоняет (\"Certify from Subject: the subject name is not found in the attributes\") и читает субъект только из собственной структуры, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), со всеми её 24 полями, включая пустые ([interop.md](2)). Строит её `Cosmian.CertificateAttributes`: по методу на поле, названному как атрибут KMIP (`subjectCn` — это *Certificate Subject CN*, `issuerDnQualifier` — *Certificate Issuer DN Qualifier*), каждое поле пусто, пока не задано, и `item()` для запроса:"
 
 #: docs/java/vendors.md
 msgid "`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone. It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it unless the program does: to a server that follows KMIP, send the standard attributes. [`Certificate.java`](1) sends one or the other (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "`Cosmian.CertificateAttributes.subject(commonName)` — это одно общее имя. Это структура `vendors::cosmian::CertificateAttributes` из Rust и `kmip_item_cosmian_certificate_attributes` из C, элемент за элементом. Её отправляет только сама программа: серверу, который следует KMIP, отправляйте стандартные атрибуты. [`Certificate.java`](1) отправляет одно или другое (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "`Vendor.of(\"cosmian\")` works too: a product is found by its full name or by its first word. A product the library has no tables for is a `KmipException` of the kind `INVALID_ARGUMENT` when the client is made."
-msgstr ""
+msgstr "`Vendor.of(\"cosmian\")` тоже работает: продукт находят по полному имени или первому слову. Продукт, таблиц которого в библиотеке нет, — это `KmipException` вида `INVALID_ARGUMENT` при создании клиента."
 
 #: docs/java/vendors.md
 msgid "Nothing is interpreted until the program asks. A vendor's attribute arrives among the others, as the item it is; a vendor's field of a response is in `response.extensions()`:"
-msgstr ""
+msgstr "Ничего не истолковывается, пока программа не спросит. Атрибут производителя приходит среди остальных, элементом, которым он и является; поле производителя в ответе — в `response.extensions()`:"
 
 #: docs/java/vendors.md
 msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file), not the names of the constants. Both return 0 for a name the product does not have."
-msgstr ""
+msgstr "Имена — те, которые продукт пишет в JSON и XML ([`wire_name`](1) из его файла), а не имена констант. Для имени, которого у продукта нет, обе возвращают 0."
 
 #: docs/java/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`; for an item encoded by hand it is a `Naming`:"
-msgstr ""
+msgstr "В JSON и XML элементы производителя, если не сказано иное, записываются в шестнадцатеричном виде, потому что имён KMIP им не даёт ([JSON и XML](1)). Для соединения это `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`; для элемента, который кодируют вручную, — `Naming`:"
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "Продукт, которого в библиотеке нет, описывают в файле, `vendor.yaml` в [формате собственных таблиц библиотеки](1), который `Kmip.loadVendor` читает до конца работы программы (`Kmip.loadVendorText` — его текст). С этого момента библиотека принимает имя этого продукта везде, где принимает имя продукта:"
 
 #: docs/java/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Имена в JSON и XML, текст для человека и проверка версии продукта тогда такие же, как у любого другого продукта. Повторная загрузка того же файла ничего не меняет. Файл, который не соответствует формату или говорит не то, что таблицы этого продукта, которые есть в библиотеке, отклоняется с указанием причины и строки, не соответствующей формату: `InvalidArgument`. Атрибуты производителя из файла проверяются, но не сохраняются: таблица им не нужна ([по производителю и имени](1)). Начиная с 1.5.0. Чтобы константы продукта были в библиотеке для всех: [добавление производителя](2)."
+msgstr "Имена в JSON и XML, текст для человека и проверка версии продукта тогда такие же, как у любого другого продукта. Повторная загрузка того же файла ничего не меняет. Файл, который не соответствует формату, отклоняется со всем, что в нём неверно: о каждой ошибке сказано, в какой она строке и как должно быть, и всё это — в тексте одной ошибки (`kmipkit vendor check` говорит то же [раньше, чем это сделает программа](1)); отклоняется и файл, который говорит не то, что таблицы этого продукта, которые есть в библиотеке: `KmipException` вида `INVALID_ARGUMENT`. Атрибуты производителя из файла проверяются, но не сохраняются: таблица им не нужна ([по производителю и имени](2)). Начиная с 1.5.0; файл того времени, без `format`, по-прежнему загружается."
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4277,7 +4275,7 @@ msgstr "У собственного перечисления продукта �
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "Это такой же вызов, как любой другой: версия, учётные данные и заголовок соединения, его ошибки и трассировка. Что делает операция, библиотека знать не может, поэтому запрос отправляется снова, только если из него ничего не было отправлено. В батче это `Batch.addOperation`, ответ которой даёт `BatchResults.payload`. Начиная с 1.4.0. Все три принимают и номер операции KMIP, для собственной полезной нагрузки программы ([запросы](1))."
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -4285,175 +4283,175 @@ msgstr "Некритичные расширения ответа находят�
 
 #: docs/java/vendors.md
 msgid "Those of [vendors.md](1). In Java, also: the constants of a vendor are plain `int`s, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
-msgstr ""
+msgstr "Те, что в [vendors.md](1). В Java ещё: константы производителя — простые `int`, поэтому компилятор не помешает программе передать значение одного производителя серверу другого, как это делают типы Rust."
 
 #: docs/java/diagnostics.md
 msgid "Part of the [Java guide](1). How to find out why something does not work: the tools of [diagnostics.md](2), which are the same in every language, as Java spells them. The program that uses them all is [`Diagnostics.java`](3)."
-msgstr ""
+msgstr "Часть [руководства по Java](1). Как узнать, почему что-то не работает: инструменты из [diagnostics.md](2), одинаковые на каждом языке, в том виде, в каком они пишутся в Java. Программа, которая использует их все, — [`Diagnostics.java`](3)."
 
 #: docs/java/diagnostics.md
 msgid "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [exceptions](1)"
-msgstr ""
+msgstr "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [исключения](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.kind()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.kind()`: [исключения](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.hint()`: [below](1)"
-msgstr ""
+msgstr "`error.hint()`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.detail()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.detail()`: [исключения](1)"
 
 #: docs/java/diagnostics.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)`: [below](1)"
-msgstr ""
+msgstr "`client.validateRequest(request)`, `client.previewRequest(request)`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "`ClientOptions.trace(...)`: [below](1)"
-msgstr ""
+msgstr "`ClientOptions.trace(...)`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging`: [below](1)"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` или `Kmip.enableLogging`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "`response.rawTtlv()`: [below](1)"
-msgstr ""
+msgstr "`response.rawTtlv()`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "An answer that could not be read"
-msgstr ""
+msgstr "Ответ, который не удалось прочитать"
 
 #: docs/java/diagnostics.md
 msgid "`keepUnreadAnswer(bytes)`, then `error.unreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`keepUnreadAnswer(bytes)`, затем `error.unreadAnswer()`: [ниже](1)"
 
 #: docs/java/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, null when there is nothing to add. The library writes it once for every language; the binding puts Java's names in it (`Client.locate`, `ClientOptions.caFile`) in place of the C ABI's. It is not part of `getMessage()`, and its words may change between versions: print it, do not match on it ([exceptions](1))."
-msgstr ""
+msgstr "Подсказка — это совет тому, кто пишет или запускает программу; если добавить нечего, она равна null. Библиотека пишет её один раз для всех языков, а биндинг подставляет в неё имена Java (`Client.locate`, `ClientOptions.caFile`) вместо имён C ABI. В `getMessage()` она не входит, и её слова могут меняться от версии к версии: печатайте её, но не сравнивайте с ней ([исключения](1))."
 
 #: docs/java/diagnostics.md
 msgid "Neither sends anything, but both need a connected client: what is valid depends on the KMIP version the connection agreed on. `validateRequest` throws the `KmipException` that sending would throw before anything left: the kind `INVALID_REQUEST` for what the version does not have, or for what the declared product lacks; `INVALID_ARGUMENT` for a field the operation requires that was not given. What it checks, and what it does not (what a particular server supports), is in [diagnostics.md](1)."
-msgstr ""
+msgstr "Ни один ничего не отправляет, но обоим нужен подключённый клиент: что допустимо, зависит от версии KMIP, которую согласовало соединение. `validateRequest` выбрасывает то же `KmipException`, которое при отправке возникло бы раньше, чем что-либо уйдёт: вид `INVALID_REQUEST` — для того, чего нет в версии или в объявленном продукте; `INVALID_ARGUMENT` — для не указанного поля, обязательного для операции. Что он проверяет, а что нет (что поддерживает конкретный сервер), сказано в [diagnostics.md](1)."
 
 #: docs/java/diagnostics.md
 msgid "A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow."
-msgstr ""
+msgstr "У `Pool` тоже есть оба (начиная с 1.4.0), и соединения он не открывает: до первого запрос проверяется для самой новой версии, которую допускают параметры."
 
 #: docs/java/diagnostics.md
 msgid "Both take a `Call` as a second argument, and `AsyncPool` has both too; the preview is then written in the forms the call says ([settings](1)). The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](2))."
-msgstr ""
+msgstr "Оба принимают вторым аргументом `Call`, и у `AsyncPool` тоже есть оба; тогда запрос показывается в тех формах, которые называет вызов ([настройки](1)). Просмотр — это всё сообщение текстом, вместе с учётными данными, без секретов ([чего трассировка никогда не показывает](2))."
 
 #: docs/java/diagnostics.md
 msgid "A [shortcut](1) has the two as methods: `client.createAesKey(256).name(\"backups\").preview()` prints the same message as above, and `.validate()` checks it, with the call the shortcut was given."
-msgstr ""
+msgstr "У [краткого вызова](1) это методы: `client.createAesKey(256).name(\"backups\").preview()` печатает то же сообщение, что и выше, а `.validate()` проверяет его, с тем вызовом, который передан краткому вызову."
 
 #: docs/java/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.text()` is what to log: its first line says what happened, and the message sent or received follows on the next lines:"
-msgstr ""
+msgstr "Функция получает `Event` каждый раз, когда что-то происходит. В лог пишут `event.text()`: первая строка говорит, что произошло, а отправленное или полученное сообщение следует на следующих строках:"
 
 #: docs/java/diagnostics.md
 msgid "`message()`: the message alone."
-msgstr ""
+msgstr "`message()`: только сообщение."
 
 #: docs/java/diagnostics.md
 msgid "`message()`; `elapsedMicros()`, how long the server took."
-msgstr ""
+msgstr "`message()`; `elapsedMicros()` — сколько времени потребовалось серверу."
 
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
-msgstr ""
+msgstr "Запрос отправляется снова ([что именно](1)), или снова пробуется подключение (`connectRetry`)."
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
-msgstr ""
+msgstr "Событие более новой нативной библиотеки, которого этот jar не знает."
 
 #: docs/java/diagnostics.md
 msgid "`text()` says what."
-msgstr ""
+msgstr "Какое — говорит `text()`."
 
 #: docs/java/diagnostics.md
 msgid "**No logging framework.** A trace writes nothing anywhere by itself: send `event.text()` to `System.Logger`, SLF4J, Log4j or `java.util.logging` from the function; the binding depends on none of them. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**Без фреймворка логирования.** Сама трассировка никуда ничего не пишет: отправляйте `event.text()` из функции в `System.Logger`, SLF4J, Log4j или `java.util.logging`; биндинг ни от одного из них не зависит. Собственные строки библиотеки, для всех её клиентов, — это [её логи](1)."
 
 #: docs/java/diagnostics.md
 msgid "**Where it runs.** On the thread that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the library's own thread, which every answer of the pool waits for: keep it quick ([which thread](1))."
-msgstr ""
+msgstr "**Где она выполняется.** В потоке, который вызвал клиента, внутри вызова. Клиенты `Pool` вызывают её каждый, возможно, одновременно. Трассировка `AsyncPool` выполняется в собственном потоке библиотеки, которого ждёт каждый ответ пула: пусть она будет быстрой ([в каком потоке](1))."
 
 #: docs/java/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces (the trace of an `AsyncPool` may change the pool, not wait for it or close it); what it throws is dropped and the request goes on ([safety](1))."
-msgstr ""
+msgstr "**Что ей можно делать.** Ей нельзя пользоваться клиентом, которого она трассирует (трассировка `AsyncPool` может изменять пул, но не ждать его и не закрывать); то, что она выбрасывает, отбрасывается, и запрос продолжается ([безопасность](1))."
 
 #: docs/java/diagnostics.md
 msgid "**Changing it.** `client.setTrace(function)` replaces it on a client that is connected, and `client.setTrace(null)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `setTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**Как её сменить.** `client.setTrace(function)` заменяет её у подключённого клиента, а `client.setTrace(null)` убирает. У клиента, выданного из `Pool`, это действует, пока его не вернут. `setTrace` у `AsyncPool` делает это для запросов, отправленных с этого момента; отправленные раньше ещё могут вызывать старую функцию, пока на них не ответят."
 
 #: docs/java/diagnostics.md
 msgid "`Diagnostics.java` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`Common.java`)."
-msgstr ""
+msgstr "`Diagnostics.java` трассирует всегда, в стандартный вывод ошибок; остальные примеры — если `KMIP_TRACE` задана любым значением (`Common.java`)."
 
 #: docs/java/diagnostics.md
 msgid "**Without touching the program**, the environment variable `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only). The system property `kmipkit.log` does the same for one JVM, always to the standard error: it wins over both variables."
-msgstr ""
+msgstr "**Не трогая программу**: их включает переменная окружения `KMIPKIT_LOG`, в стандартный вывод ошибок или в файл, названный в `KMIPKIT_LOG_FILE` (в него дописывают, а читать его может только владелец). То же для одной JVM, всегда в стандартный вывод ошибок, делает системное свойство `kmipkit.log`: оно важнее обеих переменных."
 
 #: docs/java/diagnostics.md
 msgid "**From the program**, `Kmip.enableLogging` gives each line to the Java platform's own logging, `System.Logger`, and the configuration of what is behind it (`java.util.logging`, or Log4j or SLF4J with their bridge) says where it goes:"
-msgstr ""
+msgstr "**Из программы**: `Kmip.enableLogging` передаёт каждую строку собственному логированию платформы Java, `System.Logger`, а куда она попадёт, говорит конфигурация того, что за ним стоит (`java.util.logging` либо Log4j или SLF4J со своим мостом):"
 
 #: docs/java/diagnostics.md
 msgid "(as the environment variable writes them; a `System.Logger` gives each its own date and format.)"
-msgstr ""
+msgstr "(так их пишут при включении через переменную окружения; каждый `System.Logger` даёт им собственную дату и формат.)"
 
 #: docs/java/diagnostics.md
 msgid "**Two levels.** The one given to `enableLogging` is what the library writes; the logger has one of its own, which the line must pass too. With `java.util.logging`, the default, that is `INFO` unless its configuration says otherwise, for the logger and for its handler (`io.github.kmipkit.level = FINE` and `java.util.logging.ConsoleHandler.level = FINE` in its file)."
-msgstr ""
+msgstr "**Два уровня.** Уровень, переданный в `enableLogging`, — это то, что пишет библиотека; у логгера есть собственный, и строка должна пройти и его. С `java.util.logging`, который используется по умолчанию, это `INFO`, если его конфигурация не говорит иное, и для логгера, и для его обработчика (`io.github.kmipkit.level = FINE` и `java.util.logging.ConsoleHandler.level = FINE` в его файле)."
 
 #: docs/java/diagnostics.md
 msgid "Each part of the library has its logger: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` and `.ffi`, all under `io.github.kmipkit`."
-msgstr ""
+msgstr "У каждой части библиотеки свой логгер: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` и `.ffi`, все — под `io.github.kmipkit`."
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.disableLogging()` turns the logs off: when it returns, no line is being given to a logger. `Kmip.loggingLevel()` is the level in force (`OFF` if they are off). The end of the JVM turns them off too, waiting at most two seconds for the lines being written; turning them on after that (a shutdown hook, another thread) does nothing."
-msgstr ""
+msgstr "`Kmip.disableLogging()` выключает логи: когда он вернулся, ни одна строка логгеру уже не передаётся. Действующий уровень — `Kmip.loggingLevel()` (`OFF`, если они выключены). Завершение JVM тоже выключает их, ожидая записываемых строк не дольше двух секунд; включать их после этого (из shutdown hook, из другого потока) бесполезно."
 
 #: docs/java/diagnostics.md
 msgid "What the program sets wins over the property, and the property over `KMIPKIT_LOG`. A value that is not a level leaves the logs off, and one line on the standard error says so. The property is read once, when the native library is loaded, and the variables when it is first used: not at all if the property is there or `enableLogging` comes first."
-msgstr ""
+msgstr "То, что задаёт программа, важнее свойства, а свойство важнее `KMIPKIT_LOG`. Значение, которое не является уровнем, оставляет логи выключенными, и об этом говорит одна строка в стандартном выводе ошибок. Свойство читается один раз, при загрузке нативной библиотеки, а переменные — при первом её использовании: и вовсе не читаются, если есть свойство или раньше вызван `enableLogging`."
 
 #: docs/java/diagnostics.md
 msgid "The logger is called inside the call the line is about, on its thread or on the library's, so a handler must not use the binding. Only `enableLogging` and `disableLogging` may be called there; the lines of other threads are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. `AsyncPool.close()` throws `IllegalStateException` there if the line is on the thread of an `AsyncPool`, for which it would wait. What a handler throws is dropped."
-msgstr ""
+msgstr "Логгер вызывается внутри вызова, к которому относится строка, в его потоке или в потоке библиотеки, поэтому обработчику нельзя пользоваться биндингом. Там можно вызывать только `enableLogging` и `disableLogging`; строк других потоков они тогда не ждут. В любом другом месте они их ждут, поэтому не вызывайте их, удерживая блокировку, которая нужна обработчику. `AsyncPool.close()` выбрасывает там `IllegalStateException`, если строка — в потоке `AsyncPool`, которого он бы ждал. То, что выбрасывает обработчик, отбрасывается."
 
 #: docs/java/diagnostics.md
 msgid "Every response, and `BatchResults`, keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are null. Unlike the trace, it has everything in it, the key of a *Get* included, and Java cannot erase it: it lives until the response is collected ([secrets](1)). Do not log it."
-msgstr ""
+msgstr "Каждый ответ и `BatchResults` хранят сообщение, из которого прочитаны, байт в байт, в том из трёх, которое соответствует кодировке соединения; два других равны null. В отличие от трассировки, в нём есть всё, включая ключ из *Get*, и стереть его Java не может: оно живёт, пока ответ не соберёт сборщик мусора ([секреты](1)). Не пишите его в лог."
 
 #: docs/java/diagnostics.md
 msgid "To read such a message, `Item.decode(Encoding.TTLV, bytes)` turns it into an item, and `item.describe()` gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.sendRaw` (and `AsyncPool.sendRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "Чтобы прочитать такое сообщение, `Item.decode(Encoding.TTLV, bytes)` превращает его в элемент, а `item.describe()` даёт тот же текст, что и трассировка, со скрытыми секретами. Ответ, который библиотека отказывается читать, трассировка уже показала: сообщение трассируется до истолкования, если в своей кодировке это KMIP. Для JSON или XML, который не является KMIP (`the server's answer is not KMIP in JSON: ...`), события с ответом нет: где и что найдено, говорит ошибка, а через TTLV тот же запрос может прочитаться ([диагностика](1)). `client.sendRaw` (и `AsyncPool.sendRaw`) возвращает полезную нагрузку без разбора, со всеми атрибутами ([запросы](2))."
 
 #: docs/java/diagnostics.md
 msgid "An answer that arrived whole and cannot be read, TTLV that is not valid or JSON or XML that is not KMIP, has no response to take it from, no trace event and no raw send that reads it. To see it, the client keeps its start in the exception, when told to:"
-msgstr ""
+msgstr "У ответа, который пришёл целиком и который не удалось прочитать (недопустимый TTLV либо JSON или XML, который не является KMIP), нет ни ответа, из которого его можно взять, ни события трассировки, ни необработанной отправки, которая его прочитает. Чтобы его увидеть, клиент, если ему велено, сохраняет его начало в исключении:"
 
 #: docs/java/diagnostics.md
 msgid "with `options.keepUnreadAnswer(4096)` when the client is made, or `new Call().keepUnreadAnswer(4096)` for one request ([settings](1)). `answer.text()` ends with a line `[truncated: 4096 of 15000 bytes kept]` when only the start was kept; `answer.bytes()` is that start as it arrived, and `answer.length()` the length of the whole answer ([exceptions](2))."
-msgstr ""
+msgstr "через `options.keepUnreadAnswer(4096)` при создании клиента или `new Call().keepUnreadAnswer(4096)` для одного запроса ([настройки](1)). Если сохранено только начало, `answer.text()` заканчивается строкой `[truncated: 4096 of 15000 bytes kept]`; `answer.bytes()` — это начало, каким оно пришло, а `answer.length()` — длина всего ответа ([исключения](2))."
 
 #: docs/java/diagnostics.md
 msgid "It is off by default because the answer can hold secrets, a key or a password, and nothing hides them in it as the trace does: the message, the hint and `toString()` of the exception never show it, and what the program prints from it is the program's. Turn it on while diagnosing a server, not in production; do not log `text()`, and `answer.erase()` when done ([secrets](1))."
-msgstr ""
+msgstr "По умолчанию это выключено, потому что в ответе могут быть секреты, ключ или пароль, и, в отличие от трассировки, их там ничто не скрывает: сообщение, подсказка и `toString()` исключения никогда его не показывают, а за то, что из него печатает программа, отвечает она сама. Включайте это на время диагностики сервера, а не в промышленной среде; не пишите `text()` в лог, а закончив, вызовите `answer.erase()` ([секреты](1))."
 
 #: docs/java/diagnostics.md
 msgid "Three things need no connection at all:"
-msgstr ""
+msgstr "Для трёх вещей соединение вообще не нужно:"
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that Java or the system found it is only the name, since they do not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`Kmip.libraryVersion()` — это первое, что нужно печатать в строке лога при запуске или в сообщении об ошибке: он говорит, какую нативную библиотеку загрузила JVM, а `Kmip.abiVersion()` — её двоичный интерфейс (`2`) ([устранение неполадок](1)). `Kmip.libraryPath()`, начиная с 1.3.0, — это файл, из которого она загружена: копия той, что в jar, или тот, который называет программа. Для библиотеки, которую нашла Java или система, это только имя, потому что они не говорят, где она была. `Kmip.openSslVersion()` (начиная с 1.1.0) говорит, с какой OpenSSL работает эта библиотека, системной или собственной, чтобы знать, касается ли программы какое-либо advisory OpenSSL ([OpenSSL](2))."
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4461,51 +4459,51 @@ msgstr "Начиная с 1.5.0, `Kmip.fipsState()` спрашивает об э
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
-msgstr ""
+msgstr "Метрики и трассировки в Java"
 
 #: docs/java/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation()` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationMicros()`, `errorKind()` (null when it succeeded) and `resultReason()` (the server's *Result Reason*, or null); a `POOL_WAITED` has `durationMicros()`. `Pool.inUse()` and `AsyncPool.inUse()` say how many connections are lent, next to `idle()` and `size()`."
-msgstr ""
+msgstr "Каждый клиент передаёт своей функции трассировки ([диагностика](1)) событие вида `EventKind.CALL`, когда вызов заканчивается, а пул — вида `EventKind.POOL_WAITED`, когда вызов ждал соединения. У `CALL` есть `operation()` (`Create`, `Get`; `Batch`; `Message` для уже закодированного), `durationMicros()`, `errorKind()` (null при успехе) и `resultReason()` (*Result Reason* сервера или null); у `POOL_WAITED` — `durationMicros()`. Сколько соединений выдано, говорят `Pool.inUse()` и `AsyncPool.inUse()`, рядом с `idle()` и `size()`."
 
 #: docs/java/telemetry.md
 msgid "`io.github.kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`, 1.32 or later, an optional dependency of the jar: a program that uses the class adds it (the Java agent and the SDK bring it), one that does not gets nothing."
-msgstr ""
+msgstr "`io.github.kmipkit.telemetry.Telemetry` превращает эти события в метрики и спаны OpenTelemetry. Он использует `io.opentelemetry:opentelemetry-api`, 1.32 или новее, необязательную зависимость jar: программа, которая использует этот класс, добавляет её (её приносят агент Java и SDK), а та, которая не использует, не получает ничего."
 
 #: docs/java/telemetry.md
 msgid "With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave `<version>` out."
-msgstr ""
+msgstr "С BOM от OpenTelemetry или Spring Boot, который задаёт версию, `<version>` не указывайте."
 
 #: docs/java/telemetry.md
 msgid "`new Telemetry(openTelemetry)`, or `Telemetry.global()` for `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`new Telemetry(openTelemetry)` или `Telemetry.global()` для `GlobalOpenTelemetry` (то, что устанавливает агент Java). Его meter и tracer называются `kmipkit`, с версией библиотеки."
 
 #: docs/java/telemetry.md
 msgid "It is a `Consumer<Event>`: give it as the trace, `options.trace(telemetry)`. To log the trace as well, call `telemetry.accept(event)` from your own function."
-msgstr ""
+msgstr "Это `Consumer<Event>`: передайте его как трассировку, `options.trace(telemetry)`. Чтобы писать трассировку и в лог, вызывайте `telemetry.accept(event)` из собственной функции."
 
 #: docs/java/telemetry.md
 msgid "`observePool(name, pool)` and `observeAsyncPool(name, pool)` report the connections of a pool while it is open; closing what they return stops them."
-msgstr ""
+msgstr "`observePool(name, pool)` и `observeAsyncPool(name, pool)` сообщают о соединениях пула, пока он открыт; закрытие того, что они вернули, их останавливает."
 
 #: docs/java/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call, where that span still is current."
-msgstr ""
+msgstr "У спана вызова родитель — спан, который был текущим там, где сделан вызов. `Client`, в том числе из `Pool`, вызывает свою трассировку в потоке вызова, где этот спан всё ещё текущий."
 
 #: docs/java/telemetry.md
 msgid "An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, `Telemetry` gives it the OpenTelemetry `Context` that was current when the request was made: it is taken in the thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the request is answered, and current while its trace runs and while its future completes. So a request made in a `thenCompose` of another has the same parent. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "`AsyncPool` вызывает свою трассировку в потоке библиотеки. Начиная с 1.4.0 `Telemetry` даёт ему `Context` из OpenTelemetry, который был текущим, когда сделан запрос: он берётся в потоке, который вызывает `pool.get(...)` или `batch.sendAsync()`, хранится, пока на запрос не ответят, и является текущим, пока выполняется его трассировка и завершается его future. Поэтому у запроса, сделанного в `thenCompose` другого, тот же родитель. Отменённый запрос тоже измеряется, с `error.type` `CANCELLED`."
 
 #: docs/java/telemetry.md
 msgid "A trace of your own that calls `telemetry.accept(event)` hides this from the pool. For an `AsyncPool`, give `options.trace` what `telemetry.andThen(event -> log(event))` returns: it keeps the context, and `log` runs in it too. For something else than OpenTelemetry (the MDC of a log, for one), a trace that also implements `TraceContext` says what is kept of the thread that makes a request, and puts it back."
-msgstr ""
+msgstr "Ваша собственная трассировка, которая вызывает `telemetry.accept(event)`, скрывает это от пула. Для `AsyncPool` передайте в `options.trace` то, что возвращает `telemetry.andThen(event -> log(event))`: оно сохраняет контекст, и `log` тоже выполняется в нём. Для чего-то кроме OpenTelemetry (например, для MDC логов) трассировка, которая реализует ещё и `TraceContext`, говорит, что сохраняется от потока, сделавшего запрос, и возвращает это на место."
 
 #: docs/java/telemetry.md
 msgid "With the [Spring Boot starter](1) and `kmipkit.telemetry: true`, nothing is written in code: when `opentelemetry-api` is on the class path, the starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or with the global one if there is none, sets it as the trace of the options, and observes the pool as `kmipkit`. The metrics need a meter provider in that `OpenTelemetry`, and the spans a tracer provider. It is off by default, because each call then also makes the events of the trace. A `KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the bean's `telemetry.accept(event)` from it to keep both."
-msgstr ""
+msgstr "Со [стартером Spring Boot](1) и `kmipkit.telemetry: true` в коде писать ничего не нужно: если в class path есть `opentelemetry-api`, стартер создаёт `Telemetry` с бином `OpenTelemetry` приложения или, если его нет, с глобальным, задаёт его как трассировку в параметрах и наблюдает за пулом под именем `kmipkit`. Для метрик в этом `OpenTelemetry` нужен meter provider, а для спанов — tracer provider. По умолчанию это выключено, потому что тогда каждый вызов создаёт ещё и события трассировки. `KmipKitOptionsCustomizer`, который задаёт собственную трассировку, её заменяет: чтобы сохранить обе, вызывайте из неё `telemetry.accept(event)` этого бина."
 
 #: docs/java/post-quantum.md
 msgid "Post-quantum keys in Java"
-msgstr ""
+msgstr "Постквантовые ключи в Java"
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
@@ -4517,7 +4515,7 @@ msgstr "Всё это делает [`PostQuantumExample.java`](1), вплоть 
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
-msgstr ""
+msgstr "Подпись JSON Web Token в Java"
 
 #: docs/java/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."

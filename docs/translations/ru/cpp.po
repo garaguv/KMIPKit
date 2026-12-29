@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
-msgstr ""
+msgstr "**Для остальных это на одно соединение меньше**, пока его не закроют. Если заняты все, `get` ждёт столько, сколько говорит `ClientOptions::pool_wait`."
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
@@ -2599,7 +2599,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Keep every exchange, without credentials or key material, in `report.transcript`."
-msgstr ""
+msgstr "Сохранять каждый обмен, без учётных данных и ключевого материала, в `report.transcript`."
 
 #: docs/cpp/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `run_id` and the `date` of its run."
