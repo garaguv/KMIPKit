@@ -857,6 +857,40 @@ export function valueName(tag: number, value: number): string | null {
   return readText(lib().kmip_value_name(tagOf(tag), given));
 }
 
+/** The name of a tag in JSON and XML (`'UniqueIdentifier'`), or null if the standard does not define
+ * it. From 1.6.0 on. */
+export function tagWireName(tag: number): string | null {
+  return readText(lib().kmip_tag_wire_name(tagOf(tag)));
+}
+
+/** The name in JSON and XML of a value of the enumeration the tag holds (`'SymmetricKey'`), or of one
+ * bit of the mask it holds; null as `valueName`. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+ * Code* are read in a message, and the library writes their number. From 1.6.0 on. */
+export function valueWireName(tag: number, value: number): string | null {
+  const given = number(value, 'uint32_t', 'the value');
+  return readText(lib().kmip_value_wire_name(tagOf(tag), given));
+}
+
+/** The tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers; `tagInVersion` says which
+ * versions have each. From 1.6.0 on. */
+export function allTags(): number[] {
+  return Array.from({ length: lib().kmip_tag_count() }, (_, at) => lib().kmip_tag_at(at));
+}
+
+/** The values of the enumeration the tag holds, or the bits of the mask it holds, in KMIP 2.0, 2.1 and
+ * 3.0 together, in the order of their numbers (`valueInVersion` says which versions have each); none if
+ * it holds neither. From 1.6.0 on. */
+export function valuesOf(tag: number): number[] {
+  const of = tagOf(tag);
+  return withArena((arena) => {
+    const value = arena.cell('u');
+    return Array.from({ length: lib().kmip_value_count(of) }, (_, at) => {
+      lib().kmip_value_at(of, at, value.address);
+      return value.get('value');
+    });
+  });
+}
+
 /** The tag with a name, as a program reads it from a configuration: the one of the specification
  * (`'Unique Identifier'`) or the one of JSON and XML (`'UniqueIdentifier'`), written as they are; null
  * if the standard has none called so. For those of a vendor, `vendorTag`. From 1.6.0 on. */

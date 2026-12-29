@@ -290,7 +290,11 @@ For a name that a program reads from its configuration,
 `tag_from_name("Unique Identifier")` take the name of the specification or that
 of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there, and give
 nothing if there is none; `value_in_version(tag, value, version)` says whether a
-version of KMIP has a value. These three from 1.6.0 on.
+version of KMIP has a value. `tag_wire_name(tag)` and
+`value_wire_name(tag, value)` give the name of JSON and XML; `all_tags()` is
+every tag, and `values_of(tag)` every value of the enumeration a tag holds, or
+every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
 
 ## More than the fields: a call
 

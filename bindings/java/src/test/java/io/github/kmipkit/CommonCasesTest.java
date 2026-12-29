@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.AlternativeNameType;
+import io.github.kmipkit.spec.AsynchronousIndicator;
+import io.github.kmipkit.spec.AttestationType;
 import io.github.kmipkit.spec.BatchErrorContinuationOption;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -19,6 +21,7 @@ import io.github.kmipkit.spec.LinkType;
 import io.github.kmipkit.spec.ObjectType;
 import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.QueryFunction;
+import io.github.kmipkit.spec.ResultStatus;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.SecretDataType;
 import io.github.kmipkit.spec.Tag;
@@ -28,6 +31,7 @@ import io.github.kmipkit.types.CryptographicDomainParameters;
 import io.github.kmipkit.types.KeyBlock;
 import io.github.kmipkit.types.MessageExtension;
 import io.github.kmipkit.types.Name;
+import io.github.kmipkit.types.Nonce;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -328,6 +332,80 @@ class CommonCasesTest {
                 assertFalse(Kmip.valueInVersion(tag, 0x7777, version));
             });
         }
+    }
+
+    @Test
+    void commonNamesInJsonAndXml() {
+        for (String[] row : rows("names_in_json_and_xml")) {
+            int number = Integer.parseInt(row[1], 16);
+            if (row[0].equals("list")) {
+                String values = String.join(",", Kmip.valuesOf(number).stream().map(Integer::toHexString).toList());
+                assertEquals(row[2], values.isEmpty() ? "-" : values);
+                continue;
+            }
+            String name = row[2].equals("-") ? null : utf8(row[2]);
+            String wireName = row[3].equals("-") ? null : utf8(row[3]);
+            if (row[0].equals("tag")) {
+                assertEquals(name, Kmip.tagName(number));
+                assertEquals(wireName, Kmip.tagWireName(number));
+            } else {
+                int tag = Integer.parseInt(row[0], 16);
+                assertEquals(name, Kmip.valueName(tag, number));
+                assertEquals(wireName, Kmip.valueWireName(tag, number));
+            }
+        }
+        List<Integer> tags = Kmip.allTags();
+        assertFalse(tags.isEmpty());
+        assertEquals(tags.stream().distinct().sorted().toList(), tags);
+        for (int tag : tags) {
+            assertEquals(tag, Kmip.tagFromName(Kmip.tagWireName(tag)));
+            for (int value : Kmip.valuesOf(tag)) {
+                assertEquals(OptionalInt.of(value), Kmip.valueFromName(tag, Kmip.valueWireName(tag, value)));
+            }
+        }
+    }
+
+    @Test
+    void commonMessageWithItsHeader() {
+        List<String[]> lines = rows("message_with_its_header");
+        Item header = Item.structure(Tag.REQUEST_HEADER,
+            Item.structure(Tag.PROTOCOL_VERSION,
+                Item.integer(Tag.PROTOCOL_VERSION_MAJOR, 2), Item.integer(Tag.PROTOCOL_VERSION_MINOR, 1)),
+            Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
+            Item.text(Tag.CLIENT_CORRELATION_VALUE, "a-call"),
+            Item.text(Tag.SERVER_CORRELATION_VALUE, "a-log"),
+            Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, AsynchronousIndicator.OPTIONAL),
+            Item.bool(Tag.ATTESTATION_CAPABLE_INDICATOR, true),
+            Item.enumeration(Tag.ATTESTATION_TYPE, AttestationType.TPM_QUOTE),
+            Item.structure(Tag.AUTHENTICATION,
+                new CredentialUsernameAndPassword().username("ana").password("a-word").item()),
+            Item.enumeration(Tag.BATCH_ERROR_CONTINUATION_OPTION, BatchErrorContinuationOption.CONTINUE),
+            Item.bool(Tag.BATCH_ORDER_OPTION, true),
+            Item.dateTime(Tag.TIME_STAMP, 1_700_000_000L),
+            Item.integer(Tag.BATCH_COUNT, 1));
+        Item batchItem = Item.structure(Tag.BATCH_ITEM,
+            Item.enumeration(Tag.OPERATION, Operation.DESTROY),
+            Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, new byte[] {1}),
+            new DestroyRequest().uniqueIdentifier("a-key").item(KmipVersion.V2_1));
+        assertEquals(lines.get(0)[0], hex(Item.structure(Tag.REQUEST_MESSAGE, header, batchItem)));
+
+        Item answer = Item.decode(Encoding.TTLV, unhex(lines.get(1)[0]));
+        Item said = answer.child(Tag.RESPONSE_HEADER);
+        Item version = said.child(Tag.PROTOCOL_VERSION);
+        assertEquals(2, version.child(Tag.PROTOCOL_VERSION_MAJOR).integerValue());
+        assertEquals(1, version.child(Tag.PROTOCOL_VERSION_MINOR).integerValue());
+        assertEquals(1_700_000_000L, said.child(Tag.TIME_STAMP).dateTimeValue());
+        assertEquals(new Nonce().id(new byte[] {10}).value(new byte[] {11}), Nonce.of(said.child(Tag.NONCE)));
+        assertArrayEquals(new byte[] {12}, said.child(Tag.SERVER_HASHED_PASSWORD).bytesValue());
+        assertEquals(AttestationType.TPM_QUOTE, said.child(Tag.ATTESTATION_TYPE).enumerationValue());
+        assertEquals("a-call", said.child(Tag.CLIENT_CORRELATION_VALUE).textValue());
+        assertEquals("a-log", said.child(Tag.SERVER_CORRELATION_VALUE).textValue());
+        Item result = answer.child(Tag.BATCH_ITEM);
+        assertEquals(Operation.DESTROY, result.child(Tag.OPERATION).enumerationValue());
+        assertArrayEquals(new byte[] {1}, result.child(Tag.UNIQUE_BATCH_ITEM_ID).bytesValue());
+        assertEquals(ResultStatus.SUCCESS, result.child(Tag.RESULT_STATUS).enumerationValue());
+        assertEquals(Id.of("a-key"),
+            DestroyResponse.of(result.child(Tag.RESPONSE_PAYLOAD), KmipVersion.V2_1).uniqueIdentifier());
     }
 
     @Test

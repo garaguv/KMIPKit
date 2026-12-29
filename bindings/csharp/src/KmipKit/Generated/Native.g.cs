@@ -271,6 +271,15 @@ internal static unsafe partial class Native
     internal static partial nint kmip_tag_name(uint tag);
 
     [LibraryImport(LibraryName)]
+    internal static partial nint kmip_tag_wire_name(uint tag);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_tag_count();
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_tag_at(nuint index);
+
+    [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_tag_in_version(uint tag, uint version);
 
@@ -280,6 +289,16 @@ internal static unsafe partial class Native
     [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
     internal static partial bool kmip_value_from_name(uint tag, nint name, nint value);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nint kmip_value_wire_name(uint tag, uint value);
+
+    [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_value_count(uint tag);
+
+    [LibraryImport(LibraryName)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    internal static partial bool kmip_value_at(uint tag, nuint index, nint value);
 
     [LibraryImport(LibraryName)]
     [return: MarshalAs(UnmanagedType.U1)]
@@ -1346,9 +1365,15 @@ internal static unsafe partial class Native
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
+        "kmip_tag_wire_name",
+        "kmip_tag_count",
+        "kmip_tag_at",
         "kmip_tag_in_version",
         "kmip_tag_from_name",
         "kmip_value_from_name",
+        "kmip_value_wire_name",
+        "kmip_value_count",
+        "kmip_value_at",
         "kmip_value_in_version",
         "kmip_abi_version",
         "kmip_library_version",

@@ -417,9 +417,15 @@ Names at run time, from the library's tables:
 | `valueInVersion(tag, value, version)` | The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on |
 | `tagFromName(name)` | The tag with that name, of the specification (`'Unique Identifier'`) or of JSON and XML (`'UniqueIdentifier'`), as it is written there, or `null`: for a name read from a configuration. From 1.6.0 on |
 | `valueFromName(tag, name)` | The same of a value: `valueFromName(Tag.HASHING_ALGORITHM, 'SHA-256')`, or `'SHA_256'`. From 1.6.0 on |
+| `tagWireName(tag)`, `valueWireName(tag, value)` | The names of `tagName` and `valueName` as JSON and XML have them (`'UniqueIdentifier'`, `'SymmetricKey'`), or `null`. From 1.6.0 on |
+| `allTags()` | Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on |
+| `valuesOf(tag)` | Every value of the enumeration that the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on |
 | `versionName(version)` | `'2.1'` for `Version.V2_1`; of a version the library does not speak too |
 | `statusName(status)` | The name of a `Status` (`'TIMEOUT'`) |
 | `enumName(table, value)` | The name of a member in any table of this page: `enumName(State, 2)` is `'ACTIVE'` |
+
+A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), from 1.6.0 on: a message has their number.
 
 `libraryVersion()`, `abiVersion()`, `opensslVersion()` and `libraryPath()`
 say which library is loaded ([installation](install.md#how-the-library-is-found)).

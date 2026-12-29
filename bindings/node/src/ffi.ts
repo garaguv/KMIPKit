@@ -3318,9 +3318,15 @@ export interface Functions {
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
+  kmip_tag_wire_name(tag: number): Pointer | null;
+  kmip_tag_count(): number;
+  kmip_tag_at(index: number | bigint): number;
   kmip_tag_in_version(tag: number, version: number): boolean;
   kmip_tag_from_name(name: Memory): number;
   kmip_value_from_name(tag: number, name: Memory, value: Memory): boolean;
+  kmip_value_wire_name(tag: number, value: number): Pointer | null;
+  kmip_value_count(tag: number): number;
+  kmip_value_at(tag: number, index: number | bigint, value: Memory): boolean;
   kmip_value_in_version(tag: number, value: number, version: number): boolean;
   kmip_abi_version(): number;
   kmip_library_version(): Pointer | null;

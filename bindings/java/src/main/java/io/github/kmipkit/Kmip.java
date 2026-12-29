@@ -7,9 +7,11 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 import java.lang.foreign.MemorySegment;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
+import java.util.stream.IntStream;
 
 /**
  * What the library knows without a connection: the names the specification
@@ -167,6 +169,61 @@ public final class Kmip {
      */
     public static String valueName(int tag, int value) {
         return Read.cText(Native.kmip_value_name(tag, value));
+    }
+
+    /**
+     * The name of a tag in JSON and XML ({@code "UniqueIdentifier"}). From
+     * 1.6.0 on.
+     *
+     * @param tag the tag ({@link io.github.kmipkit.spec.Tag})
+     * @return the name, or null if the standard does not define it
+     */
+    public static String tagWireName(int tag) {
+        return Read.cText(Native.kmip_tag_wire_name(tag));
+    }
+
+    /**
+     * The name in JSON and XML of a value of the enumeration the tag holds
+     * ({@code "SymmetricKey"}), or of one bit of the mask it holds. Those of a
+     * <em>PKCS#11 Function</em> and a <em>PKCS#11 Return Code</em> are read in a
+     * message, and the library writes their number. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @param value the value
+     * @return the name, or null as {@link #valueName}
+     */
+    public static String valueWireName(int tag, int value) {
+        return Read.cText(Native.kmip_value_wire_name(tag, value));
+    }
+
+    /**
+     * All the tags of KMIP 2.0, 2.1 and 3.0. From 1.6.0 on.
+     *
+     * @return the tags, in the order of their numbers; {@link #tagInVersion}
+     *     says which versions have each
+     */
+    public static List<Integer> allTags() {
+        return IntStream.range(0, (int) Native.kmip_tag_count()).mapToObj(at -> Native.kmip_tag_at(at)).toList();
+    }
+
+    /**
+     * All the values of the enumeration the tag holds, or all the bits of the
+     * mask it holds, in KMIP 2.0, 2.1 and 3.0 together. From 1.6.0 on.
+     *
+     * @param tag the tag that says which enumeration or mask
+     * @return the values, in the order of their numbers ({@link
+     *     #valueInVersion} says which versions have each); none if the tag holds
+     *     neither
+     */
+    public static List<Integer> valuesOf(int tag) {
+        try (Marshal marshal = new Marshal()) {
+            MemorySegment value = marshal.allocate(JAVA_INT);
+            List<Integer> values = new ArrayList<>();
+            for (long at = 0; Native.kmip_value_at(tag, at, value); at++) {
+                values.add(value.get(JAVA_INT, 0));
+            }
+            return Collections.unmodifiableList(values);
+        }
     }
 
     /**

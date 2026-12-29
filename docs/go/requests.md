@@ -744,7 +744,11 @@ its configuration, `ValueFromName(TagHashingAlgorithm, "SHA-256")` and
 `TagFromName("Unique Identifier")` take the name of the specification or that of
 JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there;
 `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value,
-as `tag.InVersion(version)` does of a tag. These three from 1.6.0 on.
+as `tag.InVersion(version)` does of a tag. `tag.WireName()` and
+`ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is
+every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or
+every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
 
 `LibraryVersion()` is the version of the native library
 (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary

@@ -1628,6 +1628,25 @@ char *kmip_mask_describe(uint32_t tag, uint32_t bits);
 const char *kmip_tag_name(uint32_t tag);
 
 /**
+ * The name of a tag in JSON and XML (`"UniqueIdentifier"`), or null if the
+ * standard does not define it. From 1.6.0 on.
+ */
+const char *kmip_tag_wire_name(uint32_t tag);
+
+/**
+ * How many tags the library knows: those of KMIP 2.0, 2.1 and 3.0. From
+ * 1.6.0 on.
+ */
+size_t kmip_tag_count(void);
+
+/**
+ * The tag at `index` (from 0 to `kmip_tag_count() - 1`), in the order of
+ * their numbers, or 0 beyond. `kmip_tag_in_version` says which versions have
+ * it. From 1.6.0 on.
+ */
+uint32_t kmip_tag_at(size_t index);
+
+/**
  * Whether the specification of `version` (`KMIP_VERSION_*`) defines the
  * tag. False if either is not one.
  */
@@ -1652,6 +1671,32 @@ uint32_t kmip_tag_from_name(const char *name);
  * From 1.6.0 on.
  */
 bool kmip_value_from_name(uint32_t tag, const char *name, uint32_t *value);
+
+/**
+ * The name in JSON and XML of a value of the enumeration the tag holds
+ * (`"SymmetricKey"` for `KMIP_TAG_OBJECT_TYPE` and
+ * `KMIP_OBJECT_TYPE_SYMMETRIC_KEY`), or of one bit of the mask it holds. Null
+ * as `kmip_value_name`. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+ * Code* are read in a message, and the library writes their number. From
+ * 1.6.0 on.
+ */
+const char *kmip_value_wire_name(uint32_t tag, uint32_t value);
+
+/**
+ * How many values the enumeration the tag holds has, or how many bits the
+ * mask it holds, in KMIP 2.0, 2.1 and 3.0 together; 0 if it holds neither.
+ * From 1.6.0 on.
+ */
+size_t kmip_value_count(uint32_t tag);
+
+/**
+ * The value at `index` (from 0 to `kmip_value_count(tag) - 1`) of the
+ * enumeration the tag holds, or the bit of the mask it holds, in the order of
+ * their numbers. `value` receives it. False, and nothing is written, beyond
+ * the last: 0 is a value. `kmip_value_in_version` says which versions have
+ * it. From 1.6.0 on.
+ */
+bool kmip_value_at(uint32_t tag, size_t index, uint32_t *value);
 
 /**
  * Whether the specification of `version` (`KMIP_VERSION_*`) defines that value
@@ -1728,7 +1773,8 @@ bool kmip_copy_fips_state(
  * bit of the mask it holds. Null if the tag holds neither or the standard
  * does not define the value. The tag says which enumeration: that of an
  * operation is `KMIP_TAG_OPERATION`, that of a *Result Reason*
- * `KMIP_TAG_RESULT_REASON`.
+ * `KMIP_TAG_RESULT_REASON`. From 1.6.0 on, a *PKCS#11 Function* and a
+ * *PKCS#11 Return Code* have the names of PKCS#11 (`"C_Initialize"`, `"OK"`).
  */
 const char *kmip_value_name(uint32_t tag, uint32_t value);
 

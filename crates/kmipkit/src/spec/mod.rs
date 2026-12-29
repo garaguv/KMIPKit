@@ -204,6 +204,8 @@ pub(crate) struct ValueNames {
     pub(crate) value_like: fn(&str) -> Option<u32>,
     /// Whether a version has a value the library knows; true for any other.
     pub(crate) is_defined_in: fn(u32, Version) -> bool,
+    /// The value at a place of the table, which is in the order of the numbers.
+    pub(crate) value_at: fn(usize) -> Option<u32>,
 }
 
 /// The one entry whose wire name differs from `name` only in underscores or in
@@ -251,12 +253,14 @@ pub(crate) const fn enumeration_names<T: Enumeration>() -> TagValues {
         //           its Date, Server, Change, Reason, Standard and Tested.
         value_like: |n| alike(n, T::ENTRIES.iter().map(|e| (e.wire_name, e.value))),
         is_defined_in: |v, version| T::from_value(v).is_none_or(|e| e.is_defined_in(version)),
+        value_at: |at| T::ENTRIES.get(at).map(|e| e.value),
     })
 }
 
 /// The names PKCS#11 gives to the values of a tag. They are read, as KMIP
-/// Profiles writes them (`C_Initialize`, `OK`), and never written: KMIP does
-/// not list them, and every server reads the number (docs/codegen.md).
+/// Profiles writes them (`C_Initialize`, `OK`), and never written in a message:
+/// KMIP does not list them, and every server reads the number
+/// (docs/codegen.md). A program that asks for a name has them ([`names_of`]).
 pub(crate) fn pkcs11_names(tag: Tag) -> Option<TagValues> {
     match tag {
         Tag::Pkcs11Function => Some(enumeration_names::<Pkcs11Function>()),
@@ -265,10 +269,19 @@ pub(crate) fn pkcs11_names(tag: Tag) -> Option<TagValues> {
     }
 }
 
+/// The names of the values of a tag, for a program that asks for them.
+fn names_of(tag: Tag) -> Option<ValueNames> {
+    let (TagValues::Enumeration(names) | TagValues::Mask(names)) =
+        tag_values(tag).or_else(|| pkcs11_names(tag))?;
+    Some(names)
+}
+
 /// The name the specification gives to a value of the enumeration a tag
 /// holds (`"Symmetric Key"` for 2 in *Object Type*), or to one bit of the
 /// mask it holds (`"Encrypt"` for 4 in *Cryptographic Usage Mask*). `None`
-/// if the tag holds neither or the standard does not define the value.
+/// if the tag holds neither or the standard does not define the value. A
+/// *PKCS#11 Function* and a *PKCS#11 Return Code* have, from 1.6.0 on, the
+/// names of PKCS#11 (`"C_Initialize"`, `"OK"`).
 ///
 /// ```
 /// use kmipkit::spec::{Tag, value_name};
@@ -278,9 +291,38 @@ pub(crate) fn pkcs11_names(tag: Tag) -> Option<TagValues> {
 /// assert_eq!(value_name(Tag::NameValue, 2), None);
 /// ```
 pub fn value_name(tag: Tag, value: u32) -> Option<&'static str> {
-    match generated::tag_values::tag_values(tag)? {
-        TagValues::Enumeration(names) | TagValues::Mask(names) => (names.spec_name_of)(value),
-    }
+    (names_of(tag)?.spec_name_of)(value)
+}
+
+/// The name in JSON and XML of a value of the enumeration a tag holds
+/// (`"SymmetricKey"`), or of one bit of the mask it holds. `None` as
+/// [`value_name`]. Those of PKCS#11 are read in a message and not written: the
+/// library writes their number. From 1.6.0 on.
+///
+/// ```
+/// use kmipkit::spec::{Tag, value_wire_name};
+///
+/// assert_eq!(value_wire_name(Tag::ObjectType, 2), Some("SymmetricKey"));
+/// assert_eq!(value_wire_name(Tag::NameValue, 2), None);
+/// ```
+pub fn value_wire_name(tag: Tag, value: u32) -> Option<&'static str> {
+    (names_of(tag)?.name_of)(value)
+}
+
+/// Every value of the enumeration a tag holds, or every bit of the mask it
+/// holds, in any version of KMIP ([`value_in_version`]), in the order of their
+/// numbers. None if it holds neither. The tags are in
+/// [`Tag::ENTRIES`](Enumeration::ENTRIES). From 1.6.0 on.
+///
+/// ```
+/// use kmipkit::spec::{Tag, values_of};
+///
+/// assert!(values_of(Tag::ObjectType).any(|value| value == 2));
+/// assert_eq!(values_of(Tag::NameValue).count(), 0);
+/// ```
+pub fn values_of(tag: Tag) -> impl Iterator<Item = u32> {
+    let names = names_of(tag);
+    (0..).map_while(move |at| (names?.value_at)(at))
 }
 
 /// The value of the enumeration a tag holds, or the bit of the mask it holds,
@@ -296,7 +338,7 @@ pub fn value_name(tag: Tag, value: u32) -> Option<&'static str> {
 /// assert_eq!(value_from_name(Tag::ObjectType, "symmetric key"), None);
 /// ```
 pub fn value_from_name(tag: Tag, name: &str) -> Option<u32> {
-    let (TagValues::Enumeration(names) | TagValues::Mask(names)) = tag_values(tag)?;
+    let names = names_of(tag)?;
     (names.spec_value_of)(name).or_else(|| (names.value_of)(name))
 }
 
@@ -313,10 +355,8 @@ pub fn value_from_name(tag: Tag, name: &str) -> Option<u32> {
 /// assert!(!value_in_version(Tag::ObjectType, user, Version::V2_1));
 /// ```
 pub fn value_in_version(tag: Tag, value: u32, version: Version) -> bool {
-    let Some(TagValues::Enumeration(names) | TagValues::Mask(names)) = tag_values(tag) else {
-        return false;
-    };
-    (names.versions_of)(value).is_some_and(|versions| versions.contains(version))
+    let versions = names_of(tag).and_then(|names| (names.versions_of)(value));
+    versions.is_some_and(|versions| versions.contains(version))
 }
 
 /// Whether the value of a tag is an Integer made of the bits of a mask
@@ -338,6 +378,7 @@ pub(crate) const fn mask_names<T: Mask>() -> TagValues {
         value_like: |n| alike(n, T::FLAGS.iter().map(|f| (f.wire_name, f.value))),
         // As the typed requests, which keep every bit.
         is_defined_in: |_, _| true,
+        value_at: |at| T::FLAGS.get(at).map(|f| f.value),
     })
 }
 

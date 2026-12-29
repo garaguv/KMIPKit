@@ -49,6 +49,8 @@ from kmipkit import (
 )
 from kmipkit.constants import (
     AlternativeNameType,
+    AsynchronousIndicator,
+    AttestationType,
     BatchErrorContinuationOption,
     CertificateType,
     Cloud,
@@ -65,6 +67,7 @@ from kmipkit.constants import (
     ObjectType,
     Operation,
     QueryFunction,
+    ResultStatus,
     RevocationReasonCode,
     SecretDataType,
     StructureTypes,
@@ -78,6 +81,7 @@ from kmipkit.constants import (
 from kmipkit.operations import (
     CreateRequest,
     DestroyRequest,
+    DestroyResponse,
     EncryptRequest,
     EncryptResponse,
     GetRequest,
@@ -90,6 +94,7 @@ from kmipkit.structures import (
     CredentialDevice,
     CredentialUsernameAndPassword,
     MessageExtension,
+    Nonce,
     RevocationReason,
 )
 
@@ -257,6 +262,78 @@ def test_common_names_of_the_standard() -> None:
                 there = shown in has[0].split(",")
                 assert kmipkit.value_in_version(tag, expected, version) == there
             assert not kmipkit.value_in_version(tag, 0x7777, version)
+
+
+def test_common_names_in_json_and_xml() -> None:
+    for of, number, *expected in rows("names_in_json_and_xml"):
+        if of == "list":
+            values = [f"{value:x}" for value in kmipkit.values_of(int(number, 16))]
+            assert (",".join(values) or "-") == expected[0]
+            continue
+        value = int(number, 16)
+        if of == "tag":
+            names = [kmipkit.tag_name(value), kmipkit.tag_wire_name(value)]
+        else:
+            tag = int(of, 16)
+            names = [kmipkit.value_name(tag, value), kmipkit.value_wire_name(tag, value)]
+        assert names == [None if each == "-" else unhex(each).decode() for each in expected]
+    tags = kmipkit.all_tags()
+    assert tags
+    assert tags == sorted(set(tags))
+    for tag in tags:
+        assert kmipkit.tag_from_name(kmipkit.tag_wire_name(tag) or "") == tag
+        for value in kmipkit.values_of(tag):
+            name = kmipkit.value_wire_name(tag, value)
+            assert kmipkit.value_from_name(tag, name or "") == value
+
+
+def test_common_message_with_its_header() -> None:
+    [[request], [response]] = rows("message_with_its_header")
+    header = Item.structure(
+        Tag.REQUEST_HEADER,
+        Item.protocol_version(Version.V2_1),
+        Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
+        Item.text(Tag.CLIENT_CORRELATION_VALUE, "a-call"),
+        Item.text(Tag.SERVER_CORRELATION_VALUE, "a-log"),
+        Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, AsynchronousIndicator.OPTIONAL),
+        Item.boolean(Tag.ATTESTATION_CAPABLE_INDICATOR, True),
+        Item.enumeration(Tag.ATTESTATION_TYPE, AttestationType.TPM_QUOTE),
+        Item.structure(
+            Tag.AUTHENTICATION,
+            CredentialUsernameAndPassword(username="ana", password="a-word").to_item(),
+        ),
+        Item.enumeration(
+            Tag.BATCH_ERROR_CONTINUATION_OPTION, BatchErrorContinuationOption.CONTINUE
+        ),
+        Item.boolean(Tag.BATCH_ORDER_OPTION, True),
+        Item.date_time(Tag.TIME_STAMP, 1_700_000_000),
+        Item.integer(Tag.BATCH_COUNT, 1),
+    )
+    batch_item = Item.structure(
+        Tag.BATCH_ITEM,
+        Item.enumeration(Tag.OPERATION, Operation.DESTROY),
+        Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, b"\x01"),
+        DestroyRequest(unique_identifier="a-key").to_item(Version.V2_1),
+    )
+    message = Item.structure(Tag.REQUEST_MESSAGE, header, batch_item)
+    assert message.encode() == unhex(request)
+
+    answer = Item.decode(unhex(response))
+    fields = {item.tag: item for item in answer[0]}
+    version = fields[Tag.PROTOCOL_VERSION].get_protocol_version()
+    assert version == Version.V2_1
+    assert fields[Tag.TIME_STAMP].get_date_time() == 1_700_000_000
+    assert Nonce.from_item(fields[Tag.NONCE]) == Nonce(id=b"\x0a", value=b"\x0b")
+    assert fields[Tag.SERVER_HASHED_PASSWORD].get_bytes() == b"\x0c"
+    assert fields[Tag.ATTESTATION_TYPE].get_enumeration() == AttestationType.TPM_QUOTE
+    assert fields[Tag.CLIENT_CORRELATION_VALUE].get_text() == "a-call"
+    assert fields[Tag.SERVER_CORRELATION_VALUE].get_text() == "a-log"
+    result = {item.tag: item for item in answer[1]}
+    assert result[Tag.OPERATION].get_enumeration() == Operation.DESTROY
+    assert result[Tag.UNIQUE_BATCH_ITEM_ID].get_bytes() == b"\x01"
+    assert result[Tag.RESULT_STATUS].get_enumeration() == ResultStatus.SUCCESS
+    destroyed = DestroyResponse.from_item(result[Tag.RESPONSE_PAYLOAD], version)
+    assert destroyed.unique_identifier == "a-key"
 
 
 def test_common_structure_missing_or_unexpected() -> None:

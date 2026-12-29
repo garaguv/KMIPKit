@@ -406,6 +406,18 @@ static void call_kmip_tag_name(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((const char * (*)(uint32_t))f)((uint32_t)a[0].u);
 }
+static void call_kmip_tag_wire_name(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const char * (*)(uint32_t))f)((uint32_t)a[0].u);
+}
+static void call_kmip_tag_count(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(void))f)();
+}
+static void call_kmip_tag_at(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((uint32_t (*)(size_t))f)((size_t)a[0].u);
+}
 static void call_kmip_tag_in_version(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(uint32_t, uint32_t))f)((uint32_t)a[0].u, (uint32_t)a[1].u);
@@ -417,6 +429,18 @@ static void call_kmip_tag_from_name(void *f, const value *a, value *r) {
 static void call_kmip_value_from_name(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(uint32_t, const char *, uint32_t *))f)((uint32_t)a[0].u, a[1].p, a[2].p);
+}
+static void call_kmip_value_wire_name(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((const char * (*)(uint32_t, uint32_t))f)((uint32_t)a[0].u, (uint32_t)a[1].u);
+}
+static void call_kmip_value_count(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((size_t (*)(uint32_t))f)((uint32_t)a[0].u);
+}
+static void call_kmip_value_at(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(uint32_t, size_t, uint32_t *))f)((uint32_t)a[0].u, (size_t)a[1].u, a[2].p);
 }
 static void call_kmip_value_in_version(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4252,9 +4276,15 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_describe_naming", call_kmip_item_describe_naming, "pp", 'p'},
     {"kmip_mask_describe", call_kmip_mask_describe, "uu", 'p'},
     {"kmip_tag_name", call_kmip_tag_name, "u", 'p'},
+    {"kmip_tag_wire_name", call_kmip_tag_wire_name, "u", 'p'},
+    {"kmip_tag_count", call_kmip_tag_count, "", 'z'},
+    {"kmip_tag_at", call_kmip_tag_at, "z", 'u'},
     {"kmip_tag_in_version", call_kmip_tag_in_version, "uu", 'b'},
     {"kmip_tag_from_name", call_kmip_tag_from_name, "p", 'u'},
     {"kmip_value_from_name", call_kmip_value_from_name, "upp", 'b'},
+    {"kmip_value_wire_name", call_kmip_value_wire_name, "uu", 'p'},
+    {"kmip_value_count", call_kmip_value_count, "u", 'z'},
+    {"kmip_value_at", call_kmip_value_at, "uzp", 'b'},
     {"kmip_value_in_version", call_kmip_value_in_version, "uuu", 'b'},
     {"kmip_abi_version", call_kmip_abi_version, "", 'u'},
     {"kmip_library_version", call_kmip_library_version, "", 'p'},

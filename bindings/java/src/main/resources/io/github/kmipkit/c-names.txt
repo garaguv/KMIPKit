@@ -2482,6 +2482,7 @@ kmip_symmetric_key	SymmetricKey
 kmip_tag_from_name	Kmip.tagFromName
 kmip_tag_in_version	Kmip.tagInVersion
 kmip_tag_name	Kmip.tagName
+kmip_tag_wire_name	Kmip.tagWireName
 kmip_ticket	Ticket
 kmip_transfer_options	TransferOptions
 kmip_transfer_options.allow_clear_material	TransferOptions.allowClearMaterial
@@ -2516,6 +2517,7 @@ kmip_validation_information	ValidationInformation
 kmip_value_from_name	Kmip.valueFromName
 kmip_value_in_version	Kmip.valueInVersion
 kmip_value_name	Kmip.valueName
+kmip_value_wire_name	Kmip.valueWireName
 kmip_vendor	Vendor
 kmip_vendor.patch	Vendor.patch()
 kmip_vendor.product	Vendor.product()

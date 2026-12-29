@@ -2421,9 +2421,12 @@ struct-sized kmip_symmetric_key
     size_t size
     kmip_owner * owner
     const kmip_key_block * key_block
+function kmip_tag_at(size_t) -> uint32_t
+function kmip_tag_count() -> size_t
 function kmip_tag_from_name(const char *) -> uint32_t
 function kmip_tag_in_version(uint32_t, uint32_t) -> bool
 function kmip_tag_name(uint32_t) -> const char *
+function kmip_tag_wire_name(uint32_t) -> const char *
 function kmip_tape_attributes_to_create(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, const char *, kmip_attributes *, kmip_error **) -> kmip_status
 function kmip_tape_attributes_to_locate(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, kmip_attributes *, kmip_error **) -> kmip_status
 function kmip_tape_key_identifier(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
@@ -2591,9 +2594,12 @@ struct-sized kmip_validation_information
     const char * validation_certificate_uri
     const char * validation_vendor_uri
     kmip_text_list validation_profiles
+function kmip_value_at(uint32_t, size_t, uint32_t *) -> bool
+function kmip_value_count(uint32_t) -> size_t
 function kmip_value_from_name(uint32_t, const char *, uint32_t *) -> bool
 function kmip_value_in_version(uint32_t, uint32_t, uint32_t) -> bool
 function kmip_value_name(uint32_t, uint32_t) -> const char *
+function kmip_value_wire_name(uint32_t, uint32_t) -> const char *
 struct-sized kmip_vendor
     size_t size
     const char * product

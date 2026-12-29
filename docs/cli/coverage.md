@@ -121,6 +121,7 @@ that is not in these pages, is an error.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | The payload of any request or response as an item, and an item as a request or a response | Not for a command line: for a program that writes or carries the messages itself. `kmipkit send` takes the fields and `--json` gives them |
+| A whole message, with its header, written and read by the program (how in each) | Not for a command line: for a program that writes or carries the messages itself |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent | An argument of a command cannot have one. In a file for `kmipkit send`, the item is sent whole |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside | Not for a command line: a function to compare two items in a program; a script has `--json` |
@@ -134,6 +135,9 @@ that is not in these pages, is an error.
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | Every command takes them by name; `kmipkit send` takes all of them |
 | A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name | Every command takes them by name |
 | Whether a version of KMIP has a value of an enumeration or a bit of a mask | Every command, which does not send what the version does not have, and says so |
+| The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask | Not for a command line: for a program that writes those names or offers a list of them. `--json` gives the names of the specification |
+| All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list | Not for a command line, as the row above |
+| The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP | `--json` gives them in an answer |
 | A number KMIP does not define, sent and read | `kmipkit send` |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | `kmipkit send` |
 | Any attribute, of KMIP or of a vendor, by its tag | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add` |

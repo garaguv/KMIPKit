@@ -1327,6 +1327,52 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_TAG_WIRE_NAME =
+        Library.function("kmip_tag_wire_name", FunctionDescriptor.of(ADDRESS, JAVA_INT));
+
+    /**
+     * The name of a tag in JSON and XML ({@code "UniqueIdentifier"}), or null if the
+     * standard does not define it. From 1.6.0 on.
+     */
+    static MemorySegment kmip_tag_wire_name(int tag) {
+        try {
+            return (MemorySegment) KMIP_TAG_WIRE_NAME.invokeExact(tag);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAG_COUNT =
+        Library.function("kmip_tag_count", FunctionDescriptor.of(JAVA_LONG));
+
+    /**
+     * How many tags the library knows: those of KMIP 2.0, 2.1 and 3.0. From
+     * 1.6.0 on.
+     */
+    static long kmip_tag_count() {
+        try {
+            return (long) KMIP_TAG_COUNT.invokeExact();
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_TAG_AT =
+        Library.function("kmip_tag_at", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
+
+    /**
+     * The tag at {@code index} (from 0 to {@code kmip_tag_count() - 1}), in the order of
+     * their numbers, or 0 beyond. {@code kmip_tag_in_version} says which versions have
+     * it. From 1.6.0 on.
+     */
+    static int kmip_tag_at(long index) {
+        try {
+            return (int) KMIP_TAG_AT.invokeExact(index);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_TAG_IN_VERSION =
         Library.function("kmip_tag_in_version", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, JAVA_INT));
 
@@ -1375,6 +1421,59 @@ final class Native {
     static boolean kmip_value_from_name(int tag, MemorySegment name, MemorySegment value) {
         try {
             return (boolean) KMIP_VALUE_FROM_NAME.invokeExact(tag, name, value);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_WIRE_NAME =
+        Library.function("kmip_value_wire_name", FunctionDescriptor.of(ADDRESS, JAVA_INT, JAVA_INT));
+
+    /**
+     * The name in JSON and XML of a value of the enumeration the tag holds
+     * ({@code "SymmetricKey"} for {@code KMIP_TAG_OBJECT_TYPE} and
+     * {@code KMIP_OBJECT_TYPE_SYMMETRIC_KEY}), or of one bit of the mask it holds. Null
+     * as {@code kmip_value_name}. Those of a <em>PKCS#11 Function</em> and a <em>PKCS#11 Return</em>
+     * Code* are read in a message, and the library writes their number. From
+     * 1.6.0 on.
+     */
+    static MemorySegment kmip_value_wire_name(int tag, int value) {
+        try {
+            return (MemorySegment) KMIP_VALUE_WIRE_NAME.invokeExact(tag, value);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_COUNT =
+        Library.function("kmip_value_count", FunctionDescriptor.of(JAVA_LONG, JAVA_INT));
+
+    /**
+     * How many values the enumeration the tag holds has, or how many bits the
+     * mask it holds, in KMIP 2.0, 2.1 and 3.0 together; 0 if it holds neither.
+     * From 1.6.0 on.
+     */
+    static long kmip_value_count(int tag) {
+        try {
+            return (long) KMIP_VALUE_COUNT.invokeExact(tag);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_VALUE_AT =
+        Library.function("kmip_value_at", FunctionDescriptor.of(JAVA_BOOLEAN, JAVA_INT, JAVA_LONG, ADDRESS));
+
+    /**
+     * The value at {@code index} (from 0 to {@code kmip_value_count(tag) - 1}) of the
+     * enumeration the tag holds, or the bit of the mask it holds, in the order of
+     * their numbers. {@code value} receives it. False, and nothing is written, beyond
+     * the last: 0 is a value. {@code kmip_value_in_version} says which versions have
+     * it. From 1.6.0 on.
+     */
+    static boolean kmip_value_at(int tag, long index, MemorySegment value) {
+        try {
+            return (boolean) KMIP_VALUE_AT.invokeExact(tag, index, value);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -1486,7 +1585,8 @@ final class Native {
      * bit of the mask it holds. Null if the tag holds neither or the standard
      * does not define the value. The tag says which enumeration: that of an
      * operation is {@code KMIP_TAG_OPERATION}, that of a <em>Result Reason</em>
-     * {@code KMIP_TAG_RESULT_REASON}.
+     * {@code KMIP_TAG_RESULT_REASON}. From 1.6.0 on, a <em>PKCS#11 Function</em> and a
+     * <em>PKCS#11 Return Code</em> have the names of PKCS#11 ({@code "C_Initialize"}, {@code "OK"}).
      */
     static MemorySegment kmip_value_name(int tag, int value) {
         try {
@@ -7611,9 +7711,15 @@ final class Native {
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
+        "kmip_tag_wire_name",
+        "kmip_tag_count",
+        "kmip_tag_at",
         "kmip_tag_in_version",
         "kmip_tag_from_name",
         "kmip_value_from_name",
+        "kmip_value_wire_name",
+        "kmip_value_count",
+        "kmip_value_at",
         "kmip_value_in_version",
         "kmip_abi_version",
         "kmip_library_version",

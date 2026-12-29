@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -278,6 +279,87 @@ int main() {
                     KMIP_CHECK(!value_in_version(tag, 0x7777, version));
                 }
             }
+        }},
+        {"common_names_in_json_and_xml", [] {
+            const auto number = [](const std::string& text) {
+                return static_cast<std::uint32_t>(std::stoul(text, nullptr, 16));
+            };
+            for (const auto& row : rows("names_in_json_and_xml")) {
+                const std::uint32_t of = number(row[1]);
+                if (row[0] == "list") {
+                    std::vector<std::uint32_t> expected;
+                    std::istringstream list(row[2] == "-" ? "" : row[2]);
+                    for (std::string each; std::getline(list, each, ',');) {
+                        expected.push_back(number(each));
+                    }
+                    KMIP_CHECK(values_of(spec::tag_from_raw(of)) == expected);
+                    continue;
+                }
+                const bool is_tag = row[0] == "tag";
+                const Tag tag = spec::tag_from_raw(is_tag ? of : number(row[0]));
+                // An empty text is that there is none.
+                const std::string name = row[2] == "-" ? "" : unhex(row[2]);
+                const std::string wire_name = row[3] == "-" ? "" : unhex(row[3]);
+                KMIP_CHECK_EQ(is_tag ? tag_name(tag) : value_name(tag, of), name);
+                KMIP_CHECK_EQ(is_tag ? tag_wire_name(tag) : value_wire_name(tag, of), wire_name);
+            }
+            std::uint32_t last = 0;
+            for (const Tag tag : all_tags()) {
+                KMIP_CHECK(spec::to_raw(tag) > last && tag_from_name(tag_wire_name(tag)) == tag);
+                last = spec::to_raw(tag);
+                for (const std::uint32_t value : values_of(tag)) {
+                    KMIP_CHECK(value_from_name(tag, value_wire_name(tag, value)) == value);
+                }
+            }
+            KMIP_CHECK(last != 0);
+        }},
+        {"common_message_with_its_header", [] {
+            const auto lines = rows("message_with_its_header");
+            types::CredentialUsernameAndPassword ana{};
+            ana.username = "ana";
+            ana.password = Secret(std::string_view("a-word"));
+            const Item header = Item::structure(Tag::RequestHeader,
+                {Item::structure(Tag::ProtocolVersion, {Item::integer(Tag::ProtocolVersionMajor, 2),
+                                                           Item::integer(Tag::ProtocolVersionMinor, 1)}),
+                    Item::integer(Tag::MaximumResponseSize, 4096),
+                    Item::text(Tag::ClientCorrelationValue, "a-call"),
+                    Item::text(Tag::ServerCorrelationValue, "a-log"),
+                    Item::enumeration(Tag::AsynchronousIndicator, spec::AsynchronousIndicator::Optional),
+                    Item::boolean(Tag::AttestationCapableIndicator, true),
+                    Item::enumeration(Tag::AttestationType, spec::AttestationType::TPMQuote),
+                    Item::structure(Tag::Authentication, {ana.to_item()}),
+                    Item::enumeration(
+                        Tag::BatchErrorContinuationOption, spec::BatchErrorContinuationOption::Continue),
+                    Item::boolean(Tag::BatchOrderOption, true),
+                    Item::date_time(Tag::TimeStamp, std::int64_t{1700000000}),
+                    Item::integer(Tag::BatchCount, 1)});
+            const Item batch_item = Item::structure(Tag::BatchItem,
+                {Item::enumeration(Tag::Operation, spec::Operation::Destroy),
+                    Item::bytes(Tag::UniqueBatchItemID, Bytes{1}), destroy("a-key").to_item(Version::V2_1)});
+            const Item message = Item::structure(Tag::RequestMessage, {header, batch_item});
+            KMIP_CHECK_EQ(hex(message.encode(Encoding::Ttlv)), lines.at(0).at(0));
+
+            const Item answer = Item::decode(Encoding::Ttlv, unhex_bytes(lines.at(1).at(0)));
+            const Item& said = *answer.child(Tag::ResponseHeader);
+            const auto one = [](const Item* item) { return hex(item->as_bytes().value()); };
+            const auto version = said.child(Tag::ProtocolVersion)->as_protocol_version();
+            KMIP_CHECK(version && version->major == 2 && version->minor == 1);
+            KMIP_CHECK(said.child(Tag::TimeStamp)->as_date_time() == 1700000000);
+            const auto nonce = types::Nonce::from_item(*said.child(Tag::Nonce));
+            KMIP_CHECK(nonce.id == Bytes{10} && nonce.value == Bytes{11});
+            KMIP_CHECK_EQ(one(said.child(Tag::ServerHashedPassword)), "0c");
+            KMIP_CHECK(said.child(Tag::AttestationType)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::AttestationType::TPMQuote));
+            KMIP_CHECK(said.child(Tag::ClientCorrelationValue)->as_text() == "a-call");
+            KMIP_CHECK(said.child(Tag::ServerCorrelationValue)->as_text() == "a-log");
+            const Item& result = *answer.child(Tag::BatchItem);
+            KMIP_CHECK(result.child(Tag::Operation)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::Operation::Destroy));
+            KMIP_CHECK_EQ(one(result.child(Tag::UniqueBatchItemID)), "01");
+            KMIP_CHECK(result.child(Tag::ResultStatus)->as_enumeration() ==
+                static_cast<std::uint32_t>(spec::ResultStatus::Success));
+            const auto destroyed = DestroyResponse::from_item(*result.child(Tag::ResponsePayload), Version::V2_1);
+            KMIP_CHECK(destroyed.unique_identifier == Id::of("a-key"));
         }},
         {"common_structure_missing_or_unexpected", [] {
             for (const auto& row : rows("structure_missing_or_unexpected")) {

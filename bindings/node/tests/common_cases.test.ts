@@ -183,6 +183,81 @@ test('common_names_of_the_standard', () => {
   }
 });
 
+test('common_names_in_json_and_xml', () => {
+  for (const [of, given, name, wireName] of rows('names_in_json_and_xml')) {
+    const number = parseInt(given!, 16);
+    if (of === 'list') {
+      const values = k.valuesOf(number).map((value) => value.toString(16));
+      assert.equal(values.join(',') || '-', name);
+      continue;
+    }
+    const tag = parseInt(of!, 16);
+    const names =
+      of === 'tag'
+        ? [k.tagName(number), k.tagWireName(number)]
+        : [k.valueName(tag, number), k.valueWireName(tag, number)];
+    const expected = [name!, wireName!].map((each) =>
+      each === '-' ? null : unhex(each).toString(),
+    );
+    assert.deepEqual(names, expected);
+  }
+  const tags = k.allTags();
+  assert.ok(tags.length > 0 && tags.every((tag, at) => at === 0 || tag > tags[at - 1]!));
+  for (const tag of tags) {
+    assert.equal(k.tagFromName(k.tagWireName(tag)!), tag);
+    for (const value of k.valuesOf(tag)) {
+      assert.equal(k.valueFromName(tag, k.valueWireName(tag, value)!), value);
+    }
+  }
+});
+
+test('common_message_with_its_header', () => {
+  const [[request], [response]] = rows('message_with_its_header') as [string[], string[]];
+  const version = Version.V2_1;
+  const ana = { username: 'ana', password: 'a-word' };
+  const header = Item.structure(
+    Tag.REQUEST_HEADER,
+    Item.protocolVersion(version),
+    Item.integer(Tag.MAXIMUM_RESPONSE_SIZE, 4096),
+    Item.text(Tag.CLIENT_CORRELATION_VALUE, 'a-call'),
+    Item.text(Tag.SERVER_CORRELATION_VALUE, 'a-log'),
+    Item.enumeration(Tag.ASYNCHRONOUS_INDICATOR, k.AsynchronousIndicator.OPTIONAL),
+    Item.boolean(Tag.ATTESTATION_CAPABLE_INDICATOR, true),
+    Item.enumeration(Tag.ATTESTATION_TYPE, k.AttestationType.TPM_QUOTE),
+    Item.structure(Tag.AUTHENTICATION, k.types.credentialUsernameAndPassword.toItem(ana)),
+    Item.enumeration(Tag.BATCH_ERROR_CONTINUATION_OPTION, k.BatchErrorContinuationOption.CONTINUE),
+    Item.boolean(Tag.BATCH_ORDER_OPTION, true),
+    Item.dateTime(Tag.TIME_STAMP, 1_700_000_000),
+    Item.integer(Tag.BATCH_COUNT, 1),
+  );
+  const batchItem = Item.structure(
+    Tag.BATCH_ITEM,
+    Item.enumeration(Tag.OPERATION, Operation.DESTROY),
+    Item.bytes(Tag.UNIQUE_BATCH_ITEM_ID, Buffer.of(1)),
+    new k.DestroyRequest({ uniqueIdentifier: 'a-key' }).toItem(version),
+  );
+  const message = Item.structure(Tag.REQUEST_MESSAGE, header, batchItem);
+  assert.equal(message.encode().toString('hex'), request);
+
+  const answer = Item.decode(unhex(response!));
+  const field = (tag: number) => answer.child(Tag.RESPONSE_HEADER)!.child(tag)!;
+  const said = field(Tag.PROTOCOL_VERSION).getProtocolVersion()!;
+  assert.equal(said, version);
+  assert.equal(field(Tag.TIME_STAMP).getDateTime(), 1_700_000_000n);
+  const nonce = k.types.nonce.fromItem(field(Tag.NONCE));
+  assert.deepEqual([[...nonce.id], [...nonce.value]], [[10], [11]]);
+  assert.deepEqual(field(Tag.SERVER_HASHED_PASSWORD).getBytes(), Buffer.of(12));
+  assert.equal(field(Tag.ATTESTATION_TYPE).getEnumeration(), k.AttestationType.TPM_QUOTE);
+  assert.equal(field(Tag.CLIENT_CORRELATION_VALUE).getText(), 'a-call');
+  assert.equal(field(Tag.SERVER_CORRELATION_VALUE).getText(), 'a-log');
+  const result = (tag: number) => answer.child(Tag.BATCH_ITEM)!.child(tag)!;
+  assert.equal(result(Tag.OPERATION).getEnumeration(), Operation.DESTROY);
+  assert.deepEqual(result(Tag.UNIQUE_BATCH_ITEM_ID).getBytes(), Buffer.of(1));
+  assert.equal(result(Tag.RESULT_STATUS).getEnumeration(), k.ResultStatus.SUCCESS);
+  const destroyed = k.DestroyResponse.fromItem(result(Tag.RESPONSE_PAYLOAD), said);
+  assert.equal(destroyed.uniqueIdentifier, 'a-key');
+});
+
 test('common_structure_missing_or_unexpected', () => {
   for (const [data, tag, what] of rows('structure_missing_or_unexpected')) {
     assert.throws(

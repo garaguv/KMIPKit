@@ -553,6 +553,9 @@ Names at run time, from the library's tables:
 | `value_in_version(tag, value, version)` | The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on. |
 | `tag_from_name(name)` | The tag with that name, of the specification (`"Unique Identifier"`) or of JSON and XML (`"UniqueIdentifier"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on. |
 | `value_from_name(tag, name)` | The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, "SHA-256")`, or `"SHA_256"`. From 1.6.0 on. |
+| `tag_wire_name(tag)`, `value_wire_name(tag, value)` | The names of `tag_name` and `value_name` as JSON and XML have them (`"UniqueIdentifier"`, `"SymmetricKey"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on. |
+| `all_tags()` | Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on. |
+| `values_of(tag)` | Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on. |
 | `status_name(status)` | The name of a `Status` (`"TIMEOUT"`). |
 | `library_version()` | The version of the native library. |
 | `library_path()` | The file it was loaded from, or only its name when the system's loader found it. From 1.3.0 on. |

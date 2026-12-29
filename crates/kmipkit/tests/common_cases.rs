@@ -24,19 +24,22 @@ use kmipkit::protocol::attributes::{
     Link, Name, RevocationReason, VendorAttribute, WithAttributes,
 };
 use kmipkit::protocol::credential::Credential;
-use kmipkit::protocol::message::{MessageExtension, RequestMessage};
+use kmipkit::protocol::message::{
+    MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
+};
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DestroyRequest, DiscoverVersionsRequest, EncryptRequest,
-    EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest, QueryRequest,
-    RegisterRequest,
+    AttributeReference, CreateRequest, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
+    EncryptRequest, EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest,
+    QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
-    AlternativeNameType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm,
-    CryptographicUsageMask, Enumeration, LinkType, Operation, QueryFunction, RevocationReasonCode,
-    SecretDataType, Tag, value_from_name, value_in_version,
+    AlternativeNameType, AsynchronousIndicator, AttestationType, BatchErrorContinuationOption,
+    CertificateType, CryptographicAlgorithm, CryptographicUsageMask, Enumeration, LinkType,
+    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, Tag,
+    value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;
@@ -339,6 +342,86 @@ fn common_names_of_the_standard() {
         }
         assert!(!value_in_version(tag, 0x7777, Version::V3_0));
     }
+}
+
+#[test]
+fn common_names_in_json_and_xml() {
+    let numbers = |text: &str| -> Vec<u32> {
+        let each = text.split(',').filter(|text| *text != "-");
+        each.map(|text| u32::from_str_radix(text, 16).unwrap())
+            .collect()
+    };
+    for row in rows("names_in_json_and_xml") {
+        if row[0] == "list" {
+            let tag = Tag::from_value(numbers(row[1])[0]).unwrap();
+            assert_eq!(values_of(tag).collect::<Vec<_>>(), numbers(row[2]));
+            continue;
+        }
+        let name = |text| String::from_utf8(hex(text)).unwrap();
+        let expected = (row[2] != "-").then(|| (name(row[2]), name(row[3])));
+        let number = numbers(row[1])[0];
+        let found = if row[0] == "tag" {
+            Tag::from_value(number).map(|tag| (tag.name(), tag.wire_name()))
+        } else {
+            let tag = Tag::from_value(numbers(row[0])[0]).unwrap();
+            value_name(tag, number).zip(value_wire_name(tag, number))
+        };
+        let found = found.map(|(name, wire_name)| (name.into(), wire_name.into()));
+        assert_eq!(found, expected);
+    }
+    assert!(Tag::ENTRIES.is_sorted_by(|one, next| one.value < next.value));
+    for tag in Tag::ENTRIES.iter().map(|entry| entry.item) {
+        assert_eq!(Tag::from_wire_name(tag.wire_name()), Some(tag));
+        for value in values_of(tag) {
+            let name = value_wire_name(tag, value).unwrap();
+            assert_eq!(value_from_name(tag, name), Some(value), "{name}");
+        }
+    }
+}
+
+#[test]
+fn common_message_with_its_header() {
+    let lines = rows("message_with_its_header");
+    let payload = destroy("a-key").encode(Version::V2_1).unwrap();
+    let mut item = RequestBatchItem::new(Operation::Destroy, payload);
+    item.unique_batch_item_id = Some(vec![1]);
+    let mut request = RequestMessage::new(Version::V2_1, vec![item]);
+    let header = &mut request.header;
+    header.maximum_response_size = Some(4096);
+    header.client_correlation_value = Some("a-call".into());
+    header.server_correlation_value = Some("a-log".into());
+    header.asynchronous_indicator = Some(AsynchronousIndicator::Optional.into());
+    header.attestation_capable_indicator = Some(true);
+    header.attestation_types = vec![AttestationType::TpmQuote.into()];
+    header.credentials = vec![Credential::UsernameAndPassword {
+        username: "ana".into(),
+        password: Some("a-word".to_string().into()),
+    }];
+    header.batch_error_continuation_option = Some(BatchErrorContinuationOption::Continue.into());
+    header.batch_order_option = Some(true);
+    header.time_stamp = Some(1_700_000_000);
+    let written = ttlv::encode(&request.encode().unwrap()).unwrap();
+    assert_eq!(written, hex(lines[0][0]));
+
+    let response = ResponseMessage::decode(&ttlv::decode(&hex(lines[1][0])).unwrap()).unwrap();
+    let header = &response.header;
+    assert_eq!(header.version, Version::V2_1);
+    assert_eq!(header.time_stamp, 1_700_000_000);
+    let nonce = header.nonce.as_ref().unwrap();
+    assert_eq!((&nonce.id[..], &nonce.value[..]), (&[10][..], &[11][..]));
+    assert_eq!(header.server_hashed_password.as_ref().unwrap()[..], [12]);
+    assert_eq!(header.attestation_types, [AttestationType::TpmQuote]);
+    assert_eq!(header.client_correlation_value.as_deref(), Some("a-call"));
+    assert_eq!(header.server_correlation_value.as_deref(), Some("a-log"));
+    let [item] = &response.batch_items[..] else {
+        panic!("{response:?}");
+    };
+    assert_eq!(item.operation, Some(Operation::Destroy.into()));
+    assert_eq!(item.unique_batch_item_id.as_deref(), Some(&[1][..]));
+    assert_eq!(item.result_status, ResultStatus::Success);
+    let payload = item.payload.as_ref().unwrap();
+    let destroyed = DestroyResponse::decode(payload, Version::V2_1).unwrap();
+    assert_eq!(destroyed.unique_identifier, "a-key".into());
 }
 
 #[test]

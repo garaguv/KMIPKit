@@ -299,6 +299,88 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonNamesInJsonAndXml()
+    {
+        foreach (string[] row in Rows("names_in_json_and_xml"))
+        {
+            uint number = Convert.ToUInt32(row[1], 16);
+            if (row[0] == "list")
+            {
+                string values = string.Join(",", Kmip.ValuesOf(number).Select(value => value.ToString("x")));
+                Assert.Equal(row[2], values.Length == 0 ? "-" : values);
+                continue;
+            }
+            string? name = row[2] == "-" ? null : Utf8(row[2]);
+            string? wireName = row[3] == "-" ? null : Utf8(row[3]);
+            if (row[0] == "tag")
+            {
+                Assert.Equal(name, Kmip.TagName(number));
+                Assert.Equal(wireName, Kmip.TagWireName(number));
+            }
+            else
+            {
+                uint tag = Convert.ToUInt32(row[0], 16);
+                Assert.Equal(name, Kmip.ValueName(tag, number));
+                Assert.Equal(wireName, Kmip.ValueWireName(tag, number));
+            }
+        }
+        IReadOnlyList<uint> tags = Kmip.AllTags();
+        Assert.NotEmpty(tags);
+        Assert.Equal(tags.Distinct().Order(), tags);
+        foreach (uint tag in tags)
+        {
+            Assert.Equal(tag, Kmip.TagFromName(Kmip.TagWireName(tag)!));
+            foreach (uint value in Kmip.ValuesOf(tag))
+            {
+                Assert.Equal(value, Kmip.ValueFromName(tag, Kmip.ValueWireName(tag, value)!));
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonMessageWithItsHeader()
+    {
+        List<string[]> lines = [.. Rows("message_with_its_header")];
+        Item header = Item.Structure(Tag.RequestHeader,
+            Item.Structure(Tag.ProtocolVersion,
+                Item.Integer(Tag.ProtocolVersionMajor, 2), Item.Integer(Tag.ProtocolVersionMinor, 1)),
+            Item.Integer(Tag.MaximumResponseSize, 4096),
+            Item.Text(Tag.ClientCorrelationValue, "a-call"),
+            Item.Text(Tag.ServerCorrelationValue, "a-log"),
+            Item.Enumeration(Tag.AsynchronousIndicator, AsynchronousIndicator.Optional),
+            Item.Bool(Tag.AttestationCapableIndicator, true),
+            Item.Enumeration(Tag.AttestationType, AttestationType.TpmQuote),
+            Item.Structure(Tag.Authentication,
+                new CredentialUsernameAndPassword { Username = "ana", Password = "a-word" }.ToItem()),
+            Item.Enumeration(Tag.BatchErrorContinuationOption, BatchErrorContinuationOption.Continue),
+            Item.Bool(Tag.BatchOrderOption, true),
+            Item.DateTime(Tag.TimeStamp, 1_700_000_000),
+            Item.Integer(Tag.BatchCount, 1));
+        Item batchItem = Item.Structure(Tag.BatchItem,
+            Item.Enumeration(Tag.Operation, Operation.Destroy),
+            Item.Bytes(Tag.UniqueBatchItemId, [1]),
+            new DestroyRequest().WithUniqueIdentifier("a-key").ToItem(KmipVersion.V2_1));
+        Assert.Equal(lines[0][0], Hex(Item.Structure(Tag.RequestMessage, header, batchItem)));
+
+        Item answer = Item.Decode(Encoding.Ttlv, Unhex(lines[1][0]));
+        Item said = answer.Child(Tag.ResponseHeader)!;
+        ProtocolVersion? version = said.Child(Tag.ProtocolVersion)!.ProtocolVersionValue();
+        Assert.Equal("2.1", version?.ToString());
+        Assert.Equal(1_700_000_000, said.Child(Tag.TimeStamp)!.DateTimeValue);
+        Assert.Equal(new Nonce { Id = [10], Value = [11] }, Nonce.Of(said.Child(Tag.Nonce)!));
+        Assert.Equal([12], said.Child(Tag.ServerHashedPassword)!.BytesValue!);
+        Assert.Equal(AttestationType.TpmQuote, said.Child(Tag.AttestationType)!.EnumerationValue);
+        Assert.Equal("a-call", said.Child(Tag.ClientCorrelationValue)!.TextValue);
+        Assert.Equal("a-log", said.Child(Tag.ServerCorrelationValue)!.TextValue);
+        Item result = answer.Child(Tag.BatchItem)!;
+        Assert.Equal(Operation.Destroy, result.Child(Tag.Operation)!.EnumerationValue);
+        Assert.Equal([1], result.Child(Tag.UniqueBatchItemId)!.BytesValue!);
+        Assert.Equal(ResultStatus.Success, result.Child(Tag.ResultStatus)!.EnumerationValue);
+        Assert.Equal(Id.Of("a-key"),
+            DestroyResponse.FromItem(result.Child(Tag.ResponsePayload)!, KmipVersion.V2_1).UniqueIdentifier);
+    }
+
+    [Fact]
     public void CommonStructureMissingOrUnexpected()
     {
         foreach (string[] row in Rows("structure_missing_or_unexpected"))

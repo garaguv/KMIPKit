@@ -92,7 +92,11 @@ configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, "SHA-256")` and
 `Kmip.TagFromName("Unique Identifier")` take the name of the specification or
 that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there;
 `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a
-value, as `Kmip.TagInVersion` does of a tag. These three from 1.6.0 on.
+value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and
+`Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is
+every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or
+every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11
+(`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on.
 
 ### Identifiers
 

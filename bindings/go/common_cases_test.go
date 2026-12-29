@@ -370,6 +370,108 @@ func TestCommonNamesOfTheStandard(t *testing.T) {
 	}
 }
 
+func TestCommonNamesInJsonAndXml(t *testing.T) {
+	number := func(text string) uint32 { return uint32(must(strconv.ParseUint(text, 16, 32))) }
+	for _, row := range commonRows(t, "names_in_json_and_xml") {
+		if row[0] == "list" {
+			var values []string
+			for _, value := range kmipkit.ValuesOf(kmipkit.Tag(number(row[1]))) {
+				values = append(values, strconv.FormatUint(uint64(value), 16))
+			}
+			expect(t, strings.Join(values, ",") == strings.TrimPrefix(row[2], "-"), fmt.Sprint(row, values))
+			continue
+		}
+		var name, wireName string
+		var found, wireFound bool
+		if row[0] == "tag" {
+			tag := kmipkit.Tag(number(row[1]))
+			wireName, wireFound = tag.WireName()
+			// String is the number of a tag with no name.
+			name, found = tag.String(), wireFound
+			if !found {
+				name = ""
+			}
+		} else {
+			tag, value := kmipkit.Tag(number(row[0])), number(row[1])
+			name, found = kmipkit.ValueName(tag, value)
+			wireName, wireFound = kmipkit.ValueWireName(tag, value)
+		}
+		expect(t, found == (row[2] != "-") && name == string(commonHex(row[2])), name)
+		expect(t, wireFound == (row[3] != "-") && wireName == string(commonHex(row[3])), wireName)
+	}
+	last := kmipkit.Tag(0)
+	for _, tag := range kmipkit.AllTags() {
+		name, _ := tag.WireName()
+		again, _ := kmipkit.TagFromName(name)
+		expect(t, tag > last && again == tag, name)
+		last = tag
+		for _, value := range kmipkit.ValuesOf(tag) {
+			name, _ := kmipkit.ValueWireName(tag, value)
+			again, found := kmipkit.ValueFromName(tag, name)
+			expect(t, found && again == value, name)
+		}
+	}
+	expect(t, last != 0, "no tags")
+}
+
+func TestCommonMessageWithItsHeader(t *testing.T) {
+	lines := commonRows(t, "message_with_its_header")
+	password := kmipkit.SecretText("a-word")
+	credential := must(kmipkit.CredentialUsernameAndPassword{Username: "ana", Password: &password}.ToItem())
+	when := time.Unix(1_700_000_000, 0)
+	header := kmipkit.Structure(kmipkit.TagRequestHeader,
+		kmipkit.Structure(kmipkit.TagProtocolVersion,
+			kmipkit.Integer(kmipkit.TagProtocolVersionMajor, 2), kmipkit.Integer(kmipkit.TagProtocolVersionMinor, 1)),
+		kmipkit.Integer(kmipkit.TagMaximumResponseSize, 4096),
+		kmipkit.Text(kmipkit.TagClientCorrelationValue, "a-call"),
+		kmipkit.Text(kmipkit.TagServerCorrelationValue, "a-log"),
+		kmipkit.Enumeration(kmipkit.TagAsynchronousIndicator, kmipkit.AsynchronousIndicatorOptional),
+		kmipkit.Boolean(kmipkit.TagAttestationCapableIndicator, true),
+		kmipkit.Enumeration(kmipkit.TagAttestationType, kmipkit.AttestationTypeTPMQuote),
+		kmipkit.Structure(kmipkit.TagAuthentication, credential),
+		kmipkit.Enumeration(kmipkit.TagBatchErrorContinuationOption, kmipkit.BatchErrorContinuationOptionContinue),
+		kmipkit.Boolean(kmipkit.TagBatchOrderOption, true),
+		kmipkit.DateTime(kmipkit.TagTimeStamp, when),
+		kmipkit.Integer(kmipkit.TagBatchCount, 1))
+	item := kmipkit.Structure(kmipkit.TagBatchItem,
+		kmipkit.Enumeration(kmipkit.TagOperation, kmipkit.OperationDestroy),
+		kmipkit.Bytes(kmipkit.TagUniqueBatchItemID, []byte{1}),
+		must(kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")).ToItem(kmipkit.Version21)))
+	message := kmipkit.Structure(kmipkit.TagRequestMessage, header, item)
+	written := must(kmipkit.Encode(message, kmipkit.EncodingTTLV))
+	expect(t, bytes.Equal(written, commonHex(lines[0][0])), hex.EncodeToString(written))
+
+	answer := must(kmipkit.Decode(kmipkit.EncodingTTLV, commonHex(lines[1][0])))
+	header, item = answer.Child(kmipkit.TagResponseHeader), answer.Child(kmipkit.TagBatchItem)
+	version, _ := header.Child(kmipkit.TagProtocolVersion).AsProtocolVersion()
+	expect(t, version == kmipkit.Version21, version.String())
+	stamp, _ := header.Child(kmipkit.TagTimeStamp).AsDateTime()
+	expect(t, stamp.Equal(when), stamp.String())
+	var nonce kmipkit.Nonce
+	if err := nonce.FromItem(header.Child(kmipkit.TagNonce)); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, bytes.Equal(nonce.Id, []byte{10}) && bytes.Equal(nonce.Value, []byte{11}), "the nonce")
+	hashed, _ := header.Child(kmipkit.TagServerHashedPassword).AsBytes()
+	expect(t, bytes.Equal(hashed, []byte{12}), "the hashed password")
+	attestation, _ := header.Child(kmipkit.TagAttestationType).AsEnumeration()
+	expect(t, attestation == uint32(kmipkit.AttestationTypeTPMQuote), "the attestation type")
+	client, _ := header.Child(kmipkit.TagClientCorrelationValue).AsText()
+	server, _ := header.Child(kmipkit.TagServerCorrelationValue).AsText()
+	expect(t, client == "a-call" && server == "a-log", client+server)
+	operation, _ := item.Child(kmipkit.TagOperation).AsEnumeration()
+	expect(t, operation == uint32(kmipkit.OperationDestroy), "the operation")
+	identifier, _ := item.Child(kmipkit.TagUniqueBatchItemID).AsBytes()
+	expect(t, bytes.Equal(identifier, []byte{1}), "the item")
+	status, there := item.Child(kmipkit.TagResultStatus).AsEnumeration()
+	expect(t, there && status == uint32(kmipkit.ResultStatusSuccess), "the status")
+	destroyed := &kmipkit.DestroyResponse{}
+	if err := destroyed.FromItem(item.Child(kmipkit.TagResponsePayload), version); err != nil {
+		t.Fatal(err)
+	}
+	expect(t, destroyed.UniqueIdentifier.Text == "a-key", destroyed.UniqueIdentifier.Text)
+}
+
 func TestCommonStructureMissingOrUnexpected(t *testing.T) {
 	for _, row := range commonRows(t, "structure_missing_or_unexpected") {
 		tag := kmipkit.Tag(must(strconv.ParseUint(row[1], 16, 32)))

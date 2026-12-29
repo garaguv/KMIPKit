@@ -33,8 +33,8 @@ The exceptions are few:
   ([callbacks](safety.md#callbacks-and-how-long-they-must-live)).
 - **Rule 2: what belongs to the library is never freed.** It lives as long
   as the program:
-  - the text that `kmip_status_name`, `kmip_tag_name`, `kmip_value_name`,
-    `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`,
+  - the text that `kmip_status_name`, `kmip_tag_name`, `kmip_tag_wire_name`, `kmip_value_name`,
+    `kmip_value_wire_name`, `kmip_version_name`, `kmip_library_version`, `kmip_openssl_version`,
     `kmip_vendor_product` and `kmip_vendor_product_at` return;
   - the entries that `kmip_vendor_tag_at` and `kmip_vendor_value_at`
     return;

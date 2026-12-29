@@ -889,6 +889,42 @@ def value_name(tag: int, value: int) -> str | None:
     return None if name is None else bytes(name).decode("utf-8")
 
 
+def tag_wire_name(tag: int) -> str | None:
+    """The name of a tag in JSON and XML (`"UniqueIdentifier"`), or None if the
+    standard does not define it. From 1.6.0 on."""
+    name = _lib().kmip_tag_wire_name(_tag(tag))
+    return None if name is None else bytes(name).decode("utf-8")
+
+
+def value_wire_name(tag: int, value: int) -> str | None:
+    """The name in JSON and XML of a value of the enumeration the tag holds
+    (`"SymmetricKey"`), or of one bit of the mask it holds; None as
+    `value_name`. Those of a *PKCS#11 Function* and a *PKCS#11 Return Code* are
+    read in a message, and the library writes their number. From 1.6.0 on."""
+    name = _lib().kmip_value_wire_name(_tag(tag), number(value, c_uint32, "the value"))
+    return None if name is None else bytes(name).decode("utf-8")
+
+
+def all_tags() -> list[int]:
+    """The tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers;
+    `tag_in_version` says which versions have each. From 1.6.0 on."""
+    lib = _lib()
+    return [lib.kmip_tag_at(index) for index in range(lib.kmip_tag_count())]
+
+
+def values_of(tag: int) -> list[int]:
+    """The values of the enumeration the tag holds, or the bits of the mask it
+    holds, in KMIP 2.0, 2.1 and 3.0 together, in the order of their numbers
+    (`value_in_version` says which versions have each); none if it holds
+    neither. From 1.6.0 on."""
+    lib, of, value = _lib(), _tag(tag), c_uint32()
+    found = []
+    for index in range(lib.kmip_value_count(of)):
+        lib.kmip_value_at(of, index, byref(value))
+        found.append(value.value)
+    return found
+
+
 def tag_from_name(name: str) -> int | None:
     """The tag with a name, as a program reads it from a configuration: the one
     of the specification (`"Unique Identifier"`) or the one of JSON and XML
@@ -1185,6 +1221,7 @@ __all__ = [
     "VendorAttributeName",
     "VendorEntry",
     "abi_version",
+    "all_tags",
     "library_version",
     "load_vendor",
     "load_vendor_text",
@@ -1193,10 +1230,13 @@ __all__ = [
     "tag_from_name",
     "tag_in_version",
     "tag_name",
+    "tag_wire_name",
     "validate_vendor",
     "value_from_name",
     "value_in_version",
     "value_name",
+    "value_wire_name",
+    "values_of",
     "vendor_product",
     "vendor_products",
     "vendor_tag",

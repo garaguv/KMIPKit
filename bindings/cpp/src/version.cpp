@@ -104,6 +104,19 @@ std::string tag_name(Tag tag) {
     return name != nullptr ? std::string(name) : std::string{};
 }
 
+std::string tag_wire_name(Tag tag) {
+    const char* name = kmip_tag_wire_name(spec::to_raw(tag));
+    return name != nullptr ? std::string(name) : std::string{};
+}
+
+std::vector<Tag> all_tags() {
+    std::vector<Tag> tags(kmip_tag_count());
+    for (std::size_t at = 0; at < tags.size(); at++) {
+        tags[at] = spec::tag_from_raw(kmip_tag_at(at));
+    }
+    return tags;
+}
+
 bool tag_in_version(Tag tag, Version version) noexcept {
     return kmip_tag_in_version(spec::to_raw(tag), static_cast<std::uint32_t>(version));
 }
@@ -111,6 +124,19 @@ bool tag_in_version(Tag tag, Version version) noexcept {
 std::string value_name(Tag tag, std::uint32_t value) {
     const char* name = kmip_value_name(spec::to_raw(tag), value);
     return name != nullptr ? std::string(name) : std::string{};
+}
+
+std::string value_wire_name(Tag tag, std::uint32_t value) {
+    const char* name = kmip_value_wire_name(spec::to_raw(tag), value);
+    return name != nullptr ? std::string(name) : std::string{};
+}
+
+std::vector<std::uint32_t> values_of(Tag tag) {
+    std::vector<std::uint32_t> values(kmip_value_count(spec::to_raw(tag)));
+    for (std::size_t at = 0; at < values.size(); at++) {
+        kmip_value_at(spec::to_raw(tag), at, &values[at]);
+    }
+    return values;
 }
 
 std::optional<Tag> tag_from_name(std::string_view name) {

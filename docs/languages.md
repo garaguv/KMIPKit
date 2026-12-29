@@ -127,6 +127,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The payload of any request or response as an item, and an item as a request or a response | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A whole message, with its header, written and read by the program ([how in each](#what-is-done-in-another-way)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same text as an identifier, in a link or in an option is refused, and nothing is sent [(26)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether two items are equal: the tag, the type and the value of each and of all that is inside [(27)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -145,6 +146,9 @@ language have a type as objects.
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Whether a version of KMIP has a value of an enumeration or a bit of a mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| All the tags of KMIP, and all the values of an enumeration or the bits of a mask, as a list | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The names of the functions and of the return codes of PKCS#11, asked for by their tag, as those of an enumeration of KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A number KMIP does not define, sent and read | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Any attribute, of KMIP or of a vendor, by its tag | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -340,6 +344,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
 | How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
+| The type of a whole message | Rust: `RequestMessage` and `ResponseMessage`, with their header and its batch items, which refuse a message that is not well formed. The rest: the message is an item. Its parts have a type: the payload ([`to_item` and `from_item`](java/requests.md#the-payload-as-an-item), or as each language names them), the credentials of *Authentication*, the *Nonce* and the *Message Extension*; the other fields of the header are a number, a text or a date each, added and read by its tag. | To write one: a *Request Header* with the *Protocol Version* and the fields it needs, in the order of the specification, the *Batch Count* (KMIP 2.x) last, and a *Batch Item* for each request, with its *Operation* and its payload. To read one: `child` with the tag of each field; a field that is not there is null, and the program is who says whether it was needed. The common test `message_with_its_header` of each language does both with every field |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 | Where the native library is looked for, if the program names none | Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none. | Name it, or link with its directory: the page of installation of each language |
 
@@ -370,6 +375,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`.
 - A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`.
 - The payload of any request or response as an item, and an item as a request or a response: `payload_as_an_item`.
+- A whole message, with its header, written and read by the program: `message_with_its_header`.
 - An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`.
 - The same text as an identifier: `request_with_a_zero_in_a_text`.
 - Whether two items are equal: `item_equal_to_another`.
@@ -377,6 +383,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - The same with a pool for threads, without a connection: `pool_checks_without_a_connection`.
 - A tag of KMIP, and a value of an enumeration or a bit of a mask, from its name: `names_of_the_standard`.
 - Whether a version of KMIP has a value of an enumeration or a bit of a mask: `names_of_the_standard`.
+- The name in JSON and XML of a tag, and of a value of an enumeration or a bit of a mask: `names_in_json_and_xml`.
+- All the tags of KMIP, and all the values of an enumeration or the bits of a mask: `names_in_json_and_xml`.
 - A number KMIP does not define: `item_written_and_read`.
 - A vendor attribute, by its name: `vendor_attribute_by_its_name`.
 - Any object or structure, as items: `item_text_that_is_no_text`.

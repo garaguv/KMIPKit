@@ -70,12 +70,29 @@ bool has_probe() noexcept;
 /// Returns the specification name of a KMIP tag, or empty string if unknown.
 std::string tag_name(Tag tag);
 
+/// The name of a KMIP tag in JSON and XML (`"UniqueIdentifier"`), or empty string if unknown. From 1.6.0 on.
+std::string tag_wire_name(Tag tag);
+
+/// All the tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers; `tag_in_version` says which
+/// versions have each. From 1.6.0 on.
+std::vector<Tag> all_tags();
+
 /// Returns whether a KMIP tag exists in the given KMIP protocol version.
 bool tag_in_version(Tag tag, Version version) noexcept;
 
 /// Returns the specification name of a value in the enumeration associated with `tag`,
 /// or empty string if unknown.
 std::string value_name(Tag tag, std::uint32_t value);
+
+/// The name in JSON and XML of a value of the enumeration `tag` holds (`"SymmetricKey"`), or of one bit
+/// of the mask it holds; empty string if unknown. Those of a *PKCS#11 Function* and a *PKCS#11 Return
+/// Code* are read in a message, and the library writes their number. From 1.6.0 on.
+std::string value_wire_name(Tag tag, std::uint32_t value);
+
+/// All the values of the enumeration `tag` holds, or all the bits of the mask it holds, in KMIP 2.0, 2.1
+/// and 3.0 together, in the order of their numbers (`value_in_version` says which versions have each);
+/// none if it holds neither. From 1.6.0 on.
+std::vector<std::uint32_t> values_of(Tag tag);
 
 /// The tag with a name, as a program reads it from a configuration: the one of the specification
 /// (`"Unique Identifier"`) or the one of JSON and XML (`"UniqueIdentifier"`), written as they are.

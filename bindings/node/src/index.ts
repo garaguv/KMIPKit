@@ -68,6 +68,7 @@ export {
 export type { ErrorValues, KmipErrorFields, LoadProblem, SentRequest } from './errors.ts';
 export {
   abiVersion,
+  allTags,
   enumName,
   fipsState,
   Item,
@@ -83,10 +84,13 @@ export {
   tagFromName,
   tagInVersion,
   tagName,
+  tagWireName,
   validateVendor,
   valueFromName,
   valueInVersion,
   valueName,
+  valuesOf,
+  valueWireName,
   vendorProduct,
   vendorProducts,
   vendorTags,

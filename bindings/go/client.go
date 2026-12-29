@@ -983,6 +983,23 @@ func (t Tag) InVersion(version Version) bool {
 	return bool(C.kmip_tag_in_version(C.uint32_t(t), C.uint32_t(version)))
 }
 
+// WireName is the name of the tag in JSON and XML ("UniqueIdentifier"); false
+// if the standard does not define the tag. From 1.6.0 on.
+func (t Tag) WireName() (string, bool) {
+	name := C.kmip_tag_wire_name(C.uint32_t(t))
+	return C.GoString(name), name != nil
+}
+
+// AllTags are the tags of KMIP 2.0, 2.1 and 3.0, in the order of their numbers;
+// Tag.InVersion says which versions have each. From 1.6.0 on.
+func AllTags() []Tag {
+	tags := make([]Tag, int(C.kmip_tag_count()))
+	for at := range tags {
+		tags[at] = Tag(C.kmip_tag_at(C.size_t(at)))
+	}
+	return tags
+}
+
 // TagFromName is the tag with a name, as a program reads it from a
 // configuration: the one of the specification ("Unique Identifier") or the one
 // of JSON and XML ("UniqueIdentifier"), written as they are; false if the
@@ -1013,6 +1030,29 @@ func ValueFromName(tag Tag, name string) (uint32, bool) {
 	var value C.uint32_t
 	found := C.kmip_value_from_name(C.uint32_t(tag), c, &value)
 	return uint32(value), bool(found)
+}
+
+// ValueWireName is the name in JSON and XML of a value of the enumeration the
+// tag holds ("SymmetricKey"), or of one bit of the mask it holds; false as
+// ValueName. Those of a PKCS#11 Function and a PKCS#11 Return Code are read in a
+// message, and the library writes their number. From 1.6.0 on.
+func ValueWireName(tag Tag, value uint32) (string, bool) {
+	name := C.kmip_value_wire_name(C.uint32_t(tag), C.uint32_t(value))
+	return C.GoString(name), name != nil
+}
+
+// ValuesOf are the values of the enumeration the tag holds, or the bits of the
+// mask it holds, in KMIP 2.0, 2.1 and 3.0 together, in the order of their
+// numbers (ValueInVersion says which versions have each); none if it holds
+// neither. From 1.6.0 on.
+func ValuesOf(tag Tag) []uint32 {
+	values := make([]uint32, int(C.kmip_value_count(C.uint32_t(tag))))
+	for at := range values {
+		var value C.uint32_t
+		C.kmip_value_at(C.uint32_t(tag), C.size_t(at), &value)
+		values[at] = uint32(value)
+	}
+	return values
 }
 
 // ValueInVersion reports whether the specification of the version defines that
