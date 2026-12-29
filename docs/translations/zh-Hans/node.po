@@ -4091,35 +4091,35 @@ msgstr "把一台服务器的密钥转移到另一台（Node.js）"
 
 #: docs/node/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report. First a rehearsal, which writes nothing:"
-msgstr ""
+msgstr "`transfer.run` 接受每台服务器的一个客户端、由你为源服务器选定并保持不变的名称以及转移记录的文件，并给出报告。首先进行演练，它不写入任何内容："
 
 #: docs/node/transfer.md
 msgid "Then the transfer. Run it again after a stop, with the same name and the same journal: it goes on where it was."
-msgstr ""
+msgstr "然后进行转移。停止之后，请以同样的名称和同样的转移记录再次运行：它会从停止的地方继续。"
 
 #: docs/node/transfer.md
 msgid "Option (`TransferOptions`)"
-msgstr ""
+msgstr "选项（`TransferOptions`）"
 
 #: docs/node/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty array moves none"
-msgstr ""
+msgstr "只有这些对象，按它们在源服务器中的标识符。空的数组不转移任何对象"
 
 #: docs/node/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target`"
-msgstr ""
+msgstr "在途中包装其他密钥的 AES 密钥，它在两台服务器中都存在：它在 `source` 中的标识符和在 `target` 中的标识符"
 
 #: docs/node/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` and `dryRun`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport` 含有 `objects`、`notes`、`complete`、`stopped`、`source` 和 `dryRun`，以及文本形式的 `text`、`json` 和 `csv`，后者为标识符的对照表。每个 `TransferredObject` 含有："
 
 #: docs/node/transfer.md
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
-msgstr ""
+msgstr "它的各标识符（如果不在目标服务器中，则那里的为 `null`）、它的 *Object Type* 和它的第一个 *Name*"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
-msgstr ""
+msgstr "`MOVED`、`ALREADY_THERE`、`WOULD_MOVE`、`DIFFERS` 或 `NOT_MOVED`"
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
@@ -4131,27 +4131,27 @@ msgstr "`WRAPPED`、`AS_STORED`、`PUBLIC` 或 `CLEAR`"
 
 #: docs/node/transfer.md
 msgid "What the target does not have of it, what both servers say the same of, and what could not be compared"
-msgstr ""
+msgstr "目标服务器缺少它的什么内容，两台服务器对什么内容的说明相同，以及什么内容无法比较"
 
 #: docs/node/transfer.md
 msgid "What else is asked of either client waits until the end, which may be hours: give the transfer two clients of its own. The event loop goes on meanwhile. **Nothing cancels it** but the end of the process: one that is killed goes on where it was when it is run again."
-msgstr ""
+msgstr "向其中任何一个客户端请求的其他内容都会等待到结束，这可能需要数小时：请为转移提供两个专用的客户端。在此期间，事件循环会继续。除进程结束之外，**没有任何内容能够取消它**：被强行终止的转移在再次运行时会从停止的地方继续。"
 
 #: docs/node/transfer.md
 msgid "[The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "[示例](1)演练并转移一个密钥："
 
 #: docs/node/safety.md
 msgid "Part of the [Node.js guide](1). What the package closes, checks and erases, and what the program has to do."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。软件包关闭、检查和擦除什么，以及程序必须做什么。"
 
 #: docs/node/safety.md
 msgid "Closed with"
-msgstr ""
+msgstr "用什么关闭"
 
 #: docs/node/safety.md
 msgid "If it is not"
-msgstr ""
+msgstr "如果没有关闭"
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
@@ -4159,83 +4159,83 @@ msgstr "`await object.close()`，或 `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
-msgstr ""
+msgstr "在回收时释放，而这可能永远不会发生。进程结束时，由系统关闭剩余的内容。"
 
 #: docs/node/safety.md
 msgid "`object.dispose()`, or `using`: erased and freed now"
-msgstr ""
+msgstr "`object.dispose()` 或 `using`：立即擦除并释放"
 
 #: docs/node/safety.md
 msgid "The same: normal for what has no secret"
-msgstr ""
+msgstr "同上：对于没有机密的内容，这是正常的"
 
 #: docs/node/safety.md
 msgid "`object.close()`, or `using`: its connection is closed, if its handshake was not made"
-msgstr ""
+msgstr "`object.close()` 或 `using`：如果没有进行握手，则关闭其连接"
 
 #: docs/node/safety.md
 msgid "Nothing: they hold a public key and a name"
-msgstr ""
+msgstr "不需要：它们持有公钥和名称"
 
 #: docs/node/safety.md
 msgid "Freed when they are collected"
-msgstr ""
+msgstr "在回收时释放"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
-msgstr ""
+msgstr "`close()` 等待正在进行的调用；在它之后进行的调用为 `StateError`。再次关闭没有任何作用。关闭连接池时，会先关闭它所借出的客户端。"
 
 #: docs/node/safety.md
 msgid "An object cannot be closed from a function that one of its own calls waits for (a request hook, a transport, a handler): it would wait for itself. That is a `StateError` too. An `AcceptedConnection` can be closed from its handler: it ends when that function does."
-msgstr ""
+msgstr "不能从对象自己的某个调用所等待的函数中（请求钩子、传输、处理程序）关闭该对象：它会等待自己。这也是 `StateError`。可以从 `AcceptedConnection` 的处理程序中关闭它：它在该函数结束时结束。"
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
-msgstr ""
+msgstr "**基于程序的传输的客户端，在该传输引用它期间不会回收**：请将其关闭。"
 
 #: docs/node/safety.md
 msgid "An error, a response and what `keyBytes` gives are copies: they outlive the client."
-msgstr ""
+msgstr "错误、响应以及 `keyBytes` 所给出的内容都是副本：它们可以比客户端存在得更久。"
 
 #: docs/node/safety.md
 msgid "Every value is checked before it crosses to the native library: its type, its range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a `RangeError` that names the field, and nothing was sent. A name that a type does not have is a `TypeError` as well, so a misspelled option is not ignored. An option that the library loaded is too old to know is a `LibraryError`, not silence."
-msgstr ""
+msgstr "每个值在进入本机库之前都会检查：它的类型、它的范围，以及文本没有零字节（`Item` 的文本可以有）。不符合的为指明该字段的 `TypeError` 或 `RangeError`，并且没有发送任何内容。类型所没有的名称也是 `TypeError`，因此不会忽略拼写错误的选项。所加载的库过旧而不认识的选项为 `LibraryError`，而不会悄悄略过。"
 
 #: docs/node/safety.md
 msgid "What is given is copied when the call is made: a `Buffer` or an array changed later does not change the request. The native memory is written from one reading of each value."
-msgstr ""
+msgstr "所给的内容在进行调用时复制：之后更改的 `Buffer` 或数组不会改变请求。本机内存根据对每个值的一次读取写入。"
 
 #: docs/node/safety.md
 msgid "By whom"
-msgstr ""
+msgstr "由谁擦除"
 
 #: docs/node/safety.md
 msgid "The copies of keys, passwords, plaintext and messages that a call gives to the library"
-msgstr ""
+msgstr "调用交给库的密钥、密码、明文和消息的副本"
 
 #: docs/node/safety.md
 msgid "The package, when the call ends, whether it worked or not"
-msgstr ""
+msgstr "软件包，在调用结束时，无论是否成功"
 
 #: docs/node/safety.md
 msgid "What the library had of them, and its copies of the answer"
-msgstr ""
+msgstr "库从中得到的内容，以及它的响应副本"
 
 #: docs/node/safety.md
 msgid "The key inside an `Item`, that of `results.payload` of a batch included"
-msgstr ""
+msgstr "`Item` 内部的密钥，也包括批处理的 `results.payload` 中的密钥"
 
 #: docs/node/safety.md
 msgid "The library, when it is freed: `dispose()` does it now"
-msgstr ""
+msgstr "库，在释放它时：`dispose()` 会立即进行"
 
 #: docs/node/safety.md
 msgid "A `Buffer` of a response, of `keyBytes`, of `envelope.open`"
-msgstr ""
+msgstr "来自响应、`keyBytes`、`envelope.open` 的 `Buffer`"
 
 #: docs/node/safety.md
 msgid "**The program**: `buffer.fill(0)` when it is done. `rawTtlv` of a *Get* has the key too."
-msgstr ""
+msgstr "**程序**：用完时使用 `buffer.fill(0)`。*Get* 的 `rawTtlv` 也含有密钥。"
 
 #: docs/node/safety.md
 msgid "A `string`"
@@ -4243,156 +4243,156 @@ msgstr "`string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
-msgstr ""
+msgstr "**没有人。** JavaScript 无法擦除字符串：`password`、`keyPassphrase` 和 `pkcs12Password` 会留在内存中，直到将其回收。请优先使用客户端证书。"
 
 #: docs/node/safety.md
 msgid "A garbage collector may move or keep a copy of an ordinary array; the memory of a `Buffer` stays where it is, so erasing it erases it. What a program converts to a string, or writes in JSON, is a copy that nobody erases."
-msgstr ""
+msgstr "垃圾收集器可能会移动普通数组或保留其副本；`Buffer` 的内存则停留在原处，因此擦除它就会真正将其擦除。程序转换为字符串或写入 JSON 的内容是没有人擦除的副本。"
 
 #: docs/node/safety.md
 msgid "What is printed"
-msgstr ""
+msgstr "输出什么"
 
 #: docs/node/safety.md
 msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
-msgstr ""
+msgstr "对条目、响应、错误或客户端使用 `console.log`、`util.inspect`、`String(...)` 和 `JSON.stringify` 时，显示密钥或数据的大小，对密码则不显示任何内容。跟踪和日志都不含有机密信息。"
 
 #: docs/node/safety.md
 msgid "**An object of options is the program's own**: `console.log(options)` prints its `password`. Do not log it."
-msgstr ""
+msgstr "**选项对象属于程序自己**：`console.log(options)` 会输出其 `password`。不要将其记入日志。"
 
 #: docs/node/safety.md
 msgid "An error has no key material: not in its message, its `cause`, nor its other fields. `unreadAnswer` is the exception, and is `null` unless the program asked for it ([settings](1))."
-msgstr ""
+msgstr "错误不含有密钥材料：不在其消息中，不在其 `cause` 中，也不在其他字段中。`unreadAnswer` 是例外，除非程序要求它，否则为 `null`（[设置](1)）。"
 
 #: docs/node/safety.md
 msgid "A crash report (`--report-on-fatalerror`), a heap snapshot and a core file have the memory of the process, secrets included."
-msgstr ""
+msgstr "崩溃报告（`--report-on-fatalerror`）、堆快照和核心转储文件含有进程的内存，包括机密信息。"
 
 #: docs/node/safety.md
 msgid "Threads and the event loop"
-msgstr ""
+msgstr "线程和事件循环"
 
 #: docs/node/safety.md
 msgid "JavaScript has one thread, and no call to the server runs on it ([pools and the event loop](1)). A function of the program is always called on it, never at the same time as another. The addon was run with the address and undefined-behaviour sanitizers only as far as [internals](2) says."
-msgstr ""
+msgstr "JavaScript 有一个线程，对服务器的调用都不在其上运行（[连接池和事件循环](1)）。程序的函数总是在该线程上调用，绝不会与另一个函数同时调用。只在[内部结构](2)所说明的范围内，使用地址和未定义行为 sanitizer 运行过 addon。"
 
 #: docs/node/safety.md
 msgid "Untrusted input"
-msgstr ""
+msgstr "不受信任的输入"
 
 #: docs/node/safety.md
 msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
-msgstr ""
+msgstr "**服务器的响应**由库在其限制之内（`maxMessageSize`、`maxDepth`）读取，库用 Rust 编写，并进行模糊测试（[安全](1)）。`Item.decode` 以及来自文件的 profile 或策略也是如此。"
 
 #: docs/node/safety.md
 msgid "**Sealed data** names the key it was sealed with, and that name is not trusted: an envelope opens only with its own key and those it accepts."
-msgstr ""
+msgstr "**已密封的数据**指明密封时所用的密钥，而该名称不受信任：信封只用自己的密钥以及它所接受的密钥解封。"
 
 #: docs/node/safety.md
 msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
-msgstr ""
+msgstr "**由环境指明的库**（`KMIPKIT_LIBRARY`）在进程中运行：能够设置该变量或写入该文件的人，可以运行任何内容。"
 
 #: docs/node/stability.md
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr ""
+msgstr "该软件包是新的。自第一个版本 1.3.0 起，它的接口遵循语义化版本：只有 MAJOR 版本会破坏程序（[版本号说明什么](1)），1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。其下的 Rust 库及其 C ABI 是每个绑定所使用的，自 1.0.0 起是稳定的；JavaScript 部分有与其他语言相同的测试，但据我们所知，还没有人在生产环境中使用过它。它有一名维护者。"
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
-msgstr ""
+msgstr "各错误类、它们的 `code` 和 `kind`"
 
 #: docs/node/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1))"
-msgstr ""
+msgstr "库的错误类别，绝不重新编号（[决策 0018](1)）"
 
 #: docs/node/stability.md
 msgid "Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`)"
-msgstr ""
+msgstr "哪种类别来自哪里（`KmipServerError` 或 `KmipLibraryError`，`error.origin`）"
 
 #: docs/node/stability.md
 msgid "Part of the interface ([decision 0032](1))"
-msgstr ""
+msgstr "属于接口（[决策 0032](1)）"
 
 #: docs/node/stability.md
 msgid "The names and numbers of the constants"
-msgstr ""
+msgstr "各常量的名称和编号"
 
 #: docs/node/stability.md
 msgid "KMIP's, generated from the tables of the specification. They change only if the specification does."
-msgstr ""
+msgstr "KMIP 的名称和编号，由规范的各表生成。只有规范改变时，它们才会改变。"
 
 #: docs/node/stability.md
 msgid "The specification's, in camel case; the shortcuts are those of the Rust library"
-msgstr ""
+msgstr "规范的名称，采用 camelCase；各快捷方法则与 Rust 库的相同"
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
-msgstr ""
+msgstr "`kmipkit`、`kmipkit/constants`、`kmipkit/operations`、`kmipkit/types`、`kmipkit/vendors`、`kmipkit/probe` 和 `kmipkit/telemetry` 所导出的内容，以及本指南所说明的内容。`kmipkit/internal` 不属于其中：它用于 `kmipkit-agility`，后者因此要求相同的次版本。错误、提示和日志的文本供人阅读，并会改变：请依据类、`code`、`kind`、`origin` 和 `resultReason` 作出决定。"
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "MINOR 版本可以增加什么"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "没有：还没有名称的数字会按原样接收，`valueName` 对它给出 `null`。`switch` 需要有 `default`。"
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "请求或响应的字段、设置、快捷方法"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "没有：每个都是可选的，其默认值保持原有的行为"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "请在你所知道的各类之后捕获 `KmipError`（[捕获什么](1)）。该软件包不知道的、来自更新的库的类别为 `InternalError`。"
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "请忽略你不知道的类别"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "TypeScript 检查得更好的类型"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "它可能会显示以前没有发现的错误。只有当类型有误时，才会在 PATCH 版本中使其更严格。"
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "KMIP 3.0 在 OASIS 仍是草案。库中属于它的内容遵循草案，如果标准改变则会遵循标准。服务器 profile 的格式已经确定：之后的每个版本都会以同样的方式读取带有 `format: 1` 的文件（[格式](1)）。"
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Node.js 的版本"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 及更高版本。在 MINOR 版本中停止支持某个版本，并且不早于其长期支持结束：22 于 2027-04-30 结束。变更日志会说明这一点。"
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "升级"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "请阅读两个版本之间的[变更日志](1)。"
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "运行 `npm install kmipkit@X.Y.Z`，如果程序有 `kmipkit-agility`，则一起安装其相同次版本的版本。软件包带有自己的库：除非 `KMIPKIT_LIBRARY` 指明了一个库，否则没有其他内容需要更改。"
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "请进行编译。TypeScript 会发现重命名的内容。它无法发现的是行为的更改：这些就是应阅读的条目。"
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "在信赖它之前，请针对你的服务器试用程序。库针对三台真实的服务器进行了测试（[有哪些](1)）。"
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "哪些内容不能工作以及这时应使用什么，见[指南](1)。"
