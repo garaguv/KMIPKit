@@ -3,71 +3,71 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/node.md
 msgid "KMIPKit for Node.js"
-msgstr ""
+msgstr "Node.js용 KMIPKit"
 
 #: docs/node.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program in TypeScript or JavaScript uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit`은 키 관리 서버(KMS, HSM 프런트엔드)가 쓰는 OASIS 프로토콜인 [KMIP](1)의 클라이언트 라이브러리입니다. TypeScript나 JavaScript로 된 프로그램은 이를 사용해, 프로토콜이 어떻게 쓰여 있는지 몰라도 서버가 키, 인증서, 시크릿을 만들고, 저장하고, 내주고, 사용하게 합니다."
 
 #: docs/node.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments ([shortcuts](3))."
-msgstr ""
+msgstr "이 버전들의 클라이언트에서 서버로 가는 모든 작업은 `Client`의 메서드입니다([목록](1)). 서버에서 클라이언트로 가는 작업에는 응답합니다([가이드](2)). Rust 클라이언트의 단축 호출도 같은 이름과 인수로 있습니다([단축 호출](3))."
 
 #: docs/node.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the TLS of Node.js."
-msgstr ""
+msgstr "TTLV, JSON, XML. 바로 TLS로(포트 5696), 또는 HTTPS 요청으로. Node.js의 TLS가 아니라 네이티브 라이브러리 안의 OpenSSL로 하는 TLS 1.2와 1.3."
 
 #: docs/node.md
 msgid "**The event loop**"
-msgstr ""
+msgstr "**이벤트 루프**"
 
 #: docs/node.md
 msgid "No call that waits for the server blocks it. Each one gives a promise and runs on another thread; there is no synchronous variant ([pools and the event loop](1))."
-msgstr ""
+msgstr "서버를 기다리는 호출은 이벤트 루프를 블록하지 않습니다. 각각 Promise를 주고 다른 스레드에서 실행됩니다. 동기식 변형은 없습니다([풀과 이벤트 루프](1))."
 
 #: docs/node.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) ([connecting](1), [profiles.md](2)). `client.detectProfile()` asks a server which profile it needs, and only suggests it."
-msgstr ""
+msgstr "기본값은 KMIP가 정한 것입니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 연결, 호출 하나, 배치의 설정이나 그 **프로필**(`profile: Profile.find('Cosmian KMS', '5.30.0')`)로 그 형식을 씁니다([연결](1), [profiles.md](2)). `client.detectProfile()`은 서버에 어떤 프로필이 필요한지 묻고, 제안만 합니다."
 
 #: docs/node.md
 msgid "A `Client`, which does one call at a time. A `Pool` that lends clients. An `AsyncPool` that sends any number of requests at once."
-msgstr ""
+msgstr "한 번에 호출 하나를 하는 `Client`. 클라이언트를 빌려주는 `Pool`. 몇 개의 요청이든 동시에 보내는 `AsyncPool`."
 
 #: docs/node.md
 msgid "The Rust library of this project behind its [C ABI](1), reached through an addon in C over Node-API ([internals](2))."
-msgstr ""
+msgstr "Node-API를 쓰는 C 애드온으로 도달하는, [C ABI](1) 뒤에 있는 이 프로젝트의 Rust 라이브러리([내부 구조](2))."
 
 #: docs/node.md
 msgid "Node.js 22.13 or later. The package carries the native library and the addon, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64). Nothing is compiled when it is installed, and no script runs."
-msgstr ""
+msgstr "Node.js 22.13 이상. 패키지에는 Linux(x86-64와 arm64, glibc 2.34 이상), macOS 11 이상(arm64와 x86-64), Windows(x86-64)용 네이티브 라이브러리와 애드온이 들어 있습니다. 설치할 때 아무것도 컴파일하지 않으며 스크립트도 실행되지 않습니다."
 
 #: docs/node.md
 msgid "No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`."
-msgstr ""
+msgstr "의존성 없음. `@opentelemetry/api`는 `kmipkit/telemetry`만을 위한 선택적인 peer입니다."
 
 #: docs/node.md
 msgid "**Modules**"
-msgstr ""
+msgstr "**모듈**"
 
 #: docs/node.md
 msgid "ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](1))."
-msgstr ""
+msgstr "TypeScript 선언이 있는 ES 모듈. CommonJS 프로그램은 `require`로 불러옵니다([방법](1))."
 
 #: docs/node.md
 msgid "A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](1), which encrypts in the program."
-msgstr ""
+msgstr "KMIP 서버나 프록시. 브라우저용 패키지. 암호 라이브러리: 계산은 서버가 하며, 프로그램에서 암호화하는 [봉투](1)는 예외입니다."
 
 #: docs/node.md
 msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr ""
+msgstr "버전 1.5.1(첫 릴리스는 1.3.0): npm의 [`kmipkit`](1)([설치](2)), 태그 `node-v1.5.1`, [변경 이력](3). 우리가 아는 한 운영 환경에서 사용한 사람은 없습니다. 그 아래의 Rust 라이브러리는 1.0.0부터 안정 버전입니다([안정성](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
-msgstr ""
+msgstr "다른 언어에서 사용하기: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
 
 #: docs/node.md
 msgid "On a system the package has no library for, build it [from a clone](1)."
-msgstr ""
+msgstr "패키지에 라이브러리가 없는 시스템에서는 [복제본에서](1) 빌드하세요."
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
@@ -75,471 +75,471 @@ msgstr "완전한 프로그램: 연결하고, 서버가 키를 만들게 하고,
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
-msgstr ""
+msgstr "서버를 상대로 실행하세요. Node.js는 22.18부터 TypeScript를 그대로 실행합니다. 더 오래된 것이면 먼저 컴파일하세요."
 
 #: docs/node.md
 msgid "The repository has the one its tests use, which keeps its objects in memory ([what it answers](1)). In a clone, with the package [built](2):"
-msgstr ""
+msgstr "저장소에는 테스트가 사용하는 것이 있으며, 객체를 메모리에 보관합니다([응답하는 것](1)). 패키지를 [빌드한](2) 복제본에서:"
 
 #: docs/node.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. The failures met first are in [troubleshooting](1)."
-msgstr ""
+msgstr "**실패하면** 프로그램은 오류와, 라이브러리가 알 수 있으면 무엇을 확인할지에 대한 힌트를 출력합니다. 처음에 만나는 실패는 [문제 해결](1)에 있습니다."
 
 #: docs/node.md
 msgid "**`Client.connect(options)`** gives one connection to one server. Everything about the connection is said there, once ([every setting](1)). `close()` ends it."
-msgstr ""
+msgstr "**`Client.connect(options)`** 는 서버 하나로 가는 연결 하나를 줍니다. 연결에 관한 모든 것은 거기서 한 번 지정합니다([모든 설정](1)). `close()`가 이를 끝냅니다."
 
 #: docs/node.md
 msgid "**A method** per operation, named as the specification names it, in camel case. A field the request does not have is a `TypeError`."
-msgstr ""
+msgstr "작업마다 **메서드** 하나이며, 명세가 붙인 이름을 카멜 케이스로 씁니다. 요청에 없는 필드는 `TypeError`입니다."
 
 #: docs/node.md
 msgid "**A response** has the fields the specification gives that operation: `response.uniqueIdentifier`, `response.object`, `response.data`. One that did not come is `null`. It is a copy and outlives the client."
-msgstr ""
+msgstr "**응답**에는 명세가 그 작업에 주는 필드가 있습니다: `response.uniqueIdentifier`, `response.object`, `response.data`. 오지 않은 것은 `null`입니다. 사본이며 클라이언트보다 오래 남습니다."
 
 #: docs/node.md
 msgid "**A failure** rejects with a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a class per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([errors](1)). A mistake of the program is a `TypeError` or a `RangeError`, before anything is sent."
-msgstr ""
+msgstr "**실패**하면 `KmipError`로 거부(reject)됩니다. 서버가 응답해 거부했으면 `KmipServerError`, 따를 응답이 없었으면 `KmipLibraryError`이며, 그 아래에 종류마다 클래스가 있습니다(`ServerError`, `TlsError`, `TimeoutFailure`...). 무슨 일이 있었는지, 무엇으로 고칠 수 있을지에 대한 힌트, 무언가를 보냈는지 말합니다([오류](1)). 프로그램의 실수는 무언가를 보내기 전의 `TypeError`나 `RangeError`입니다."
 
 #: docs/node.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; a function with named fields makes the ones built most (`cryptographicParameters({ ... })`). Attributes are `Attributes`; tags, enumeration values and mask bits are constants ([how KMIP looks here](1))."
-msgstr ""
+msgstr "평범한 필드가 아닌 **KMIP의 구조체**(*Cryptographic Parameters*, 키, 인증서)는 `Item`이며, 가장 많이 만드는 것은 이름 있는 필드를 받는 함수가 만듭니다(`cryptographicParameters({ ... })`). 속성은 `Attributes`이고, 태그, 열거형 값, 마스크 비트는 상수입니다([여기서 보는 KMIP](1))."
 
 #: docs/node.md
 msgid "Most start from a program of [`bindings/node/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "대부분은 모든 KMIP 서버를 상대로 실행되는 [`bindings/node/examples/`](1)의 프로그램에서 시작합니다."
 
 #: docs/node.md
 msgid "Install the package; how the library is found; CommonJS, containers, a library of your own"
-msgstr ""
+msgstr "패키지 설치하기. 라이브러리를 찾는 방법. CommonJS, 컨테이너, 자체 라이브러리"
 
 #: docs/node.md
 msgid "Write what a Rust program writes"
-msgstr ""
+msgstr "Rust 프로그램이 쓰는 것을 쓰기"
 
 #: docs/node.md
 msgid "Create a key, find it, activate it, rotate it, retire it; store one, take one out; certificates"
-msgstr ""
+msgstr "키를 만들고, 찾고, 활성화하고, 교체하고, 사용 종료하기. 키를 저장하고 내보내기. 인증서"
 
 #: docs/node.md
 msgid "Encrypt, sign, MAC, hash and get random bytes on the server"
-msgstr ""
+msgstr "서버에서 암호화, 서명, MAC, 해시를 하고 난수 바이트 얻기"
 
 #: docs/node.md
 msgid "Know what failed and what to do"
-msgstr ""
+msgstr "무엇이 실패했고 무엇을 할지 알기"
 
 #: docs/node.md
 msgid "[Errors](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[오류](1), [문제 해결](2)"
 
 #: docs/node.md
 msgid "See every setting, its default and when to change it"
-msgstr ""
+msgstr "모든 설정과 그 기본값, 바꿀 때 보기"
 
 #: docs/node.md
 msgid "Send many requests at once"
-msgstr ""
+msgstr "동시에 많은 요청 보내기"
 
 #: docs/node.md
 msgid "Talk to servers that read only some forms of KMIP; detect and load profiles"
-msgstr ""
+msgstr "KMIP의 일부 형식만 읽는 서버와 통신하기. 프로필 감지하고 불러오기"
 
 #: docs/node.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*"
-msgstr ""
+msgstr "서버가 보내는 것 받기: *Put*, *Notify*, *Query*"
 
 #: docs/node.md
 msgid "See what is sent, the logs, an answer that cannot be read"
-msgstr ""
+msgstr "보내는 것, 로그, 읽을 수 없는 응답 보기"
 
 #: docs/node.md
 msgid "Send metrics and traces to an OpenTelemetry backend"
-msgstr ""
+msgstr "메트릭과 트레이스를 OpenTelemetry 백엔드로 보내기"
 
 #: docs/node.md
 msgid "Sign with ML-DSA; share a secret with ML-KEM"
-msgstr ""
+msgstr "ML-DSA로 서명하기. ML-KEM으로 시크릿 공유하기"
 
 #: docs/node.md
 msgid "Check every request before it leaves"
-msgstr ""
+msgstr "모든 요청을 나가기 전에 확인하기"
 
 #: docs/node.md
 msgid "Change algorithms without changing the program: policies, rotation, migration, a central server (a package of its own)"
-msgstr ""
+msgstr "프로그램을 바꾸지 않고 알고리즘 바꾸기: 정책, 키 교체, 마이그레이션, 중앙 서버(자체 패키지)"
 
 #: docs/node.md
 msgid "Encrypt data and files here, with a key that a KMS key protects"
-msgstr ""
+msgstr "KMS 키가 보호하는 키로 여기서 데이터와 파일 암호화하기"
 
 #: docs/node.md
 msgid "Encrypt fields of a database; find a row by its exact value"
-msgstr ""
+msgstr "데이터베이스의 필드 암호화하기. 정확한 값으로 행 찾기"
 
 #: docs/node.md
 msgid "Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set"
-msgstr ""
+msgstr "KMS의 키로 JSON Web Token에 서명하고 그 JWK Set 게시하기"
 
 #: docs/node.md
 msgid "Sign with a private key that stays in the KMS, for a library that asks for the signature"
-msgstr ""
+msgstr "서명을 요청하는 라이브러리를 위해, KMS에 머무는 개인 키로 서명하기"
 
 #: docs/node.md
 msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import"
-msgstr ""
+msgstr "KMS의 키를 AWS, Azure, Google의 가져오기에 맞게 래핑해 가져가기"
 
 #: docs/node.md
 msgid "Move the keys of a server to another"
-msgstr ""
+msgstr "한 서버의 키를 다른 서버로 이전하기"
 
 #: docs/node.md
 msgid "Know which certificates of the KMS end soon, and have them issued again"
-msgstr ""
+msgstr "KMS의 어떤 인증서가 곧 끝나는지 알고 다시 발급하게 하기"
 
 #: docs/node.md
 msgid "Guarantees and internals"
-msgstr ""
+msgstr "보장과 내부 구조"
 
 #: docs/node.md
 msgid "Know what is closed, checked and erased, and what cannot be"
-msgstr ""
+msgstr "무엇을 닫고, 확인하고, 지우는지와 무엇을 할 수 없는지 알기"
 
 #: docs/node.md
 msgid "Know what may change, and which versions of Node.js are supported"
-msgstr ""
+msgstr "무엇이 바뀔 수 있고 어떤 Node.js 버전을 지원하는지 알기"
 
 #: docs/node.md
 msgid "Know how the package is made and tested"
-msgstr ""
+msgstr "패키지를 어떻게 만들고 테스트하는지 알기"
 
 #: docs/node.md
 msgid "[Internals](1)"
-msgstr ""
+msgstr "[Internals](1)"
 
 #: docs/node.md
 msgid "The declarations (`.d.ts`) have a comment on every class, function and field: an editor shows them. There is no reference published apart from them."
-msgstr ""
+msgstr "선언(`.d.ts`)에는 모든 클래스, 함수, 필드에 주석이 있으며 편집기가 이를 보여 줍니다. 이와 별도로 게시한 참조 문서는 없습니다."
 
 #: docs/node.md
 msgid "A synchronous call to the server"
-msgstr ""
+msgstr "서버로 하는 동기식 호출"
 
 #: docs/node.md
 msgid "It would stop the whole program"
-msgstr ""
+msgstr "프로그램 전체를 멈추게 됨"
 
 #: docs/node.md
 msgid "`await`; at the top level of an ES module too"
-msgstr ""
+msgstr "`await`. ES 모듈의 최상위에서도"
 
 #: docs/node.md
 msgid "A `Client` for many requests at once"
-msgstr ""
+msgstr "동시에 많은 요청을 위한 `Client`"
 
 #: docs/node.md
 msgid "A connection has one request in flight: the others wait for their turn"
-msgstr ""
+msgstr "연결에는 처리 중인 요청이 하나이며, 다른 것은 차례를 기다림"
 
 #: docs/node.md
 msgid "`AsyncPool` ([pools](1))"
-msgstr ""
+msgstr "`AsyncPool`([풀](1))"
 
 #: docs/node.md
 msgid "`sync` transformers of an ORM (the converters of TypeORM, Drizzle and Sequelize) with [encrypted fields](1)"
-msgstr ""
+msgstr "[암호화된 필드](1)를 쓰는 ORM의 `sync` 변환기(TypeORM, Drizzle, Sequelize의 변환기)"
 
 #: docs/node.md
 msgid "Sealing asks the KMS, and gives a promise"
-msgstr ""
+msgstr "봉인은 KMS에 물으며 Promise를 줌"
 
 #: docs/node.md
 msgid "Seal before the write and open after the read; Prisma's extensions may be asynchronous"
-msgstr ""
+msgstr "쓰기 전에 봉인하고 읽은 뒤에 열기. Prisma의 확장은 비동기일 수 있음"
 
 #: docs/node.md
 msgid "`node:tls` and `node:https` with a private key that stays in the KMS"
-msgstr ""
+msgstr "KMS에 머무는 개인 키를 쓰는 `node:tls`와 `node:https`"
 
 #: docs/node.md
 msgid "They have no option for a function that signs"
-msgstr ""
+msgstr "서명하는 함수를 위한 옵션이 없음"
 
 #: docs/node.md
 msgid "A proxy in front that ends TLS, with the PKCS#11 module ([TLS](1))"
-msgstr ""
+msgstr "PKCS#11 모듈로 TLS를 끝내는, 앞에 둔 프록시([TLS](1))"
 
 #: docs/node.md
 msgid "`jose` and `jsonwebtoken` signing with a key of the KMS"
-msgstr ""
+msgstr "KMS의 키로 서명하는 `jose`와 `jsonwebtoken`"
 
 #: docs/node.md
 msgid "They take the key itself"
-msgstr ""
+msgstr "키 자체를 받음"
 
 #: docs/node.md
 msgid "[`JwsKey`](1) signs, in a few lines; the library verifies"
-msgstr ""
+msgstr "[`JwsKey`](1)가 몇 줄로 서명하고, 라이브러리는 검증함"
 
 #: docs/node.md
 msgid "The browser, and runtimes without Node-API addons (edge functions)"
-msgstr ""
+msgstr "브라우저와, Node-API 애드온이 없는 런타임(엣지 함수)"
 
 #: docs/node.md
 msgid "There is no native code there"
-msgstr ""
+msgstr "거기에는 네이티브 코드가 없음"
 
 #: docs/node.md
 msgid "A service of yours, in Node.js, between them"
-msgstr ""
+msgstr "그 사이에 둔, Node.js로 된 자체 서비스"
 
 #: docs/node.md
 msgid "Bun and Deno"
-msgstr ""
+msgstr "Bun과 Deno"
 
 #: docs/node.md
 msgid "They have Node-API, but **the package was not tried on them**"
-msgstr ""
+msgstr "Node-API가 있지만 **패키지를 거기서 시도해 보지 않았음**"
 
 #: docs/node.md
 msgid "Alpine and other systems with musl; Windows on arm64"
-msgstr ""
+msgstr "Alpine과 musl을 쓰는 다른 시스템. arm64의 Windows"
 
 #: docs/node.md
 msgid "The release builds no library for them"
-msgstr ""
+msgstr "릴리스가 이들을 위한 라이브러리를 빌드하지 않음"
 
 #: docs/node.md
 msgid "A `glibc` image, or [build it](1)"
-msgstr ""
+msgstr "`glibc` 이미지, 또는 [빌드하기](1)"
 
 #: docs/node.md
 msgid "A bundler that puts everything in one file"
-msgstr ""
+msgstr "모든 것을 파일 하나에 넣는 번들러"
 
 #: docs/node.md
 msgid "The package looks for its library and its addon next to its own files"
-msgstr ""
+msgstr "패키지는 자신의 파일 옆에서 라이브러리와 애드온을 찾음"
 
 #: docs/node.md
 msgid "Mark `kmipkit` as external ([bundlers](1))"
-msgstr ""
+msgstr "`kmipkit`을 external로 표시하기([번들러](1))"
 
 #: docs/node.md
 msgid "Erasing a password given as a `string`"
-msgstr ""
+msgstr "`string`으로 준 비밀번호 지우기"
 
 #: docs/node.md
 msgid "JavaScript cannot erase a string"
-msgstr ""
+msgstr "JavaScript는 문자열을 지울 수 없음"
 
 #: docs/node.md
 msgid "`Buffer` where a setting takes one ([secrets](1))"
-msgstr ""
+msgstr "설정이 받는 곳에서는 `Buffer`([시크릿](1))"
 
 #: docs/node.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions of its own (`encrypt`, `decrypt`, `newKey`...): nothing in the package works against that. Identifiers are strings, keys and data are `Buffer`s, and the only global state is the loaded library. What stays on the server (the keys, their names and attributes) is KMIP's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "라이브러리를 바꿀 수 있기를 바라는 프로그램은 `kmipkit`을 자체 함수 몇 개(`encrypt`, `decrypt`, `newKey`...) 뒤에 둡니다. 패키지에는 이를 방해하는 것이 없습니다. 식별자는 문자열이고, 키와 데이터는 `Buffer`이며, 유일한 전역 상태는 불러온 라이브러리입니다. 서버에 남는 것(키, 그 이름과 속성)은 KMIP의 것이며, 다른 모든 KMIP 클라이언트가 읽습니다([도입](1))."
 
 #: docs/node/install.md
 msgid "Part of the [Node.js guide](1)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다."
 
 #: docs/node/install.md
 msgid "The package has three pieces: the JavaScript with its type declarations, the native library `kmipkit_c` (the Rust library of this project behind its C ABI), and a small addon, `kmipkit.node`, that lets the first call the second. All three are in the npm package, for the systems below."
-msgstr ""
+msgstr "패키지에는 세 부분이 있습니다: 타입 선언이 있는 JavaScript, 네이티브 라이브러리 `kmipkit_c`(C ABI 뒤에 있는 이 프로젝트의 Rust 라이브러리), 그리고 전자가 후자를 호출하게 하는 작은 애드온 `kmipkit.node`. 셋 모두 아래 시스템용으로 npm 패키지에 들어 있습니다."
 
 #: docs/node/install.md
 msgid "22.13 or later. CI tests 22, 24 and 26."
-msgstr ""
+msgstr "22.13 이상. CI는 22, 24, 26을 테스트합니다."
 
 #: docs/node/install.md
 msgid "x86-64 or arm64, glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer)"
-msgstr ""
+msgstr "x86-64나 arm64, glibc 2.34 이상(RHEL 9, Debian 12, Ubuntu 22.04 이상)"
 
 #: docs/node/install.md
 msgid "11 or newer, Apple silicon or Intel"
-msgstr ""
+msgstr "11 이상, Apple silicon이나 Intel"
 
 #: docs/node/install.md
 msgid "10 or newer, x86-64"
-msgstr ""
+msgstr "10 이상, x86-64"
 
 #: docs/node/install.md
 msgid "Nothing else: no compiler, no Python, no `node-gyp`. Any other system needs the package built [from a clone](1)."
-msgstr ""
+msgstr "다른 것은 필요 없습니다. 컴파일러도, Python도, `node-gyp`도 필요 없습니다. 다른 시스템에는 [복제본에서](1) 빌드한 패키지가 필요합니다."
 
 #: docs/node/install.md
 msgid "From npm"
-msgstr ""
+msgstr "npm에서"
 
 #: docs/node/install.md
 msgid "The first version is 1.3.0:"
-msgstr ""
+msgstr "첫 버전은 1.3.0입니다:"
 
 #: docs/node/install.md
 msgid "**No script runs** when it is installed: `npm install --ignore-scripts` gives the same result."
-msgstr ""
+msgstr "설치할 때 **스크립트가 실행되지 않습니다.** `npm install --ignore-scripts`도 같은 결과를 줍니다."
 
 #: docs/node/install.md
 msgid "**One package for every system.** It is about 35 MB to download and has the libraries of the five platforms, so a lock file, a cache or a `node_modules` made on one system serves on another ([why](1)). An image for one platform may delete the other folders of `node_modules/kmipkit/prebuilt/`."
-msgstr ""
+msgstr "**모든 시스템을 위한 패키지 하나입니다.** 내려받는 크기는 약 35 MB이고 다섯 플랫폼의 라이브러리가 있으므로, 한 시스템에서 만든 lock 파일, 캐시, `node_modules`를 다른 시스템에서 쓸 수 있습니다([이유](1)). 한 플랫폼을 위한 이미지는 `node_modules/kmipkit/prebuilt/`의 다른 폴더를 삭제해도 됩니다."
 
 #: docs/node/install.md
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr ""
+msgstr "npm에 연결하지 않거나 어디서 만들었는지 확인하려면 **릴리스의 파일**을 설치할 수도 있습니다: GitHub 릴리스 [`v1.5.1`](1)에서 내려받아 `npm install ./kmipkit-1.5.1.tgz`([확인하는 방법](2)). 같은 파일입니다. `kmipkit-agility`의 것도 거기에 있습니다."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
-msgstr ""
+msgstr "ES 모듈과 CommonJS"
 
 #: docs/node/install.md
 msgid "The package is an ES module. A CommonJS program loads it with `require`, which Node.js allows from 22.12 on:"
-msgstr ""
+msgstr "패키지는 ES 모듈입니다. CommonJS 프로그램은 Node.js가 22.12부터 허용하는 `require`로 불러옵니다:"
 
 #: docs/node/install.md
 msgid "There is one copy of the package whichever way it is loaded, so an error is an instance of the same class in both. In TypeScript, use `\"module\": \"nodenext\"` (or `\"node20\"`): with it the compiler reads the `exports` of the package."
-msgstr ""
+msgstr "어떻게 불러오든 패키지의 사본은 하나이므로, 오류는 둘 다에서 같은 클래스의 인스턴스입니다. TypeScript에서는 `\"module\": \"nodenext\"`(또는 `\"node20\"`)를 사용하세요. 그러면 컴파일러가 패키지의 `exports`를 읽습니다."
 
 #: docs/node/install.md
 msgid "Everything but what follows"
-msgstr ""
+msgstr "아래에 나오는 것을 제외한 모든 것"
 
 #: docs/node/install.md
 msgid "The tags and enumerations only, which `kmipkit` has too: it does not load the native library"
-msgstr ""
+msgstr "태그와 열거형만. `kmipkit`에도 있음: 네이티브 라이브러리를 불러오지 않음"
 
 #: docs/node/install.md
 msgid "The request and response classes, the structures of KMIP by their fields (`types` in `kmipkit`), the vendor extensions; `kmipkit` has them too"
-msgstr ""
+msgstr "요청과 응답 클래스, 필드로 된 KMIP의 구조체(`kmipkit`에서는 `types`), 벤더 확장. `kmipkit`에도 있음"
 
 #: docs/node/install.md
 msgid "[Metrics and traces](1); it needs `@opentelemetry/api`"
-msgstr ""
+msgstr "[메트릭과 트레이스](1). `@opentelemetry/api`가 필요함"
 
 #: docs/node/install.md
 msgid "What `kmipkit-agility` uses. Not for programs: it changes without notice"
-msgstr ""
+msgstr "`kmipkit-agility`가 사용하는 것. 프로그램을 위한 것이 아님: 예고 없이 바뀜"
 
 #: docs/node/install.md
 msgid "The library is loaded the first time something needs it, once per process. It is looked for in this order:"
-msgstr ""
+msgstr "라이브러리는 처음 필요할 때, 프로세스마다 한 번 불러옵니다. 다음 순서로 찾습니다:"
 
 #: docs/node/install.md
 msgid "The path given to `loadLibrary(path)`, called before anything else."
-msgstr ""
+msgstr "다른 무엇보다 먼저 호출한 `loadLibrary(path)`에 준 경로."
 
 #: docs/node/install.md
 msgid "The one in the package, `prebuilt/<platform>-<arch>/`. On Linux there are two: the one linked to the system's OpenSSL 3 is tried first, so that the updates and the configuration of the system apply ([with a FIPS provider](1)); the one with OpenSSL built in is used where the first does not load. macOS and Windows have the second only."
-msgstr ""
+msgstr "패키지에 있는 것, `prebuilt/<platform>-<arch>/`. Linux에는 두 개가 있습니다. 시스템의 업데이트와 구성이 적용되도록([FIPS 프로바이더로](1)) 시스템의 OpenSSL 3에 링크한 것을 먼저 시도하고, 그것이 로드되지 않는 곳에서는 OpenSSL이 내장된 것을 사용합니다. macOS와 Windows에는 후자만 있습니다."
 
 #: docs/node/install.md
 msgid "One that an administrator installed. Linux: `libkmipkit_c.so` or `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`, the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to `node.exe` or in `System32`. Neither the working folder nor, on Windows, `PATH` is searched."
-msgstr ""
+msgstr "관리자가 설치한 것. Linux: 시스템의 로더가 찾는 곳(`LD_LIBRARY_PATH`, `ldconfig`의 폴더)의 `libkmipkit_c.so`나 `libkmipkit_c.so.2`. macOS: `/usr/local/lib`의 `libkmipkit_c.dylib`나 `libkmipkit_c.2.dylib`. Windows: `node.exe` 옆이나 `System32`의 `kmipkit_c.dll`. 작업 폴더에서는 찾지 않으며, Windows에서는 `PATH`에서도 찾지 않습니다."
 
 #: docs/node/install.md
 msgid "The first two name one file, and only that file is tried. When none loads, the `LibraryError` says each file that was tried and why it failed ([troubleshooting](1)). `KMIPKIT_OPENSSL=system` or `bundled` takes only that one of step 3 ([configuration](2))."
-msgstr ""
+msgstr "처음 둘은 파일 하나를 지정하며 그 파일만 시도합니다. 아무것도 로드되지 않으면 `LibraryError`가 시도한 파일마다 실패한 이유를 말합니다([문제 해결](1)). `KMIPKIT_OPENSSL=system`이나 `bundled`는 3단계의 그것만 사용합니다([구성](2))."
 
 #: docs/node/install.md
 msgid "`loadLibrary()` with no argument loads it now, so that a program finds out at start rather than at its first request:"
-msgstr ""
+msgstr "인수 없는 `loadLibrary()`는 지금 불러오므로, 프로그램이 첫 요청이 아니라 시작할 때 알게 됩니다:"
 
 #: docs/node/install.md
 msgid "`libraryPath()` is the file it was loaded from, and `opensslVersion()` the OpenSSL it uses. It is never the one inside Node.js: the two are apart, and the options and variables of the OpenSSL of Node.js (`--openssl-config`) do nothing here."
-msgstr ""
+msgstr "`libraryPath()`는 로드한 파일이고 `opensslVersion()`은 그것이 사용하는 OpenSSL입니다. 절대 Node.js 안의 것이 아닙니다. 둘은 별개이며, Node.js의 OpenSSL의 옵션과 변수(`--openssl-config`)는 여기서 아무 일도 하지 않습니다."
 
 #: docs/node/install.md
 msgid "The package is made for one binary interface of the library, its ABI (`2` today). A library of another ABI is refused, with an error that names both numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your own risk. One that lacks a function of this package is refused too. A library built without the asynchronous pool or the probe is accepted: using what it lacks rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`."
-msgstr ""
+msgstr "패키지는 라이브러리의 바이너리 인터페이스 하나, 즉 그 ABI(현재 `2`)를 위해 만듭니다. 다른 ABI의 라이브러리는 두 번호를 말하는 오류로 거부합니다. `loadLibrary(path, { checkAbi: false })`는 그래도 불러오며, 위험은 직접 감수해야 합니다. 이 패키지의 함수가 없는 것도 거부합니다. 비동기 풀이나 프로브 없이 빌드한 라이브러리는 받아들입니다. 없는 것을 사용하면 코드가 `ERR_KMIP_LIBRARY_FEATURE`인 `LibraryError`로 거부(reject)됩니다."
 
 #: docs/node/install.md
 msgid "Containers"
-msgstr ""
+msgstr "컨테이너"
 
 #: docs/node/install.md
 msgid "An image with glibc 2.34 or newer works as it is: `node:22-slim`, `node:24-bookworm-slim`. `node:*-alpine` does not, because Alpine uses musl: take a Debian image, or build the library there [from a clone](1), which this project does not test."
-msgstr ""
+msgstr "glibc 2.34 이상인 이미지는 그대로 동작합니다: `node:22-slim`, `node:24-bookworm-slim`. `node:*-alpine`은 Alpine이 musl을 사용하므로 동작하지 않습니다. Debian 이미지를 쓰거나, 거기서 [복제본으로](1) 라이브러리를 빌드하세요(이 프로젝트는 테스트하지 않음)."
 
 #: docs/node/install.md
 msgid "A `-slim` image has no `libssl.so.3`: the library with OpenSSL built in is used, and its fixes come with a new version of the package. To have the system's instead, install `libssl3` in the image; `opensslVersion()` says which one is used."
-msgstr ""
+msgstr "`-slim` 이미지에는 `libssl.so.3`이 없습니다. OpenSSL이 내장된 라이브러리를 사용하며, 그 수정은 패키지의 새 버전과 함께 옵니다. 대신 시스템의 것을 쓰려면 이미지에 `libssl3`을 설치하세요. 어느 것을 사용하는지는 `opensslVersion()`이 말합니다."
 
 #: docs/node/install.md
 msgid "Bundlers"
-msgstr ""
+msgstr "번들러"
 
 #: docs/node/install.md
 msgid "A bundler (esbuild, webpack, Rollup, Vite for a server) puts JavaScript in one file. This package reads its addon and its library from the folder it is in, so it has to stay a package: mark it as external and install it next to the bundle."
-msgstr ""
+msgstr "번들러(esbuild, webpack, Rollup, 서버용 Vite)는 JavaScript를 파일 하나에 넣습니다. 이 패키지는 자신이 있는 폴더에서 애드온과 라이브러리를 읽으므로 패키지로 남아 있어야 합니다. external로 표시하고 번들 옆에 설치하세요."
 
 #: docs/node/install.md
 msgid "For a commit that is not released, or a system without a library in the package. It needs Rust 1.94 or newer, a C compiler and OpenSSL 3 with its headers ([what that is on each system](1)):"
-msgstr ""
+msgstr "릴리스되지 않은 커밋이나, 패키지에 라이브러리가 없는 시스템을 위한 것입니다. Rust 1.94 이상, C 컴파일러, 헤더가 있는 OpenSSL 3이 필요합니다([시스템마다 그것이 무엇인지](1)):"
 
 #: docs/node/install.md
 msgid "and in the project:"
-msgstr ""
+msgstr "그리고 프로젝트에서:"
 
 #: docs/node/install.md
 msgid "(`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows.) The library may also be copied to `prebuilt/<platform>-<arch>/`, as `libkmipkit_c-system.so` (Linux), `libkmipkit_c-bundled.dylib` or `kmipkit_c-bundled.dll`, and then the variable is not needed. Build the package and the library from the same commit."
-msgstr ""
+msgstr "(macOS에서는 `libkmipkit_c.dylib`, Windows에서는 `kmipkit_c.dll`.) 라이브러리를 `prebuilt/<platform>-<arch>/`에 `libkmipkit_c-system.so`(Linux), `libkmipkit_c-bundled.dylib`, `kmipkit_c-bundled.dll`로 복사할 수도 있으며, 그러면 변수가 필요 없습니다. 패키지와 라이브러리를 같은 커밋에서 빌드하세요."
 
 #: docs/node/install.md
 msgid "A library built without its asynchronous pool and [the probe](1) (`cargo build -p kmipkit-ffi --no-default-features`) loads too: only `AsyncPool` and `kmipkit/probe` are refused then."
-msgstr ""
+msgstr "비동기 풀과 [프로브](1) 없이 빌드한 라이브러리(`cargo build -p kmipkit-ffi --no-default-features`)도 로드됩니다. 그때는 `AsyncPool`과 `kmipkit/probe`만 거부합니다."
 
 #: docs/node/install.md
 msgid "[`node.yml`](1), on every change:"
-msgstr ""
+msgstr "변경마다 [`node.yml`](1):"
 
 #: docs/node/install.md
 msgid "The generated modules are up to date (`cargo xtask node --check`); the compiler, ESLint and Prettier over the two packages, their tests and examples, and the battery; a program compiled with the declarations of the built packages"
-msgstr ""
+msgstr "생성된 모듈이 최신인지(`cargo xtask node --check`). 두 패키지, 그 테스트와 예제, 검증 모음에 대한 컴파일러, ESLint, Prettier. 빌드한 패키지의 선언으로 컴파일한 프로그램"
 
 #: docs/node/install.md
 msgid "22 and 26, and 24 on Linux"
-msgstr ""
+msgstr "22와 26, Linux에서는 24도"
 
 #: docs/node/install.md
 msgid "The library and the addon built, and every test of the two packages, against the test servers"
-msgstr ""
+msgstr "라이브러리와 애드온을 빌드하고, 테스트 서버들을 상대로 두 패키지의 모든 테스트"
 
 #: docs/node/install.md
 msgid "The [battery](1): its command line, its tests, and its failure without a server"
-msgstr ""
+msgstr "[검증 모음](1): 그 명령줄, 테스트, 서버가 없을 때의 실패"
 
 #: docs/node/install.md
 msgid "The runners are x86-64 (Linux, Windows) and arm64 (macOS). Each release also installs the packages in an empty project, with the oldest Node.js supported, on Linux x86-64 and arm64, macOS arm64 and Windows, before it publishes them. **Not tried**: Bun, Deno, musl, Windows on arm64, Electron."
-msgstr ""
+msgstr "러너는 x86-64(Linux, Windows)와 arm64(macOS)입니다. 릴리스마다 게시하기 전에 Linux x86-64와 arm64, macOS arm64, Windows에서 지원하는 가장 오래된 Node.js로 빈 프로젝트에 패키지를 설치하기도 합니다. **시도하지 않은 것**: Bun, Deno, musl, arm64의 Windows, Electron."
 
 #: bindings/node/examples/README.md
 msgid "Examples for Node.js"
-msgstr ""
+msgstr "Node.js 예제"
 
 #: bindings/node/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in TypeScript: the same steps, the same output. Node.js runs them as they are, with no compiler. The guide of the Node.js package ([`docs/node.md`](3)) shows `quickstart.ts` whole, with what it prints, and what `batch.ts` and `reencrypt.ts` print is in [batches](4): its tests run the three and compare. `profiles.ts` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.py` and `examples/profiles` in the other languages ([profiles.md](5))."
-msgstr ""
+msgstr "모든 KMIP 서버를 상대로 실행할 수 있는, 작업마다 하나씩인 완전한 프로그램입니다. 각각 위에서 아래로 읽고 복사할 수 있도록 만든 파일 하나이며, 프로토콜에 대한 지식이 필요 없습니다. C 라이브러리의 예제([`crates/kmipkit-ffi/examples`](1))와 Rust 라이브러리의 예제([`crates/kmipkit/examples`](2))를 TypeScript로 쓴 것입니다: 같은 단계, 같은 출력. Node.js가 컴파일러 없이 그대로 실행합니다. Node.js 패키지의 가이드([`docs/node.md`](3))는 `quickstart.ts` 전체를 출력과 함께 보여 주고, `batch.ts`와 `reencrypt.ts`가 출력하는 것은 [배치](4)에 있습니다. 그 테스트가 셋을 실행해 비교합니다. `profiles.ts`는 다른 언어에서 `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.py`, `examples/profiles`입니다([profiles.md](5))."
 
 #: bindings/node/examples/README.md
 msgid "Share a pool of connections between the calls a program makes at once; retries."
-msgstr ""
+msgstr "프로그램이 동시에 하는 호출 사이에서 연결 풀 공유하기. 재시도."
 
 #: bindings/node/examples/README.md
 msgid "The asynchronous pool: many requests in flight, over a few connections."
-msgstr ""
+msgstr "비동기 풀: 몇 개의 연결로, 처리 중인 많은 요청."
 
 #: bindings/node/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused; share a data key among many values; move files to a new KMS key ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr ""
+msgstr "봉투 암호화: KMS 키가 보호하는 자체 키로 여기서 데이터를 봉인하고, 열고, 다른 컨텍스트가 거부되는 것을 보기. 많은 값에서 데이터 키 하나를 함께 쓰기. 파일을 새 KMS 키로 옮기기([가이드](1)). AES-GCM으로 *Encrypt*를 인증하는 서버가 필요합니다: 테스트 서버의 `--identity` 포트가 그렇게 합니다."
 
 #: bindings/node/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; Ctrl+C calls `listener.close()`, and `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "서버가 여는 연결을 수락하고 `Handler`로 그 *Put*과 *Notify*에 응답하기. 멈출 때까지(Ctrl+C) 실행됩니다. 서버가 없이 5분이 지나면 `TimeoutFailure`이고 다시 수락합니다. Ctrl+C는 `listener.close()`를 호출하고 `ListenerClosed`가 루프를 끝냅니다."
 
 #: bindings/node/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 서버에 표준 외에 필요한 것 측정하기([프로브](1)). Ctrl-C로 멈추며 서버에 아무것도 남지 않음. 자체 변수는 `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_READ_ONLY`입니다."
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
@@ -551,47 +551,47 @@ msgstr "프로그램이 서버에 만들어 달라고 요청하는 키에 대한
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
-msgstr ""
+msgstr "SQLite(`node:sqlite`)에서 `EncryptedString`으로 쓸 때 봉인하고 읽을 때 열며, 두 번째 컬럼의 지문으로 찾는 데이터베이스의 컬럼([가이드](1)). `envelope.ts`처럼 서버가 필요합니다."
 
 #: bindings/node/examples/README.md
 msgid "A setting of a program that comes from the KMS, by the name of the secret: a function to copy, and what makes the program not start ([the guide](1))."
-msgstr ""
+msgstr "시크릿의 이름으로 KMS에서 오는 프로그램의 설정: 복사할 함수와, 프로그램이 시작하지 않게 하는 것([가이드](1))."
 
 #: bindings/node/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, verified from the JWK Set alone, through the change of the key ([the guide](1))."
-msgstr ""
+msgstr "KMS를 절대 벗어나지 않는 키로 서명하고 JWK Set만으로 검증하는 JSON Web Token을 키를 바꾸는 과정까지 보여 줌([가이드](1))."
 
 #: bindings/node/examples/README.md
 msgid "A private key that stays in the KMS, for a library that takes a function that signs ([the guide](1))."
-msgstr ""
+msgstr "서명하는 함수를 받는 라이브러리를 위한, KMS에 머무는 개인 키([가이드](1))."
 
 #: bindings/node/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS KMS, in the file that AWS imports ([the guide](1)). `WRAPPING_KEY` is the file with the public key AWS gave."
-msgstr ""
+msgstr "AWS KMS를 위해 KMS가 래핑한 KMS의 키를 AWS가 가져오는 파일로([가이드](1)). `WRAPPING_KEY`는 AWS가 준 공개 키가 있는 파일입니다."
 
 #: bindings/node/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: the rehearsal, the transfer, its report and the table of identifiers ([the guide](1)). `KMIP_TARGET_*` name the other server."
-msgstr ""
+msgstr "도중에 래핑된 채로 다른 KMIP 서버로 이전한 키: 모의 실행, 이전, 그 보고서와 식별자의 표([가이드](1)). `KMIP_TARGET_*`가 다른 서버를 지정합니다."
 
 #: bindings/node/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry` of `kmipkit/telemetry`, [the guide](1)). It needs `@opentelemetry/api`, `@opentelemetry/sdk-metrics`, `@opentelemetry/sdk-trace` and `@opentelemetry/context-async-hooks`."
-msgstr ""
+msgstr "OpenTelemetry로 얻는 모든 호출의 메트릭과 스팬: 작업별 호출, 걸린 시간, 종류와 사유별 실패, 풀의 연결(`kmipkit/telemetry`의 `Telemetry`, [가이드](1)). `@opentelemetry/api`, `@opentelemetry/sdk-metrics`, `@opentelemetry/sdk-trace`, `@opentelemetry/context-async-hooks`가 필요합니다."
 
 #: bindings/node/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server."
-msgstr ""
+msgstr "양자 내성 키: ML-DSA로 서명하고 검증하며, ML-KEM으로 시크릿을 공유해 한쪽이 암호화하고 다른 쪽이 복호화하는 메시지까지([가이드](1)). KMIP 3.0 서버가 필요합니다."
 
 #: bindings/node/examples/README.md
 msgid "The package, its addon and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "저장소의 루트에서, 패키지와 그 애드온, 이것이 호출하는 C 라이브러리:"
 
 #: bindings/node/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from npm instead (`npm install kmipkit`, with the library and the addon inside), no cargo, no compiler and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release: those of this directory on `main` may use what is not released yet. Node.js reads TypeScript without a flag from 22.18 on."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`는 라이브러리 파일을 지정합니다(Windows에서는 `kmipkit_c.dll`, macOS에서는 `libkmipkit_c.dylib`). 없으면 패키지는 자체 사본을 찾은 다음 시스템 로더에 묻습니다([라이브러리를 찾는 방법](1)). 대신 npm의 패키지(라이브러리와 애드온이 들어 있는 `npm install kmipkit`)이면 cargo도, 컴파일러도, `KMIPKIT_LIBRARY`도 필요 없지만, 예제는 그 릴리스의 태그에서 가져오세요. `main`에 있는 이 디렉터리의 예제는 아직 릴리스되지 않은 것을 사용할 수 있습니다. Node.js는 22.18부터 플래그 없이 TypeScript를 읽습니다."
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "서버의 프로필의 제품과 버전. 그 서버에는 `Cosmian KMS 5.30.0`입니다([프로필](1)). 모든 예제가 이것으로 연결하며, 그러면 `certificate.ts`는 Cosmian 자체 구조체로 주체를 보냅니다. `profiles.ts`에서는 두 번째 서버의 프로필이며 첫 번째에는 없습니다."
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
@@ -607,19 +607,19 @@ msgstr "`profiles.ts`용: 먼저 그 파일에서 불러올 프로필([프로필
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
-msgstr ""
+msgstr "`transfer.ts`에서: 키를 이전할 서버."
 
 #: bindings/node/examples/README.md
 msgid "As the first server"
-msgstr ""
+msgstr "첫 번째 서버와 같음"
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the identifier, in each server, of the AES key both have."
-msgstr ""
+msgstr "`transfer.ts`에서: 둘 다 가진 AES 키의, 서버마다의 식별자."
 
 #: bindings/node/examples/README.md
 msgid "For `byok.ts`: the file with the public key of the cloud."
-msgstr ""
+msgstr "`byok.ts`에서: 클라우드의 공개 키가 있는 파일."
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -627,7 +627,7 @@ msgstr "`listener.ts`용: 수신할 주소. 이때 `KMIP_CERT`와 `KMIP_KEY`는 
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "쓸 수 있는 KMIP 서버가 없나요? 저장소의 테스트 서버는 *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify*, *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt*와 *Decrypt*(암호가 아니라 키와의 XOR), *Discover Versions*, *Query*(어떤 제품인지는 말하지 않음)에 응답합니다([방법](1)). `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts`, `config-secret.ts`(마지막 둘은 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`으로), `profiles.ts`(그 HTTPS 포트를 두 번째 서버로)에 충분합니다. `sign.ts`, `certificate.ts`, `wrap-export.ts`에는 테스트 서버에 없는 것(키 쌍, *Sign*, 키 래핑, 인증서)이 필요합니다. `encrypt.ts`, `envelope.ts`, `field-encryption.ts`에는 AES-GCM을 하는 `--identity`의 포트가 필요합니다. `jwt.ts`, `signing-key.ts`, `byok.ts`, `transfer.ts`에는 한 줄을 읽으면 시작하는 서버들이 필요합니다([어느 것인지](2)). 준 디렉터리에 자체 인증서를 만들고, `ready <TLS port> <HTTPS port>`를 출력하고, 표준 입력이 닫히면 멈춥니다:"
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -635,131 +635,131 @@ msgstr "[`_common.ts`](1)에는 예제들에 공통인 것(변수 읽기, 오류
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
-msgstr ""
+msgstr "연결은 `finally`에서 닫는 `Client`입니다. 이를 읽는 Node.js 버전(24 이상)이나 컴파일러이면 `await using client = await Client.connect(options)`가 한 줄로 같은 일을 합니다."
 
 #: bindings/node/examples/README.md
 msgid "Every operation is a method that returns a promise; the fields go by name, as the specification calls them, in the last argument; the calls of the Rust client are there with their names and their arguments in the same order (`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, { cryptographicParameters })`: [shortcuts](1)). Its answer is an object with the fields (`EncryptResponse`). The request classes (`EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.ts` is written that way, and says when to."
-msgstr ""
+msgstr "모든 작업은 Promise를 반환하는 메서드입니다. 필드는 명세가 부르는 이름으로 마지막 인수에 줍니다. Rust 클라이언트의 호출이 같은 이름, 같은 순서의 인수로 있습니다(`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, { cryptographicParameters })`: [단축 호출](1)). 응답은 필드가 있는 객체입니다(`EncryptResponse`). 요청 형식인 요청 클래스(`EncryptRequest`)는 요청을 먼저 만들고 나중에 보내거나, 미리 보거나, 검증하기 위한 것입니다. `diagnostics.ts`는 그 방식으로 작성했으며 언제 쓰는지 말합니다."
 
 #: bindings/node/examples/README.md
 msgid "A failure rejects with a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass, `code` and `kind` say what kind, `resultReason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "실패하면 `KmipError`로 거부(reject)됩니다. 서버가 거부했으면 `KmipServerError`, 따를 응답이 없었으면 `KmipLibraryError`입니다. 그 하위 클래스, `code`, `kind`는 어떤 종류인지, `resultReason`은 서버가 무엇이라고 했는지, `hint`는 무엇으로 고칠 수 있을지 말합니다."
 
 #: bindings/node/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: functions build the common ones from named fields (`cryptographicParameters`, `revocationReason`, the objects of *Register*: [structures](1)), the others (a *Key Wrapping Specification*) are built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "객체의 속성은 `Attributes` 목록입니다. 요청의 필드가 아닌 KMIP의 구조체는 `Item`으로 넣습니다. 흔한 것은 함수가 이름 있는 필드로 만들고(`cryptographicParameters`, `revocationReason`, *Register*의 객체: [구조체](1)), 나머지(*Key Wrapping Specification*)는 태그로 만듭니다. 응답에 항목으로 있는 것(키, 인증서)도 이것으로 읽습니다."
 
 #: bindings/node/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of the package, and a vendor's those of its object (`Cosmian`)."
-msgstr ""
+msgstr "태그, 열거형 값, 마스크 비트는 항상 패키지의 상수이고, 벤더의 것은 그 객체(`Cosmian`)의 상수입니다."
 
 #: bindings/node/examples/README.md
 msgid "The tests of the package run every example against the test servers of the repository but `sign.ts`, `certificate.ts` and `wrap-export.ts`, which need a real server."
-msgstr ""
+msgstr "패키지의 테스트는 실제 서버가 필요한 `sign.ts`, `certificate.ts`, `wrap-export.ts`를 제외한 모든 예제를 저장소의 테스트 서버들을 상대로 실행합니다."
 
 #: bindings/node/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Node.js 22.13 and later, in TypeScript and JavaScript: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of clients, an asynchronous pool, and answers to what a server sends to the client. No call that waits for the server blocks the event loop: each one returns a promise. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detectProfile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) reached through Node-API; the package has no other dependency."
-msgstr ""
+msgstr "TypeScript와 JavaScript로 된, Node.js 22.13 이상을 위한 Key Management Interoperability Protocol(KMIP 2.0, 2.1, 3.0) 클라이언트: TLS나 HTTPS로, TTLV, JSON, XML로 하는 명세의 모든 작업, 배치, 클라이언트 풀, 비동기 풀, 그리고 서버가 클라이언트에 보내는 것에 대한 응답. 서버를 기다리는 호출은 이벤트 루프를 블록하지 않습니다. 각각 Promise를 반환합니다. 기본적으로 KMIP가 정한 대로 씁니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 그 **프로필**(`profile: Profile.find('Cosmian KMS', '5.30.0')`)이나 연결, 호출 하나, 배치의 설정으로 그 형식을 쓰므로, 프로그램 하나가 같은 코드로 여러 서버와 통신합니다. `client.detectProfile()`은 서버에 어떤 프로필이 필요한지 묻고, 라이브러리에 없는 프로필은 실행 중에 파일에서 불러옵니다. Node-API로 도달하는 KMIPKit의 네이티브 라이브러리(C 인터페이스가 있는 Rust)이며, 패키지에 다른 의존성은 없습니다."
 
 #: bindings/node/README.md
 msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
-msgstr ""
+msgstr "패키지는 새것이며 1.3.0이 첫 버전입니다. 메인테이너는 한 명입니다. 바뀌는 것은 [변경 이력](1)에 있습니다. 유일한 예외인 1.5.0을 빼면 MAJOR 버전만 프로그램의 호환성을 깹니다([안정성](2))."
 
 #: bindings/node/README.md
 msgid "The package carries the native library and the addon that reaches it, for the systems below. On Linux there are two libraries: the one linked to the system's OpenSSL 3 is tried first, and the one with OpenSSL built in is used where the first does not load; macOS and Windows have the second only. Nothing is compiled and no script runs when it is installed: `--ignore-scripts` changes nothing."
-msgstr ""
+msgstr "패키지에는 아래 시스템용 네이티브 라이브러리와, 거기에 도달하는 애드온이 들어 있습니다. Linux에는 라이브러리가 두 개 있습니다. 시스템의 OpenSSL 3에 링크한 것을 먼저 시도하고, 그것이 로드되지 않는 곳에서는 OpenSSL이 내장된 것을 사용합니다. macOS와 Windows에는 후자만 있습니다. 설치할 때 아무것도 컴파일하지 않고 스크립트도 실행되지 않으므로, `--ignore-scripts`로 바뀌는 것은 없습니다."
 
 #: bindings/node/README.md
 msgid "Architecture"
-msgstr ""
+msgstr "아키텍처"
 
 #: bindings/node/README.md
 msgid "Linux, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux, glibc 2.34 이상"
 
 #: bindings/node/README.md
 msgid "x86-64, arm64"
-msgstr ""
+msgstr "x86-64, arm64"
 
 #: bindings/node/README.md
 msgid "macOS 11 or newer"
-msgstr ""
+msgstr "macOS 11 이상"
 
 #: bindings/node/README.md
 msgid "Apple silicon, Intel"
-msgstr ""
+msgstr "Apple silicon, Intel"
 
 #: bindings/node/README.md
 msgid "x86-64"
-msgstr ""
+msgstr "x86-64"
 
 #: bindings/node/README.md
 msgid "It is an ES module. A CommonJS program loads it with `require('kmipkit')`, which Node.js allows from 22.12 on. Anywhere else, and to use a C library of your own: [install](1)."
-msgstr ""
+msgstr "ES 모듈입니다. CommonJS 프로그램은 Node.js가 22.12부터 허용하는 `require('kmipkit')`로 불러옵니다. 다른 시스템과, 자체 C 라이브러리를 사용하려면: [설치](1)."
 
 #: bindings/node/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task, every setting, every error, every operation, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[가이드](1): 5분 만에 하는 첫 요청, 그다음 작업마다 한 페이지, 모든 설정, 모든 오류, 모든 작업, 그리고 실제 메시지가 있는 문제 해결."
 
 #: bindings/node/README.md
 msgid "A failure rejects with a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `enableLogging()`, shows what the library does."
-msgstr ""
+msgstr "실패하면 힌트가 있는 `KmipServerError`(서버가 응답했고 거부함)나 `KmipLibraryError`(따를 응답이 없음)로 거부(reject)되며, 둘 다 `KmipError`입니다. `KMIPKIT_LOG=debug`나 `enableLogging()`은 라이브러리가 하는 일을 보여 줍니다."
 
 #: bindings/node/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `run` of `kmipkit/probe`, measures what it needs and writes its profile."
-msgstr ""
+msgstr "[프로브](1): 라이브러리에 프로필이 없는 서버이면 명령 `kmipkit-probe`나 `kmipkit/probe`의 `run`이 필요한 것을 측정하고 프로필을 씁니다."
 
 #: bindings/node/README.md
 msgid "[Envelope encryption](1): `Envelope` seals data in the program, files and streams too, with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again; `BlindIndex` finds a row by the exact value of an encrypted column."
-msgstr ""
+msgstr "[봉투 암호화](1): `Envelope`는 KMS 키가 보호하는 자체 키로 프로그램에서 파일과 스트림을 포함한 데이터를 봉인하고, 데이터를 다시 암호화하지 않고 KMS 키를 교체합니다. `BlindIndex`는 암호화된 컬럼의 정확한 값으로 행을 찾습니다."
 
 #: bindings/node/README.md
 msgid "Keys that stay in the KMS and sign: [JSON Web Tokens](1) and [anything that asks for a signature](2). Keys that leave it wrapped: [to AWS, Azure or Google](3), or [to another KMIP server](4)."
-msgstr ""
+msgstr "KMS에 머물며 서명하는 키: [JSON Web Token](1)과 [서명을 요청하는 모든 것](2). 래핑되어 KMS를 벗어나는 키: [AWS, Azure, Google로](3), 또는 [다른 KMIP 서버로](4)."
 
 #: bindings/node/README.md
 msgid "Five modules are generated by `cargo xtask node` and are not edited by hand; how the package is made and tested is in [internals](1)."
-msgstr ""
+msgstr "모듈 다섯 개는 `cargo xtask node`가 생성하며 손으로 고치지 않습니다. 패키지를 어떻게 만들고 테스트하는지는 [내부 구조](1)에 있습니다."
 
 #: docs/node/connecting.md
 msgid "Everything about a connection is said once, in an object of the type `Options`. `Client.connect(options)` opens the connection, does the TLS handshake and agrees on a KMIP version with the server, or rejects. [`examples/connect.ts`](1) does each step and asks the server what it offers: it is the first thing to run against a new server."
-msgstr ""
+msgstr "연결에 관한 모든 것은 타입이 `Options`인 객체에서 한 번 지정합니다. `Client.connect(options)`는 연결을 열고, TLS 핸드셰이크를 하고, 서버와 KMIP 버전을 협상하거나, 거부(reject)됩니다. [`examples/connect.ts`](1)는 단계를 각각 하고 서버가 무엇을 제공하는지 묻습니다. 새 서버를 상대로 가장 먼저 실행할 것입니다."
 
 #: docs/node/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1). An option that does not exist is a `TypeError`, not ignored. The TLS is OpenSSL's, inside the native library: `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED` and the certificates that Node.js carries play no part."
-msgstr ""
+msgstr "모든 설정과 그 기본값은 [settings.md](1)에 있습니다. 없는 옵션은 무시하지 않고 `TypeError`입니다. TLS는 네이티브 라이브러리 안의 OpenSSL의 것입니다. `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED`, Node.js에 들어 있는 인증서는 관여하지 않습니다."
 
 #: docs/node/connecting.md
 msgid "Talk to a server that reads only some forms"
-msgstr ""
+msgstr "일부 형식만 읽는 서버와 통신하기"
 
 #: docs/node/connecting.md
 msgid "[Credentials](1)"
-msgstr ""
+msgstr "[Credentials](1)"
 
 #: docs/node/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust"
-msgstr ""
+msgstr "신뢰할 인증 기관의 인증서가 있는 PEM 파일"
 
 #: docs/node/connecting.md
 msgid "The same, in memory (a `Buffer` of PEM)"
-msgstr ""
+msgstr "메모리에 있는 같은 것(PEM의 `Buffer`)"
 
 #: docs/node/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)"
-msgstr ""
+msgstr "OpenSSL이 찾는 대로의, 시스템의 인증 기관(`SSL_CERT_FILE`, `SSL_CERT_DIR`, 그 기본 디렉터리)"
 
 #: docs/node/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel"
-msgstr ""
+msgstr "`host`가 아닐 때 인증서에 있어야 하는 이름: IP 주소로나 터널을 거쳐 연결할 때"
 
 #: docs/node/connecting.md
 msgid "With a server whose certificate is of a private authority, the handshake fails with a `TlsError` without `caFile` ([what that looks like](1))."
-msgstr ""
+msgstr "사설 인증 기관의 인증서가 있는 서버이면, `caFile` 없이는 핸드셰이크가 `TlsError`로 실패합니다([그 모습](1))."
 
 #: docs/node/connecting.md
 msgid "A KMIP server knows the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. Give it in one of three ways:"
-msgstr ""
+msgstr "KMIP 서버는 클라이언트가 제시하는 인증서로 사용자를 압니다. KMIP 2.0과 2.1의 프로필은 이를 요구하고 3.0의 프로필은 권장합니다. 세 가지 방법 중 하나로 주세요:"
 
 #: docs/node/connecting.md
 msgid "`certificateFile` and `keyFile`"
@@ -767,7 +767,7 @@ msgstr "`certificateFile`과 `keyFile`"
 
 #: docs/node/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key"
-msgstr ""
+msgstr "PEM 파일: 인증서(서버에 필요하면 그 체인이 이어짐)와 그 개인 키"
 
 #: docs/node/connecting.md
 msgid "`certificatePem` and `keyPem`"
@@ -775,7 +775,7 @@ msgstr "`certificatePem`과 `keyPem`"
 
 #: docs/node/connecting.md
 msgid "The same, in memory"
-msgstr ""
+msgstr "메모리에 있는 같은 것"
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
@@ -783,51 +783,51 @@ msgstr "`pkcs12`와 `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
-msgstr ""
+msgstr "둘 다 있는 PKCS #12 아카이브(`.p12`, `.pfx`)의 바이트와 그 비밀번호"
 
 #: docs/node/connecting.md
 msgid "A private key in PEM encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `keyPassphrase`. Without it the connection fails with a `ConfigurationError` whose hint names the option: nothing asks for a passphrase on the terminal. The formats that work are in [troubleshooting](1)."
-msgstr ""
+msgstr "패스프레이즈로 암호화된 PEM 개인 키(`BEGIN ENCRYPTED PRIVATE KEY`)에는 `keyPassphrase`에 이것이 필요합니다. 없으면 힌트가 옵션의 이름을 말하는 `ConfigurationError`로 연결이 실패합니다. 터미널에서 패스프레이즈를 묻는 것은 없습니다. 동작하는 형식은 [문제 해결](1)에 있습니다."
 
 #: docs/node/connecting.md
 msgid "The copies of `keyPem` and `pkcs12` that cross to the library are erased. A password is a string, which JavaScript cannot erase ([secrets](1))."
-msgstr ""
+msgstr "라이브러리로 넘어가는 `keyPem`과 `pkcs12`의 사본은 지웁니다. 비밀번호는 JavaScript가 지울 수 없는 문자열입니다([시크릿](1))."
 
 #: docs/node/connecting.md
 msgid "Once, when the client opens its first connection. The connections it opens later, and the others of a pool, use what was read. A certificate renewed on disk is used by the clients and pools connected after ([performance](1)). With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "클라이언트가 첫 연결을 열 때 한 번입니다. 나중에 여는 연결과 풀의 다른 연결은 읽은 것을 사용합니다. 디스크에서 갱신한 인증서는 그 뒤에 연결하는 클라이언트와 풀이 사용합니다([성능](1)). [`crlFile`](2)을 지정하면 연결마다 읽습니다."
 
 #: docs/node/connecting.md
 msgid "the newest OpenSSL has"
-msgstr ""
+msgstr "OpenSSL에 있는 가장 새로운 것"
 
 #: docs/node/connecting.md
 msgid "The newest offered, to see whether a server accepts TLS 1.2. Older than the minimum is a `ConfigurationError`."
-msgstr ""
+msgstr "서버가 TLS 1.2를 받아들이는지 보기 위한, 제안하는 가장 새로운 것. 최소보다 오래된 것은 `ConfigurationError`입니다."
 
 #: docs/node/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`'ECDHE-ECDSA-AES256-GCM-SHA384'`)"
-msgstr ""
+msgstr "OpenSSL의 구문으로 쓴 TLS 1.2 스위트(`'ECDHE-ECDSA-AES256-GCM-SHA384'`)"
 
 #: docs/node/connecting.md
 msgid "The TLS 1.3 suites (`'TLS_AES_256_GCM_SHA384'`)"
-msgstr ""
+msgstr "TLS 1.3 스위트(`'TLS_AES_256_GCM_SHA384'`)"
 
 #: docs/node/connecting.md
 msgid "The key exchange groups to offer, the first preferred, separated by colons"
-msgstr ""
+msgstr "제안할 키 교환 그룹. 앞에 있는 것을 먼저 선호하며 콜론으로 구분함"
 
 #: docs/node/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when connecting."
-msgstr ""
+msgstr "OpenSSL이 받아들이지 않는 목록은 연결할 때 `ConfigurationError`입니다."
 
 #: docs/node/connecting.md
 msgid "A hybrid group such as `X25519MLKEM768` mixes a classical curve with ML-KEM: a connection recorded today stays safe even if a quantum computer can later break the curve. OpenSSL 3.5 and later offer it by default. To require it, and to see what was agreed:"
-msgstr ""
+msgstr "`X25519MLKEM768` 같은 하이브리드 그룹은 고전적인 곡선과 ML-KEM을 섞습니다. 오늘 기록된 연결은 나중에 양자 컴퓨터가 곡선을 깰 수 있게 되어도 안전합니다. OpenSSL 3.5 이상은 기본적으로 이를 제안합니다. 이를 요구하고, 무엇으로 협상했는지 보려면:"
 
 #: docs/node/connecting.md
 msgid "`client.tlsDetails()` gives a `TlsDetails` with `version`, `cipherSuite` and `group`, or `null` when no connection is open. The names of the groups are those of the IANA registry of TLS Supported Groups; a group without a name is its number (`'0x11ee'`), and `group` is `null` when TLS 1.2 used none. A name this OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL 3.5 or later, on both sides. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "`client.tlsDetails()`는 `version`, `cipherSuite`, `group`이 있는 `TlsDetails`를, 열려 있는 연결이 없으면 `null`을 줍니다. 그룹의 이름은 IANA의 TLS Supported Groups 레지스트리의 것입니다. 이름이 없는 그룹은 그 번호이고(`'0x11ee'`), TLS 1.2가 그룹을 쓰지 않았으면 `group`은 `null`입니다. 이 OpenSSL에 없는 이름은 `ConfigurationError`입니다. 하이브리드 그룹에는 양쪽 모두 OpenSSL 3.5 이상이 필요합니다. HTTPS이면 세부 정보는 마지막으로 연 연결의 것입니다. 요청마다 연결하면 요청 뒤에 마지막으로 닫은 연결의 것입니다."
 
 #: docs/node/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`TlsError`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecureSkipVerification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -839,15 +839,15 @@ msgstr "`checkTls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘
 
 #: docs/node/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may take KMIP in HTTPS requests too, perhaps on another port, and in JSON or XML:"
-msgstr ""
+msgstr "기본적으로 메시지는 바로 TLS로 보내는 TTLV입니다. 서버는 HTTPS 요청으로도, 아마 다른 포트에서, 그리고 JSON이나 XML로 KMIP를 받을 수 있습니다:"
 
 #: docs/node/connecting.md
 msgid "Send each message in an HTTPS POST request"
-msgstr ""
+msgstr "메시지를 각각 HTTPS POST 요청으로 보냄"
 
 #: docs/node/connecting.md
 msgid "The path of those requests. It turns `https` on by itself"
-msgstr ""
+msgstr "그 요청의 경로. 스스로 `https`를 켬"
 
 #: docs/node/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`"
@@ -855,15 +855,15 @@ msgstr "`Encoding.JSON` 또는 `Encoding.XML`"
 
 #: docs/node/connecting.md
 msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "지정하지 않으면 포트는 TLS에서처럼 5696입니다. Cosmian KMS는 다음처럼 9998에 HTTPS가 있습니다:"
 
 #: docs/node/connecting.md
 msgid "TTLV is the encoding every KMIP server must have; the others are optional, and a server may take them only over HTTPS. TTLV sent to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "TTLV는 모든 KMIP 서버에 있어야 하는 인코딩이며, 다른 것은 선택적이고 서버가 HTTPS로만 받을 수 있습니다. HTTPS 포트로 보낸 TTLV나 그 반대는 바로 그렇다고 말하지 않는 방식으로 실패합니다([문제 해결](1))."
 
 #: docs/node/connecting.md
 msgid "By default the client writes and reads what KMIP says. Where KMIP allows two forms, or a server does not follow it, a setting chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, given as `options.profile`."
-msgstr ""
+msgstr "기본적으로 클라이언트는 KMIP가 정한 대로 쓰고 읽습니다. KMIP가 두 형식을 허용하는 곳이나 서버가 KMIP를 따르지 않는 곳에서는 설정이 고릅니다([설정](1)). 라이브러리가 아는 서버에 필요한 것이 그 **프로필**입니다: `options.profile`로 주는, 한 버전의 제품."
 
 #: docs/node/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same:"
