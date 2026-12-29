@@ -6881,7 +6881,7 @@ msgstr "Was die Seiten der Kommission und ihre Leitlinien sagen, gelesen am 2026
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr "Hersteller von Produkten mit digitalen Elementen melden seit dem 11. September 2026 ausgenutzte Schwachstellen und schwerwiegende Vorfälle; die Verwalter quelloffener Software ab dem 11. Dezember 2027 ([Meldung](1))."
+msgstr "Hersteller von Produkten mit digitalen Elementen melden seit dem 11. September 2026 ausgenutzte Schwachstellen und schwerwiegende Sicherheitsvorfälle; die Verwalter quelloffener Software ab dem 11. Dezember 2027 ([Meldung](1))."
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
