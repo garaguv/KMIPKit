@@ -2101,7 +2101,8 @@ impl Client {
     /// shown, is not sent ([`Error::Refused`]). Of `options`, only the
     /// timeout, the settings of JSON and XML and
     /// [`keep_unread_answer`](CallOptions::keep_unread_answer) are for such a message:
-    /// anything else fails with [`Error::InvalidRequest`].
+    /// anything else fails with [`Error::InvalidRequest`], but for what is so anyway
+    /// ([`IdentifierCheck::Off`], [`UnreadableAttributes::Fail`]).
     ///
     /// ```no_run
     /// # fn example(client: &mut kmipkit::Client) -> Result<(), kmipkit::Error> {

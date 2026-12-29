@@ -526,6 +526,26 @@ fn signs_with(
     }
 }
 
+/// Whether a rule that requires `field` is about a signature of a key of
+/// `algorithm`: what [`signs_with`] says, and the fields that nobody has to say, since
+/// there is a value for who does not, but that the algorithm uses.
+fn requires_of_a_signature(
+    field: Tag,
+    algorithm: Option<CryptographicAlgorithm>,
+    paddings: [Option<Enumerated<PaddingMethod>>; 2],
+) -> bool {
+    use CryptographicAlgorithm::{Dsa, Ec, Ecdh, Ecdsa, Ecmqv, Ed448, Ed25519, Rsa};
+    match field {
+        Tag::CryptographicAlgorithm | Tag::KeyRoleType => true,
+        Tag::ContextString | Tag::Internal => {
+            !matches!(algorithm, Some(Rsa | Dsa | Ecdsa | Ec | Ecdh | Ecmqv))
+        }
+        Tag::Deterministic | Tag::Random => !matches!(algorithm, Some(Rsa | Ed25519 | Ed448)),
+        Tag::ExternalMu => algorithm.is_none_or(|found| found.name().contains("ML-DSA-")),
+        field => signs_with(field, algorithm, paddings),
+    }
+}
+
 /// What the keys are compared with: one picture for all of them.
 pub(crate) struct Against {
     policy: Arc<Policy>,
@@ -733,7 +753,7 @@ impl Against {
             let refused = engine::refusal(&rule, &item);
             if refused.is_some() && matches!(rule.effect, Effect::Require) {
                 // The algorithm has no use for it, as a hash for Ed25519.
-                if signs && !signs_with(rule.field, algorithm, paddings) {
+                if signs && !requires_of_a_signature(rule.field, algorithm, paddings) {
                     continue;
                 }
                 // The key may say it, or says it and the server may take it from

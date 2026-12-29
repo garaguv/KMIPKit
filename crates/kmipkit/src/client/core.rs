@@ -416,9 +416,15 @@ impl Core {
         check_limit(options.timeout)?;
         let sent_as_it_is = CallOptions {
             settings: Settings {
-                // Of an answer nobody reads.
-                identifier_check: None,
-                unreadable_attributes: None,
+                // Of an answer nobody reads: only what is done with it anyway.
+                identifier_check: options
+                    .settings
+                    .identifier_check
+                    .filter(|check| *check == IdentifierCheck::Off),
+                unreadable_attributes: options
+                    .settings
+                    .unreadable_attributes
+                    .filter(|what| *what == super::UnreadableAttributes::Fail),
                 ..options.settings
             },
             timeout: options.timeout,

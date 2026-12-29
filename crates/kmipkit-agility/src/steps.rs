@@ -524,11 +524,8 @@ impl Steps {
             Some(answer) => failed(answer).into_iter().collect(),
             None => Vec::new(),
         };
-        let done = |answer: &SendAnswer<'_>| matches!(answer, SendAnswer::Payload(_));
-        self.sent |= match &answer {
-            Some(SendAnswer::Together(all)) => all.iter().any(done),
-            answer => answer.as_ref().is_some_and(done),
-        };
+        // One that failed too: nothing says that it did not reach the server.
+        self.sent |= answer.is_some();
         self.mail.open().answer = answer.map(|answer| match answer {
             SendAnswer::Together(all) => Ok(all.iter().map(one).collect()),
             SendAnswer::Payload(_) => Ok(vec![one(&answer)]),
