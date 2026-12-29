@@ -3895,7 +3895,7 @@ msgstr "`Incoming()` завершается ошибкой так же, как `
 
 #: docs/csharp/server-requests.md
 msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgstr "`incoming.SocketHandle`, начиная с 1.6.0, — это номер его сокета, для параметра, для которого у слушателя нет настройки: нужные методы есть у `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))`. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
 
 #: docs/csharp/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(length)` gives the program the next bytes of the connection, as many as it asks for and none beyond."

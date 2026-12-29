@@ -1769,7 +1769,7 @@ msgstr "Связь с другим объектом в KMIP 2.0 и 2.1 — эт�
 
 #: docs/node/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.byName('new-key')`), and `item.linkedId()` tells one from the other. From 1.6.0 on."
-msgstr ""
+msgstr "В KMIP 3.0 связь может называть *Name* объекта вместо его идентификатора: `Item.link` принимает и `Id` (`Id.byName('new-key')`), а `item.linkedId()` отличает одно от другого. Начиная с 1.6.0."
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
@@ -3303,7 +3303,7 @@ msgstr "Имена принимаемых серверов: имена хост�
 
 #: docs/node/server-requests.md
 msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
-msgstr ""
+msgstr "`crlFile`, `crlFiles` (список), `crlPem`"
 
 #: docs/node/server-requests.md
 #, fuzzy
