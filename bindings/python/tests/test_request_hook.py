@@ -216,7 +216,8 @@ def test_a_hook_that_a_signal_ends_before_its_first_line_refuses(
                 armed.set()
                 with pytest.raises(kmipkit.Refused, match="ended without saying") as refused:
                     client.retire(key, reason)
-                assert refused.value.nothing_was_sent
+                # The Get Attributes was, before it.
+                assert not refused.value.nothing_was_sent
             carrying.join()
     finally:
         signal.signal(signal.SIGUSR1, before)

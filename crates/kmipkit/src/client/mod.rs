@@ -359,11 +359,7 @@ impl fmt::Display for Message<'_> {
             return write!(f, "{} (while {step})", Message(error));
         }
         if let Error::LaterRequest(error) = error {
-            return write!(
-                f,
-                "{} (what the call sent before it was sent)",
-                Message(error)
-            );
+            return write!(f, "{} (the call had sent others before)", Message(error));
         }
         match error.origin() {
             Origin::Server => f.write_str("KMIP server: ")?,
