@@ -711,7 +711,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.py`](1)에는 예제들에 공통인 것(변수 읽기, 오류 보고하기, 키 만들기, 객체 제거하기)이 있으며 예제가 아닙니다."
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1135,7 +1135,7 @@ msgstr "`max_message_size`와 `max_depth`"
 
 #: docs/python/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmipkit.message_length(header)`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 받은 한도(없으면 16 MiB)보다 크면 실패합니다. 1.4.0부터."
 
 #: docs/python/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a coroutine, with the same `encoding` and `tls_details`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which returns nothing here: [over a transport of your own](1)."

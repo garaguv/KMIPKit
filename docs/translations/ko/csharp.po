@@ -799,7 +799,7 @@ msgstr "`CrlPem`은 같은 목록을 메모리에서 받습니다. 목록을 둘
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.CheckTls`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
@@ -1019,7 +1019,7 @@ msgstr "`Receive`가 줄 수 있는 가장 큰 요청과 가장 깊은 중첩입
 
 #: docs/csharp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `Kmip.MessageLength(header)`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 받은 한도(없으면 16 MiB)보다 크면 실패합니다. 1.4.0부터."
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."

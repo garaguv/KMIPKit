@@ -903,7 +903,7 @@ msgstr "`profiles`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, HTT
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles`용: 먼저 불러올, [프로필의 형식](1)으로 된 파일의 프로필(`kmipkit.LoadProfileFile`). 그러면 `KMIP_PROFILE`이 이를 지정할 수 있습니다."
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1)에는 예제들에 공통인 것(변수 읽기, 오류 보고하기, 키 만들기, 객체 제거하기)이 있으며 예제가 아닙니다."
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**하이브리드 그룹에는** 이쪽에 **OpenSSL 3.5 이상**과, TLS에 ML-KEM 하이브리드가 있는 서버가 **필요합니다.** 이 OpenSSL에 없는 이름은 연결할 때 종류가 `StatusConfiguration`인 오류입니다. 하이브리드 그룹만 지정하면 이것이 하나도 없는 서버는 TLS 1.3을 거부합니다. 그러나 기본적으로 허용되는 TLS 1.2는 여전히 그룹 없는 키 교환(RSA, 유한체 Diffie-Hellman)으로 협상할 수 있으며, 이는 양자 내성이 아닙니다. 하이브리드 그룹을 요구하려면 최소 버전도 TLS 1.3으로 설정하고(`MinimumTLSVersion: kmipkit.TLS13`), 협상한 그룹을 확인하세요(`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -1103,7 +1103,7 @@ msgstr "`CRLPEM`은 같은 목록을 메모리에서 받습니다. 목록을 둘
 
 #: docs/go/connecting.md
 msgid "`Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.CheckTLS`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/go/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one field, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -1319,7 +1319,7 @@ msgstr "`Receive`가 줄 수 있는 가장 큰 요청과 가장 깊은 중첩입
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체 메시지의 길이를 `kmipkit.MessageLength(header, 0)`에 묻고, 나머지를 읽습니다. 도착한 것이 KMIP 메시지의 시작이 아니거나 메시지가 받은 한도(없으면 16 MiB)보다 크면 실패합니다. 1.4.0부터."
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
