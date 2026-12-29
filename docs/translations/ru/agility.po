@@ -5095,7 +5095,7 @@ msgstr "Когда больше ничего нет, запросите резу
 
 #: docs/agility.md
 msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by itself."
-msgstr "Задачу, которую не доводят до конца, закрывают. Если сервер уже создал новый ключ, он есть в результате, как и при отмене вызова. Задача живёт в памяти программы: если программа завершилась посередине, начните снова. Прерванную ротацию обнаруживают, если поискать ключ по его имени, а миграция продолжается сама."
+msgstr "Задачу, которую не доводят до конца, закрывают. Если сервер уже создал новый ключ, он есть в результате, как и при отмене вызова. Задача живёт в памяти программы: если программа завершилась посередине, начните снова. Прерванную ротацию обнаруживают, если поискать ключ по его имени, а миграция, если её начать снова, продолжается сама."
 
 #: docs/agility.md
 msgid "The requests may have a plaintext: do not log them, nor write them to a disk."
