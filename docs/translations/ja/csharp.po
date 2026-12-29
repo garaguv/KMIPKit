@@ -1259,83 +1259,83 @@ msgstr "`Item` は、タグの付いた不変の KMIP の値（単一の値、�
 
 #: docs/csharp/requests.md
 msgid "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (recursive), `At(index)`, `Count`"
-msgstr ""
+msgstr "`IsStructure`、`Children`、`Child(tag)`、`ChildrenWith(tag)`、`Find(tag)`（再帰的）、`At(index)`、`Count`"
 
 #: docs/csharp/requests.md
 msgid "`Item.DateTime` (`long` seconds or `DateTimeOffset`), `Item.DateTimeExtended` (`long` microseconds)"
-msgstr ""
+msgstr "`Item.DateTime`（秒の `long`、または `DateTimeOffset`）、`Item.DateTimeExtended`（マイクロ秒の `long`）"
 
 #: docs/csharp/requests.md
 msgid "`Item.Interval` (`uint` seconds)"
-msgstr ""
+msgstr "`Item.Interval`（秒の `uint`）"
 
 #: docs/csharp/requests.md
 msgid "`BytesValue` (`byte[]?`, cloned copy)"
-msgstr ""
+msgstr "`BytesValue`（`byte[]?`、複製したコピー）"
 
 #: docs/csharp/requests.md
 msgid "Structure children may be added in any order; the library serializes them in specification order."
-msgstr ""
+msgstr "構造体の子は、どの順序で追加してもかまいません。ライブラリが、仕様の順序で書き出します。"
 
 #: docs/csharp/requests.md
 msgid "`Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively."
-msgstr ""
+msgstr "`Equals` と `GetHashCode` は、`Tag`、`Type`、値を再帰的に比較します。"
 
 #: docs/csharp/requests.md
 msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, never revealing secret bytes ([secrets](1)). `Describe(naming)` writes what is of the products of a `Naming` by its name instead of its number. From 1.4.0 on."
-msgstr ""
+msgstr "`ToString()` と `Describe()` は、バイト列の長さを示し、パスワードを隠し、シークレットのバイト列は決して示しません（[シークレット](1)）。`Describe(naming)` は、`Naming` の製品のものを、番号ではなく名前で書きます。1.4.0 以降。"
 
 #: docs/csharp/requests.md
 msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.Decode(encoding, bytes)` は、任意のサイズの TTLV と、16 MiB まで、64 階層までのネストの JSON と XML を読み取ります。プログラムが信頼しないバイト列には、`Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` を使うと、上限の範囲で読み取ります: 3 つのエンコーディングでの最大のバイト数と、最も深いネスト（最大 128）。0 はそれぞれのデフォルト、16 MiB と 64 階層です。上限を超えるものは `ErrorKind.InvalidArgument` です。1.4.0 以降。"
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
-msgstr ""
+msgstr "手で組み立てる構造体の中の識別子は、`client.UniqueIdentifier(tag, text)`（または `Item.UniqueIdentifier(tag, text, version)`）で組み立ててください。アイテムは、KMIP 2.x では `TextString`、KMIP 3.0 では `Identifier` になります。"
 
 #: docs/csharp/requests.md
 msgid "`client.KeyBytes(managedObject)` (or `managedObject.KeyBytes(version)`) extracts raw key bytes from an unwrapped managed object ([keys](1))."
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)`（または `managedObject.KeyBytes(version)`）は、ラップされていない管理対象オブジェクトから、鍵の生のバイト列を取り出します（[鍵](1)）。"
 
 #: docs/csharp/requests.md
 msgid "Common KMIP structures have typed builders so you do not have to assemble raw tags by hand:"
-msgstr ""
+msgstr "よく使う KMIP の構造体には型付きのビルダーがあるので、生のタグを手で組み立てる必要はありません。"
 
 #: docs/csharp/requests.md
 msgid "In C#"
-msgstr ""
+msgstr "C# では"
 
 #: docs/csharp/requests.md
 msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
-msgstr ""
+msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: KMIP 3.0 のものも含む、すべてのフィールドのプロパティと `With...` セッター。"
 
 #: docs/csharp/requests.md
 msgid "`Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`)"
-msgstr ""
+msgstr "`Structures.Name(value)`（`AddAttribute`/`SetAttribute` 用。`Attributes` の中では `AddName`）"
 
 #: docs/csharp/requests.md
 msgid "*Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
-msgstr ""
+msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)`（`qlength` のデフォルトは `0`）"
 
 #: docs/csharp/requests.md
 msgid "*Key Block* and managed objects for *Register*"
-msgstr ""
+msgstr "*Register* のための *Key Block* と管理対象オブジェクト"
 
 #: docs/csharp/requests.md
 msgid "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](1))"
-msgstr ""
+msgstr "`Structures.KeyBlock(format, material, algorithm, length)`。`Structures.SymmetricKey`、`PrivateKey`、`PublicKey`、`SecretData`、`Certificate`（[鍵](1)）"
 
 #: docs/csharp/requests.md
 msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one"
-msgstr ""
+msgstr "`item.ProtocolVersionValue()` は *Discover Versions* の `ProtocolVersion(Major, Minor)` を読み取り、その `ToItem()` は 1 つを作ります"
 
 #: docs/csharp/requests.md
 msgid "Cosmian KMS *Certificate Attributes*"
-msgstr ""
+msgstr "Cosmian KMS の *Certificate Attributes*"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1343,11 +1343,11 @@ msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes`（[ベンダー](1)）"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."
-msgstr ""
+msgstr "どのビルダーも普通の `Item` を返します。調べることも、`.With(...)` で拡張することも、`Item` を受け取るところならどこにでも渡すこともできます。"
 
 #: docs/csharp/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `KmipKit.Types`, with the same fields as properties: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `ToItem()` makes the item that a request, a list of attributes or another item takes, and `Of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "1.4.0 以降、Rust API に型としてある KMIP の各構造体は、同じフィールドをプロパティとして持つ `KmipKit.Types` のクラスです: `UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject`、`KeyBlock` など。`ToItem()` は、リクエスト、属性のリスト、または別のアイテムが受け取るアイテムを作り、`Of(item)` はレスポンスのものを読み取ります。別の構造体の中にあるものは、間にアイテムを挟まず、そのまま渡します。"
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
@@ -1371,47 +1371,47 @@ msgstr "**シークレットは示されません。** `ToString()` は、何バ
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
-msgstr ""
+msgstr "`Equals` はプロパティを比較します。バイト列とリストは、コピーせず、渡されたまま保持します。"
 
 #: docs/csharp/requests.md
 msgid "**`using KmipKit.Types;`** goes only where they are used: some have a name of .NET too (`CertificateRequest` of `X509Certificates`)."
-msgstr ""
+msgstr "**`using KmipKit.Types;`** は、それを使うところだけに書いてください。いくつかの名前は .NET にもあります（`X509Certificates` の `CertificateRequest`）。"
 
 #: docs/csharp/requests.md
 msgid "C# has no member with the name of its class, so the only list of `Operations`, `ObjectTypes`, `Constraints` and `Rights` is called `Values`."
-msgstr ""
+msgstr "C# では、クラスと同じ名前のメンバーを持てないので、`Operations`、`ObjectTypes`、`Constraints`、`Rights` の唯一のリストの名前は `Values` です。"
 
 #: docs/csharp/requests.md
 msgid "`Call` carries per-request options alongside a request in `client.Send(request, call)` or `pool.SendAsync(request, call)`:"
-msgstr ""
+msgstr "`Call` は、`client.Send(request, call)` または `pool.SendAsync(request, call)` で、リクエストごとのオプションをリクエストとともに渡します。"
 
 #: docs/csharp/requests.md
 msgid "Shortcuts accept a `Call` via `.WithCall(call)`, and expose `.WithAsynchronous(...)` and `.WithExtensionField(...)` directly ([shortcuts](1)). See [settings](2) and [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "ショートカットは `.WithCall(call)` で `Call` を受け取り、`.WithAsynchronous(...)` と `.WithExtensionField(...)` を直接使えます（[ショートカット](1)）。[設定](2)と[バッチと非同期操作](3)を参照してください。"
 
 #: docs/csharp/requests.md
 msgid "A `Call` also overrides wire formatting and response handling for that single request, taking precedence over `ClientOptions` and any server profile ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts a text of yours in the request header, for the server's logs ([settings](2))."
-msgstr ""
+msgstr "`Call` は、その 1 つのリクエストについて、送信の形式とレスポンスの扱いも変えます。`ClientOptions` とサーバープロファイルより優先されます（[profiles.md](1)）: `WithTagNames`、`WithEnumerationNames`、`WithMaskNames`、`WithExtensionNames`、`WithJsonNumbers`、`WithJsonDateTimes`、`WithStructureTypes`、`WithXmlNamespace`、`WithTextReading`、`WithUnreadableAttributes`、`WithKeepUnreadAnswer`、`WithIdentifierCheck`、`WithExchangeTimeout`、または `WithSettings(Settings)` ですべての設定を一度に。`WithClientCorrelationValue` は、サーバーのログのために、リクエストヘッダーに自分のテキストを入れます（[設定](2)）。"
 
 #: docs/csharp/requests.md
 msgid "The same `Call` can be passed to `client.ValidateRequest(request, call)` and `client.PreviewRequest(request, call)`:"
-msgstr ""
+msgstr "同じ `Call` を `client.ValidateRequest(request, call)` と `client.PreviewRequest(request, call)` に渡せます。"
 
 #: docs/csharp/requests.md
 msgid "A `Call` cannot change connection-level properties: TLS, transport, encoding, or KMIP version."
-msgstr ""
+msgstr "接続レベルのもの、つまり TLS、トランスポート、エンコーディング、KMIP バージョンは、`Call` では変えられません。"
 
 #: docs/csharp/requests.md
 msgid "`client.SendRaw(request)` (or `SendRaw(request, call)`) sends the request and returns the decoded Response Payload as a raw `Item` without mapping it into a typed response class. Use it when a server replies with a non-standard payload that causes `Send` to fail with `ErrorKind.InvalidResponse`. Nothing is moved to `UnreadAttributes` even if `UnreadableAttributes.Keep` is set ([profiles](1)):"
-msgstr ""
+msgstr "`client.SendRaw(request)`（または `SendRaw(request, call)`）は、リクエストを送信し、デコードした Response Payload を、型付きのレスポンスクラスに対応させずに、生の `Item` として返します。サーバーが標準ではないペイロードで応答し、`Send` が `ErrorKind.InvalidResponse` で失敗する場合に使ってください。`UnreadableAttributes.Keep` を設定していても、`UnreadAttributes` に移されるものはありません（[プロファイル](1)）。"
 
 #: docs/csharp/requests.md
 msgid "`AsyncPool.SendRawAsync(request, call, cancellationToken)` does the same asynchronously:"
-msgstr ""
+msgstr "`AsyncPool.SendRawAsync(request, call, cancellationToken)` は、同じことを非同期で行います。"
 
 #: docs/csharp/requests.md
 msgid "If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw bytes in `ex.UnreadAnswer` ([exceptions](1))."
-msgstr ""
+msgstr "レスポンスをまったく KMIP としてデコードできない場合（壊れた TTLV、または KMIP ではない JSON/XML）は、`SendRaw` も失敗します。`KeepUnreadAnswer` を有効にすると、生のバイト列を `ex.UnreadAnswer` で調べられます（[例外](1)）。"
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
@@ -1423,71 +1423,71 @@ msgstr "**クライアントの認証情報は追加されません**。メッ�
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
-msgstr ""
+msgstr "すべての識別子は、KMIP の仕様から取った C# の PascalCase です。"
 
 #: docs/csharp/requests.md
 msgid "*Import*, and *PKCS#11* *Interface*"
-msgstr ""
+msgstr "*Import* と、*PKCS#11* の *Interface*"
 
 #: docs/csharp/requests.md
 msgid "No KMIP protocol number is typed by hand anywhere: all constants are generated from `spec/` ([how it is made](1))."
-msgstr ""
+msgstr "KMIP プロトコルの番号を手で書いているところはどこにもありません。すべての定数は `spec/` から生成されます（[作り](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcuts: the Rust calls in C#"
-msgstr ""
+msgstr "ショートカット: C# での Rust の呼び出し"
 
 #: docs/csharp/shortcuts.md
 msgid "Part of the [C# guide](1). The Rust client starts a request with a method taking what the operation always needs, and adds optional fields with chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C# PascalCase ([decision 0028](2)):"
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。Rust のクライアントは、操作に常に必要なものを受け取るメソッドでリクエストを始め、つなげたメソッドで任意のフィールドを加えます。`Client` と `AsyncPool` には、C# の PascalCase の同じ 24 のショートカットがあります（[決定 0028](2)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "That builds the exact same `CreateRequest` as the request form:"
-msgstr ""
+msgstr "これは、リクエスト形式とまったく同じ `CreateRequest` を組み立てます。"
 
 #: docs/csharp/shortcuts.md
 msgid "What is sent on the wire is identical, byte for byte. What each shortcut fills in besides its arguments is the same in every language and is listed in [shortcuts.md](1)."
-msgstr ""
+msgstr "送信されるものは、1 バイトも違いません。それぞれのショートカットが引数のほかに補うものは、すべての言語で同じで、[shortcuts.md](1) に一覧があります。"
 
 #: docs/csharp/shortcuts.md
 msgid "The [request form](1) remains available for every operation and field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "ショートカットにないすべての操作とフィールドには、引き続き[リクエスト形式](1)を使えます（[下記](2)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "**A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool` (from `IAsyncShortcuts`), overloaded alongside the request-form method on `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A `Pool` lends `Client` instances, which inherit all shortcuts."
-msgstr ""
+msgstr "**始め方** は、（`IShortcuts` による）`Client` と（`IAsyncShortcuts` による）`AsyncPool` のメソッドで、`Client` では、リクエスト形式のメソッドのオーバーロードです（`client.Get(new GetRequest()...)` の隣の `client.Get(key)`）。`Pool` は、すべてのショートカットを継承する `Client` のインスタンスを貸し出します。"
 
 #: docs/csharp/shortcuts.md
 msgid "**It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`... (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>` for the rest). Its `With...` methods mutate the underlying request and return the builder so they chain. Nothing is sent until `.Send()`."
-msgstr ""
+msgstr "**メソッドをつなげられるビルダーを返します**: `CreateCall<TResult>`、`GetCall<TResult>` など（専用の追加の指定がある操作ごとに 1 つのクラスがあり、残りは `OperationCall<TRequest, TResult>` です）。`With...` メソッドは、その下にあるリクエストを変えてビルダーを返すので、つなげられます。`.Send()` まで、何も送信されません。"
 
 #: docs/csharp/shortcuts.md
 msgid "**What `Send()` returns** is `TResult`: the response directly from `Client` (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool` (`CreateCall<Task<CreateResponse>>`)."
-msgstr ""
+msgstr "**`Send()` が返すもの** は `TResult` です: `Client` からは直接レスポンス（`CreateCall<CreateResponse>`）、`AsyncPool` からは `Task<TResponse>`（`CreateCall<Task<CreateResponse>>`）。"
 
 #: docs/csharp/shortcuts.md
 msgid "**Arguments** match the request form: identifiers accept `string` or `Id`; data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](1), `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for `WithParameters`)."
-msgstr ""
+msgstr "**引数** は、リクエスト形式と同じです。識別子は `string` または `Id`、データは `byte[]`、1.3.0 以降は `OperationData` も（[バッチ](1)での、前のリクエストが生成したものである `OperationData.OutputOf(...)`）、アルゴリズム、マスク、タグは `KmipKit.Spec` の `uint` 定数、構造体は `Item`（`WithParameters` には `CryptographicParameters`）です。"
 
 #: docs/csharp/shortcuts.md
 msgid "A shortcut can be sent more than once, or modified between sends. Like a request, it is meant for one thread at a time."
-msgstr ""
+msgstr "ショートカットは、2 回以上送信することも、送信の間に変えることもできます。リクエストと同じように、一度に 1 つのスレッドのためのものです。"
 
 #: docs/csharp/shortcuts.md
 msgid "All 24 starts from [the Rust shortcuts](1), taking Rust's arguments in Rust's order. Passing `null` throws `ArgumentNullException` before anything is sent."
-msgstr ""
+msgstr "[Rust のショートカット](1)の 24 の始め方すべてで、Rust の引数を Rust の順序で受け取ります。`null` を渡すと、何かを送信する前に `ArgumentNullException` がスローされます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Returns from `Client`"
-msgstr ""
+msgstr "`Client` から返るもの"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`)"
-msgstr ""
+msgstr "`client.Register(managedObject)`（`Item`。たとえば `Structures.SymmetricKey(...)`）"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Get(id)` (`string` or `Id`)"
-msgstr ""
+msgstr "`client.Get(id)`（`string` または `Id`）"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
@@ -1495,27 +1495,27 @@ msgstr "`client.DeleteAttribute(id, attributeTag)` または `client.DeleteAttri
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
-msgstr ""
+msgstr "`Register` は、管理対象オブジェクトのアイテムから *Object Type* を判断し、管理対象オブジェクトではないアイテムを、送信する前に `KmipLibraryException`（`ErrorKind.InvalidArgument`）で拒否します。`DeleteAttribute` と `GetAttributesCall.WithAttribute` は、次のどの形も受け取ります。"
 
 #: docs/csharp/shortcuts.md
 msgid "**a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;"
-msgstr ""
+msgstr "**タグ**（`KmipKit.Spec.Tag` の `uint`、または `Cosmian.Tag.CertificateAttributes` のようなベンダーのタグ）。*Attribute Reference* に変換されます。"
 
 #: docs/csharp/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: the pair of its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**ベンダー属性の名前**。ベンダーと名前の組である `VendorAttributeName` です（[ベンダー](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "**an *Attribute Reference* `Item`**, sent as given."
-msgstr ""
+msgstr "**_Attribute Reference_ の `Item`**。そのまま送信されます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr ""
+msgstr "ショートカットのない操作（*Query*、*Export*、*Import*、*Derive Key* など）には、リクエスト形式（`client.Query(new QueryRequest()...)`）を使います。[操作](1)に一覧があります。"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
-msgstr ""
+msgstr "`.WithName(text)`（種類が *Uninterpreted Text String* の *Name*）"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1539,7 +1539,7 @@ msgstr "`.WithParameters(item)` または `.WithParameters(CryptographicParamete
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
-msgstr ""
+msgstr "追加した属性は、始め方が補うものの後に、呼び出した順に並びます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Inherited from `Shortcut<TRequest, TResult, TSelf>`:"
@@ -1547,59 +1547,59 @@ msgstr "`Shortcut<TRequest, TResult, TSelf>` から継承:"
 
 #: docs/csharp/shortcuts.md
 msgid "Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](1))."
-msgstr ""
+msgstr "`Call` を付けてリクエストを送信し、レスポンスを返します（`AsyncPool` では `Task<TResponse>` で、`.Send(cancellationToken)` は[取り消すためのトークン](1)を受け取ります）。"
 
 #: docs/csharp/shortcuts.md
 msgid "The underlying request object, to pass to a [batch](1), send later, or inspect."
-msgstr ""
+msgstr "[バッチ](1)に渡す、後で送信する、または調べるための、下にあるリクエストオブジェクト。"
 
 #: docs/csharp/shortcuts.md
 msgid "Mutates any field of `.Request` ([below](1))."
-msgstr ""
+msgstr "`.Request` の任意のフィールドを変えます（[下記](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "per-call settings"
-msgstr ""
+msgstr "呼び出しごとの設定"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets the [`Call`](1) for this send."
-msgstr ""
+msgstr "この送信の [`Call`](1) を設定します。"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets *Asynchronous Indicator* on the shortcut's `Call`."
-msgstr ""
+msgstr "ショートカットの `Call` の *Asynchronous Indicator* を設定します。"
 
 #: docs/csharp/shortcuts.md
 msgid "Appends a vendor extension field on the shortcut's `Call`."
-msgstr ""
+msgstr "ショートカットの `Call` にベンダー拡張のフィールドを追加します。"
 
 #: docs/csharp/shortcuts.md
 msgid "Validates the request locally without sending it."
-msgstr ""
+msgstr "送信せずに、手元でリクエストを検査します。"
 
 #: docs/csharp/shortcuts.md
 msgid "Returns the redacted preview text without sending it."
-msgstr ""
+msgstr "送信せずに、シークレットを隠したプレビューのテキストを返します。"
 
 #: docs/csharp/shortcuts.md
 msgid "The same starts on `AsyncPool` return the same builder types, with `Send()` returning `Task<TResponse>`:"
-msgstr ""
+msgstr "`AsyncPool` での同じ始め方は、同じ型のビルダーを返し、その `Send()` は `Task<TResponse>` を返します。"
 
 #: docs/csharp/shortcuts.md
 msgid "Failures fault the returned `Task` with `KmipException` (`await` unwraps it directly; `.Wait()`/`.Result` wraps it in `AggregateException`, which `KmipException.From(ex)` unwraps). `.Validate()` and `.Preview()` validate and preview against the pool's negotiated version and settings ([concurrency](1))."
-msgstr ""
+msgstr "失敗すると、返された `Task` が `KmipException` で失敗します（`await` は直接取り出します。`.Wait()`/`.Result` は `AggregateException` で包み、`KmipException.From(ex)` が取り出します）。`.Validate()` と `.Preview()` は、プールが合意したバージョンと設定で検査し、プレビューします（[並行性](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`Batch.Add` accepts any `Request<TResponse>`; pass `.Request` from a shortcut:"
-msgstr ""
+msgstr "`Batch.Add` は任意の `Request<TResponse>` を受け取ります。ショートカットの `.Request` を渡してください。"
 
 #: docs/csharp/shortcuts.md
 msgid "Per-call options set via `.WithCall(...)`, `.WithAsynchronous(...)`, or `.WithExtensionField(...)` are not part of `.Request`; configure batch-level settings on the `Batch` itself ([batches](1))."
-msgstr ""
+msgstr "`.WithCall(...)`、`.WithAsynchronous(...)`、`.WithExtensionField(...)` で設定した呼び出しごとのオプションは、`.Request` には含まれません。バッチレベルの設定は、`Batch` 自体で行ってください（[バッチ](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "These forward to `client.ValidateRequest(call.Request, ...)` and `client.PreviewRequest(call.Request, ...)` ([diagnostics](1))."
-msgstr ""
+msgstr "これらは `client.ValidateRequest(call.Request, ...)` と `client.PreviewRequest(call.Request, ...)` に渡されます（[診断](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(call)` attaches a [`Call`](1) to override connection or profile settings for that single request. `.WithAsynchronous(indicator)` and `.WithExtensionField(item)` mutate that `Call`, creating one if none was attached:"
@@ -1607,71 +1607,71 @@ msgstr ""
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(null)` clears any previously attached `Call`."
-msgstr ""
+msgstr "`.WithCall(null)` は、前に付けた `Call` を取り除きます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Three options, from shortest to most general:"
-msgstr ""
+msgstr "最も短いものから最も汎用的なものまで、3 つの方法があります。"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any object attribute**: `.WithAttribute(item)`."
-msgstr ""
+msgstr "**オブジェクトの任意の属性**: `.WithAttribute(item)`。"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`."
-msgstr ""
+msgstr "**リクエストの任意のフィールド**: `.With(req => req.WithStorageStatusMask(...))`。"
 
 #: docs/csharp/shortcuts.md
 msgid "**An operation without a shortcut**: use the request form directly."
-msgstr ""
+msgstr "**ショートカットのない操作**: リクエスト形式を直接使ってください。"
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
-msgstr ""
+msgstr "役割"
 
 #: docs/csharp/shortcuts.md
 msgid "Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts."
-msgstr ""
+msgstr "24 の始め方すべてを宣言する、`Client` と `AsyncPool` が実装するインターフェイス。"
 
 #: docs/csharp/shortcuts.md
 msgid "Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
-msgstr ""
+msgstr "共通の基底: `Send`、`Request`、`With`、`WithCall`、`WithAsynchronous`、`WithExtensionField`、`Validate`、`Preview`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithName` and `WithAttribute`."
-msgstr ""
+msgstr "`WithName` と `WithAttribute` を加えます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
-msgstr ""
+msgstr "`WithParameters`、`FirstPart`、`NextPart`、`LastPart` を加えます。"
 
 #: docs/csharp/shortcuts.md
 msgid "Operation-specific shortcut builders."
-msgstr ""
+msgstr "操作ごとのショートカットのビルダー。"
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "追加の指定がない操作のためのショートカットのビルダー: *Activate*、*Destroy*、*Add Attribute*、*Set Attribute*、*Delete Attribute*、*Re-key Key Pair*。"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP operation, but a `RetireCall<DestroyResponse>` that sends up to three separate messages (*Get Attributes* for *State*, *Revoke* — or *Deactivate* in KMIP 3.0 for non-compromise reasons — if Active, then *Destroy*) and returns the `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the state is already known."
-msgstr ""
+msgstr "`client.Retire(id, reason)` は Rust の `client.retire` です。1 つの KMIP の操作ではなく、最大 3 つのメッセージを別々に送信する `RetireCall<DestroyResponse>` で（*State* の *Get Attributes*。Active の場合に *Revoke*、または KMIP 3.0 で理由が危殆化ではない場合は *Deactivate*。その後に *Destroy*）、`DestroyResponse` を返します。すでに状態が分かっている場合は、`.WithState(State.Deactivated)` で *Get Attributes* を省けます。"
 
 #: docs/csharp/shortcuts.md
 msgid "`AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and runs the sequence asynchronously on one pooled connection. Because retire is multi-message, it has no `.Request` for a batch ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool.Retire(id, reason)` は `RetireCall<Task<DestroyResponse>>` を返し、プールの 1 つの接続で、この一連を非同期で実行します。廃止は複数のメッセージなので、バッチのための `.Request` はありません（[廃止があるところ](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks every shortcut start and refinement on both `Client` and `AsyncPool` against the echo server and test server of `kmipkit-test-server`, verifying wire parity with the request form, batches, previews, and retire flows."
-msgstr ""
+msgstr "`bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` の `ShortcutsTest` は、`kmipkit-test-server` のエコーサーバーとテストサーバーに対し、`Client` と `AsyncPool` の両方で、すべてのショートカットの始め方と追加の指定を検査します。送信されるものがリクエスト形式と同じであること、バッチ、プレビュー、廃止の流れを確認します。"
 
 #: docs/csharp/keys.md
 msgid "Part of the [C# guide](1). The programs named here are in [`bindings/csharp/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。ここで名前を挙げるプログラムは [`bindings/csharp/examples/`](2) にあり、実行方法もそこにあります。"
 
 #: docs/csharp/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from C#. Requests start with the [shortcuts](2), named as the Rust client's calls; operations that have none use the [request form](3)."
-msgstr ""
+msgstr "KMIP サーバーの鍵は、サーバーが選んだ識別子、一連の *属性*（名前、アルゴリズム、長さ、用途）、*状態* を持つ *オブジェクト* です。モデルの説明は [kmip.md](1) にあり、このページは、C# での扱い方です。リクエストは、Rust クライアントの呼び出しと同じ名前の[ショートカット](2)で始めます。それがない操作は、[リクエスト形式](3)で書いています。"
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
@@ -1683,75 +1683,75 @@ msgstr "鍵は *Pre-Active*（まだ誰も使えない）で作られ、*Active*
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
-msgstr ""
+msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオブジェクトを Compromised にします**（§6.1.51）。危殆化していない鍵の使用を終えるには *Deactivate*（`client.Deactivate(...)`）を使いますが、2.0 と 2.1 にはありません。`client.Retire(...)` は、合意したバージョンに応じて適切なほうを送ります。"
 
 #: docs/csharp/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、（*Re-key* の後の古い鍵も含めて）Deactivated の鍵の *Get* を *Permission Denied* で拒否します。`client.Export(...)` は鍵を返します（[D17](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records when."
-msgstr ""
+msgstr "`RevocationReasonCode.KeyCompromise`（または `CaCompromise`）で **失効させる** と、鍵は *Compromised* になります。ほかの理由では *Deactivated* になりますが、KMIP 3.0 では、その場合も *Compromised* になります（上記）。`.WithCompromisedAt(seconds)` または `.WithCompromisedAt(DateTimeOffset)` で、いつかを記録します。"
 
 #: docs/csharp/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.Deactivate(...)` and `client.Obliterate(...)`, which an older connection refuses locally before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**破棄** は鍵マテリアルを消去します。サーバーが属性を残すことはあります。KMIP 3.0 では `client.Deactivate(...)` と `client.Obliterate(...)` が加わり、より古い接続では、送信する前に拒否されます（[versioning.md](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Archive and recover** (`client.Archive`, `client.Recover`) move an object to and from offline storage where supported by the server."
-msgstr ""
+msgstr "**アーカイブと復帰**（`client.Archive`、`client.Recover`）は、サーバーにそれがあれば、オブジェクトをオフラインの保管場所に移し、戻します。"
 
 #: docs/csharp/keys.md
 msgid "**Retire, whatever the state.** `client.Retire(id, reason)` is a library convenience over standard KMIP operations. `.Send()` sends, in separate messages: *Get Attributes* for *State* (setting aside any unreadable attributes); *Revoke* (or *Deactivate* in KMIP 3.0 for non-compromise reasons) only if *Active*; and *Destroy*, returning `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the current state is already known ([retiring an object](1))."
-msgstr ""
+msgstr "**状態にかかわらず廃止する。** `client.Retire(id, reason)` は、KMIP の標準の操作の上に作った、ライブラリの便利な機能です。`.Send()` は、別々のメッセージで次のものを送信します: *State* の *Get Attributes*（読み取れない属性は別にします）。*Active* の場合だけ *Revoke*（または、KMIP 3.0 で理由が危殆化ではない場合は *Deactivate*）。そして *Destroy* で、`DestroyResponse` を返します。すでに現在の状態が分かっている場合は、`.WithState(State.Deactivated)` で *Get Attributes* を省けます（[オブジェクトの廃止](1)）。"
 
 #: docs/csharp/keys.md
 msgid "Always clean up created keys in a `finally` block so failed tests or scripts leave nothing behind on the server."
-msgstr ""
+msgstr "失敗したテストまたはスクリプトがサーバーに何も残さないように、作った鍵は常に `finally` ブロックで片付けてください。"
 
 #: docs/csharp/keys.md
 msgid "A key pair creates two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); shared attributes go in *Common Attributes*:"
-msgstr ""
+msgstr "鍵ペアは 2 つのオブジェクトを作ります。それぞれに独自の用途マスクと名前があり（KMIP では、名前は 1 つのオブジェクトだけのものです）、共有する属性は *Common Attributes* に入れます。"
 
 #: docs/csharp/keys.md
 msgid "An elliptic curve pair specifies its curve in *Common Attributes* with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "楕円曲線の鍵ペアは、*Common Attributes* の *Cryptographic Domain Parameters* で曲線を指定します。"
 
 #: docs/csharp/keys.md
 msgid "`.WithPrivateKeyAttribute(item)` and `.WithPublicKeyAttribute(item)` add attributes to one key only."
-msgstr ""
+msgstr "`.WithPrivateKeyAttribute(item)` と `.WithPublicKeyAttribute(item)` は、一方の鍵だけに属性を加えます。"
 
 #: docs/csharp/keys.md
 msgid "Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no shortcut, so use the request form):"
-msgstr ""
+msgstr "サーバーのシークレットから PBKDF2 で鍵を導出する場合（*Derive Key* にショートカットはないので、リクエスト形式を使います）:"
 
 #: docs/csharp/keys.md
 msgid "Non-key secrets (passwords, seeds) are stored as *Secret Data* with [*Register*](1). Split keys use `client.CreateSplitKey` and `client.JoinSplitKey`."
-msgstr ""
+msgstr "鍵ではないシークレット（パスワード、シード）は、[*Register*](1) で *Secret Data* として保管します。分割鍵には `client.CreateSplitKey` と `client.JoinSplitKey` を使います。"
 
 #: docs/csharp/keys.md
 msgid "Building and reading `Attributes` and `Item` is covered in [requests, responses, attributes and items](1). Here are the server operations on attributes."
-msgstr ""
+msgstr "`Attributes` と `Item` の組み立て方と読み取り方は、[リクエスト、レスポンス、属性、アイテム](1)にあります。ここでは、属性に対するサーバーの操作を示します。"
 
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
-msgstr ""
+msgstr "**リンク。** 別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では（*Link Type* を持つ）*Link* 構造体、KMIP 3.0 ではリンクの種類ごとの専用の属性（*Replacement Object Link* など）です。`Item.LinkTag(linkType, version)` はそのバージョンのタグを返し、`Item.Link(linkType, linkedObject, version)` は属性を組み立て、`item.AsLink()` はどちらの形も `ItemLink?`（`LinkType`、`LinkedObject`）としてデコードします。"
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
-msgstr ""
+msgstr "読み取り専用の属性（アルゴリズム、長さ）は、サーバーが `ResultReason.AttributeReadOnly` または `ResultReason.PermissionDenied` で拒否します。"
 
 #: docs/csharp/keys.md
 msgid "**Unreadable attributes.** Attributes from newer KMIP versions or vendors are preserved intact. Malformed attributes fail decoding with `ErrorKind.InvalidResponse` unless `UnreadableAttributes.Keep` is set, in which case they appear in `response.UnreadAttributes` ([interop.md](1))."
-msgstr ""
+msgstr "**読み取れない属性。** より新しい KMIP バージョンまたはベンダーの属性は、そのまま保たれます。形式の誤った属性があると、`UnreadableAttributes.Keep` を設定していない限り、デコードは `ErrorKind.InvalidResponse` で失敗します。設定していれば、`response.UnreadAttributes` に入ります（[interop.md](1)）。"
 
 #: docs/csharp/keys.md
 msgid "*Locate* returns the identifiers of objects matching all given attributes:"
-msgstr ""
+msgstr "*Locate* は、指定したすべての属性に一致するオブジェクトの識別子を返します。"
 
 #: docs/csharp/keys.md
 msgid "Without attributes, *Locate* returns every object visible to the client. `LocatedItems` is `null` if the server does not send a total count."
-msgstr ""
+msgstr "属性を指定しなければ、*Locate* は、クライアントに見えるすべてのオブジェクトを返します。サーバーが総数を送らなければ、`LocatedItems` は `null` です。"
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
@@ -1759,47 +1759,47 @@ msgstr "プログラム: [`WrapExport.cs`](1)。"
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
-msgstr ""
+msgstr "**平文での取り出し。** *Get* は管理対象オブジェクトを返します。サーバーが生の鍵マテリアルを渡すのは、鍵が抽出可能で、かつ機密でない場合だけです。"
 
 #: docs/csharp/keys.md
 msgid "`got.Object` is the managed object `Item` (e.g., *Symmetric Key* containing a *Key Block*). `client.KeyBytes(obj)` extracts the raw bytes for unwrapped key formats (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) and throws `KmipLibraryException` if the object has none (such as a wrapped key). Pass `.WithKeyFormat(KeyFormatType.Pkcs8)` to request a specific format."
-msgstr ""
+msgstr "`got.Object` は管理対象オブジェクトの `Item` です（たとえば、*Key Block* を中に持つ *Symmetric Key*）。`client.KeyBytes(obj)` は、ラップされていない鍵の形式（`Raw`、`Pkcs1`、`Pkcs8`、`X509` など）の生のバイト列を取り出し、（ラップされた鍵のように）オブジェクトになければ `KmipLibraryException` をスローします。特定の形式を求めるには `.WithKeyFormat(KeyFormatType.Pkcs8)` を指定します。"
 
 #: docs/csharp/keys.md
 msgid "Note that the `GetResponse` still holds its managed `Item` and raw wire bytes in the .NET heap until garbage collected ([secrets](1))."
-msgstr ""
+msgstr "`GetResponse` は、ガベージコレクションされるまで、.NET のヒープにマネージドの `Item` と、届いたままの生のバイト列を持っています（[シークレット](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Out, wrapped.** The server wraps the key with another key before returning it so it never travels in the clear:"
-msgstr ""
+msgstr "**取り出す（ラップして）。** サーバーは、返す前に鍵を別の鍵でラップするので、平文で運ばれることは決してありません。"
 
 #: docs/csharp/keys.md
 msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr ""
+msgstr "ラッピング鍵は Active で、`CryptographicUsageMask.WrapKey` を持っていなければなりません。"
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
-msgstr ""
+msgstr "**入れる。** *Register* は、鍵マテリアルをサーバーに取り込みます。`Structures` は標準の管理対象オブジェクトを組み立て、`Register` は *Object Type* を判断します。"
 
 #: docs/csharp/keys.md
 msgid "`Structures.PrivateKey(block)` and `Structures.PublicKey(block)` wrap asymmetric keys (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` wraps opaque secrets, and `Structures.Certificate(CertificateType.X509, der)` wraps X.509 certificates. Other object types can be assembled directly with `Item.Structure`."
-msgstr ""
+msgstr "`Structures.PrivateKey(block)` と `Structures.PublicKey(block)` は非対称鍵（`Pkcs8`、`Pkcs1`、`X509`）を、`Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` は不透明なシークレットを、`Structures.Certificate(CertificateType.X509, der)` は X.509 証明書を包みます。ほかの種類のオブジェクトは、`Item.Structure` で直接組み立てられます。"
 
 #: docs/csharp/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes and *Import* stores it on another server under the same identifier:"
-msgstr ""
+msgstr "**サーバーから別のサーバーへ。** *Export* はオブジェクトをすべての属性とともに返し、*Import* は、同じ識別子で別のサーバーに保管します。"
 
 #: docs/csharp/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "KMS に置き、プログラムの起動時に読み取るパスワードまたはトークンです。設定には、その名前（`name=database-password`）または Unique Identifier を書きます。従う規則と、シークレットの替え方は、[プログラムの設定に含まれるシークレット](1)にあります。"
 
 #: docs/csharp/keys.md
 msgid "With `IConfiguration`, in ASP.NET Core or any .NET host, the package `KmipKit.AspNetCore` does it: [`AddKmipSecrets`](1). Without that package, copy this function, from [`ConfigSecretExample.cs`](2). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give:"
-msgstr ""
+msgstr "ASP.NET Core または任意の .NET ホストで `IConfiguration` を使う場合は、パッケージ `KmipKit.AspNetCore` が行います: [`AddKmipSecrets`](1)。そのパッケージを使わない場合は、[`ConfigSecretExample.cs`](2) のこの関数をコピーしてください。受け取るのは *Secret Data* で、そのページのほかのオブジェクトは受け取りません。また、KMS が *State* を示さないものも受け入れます。"
 
 #: docs/csharp/keys.md
 msgid "It gives a `string`, which stays in memory until it is collected. If the secret cannot be read it throws `InvalidOperationException`, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "返されるのは `string` で、回収されるまでメモリに残ります。シークレットを読み取れなければ `InvalidOperationException` がスローされ、プログラムはそこで終わるべきです。空のパスワードで続けないでください。新しい値を使うには、プログラムを再起動してください。"
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
@@ -1807,39 +1807,39 @@ msgstr "プログラム: [`Certificate.cs`](1)。"
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
-msgstr ""
+msgstr "*Certify* は、サーバーの公開鍵（または CSR）の証明書を発行し、*Get* は、それを DER 形式で取得します。"
 
 #: docs/csharp/keys.md
 msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed."
-msgstr ""
+msgstr "必要なら、DER のバイト列を直接 `new X509Certificate2(der)` に読み込めます。"
 
 #: docs/csharp/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr ""
+msgstr "リクエストは認証局を指定せず、その場合にどれが署名するかを、KMIP はサーバーに任せています。Cosmian KMS 5.30.0 は、同じ鍵ペアの秘密鍵で署名します（自己署名）。プログラムがその鍵を *Certificate Sign* 付きで作るのは、そのためです。"
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
-msgstr ""
+msgstr "`client.ReCertify(...)` は証明書を更新します。`client.Validate(...)` は、証明書のチェーンの検証をサーバーに求めます。"
 
 #: docs/csharp/keys.md
 msgid "An existing certificate is stored with `client.Register(Structures.Certificate(CertificateType.X509, der))`."
-msgstr ""
+msgstr "既存の証明書は、`client.Register(Structures.Certificate(CertificateType.X509, der))` で保管します。"
 
 #: docs/csharp/keys.md
 msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
-msgstr ""
+msgstr "証明書の主体者をどう受け付けるかは、サーバーによって異なります。Cosmian KMS 5.30.0 には、`Cosmian.CertificateAttributes` で組み立てる、独自の *Certificate Attributes* ベンダー構造体が必要です（[ベンダー拡張](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "Part of the [C# guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing running in the application process can leak the key, and the server enforces usage policy."
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。プログラムはデータを送り、結果を受け取ります。鍵がサーバーの外に出ることは決してありません。鍵管理サーバーは、そのためのものです。アプリケーションのプロセスの中で動作するものから鍵が漏れることはなく、使い方のポリシーはサーバーが強制します。"
 
 #: docs/csharp/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `System.Security.Cryptography` computes any of it. Which algorithms and modes exist is decided by the server (`client.Query(...)`, in [Connecting](1)). What encrypts in the program is [envelope encryption](2); to give a key of the KMS to what takes an `RSA` or an `ECDsa`, see [platform keys](3)."
-msgstr ""
+msgstr "このページのすべての操作は、サーバーへのリクエストです。ライブラリも `System.Security.Cryptography` も、何も計算しません。どのアルゴリズムとモードがあるかは、サーバーが決めます（[接続](1)の `client.Query(...)`）。プログラムの中で暗号化するのは[エンベロープ暗号化](2)です。`RSA` または `ECDsa` を受け取るものに KMS の鍵を渡す方法は、[プラットフォームの鍵](3)にあります。"
 
 #: docs/csharp/cryptography.md
 msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2); operations without shortcuts (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) use the [request form](3)."
-msgstr ""
+msgstr "断片は、接続済みの `client` と Active の `key` があることを前提としています（[鍵のライフサイクル](1)）。それぞれ[ショートカット](2)で始めます。ショートカットのない操作（*Hash*、*RNG Retrieve*、*Encapsulate*、*Decapsulate*）には[リクエスト形式](3)を使います。"
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Encrypt.cs`](1)."
@@ -1847,7 +1847,7 @@ msgstr "プログラム: [`Encrypt.cs`](1)。"
 
 #: docs/csharp/cryptography.md
 msgid "**State the parameters.** Without `.WithParameters(...)` the server falls back to attributes stored on the key or its own defaults, which vary across KMS products. Passing `CryptographicParameters` explicitly keeps behavior consistent."
-msgstr ""
+msgstr "**パラメーターを指定してください。** `.WithParameters(...)` がなければ、サーバーは、鍵に保存された属性、または自身のデフォルトを使います。デフォルトは KMS 製品によって異なります。`CryptographicParameters` を明示的に渡せば、動作が一定になります。"
 
 #: docs/csharp/cryptography.md
 msgid "**Omitted fields are `null`.** `encrypted.IvCounterNonce` is `null` for modes without an IV, and `AuthenticatedEncryptionTag` is `null` for unauthenticated modes."
@@ -1855,19 +1855,19 @@ msgstr ""
 
 #: docs/csharp/cryptography.md
 msgid "**IV selection.** `.WithRandomIv(true)` asks the server to make the IV, which it returns in `IvCounterNonce`. Without that and without `.WithIv(...)`, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does)."
-msgstr ""
+msgstr "**IV の選び方。** `.WithRandomIv(true)` は、サーバーに IV を作らせ、`IvCounterNonce` で返されます。それがなく、`.WithIv(...)` もなければ、サーバーによって、自分で選ぶものも、拒否するものもあります（Utimaco ESKM 8.54.9 は拒否します）。"
 
 #: docs/csharp/cryptography.md
 msgid "**Tampered ciphertext, tag, or AAD** causes the server to refuse *Decrypt* with `KmipServerException` (`ErrorKind.Server`)."
-msgstr ""
+msgstr "**改ざんされた暗号文、タグ、AAD** の場合、サーバーは `KmipServerException`（`ErrorKind.Server`）で *Decrypt* を拒否します。"
 
 #: docs/csharp/cryptography.md
 msgid "**Plaintext in memory.** `ToString()` on requests and responses shows only byte lengths, and `MarshalArena` wipes its temporary native buffers; your own `byte[]` buffers should be wiped with `CryptographicOperations.ZeroMemory` when done ([secrets](1))."
-msgstr ""
+msgstr "**メモリの中の平文。** リクエストとレスポンスの `ToString()` は、バイト列の長さだけを示し、`MarshalArena` は、一時的なネイティブのバッファーを消去します。自分の `byte[]` のバッファーは、終わったら `CryptographicOperations.ZeroMemory` で消去するべきです（[シークレット](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "**Not retried by default.** If a connection drops during *Encrypt*, the library does not retry automatically because each call may consume key usage limits. Opt in explicitly with `Retry.WithAlso(Operation.Encrypt)` when safe ([connections.md](1))."
-msgstr ""
+msgstr "**デフォルトでは再試行されません。** 呼び出しごとに鍵の使用制限を消費することがあるので、*Encrypt* の途中で接続が切れても、ライブラリは自動的に再試行しません。安全な場合は、`Retry.WithAlso(Operation.Encrypt)` で明示的に有効にしてください（[connections.md](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Sign.cs`](1)."
@@ -1879,59 +1879,59 @@ msgstr "パディングだけでなく、マスク、そのハッシュ、ソル
 
 #: docs/csharp/cryptography.md
 msgid "An invalid signature is **not an exception**: the call succeeds with `ValidityIndicator == ValidityIndicator.Invalid`. Always check it. The private key needs `CryptographicUsageMask.Sign` and the public key `Verify` ([other key types](1))."
-msgstr ""
+msgstr "有効ではない署名は **例外ではありません**。呼び出しは成功し、`ValidityIndicator == ValidityIndicator.Invalid` になります。常に確認してください。秘密鍵には `CryptographicUsageMask.Sign` が、公開鍵には `Verify` が必要です（[ほかの種類の鍵](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "To sign a precomputed digest, use the request form with `SignRequest.WithDigestedData(digest)` instead of `WithData`."
-msgstr ""
+msgstr "計算済みのダイジェストに署名するには、リクエスト形式で、`WithData` の代わりに `SignRequest.WithDigestedData(digest)` を使います。"
 
 #: docs/csharp/cryptography.md
 msgid "KMIP 3.0 also provides key encapsulation via `client.Encapsulate(...)` and `client.Decapsulate(...)`."
-msgstr ""
+msgstr "KMIP 3.0 には、`client.Encapsulate(...)` と `client.Decapsulate(...)` による鍵カプセル化もあります。"
 
 #: docs/csharp/cryptography.md
 msgid "Data that does not fit in a single message or arrives as a stream can be processed in chunks using multi-part calls. Mark the first chunk with `FirstPart()`, pass the server's `CorrelationValue` to subsequent chunks with `NextPart(correlation)`, and mark the final chunk with `LastPart()`:"
-msgstr ""
+msgstr "1 つのメッセージに収まらないデータ、またはストリームとして届くデータは、複数パートの呼び出しで分けて処理できます。最初の部分に `FirstPart()` を付け、サーバーの `CorrelationValue` を `NextPart(correlation)` で続きの部分に渡し、最後の部分に `LastPart()` を付けます。"
 
 #: docs/csharp/cryptography.md
 msgid "Each response returns the output produced so far. All six cryptographic shortcuts (`Encrypt`, `Decrypt`, `Sign`, `SignatureVerify`, `Mac`, `MacVerify`) have `FirstPart()`, `NextPart(byte[])`, and `LastPart()`. In the request form, these correspond to `WithInitIndicator(true)`, `WithCorrelationValue(bytes)`, and `WithFinalIndicator(true)` (also available on `HashRequest`). Not every server supports streaming; query `QueryFunction.QueryCapabilities` to check. The maximum single message size defaults to 16 MiB ([settings](1))."
-msgstr ""
+msgstr "それぞれのレスポンスは、それまでに生成された出力を返します。暗号の 6 つのショートカットすべて（`Encrypt`、`Decrypt`、`Sign`、`SignatureVerify`、`Mac`、`MacVerify`）に `FirstPart()`、`NextPart(byte[])`、`LastPart()` があります。リクエスト形式では、`WithInitIndicator(true)`、`WithCorrelationValue(bytes)`、`WithFinalIndicator(true)` に対応します（`HashRequest` にもあります）。すべてのサーバーがストリームに対応しているわけではありません。`QueryFunction.QueryCapabilities` を問い合わせて確認してください。1 つのメッセージの最大のサイズは、デフォルトで 16 MiB です（[設定](1)）。"
 
 #: docs/csharp/cryptography.md
 msgid "In a [batch](1), a cryptographic request can consume the output of an earlier operation without the program sending it again: pass `OperationData.OutputOf(Data.Encrypt)` or `OperationData.Index(n)` instead of raw bytes. Each request still answers with its output, unless it is marked ephemeral ([batches](2))."
-msgstr ""
+msgstr "[バッチ](1)では、暗号のリクエストが、前の操作の出力を使えます。プログラムがもう一度送る必要はありません。生のバイト列の代わりに `OperationData.OutputOf(Data.Encrypt)` または `OperationData.Index(n)` を渡してください。ephemeral の印を付けない限り、それぞれのリクエストは、引き続きその出力で応答します（[バッチ](2)）。"
 
 #: docs/csharp/errors.md
 msgid "Part of the [C# guide](1). Every KMIP or transport failure thrown by the library is a `KmipException` — always either `KmipServerException` or `KmipLibraryException`."
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。ライブラリがスローする KMIP またはトランスポートのすべての失敗は `KmipException` で、常に `KmipServerException` か `KmipLibraryException` のどちらかです。"
 
 #: docs/csharp/errors.md
 msgid "**`KmipServerException`** (`Origin == Origin.Server`): the server returned a valid KMIP answer that was not a success — refused/failed (`ErrorKind.Server`), deferred asynchronously (`ErrorKind.Pending`), or skipped in a batch (`ErrorKind.NotPerformed`). `Message` starts with `KMIP server: `."
-msgstr ""
+msgstr "**`KmipServerException`**（`Origin == Origin.Server`）: サーバーが返した有効な KMIP のレスポンスが、成功ではありませんでした。拒否または失敗（`ErrorKind.Server`）、非同期への延期（`ErrorKind.Pending`）、バッチの中での省略（`ErrorKind.NotPerformed`）です。`Message` は `KMIP server: ` で始まります。"
 
 #: docs/csharp/errors.md
 msgid "**`KmipLibraryException`** (`Origin == Origin.Library`): there is no valid KMIP answer to act on — configuration, connection, TLS, timeout, invalid request/response, pool timeout, HTTP error, listener closed, invalid argument, or internal error. `Message` starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`**（`Origin == Origin.Library`）: もとになる有効な KMIP のレスポンスがありません。設定、接続、TLS、タイムアウト、有効ではないリクエストまたはレスポンス、プールのタイムアウト、HTTP のエラー、閉じられたリスナー、有効ではない引数、内部エラーです。`Message` は `KMIPKit: ` で始まります。"
 
 #: docs/csharp/errors.md
 msgid "`catch (KmipException error)` catches both, and `error.Origin` exposes `Origin.Server` or `Origin.Library` directly ([where an error comes from](1))."
-msgstr ""
+msgstr "`catch (KmipException error)` は両方を捕捉し、`error.Origin` が `Origin.Server` または `Origin.Library` を直接示します（[エラーがどこから来るか](1)）。"
 
 #: docs/csharp/errors.md
 msgid "Three questions, three properties"
-msgstr ""
+msgstr "3 つの質問、3 つのプロパティ"
 
 #: docs/csharp/errors.md
 msgid "`ErrorKind` is the stable contract: every member's numeric value (`error.Kind.Number()`, matching C `kmip_status`) never changes ([error kinds](1))."
-msgstr ""
+msgstr "安定しているのは `ErrorKind` です。すべてのメンバーの数値（C の `kmip_status` と一致する `error.Kind.Number()`）は決して変わりません（[エラーの種類](1)）。"
 
 #: docs/csharp/errors.md
 msgid "Property / method"
-msgstr ""
+msgstr "プロパティ / メソッド"
 
 #: docs/csharp/errors.md
 msgid "The `ErrorKind` enum value."
-msgstr ""
+msgstr "`ErrorKind` の enum の値。"
 
 #: docs/csharp/errors.md
 msgid "`Origin.Server` or `Origin.Library`."
@@ -1939,171 +1939,171 @@ msgstr "`Origin.Server` または `Origin.Library`。"
 
 #: docs/csharp/errors.md
 msgid "Human-readable summary starting with `KMIP server: ` or `KMIPKit: `."
-msgstr ""
+msgstr "`KMIP server: ` または `KMIPKit: ` で始まる、人が読むための要約。"
 
 #: docs/csharp/errors.md
 msgid "Actionable suggestion (with C# type/member names), or `null`."
-msgstr ""
+msgstr "何をすればよいかの提案（C# の型とメンバーの名前を使用）、または `null`。"
 
 #: docs/csharp/errors.md
 msgid "Technical detail (OpenSSL/OS error or parse location), or `null`. Never contains secrets."
-msgstr ""
+msgstr "技術的な詳細（OpenSSL または OS のエラー、または解析の位置）、または `null`。シークレットを含むことは決してありません。"
 
 #: docs/csharp/errors.md
 msgid "KMIP refusal fields for `ErrorKind.Server` (`0`, `0`, `null` otherwise)."
-msgstr ""
+msgstr "`ErrorKind.Server` の場合の、KMIP の拒否のフィールド（ほかの場合は `0`、`0`、`null`）。"
 
 #: docs/csharp/errors.md
 msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`; empty otherwise."
-msgstr ""
+msgstr "`ErrorKind.Pending` の場合の、*Asynchronous Correlation Value* の `byte[]` のコピー。ほかの場合は空。"
 
 #: docs/csharp/errors.md
 msgid "`true` when it is certain the request never reached the server."
-msgstr ""
+msgstr "リクエストがサーバーに届いていないことが確実な場合に `true`。"
 
 #: docs/csharp/errors.md
 msgid "`true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "リスナーの `Connection` が、失われたのではなく、このプログラムが閉じたために終わった場合に `true`（[停止](1)）。1.5.0 以降。"
 
 #: docs/csharp/errors.md
 msgid "`true` for transport/connection failures."
-msgstr ""
+msgstr "トランスポートまたは接続の失敗で `true`。"
 
 #: docs/csharp/errors.md
 msgid "`true` when a feature is absent from the negotiated KMIP version."
-msgstr ""
+msgstr "合意した KMIP バージョンに機能がない場合に `true`。"
 
 #: docs/csharp/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
-msgstr ""
+msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `RequestedIdentifier` と `AnsweredIdentifier`（別のオブジェクトについてのレスポンス）、`UnreadableAttributes`（読み取れなかった属性のタグ）、`ServerVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`Waited`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`ItemName` と `KmipVersion`、または `Product` と `ProductVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`ProductVersions`（別のものを求められたときに、プロファイルが知っているもの）、`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType`、`FoundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`Missing` と `Unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`TtlvProblem`（`TtlvProblem`。名前のない番号はより新しい kmipkit_c のもの）、`TtlvOffset` と `TtlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`ItemPath`（JSON または XML の文書のどこが誤っているか）、`Problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`Step`（クラウド用の鍵のラップが何をしていたか）、`ProfileFile`、`ProfileLine`、`ProfileColumn`、`ProfileKey`（プロファイルのどこが誤っているか）。`Setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、null、空、0 です（`TtlvOffset` は -1）。失敗にどれもなければ `null` です。"
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
-msgstr ""
+msgstr "`KeepUnreadAnswer` を有効にしていた場合の、`ErrorKind.InvalidResponse` の `UnreadAnswer?`。ほかの場合は `null`。"
 
 #: docs/csharp/errors.md
 msgid "Unwraps a single-inner `AggregateException` to extract a `KmipException?`."
-msgstr ""
+msgstr "内部の例外が 1 つの `AggregateException` から、`KmipException?` を取り出します。"
 
 #: docs/csharp/errors.md
 msgid "`KmipServerException[Server]: ...` or `KmipLibraryException[Tls]: ...`, with the hint, `(hint: ...)`, and the stack trace."
-msgstr ""
+msgstr "`KmipServerException[Server]: ...` または `KmipLibraryException[Tls]: ...` で、ヒント `(hint: ...)` とスタックトレースが付きます。"
 
 #: docs/csharp/errors.md
 msgid "When an answer arrives whole but cannot be decoded as KMIP, the call throws `KmipLibraryException` (`ErrorKind.InvalidResponse`). If `KeepUnreadAnswer` was enabled on `ClientOptions`, `Call`, `Batch`, or `Settings` ([settings](1)), `error.UnreadAnswer` holds the retained prefix:"
-msgstr ""
+msgstr "全体が届いたものの KMIP としてデコードできないレスポンスでは、呼び出しは `KmipLibraryException`（`ErrorKind.InvalidResponse`）をスローします。`ClientOptions`、`Call`、`Batch`、`Settings` で `KeepUnreadAnswer` を有効にしていれば（[設定](1)）、`error.UnreadAnswer` に、保持した先頭部分があります。"
 
 #: docs/csharp/errors.md
 msgid "The `Encoding` in which the answer arrived."
-msgstr ""
+msgstr "レスポンスが届いたときの `Encoding`。"
 
 #: docs/csharp/errors.md
 msgid "A fresh `byte[]` copy of the kept bytes."
-msgstr ""
+msgstr "保持したバイト列の新しい `byte[]` のコピー。"
 
 #: docs/csharp/errors.md
 msgid "Full byte length of the server response (`ulong`)."
-msgstr ""
+msgstr "サーバーのレスポンス全体のバイト数（`ulong`）。"
 
 #: docs/csharp/errors.md
 msgid "`true` when `TotalLength` exceeds the kept prefix length."
-msgstr ""
+msgstr "`TotalLength` が、保持した先頭部分の長さを超える場合に `true`。"
 
 #: docs/csharp/errors.md
 msgid "JSON/XML as UTF-8 text (invalid sequences replaced) or TTLV in uppercase hex, with a truncation notice if truncated."
-msgstr ""
+msgstr "UTF-8 のテキストとしての JSON/XML（有効ではないものは置き換え）、または大文字の 16 進数の TTLV。切り詰めた場合は、その通知が付きます。"
 
 #: docs/csharp/errors.md
 msgid "Overwrites both internal byte buffers with zeros via `CryptographicOperations.ZeroMemory`."
-msgstr ""
+msgstr "`CryptographicOperations.ZeroMemory` で、内部の両方のバイト列のバッファーをゼロで上書きします。"
 
 #: docs/csharp/errors.md
 msgid "Safe summary: `UnreadAnswer{Encoding=Json, Kept=93, TotalLength=93}`."
-msgstr ""
+msgstr "安全な要約: `UnreadAnswer{Encoding=Json, Kept=93, TotalLength=93}`。"
 
 #: docs/csharp/errors.md
 msgid "Maximum retained bytes: 1 MiB (`1048576`)."
-msgstr ""
+msgstr "保持する最大のバイト数: 1 MiB（`1048576`）。"
 
 #: docs/csharp/errors.md
 msgid "Never log `Bytes()` or `Text()` in production: an unreadable response can contain keys or passwords. Call `Erase()` once done, bearing in mind that any managed `string` returned by `Text()` remains on the GC heap until collected ([secrets](1))."
-msgstr ""
+msgstr "本番環境では、`Bytes()` と `Text()` を決してログに記録しないでください。読み取れないレスポンスは、鍵またはパスワードを含むことがあります。終わったら `Erase()` を呼び出してください。ただし、`Text()` が返したマネージドの `string` は、回収されるまで GC のヒープに残ります（[シークレット](1)）。"
 
 #: docs/csharp/errors.md
 msgid "After a failed mutating call (*Create*, *Destroy*), check `NothingWasSent` to know whether retrying could duplicate work:"
-msgstr ""
+msgstr "何かを変更する呼び出し（*Create*、*Destroy*）が失敗した後は、`NothingWasSent` を確認し、再試行すると処理が重複する可能性があるかどうかを調べてください。"
 
 #: docs/csharp/errors.md
 msgid "For `KmipServerException` (`ErrorKind.Server`), branch on `ResultReason` (`KmipKit.Spec.ResultReason`) rather than parsing `ResultMessage`:"
-msgstr ""
+msgstr "`KmipServerException`（`ErrorKind.Server`）では、`ResultMessage` を解析するのではなく、`ResultReason`（`KmipKit.Spec.ResultReason`）で処理を分けてください。"
 
 #: docs/csharp/errors.md
 msgid "`Kmip.ValueName(Tag.ResultReason, error.ResultReason)` converts the numeric code to its specification name."
-msgstr ""
+msgstr "`Kmip.ValueName(Tag.ResultReason, error.ResultReason)` は、数値のコードを仕様の名前に変換します。"
 
 #: docs/csharp/errors.md
 msgid "Invalid local setting (unreadable file, bad PEM, refused cipher list, invalid host)."
-msgstr ""
+msgstr "手元の設定が有効ではありません（読み取れないファイル、誤った PEM、拒否された暗号のリスト、有効ではないホスト）。"
 
 #: docs/csharp/errors.md
 msgid "Connection could not be opened or dropped mid-call."
-msgstr ""
+msgstr "接続を開けなかったか、呼び出しの途中で切れました。"
 
 #: docs/csharp/errors.md
 msgid "Read/write, handshake, exchange, or `Listener.Accept()` timed out."
-msgstr ""
+msgstr "読み書き、ハンドシェイク、やり取り、または `Listener.Accept()` が時間切れになりました。"
 
 #: docs/csharp/errors.md
 msgid "Perhaps (`NothingWasSent` clarifies)."
-msgstr ""
+msgstr "可能性あり（`NothingWasSent` で分かります）。"
 
 #: docs/csharp/errors.md
 msgid "TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher)."
-msgstr ""
+msgstr "TLS ハンドシェイクが失敗しました（信頼されていない証明書、ホスト名の不一致、共通の TLS バージョンまたは暗号がない）。"
 
 #: docs/csharp/errors.md
 msgid "Feature absent in negotiated KMIP version, message too large, XML control char, or unsupported vendor feature."
-msgstr ""
+msgstr "合意した KMIP バージョンに機能がない、メッセージが大きすぎる、XML の制御文字、または対応していないベンダーの機能。"
 
 #: docs/csharp/errors.md
 msgid "Response is not valid KMIP, has malformed attributes, or names another object than requested ([settings](1))."
-msgstr ""
+msgstr "レスポンスが有効な KMIP ではないか、形式の誤った属性があるか、求めたものとは別のオブジェクトを示しています（[設定](1)）。"
 
 #: docs/csharp/errors.md
 msgid "Server understood the request and refused or failed it."
-msgstr ""
+msgstr "サーバーはリクエストを理解し、拒否したか、失敗しました。"
 
 #: docs/csharp/errors.md
 msgid "Server deferred execution asynchronously (`CorrelationValue`). Not a failure."
-msgstr ""
+msgstr "サーバーが実行を非同期に延期しました（`CorrelationValue`）。失敗ではありません。"
 
 #: docs/csharp/errors.md
 msgid "Batch item skipped after an earlier batch item failed."
-msgstr ""
+msgstr "バッチの前の項目が失敗したため、バッチの項目が省略されました。"
 
 #: docs/csharp/errors.md
 msgid "Yes (not performed)."
-msgstr ""
+msgstr "はい（実行されていません）。"
 
 #: docs/csharp/errors.md
 msgid "All pool connections remained busy past `ClientOptions.PoolWait`."
-msgstr ""
+msgstr "プールのすべての接続が、`ClientOptions.PoolWait` を過ぎても使用中でした。"
 
 #: docs/csharp/errors.md
 msgid "Server supports none of the client's allowed KMIP versions."
-msgstr ""
+msgstr "サーバーが、クライアントが許す KMIP バージョンのどれにも対応していません。"
 
 #: docs/csharp/errors.md
 msgid "*Discover Versions* only."
-msgstr ""
+msgstr "*Discover Versions* だけ。"
 
 #: docs/csharp/errors.md
 msgid "HTTPS returned non-200 status or invalid HTTP."
-msgstr ""
+msgstr "HTTPS が 200 ではないステータス、または有効ではない HTTP を返しました。"
 
 #: docs/csharp/errors.md
 msgid "`Listener.Accept()` or `Listener.Incoming()` ended because `Listener.Dispose()` was called. Not a failure."
-msgstr ""
+msgstr "`Listener.Dispose()` が呼び出されたため、`Listener.Accept()` または `Listener.Incoming()` が終わりました。失敗ではありません。"
 
 #: docs/csharp/errors.md
 msgid "The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
@@ -2111,343 +2111,343 @@ msgstr "リクエストフック（`ClientOptions.RequestHook`）が、リクエ
 
 #: docs/csharp/errors.md
 msgid "Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML."
-msgstr ""
+msgstr "必須のフィールドがない、C の文字列の NUL バイト、不明なプロファイルまたはバージョン、有効ではないプロファイルの YAML。"
 
 #: docs/csharp/errors.md
 msgid "Library panic caught at C boundary (a bug to report) or OS thread spawn failure."
-msgstr ""
+msgstr "C の境界で捕捉されたライブラリのパニック（報告するべきバグ）、または OS のスレッド作成の失敗。"
 
 #: docs/csharp/errors.md
 msgid "Unknown (`NothingWasSent` clarifies)."
-msgstr ""
+msgstr "不明（`NothingWasSent` で分かります）。"
 
 #: docs/csharp/errors.md
 msgid "The request was cancelled. No exception has it: a cancelled token ends the task with an `OperationCanceledException` ([cancelling](1)), and `Timeout` is only for a time that ran out. From 1.4.0 on."
-msgstr ""
+msgstr "リクエストが取り消されました。この種類を持つ例外はありません。取り消されたトークンはタスクを `OperationCanceledException` で終わらせ（[取り消し](1)）、`Timeout` は時間切れだけのものです。1.4.0 以降。"
 
 #: docs/csharp/errors.md
 msgid "Using a disposed `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`, `KmipRsa` or `KmipECDsa` (except `Listener.Accept()` and `Listener.Incoming()`, which throw `KmipLibraryException` with `ErrorKind.ListenerClosed`)."
-msgstr ""
+msgstr "破棄した `Client`、`Pool`、`AsyncPool`、`Batch`、`Listener`、`Incoming`、`Connection`、`Envelope`、`BlindIndex`、`KmipRsa`、`KmipECDsa` を使うこと（`Listener.Accept()` と `Listener.Incoming()` を除きます。これらは `ErrorKind.ListenerClosed` の `KmipLibraryException` をスローします）。"
 
 #: docs/csharp/errors.md
 msgid "Re-entering or disposing an object from inside its own callback, also with `Transfer.Run`, which uses two clients; calling `AsyncPool.Dispose()` in a function an `AsyncPool` calls or in a `LogSink`; calling `Batch.Send()` on an `AsyncPool` batch or `SendAsync()` on a `Client` batch; ABI mismatch when loading `kmipkit_c`; calling `Kmip.LoadLibrary(path)` after already loaded."
-msgstr ""
+msgstr "あるオブジェクトに、自身のコールバックの中から再び入るか、それを破棄すること（2 つのクライアントを使う `Transfer.Run` でも同じ）。`AsyncPool` が呼び出す関数または `LogSink` の中で `AsyncPool.Dispose()` を呼び出すこと。`AsyncPool` のバッチで `Batch.Send()` を、`Client` のバッチで `SendAsync()` を呼び出すこと。`kmipkit_c` を読み込むときの ABI の不一致。読み込み済みの後に `Kmip.LoadLibrary(path)` を呼び出すこと。"
 
 #: docs/csharp/errors.md
 msgid "Passing `null` for a required argument."
-msgstr ""
+msgstr "必須の引数に `null` を渡すこと。"
 
 #: docs/csharp/errors.md
 msgid "`TimeSpan.Zero` for timeouts, negative `KeepUnreadAnswer`, port outside `1..65535`, negative pool size, a negative delay of a `Retry`, a negative number or time in the settings of an `Envelope`, or zero `KmipRefusal` reason."
-msgstr ""
+msgstr "タイムアウトに `TimeSpan.Zero`、負の `KeepUnreadAnswer`、`1..65535` の範囲外のポート、負のプールのサイズ、`Retry` の負の待ち時間、`Envelope` の設定の負の数または時間、ゼロの `KmipRefusal` の理由。"
 
 #: docs/csharp/errors.md
 msgid "Passing a `Receipt` from another batch to `BatchResults.Get` or `Batch.Ephemeral`."
-msgstr ""
+msgstr "別のバッチの `Receipt` を `BatchResults.Get` または `Batch.Ephemeral` に渡すこと。"
 
 #: docs/csharp/errors.md
 msgid "Using `AsyncPool` or `Probe` when `kmipkit_c` was compiled without the `async` or `probe` feature. `ImportParameters` of `KmipRsa` and of `KmipECDsa`, and `KmipECDsa.GenerateKey`."
-msgstr ""
+msgstr "機能 `async` または `probe` なしでコンパイルした `kmipkit_c` で、`AsyncPool` または `Probe` を使うこと。`KmipRsa` と `KmipECDsa` の `ImportParameters`、`KmipECDsa.GenerateKey`。"
 
 #: docs/csharp/errors.md
 msgid "`kmipkit_c` could not be found or loaded ([troubleshooting](1))."
-msgstr ""
+msgstr "`kmipkit_c` が見つからないか、読み込めませんでした（[トラブルシューティング](1)）。"
 
 #: docs/csharp/errors.md
 msgid "`KmipRefusal` is thrown by your own `Handler` callbacks to refuse a server request ([answering the server](1))."
-msgstr ""
+msgstr "`KmipRefusal` は、サーバーのリクエストを拒否するために、自分の `Handler` のコールバックがスローするものです（[サーバーへの応答](1)）。"
 
 #: docs/csharp/errors.md
 msgid "`error.Hint` provides actionable human-readable guidance. The C# binding translates C ABI symbols in error messages, hints, and logs into C# names (`ClientOptions.CaFile`, `Client.Locate`, `KmipException`) using the embedded `c-names.txt` table generated by `cargo xtask csharp`. Hints are meant for humans and may change wording between releases: print them, do not parse them."
-msgstr ""
+msgstr "`error.Hint` は、何をすればよいかを人が読める形で示します。C# のバインディングは、`cargo xtask csharp` が生成する、埋め込みの表 `c-names.txt` を使って、エラーメッセージ、ヒント、ログの中の C ABI のシンボルを C# の名前（`ClientOptions.CaFile`、`Client.Locate`、`KmipException`）に変換します。ヒントは人のためのもので、リリースによって文面が変わることがあります。表示し、解析はしないでください。"
 
 #: docs/csharp/errors.md
 msgid "Failed signature or MAC verification (`ValidityIndicator == ValidityIndicator.Invalid`)."
-msgstr ""
+msgstr "失敗した署名または MAC の検証（`ValidityIndicator == ValidityIndicator.Invalid`）。"
 
 #: docs/csharp/errors.md
 msgid "*Locate* matching zero objects (`UniqueIdentifiers` is empty)."
-msgstr ""
+msgstr "一致するオブジェクトがない *Locate*（`UniqueIdentifiers` が空です）。"
 
 #: docs/csharp/errors.md
 msgid "Individual failing items in a batch (`Batch.Send()` succeeds; `BatchResults.Get(receipt)` throws)."
-msgstr ""
+msgstr "バッチの中の個々の失敗した項目（`Batch.Send()` は成功し、`BatchResults.Get(receipt)` がスローします）。"
 
 #: docs/csharp/errors.md
 msgid "Exceptions thrown inside a trace callback: `System.Diagnostics.Trace` gets `a trace failed; the call goes on`, with the exception, and the request proceeds."
-msgstr ""
+msgstr "トレースのコールバックの中でスローされた例外: `System.Diagnostics.Trace` に、例外とともに `a trace failed; the call goes on` が渡され、リクエストは続きます。"
 
 #: docs/csharp/errors.md
 msgid "`Message`, `Hint`, `Detail`, and `ToString()` never include keys, plaintexts, passwords, or `UnreadAnswer` contents; they may include server *Result Message* text, object identifiers, hostnames, and certificate file paths ([secrets](1))."
-msgstr ""
+msgstr "`Message`、`Hint`、`Detail`、`ToString()` が、鍵、平文、パスワード、`UnreadAnswer` の内容を含むことは決してありません。サーバーの *Result Message* のテキスト、オブジェクトの識別子、ホスト名、証明書ファイルのパスを含むことはあります（[シークレット](1)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Part of the [C# guide](1). Common problems when building, loading `kmipkit_c`, connecting, and sending requests, in the order they usually appear."
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。ビルド、`kmipkit_c` の読み込み、接続、リクエストの送信でよくある問題を、普通現れる順に並べています。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Always print both `error.Message` and `error.Hint` (and `error.Detail` when diagnosing TLS or OS errors), as [`Quickstart.cs`](1) does. Messages starting with `KMIP server: ` are server refusals (`KmipServerException`); messages starting with `KMIPKit: ` are library/transport errors (`KmipLibraryException`). To inspect everything the library does, run with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "[`Quickstart.cs`](1) と同じように、常に `error.Message` と `error.Hint` の両方を（TLS または OS のエラーを診断するときは `error.Detail` も）表示してください。`KMIP server: ` で始まるメッセージはサーバーの拒否（`KmipServerException`）、`KMIPKit: ` で始まるメッセージはライブラリまたはトランスポートのエラー（`KmipLibraryException`）です。ライブラリが行うすべてを調べるには、`KMIPKIT_LOG=debug` を指定して実行してください（[ライブラリのログ](2)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building `kmipkit-ffi`"
-msgstr ""
+msgstr "`kmipkit-ffi` のビルド中の `Could not find directory of OpenSSL installation`"
 
 #: docs/csharp/troubleshooting.md
 msgid "[DllNotFoundException: the library is not found](1)"
-msgstr ""
+msgstr "[DllNotFoundException: ライブラリが見つからない](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "[KMIPKIT_OPENSSL is refused](1)"
-msgstr ""
+msgstr "[KMIPKIT_OPENSSL が拒否される](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "`libkmipkit_c.so` exists but fails to load (`libssl.so.3`, `GLIBC_`, wrong arch, OpenSSL DLLs on Windows)"
-msgstr ""
+msgstr "`libkmipkit_c.so` は存在するが、読み込みに失敗する（`libssl.so.3`、`GLIBC_`、異なるアーキテクチャ、Windows の OpenSSL の DLL）"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Missing optional feature (`async` or `probe`)](1)"
-msgstr ""
+msgstr "[任意の機能（`async` または `probe`）がない](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "First request hangs or fails (`TIMEOUT`, `404 Not Found`, closed connection)"
-msgstr ""
+msgstr "最初のリクエストが止まったままになるか、失敗する（`TIMEOUT`、`404 Not Found`、閉じられた接続）"
 
 #: docs/csharp/troubleshooting.md
 msgid "`InvalidResponse`: non-KMIP JSON/XML, unreadable attributes, or wrong object identifier"
-msgstr ""
+msgstr "`InvalidResponse`: KMIP ではない JSON/XML、読み取れない属性、または異なるオブジェクトの識別子"
 
 #: docs/csharp/troubleshooting.md
 msgid "[The server answers something the library does not read](1), [The response is about another object](2)"
-msgstr ""
+msgstr "[ライブラリが読み取らないものでサーバーが応答する](1)、[レスポンスが別のオブジェクトについてのものである](2)"
 
 #: docs/csharp/troubleshooting.md
 msgid "JSON/XML request refused over mask or enumeration names"
-msgstr ""
+msgstr "マスクまたは列挙型の名前のために拒否された JSON/XML のリクエスト"
 
 #: docs/csharp/troubleshooting.md
 msgid "`InvalidOperationException` on `Dispose` or callback re-entry"
-msgstr ""
+msgstr "`Dispose` またはコールバックからの再入での `InvalidOperationException`"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Re-entry and pool-thread disposal](1)"
-msgstr ""
+msgstr "[再入と、プールのスレッドでの破棄](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Running in minimal containers with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`"
-msgstr ""
+msgstr "`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` の最小のコンテナーでの実行"
 
 #: docs/csharp/troubleshooting.md
 msgid "[Globalization invariant mode](1)"
-msgstr ""
+msgstr "[グローバリゼーションのインバリアントモード](1)"
 
 #: docs/csharp/troubleshooting.md
 msgid "When building `kmipkit-ffi` from source, Cargo needs OpenSSL 3 and its headers. See the [Rust troubleshooting guide](1) for Linux, macOS, and Windows setup (on Windows, set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR`)."
-msgstr ""
+msgstr "`kmipkit-ffi` をソースからビルドするとき、Cargo には OpenSSL 3 とそのヘッダーが必要です。Linux、macOS、Windows での準備は [Rust のトラブルシューティングのガイド](1)にあります（Windows では、`OPENSSL_LIB_DIR` と `OPENSSL_INCLUDE_DIR` を設定してください）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "DllNotFoundException: the library is not found"
-msgstr ""
+msgstr "DllNotFoundException: ライブラリが見つからない"
 
 #: docs/csharp/troubleshooting.md
 msgid "From 1.1.0 on the package carries `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, and the list `Tried:` ends with why each of its libraries could not be used: a package built from source has none (`not in the program's directory`), and on Linux `libssl.so.3: cannot open shared object file` with `KMIPKIT_OPENSSL=system` means the system has no OpenSSL 3 (unset the variable to use the library with OpenSSL inside). Up to 1.0.0, and for a platform the package does not cover, provide `kmipkit_c` using any of the supported locations ([finding the native library](1)):"
-msgstr ""
+msgstr "1.1.0 以降、パッケージには `linux-x64`、`linux-arm64`、`osx-arm64`、`osx-x64`、`win-x64` 用の `kmipkit_c` が入っていて、リスト `Tried:` の終わりに、それぞれのライブラリを使えなかった理由があります。ソースからビルドしたパッケージには入っていません（`not in the program's directory`）。Linux で `KMIPKIT_OPENSSL=system` を指定した場合の `libssl.so.3: cannot open shared object file` は、システムに OpenSSL 3 がないことを意味します（OpenSSL を内蔵したライブラリを使うには、変数の設定を外してください）。1.0.0 までと、パッケージにないプラットフォームでは、対応しているどれかの場所で `kmipkit_c` を提供してください（[ネイティブライブラリを見つける](1)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Call `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` before any KMIP call."
-msgstr ""
+msgstr "KMIP の呼び出しより前に `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` を呼び出す。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to run a program in a clone of the repository: its `target` folder is not searched."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` を設定する（ディレクトリではなく **ファイル** のパス）。リポジトリのクローンの中でプログラムを実行する場合も同じです。その `target` フォルダーは探しません。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Place the library next to your application binary or under `runtimes/<rid>/native/` (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
-msgstr ""
+msgstr "ライブラリを、アプリケーションのバイナリの隣、または `runtimes/<rid>/native/` の下に置く（`linux-x64`、`linux-arm64`、`osx-arm64`、`osx-x64`、`win-x64`）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Install it on the system loader path (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or `PATH` on Windows)."
-msgstr ""
+msgstr "システムのローダーのパスにインストールする（`LD_LIBRARY_PATH`、`DYLD_LIBRARY_PATH`、Windows では `PATH`）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "KMIPKIT_OPENSSL is refused"
-msgstr ""
+msgstr "KMIPKIT_OPENSSL が拒否される"
 
 #: docs/csharp/troubleshooting.md
 msgid "It takes `system` or `bundled` only, and `system` only on Linux: macOS and Windows have no OpenSSL to link to, so the package carries only the library with OpenSSL built in. Unset it, or name a library of your own with `KMIPKIT_LIBRARY` ([the library inside the package](1))."
-msgstr ""
+msgstr "受け付けるのは `system` または `bundled` だけで、`system` は Linux だけです。macOS と Windows にはリンクする OpenSSL がないので、パッケージには OpenSSL を内蔵したライブラリだけが入っています。設定を外すか、`KMIPKIT_LIBRARY` で独自のライブラリを指定してください（[パッケージの中のライブラリ](1)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "If the file exists at the configured path yet `NativeLibrary.TryLoad` fails, the OS dynamic loader rejected it or one of its dependencies:"
-msgstr ""
+msgstr "設定したパスにファイルが存在するのに `NativeLibrary.TryLoad` が失敗する場合、OS の動的ローダーが、それか、その依存関係の 1 つを拒否しています。"
 
 #: docs/csharp/troubleshooting.md
 msgid "How to check / fix"
-msgstr ""
+msgstr "確認と対処の方法"
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing OpenSSL 3 on Linux"
-msgstr ""
+msgstr "Linux に OpenSSL 3 がない"
 
 #: docs/csharp/troubleshooting.md
 msgid "Run `ldd libkmipkit_c.so` and check for `libssl.so.3 => not found`. Install OpenSSL 3 (`libssl3`)."
-msgstr ""
+msgstr "`ldd libkmipkit_c.so` を実行し、`libssl.so.3 => not found` がないか確認してください。OpenSSL 3（`libssl3`）をインストールします。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing OpenSSL DLLs on Windows (source build)"
-msgstr ""
+msgstr "Windows に OpenSSL の DLL がない（ソースからのビルド）"
 
 #: docs/csharp/troubleshooting.md
 msgid "Add OpenSSL's `bin` directory (`C:\\Program Files\\OpenSSL\\bin`) to `PATH`, or use the Windows C release archive which bundles OpenSSL inside `kmipkit_c.dll`."
-msgstr ""
+msgstr "OpenSSL の `bin` ディレクトリ（`C:\\Program Files\\OpenSSL\\bin`）を `PATH` に加えるか、`kmipkit_c.dll` の中に OpenSSL が入っている、C のリリースの Windows のアーカイブを使ってください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Architecture mismatch (e.g. `x64` library on `arm64` .NET)"
-msgstr ""
+msgstr "アーキテクチャの不一致（たとえば `arm64` の .NET での `x64` のライブラリ）"
 
 #: docs/csharp/troubleshooting.md
 msgid "Check `file libkmipkit_c.so` against `dotnet --info`."
-msgstr ""
+msgstr "`file libkmipkit_c.so` を `dotnet --info` と照合してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Older glibc on Linux"
-msgstr ""
+msgstr "Linux の古い glibc"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ldd libkmipkit_c.so` shows missing `GLIBC_2.34`. Linux release archives require glibc 2.34+; on older distributions build `kmipkit-ffi` from source on the target OS."
-msgstr ""
+msgstr "`ldd libkmipkit_c.so` が、`GLIBC_2.34` がないことを示します。Linux のリリースのアーカイブには glibc 2.34 以降が必要です。より古いディストリビューションでは、対象の OS で `kmipkit-ffi` をソースからビルドしてください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "The loaded `kmipkit_c` binary has a different `kmip_abi_version()` than `Abi.AbiVersion` compiled into `KmipKit.dll`. Use a C release archive of the matching ABI (or rebuild both from the same commit)."
-msgstr ""
+msgstr "読み込んだ `kmipkit_c` のバイナリの `kmip_abi_version()` が、`KmipKit.dll` にコンパイルされた `Abi.AbiVersion` と異なります。一致する ABI の C のリリースのアーカイブを使ってください（または、同じコミットから両方をビルドし直してください）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`not a KMIPKit C library this C# binding can use: it has no kmip_abi_version` means that the file is another library, or a `kmipkit_c` from before it had an ABI number: check the path given in `KMIPKIT_LIBRARY` or to `Kmip.LoadLibrary`."
-msgstr ""
+msgstr "`not a KMIPKit C library this C# binding can use: it has no kmip_abi_version` は、ファイルが別のライブラリか、ABI の番号を持つ前の `kmipkit_c` であることを意味します。`KMIPKIT_LIBRARY` または `Kmip.LoadLibrary` に渡したパスを確認してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing optional feature (`async` or `probe`)"
-msgstr ""
+msgstr "任意の機能（`async` または `probe`）がない"
 
 #: docs/csharp/troubleshooting.md
 msgid "`AsyncPool` requires `kmipkit_c` built with feature `async`, and `Probe` requires feature `probe`. All official C release archives include both; when building from source, run `cargo build -p kmipkit-ffi --release`. Check availability at run time via `Kmip.HasAsync` and `Kmip.HasProbe`."
-msgstr ""
+msgstr "`AsyncPool` には機能 `async` を、`Probe` には機能 `probe` を含めてビルドした `kmipkit_c` が必要です。公式の C のリリースのアーカイブには、すべて両方が含まれています。ソースからビルドする場合は、`cargo build -p kmipkit-ffi --release` を実行してください。使えるかどうかは、実行時に `Kmip.HasAsync` と `Kmip.HasProbe` で確認できます。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Private KMIP servers typically use an internal CA. Pass it via `WithCaFile(\"ca.pem\")` or `WithCaPem(bytes)`. Remember that TLS uses OpenSSL, not .NET's `X509Store` ([why](1)). Inspect the server's chain with:"
-msgstr ""
+msgstr "プライベートな KMIP サーバーは、普通、内部の CA を使います。`WithCaFile(\"ca.pem\")` または `WithCaPem(bytes)` で渡してください。TLS は、.NET の `X509Store` ではなく OpenSSL を使います（[理由](1)）。サーバーのチェーンは次のもので調べられます。"
 
 #: docs/csharp/troubleshooting.md
 msgid "When connecting by IP address or through a tunnel, OpenSSL reports `IP address mismatch` or `hostname mismatch`. Set `WithServerName(\"kms.example.com\")` to the hostname on the server's certificate."
-msgstr ""
+msgstr "IP アドレスで、またはトンネルを通して接続すると、OpenSSL は `IP address mismatch` または `hostname mismatch` を示します。`WithServerName(\"kms.example.com\")` で、サーバーの証明書のホスト名を設定してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Most KMIP servers require mutual TLS. If the server closes the connection on the first request or sends `alert certificate required` / `alert unknown ca`, pass your client identity via `WithCertificateFile`/`WithKeyFile`, `WithCertificatePem`/`WithKeyPem`, or `WithPkcs12`. Note that with TLS 1.3, client-certificate rejection arrives after the handshake and reports as `ErrorKind.Connection` rather than `ErrorKind.Tls`."
-msgstr ""
+msgstr "ほとんどの KMIP サーバーは、相互 TLS を必要とします。最初のリクエストでサーバーが接続を閉じるか、`alert certificate required` / `alert unknown ca` を送る場合は、`WithCertificateFile`/`WithKeyFile`、`WithCertificatePem`/`WithKeyPem`、または `WithPkcs12` でクライアントの身元を渡してください。TLS 1.3 では、クライアント証明書の拒否はハンドシェイクの後に届き、`ErrorKind.Tls` ではなく `ErrorKind.Connection` になります。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing files, DER-encoded keys where PEM is expected, mismatched cert/key pairs, or encrypted PEM keys without `WithKeyPassphrase(...)` all throw `KmipLibraryException` with `ErrorKind.Configuration` during `Client.Connect`. Convert DER keys with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "存在しないファイル、PEM が求められるところの DER の鍵、対になっていない証明書と鍵、`WithKeyPassphrase(...)` のない暗号化された PEM の鍵では、どれも `Client.Connect` で `ErrorKind.Configuration` の `KmipLibraryException` がスローされます。DER の鍵は `openssl pkey -inform DER -in key.der -out key.pem` で変換してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ClientOptions.Host` must be a hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`) with no port and no brackets. Pass the port separately via `WithPort(5696)`."
-msgstr ""
+msgstr "`ClientOptions.Host` は、ポートも角括弧もない、ホスト名、IPv4 アドレス、または IPv6 アドレス（`::1`、`fe80::1%eth0`）でなければなりません。ポートは `WithPort(5696)` で別に渡してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.Connection` (`connection refused` or DNS failure) means nothing is listening on that host/port; `NothingWasSent` is `true`. A silently dropping firewall hits `ConnectTimeout` (`ErrorKind.Timeout`). .NET proxy settings do not apply to native connections."
-msgstr ""
+msgstr "`ErrorKind.Connection`（`connection refused` または DNS の失敗）は、そのホストとポートで待ち受けているものがないことを意味します。`NothingWasSent` は `true` です。黙って捨てるファイアウォールでは `ConnectTimeout`（`ErrorKind.Timeout`）になります。.NET のプロキシの設定は、ネイティブの接続には適用されません。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Client configuration"
-msgstr ""
+msgstr "クライアントの設定"
 
 #: docs/csharp/troubleshooting.md
 msgid "Server port expects"
-msgstr ""
+msgstr "サーバーのポートが求めるもの"
 
 #: docs/csharp/troubleshooting.md
 msgid "Raw TLS (default)"
-msgstr ""
+msgstr "TLS で直接（デフォルト）"
 
 #: docs/csharp/troubleshooting.md
 msgid "Hangs until `ErrorKind.Timeout`. Set `.WithHttps(true)`."
-msgstr ""
+msgstr "`ErrorKind.Timeout` まで止まったままになります。`.WithHttps(true)` を設定してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "HTTPS (`.WithHttps(true)`)"
-msgstr ""
+msgstr "HTTPS（`.WithHttps(true)`）"
 
 #: docs/csharp/troubleshooting.md
 msgid "Raw TLS"
-msgstr ""
+msgstr "TLS で直接"
 
 #: docs/csharp/troubleshooting.md
 msgid "Server closes connection (`ErrorKind.Connection`)."
-msgstr ""
+msgstr "サーバーが接続を閉じます（`ErrorKind.Connection`）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "TTLV only"
-msgstr ""
+msgstr "TTLV だけ"
 
 #: docs/csharp/troubleshooting.md
 msgid "Wrong `HttpsPath`"
-msgstr ""
+msgstr "誤った `HttpsPath`"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.Http` (`404 Not Found`). Set `.WithHttpsPath(...)`."
-msgstr ""
+msgstr "`ErrorKind.Http`（`404 Not Found`）。`.WithHttpsPath(...)` を設定してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Using a KMIP 3.0 operation (such as `Deactivate` or `Obliterate`) on a KMIP 2.1 connection throws `KmipLibraryException` with `ErrorKind.InvalidRequest` and `IsNotInVersion == true` before sending. Check `client.Version` when supporting multiple KMIP versions:"
-msgstr ""
+msgstr "KMIP 2.1 の接続で KMIP 3.0 の操作（`Deactivate` や `Obliterate` など）を使うと、送信する前に、`IsNotInVersion == true` で `ErrorKind.InvalidRequest` の `KmipLibraryException` がスローされます。複数の KMIP バージョンに対応する場合は、`client.Version` を確認してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "If `Client.Connect` throws `ErrorKind.NoCommonVersion`, the server speaks only KMIP 1.x (unsupported) or none of the versions listed in `ClientOptions.Versions`. If a server does not implement *Discover Versions*, pin a single version with `.WithVersion(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "`Client.Connect` が `ErrorKind.NoCommonVersion` をスローする場合、サーバーが対応しているのは KMIP 1.x（非対応）だけか、`ClientOptions.Versions` に挙げたバージョンのどれにも対応していません。サーバーが *Discover Versions* を実装していなければ、`.WithVersion(KmipVersion.V2_1)` で 1 つのバージョンに固定してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`KmipServerException` (`ErrorKind.Server`) carries `ResultReason` (`KmipKit.Spec.ResultReason`) and `ResultMessage`. See [Rust troubleshooting](1) for the meaning of common KMIP reasons and [errors](2) for handling them in C#."
-msgstr ""
+msgstr "`KmipServerException`（`ErrorKind.Server`）には `ResultReason`（`KmipKit.Spec.ResultReason`）と `ResultMessage` があります。よくある KMIP の理由の意味は [Rust のトラブルシューティング](1)に、C# での扱い方は[エラー](2)にあります。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Enable tracing (`WithTrace`) or native debug logs (`KMIPKIT_LOG=debug`)."
-msgstr ""
+msgstr "トレース（`WithTrace`）またはネイティブのデバッグログ（`KMIPKIT_LOG=debug`）を有効にしてください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "For malformed attributes, set `.WithUnreadableAttributes(UnreadableAttributes.Keep)` and inspect `response.UnreadAttributes`."
-msgstr ""
+msgstr "形式の誤った属性では、`.WithUnreadableAttributes(UnreadableAttributes.Keep)` を設定し、`response.UnreadAttributes` を調べてください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "For non-standard JSON/XML names, attach the server's profile via `WithProfile(Profile.Find(...))` or run `client.DetectProfile()` / `Probe.Run`."
-msgstr ""
+msgstr "標準ではない JSON/XML の名前では、`WithProfile(Profile.Find(...))` でサーバーのプロファイルを指定するか、`client.DetectProfile()` / `Probe.Run` を実行してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "To inspect the raw unreadable bytes while diagnosing, set `WithKeepUnreadAnswer(4096)` and read `error.UnreadAnswer?.Text()`, then call `error.UnreadAnswer?.Erase()`. It can hold keys and passwords: do not write it to a log."
-msgstr ""
+msgstr "診断中に、読み取れない生のバイト列を調べるには、`WithKeepUnreadAnswer(4096)` を設定して `error.UnreadAnswer?.Text()` を読み、その後に `error.UnreadAnswer?.Erase()` を呼び出してください。鍵とパスワードを含むことがあるので、ログには書かないでください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Over TTLV, use `client.SendRaw(request)` to view the payload as raw `Item`s."
-msgstr ""
+msgstr "TTLV では、`client.SendRaw(request)` を使うと、ペイロードを生の `Item` として見られます。"
 
 #: docs/csharp/troubleshooting.md
 msgid "If a server echoes a different Unique Identifier than requested, `KmipKit` refuses the response with `ErrorKind.InvalidResponse` ([decision 0029](1)). If a server deliberately normalizes identifier formatting (e.g. case or prefix), disable the check with `.WithIdentifierCheck(IdentifierCheck.Off)` on `ClientOptions`, `Call`, or `Batch`."
-msgstr ""
+msgstr "サーバーが、求めたものとは別の Unique Identifier を返すと、`KmipKit` は `ErrorKind.InvalidResponse` でレスポンスを拒否します（[決定 0029](1)）。サーバーが意図的に識別子の書式を揃える場合（大文字と小文字、プレフィックスなど）は、`ClientOptions`、`Call`、`Batch` の `.WithIdentifierCheck(IdentifierCheck.Off)` で検査を無効にしてください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Some JSON/XML servers accept only numeric bitmasks or hexadecimal enumerations. Apply the server's profile (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), load a custom profile (`Profile.FromFile`), measure the server with [`Probe.Run`](1), or set `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` directly ([settings](2))."
-msgstr ""
+msgstr "一部の JSON/XML サーバーは、数値のビットマスクまたは 16 進数の列挙型だけを受け付けます。サーバーのプロファイルを適用するか（`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`）、独自のプロファイルを読み込むか（`Profile.FromFile`）、[`Probe.Run`](1) でサーバーを測定するか、`.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` を直接設定してください（[設定](2)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`Profile.Find` refuses unknown product versions with `ErrorKind.InvalidArgument` and lists the versions it knows. Either pass a known version explicitly, configure individual settings on `ClientOptions`, or create and load a YAML profile file ([loading a profile](1))."
-msgstr ""
+msgstr "`Profile.Find` は、知らない製品のバージョンを `ErrorKind.InvalidArgument` で拒否し、知っているバージョンを一覧にします。知っているバージョンを明示的に渡すか、`ClientOptions` で個々の設定を行うか、YAML のプロファイルのファイルを作って読み込んでください（[プロファイルの読み込み](1)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.PoolTimeout` means all `Pool` connections stayed borrowed past `ClientOptions.PoolWait`. Ensure every `pool.Get()` is inside a `using` block and never held across unrelated I/O, increase pool size, or switch to `AsyncPool` for `async`/`await` workloads."
-msgstr ""
+msgstr "`ErrorKind.PoolTimeout` は、`Pool` のすべての接続が、`ClientOptions.PoolWait` を過ぎても借りられたままだったことを意味します。すべての `pool.Get()` を `using` ブロックの中に置き、関係のない I/O の間は決して保持しないようにするか、プールのサイズを大きくするか、`async`/`await` の処理では `AsyncPool` に切り替えてください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Re-entry and pool-thread disposal"
-msgstr ""
+msgstr "再入と、プールのスレッドでの破棄"
 
 #: docs/csharp/troubleshooting.md
 msgid "Calling a method on or disposing a `Client`, `Batch`, or `Connection` from inside its own callback (`Trace`, `RequestHook`, `ITransport`, `Handler`) throws `InvalidOperationException` (guarded by `HandleLock`). So does disposing a `Pool` from a callback of a client it lent."
@@ -2455,143 +2455,143 @@ msgstr ""
 
 #: docs/csharp/troubleshooting.md
 msgid "Calling `AsyncPool.Dispose()` or `DisposeAsync()` from the trace, the request hook or the transport of an `AsyncPool`, which run on the native pool thread, or from a `LogSink`, which may, throws `InvalidOperationException` to prevent self-deadlock. Use `await using` (`DisposeAsync()`) from regular application code."
-msgstr ""
+msgstr "ネイティブのプールのスレッドで実行される、`AsyncPool` のトレース、リクエストフック、トランスポートから、またはそこで実行されることのある `LogSink` から `AsyncPool.Dispose()` または `DisposeAsync()` を呼び出すと、自分自身のデッドロックを防ぐために `InvalidOperationException` がスローされます。普通のアプリケーションのコードから `await using`（`DisposeAsync()`）を使ってください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Globalization invariant mode"
-msgstr ""
+msgstr "グローバリゼーションのインバリアントモード"
 
 #: docs/csharp/troubleshooting.md
 msgid "With `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, as minimal container images set it, `KmipKit` works the same: it asks for no culture, and where it writes or reads numbers, versions and dates as text (`Profile`, `ProbeOptions.Date`) it uses `CultureInfo.InvariantCulture`, so it does not need the ICU libraries. No job of CI runs in that mode. An Alpine image is another matter: the package has no library for musl ([what to ship](1))."
-msgstr ""
+msgstr "最小のコンテナーイメージが設定する `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` でも、`KmipKit` は同じように動作します。カルチャを求めず、数値、バージョン、日付をテキストで読み書きするところ（`Profile`、`ProbeOptions.Date`）では `CultureInfo.InvariantCulture` を使うので、ICU ライブラリは必要ありません。このモードで実行する CI のジョブはありません。Alpine のイメージは別の問題です。パッケージに musl 用のライブラリはありません（[配布するもの](1)）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "When opening an issue on GitHub, include:"
-msgstr ""
+msgstr "GitHub でイシューを作るときは、次のものを示してください。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath` (from 1.3.0 on), `Kmip.AbiVersion`, and the commit SHA if built from source."
-msgstr ""
+msgstr "`KmipKit` パッケージのバージョン、`Kmip.LibraryVersion`、`Kmip.LibraryPath`（1.3.0 以降）、`Kmip.AbiVersion`。ソースからビルドした場合はコミットの SHA。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`dotnet --info`, OS/architecture, and the OpenSSL the library runs with (`Kmip.OpenSslVersion`)."
-msgstr ""
+msgstr "`dotnet --info`、OS とアーキテクチャ、ライブラリが使っている OpenSSL（`Kmip.OpenSslVersion`）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Server product/version and `client.Version`."
-msgstr ""
+msgstr "サーバーの製品とバージョン、`client.Version`。"
 
 #: docs/csharp/troubleshooting.md
 msgid "`error.ToString()`, `error.Hint`, `error.Detail`, and stack trace."
-msgstr ""
+msgstr "`error.ToString()`、`error.Hint`、`error.Detail`、スタックトレース。"
 
 #: docs/csharp/troubleshooting.md
 msgid "A redacted trace (`WithTrace`) or `client.PreviewRequest(request)` output (review for hostnames/identifiers before posting)."
-msgstr ""
+msgstr "シークレットを隠したトレース（`WithTrace`）、または `client.PreviewRequest(request)` の出力（投稿する前に、ホスト名と識別子がないか確認してください）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "Report security issues privately following [SECURITY.md](1)."
-msgstr ""
+msgstr "セキュリティの問題は、[SECURITY.md](1) に従って非公開で報告してください。"
 
 #: docs/csharp/settings.md
 msgid "Part of the [C# guide](1). Every property and fluent setter of `ClientOptions`, `ListenerOptions`, `Call`, `Batch`, `Settings` and `Naming`, with its default. The semantics and defaults match every other language: [configuration.md](2) explains when to change each; this page shows how C# spells them."
-msgstr ""
+msgstr "[C# のガイド](1)の一部です。`ClientOptions`、`ListenerOptions`、`Call`、`Batch`、`Settings`、`Naming` のすべてのプロパティとセッターを、デフォルトとともに示します。意味とデフォルトは、ほかのすべての言語と同じです。それぞれをいつ変えるかは [configuration.md](2) にあり、このページは C# での書き方を示します。"
 
 #: docs/csharp/settings.md
 msgid "A program setting only `Host` and certificates gets: port 5696, TTLV straight over TLS 1.2+, the KMIP version the server prefers of those both speak, a persistent reconnecting connection, 30 s read/write timeout, 120 s exchange timeout, and one automatic retry of read-only requests."
-msgstr ""
+msgstr "`Host` と証明書だけを設定したプログラムは、次の設定になります: ポート 5696、TLS 1.2 以降で直接送る TTLV、双方が対応するもののうちサーバーが優先する KMIP バージョン、再接続する持続的な接続、30 秒の読み書きのタイムアウト、120 秒のやり取りのタイムアウト、読み取るだけのリクエストの 1 回の自動的な再試行。"
 
 #: docs/csharp/settings.md
 msgid "Every `With...` method returns the instance for chaining; one that takes a `bool` can be called without it, which is `true` (not `WithKeepPayloads` of a `Batch`). Most settings are also a property of the same name (`Host`, `Port`, `Timeout`, etc.). Those of a `Batch` are not, nor the `ExchangeTimeout` and the `KeepUnreadAnswer` of a `Call`. Anywhere else `KeepUnreadAnswer` is read-only, as are the lists (`Versions`, `Vendors`, `Extensions`): their methods set them. Options are read when `Client.Connect`, `Pool.Open`, or `AsyncPool.Open` is called."
-msgstr ""
+msgstr "すべての `With...` メソッドは、つなげられるようにインスタンスを返します。`bool` を受け取るものは省いて呼び出せ、その場合は `true` です（`Batch` の `WithKeepPayloads` を除く）。ほとんどの設定は、同じ名前のプロパティでもあります（`Host`、`Port`、`Timeout` など）。`Batch` のものと、`Call` の `ExchangeTimeout` と `KeepUnreadAnswer` は、プロパティではありません。ほかのところでは、`KeepUnreadAnswer` とリスト（`Versions`、`Vendors`、`Extensions`）は読み取り専用で、メソッドで設定します。オプションは、`Client.Connect`、`Pool.Open`、`AsyncPool.Open` を呼び出すときに読み取られます。"
 
 #: docs/csharp/settings.md
 msgid "Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`."
-msgstr ""
+msgstr "ホスト名、IPv4 アドレス、または角括弧のない IPv6 アドレス（`::1`、`fe80::1%eth0`）。ポートも角括弧も決して含めないでください。有効ではないホストは `ErrorKind.Configuration` で失敗します。"
 
 #: docs/csharp/settings.md
 msgid "Server TCP port (`1..65535`; out-of-range throws `ArgumentOutOfRangeException`)."
-msgstr ""
+msgstr "サーバーの TCP ポート（`1..65535`。範囲外では `ArgumentOutOfRangeException` がスローされます）。"
 
 #: docs/csharp/settings.md
 msgid "OpenSSL system CAs"
-msgstr ""
+msgstr "OpenSSL のシステムの CA"
 
 #: docs/csharp/settings.md
 msgid "Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another."
-msgstr ""
+msgstr "信頼する CA 証明書の PEM ファイルへのパス。設定すると、システムの CA に代わります。複数のものは、1 つの PEM に順に並べます。"
 
 #: docs/csharp/settings.md
 msgid "Trusted CA certificates in PEM format in memory."
-msgstr ""
+msgstr "メモリ上の PEM 形式の、信頼する CA 証明書。"
 
 #: docs/csharp/settings.md
 msgid "Paths to client certificate chain and private key PEM files."
-msgstr ""
+msgstr "クライアント証明書のチェーンと秘密鍵の PEM ファイルへのパス。"
 
 #: docs/csharp/settings.md
 msgid "Client certificate chain and private key PEM bytes in memory."
-msgstr ""
+msgstr "メモリ上の PEM のバイト列としての、クライアント証明書のチェーンと秘密鍵。"
 
 #: docs/csharp/settings.md
 msgid "Client certificate and key as a PKCS#12 archive and password (`null` if unprotected)."
-msgstr ""
+msgstr "PKCS#12 アーカイブとしてのクライアント証明書と鍵、およびパスワード（保護されていなければ `null`）。"
 
 #: docs/csharp/settings.md
 msgid "Passphrase for an encrypted PEM private key; without it, an encrypted key fails with `ErrorKind.Configuration`."
-msgstr ""
+msgstr "暗号化された PEM の秘密鍵のパスフレーズ。なければ、暗号化された鍵は `ErrorKind.Configuration` で失敗します。"
 
 #: docs/csharp/settings.md
 msgid "`Host` (IPv6 without zone)"
-msgstr ""
+msgstr "`Host`（IPv6 ではゾーンを除く）"
 
 #: docs/csharp/settings.md
 msgid "TLS SNI and certificate hostname when different from `Host`."
-msgstr ""
+msgstr "`Host` と異なる場合の、TLS の SNI と証明書のホスト名。"
 
 #: docs/csharp/settings.md
 msgid "Disables server certificate verification. For tests only."
-msgstr ""
+msgstr "サーバーの証明書の検証を無効にします。テスト専用です。"
 
 #: docs/csharp/settings.md
 msgid "KMIP *Username and Password* credential sent with every request."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る、KMIP の *Username and Password* の認証情報。"
 
 #: docs/csharp/settings.md
 msgid "See [Connecting](1) for usage examples."
-msgstr ""
+msgstr "使用例は[接続](1)にあります。"
 
 #: docs/csharp/settings.md
 msgid "How long each read and each write on the socket may take, and the whole TLS handshake; TCP connect too, unless `ConnectTimeout` is set."
-msgstr ""
+msgstr "ソケットでのそれぞれの読み取りと書き込み、および TLS ハンドシェイク全体にかけてよい時間。`ConnectTimeout` を設定していなければ、TCP の接続にも適用されます。"
 
 #: docs/csharp/settings.md
 msgid "TCP connect timeout per resolved address."
-msgstr ""
+msgstr "解決されたアドレスごとの、TCP の接続のタイムアウト。"
 
 #: docs/csharp/settings.md
 msgid "Total deadline for one full request+response exchange (writing request and reading entire response). Can also be overridden per call via `Call.WithExchangeTimeout` or `Batch.WithExchangeTimeout`."
-msgstr ""
+msgstr "リクエストとレスポンスの 1 回のやり取り全体（リクエストの書き出しと、レスポンス全体の読み取り）の期限。`Call.WithExchangeTimeout` または `Batch.WithExchangeTimeout` で、呼び出しごとに変えることもできます。"
 
 #: docs/csharp/settings.md
 msgid "infinite"
-msgstr ""
+msgstr "無制限"
 
 #: docs/csharp/settings.md
 msgid "Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`."
-msgstr ""
+msgstr "`ErrorKind.PoolTimeout` をスローする前に、`Pool.Get()` が待つ最長の時間。"
 
 #: docs/csharp/settings.md
 msgid "How `TimeSpan?` values are interpreted:"
-msgstr ""
+msgstr "`TimeSpan?` の値の解釈:"
 
 #: docs/csharp/settings.md
 msgid "Library default."
-msgstr ""
+msgstr "ライブラリのデフォルト。"
 
 #: docs/csharp/settings.md
 msgid "Library default (wait forever)."
-msgstr ""
+msgstr "ライブラリのデフォルト（無制限に待つ）。"
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
@@ -2599,171 +2599,171 @@ msgstr "負の値（`TimeSpan.FromSeconds(-1)`）"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
-msgstr ""
+msgstr "無制限に待ちます（タイムアウトの制限なし）。"
 
 #: docs/csharp/settings.md
 msgid "Wait forever."
-msgstr ""
+msgstr "無制限に待ちます。"
 
 #: docs/csharp/settings.md
 msgid "Refused with `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "`ArgumentOutOfRangeException` で拒否されます。"
 
 #: docs/csharp/settings.md
 msgid "Positive < 1 ms"
-msgstr ""
+msgstr "1 ms 未満の正の値"
 
 #: docs/csharp/settings.md
 msgid "Rounded up to 1 ms."
-msgstr ""
+msgstr "1 ms に切り上げられます。"
 
 #: docs/csharp/settings.md
 msgid "once, immediately, read-only operations"
-msgstr ""
+msgstr "読み取るだけの操作で、すぐに 1 回"
 
 #: docs/csharp/settings.md
 msgid "Retry policy when a connected client loses its connection."
-msgstr ""
+msgstr "接続済みのクライアントが接続を失ったときの、再試行のポリシー。"
 
 #: docs/csharp/settings.md
 msgid "`null` (single attempt)"
-msgstr ""
+msgstr "`null`（1 回だけ試す）"
 
 #: docs/csharp/settings.md
 msgid "Retry policy while establishing the initial connection ([connections.md](1)). `Also` is ignored here."
-msgstr ""
+msgstr "最初の接続を確立する間の、再試行のポリシー（[connections.md](1)）。ここでは `Also` は無視されます。"
 
 #: docs/csharp/settings.md
 msgid "`null`: none"
-msgstr ""
+msgstr "`null`: なし"
 
 #: docs/csharp/settings.md
 msgid "`Retry` builders and methods:"
-msgstr ""
+msgstr "`Retry` のビルダーとメソッド:"
 
 #: docs/csharp/settings.md
 msgid "`0` attempts"
-msgstr ""
+msgstr "`0` 回"
 
 #: docs/csharp/settings.md
 msgid "No retries. Anything else said of it is refused when connecting."
-msgstr ""
+msgstr "再試行しません。ほかのものを指定していると、接続するときに拒否されます。"
 
 #: docs/csharp/settings.md
 msgid "`0` ms delay"
-msgstr ""
+msgstr "`0` ms の待ち時間"
 
 #: docs/csharp/settings.md
 msgid "Retry up to `attempts` times immediately."
-msgstr ""
+msgstr "最大 `attempts` 回、すぐに再試行します。"
 
 #: docs/csharp/settings.md
 msgid "Retry up to `attempts` times starting with `delay`."
-msgstr ""
+msgstr "`delay` から始めて、最大 `attempts` 回再試行します。"
 
 #: docs/csharp/settings.md
 msgid "`0` ms"
-msgstr ""
+msgstr "`0` ms"
 
 #: docs/csharp/settings.md
 msgid "Initial wait before the first retry, in whole milliseconds: less than one, but not zero, is one. A negative one throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "最初の再試行の前の待ち時間（ミリ秒、整数）。1 未満でゼロではない値は 1 になります。負の値では `ArgumentOutOfRangeException` がスローされます。"
 
 #: docs/csharp/settings.md
 msgid "Exponential backoff factor (`1` = fixed delay). Zero throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "指数的なバックオフの倍率（`1` は一定の待ち時間）。ゼロでは `ArgumentOutOfRangeException` がスローされます。"
 
 #: docs/csharp/settings.md
 msgid "Cap on backoff delay. Zero is no wait; a negative one throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "バックオフの待ち時間の上限。ゼロでは待ちません。負の値では `ArgumentOutOfRangeException` がスローされます。"
 
 #: docs/csharp/settings.md
 msgid "Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations."
-msgstr ""
+msgstr "読み取るだけの操作のほかに再試行を許す、`KmipKit.Spec.Operation` のコード。"
 
 #: docs/csharp/settings.md
 msgid "Reuse the connection across requests (`Persistent`) or open/close per request (`PerRequest`)."
-msgstr ""
+msgstr "リクエストの間で接続を再利用するか（`Persistent`）、リクエストごとに開いて閉じるか（`PerRequest`）。"
 
 #: docs/csharp/settings.md
 msgid "`false` (raw TLS)"
-msgstr ""
+msgstr "`false`（TLS で直接）"
 
 #: docs/csharp/settings.md
 msgid "Send KMIP messages in HTTPS `POST` requests."
-msgstr ""
+msgstr "KMIP のメッセージを HTTPS の `POST` リクエストで送信します。"
 
 #: docs/csharp/settings.md
 msgid "Request path. It turns `Https` on by itself."
-msgstr ""
+msgstr "リクエストのパス。これだけで `Https` が有効になります。"
 
 #: docs/csharp/settings.md
 msgid "Wire encoding: `Encoding.Ttlv`, `Encoding.Json`, or `Encoding.Xml`."
-msgstr ""
+msgstr "送信のエンコーディング: `Encoding.Ttlv`、`Encoding.Json`、`Encoding.Xml`。"
 
 #: docs/csharp/settings.md
 msgid "Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and `AsyncPool.Open(options, size)`."
-msgstr ""
+msgstr "プールの容量は、`Pool.Open(options, size)` と `AsyncPool.Open(options, size)` の引数 `size` で渡します。"
 
 #: docs/csharp/settings.md
 msgid "Allowed KMIP versions (empty negotiates the one the server prefers)."
-msgstr ""
+msgstr "許す KMIP バージョン（空では、サーバーが優先するものに合意します）。"
 
 #: docs/csharp/settings.md
 msgid "`null`: one of `Versions` is agreed on"
-msgstr ""
+msgstr "`null`: `Versions` の 1 つに合意する"
 
 #: docs/csharp/settings.md
 msgid "The KMIP version to speak, without *Discover Versions*; `Versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "*Discover Versions* なしで使う KMIP バージョン。指定すると `Versions` は効果を持ちません。1.5.0 以降。"
 
 #: docs/csharp/settings.md
 msgid "16 MiB (`0` = default)"
-msgstr ""
+msgstr "16 MiB（`0` = デフォルト）"
 
 #: docs/csharp/settings.md
 msgid "Maximum accepted response size in bytes."
-msgstr ""
+msgstr "受け入れる最大のレスポンスのサイズ（バイト数）。"
 
 #: docs/csharp/settings.md
 msgid "64 (`0` = default)"
-msgstr ""
+msgstr "64（`0` = デフォルト）"
 
 #: docs/csharp/settings.md
 msgid "Maximum nesting depth (capped at 128 to prevent stack overflow)."
-msgstr ""
+msgstr "ネストの最大の深さ（スタックオーバーフローを防ぐため、上限は 128）。"
 
 #: docs/csharp/settings.md
 msgid "Oldest TLS version accepted (`Tls1_2` or `Tls1_3`)."
-msgstr ""
+msgstr "受け入れる最も古い TLS バージョン（`Tls1_2` または `Tls1_3`）。"
 
 #: docs/csharp/settings.md
 msgid "newest OpenSSL supports"
-msgstr ""
+msgstr "OpenSSL が対応する最新のもの"
 
 #: docs/csharp/settings.md
 msgid "Newest TLS version offered."
-msgstr ""
+msgstr "提示する最も新しい TLS バージョン。"
 
 #: docs/csharp/settings.md
 msgid "OpenSSL default"
-msgstr ""
+msgstr "OpenSSL のデフォルト"
 
 #: docs/csharp/settings.md
 msgid "OpenSSL TLS 1.2 cipher list."
-msgstr ""
+msgstr "OpenSSL の TLS 1.2 の暗号リスト。"
 
 #: docs/csharp/settings.md
 msgid "OpenSSL TLS 1.3 cipher suites."
-msgstr ""
+msgstr "OpenSSL の TLS 1.3 の暗号スイート。"
 
 #: docs/csharp/settings.md
 msgid "Key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.TlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "提示する鍵交換グループ。OpenSSL の形式です（`\"X25519MLKEM768:x25519\"`）。どれに合意したかは `client.TlsDetails()` で分かります（[耐量子の TLS](1)）。"
 
 #: docs/csharp/settings.md
 msgid "Nothing is checked"
-msgstr ""
+msgstr "何も確認しない"
 
 #: docs/csharp/settings.md
 msgid "The same lists, in memory. With `CrlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -2771,131 +2771,131 @@ msgstr "同じリストをメモリで渡します。`CrlFile` も指定する�
 
 #: docs/csharp/settings.md
 msgid "Where servers diverge from strict KMIP, the default is strict standard behavior ([interop.md](1)). Precedence order: **`Call` / `Batch` > `ClientOptions` > `Profile` > standard defaults** ([profiles.md](2)):"
-msgstr ""
+msgstr "サーバーが厳密な KMIP と異なる点では、デフォルトは厳密な標準の動作です（[interop.md](1)）。優先順位: **`Call` / `Batch` > `ClientOptions` > `Profile` > 標準のデフォルト**（[profiles.md](2)）。"
 
 #: docs/csharp/settings.md
 msgid "`Profile` member"
-msgstr ""
+msgstr "`Profile` のメンバー"
 
 #: docs/csharp/settings.md
 msgid "All built-in and runtime-loaded profiles."
-msgstr ""
+msgstr "組み込みの、および実行時に読み込んだすべてのプロファイル。"
 
 #: docs/csharp/settings.md
 msgid "Look up by display name (`\"Cosmian KMS\"`) or snake_case name (`\"cosmian_kms\"`) and exact `major.minor.patch` version."
-msgstr ""
+msgstr "表示名（`\"Cosmian KMS\"`）または snake_case の名前（`\"cosmian_kms\"`）と、正確な `major.minor.patch` のバージョンで検索します。"
 
 #: docs/csharp/settings.md
 msgid "Profile metadata."
-msgstr ""
+msgstr "プロファイルのメタデータ。"
 
 #: docs/csharp/settings.md
 msgid "`ProfileIdentifies?` describing how the server identifies itself in *Query*."
-msgstr ""
+msgstr "*Query* でサーバーが自身をどう示すかを記述する `ProfileIdentifies?`。"
 
 #: docs/csharp/settings.md
 msgid "Associated `Vendor` (versioned when applicable), or `null`."
-msgstr ""
+msgstr "関連する `Vendor`（該当する場合はバージョン付き）、または `null`。"
 
 #: docs/csharp/settings.md
 msgid "Combined `Settings` declared by this profile."
-msgstr ""
+msgstr "このプロファイルが宣言する設定をまとめた `Settings`。"
 
 #: docs/csharp/settings.md
 msgid "`Negotiation?` specified by this profile, or `null`."
-msgstr ""
+msgstr "このプロファイルが指定する `Negotiation?`、または `null`。"
 
 #: docs/csharp/settings.md
 msgid "`null` (standard)"
-msgstr ""
+msgstr "`null`（標準）"
 
 #: docs/csharp/settings.md
 msgid "Applies all compatibility settings and vendor table for a known product and version."
-msgstr ""
+msgstr "既知の製品とバージョンのための、すべての互換性の設定とベンダーのテーブルを適用します。"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML tag format: `ByName` or `Hexadecimal`."
-msgstr ""
+msgstr "JSON/XML のタグの形式: `ByName` または `Hexadecimal`。"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML enumeration format: `ByName` or `Hexadecimal`."
-msgstr ""
+msgstr "JSON/XML の列挙型の形式: `ByName` または `Hexadecimal`。"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML bitmask format: `ByName` (`\"Encrypt\\|Decrypt\"`) or `Number` (`12`)."
-msgstr ""
+msgstr "JSON/XML のビットマスクの形式: `ByName`（`\"Encrypt\\|Decrypt\"`）または `Number`（`12`）。"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML vendor item format: `Hexadecimal` or `ByName`."
-msgstr ""
+msgstr "JSON/XML のベンダーのアイテムの形式: `Hexadecimal` または `ByName`。"
 
 #: docs/csharp/settings.md
 msgid "JSON integer/boolean format: `Number` or `Hexadecimal`."
-msgstr ""
+msgstr "JSON の整数と Boolean の形式: `Number` または `Hexadecimal`。"
 
 #: docs/csharp/settings.md
 msgid "JSON Date-Time format: ISO-8601 `Text` or `Hexadecimal`."
-msgstr ""
+msgstr "JSON の Date-Time の形式: ISO-8601 の `Text` または `Hexadecimal`。"
 
 #: docs/csharp/settings.md
 msgid "Whether JSON/XML structures carry an explicit type (`Written` or `Omitted`)."
-msgstr ""
+msgstr "JSON/XML の構造体に型を明示するかどうか（`Written` または `Omitted`）。"
 
 #: docs/csharp/settings.md
 msgid "Whether XML messages carry `urn:oasis:tc:kmip:xmlns` (`Written` or `Omitted`)."
-msgstr ""
+msgstr "XML のメッセージに `urn:oasis:tc:kmip:xmlns` を付けるかどうか（`Written` または `Omitted`）。"
 
 #: docs/csharp/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `Strict` reads only the Profiles' forms."
-msgstr ""
+msgstr "JSON または XML のレスポンスで、KMIP の名前とアンダースコアまたは大文字と小文字だけが異なる名前や、短い 16 進数も認めるかどうか。`Strict` では Profiles の形式だけを読み取ります。"
 
 #: docs/csharp/settings.md
 msgid "On malformed response attributes: `Fail` or `Keep` (placed in `Response.UnreadAttributes`)."
-msgstr ""
+msgstr "レスポンスの属性の形式が誤っている場合: `Fail` または `Keep`（`Response.UnreadAttributes` に入れる）。"
 
 #: docs/csharp/settings.md
 msgid "Verify single-object responses echo the requested Unique Identifier (`Match` or `Off`; [decision 0029](1))."
-msgstr ""
+msgstr "1 つのオブジェクトのレスポンスが、求めた Unique Identifier を返すことを確認します（`Match` または `Off`。[決定 0029](1)）。"
 
 #: docs/csharp/settings.md
 msgid "During *Discover Versions*, treat unreadable answers as version refusal (`UnreadableIsRefusal`) or fail immediately (`OnlyRefusals`). Connection-only."
-msgstr ""
+msgstr "*Discover Versions* のとき、読み取れないレスポンスをバージョンの拒否とみなすか（`UnreadableIsRefusal`）、すぐに失敗するか（`OnlyRefusals`）。接続だけの設定です。"
 
 #: docs/csharp/settings.md
 msgid "none (or profile's)"
-msgstr ""
+msgstr "なし（またはプロファイルのもの）"
 
 #: docs/csharp/settings.md
 msgid "Register a vendor extension product ([vendor extensions](1))."
-msgstr ""
+msgstr "ベンダー拡張の製品を登録します（[ベンダー拡張](1)）。"
 
 #: docs/csharp/settings.md
 msgid "Applies all non-null fields from a `Settings` instance."
-msgstr ""
+msgstr "`Settings` のインスタンスから、null ではないすべてのフィールドを適用します。"
 
 #: docs/csharp/settings.md
 msgid "The settings of how JSON and XML are written and read have no effect over TTLV. `UnreadableAttributes`, `IdentifierCheck`, `KeepUnreadAnswer`, `Negotiation` and `Vendors` have it in every encoding."
-msgstr ""
+msgstr "JSON と XML をどう書き、読み取るかの設定は、TTLV では効果がありません。`UnreadableAttributes`、`IdentifierCheck`、`KeepUnreadAnswer`、`Negotiation`、`Vendors` は、どのエンコーディングでも効果があります。"
 
 #: docs/csharp/settings.md
 msgid "`Settings` bundles the twelve settings shared by `ClientOptions`, `Call`, `Batch`, and `Client.SetSettings` (`TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, and `KeepUnreadAnswer`). Use `settings.Or(fallback)` to merge defaults:"
-msgstr ""
+msgstr "`Settings` は、`ClientOptions`、`Call`、`Batch`、`Client.SetSettings` が共有する 12 の設定をまとめたものです（`TagNames`、`EnumerationNames`、`MaskNames`、`ExtensionNames`、`JsonNumbers`、`JsonDateTimes`、`StructureTypes`、`XmlNamespace`、`TextReading`、`UnreadableAttributes`、`IdentifierCheck`、`KeepUnreadAnswer`）。デフォルトと統合するには `settings.Or(fallback)` を使います。"
 
 #: docs/csharp/settings.md
 msgid "Callback invoked for every request, response, reconnection, retry, and failure ([diagnostics](1))."
-msgstr ""
+msgstr "すべてのリクエスト、レスポンス、再接続、再試行、失敗で呼び出されるコールバック（[診断](1)）。"
 
 #: docs/csharp/settings.md
 msgid "Function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "すべてのリクエストについて、送信前に問い合わせる関数。送る、拒否する、またはフィールドを追加して送る、のどれかを決めます（[リクエストの検査](1)）。"
 
 #: docs/csharp/settings.md
 msgid "`null` (off)"
-msgstr ""
+msgstr "`null`（無効）"
 
 #: docs/csharp/settings.md
 msgid "Maximum bytes kept of an unreadable response in `KmipException.UnreadAnswer` ([below](1)). `0` disables over a connection default; negative throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "読み取れないレスポンスを `KmipException.UnreadAnswer` に保持する最大のバイト数（[下記](1)）。`0` では、接続の指定にかかわらず無効になります。負の値では `ArgumentOutOfRangeException` がスローされます。"
 
 #: docs/csharp/settings.md
 msgid "When a server answer arrives whole but cannot be decoded as KMIP, `WithKeepUnreadAnswer(bytes)` retains up to `bytes` (capped at `UnreadAnswer.Max`, 1 MiB) inside `KmipLibraryException.UnreadAnswer`:"
