@@ -711,7 +711,7 @@ msgstr "Es läuft, bis es beendet wird: Fünf Minuten ohne Server sind ein Timeo
 
 #: bindings/java/examples/README.md
 msgid "A connection is a `Client`, opened in a try-with-resources block: it is closed when the block ends (and, failing that, when it is garbage collected, which may be never)."
-msgstr "Eine Verbindung ist ein `Client`, in einem try-with-resources-Block geöffnet: Sie wird geschlossen, wenn der Block endet (und sonst, wenn die Garbage Collection ihn einsammelt, was nie geschehen kann)."
+msgstr "Eine Verbindung ist ein `Client`, in einem try-with-resources-Block geöffnet: Sie wird geschlossen, wenn der Block endet (und sonst, wenn die Garbage Collection ihn einsammelt, was vielleicht nie geschieht)."
 
 #: bindings/java/examples/README.md
 msgid "A request starts with a [shortcut](1) of the client, refined and sent: `client.encrypt(key, data).parameters(p).send()`. Its answer is a record (`EncryptResponse`). The request form, the method of the operation taking a request built with setters named as its fields (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`), has every field of every operation; `Connect.java` and `Diagnostics.java` use it. A request can also be built first and sent, previewed or validated later (`client.send(request)`, `client.previewRequest(request)`)."
@@ -3755,7 +3755,7 @@ msgstr "**Das Future von `get` abzubrechen** verliert nie eine Verbindung: Ein C
 
 #: docs/java/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the library's thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr "**Ihn zu schließen wartet nicht** und darf im Thread der Bibliothek geschehen: Seine laufenden Anfragen enden zuerst. Ein Client, der verloren geht, ohne geschlossen zu werden, geht zurück, wenn die Garbage Collection ihn findet, was nie geschehen kann."
+msgstr "**Ihn zu schließen wartet nicht** und darf im Thread der Bibliothek geschehen: Seine laufenden Anfragen enden zuerst. Ein Client, der verloren geht, ohne geschlossen zu werden, geht zurück, wenn die Garbage Collection ihn findet, was vielleicht nie geschieht."
 
 #: docs/java/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` and `setRequestHook` ([what each does](1)). To renew a ticket, for one:"
@@ -5411,7 +5411,7 @@ msgstr "**Ein geschlossenes Objekt zu verwenden wirft `IllegalStateException`** 
 
 #: docs/java/safety.md
 msgid "**What is never closed** is freed when the garbage collector finds it unreachable (a `java.lang.ref.Cleaner`). That is a safety net: the connection stays open until the collector runs, which may be never. A test of the binding checks that a forgotten client is freed. A trace or a request hook may refer to the client or the pool it was given to. But close what these refer to, or it is never freed: a transport, its own client or pool; a function of a client, a batch of it; one of a pool, a client it lent."
-msgstr "**Was nie geschlossen wird**, wird freigegeben, wenn die Garbage Collection es unerreichbar findet (ein `java.lang.ref.Cleaner`). Das ist ein Sicherheitsnetz: Die Verbindung bleibt offen, bis die Garbage Collection läuft, was nie geschehen kann. Ein Test des Bindings prüft, dass ein vergessener Client freigegeben wird. Ein Trace oder ein Anfrage-Hook darf auf den Client oder den Pool verweisen, dem er gegeben wurde. Schließen Sie aber, worauf die folgenden verweisen, sonst wird es nie freigegeben: ein Transport auf seinen eigenen Client oder Pool; eine Funktion eines Clients auf einen Batch davon; eine eines Pools auf einen Client, den er ausgeliehen hat."
+msgstr "**Was nie geschlossen wird**, wird freigegeben, wenn die Garbage Collection es unerreichbar findet (ein `java.lang.ref.Cleaner`). Das ist ein Sicherheitsnetz: Die Verbindung bleibt offen, bis die Garbage Collection läuft, was vielleicht nie geschieht. Ein Test des Bindings prüft, dass ein vergessener Client freigegeben wird. Ein Trace oder ein Anfrage-Hook darf auf den Client oder den Pool verweisen, dem er gegeben wurde. Schließen Sie aber, worauf die folgenden verweisen, sonst wird es nie freigegeben: ein Transport auf seinen eigenen Client oder Pool; eine Funktion eines Clients auf einen Batch davon; eine eines Pools auf einen Client, den er ausgeliehen hat."
 
 #: docs/java/safety.md
 msgid "**A process that ends** without closing (`System.exit`, a kill) closes its sockets as any process does; the server sees the connection end."
