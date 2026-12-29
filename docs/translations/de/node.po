@@ -1063,7 +1063,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
-msgstr ""
+msgstr "Ein `TlsDetails`: was TLS für die Verbindung vereinbart hat, die der Transport geöffnet hat, für `client.tlsDetails()`. Wird jedes Mal gelesen, wenn danach gefragt wird."
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."

@@ -1167,7 +1167,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
-msgstr ""
+msgstr "Das Produkt, das ein Profil in der Antwort erkennt (`\"Cosmian KMS\"`), oder `\"\"`."
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."
@@ -3199,7 +3199,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
-msgstr ""
+msgstr "Der Pfad dieser Anfragen. Er schaltet `HTTPS` von selbst ein."
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
