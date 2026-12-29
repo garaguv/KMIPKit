@@ -6023,408 +6023,408 @@ msgstr "~> **`terraform destroy` distrugge le chiavi nel server, per sempre.** C
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "Una risorsa che si distrugge, o si sostituisce, nel server si revoca se è *Active* e poi si distrugge. Per evitarlo:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }` fa rifiutare a Terraform ogni piano che distruggerebbe o sostituirebbe la risorsa. Usalo per ogni chiave che protegge dei dati."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true` fa dimenticare l'oggetto a Terraform e lo lascia nel server com'è. Applicalo **prima** di distruggere: ciò che conta è il valore nello stato."
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "Un blocco `removed` toglie una risorsa dallo stato senza toccare il server, come fa `terraform state rm`:"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "Una chiave da sostituire con un'altra mentre servono entrambe (c'è ancora da leggere ciò che ha cifrato una) non è una modifica della sua risorsa: scrivi una seconda risorsa, e togli la prima quando non ne ha più bisogno nulla."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "Cosa c'è nello stato"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "Gli identificatori, i nomi, gli stati e gli attributi degli oggetti: mai una chiave, che non lascia il server, né il valore di un `kmip_secret_data`, che è un argomento di sola scrittura. Nello stato non ci sono nemmeno le impostazioni del provider. Un piano salvato contiene quelle che dà la configurazione: dai `password`, `key_passphrase` e il testo PEM di `key` nell'ambiente o come variabili effimere, e non vi saranno. `key` come percorso di un file vi mette solo il percorso."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "Cosa si modifica sul posto"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "Il nome, gli attributi personalizzati e l'attivazione. KMIP non ha modo di cambiare l'algoritmo, la lunghezza, la curva, l'uso o il valore di un oggetto, quindi cambiare uno di essi lo sostituisce."
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "I nomi di KMIP"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "Gli algoritmi, le curve, gli usi, i tipi e gli stati si scrivono come li chiama la specifica di KMIP: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. Un nome sbagliato è un errore di `terraform validate` che elenca quelli giusti. Si conoscono anche i nomi che un produttore dà ai propri valori."
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "Uno la cui descrizione indica una variabile d'ambiente può venire da essa; vince la configurazione. Sono quelle della [riga di comando `kmipkit`](1), e `KMIP_KEY_PASSPHRASE`, ma non `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` né `KMIP_SERVER`, che il provider non legge: la password viene da `password` o da `KMIP_PASSWORD`. `insecure` e `vendors` non ne hanno. Devono essere tutti noti quando Terraform pianifica: un server creato dalla stessa configurazione ha prima bisogno di un proprio apply."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca` (testo) I certificati di CA con cui si verifica il server: un file PEM, o il testo PEM stesso. `KMIP_CA`. Senza, quelli che indicano `SSL_CERT_FILE` e `SSL_CERT_DIR`: il provider ha il proprio OpenSSL, che non sa dove tiene i suoi il sistema."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert` (testo) Il certificato client, con `key`: un file PEM, o il testo PEM stesso. `KMIP_CERT`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list` (testo) Le suite di cifratura di TLS 1.2, come le chiama OpenSSL, separate da due punti. `KMIP_CIPHER_LIST`. Valore predefinito: quelle di OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites` (testo) Le suite di cifratura di TLS 1.3, separate da due punti: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Valore predefinito: quelle di OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout` (testo) Quanto può impiegare al massimo la connessione. `KMIP_CONNECT_TIMEOUT`, in secondi. Valore predefinito: quello di `timeout`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection` (testo) `persistent`, o `per-request` per un server che chiude la connessione dopo la sua risposta. `KMIP_CONNECTION`. Valore predefinito: `persistent`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file` (testo) Un file PEM con le liste di revoca in cui si cercano il certificato del server e la sua catena: quella di ogni autorità della catena. `KMIP_CRL_FILE`. Valore predefinito: non si controlla nulla."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier` (testo) L'identificatore del dispositivo. `KMIP_DEVICE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password` (testo, sensibile) La password del dispositivo. `KMIP_DEVICE_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number` (testo) Il numero di serie di una credenziale Device, inviata con ogni richiesta a un server che riconosce da essa i suoi client. La invia qualsiasi attributo del dispositivo. `KMIP_DEVICE_SERIAL_NUMBER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout` (testo) Quanto possono impiegare al massimo una richiesta e tutta la sua risposta. `KMIP_EXCHANGE_TIMEOUT`, in secondi. Valore predefinito: 2 minuti."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups` (testo) I gruppi per lo scambio di chiavi di TLS, separati da due punti, il preferito per primo: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Valore predefinito: quelli di OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host` (testo) Il server. Obbligatorio, qui o in `KMIP_HOST`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path` (testo) Il percorso delle richieste su HTTPS. `KMIP_HTTPS_PATH`. Valore predefinito: `/kmip`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure` (true o false) Non verificare il certificato del server: chiunque risponda riceve le tue credenziali e i tuoi segreti. Solo per i test. Valore predefinito: `false`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key` (testo, sensibile) La chiave privata del certificato client: un file PEM, o il testo PEM stesso. `KMIP_KEY`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase` (testo, sensibile) La passphrase di `key`, se è cifrata. `KMIP_KEY_PASSPHRASE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version` (testo) `2.0`, `2.1` o `3.0`. `KMIP_VERSION`. Valore predefinito: si concorda con il server."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier` (testo) L'identificatore di macchina del dispositivo. `KMIP_MACHINE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version` (testo) Il TLS più recente che si offre: `1.2` o `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Valore predefinito: `1.3`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier` (testo) L'identificatore del supporto del dispositivo. `KMIP_MEDIA_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version` (testo) Il TLS più vecchio che si accetta: `1.2` o `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Valore predefinito: `1.2`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier` (testo) L'identificatore di rete del dispositivo. `KMIP_NETWORK_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password` (testo, sensibile) La sua password. `KMIP_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12` (testo) Un file PKCS#12 con il certificato client e la sua chiave, invece di `cert` e `key`. `KMIP_PKCS12`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password` (testo, sensibile) La password dell'archivio. `KMIP_PKCS12_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port` (numero) La sua porta. `KMIP_PORT`. Valore predefinito: 5696, anche su HTTPS, che Cosmian KMS ha sulla 9998."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile` (testo) Il profilo del server, prodotto e versione: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Valore predefinito: KMIP standard."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file` (testo) Un file di profilo da caricare prima; `profile` poi lo indica. `KMIP_PROFILE_FILE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name` (testo) Il nome con cui si controlla il certificato del server, quando non è l'host. `KMIP_SERVER_NAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms` (testo) Gli algoritmi di firma dell'handshake TLS, separati da due punti: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Valore predefinito: quelli di OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout` (testo) Quanto può impiegare al massimo la connessione, una lettura o una scrittura, come `10s` o `2m`. `KMIP_TIMEOUT`, in secondi. Valore predefinito: 30 secondi."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport` (testo) `ttlv-tls`, `ttlv-https`, `json-https` o `xml-https`. `KMIP_TRANSPORT`. Valore predefinito: `ttlv-tls`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username` (testo) Un nome utente inviato con ogni richiesta. `KMIP_USERNAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors` (elenco di testi) I prodotti che è il server, di cui KMIPKit conosce allora i nomi, ognuno con la sua versione o senza: `Cosmian KMS 5.30.0`. Un profilo dice già il suo."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- Una chiave simmetrica che crea il server."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key (Resource)"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "Una chiave simmetrica che crea il server. La chiave stessa non lascia mai il server, e non è nello stato."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Distruggere questa risorsa, o cambiarne l'algoritmo, la lunghezza o l'uso, distrugge la chiave nel server **per sempre**. Vedi [Distruggere](1)."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "Argomenti e attributi"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm` (testo) Il suo *Cryptographic Algorithm* come lo chiama KMIP, come `AES`. Cambiarlo sostituisce la chiave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length` (numero) La sua lunghezza in bit, come `256`. Cambiarla sostituisce la chiave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name` (testo) Il suo *Name*. Si modifica sul posto."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage` (insieme di testi) Cosa può fare la chiave, la sua *Cryptographic Usage Mask*: i nomi come li scrive KMIP, come `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Cambiarla sostituisce la chiave: KMIP non lascia che la cambi un client."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate` (true o false) Rendere *Active* l'oggetto, così che si possa usare. Con `false` Terraform non ne tocca lo stato: un oggetto nuovo è *Pre-Active* a meno che il server non dica altrimenti. Un oggetto che è Active resta tale quando questo passa a `false`: KMIP non ha modo di tornare indietro. Valore predefinito: `true`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes` (mappa di testi) Attributi tuoi, un testo per nome. La chiave `name` è l'attributo del produttore `x` del client, come KMIP riserva agli attributi personalizzati; `vendor:name` è quello di un altro produttore. Quelli che l'oggetto ha e che questo non indica non si toccano."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy` (true o false) Lasciare l'oggetto nel server quando Terraform distrugge o sostituisce la risorsa, e limitarsi a dimenticarlo. Applicalo prima di distruggere: ciò che conta è il valore nello stato. Valore predefinito: `false`: l'oggetto si revoca e si distrugge, **il che non si può annullare**."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "Sola lettura"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id` (testo) Lo *Unique Identifier* della chiave."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state` (testo) Lo *State* dell'oggetto come lo chiama KMIP: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "L'importazione non porta gli attributi personalizzati che ha la chiave: il piano successivo mostra come nuovi quelli della configurazione, e applicarlo li scrive."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair Resource - KMIP\" description: |- Una chiave privata e la sua chiave pubblica, create dal server."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair (Resource)"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "Una chiave privata e la sua chiave pubblica, create dal server. La chiave privata non lo lascia mai, e nessuna delle due chiavi è nello stato."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id` e `state` sono quelli della chiave privata; `activate`, `custom_attributes` e `skip_destroy` sono per entrambe le chiavi."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Distruggere questa risorsa, o cambiarne l'algoritmo, la lunghezza, la curva o gli usi, distrugge entrambe le chiavi nel server **per sempre**. Vedi [Distruggere](1)."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm` (testo) Il *Cryptographic Algorithm* come lo chiama KMIP, come `RSA`, `EC`, `ML-DSA-65`. Cambiarlo sostituisce la coppia."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name` (testo) Il *Name* della chiave privata. Si modifica sul posto."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage` (insieme di testi) Cosa può fare la chiave privata, la sua *Cryptographic Usage Mask*, come `Sign`. Cambiarla sostituisce la coppia."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name` (testo) Il *Name* della chiave pubblica: un altro, dato che KMIP vuole che i nomi siano unici. Si modifica sul posto."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage` (insieme di testi) Cosa può fare la chiave pubblica, come `Verify`. Cambiarla sostituisce la coppia."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length` (numero) La lunghezza in bit, come `3072`. Omettila dove la dice già l'algoritmo o la curva. Cambiarla sostituisce la coppia."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve` (testo) La *Recommended Curve* di una coppia su curva ellittica come la chiama KMIP, come `P-256`. Cambiarla sostituisce la coppia."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id` (testo) Lo *Unique Identifier* della chiave privata."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id` (testo) Lo *Unique Identifier* della chiave pubblica."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state` (testo) Lo *State* della chiave pubblica."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "Quando una delle due non c'è più"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "Se si distrugge la chiave privata fuori da Terraform, la coppia esce dallo stato, con un avviso che indica la chiave pubblica rimasta nel server. Se si distrugge solo quella pubblica, la coppia resta, con `public_key_state` a `Destroyed`: la chiave privata funziona ancora, e Terraform non la sostituisce da sé."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data Resource - KMIP\" description: |- Un tuo segreto conservato nel server, come una password."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data (Resource)"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "Un tuo segreto conservato nel server, come una password: *Secret Data* in KMIP. Il valore va al server e da nessun'altra parte: `value_wo` è un argomento di sola scrittura, che Terraform non scrive né nel piano né nello stato."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "Terraform quindi non può vedere che il valore è cambiato. Cambia con esso `value_wo_version`: il segreto si sostituisce allora con uno che ha il nuovo valore e **un altro identificatore**. I programmi che lo trovano con il suo nome vedono quello nuovo."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Distruggere questa risorsa, o cambiarne la versione, il tipo o l'uso, distrugge il segreto nel server **per sempre**. Vedi [Distruggere](1)."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "Un valore scritto nel file `.tf` stesso è per sempre nel repository della configurazione: usa una variabile effimera, come qui, o una risorsa effimera di un altro provider."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo` (testo, sensibile, di sola scrittura) Il segreto, come testo. Di sola scrittura: Terraform non lo conserva da nessuna parte, e quindi non può vedere che è cambiato: dillo con `value_wo_version`."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version` (numero) Un tuo numero per il valore: cambialo quando cambia `value_wo`, e l'oggetto si sostituisce con uno che ha il nuovo valore."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type` (testo) Il suo *Secret Data Type*: `Password` o `Seed`. Valore predefinito: `Password`. Il server non lo dice quando gli si chiedono gli attributi, quindi una modifica fuori da Terraform non si vede. Cambiarlo sostituisce l'oggetto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage` (insieme di testi) Cosa può fare il segreto, la sua *Cryptographic Usage Mask*, come `Derive Key`. Valore predefinito: ciò che gli dà il server. Cambiarla sostituisce l'oggetto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id` (testo) Lo *Unique Identifier* dell'oggetto."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "Dopo di essa, il primo `value_wo_version` della configurazione si prende per quello del valore che ha il server: il segreto non si sostituisce."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object Data Source - KMIP\" description: |- Un oggetto che il server ha già, trovato con il suo identificatore o con il suo nome."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object (Data Source)"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "Un oggetto che il server ha già, trovato con il suo identificatore o con il suo nome: i suoi attributi, mai la chiave. È per ciò che gestisce un altro team o un'altra configurazione; per gestirlo da qui, importalo."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id` (testo) Il suo *Unique Identifier*. Dai questo o `name`."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name` (testo) Il suo *Name*. Lo deve avere esattamente un oggetto: nessuno, o più d'uno, è un errore."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type` (testo) Il suo *Object Type* come lo chiama KMIP, come `Symmetric Key` o `Public Key`. Se si dà, si trova solo un oggetto di quel tipo."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm` (testo) Il suo *Cryptographic Algorithm*, se ne ha uno."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length` (numero) La sua lunghezza in bit, se ne ha una."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state` (testo) Il suo *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. Un oggetto distrutto non si trova."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage` (insieme di testi) Cosa può fare, la sua *Cryptographic Usage Mask*."
