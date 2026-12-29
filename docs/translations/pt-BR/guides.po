@@ -10803,7 +10803,7 @@ msgstr "Quantas vezes mais se tenta quando a conexão não pode ser aberta ou se
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**A senha** nunca é uma flag e nunca está no arquivo de configuração: todo usuário da máquina vê uma flag (`ps`), e um arquivo de configuração é copiado e compartilhado. Vem de `KMIP_PASSWORD`, senão do arquivo da senha, que só seu dono deve poder ler (`chmod 600`; do contrário a ferramenta o recusa), senão é pedida no terminal sem mostrá-la (no Windows o terminal a mostra: use ali a variável ou o arquivo). Sem um terminal e sem nenhuma dessas coisas, nenhuma senha é enviada. Se `--server NAME` nomeia um servidor do arquivo de configuração que tem seu próprio `password-file`, uma `KMIP_PASSWORD` pode ser a de outro, então com as duas coisas o comando para e não envia nenhuma (a partir da 1.6.0; o mesmo para a senha de *Device*, e para um `KMIP_CREDENTIAL_FILE` e um servidor que tem seu próprio `credential-file`). Remova a variável do ambiente, ou nomeie o servidor com `KMIP_SERVER`: então prevalece a variável."
+msgstr "**A senha** nunca é uma flag e nunca está no arquivo de configuração: todo usuário da máquina vê uma flag (`ps`), e um arquivo de configuração é copiado e compartilhado. Vem de `KMIP_PASSWORD`, senão do arquivo da senha, que só seu dono deve poder ler (`chmod 600`; do contrário a ferramenta o recusa), senão é pedida no terminal sem mostrá-la (no Windows o terminal a mostra: use ali a variável ou o arquivo). Sem um terminal e sem nenhuma dessas coisas, nenhuma senha é enviada. Se `--server NAME` nomeia um servidor do arquivo de configuração que tem seu próprio `password-file`, uma `KMIP_PASSWORD` pode ser a de outro, então com as duas coisas o comando é interrompido e não envia nenhuma (a partir da 1.6.0; o mesmo para a senha de *Device*, e para um `KMIP_CREDENTIAL_FILE` e um servidor que tem seu próprio `credential-file`). Remova a variável do ambiente, ou nomeie o servidor com `KMIP_SERVER`: então prevalece a variável."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -11831,7 +11831,7 @@ msgstr "Destrói uma chave. Um servidor não destrói nenhuma chave *Active*: re
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr "**Não pode ser desfeito**: o que só essa chave abre se perde para sempre, incluídos os backups."
+msgstr "**Não pode ser desfeito**: o que só essa chave abre se perde para sempre, inclusive os backups."
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
@@ -11843,7 +11843,7 @@ msgstr "Tira de uso uma chave seja qual for seu estado: se está *Active* é rev
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: it destroys the key, and what only that key opens is lost for ever, backups included. It asks first; `--dry-run` shows the first of its requests that changes something, and sends none."
-msgstr "**Não pode ser desfeito**: destrói a chave, e o que só essa chave abre se perde para sempre, incluídos os backups. Pergunta antes; `--dry-run` mostra a primeira de suas requisições que muda algo, e não envia nenhuma."
+msgstr "**Não pode ser desfeito**: destrói a chave, e o que só essa chave abre se perde para sempre, inclusive os backups. Pergunta antes; `--dry-run` mostra a primeira de suas requisições que muda algo, e não envia nenhuma."
 
 #: docs/cli/key.md
 msgid "Removes an object and all that the server knows of it (*Obliterate*, only in KMIP 3.0). A destroyed key leaves its attributes, so that it is known that there was one; an obliterated one leaves nothing, and its identifier is free again."
@@ -12279,7 +12279,7 @@ msgstr "O *Block Cipher Mode*: `gcm`, `cbc`, `ctr`. Com GCM e CCM a tag tem 16 b
 
 #: docs/cli/crypto.md
 msgid "The *Padding Method*: `oaep`, `pss`, `pkcs1-v1.5`, `pkcs5`. With `--hash`, OAEP and PSS use MGF1 with that same hash, and the salt of PSS is as long as it: what other programs expect"
-msgstr "O *Padding Method*: `oaep`, `pss`, `pkcs1-v1.5`, `pkcs5`. Com `--hash`, OAEP e PSS usam MGF1 com esse mesmo hash, e o sal de PSS tem o comprimento dele: o que outros programas esperam"
+msgstr "O *Padding Method*: `oaep`, `pss`, `pkcs1-v1.5`, `pkcs5`. Com `--hash`, OAEP e PSS usam MGF1 com esse mesmo hash, e o salt de PSS tem o comprimento dele: o que outros programas esperam"
 
 #: docs/cli/crypto.md
 msgid "The *Hashing Algorithm*: `sha-256`, `sha-384`, `sha3-256`"
@@ -12551,7 +12551,7 @@ msgstr "Uma chave que abre para qualquer coluna: para uma que várias compartilh
 
 #: docs/cli/tokens.md
 msgid "**Make it once, and do not lose it.** With another key, or without it, no row is found until every fingerprint is [computed again](1). When the key of the server is rotated, move it with [`kmipkit rewrap`](2)."
-msgstr "**Crie-a uma única vez, e não a perca.** Com outra chave, ou sem ela, nenhuma linha é encontrada até que todas as impressões digitais sejam [calculadas de novo](1). Quando a chave do servidor é rotacionada, passe-a com [`kmipkit rewrap`](2)."
+msgstr "**Crie-a uma única vez, e não a perca.** Com outra chave, ou sem ela, nenhuma linha é encontrada até que todas as impressões digitais sejam [calculadas de novo](1). Quando a chave do servidor é rotacionada, passe esta para a nova com [`kmipkit rewrap`](2)."
 
 #: docs/cli/tokens.md
 msgid "The fingerprint of each line of a file, with the key that `create-key` made: to look for a row by hand, or to fill a column. The values are never an argument, where other users of the machine would see them."
