@@ -11979,1199 +11979,1199 @@ msgstr "Compilá-lo e testá-lo"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "Os testes executam o provider através do protocolo do Terraform contra o servidor simulado do repositório, sem o Terraform. Um, `TestAcceptance`, executa o próprio `terraform` ou `tofu` com os [exemplos](1) tais como estão, e é pulado se nenhum dos dois está no `PATH`; o workflow [`terraform.yml`](2) o executa com o mais antigo e o mais novo de ambos, e com o programa de cada plataforma tal como é publicado."
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "Em 2026-12-24 o arquivo publicado da 1.3.0 para `linux_amd64` foi testado com o OpenTofu 1.13.13 contra o Cosmian KMS 5.30.0, sobre KMIP 2.1, instalado a partir do zip como [acima](1). O que esta página diz de seu uso funciona ali, sem um perfil: os exemplos, com outros nomes; um segundo plano sem nada a fazer; as mudanças no próprio lugar e as substituições; as importações; o que foi revogado, destruído ou renomeado por fora; as três maneiras de não destruir; e pares RSA, P-256, P-384, P-521 e Ed25519. Com o KMS parado no meio de um apply, o que tinha sido criado estava no estado, e o apply seguinte criou o resto e nada duas vezes (se o que se perde é a resposta do servidor, [olhe antes](2)). Duas coisas a saber desse servidor:"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "Sobre `json-https` precisa de `profile = \"Cosmian KMS 5.30.0\"`."
 
 #: docs/terraform.md
 msgid "ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak."
-msgstr ""
+msgstr "Não se podem criar ML-DSA nem ML-KEM: são do KMIP 3.0, que ele não fala."
 
 #: docs/terraform.md
 msgid "The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the middle of an apply, but for this:"
-msgstr ""
+msgstr "No mesmo dia foi testado contra o Utimaco ESKM 8.54.9, sobre KMIP 3.0, que é o que os dois combinam, e sobre 2.1, sem um perfil. Funciona o mesmo (ele não oferece KMIP sobre HTTPS), e também uma conexão cortada no meio de um apply, salvo isto:"
 
 #: docs/terraform.md
 msgid "Over KMIP 3.0 no *Active* object can be destroyed nor replaced ([E10](1)). Give the provider `kmip_version = \"2.1\"`, with which everything else here was tried too."
-msgstr ""
+msgstr "Sobre KMIP 3.0 nenhum objeto *Active* pode ser destruído nem substituído ([E10](1)). Dê ao provider `kmip_version = \"2.1\"`, com o que se testou também todo o resto daqui."
 
 #: docs/terraform.md
 msgid "It makes no EC pairs ([E6](1)), such as that of the example: only RSA was made."
-msgstr ""
+msgstr "Não cria pares EC ([E6](1)), como o do exemplo: só se criaram RSA."
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
-msgstr ""
+msgstr "Uma segunda mudança de um nome deixa o anterior ([acima](1))."
 
 #: docs/terraform.md
 msgid "Terraform itself has not been tried against a real KMS, only OpenTofu."
-msgstr ""
+msgstr "O próprio Terraform não foi testado contra um KMS real, só o OpenTofu."
 
 #: docs/terraform.md
 msgid "To use a program built here, tell Terraform where it is, in `~/.terraformrc`, and skip `terraform init`:"
-msgstr ""
+msgstr "Para usar um programa compilado aqui, diga ao Terraform onde ele está, em `~/.terraformrc`, e pule `terraform init`:"
 
 #: docs/kubernetes.md
 msgid "Kubernetes"
-msgstr ""
+msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr ""
+msgstr "A partir da 1.3.0. Os pods obtêm chaves e segredos de um KMS sem código próprio, e uma equipe declara suas chaves como objetos do Kubernetes, em qualquer servidor KMIP 2.0, 2.1 ou 3.0. É uma imagem, `ghcr.io/garaguv/kmipkit-kubernetes`, com dois usos. Instale um ou os dois:"
 
 #: docs/kubernetes.md
 msgid "Use it when"
-msgstr ""
+msgstr "Use-o quando"
 
 #: docs/kubernetes.md
 msgid "[The operator](1)"
-msgstr ""
+msgstr "[O operador](1)"
 
 #: docs/kubernetes.md
 msgid "Makes the keys you declare be in the KMS, and keeps [Secrets](1) in step with it"
-msgstr ""
+msgstr "Faz com que as chaves que você declara estejam no KMS, e mantém [Secrets](1) sincronizados com ele"
 
 #: docs/kubernetes.md
 msgid "The program reads a Secret (environment variables, an Ingress, a chart you do not control), or you want keys declared and reviewed as the rest"
-msgstr ""
+msgstr "O programa lê um Secret (variáveis de ambiente, um Ingress, um chart que você não controla), ou você quer as chaves declaradas e revisadas como o resto"
 
 #: docs/kubernetes.md
 msgid "[The CSI provider](1)"
-msgstr ""
+msgstr "[O provider de CSI](1)"
 
 #: docs/kubernetes.md
 msgid "Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](1)"
-msgstr ""
+msgstr "Monta objetos do KMS como arquivos de um pod, através do [Secrets Store CSI Driver](1)"
 
 #: docs/kubernetes.md
 msgid "The program reads a file. The value is in no Secret, so not in etcd either"
-msgstr ""
+msgstr "O programa lê um arquivo. O valor não está em nenhum Secret, portanto também não está no etcd"
 
 #: docs/kubernetes.md
 msgid "A program that uses a key without taking it out of the KMS (to encrypt, to sign) needs neither: it needs [the library](1). Why this is as it is: [decision 0053](2)."
-msgstr ""
+msgstr "Um programa que usa uma chave sem tirá-la do KMS (para criptografar, para assinar) não precisa de nenhum dos dois: precisa da [biblioteca](1). Por que isto é como é: [decisão 0053](2)."
 
 #: docs/kubernetes.md
 msgid "The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and its [changelog](1) says how to go on."
-msgstr ""
+msgstr "Os recursos são `v1alpha1`: até que sejam `v1`, uma versão MINOR pode mudá-los, e seu [changelog](1) diz como prosseguir."
 
 #: docs/kubernetes.md
 msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
-msgstr ""
+msgstr "Kubernetes 1.33 ou posterior, em nós Linux (amd64 ou arm64):"
 
 #: docs/kubernetes.md
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr ""
+msgstr "São arquivos simples, para `kubectl`, Kustomize, Argo CD ou Flux. Os de uma release nomeiam a imagem por seu digest. A imagem de uma release está em `ghcr.io` um pouco depois de seus arquivos; enquanto baixá-la responder `denied`, copie `kmipkit-kubernetes-1.5.1-image.tar` da release para um registro seu, e nomeie-a ali no `image:` dos dois últimos. Os do repositório ([`manifests/`](1)) a nomeiam por sua versão."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
-msgstr ""
+msgstr "Deixá-lo entrar em um namespace"
 
 #: docs/kubernetes.md
 msgid "The operator starts without access to any Secret. In each namespace that is to use it, an administrator says so:"
-msgstr ""
+msgstr "O operador começa sem acesso a nenhum Secret. Em cada namespace que vai usá-lo, um administrador o permite:"
 
 #: docs/kubernetes.md
 msgid "Until then the resources of that namespace say `Forbidden`. Never bind `kmipkit-secrets` with a ClusterRoleBinding: it would open every Secret of the cluster. The CSI provider needs nothing of this."
-msgstr ""
+msgstr "Até então os recursos desse namespace dizem `Forbidden`. Nunca vincule `kmipkit-secrets` com um ClusterRoleBinding: isso abriria todos os Secrets do cluster. O provider de CSI não precisa de nada disto."
 
 #: docs/kubernetes.md
 msgid "Connect"
-msgstr ""
+msgstr "Conectar"
 
 #: docs/kubernetes.md
 msgid "The KMS knows each team by a certificate. Put it in a Secret of the team's namespace, and name it in a `KmipConnection`:"
-msgstr ""
+msgstr "O KMS conhece cada equipe por um certificado. Ponha-o em um Secret do namespace da equipe, e nomeie-o em um `KmipConnection`:"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a *Query* with the credential, every `refreshSeconds` (3600) and when the connection changes."
-msgstr ""
+msgstr "`kubectl get kmipconnections` diz se o KMS responde a este cliente: o operador se conecta e envia um *Query* com a credencial, a cada `refreshSeconds` (3600) e quando a conexão muda."
 
 #: docs/kubernetes.md
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 #: docs/kubernetes.md
 msgid "True"
-msgstr ""
+msgstr "True"
 
 #: docs/kubernetes.md
 msgid "The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used"
-msgstr ""
+msgstr "O servidor aceitou o cliente. Se ele não tem *Query*, ou o nega a este cliente, a mensagem o diz: o que o cliente pode fazer com cada objeto só se vê quando é usado"
 
 #: docs/kubernetes.md
 msgid "False"
-msgstr ""
+msgstr "False"
 
 #: docs/kubernetes.md
 msgid "The server refused the certificate, or the user name, the password or the device of the Secret"
-msgstr ""
+msgstr "O servidor recusou o certificado, ou o nome de usuário, a senha ou o dispositivo do Secret"
 
 #: docs/kubernetes.md
 msgid "Something is wrong or missing in the namespace. The message says what"
-msgstr ""
+msgstr "Algo está errado ou falta no namespace. A mensagem diz o quê"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr ""
+msgstr "O servidor ou a conexão falhou. A mensagem é a da biblioteca ([diagnóstico](1))"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
-msgstr ""
+msgstr "As chaves do Secret são as que o cert-manager escreve, portanto um `Certificate` pode mantê-lo renovado: cada consulta ao KMS lê o Secret de novo."
 
 #: docs/kubernetes.md
 msgid "Key of the Secret"
-msgstr ""
+msgstr "Chave do Secret"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr ""
+msgstr "O certificado do cliente e sua chave privada, em PEM, sem frase secreta"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
-msgstr ""
+msgstr "A autoridade que assinou o certificado do servidor. `spec.ca` pode tê-la em vez disso. É preciso uma das duas: a imagem não confia por si em nenhuma autoridade"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr ""
+msgstr "Opcional, a partir da 1.5.0: as [listas de revogação](1) em que se procuram o certificado do servidor e sua cadeia, em PEM. `spec.crl` pode tê-las em vez disso. Sem nenhuma das duas, não se verifica nada"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
-msgstr ""
+msgstr "Opcional, para um servidor que os pede"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr ""
+msgstr "Opcional, a partir da 1.5.0: os campos da credencial *Device*, para um servidor que conhece seus clientes por ela. Basta um deles, que não seja só a senha, para enviá-la"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
-msgstr ""
+msgstr "Uma lista nova é usada a partir da consulta seguinte, como um certificado novo."
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr ""
+msgstr "O resto de uma conexão, cada coisa com o valor padrão da biblioteca ([configuração](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, e `profile` para um servidor com hábitos próprios, como em `profile: Cosmian KMS 5.30.0` ([perfis](2)). A partir da 1.5.0, as de TLS para quem tem [uma lista a seguir](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` e `signatureAlgorithms`. E estas:"
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
-msgstr ""
+msgstr "O caminho das requisições sobre HTTPS"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting, a read or a write may take"
-msgstr ""
+msgstr "O máximo que podem durar a conexão, uma leitura ou uma escrita"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting may take"
-msgstr ""
+msgstr "O máximo que pode durar conectar"
 
 #: docs/kubernetes.md
 msgid "The longest that a request and its whole answer may take"
-msgstr ""
+msgstr "O máximo que podem durar uma requisição e sua resposta inteira"
 
 #: docs/kubernetes.md
 msgid "`per-request` for a server that closes the connection after its answer"
-msgstr ""
+msgstr "`per-request` para um servidor que fecha a conexão depois de sua resposta"
 
 #: docs/kubernetes.md
 msgid "The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not: to be told which request it was, set `exchangeTimeoutSeconds` to less than 100."
-msgstr ""
+msgstr "O operador não tem outro limite de tempo além desses. Um volume tem: o kubelet dá dois minutos para montá-lo. O provider desiste a nove décimos do tempo que o driver lhe informa, com `KmipTimeout` nos eventos do pod. Com os valores padrão, de um KMS que não está ali ou não diz nada se sabe antes; de um que responde muito devagar, não: para que se diga qual requisição foi, defina `exchangeTimeoutSeconds` abaixo de 100."
 
 #: docs/kubernetes.md
 msgid "`kubectl explain kmipconnection.spec` describes each, as for every resource here."
-msgstr ""
+msgstr "`kubectl explain kmipconnection.spec` descreve cada uma, como em todo recurso daqui."
 
 #: docs/kubernetes.md
 msgid "A connection serves its own namespace and no other. No resource can name one of another namespace: there is no field for it."
-msgstr ""
+msgstr "Uma conexão serve a seu próprio namespace e a nenhum outro. Nenhum recurso pode nomear uma de outro namespace: não há campo para isso."
 
 #: docs/kubernetes.md
 msgid "Declare keys"
-msgstr ""
+msgstr "Declarar chaves"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. In place of `symmetricKey`:"
-msgstr ""
+msgstr "O operador procura um objeto com esse nome e o cria se não há nenhum. Em lugar de `symmetricKey`:"
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
-msgstr ""
+msgstr "Uma chave privada, com o nome `spec.name`, e sua chave pública"
 
 #: docs/kubernetes.md
 msgid "[key-pair.yaml](1)"
-msgstr ""
+msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready"
-msgstr ""
+msgstr "Um segredo seu, lido uma vez de um Secret e registrado. Esse Secret pode ser apagado quando o recurso está Ready"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
-msgstr ""
+msgstr "[secret-data.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "Algorithms, curves, usages and types have the names of KMIP. The API server refuses any other."
-msgstr ""
+msgstr "Os algoritmos, as curvas, os usos e os tipos têm os nomes do KMIP. O servidor da API recusa qualquer outro."
 
 #: docs/kubernetes.md
 msgid "`activate`, true by default, activates an object that is *Pre-Active*. With `false` it is left as the server made it."
-msgstr ""
+msgstr "`activate`, true por padrão, ativa um objeto que está *Pre-Active*. Com `false` ele é deixado como o servidor o criou."
 
 #: docs/kubernetes.md
 msgid "KMIP lets nobody change a key, so the API server refuses a change of what `spec` says of it. Declare another."
-msgstr ""
+msgstr "O KMIP não deixa ninguém mudar uma chave, portanto o servidor da API recusa uma mudança do que `spec` diz dela. Declare outra."
 
 #: docs/kubernetes.md
 msgid "When the resource is deleted"
-msgstr ""
+msgstr "Quando o recurso é apagado"
 
 #: docs/kubernetes.md
 msgid "`Retain`, the default"
-msgstr ""
+msgstr "`Retain`, o valor padrão"
 
 #: docs/kubernetes.md
 msgid "The object stays in the KMS as it is"
-msgstr ""
+msgstr "O objeto fica no KMS como está"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr ""
+msgstr "O objeto é revogado se está Active e destruído, **para sempre**: o que ele criptografou nunca mais pode ser aberto"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."
-msgstr ""
+msgstr "**`Destroy` apaga a chave com o recurso**, e com seu namespace: o que ela criptografou se perde. Deixe `Retain` para toda chave que protege dados."
 
 #: docs/kubernetes.md
 msgid "With `Destroy`, the resource stays until the KMS has destroyed the object. If the KMS is gone for good, set `Retain` and the resource goes, once the attempt that is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed is the object in the status, or, if it was rotated since the last look, the one object that has the name now and is as declared. The ones before it, which lost the name, stay. If the operator never had the object as declared, nothing is destroyed, and nothing holds the resource."
-msgstr ""
+msgstr "Com `Destroy`, o recurso fica até que o KMS tenha destruído o objeto. Se o KMS sumiu de vez, defina `Retain` e o recurso vai embora, quando terminar a tentativa em curso: cerca de 30 segundos, se o KMS não responde. O que se destrói é o objeto do status, ou, se ele foi rotacionado desde a última consulta, o único objeto que agora tem o nome e é como declarado. Os anteriores, que perderam o nome, ficam. Se o operador nunca teve o objeto como declarado, nada é destruído, e nada retém o recurso."
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr ""
+msgstr "**Antes de apagar um namespace, apague seus recursos com `Destroy`**, e espere que vão embora: `kubectl delete kmipobjects --all --namespace team`. O Kubernetes apaga o conteúdo de um namespace sem nenhuma ordem, portanto o `KmipConnection`, seu Secret e o RoleBinding normalmente já foram embora antes que o operador os tenha usado, e nada pode ser criado de novo em um namespace que está sendo apagado. O objeto então não é destruído, e o namespace fica em `Terminating` até que cada um desses recursos seja passado para `Retain`, o que deixa o objeto no KMS para que você o destrua ali."
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
-msgstr ""
+msgstr "`kubectl get kmipobjects` mostra a condição `Ready` e seu motivo. O operador consulta a cada `refreshSeconds` (3600; pelo menos 10), quando o recurso ou sua conexão muda, e, quando algo falha, antes. Para que consulte agora, mude qualquer anotação: `kubectl annotate kmipobject payments look=1`."
 
 #: docs/kubernetes.md
 msgid "It was made, or it was there"
-msgstr ""
+msgstr "Foi criado, ou já estava ali"
 
 #: docs/kubernetes.md
 msgid "It is as declared again, after a failure"
-msgstr ""
+msgstr "Está de novo como declarado, depois de uma falha"
 
 #: docs/kubernetes.md
 msgid "The name leads to another object: the status has the new identifier"
-msgstr ""
+msgstr "O nome leva a outro objeto: o status tem o identificador novo"
 
 #: docs/kubernetes.md
 msgid "The object with that name is not as declared: another algorithm, length, usage. Nothing is changed"
-msgstr ""
+msgstr "O objeto com esse nome não é como declarado: outro algoritmo, comprimento, uso. Nada é alterado"
 
 #: docs/kubernetes.md
 msgid "Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name"
-msgstr ""
+msgstr "Alguém o revogou, ou ele não está mais ali. Não se cria outro: não abriria o que o primeiro criptografou. Para ter um novo, apague o recurso e declare-o de novo. Antes, o que ainda tem o nome (o objeto revogado, ou a metade de um par que resta) tem que ser destruído no KMS ou perder o nome"
 
 #: docs/kubernetes.md
 msgid "Several objects have that name. Take the name from the others"
-msgstr ""
+msgstr "Vários objetos têm esse nome. Tire o nome dos outros"
 
 #: docs/kubernetes.md
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
-msgstr ""
+msgstr "A busca do nome não deu todos os objetos: o KMS diz que tem mais do que dá, ou dá mais de 100,000. Nenhum objeto é criado, já que o que tem esse nome pode estar entre os outros"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
-msgstr ""
+msgstr "Falta algo no namespace. A mensagem diz o quê"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
-msgstr ""
+msgstr "O servidor recusou a identidade do cliente: veja [a conexão](1)"
 
 #: docs/kubernetes.md
 msgid "What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
-msgstr ""
+msgstr "O que o objeto pode fazer além do que foi declarado está em `status.extraUsage`; não é um erro."
 
 #: docs/kubernetes.md
 msgid "A Secret kept in step"
-msgstr ""
+msgstr "Um Secret sincronizado"
 
 #: docs/kubernetes.md
 msgid "The operator makes the Secret `database` and keeps in it what the KMS has: secret data, or a key the server lets out (its *Extractable* attribute, and permission for this client). The Secret belongs to the resource and goes with it. One that exists already and is not its own is not touched (`SecretNotOurs`)."
-msgstr ""
+msgstr "O operador cria o Secret `database` e mantém nele o que o KMS tem: dados secretos, ou uma chave que o servidor deixa sair (seu atributo *Extractable*, e permissão para este cliente). O Secret pertence ao recurso e vai embora com ele. Um que já existe e não é dele não é tocado (`SecretNotOurs`)."
 
 #: docs/kubernetes.md
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
-msgstr ""
+msgstr "**Rotação**: `name` leva ao objeto em uso, portanto o Secret muda quando o nome passa para outro objeto: na consulta seguinte, ou na hora se um `KmipObject` do namespace declara esse nome e o viu primeiro. `uniqueIdentifier`, em lugar de `name`, é sempre o mesmo objeto."
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
-msgstr ""
+msgstr "**Desvio**: um Secret que alguém mudou ou apagou é restaurado na consulta seguinte, e o status diz `Restored` e quando."
 
 #: docs/kubernetes.md
 msgid "**If the KMS does not answer**, or the object was revoked, the Secret stays as it was and the status says why."
-msgstr ""
+msgstr "**Se o KMS não responde**, ou o objeto foi revogado, o Secret fica como estava e o status diz por quê."
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and `NotFound` if no object has the name. The others are those of [a declared key](1)."
-msgstr ""
+msgstr "**O que diz**: `Synced`, `Restored`, ou `AsDeclared` depois de uma falha; e `NotFound` se nenhum objeto tem o nome. Os outros são os de [uma chave declarada](1)."
 
 #: docs/kubernetes.md
 msgid "An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key does in that state, not reading it."
-msgstr ""
+msgstr "Um objeto que ainda não está ativo (*Pre-Active*) é entregue: o KMIP limita o que uma chave faz nesse estado, não lê-la."
 
 #: docs/kubernetes.md
 msgid "The bytes are the ones the server gives: a password as it is, a symmetric key as raw bytes, a certificate in DER."
-msgstr ""
+msgstr "Os bytes são os que o servidor dá: uma senha tal como é, uma chave simétrica como bytes brutos, um certificado em DER."
 
 #: docs/kubernetes.md
 msgid "A pod that has the Secret as a volume sees the change in about a minute. One that has it in environment variables sees it when it restarts."
-msgstr ""
+msgstr "Um pod que tem o Secret como volume vê a mudança em cerca de um minuto. Um que o tem em variáveis de ambiente a vê quando reinicia."
 
 #: docs/kubernetes.md
 msgid "Files in a pod"
-msgstr ""
+msgstr "Arquivos em um pod"
 
 #: docs/kubernetes.md
 msgid "Install the [driver](1), 1.6 or later, and `csi-provider.yaml`. A `SecretProviderClass` says which objects, and the pod mounts it:"
-msgstr ""
+msgstr "Instale o [driver](1), 1.6 ou posterior, e `csi-provider.yaml`. Um `SecretProviderClass` diz quais objetos, e o pod o monta:"
 
 #: docs/kubernetes.md
 msgid "`nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver with each call, so the provider has no permission to read Secrets on any node. As in the operator, an object is given by `name` or by `uniqueIdentifier`. A volume has 64 files at most, and none of them may be the folder of another."
-msgstr ""
+msgstr "`nodePublishSecretRef` é necessário: o kubelet dá esse Secret ao driver em cada chamada, portanto o provider não tem permissão para ler Secrets em nenhum nó. Como no operador, um objeto é indicado por `name` ou por `uniqueIdentifier`. Um volume tem no máximo 64 arquivos, e nenhum deles pode ser a pasta de outro."
 
 #: docs/kubernetes.md
 msgid "The driver's own features work as its documentation says:"
-msgstr ""
+msgstr "As funcionalidades do próprio driver funcionam como diz sua documentação:"
 
 #: docs/kubernetes.md
 msgid "[rotation](1) (`enableSecretRotation=true` in its chart): the files change when the name leads to another object. The version of each file, in the `SecretProviderClassPodStatus`, is the Unique Identifier;"
-msgstr ""
+msgstr "[rotação](1) (`enableSecretRotation=true` em seu chart): os arquivos mudam quando o nome leva a outro objeto. A versão de cada arquivo, no `SecretProviderClassPodStatus`, é o Unique Identifier;"
 
 #: docs/kubernetes.md
 msgid "[a Secret besides the files](1) (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod mounts them."
-msgstr ""
+msgstr "[um Secret além dos arquivos](1) (`syncSecret.enabled=true`, e `secretObjects` na classe), enquanto um pod os monta."
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`."
-msgstr ""
+msgstr "Um pod que não consegue montar diz por quê em seus eventos: `kubectl describe pod web`."
 
 #: docs/kubernetes.md
 msgid "What it may do"
-msgstr ""
+msgstr "O que pode fazer"
 
 #: docs/kubernetes.md
 msgid "Verbs"
-msgstr ""
+msgstr "Verbos"
 
 #: docs/kubernetes.md
 msgid "Operator, the whole cluster"
-msgstr ""
+msgstr "Operador, o cluster inteiro"
 
 #: docs/kubernetes.md
 msgid "To see what is declared"
-msgstr ""
+msgstr "Para ver o que está declarado"
 
 #: docs/kubernetes.md
 msgid "The connection a resource names"
-msgstr ""
+msgstr "A conexão que um recurso nomeia"
 
 #: docs/kubernetes.md
 msgid "The `status` of the three"
-msgstr ""
+msgstr "O `status` dos três"
 
 #: docs/kubernetes.md
 msgid "To say what it did"
-msgstr ""
+msgstr "Para dizer o que fez"
 
 #: docs/kubernetes.md
 msgid "The finalizer of `deletionPolicy: Destroy`. Kubernetes has no narrower verb"
-msgstr ""
+msgstr "O finalizer de `deletionPolicy: Destroy`. O Kubernetes não tem um verbo mais restrito"
 
 #: docs/kubernetes.md
 msgid "Operator, only the namespaces that [let it in](1)"
-msgstr ""
+msgstr "Operador, só os namespaces que [o deixam entrar](1)"
 
 #: docs/kubernetes.md
 msgid "That of a connection, the value of a `secretData`, and the one it keeps in step"
-msgstr ""
+msgstr "O de uma conexão, o valor de um `secretData`, e o que ele mantém sincronizado"
 
 #: docs/kubernetes.md
 msgid "The one it keeps in step"
-msgstr ""
+msgstr "O que ele mantém sincronizado"
 
 #: docs/kubernetes.md
 msgid "CSI provider, the whole cluster"
-msgstr ""
+msgstr "Provider de CSI, o cluster inteiro"
 
 #: docs/kubernetes.md
 msgid "The connection a volume names. There is no secret in it"
-msgstr ""
+msgstr "A conexão que um volume nomeia. Não há nenhum segredo nela"
 
 #: docs/kubernetes.md
 msgid "It never lists nor watches Secrets, nor deletes them: the garbage collector of Kubernetes does. The operator runs as an ordinary user. The provider runs as root, without any capability, because the directory of the driver's sockets belongs to root. Both have a read-only file system."
-msgstr ""
+msgstr "Nunca lista nem observa Secrets, nem os apaga: quem faz isso é o coletor de lixo do Kubernetes. O operador é executado como um usuário comum. O provider é executado como root, sem nenhuma capability, porque o diretório dos sockets do driver pertence ao root. Os dois têm um sistema de arquivos só de leitura."
 
 #: docs/kubernetes.md
 msgid "**Who may write these resources may use what the operator reads.** With `create` on `kmipobjects` and `kmipconnections` of a namespace, somebody can have the operator send a value of any Secret of *that* namespace to a server of theirs. Give those permissions only to who may read its Secrets, as with pods, which can mount them. No role of Kubernetes (`edit`, `admin`) gets them by itself. A connection also makes the operator connect to the host it names: a NetworkPolicy that lets it out only to your KMS closes that."
-msgstr ""
+msgstr "**Quem pode escrever estes recursos pode usar o que o operador lê.** Com `create` sobre `kmipobjects` e `kmipconnections` de um namespace, alguém pode fazer o operador enviar um valor de qualquer Secret *desse* namespace a um servidor próprio. Dê essas permissões só a quem pode ler os Secrets dele, como com os pods, que podem montá-los. Nenhum papel do Kubernetes (`edit`, `admin`) as recebe por si. Uma conexão também faz o operador se conectar ao host que ela nomeia: uma NetworkPolicy que o deixe sair só para o seu KMS fecha isso."
 
 #: docs/kubernetes.md
 msgid "**Secrets in memory.** The operator keeps none between two looks: it opens a connection, does what is needed, closes it, and erases the keys and values it held. The buffers of the HTTP and gRPC libraries that Kubernetes is spoken with are freed and not erased. No key, value or hash of one is in a status, an event or a log. `KMIPKIT_LOG` ([logs](1)) in the Deployment turns on the library's lines, which have none either."
-msgstr ""
+msgstr "**Segredos na memória.** O operador não mantém nenhum entre duas consultas: abre uma conexão, faz o que é necessário, fecha-a, e apaga as chaves e os valores que tinha. Os buffers das bibliotecas HTTP e gRPC com que se fala com o Kubernetes são liberados e não apagados. Nenhuma chave, valor ou hash de um está em um status, um evento ou um log. `KMIPKIT_LOG` ([logs](1)) no Deployment ativa as linhas da biblioteca, que também não têm nenhum."
 
 #: docs/kubernetes.md
 msgid "Check the image"
-msgstr ""
+msgstr "Verificar a imagem"
 
 #: docs/kubernetes.md
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr ""
+msgstr "A [release](1) tem o SBOM e a imagem como um arquivo, `kmipkit-kubernetes-1.5.1-image.tar`, para um cluster sem Internet. A imagem tem um programa, linkado inteiro, com o OpenSSL dentro, e suas licenças: nenhum shell e nenhum pacote. Uma correção do OpenSSL vem com uma versão nova da imagem ([releases](2))."
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
-msgstr ""
+msgstr "Um chart do Helm, certificados emitidos pelo KMS, chaves criadas em outro lugar (que não sejam `secretData`), uma rotação iniciada pelo operador, uma conexão para vários namespaces, a conversão de formatos (de DER para PEM), uma chave privada do cliente com frase secreta, métricas, e mais de uma réplica do operador: enquanto ele reinicia, nada muda nos Secrets que estão ali. Se você precisa de um, abra uma [issue](1)."
 
 #: docs/kubernetes.md
 msgid "It is a project of its own, with its own `Cargo.lock` ([why](1)), and needs Rust 1.95 and OpenSSL 3. The tests run the operator against a false API server, which refuses what the manifests do not allow, and the provider through its gRPC interface, both with the fake KMIP server of the repository."
-msgstr ""
+msgstr "É um projeto próprio, com seu próprio `Cargo.lock` ([por quê](1)), e precisa do Rust 1.95 e do OpenSSL 3. Os testes executam o operador contra um servidor da API falso, que recusa o que os manifestos não permitem, e o provider através de sua interface gRPC, os dois com o servidor KMIP simulado do repositório."
 
 #: docs/kubernetes.md
 msgid "One test needs a cluster and is ignored without one: `tests/e2e.rs` applies the manifests and the [examples](1) as they are. The workflow [`kubernetes-build.yml`](2) builds the image as it is released and runs it in a cluster made with kind, with the driver installed."
-msgstr ""
+msgstr "Um teste precisa de um cluster e é ignorado sem um: `tests/e2e.rs` aplica os manifestos e os [exemplos](1) tais como estão. O workflow [`kubernetes-build.yml`](2) compila a imagem tal como é publicada e a executa em um cluster criado com o kind, com o driver instalado."
 
 #: docs/kubernetes.md
 msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
-msgstr ""
+msgstr "Em 2026-12-24 os arquivos da release 1.3.0, com a imagem de `ghcr.io`, foram testados em um cluster do Kubernetes 1.37.0 criado com o kind, com o driver 1.6.2, contra o Cosmian KMS 5.30.0, sobre KMIP 2.1. Tudo o que foi testado funciona, sem um perfil:"
 
 #: docs/kubernetes.md
 msgid "the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;"
-msgstr ""
+msgstr "a conexão, e também sobre `json-https` com `profile: Cosmian KMS 5.30.0`;"
 
 #: docs/kubernetes.md
 msgid "a key, a pair and a `secretData`, and what the operator says when one is changed, revoked, destroyed, rotated, or has its name twice;"
-msgstr ""
+msgstr "uma chave, um par e um `secretData`, e o que o operador diz quando um é mudado, revogado, destruído, rotacionado, ou tem seu nome duas vezes;"
 
 #: docs/kubernetes.md
 msgid "`Retain` and `Destroy`, also with the KMS stopped;"
-msgstr ""
+msgstr "`Retain` e `Destroy`, também com o KMS parado;"
 
 #: docs/kubernetes.md
 msgid "a Secret kept in step, with a password and with an AES key, changed and deleted by hand, and through a rotation;"
-msgstr ""
+msgstr "um Secret sincronizado, com uma senha e com uma chave AES, mudado e apagado à mão, e ao longo de uma rotação;"
 
 #: docs/kubernetes.md
 msgid "the files of a pod, by name and by identifier, their rotation (within 40 seconds, with the driver looking every 10), and the driver's Secret besides them;"
-msgstr ""
+msgstr "os arquivos de um pod, por nome e por identificador, sua rotação (em menos de 40 segundos, com o driver consultando a cada 10), e o Secret do driver além deles;"
 
 #: docs/kubernetes.md
 msgid "the KMS stopped, and one that takes the connection and does not answer: the Secrets and the files stay, the status and the events say why, and all goes on by itself when it is back;"
-msgstr ""
+msgstr "o KMS parado, e um que aceita a conexão e não responde: os Secrets e os arquivos ficam, o status e os eventos dizem por quê, e tudo continua sozinho quando ele volta;"
 
 #: docs/kubernetes.md
 msgid "the operator without the RoleBinding: `Forbidden`."
-msgstr ""
+msgstr "o operador sem o RoleBinding: `Forbidden`."
 
 #: docs/kubernetes.md
 msgid "The pod of the example ran with another image than `busybox`. Certificates in a Secret or a file, a `username` and arm64 have not been tried against a real KMS."
-msgstr ""
+msgstr "O pod do exemplo foi executado com outra imagem que não `busybox`. Certificados em um Secret ou em um arquivo, um `username` e arm64 não foram testados contra um KMS real."
 
 #: docs/kubernetes.md
 msgid "The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a profile and **without a cluster**: the operator ran as a container, with the permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI provider was called through its socket as the driver does. What the operator says and does in the list above works there, with a KMS that could not be reached in place of a stopped one. (That server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by name and by identifier. But:"
-msgstr ""
+msgstr "No mesmo dia a mesma imagem foi testada contra o Utimaco ESKM 8.54.9, sobre KMIP 3.0 e 2.1, sem um perfil e **sem um cluster**: o operador foi executado como um contêiner, com as permissões dos manifestos, contra só o servidor da API do Kubernetes 1.37.0, e o provider de CSI foi chamado através de seu socket como faz o driver. O que o operador diz e faz na lista acima funciona ali, com um KMS inalcançável em lugar de um parado. (Esse servidor não tem KMIP sobre HTTPS, e dá um nome a um só objeto.) O provider dá os arquivos por nome e por identificador. Mas:"
 
 #: docs/kubernetes.md
 msgid "**`deletionPolicy: Destroy` needs `kmipVersion: \"2.1\"`** in the `KmipConnection`. Over KMIP 3.0, which is what the two agree on, that server lets nobody deactivate ([E10](1)): the `KmipObject` stays, not Ready, and the message says it. With the version changed, the operator destroys the object by itself."
-msgstr ""
+msgstr "**`deletionPolicy: Destroy` precisa de `kmipVersion: \"2.1\"`** no `KmipConnection`. Sobre KMIP 3.0, que é o que os dois combinam, esse servidor não deixa ninguém desativar ([E10](1)): o `KmipObject` fica, sem estar Ready, e a mensagem o diz. Com a versão mudada, o operador destrói o objeto sozinho."
 
 #: docs/kubernetes.md
 msgid "It makes no EC pairs ([E6](1)); RSA works."
-msgstr ""
+msgstr "Não cria pares EC ([E6](1)); RSA funciona."
 
 #: docs/kubernetes.md
 msgid "Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret."
-msgstr ""
+msgstr "Não foram testados com esse servidor: os arquivos montados em um pod, sua rotação ali, e o Secret do próprio driver."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "kmipkit-kubernetes"
-msgstr ""
+msgstr "kmipkit-kubernetes"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "Keys and secrets of any KMIP 2.0, 2.1 or 3.0 server for the pods of a cluster, without code of their own. One image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses:"
-msgstr ""
+msgstr "Chaves e segredos de qualquer servidor KMIP 2.0, 2.1 ou 3.0 para os pods de um cluster, sem código próprio. Uma imagem, `ghcr.io/garaguv/kmipkit-kubernetes`, com dois usos:"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**an operator**: a team declares the keys its KMS must have (`KmipObject`) and the Secrets to keep in step with it (`KmipSyncedSecret`);"
-msgstr ""
+msgstr "**um operador**: uma equipe declara as chaves que seu KMS tem que ter (`KmipObject`) e os Secrets a manter sincronizados com ele (`KmipSyncedSecret`);"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**a provider of the [Secrets Store CSI Driver](1)**: a pod mounts objects of the KMS as files, and no Secret has them."
-msgstr ""
+msgstr "**um provider do [Secrets Store CSI Driver](1)**: um pod monta objetos do KMS como arquivos, e nenhum Secret os tem."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "The guide, with how to install it and what it may read: [docs/kubernetes.md](1). Examples to copy: [`examples/`](2). Why it is as it is: [decision 0053](3). The changes: [CHANGELOG.md](4). Licence: Apache-2.0."
-msgstr ""
+msgstr "O guia, com como instalá-la e o que ela pode ler: [docs/kubernetes.md](1). Exemplos para copiar: [`examples/`](2). Por que é como é: [decisão 0053](3). As mudanças: [CHANGELOG.md](4). Licença: Apache-2.0."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "It is a project of its own, with its own `Cargo.lock`: from a clone,"
-msgstr ""
+msgstr "É um projeto próprio, com seu próprio `Cargo.lock`: a partir de um clone,"
 
 #: docs/pkcs11.md
 msgid "PKCS#11"
-msgstr ""
+msgstr "PKCS#11"
 
 #: docs/pkcs11.md
 msgid "From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are in a device. The module of KMIPKit is such a device for them: a library that turns its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing their configuration and not their code. The private and the secret keys never leave the KMS: each signature is a request."
-msgstr ""
+msgstr "A partir da 1.3.0. PKCS#11 é a interface pela qual os programas usam chaves que estão em um dispositivo. O módulo do KMIPKit é para eles um dispositivo assim: uma biblioteca que transforma suas chamadas em KMIP. OpenSSL, nginx, SSH ou Java usam uma chave do KMS mudando sua configuração e não seu código. As chaves privadas e as secretas nunca saem do KMS: cada assinatura é uma requisição."
 
 #: docs/pkcs11.md
 msgid "A program of yours that can call a library does not need this: it needs [the library](1), which has all of KMIP. Why the module is as it is: [decision 0055](2)."
-msgstr ""
+msgstr "Um programa seu que possa chamar uma biblioteca não precisa disto: precisa da [biblioteca](1), que tem todo o KMIP. Por que o módulo é como é: [decisão 0055](2)."
 
 #: docs/pkcs11.md
 msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS server in Python or Node.js has its key in the KMS with it, on Windows and macOS too."
-msgstr ""
+msgstr "O mesmo arquivo é também um [provider do OpenSSL](1), a partir da 1.4.0: com ele um servidor TLS em Python ou em Node.js tem sua chave no KMS, também no Windows e no macOS."
 
 #: docs/pkcs11.md
 msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr ""
+msgstr "Obtenha o arquivo de sua plataforma na [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` no Windows):"
 
 #: docs/pkcs11.md
 msgid "The module"
-msgstr ""
+msgstr "O módulo"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.so`, for glibc 2.34 or later (RHEL 9, Debian 12, Ubuntu 22.04)"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.so`, para glibc 2.34 ou posterior (RHEL 9, Debian 12, Ubuntu 22.04)"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.dylib`, for macOS 11 or later"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.dylib`, para macOS 11 ou posterior"
 
 #: docs/pkcs11.md
 msgid "It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime (`vcruntime140.dll`): if the module does not load, install Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with the OpenSSL of the system, and `--features vendored-openssl` with it inside."
-msgstr ""
+msgstr "É um único arquivo, com o OpenSSL dentro. No Windows precisa também do runtime do Visual C++ (`vcruntime140.dll`): se o módulo não carrega, instale o *Visual C++ Redistributable* da Microsoft. Ponha o arquivo em qualquer lugar: `/usr/local/lib` no que segue. A partir de um clone, `cargo build --release -p kmipkit-pkcs11` faz o mesmo com o OpenSSL do sistema, e `--features vendored-openssl` com ele dentro."
 
 #: docs/pkcs11.md
 msgid "With the OpenSSL of the system"
-msgstr ""
+msgstr "Com o OpenSSL do sistema"
 
 #: docs/pkcs11.md
 msgid "From 1.5.0 on, for Linux. A system that has to use the [FIPS provider](1) of its OpenSSL takes `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, or `-linux-aarch64-system-openssl.tar.gz`, of the same release. The file inside has the same name and does the same, but it uses the OpenSSL 3 that is installed (`libssl.so.3`, 3.0 or later), with its configuration, its providers and its updates. It needs glibc 2.34 or later. Without `ca` it trusts the authorities of the system."
-msgstr ""
+msgstr "A partir da 1.5.0, para Linux. Um sistema que tem que usar o [provider FIPS](1) de seu OpenSSL toma `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, ou `-linux-aarch64-system-openssl.tar.gz`, da mesma release. O arquivo que está dentro tem o mesmo nome e faz o mesmo, mas usa o OpenSSL 3 que está instalado (`libssl.so.3`, 3.0 ou posterior), com sua configuração, seus providers e suas atualizações. Precisa da glibc 2.34 ou posterior. Sem `ca` confia nas autoridades do sistema."
 
 #: docs/pkcs11.md
 msgid "With OpenSSL inside"
-msgstr ""
+msgstr "Com o OpenSSL dentro"
 
 #: docs/pkcs11.md
 msgid "Take it"
-msgstr ""
+msgstr "Use-o"
 
 #: docs/pkcs11.md
 msgid "Always, but for the next column"
-msgstr ""
+msgstr "Sempre, salvo pelo da coluna seguinte"
 
 #: docs/pkcs11.md
 msgid "If the FIPS provider of the system has to be used"
-msgstr ""
+msgstr "Se é preciso usar o provider FIPS do sistema"
 
 #: docs/pkcs11.md
 msgid "FIPS provider"
-msgstr ""
+msgstr "Provider FIPS"
 
 #: docs/pkcs11.md
 msgid "Never uses it"
-msgstr ""
+msgstr "Nunca o usa"
 
 #: docs/pkcs11.md
 msgid "Uses it if the system's configuration does"
-msgstr ""
+msgstr "Usa-o se a configuração do sistema o usa"
 
 #: docs/pkcs11.md
 msgid "Updates of OpenSSL"
-msgstr ""
+msgstr "Atualizações do OpenSSL"
 
 #: docs/pkcs11.md
 msgid "With a release of the module"
-msgstr ""
+msgstr "Com uma release do módulo"
 
 #: docs/pkcs11.md
 msgid "With the system's"
-msgstr ""
+msgstr "Com as do sistema"
 
 #: docs/pkcs11.md
 msgid "`pkcs11-tool`, SSH, Java and others that load PKCS#11 modules"
-msgstr ""
+msgstr "`pkcs11-tool`, SSH, Java e outros que carregam módulos PKCS#11"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) of OpenSSL"
-msgstr ""
+msgstr "[`pkcs11-provider`](1) do OpenSSL"
 
 #: docs/pkcs11.md
 msgid "No: the OpenSSL that calls the module is the one it uses, and it would look for the key of the connection in the module. Not tried"
-msgstr ""
+msgstr "Não: o OpenSSL que chama o módulo é o que ele usa, e procuraria a chave da conexão no módulo. Não testado"
 
 #: docs/pkcs11.md
 msgid "[As a provider of OpenSSL](1)"
-msgstr ""
+msgstr "[Como provider do OpenSSL](1)"
 
 #: docs/pkcs11.md
 msgid "Yes, but not with `fips=yes`"
-msgstr ""
+msgstr "Sim, mas não com `fips=yes`"
 
 #: docs/pkcs11.md
 msgid "**As a provider of OpenSSL, neither file works with `fips=yes`.** With `default_properties = fips=yes`, OpenSSL takes only what a provider marks so, and the keys of the module are not: the program says that it cannot read the file with the address."
-msgstr ""
+msgstr "**Como provider do OpenSSL, nenhum dos dois arquivos funciona com `fips=yes`.** Com `default_properties = fips=yes`, o OpenSSL só toma o que um provider marca assim, e as chaves do módulo não estão marcadas: o programa diz que não consegue ler o arquivo com o endereço."
 
 #: docs/pkcs11.md
 msgid "**A program with an OpenSSL of its own may give it to this file**: the Node.js of nodejs.org does. The module then uses that one, and not the FIPS provider of the system."
-msgstr ""
+msgstr "**Um programa com um OpenSSL próprio pode dá-lo a este arquivo**: o Node.js de nodejs.org faz isso. O módulo usa então esse, e não o provider FIPS do sistema."
 
 #: docs/pkcs11.md
 msgid "The module says whether the provider is on only in its log, with `KMIPKIT_LOG=info` ([below](1)). [What to check](2) is the configuration that the program sees. If it asks for the provider and there is none, nothing works: the module does not go on without it."
-msgstr ""
+msgstr "O módulo só diz em seu log se o provider está ativado, com `KMIPKIT_LOG=info` ([abaixo](1)). [O que verificar](2) é a configuração que o programa vê. Se ela pede o provider e não há nenhum, nada funciona: o módulo não continua sem ele."
 
 #: docs/pkcs11.md
 msgid "[Decision 0074](1) says why there are two."
-msgstr ""
+msgstr "A [decisão 0074](1) diz por que há dois."
 
 #: docs/pkcs11.md
 msgid "Configure"
-msgstr ""
+msgstr "Configurar"
 
 #: docs/pkcs11.md
 msgid "The module reads the [configuration file of the command line](1): `~/.config/kmipkit/config.yaml`, or the one that `KMIP_CONFIG` names."
-msgstr ""
+msgstr "O módulo lê o [arquivo de configuração da linha de comando](1): `~/.config/kmipkit/config.yaml`, ou o que `KMIP_CONFIG` nomeia."
 
 #: docs/pkcs11.md
 msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:"
-msgstr ""
+msgstr "Cada servidor do arquivo é um token, cujo rótulo é seu nome. O que `default:` nomeia (sem essa linha, o que se chama `default`) é o primeiro slot, e os outros seguem por nome. Se `default:` não nomeia nenhum deles, o módulo não inicia. Todas as configurações da linha de comando funcionam aqui ([a tabela](1), terceira coluna): também `profile`, `transport`, `pkcs12` e os limites de tempo. A porta é 5696 se não é informada, também sobre HTTPS, que o Cosmian KMS tem na 9998. Mais três configurações são só para o módulo:"
 
 #: docs/pkcs11.md
 msgid "The most connections to that server at once. Another thread waits for one"
-msgstr ""
+msgstr "O máximo de conexões a esse servidor ao mesmo tempo. Outra thread espera por uma"
 
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
-msgstr ""
+msgstr "Os segundos que uma thread espera por uma, a partir da 1.5.0. Depois sua chamada é `CKR_DEVICE_ERROR`"
 
 #: docs/pkcs11.md
 msgid "It asks each time"
-msgstr ""
+msgstr "Pergunta todas as vezes"
 
 #: docs/pkcs11.md
 msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
-msgstr ""
+msgstr "Os segundos durante os quais se lembra de quais objetos têm um rótulo, a partir da 1.6.0 ([abaixo](1))"
 
 #: docs/pkcs11.md
 msgid "A program waits in its call to the module: with the time limits of the library, 30 seconds to connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long."
-msgstr ""
+msgstr "Um programa espera em sua chamada ao módulo: com os limites de tempo da biblioteca, 30 segundos para conectar, `timeout`, e 120 para uma resposta inteira, `exchange-timeout`. Dê menos se ele não pode esperar tanto."
 
 #: docs/pkcs11.md
 msgid "The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`, `pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the [revocation lists](1) (from 1.5.0 on), is read again for each connection, so a new list needs no restart. The user the program runs as **then** has to be able to read it: nginx starts as root and works as another."
-msgstr ""
+msgstr "Os certificados, a chave e os arquivos dos segredos (`password-file`, `key-passphrase-file`, `pkcs12-password-file`, `device-password-file`) são lidos uma vez, quando o módulo inicia. O arquivo de `crl-file`, as [listas de revogação](1) (a partir da 1.5.0), é lido de novo a cada conexão, portanto uma lista nova não precisa de um reinício. O usuário com que o programa é executado **então** tem que poder lê-lo: o nginx inicia como root e trabalha como outro."
 
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
-msgstr ""
+msgstr "As variáveis `KMIP_HOST`, `KMIP_CA` e as demais da linha de comando não fazem nada aqui: só `KMIP_CONFIG` faz. Sem `ca`, os arquivos com o OpenSSL dentro confiam só no que `SSL_CERT_FILE` ou `SSL_CERT_DIR` nomeiam, porque o OpenSSL que está dentro não sabe onde o sistema tem suas autoridades."
 
 #: docs/pkcs11.md
 msgid "A program that looks its key up each time"
-msgstr ""
+msgstr "Um programa que procura sua chave todas as vezes"
 
 #: docs/pkcs11.md
 msgid "Some programs look for the key by its label before each use, as [AWS's proxy for external key stores](1) does. Each search is a *Locate* to the KMS: half of what is asked of it. With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives what the KMS said. Another module, or another process, remembers its own."
-msgstr ""
+msgstr "Alguns programas procuram a chave por seu rótulo antes de cada uso, como faz o [proxy da AWS para armazenamentos de chaves externos](1). Cada busca é um *Locate* ao KMS: metade do que se pede a ele. Com `remember-labels: 10`, o módulo pergunta uma vez a cada dez segundos por cada rótulo, e entre uma e outra dá o que o KMS disse. Outro módulo, ou outro processo, lembra o seu."
 
 #: docs/pkcs11.md
 msgid "That *no* object has a label is not remembered: a key made now is found now. Nor is a search without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels."
-msgstr ""
+msgstr "Que *nenhum* objeto tem um rótulo não é lembrado: uma chave criada agora é encontrada agora. Também não é lembrada uma busca sem um rótulo, por `CKA_ID` ou por todos os objetos. `C_Logout` e `C_Finalize` esquecem os rótulos."
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr ""
+msgstr "**Durante esse tempo, um programa pode usar uma chave que não deveria.** Quando o nome é dado a outra chave (um *Re-key* faz isso), ou a chave é revogada ou destruída, o rótulo ainda encontra a antiga até que os segundos terminem, e nunca por mais tempo. Se o KMS ainda a deixa ser usada, o que se criptografa nesse meio-tempo é criptografado com ela. Portanto, antes de destruir uma chave cujo nome você deu a outra, espere mais que esse tempo, e procure o que foi criptografado durante ele. Dê poucos segundos. Para parar uma chave na hora, revogue-a: isso o KMS verifica em cada uso."
 
 #: docs/pkcs11.md
 msgid "The PIN"
-msgstr ""
+msgstr "O PIN"
 
 #: docs/pkcs11.md
 msgid "When the KMS knows the client by its certificate alone, the token asks for no PIN, and takes any from a program that always sends one."
-msgstr ""
+msgstr "Quando o KMS conhece o cliente só por seu certificado, o token não pede nenhum PIN, e aceita qualquer um de um programa que sempre envia um."
 
 #: docs/pkcs11.md
 msgid "If the server has `username` and no `password-file`, the token needs a PIN: it is the password of that user, and it is checked with the KMS. Until then the token looks empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not Successful*, as KMIP says. One that answers something else gives another error, and the log says what it answered. A `password-file` without `username` is an error. The PIN is never the password of a device: that one is in `device-password-file`."
-msgstr ""
+msgstr "Se o servidor tem `username` e não tem `password-file`, o token precisa de um PIN: é a senha desse usuário, e é verificada com o KMS. Até então o token parece vazio. Um PIN errado é `CKR_PIN_INCORRECT` se o KMS responde *Authentication Not Successful*, como diz o KMIP. Um que responde outra coisa dá outro erro, e o log diz o que ele respondeu. Um `password-file` sem `username` é um erro. O PIN nunca é a senha de um dispositivo: essa está em `device-password-file`."
 
 #: docs/pkcs11.md
 msgid "**The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by its certificate and does not look at the password: there, any PIN opens the token, an empty one too. Try a wrong one before you count on it."
-msgstr ""
+msgstr "**O PIN protege só o que o KMS verifica.** O Cosmian KMS 5.30.0 conhece um cliente por seu certificado e não olha a senha: ali, qualquer PIN abre o token, também um vazio. Experimente um errado antes de contar com ele."
 
 #: docs/pkcs11.md
 msgid "On a token that needs a PIN, `C_Logout` ends the operations and the searches of objects that are on in every session of the token, but for the hashes, which are made in the module. On one without a PIN they go on. PKCS#11 lets a module do either, and tells programs to finish them before."
-msgstr ""
+msgstr "Em um token que precisa de um PIN, `C_Logout` termina as operações e as buscas de objetos em curso em todas as sessões do token, menos os hashes, que são feitos no módulo. Em um sem PIN elas continuam. O PKCS#11 deixa um módulo fazer qualquer uma das duas coisas, e diz aos programas que as terminem antes."
 
 #: docs/pkcs11.md
 msgid "In the KMS"
-msgstr ""
+msgstr "No KMS"
 
 #: docs/pkcs11.md
 msgid "In PKCS#11"
-msgstr ""
+msgstr "Em PKCS#11"
 
 #: docs/pkcs11.md
 msgid "It must"
-msgstr ""
+msgstr "Tem que"
 
 #: docs/pkcs11.md
 msgid "*Private Key*, RSA or EC (P-256, P-384, P-521)"
-msgstr ""
+msgstr "*Private Key*, RSA ou EC (P-256, P-384, P-521)"
 
 #: docs/pkcs11.md
 msgid "have a *Public Key Link*, as the pairs that a KMS makes have"
-msgstr ""
+msgstr "ter um *Public Key Link*, como têm os pares que um KMS cria"
 
 #: docs/pkcs11.md
 msgid "*Public Key* of those"
-msgstr ""
+msgstr "A *Public Key* dessas"
 
 #: docs/pkcs11.md
 msgid "*Symmetric Key*, AES"
-msgstr ""
+msgstr "*Symmetric Key*, AES"
 
 #: docs/pkcs11.md
 msgid "**`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a `pkcs11:` address. An object with several is found by any of them."
-msgstr ""
+msgstr "**`CKA_LABEL`** é o *Name* do objeto. É o que é `object=` em um endereço `pkcs11:`. Um objeto com vários é encontrado por qualquer um deles."
 
 #: docs/pkcs11.md
 msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
-msgstr ""
+msgstr "**`CKA_ID`** é o *Unique Identifier* da chave privada, para a chave, sua chave pública e seu certificado, para que um programa encontre os três com um só. Para uma chave AES é o seu próprio. Em um endereço `pkcs11:`, `id=` seguido dele."
 
 #: docs/pkcs11.md
 msgid "A key must be *Active* to sign or encrypt. One that is *Deactivated* or *Compromised* only opens what it closed. Others are not shown, but for a public key, which verifies nothing until it is *Active*. If the KMS gives a *State* that cannot be read, the key is as one that is not *Active* yet, and the log says it."
-msgstr ""
+msgstr "Uma chave tem que estar *Active* para assinar ou criptografar. Uma que está *Deactivated* ou *Compromised* só abre o que fechou. As outras não são mostradas, salvo uma chave pública, que não verifica nada até estar *Active*. Se o KMS dá um *State* que não pode ser lido, a chave é como uma que ainda não está *Active*, e o log o diz."
 
 #: docs/pkcs11.md
 msgid "What a key may do is its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "O que uma chave pode fazer é sua *Cryptographic Usage Mask*."
 
 #: docs/pkcs11.md
 msgid "Make a pair with the [command line](1):"
-msgstr ""
+msgstr "Crie um par com a [linha de comando](1):"
 
 #: docs/pkcs11.md
 msgid "The private key is called `web`, and the public key `web-public`: in KMIP a name is of one object, and Utimaco ESKM 8.54.9 holds to it."
-msgstr ""
+msgstr "A chave privada se chama `web`, e a pública `web-public`: no KMIP um nome é de um só objeto, e o Utimaco ESKM 8.54.9 se atém a isso."
 
 #: docs/pkcs11.md
 msgid "Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521. With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show."
-msgstr ""
+msgstr "Em um par EC (`--algorithm EC`), 256, 384 e 521 bits são P-256, P-384 e P-521. Com outra ferramenta, nomeie a curva: só com o comprimento, o Cosmian KMS 5.30.0 cria uma chave de X25519, que o módulo não mostra."
 
 #: docs/pkcs11.md
 msgid "A program that wants a certificate next to its key, as Java does, needs it in the KMS too. The example [`register.rs`](1) registers a key that you have and its certificate, linked, as `web`, `web-public` and `web-certificate`. For a certificate that is registered without links, the module looks for the private key with the same public key."
-msgstr ""
+msgstr "Um programa que quer um certificado ao lado de sua chave, como faz Java, precisa dele também no KMS. O exemplo [`register.rs`](1) registra uma chave que você tem e seu certificado, ligados, como `web`, `web-public` e `web-certificate`. Para um certificado registrado sem links, o módulo procura a chave privada com a mesma chave pública."
 
 #: docs/pkcs11.md
 msgid "A program that lists every object, as `--list-objects` and Java's `KeyStore` do, makes the module read each one the first time, with up to four requests for each. With thousands of objects, give the client a certificate that sees only its own."
-msgstr ""
+msgstr "Um programa que lista todos os objetos, como fazem `--list-objects` e o `KeyStore` de Java, faz o módulo ler cada um na primeira vez, com até quatro requisições para cada um. Com milhares de objetos, dê ao cliente um certificado que veja só os seus."
 
 #: docs/pkcs11.md
 msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used. Which of them has a label it asks each time, unless [`remember-labels`](1) says otherwise."
-msgstr ""
+msgstr "O módulo não cria, não muda e não destrói nada: um programa que peça isso recebe `CKR_FUNCTION_NOT_SUPPORTED`. O token lembra os objetos que viu até que o programa termine. Uma chave criada depois é encontrada. Uma que foi revogada é recusada pelo KMS quando é usada. Qual deles tem um rótulo ele pergunta todas as vezes, a menos que [`remember-labels`](1) diga outra coisa."
 
 #: docs/pkcs11.md
 msgid "These are the ones that are [tried](1), as they are written here, with the versions of Debian 13. The module speaks to any other that uses the [functions](2) below, but nobody has checked it."
-msgstr ""
+msgstr "Estes são os que foram [testados](1), tal como estão escritos aqui, com as versões do Debian 13. O módulo fala com qualquer outro que use as [funções](2) abaixo, mas ninguém o verificou."
 
 #: docs/pkcs11.md
 msgid "Each program must see `KMIP_CONFIG` if the file is not in its home folder."
-msgstr ""
+msgstr "Cada programa tem que ver `KMIP_CONFIG` se o arquivo não está em sua pasta pessoal."
 
 #: docs/pkcs11.md
 msgid "pkcs11-tool"
-msgstr ""
+msgstr "pkcs11-tool"
 
 #: docs/pkcs11.md
 msgid "The `ID` of each key is in the list. Give that one: the tool takes the first key it finds if it has only a `--label`. It is part of OpenSC, and the way to see whether the module works before you give it to another program."
-msgstr ""
+msgstr "O `ID` de cada chave está na lista. Dê esse: a ferramenta toma a primeira chave que encontra se tem só um `--label`. Faz parte do OpenSC, e é a maneira de ver se o módulo funciona antes de dá-lo a outro programa."
 
 #: docs/pkcs11.md
 msgid "Give `--encrypt` and `--decrypt` a file of less than 1 KiB. The tool sends a longer one in parts and, as far as we know, has a buffer of 1 KiB for the last of the result. The module gives the whole result there ([why](1)), so it answers `CKR_BUFFER_TOO_SMALL`. With OpenSC 0.26.1, a file of 1000 bytes works and one of 1500 does not."
-msgstr ""
+msgstr "Dê a `--encrypt` e `--decrypt` um arquivo de menos de 1 KiB. A ferramenta envia um mais longo em partes e, até onde sabemos, tem um buffer de 1 KiB para o último do resultado. O módulo dá ali o resultado inteiro ([por quê](1)), portanto responde `CKR_BUFFER_TOO_SMALL`. Com o OpenSC 0.26.1, um arquivo de 1000 bytes funciona e um de 1500 não."
 
 #: docs/pkcs11.md
 msgid "With OpenSSL 3 and its [provider for PKCS#11](1) (`pkcs11-provider` in Debian, Ubuntu and Fedora), this file says where both are:"
-msgstr ""
+msgstr "Com o OpenSSL 3 e seu [provider para PKCS#11](1) (`pkcs11-provider` no Debian, no Ubuntu e no Fedora), este arquivo diz onde estão os dois:"
 
 #: docs/pkcs11.md
 msgid "`openssl version -m` says the directory of `pkcs11.so`. A key is then an address:"
-msgstr ""
+msgstr "`openssl version -m` diz o diretório de `pkcs11.so`. Uma chave é então um endereço:"
 
 #: docs/pkcs11.md
 msgid "The module does not read `OPENSSL_CONF`: its own OpenSSL would look for the key of its connection in itself. The one [with the OpenSSL of the system](1) does read it, and so is not for this use."
-msgstr ""
+msgstr "O módulo não lê `OPENSSL_CONF`: seu próprio OpenSSL procuraria a chave de sua conexão nele mesmo. O que é [com o OpenSSL do sistema](1) a lê sim, e portanto não é para este uso."
 
 #: docs/pkcs11.md
 msgid "As a provider of OpenSSL"
-msgstr ""
+msgstr "Como provider do OpenSSL"
 
 #: docs/pkcs11.md
 msgid "From 1.4.0 on. OpenSSL 3 and 4 can load the module itself, with nothing between them. It is for a program that reads the key of its TLS from a file: that file has then the address of the key."
-msgstr ""
+msgstr "A partir da 1.4.0. O OpenSSL 3 e 4 podem carregar o próprio módulo, sem nada entre eles. É para um programa que lê a chave de seu TLS de um arquivo: esse arquivo tem então o endereço da chave."
 
 #: docs/pkcs11.md
 msgid "**`default` goes first.** OpenSSL takes the first provider that has what it looks for, and this one only signs with keys of the KMS."
-msgstr ""
+msgstr "**`default` vai primeiro.** O OpenSSL toma o primeiro provider que tem o que procura, e este só assina com chaves do KMS."
 
 #: docs/pkcs11.md
 msgid "`nodejs_conf` is the name that Node.js looks for, and the others look for `openssl_conf`."
-msgstr ""
+msgstr "`nodejs_conf` é o nome que Node.js procura, e os outros procuram `openssl_conf`."
 
 #: docs/pkcs11.md
 msgid "On Windows, write the path with `/`: `C:/kmipkit/kmipkit_pkcs11.dll`."
-msgstr ""
+msgstr "No Windows, escreva o caminho com `/`: `C:/kmipkit/kmipkit_pkcs11.dll`."
 
 #: docs/pkcs11.md
 msgid "On macOS, a file that a browser downloaded is not loaded until you say so: `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`."
-msgstr ""
+msgstr "No macOS, um arquivo que um navegador baixou não é carregado até que você o permita: `xattr -d com.apple.quarantine libkmipkit_pkcs11.dylib`."
 
 #: docs/pkcs11.md
 msgid "The program needs two variables, `KMIP_CONFIG` and `OPENSSL_CONF`, with the paths of the two files. The file of the key is that of [nginx](1). This makes it without `openssl`:"
-msgstr ""
+msgstr "O programa precisa de duas variáveis, `KMIP_CONFIG` e `OPENSSL_CONF`, com os caminhos dos dois arquivos. O arquivo da chave é o de [nginx](1). Isto o faz sem `openssl`:"
 
 #: docs/pkcs11.md
 msgid "It is for an address of up to 98 characters. The address has `token` (without it, the first slot: the server that `default` names), `object` or `id`, and `type=private`, and nothing else. It has to be of one key alone. If the KMS wants a PIN, it goes in the configuration, as `password-file`."
-msgstr ""
+msgstr "É para um endereço de até 98 caracteres. O endereço tem `token` (sem ele, o primeiro slot: o servidor que `default` nomeia), `object` ou `id`, e `type=private`, e nada mais. Tem que ser de uma única chave. Se o KMS quer um PIN, ele vai na configuração, como `password-file`."
 
 #: docs/pkcs11.md
 msgid "It has RSA keys (PKCS#1 v1.5 and PSS) and EC keys on P-256, P-384 and P-521, for signing. A hash, a padding or a salt that it does not sign with, or that a program gives in a type it does not read, is an error: nothing is signed in another way than asked."
-msgstr ""
+msgstr "Tem chaves RSA (PKCS#1 v1.5 e PSS) e chaves EC em P-256, P-384 e P-521, para assinar. Um hash, um padding ou um salt com que não assina, ou que um programa dá em um tipo que ele não lê, é um erro: nada é assinado de outra maneira que não a pedida."
 
 #: docs/pkcs11.md
 msgid "Which provider"
-msgstr ""
+msgstr "Qual provider"
 
 #: docs/pkcs11.md
 msgid "The module itself"
-msgstr ""
+msgstr "O próprio módulo"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) and the module"
-msgstr ""
+msgstr "[`pkcs11-provider`](1) e o módulo"
 
 #: docs/pkcs11.md
 msgid "Python, module `ssl`"
-msgstr ""
+msgstr "Python, módulo `ssl`"
 
 #: docs/pkcs11.md
 msgid "Yes, on Linux, macOS and Windows"
-msgstr ""
+msgstr "Sim, no Linux, no macOS e no Windows"
 
 #: docs/pkcs11.md
 msgid "On Linux"
-msgstr ""
+msgstr "No Linux"
 
 #: docs/pkcs11.md
 msgid "nginx"
-msgstr ""
+msgstr "nginx"
 
 #: docs/pkcs11.md
 msgid "The command `openssl`, with a `pkcs11:` address"
-msgstr ""
+msgstr "O comando `openssl`, com um endereço `pkcs11:`"
 
 #: docs/pkcs11.md
 msgid ".NET (`OpenKeyFromProvider`)"
-msgstr ""
+msgstr ".NET (`OpenKeyFromProvider`)"
 
 #: docs/pkcs11.md
 msgid "The command `openssl` does not read the file with the address through the module either (`-key web.key`)."
-msgstr ""
+msgstr "O comando `openssl` também não lê através do módulo o arquivo com o endereço (`-key web.key`)."
 
 #: docs/pkcs11.md
 msgid "One is enough: do not put both in the same `openssl.cnf`, since both read the same file."
-msgstr ""
+msgstr "Basta um: não ponha os dois no mesmo `openssl.cnf`, já que ambos leem o mesmo arquivo."
 
 #: docs/pkcs11.md
 msgid "nginx takes the key of a file. The provider of OpenSSL, [either](1), reads one that has an address instead of a key. Make it once, with the configuration of [OpenSSL](2):"
-msgstr ""
+msgstr "O nginx toma a chave de um arquivo. O provider do OpenSSL, [qualquer um dos dois](1), lê um que tem um endereço em lugar de uma chave. Faça-o uma vez, com a configuração de [OpenSSL](2):"
 
 #: docs/pkcs11.md
 msgid "nginx must start with the two variables: with systemd, in `systemctl edit nginx`, `[Service]` and `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`. The configuration and its certificates are read when nginx starts, as root, and the workers go on with what was read: they do not need to be able to read them. After a change, restart nginx."
-msgstr ""
+msgstr "O nginx tem que iniciar com as duas variáveis: com o systemd, em `systemctl edit nginx`, `[Service]` e `Environment=KMIP_CONFIG=/etc/kmipkit/config.yaml OPENSSL_CONF=/etc/kmipkit/openssl.cnf`. A configuração e seus certificados são lidos quando o nginx inicia, como root, e os workers continuam com o que foi lido: não precisam poder lê-los. Depois de uma mudança, reinicie o nginx."
 
 #: docs/pkcs11.md
 msgid "With an RSA key, TLS 1.3 signs with PSS, and so does TLS 1.2 if the client can. A server that cannot make the PSS of TLS, such as Utimaco ESKM 8.54.9 ([E29](1)), fails every such handshake. Use an EC key there. If it must be RSA, let nginx sign only as TLS 1.2 did before:"
-msgstr ""
+msgstr "Com uma chave RSA, o TLS 1.3 assina com PSS, e também o TLS 1.2 se o cliente pode. Um servidor que não consegue fazer a PSS do TLS, como o Utimaco ESKM 8.54.9 ([E29](1)), faz falhar todos esses handshakes. Use ali uma chave EC. Se tem que ser RSA, deixe o nginx assinar só como o TLS 1.2 fazia antes:"
 
 #: docs/pkcs11.md
 msgid "Each handshake that is not resumed is a signature of the KMS, and the worker of nginx that asks for it waits and does nothing else meanwhile: not even for the connections it already has. If the KMS does not answer, that is up to twice the `timeout` (which is 30 seconds by default) for each handshake. Give the server of the KMS a short one:"
-msgstr ""
+msgstr "Cada handshake que não é uma retomada é uma assinatura do KMS, e o worker do nginx que a pede espera e não faz mais nada enquanto isso: nem mesmo pelas conexões que já tem. Se o KMS não responde, isso é até duas vezes o `timeout` (que é de 30 segundos por padrão) por handshake. Dê ao servidor do KMS um curto:"
 
 #: docs/pkcs11.md
 msgid "Python, Node.js and .NET"
-msgstr ""
+msgstr "Python, Node.js e .NET"
 
 #: docs/pkcs11.md
 msgid "The TLS of Python and Node.js is OpenSSL, on any system, and that of .NET on Linux. So they take a key of the KMS as nginx does. What each needs is in its guide: [Python](1), [Node.js](2), [.NET 9 or later](3)."
-msgstr ""
+msgstr "O TLS de Python e de Node.js é o OpenSSL, em qualquer sistema, e o do .NET no Linux. Portanto tomam uma chave do KMS como faz o nginx. O que cada um precisa está em seu guia: [Python](1), [Node.js](2), [.NET 9 ou posterior](3)."
 
 #: docs/pkcs11.md
 msgid "SSH"
-msgstr ""
+msgstr "SSH"
 
 #: docs/pkcs11.md
 msgid "Or in `~/.ssh/config`, `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`. SSH takes the RSA and EC keys and offers all of them, so a server that allows few attempts may refuse before the right one: give the client a certificate of the KMS that sees only its keys."
-msgstr ""
+msgstr "Ou em `~/.ssh/config`, `PKCS11Provider /usr/local/lib/libkmipkit_pkcs11.so`. O SSH toma as chaves RSA e EC e oferece todas, portanto um servidor que permite poucas tentativas pode recusar antes da correta: dê ao cliente um certificado do KMS que veja só as chaves dele."
 
 #: docs/pkcs11.md
 msgid "With the agent, which also signs files:"
-msgstr ""
+msgstr "Com o agente, que também assina arquivos:"
 
 #: docs/pkcs11.md
 msgid "If the token asks for a [PIN](1), use the agent: `ssh-add` gives the PIN before it looks for the keys. `ssh-keygen -D` finds none until it has asked for the PIN, and it asks only on a terminal or through `SSH_ASKPASS` (tried with OpenSSH 10.2). `ssh` without the agent has not been tried with such a token."
-msgstr ""
+msgstr "Se o token pede um [PIN](1), use o agente: `ssh-add` dá o PIN antes de procurar as chaves. `ssh-keygen -D` não encontra nenhuma até ter pedido o PIN, e só o pede em um terminal ou através de `SSH_ASKPASS` (testado com o OpenSSH 10.2). `ssh` sem o agente não foi testado com um token assim."
 
 #: docs/pkcs11.md
 msgid "SSH makes the hash itself and has it signed. A server that hashes it again cannot serve it: Utimaco ESKM 8.54.9 ([E5](1)). The module notices, and fails instead of giving a wrong signature. The programs that send the whole message, such as Java, work with such a server. PSS works on that one only for a program that asks for the longest salt, which Java does not ([E29](2))."
-msgstr ""
+msgstr "O SSH calcula ele mesmo o hash e o faz assinar. Um servidor que aplica o hash de novo não pode servi-lo: o Utimaco ESKM 8.54.9 ([E5](1)). O módulo percebe, e falha em vez de dar uma assinatura errada. Os programas que enviam a mensagem inteira, como Java, funcionam com um servidor assim. PSS só funciona nesse para um programa que pede o salt mais longo, o que Java não faz ([E29](2))."
 
 #: docs/pkcs11.md
 msgid "The JDK has a provider for PKCS#11. With this file:"
-msgstr ""
+msgstr "O JDK tem um provider para PKCS#11. Com este arquivo:"
 
 #: docs/pkcs11.md
 msgid "An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS, and its alias there is the *Name* of the certificate. [`Token.java`](1) is a whole program: it signs with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And `jarsigner` signs code:"
-msgstr ""
+msgstr "Uma chave RSA ou EC está no `KeyStore` só se seu certificado está no KMS, e seu alias ali é o *Name* do certificado. [`Token.java`](1) é um programa inteiro: assina com RSA (PKCS#1 v1.5 e PSS) e criptografa com AES (CBC e GCM). E `jarsigner` assina código:"
 
 #: docs/pkcs11.md
 msgid "AWS KMS can use a key that stays outside AWS, through a proxy that you run. The sample proxy that AWS publishes speaks PKCS#11, and with this module the key is that of a KMIP server: [an external key store of AWS KMS](1)."
-msgstr ""
+msgstr "O AWS KMS pode usar uma chave que fica fora da AWS, através de um proxy que você executa. O proxy de exemplo que a AWS publica fala PKCS#11, e com este módulo a chave é a de um servidor KMIP: [um armazenamento de chaves externo do AWS KMS](1)."
 
 #: docs/pkcs11.md
 msgid "Functions and mechanisms"
-msgstr ""
+msgstr "Funções e mecanismos"
 
 #: docs/pkcs11.md
 msgid "PKCS#11 2.40, which programs of version 3 use too. The module exports `C_GetFunctionList` (and `OSSL_provider_init`, for [OpenSSL](1)), and the list has:"
-msgstr ""
+msgstr "PKCS#11 2.40, que os programas da versão 3 também usam. O módulo exporta `C_GetFunctionList` (e `OSSL_provider_init`, para o [OpenSSL](1)), e a lista tem:"
 
 #: docs/pkcs11.md
 msgid "General"
-msgstr ""
+msgstr "Gerais"
 
 #: docs/pkcs11.md
 msgid "Slots and tokens"
-msgstr ""
+msgstr "Slots e tokens"
 
 #: docs/pkcs11.md
 msgid "Sessions"
-msgstr ""
+msgstr "Sessões"
 
 #: docs/pkcs11.md
 msgid "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts"
-msgstr ""
+msgstr "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, de uma vez ou em partes"
 
 #: docs/pkcs11.md
 msgid "Random numbers"
-msgstr ""
+msgstr "Números aleatórios"
 
 #: docs/pkcs11.md
 msgid "`C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`"
-msgstr ""
+msgstr "`C_GenerateRandom`, a partir da 1.5.0. `C_SeedRandom` é `CKR_RANDOM_SEED_NOT_SUPPORTED`"
 
 #: docs/pkcs11.md
 msgid "Any other, `C_DigestKey` and the ones with `Recover` among them, answers `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)"
-msgstr ""
+msgstr "Qualquer outra, entre elas `C_DigestKey` e as que têm `Recover`, responde `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` e `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, como diz a norma.)"
 
 #: docs/pkcs11.md
 msgid "Mechanism"
-msgstr ""
+msgstr "Mecanismo"
 
 #: docs/pkcs11.md
 msgid "Sign, verify"
-msgstr ""
+msgstr "Assinar, verificar"
 
 #: docs/pkcs11.md
 msgid "Signed in the KMS; verified in the module"
-msgstr ""
+msgstr "Assinado no KMS; verificado no módulo"
 
 #: docs/pkcs11.md
 msgid "Encrypt, decrypt"
-msgstr ""
+msgstr "Criptografar, descriptografar"
 
 #: docs/pkcs11.md
 msgid "Digest"
-msgstr ""
+msgstr "Hash"
 
 #: docs/pkcs11.md
 msgid "In the module"
-msgstr ""
+msgstr "No módulo"
 
 #: docs/pkcs11.md
 msgid "Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else is `CKR_DATA_INVALID`. For the same reason `CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`."
-msgstr ""
+msgstr "Qualquer outro é `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` assina o *DigestInfo* de SHA-1, SHA-224, SHA-256, SHA-384 ou SHA-512 e nada mais, já que o KMIP assina um hash que conhece. É isso o que lhe dão o TLS 1.2, o SSH e o OpenSSL; qualquer outra coisa é `CKR_DATA_INVALID`. Pelo mesmo motivo `CKM_ECDSA` só aceita o que é tão longo quanto um desses hashes (20, 28, 32, 48 ou 64 bytes), e `CKM_RSA_PKCS_PSS` só o comprimento do hash de seus parâmetros; outro comprimento é `CKR_DATA_LEN_RANGE`."
 
 #: docs/pkcs11.md
 msgid "A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is the least that the OpenSSL in use verifies."
-msgstr ""
+msgstr "Uma chave ou uns parâmetros de PSS com que o OpenSSL se recusa a verificar são um erro quando a operação começa, a partir da 1.5.0, e não se pergunta ao KMS: `CKR_KEY_SIZE_RANGE` ou `CKR_MECHANISM_PARAM_INVALID`. O que ele só recusa depois (um salt mais longo que o hash, ou o hash de um *DigestInfo*) tem o segundo código quando a operação termina. Sem seu provider FIPS, o OpenSSL não recusa nenhum da tabela. Com ele, versão 3.6.3, recusou chaves RSA de menos de 1024 bits e, instalado com `-pedantic`, um salt mais longo que o hash. O provider de uma distribuição pode recusar mais: a menor chave RSA que `C_GetMechanismInfo` dá, 1024 ou 2048 bits, é a menor que o OpenSSL em uso verifica."
 
 #: docs/pkcs11.md
 msgid "**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the operation, and it would be one more request for each IV. A program that has to use the generator of the KMS asks for it with [the library](1)."
-msgstr ""
+msgstr "**Os bytes aleatórios de `C_GenerateRandom` não são do KMS**: quem os faz é o OpenSSL que o módulo usa, na máquina do programa. O KMIP tem uma operação para isso, *RNG Retrieve*, mas nem todo servidor tem a operação, e seria mais uma requisição para cada IV. Um programa que tem que usar o gerador do KMS o pede com a [biblioteca](1)."
 
 #: docs/pkcs11.md
 msgid "An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is kept until the last one, and comes out then."
-msgstr ""
+msgstr "Uma operação aceita até 15 MiB de dados. O que se criptografa ou descriptografa em partes é guardado até a última, e sai então."
 
 #: docs/pkcs11.md
 msgid "**Each signature is verified** with the public key before a program gets it. One that is not right, from a server that understood something else, is `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not the one of the program. If OpenSSL cannot check a signature here, that is `CKR_FUNCTION_FAILED` too, or the code of [what it refuses](1), and the log says so: it is not a fault of the KMS."
-msgstr ""
+msgstr "**Cada assinatura é verificada** com a chave pública antes que um programa a receba. Uma que não está correta, de um servidor que entendeu outra coisa, é `CKR_FUNCTION_FAILED`. Também o que o KMS diz ter criptografado com um IV que não é o do programa. Se o OpenSSL não consegue verificar uma assinatura aqui, isso também é `CKR_FUNCTION_FAILED`, ou o código [do que ele recusa](1), e o log o diz: não é uma falha do KMS."
 
 #: docs/pkcs11.md
 msgid "**No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard error or in the file of `KMIPKIT_LOG_FILE` ([logs](1)). PKCS#11 has only numbers for errors, so look there first. When it starts it also says which OpenSSL it has and [whether its FIPS module is in use](2), from 1.5.0 on."
-msgstr ""
+msgstr "**Nenhum segredo em um log.** `KMIPKIT_LOG=info` diz o que falha e por quê, na saída de erro padrão ou no arquivo de `KMIPKIT_LOG_FILE` ([logs](1)). O PKCS#11 só tem números para os erros, portanto olhe ali primeiro. Quando inicia também diz qual OpenSSL tem e [se seu módulo FIPS está em uso](2), a partir da 1.5.0."
 
 #: docs/pkcs11.md
 msgid "**In a program with more rights than who runs it** (setuid) the module does not start: that person wrote `KMIP_CONFIG`."
-msgstr ""
+msgstr "**Em um programa com mais direitos que quem o executa** (setuid) o módulo não inicia: foi essa pessoa quem escreveu `KMIP_CONFIG`."
 
 #: docs/pkcs11.md
 msgid "**A child of a process** starts again, with connections of its own, as PKCS#11 says. When it calls `C_Initialize`, the module erases from the child's memory the configuration that the parent had read (the client's key and the password in it) and the data of the parent's unfinished operations, but for what another thread of the parent was using at the `fork`. It does **not** erase what the parent's connections keep, if it had made any: the client's key, and the password or the PIN. To close them in the child would close them for the parent. They stay there until the child ends or runs another program (`exec`); a child that must not have them has to do one of the two."
-msgstr ""
+msgstr "**Um filho de um processo** começa de novo, com conexões próprias, como diz o PKCS#11. Quando chama `C_Initialize`, o módulo apaga da memória do filho a configuração que o pai tinha lido (a chave do cliente e a senha que há nela) e os dados das operações não terminadas do pai, salvo o que outra thread do pai estava usando no momento do `fork`. **Não** apaga o que as conexões do pai mantêm, se ele tinha aberto alguma: a chave do cliente, e a senha ou o PIN. Fechá-las no filho as fecharia para o pai. Ficam ali até que o filho termine ou execute outro programa (`exec`); um filho que não deve tê-las tem que fazer uma das duas coisas."
 
 #: docs/pkcs11.md
 msgid "**A request that was lost** with its connection is sent once more. A signature may then count twice for a key with a *Usage Limits*."
-msgstr ""
+msgstr "**Uma requisição que se perdeu** com sua conexão é enviada mais uma vez. Uma assinatura pode então contar duas vezes para uma chave com *Usage Limits*."
 
 #: docs/pkcs11.md
 msgid "**Who can read the client's key** of the configuration can use the keys the KMS gives that client. Protect it as you would the key itself, and give each program a client of its own."
-msgstr ""
+msgstr "**Quem pode ler a chave do cliente** da configuração pode usar as chaves que o KMS dá a esse cliente. Proteja-a como protegeria a própria chave, e dê a cada programa um cliente próprio."
 
 #: docs/pkcs11.md
 msgid "When something fails"
-msgstr ""
+msgstr "Quando algo falha"
 
 #: docs/pkcs11.md
 msgid "Look at"
-msgstr ""
+msgstr "Olhe"
 
 #: docs/pkcs11.md
 msgid "`CKR_GENERAL_ERROR` when it starts"
-msgstr ""
+msgstr "`CKR_GENERAL_ERROR` ao iniciar"
 
 #: docs/pkcs11.md
 msgid "The configuration: `KMIPKIT_LOG=error` says the file and the line"
-msgstr ""
+msgstr "A configuração: `KMIPKIT_LOG=error` diz o arquivo e a linha"
 
 #: docs/pkcs11.md
 msgid "The connection: [`kmipkit config check`](1) with the same file"
-msgstr ""
+msgstr "A conexão: [`kmipkit config check`](1) com o mesmo arquivo"
 
 #: docs/pkcs11.md
 msgid "No objects"
-msgstr ""
+msgstr "Nenhum objeto"
 
 #: docs/pkcs11.md
 msgid "`KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` diz cada um que é deixado de fora. O mais frequente: nenhuma chave pública ligada à privada, uma chave que não está *Active*, um PIN que não foi dado"
 
 #: docs/pkcs11.md
 msgid "The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do"
-msgstr ""
+msgstr "A *Cryptographic Usage Mask* ou o *State* da chave, ou o que o KMS deixa esse cliente fazer"
 
 #: docs/pkcs11.md
 msgid "What OpenSSL [refuses to verify](1), its FIPS provider above all"
-msgstr ""
+msgstr "O que o OpenSSL [se recusa a verificar](1), sobretudo seu provider FIPS"
 
 #: docs/pkcs11.md
 msgid "The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](1)"
-msgstr ""
+msgstr "O log: a resposta do KMS, ou que uma assinatura não pôde ser verificada aqui. Um servidor com hábitos próprios pode precisar de seu [perfil](1)"
 
 #: docs/pkcs11.md
 msgid "The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:"
-msgstr ""
+msgstr "O programa imprime os erros do provider com os de seu OpenSSL, na medida em que os imprime:"
 
 #: docs/pkcs11.md
 msgid "`DECODER routines::unsupported`, or `PEM lib` in Python"
-msgstr ""
+msgstr "`DECODER routines::unsupported`, ou `PEM lib` em Python"
 
 #: docs/pkcs11.md
 msgid "The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js"
-msgstr ""
+msgstr "O módulo não foi carregado, ou o arquivo não é um com um endereço: `OPENSSL_CONF`, o caminho que há nele, e `nodejs_conf` para Node.js"
 
 #: docs/pkcs11.md
 msgid "What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why"
-msgstr ""
+msgstr "O que vem depois disso, se o programa o imprime; se não, `KMIPKIT_LOG=error` diz por quê"
 
 #: docs/pkcs11.md
 msgid "Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC, wrapping and deriving keys, making and destroying objects, the interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs one, open an [issue](1)."
-msgstr ""
+msgstr "Descriptografar com RSA, Ed25519, assinaturas pós-quânticas, outros modos de AES, HMAC, empacotar e derivar chaves, criar e destruir objetos, as interfaces do PKCS#11 3, e a autenticação para cada uso de uma chave. Se um programa precisa de uma, abra uma [issue](1)."
 
 #: docs/pkcs11.md
 msgid "Against the fake KMIP server of the repository, which signs and encrypts: every mechanism, wrong and hostile arguments, threads and `fork`, through the functions that a program in C calls. `tests/provider.rs` makes handshakes with the module as a provider, in the Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the programs of this page with these configurations; one that is not installed is skipped, and says so. [`pkcs11-build.yml`](1) builds the files as they are released and tries them, on Linux with every program of this page, from the packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with [the OpenSSL of the system](2) is tried there too, through its functions and with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone."
-msgstr ""
+msgstr "Contra o servidor KMIP simulado do repositório, que assina e criptografa: todos os mecanismos, argumentos errados e hostis, threads e `fork`, através das funções que um programa em C chama. `tests/provider.rs` faz handshakes com o módulo como provider, no Python, no Node.js e no OpenSSL que houver. `tests/programs.rs` executa os programas desta página com estas configurações; um que não está instalado é pulado, e isso é dito. [`pkcs11-build.yml`](1) compila os arquivos tal como são publicados e os testa, no Linux com todos os programas desta página, dos pacotes do Debian 13, salvo Node.js, que é o de nodejs.org, e .NET 10. O que é com [o OpenSSL do sistema](2) também é testado ali, através de suas funções e com `pkcs11-tool`, SSH e Java, com o Debian como é e só com o provider FIPS do OpenSSL."
 
 #: docs/pkcs11.md
 msgid "[`tests/aws-xks/run.sh`](1) runs the tests of AWS's client for [external key stores](2) through its sample proxy, in [`pkcs11.yml`](3) too."
-msgstr ""
+msgstr "[`tests/aws-xks/run.sh`](1) executa os testes do cliente da AWS para [armazenamentos de chaves externos](2) através de seu proxy de exemplo, também em [`pkcs11.yml`](3)."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH (`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with OpenSSL 3.0.13, in Ubuntu 24.04."
-msgstr ""
+msgstr "Em 2026-12-26 um módulo linkado com o OpenSSL 3.5.5 do sistema foi testado no Linux x86-64 contra o servidor simulado, sem o provider FIPS e com o do OpenSSL 3.6.3, instalado como de costume e com `-pedantic`: suas funções, SSH (`ssh-keygen -D`, o agente), o `KeyStore` de Java e `jarsigner` funcionam nos três. Também suas funções com o OpenSSL 3.0.13, no Ubuntu 24.04."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
-msgstr ""
+msgstr "Em 2026-12-23 foi testado contra o Cosmian KMS 5.30.0: todos os mecanismos de assinatura e de AES, com pares criados ali e pares registrados com `register.rs`, e SSH e Java como diz esta página (`ssh-keygen -D`, o agente, o `KeyStore`, `jarsigner`). No mesmo dia, contra o Utimaco ESKM 8.54.9, sobre KMIP 2.1 e 3.0: o que faz ali o hash da mensagem (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, o `KeyStore` e `jarsigner` funcionam; aquilo a que se dá um hash não, entre outros o agente do SSH, nem PSS a não ser com o salt mais longo."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
-msgstr ""
+msgstr "Em 2026-12-24 o arquivo publicado da 1.3.0 para `linux-x86_64` foi testado contra o Cosmian KMS 5.30.0 com um token que pede um PIN: `C_Login`, o agente do SSH e suas assinaturas, `ssh-keygen -D`, `keytool -list` e AES-GCM a partir de Java funcionam com ele. Um PIN errado não pôde ser testado, já que esse servidor aceita [qualquer um](1)."
 
 #: docs/pkcs11.md
 msgid "The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a certificate) and nginx were tried against both servers as this page says, with the packages of Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:"
-msgstr ""
+msgstr "No mesmo dia e com o mesmo arquivo, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, e `req -x509` para criar um certificado) e nginx foram testados contra os dois servidores como diz esta página, com os pacotes do Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) e nginx 1.31.11, sem um PIN:"
 
 #: docs/pkcs11.md
 msgid "Works but for PSS, which it asks for with the salt of the size of the hash"
-msgstr ""
+msgstr "Funciona salvo PSS, que pede com o salt do tamanho do hash"
 
 #: docs/pkcs11.md
 msgid "Work, RSA and EC"
-msgstr ""
+msgstr "Funcionam, RSA e EC"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an EC key, in `s_server` and nginx"
-msgstr ""
+msgstr "TLS 1.2 e 1.3 com uma chave EC, em `s_server` e nginx"
 
 #: docs/pkcs11.md
 msgid "Work"
-msgstr ""
+msgstr "Funcionam"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an RSA key"
-msgstr ""
+msgstr "TLS 1.2 e 1.3 com uma chave RSA"
 
 #: docs/pkcs11.md
 msgid "Fail, for PSS. In nginx, TLS 1.2 with the two lines [above](1) works"
-msgstr ""
+msgstr "Falham, por causa de PSS. Em nginx, TLS 1.2 com as duas linhas [acima](1) funciona"
 
 #: docs/pkcs11.md
 msgid "On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor has any server refused one."
-msgstr ""
+msgstr "No ESKM as chaves EC foram registradas, já que ele não cria nenhuma. Ali não se testou nenhum PIN, nem algum servidor recusou um."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr ""
+msgstr "Também em 2026-12-24, servidores TLS em Python 3.14, Node.js 26 e .NET 10, no Debian 13, foram testados contra o Cosmian KMS 5.30.0 com uma chave EC e uma RSA, em TLS 1.2 e 1.3: todos funcionam, o .NET com uma chave EC só a partir da 1.4.0. Não foram testados contra o ESKM."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
-msgstr ""
+msgstr "Em 2026-12-26 o módulo como [provider do OpenSSL](1) foi testado contra o Cosmian KMS 5.30.0, no Linux: Python 3.14 e Node.js 26 fazem handshakes de TLS 1.2 e 1.3 com uma chave RSA e com chaves em P-256, P-384 e P-521. Python também os faz a partir de várias threads ao mesmo tempo e em um filho do processo. Isto também não foi testado contra o ESKM."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
