@@ -607,6 +607,8 @@ fn every_page(
     let mut received = 0;
     // The most the server has said there are.
     let mut total = None;
+    // Whether the page before brought nothing new.
+    let mut again = false;
     loop {
         let (ids, located) = page(received)?;
         let before = all.len();
@@ -632,8 +634,13 @@ fn every_page(
         }
         // The last page is the one that brings nothing new: an empty one, or the
         // first one again, of a server that does not look at Offset Items: then
-        // only the number of them says whether there are more.
-        if all.len() == before {
+        // only the number of them says whether there are more. A server that gives
+        // each object twice has such a page too, and others after it.
+        if all.len() > before {
+            again = false;
+        } else if total.is_none() && !is_empty && !again {
+            again = true;
+        } else {
             let why = match total {
                 Some(total) if !is_empty || received < total => {
                     format!("the KMS says it has {total} objects, and gives {before}")
@@ -1264,6 +1271,8 @@ mod tests {
         let twice = ["a", "a", "b", "b"];
         let both = Ok(vec!["a".to_string(), "b".to_string()]);
         assert_eq!(paged(&twice, 9, Some(4), true), both);
+        // And not: the second page has nothing new, and is not the last.
+        assert_eq!(paged(&twice, 1, None, true), both);
     }
 
     #[test]
