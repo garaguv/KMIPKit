@@ -674,10 +674,8 @@ msgid "On a key of an HSM"
 msgstr "Sur une clé d'un HSM"
 
 #: docs/vendors.md
-#, fuzzy
-#| msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0. The product documents its vendor attributes in [a page of its own](2), which is of its version in development: it also has some that 5.31.0 does not have, or that no request of a client uses, and those are not here."
-msgstr "Les lignes de Cosmian sont `verified` dans la 5.30.0 : elles ont été lues dans ses sources à ce tag et aucune version plus ancienne n'a été vérifiée ([interop.md](1)). Un attribut de fournisseur, `hsm-label`, a été `introduced` dans la 5.31.0."
+msgstr "Les lignes de Cosmian sont `verified` dans la 5.30.0 : elles ont été lues dans ses sources à ce tag et aucune version plus ancienne n'a été vérifiée ([interop.md](1)). Un attribut de fournisseur, `hsm-label`, a été `introduced` dans la 5.31.0. Le produit documente ses attributs de fournisseur dans [une page à lui](2), qui est celle de sa version en développement : elle en a aussi que la 5.31.0 n'a pas, ou qu'aucune requête d'un client n'utilise, et ceux-là ne sont pas ici."
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
@@ -2192,10 +2190,8 @@ msgid "An object found by its name is the probe's only if the server, asked for 
 msgstr "Un objet trouvé par son nom n'est celui de la sonde que si le serveur, interrogé sur le *Name* et l'*Object Type* de cet identifiant (*Get Attributes*), répond exactement le nom cherché et aucun autre, et le type que la sonde crée avec ce nom. Avec un autre nom ou un autre type, aucun, un nom ou un type qui ne peut pas être lu, ou une erreur, elle ne touche pas à l'objet. Quatre au plus sont interrogés pour chaque nom."
 
 #: docs/probe.md
-#, fuzzy
-#| msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, or gives the same ones again when it is asked for the next ones without saying how many there are, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr "L'exécution crée un seul objet avec chaque nom. Si plus d'un le porte, ou si *Locate* dit qu'il y en a plus qu'il n'en donne, elle ne touche à aucun de ceux qui ont été trouvés, et le nom est signalé : ils sont peut-être d'une autre exécution avec le même `--run`."
+msgstr "L'exécution crée un seul objet avec chaque nom. Si plus d'un le porte, ou si *Locate* dit qu'il y en a plus qu'il n'en donne, ou s'il redonne les mêmes quand on lui demande les suivants sans dire combien il y en a, elle ne touche à aucun de ceux qui ont été trouvés, et le nom est signalé : ils sont peut-être d'une autre exécution avec le même `--run`."
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."

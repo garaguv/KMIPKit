@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Un provider cryptographique ou l'implémentation d'un HSM : les opérations cryptographiques s'exécutent sur le serveur KMIP, sauf [le chiffrement d'enveloppe et l'index aveugle](1) et la vérification d'une signature, qui s'exécutent dans le programme. Pas un serveur KMIP."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Version 1.5.1 (la première version stable a été la 1.0.0), avec le tag [`cpp-v1.5.1`](1). Empaqueté comme `kmipkit-cpp` (`find_package(kmipkit-cpp)` et `pkg-config`), avec un [changelog](2). Seule une version MAJOR casse un programme, bien qu'[une MINOR puisse être plus stricte](3). Testé jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4)). Voyez [stabilité](5)."
+msgstr "Version 1.6.0 (la première version stable a été la 1.0.0), avec le tag [`cpp-v1.6.0`](1). Empaqueté comme `kmipkit-cpp` (`find_package(kmipkit-cpp)` et `pkg-config`), avec un [changelog](2). Seule une version MAJOR casse un programme, bien qu'[une MINOR puisse être plus stricte](3). Testé jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4)). Voyez [stabilité](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "ou, dans un projet qui ajoute le binding avec `add_subdirectory` ou `FetchContent`, `set(KMIPKIT_CPP_FETCH_C ON)` avant lui. Une bibliothèque déjà trouvée (`KMIPKIT_C_LIBRARY`, le `target/` du dépôt, celle du système) est utilisée à la place. Sous Linux, la bibliothèque de l'archive utilise l'OpenSSL 3 du système (`libssl.so.3`), qui doit être installé ; sous Windows, son `bin/` doit être dans le `PATH` quand s'exécute le programme. `cmake --install` n'installe pas la bibliothèque C : pour un binding installé, copiez-la dans le dossier `lib` du même préfixe (depuis `build/_kmipkit/`, ou depuis l'archive ci-dessous), ou nommez-la avec `-DKMIPKIT_C_LIBRARY` à la configuration du programme. `kmipkit::openssl_version()` dit avec quel OpenSSL s'exécute le programme ; [FIPS 140](1) dit comment l'exécuter avec un provider FIPS. `KMIPKIT_AGILITY_CPP_FETCH_C` fait la même chose pour la [crypto-agilité](2), et dans un clone aussi pour la bibliothèque principale."
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "Téléchargez l'archive de la bibliothèque C pour votre plateforme de la release GitHub [`v1.5.1`](1), et de la même l'archive des sources C++ `kmipkit-cpp-1.5.1.tar.gz` :"
+msgstr "Téléchargez l'archive de la bibliothèque C pour votre plateforme de la release GitHub [`v1.6.0`](1), et de la même l'archive des sources C++ `kmipkit-cpp-1.6.0.tar.gz` :"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**Aucune autre dépendance** : se compile avec CMake 3.21 ou ultérieur et un compilateur C++20, avec `kmipkit_c`. Il est testé avec GCC, Apple Clang et MSVC ([où](1))."
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "La version publiée [`v1.5.1`](1) a les sources, `kmipkit-cpp-1.5.1.tar.gz`, et la bibliothèque `kmipkit_c` pour votre plateforme. Compilez les premières avec la seconde avec CMake ([comment](2)) ; à partir de la 1.1.0, `-DKMIPKIT_CPP_FETCH_C=ON` fait télécharger et vérifier la seconde par CMake lui-même ([comment](3))."
+msgstr "La version publiée [`v1.6.0`](1) a les sources, `kmipkit-cpp-1.6.0.tar.gz`, et la bibliothèque `kmipkit_c` pour votre plateforme. Compilez les premières avec la seconde avec CMake ([comment](2)) ; à partir de la 1.1.0, `-DKMIPKIT_CPP_FETCH_C=ON` fait télécharger et vérifier la seconde par CMake lui-même ([comment](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()` : la valeur de corrélation asynchrone sur `PendingError`."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()` : des prédicats sur la nouvelle tentative et la version. D'une `ConfigurationError`, le premier est faux si une clé, une enveloppe ou un transfert échoue après sa première requête ; et de n'importe quelle erreur, dès qu'un appel qui en envoie plusieurs (`retire`, `rewrap`, un transfert, une tâche de [crypto-agilité](1)) en a envoyé une (à partir de la 1.6.0)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()` : des prédicats sur la nouvelle tentative et la version. D'une `ConfigurationError` d'une clé, d'une enveloppe, d'un cloud ou d'un transfert, le premier est faux, quel que soit le moment où elle est arrivée ; et de n'importe quelle erreur, dès qu'un appel qui en envoie plusieurs (`retire`, `rewrap`, un transfert, une tâche de [crypto-agilité](1)) en a envoyé une (à partir de la 1.6.0)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
