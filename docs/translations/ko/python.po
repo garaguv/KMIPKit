@@ -699,7 +699,7 @@ msgstr "`profiles.py`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, 
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles.py`용: 먼저 그 파일에서 불러올 프로필([프로필 불러오기](1)). 그러면 `KMIP_PROFILE`이 이를 지정할 수 있습니다."
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "**불러온 프로필은** 프로그램이 실행되는 동안 **라이브러리의 것입니다.** `Profile.find`, `Profile.all()`(내장된 것 뒤에), `detect_profile()`, 오류의 힌트가 내장된 것처럼 이를 봅니다. 절대 해제하거나 바꾸지 않으며, 어느 스레드에서든 사용할 수 있습니다."
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**프로필은 [서버 호환성](1)의 설정만 설정합니다.** TLS, 자격 증명, 호스트, 포트, `identifier_check`, `keep_unread_answer`는 절대 설정하지 않습니다."
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."

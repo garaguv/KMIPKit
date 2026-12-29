@@ -703,7 +703,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
-msgstr ""
+msgstr "연결에 관한 모든 것은 `ClientOptions`에 한 번 지정하며, `Client.Connect`가 이를 읽습니다:"
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
@@ -739,7 +739,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.WithCaFile(\"ca.pem\")`. 그러면 시스템의 것이 아니라 그 인증 기관만 신뢰합니다."
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층은(터널에 너무 큰 메시지, 아직 열리지 않은 터널) `new KmipException(ErrorKind.Configuration, why)`로 그렇다고 말합니다. 호출은 그 종류로 실패하고 `NothingWasSent`는 참입니다. 전송 계층은 닫히지 않고 다음 호출이 사용합니다. 1.5.0부터."
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -987,31 +987,31 @@ msgstr "`Json` 또는 `Xml`. `Exchange`는 그 텍스트를 받고, 반환하는
 
 #: docs/csharp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "`client.TlsDetails()`를 위한, 전송 계층이 연 연결에서 TLS가 협상한 것. 물을 때마다 호출합니다."
 
 #: docs/csharp/connecting.md
 msgid "Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "`WithExchangeTimeout`이 있는 호출에서 `Exchange` 전에, 그 교환에 걸릴 수 있는 시간(음수: 제한 없음)과 함께 호출됩니다. 라이브러리는 `Exchange`를 중단할 수 없으므로 전송 계층이 이를 지키고 참을 반환합니다."
 
 #: docs/csharp/connecting.md
 msgid "Such a call fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "그런 호출은 아무것도 보내지 않고 `Configuration`으로 실패함"
 
 #: docs/csharp/connecting.md
 msgid "`Receive()` and `Reply(response)`, of the interface `IResponder`"
-msgstr ""
+msgstr "인터페이스 `IResponder`의 `Receive()`와 `Reply(response)`"
 
 #: docs/csharp/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](1): the class implements `ITransport` and `IResponder`."
-msgstr ""
+msgstr "[`client.Serve`](1)를 위한, 서버의 다음 요청(null: 연결을 닫았음)과 그 응답: 클래스가 `ITransport`와 `IResponder`를 구현합니다."
 
 #: docs/csharp/connecting.md
 msgid "`Serve` fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "`Serve`가 아무것도 보내지 않고 `Configuration`으로 실패함"
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageSize` and `MaxDepth`, of `IResponder`"
-msgstr ""
+msgstr "`IResponder`의 `MaxMessageSize`와 `MaxDepth`"
 
 #: docs/csharp/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on."
@@ -1251,7 +1251,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "그 이름의 첫 번째 속성을 읽으며, 목록에 없거나 KMIP가 정한 것과 다른 타입으로 있으면 `null`입니다. 그때도 항목은 태그로 얻을 수 있습니다. 구조체인 것은 `Of`가 던지는 것을 던집니다([아래](1)). KMIP 3.0의 링크들(*Private Key Link*, *Next Link*...)은 각각 3.0에만 있는 속성입니다. *Link*는 2.0과 2.1의 것입니다."
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"

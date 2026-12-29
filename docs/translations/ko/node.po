@@ -603,7 +603,7 @@ msgstr "`profiles.ts`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, 
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profiles.ts`용: 먼저 그 파일에서 불러올 프로필([프로필 불러오기](1)). 그러면 `KMIP_PROFILE`이 이를 지정할 수 있습니다."
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
