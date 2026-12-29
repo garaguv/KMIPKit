@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "これらの最初の読み取りで、ハンドシェイクの時間（`handshakeTimeoutMs`）が始まります。それは、すべての読み取りとハンドシェイクを合わせたものです。過ぎると、読み取りは、`TimeoutFailure` で失敗します。その前に相手が接続を閉じると、`ConnectionFailure` で失敗します。どちらの後も、接続はもう使えません。閉じてください。"
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
@@ -3187,7 +3187,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
-msgstr ""
+msgstr "`caFile`、`caFiles`（リスト）、または `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` と `vendorValues(product)` は、製品が加えるすべてのものを一覧にします。それぞれが `VendorEntry` で、番号（`value`）、名前（人のための `name`、JSON と XML での `wireName`）、タグの型（`itemType`）または値の列挙型（`enumeration` と、それを持つ `tags`）、それがある製品のバージョン（`since`、`until`。`introduced` は、最初のもので現れたのか、確認した最も古いバージョンにすぎないのか）があります（1.4.0 以降）。"
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "プログラムが `/.well-known/jwks.json` で返すもの。署名に使う鍵と、まだ公開している鍵、またはすでに公開しているほかの鍵です。`jwkSet` がこれを作り、`key.jwk` は 1 つだけの JSON Web Key です。"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."

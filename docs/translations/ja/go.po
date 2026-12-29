@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options`。`Host`、TLS のフィールド、待ち時間（`Timeout`、`ConnectTimeout`、`ExchangeTimeout`）、`MaxMessageSize`、`MaxDepth`、`Username`、`Password` と `Credentials`、`HTTPSPath`、そして `Versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのフィールドを設定すると、その名前を示して拒否されます。"
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "プログラムが設定したものは、環境変数より優先されます。`KMIPKIT_LOG` の値がレベルでなければ、ログは無効のままで、標準エラーの 1 行がそのことを示します。環境変数は、ネイティブライブラリを最初に使うときに 1 回だけ読み取られ、`EnableLogging` が先であれば、まったく読み取られません。"
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
@@ -5209,7 +5209,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "すでにあるクライアントでは、`client.SetRequestHook(hook)` が次のリクエストから別のものを設定し、`client.SetRequestHook(nil)` が問い合わせをやめます。プールが貸し出したクライアントは、返すとプールのものに戻ります。`AsyncPool` では、`pool.SetRequestHook(hook)` が、リクエストの実行中でも同じことを行います（[プールの変更](1)）。`Options` なしで `AsyncPoolOver` で作ったものは、これでフックを受け取ります。"
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
