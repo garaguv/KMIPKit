@@ -4351,7 +4351,7 @@ msgstr "1.6.0 以降の **`CloseNow`** は待たず、どこからでも呼び�
 
 #: docs/go/concurrency.md
 msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
-msgstr ""
+msgstr "1.6.0 以降の **`kmipkit.NewAsyncPoolContext(ctx, options, size)`** は、`ctx` が終了するまでは `NewAsyncPool` と同じです。終了すると、開く処理も、種類 `StatusCancelled` のエラーで終わります。そのエラーの中に、`errors.Is` は `ctx` のエラーを見つけます。"
 
 #: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
