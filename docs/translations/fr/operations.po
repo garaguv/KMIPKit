@@ -1127,847 +1127,847 @@ msgstr "Dans un lot, *Check* protège les requêtes qui le suivent : la clé n'
 
 #: docs/rust/operations/check.md
 msgid "*Unique Identifier* of the object to check. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à vérifier. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/check.md
 msgid "*Usage Limits Count*: the amount of usage the client intends."
-msgstr ""
+msgstr "*Usage Limits Count* : la quantité d'usage que le client prévoit."
 
 #: docs/rust/operations/check.md
 msgid "*Cryptographic Usage Mask*: the uses the client intends."
-msgstr ""
+msgstr "*Cryptographic Usage Mask* : les usages que le client prévoit."
 
 #: docs/rust/operations/check.md
 msgid "*Lease Time* the client wants, in seconds."
-msgstr ""
+msgstr "*Lease Time* que le client veut, en secondes."
 
 #: docs/rust/operations/check.md
 msgid "*Unique Identifier* of the object, if the use is allowed. Absent if it is not: the other fields then say what was denied."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet, si l'usage est permis. Absent s'il ne l'est pas : les autres champs disent alors ce qui a été refusé."
 
 #: docs/rust/operations/check.md
 msgid "*Usage Limits Count*: returned if the amount asked for is not available."
-msgstr ""
+msgstr "*Usage Limits Count* : renvoyé si la quantité demandée n'est pas disponible."
 
 #: docs/rust/operations/check.md
 msgid "*Cryptographic Usage Mask*: returned if the uses asked for are not all allowed."
-msgstr ""
+msgstr "*Cryptographic Usage Mask* : renvoyé si les usages demandés ne sont pas tous permis."
 
 #: docs/rust/operations/check.md
 msgid "*Lease Time*: returned if the lease asked for is too long."
-msgstr ""
+msgstr "*Lease Time* : renvoyé si le bail demandé est trop long."
 
 #: docs/rust/operations/check.md
 msgid "**A denial may come without an error**: look at the fields of the answer. One that repeats a value of the request is saying no to it."
-msgstr ""
+msgstr "**Un refus peut venir sans erreur** : regardez les champs de la réponse. Celui qui répète une valeur de la requête lui dit non."
 
 #: docs/rust/operations/check.md
 msgid "**A refusal instead**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the operation (*Incompatible Cryptographic Usage Mask*) instead of answering with the values."
-msgstr ""
+msgstr "**Une requête refusée à la place** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent l'opération (*Incompatible Cryptographic Usage Mask*) au lieu de répondre avec les valeurs."
 
 #: docs/rust/operations/check.md
 msgid "**It reserves nothing**: what was allowed may not be a moment later. *Get Usage Allocation* reserves."
-msgstr ""
+msgstr "**Il ne réserve rien** : ce qui était permis peut ne plus l'être un instant plus tard. *Get Usage Allocation* réserve."
 
 #: docs/rust/operations/check.md
 msgid "[Get Usage Allocation](1), [Obtain Lease](2), [Locate](3), [Get](4)."
-msgstr ""
+msgstr "[Get Usage Allocation](1), [Obtain Lease](2), [Locate](3), [Get](4)."
 
 #: docs/rust/operations/activate.md
 msgid "Activate (Rust)"
-msgstr ""
+msgstr "Activate (Rust)"
 
 #: docs/rust/operations/activate.md
 msgid "Moves an object from the state Pre-Active to Active, with its *Activation Date* now. Only an Active key encrypts, signs or derives."
-msgstr ""
+msgstr "Fait passer un objet de l'état Pre-Active à Active, avec son *Activation Date* à maintenant. Seule une clé Active chiffre, signe ou dérive."
 
 #: docs/rust/operations/activate.md
 msgid "A key with no *Activation Date* is *Pre-Active* after it is made, and cannot protect data. This activates it now."
-msgstr ""
+msgstr "Une clé sans *Activation Date* est *Pre-Active* après sa création, et ne peut pas protéger de données. Ceci l'active maintenant."
 
 #: docs/rust/operations/activate.md
 msgid "An error is the only other result: it means that the key was not activated, for example because it already was."
-msgstr ""
+msgstr "Une erreur est le seul autre résultat : elle signifie que la clé n'a pas été activée, par exemple parce qu'elle l'était déjà."
 
 #: docs/rust/operations/activate.md
 msgid "This creates and activates a key in one message. The key is ready when the answer arrives, and a program that stops between two messages cannot leave a key that nobody activated."
-msgstr ""
+msgstr "Ceci crée et active une clé en un seul message. La clé est prête quand la réponse arrive, et un programme qui s'arrête entre deux messages ne peut pas laisser une clé que personne n'a activée."
 
 #: docs/rust/operations/activate.md
 msgid "Each request of the batch has its own result: read both."
-msgstr ""
+msgstr "Chaque requête du lot a son propre résultat : lisez les deux."
 
 #: docs/rust/operations/activate.md
 msgid "*Unique Identifier* of the object to activate. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à activer. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/activate.md
 msgid "**It is not Pre-Active**: an object is activated once, and KMIP allows it only in that state."
-msgstr ""
+msgstr "**Il n'est pas Pre-Active** : un objet s'active une seule fois, et KMIP ne le permet que dans cet état."
 
 #: docs/rust/operations/activate.md
 msgid "**A pair is two objects**: the private and the public key are activated each on its own."
-msgstr ""
+msgstr "**Une paire, ce sont deux objets** : la clé privée et la clé publique s'activent chacune séparément."
 
 #: docs/rust/operations/activate.md
 msgid "[Create](1), [Encrypt](2), [Revoke](3), [Destroy](4)."
-msgstr ""
+msgstr "[Create](1), [Encrypt](2), [Revoke](3), [Destroy](4)."
 
 #: docs/rust/operations/revoke.md
 msgid "Revoke (Rust)"
-msgstr ""
+msgstr "Revoke (Rust)"
 
 #: docs/rust/operations/revoke.md
 msgid "In KMIP 2.0 and 2.1, the *Revocation Reason* decides what happens: *Key Compromise* or *CA Compromise* makes the object Compromised; any other reason makes it Deactivated. In KMIP 3.0 it always makes it Compromised, and *Deactivate* is the operation for a key that is no longer needed."
-msgstr ""
+msgstr "En KMIP 2.0 et 2.1, la *Revocation Reason* décide de ce qui se passe : *Key Compromise* ou *CA Compromise* rend l'objet Compromised ; toute autre raison le rend Deactivated. En KMIP 3.0, l'opération le rend toujours Compromised, et *Deactivate* est l'opération pour une clé dont on n'a plus besoin."
 
 #: docs/rust/operations/revoke.md
 msgid "A key that is Deactivated or Compromised protects nothing new. Whether it still decrypts or verifies what it protected is the server's policy."
-msgstr ""
+msgstr "Une clé Deactivated ou Compromised ne protège plus rien de nouveau. Qu'elle déchiffre ou vérifie encore ce qu'elle a protégé dépend de la politique du serveur."
 
 #: docs/rust/operations/revoke.md
 msgid "**There is no way back**: a revoked object is not activated again, and what it encrypted may stop being readable. Check the server's policy, and encrypt again with the new key before revoking the old one."
-msgstr ""
+msgstr "**Il n'y a pas de retour en arrière** : un objet révoqué ne s'active plus, et ce qu'il a chiffré peut cesser d'être lisible. Vérifiez la politique du serveur, et chiffrez de nouveau avec la nouvelle clé avant de révoquer l'ancienne."
 
 #: docs/rust/operations/revoke.md
 msgid "This takes out of use a key that is no longer needed, with a reason and a message for whoever reads the attributes of the key later."
-msgstr ""
+msgstr "Ceci met hors d'usage une clé dont on n'a plus besoin, avec une raison et un message pour qui lira plus tard les attributs de la clé."
 
 #: docs/rust/operations/revoke.md
 msgid "This leaves the key *Deactivated*. In KMIP 3.0 *Revoke* is only for compromised objects: use [Deactivate](1) there."
-msgstr ""
+msgstr "Ceci laisse la clé *Deactivated*. En KMIP 3.0, *Revoke* n'est que pour les objets compromis : utilisez-y [Deactivate](1)."
 
 #: docs/rust/operations/revoke.md
 msgid "When someone may have copied a key, revoke it with the reason *Key Compromise* and the date when it may have happened. The key becomes *Compromised*, and what it protected since that date is in doubt."
-msgstr ""
+msgstr "Quand quelqu'un a peut-être copié une clé, révoquez-la avec la raison *Key Compromise* et la date à laquelle cela a pu arriver. La clé devient *Compromised*, et ce qu'elle a protégé depuis cette date est douteux."
 
 #: docs/rust/operations/revoke.md
 msgid "The server still has the key, to read the data that it encrypted. Encrypt that data again with a new key, and then destroy this one."
-msgstr ""
+msgstr "Le serveur a toujours la clé, pour lire les données qu'elle a chiffrées. Chiffrez de nouveau ces données avec une nouvelle clé, puis détruisez celle-ci."
 
 #: docs/rust/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à révoquer. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x."
-msgstr ""
+msgstr "*Revocation Reason*. Obligatoire en KMIP 2.x."
 
 #: docs/rust/operations/revoke.md
 msgid "*Compromise Occurrence Date*: when the key was compromised, if that is the reason and it is known; in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Compromise Occurrence Date* : quand la clé a été compromise, si c'est la raison et si on le sait ; en secondes depuis l'epoch Unix."
 
 #: docs/rust/operations/revoke.md
 msgid "**The reason is required in 2.x** and optional in 3.0."
-msgstr ""
+msgstr "**La raison est obligatoire en 2.x** et facultative en 3.0."
 
 #: docs/rust/operations/revoke.md
 msgid "[Deactivate](1), [Destroy](2), [Re-key](3), [Activate](4)."
-msgstr ""
+msgstr "[Deactivate](1), [Destroy](2), [Re-key](3), [Activate](4)."
 
 #: docs/rust/operations/deactivate.md
 msgid "Deactivate (Rust)"
-msgstr ""
+msgstr "Deactivate (Rust)"
 
 #: docs/rust/operations/deactivate.md
 msgid "Makes the object Deactivated, with its *Deactivation Date* now. It may have a *Deactivation Reason*. It is new in KMIP 3.0: in 2.0 and 2.1 the same is done with *Revoke* and a reason that is not a compromise."
-msgstr ""
+msgstr "Rend l'objet Deactivated, avec sa *Deactivation Date* à maintenant. Il peut avoir une *Deactivation Reason*. C'est nouveau dans KMIP 3.0 : en 2.0 et 2.1, la même chose se fait avec *Revoke* et une raison qui n'est pas une compromission."
 
 #: docs/rust/operations/deactivate.md
 msgid "A deactivated key no longer protects data, and can still decrypt or verify what it protected before, if the server allows it."
-msgstr ""
+msgstr "Une clé désactivée ne protège plus de données, et peut encore déchiffrer ou vérifier ce qu'elle a protégé avant, si le serveur le permet."
 
 #: docs/rust/operations/deactivate.md
 msgid "This says why the key is deactivated, which an audit can read later, and then checks the *State* of the key."
-msgstr ""
+msgstr "Ceci dit pourquoi la clé est désactivée, ce qu'un audit pourra lire plus tard, puis vérifie le *State* de la clé."
 
 #: docs/rust/operations/deactivate.md
 msgid "**Required.** *Unique Identifier* of the object to deactivate."
-msgstr ""
+msgstr "**Obligatoire.** *Unique Identifier* de l'objet à désactiver."
 
 #: docs/rust/operations/deactivate.md
 msgid "*Deactivation Reason*."
-msgstr ""
+msgstr "*Deactivation Reason*."
 
 #: docs/rust/operations/deactivate.md
 msgid "*Deactivation Date*: when the deactivation happened, in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Deactivation Date* : quand la désactivation a eu lieu, en secondes depuis l'epoch Unix."
 
 #: docs/rust/operations/deactivate.md
 msgid "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything. Use *Revoke*."
-msgstr ""
+msgstr "**La connexion est en 2.0 ou 2.1** : la bibliothèque la refuse avant d'envoyer quoi que ce soit. Utilisez *Revoke*."
 
 #: docs/rust/operations/deactivate.md
 msgid "**There is no way back**: a deactivated object is not activated again."
-msgstr ""
+msgstr "**Il n'y a pas de retour en arrière** : un objet désactivé ne s'active plus."
 
 #: docs/rust/operations/deactivate.md
 msgid "[Revoke](1), [Destroy](2), [Activate](3)."
-msgstr ""
+msgstr "[Revoke](1), [Destroy](2), [Activate](3)."
 
 #: docs/rust/operations/destroy.md
 msgid "Destroy (Rust)"
-msgstr ""
+msgstr "Destroy (Rust)"
 
 #: docs/rust/operations/destroy.md
 msgid "The server destroys the key, or makes it impossible to reach. What it knows about the object (its name, its dates, its state) stays, as a record that it existed."
-msgstr ""
+msgstr "Le serveur détruit la clé, ou la rend impossible à atteindre. Ce qu'il sait de l'objet (son nom, ses dates, son état) reste, comme trace de son existence."
 
 #: docs/rust/operations/destroy.md
 msgid "Only an object that is not Active is destroyed: a new one, or one that was deactivated or revoked before."
-msgstr ""
+msgstr "Seul un objet qui n'est pas Active est détruit : un objet neuf, ou un objet désactivé ou révoqué auparavant."
 
 #: docs/rust/operations/destroy.md
 msgid "**It cannot be undone**: what only that key could decrypt is lost."
-msgstr ""
+msgstr "**Cela ne peut pas être annulé** : ce que seule cette clé pouvait déchiffrer est perdu."
 
 #: docs/rust/operations/destroy.md
 msgid "This destroys a key that is already *Deactivated*. Its value cannot be recovered, and data encrypted with it can no longer be read."
-msgstr ""
+msgstr "Ceci détruit une clé qui est déjà *Deactivated*. Sa valeur ne peut pas être récupérée, et les données chiffrées avec elle ne peuvent plus être lues."
 
 #: docs/rust/operations/destroy.md
 msgid "The server refuses to destroy an *Active* key."
-msgstr ""
+msgstr "Le serveur refuse de détruire une clé *Active*."
 
 #: docs/rust/operations/destroy.md
 msgid "`retire` destroys a key whatever its state. It reads the *State*, takes the key out of use if it is *Active*, and sends *Destroy*: up to three requests."
-msgstr ""
+msgstr "`retire` détruit une clé quel que soit son état. Il lit le *State*, met la clé hors d'usage si elle est *Active*, et envoie *Destroy* : jusqu'à trois requêtes."
 
 #: docs/rust/operations/destroy.md
 msgid "If one of the requests fails, the ones before it are not undone: call `retire` again. More about it in [the life of a key](1)."
-msgstr ""
+msgstr "Si une des requêtes échoue, celles d'avant ne sont pas annulées : appelez `retire` de nouveau. Pour en savoir plus, voyez [la vie d'une clé](1)."
 
 #: docs/rust/operations/destroy.md
 msgid "*Unique Identifier* of the object to destroy. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à détruire. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/destroy.md
 msgid "**It is still Active**: revoke it first (*Revoke*, or *Deactivate* in 3.0)."
-msgstr ""
+msgstr "**Il est encore Active** : révoquez-le d'abord (*Revoke*, ou *Deactivate* en 3.0)."
 
 #: docs/rust/operations/destroy.md
 msgid "**A pair is two objects**: each key is destroyed with a request of its own."
-msgstr ""
+msgstr "**Une paire, ce sont deux objets** : chaque clé se détruit avec sa propre requête."
 
 #: docs/rust/operations/destroy.md
 msgid "**The name may stay taken** by the record of the destroyed object."
-msgstr ""
+msgstr "**Le nom peut rester pris** par la trace de l'objet détruit."
 
 #: docs/rust/operations/destroy.md
 msgid "[Revoke](1), [Deactivate](2), [Obliterate](3), [Archive](4)."
-msgstr ""
+msgstr "[Revoke](1), [Deactivate](2), [Obliterate](3), [Archive](4)."
 
 #: docs/rust/operations/obliterate.md
 msgid "Obliterate (Rust)"
-msgstr ""
+msgstr "Obliterate (Rust)"
 
 #: docs/rust/operations/obliterate.md
 msgid "Where *Destroy* leaves the attributes as a record, this removes them too: the server then answers *Object Not Found* to that identifier, and another object may use it. It is new in KMIP 3.0."
-msgstr ""
+msgstr "Là où *Destroy* laisse les attributs comme trace, cette opération les supprime aussi : le serveur répond ensuite *Object Not Found* à cet identifiant, et un autre objet peut l'utiliser. C'est nouveau dans KMIP 3.0."
 
 #: docs/rust/operations/obliterate.md
 msgid "**It cannot be undone, and leaves no record** of the object: what only that key could decrypt is lost."
-msgstr ""
+msgstr "**Cela ne peut pas être annulé, et ne laisse aucune trace** de l'objet : ce que seule cette clé pouvait déchiffrer est perdu."
 
 #: docs/rust/operations/obliterate.md
 msgid "This removes an object from the server with its attributes. Nothing remains to be found."
-msgstr ""
+msgstr "Ceci supprime un objet du serveur avec ses attributs. Il ne reste rien à trouver."
 
 #: docs/rust/operations/obliterate.md
 msgid "This destroys a key, removes what the server still has of it, and checks that it is not there any more. Use it when a rule says that even the name and the dates of a key must go."
-msgstr ""
+msgstr "Ceci détruit une clé, supprime ce que le serveur a encore d'elle, et vérifie qu'elle n'y est plus. À utiliser quand une règle dit que même le nom et les dates d'une clé doivent disparaître."
 
 #: docs/rust/operations/obliterate.md
 msgid "**Required.** *Unique Identifier* of the object to obliterate."
-msgstr ""
+msgstr "**Obligatoire.** *Unique Identifier* de l'objet à supprimer entièrement."
 
 #: docs/rust/operations/obliterate.md
 msgid "No fields."
-msgstr ""
+msgstr "Aucun champ."
 
 #: docs/rust/operations/obliterate.md
 msgid "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything."
-msgstr ""
+msgstr "**La connexion est en 2.0 ou 2.1** : la bibliothèque la refuse avant d'envoyer quoi que ce soit."
 
 #: docs/rust/operations/obliterate.md
 msgid "**The server refuses**: KMIP asks for a special permission, and Utimaco ESKM 8.54.9 denies the operation."
-msgstr ""
+msgstr "**Le serveur refuse** : KMIP demande une permission spéciale, et Utimaco ESKM 8.54.9 refuse l'opération."
 
 #: docs/rust/operations/obliterate.md
 msgid "[Destroy](1), [Deactivate](2)."
-msgstr ""
+msgstr "[Destroy](1), [Deactivate](2)."
 
 #: docs/rust/operations/archive.md
 msgid "Archive (Rust)"
-msgstr ""
+msgstr "Archive (Rust)"
 
 #: docs/rust/operations/archive.md
 msgid "The client says that, for its part, the object need not be at hand. When it is moved, and where, is the server's decision. An archived object is brought back with *Recover* before it is used."
-msgstr ""
+msgstr "Le client dit que, pour sa part, l'objet n'a pas besoin d'être à portée de main. Quand il est déplacé, et où, c'est le serveur qui en décide. Un objet archivé est ramené avec *Recover* avant d'être utilisé."
 
 #: docs/rust/operations/archive.md
 msgid "This moves a key to the archive of the server. It cannot be used until it is recovered."
-msgstr ""
+msgstr "Ceci déplace une clé vers l'archive du serveur. Elle ne peut pas être utilisée tant qu'elle n'est pas ramenée."
 
 #: docs/rust/operations/archive.md
 msgid "*Locate* does not find archived objects unless the request asks for them. This archives a key and then lists the symmetric keys of the archive."
-msgstr ""
+msgstr "*Locate* ne trouve pas les objets archivés, sauf si la requête les demande. Ceci archive une clé, puis liste les clés symétriques de l'archive."
 
 #: docs/rust/operations/archive.md
 msgid "To look in both places, join the two bits: `StorageStatusMask::ON_LINE_STORAGE | StorageStatusMask::ARCHIVAL_STORAGE`."
-msgstr ""
+msgstr "Pour chercher aux deux endroits, réunissez les deux bits : `StorageStatusMask::ON_LINE_STORAGE | StorageStatusMask::ARCHIVAL_STORAGE`."
 
 #: docs/rust/operations/archive.md
 msgid "*Unique Identifier* of the object to archive. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à archiver. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/archive.md
 msgid "**Nothing seems to change**: the server may archive it later, or never."
-msgstr ""
+msgstr "**Rien ne semble changer** : le serveur peut l'archiver plus tard, ou jamais."
 
 #: docs/rust/operations/archive.md
 msgid "**Later operations fail**: an archived object is not found by *Locate*, unless asked for, nor returned by *Get*."
-msgstr ""
+msgstr "**Des opérations suivantes échouent** : un objet archivé n'est pas trouvé par *Locate*, sauf si on le demande, ni renvoyé par *Get*."
 
 #: docs/rust/operations/archive.md
 msgid "**Not every server has it**: Cosmian KMS 5.30.0 does not. *Query* lists the operations of a server."
-msgstr ""
+msgstr "**Tous les serveurs ne l'ont pas** : Cosmian KMS 5.30.0 ne l'a pas. *Query* liste les opérations d'un serveur."
 
 #: docs/rust/operations/archive.md
 msgid "[Recover](1), [Locate](2), [Destroy](3)."
-msgstr ""
+msgstr "[Recover](1), [Locate](2), [Destroy](3)."
 
 #: docs/rust/operations/recover.md
 msgid "Recover (Rust)"
-msgstr ""
+msgstr "Recover (Rust)"
 
 #: docs/rust/operations/recover.md
 msgid "Once the server answers, the object is at hand again and can be read and used as before. It may take long if the archive is slow: a server may answer later, to a request sent asynchronously."
-msgstr ""
+msgstr "Une fois que le serveur a répondu, l'objet est de nouveau à portée de main et peut être lu et utilisé comme avant. Cela peut être long si l'archive est lente : un serveur peut répondre plus tard, à une requête envoyée de façon asynchrone."
 
 #: docs/rust/operations/recover.md
 msgid "This brings a key back from the archive and then reads it."
-msgstr ""
+msgstr "Ceci ramène une clé de l'archive, puis la lit."
 
 #: docs/rust/operations/recover.md
 msgid "An archive can be slow, for example when it is on tape. This lets the server answer later, and asks with *Poll* every ten seconds until the key is back."
-msgstr ""
+msgstr "Une archive peut être lente, par exemple quand elle est sur bande. Ceci laisse le serveur répondre plus tard, et demande avec *Poll* toutes les dix secondes jusqu'à ce que la clé soit revenue."
 
 #: docs/rust/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer time limit: `.timeout(Some(Duration::from_secs(600)))` before `send` ([Connecting](1))."
-msgstr ""
+msgstr "Si le serveur n'a pas d'opérations asynchrones, donnez à cet appel un délai plus long : `.timeout(Some(Duration::from_secs(600)))` avant `send` ([Se connecter](1))."
 
 #: docs/rust/operations/recover.md
 msgid "*Unique Identifier* of the object to recover. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à ramener. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/recover.md
 msgid "**It takes longer than the client waits**: raise the limit of this exchange and the timeout of the connection, which bounds each read, or send it asynchronously and *Poll*."
-msgstr ""
+msgstr "**Il met plus de temps que le client n'attend** : augmentez la limite de cet échange et le délai d'attente de la connexion, qui borne chaque lecture, ou envoyez-le de façon asynchrone et faites des *Poll*."
 
 #: docs/rust/operations/recover.md
 msgid "[Archive](1), [Get](2), [Poll](3)."
-msgstr ""
+msgstr "[Archive](1), [Get](2), [Poll](3)."
 
 #: docs/rust/operations/re-key.md
 msgid "Re-key (Rust)"
-msgstr ""
+msgstr "Re-key (Rust)"
 
 #: docs/rust/operations/re-key.md
 msgid "The server makes a new key with the attributes of the old one, its *Name* included, and links each to the other. What looks the key up by name finds the new one from then on."
-msgstr ""
+msgstr "Le serveur crée une nouvelle clé avec les attributs de l'ancienne, son *Name* compris, et relie chacune à l'autre. Ce qui cherche la clé par son nom trouve dès lors la nouvelle."
 
 #: docs/rust/operations/re-key.md
 msgid "The old key is not destroyed: it is what decrypts the data it encrypted."
-msgstr ""
+msgstr "L'ancienne clé n'est pas détruite : c'est elle qui déchiffre les données qu'elle a chiffrées."
 
 #: docs/rust/operations/re-key.md
 msgid "This makes a new key to replace an old one, with the same attributes."
-msgstr ""
+msgstr "Ceci crée une nouvelle clé pour en remplacer une ancienne, avec les mêmes attributs."
 
 #: docs/rust/operations/re-key.md
 msgid "Encrypt with the new key from now on, and keep the old one to decrypt what it encrypted."
-msgstr ""
+msgstr "Chiffrez désormais avec la nouvelle clé, et gardez l'ancienne pour déchiffrer ce qu'elle a chiffré."
 
 #: docs/rust/operations/re-key.md
 msgid "With an *Offset*, the new key becomes active some time after it is made, so that every program can get it before the change. Another program then finds the new key by its name, or by the link that the old key has to it."
-msgstr ""
+msgstr "Avec un *Offset*, la nouvelle clé devient active quelque temps après sa création, pour que chaque programme puisse l'obtenir avant le changement. Un autre programme trouve ensuite la nouvelle clé par son nom, ou par le lien que l'ancienne a vers elle."
 
 #: docs/rust/operations/re-key.md
 msgid "The *Offset* counts from the *Initial Date* of the new key."
-msgstr ""
+msgstr "L'*Offset* se compte à partir de l'*Initial Date* de la nouvelle clé."
 
 #: docs/rust/operations/re-key.md
 msgid "Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "Certains serveurs laissent l'ancienne clé Deactivated après le Re-key, même avec un *Offset* (Cosmian KMS 5.30.0 le fait) : avec eux, aucune clé n'est Active jusqu'à ce que l'*Offset* soit passé."
 
 #: docs/rust/operations/re-key.md
 msgid "*Unique Identifier* of the key to replace. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de la clé à remplacer. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/re-key.md
 msgid "*Offset*: seconds between the *Initial Date* and the *Activation Date* of the new key."
-msgstr ""
+msgstr "*Offset* : secondes entre l'*Initial Date* et l'*Activation Date* de la nouvelle clé."
 
 #: docs/rust/operations/re-key.md
 msgid "*Attributes* for the new key that differ from the old one."
-msgstr ""
+msgstr "*Attributes* de la nouvelle clé qui diffèrent de ceux de l'ancienne."
 
 #: docs/rust/operations/re-key.md
 msgid "*Unique Identifier* of the new key."
-msgstr ""
+msgstr "*Unique Identifier* de la nouvelle clé."
 
 #: docs/rust/operations/re-key.md
 msgid "**Old data is still under the old key**: keep it until that data is encrypted again. *Re-key* does not do it."
-msgstr ""
+msgstr "**Les anciennes données sont toujours sous l'ancienne clé** : gardez-la jusqu'à ce que ces données soient chiffrées de nouveau. *Re-key* ne le fait pas."
 
 #: docs/rust/operations/re-key.md
 msgid "**The new key may not be Active**: its dates are those of the old key moved by the *Offset*. Look at its *State* before using it."
-msgstr ""
+msgstr "**La nouvelle clé peut ne pas être Active** : ses dates sont celles de l'ancienne, décalées de l'*Offset*. Regardez son *State* avant de l'utiliser."
 
 #: docs/rust/operations/re-key.md
 msgid "**Only once for each key**: the next time, the one to replace is the new key."
-msgstr ""
+msgstr "**Une seule fois pour chaque clé** : la fois suivante, celle à remplacer est la nouvelle clé."
 
 #: docs/rust/operations/re-key.md
 msgid "[Re-key Key Pair](1), [Activate](2), [Revoke](3), [Locate](4)."
-msgstr ""
+msgstr "[Re-key Key Pair](1), [Activate](2), [Revoke](3), [Locate](4)."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Rust)"
-msgstr ""
+msgstr "Re-key Key Pair (Rust)"
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "As *Re-key*, for a pair: the request names the private key, and the answer has the identifiers of the two new keys. Names pass to the new pair, and links join each key with the one that replaces it."
-msgstr ""
+msgstr "Comme *Re-key*, pour une paire : la requête nomme la clé privée, et la réponse contient les identifiants des deux nouvelles clés. Les noms passent à la nouvelle paire, et des liens relient chaque clé à celle qui la remplace."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "This makes a new pair to replace an old one. The request names the old private key."
-msgstr ""
+msgstr "Ceci crée une nouvelle paire pour en remplacer une ancienne. La requête nomme l'ancienne clé privée."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "The new pair may have other attributes. This replaces an RSA pair with a longer one, activates both keys, and asks for a certificate of the new public key, because the old certificate is for the old key."
-msgstr ""
+msgstr "La nouvelle paire peut avoir d'autres attributs. Ceci remplace une paire RSA par une plus longue, active les deux clés, et demande un certificat de la nouvelle clé publique, parce que l'ancien certificat est celui de l'ancienne clé."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "A server may refuse to change the length: then make a new pair with [Create Key Pair](1). To replace a key by a policy, see [replacing a key](2)."
-msgstr ""
+msgstr "Un serveur peut refuser de changer la longueur : créez alors une nouvelle paire avec [Create Key Pair](1). Pour remplacer une clé selon une politique, voyez [remplacer une clé](2)."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "Keep the old public key and its certificate: they verify what the old private key signed."
-msgstr ""
+msgstr "Gardez l'ancienne clé publique et son certificat : ils vérifient ce que l'ancienne clé privée a signé."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "The identifier of the private key of the pair to replace. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "L'identifiant de la clé privée de la paire à remplacer. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "*Offset*: seconds between the *Initial Date* and the *Activation Date* of the new key pair."
-msgstr ""
+msgstr "*Offset* : secondes entre l'*Initial Date* et l'*Activation Date* de la nouvelle paire de clés."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "**The certificate is of the old public key**: the new pair needs one of its own (*Certify*)."
-msgstr ""
+msgstr "**Le certificat est celui de l'ancienne clé publique** : la nouvelle paire a besoin du sien (*Certify*)."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "**The old public key is still needed** to verify what the old private key signed."
-msgstr ""
+msgstr "**L'ancienne clé publique reste nécessaire** pour vérifier ce que l'ancienne clé privée a signé."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "**The request names the private key**, not the public one."
-msgstr ""
+msgstr "**La requête nomme la clé privée**, pas la clé publique."
 
 #: docs/rust/operations/re-key-key-pair.md
 msgid "[Create Key Pair](1), [Certify](2), [Re-key](3), [Re-certify](4)."
-msgstr ""
+msgstr "[Create Key Pair](1), [Certify](2), [Re-key](3), [Re-certify](4)."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "Obtain Lease (Rust)"
-msgstr ""
+msgstr "Obtain Lease (Rust)"
 
 #: docs/rust/operations/obtain-lease.md
 msgid "For a program that keeps a copy of a key: the answer says for how long it may use it (*Lease Time*) and when the object last changed. When the time is over, the copy is not used until another lease is obtained."
-msgstr ""
+msgstr "Pour un programme qui garde une copie d'une clé : la réponse dit pendant combien de temps il peut l'utiliser (*Lease Time*) et quand l'objet a changé pour la dernière fois. Une fois ce temps écoulé, la copie ne s'utilise plus jusqu'à l'obtention d'un autre bail."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "This says for how long the program may use its copy of a key before it has to ask again."
-msgstr ""
+msgstr "Ceci dit pendant combien de temps le programme peut utiliser sa copie d'une clé avant de devoir redemander."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "A program that keeps a copy of a key asks for a new lease when the old one ends. It reads the key again only if the *Last Change Date* is not the one it knew."
-msgstr ""
+msgstr "Un programme qui garde une copie d'une clé demande un nouveau bail quand l'ancien finit. Il ne relit la clé que si la *Last Change Date* n'est pas celle qu'il connaissait."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "If the server refuses the lease, `object` returns the error and the copy is gone."
-msgstr ""
+msgstr "Si le serveur refuse le bail, `object` renvoie l'erreur et la copie disparaît."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "*Unique Identifier* of the object to lease. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont on veut le bail. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "*Lease Time*: how long the client may use the object, in seconds."
-msgstr ""
+msgstr "*Lease Time* : pendant combien de temps le client peut utiliser l'objet, en secondes."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "*Last Change Date*: when the object or its attributes last changed, in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Last Change Date* : quand l'objet ou ses attributs ont changé pour la dernière fois, en secondes depuis l'epoch Unix."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "**A lease of zero is not a refusal**: it means there is no limit."
-msgstr ""
+msgstr "**Un bail de zéro n'est pas un refus** : il signifie qu'il n'y a pas de limite."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "**The object changed**: if the *Last Change Date* is later than the copy, read the object again."
-msgstr ""
+msgstr "**L'objet a changé** : si la *Last Change Date* est postérieure à la copie, relisez l'objet."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "**Nobody enforces it**: keeping to the lease is up to the program."
-msgstr ""
+msgstr "**Personne ne l'impose** : c'est au programme de respecter le bail."
 
 #: docs/rust/operations/obtain-lease.md
 msgid "[Get](1), [Check](2), [Get Usage Allocation](3)."
-msgstr ""
+msgstr "[Get](1), [Check](2), [Get Usage Allocation](3)."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Rust)"
-msgstr ""
+msgstr "Get Usage Allocation (Rust)"
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "A key with *Usage Limits* may protect only so many bytes or operations. A program that uses its own copy of the key asks here for a part of what is left, and the server takes it off the total."
-msgstr ""
+msgstr "Une clé qui a des *Usage Limits* ne peut protéger qu'un certain nombre d'octets ou d'opérations. Un programme qui utilise sa propre copie de la clé demande ici une partie de ce qui reste, et le serveur la retire du total."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "It is not needed when the server does the work: *Encrypt* and *Sign* take from the limit themselves."
-msgstr ""
+msgstr "Ce n'est pas nécessaire quand c'est le serveur qui fait le travail : *Encrypt* et *Sign* prélèvent eux-mêmes sur la limite."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "This reserves 1000 units of the *Usage Limits* of a key, for work that the program does with its own copy of the key."
-msgstr ""
+msgstr "Ceci réserve 1000 unités des *Usage Limits* d'une clé, pour un travail que le programme fait avec sa propre copie de la clé."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "This makes a key that can protect 10 MB, and reserves them in blocks of 1 MB while it has data to encrypt. When the key has no units left the server refuses, and the program changes to a new key."
-msgstr ""
+msgstr "Ceci crée une clé qui peut protéger 10 MB, et les réserve par blocs de 1 MB tant qu'il y a des données à chiffrer. Quand la clé n'a plus d'unités, le serveur refuse, et le programme passe à une nouvelle clé."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "What is reserved cannot be given back. When the server does the encryption, it counts the units itself and no reservation is needed."
-msgstr ""
+msgstr "Ce qui est réservé ne peut pas être rendu. Quand c'est le serveur qui chiffre, il compte lui-même les unités et aucune réservation n'est nécessaire."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "*Unique Identifier* of the object whose usage is reserved. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont l'usage est réservé. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "**Required.** *Usage Limits Count*: the amount to reserve, in the units of the object's *Usage Limits*."
-msgstr ""
+msgstr "**Obligatoire.** *Usage Limits Count* : la quantité à réserver, dans les unités des *Usage Limits* de l'objet."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "**The key has no *Usage Limits***: there is nothing to reserve."
-msgstr ""
+msgstr "**La clé n'a pas d'*Usage Limits*** : il n'y a rien à réserver."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "**Not enough is left**: the server refuses, and gives nothing."
-msgstr ""
+msgstr "**Il n'en reste pas assez** : le serveur refuse, et ne donne rien."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "**What is not used is lost**: the server counts all of it as used."
-msgstr ""
+msgstr "**Ce qui n'est pas utilisé est perdu** : le serveur compte tout comme utilisé."
 
 #: docs/rust/operations/get-usage-allocation.md
 msgid "[Check](1), [Encrypt](2), [Obtain Lease](3)."
-msgstr ""
+msgstr "[Check](1), [Encrypt](2), [Obtain Lease](3)."
 
 #: docs/rust/operations/get-attributes.md
 msgid "Get Attributes (Rust)"
-msgstr ""
+msgstr "Get Attributes (Rust)"
 
 #: docs/rust/operations/get-attributes.md
 msgid "With a list of attributes, it returns those the object has; without it, all of them. An attribute the object does not have is missing from the answer, and that is not an error."
-msgstr ""
+msgstr "Avec une liste d'attributs, il renvoie ceux que l'objet a ; sans elle, tous. Un attribut que l'objet n'a pas manque dans la réponse, et ce n'est pas une erreur."
 
 #: docs/rust/operations/get-attributes.md
 msgid "This reads three attributes of a key."
-msgstr ""
+msgstr "Ceci lit trois attributs d'une clé."
 
 #: docs/rust/operations/get-attributes.md
 msgid "An attribute that the key does not have is missing from the answer. Dates are seconds since 1970."
-msgstr ""
+msgstr "Un attribut que la clé n'a pas manque dans la réponse. Les dates sont en secondes depuis 1970."
 
 #: docs/rust/operations/get-attributes.md
 msgid "With no `.attribute(...)`, the server returns all the attributes. This walks them, and then reads one vendor attribute by its name."
-msgstr ""
+msgstr "Sans aucun `.attribute(...)`, le serveur renvoie tous les attributs. Ceci les parcourt, puis lit un attribut de fournisseur par son nom."
 
 #: docs/rust/operations/get-attributes.md
 msgid "*Unique Identifier* of the object whose attributes are wanted. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont on veut les attributs. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty."
-msgstr ""
+msgstr "*Attribute Reference* : les attributs voulus ; tous si la liste est vide."
 
 #: docs/rust/operations/get-attributes.md
 msgid "*Attributes*: those of the requested attributes that the object has."
-msgstr ""
+msgstr "*Attributes* : parmi les attributs demandés, ceux que l'objet a."
 
 #: docs/rust/operations/get-attributes.md
 msgid "**An attribute is missing**: the object does not have it, or the server does not support it. The answer is the same."
-msgstr ""
+msgstr "**Il manque un attribut** : l'objet ne l'a pas, ou le serveur ne le prend pas en charge. La réponse est la même."
 
 #: docs/rust/operations/get-attributes.md
 msgid "**The server sends one that cannot be read**: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 write some attributes otherwise than KMIP defines them. The library can keep them apart instead of failing (the setting *unreadable attributes*)."
-msgstr ""
+msgstr "**Le serveur en envoie un qui ne peut pas être lu** : Cosmian KMS 5.30.0 et Utimaco ESKM 8.54.9 écrivent certains attributs autrement que KMIP ne les définit. La bibliothèque peut les mettre à part au lieu d'échouer (le paramètre *unreadable attributes*)."
 
 #: docs/rust/operations/get-attributes.md
 msgid "[Get Attribute List](1), [Locate](2), [Set Attribute](3), [Get](4)."
-msgstr ""
+msgstr "[Get Attribute List](1), [Locate](2), [Set Attribute](3), [Get](4)."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "Get Attribute List (Rust)"
-msgstr ""
+msgstr "Get Attribute List (Rust)"
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "The names alone. To know the values too, *Get Attributes* without a list does both in one request."
-msgstr ""
+msgstr "Les noms seulement. Pour connaître aussi les valeurs, *Get Attributes* sans liste fait les deux en une requête."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "This prints which attributes a key has, without their values."
-msgstr ""
+msgstr "Ceci affiche quels attributs a une clé, sans leurs valeurs."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "This adds *Contact Information* only to the keys that do not have it. The answer has no values, so it is small even for an object with many attributes."
-msgstr ""
+msgstr "Ceci ajoute *Contact Information* seulement aux clés qui ne l'ont pas. La réponse n'a pas de valeurs : elle est donc petite, même pour un objet qui a beaucoup d'attributs."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "*Unique Identifier* of the object whose attributes are listed. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont on liste les attributs. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has."
-msgstr ""
+msgstr "*Attribute Reference* : les attributs que l'objet a."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "**An attribute of a vendor** comes as a reference with the vendor's name, not as one of KMIP's."
-msgstr ""
+msgstr "**Un attribut d'un fournisseur** vient comme une référence avec le nom du fournisseur, pas comme un de ceux de KMIP."
 
 #: docs/rust/operations/get-attribute-list.md
 msgid "[Get Attributes](1)."
-msgstr ""
+msgstr "[Get Attributes](1)."
 
 #: docs/rust/operations/add-attribute.md
 msgid "Add Attribute (Rust)"
-msgstr ""
+msgstr "Add Attribute (Rust)"
 
 #: docs/rust/operations/add-attribute.md
 msgid "For an attribute that may have several values (a *Name*, a *Link*), it adds another and leaves the others. For one that has a single value, it sets it, if the object has none. It never changes an existing value."
-msgstr ""
+msgstr "Pour un attribut qui peut avoir plusieurs valeurs (un *Name*, un *Link*), il en ajoute une et laisse les autres. Pour un attribut à valeur unique, il la fixe, si l'objet n'en a pas. Il ne change jamais une valeur existante."
 
 #: docs/rust/operations/add-attribute.md
 msgid "This gives a key a second name."
-msgstr ""
+msgstr "Ceci donne un deuxième nom à une clé."
 
 #: docs/rust/operations/add-attribute.md
 msgid "The key keeps its first name: *Name* may have several values."
-msgstr ""
+msgstr "La clé garde son premier nom : *Name* peut avoir plusieurs valeurs."
 
 #: docs/rust/operations/add-attribute.md
 msgid "A vendor attribute keeps a value of your own with the key. It has the identification of who defines it, a name and a value. This adds one and reads it back."
-msgstr ""
+msgstr "Un attribut de fournisseur garde avec la clé une valeur à vous. Il a l'identification de qui le définit, un nom et une valeur. Ceci en ajoute un et le relit."
 
 #: docs/rust/operations/add-attribute.md
 msgid "Use the same identification in all your programs, for example the name of your company. Do not put secrets in an attribute."
-msgstr ""
+msgstr "Utilisez la même identification dans tous vos programmes, par exemple le nom de votre entreprise. Ne mettez pas de secrets dans un attribut."
 
 #: docs/rust/operations/add-attribute.md
 msgid "*Unique Identifier* of the object to add the attribute to. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet auquel ajouter l'attribut. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**Required.** *New Attribute*: the attribute to add."
-msgstr ""
+msgstr "**Obligatoire.** *New Attribute* : l'attribut à ajouter."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**The object already has it**: use *Set Attribute* or *Modify Attribute*."
-msgstr ""
+msgstr "**L'objet l'a déjà** : utilisez *Set Attribute* ou *Modify Attribute*."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**The attribute is read-only**: the server sets it (dates, *State*, *Digest*...)."
-msgstr ""
+msgstr "**L'attribut est en lecture seule** : c'est le serveur qui le fixe (dates, *State*, *Digest*...)."
 
 #: docs/rust/operations/add-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Set Attribute](1), [Modify Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/set-attribute.md
 msgid "Set Attribute (Rust)"
-msgstr ""
+msgstr "Set Attribute (Rust)"
 
 #: docs/rust/operations/set-attribute.md
 msgid "If the object does not have the attribute, it is added; if it has it, it is replaced. It is the simplest way for an attribute with a single value."
-msgstr ""
+msgstr "Si l'objet n'a pas l'attribut, il est ajouté ; s'il l'a, il est remplacé. C'est la façon la plus simple pour un attribut à valeur unique."
 
 #: docs/rust/operations/set-attribute.md
 msgid "This sets who to ask about a key. It replaces the value if there is one, and adds it if there is none."
-msgstr ""
+msgstr "Ceci fixe à qui s'adresser au sujet d'une clé. La valeur est remplacée s'il y en a une, et ajoutée s'il n'y en a pas."
 
 #: docs/rust/operations/set-attribute.md
 msgid "This makes a key stop protecting data in one year, whoever uses it. The server deactivates the key when its *Deactivation Date* arrives."
-msgstr ""
+msgstr "Ceci fait qu'une clé cesse de protéger des données dans un an, quel que soit celui qui l'utilise. Le serveur désactive la clé quand sa *Deactivation Date* arrive."
 
 #: docs/rust/operations/set-attribute.md
 msgid "The key must be *Pre-Active* or *Active*. After the date it can still decrypt."
-msgstr ""
+msgstr "La clé doit être *Pre-Active* ou *Active*. Après la date, elle peut encore déchiffrer."
 
 #: docs/rust/operations/set-attribute.md
 msgid "*Unique Identifier* of the object to set the attribute of. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont fixer l'attribut. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**Required.** *New Attribute*: the attribute and its new value."
-msgstr ""
+msgstr "**Obligatoire.** *New Attribute* : l'attribut et sa nouvelle valeur."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**The attribute has several values**: the server cannot know which to replace. Use *Modify Attribute* with the current one."
-msgstr ""
+msgstr "**L'attribut a plusieurs valeurs** : le serveur ne peut pas savoir laquelle remplacer. Utilisez *Modify Attribute* avec la valeur actuelle."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**The attribute is read-only**: the server sets it."
-msgstr ""
+msgstr "**L'attribut est en lecture seule** : c'est le serveur qui le fixe."
 
 #: docs/rust/operations/set-attribute.md
 msgid "[Add Attribute](1), [Modify Attribute](2), [Adjust Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Add Attribute](1), [Modify Attribute](2), [Adjust Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "Modify Attribute (Rust)"
-msgstr ""
+msgstr "Modify Attribute (Rust)"
 
 #: docs/rust/operations/modify-attribute.md
 msgid "The request has the new value and, if the attribute has several, the current one, which says which of them is changed."
-msgstr ""
+msgstr "La requête contient la nouvelle valeur et, si l'attribut en a plusieurs, l'actuelle, qui dit laquelle est changée."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "This changes the *Contact Information* of a key, which has only one value."
-msgstr ""
+msgstr "Ceci change la *Contact Information* d'une clé, qui n'a qu'une valeur."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "The attribute has to exist. [Set Attribute](1) also works when it does not."
-msgstr ""
+msgstr "L'attribut doit exister. [Set Attribute](1) fonctionne aussi quand il n'existe pas."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "When an attribute has several values, the request also says which one to change. This renames a key that has more than one name; the others do not change."
-msgstr ""
+msgstr "Quand un attribut a plusieurs valeurs, la requête dit aussi laquelle changer. Ceci renomme une clé qui a plus d'un nom ; les autres ne changent pas."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "*Unique Identifier* of the object to modify. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à modifier. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "*Current Attribute*: the value to replace, needed when the attribute has several."
-msgstr ""
+msgstr "*Current Attribute* : la valeur à remplacer, nécessaire quand l'attribut en a plusieurs."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**Required.** *New Attribute*: the new value."
-msgstr ""
+msgstr "**Obligatoire.** *New Attribute* : la nouvelle valeur."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**The object does not have the attribute**: use *Add Attribute* or *Set Attribute*."
-msgstr ""
+msgstr "**L'objet n'a pas l'attribut** : utilisez *Add Attribute* ou *Set Attribute*."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**It has several values and none was named**: give the current one."
-msgstr ""
+msgstr "**Il a plusieurs valeurs et aucune n'a été nommée** : donnez l'actuelle."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**The current value does not match**: it has to be written exactly as the server has it. Read it first."
-msgstr ""
+msgstr "**La valeur actuelle ne correspond pas** : elle doit être écrite exactement comme le serveur l'a. Lisez-la d'abord."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "[Set Attribute](1), [Add Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Set Attribute](1), [Add Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "Delete Attribute (Rust)"
-msgstr ""
+msgstr "Delete Attribute (Rust)"
 
 #: docs/rust/operations/delete-attribute.md
 msgid "An attribute is named by its value, which removes that value alone, or by its reference, which removes it whole."
-msgstr ""
+msgstr "Un attribut se désigne par sa valeur, ce qui supprime cette seule valeur, ou par sa référence, ce qui le supprime en entier."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "This removes the *Comment* of a key."
-msgstr ""
+msgstr "Ceci supprime le *Comment* d'une clé."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "This removes one name of a key that has several. The request has the value to remove, in *Current Attribute*, instead of a reference to the attribute."
-msgstr ""
+msgstr "Ceci supprime un nom d'une clé qui en a plusieurs. La requête contient la valeur à supprimer, dans *Current Attribute*, au lieu d'une référence à l'attribut."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Unique Identifier* of the object to delete the attribute from. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet dont supprimer l'attribut. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Current Attribute*: the attribute and value to delete."
-msgstr ""
+msgstr "*Current Attribute* : l'attribut et la valeur à supprimer."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values."
-msgstr ""
+msgstr "*Attribute Reference* : l'attribut à supprimer, avec toutes ses valeurs."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "**The object does not have it**: it is an error, not a success."
-msgstr ""
+msgstr "**L'objet ne l'a pas** : c'est une erreur, pas un succès."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "**Every object needs it**: what KMIP requires of an object (its *State*, its *Object Type*...) is not removed."
-msgstr ""
+msgstr "**Tout objet en a besoin** : ce que KMIP exige d'un objet (son *State*, son *Object Type*...) ne se supprime pas."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "[Add Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
-msgstr ""
+msgstr "[Add Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "Adjust Attribute (Rust)"
-msgstr ""
+msgstr "Adjust Attribute (Rust)"
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that count on the same object do not overwrite each other, as they would reading and then setting. Numbers, intervals and dates are incremented and decremented; a number or a Boolean is negated. One the object does not have counts as zero, or false."
-msgstr ""
+msgstr "C'est le serveur qui fait le calcul : deux programmes qui comptent sur le même objet ne s'écrasent donc pas l'un l'autre, comme ils le feraient en lisant puis en fixant la valeur. Les nombres, les intervalles et les dates s'incrémentent et se décrémentent ; un nombre change de signe et un booléen s'inverse. Un attribut que l'objet n'a pas compte comme zéro, ou faux."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "This makes the *Protection Period* of a key one day longer. The server does the sum, so two programs that do it at the same time both count."
-msgstr ""
+msgstr "Ceci allonge d'un jour la *Protection Period* d'une clé. C'est le serveur qui fait le calcul : si deux programmes le font en même temps, les deux comptent."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "Without `.by(...)` the change is of 1."
-msgstr ""
+msgstr "Sans `.by(...)`, le changement est de 1."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The answer does not have the new value. This makes the *Protection Period* 30 days shorter, reads the result, and warns when little is left."
-msgstr ""
+msgstr "La réponse n'a pas la nouvelle valeur. Ceci raccourcit la *Protection Period* de 30 jours, lit le résultat, et avertit quand il reste peu."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The type of the amount is that of the attribute: `Interval`, `Integer` or `LongInteger`. A Boolean attribute takes `AdjustmentType::Negate` and no amount."
-msgstr ""
+msgstr "Le type de la quantité est celui de l'attribut : `Interval`, `Integer` ou `LongInteger`. Un attribut booléen prend `AdjustmentType::Negate` et aucune quantité."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "*Unique Identifier* of the object to adjust. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à ajuster. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust."
-msgstr ""
+msgstr "**Obligatoire.** *Attribute Reference* : l'attribut à ajuster."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**Required.** *Adjustment Type*: what to do to the value."
-msgstr ""
+msgstr "**Obligatoire.** *Adjustment Type* : ce qu'il faut faire à la valeur."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent)."
-msgstr ""
+msgstr "*Adjustment Value* : de combien (un, s'il est absent)."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**The attribute has several values**: the server refuses."
-msgstr ""
+msgstr "**L'attribut a plusieurs valeurs** : le serveur refuse."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**The attribute is not a number, an interval, a date or a Boolean**, or is read-only."
@@ -4143,7 +4143,7 @@ msgstr ""
 
 #: docs/c/operations/activate.md
 msgid "Activate (C)"
-msgstr ""
+msgstr "Activate (C)"
 
 #: docs/c/operations/activate.md
 msgid "Makes a new key Active, so that it can be used."
@@ -4163,7 +4163,7 @@ msgstr ""
 
 #: docs/c/operations/revoke.md
 msgid "Revoke (C)"
-msgstr ""
+msgstr "Revoke (C)"
 
 #: docs/c/operations/revoke.md
 msgid "Ends the use of a key that is no longer needed, and says why. In KMIP 2.0 and 2.1 the key becomes Deactivated."
@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivate (C)"
-msgstr ""
+msgstr "Deactivate (C)"
 
 #: docs/c/operations/deactivate.md
 msgid "Ends the use of a key that is no longer needed. Without a reason, the server takes it as *Unspecified*."
@@ -4203,7 +4203,7 @@ msgstr ""
 
 #: docs/c/operations/destroy.md
 msgid "Destroy (C)"
-msgstr ""
+msgstr "Destroy (C)"
 
 #: docs/c/operations/destroy.md
 msgid "Destroys a key that is already Deactivated."
@@ -4223,7 +4223,7 @@ msgstr ""
 
 #: docs/c/operations/obliterate.md
 msgid "Obliterate (C)"
-msgstr ""
+msgstr "Obliterate (C)"
 
 #: docs/c/operations/obliterate.md
 msgid "Removes an object and everything the server knows about it. The answer has no fields: the status is all there is."
@@ -4235,7 +4235,7 @@ msgstr ""
 
 #: docs/c/operations/archive.md
 msgid "Archive (C)"
-msgstr ""
+msgstr "Archive (C)"
 
 #: docs/c/operations/archive.md
 msgid "Tells the server that a key does not have to be at hand any more."
@@ -4255,7 +4255,7 @@ msgstr ""
 
 #: docs/c/operations/recover.md
 msgid "Recover (C)"
-msgstr ""
+msgstr "Recover (C)"
 
 #: docs/c/operations/recover.md
 msgid "Brings a key back from the archive, and then reads it."
@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/c/operations/re-key.md
 msgid "Re-key (C)"
-msgstr ""
+msgstr "Re-key (C)"
 
 #: docs/c/operations/re-key.md
 msgid "Makes a new key that takes the place of this one, with its name and its attributes."
@@ -4295,7 +4295,7 @@ msgstr ""
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C)"
-msgstr ""
+msgstr "Re-key Key Pair (C)"
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Replaces both keys of a pair. The request names the private key."
@@ -4311,7 +4311,7 @@ msgstr ""
 
 #: docs/c/operations/obtain-lease.md
 msgid "Obtain Lease (C)"
-msgstr ""
+msgstr "Obtain Lease (C)"
 
 #: docs/c/operations/obtain-lease.md
 msgid "Asks for how long a copy of the key may be used, and when the key last changed."
@@ -4331,7 +4331,7 @@ msgstr ""
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C)"
-msgstr ""
+msgstr "Get Usage Allocation (C)"
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*, before using a copy of it. The answer only repeats the identifier: that it succeeded is the result."
@@ -4347,7 +4347,7 @@ msgstr ""
 
 #: docs/c/operations/get-attributes.md
 msgid "Get Attributes (C)"
-msgstr ""
+msgstr "Get Attributes (C)"
 
 #: docs/c/operations/get-attributes.md
 msgid "Reads two attributes of a key by their tags."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Get Attribute List (C)"
-msgstr ""
+msgstr "Get Attribute List (C)"
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Prints the name of every attribute the object has. An attribute of KMIP comes as its tag; one of a vendor, as a structure with its name."
@@ -4391,7 +4391,7 @@ msgstr ""
 
 #: docs/c/operations/add-attribute.md
 msgid "Add Attribute (C)"
-msgstr ""
+msgstr "Add Attribute (C)"
 
 #: docs/c/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays. `kmip_item_name` makes the *Name* in the form that the KMIP version of the connection has."
@@ -4415,7 +4415,7 @@ msgstr ""
 
 #: docs/c/operations/set-attribute.md
 msgid "Set Attribute (C)"
-msgstr ""
+msgstr "Set Attribute (C)"
 
 #: docs/c/operations/set-attribute.md
 msgid "Says whom to ask about a key, whether it had a *Contact Information* before or not."
@@ -4435,7 +4435,7 @@ msgstr ""
 
 #: docs/c/operations/modify-attribute.md
 msgid "Modify Attribute (C)"
-msgstr ""
+msgstr "Modify Attribute (C)"
 
 #: docs/c/operations/modify-attribute.md
 msgid "Changes an attribute that the object has, and that has a single value. Only the new value is needed."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/c/operations/delete-attribute.md
 msgid "Delete Attribute (C)"
-msgstr ""
+msgstr "Delete Attribute (C)"
 
 #: docs/c/operations/delete-attribute.md
 msgid "Removes the *Contact Information* of a key, named by its reference. For an attribute with several values, this removes all of them."
@@ -4487,7 +4487,7 @@ msgstr ""
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adjust Attribute (C)"
-msgstr ""
+msgstr "Adjust Attribute (C)"
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adds 30 days to the *Protection Period* of a key. The amount has the type of the attribute, here an interval in seconds."
@@ -5611,7 +5611,7 @@ msgstr ""
 
 #: docs/java/operations/activate.md
 msgid "Activate (Java)"
-msgstr ""
+msgstr "Activate (Java)"
 
 #: docs/java/operations/activate.md
 msgid "Activates a key. From then on it can be used."
@@ -5631,7 +5631,7 @@ msgstr ""
 
 #: docs/java/operations/revoke.md
 msgid "Revoke (Java)"
-msgstr ""
+msgstr "Revoke (Java)"
 
 #: docs/java/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, with the reason and a message for whoever looks at it later."
@@ -5655,7 +5655,7 @@ msgstr ""
 
 #: docs/java/operations/deactivate.md
 msgid "Deactivate (Java)"
-msgstr ""
+msgstr "Deactivate (Java)"
 
 #: docs/java/operations/deactivate.md
 msgid "Ends the use of a key. It may still decrypt and verify what it protected before, if the server allows it."
@@ -5671,7 +5671,7 @@ msgstr ""
 
 #: docs/java/operations/destroy.md
 msgid "Destroy (Java)"
-msgstr ""
+msgstr "Destroy (Java)"
 
 #: docs/java/operations/destroy.md
 msgid "Destroys a key that is already *Deactivated*. What it encrypted can never be read again."
@@ -5699,7 +5699,7 @@ msgstr ""
 
 #: docs/java/operations/obliterate.md
 msgid "Obliterate (Java)"
-msgstr ""
+msgstr "Obliterate (Java)"
 
 #: docs/java/operations/obliterate.md
 msgid "Removes an object and all its attributes from the server."
@@ -5715,7 +5715,7 @@ msgstr ""
 
 #: docs/java/operations/archive.md
 msgid "Archive (Java)"
-msgstr ""
+msgstr "Archive (Java)"
 
 #: docs/java/operations/archive.md
 msgid "Tells the server that a key will not be used for a long time, so it may move it to slower storage."
@@ -5735,7 +5735,7 @@ msgstr ""
 
 #: docs/java/operations/recover.md
 msgid "Recover (Java)"
-msgstr ""
+msgstr "Recover (Java)"
 
 #: docs/java/operations/recover.md
 msgid "Brings a key back from the archive, and reads it."
@@ -5751,7 +5751,7 @@ msgstr ""
 
 #: docs/java/operations/re-key.md
 msgid "Re-key (Java)"
-msgstr ""
+msgstr "Re-key (Java)"
 
 #: docs/java/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes. The old one is still there, to decrypt what it encrypted."
@@ -5771,7 +5771,7 @@ msgstr ""
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Java)"
-msgstr ""
+msgstr "Re-key Key Pair (Java)"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Replaces a pair, given its private key. The answer has the identifiers of both new keys."
@@ -5787,7 +5787,7 @@ msgstr ""
 
 #: docs/java/operations/obtain-lease.md
 msgid "Obtain Lease (Java)"
-msgstr ""
+msgstr "Obtain Lease (Java)"
 
 #: docs/java/operations/obtain-lease.md
 msgid "Asks for how long the program may use its copy of a key, and when the key last changed."
@@ -5803,7 +5803,7 @@ msgstr ""
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Java)"
-msgstr ""
+msgstr "Get Usage Allocation (Java)"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of what a key may still protect. The unit, bytes or objects, is in the *Usage Limits* of the key."
@@ -5823,7 +5823,7 @@ msgstr ""
 
 #: docs/java/operations/get-attributes.md
 msgid "Get Attributes (Java)"
-msgstr ""
+msgstr "Get Attributes (Java)"
 
 #: docs/java/operations/get-attributes.md
 msgid "Some attributes, by their tags. An attribute the object does not have is not in the answer."
@@ -5843,7 +5843,7 @@ msgstr ""
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Get Attribute List (Java)"
-msgstr ""
+msgstr "Get Attribute List (Java)"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Prints which attributes an object has, without their values."
@@ -5859,7 +5859,7 @@ msgstr ""
 
 #: docs/java/operations/add-attribute.md
 msgid "Add Attribute (Java)"
-msgstr ""
+msgstr "Add Attribute (Java)"
 
 #: docs/java/operations/add-attribute.md
 msgid "A second name for a key. The first one stays, and *Locate* finds the key by either."
@@ -5875,7 +5875,7 @@ msgstr ""
 
 #: docs/java/operations/set-attribute.md
 msgid "Set Attribute (Java)"
-msgstr ""
+msgstr "Set Attribute (Java)"
 
 #: docs/java/operations/set-attribute.md
 msgid "Says who to call about a key. It does not matter whether the key had a contact before."
@@ -5891,7 +5891,7 @@ msgstr ""
 
 #: docs/java/operations/modify-attribute.md
 msgid "Modify Attribute (Java)"
-msgstr ""
+msgstr "Modify Attribute (Java)"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes the contact of a key that has one. If it has none, the server refuses it: [Set Attribute](1) works in both cases."
@@ -5907,7 +5907,7 @@ msgstr ""
 
 #: docs/java/operations/delete-attribute.md
 msgid "Delete Attribute (Java)"
-msgstr ""
+msgstr "Delete Attribute (Java)"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes the contact of a key. The tag says which attribute; if it had several values, all of them go."
@@ -5923,7 +5923,7 @@ msgstr ""
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adjust Attribute (Java)"
-msgstr ""
+msgstr "Adjust Attribute (Java)"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adds one day to the *Protection Period* of a key, without reading it first."
@@ -6863,7 +6863,7 @@ msgstr ""
 
 #: docs/csharp/operations/activate.md
 msgid "Activate (C#)"
-msgstr ""
+msgstr "Activate (C#)"
 
 #: docs/csharp/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `Send` throws."
@@ -6871,7 +6871,7 @@ msgstr ""
 
 #: docs/csharp/operations/revoke.md
 msgid "Revoke (C#)"
-msgstr ""
+msgstr "Revoke (C#)"
 
 #: docs/csharp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`."
@@ -6879,7 +6879,7 @@ msgstr ""
 
 #: docs/csharp/operations/deactivate.md
 msgid "Deactivate (C#)"
-msgstr ""
+msgstr "Deactivate (C#)"
 
 #: docs/csharp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DeactivationReason`."
@@ -6887,7 +6887,7 @@ msgstr ""
 
 #: docs/csharp/operations/destroy.md
 msgid "Destroy (C#)"
-msgstr ""
+msgstr "Destroy (C#)"
 
 #: docs/csharp/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `Retire` does it."
@@ -6899,11 +6899,11 @@ msgstr ""
 
 #: docs/csharp/operations/obliterate.md
 msgid "Obliterate (C#)"
-msgstr ""
+msgstr "Obliterate (C#)"
 
 #: docs/csharp/operations/archive.md
 msgid "Archive (C#)"
-msgstr ""
+msgstr "Archive (C#)"
 
 #: docs/csharp/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
@@ -6911,7 +6911,7 @@ msgstr ""
 
 #: docs/csharp/operations/recover.md
 msgid "Recover (C#)"
-msgstr ""
+msgstr "Recover (C#)"
 
 #: docs/csharp/operations/recover.md
 msgid "For a server that only answers when it has finished, give the call a longer limit of its own, `new Call().WithExchangeTimeout(...)`. Each read still waits the `Timeout` of the options at most ([settings](1)): that one is said for the connection, not for one request."
@@ -6919,15 +6919,15 @@ msgstr ""
 
 #: docs/csharp/operations/re-key.md
 msgid "Re-key (C#)"
-msgstr ""
+msgstr "Re-key (C#)"
 
 #: docs/csharp/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C#)"
-msgstr ""
+msgstr "Re-key Key Pair (C#)"
 
 #: docs/csharp/operations/obtain-lease.md
 msgid "Obtain Lease (C#)"
-msgstr ""
+msgstr "Obtain Lease (C#)"
 
 #: docs/csharp/operations/obtain-lease.md
 msgid "If *Obtain Lease* fails, `Bytes` throws: without a lease the copy must not be used."
@@ -6935,11 +6935,11 @@ msgstr ""
 
 #: docs/csharp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C#)"
-msgstr ""
+msgstr "Get Usage Allocation (C#)"
 
 #: docs/csharp/operations/get-attributes.md
 msgid "Get Attributes (C#)"
-msgstr ""
+msgstr "Get Attributes (C#)"
 
 #: docs/csharp/operations/get-attributes.md
 msgid "`Describe()` gives the name of the attribute and its value, with the dates and the enumerations as text. [Add Attribute](1) shows how to give an object such an attribute."
@@ -6951,7 +6951,7 @@ msgstr ""
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "Get Attribute List (C#)"
-msgstr ""
+msgstr "Get Attribute List (C#)"
 
 #: docs/csharp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.AttributeReference`."
@@ -6959,15 +6959,15 @@ msgstr ""
 
 #: docs/csharp/operations/add-attribute.md
 msgid "Add Attribute (C#)"
-msgstr ""
+msgstr "Add Attribute (C#)"
 
 #: docs/csharp/operations/set-attribute.md
 msgid "Set Attribute (C#)"
-msgstr ""
+msgstr "Set Attribute (C#)"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "Modify Attribute (C#)"
-msgstr ""
+msgstr "Modify Attribute (C#)"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "`Structures.Name` writes the name in the form of the version of the connection."
@@ -6975,7 +6975,7 @@ msgstr ""
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "Delete Attribute (C#)"
-msgstr ""
+msgstr "Delete Attribute (C#)"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.AttributeReference`."
@@ -6983,7 +6983,7 @@ msgstr ""
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C#)"
-msgstr ""
+msgstr "Adjust Attribute (C#)"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.AttributeReference`."
@@ -7563,7 +7563,7 @@ msgstr ""
 
 #: docs/cpp/operations/activate.md
 msgid "Activate (C++)"
-msgstr ""
+msgstr "Activate (C++)"
 
 #: docs/cpp/operations/activate.md
 msgid "Move a newly created key from Pre-Active to Active using the shortcut:"
@@ -7575,7 +7575,7 @@ msgstr ""
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke (C++)"
-msgstr ""
+msgstr "Revoke (C++)"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke an active key with *Cessation of Operation* using the shortcut:"
@@ -7591,7 +7591,7 @@ msgstr ""
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate (C++)"
-msgstr ""
+msgstr "Deactivate (C++)"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key on a KMIP 3.0 server without marking it compromised:"
@@ -7607,7 +7607,7 @@ msgstr ""
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy (C++)"
-msgstr ""
+msgstr "Destroy (C++)"
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy the key material of a key that is *Pre-Active* or *Deactivated* using the shortcut:"
@@ -7619,7 +7619,7 @@ msgstr ""
 
 #: docs/cpp/operations/obliterate.md
 msgid "Obliterate (C++)"
-msgstr ""
+msgstr "Obliterate (C++)"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Permanently remove a destroyed object and all of its metadata on a KMIP 3.0 server:"
@@ -7631,7 +7631,7 @@ msgstr ""
 
 #: docs/cpp/operations/archive.md
 msgid "Archive (C++)"
-msgstr ""
+msgstr "Archive (C++)"
 
 #: docs/cpp/operations/archive.md
 msgid "Tell the server that it may archive an object. When, and where to, the server decides:"
@@ -7643,7 +7643,7 @@ msgstr ""
 
 #: docs/cpp/operations/recover.md
 msgid "Recover (C++)"
-msgstr ""
+msgstr "Recover (C++)"
 
 #: docs/cpp/operations/recover.md
 msgid "Bring an archived object back to on-line storage:"
@@ -7655,7 +7655,7 @@ msgstr ""
 
 #: docs/cpp/operations/re-key.md
 msgid "Re-key (C++)"
-msgstr ""
+msgstr "Re-key (C++)"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key using the shortcut:"
@@ -7667,7 +7667,7 @@ msgstr ""
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C++)"
-msgstr ""
+msgstr "Re-key Key Pair (C++)"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair using the shortcut:"
@@ -7679,7 +7679,7 @@ msgstr ""
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Obtain Lease (C++)"
-msgstr ""
+msgstr "Obtain Lease (C++)"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Ask the server how long a locally cached copy of a key may be used:"
@@ -7691,7 +7691,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C++)"
-msgstr ""
+msgstr "Get Usage Allocation (C++)"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
@@ -7703,7 +7703,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Get Attributes (C++)"
-msgstr ""
+msgstr "Get Attributes (C++)"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Read all attributes of an object using the shortcut:"
@@ -7719,7 +7719,7 @@ msgstr ""
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Get Attribute List (C++)"
-msgstr ""
+msgstr "Get Attribute List (C++)"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "List which attribute references exist on an object without fetching their values:"
@@ -7735,7 +7735,7 @@ msgstr ""
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add Attribute (C++)"
-msgstr ""
+msgstr "Add Attribute (C++)"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a comment attribute to an existing object with the shortcut:"
@@ -7747,7 +7747,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set Attribute (C++)"
-msgstr ""
+msgstr "Set Attribute (C++)"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set a single-valued attribute on an object using the shortcut:"
@@ -7759,7 +7759,7 @@ msgstr ""
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Modify Attribute (C++)"
-msgstr ""
+msgstr "Modify Attribute (C++)"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace a comment attribute value using the shortcut:"
@@ -7771,7 +7771,7 @@ msgstr ""
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Delete Attribute (C++)"
-msgstr ""
+msgstr "Delete Attribute (C++)"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove an attribute from an object by tag using the shortcut:"
@@ -7787,7 +7787,7 @@ msgstr ""
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C++)"
-msgstr ""
+msgstr "Adjust Attribute (C++)"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make the *Protection Period* of a key one day longer, without reading it first:"
@@ -8747,7 +8747,7 @@ msgstr ""
 
 #: docs/python/operations/activate.md
 msgid "Activate (Python)"
-msgstr ""
+msgstr "Activate (Python)"
 
 #: docs/python/operations/activate.md
 msgid "Makes a new key usable."
@@ -8763,7 +8763,7 @@ msgstr ""
 
 #: docs/python/operations/revoke.md
 msgid "Revoke (Python)"
-msgstr ""
+msgstr "Revoke (Python)"
 
 #: docs/python/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, and says why."
@@ -8783,7 +8783,7 @@ msgstr ""
 
 #: docs/python/operations/deactivate.md
 msgid "Deactivate (Python)"
-msgstr ""
+msgstr "Deactivate (Python)"
 
 #: docs/python/operations/deactivate.md
 msgid "Ends the use of a key that is not compromised."
@@ -8795,7 +8795,7 @@ msgstr ""
 
 #: docs/python/operations/destroy.md
 msgid "Destroy (Python)"
-msgstr ""
+msgstr "Destroy (Python)"
 
 #: docs/python/operations/destroy.md
 msgid "Destroys a key that is already out of use (Deactivated)."
@@ -8811,7 +8811,7 @@ msgstr ""
 
 #: docs/python/operations/obliterate.md
 msgid "Obliterate (Python)"
-msgstr ""
+msgstr "Obliterate (Python)"
 
 #: docs/python/operations/obliterate.md
 msgid "Removes everything the server still keeps of an object that was destroyed: its attributes too."
@@ -8823,7 +8823,7 @@ msgstr ""
 
 #: docs/python/operations/archive.md
 msgid "Archive (Python)"
-msgstr ""
+msgstr "Archive (Python)"
 
 #: docs/python/operations/archive.md
 msgid "Moves to the archive a key that is seldom needed."
@@ -8835,7 +8835,7 @@ msgstr ""
 
 #: docs/python/operations/recover.md
 msgid "Recover (Python)"
-msgstr ""
+msgstr "Recover (Python)"
 
 #: docs/python/operations/recover.md
 msgid "Brings a key back from the archive and then reads it."
@@ -8847,7 +8847,7 @@ msgstr ""
 
 #: docs/python/operations/re-key.md
 msgid "Re-key (Python)"
-msgstr ""
+msgstr "Re-key (Python)"
 
 #: docs/python/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes."
@@ -8867,7 +8867,7 @@ msgstr ""
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Python)"
-msgstr ""
+msgstr "Re-key Key Pair (Python)"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Replaces a pair with a new one that has the same attributes. The request names the private key only."
@@ -8883,7 +8883,7 @@ msgstr ""
 
 #: docs/python/operations/obtain-lease.md
 msgid "Obtain Lease (Python)"
-msgstr ""
+msgstr "Obtain Lease (Python)"
 
 #: docs/python/operations/obtain-lease.md
 msgid "Asks how long the program may go on using a key it has read."
@@ -8899,7 +8899,7 @@ msgstr ""
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Python)"
-msgstr ""
+msgstr "Get Usage Allocation (Python)"
 
 #: docs/python/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of the use that the key has left."
@@ -8919,7 +8919,7 @@ msgstr ""
 
 #: docs/python/operations/get-attributes.md
 msgid "Get Attributes (Python)"
-msgstr ""
+msgstr "Get Attributes (Python)"
 
 #: docs/python/operations/get-attributes.md
 msgid "Reads some attributes of a key, each by its tag."
@@ -8935,7 +8935,7 @@ msgstr ""
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Get Attribute List (Python)"
-msgstr ""
+msgstr "Get Attribute List (Python)"
 
 #: docs/python/operations/get-attribute-list.md
 msgid "Prints which attributes a key has, without their values."
@@ -8947,7 +8947,7 @@ msgstr ""
 
 #: docs/python/operations/add-attribute.md
 msgid "Add Attribute (Python)"
-msgstr ""
+msgstr "Add Attribute (Python)"
 
 #: docs/python/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays."
@@ -8963,7 +8963,7 @@ msgstr ""
 
 #: docs/python/operations/set-attribute.md
 msgid "Set Attribute (Python)"
-msgstr ""
+msgstr "Set Attribute (Python)"
 
 #: docs/python/operations/set-attribute.md
 msgid "Writes who to ask about a key. It does not matter whether the attribute had a value before."
@@ -8979,7 +8979,7 @@ msgstr ""
 
 #: docs/python/operations/modify-attribute.md
 msgid "Modify Attribute (Python)"
-msgstr ""
+msgstr "Modify Attribute (Python)"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Changes the contact of a key, which has one value."
@@ -8999,7 +8999,7 @@ msgstr ""
 
 #: docs/python/operations/delete-attribute.md
 msgid "Delete Attribute (Python)"
-msgstr ""
+msgstr "Delete Attribute (Python)"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes the contact of a key. The attribute is named by its tag."
@@ -9015,7 +9015,7 @@ msgstr ""
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Adjust Attribute (Python)"
-msgstr ""
+msgstr "Adjust Attribute (Python)"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustment_value` it adds one."
@@ -9959,7 +9959,7 @@ msgstr ""
 
 #: docs/go/operations/activate.md
 msgid "Activate (Go)"
-msgstr ""
+msgstr "Activate (Go)"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
@@ -9975,7 +9975,7 @@ msgstr ""
 
 #: docs/go/operations/revoke.md
 msgid "Revoke (Go)"
-msgstr ""
+msgstr "Revoke (Go)"
 
 #: docs/go/operations/revoke.md
 msgid "A key that is no longer needed. The reason is kept with the key, and the message is for who reads the records later."
@@ -9995,7 +9995,7 @@ msgstr ""
 
 #: docs/go/operations/deactivate.md
 msgid "Deactivate (Go)"
-msgstr ""
+msgstr "Deactivate (Go)"
 
 #: docs/go/operations/deactivate.md
 msgid "Ends the use of a key."
@@ -10011,7 +10011,7 @@ msgstr ""
 
 #: docs/go/operations/destroy.md
 msgid "Destroy (Go)"
-msgstr ""
+msgstr "Destroy (Go)"
 
 #: docs/go/operations/destroy.md
 msgid "Destroys a key that is Deactivated, or that was never activated."
@@ -10027,7 +10027,7 @@ msgstr ""
 
 #: docs/go/operations/obliterate.md
 msgid "Obliterate (Go)"
-msgstr ""
+msgstr "Obliterate (Go)"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes an object and the record that it existed."
@@ -10039,7 +10039,7 @@ msgstr ""
 
 #: docs/go/operations/archive.md
 msgid "Archive (Go)"
-msgstr ""
+msgstr "Archive (Go)"
 
 #: docs/go/operations/archive.md
 msgid "Tells the server that a key may go to slower storage."
@@ -10055,7 +10055,7 @@ msgstr ""
 
 #: docs/go/operations/recover.md
 msgid "Recover (Go)"
-msgstr ""
+msgstr "Recover (Go)"
 
 #: docs/go/operations/recover.md
 msgid "Brings a key back from the archive and reads it."
@@ -10071,7 +10071,7 @@ msgstr ""
 
 #: docs/go/operations/re-key.md
 msgid "Re-key (Go)"
-msgstr ""
+msgstr "Re-key (Go)"
 
 #: docs/go/operations/re-key.md
 msgid "Replaces a key. From now on the program encrypts with the new one."
@@ -10087,7 +10087,7 @@ msgstr ""
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Go)"
-msgstr ""
+msgstr "Re-key Key Pair (Go)"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Replaces a pair. The request names the private key."
@@ -10099,7 +10099,7 @@ msgstr ""
 
 #: docs/go/operations/obtain-lease.md
 msgid "Obtain Lease (Go)"
-msgstr ""
+msgstr "Obtain Lease (Go)"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Asks for how long a copy of a key may be used."
@@ -10111,7 +10111,7 @@ msgstr ""
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Go)"
-msgstr ""
+msgstr "Get Usage Allocation (Go)"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*."
@@ -10123,7 +10123,7 @@ msgstr ""
 
 #: docs/go/operations/get-attributes.md
 msgid "Get Attributes (Go)"
-msgstr ""
+msgstr "Get Attributes (Go)"
 
 #: docs/go/operations/get-attributes.md
 msgid "Reads some attributes of a key, by their tags."
@@ -10139,7 +10139,7 @@ msgstr ""
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Get Attribute List (Go)"
-msgstr ""
+msgstr "Get Attribute List (Go)"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Prints which attributes an object has."
@@ -10155,7 +10155,7 @@ msgstr ""
 
 #: docs/go/operations/add-attribute.md
 msgid "Add Attribute (Go)"
-msgstr ""
+msgstr "Add Attribute (Go)"
 
 #: docs/go/operations/add-attribute.md
 msgid "`kmipkit.Name` writes the name in the form of the connection's version."
@@ -10167,7 +10167,7 @@ msgstr ""
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
-msgstr ""
+msgstr "Set Attribute (Go)"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
@@ -10179,7 +10179,7 @@ msgstr ""
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
-msgstr ""
+msgstr "Modify Attribute (Go)"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
@@ -10195,7 +10195,7 @@ msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
-msgstr ""
+msgstr "Delete Attribute (Go)"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
@@ -10211,7 +10211,7 @@ msgstr ""
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Adjust Attribute (Go)"
-msgstr ""
+msgstr "Adjust Attribute (Go)"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
@@ -11051,19 +11051,19 @@ msgstr ""
 
 #: docs/node/operations/activate.md
 msgid "Activate (Node.js)"
-msgstr ""
+msgstr "Activate (Node.js)"
 
 #: docs/node/operations/revoke.md
 msgid "Revoke (Node.js)"
-msgstr ""
+msgstr "Revoke (Node.js)"
 
 #: docs/node/operations/deactivate.md
 msgid "Deactivate (Node.js)"
-msgstr ""
+msgstr "Deactivate (Node.js)"
 
 #: docs/node/operations/destroy.md
 msgid "Destroy (Node.js)"
-msgstr ""
+msgstr "Destroy (Node.js)"
 
 #: docs/node/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, it is the third argument, which saves the first message: `client.retire(identifier, reason, State.ACTIVE)`."
@@ -11071,15 +11071,15 @@ msgstr ""
 
 #: docs/node/operations/obliterate.md
 msgid "Obliterate (Node.js)"
-msgstr ""
+msgstr "Obliterate (Node.js)"
 
 #: docs/node/operations/archive.md
 msgid "Archive (Node.js)"
-msgstr ""
+msgstr "Archive (Node.js)"
 
 #: docs/node/operations/recover.md
 msgid "Recover (Node.js)"
-msgstr ""
+msgstr "Recover (Node.js)"
 
 #: docs/node/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `call: { exchangeTimeoutMs: 600_000 }` ([call](1)). Each read still waits `timeoutMs` of `Options` at most ([timeouts](2))."
@@ -11087,23 +11087,23 @@ msgstr ""
 
 #: docs/node/operations/re-key.md
 msgid "Re-key (Node.js)"
-msgstr ""
+msgstr "Re-key (Node.js)"
 
 #: docs/node/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Node.js)"
-msgstr ""
+msgstr "Re-key Key Pair (Node.js)"
 
 #: docs/node/operations/obtain-lease.md
 msgid "Obtain Lease (Node.js)"
-msgstr ""
+msgstr "Obtain Lease (Node.js)"
 
 #: docs/node/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Node.js)"
-msgstr ""
+msgstr "Get Usage Allocation (Node.js)"
 
 #: docs/node/operations/get-attributes.md
 msgid "Get Attributes (Node.js)"
-msgstr ""
+msgstr "Get Attributes (Node.js)"
 
 #: docs/node/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `null`. `client.getAttributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
@@ -11111,19 +11111,19 @@ msgstr ""
 
 #: docs/node/operations/get-attribute-list.md
 msgid "Get Attribute List (Node.js)"
-msgstr ""
+msgstr "Get Attribute List (Node.js)"
 
 #: docs/node/operations/add-attribute.md
 msgid "Add Attribute (Node.js)"
-msgstr ""
+msgstr "Add Attribute (Node.js)"
 
 #: docs/node/operations/set-attribute.md
 msgid "Set Attribute (Node.js)"
-msgstr ""
+msgstr "Set Attribute (Node.js)"
 
 #: docs/node/operations/modify-attribute.md
 msgid "Modify Attribute (Node.js)"
-msgstr ""
+msgstr "Modify Attribute (Node.js)"
 
 #: docs/node/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `false`."
@@ -11131,7 +11131,7 @@ msgstr ""
 
 #: docs/node/operations/delete-attribute.md
 msgid "Delete Attribute (Node.js)"
-msgstr ""
+msgstr "Delete Attribute (Node.js)"
 
 #: docs/node/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
@@ -11143,7 +11143,7 @@ msgstr ""
 
 #: docs/node/operations/adjust-attribute.md
 msgid "Adjust Attribute (Node.js)"
-msgstr ""
+msgstr "Adjust Attribute (Node.js)"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustmentValue` it adds one."
