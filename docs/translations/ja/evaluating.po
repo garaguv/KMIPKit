@@ -5063,7 +5063,7 @@ msgstr "誤って広がることはありません。クレートの `unsafe_cod
 
 #: docs/evaluating/security.md
 msgid "**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same way.** A C interface is pointers, so it cannot be otherwise. What bounds the risk, with the figures of the first:"
-msgstr ""
+msgstr "**2 つのクレートはこれでできています。C ABI の `crates/kmipkit-ffi` と、同じ方法で作ったクリプトアジリティの `crates/kmipkit-agility-ffi` です。** C のインターフェイスはポインターなので、ほかの方法はありません。リスクを抑えるものを、前者の数字とともに示します。"
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
@@ -5091,719 +5091,719 @@ msgstr "C から、C としてテストしています。`crates/kmipkit-ffi/tes
 
 #: docs/evaluating/security.md
 msgid "**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate that allows it: PKCS#11 is an interface of C too. The pointers of a program are followed in one file, `src/memory.rs`, which checks each for null and each length before, and what comes out are values of Rust; the functions of C and the pointer to the module of the process are the other two places. No panic crosses either. The program is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module null pointers, lengths that lie, handles of nothing and calls out of order, and ends it while other threads use it ([its safety](1)). From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more, `src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run under [Miri](2) on 2026-12-25, by hand and not in the CI, and `tests/provider.rs` makes handshakes in the OpenSSL of real programs."
-msgstr ""
+msgstr "**PKCS#11 モジュール**（`crates/kmipkit-pkcs11`、1.3.0 以降）は、これを許可する 3 つ目のクレートです。PKCS#11 も C のインターフェイスだからです。プログラムのポインターをたどるのは 1 つのファイル `src/memory.rs` で、先にそれぞれが null でないかと、それぞれの長さを検査し、出てくるのは Rust の値です。ほかの 2 か所は、C の関数と、プロセスのモジュールへのポインターです。ここでも、パニックが越えていくことはありません。プログラムを信頼するのは、ポインターについて必要な範囲だけです。`tests/hostile.rs` は、null ポインター、偽の長さ、何も指さないハンドル、順序の誤った呼び出しをモジュールに与え、ほかのスレッドが使っている間に終了させます（[その安全性](1)）。1.4.0 以降は OpenSSL のプロバイダーでもあり、そのインターフェイスは、もう 1 つのファイル `src/provider/mod.rs` にあります。鍵のアドレスが入ったファイルを読み取るもの（`file.rs`）と、署名するもの（`key.rs`）に、`unsafe` はありません。OpenSSL のメモリを埋めるテストは、2026-12-25 に、CI ではなく手作業で、[Miri](2) の下で実行しました。`tests/provider.rs` は、実際のプログラムの OpenSSL でハンドシェイクを行います。"
 
 #: docs/evaluating/security.md
 msgid "**The bindings** reach that ABI with what each language has for it: the Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#, the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python have no native glue code of their own to audit; Go has the C of `bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into the program (`bindings/cpp/src` and its headers). Values are copied out of native memory, which lives inside one call; only connections are handles ([decision 0020](1)). A mistake in a binding's hand-written runtime can still crash the process, as with any foreign call; each binding's tests run on Linux, macOS and Windows."
-msgstr ""
+msgstr "**バインディング** は、それぞれの言語にある仕組みを使って、その ABI を呼び出します。Java では Foreign Function & Memory API、C# では `[LibraryImport]` による P/Invoke、C++ ではヘッダーそのもの、Python では `ctypes`、Go では cgo、Node.js では Node-API です。Java、C#、Python には、監査するべき独自のネイティブのつなぎのコードがありません。Go には `bindings/go/shim.c` の C が、Node.js には `bindings/node/native` の C があります。C++ バインディングは、全体が、プログラムに組み込んでコンパイルするネイティブコードです（`bindings/cpp/src` とそのヘッダー）。値は、1 回の呼び出しの間だけ存在するネイティブメモリからコピーします。ハンドルになるのは接続だけです（[決定 0020](1)）。どの外部関数の呼び出しとも同じように、バインディングの手書きのランタイムの誤りは、プロセスをクラッシュさせることがあります。各バインディングのテストは、Linux、macOS、Windows で実行します。"
 
 #: docs/evaluating/security.md
 msgid "[secrets.md](1) is the full account: which fields are secrets, what is erased and when, and what is not. In two lines: a field whose KMIP tag can hold a key, a password or plaintext is a `Secret`, which is erased on drop, prints as `<redacted>` and compares in constant time; and every byte string of every message tree is erased, because a tree cannot tell a key from a certificate."
-msgstr ""
+msgstr "全体の説明は [secrets.md](1) にあります。どのフィールドがシークレットか、何をいつ消去するか、何を消去しないかです。要点は 2 つです。KMIP のタグが鍵、パスワード、平文を持ちうるフィールドは `Secret` で、ドロップ時に消去され、`<redacted>` と表示され、定数時間で比較されます。また、ツリーは鍵と証明書を区別できないので、すべてのメッセージツリーのすべてのバイト列を消去します。"
 
 #: docs/evaluating/security.md
 msgid "What CI checks"
-msgstr ""
+msgstr "CI が検査するもの"
 
 #: docs/evaluating/security.md
 msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr ""
+msgstr "[`.github/workflows/`](1) の 18 のワークフローが変更を検査します。そのうち 13 はすべての変更を対象とし（その 1 つの `docs.yml` はウェブサイトの公開も行い、別の `branches.yml` はプルリクエストのブランチだけを見ます）、5 つは、自分が検査するものの変更だけを対象とします。`interop.yml` は毎晩 Cosmian KMS を検証し、変更では決して実行されません。`release.yml` はリリースを作り、`interop-published.yml` は公開されたものを試します（[すべてのワークフロー](2)）。以下の「すべての変更」とは、すべてのプルリクエストと、`main`、`release/*`、`hotfix/*` へのすべてのプッシュのことです。ただし、データであるベンダーのファイルだけのプルリクエストでは `vendors.yml` だけが実行され、そのままではマージされません（[ベンダー](3)）。ここで重要なもの:"
 
 #: docs/evaluating/security.md
 msgid "What it checks"
-msgstr ""
+msgstr "検査するもの"
 
 #: docs/evaluating/security.md
 msgid "[cargo-deny](1) with [`deny.toml`](2): no known vulnerability or unmaintained crate, only the allowed licences, only crates.io."
-msgstr ""
+msgstr "[`deny.toml`](2) を使った [cargo-deny](1): 既知の脆弱性や保守されていないクレートがないこと、許可されたライセンスだけであること、crates.io だけであること。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and daily."
-msgstr ""
+msgstr "すべての変更と、毎日。"
 
 #: docs/evaluating/security.md
 msgid "That the OpenSSL inside the packages is of a line that OpenSSL supports and the newest of it, and the tests of the crates with it ([decision 0087](1))."
-msgstr ""
+msgstr "パッケージの中の OpenSSL が、OpenSSL がサポートする系列の最新のものであること。また、それを使ったクレートのテスト（[決定 0087](1)）。"
 
 #: docs/evaluating/security.md
 msgid "A change of a lock file, and daily."
-msgstr ""
+msgstr "ロックファイルの変更と、毎日。"
 
 #: docs/evaluating/security.md
 msgid "The twelve fuzzers."
-msgstr ""
+msgstr "12 のファザー。"
 
 #: docs/evaluating/security.md
 msgid "Every change (twenty seconds each), and nightly (ten minutes each)."
-msgstr ""
+msgstr "すべての変更（20 秒ずつ）と、毎晩（10 分ずつ）。"
 
 #: docs/evaluating/security.md
 msgid "GitHub's CodeQL static analysis of the Rust code and of the workflows."
-msgstr ""
+msgstr "Rust のコードとワークフローに対する、GitHub の CodeQL の静的解析。"
 
 #: docs/evaluating/security.md
 msgid "Every change but a pull request from a fork (which has no permission to publish findings), and weekly."
-msgstr ""
+msgstr "（検出結果を公開する権限がない）フォークからのプルリクエストを除くすべての変更と、毎週。"
 
 #: docs/evaluating/security.md
 msgid "[zizmor](1) audits the workflows themselves: permissions, unpinned actions, injection."
-msgstr ""
+msgstr "[zizmor](1) は、ワークフロー自体を監査します: 権限、固定されていないアクション、インジェクション。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job."
-msgstr ""
+msgstr "すべての変更と、毎週。検出結果を公開する権限がないフォークからのプルリクエストでは、結果はログに出て、重大度が低以上のものがあるとジョブが失敗します。"
 
 #: docs/evaluating/security.md
 msgid "Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand."
-msgstr ""
+msgstr "警告をエラーとする Clippy、Linux、macOS、Windows でのテスト、サニタイザーの下での C のテストプログラム、生成されたコードとヘッダーがソースから生成されるものと一致すること、プロトコルの番号を手で入力していないこと。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly."
-msgstr ""
+msgstr "すべての変更と、毎週。"
 
 #: docs/evaluating/security.md
 msgid "Each binding's tests on the three systems; Go also under the race detector."
-msgstr ""
+msgstr "3 つのシステムでの各バインディングのテスト。Go は競合検出器の下でも。"
 
 #: docs/evaluating/security.md
 msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors; the files of the vendors, and that what is made from them compiles."
-msgstr ""
+msgstr "Terraform プロバイダー、Kubernetes で動作するもの、PKCS#11 モジュール、エディターのプラグインのテスト。ベンダーのファイルと、それらから作られるものがコンパイルできること。"
 
 #: docs/evaluating/security.md
 msgid "A change of the files each one names."
-msgstr ""
+msgstr "それぞれが指定するファイルの変更。"
 
 #: docs/evaluating/security.md
 msgid "The rules the workflows themselves keep ([testing.md](1)):"
-msgstr ""
+msgstr "ワークフロー自体が守る規則（[testing.md](1)）:"
 
 #: docs/evaluating/security.md
 msgid "every action is named by its commit hash, with the version in a comment (and the repository's settings refuse an action that is not);"
-msgstr ""
+msgstr "すべてのアクションをコミットのハッシュで指定し、バージョンをコメントに書く（リポジトリの設定が、そうでないアクションを拒否する）"
 
 #: docs/evaluating/security.md
 msgid "`permissions` are `contents: read`, or nothing; only the two analysis jobs may write, and only security findings; in the release workflow, only the job that makes the tags and releases (`publish`) writes them, and only `ghcr` writes a package (`packages: write`), the image for Kubernetes; and `deploy` of `docs.yml` may publish the website (`pages: write`, below), nothing else;"
-msgstr ""
+msgstr "`permissions` は `contents: read` か、なしです。書き込めるのは 2 つの解析ジョブだけで、書けるのはセキュリティの検出結果だけです。リリースのワークフローでは、タグとリリースを作るジョブ（`publish`）だけがそれらを書き、`ghcr` だけがパッケージ、つまり Kubernetes 用のイメージを書きます（`packages: write`）。`docs.yml` の `deploy` は、ウェブサイトだけを公開できます（下記の `pages: write`）。"
 
 #: docs/evaluating/security.md
 msgid "`id-token: write`, which lets a job ask GitHub for an OpenID Connect token that names the workflow and the commit, is given to seven jobs: six of the release workflow, `publish` (the build provenance attestations, with `attestations: write`), `crates-io` (crates.io's trusted publishing), `pypi` (PyPI's trusted publishing and the attestations of its files), `npm` (npm's trusted publishing), `nuget` (NuGet's trusted publishing) and `ghcr` (the attestation of the image, with `attestations: write`); and `deploy` of `docs.yml`, with `pages: write`, which GitHub Pages requires to publish the website. That job runs only on `main`, after the site is built and checked, and checks out nothing. No job that checks a change has it;"
-msgstr ""
+msgstr "`id-token: write` は、ワークフローとコミットを示す OpenID Connect トークンを、ジョブが GitHub に求められるようにするものです。7 つのジョブに与えています。6 つはリリースのワークフローのもので、`publish`（ビルド来歴のアテステーション、`attestations: write` とともに）、`crates-io`（crates.io の trusted publishing）、`pypi`（PyPI の trusted publishing とそのファイルのアテステーション）、`npm`（npm の trusted publishing）、`nuget`（NuGet の trusted publishing）、`ghcr`（イメージのアテステーション、`attestations: write` とともに）です。もう 1 つは `docs.yml` の `deploy` で、GitHub Pages がウェブサイトの公開に必須とする `pages: write` とともに与えています。このジョブは、サイトをビルドして検査した後、`main` だけで実行され、何もチェックアウトしません。変更を検査するジョブには、1 つも与えていません。"
 
 #: docs/evaluating/security.md
 msgid "checkouts do not keep the token (`persist-credentials: false`);"
-msgstr ""
+msgstr "チェックアウトはトークンを保持しない（`persist-credentials: false`）"
 
 #: docs/evaluating/security.md
 msgid "no workflow that checks a change uses a secret: the only secrets are the registries', given to the release workflow's registry jobs in their environments, after the maintainer's approval ([releases](1));"
-msgstr ""
+msgstr "変更を検査するワークフローは、シークレットを使いません。シークレットはレジストリのものだけで、メンテナーの承認後に、リリースのワークフローのレジストリ用ジョブに、それぞれの environment で渡されます（[リリース](1)）。"
 
 #: docs/evaluating/security.md
 msgid "a pull request, from a fork too, runs with a read-only token and no secret (`pull_request`), and the first one of a new contributor waits for the maintainer's approval. No workflow runs on `pull_request_target`;"
-msgstr ""
+msgstr "プルリクエストは、フォークからのものも、読み取り専用のトークンで、シークレットなしに実行されます（`pull_request`）。新しいコントリビューターの最初のものは、メンテナーの承認を待ちます。`pull_request_target` で実行されるワークフローはありません。"
 
 #: docs/evaluating/security.md
 msgid "cargo runs with `--locked`."
-msgstr ""
+msgstr "cargo は `--locked` で実行する"
 
 #: docs/evaluating/security.md
 msgid "SonarCloud"
-msgstr ""
+msgstr "SonarCloud"
 
 #: docs/evaluating/security.md
 msgid "[SonarCloud](1) also analyses the repository, outside the workflows: its automatic analysis reads `main` and every pull request, with no workflow and no token in the repository. It covers the Rust, Python, Go and TypeScript code and the workflows, not the Java or the C; what it does with the C# and the C++ has not been checked. Its quality gate is on the code that is new since the previous version."
-msgstr ""
+msgstr "[SonarCloud](1) も、ワークフローとは別に、リポジトリを解析します。その自動解析は、リポジトリにワークフローもトークンも置かずに、`main` とすべてのプルリクエストを読み取ります。対象は、Rust、Python、Go、TypeScript のコードとワークフローで、Java と C は含みません。C# と C++ をどう扱うかは、確認していません。品質ゲートは、前のバージョンより後の新しいコードに対するものです。"
 
 #: docs/evaluating/security.md
 msgid "A finding is fixed, unless it is not a fault. Then it is kept from being reported, and the reason is written down:"
-msgstr ""
+msgstr "検出結果は、誤検出でない限り修正します。誤検出の場合は、報告されないようにし、その理由を書き残します。"
 
 #: docs/evaluating/security.md
 msgid "When the finding is on a line that can hold a comment, that line ends in `NOSONAR`, with the rule and the reason in a comment above it. This covers the weak algorithms and the test passphrase that the Python battery uses on purpose, to check a server's 3DES, SHA-1 and PBKDF2 (`verifications/python/src/kmipkit_verify/`), three lines of the Node.js code (a file that who runs an example names, the `cargo` of the tests, an object identifier taken for an address), and the installs of the repository's own Python packages from the checkout in `python.yml`."
-msgstr ""
+msgstr "検出結果が、コメントを書ける行にある場合、その行を `NOSONAR` で終え、規則と理由を上のコメントに書きます。これに当たるのは、Python の検証スイートが、サーバーの 3DES、SHA-1、PBKDF2 を確認するために意図的に使う、弱いアルゴリズムとテスト用のパスフレーズ（`verifications/python/src/kmipkit_verify/`）、Node.js のコードの 3 行（サンプルを実行する人が指定するファイル、テストの `cargo`、アドレスと誤認されたオブジェクト識別子）、`python.yml` で、リポジトリ自身の Python パッケージをチェックアウトからインストールするところです。"
 
 #: docs/evaluating/security.md
 msgid "Otherwise the rule is ignored for that one file in the project's settings on SonarCloud (Analysis Scope, \"Ignore Issues on Multiple Criteria\"), and every such entry is listed below. Automatic analysis does not read issue exclusions from the repository (`.sonarcloud.properties` holds only the scope of the analysis). The scanner that would read them runs in a workflow with a token, and no workflow that checks a change has one."
-msgstr ""
+msgstr "それ以外の場合、SonarCloud のプロジェクトの設定（Analysis Scope の「Ignore Issues on Multiple Criteria」）で、その 1 つのファイルについて規則を無視し、すべての項目を以下に挙げます。自動解析は、リポジトリから除外設定を読み取りません（`.sonarcloud.properties` にあるのは、解析の範囲だけです）。それを読み取るスキャナーは、トークンを持つワークフローで動作しますが、変更を検査するワークフローにトークンはありません。"
 
 #: docs/evaluating/security.md
 msgid "Why it is not a fault"
-msgstr ""
+msgstr "誤検出である理由"
 
 #: docs/evaluating/security.md
 msgid "`githubactions:S7631`, untrusted code from a fork"
-msgstr ""
+msgstr "`githubactions:S7631`、フォークからの信頼できないコード"
 
 #: docs/evaluating/security.md
 msgid "`.github/workflows/release.yml`, its checkouts"
-msgstr ""
+msgstr "`.github/workflows/release.yml` のチェックアウト"
 
 #: docs/evaluating/security.md
 msgid "The workflow runs on `workflow_run` only after a push to `main`, `release/` or `hotfix/` of this repository: the `if` of `plan` checks it, and every other job needs `plan`. A pull request, from a fork or not, starts nothing. The comment at the trigger says so; it cannot go on the checkout lines, whose comment Dependabot rewrites."
-msgstr ""
+msgstr "このワークフローが `workflow_run` で実行されるのは、このリポジトリの `main`、`release/`、`hotfix/` へのプッシュの後だけです。`plan` の `if` がそれを検査し、ほかのすべてのジョブは `plan` を必要とします。フォークからでもそうでなくても、プルリクエストが何かを開始することはありません。トリガーのところのコメントに、そう書いてあります。チェックアウトの行のコメントは Dependabot が書き換えるので、そこには書けません。"
 
 #: docs/evaluating/security.md
 msgid "`text:S8565`, no lock file"
-msgstr ""
+msgstr "`text:S8565`、ロックファイルがない"
 
 #: docs/evaluating/security.md
 msgid "The package has no dependency (`dependencies = []`). What builds and tests it is locked, with SHA-256, in `requirements-build.txt` and `requirements-dev.txt`, which the rule does not count."
-msgstr ""
+msgstr "このパッケージに依存関係はありません（`dependencies = []`）。ビルドとテストに使うものは、`requirements-build.txt` と `requirements-dev.txt` で SHA-256 とともに固定していますが、規則はこれらを数えません。"
 
 #: docs/evaluating/security.md
 msgid "`text:S8566`, no `go.sum`"
-msgstr ""
+msgstr "`text:S8566`、`go.sum` がない"
 
 #: docs/evaluating/security.md
 msgid "Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty."
-msgstr ""
+msgstr "必要とするのは、バインディングとそのクリプトアジリティのパッケージで、このリポジトリのディレクトリに置き換えられています。Go はディレクトリのチェックサムを保持しないので、`go.sum` は空になります。"
 
 #: docs/evaluating/security.md
 msgid "What is not checked: CodeQL analyses Rust and the workflows, and SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses the Java or the C in the repository; CodeQL does not analyse the C# or the C++ either, and whether SonarCloud does has not been checked. `main` changes only by pull request with the required checks passed, the maintainer's changes too, but no second person reviews those ([governance](1)). The `release/` and `hotfix/` branches and the release tags are protected too ([what GitHub enforces](2))."
-msgstr ""
+msgstr "検査していないもの: CodeQL は Rust とワークフローを、SonarCloud は Rust、Python、Go、TypeScript、ワークフローを解析します。リポジトリの Java と C は、どちらも解析しません。CodeQL は C# と C++ も解析せず、SonarCloud が解析するかどうかは確認していません。`main` は、メンテナーの変更も含め、必須の検査に合格したプルリクエストによってだけ変更されますが、メンテナーの変更を別の人がレビューすることはありません（[ガバナンス](1)）。`release/` と `hotfix/` ブランチ、リリースのタグも保護されています（[GitHub が強制するもの](2)）。"
 
 #: docs/evaluating/security.md
 msgid "An external audit, a penetration test or a bug bounty."
-msgstr ""
+msgstr "外部の監査、侵入テスト、バグ報奨金。"
 
 #: docs/evaluating/security.md
 msgid "A history of handled vulnerabilities to judge the response by."
-msgstr ""
+msgstr "対応を判断する材料になる、対処した脆弱性の履歴。"
 
 #: docs/evaluating/security.md
 msgid "Published security advisories (none has been needed)."
-msgstr ""
+msgstr "公開したセキュリティアドバイザリ（必要になったことがありません）。"
 
 #: docs/evaluating/security.md
 msgid "A long release history: every release so far is of December 2026. The release workflow attaches checksums and a build provenance attestation to every file, and an SBOM to the release of every package (from 1.2.0 on, of every package in every language, not only of the Rust crates, the C libraries and the programs; of the two editor plugins, after 1.2.0). The project has one signing key, a GPG key ([`docs/release-signing-key.asc`](1)), and it signs only the files published to Maven Central; that of the Terraform Registry is not made yet ([the key](2), [supply chain](3))."
-msgstr ""
+msgstr "長いリリースの履歴。これまでのリリースは、すべて 2026 年 12 月のものです。リリースのワークフローは、すべてのファイルにチェックサムとビルド来歴のアテステーションを、すべてのパッケージのリリースに SBOM を添えます（1.2.0 以降は、Rust のクレート、C ライブラリ、プログラムだけでなく、すべての言語のすべてのパッケージに。2 つのエディタープラグインでは 1.2.0 より後）。プロジェクトの署名鍵は GPG 鍵 1 つで（[`docs/release-signing-key.asc`](1)）、Maven Central に公開するファイルだけに署名します。Terraform Registry のものは、まだ作っていません（[鍵](2)、[サプライチェーン](3)）。"
 
 #: docs/evaluating/security.md
 msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on Linux; sealing an envelope with suite 1, the default, is not an approved service ([FIPS 140](1)). The OpenSSL [built into files of a release](2) brings no FIPS provider."
-msgstr ""
+msgstr "FIPS 140 の検証（validation）。暗号は OpenSSL のもので、検証を受けられるモジュールも OpenSSL のものです。OpenSSL の FIPS プロバイダーを使い、Rust、C、PKCS#11 のクレートを Linux でテストしています。デフォルトのスイート 1 でエンベロープをシールすることは、承認されたサービスではありません（[FIPS 140](1)）。[リリースのファイルに組み込まれた](2) OpenSSL に、FIPS プロバイダーは付いていません。"
 
 #: docs/evaluating/security.md
 msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
-msgstr ""
+msgstr "OCSP（ステープリングの有無を問わず）によるサーバーの証明書の失効確認と、ライブラリが自分で取得するリスト。ライブラリは、渡されたリストを読み取るだけで、デフォルトでは 1 つもありません（[理由](1)）。リスナーには、そのための設定がありません。接続してくる相手の証明書を、リストで探すことはありません。"
 
 #: docs/evaluating/security.md
 msgid "Memory protection beyond erasing: no `mlock`, no guard pages."
-msgstr ""
+msgstr "消去を超えるメモリ保護: `mlock` もガードページもありません。"
 
 #: docs/evaluating/security.md
 msgid "Envelope encryption has not been reviewed by anyone outside the project, and no other tool reads its format yet."
-msgstr ""
+msgstr "エンベロープ暗号化は、プロジェクトの外の誰からもレビューを受けておらず、その形式を読み取るほかのツールもまだありません。"
 
 #: docs/evaluating/stack.md
 msgid "The stack of the caller's thread"
-msgstr ""
+msgstr "呼び出し元のスレッドのスタック"
 
 #: docs/evaluating/stack.md
 msgid "How much stack each call of the library uses, measured: what a thread must have left when it calls, from any language. The calls run in the thread that makes them, except those of the [probe](1) and what an asynchronous pool does in its own."
-msgstr ""
+msgstr "ライブラリの各呼び出しがどれだけスタックを使うかの測定結果です。どの言語からでも、呼び出すときに、スレッドにどれだけ残っていなければならないかが分かります。呼び出しは、それを行うスレッドで動作します。例外は、[プローブ](1)の呼び出しと、非同期プールが自分のスレッドで行うことです。"
 
 #: docs/evaluating/stack.md
 msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
-msgstr ""
+msgstr "要約すると、リリースビルドでは、通常の呼び出しが使うのは 40 KB 未満で、デフォルトの `max_depth` が許す最も深いレスポンス（構造体 64 階層）では 106 KB です。ライブラリを呼び出すスレッドには、320 KB の空きを用意してください。これは、プログラムが許可できる最も深いメッセージ（128 階層、201 KB）に十分で、システムごとの違いのための余裕もあります。"
 
 #: docs/evaluating/stack.md
 msgid "Ordinary calls"
-msgstr ""
+msgstr "通常の呼び出し"
 
 #: docs/evaluating/stack.md
 msgid "In KB (1024 bytes), release build."
-msgstr ""
+msgstr "単位は KB（1024 バイト）、リリースビルド。"
 
 #: docs/evaluating/stack.md
 msgid "Connect, EC keys"
-msgstr ""
+msgstr "接続、EC の鍵"
 
 #: docs/evaluating/stack.md
 msgid "Connect, RSA keys and a chain of 3"
-msgstr ""
+msgstr "接続、RSA の鍵と長さ 3 のチェーン"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, EC keys"
-msgstr ""
+msgstr "HTTPS で接続、JSON、EC の鍵"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, RSA keys and a chain of 3"
-msgstr ""
+msgstr "HTTPS で接続、JSON、RSA の鍵と長さ 3 のチェーン"
 
 #: docs/evaluating/stack.md
 msgid "Connect, trace and logs at trace"
-msgstr ""
+msgstr "接続、トレースと trace レベルのログ"
 
 #: docs/evaluating/stack.md
 msgid "Connect, nobody listens"
-msgstr ""
+msgstr "接続、待ち受ける相手がいない"
 
 #: docs/evaluating/stack.md
 msgid "Connect, no such host"
-msgstr ""
+msgstr "接続、ホストが存在しない"
 
 #: docs/evaluating/stack.md
 msgid "Connect, a certificate not trusted"
-msgstr ""
+msgstr "接続、信頼されていない証明書"
 
 #: docs/evaluating/stack.md
 msgid "Create over HTTPS, JSON"
-msgstr ""
+msgstr "HTTPS で Create、JSON"
 
 #: docs/evaluating/stack.md
 msgid "Get, trace and logs at trace"
-msgstr ""
+msgstr "Get、トレースと trace レベルのログ"
 
 #: docs/evaluating/stack.md
 msgid "Locate, 301 found"
-msgstr ""
+msgstr "Locate、301 個を発見"
 
 #: docs/evaluating/stack.md
 msgid "Locate, trace and logs at trace"
-msgstr ""
+msgstr "Locate、トレースと trace レベルのログ"
 
 #: docs/evaluating/stack.md
 msgid "Close"
-msgstr ""
+msgstr "閉じる"
 
 #: docs/evaluating/stack.md
 msgid "Client of the pool"
-msgstr ""
+msgstr "プールのクライアント"
 
 #: docs/evaluating/stack.md
 msgid "Load a profile"
-msgstr ""
+msgstr "プロファイルを読み込む"
 
 #: docs/evaluating/stack.md
 msgid "Detect the profile"
-msgstr ""
+msgstr "プロファイルを検出する"
 
 #: docs/evaluating/stack.md
 msgid "Listener"
-msgstr ""
+msgstr "リスナー"
 
 #: docs/evaluating/stack.md
 msgid "Accept a server, RSA keys and a chain of 3"
-msgstr ""
+msgstr "サーバーを受け入れる、RSA の鍵と長さ 3 のチェーン"
 
 #: docs/evaluating/stack.md
 msgid "Serve its requests"
-msgstr ""
+msgstr "サーバーのリクエストに応答する"
 
 #: docs/evaluating/stack.md
 msgid "Async pool"
-msgstr ""
+msgstr "非同期プール"
 
 #: docs/evaluating/stack.md
 msgid "Send without waiting"
-msgstr ""
+msgstr "待たずに送信する"
 
 #: docs/evaluating/stack.md
 msgid "Connect and Get on the thread of the pool"
-msgstr ""
+msgstr "プールのスレッドでの接続と Get"
 
 #: docs/evaluating/stack.md
 msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
-msgstr ""
+msgstr "macOS（arm64、CI）での最大は、存在しない名前の場合の 38 KB です。下にある 64 階層の JSON のレスポンスは、macOS では 95 KB を使います。"
 
 #: docs/evaluating/stack.md
 msgid "\"Get\" includes the reading of the answer into the structure of C and its release. The last row is what the pool's thread uses, not the caller's."
-msgstr ""
+msgstr "「Get」には、レスポンスを C の構造体に読み込むことと、その解放も含まれます。最後の行は、呼び出し元のスレッドではなく、プールのスレッドが使うものです。"
 
 #: docs/evaluating/stack.md
 msgid "Messages by depth"
-msgstr ""
+msgstr "深さ別のメッセージ"
 
 #: docs/evaluating/stack.md
 msgid "The messages of the OASIS test cases have at most 9 levels. A server can answer with more, up to `max_depth`."
-msgstr ""
+msgstr "OASIS のテストケースのメッセージは、最大で 9 階層です。サーバーは、`max_depth` まで、より深いもので応答することがあります。"
 
 #: docs/evaluating/stack.md
 msgid "A *Get* whose answer has these levels, over HTTPS, read into its structure:"
-msgstr ""
+msgstr "レスポンスが次の階層数を持つ *Get*（HTTPS、構造体への読み込みを含む）:"
 
 #: docs/evaluating/stack.md
 msgid "Levels of structures"
-msgstr ""
+msgstr "構造体の階層"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Linux"
-msgstr ""
+msgstr "JSON、Linux"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Windows"
-msgstr ""
+msgstr "JSON、Windows"
 
 #: docs/evaluating/stack.md
 msgid "XML, Linux"
-msgstr ""
+msgstr "XML、Linux"
 
 #: docs/evaluating/stack.md
 msgid "XML, Windows"
-msgstr ""
+msgstr "XML、Windows"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Linux"
-msgstr ""
+msgstr "TTLV、Linux"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Windows"
-msgstr ""
+msgstr "TTLV、Windows"
 
 #: docs/evaluating/stack.md
 msgid "Reading an item (`kmip_item_decode`):"
-msgstr ""
+msgstr "アイテムの読み取り（`kmip_item_decode`）:"
 
 #: docs/evaluating/stack.md
 msgid "4 or less"
-msgstr ""
+msgstr "4 以下"
 
 #: docs/evaluating/stack.md
 msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
-msgstr ""
+msgstr "`max_depth` を最大にすると、128 階層の JSON の読み取りは、Linux で 177 KB、Windows で 194 KB を使います。"
 
 #: docs/evaluating/stack.md
 msgid "Writing one (`kmip_item_encode`):"
-msgstr ""
+msgstr "書き出し（`kmip_item_encode`）:"
 
 #: docs/evaluating/stack.md
 msgid "Copying it, describing it as text and freeing it:"
-msgstr ""
+msgstr "コピー、テキストでの説明、解放:"
 
 #: docs/evaluating/stack.md
 msgid "Copy, Linux"
-msgstr ""
+msgstr "コピー、Linux"
 
 #: docs/evaluating/stack.md
 msgid "Copy, Windows"
-msgstr ""
+msgstr "コピー、Windows"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Linux"
-msgstr ""
+msgstr "説明、Linux"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Windows"
-msgstr ""
+msgstr "説明、Windows"
 
 #: docs/evaluating/stack.md
 msgid "Free, Linux"
-msgstr ""
+msgstr "解放、Linux"
 
 #: docs/evaluating/stack.md
 msgid "Free, Windows"
-msgstr ""
+msgstr "解放、Windows"
 
 #: docs/evaluating/stack.md
 msgid "How it is measured"
-msgstr ""
+msgstr "測定方法"
 
 #: docs/evaluating/stack.md
 msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Before each call it writes a pattern over 1 MB of the stack below; after it, the lowest byte that changed says how deep the call went, whatever ran: this library, OpenSSL or the system. The first 4 KB are not looked at. The server is the one of the tests, on the loopback interface, with TLS 1.3 and a certificate on each side."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/tests/stack.rs` は、C ABI の関数を呼び出します。各呼び出しの前に、その下のスタック 1 MB に決まった値を書き込みます。呼び出しの後、変わった最も下のバイトから、ライブラリ、OpenSSL、システムのどれが動作したかにかかわらず、呼び出しがどこまで深く達したかが分かります。最初の 4 KB は調べません。サーバーはテストのもので、ループバックインターフェイスで、TLS 1.3 を使い、両側に証明書があります。"
 
 #: docs/evaluating/stack.md
 msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
-msgstr ""
+msgstr "表は 2026-12-11 のもので、Linux での JSON の読み取りだけは 2026-12-28 のものです。1.5.0 のリーダーは別のもので、1.6.0 以降は使う量が減りました。Windows での値は、まだ古いリーダーのものです。x86-64 で、システムの OpenSSL 3 を使う Linux と、GitHub の `windows-latest` マシンにインストールされた OpenSSL で測定しました。別の OpenSSL、別のバージョンの Windows、独自のモジュールを読み込むネームサービスでは、さらに多く使うことがあります。デバッグビルドは数倍を使います。Windows での 64 階層の JSON のレスポンスでは 430 KB です。"
 
 #: docs/evaluating/stack.md
 msgid "CI runs it on Linux, macOS and Windows, in debug and in release, and fails if a call uses more than three quarters of what the library makes ready on Windows: 240 KB of 320 in release."
-msgstr ""
+msgstr "CI は、Linux、macOS、Windows で、デバッグとリリースの両方でこれを実行し、ライブラリが Windows で用意する量の 4 分の 3 を超えて使う呼び出しがあると失敗します。リリースでは、320 KB のうち 240 KB です。"
 
 #: docs/evaluating/stack.md
 msgid "There each function of the library makes those 320 KB ready before it uses them, if the thread does not have them, letting Windows grow the stack as any function does: a defect of the JDKs before 28 can leave a thread with 32 KB and no way to get more ([decision 0034](1)). They count as memory of the process, once for each thread that calls."
-msgstr ""
+msgstr "Windows では、スレッドに 320 KB がなければ、ライブラリの各関数が、使う前にそれを用意します。どの関数でもそうであるように、Windows にスタックを伸ばさせます。28 より前の JDK の不具合により、スレッドのスタックが 32 KB だけで、増やす方法もない状態になることがあるためです（[決定 0034](1)）。これは、呼び出すスレッドごとに 1 回、プロセスのメモリとして数えられます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Supply chain and dependencies"
-msgstr ""
+msgstr "サプライチェーンと依存関係"
 
 #: docs/evaluating/supply-chain.md
 msgid "What comes into your build when you depend on KMIPKit, why each piece is there, and how to check it yourself. Every number on this page comes from a command you can run in a clone; the numbers are those of `Cargo.lock` at the time of writing. `cargo xtask check`, in CI, fails when a tree shown below, a version this page names or its count of the packages of `Cargo.lock` no longer agrees with `Cargo.lock`."
-msgstr ""
+msgstr "KMIPKit に依存するとビルドに何が入るか、それぞれがなぜあるか、自分でどう確認するかを説明します。このページのすべての数字は、クローンで実行できるコマンドによるもので、書いた時点の `Cargo.lock` のものです。下のツリー、このページが挙げるバージョン、`Cargo.lock` のパッケージ数のどれかが `Cargo.lock` と一致しなくなると、CI の `cargo xtask check` が失敗します。"
 
 #: docs/evaluating/supply-chain.md
 msgid "How many crates does the Rust library bring?"
-msgstr ""
+msgstr "Rust のライブラリはいくつのクレートを持ち込むか"
 
 #: docs/evaluating/supply-chain.md
 msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
-msgstr ""
+msgstr "Linux では 20 個です。8 個は選んだもの、12 個はそれらが持ち込むものです。15 個がプログラムに入り、5 個はコンパイラーの中だけで動作します。非同期クライアントを使うとさらに 6 個、プロファイルのファイルを使うとさらに 4 個加わります。"
 
 #: docs/evaluating/supply-chain.md
 msgid "And the native library every other language loads?"
-msgstr ""
+msgstr "ほかのすべての言語が読み込むネイティブライブラリは"
 
 #: docs/evaluating/supply-chain.md
 msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
-msgstr ""
+msgstr "その 26 個と、[プロファイルのファイル](1)の 4 個、Linux と macOS ではプローブが使う `nix` で、合計 31 個です。ほかにはありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What does each binding add?"
-msgstr ""
+msgstr "各バインディングは何を加えるか"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing beyond its language's standard library."
-msgstr ""
+msgstr "それぞれの言語の標準ライブラリのほかには、何もありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What native code?"
-msgstr ""
+msgstr "どのネイティブコードがあるか"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](1))."
-msgstr ""
+msgstr "ソースからビルドした場合と、リリースの Linux のアーカイブでは、動的にリンクされたシステムの OpenSSL（`libssl`、`libcrypto`）です。macOS と Windows のアーカイブ、Python の wheel、Terraform プロバイダー、PKCS#11 モジュール（1.5.0 以降のアーカイブ `-system-openssl` を除く）、Kubernetes 用のイメージには、OpenSSL が組み込まれています。jar と NuGet パッケージ（1.1.0 以降）、npm パッケージには、Linux では両方の種類が、ほかでは後者が入っています（[理由](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where do dependencies come from?"
-msgstr ""
+msgstr "依存関係はどこから来るか"
 
 #: docs/evaluating/supply-chain.md
 msgid "crates.io only. A git or other registry source fails the build of the policy."
-msgstr ""
+msgstr "crates.io だけです。git やほかのレジストリのソースがあると、ポリシーのビルドが失敗します。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Are versions pinned?"
-msgstr ""
+msgstr "バージョンは固定されているか"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](1))."
-msgstr ""
+msgstr "`Cargo.lock` はコミットされ、CI は `--locked` でビルドします。Python パッケージのビルドバックエンドとテストツールは SHA-256 とともに固定し、リリースのワークフローは固定したバージョンの Rust でビルドします（[下記](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Who watches for vulnerabilities in them?"
-msgstr ""
+msgstr "それらの脆弱性は誰が監視しているか"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](2), every day."
-msgstr ""
+msgstr "`cargo-deny` が、変更のたびに、また毎日、RustSec のアドバイザリデータベースと照合します。Dependabot が、毎週、更新を提案します（[下記](1)）。1.5.1 以降、パッケージの中の OpenSSL がサポート対象で、その系列の最新であるかどうかは、[`openssl.yml`](2) が毎日調べます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Are there prebuilt binaries?"
-msgstr ""
+msgstr "ビルド済みのバイナリはあるか"
 
 #: docs/evaluating/supply-chain.md
 msgid "Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](1)). Or you build from source ([below](2))."
-msgstr ""
+msgstr "はい、0.1.0 以降にあります。5 つのプラットフォームの C ライブラリ、それを含むほかの言語のパッケージ、プログラムです。各リリースに、チェックサム、各ファイルのビルド来歴のアテステーション、SBOM があります（2 つのエディタープラグインでは 1.2.0 より後）（[リリース](1)）。または、ソースからビルドします（[下記](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency tree"
-msgstr ""
+msgstr "依存関係のツリー"
 
 #: docs/evaluating/supply-chain.md
 msgid "The eight that were chosen"
-msgstr ""
+msgstr "選んだ 8 つ"
 
 #: docs/evaluating/supply-chain.md
 msgid "What KMIPKit uses it for"
-msgstr ""
+msgstr "KMIPKit が何に使うか"
 
 #: docs/evaluating/supply-chain.md
 msgid "Why this one"
-msgstr ""
+msgstr "なぜこれか"
 
 #: docs/evaluating/supply-chain.md
 msgid "What it pulls in"
-msgstr ""
+msgstr "持ち込むもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "The library's own logs ([diagnostics](1)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](2))."
-msgstr ""
+msgstr "ライブラリ自身のログ（[診断](1)）。ライブラリが書いた行を、プログラムは、選んだロガーで好きなところに送ります。KMIPKit がロガーを設定することは決してありません。C ライブラリは独自のものを設定し、ほかの言語はそれを使います（[決定 0032](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
-msgstr ""
+msgstr "Rust のほとんどのログライブラリ（`env_logger`、`tracing-log` を使う `tracing` など）が読み取る、Rust プロジェクトのファサードです。無効な行のコストは比較 1 回で、書式化は行いません。MIT OR Apache-2.0 で、グローバルなロガーのほかに `unsafe` はなく、独自の依存関係もありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
-msgstr ""
+msgstr "TLS、証明書と鍵と PKCS#12 アーカイブの読み取り、シークレットの定数時間での比較、プログラムの中で計算するもの（エンベロープ暗号化、ブラインドインデックス、ハッシュ、署名の検証）（[全体の一覧](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](1)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](2))."
-msgstr ""
+msgstr "KMIP プロファイルは、rustls が実装していない TLS 1.2 の暗号スイートを必須とします（[決定 0008](1)）。これは OpenSSL の Rust インターフェイスで、システムのもの、またはライブラリに組み込んだものを使います（[ネイティブコード](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`."
-msgstr ""
+msgstr "`openssl-sys`（C の宣言）、`bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`libc`。手続きマクロの `openssl-macros` と、その `proc-macro2`、`quote`、`syn`、`unicode-ident`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`openssl-sys`](1) and [`foreign-types`](2) (named from 1.5.0 on)"
-msgstr ""
+msgstr "[`openssl-sys`](1) と [`foreign-types`](2)（1.5.0 以降、直接指定）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](1) of the envelope needs, and the one that adds a revocation list from memory, in one file ([security](2))."
-msgstr ""
+msgstr "クレート `openssl` が提供せず、エンベロープの[スイート 2](1) に必要な、OpenSSL の 2 つの関数と、メモリから失効リストを追加する関数。1 つのファイルにあります（[セキュリティ](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl` is made on both and already brought them: no crate is added."
-msgstr ""
+msgstr "`openssl` は両方の上に作られていて、すでに持ち込んでいます。加わるクレートはありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing more than `openssl`."
-msgstr ""
+msgstr "`openssl` のほかには何もありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the XML encoding."
-msgstr ""
+msgstr "XML エンコーディングの読み取り。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code."
-msgstr ""
+msgstr "読み取り専用で小さく、DTD を拒否し、外部エンティティを取得することは決してありません。XML の書き出しは、KMIPKit 自身のコードが行います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between."
-msgstr ""
+msgstr "`serde_json` が、読み取ったものを値 1 つずつ渡すためのトレイト。メッセージのアイテムは、JSON を読み取りながら、途中のツリーなしに作られます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "It is what `serde_json` is written with, so it brings nothing new."
-msgstr ""
+msgstr "`serde_json` はこれを使って書かれているので、新しく持ち込むものはありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the JSON encoding."
-msgstr ""
+msgstr "JSON エンコーディングの読み取り。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code."
-msgstr ""
+msgstr "ほとんどの Rust プログラムがすでに持っている JSON パーサーです。JSON の書き出しは、KMIPKit 自身のコードが行います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](1))."
-msgstr ""
+msgstr "鍵、パスワード、平文を、解放する前にメモリ上で上書きすること（[secrets.md](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Small, and what RustCrypto and rustls use ([decision 0011](1))."
-msgstr ""
+msgstr "小さく、RustCrypto と rustls が使っているものです（[決定 0011](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "There is no HTTP library: the HTTPS transport is a few hundred lines of KMIPKit's own, because KMIP needs one `POST` ([decision 0010](1)). There is no logging library, serialization framework or error-handling crate in this tree: `log` is the interface a logging library implements, not one. The feature `profile-files`, which the native library of the other languages turns on, brings one: `thiserror`, which the YAML parser uses for its own error type ([below](2))."
-msgstr ""
+msgstr "HTTP ライブラリはありません。KMIP に必要なのは 1 つの `POST` なので、HTTPS のトランスポートは KMIPKit 自身の数百行です（[決定 0010](1)）。このツリーに、ログのライブラリ、シリアライゼーションのフレームワーク、エラー処理のクレートはありません。`log` は、ログのライブラリが実装するインターフェイスで、ログのライブラリではありません。ほかの言語のネイティブライブラリが有効にする機能 `profile-files` は、1 つ持ち込みます。YAML パーサーが自身のエラー型に使う `thiserror` です（[下記](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What ends in your program, and what only runs when compiling"
-msgstr ""
+msgstr "プログラムに入るものと、コンパイル時だけ動作するもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
-msgstr ""
+msgstr "20 個のうち 5 個は、コンパイラーが動作している間だけ存在します（`openssl-macros` と、それを書くのに使われた 4 つのクレート）。コードを生成するもので、バイナリには含まれません。それらを除くと:"
 
 #: docs/evaluating/supply-chain.md
 msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
-msgstr ""
+msgstr "リンクされる 15 個を一覧にします: `bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`itoa`、`libc`、`log`、`memchr`、`openssl`、`openssl-sys`、`roxmltree`、`serde_core`、`serde_json`、`zeroize`、`zmij`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
-msgstr ""
+msgstr "ビルドでは、システムの OpenSSL を見つける `openssl-sys` のビルドスクリプトも動作します。これは、リンクされることのないクレートをさらに 5 つ使います: `cc`、`find-msvc-tools`、`pkg-config`、`shlex`、`vcpkg`（`cargo tree -p kmipkit -e normal,build --locked` で表示できます）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With the asynchronous client"
-msgstr ""
+msgstr "非同期クライアントを使う場合"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
-msgstr ""
+msgstr "機能 `tokio` は、デフォルトでは無効です。有効にすると、`tokio`（`net`、`time`、`io-util`、`sync` の部分だけ）と `tokio-openssl` が加わり、これらが `bytes`、`mio`、`pin-project-lite`、`socket2` を持ち込みます。Linux では 26 個になります。Windows では、`tokio` が Microsoft の `windows-sys` も持ち込みます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
-msgstr ""
+msgstr "プロファイルのファイルを使う場合"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already."
-msgstr ""
+msgstr "機能 `profile-files` は、デフォルトでは無効です。有効にすると、プログラムは、サーバープロファイル（[形式](1)、[決定 0031](2)）とベンダーのテーブル（[形式](3)）を、実行時に YAML ファイルから読み込めます。YAML パーサーと、それが持ち込むものが加わります。`openssl` のマクロがすでに持っているもののほかに、4 個です。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
-msgstr ""
+msgstr "プロファイルのファイルを YAML イベントのストリームとして読み取ること。KMIPKit のローダーは、値を読み取る前に、アンカー、エイリアス、タグ、2 回書かれたキー、深いネストを拒否します。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85."
-msgstr ""
+msgstr "純粋な Rust で書かれ、YAML 1.2 に対応し、保守されています。イベント API があるので、ローダーを厳密にできます。`serde_yaml` はアーカイブされ、`serde_yml` にはアドバイザリがあります。`unsafe` のコードはなく、Rust 1.85 を必要とします。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`."
-msgstr ""
+msgstr "`arraydeque`（先読みのための固定サイズのリングバッファー。まだ書き込まれていないメモリに対するそのバッファーに `unsafe` のコードがあります）と、`thiserror` とその手続きマクロ `thiserror-impl`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 4, one only runs in the compiler (`thiserror-impl`); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
-msgstr ""
+msgstr "4 個のうち、1 つはコンパイラーの中だけで動作します（`thiserror-impl`）。`arraydeque`、`saphyr-parser`、`thiserror` はリンクされます。組み込みのプロファイルは、`cargo xtask codegen` が、同じモジュールを使って同じファイルからライブラリに生成したもので、これらを必要としません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With OpenTelemetry"
-msgstr ""
+msgstr "OpenTelemetry を使う場合"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 6 crates, of which `thiserror` and its macro are those of profile files."
-msgstr ""
+msgstr "機能 `opentelemetry` は、デフォルトでは無効です。有効にすると、[`kmipkit::telemetry`](1) のメトリクスとスパンのために、Rust 用の OpenTelemetry API と、それが持ち込むものが加わります。6 個で、そのうち `thiserror` とそのマクロは、プロファイルのファイルのものです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Making a measure and a span of each call, through the providers the program installed."
-msgstr ""
+msgstr "プログラムが設定したプロバイダーを通して、各呼び出しの測定値とスパンを作ること。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter."
-msgstr ""
+msgstr "プロジェクト自身の Rust 用 API で、Rust のすべての OpenTelemetry エクスポーターがこれに対応しています。使うのは `metrics` と `trace` の部分だけです。SDK とエクスポーターは、プログラムが選びます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`."
-msgstr ""
+msgstr "`futures-core`、`futures-sink`、`pin-project-lite`、`thiserror` と `thiserror-impl`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The native library of the other languages"
-msgstr ""
+msgstr "ほかの言語のネイティブライブラリ"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr ""
+msgstr "`kmipkit-ffi`（ライブラリ `kmipkit_c`）は、非同期クライアントとプロファイルのファイルを含む `kmipkit` と、すでにある `tokio`、`zeroize`、`log` に依存します。非同期クライアントの 26 個とプロファイルのファイルの 4 個で、30 個です。このリポジトリのものである [プロファイルプローブ](1) `kmipkit-probe` にも依存します。Linux と macOS では、これがもう 1 つのクレート `nix` を持ち込みます。使うのは `user` の部分だけで、実行の台帳を読み取る前に、誰のプロセスかを知るためです。`nix` が必要とするものは、すでにあります。これで 31 個です。シグナルの処理は、プローブのプログラムだけにあります。Linux のツリーです。macOS も同じです（どのシステムでも `--target` で表示できます）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
-msgstr ""
+msgstr "`async` 機能なしでビルドすると（`cargo build -p kmipkit-ffi --no-default-features`）、最初のツリーの 20 個と、プロファイルのファイルの 4 個になります。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr ""
+msgstr "リリースの macOS と Windows のアーカイブ、すべての Python の wheel、[ほかのファイル](1)のように、機能 `vendored-openssl` を使ってビルドすると（[理由](2)）、もう 1 つのクレートが入ります。OpenSSL 4.0.4 のソースを持つ `openssl-src`（`Cargo.lock` では 400.0.3+4.0.4）です（[なぜこれか](3)）。そのコードが動作するのはビルド時だけですが、それがコンパイルする OpenSSL は、ライブラリにリンクされます。それらのファイルでは、OpenSSL は KMIPKit が配布するものの一部です。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
-msgstr ""
+msgstr "`Cargo.lock` にあって、ライブラリにないもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
-msgstr ""
+msgstr "`Cargo.lock` には 150 個のパッケージがあります。このワークスペースの 12 個と、crates.io の 138 個です。上のツリーより多いのは、次のものも含むためです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
-msgstr ""
+msgstr "**リポジトリのツール** `crates/xtask`: OASIS の文書を読み取ってコードを生成するための `zip`、`sha2` とそれらが持ち込むもの、[翻訳する](1)ドキュメントのページを読み取るための `pulldown-cmark` と `unicase`。出力はコミットされているので、ライブラリのビルドでこれが動作することは決してなく、ライブラリ自身のビルドスクリプトもありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr ""
+msgstr "**プログラム `kmipkit-probe` だけが使うもの**（`crates/kmipkit-probe` の機能 `command`）: Ctrl-C でも後片付けをして実行を終えるための `signal-hook` と、それが持ち込むもの（`signal-hook-registry`、`errno`）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr ""
+msgstr "**コマンドライン `kmipkit` のために新しく入るものはありません**（`crates/kmipkit-cli`）。プローブのためにすでにある `nix` を、（表示せずにパスワードを尋ねるための）機能 `term` とともに使います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
-msgstr ""
+msgstr "**テストとベンチマーク（`crates/kmipkit-bench`）だけが使うもの**: `tokio` のランタイムとマクロ、OpenTelemetry SDK（`opentelemetry_sdk` と、`futures`、`rand` とそれらが持ち込むもの。メモリ上のエクスポーターを、テレメトリのテストとサンプルが読み取ります）、テストと[トークンの署名](1)のサンプルのトークンを検証する `josekit` とそれが持ち込むもの、[KMS に鍵がある TLS サーバー](2)のサンプルのための、*ring* を使う `rustls`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library already lists, to find the messages of a case;"
-msgstr ""
+msgstr "**OASIS のテストケースのプレーヤーのために新しく入るものはありません**（`crates/kmipkit-oasis-player`）。ケースのメッセージを見つけるために、ライブラリがすでに挙げている `roxmltree` を使います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr ""
+msgstr "**クリプトアジリティのクレート** `crates/kmipkit-agility` と、その C ライブラリ `crates/kmipkit-agility-ffi`: 独自のものはありません。必要とするのは、ライブラリがすでに挙げている `log` と `saphyr-parser`（ライブラリでは機能 `profile-files` の後ろにある `saphyr-parser`）で、それを使わないプログラムには、どちらも入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
-msgstr ""
+msgstr "**[PKCS#11 モジュール](1)とそのテストだけが使うもの**: `cryptoki-sys`、`cryptoki`、`libloading`、`secrecy`"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only other systems use**: `windows-sys`, `wasi`;"
-msgstr ""
+msgstr "**ほかのシステムだけが使うもの**: `windows-sys`、`wasi`"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the build with OpenSSL inside uses**: `openssl-src` ([above](1))."
-msgstr ""
+msgstr "**OpenSSL を組み込むビルドだけが使うもの**: `openssl-src`（[上記](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
@@ -5811,375 +5811,375 @@ msgstr ""
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
-msgstr ""
+msgstr "各バインディングが加えるもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing outside the standard library of its language, at run time. This is a rule of the project ([decision 0020](1)), and each manifest shows it:"
-msgstr ""
+msgstr "実行時には、それぞれの言語の標準ライブラリのほかに何も加えません。これはプロジェクトの規則で（[決定 0020](1)）、それぞれのマニフェストで確認できます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Run-time dependencies"
-msgstr ""
+msgstr "実行時の依存関係"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where to look"
-msgstr ""
+msgstr "どこを見るか"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only to build or test"
-msgstr ""
+msgstr "ビルドまたはテストだけに使うもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "`java.lang.foreign` (Java 22), no JNI"
-msgstr ""
+msgstr "`java.lang.foreign`（Java 22）、JNI なし"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/java/pom.xml`](1): `opentelemetry-api`, which is `<optional>` (a program that wants [telemetry](2) brings it), and five of scope `test`"
-msgstr ""
+msgstr "[`bindings/java/pom.xml`](1): `<optional>` の `opentelemetry-api`（[テレメトリ](2)を使うプログラムが持ち込む）と、スコープ `test` の 5 つ"
 
 #: docs/evaluating/supply-chain.md
 msgid "Maven and its standard plugins; JUnit, OpenTelemetry's SDK for tests, jose4j, Nimbus JOSE + JWT and Bouncy Castle"
-msgstr ""
+msgstr "Maven とその標準のプラグイン。JUnit、OpenTelemetry のテスト用 SDK、jose4j、Nimbus JOSE + JWT、Bouncy Castle"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[LibraryImport]` P/Invoke (.NET 8)"
-msgstr ""
+msgstr "`[LibraryImport]` による P/Invoke（.NET 8）"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): no `<PackageReference>`"
-msgstr ""
+msgstr "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): `<PackageReference>` なし"
 
 #: docs/evaluating/supply-chain.md
 msgid ".NET 8 SDK; xUnit in [`KmipKit.Tests.csproj`](1)"
-msgstr ""
+msgstr ".NET 8 SDK。[`KmipKit.Tests.csproj`](1) の xUnit"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/cpp/CMakeLists.txt`](1): only C++20 STL and `kmipkit_c`"
-msgstr ""
+msgstr "[`bindings/cpp/CMakeLists.txt`](1): C++20 の STL と `kmipkit_c` だけ"
 
 #: docs/evaluating/supply-chain.md
 msgid "CMake 3.21+ and a C++20 compiler"
-msgstr ""
+msgstr "CMake 3.21+ と C++20 のコンパイラー"
 
 #: docs/evaluating/supply-chain.md
 msgid "`hatchling` to build a wheel; `pytest`, `ruff`, `mypy`: exact versions with their SHA-256 in [`requirements-build.txt`](1) and [`requirements-dev.txt`](2)"
-msgstr ""
+msgstr "wheel をビルドする `hatchling`。`pytest`、`ruff`、`mypy`: [`requirements-build.txt`](1) と [`requirements-dev.txt`](2) に、正確なバージョンと SHA-256"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/go/go.mod`](1): no `require`, and no `go.sum`"
-msgstr ""
+msgstr "[`bindings/go/go.mod`](1): `require` なし、`go.sum` もなし"
 
 #: docs/evaluating/supply-chain.md
 msgid "A C compiler, as all cgo needs"
-msgstr ""
+msgstr "cgo が常に必要とする C コンパイラー"
 
 #: docs/evaluating/supply-chain.md
 msgid "An addon of the repository in C, through Node-API"
-msgstr ""
+msgstr "Node-API を使う、リポジトリの C のアドオン"
 
 #: docs/evaluating/supply-chain.md
 msgid "None. `@opentelemetry/api` is an optional peer dependency; `kmipkit-agility` has `kmipkit` as its only one."
-msgstr ""
+msgstr "ありません。`@opentelemetry/api` はオプションの peer dependency です。`kmipkit-agility` では `kmipkit` が唯一のものです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "From the repository, a C compiler and what [`package-lock.json`](1) pins with its SHA-512: TypeScript, ESLint, Prettier, the headers of Node-API"
-msgstr ""
+msgstr "リポジトリからビルドする場合、C コンパイラーと、[`package-lock.json`](1) が SHA-512 とともに固定するもの: TypeScript、ESLint、Prettier、Node-API のヘッダー"
 
 #: docs/evaluating/supply-chain.md
 msgid "For Go, `go list -m all` in `bindings/go` prints one line, the module itself."
-msgstr ""
+msgstr "Go では、`bindings/go` で `go list -m all` を実行すると、モジュール自身の 1 行だけが表示されます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What every binding does need is the native library, `kmipkit_c`, at run time. Built from source ([below](1)), it links the system's OpenSSL. The C archives of a release for macOS and Windows, and every Python wheel, carry OpenSSL built into it instead ([releases](2)). The jars and the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and crypto-agility's `kmipkit_agility_c`) themselves, built by the same jobs from the same commit: on Linux both, the one linked to the system's OpenSSL tried first; on macOS and Windows the one with OpenSSL inside. Their releases have the SBOMs of both builds. Go and C++ fetch the archive of a C release, checked against its checksums, by a command and an option of CMake that are off until used."
-msgstr ""
+msgstr "すべてのバインディングが実行時に必要とするのは、ネイティブライブラリ `kmipkit_c` です。ソースからビルドしたもの（[下記](1)）は、システムの OpenSSL をリンクします。リリースの macOS と Windows 用の C のアーカイブと、すべての Python の wheel には、代わりに OpenSSL が組み込まれています（[リリース](2)）。jar と NuGet パッケージ（1.1.0 以降）、npm パッケージには、同じジョブが同じコミットからビルドした `kmipkit_c`（とクリプトアジリティの `kmipkit_agility_c`）自体が入っています。Linux では両方が入っていて、システムの OpenSSL にリンクされたものを先に試します。macOS と Windows では、OpenSSL を組み込んだものです。それらのリリースには、両方のビルドの SBOM があります。Go と C++ は、使うまで無効になっているコマンドと CMake のオプションで、C のリリースのアーカイブを取得し、チェックサムと照合します。"
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
-msgstr ""
+msgstr "OpenSSL: ソースからビルドした場合と、リリースの Linux のアーカイブ"
 
 #: docs/evaluating/supply-chain.md
 msgid "Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship."
-msgstr ""
+msgstr "動的にリンクされます。`ldd target/debug/libkmipkit_c.so` で、システムの `libssl.so.3` と `libcrypto.so.3` が表示されます。そのパッチはシステムのもので、KMIPKit が提供するものではありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module"
-msgstr ""
+msgstr "OpenSSL: リリースの macOS と Windows のアーカイブ（C ライブラリ、プローブ、コマンドライン）、すべての Python の wheel、システムに OpenSSL がない場合の jar と NuGet パッケージ（1.1.0 以降）と npm パッケージ、Terraform プロバイダー、Kubernetes 用のイメージ、PKCS#11 モジュール"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr ""
+msgstr "ライブラリに組み込まれます。`kmipkit-ffi` の機能 `vendored-openssl` が、`openssl` クレートのオプション `vendored` を有効にし、`openssl-src` の OpenSSL（`Cargo.lock` では 4.0.4）をコンパイルします。そのパッチは、KMIPKit が新しいリリースとして提供するものです。[毎日](1)、ワークフローが新しいものがないか調べます（[サポートの対象](2)）。それらのファイルの SBOM は `-vendored-openssl` のものです。ライセンスの本文 `LICENSE-OpenSSL.txt` は、OpenSSL を含む各パッケージに入っています（C ライブラリ、プローブ、コマンドラインのアーカイブでは 1.5.1 以降）。プログラムがどちらで動作しているかは、`kmip_openssl_version()` と、各言語で対応するもので分かります。"
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
-msgstr ""
+msgstr "このリポジトリの C"
 
 #: docs/evaluating/supply-chain.md
 msgid "No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), the npm package has a small addon in C, compiled for each platform (`bindings/node/native`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`)."
-msgstr ""
+msgstr "ライブラリにコンパイルされる C はありません。ここにある C は、サンプル、テスト、検証プログラムです。Go バインディングには cgo がコンパイルするつなぎの C が（`bindings/go/shim.c`）、npm パッケージにはプラットフォームごとにコンパイルする C の小さなアドオンがあります（`bindings/node/native`）。C++ バインディングは、プログラムがコンパイルしてリンクする C++ の静的ライブラリです（`bindings/cpp`）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The headers"
-msgstr ""
+msgstr "ヘッダー"
 
 #: docs/evaluating/supply-chain.md
 msgid "`crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`)."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/*.h` は Rust のソースから生成され、生成されるものと一致しなければ CI が失敗します（`cargo xtask ffi --check`）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The policy, and who enforces it"
-msgstr ""
+msgstr "ポリシーと、それを強制するもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`deny.toml`](1) says what a dependency must be, and [`dependencies.yml`](2) runs [cargo-deny](3) with it on every push, every pull request and every day:"
-msgstr ""
+msgstr "[`deny.toml`](1) が、依存関係の条件を定めています。[`dependencies.yml`](2) が、すべてのプッシュ、すべてのプルリクエスト、毎日、それを使って [cargo-deny](3) を実行します。"
 
 #: docs/evaluating/supply-chain.md
 msgid "No known vulnerability, no unmaintained crate"
-msgstr ""
+msgstr "既知の脆弱性がなく、保守されていないクレートもないこと"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[advisories]`, with an empty list of exceptions"
-msgstr ""
+msgstr "`[advisories]`、例外の一覧は空"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only licences that keep the library Apache-2.0"
-msgstr ""
+msgstr "ライブラリを Apache-2.0 に保つライセンスだけであること"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, and [nine exceptions](1), each for one crate, none of them in the library"
-msgstr ""
+msgstr "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]` と [9 つの例外](1)。それぞれ 1 つのクレートのためのもので、ライブラリに入っているものはない"
 
 #: docs/evaluating/supply-chain.md
 msgid "Crates from crates.io and nowhere else"
-msgstr ""
+msgstr "crates.io のクレートだけで、ほかからのものはないこと"
 
 #: docs/evaluating/supply-chain.md
 msgid "No `*` version"
-msgstr ""
+msgstr "バージョン `*` がないこと"
 
 #: docs/evaluating/supply-chain.md
 msgid "Two versions of one crate"
-msgstr ""
+msgstr "1 つのクレートの 2 つのバージョン"
 
 #: docs/evaluating/supply-chain.md
 msgid "A warning, not an error"
-msgstr ""
+msgstr "警告で、エラーではない"
 
 #: docs/evaluating/supply-chain.md
 msgid "It checks the workspace with every feature, and the fuzzers and what runs in Kubernetes apart. With cargo-deny installed, `cargo deny check` runs the same locally."
-msgstr ""
+msgstr "ワークスペースをすべての機能とともに検査し、ファザーと Kubernetes で動作するものは別に検査します。cargo-deny をインストールしていれば、`cargo deny check` で、手元でも同じことを実行できます。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The workflows themselves follow rules too: every action is named by its commit, not by a tag that can move; jobs have the least permissions they need; cargo always runs with `--locked` ([security](1)). No workflow that checks a change uses a secret. The release workflow has eight jobs that publish, each in a GitHub environment of its own, and a secret is given only to a job of its environment. All but `marketplaces`, which has no secret today, wait for the maintainer's approval and take only `main`, `release/*` and `hotfix/*`. That protection is a setting of each environment, not of a file ([environments and secrets](2)):"
-msgstr ""
+msgstr "ワークフロー自体も規則に従います。すべてのアクションを、移動できるタグではなく、コミットで指定します。ジョブには必要最小限の権限だけを与え、cargo は常に `--locked` で実行します（[セキュリティ](1)）。変更を検査するワークフローは、シークレットを使いません。リリースのワークフローには、公開を行う 8 つのジョブがあり、それぞれに専用の GitHub の environment があります。シークレットは、その environment のジョブだけに渡されます。今日シークレットを持たない `marketplaces` を除き、すべてがメンテナーの承認を待ち、`main`、`release/*`、`hotfix/*` だけを受け付けます。この保護は、ファイルではなく、各 environment の設定です（[environment とシークレット](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Environment"
-msgstr ""
+msgstr "environment"
 
 #: docs/evaluating/supply-chain.md
 msgid "Secrets the job reads"
-msgstr ""
+msgstr "ジョブが読み取るシークレット"
 
 #: docs/evaluating/supply-chain.md
 msgid "Set today"
-msgstr ""
+msgstr "今日設定されているか"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: crates.io's trusted publishing. Only for the first publish of a new crate, `CARGO_REGISTRY_TOKEN`"
-msgstr ""
+msgstr "なし: crates.io の trusted publishing。新しいクレートの最初の公開だけは `CARGO_REGISTRY_TOKEN`"
 
 #: docs/evaluating/supply-chain.md
 msgid "[To be deleted](1)"
-msgstr ""
+msgstr "[削除予定](1)"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: PyPI's trusted publishing"
-msgstr ""
+msgstr "なし: PyPI の trusted publishing"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: npm's trusted publishing; 1.3.0 was published by hand"
-msgstr ""
+msgstr "なし: npm の trusted publishing。1.3.0 は手作業で公開"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: NuGet's trusted publishing"
-msgstr ""
+msgstr "なし: NuGet の trusted publishing"
 
 #: docs/evaluating/supply-chain.md
 msgid "No: nothing is published there"
-msgstr ""
+msgstr "いいえ: そこには何も公開していない"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: the token of the job"
-msgstr ""
+msgstr "なし: ジョブのトークン"
 
 #: docs/evaluating/supply-chain.md
 msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
-msgstr ""
+msgstr "リリースをビルドするものも固定しています。Rust のツールチェーンはバージョンで固定します（`release.yml` の `RUST_TOOLCHAIN`。「stable」ではありません）。uv はバージョンで、クレート、C ライブラリ、プログラムの SBOM を書く cargo-cyclonedx はバージョンと `--locked` で、jar の SBOM を書く（1.2.0 以降）CycloneDX Maven プラグインはバージョンで固定します。wheel にタグを付け、Linux のものを検査する `wheel` と `auditwheel`、それらに必要なものは、バージョンと SHA-256 で固定します（`release.yml` にあり、手作業で上げます）。Linux のライブラリをビルドする AlmaLinux 9 のイメージはダイジェストで、hatchling とそれに必要なものはバージョンと SHA-256 で（`requirements-build.txt`、`--require-hashes` で検査）、Linux のコンテナーの中では、rustup のインストーラー `rustup-init` をバージョンと SHA-256 で固定します。CI は、Python のテストツール、検証スイートの `cryptography`、そのビルドバックエンドを、同じ方法で、wheel だけからインストールします。`requirements-dev.txt`、`verifications/python/requirements.txt`、`requirements-build.txt` を使います（[Python の CI](1)）。Node.js のパッケージは、ネイティブのプログラムである TypeScript 7 でビルドします。`package-lock.json` のバージョンと SHA-512 で固定し、`npm ci --ignore-scripts` でインストールします。npm のものは、パッケージの中には何も入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Not pinned in `release.yml`: the packages `dnf` installs in the Linux container (`gcc`, `perl`, `openssl-devel`...), whatever AlmaLinux 9 has that day; Java, by its major version (25) only; the .NET SDK, by its version 8.0 only; the Maven of the runner image (the plugins are pinned in the pom); the Perl of the Windows runner, which builds the vendored OpenSSL; and the Go of the job that asks proxy.golang.org for the module (`stable`), which builds nothing."
-msgstr ""
+msgstr "`release.yml` で固定していないもの: Linux のコンテナーで `dnf` がインストールするパッケージ（`gcc`、`perl`、`openssl-devel` など）は、その日に AlmaLinux 9 にあるものです。Java はメジャーバージョン（25）だけ、.NET SDK はバージョン 8.0 だけを指定しています。ランナーのイメージの Maven（プラグインは pom で固定しています）、組み込む OpenSSL をビルドする Windows ランナーの Perl、proxy.golang.org にモジュールを求めるジョブの Go（`stable`）も固定していません。この最後のジョブは、何もビルドしません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The website of the documentation ([`docs.yml`](1)) is built with mdBook by its version and `--locked`, and draws its diagrams with Mermaid, a file downloaded by its version and checked against its SHA-256; both are in `crates/xtask/src/site.rs` ([the website](2)). They make the site only: nothing of either is in a package."
-msgstr ""
+msgstr "ドキュメントのウェブサイト（[`docs.yml`](1)）は、バージョンと `--locked` で固定した mdBook でビルドします。図は、バージョンを指定してダウンロードし、SHA-256 と照合したファイルである Mermaid で描きます。どちらも `crates/xtask/src/site.rs` にあります（[ウェブサイト](2)）。これらはサイトを作るだけで、パッケージにはどちらも入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Three packages beside the bindings have dependencies that these do not. The Go module of [OpenTelemetry](1) needs those of OpenTelemetry (`bindings/go/otel/go.mod`); the [Spring Boot starter](2), Spring Boot (`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET Core. A program that does not use them gets none of it."
-msgstr ""
+msgstr "バインディングに並ぶ 3 つのパッケージには、バインディングにない依存関係があります。[OpenTelemetry](1) の Go モジュールには OpenTelemetry のもの（`bindings/go/otel/go.mod`）、[Spring Boot スターター](2)には Spring Boot（`bindings/java-spring-boot/pom.xml`）、`KmipKit.AspNetCore` には ASP.NET Core のフレームワークが必要です。これらを使わないプログラムには、何も入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [Terraform provider](1) has dependencies too: HashiCorp's `terraform-plugin-framework` and `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`). They are in its program, which its SBOM lists, and in no other package; most of HashiCorp's are [under MPL-2.0](2). The workflow that tests it takes Terraform and OpenTofu with the actions of HashiCorp and OpenTofu, pinned as the rest."
-msgstr ""
+msgstr "[Terraform プロバイダー](1)にも依存関係があります。HashiCorp の `terraform-plugin-framework` と `terraform-plugin-go` で、gRPC、protobuf と、ほかに約 20 のモジュールを持ち込みます（`bindings/go-terraform/go.mod`。それぞれ `go.sum` のハッシュと照合します）。これらはプロバイダーのプログラムに入り、その SBOM に載っていますが、ほかのどのパッケージにも入りません。HashiCorp のものの大半は、[MPL-2.0 の下にあります](2)。これをテストするワークフローは、HashiCorp と OpenTofu のアクションで Terraform と OpenTofu を取得します。ほかと同じように固定しています。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What runs in Kubernetes"
-msgstr ""
+msgstr "Kubernetes で動作するもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [operator and the CSI provider](1) speak to Kubernetes with `kube`, `k8s-openapi` and `tonic`, which bring some two hundred crates (HTTP, gRPC, a runtime of asynchronous tasks). They are a project apart, with its own `crates/kmipkit-kubernetes/Cargo.lock`, so that none of them is a dependency of the library or in any other package. [cargo-deny](2) checks them as the rest. The policy has three exceptions for them: two crates with parts under BSD-3-Clause (`encoding_rs`, `matchit`), whose text goes in the image, and one that only builds (`ar_archive_writer`). The image starts from nothing (`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store CSI Driver it is tested with is taken by its version from the project's Helm repository, and is in no package."
-msgstr ""
+msgstr "[オペレーターと CSI プロバイダー](1)は、`kube`、`k8s-openapi`、`tonic` を使って Kubernetes と通信します。これらは約 200 個のクレート（HTTP、gRPC、非同期タスクのランタイム）を持ち込みます。独自の `crates/kmipkit-kubernetes/Cargo.lock` を持つ別のプロジェクトなので、そのどれも、ライブラリの依存関係ではなく、ほかのパッケージにも入りません。[cargo-deny](2) が、ほかと同じように検査します。ポリシーには、これらのための例外が 3 つあります。一部が BSD-3-Clause の 2 つのクレート（`encoding_rs`、`matchit`。本文はイメージに入ります）と、ビルドだけに使う 1 つ（`ar_archive_writer`）です。イメージは空の状態から始まり（`FROM scratch`）、ダイジェストで指定した BuildKit が作ります。テストに使う Secrets Store CSI Driver は、プロジェクトの Helm リポジトリからバージョンを指定して取得し、どのパッケージにも入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in the PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 モジュールに入っているもの"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [module](1) has the library, OpenSSL (but for the archives `-system-openssl`, which link the system's) and one crate more, `cryptoki-sys`: the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the provider of OpenSSL from the packages of Debian, in an image named by its digest, and on macOS and Windows the Python and the Node.js that the actions `setup-python` and `setup-node` install. It also compiles OpenSSL's FIPS provider, from the archive of its release, named by its hash, to try the module with it. That provider is in no package."
-msgstr ""
+msgstr "[モジュール](1)には、ライブラリ、OpenSSL（システムのものをリンクするアーカイブ `-system-openssl` を除く）と、もう 1 つのクレート `cryptoki-sys` が入っています。PKCS#11 の型と番号を、そのヘッダーから生成したものです。これに付いてくる `libloading`（ISC、ポリシーの例外）は、モジュールが使わないので、リンカーが取り除きます。テストは、同じ作者（プロジェクト Parallaxsecond）による PKCS#11 モジュールのクライアント `cryptoki` を使います。これらはワークスペースの `Cargo.lock` にあり、ほかのどのパッケージにも入りません。モジュールを試すワークフローは、ダイジェストで指定したイメージの中で、Debian のパッケージから `pkcs11-tool`、nginx、SSH、Java、OpenSSL のプロバイダーを取得します。macOS と Windows では、アクション `setup-python` と `setup-node` がインストールする Python と Node.js を使います。また、モジュールをいっしょに試すために、ハッシュで指定したリリースのアーカイブから、OpenSSL の FIPS プロバイダーをコンパイルします。そのプロバイダーは、どのパッケージにも入りません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Automated updates"
-msgstr ""
+msgstr "自動更新"
 
 #: docs/evaluating/supply-chain.md
 msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of `KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, that of OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
-msgstr ""
+msgstr "[Dependabot](1) が、エコシステムごとに週 1 回のプルリクエストで更新を提案します。対象は、Rust のワークスペース、ファザー、Kubernetes で動作するもの（cargo）、ワークフローのアクション、Maven（Java のパッケージ、Spring Boot スターターのサンプル、検証スイート）、NuGet（`KmipKit`、`KmipKit.Agility`、`KmipKit.AspNetCore` のテスト）、pip（Python バインディングの `requirements-*.txt` と `pyproject.toml`、その検証スイートのもの）、Go モジュール、OpenTelemetry のモジュール、トークンのサンプル、Terraform プロバイダーのモジュール、npm（Node.js の 2 つのパッケージとその検証スイート、VS Code の拡張機能）、Gradle（JetBrains IDE のプラグイン）です。新しいバージョンは、7 日待ってから提案されます。それぞれのプルリクエストで、変更に対するすべての検査を実行し、自動でマージするものはありません。アドバイザリが公開されるとすぐに届く、Dependabot のアラートとセキュリティ更新は、リポジトリの設定で有効にしています（[ブランチ運用](2)）。リリースのワークフローの Rust ツールチェーンは、Dependabot が認識する依存関係ではないので、手作業で上げます。ウェブサイトをビルドする mdBook と Mermaid も同じです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Building from source and checking what you built"
-msgstr ""
+msgstr "ソースからのビルドと、ビルドしたものの確認"
 
 #: docs/evaluating/supply-chain.md
 msgid "A release's files are checked as [releases.md](1) says. The other way to know what you run is to build it from the source you reviewed:"
-msgstr ""
+msgstr "リリースのファイルの確認方法は、[releases.md](1) にあります。何を実行しているかを知るもう 1 つの方法は、レビューしたソースからビルドすることです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr ""
+msgstr "そのコミットを記録してください（または `c-v1.5.1` のようなリリースのタグをチェックアウトしてください）。それがレビューしたバージョンです。次に、依存関係をロックされたとおりに使います。"
 
 #: docs/evaluating/supply-chain.md
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr ""
+msgstr "`target/release/` に `libkmipkit_c.so`（または `.dylib`、`kmipkit_c.dll`）と `libkmipkit_c.a` ができます。Rust のプログラムに、この手順は必要ありません。クレートに依存し、cargo がプログラムとともにビルドします。クレートは、crates.io のもの（その `.crate` ファイルはリリース `v1.5.1` のものです）、`git` の依存関係（コミットは `Cargo.lock` にあります）、またはパスで指定したクローンです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
-msgstr ""
+msgstr "そのツリーで確認できること:"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tests pass on your system"
-msgstr ""
+msgstr "テストが自分のシステムで合格すること"
 
 #: docs/evaluating/supply-chain.md
 msgid "The generated code is what the tables generate"
-msgstr ""
+msgstr "生成されたコードが、テーブルから生成されるものと一致すること"
 
 #: docs/evaluating/supply-chain.md
 msgid "The C headers are what the Rust source generates"
-msgstr ""
+msgstr "C のヘッダーが、Rust のソースから生成されるものと一致すること"
 
 #: docs/evaluating/supply-chain.md
 msgid "No protocol number is typed by hand, and the other rules of the repository"
-msgstr ""
+msgstr "プロトコルの番号を手で入力していないこと、リポジトリのほかの規則"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tables come from the OASIS documents"
-msgstr ""
+msgstr "テーブルが OASIS の文書から来ていること"
 
 #: docs/evaluating/supply-chain.md
 msgid "`spec/sources.csv` has the SHA-256 of each specification file they were extracted from ([codegen.md](1))"
-msgstr ""
+msgstr "`spec/sources.csv` に、抽出元の各仕様ファイルの SHA-256 がある（[codegen.md](1)）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency policy holds"
-msgstr ""
+msgstr "依存関係のポリシーが守られていること"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo deny check` (needs cargo-deny)"
-msgstr ""
+msgstr "`cargo deny check`（cargo-deny が必要）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The licence of every crate"
-msgstr ""
+msgstr "すべてのクレートのライセンス"
 
 #: docs/evaluating/supply-chain.md
 msgid "To review or mirror the dependencies offline, `cargo vendor --locked` copies the source of every crate of `Cargo.lock` into `vendor/`."
-msgstr ""
+msgstr "依存関係をオフラインでレビューまたはミラーするには、`cargo vendor --locked` を使います。`Cargo.lock` のすべてのクレートのソースを `vendor/` にコピーします。"
 
 #: docs/evaluating/supply-chain.md
 msgid "SLSA"
-msgstr ""
+msgstr "SLSA"
 
 #: docs/evaluating/supply-chain.md
 msgid "[SLSA](1) grades how a file can be traced to what built it. By this project's own reading of version 1.2, which nobody else has checked, **the files of its GitHub releases reach Build L2**:"
-msgstr ""
+msgstr "[SLSA](1) は、ファイルを、それをビルドしたものまでどのようにたどれるかを段階で示します。プロジェクト自身によるバージョン 1.2 の解釈では、**GitHub のリリースのファイルは Build L2 に達しています**。ほかに確認した人はいません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Build L2 asks"
-msgstr ""
+msgstr "Build L2 が求めること"
 
 #: docs/evaluating/supply-chain.md
 msgid "The build runs on a hosted platform"
-msgstr ""
+msgstr "ビルドを、ホストされたプラットフォームで実行する"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub's runners, by [`release.yml`](1); nothing is built by hand"
-msgstr ""
+msgstr "GitHub のランナーで、[`release.yml`](1) が行う。手作業でビルドするものはない"
 
 #: docs/evaluating/supply-chain.md
 msgid "The platform makes the provenance and signs it"
-msgstr ""
+msgstr "プラットフォームが来歴を作り、署名する"
 
 #: docs/evaluating/supply-chain.md
 msgid "`actions/attest-build-provenance`, for each file of a release and for the image for Kubernetes"
-msgstr ""
+msgstr "リリースの各ファイルと Kubernetes 用のイメージについて、`actions/attest-build-provenance`"
 
 #: docs/evaluating/supply-chain.md
 msgid "Whoever receives the file can check it"
-msgstr ""
+msgstr "ファイルを受け取る誰もが確認できる"
 
 #: docs/evaluating/supply-chain.md
 msgid "`gh attestation verify` ([how](1))"
-msgstr ""
+msgstr "`gh attestation verify`（[方法](1)）"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub [says the same](1) of its attestations: Build L2, and L3 when the build is in a reusable workflow of its own, which it is not here."
-msgstr ""
+msgstr "GitHub は、自身のアテステーションについて[同じことを述べています](1)。Build L2 で、ビルドが専用の再利用可能なワークフローにある場合は L3 ですが、ここではそうではありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What that leaves out:"
-msgstr ""
+msgstr "それに含まれないもの:"
 
 #: docs/evaluating/supply-chain.md
 msgid "**npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were [published by hand](1), so npm shows no provenance for them. The `.tgz` is the file of the GitHub release, whose attestation says how it was built: download it from there, or check the one npm gives with `gh attestation verify`."
-msgstr ""
+msgstr "**npm。** `kmipkit` と `kmipkit-agility` の 1.3.0 は[手作業で公開した](1)ので、npm はその来歴を示しません。`.tgz` は GitHub のリリースのファイルで、どうビルドされたかは、そのアテステーションが示します。そこからダウンロードするか、npm が渡すものを `gh attestation verify` で確認してください。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**The Go module**, which is source that Go takes from the tag: there is no file to attest."
-msgstr ""
+msgstr "**Go モジュール**。Go がタグから取得するソースなので、アテステーションの対象になるファイルがありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**OpenSSF's Scorecard** looks for signature files next to those of the release and does not see GitHub's attestations. Putting the attestation's own file in each release is the next step; it is not done, because it can only be tried by publishing."
-msgstr ""
+msgstr "**OpenSSF の Scorecard** は、リリースのファイルの隣に署名ファイルを探すので、GitHub のアテステーションを認識しません。次の段階は、アテステーションのファイル自体を各リリースに入れることです。公開しなければ試せないので、まだ行っていません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**A long release history.** Every release so far is of December 2026. The release workflow ([`release.yml`](1)) attaches to every release checksums, a CycloneDX SBOM (to those of the two editor plugins, after 1.2.0) and a build provenance attestation of each file, signed by GitHub (`gh attestation verify` checks it; [which SLSA level](2) that is). No third party rebuilds the files."
-msgstr ""
+msgstr "**長いリリースの履歴。** これまでのリリースは、すべて 2026 年 12 月のものです。リリースのワークフロー（[`release.yml`](1)）は、すべてのリリースに、チェックサム、CycloneDX の SBOM（2 つのエディタープラグインでは 1.2.0 より後）、GitHub が署名した各ファイルのビルド来歴のアテステーションを添えます（`gh attestation verify` で確認できます。[どの SLSA レベルか](2)）。ファイルを再ビルドする第三者はいません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Signatures of our own, except for Maven Central.** The provenance attestations are GitHub's. The only key of the project is the GPG release key ([`docs/release-signing-key.asc`](1)), which signs the files published to Maven Central, as Central requires ([fingerprint and how to check](2)); nothing else is signed with it. The Terraform Registry will need [a second one](3), for the checksums of the provider; it is not made yet. Commits are not signed as a rule (`git log --format=%G?` shows it)."
-msgstr ""
+msgstr "**Maven Central 用を除く、独自の署名。** 来歴のアテステーションは GitHub のものです。プロジェクトの唯一の鍵は GPG のリリース鍵（[`docs/release-signing-key.asc`](1)）で、Central が必須とするとおり、Maven Central に公開するファイルに署名します（[フィンガープリントと確認方法](2)）。ほかのものには署名しません。Terraform Registry では、プロバイダーのチェックサムのために [2 つ目の鍵](3)が必要になりますが、まだ作っていません。コミットには、原則として署名しません（`git log --format=%G?` で確認できます）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Reproducible-build verification**, except for the crate and the jars. The registry jobs build the crate and the jars again from the tagged commit and stop if they differ from the release's (the crate: the same archive, or the same files in it); `cargo package` gives the same archive after the sources' timestamps change, and so does the jar build ([checked once, by hand](1)). Nobody has checked it for the C libraries or the wheels."
