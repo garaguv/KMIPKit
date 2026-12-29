@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "密码 provider 或 HSM 实现：密码运算在 KMIP 服务器上运行，只有[信封加密和盲索引](1)以及签名的检查在程序中运行。它也不是 KMIP 服务器。"
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.5.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外。目前针对三台真实的服务器测试过（[测试了什么](3)）。见[稳定性](4)。"
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.5.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -577,7 +575,7 @@ msgstr "用于 `listener.cpp`：要监听的地址。这时 `KMIP_CERT` 和 `KMI
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "用于 `listener.cpp`：它所接受的服务器的证书必须是为哪个名称签发的。"
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"
@@ -761,7 +759,7 @@ msgstr "`max_message_size()` 和 `max_depth()`，属于 `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "`max_message_items()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_items()`，属于 `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -861,7 +859,7 @@ msgstr "在快捷方法中无法写出缺失的标识符，也绝不会把它当
 
 #: docs/cpp/requests.md
 msgid "`Id::by_name(name)` and `Id::reference(name)` are the two of KMIP 3.0: the object that has that *Name*, and a reference. A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text`; if you store the text, store its `kind` with it."
-msgstr ""
+msgstr "`Id::by_name(name)` 和 `Id::reference(name)` 是 KMIP 3.0 的两种标识符：具有该 *Name* 的对象，以及引用。KMIP 3.0 的服务器可能在响应中以 *Reference* 指明其对象，并且不接受以其他任何形式传回。因此请把响应的 `Id` 而不是它的 `text` 交给下一次调用；如果要保存该文本，请把它的 `kind` 一起保存。"
 
 #: docs/cpp/requests.md
 msgid "In the same way, the data of a cryptographic operation in a batch can be what an earlier operation gave: `OperationData::output_of(spec::Data::Decrypt)`, or `OperationData::output_of(index)` for the nth data of the batch, counting from 0; a negative number counts back. The shortcuts `encrypt` and `decrypt` take one in place of the bytes, and from 1.3.0 on `sign`, `signature_verify`, `mac` and `mac_verify` too. So that this output does not leave the server either, mark the earlier request ephemeral ([batches](1))."
@@ -900,10 +898,8 @@ msgid "Three more read an item: `object_type_of(object)` says which type of obje
 msgstr "还有三个函数读取条目：`object_type_of(object)` 说明它是哪种类型的对象，`link_type_of(link)` 和 `linked_object_of(link)` 分别说明 *Link* 的类型及其所指明的对象。如果条目没有说明，则各为空。"
 
 #: docs/cpp/requests.md
-#, fuzzy
-#| msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are."
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are; a *Big Integer* is its bytes, so `01` is not `00 01`."
-msgstr "KMIP 3.0 的标识符有自己的类型（`Item::identifier`、`Item::reference`、`Item::name_reference`）；`as_text()` 像读取 Text String 一样读取它们。如果两个条目的标签、类型和值都相等，则两者相等（`==`）。"
+msgstr "KMIP 3.0 的标识符有自己的类型（`Item::identifier`、`Item::reference`、`Item::name_reference`）；`as_text()` 像读取 Text String 一样读取它们。如果两个条目的标签、类型和值都相等，则两者相等（`==`）；*Big Integer* 按其字节比较，因此 `01` 不等于 `00 01`。"
 
 #: docs/cpp/requests.md
 msgid "`child(tag)` looks directly inside a structure and `find(tag)` at any depth; `children_with(tag)` gives every direct child with that tag, and `count()` how many items a structure has. `find`, `at(index)` and `children()` of an item that is not `const` give the items inside to change in place, and `add(child)` puts one more at the end."
@@ -922,10 +918,8 @@ msgid "`Item::decode` reads TTLV of any size, and JSON or XML up to 16 MiB. Both
 msgstr "`Item::decode` 读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 或 XML。两者都接受 [`Naming`](1)，用于 JSON 和 XML 中不属于标准的形式。"
 
 #: docs/cpp/requests.md
-#, fuzzy
-#| msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on."
 msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on. `Item::decode_within`, from 1.6.0 on, takes after the depth the most items, counting each structure and each field; 0 is 262,144, or one for each 64 bytes of `max_message_size` if that is more."
-msgstr "对于程序不信任的字节，`Item::decode_with(encoding, bytes, max_message_size, max_depth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级。超出其中之一的内容会抛出类别为 `InvalidArgument` 的 `LibraryError`。`item.describe(naming)` 对属于 `naming.vendors` 中各产品的内容使用名称而不是编号。两者都自 1.4.0 起提供。"
+msgstr "对于程序不信任的字节，`Item::decode_with(encoding, bytes, max_message_size, max_depth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级。超出其中之一的内容会抛出类别为 `InvalidArgument` 的 `LibraryError`。`item.describe(naming)` 对属于 `naming.vendors` 中各产品的内容使用名称而不是编号。两者都自 1.4.0 起提供。`Item::decode_within`（自 1.6.0 起）在深度之后还接受最大条目数，每个结构和每个字段都计算在内；0 表示 262,144；如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数。"
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
@@ -1241,7 +1235,7 @@ msgstr "该调用的 `std::stop_token` 已停止（[取消](1)）。它的 `kind
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed. From `Listener::accept`: of one server that connected; the listener is still usable, accept again."
-msgstr ""
+msgstr "TLS 握手或证书验证失败。来自 `Listener::accept` 时：是某一台已连接的服务器的握手；监听器仍然可用，请再次接受连接。"
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
@@ -1333,17 +1327,15 @@ msgstr "`correlation_value()`：`PendingError` 上的异步关联值。"
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
-msgstr ""
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：用于重试和版本的判断函数。对于 `ConfigurationError`，如果密钥、信封或转移在第一个请求之后失败，则第一个为 false；对于任何错误，发送多个请求的调用（`retire`、`rewrap`、转移）一旦发送了一个请求，它也为 false（自 1.6.0 起）。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
 msgstr "`closed_here()`：监听器的 `Connection` 是否因该程序关闭它而结束，而不是丢失（[停止](1)）。自 1.5.0 起。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited_ms`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `None`、空或 0。如果该失败没有其中任何内容，则为 `None`。"
+msgstr "`values()`：错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`；没有名称的数字是更新的 kmipkit_c 中的问题）、`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为空或 0。如果该失败没有其中任何内容，则为 `std::nullopt`。"
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
@@ -1351,7 +1343,7 @@ msgstr "`unread_answer()`：如果用 `keep_unread_answer` 要求，则为无法
 
 #: docs/cpp/errors.md
 msgid "`unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on."
-msgstr ""
+msgstr "`unread_encoding()`：该响应到达时的编码，无论是否保留了它；对于其他任何错误为 `std::nullopt`。自 1.6.0 起。"
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
@@ -1810,10 +1802,8 @@ msgid "Given to `Client::connect`, `Pool::open` and `AsyncPool::open`. Only `hos
 msgstr "交给 `Client::connect`、`Pool::open` 和 `AsyncPool::open`。只有 `host` 是必需的。设置了主机和证书时，程序得到：端口 5696、直接基于 TLS 1.2 或更高版本的 TTLV、双方都支持的版本中服务器优先的 KMIP 版本、保持打开并在丢失时重新打开的连接、30 秒的超时，以及对只进行读取的请求重试一次。"
 
 #: docs/cpp/settings.md
-#, fuzzy
-#| msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
 msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size`, `max_depth` and `max_message_items`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
-msgstr "为空的 `std::optional` 字段，或其中没有任何内容的列表，表示“没有设置”：使用表中的默认值。`max_message_size` 和 `max_depth` 中的 0 也是如此。`port` 中的 0 会遭到拒绝（`InvalidArgumentError`）。对于其他字段，由表说明 0 的作用。"
+msgstr "为空的 `std::optional` 字段，或其中没有任何内容的列表，表示“没有设置”：使用表中的默认值。`max_message_size`、`max_depth` 和 `max_message_items` 中的 0 也是如此。`port` 中的 0 会遭到拒绝（`InvalidArgumentError`）。对于其他字段，由表说明 0 的作用。"
 
 #: docs/cpp/settings.md
 msgid "A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise)."
@@ -1824,10 +1814,8 @@ msgid "The port of KMIP over TLS; a server's HTTPS port may be another. Zero is 
 msgstr "基于 TLS 的 KMIP 端口；服务器的 HTTPS 端口可能是另一个。零会遭到拒绝。"
 
 #: docs/cpp/settings.md
-#, fuzzy
-#| msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another."
 msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr "可能为服务器证书签名的 CA，采用 PEM。多个 CA 放在一个 PEM 中，逐个排列。"
+msgstr "可能为服务器证书签名的 CA，采用 PEM。多个 CA 放在一个 PEM 中，逐个排列。其中的吊销列表会遭到拒绝：吊销列表应放在 `crl_file` 中（[方法](1)；自 1.6.0 起）。"
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are trusted. From 1.5.0 on."
@@ -2087,7 +2075,7 @@ msgstr "已加密 PEM 密钥的口令。"
 
 #: docs/cpp/settings.md
 msgid "The authorities whose servers are accepted. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "所接受的服务器的 CA。其中的吊销列表会遭到拒绝：吊销列表应放在 `crl_file` 中（[方法](1)；自 1.6.0 起）。"
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are accepted. From 1.5.0 on."
@@ -2111,7 +2099,7 @@ msgstr "`accept()` 等待服务器连接多久，之后抛出 `TimeoutError`。0
 
 #: docs/cpp/settings.md
 msgid "`timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeout`，并且最多为 30 秒"
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
@@ -2119,7 +2107,7 @@ msgstr "整个 TLS 握手可以用多长时间。负数：除每次读取和写�
 
 #: docs/cpp/settings.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The file is read again for each connection. From 1.6.0 on."
-msgstr ""
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链。每个连接都会重新读取该文件。自 1.6.0 起。"
 
 #: docs/cpp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on."
@@ -2139,7 +2127,7 @@ msgstr "所读取的最大请求和最深嵌套。0：默认值。超过 128 的
 
 #: docs/cpp/settings.md
 msgid "0: 262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr ""
+msgstr "0：262,144；如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数"
 
 #: docs/cpp/settings.md
 msgid "none: the forms of the standard"
@@ -2226,10 +2214,8 @@ msgid "A request that the KMIP version of the connection does not have, or that 
 msgstr "连接的 KMIP 版本所没有的或无法书写的请求，会在加入时以 `InvalidRequestError` 遭到拒绝，批处理保留其他请求。"
 
 #: docs/cpp/batches.md
-#, fuzzy
-#| msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `clear_settings()` (from 1.6.0 on) first takes back how it was to be sent; the requests stay."
-msgstr "批处理只发送一次：之后向它加入内容、更改它和再次发送它都会抛出 `InvalidRequestError`。请向客户端或连接池要求另一个。如果发送它的错误表明没有发送任何内容（`nothing_was_sent()`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
+msgstr "批处理只发送一次：之后向它加入内容、更改它和再次发送它都会抛出 `InvalidRequestError`。请向客户端或连接池要求另一个。如果发送它的错误表明没有发送任何内容（`nothing_was_sent()`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。`clear_settings()`（自 1.6.0 起）会先取消对发送方式的设置；各请求会保留。"
 
 #: docs/cpp/batches.md
 msgid "`Batch` can also be executed asynchronously via `async_pool.batch()` and `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or `batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two functions ([when](1))."
@@ -2500,10 +2486,8 @@ msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`
 msgstr "库会自行响应 *Query* 和 *Discover Versions*。如果设置了 `on_query`，它会得到该响应，并更改其中所需的内容。在调用其他函数之前，`on_message` 得知每条消息的 KMIP 版本："
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`, from 1.6.0 on with a line break or another control character in it as an escape (`\\n`). `on_message` has nothing to refuse: what it throws is only logged."
-msgstr "函数所抛出的不是 `Refusal` 的内容，会以 *General Failure* 和固定的消息 `the client failed to handle the request` 拒绝请求：异常的文本可能会说出只有本端应该知道的内容。如果[日志](1)已开启，它会改为进入日志：在 `LogLevel::Error` 级别上、目标为 `kmipkit` 的一行，内容为 `a handler failed; the request is refused` 以及该异常的 `what()`。`on_message` 没有可以拒绝的内容：它所抛出的内容只记入日志。"
+msgstr "函数所抛出的不是 `Refusal` 的内容，会以 *General Failure* 和固定的消息 `the client failed to handle the request` 拒绝请求：异常的文本可能会说出只有本端应该知道的内容。如果[日志](1)已开启，它会改为进入日志：在 `LogLevel::Error` 级别上、目标为 `kmipkit` 的一行，内容为 `a handler failed; the request is refused` 以及该异常的 `what()`，自 1.6.0 起，其中的换行或其他控制字符以转义形式书写（`\\n`）。`on_message` 没有可以拒绝的内容：它所抛出的内容只记入日志。"
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
@@ -2514,10 +2498,8 @@ msgid "To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler
 msgstr "要读取它们（自 1.5.0 起），请设置 `Handler` 的 `on_message_extensions`。对于每个带有扩展的请求，在执行该消息的任何请求之前调用它一次，并传入操作、其扩展的 vector（每个都是 `types::MessageExtension`：*Vendor Identification*、*Criticality Indicator* 和 *Vendor Extension*）以及 KMIP 版本。它返回要放入响应的扩展，没有时返回 `{}`。如果它不理解某个关键的扩展，则抛出带有 `ResultReason::UnknownMessageExtension` 的 `Refusal`，整条消息会遭到拒绝；如果没有任何扩展是关键的，同样的拒绝则表示忽略它们。其他任何拒绝都会拒绝整条消息。"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "自行传送消息的程序调用 `kmipkit::respond(handler, request)`：它返回 `response`，以及本端在其后所具有的 `role`（一旦服务器交还角色，则为 `Client`）。第三个参数 `kmipkit::RespondOptions` 含有 `time_stamp`，即响应的 *Time Stamp*（没有给出时为当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
+msgstr "自行传送消息的程序调用 `kmipkit::respond(handler, request)`：它返回 `response`，以及本端在其后所具有的 `role`（一旦服务器交还角色，则为 `Client`）。第三个参数 `kmipkit::RespondOptions` 含有 `time_stamp`，即响应的 *Time Stamp*（没有给出时为当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `max_message_size` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `max_message_size`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/cpp/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns none when the server closed the connection. The times and the limits are those of the listener."
@@ -2544,40 +2526,32 @@ msgid "`serve` returns how it ended, a `ServeEnd`: `Closed` (the server closed t
 msgstr "`serve` 返回它如何结束，即 `ServeEnd`：`Closed`（服务器关闭了连接）或 `RolesRestored`（它交还了角色）。`ListenerOptions` 的每个字段及其默认值见[设置](1)。"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "`accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The listener is still usable: a loop that serves calls `accept()` again. With zero it does not wait: it takes a server that has already connected, or throws `TimeoutError` at once."
 msgid "`accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. With zero it does not wait: it takes a server that has already connected, or throws `TimeoutError` at once. A server that is not accepted, or does not finish its handshake in time, is a `kmipkit::TlsError`, which anybody who reaches the port can cause. **After either the listener is still usable**: a loop that serves calls `accept()` again, and ends with `kmipkit::ListenerClosedError`. What fails in `serve()` is that connection, not the listener:"
-msgstr "`accept()` 等待服务器连接的时间为 `lopts.accept_timeout`，没有设置时为 5 分钟（负数：一直等待），然后抛出 `kmipkit::TimeoutError`。监听器仍可使用：提供服务的循环会再次调用 `accept()`。为零时它不等待：只接受已经连接的服务器，否则立即抛出 `TimeoutError`。"
+msgstr "`accept()` 等待服务器连接的时间为 `lopts.accept_timeout`，没有设置时为 5 分钟（负数：一直等待），然后抛出 `kmipkit::TimeoutError`。为零时它不等待：只接受已经连接的服务器，否则立即抛出 `TimeoutError`。没有得到接受的服务器，或没有及时完成握手的服务器，为 `kmipkit::TlsError`，能访问该端口的任何人都可以引发它。**在这两种情况之后，监听器仍可使用**：提供服务的循环会再次调用 `accept()`，并以 `kmipkit::ListenerClosedError` 结束。`serve()` 中失败的是该连接，而不是监听器："
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `bind` throws a `kmipkit::ConfigurationError`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
-msgstr "监听器是 TLS 服务器。必须为它提供要出示的证书，以及为它所接受的服务器的证书签名的 CA；缺少任何一项，`Listener::bind` 都会失败。**只有具有该 CA 证书的服务器才能进入**：到达这里的是要信任的密钥材料。"
+msgstr "监听器是 TLS 服务器。必须为它提供要出示的证书，以及为它所接受的服务器的证书签名的 CA；缺少任何一项，`bind` 都会抛出 `kmipkit::ConfigurationError`。没有该 CA 所签证书的任何一方都不能进入：到达这里的是要信任的密钥材料。"
 
 #: docs/cpp/server-requests.md
 msgid "Who connected, and how long it may take"
-msgstr ""
+msgstr "连接方是谁，以及可以用多长时间"
 
 #: docs/cpp/server-requests.md
 msgid "`listener.address()` is the whole address it listens at (`\"127.0.0.1:5697\"`, from 1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and `conn.peer_certificate()` its certificate in DER (empty if it gave none). From 1.3.0 on both answer in any thread, inside a function of the handler too, and once the connection is closed."
 msgstr "`listener.address()` 是它所监听的完整地址（`\"127.0.0.1:5697\"`，自 1.4.0 起）。`conn.peer()` 是所连接的服务器的地址，为文本；`conn.peer_certificate()` 是它的证书，采用 DER（如果没有给出证书则为空）。自 1.3.0 起，两者在任何线程中都可以使用，包括在处理程序的函数内部，以及在连接关闭之后。"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "`accept()` makes the TLS handshake too, so a server that connects holds it. `lopts.handshake_timeout` is how long the whole handshake may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Unset, it is `lopts.timeout`; negative, there is no bound beyond `timeout` for each read and write; zero is refused."
 msgid "`accept()` makes the TLS handshake too. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. `lopts.handshake_timeout` is how long the whole handshake may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Unset, it is `lopts.timeout`, and 30 seconds at most; negative, there is no bound beyond `timeout` for each read and write, and `accept()` makes one handshake after another: a server that says nothing holds the rest; zero is refused."
-msgstr "`accept()` 也进行 TLS 握手，因此所连接的服务器会占用它。`lopts.handshake_timeout` 是整个握手可以用的时间，无论其各次读取和写入如何分布：超过之后，握手失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。没有设置时为 `lopts.timeout`；为负数时，除每次读取和写入的 `timeout` 之外没有限制；零会遭到拒绝。"
+msgstr "`accept()` 也进行 TLS 握手。多台服务器的握手会同时进行：连接之后不发送任何内容的服务器不会拖住其他服务器。`lopts.handshake_timeout` 是整个握手可以用的时间，无论其各次读取和写入如何分布：超过之后，握手失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。没有设置时为 `lopts.timeout`，并且最多为 30 秒；为负数时，除每次读取和写入的 `timeout` 之外没有限制，并且 `accept()` 会逐个进行握手：不发送任何内容的服务器会拖住其余的服务器；零会遭到拒绝。"
 
 #: docs/cpp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the C library: the `kmipkit_c` the program runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and does not do it."
 msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`insecure_accept_anyone`），否则每次都会查看证书、它的日期和它的 CA。这属于 C 库：程序运行时所用的 `kmipkit_c` 必须是 1.5.1 或更新的版本。具有相同 ABI 的更旧的库也能加载，但不会这样做。"
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`, so that a slow server holds no other. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
 msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`, for a program that looks at who connected first: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
-msgstr "自 1.4.0 起，`listener.incoming()` 只等待服务器连接，并给出 `Incoming`：它的 `peer()` 是服务器的地址，它的 `handshake()` 在自己的线程中给出 `Connection`，这样缓慢的服务器就不会耽误其他服务器。除握手之外，它的失败方式与 `accept()` 相同。销毁没有进行握手的 `Incoming` 会关闭其连接，它的 `close()` 也是如此；`is_open()` 说明是否仍可以进行握手："
+msgstr "自 1.4.0 起，`listener.incoming()` 只等待服务器连接，并给出 `Incoming`，用于要先查看连接方是谁的程序：它的 `peer()` 是服务器的地址，它的 `handshake()` 在自己的线程中给出 `Connection`。除握手之外，它的失败方式与 `accept()` 相同。销毁没有进行握手的 `Incoming` 会关闭其连接，它的 `close()` 也是如此；`is_open()` 说明是否仍可以进行握手："
 
 #: docs/cpp/server-requests.md
 msgid "`lopts.message_timeout` does the same for each whole message after it, received or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the connection is closed. The wait for the next message is not in it: that is `lopts.timeout`."
@@ -2832,10 +2806,8 @@ msgid "Install a structured log sink process-wide via `kmipkit::set_logger` or t
 msgstr "通过 `kmipkit::set_logger` 或 RAII 守卫 `kmipkit::ScopedLogger`，安装对整个进程有效的结构化日志接收器："
 
 #: docs/cpp/diagnostics.md
-#, fuzzy
-#| msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1))."
 msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1)). From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
-msgstr "级别为 `Error`、`Warn`、`Info`、`Debug` 和 `Trace`。不改动程序时，环境变量 `KMIPKIT_LOG=debug` 会开启日志，写到标准错误，或写到 `KMIPKIT_LOG_FILE` 所指明的文件（[每个级别增加什么](1)）。"
+msgstr "级别为 `Error`、`Warn`、`Info`、`Debug` 和 `Trace`。不改动程序时，环境变量 `KMIPKIT_LOG=debug` 会开启日志，写到标准错误，或写到 `KMIPKIT_LOG_FILE` 所指明的文件（[每个级别增加什么](1)）。自 1.6.0 起，如果程序的权限高于启动它的用户（setuid、setgid，或带有 capabilities 的文件），则两个变量都不读取。"
 
 #: docs/cpp/diagnostics.md
 msgid "Without a function, `set_logger(LogLevel::Debug)` writes to the standard error. `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the level in force. A `LogRecord` has `level`, `target` and `message`. The function may be called from several threads at once. `AsyncPool::close` throws `LibraryError` in it: the line may be on the thread of the pool, for which it waits. Assigning a new `ScopedLogger` to another leaves the new one in force."
@@ -2875,7 +2847,7 @@ msgstr "文本形式的整个事件，隐藏机密信息。"
 
 #: docs/cpp/diagnostics.md
 msgid "The message sent or received, as text, secrets hidden. So is a vendor's text or number, which KMIP does not say what it is, and the text is cut at 1 MiB (from 1.6.0 on)."
-msgstr ""
+msgstr "发送或接收的消息，为文本，隐藏机密信息。厂商的文本或数字也会隐藏，因为 KMIP 没有说明它是什么，并且文本在 1 MiB 处截断（自 1.6.0 起）。"
 
 #: docs/cpp/diagnostics.md
 msgid "How long the server took."
@@ -3082,10 +3054,8 @@ msgid "What the run was told"
 msgstr "运行时所指定的内容"
 
 #: docs/cpp/transfer.md
-#, fuzzy
-#| msgid "The old identifier and the new one, empty if it is not in the target"
 msgid "The old identifier and the new one, empty if it is not in the target. Of an identifier with a zero byte, empty too, and `reason` says so"
-msgstr "旧的标识符和新的标识符，如果它不在目标服务器中则为空"
+msgstr "旧的标识符和新的标识符，如果它不在目标服务器中则为空。对于含有零字节的标识符，也为空，并由 `reason` 说明"
 
 #: docs/cpp/transfer.md
 msgid "What it is, empty if it is not known"
@@ -3141,7 +3111,7 @@ msgstr "`BlindIndex` 属于一列，多个线程可以同时使用它。它不�
 
 #: docs/cpp/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "自 1.6.0 起，密封的密钥只能为它的列解封。不带列的 `BlindIndex::new_key` 创建的密钥可以为任何列解封，与 1.5 的密钥相同，构造函数仍能读取它们。`BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` 把其中一个密钥为它的列重新密封，指纹不变，而 `BlindIndex::open_bound` 不接受其他密钥：[属于一个列，或属于任何列](1)。"
 
 #: docs/cpp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`."
@@ -3284,20 +3254,16 @@ msgid "**PATCH (`1.0.Z`)**: fixes only."
 msgstr "**PATCH（`1.0.Z`）**：只有修正。"
 
 #: docs/cpp/stability.md
-#, fuzzy
-#| msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter."
 msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter. One exception: it may make the library stricter where that makes a program safer ([where](1))."
-msgstr "**MINOR（`1.Y.0`）**：增加内容，例如操作、设置或字段。程序不作更改即可再次构建。请在创建请求时指明字段的名称（`.unique_identifier = id`），这样以后增加的字段就不会有影响。"
+msgstr "**MINOR（`1.Y.0`）**：增加内容，例如操作、设置或字段。程序不作更改即可再次构建。请在创建请求时指明字段的名称（`.unique_identifier = id`），这样以后增加的字段就不会有影响。有一个例外：它可以在能使程序更安全的地方让库更严格（[在哪些地方](1)）。"
 
 #: docs/cpp/stability.md
 msgid "**MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a program uses. What is deprecated is said one MINOR before."
 msgstr "**MAJOR（`2.0.0`）**：唯一可以移除、重命名或更改程序所用内容的版本。弃用的内容会在此前的一个 MINOR 版本中说明。"
 
 #: docs/cpp/stability.md
-#, fuzzy
-#| msgid "1.5.0 is the one MINOR that breaks a program ([why](1), [what to change](2))."
 msgid "1.5.0 is the one version that went further ([why](1), [what to change](2))."
-msgstr "1.5.0 是唯一会破坏程序的 MINOR 版本（[原因](1)、[需要更改什么](2)）。"
+msgstr "1.5.0 是唯一超出这一范围的版本（[原因](1)、[需要更改什么](2)）。"
 
 #: docs/cpp/stability.md
 msgid "The promise is about the source: the binding is compiled into the program, so build the program again with each release. The text of an error, a hint, a line of the logs or a report may change in any release: decide by the kind and the result reason."

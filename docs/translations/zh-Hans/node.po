@@ -439,7 +439,7 @@ msgstr "由管理员安装的库。Linux：`libkmipkit_c.so` 或 `libkmipkit_c.s
 
 #: docs/node/install.md
 msgid "A program with more rights than who started it (setuid, setgid, or a Node.js with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor `KMIPKIT_OPENSSL`: who started it wrote its environment. It gives the path to `loadLibrary`."
-msgstr ""
+msgstr "权限高于启动它的用户的程序（setuid、setgid，或带有 capabilities 的 Node.js）不读取 `KMIPKIT_LIBRARY`、`KMIPKIT_AGILITY_LIBRARY` 和 `KMIPKIT_OPENSSL`：因为它的环境是由启动它的用户写入的。它应把路径交给 `loadLibrary`。"
 
 #: docs/node/install.md
 msgid "The first two name one file, and only that file is tried. When none loads, the `LibraryError` says each file that was tried and why it failed ([troubleshooting](1)). `KMIPKIT_OPENSSL=system` or `bundled` takes only that one of step 3 ([configuration](2))."
@@ -631,7 +631,7 @@ msgstr "用于 `listener.ts`：要监听的地址。这时 `KMIP_CERT` 和 `KMIP
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "用于 `listener.ts`：它所接受的服务器的证书必须是为哪个名称签发的。"
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -670,10 +670,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "用于 Node.js 22.13 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端，用于 TypeScript 和 JavaScript：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、客户端的连接池、异步连接池，并对服务器发送给客户端的内容作出响应。等待服务器的调用都不会阻塞事件循环：每个都返回 promise。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`profile: Profile.find('Cosmian KMS', '5.30.0')`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detectProfile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 Node-API 访问的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/node/README.md
-#, fuzzy
-#| msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
 msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](2))."
-msgstr "该软件包是新的：1.3.0 是它的第一个版本。它有一名维护者。更改内容见[变更日志](1)。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外（[稳定性](2)）。"
+msgstr "该软件包是新的：1.3.0 是它的第一个版本。它有一名维护者。更改内容见[变更日志](1)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](2)）。"
 
 #: bindings/node/README.md
 msgid "The package carries the native library and the addon that reaches it, for the systems below. On Linux there are two libraries: the one linked to the system's OpenSSL 3 is tried first, and the one with OpenSSL built in is used where the first does not load; macOS and Windows have the second only. Nothing is compiled and no script runs when it is installed: `--ignore-scripts` changes nothing."
@@ -1201,7 +1199,7 @@ msgstr "KMIP 3.0：其 *Name* 为该文本的对象"
 
 #: docs/node/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the identifier as the response has it, a `string` or an `Id` (the type `Identifier`), and not its `String(...)`; if you store the text, store its `kind` with it."
-msgstr ""
+msgstr "KMIP 3.0 的服务器可能在响应中以 *Reference* 指明其对象，并且不接受以其他任何形式传回。因此请把响应中的标识符原样交给下一次调用，即 `string` 或 `Id`（类型 `Identifier`），而不是它的 `String(...)`；如果要保存该文本，请把它的 `kind` 一起保存。"
 
 #: docs/node/requests.md
 msgid "`null` or `undefined` as the identifier of a [shortcut](1) (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `null` with a `certificateRequestValue`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the call gives a digest (`digestedData`) or says that it is a part of a longer operation (`correlationValue`, `initIndicator`, `finalIndicator`)."
@@ -1272,10 +1270,8 @@ msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
 msgstr "`Item.protocolVersion(version)`；用 `getProtocolVersion()` 读取"
 
 #: docs/node/requests.md
-#, fuzzy
-#| msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
 msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8, maxMessageItems: 1000 })`, a `DecodeLimits`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it fails with `InvalidArgument`. One left out, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `maxMessageSize` if that is more). Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`，最后一个参数为 `DecodeLimits`：三种编码所读取的最大字节数，以及最深的嵌套（最多为 128）；超出其中之一时以 `InvalidArgument` 失败。略去两者之一或为 0 时，为 16 MiB 或 64 级。没有该对象时，读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。自 1.4.0 起"
+msgstr "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8, maxMessageItems: 1000 })`，最后一个参数为 `DecodeLimits`：三种编码所读取的最大字节数、最深的嵌套（最多为 128），以及自 1.6.0 起的最大条目数，每个结构和每个字段都计算在内；超出其中之一时以 `InvalidArgument` 失败。略去其中一个或为 0 时，为 16 MiB、64 级或 262,144 个条目（如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数）。没有该对象时，读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。自 1.4.0 起"
 
 #: docs/node/requests.md
 msgid "`item.tag`, `item.type` (an `ItemType`)"
@@ -1307,7 +1303,7 @@ msgstr "从条目读取的内容是副本：更改它不会更改其父条目，
 
 #: docs/node/requests.md
 msgid "`item.equals(other)` compares tag, type and value all the way down; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on; before, they were compared as TTLV writes them, which is what `encode()` gives). `===` compares the two objects."
-msgstr ""
+msgstr "`item.equals(other)` 逐层比较标签、类型和值；*Big Integer* 按其字节比较，因此 `01` 不等于 `00 01`（自 1.6.0 起；之前按 TTLV 书写它们的形式进行比较，即 `encode()` 所给出的形式）。`===` 比较的是两个对象本身。"
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
@@ -1759,7 +1755,7 @@ msgstr "**以包装形式取出密钥**使用同样的 *Get*，带有指明用�
 
 #: docs/node/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap-export.ts`](1) does."
-msgstr ""
+msgstr "用于包装的密钥需要 `CryptographicUsageMask.WRAP_KEY`，并且必须处于激活状态。它自己的 *Cryptographic Parameters* 必须与请求所写明的相同，否则服务器会拒绝（KMIP 2.1，*Key Wrapping Specification*）：请像 [`wrap-export.ts`](1) 那样，在创建它时带上这些参数。"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
@@ -1879,7 +1875,7 @@ msgstr "无法使用某个设置：不存在的文件，无法读取的密钥，
 
 #: docs/node/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothingWasSent` 说明（自 1.6.0 起）"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1898,10 +1894,8 @@ msgid "Maybe: `nothingWasSent` says"
 msgstr "可能：由 `nothingWasSent` 说明"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
 msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again."
-msgstr "TLS 握手失败：服务器的证书不受信任，或不是针对该名称的。（使用 TLS 1.3 时，服务器在握手之后拒绝客户端的证书，因此那种情况为 `ConnectionFailure`：[故障排查](1)。）"
+msgstr "TLS 握手失败：服务器的证书不受信任，或是针对另一个名称的。来自 `Listener.accept` 时：是某一台已连接的服务器的握手；监听器仍然可用，请再次接受连接。"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
@@ -1949,7 +1943,7 @@ msgstr "[请求钩子](1)拒绝了请求；其原因在消息中"
 
 #: docs/node/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移）在第一个请求之后遭到拒绝时除外：由 `nothingWasSent` 说明（自 1.6.0 起）"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -1997,7 +1991,7 @@ msgstr "对于 `Pending`，为应交给 *Poll* 的内容；否则为空"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "是否可以确定服务器没有收到任何内容。发送多个请求的调用（`retire`、`rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
@@ -2012,10 +2006,8 @@ msgid "Whether an `AcceptedConnection` ended because this program closed it, and
 msgstr "`AcceptedConnection` 是否因该程序关闭它而结束，而不是丢失（[监听器](1)）。自 1.5.0 起。"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
-msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waitedMs`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字，后者为 `bigint`，由 `JSON.stringify` 写成文本）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `null`、空或 0。如果该失败没有其中任何内容，则为 `null`。"
+msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应；两者都是完整的，消息中有每个标识符的前 128 个字符）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waitedMs`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字，后者为 `bigint`，由 `JSON.stringify` 写成文本）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `null`、空或 0。如果该失败没有其中任何内容，则为 `null`。"
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
@@ -2023,7 +2015,7 @@ msgstr "[见下文](1)；或 `null`"
 
 #: docs/node/errors.md
 msgid "The encoding (`Encoding`) that answer arrived in, kept or not; or `null`. From 1.6.0 on."
-msgstr ""
+msgstr "该响应到达时的编码（`Encoding`），无论是否保留了它；或为 `null`。自 1.6.0 起。"
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
@@ -2370,10 +2362,8 @@ msgid "Its port. 0 is refused."
 msgstr "它的端口。0 会遭到拒绝。"
 
 #: docs/node/settings.md
-#, fuzzy
-#| msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
 msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr "要信任的 CA，为 PEM 文件或在内存中。多个 CA 放在一个 PEM 中，逐个排列。"
+msgstr "要信任的 CA，为 PEM 文件或在内存中。多个 CA 放在一个 PEM 中，逐个排列。其中的吊销列表会遭到拒绝：吊销列表应放在 `crlFile` 中（[方法](1)；自 1.6.0 起）。"
 
 #: docs/node/settings.md
 msgid "A list of more files of authorities: those of all of them are trusted. From 1.5.0 on"
@@ -2824,10 +2814,8 @@ msgid "A receipt of another batch is a `RangeError`."
 msgstr "属于另一个批处理的回执为 `RangeError`。"
 
 #: docs/node/batches.md
-#, fuzzy
-#| msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again, with the `options` it has then: one that was taken back is not sent."
-msgstr "批处理只发送一次：之后向它加入内容和再次发送它都是 `InvalidRequest`，必须创建另一个。如果 `sendBatch` 的错误表明没有发送任何内容（`error.nothingWasSent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
+msgstr "批处理只发送一次：之后向它加入内容和再次发送它都是 `InvalidRequest`，必须创建另一个。如果 `sendBatch` 的错误表明没有发送任何内容（`error.nothingWasSent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送，使用它那时所具有的 `options`：已取消的选项不会发送。"
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
@@ -3066,14 +3054,12 @@ msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: 
 msgstr "没有任何内容能够中断 `Client` 的请求，也不能中断由 `Pool` 借出的客户端的请求：在其调用中给出 `signal` 为错误。限制它的是时间，即 `exchangeTimeoutMs`，可以针对连接或单个 `call`。"
 
 #: docs/node/concurrency.md
-#, fuzzy
-#| msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. The threads are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr "软件包创建自己的线程，`Client` 的每个正在进行的调用一个，`AsyncPool` 的所有请求共用一个；没有工作的线程在十秒之后结束。在客户端中等待轮到自己或等待 `Pool` 的客户端的调用不占用线程：通过大小为 4 的连接池同时解封数千个值的列表，只使用 4 个线程。不需要这样轮流的内容，无论有多少，每个正在进行的调用都占用一个线程：监听器的 `accept()`、每个连接的 `serve`，以及 `AsyncPool` 的 `validateRequest` 和 `previewRequest`。如果系统没有为某个调用提供线程，该调用会拒绝 promise，并且没有发送任何内容。它们不是 libuv 的线程（与 `UV_THREADPOOL_SIZE` 无关），因此缓慢的 KMS 不会耽误文件或 DNS。"
+msgstr "软件包创建自己的线程，`Client` 的每个正在进行的调用一个，`AsyncPool` 的所有请求共用一个；没有工作的线程在十秒之后结束。在客户端中等待轮到自己或等待 `Pool` 的客户端的调用不占用线程：通过大小为 4 的连接池同时解封数千个值的列表，只使用 4 个线程。不需要这样轮流的内容，无论有多少，每个正在进行的调用都占用一个线程：监听器的 `accept()`、每个连接的 `serve`，以及 `AsyncPool` 的 `validateRequest` 和 `previewRequest`。如果系统没有为某个调用提供线程，该调用会拒绝 promise，并且没有发送任何内容。这些线程不是 libuv 的线程（与 `UV_THREADPOOL_SIZE` 无关），因此缓慢的 KMS 不会耽误文件或 DNS。"
 
 #: docs/node/concurrency.md
 msgid "A listener has 64 servers at most between connecting and the end of their handshake, and 16 from one address, those of `incoming()` too ([`maxHandshakes`](1), from 1.6.0 on). The connections it has let in have no such limit: the program says how many it serves at once."
-msgstr ""
+msgstr "一个监听器同时处于连接与握手结束之间的服务器最多为 64 个，来自同一地址的最多为 16 个，`incoming()` 的服务器也计算在内（[`maxHandshakes`](1)，自 1.6.0 起）。它已允许进入的连接没有这样的限制：同时为多少个连接提供服务，由程序决定。"
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
@@ -3120,20 +3106,16 @@ msgid "[`examples/listener.ts`](1) accepts the connections a server opens and pr
 msgstr "[`examples/listener.ts`](1) 接受服务器所打开的连接，并输出发送给它的内容。同时为多台服务器提供服务、并在关闭监听器时结束的循环："
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
 msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER). The handshakes of several servers go on beside each other: one that connects and says nothing holds no other."
-msgstr "`accept()` 进行 TLS 握手，并给出 `AcceptedConnection`，含有 `peer`（服务器的地址）和 `peerCertificate`（采用 DER）。"
+msgstr "`accept()` 进行 TLS 握手，并给出 `AcceptedConnection`，含有 `peer`（服务器的地址）和 `peerCertificate`（采用 DER）。多台服务器的握手会同时进行：连接之后不发送任何内容的服务器不会拖住其他服务器。"
 
 #: docs/node/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
 msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`insecureAcceptAnyone`），否则每次都会查看证书、它的日期和它的 CA。这属于本机库：软件包内的库会这样做，而你自己的库（[使用哪一个](1)）必须是 `kmipkit_c` 1.5.1 或更新的版本。"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
 msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`: for a program that looks at who connected first. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
-msgstr "`incoming()`（自 1.4.0 起）只等待服务器连接，并给出 `Incoming`：它的 `peer` 是服务器的地址，它的 `handshake()` 给出 `AcceptedConnection`。不等待 `handshake()` 的循环会在此期间接受下一台服务器，这样缓慢的服务器就不会耽误其他服务器。如果没有进行握手，它的 `close()` 会关闭该连接，`closed` 说明是否已不能再进行握手。"
+msgstr "`incoming()`（自 1.4.0 起）只等待服务器连接，并给出 `Incoming`：它的 `peer` 是服务器的地址，它的 `handshake()` 给出 `AcceptedConnection`：用于要先查看连接方是谁的程序。如果没有进行握手，它的 `close()` 会关闭该连接，`closed` 说明是否已不能再进行握手。"
 
 #: docs/node/server-requests.md
 msgid "`serve(handler)` gives a `ServeEnd`: the server closed the connection (`CLOSED`), or gave the roles back (`ROLES_RESTORED`)."
@@ -3241,23 +3223,23 @@ msgstr "`caFile`、`caFiles`（列表）或 `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted. A revocation list in them is refused by `Listener.bind`: nobody would look at it"
-msgstr ""
+msgstr "所接受的服务器的 CA。其中的吊销列表会遭到 `Listener.bind` 拒绝：因为不会有任何环节查看它"
 
 #: docs/node/server-requests.md
 msgid "`serverNames` (a list)"
-msgstr ""
+msgstr "`serverNames`（一个列表）"
 
 #: docs/node/server-requests.md
 msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0 on"
-msgstr ""
+msgstr "所接受的服务器的名称：主机名或 IP 地址。自 1.6.0 起"
 
 #: docs/node/server-requests.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
-msgstr ""
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链。两者都给出时，每个列表都算数。自 1.6.0 起"
 
 #: docs/node/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"
-msgstr ""
+msgstr "同时处于连接与握手结束之间的服务器可以有多少个，包括总数和来自同一地址的数量（在 IPv6 中为同一个 64 位网络）。0 表示默认值。自 1.6.0 起"
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
@@ -3277,11 +3259,11 @@ msgstr "`accept` 在 `TimeoutFailure` 之前等待多久；请再次接受连接
 
 #: docs/node/server-requests.md
 msgid "`timeoutMs`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeoutMs`，并且最多为 30 秒"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take. Negative: each read and write has `timeoutMs`, and `accept` makes one handshake after another"
-msgstr ""
+msgstr "整个 TLS 握手最多可以用的时间。负数：每次读取和写入使用 `timeoutMs`，并且 `accept` 会逐个进行握手"
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3325,29 +3307,27 @@ msgstr "负的时间表示没有限制。时间为 0 会遭到拒绝，但在 `a
 
 #: docs/node/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `serverNames` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**由该 CA 签发的每个证书都能进入**，而不仅仅是 KMS 的证书。如果该 CA 还签发 KMS 各客户端的证书，那么其中每一个都可以向此程序推送密钥。请用 `serverNames`（自 1.6.0 起）说明预期的是哪些服务器，或者指定一个不签发其他任何证书的 CA。"
 
 #: docs/node/server-requests.md
 msgid "`serverNames` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`serverNames` 接受主机名和 IP 地址，证书只要是为其中任意一个签发的就足够。查找方式与客户端查找其服务器名称的方式相同：在证书的 *Subject Alternative Name* 中查找；如果那里没有主机名，则在其 *Common Name* 中查找。"
 
 #: docs/node/server-requests.md
 msgid "`crlFile`, or `crlPem` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`crlFile`，或内存中的 `crlPem`，含有证书链中各 CA 的吊销列表，与[客户端的情况](1)相同：证书在某个列表中的一方不能进入。每个连接都会重新读取该文件。请在其 *Next Update* 之前替换它：**如果列表已经到期，或文件无法使用，则任何一方都不能进入**。两者都没有时，不会检查证书是否已被吊销。自 1.6.0 起。"
 
 #: docs/node/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`maxHandshakes`), and 16 from one address (`maxHandshakesPerAddress`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "同时处于 TLS 握手中的服务器最多为 64 个（`maxHandshakes`），来自同一地址的最多为 16 个（`maxHandshakesPerAddress`）：超出时，新连接会被关闭，监听器继续运行。位于负载均衡器或 NAT 之后时，所有服务器都来自同一地址，请调高第二个值。众多地址仍然可以把名额全部占满：如果服务器以外的其他方也能访问该端口，请把它放在防火墙之后。自 1.6.0 起。"
 
 #: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
 msgstr "服务器可以要求客户端交换角色（*Set Endpoint Role*），然后通过同一个连接发送其请求。`client.serve(handler)` 会这样做，并给出 `ServeEnd`。它需要直接基于 TLS 的、保持打开的连接：使用 HTTPS、`Connection.PER_REQUEST`，或基于没有 `receive` 和 `reply` 的[程序的传输](1)时，它会在发送任何内容之前为 `ConfigurationError`。对每个请求的等待受客户端超时（30 秒）的限制：要需要多久就等多久，请以负的 `timeoutMs` 连接。"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond(handler, message)` 对一条请求消息（TTLV）作出响应，并给出 `response`，即要发回的消息，以及 `role`，即客户端在其后所具有的 `EndpointRole`：用于以自己的方式接收消息的程序。第三个参数 `RespondOptions` 含有 `timeStamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（没有给出时为当前时间），以及 `maxMessageSize` 和 `maxDepth`，即读取请求时的限制（没有给出时为 16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
+msgstr "`respond(handler, message)` 对一条请求消息（TTLV）作出响应，并给出 `response`，即要发回的消息，以及 `role`，即客户端在其后所具有的 `EndpointRole`：用于以自己的方式接收消息的程序。第三个参数 `RespondOptions` 含有 `timeStamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（没有给出时为当前时间），以及 `maxMessageSize` 和 `maxDepth`，即读取请求时的限制（没有给出时为 16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。请求可以有 262,144 个条目，如果按 `maxMessageSize` 每 64 字节一个计算得出的数更大，则为该数；此调用不会更改它。自 1.6.0 起，响应的字节数最多为请求的 *Maximum Response Size* 所说的数，并且最多为 `maxMessageSize`，如果 64 KiB 更大则为 64 KiB：放不下的内容会以 *Response Too Large* 拒绝。"
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
@@ -3578,10 +3558,8 @@ msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It 
 msgstr "当 `KMIP_PROFILE` 指明 Cosmian KMS 时，[`certificate.ts`](1) 会发送它。这是对一台服务器的适配，记录在 [interop.md](2) 中，除非程序发送它，否则没有任何内容会发送它。"
 
 #: docs/node/vendors.md
-#, fuzzy
-#| msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's tags, and the values of its enumerations, in traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same), reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](2) declares its product."
-msgstr "选项中的 `vendors` 或 `client.addVendor(...)` 说明服务器是哪些产品：可以是名称，也可以是 `{ product, version }`。它绝不会改变请求的含义。它在跟踪和预览中为厂商的值给出名称，读取厂商在 JSON 和 XML 中的名称，使用 `extensionNames: ExtensionNames.BY_NAME` 时书写它们，并在给出 `version` 时拒绝该版本所没有的内容。[profile](1) 会声明其产品。"
+msgstr "选项中的 `vendors` 或 `client.addVendor(...)` 说明服务器是哪些产品：可以是名称，也可以是 `{ product, version }`。它绝不会改变请求的含义。它在跟踪和预览中为厂商的标签及其枚举值给出名称（这种标签之下的文本或数字仍为 [`(hidden)`](1)），读取厂商在 JSON 和 XML 中的名称，使用 `extensionNames: ExtensionNames.BY_NAME` 时书写它们，并在给出 `version` 时拒绝该版本所没有的内容。[profile](2) 会声明其产品。"
 
 #: docs/node/vendors.md
 msgid "`vendorProducts()` lists the products the library has, `vendorProduct('cosmian')` gives the full name of one, and `vendorTag(product, name)` and `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0 if not known)."
@@ -3668,10 +3646,8 @@ msgid "`event.text` is all of it as text."
 msgstr "`event.text` 是全部内容的文本形式。"
 
 #: docs/node/diagnostics.md
-#, fuzzy
-#| msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
 msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password and for a vendor's text or number, which KMIP does not say what it is. It does show names, identifiers and numbers."
-msgstr "**它绝不显示**密钥、数据、IV、签名或密码：对前几项只显示大小，对密码则显示 `(hidden)`。它确实会显示名称、标识符和数字。"
+msgstr "**它绝不显示**密钥、数据、IV、签名或密码：对前几项只显示大小，对密码以及厂商的文本或数字（KMIP 没有说明它是什么）则显示 `(hidden)`。它确实会显示名称、标识符和数字。"
 
 #: docs/node/diagnostics.md
 msgid "It is told a moment after the thing happens, and nothing waits for it: a slow function delays the rest of the program, not the exchange. What it throws is a warning of the process."
@@ -3954,16 +3930,12 @@ msgid "**Opening a stream writes data before its end is verified.** Each segment
 msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都经过认证，但数据遭到截断只有在结尾才能发现：当 `openStream` 失败时，请丢弃它所写出的一切。`openFile` 会为你这样做。"
 
 #: docs/node/envelope.md
-#, fuzzy
-#| msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
 msgid "A stream that fails, fails the call with its own error, also before it is first read; and so does a target that is closed while it takes the data. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
-msgstr "失败的流使调用以该流自己的错误失败。在流运行期间会占用客户端：请使用连接池的客户端。向同一个客户端请求内容的程序流会等待自己：为 `StateError`。"
+msgstr "失败的流使调用以该流自己的错误失败，在第一次读取它之前失败也是如此；在接收数据期间关闭的目标也是如此。在流运行期间会占用客户端：请使用连接池的客户端。向同一个客户端请求内容的程序流会等待自己：为 `StateError`。"
 
 #: docs/node/envelope.md
-#, fuzzy
-#| msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1)). `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr "`rewrap` 为另一个 KMS 密钥给出同样的已密封数据：只再次加密其数据密钥，数据则进行复制，不需要上下文。`rewrapFile` 对文件做同样的事。`rewrapFiles` 就地把多个文件改为使用信封自己的密钥："
+msgstr "`rewrap` 为另一个 KMS 密钥给出同样的已密封数据：只再次加密其数据密钥，数据则进行复制，不需要上下文。`rewrapFile` 对文件做同样的事。自 1.6.0 起，它不接受指向另一个文件的链接，并且这里的所有函数都不接受管道或设备（[文件](1)）。`rewrapFiles` 就地把多个文件改为使用信封自己的密钥："
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."
@@ -3979,7 +3951,7 @@ msgstr "它属于一列，并且只在打开时询问 KMS：`fingerprint` 是同
 
 #: docs/node/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes one that opens for any, as those of 1.5, which `open` still reads. `BlindIndex.bindKey(envelope, client, sealedKey, context)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "自 1.6.0 起，密封的密钥只能为它的列解封。不带列的 `newKey` 创建的密钥可以为任何列解封，与 1.5 的密钥相同，`open` 仍能读取它们。`BlindIndex.bindKey(envelope, client, sealedKey, context)` 把其中一个密钥为它的列重新密封，指纹不变，而 `BlindIndex.openBound` 不接受其他密钥：[属于一个列，或属于任何列](1)。"
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
@@ -4034,20 +4006,16 @@ msgid "A second column holds a fingerprint of the value, which the queries compa
 msgstr "第二列含有该值的指纹，由查询进行比较。**它会显示哪些行的值相等**：在做其他任何事之前，请先阅读[它会泄露什么](1)以及不要将其用于哪些列。"
 
 #: docs/node/field-encryption.md
-#, fuzzy
-#| msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client, context)` or [the command line](1), and kept with the settings of the program."
-msgstr "指纹的密钥只创建一次，使用 `BlindIndex.newKey(envelope, client)` 或[命令行](1)，并与程序的设置保存在一起。"
+msgstr "指纹的密钥只创建一次，使用 `BlindIndex.newKey(envelope, client, context)` 或[命令行](1)，并与程序的设置保存在一起。"
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.openBound(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. It takes only a key of that column; `BlindIndex.open` takes one of any column too, as those of 1.5 ([of one column, or of any](1))."
-msgstr ""
+msgstr "`BlindIndex.openBound(envelope, client, sealedKey, context)` 询问 KMS 一次：在程序启动时。它只接受属于该列的密钥；`BlindIndex.open` 也接受属于任何列的密钥，即 1.5 的那种（[属于一个列，或属于任何列](1)）。"
 
 #: docs/node/field-encryption.md
-#, fuzzy
-#| msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
 msgid "`fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
-msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` 询问 KMS 一次：在程序启动时。`fingerprint` 不询问任何内容，对 `null` 给出 `null`，并且是同步的，因此任何库的钩子或转换器都可以调用它。"
+msgstr "`fingerprint` 不询问任何内容，对 `null` 给出 `null`，并且是同步的，因此任何库的钩子或转换器都可以调用它。"
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
@@ -4226,10 +4194,8 @@ msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` 
 msgstr "`TransferReport` 含有 `objects`、`notes`、`complete`、`stopped`、`source` 和 `dryRun`，以及文本形式的 `text`、`json` 和 `csv`，后者为标识符的对照表。每个 `TransferredObject` 含有："
 
 #: docs/node/transfer.md
-#, fuzzy
-#| msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*. An identifier with a zero character is not given (empty, and `null`), and `reason` says so"
-msgstr "它的各标识符（如果不在目标服务器中，则那里的为 `null`）、它的 *Object Type* 和它的第一个 *Name*"
+msgstr "它的各标识符（如果不在目标服务器中，则那里的为 `null`）、它的 *Object Type* 和它的第一个 *Name*。含有零字符的标识符不会给出（为空和 `null`），并由 `reason` 说明"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
@@ -4305,7 +4271,7 @@ msgstr "不能从对象自己的某个调用所等待的函数中（请求钩子
 
 #: docs/node/safety.md
 msgid "**An `Item` nobody disposes of is freed when it is collected**, and Node.js is told how much memory each one keeps, from 1.6.0 on, so that it collects those of many bytes in time. A program that reads large answers one after another (`sendRaw`, the functions of a handler) needs less with `dispose()`."
-msgstr ""
+msgstr "**没有任何人释放的 `Item` 会在回收时释放**，并且自 1.6.0 起会告诉 Node.js 每个条目占用多少内存，使它能及时回收字节数多的条目。逐个读取大型响应的程序（`sendRaw`、处理程序的函数）使用 `dispose()` 时需要的内存更少。"
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
@@ -4372,10 +4338,8 @@ msgid "What is printed"
 msgstr "输出什么"
 
 #: docs/node/safety.md
-#, fuzzy
-#| msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
 msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret. Printing an item leaves no copy of a key behind. What a function of the program that is only told something throws is a warning of the process, with its text on one line."
-msgstr "对条目、响应、错误或客户端使用 `console.log`、`util.inspect`、`String(...)` 和 `JSON.stringify` 时，显示密钥或数据的大小，对密码则不显示任何内容。跟踪和日志都不含有机密信息。"
+msgstr "对条目、响应、错误或客户端使用 `console.log`、`util.inspect`、`String(...)` 和 `JSON.stringify` 时，显示密钥或数据的大小，对密码则不显示任何内容。跟踪和日志都不含有机密信息。输出条目不会留下密钥的副本。如果程序的某个函数只是接收通知，它所抛出的内容会成为进程的警告，其文本写在一行中。"
 
 #: docs/node/safety.md
 msgid "**An object of options is the program's own**: `console.log(options)` prints its `password`. Do not log it."
@@ -4402,26 +4366,20 @@ msgid "Untrusted input"
 msgstr "不受信任的输入"
 
 #: docs/node/safety.md
-#, fuzzy
-#| msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
 msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`, `maxMessageItems`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
-msgstr "**服务器的响应**由库在其限制之内（`maxMessageSize`、`maxDepth`）读取，库用 Rust 编写，并进行模糊测试（[安全](1)）。`Item.decode` 以及来自文件的 profile 或策略也是如此。"
+msgstr "**服务器的响应**由库在其限制之内（`maxMessageSize`、`maxDepth`、`maxMessageItems`）读取，库用 Rust 编写，并进行模糊测试（[安全](1)）。`Item.decode` 以及来自文件的 profile 或策略也是如此。"
 
 #: docs/node/safety.md
 msgid "**Sealed data** names the key it was sealed with, and that name is not trusted: an envelope opens only with its own key and those it accepts."
 msgstr "**已密封的数据**指明密封时所用的密钥，而该名称不受信任：信封只用自己的密钥以及它所接受的密钥解封。"
 
 #: docs/node/safety.md
-#, fuzzy
-#| msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
 msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want. A program with more rights than who started it does not read the variable ([how the library is found](1))."
-msgstr "**由环境指明的库**（`KMIPKIT_LIBRARY`）在进程中运行：能够设置该变量或写入该文件的人，可以运行任何内容。"
+msgstr "**由环境指明的库**（`KMIPKIT_LIBRARY`）在进程中运行：能够设置该变量或写入该文件的人，可以运行任何内容。权限高于启动它的用户的程序不读取该变量（[如何找到库](1)）。"
 
 #: docs/node/stability.md
-#, fuzzy
-#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "该软件包是新的。自第一个版本 1.3.0 起，它的接口遵循语义化版本：只有 MAJOR 版本会破坏程序（[版本号说明什么](1)），1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。其下的 Rust 库及其 C ABI 是每个绑定所使用的，自 1.0.0 起是稳定的；JavaScript 部分有与其他语言相同的测试，但据我们所知，还没有人在生产环境中使用过它。它有一名维护者。"
+msgstr "该软件包是新的。自第一个版本 1.3.0 起，它的接口遵循语义化版本：只有 MAJOR 版本会破坏程序（[版本号说明什么](1)），有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)）。其下的 Rust 库及其 C ABI 是每个绑定所使用的，自 1.0.0 起是稳定的；JavaScript 部分有与其他语言相同的测试，但据我们所知，还没有人在生产环境中使用过它。它有一名维护者。"
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
