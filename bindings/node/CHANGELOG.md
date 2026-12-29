@@ -33,10 +33,11 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
 
 ### Changed
 
-- **Breaking**: `item.equals` compares the tag, the type and the value of each item, as the other
-  languages do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal
-  to the one read, `00 00 00 00 00 00 00 01`. Compare `encode()` for what
-  is written.
+- Breaking: `item.equals` compares the tag, the type and the value of each item, as the other languages
+  do, and not what TTLV writes. A *Big Integer* is its bytes: one made of `01` is not equal to the one
+  read, `00 00 00 00 00 00 00 01`. To compare as before, compare `encode()`.
+  Only a MAJOR version changes such an answer; this is an exception, decided by the owner of the project
+  because nobody uses the library in production yet.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

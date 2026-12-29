@@ -43,11 +43,12 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 - The text of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer` that come before anything
   is sent ends with `; nothing was sent`.
-- **Breaking**: a text of a request with a zero byte is refused, and nothing is sent: an
-  identifier, a link, a name, a credential, a *Client Correlation Value*. What is written in C
-  ends the text there, and would name another object; the other languages refuse it too, and an
-  envelope already did. An item is the way to send one: the payload of `send_operation`, a field
-  of a vendor, the *Attribute Value* of a vendor attribute or a `Credential::Other`.
+- Breaking: a text of a request with a zero byte is refused with `Error::InvalidRequest`, and nothing is
+  sent: an identifier, a link, a name, a credential, a *Client Correlation Value*. A text of C ends at
+  that byte, so another program would name another object; the other languages refused it already, and so
+  did an envelope. Use a text without it. To send one all the same, make the item: the payload of
+  `send_operation`, a field of a vendor, the *Attribute Value* of a vendor attribute or a
+  `Credential::Other`.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as

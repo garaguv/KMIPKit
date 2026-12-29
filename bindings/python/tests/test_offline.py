@@ -74,8 +74,6 @@ NOT_WRAPPED = {
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
-    # A Big Integer is equal to the same number with other bytes (docs/languages.md).
-    "kmip_item_equal": "== of an Item compares what TTLV writes",
     "kmip_client_copy_tls_detail": "Client.tls_details asks for the three at once",
 }
 
