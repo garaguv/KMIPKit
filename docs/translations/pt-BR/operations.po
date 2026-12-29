@@ -9495,7 +9495,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "`from_poll`, que toda resposta tem, lê a resposta como a da operação pela qual se perguntou. `done.fields` tem o mesmo, como itens."
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
@@ -9507,7 +9507,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
-msgstr ""
+msgstr "A resposta de *Poll* não diz em qual versão foi escrita, portanto o programa a diz: a da conexão, `client.version`, ou `pool.version` de um pool assíncrono. Os campos de um fabricante que vieram com ela estão na resposta (`extensions`)."
 
 #: docs/python/operations/cancel.md
 msgid "Cancel (Python)"
@@ -9743,7 +9743,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
-msgstr ""
+msgstr "`client.Send(ctx, request, response)` ([requisições](1))"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
@@ -9775,11 +9775,11 @@ msgstr "`client.ValidateRequest(request, options)`, `client.PreviewRequest(reque
 
 #: docs/go/operations.md
 msgid "`kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](1))"
-msgstr ""
+msgstr "`kmipkit.ObjectKeyBytes(object, client.Version())` ([chaves](1))"
 
 #: docs/go/operations.md
 msgid "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](1))"
-msgstr ""
+msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([itens](1))"
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
@@ -10731,7 +10731,7 @@ msgstr ""
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
-msgstr ""
+msgstr "A resposta de *Poll* não diz em qual versão foi escrita, portanto o programa a diz: a da conexão, `client.Version()`, ou `pool.Version()` de um pool assíncrono. Os campos de um fabricante que vieram com ela estão na resposta (`Extensions`)."
 
 #: docs/go/operations/cancel.md
 msgid "Cancel (Go)"
@@ -10863,7 +10863,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*, uma vez para cada atributo que foi apagado. Itens com a tag `TagAttributeReference`."
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
@@ -10943,11 +10943,11 @@ msgstr "`client.sendBatch(batch)` ([lotes](1))"
 
 #: docs/node/operations.md
 msgid "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* se está Active (*Deactivate* no KMIP 3.0, a menos que esteja comprometido), *Destroy*, cada uma em uma mensagem própria ([atalhos](1))"
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"
-msgstr ""
+msgstr "`client.send(request, call)` ([requisições](1))"
 
 #: docs/node/operations.md
 msgid "`client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](1))"
@@ -10971,11 +10971,11 @@ msgstr ""
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
-msgstr ""
+msgstr "Cria uma chave AES de 256 bits que criptografa e descriptografa. `createAesKey` é um [atalho](1) de *Create*."
 
 #: docs/node/operations/create.md
 msgid "Keep the identifier, or the name: *Locate* finds the key by it. For another algorithm there is `client.createSymmetricKey(algorithm, length)`."
-msgstr ""
+msgstr "Guarde o identificador, ou o nome: *Locate* encontra a chave por ele. Para outro algoritmo há `client.createSymmetricKey(algorithm, length)`."
 
 #: docs/node/operations/create-key-pair.md
 msgid "Create Key Pair (Node.js)"
@@ -10983,7 +10983,7 @@ msgstr "Create Key Pair (Node.js)"
 
 #: docs/node/operations/create-key-pair.md
 msgid "`usage` has two masks: the one of the private key, then the one of the public key."
-msgstr ""
+msgstr "`usage` tem duas máscaras: a da chave privada, e depois a da pública."
 
 #: docs/node/operations/register.md
 msgid "Register (Node.js)"
@@ -11003,7 +11003,7 @@ msgstr ""
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
-msgstr ""
+msgstr "Com `restore(backup, true)` a chave que estava ali se perde. Leia-a antes com *Export* se algo ainda pode precisar dela."
 
 #: docs/node/operations/derive-key.md
 msgid "Derive Key (Node.js)"
@@ -11031,7 +11031,7 @@ msgstr "Export (Node.js)"
 
 #: docs/node/operations/export.md
 msgid "`exported.object` has the key in the clear. `keyBytes` reads it, as after [*Get*](1)."
-msgstr ""
+msgstr "`exported.object` tem a chave em claro. `keyBytes` a lê, como depois de [*Get*](1)."
 
 #: docs/node/operations/locate.md
 msgid "Locate (Node.js)"
@@ -11083,7 +11083,7 @@ msgstr "Recover (Node.js)"
 
 #: docs/node/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `call: { exchangeTimeoutMs: 600_000 }` ([call](1)). Each read still waits `timeoutMs` of `Options` at most ([timeouts](2))."
-msgstr ""
+msgstr "Se o servidor não tem operações assíncronas, dê a esta chamada um limite próprio mais longo: `call: { exchangeTimeoutMs: 600_000 }` ([chamada](1)). Cada leitura ainda espera no máximo o `timeoutMs` de `Options` ([timeouts](2))."
 
 #: docs/node/operations/re-key.md
 msgid "Re-key (Node.js)"
@@ -11107,7 +11107,7 @@ msgstr "Get Attributes (Node.js)"
 
 #: docs/node/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `null`. `client.getAttributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
-msgstr ""
+msgstr "Um atributo que o objeto não tem falta na resposta: `get` devolve `null`. `client.getAttributes` recebe tags e itens; um `GetAttributesRequest` feito pelo programa só recebe itens (*Attribute Reference*, como no exemplo avançado)."
 
 #: docs/node/operations/get-attribute-list.md
 msgid "Get Attribute List (Node.js)"
@@ -11127,7 +11127,7 @@ msgstr "Modify Attribute (Node.js)"
 
 #: docs/node/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `false`."
-msgstr ""
+msgstr "Se outro programa mudou antes o nome da chave, nada é alterado e a função devolve `false`."
 
 #: docs/node/operations/delete-attribute.md
 msgid "Delete Attribute (Node.js)"
@@ -11135,11 +11135,11 @@ msgstr "Delete Attribute (Node.js)"
 
 #: docs/node/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
-msgstr ""
+msgstr "Para um atributo com vários valores, isto remove todos. `client.deleteAttribute` recebe uma tag ou um item; um `DeleteAttributeRequest` feito pelo programa só recebe um item (*Attribute Reference*)."
 
 #: docs/node/operations/delete-attribute.md
 msgid "Removes one of the names of a key and keeps the others. `null` is in the place of the tag, because the value already says which attribute it is."
-msgstr ""
+msgstr "Remove um dos nomes de uma chave e mantém os outros. `null` está no lugar da tag, porque o valor já diz qual atributo é."
 
 #: docs/node/operations/adjust-attribute.md
 msgid "Adjust Attribute (Node.js)"
@@ -11147,7 +11147,7 @@ msgstr "Adjust Attribute (Node.js)"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustmentValue` it adds one."
-msgstr ""
+msgstr "A conta é feita pelo servidor, portanto dois programas que fazem isto ao mesmo tempo não desfazem a mudança um do outro. Sem `adjustmentValue` soma um."
 
 #: docs/node/operations/encrypt.md
 msgid "Encrypt (Node.js)"
@@ -11335,7 +11335,7 @@ msgstr "Poll (Node.js)"
 
 #: docs/node/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "`fromPoll`, que toda resposta tem, lê a resposta como a da operação pela qual se perguntou. `done.fields` tem o mesmo, como itens."
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
