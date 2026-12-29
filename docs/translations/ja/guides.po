@@ -10027,7 +10027,7 @@ msgstr "**何も取り除きません。** 末尾に改行のあるファイル�
 
 #: docs/config-secrets.md
 msgid "**A revoked object is refused** (*Deactivated*, *Compromised*), and so is a destroyed one, by name and by identifier. One that is not active yet (*Pre-Active*) is accepted: it is how a server leaves what is registered, and KMIP limits what a key does in that state, not reading a secret. If the KMS writes the *State* in a way that cannot be read, or the *Name* of an object that is looked for by name, the object is refused too."
-msgstr "**失効したオブジェクトは拒否されます**（*Deactivated*、*Compromised*）。 破棄されたものも同じで、名前でも識別子でも拒否されます。まだアクティブでないもの（*Pre-Active*）は受け付けます。登録したものをサーバーがこの状態のままにすることがあり、KMIP がこの状態で制限しているのは鍵の使用で、シークレットの読み取りではないためです。KMS の書く *State* を読み取れない場合や、名前で検索したオブジェクトの *Name* を読み取れない場合も、オブジェクトは拒否されます。"
+msgstr "**失効したオブジェクトは拒否されます**（*Deactivated*、*Compromised*）。破棄されたものも同じで、名前でも識別子でも拒否されます。まだアクティブでないもの（*Pre-Active*）は受け付けます。登録したものをサーバーがこの状態のままにすることがあり、KMIP がこの状態で制限しているのは鍵の使用で、シークレットの読み取りではないためです。KMS の書く *State* を読み取れない場合や、名前で検索したオブジェクトの *Name* を読み取れない場合も、オブジェクトは拒否されます。"
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
@@ -10691,7 +10691,7 @@ msgstr "鍵を、同じ種類の新しい鍵で置き換えます: *Re-key*、�
 
 #: docs/cli/key.md
 msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
-msgstr ""
+msgstr "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`。属性を読み取れなかった鍵は `{\"id\", \"error\"}`"
 
 #: docs/cli/key.md
 msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
@@ -10727,7 +10727,7 @@ msgstr "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\".
 
 #: docs/cli/certificate.md
 msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
-msgstr ""
+msgstr "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`。わからないものは null"
 
 #: docs/cli/envelope.md
 msgid "Files sealed with envelope encryption"
@@ -10867,7 +10867,7 @@ msgstr "移されなかったオブジェクトや、両方で同じでないオ
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
-msgstr ""
+msgstr "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`。`complete` でなければ終了コードは 1"
 
 #: docs/cli/policy.md
 msgid "The keys of the server and the policies"
@@ -10923,7 +10923,7 @@ msgstr "`{\"policies\": [...]}`: ポリシーごとに、クレートの `KmsRep
 
 #: docs/cli/policy.md
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
-msgstr ""
+msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`。`problems` のあるローテーション済みの鍵では、終了コードは **0** のままなので、新しい鍵を使う前に確認すること"
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
@@ -11039,1215 +11039,1215 @@ msgstr "サーバーが後で応答してもよい、または後で応答しな
 
 #: docs/cli/send.md
 msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
-msgstr ""
+msgstr "`--out` と `--show` が書き出すもののエンコーディング。デフォルト: ファイルのもの"
 
 #: docs/cli/send.md
 msgid "Writes the answer whole to a new file that only its owner can read"
-msgstr ""
+msgstr "所有者だけが読み取れる新しいファイルに、レスポンス全体を書き出す"
 
 #: docs/cli/send.md
 msgid "Prints it whole on the terminal; TTLV in hexadecimal"
-msgstr ""
+msgstr "端末に全体を表示する。TTLV は 16 進数"
 
 #: docs/cli/send.md
 msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they are told as `(32 bytes, hidden)` unless you ask for the whole answer with `--out` or `--show`. What these write of a *Request Payload* is the *Response Payload*, and of the rest, the *Response Message*."
-msgstr ""
+msgstr "*Get*、*Decrypt*、*Export* のレスポンスには、鍵またはデータが含まれます。`--out` または `--show` でレスポンス全体を求めない限り、`(32 bytes, hidden)` のように示されます。これらが書き出すのは、*Request Payload* に対しては *Response Payload*、ほかに対しては *Response Message* です。"
 
 #: docs/cli/send.md
 msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
-msgstr ""
+msgstr "依頼した操作が 1 つで、それが拒否されると、ほかのコマンドと同じくエラーになります。複数の場合は、それぞれの結果が示され、1 つでも失敗すると終了コードは 1 になります。"
 
 #: docs/cli/send.md
 msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
-msgstr ""
+msgstr "**オブジェクトを指定するものの型は、KMIP 3.0 では異なります**: *Unique Identifier* とリンクでは、`TextString` の代わりに `Identifier` を使います。ファイルは、書いたとおりの型で送信され、サーバーは間違った型を拒否します（接続のバージョンは `kmipkit info` が示します）。"
 
 #: docs/cli/send.md
 msgid "The names are those of the [KMIP Profiles](1) for JSON and XML: `UniqueIdentifier`, `CryptographicAlgorithm`. To see how a request is written, look at one that works: `--trace` on any command, or `--dry-run`."
-msgstr ""
+msgstr "名前は、JSON と XML のための [KMIP Profiles](1) のものです: `UniqueIdentifier`、`CryptographicAlgorithm`。リクエストの書き方を知るには、動作するものを見てください。任意のコマンドの `--trace`、または `--dry-run` です。"
 
 #: docs/cli/send.md
 msgid "What asks"
-msgstr ""
+msgstr "確認を求めるもの"
 
 #: docs/cli/send.md
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
-msgstr ""
+msgstr "`send` は、読み取るだけのもの、鍵を使うもの、新しいオブジェクトを作るものを除き、すべての操作の前に確認を求めます。そのため、*Destroy* でも、ベンダーのすべての操作でも確認を求めます。後者が何をするかは、ここではわからないためです。端末がなければ `--yes` が必要です。`--dry-run` は、内容にかかわらずメッセージを表示し、何も送信しません。"
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
-msgstr ""
+msgstr "**書いたとおりに送信します。** *Set Defaults*、*Set Constraints*、*Set Endpoint Role*、*Re-Provision* は、サーバーまたは接続を、それを使う全員に対して変更します。*Re-Provision* は、自分の認証情報を使えなくすることがあります。まず `--dry-run` で試してください。"
 
 #: docs/cli/send.md
 msgid "A file that is no message at all is sent too, after a yes: it is for who tests what a server does with it."
-msgstr ""
+msgstr "メッセージになっていないファイルも、確認の後に送信されます。サーバーがそれをどう扱うかをテストする人のためのものです。"
 
 #: docs/cli/send.md
 msgid "A message, or any item of KMIP, as text for a person: from a file in JSON, XML or TTLV, without its secrets and without a server. With `--vendor` it says what is of a vendor by its name."
-msgstr ""
+msgstr "メッセージ、または KMIP の任意のアイテムを、人が読むテキストで示します。JSON、XML、TTLV のファイルから、シークレットを除いて、サーバーなしで示します。`--vendor` を指定すると、ベンダーのものを名前で示します。"
 
 #: docs/cli/send.md
 msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new file that only its owner can read (`--out FILE`), or to the terminal with `--show`, as it may have keys."
-msgstr ""
+msgstr "同じアイテムを、`--as json`、`xml`、`ttlv` で別のエンコーディングにします。所有者だけが読み取れる新しいファイル（`--out FILE`）に書き出すか、鍵が含まれることがあるので、`--show` を指定した場合に端末に表示します。"
 
 #: docs/cli/send.md
 msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
-msgstr ""
+msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`。なければ null"
 
 #: docs/cli/send.md
 msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`。なければ null"
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr ""
+msgstr "ライブラリが行うことと、それを行うコマンド"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
-msgstr ""
+msgstr "ライブラリは、コマンドのどのページにあるものより多くのことを行います。これはその全体です。各行は、[各言語にあるもの](1)の行を同じ言葉で示し、端末からそれを行う [`kmipkit`](2) のコマンドまたはオプション、またはそれがない理由を示します。"
 
 #: docs/cli/coverage.md
 msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
-msgstr ""
+msgstr "KMIP のものに、それを名前に持つコマンドがない場合は、[`kmipkit send`](1) で送信できます。KMIP またはベンダーの任意の操作を、任意のフィールドとともに送れます。"
 
 #: docs/cli/coverage.md
 msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
-msgstr ""
+msgstr "*今後* は、まだ専用のコマンドがないものです。その前に、現在それを行うものがあれば示します。"
 
 #: docs/cli/coverage.md
 msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
-msgstr ""
+msgstr "`cargo xtask check` が、両方のページを読み取ります。一方にしかない行や、これらのページにないコマンドを示す行は、エラーになります。"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`. To come: `kmipkit secret create`"
-msgstr ""
+msgstr "`kmipkit key create`。今後: `kmipkit secret create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
-msgstr ""
+msgstr "`kmipkit key import`。今後: `kmipkit secret import`、`kmipkit opaque import`、`kmipkit certificate import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key derive`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key derive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
-msgstr ""
+msgstr "`kmipkit certificate renew`。今後: `kmipkit certificate issue`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key check`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key check`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
-msgstr ""
+msgstr "`kmipkit key export`。今後: `kmipkit certificate show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit key show`。今後: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute list`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute modify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key lease`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key lease`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key allocate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key allocate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key archive`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key archive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key recover`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key recover`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit certificate validate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit info`, and all of it with `--all`"
-msgstr ""
+msgstr "`kmipkit info`。`--all` を指定するとそのすべて"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async cancel`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit async cancel`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async poll`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit listen` で受信し、`kmipkit send` で送信する"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto encrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto decrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto mac`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto mac-verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto random`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto random`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto seed`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto hash`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit split-key create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key join`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit split-key join`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object restore`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit object restore`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object backup`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit object backup`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server log`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit server log`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session login`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit session login`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session logout`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit session logout`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session delegate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit session delegate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute adjust`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit defaults set`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit defaults set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints set`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit constraints set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints get`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit constraints get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async process`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit async process`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server ping`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit server ping`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit group create`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit group create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit key obliterate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit user create`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit user create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
-msgstr ""
+msgstr "KMIP 3.0 での `kmipkit key revoke`。危殆化以外のどの理由でも"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto encapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit crypto decapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, and the commands of the table above"
-msgstr ""
+msgstr "`kmipkit send` と、上の表のコマンド"
 
 #: docs/cli/coverage.md
 msgid "A request sent by the blocking pool itself, without taking a client"
-msgstr ""
+msgstr "クライアントを取得せずに、ブロッキングプール自身が送るリクエスト"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the command does one thing over one connection, and has no pool"
-msgstr ""
+msgstr "コマンドラインには不要: コマンドは 1 つの接続で 1 つのことを行い、プールはない"
 
 #: docs/cli/coverage.md
 msgid "Each common request from the few values it needs, without writing its items by hand"
-msgstr ""
+msgstr "よく使う各リクエストを、アイテムを手で書かずに、必要なわずかな値から作成"
 
 #: docs/cli/coverage.md
 msgid "The commands of the table above"
-msgstr ""
+msgstr "上の表のコマンド"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
-msgstr ""
+msgstr "複数の操作を含む *Request Message* を渡した `kmipkit send` と、`--on-error`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: each answer has its status and its reason"
-msgstr ""
+msgstr "`kmipkit send`: 各レスポンスに、ステータスと理由がある"
 
 #: docs/cli/coverage.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt"
-msgstr ""
+msgstr "読み取れなかったバッチのレスポンスのペイロードを、レシートで取得"
 
 #: docs/cli/coverage.md
 msgid "The same, of an answer that was read"
-msgstr ""
+msgstr "同じことを、読み取れたレスポンスについて"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--show` or `--out`"
-msgstr ""
+msgstr "`--show` または `--out` を指定した `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: there is one batch, that of the file"
-msgstr ""
+msgstr "コマンドラインには不要: バッチは 1 つで、ファイルのもの"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: it is refused, and nothing is sent"
-msgstr ""
+msgstr "`kmipkit send`: 拒否され、何も送信されない"
 
 #: docs/cli/coverage.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
-msgstr ""
+msgstr "空のテキストの識別子はそのまま送信され、*ID Placeholder* とみなされることは決してない"
 
 #: docs/cli/coverage.md
 msgid "An optional text that is given and empty is sent empty"
-msgstr ""
+msgstr "指定された空の任意のテキストは、空のまま送信される"
 
 #: docs/cli/coverage.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
-msgstr ""
+msgstr "どのレスポンスも収まらない、ゼロの *Maximum Response Size* は決して送信されない"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
-msgstr ""
+msgstr "コマンドラインには不要: 接続のヘッダーにはなく、ファイルのヘッダーにあるものは、そのまま送信される"
 
 #: docs/cli/coverage.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer"
-msgstr ""
+msgstr "1 回の呼び出しの制限時間がゼロの場合、レスポンスを待つ時間のないリクエストは決して送信されない"
 
 #: docs/cli/coverage.md
 msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
-msgstr ""
+msgstr "`--timeout`、`--exchange-timeout`: ゼロは拒否される"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--operation`"
-msgstr ""
+msgstr "`--operation` を指定した `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has its header"
-msgstr ""
+msgstr "ヘッダーのある *Request Message* を渡した `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
-msgstr ""
+msgstr "`--asynchronous` を指定した `kmipkit send`。今後: `kmipkit async poll`、`kmipkit async cancel`、`kmipkit async process`、`kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
-msgstr ""
+msgstr "`--as` と、`--show` または `--out` を指定した `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
-msgstr ""
+msgstr "コマンドラインには不要: 読み取るのは自分のファイルかサーバーのレスポンスで、ライブラリの制限を使う"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
-msgstr ""
+msgstr "コマンドラインには不要: プログラムの中でレスポンスを読み取る関数で、スクリプトには `--json` がある"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
-msgstr ""
+msgstr "どのコマンドも名前で受け付け、`kmipkit send` はそのすべてを受け付ける"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute get`、`kmipkit attribute set`、`kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `VENDOR:NAME` を指定した `kmipkit attribute get`、`kmipkit attribute set`、`kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
-msgstr ""
+msgstr "`kmipkit send`。今後: それぞれの名前を指定した `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "Any object or structure, as items"
-msgstr ""
+msgstr "任意のオブジェクトまたは構造体を、アイテムとして"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
-msgstr ""
+msgstr "`kmipkit key create`、`kmipkit key import`。今後: `kmipkit certificate import`、`kmipkit secret import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit opaque import`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit opaque import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit split-key create`、`kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit key revoke`、`kmipkit send`。今後: `kmipkit attribute set`、`kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute get`、`kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `--wrapped-with` を指定した `kmipkit key export`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
-msgstr ""
+msgstr "`kmipkit send`。今後: アイテムをファイルで渡す `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
-msgstr ""
+msgstr "共通鍵のバイト列には `kmipkit key import`、`kmipkit key export`。`kmipkit send`。今後: `--key-format` を指定した `kmipkit key import`、`kmipkit key export`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
-msgstr ""
+msgstr "`kmipkit send`。今後: `--wrapped-with` を指定した `kmipkit key export`。透過的な鍵には `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit send`。今後: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`"
-msgstr ""
+msgstr "今後: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the credentials are of the connection, and a command has one"
-msgstr ""
+msgstr "コマンドラインには不要: 認証情報は接続のもので、コマンドの接続は 1 つ"
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like. To come: `--credential-file`"
-msgstr ""
+msgstr "`--device-serial-number` など。今後: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`; `kmipkit credential create`"
-msgstr ""
+msgstr "今後: `--credential-file`、`kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
-msgstr ""
+msgstr "`--ca`。すべてを入れた 1 つのファイル"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr ""
+msgstr "接続せずに TLS の設定を検査し、どれが間違っているかを知る（その語）"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check`。検査の後に接続する。今後: `--offline` を指定した `kmipkit config check`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr ""
+msgstr "コマンドラインには不要: 1 つのコマンドが行う呼び出しは一度に 1 つで、プールと future は多くの呼び出しを行うプログラムのもの"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
-msgstr ""
+msgstr "今後: `--retry`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
-msgstr ""
+msgstr "コマンドラインには不要: 抑える必要があるのはプログラムのメモリで、コマンドはライブラリの制限を使う"
 
 #: docs/cli/coverage.md
 msgid "Closing a pool closes the clients it lent, each after its call"
-msgstr ""
+msgstr "プールを閉じると、貸し出したクライアントも、それぞれの呼び出しの後に閉じられる"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
-msgstr ""
+msgstr "間に待ち時間のない、再試行の各試み"
 
 #: docs/cli/coverage.md
 msgid "Cancelling a request that is under way"
-msgstr ""
+msgstr "処理中のリクエストの取り消し"
 
 #: docs/cli/coverage.md
 msgid "Ctrl-C ends any command; what the server did is not undone"
-msgstr ""
+msgstr "Ctrl-C で、どのコマンドも終わる。サーバーが行ったことは元に戻らない"
 
 #: docs/cli/coverage.md
 msgid "What was cancelled says whether it had been sent"
-msgstr ""
+msgstr "取り消したものが、送信済みだったかどうかを示す"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program"
-msgstr ""
+msgstr "コマンドラインには不要: プログラムのコードである"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr ""
+msgstr "サーバー互換性の設定。接続、バッチ、1 回の呼び出しのいずれにも"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
-msgstr ""
+msgstr "`--profile`。今後: `--setting`"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
-msgstr ""
+msgstr "`--profile`、`--profile-file`。どれが合うかは `kmipkit info` が見つける。今後: `kmipkit profile list`、`kmipkit profile show`、`kmipkit profile check`"
 
 #: docs/cli/coverage.md
 msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
-msgstr ""
+msgstr "`--vendor`。今後: `kmipkit vendor list`、`kmipkit vendor show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
-msgstr ""
+msgstr "`--vendor` または `--vendor-file` を指定した `kmipkit send`、`kmipkit message show`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit vendor list`"
-msgstr ""
+msgstr "今後: `kmipkit vendor list`"
 
 #: docs/cli/coverage.md
 msgid "Measuring what a server needs (probe)"
-msgstr ""
+msgstr "サーバーに必要なものの測定（プローブ）"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
-msgstr ""
+msgstr "[独立したプログラム](1)の `kmipkit-probe`。今後: `kmipkit probe`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it needs a connection that lives, whose roles change"
-msgstr ""
+msgstr "コマンドラインには不要: 開いたままで、役割の変わる接続が必要"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`"
-msgstr ""
+msgstr "今後: `kmipkit listen`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that has many connections and their threads"
-msgstr ""
+msgstr "コマンドラインには不要: 多くの接続と、そのスレッドを持つプログラムのもの"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
-msgstr ""
+msgstr "コマンドラインには不要: ロードバランサーの背後で動き続けるサーバーのもの"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
-msgstr ""
+msgstr "コマンドラインには不要: 動き続けるリスナーが自分で行うこと"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: Ctrl-C ends it"
-msgstr ""
+msgstr "今後: `kmipkit listen`。Ctrl-C で終わる"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: nobody else can close it"
-msgstr ""
+msgstr "コマンドラインには不要: ほかの誰も閉じることができない"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: it says so when it begins"
-msgstr ""
+msgstr "今後: `kmipkit listen`。開始時に示す"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr ""
+msgstr "すべてのコマンド: 種類、サーバーの理由を含むメッセージ、ヒント。`--json` でも同じ"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
-msgstr ""
+msgstr "すべてのコマンド。そのメッセージの中で"
 
 #: docs/cli/coverage.md
 msgid "A cancelled call told from one that ran out of time"
-msgstr ""
+msgstr "取り消された呼び出しを、時間切れになった呼び出しと区別する"
 
 #: docs/cli/coverage.md
 msgid "A hook that sees, fills or refuses each request"
-msgstr ""
+msgstr "各リクエストを見て、補い、または拒否するフック"
 
 #: docs/cli/coverage.md
 msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
-msgstr ""
+msgstr "フックの 1 つである `--policy` と、`--dry-run`。プログラムのフックは、そのコードである"
 
 #: docs/cli/coverage.md
 msgid "Whether OpenSSL's FIPS module is in use, and which"
-msgstr ""
+msgstr "OpenSSL の FIPS モジュールが使用中かどうかと、それがどれか"
 
 #: docs/cli/coverage.md
 msgid "A log, and an event for each call and each wait"
-msgstr ""
+msgstr "ログと、各呼び出しおよび各待機のイベント"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that lives and has telemetry"
-msgstr ""
+msgstr "コマンドラインには不要: 動き続け、テレメトリを使うプログラムのもの"
 
 #: docs/cli/coverage.md
 msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept"
-msgstr ""
+msgstr "エンベロープ暗号化: 値、ファイル、ストリーム、鍵の変更、再利用して保持するデータ鍵"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit encrypt` with `--suite 2`"
-msgstr ""
+msgstr "`--suite 2` を指定した `kmipkit encrypt`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
-msgstr ""
+msgstr "今後: `kmipkit blind-index create-key`、`kmipkit blind-index fingerprint`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit jwt sign`, `kmipkit jwt jwks`"
-msgstr ""
+msgstr "今後: `kmipkit jwt sign`、`kmipkit jwt jwks`"
 
 #: docs/cli/coverage.md
 msgid "Every command: an identifier of the server is a text"
-msgstr ""
+msgstr "すべてのコマンド: サーバーの識別子はテキスト"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit tape attributes`"
-msgstr ""
+msgstr "今後: `kmipkit tape attributes`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
-msgstr ""
+msgstr "今後: `kmipkit key retire`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
-msgstr ""
+msgstr "コマンドラインには不要: プログラムのオブジェクトである。ほかのプログラムには [PKCS#11 モジュール](1)が提供する"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program"
-msgstr ""
+msgstr "コマンドラインには不要: プログラムのオブジェクトである"
 
 #: docs/cli/coverage.md
 msgid "The same for signing: Ed25519"
-msgstr ""
+msgstr "署名について同じこと: Ed25519"
 
 #: docs/cli/coverage.md
 msgid "A TLS server whose key stays in the KMS, on Linux"
-msgstr ""
+msgstr "鍵が KMS から出ない TLS サーバー。Linux で"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is a server of yours: the [PKCS#11 module](1) gives it the key"
-msgstr ""
+msgstr "コマンドラインには不要: 自分のサーバーである。鍵は [PKCS#11 モジュール](1)が提供する"
 
 #: docs/cli/coverage.md
 msgid "The same, on Windows and macOS"
-msgstr ""
+msgstr "同じことを、Windows と macOS で"
 
 #: docs/cli/coverage.md
 msgid "`--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
-msgstr ""
+msgstr "`--policy`、`kmipkit policy validate`。今後: `kmipkit policy sign`、`kmipkit policy verify`、`kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy fetch`"
-msgstr ""
+msgstr "今後: `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; a command connects once"
-msgstr ""
+msgstr "コマンドラインには不要: プログラムのコードで、コマンドは 1 回しか接続しない"
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
-msgstr ""
+msgstr "ポリシーが許可しないものの拒否または報告。作られるものへのタグ付け"
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
-msgstr ""
+msgstr "`--policy`。今後: `--policy-mode`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
-msgstr ""
+msgstr "`--recipe` を指定した `kmipkit key create`、`kmipkit policy rotate`。今後: `kmipkit policy migrate`、`kmipkit crypto reencrypt`、`kmipkit policy sign-dual`、`kmipkit policy verify-dual`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
-msgstr ""
+msgstr "プログラムが絞り込んだ、または変更したインベントリの CSV と CBOM"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a script filters the JSON or the CSV itself"
-msgstr ""
+msgstr "コマンドラインには不要: スクリプトが JSON または CSV を自分で絞り込む"
 
 #: docs/cli/coverage.md
 msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
-msgstr ""
+msgstr "証明書と次の行のものを含むこれらのタスクを、待つスレッドなしに、非同期プールで"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
-msgstr ""
+msgstr "サーバーが鍵を作った後に取り消されたタスクは、どの鍵かを示す"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
-msgstr ""
+msgstr "`kmipkit policy rotate`。今後: `kmipkit policy migrate`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command ends its store when it ends"
-msgstr ""
+msgstr "コマンドラインには不要: コマンドは、終わるときに自身のストアを終わらせる"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew` with `--public-key`"
-msgstr ""
+msgstr "`--public-key` を指定した `kmipkit certificate renew`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
-msgstr ""
+msgstr "[独立したプログラム](1)の `kmipkit-agility-server`。今後: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy server`"
-msgstr ""
+msgstr "今後: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "Its status, field by field, and whether something in it needs a person"
-msgstr ""
+msgstr "そのステータスをフィールドごとに。また、人の対応が必要なものがあるかどうか"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server` with `status`"
-msgstr ""
+msgstr "[独立したプログラム](1)の `kmipkit-agility-server`。今後: `status` を指定した `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies"
-msgstr ""
+msgstr "今後: `--digest` を指定した `kmipkit policy sign`。残りは、ポリシーを作るプログラムのもの"
 
 #: docs/cli/coverage.md
 msgid "These pages have an example of each command; those are programs"
-msgstr ""
+msgstr "これらのページには各コマンドの例があり、こちらはプログラムである"
 
 #: crates/kmipkit-cli/README.md
 msgid "kmipkit-cli: the command line `kmipkit`"
-msgstr ""
+msgstr "kmipkit-cli: コマンドライン `kmipkit`"
 
 #: crates/kmipkit-cli/README.md
 msgid "`kmipkit` manages keys on any KMIP server from a terminal or a script: create, list, show, activate, revoke, destroy, rotate, export and import keys; encrypt and decrypt files with envelope encryption; validate policies of crypto-agility, check them against the server, list the keys that break them and rotate the keys that are due. Output for people, or `--json`."
-msgstr ""
+msgstr "`kmipkit` は、任意の KMIP サーバーの鍵を、端末またはスクリプトから管理します。鍵の作成、一覧、表示、アクティブ化、失効、破棄、ローテーション、エクスポート、インポート。エンベロープ暗号化によるファイルの暗号化と復号。クリプトアジリティのポリシーの検証、サーバーとの照合、違反している鍵の列挙、期限の来た鍵のローテーション。出力は人のためのもの、または `--json` です。"
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."
-msgstr ""
+msgstr "Linux、macOS、Windows 用のプログラムは、[GitHub のリリース](1)にあります。すべてのコマンド、設定ファイル、JSON の形、終了コードを説明するガイド: [docs/cli.md](2)。"
 
 #: docs/terraform.md
 msgid "Terraform"
-msgstr ""
+msgstr "Terraform"
 
 #: docs/terraform.md
 msgid "From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or OpenTofu, 1.11.1 or later. It is a program of its own ([`bindings/go-terraform`](1)) written over the [Go package](2), with the C library and OpenSSL inside. Why it is as it is: [decision 0050](3)."
-msgstr ""
+msgstr "1.3.0 以降。プロバイダー `kmipkit/kmip` は、KMS の鍵を、KMIP 2.0、2.1、3.0 の任意のサーバーで、Terraform または OpenTofu（1.11.1 以降）を使い、インフラストラクチャとして管理します。独立したプログラム（[`bindings/go-terraform`](1)）で、[Go パッケージ](2)の上に書かれ、C ライブラリと OpenSSL を内蔵しています。このようにした理由: [決定記録 0050](3)。"
 
 #: docs/terraform.md
 msgid "**`terraform destroy` destroys the keys on the server, for ever**, and so does a change that replaces one: what they encrypted can never be opened again. Put `prevent_destroy` on every key that protects data ([destroying](1))."
-msgstr ""
+msgstr "**`terraform destroy` は、サーバーの鍵を永久に破棄します。** 鍵を置き換える変更も同じです。それらで暗号化したものは、二度と開けません。データを保護するすべての鍵に、`prevent_destroy` を付けてください（[破棄](1)）。"
 
 #: docs/terraform.md
 msgid "The page"
-msgstr ""
+msgstr "ページ"
 
 #: docs/terraform.md
 msgid "A symmetric key the server makes"
-msgstr ""
+msgstr "サーバーが作る共通鍵"
 
 #: docs/terraform.md
 msgid "[symmetric_key.md](1)"
-msgstr ""
+msgstr "[symmetric_key.md](1)"
 
 #: docs/terraform.md
 msgid "A private key and its public key"
-msgstr ""
+msgstr "秘密鍵とその公開鍵"
 
 #: docs/terraform.md
 msgid "[key_pair.md](1)"
-msgstr ""
+msgstr "[key_pair.md](1)"
 
 #: docs/terraform.md
 msgid "A secret of yours, such as a password"
-msgstr ""
+msgstr "パスワードなど、自分のシークレット"
 
 #: docs/terraform.md
 msgid "[secret_data.md](1)"
-msgstr ""
+msgstr "[secret_data.md](1)"
 
 #: docs/terraform.md
 msgid "data `kmip_object`"
-msgstr ""
+msgstr "データ `kmip_object`"
 
 #: docs/terraform.md
 msgid "An object found by its name or its identifier"
-msgstr ""
+msgstr "名前または識別子で見つけるオブジェクト"
 
 #: docs/terraform.md
 msgid "[object.md](1)"
-msgstr ""
+msgstr "[object.md](1)"
 
 #: docs/terraform.md
 msgid "The settings of the provider are in [index.md](1). These pages are written for the registry too."
-msgstr ""
+msgstr "プロバイダーの設定は [index.md](1) にあります。これらのページは、レジストリのためにも書かれています。"
 
 #: docs/terraform.md
 msgid "**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu: take it from its [GitHub release](1). The configuration is the same, and once it is there `terraform init` downloads it by itself:"
-msgstr ""
+msgstr "**プロバイダーは、まだ Terraform Registry にも、OpenTofu のレジストリにもありません。** [GitHub のリリース](1)から取得してください。設定は同じで、レジストリに登録された後は、`terraform init` が自分でダウンロードします。"
 
 #: docs/terraform.md
 msgid "Without the registry"
-msgstr ""
+msgstr "レジストリなしで"
 
 #: docs/terraform.md
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr ""
+msgstr "それまでの間、またはインターネットに接続していないマシンでは、[GitHub のリリース `v1.5.1`](1) にある自分のプラットフォームの zip を、展開せずに、Terraform が探すディレクトリの 1 つに、次のパスで置いてください。"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
-msgstr ""
+msgstr "（Windows では `%APPDATA%\\terraform.d\\plugins`、OpenTofu では `registry.terraform.io` の代わりに `registry.opentofu.org`。）ダウンロードの確認方法: [releases.md](1)。"
 
 #: docs/terraform.md
 msgid "Any Linux, Alpine too (the image `hashicorp/terraform`): it is linked to musl, whole"
-msgstr ""
+msgstr "任意の Linux。Alpine（イメージ `hashicorp/terraform`）でも可: musl に完全に静的リンクされている"
 
 #: docs/terraform.md
 msgid "macOS 13 or newer"
-msgstr ""
+msgstr "macOS 13 以降"
 
 #: docs/terraform.md
 msgid "Use it"
-msgstr ""
+msgstr "使い方"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr ""
+msgstr "設定には[コマンドライン](1)の環境変数（`KMIP_HOST`、`KMIP_CA` など。`KMIP_PASSWORD_FILE`、`KMIP_CONFIG`、`KMIP_SERVER` は除く）があるので、パイプラインは、ファイルに書かずに指定できます。環境変数がないのは `insecure` と `vendors` だけです。制限時間の変数は秒単位です。証明書は、PEM のテキストそのものでも指定できます。別のプロバイダーは、その形で渡します。独自の動作をするサーバーは、KMIPKit のほかのところと同じように指定します: `profile = \"Cosmian KMS 5.30.0\"`（[プロファイル](2)）。その名前だけなら `vendors = [\"Cosmian KMS 5.30.0\"]` です。"
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
-msgstr ""
+msgstr "デフォルトの `activate = true` では、オブジェクトは、すぐに使える *Active* になります。`false` では、サーバーが作ったままの状態、KMIP では *Pre-Active* に残ります。別の方法でアクティブ化する人のためのものです。"
 
 #: docs/terraform.md
 msgid "The names, the custom attributes and the activation change in place. KMIP lets nobody change the algorithm, the length, the curve, the usage or the value of an object: changing one **replaces** the object, with a warning."
-msgstr ""
+msgstr "名前、カスタム属性、アクティブ化は、その場で変更されます。KMIP では、オブジェクトのアルゴリズム、長さ、曲線、用途、値を誰も変更できません。これらを変更すると、警告とともに、オブジェクトが**置き換えられます**。"
 
 #: docs/terraform.md
 msgid "**Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may keep the old one too. After the first change of the `name` of an object it is right; from the second on, the object has the new name and the one before ([E30](1)). Terraform says nothing: the name wanted is there. The old one still finds the object, and no other object can have it."
-msgstr ""
+msgstr "**Utimaco ESKM 8.54.9 では、名前が 2 つになることがあります。** このサーバーは、名前を変更したと応答しながら、古い名前も残すことがあります。オブジェクトの `name` の最初の変更では正しく動作します。2 回目以降は、新しい名前と、その前の名前の両方を持ちます（[E30](1)）。求めた名前はあるので、Terraform は何も示しません。古い名前でもまだそのオブジェクトが見つかり、ほかのオブジェクトはその名前を使えません。"
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr ""
+msgstr "1.5.0 以降、プロバイダーには、[従うべきリスト](1)がある人のための TLS の設定があります: `minimum_tls_version`、`maximum_tls_version`、`cipher_list`、`cipher_suites`、`groups`、`signature_algorithms`、および、サーバーの証明書の[失効リスト](2)で、接続ごとに読み取られる `crl_file`。同じく 1.5.0 以降: PKCS#12 アーカイブ（`pkcs12`）、`https_path`、制限時間の `connect_timeout` と `exchange_timeout`、レスポンスの後で接続を閉じるサーバーのための `connection = \"per-request\"`、*Device* 認証情報（`device_serial_number` など）。TLS の設定の誤りは、接続する前に、その名前で示されます。証明書または鍵の誤りは、接続するときに示されます。[すべての設定](3)。"
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
-msgstr ""
+msgstr "カスタム属性 `team` は、KMIP がクライアントの作る属性のために予約しているベンダー `x` の属性 `team` です。`acme:team` は、ベンダー `acme` のものです。プロバイダーが変更し、削除するのは、設定にあるもの、または設定にあったものだけです。"
 
 #: docs/terraform.md
 msgid "What changes outside Terraform"
-msgstr ""
+msgstr "Terraform の外での変更"
 
 #: docs/terraform.md
 msgid "`terraform plan` asks the server for each object. What somebody changed shows as a change to put back; an object that was destroyed, or is not there, leaves the state, and the plan makes another. An object revoked outside, *Deactivated* or *Compromised*, is said with a warning and not replaced, since what it protects may still have to be opened: `terraform apply -replace=ADDRESS` replaces it. If the server gives a *State* that cannot be read, `state` is null and a warning says it: the object may have been revoked."
-msgstr ""
+msgstr "`terraform plan` は、各オブジェクトについてサーバーに問い合わせます。誰かが変更したものは、元に戻す変更として示されます。破棄されたオブジェクトや、存在しないオブジェクトは、ステートから外れ、プランは別のものを作ります。外部で失効した、*Deactivated* または *Compromised* のオブジェクトは、警告で示され、置き換えられません。それが保護しているものを、まだ開く必要があるかもしれないためです。置き換えるには `terraform apply -replace=ADDRESS` を使います。サーバーが、読み取れない *State* を返した場合、`state` は null になり、警告がそのことを示します。そのオブジェクトは失効しているかもしれません。"
 
 #: docs/terraform.md
 msgid "What a server does not say stays as it was: the usage, if it leaves it out, and the type of a secret, which KMIP has no attribute for."
-msgstr ""
+msgstr "サーバーが示さないものは、元のままになります。省略された場合の用途と、KMIP に対応する属性がないシークレットの種類です。"
 
 #: docs/terraform.md
 msgid "Adopt keys that exist"
-msgstr ""
+msgstr "既存の鍵を取り込む"
 
 #: docs/terraform.md
 msgid "By name, if only one object of that type has it, or by Unique Identifier:"
-msgstr ""
+msgstr "その種類で名前を持つオブジェクトが 1 つだけなら名前で、または *Unique Identifier* で:"
 
 #: docs/terraform.md
 msgid "Or with an `import` block, which shows the plan first:"
-msgstr ""
+msgstr "または、先にプランを示す `import` ブロックで:"
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
-msgstr ""
+msgstr "サーバーのレスポンスが届かなかったために apply が失敗した場合（タイムアウト、切れた接続）、サーバーはオブジェクトを作ったかもしれず、ステートにはそれがありません。エラーがそのことを示します。もう一度 apply すると、同じ名前の 2 つ目のオブジェクトが作られます。その前に、サーバーでその名前を探し、あればインポートしてください。"
 
 #: docs/terraform.md
 msgid "Look at the plan of an import before applying it: if the configuration says another algorithm, length or usage than the key has, the plan is to **replace the key**. Write in the configuration what the key is. `prevent_destroy` stops it too."
-msgstr ""
+msgstr "インポートのプランは、apply する前に確認してください。設定のアルゴリズム、長さ、用途が、鍵のものと異なると、プランは**鍵を置き換える**ものになります。設定には、鍵の実際の内容を書いてください。`prevent_destroy` も、これを止めます。"
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr ""
+msgstr "リソースの破棄または置き換えは、オブジェクトが *Active* であれば失効させ（KMIP 3.0 では Deactivate）、サーバー上で破棄します。KMIP に、元に戻す方法はありません。サーバーは、Utimaco ESKM 8.54.9 のように、KMIP 3.0 では拒否し、2.1 では許可することがあります。その場合、オブジェクトもステートも元のままで、プロバイダーに `kmip_version = \"2.1\"` を指定すると破棄されます。プランは、各オブジェクトの識別子を示して警告します。破棄しない方法は 3 つあります。"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
-msgstr ""
+msgstr "Terraform がプラン全体を拒否する。"
 
 #: docs/terraform.md
 msgid "Every key that protects data"
-msgstr ""
+msgstr "データを保護するすべての鍵"
 
 #: docs/terraform.md
 msgid "Terraform forgets the object, which stays on the server as it is. Apply it **before** the destroy: what counts is the state."
-msgstr ""
+msgstr "Terraform がオブジェクトを忘れ、オブジェクトはサーバーにそのまま残る。破棄の**前に** apply してください。有効なのは、ステートにあるものです。"
 
 #: docs/terraform.md
 msgid "Environments that go and whose keys stay"
-msgstr ""
+msgstr "なくなる環境で、鍵は残すもの"
 
 #: docs/terraform.md
 msgid "A `removed` block with `destroy = false`, or `terraform state rm`"
-msgstr ""
+msgstr "`destroy = false` を指定した `removed` ブロック、または `terraform state rm`"
 
 #: docs/terraform.md
 msgid "Takes one resource out of the state."
-msgstr ""
+msgstr "1 つのリソースをステートから取り除く。"
 
 #: docs/terraform.md
 msgid "Once, to hand a key over"
-msgstr ""
+msgstr "鍵を引き渡すために、1 回だけ"
 
 #: docs/terraform.md
 msgid "To move to a new key while what the old one encrypted is still read, do not change the resource: write a second one, and take the first away when nothing needs it. The [envelope](1) and [crypto-agility](2) are for that move."
-msgstr ""
+msgstr "古い鍵で暗号化したものをまだ読み取りながら、新しい鍵に移るには、リソースを変更しないでください。2 つ目のリソースを書き、最初のものを必要とするものがなくなったら、それを取り除きます。[エンベロープ](1)と[クリプトアジリティ](2)は、この移行のためのものです。"
 
 #: docs/terraform.md
 msgid "No key is ever in the state, in a plan or in a log: the provider never asks for one. The state has identifiers, names, states and attributes."
-msgstr ""
+msgstr "ステート、プラン、ログに鍵が入ることは決してありません。プロバイダーが鍵を求めることは決してないためです。ステートにあるのは、識別子、名前、状態、属性です。"
 
 #: docs/terraform.md
 msgid "The value of a `kmip_secret_data` comes from you, and is a *write-only* argument (`value_wo`): Terraform gives it to the provider and writes it nowhere. So Terraform cannot see that it changed: raise `value_wo_version` with it. Give it from an ephemeral variable or an ephemeral resource, not written in the file."
-msgstr ""
+msgstr "`kmip_secret_data` の値は、自分で渡すもので、*書き込み専用* の引数（`value_wo`）です。Terraform は、それをプロバイダーに渡し、どこにも書きません。そのため、Terraform には値が変わったことがわかりません。値とともに `value_wo_version` を上げてください。値は、ファイルに書かず、ephemeral 変数または ephemeral リソースから渡してください。"
 
 #: docs/terraform.md
 msgid "What it does not have"
-msgstr ""
+msgstr "ないもの"
 
 #: docs/terraform.md
 msgid "Certificates, the registration of keys made elsewhere, an activation date, custom attributes that are not text and the public key as an output. The [command line](1) and the library do them."
-msgstr ""
+msgstr "証明書、別の場所で作った鍵の登録、アクティブ化の日付、テキストでないカスタム属性、出力としての公開鍵。これらは、[コマンドライン](1)とライブラリでできます。"
 
 #: docs/terraform.md
 msgid "Build and test it"
-msgstr ""
+msgstr "ビルドとテスト"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "テストは、Terraform を使わず、Terraform のプロトコルを通して、リポジトリの偽のサーバーに対してプロバイダーを実行します。その 1 つ `TestAcceptance` は、[サンプル](1)をそのまま使って `terraform` または `tofu` 自体を実行し、どちらも `PATH` になければスキップされます。ワークフロー [`terraform.yml`](2) は、両方の最も古いバージョンと最も新しいバージョンで、また、リリースされるとおりの各プラットフォームのプログラムで、これを実行します。"
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "2026-12-24 に、`linux_amd64` 用にリリースされた 1.3.0 のファイルを、[上](1)のとおりに zip からインストールし、OpenTofu 1.13.13 で、KMIP 2.1 を使って Cosmian KMS 5.30.0 に対して試しました。このページが使い方について述べていることは、そこでプロファイルなしで動作します。別の名前にしたサンプル、行うことがない 2 回目のプラン、その場での変更と置き換え、インポート、外部で失効、破棄、名前変更されたもの、破棄しない 3 つの方法、RSA、P-256、P-384、P-521、Ed25519 の鍵ペアです。apply の途中で KMS を停止すると、すでに作られたものはステートにあり、次の apply は残りを作り、2 回作られたものはありませんでした（失われたのがサーバーのレスポンスの場合は、[先に確認してください](2)）。このサーバーについて知っておくべきことが 2 つあります。"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "`json-https` では、`profile = \"Cosmian KMS 5.30.0\"` が必要です。"
 
 #: docs/terraform.md
 msgid "ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak."
-msgstr ""
+msgstr "ML-DSA と ML-KEM は作れません。KMIP 3.0 のもので、このサーバーは対応していません。"
 
 #: docs/terraform.md
 msgid "The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the middle of an apply, but for this:"
-msgstr ""
+msgstr "同じ日に、Utimaco ESKM 8.54.9 に対しても、両者が合意する KMIP 3.0 と、2.1 で、プロファイルなしで試しました。同じことが動作し（HTTPS での KMIP は提供していません）、apply の途中で切断された接続でも同じでした。ただし、次の点は除きます。"
 
 #: docs/terraform.md
 msgid "Over KMIP 3.0 no *Active* object can be destroyed nor replaced ([E10](1)). Give the provider `kmip_version = \"2.1\"`, with which everything else here was tried too."
-msgstr ""
+msgstr "KMIP 3.0 では、*Active* のオブジェクトを破棄することも置き換えることもできません（[E10](1)）。プロバイダーに `kmip_version = \"2.1\"` を指定してください。ここにあるほかのすべては、この指定でも試しました。"
 
 #: docs/terraform.md
 msgid "It makes no EC pairs ([E6](1)), such as that of the example: only RSA was made."
-msgstr ""
+msgstr "サンプルのもののような EC の鍵ペアを作れません（[E6](1)）。作ったのは RSA だけです。"
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
-msgstr ""
+msgstr "名前の 2 回目の変更で、その前の名前が残ります（[上](1)）。"
 
 #: docs/terraform.md
 msgid "Terraform itself has not been tried against a real KMS, only OpenTofu."
-msgstr ""
+msgstr "Terraform そのものは、実際の KMS に対して試していません。試したのは OpenTofu だけです。"
 
 #: docs/terraform.md
 msgid "To use a program built here, tell Terraform where it is, in `~/.terraformrc`, and skip `terraform init`:"
-msgstr ""
+msgstr "自分でビルドしたプログラムを使うには、`~/.terraformrc` でその場所を Terraform に指定し、`terraform init` は省いてください。"
 
 #: docs/kubernetes.md
 msgid "Kubernetes"
-msgstr ""
+msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr ""
+msgstr "1.3.0 以降。Pod は、独自のコードなしに KMS の鍵とシークレットを受け取り、チームは、KMIP 2.0、2.1、3.0 の任意のサーバーで、自分の鍵を Kubernetes のオブジェクトとして宣言します。1 つのイメージ `ghcr.io/garaguv/kmipkit-kubernetes` に、2 つの使い方があります。一方または両方をインストールしてください。"
 
 #: docs/kubernetes.md
 msgid "Use it when"
-msgstr ""
+msgstr "使うとき"
 
 #: docs/kubernetes.md
 msgid "[The operator](1)"
-msgstr ""
+msgstr "[オペレーター](1)"
 
 #: docs/kubernetes.md
 msgid "Makes the keys you declare be in the KMS, and keeps [Secrets](1) in step with it"
-msgstr ""
+msgstr "宣言した鍵が KMS にあるようにし、[Secret](1) を KMS と同期させる"
 
 #: docs/kubernetes.md
 msgid "The program reads a Secret (environment variables, an Ingress, a chart you do not control), or you want keys declared and reviewed as the rest"
-msgstr ""
+msgstr "プログラムが Secret を読み取る（環境変数、Ingress、自分で管理していないチャート）、または、ほかのものと同じように鍵を宣言し、レビューしたい"
 
 #: docs/kubernetes.md
 msgid "[The CSI provider](1)"
-msgstr ""
+msgstr "[CSI プロバイダー](1)"
 
 #: docs/kubernetes.md
 msgid "Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](1)"
-msgstr ""
+msgstr "[Secrets Store CSI Driver](1) を通して、KMS のオブジェクトを Pod のファイルとしてマウントする"
 
 #: docs/kubernetes.md
 msgid "The program reads a file. The value is in no Secret, so not in etcd either"
-msgstr ""
+msgstr "プログラムがファイルを読み取る。値はどの Secret にもなく、したがって etcd にもない"
 
 #: docs/kubernetes.md
 msgid "A program that uses a key without taking it out of the KMS (to encrypt, to sign) needs neither: it needs [the library](1). Why this is as it is: [decision 0053](2)."
-msgstr ""
+msgstr "鍵を KMS から取り出さずに使う（暗号化、署名）プログラムには、どちらも必要ありません。必要なのは[ライブラリ](1)です。このようにした理由: [決定記録 0053](2)。"
 
 #: docs/kubernetes.md
 msgid "The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and its [changelog](1) says how to go on."
-msgstr ""
+msgstr "リソースは `v1alpha1` です。`v1` になるまでは、MINOR バージョンで変わることがあり、続ける方法は[変更履歴](1)にあります。"
 
 #: docs/kubernetes.md
 msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
-msgstr ""
+msgstr "Kubernetes 1.33 以降、Linux のノード（amd64 または arm64）:"
 
 #: docs/kubernetes.md
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr ""
+msgstr "これらは、`kubectl`、Kustomize、Argo CD、Flux で使える普通のファイルです。リリースのファイルは、イメージをダイジェストで指定します。リリースのイメージが `ghcr.io` に現れるのは、ファイルの少し後です。取得すると `denied` になる間は、リリースの `kmipkit-kubernetes-1.5.1-image.tar` を自分のレジストリにコピーし、最後の 2 つのファイルの `image:` でそれを指定してください。リポジトリのもの（[`manifests/`](1)）は、バージョンで指定します。"
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
-msgstr ""
+msgstr "名前空間へのアクセスを許可する"
 
 #: docs/kubernetes.md
 msgid "The operator starts without access to any Secret. In each namespace that is to use it, an administrator says so:"
-msgstr ""
+msgstr "オペレーターは、どの Secret にもアクセスできない状態で始まります。使う名前空間ごとに、管理者が次のように許可します。"
 
 #: docs/kubernetes.md
 msgid "Until then the resources of that namespace say `Forbidden`. Never bind `kmipkit-secrets` with a ClusterRoleBinding: it would open every Secret of the cluster. The CSI provider needs nothing of this."
-msgstr ""
+msgstr "それまで、その名前空間のリソースは `Forbidden` を示します。`kmipkit-secrets` を ClusterRoleBinding で割り当てることは、決してしないでください。クラスターのすべての Secret が開かれてしまいます。CSI プロバイダーには、これらは必要ありません。"
 
 #: docs/kubernetes.md
 msgid "Connect"
-msgstr ""
+msgstr "接続する"
 
 #: docs/kubernetes.md
 msgid "The KMS knows each team by a certificate. Put it in a Secret of the team's namespace, and name it in a `KmipConnection`:"
-msgstr ""
+msgstr "KMS は、各チームを証明書で識別します。それをチームの名前空間の Secret に入れ、`KmipConnection` で指定します。"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a *Query* with the credential, every `refreshSeconds` (3600) and when the connection changes."
-msgstr ""
+msgstr "KMS がこのクライアントに応答するかどうかは、`kubectl get kmipconnections` が示します。オペレーターは、`refreshSeconds`（3600）ごとと、接続が変更されたときに、その認証情報で接続し、*Query* を送信します。"
 
 #: docs/kubernetes.md
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 #: docs/kubernetes.md
 msgid "True"
-msgstr ""
+msgstr "True"
 
 #: docs/kubernetes.md
 msgid "The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used"
-msgstr ""
+msgstr "サーバーがクライアントを受け入れました。*Query* がない場合、またはこのクライアントに許可していない場合は、メッセージがそのことを示します。クライアントが各オブジェクトに対して何をできるかは、使ってみるまでわかりません"
 
 #: docs/kubernetes.md
 msgid "False"
-msgstr ""
+msgstr "False"
 
 #: docs/kubernetes.md
 msgid "The server refused the certificate, or the user name, the password or the device of the Secret"
-msgstr ""
+msgstr "サーバーが、Secret の証明書、またはユーザー名、パスワード、デバイスを拒否しました"
 
 #: docs/kubernetes.md
 msgid "Something is wrong or missing in the namespace. The message says what"
-msgstr ""
+msgstr "名前空間に、誤りまたは不足があります。それが何かは、メッセージが示します"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr ""
+msgstr "サーバーまたは接続が失敗しました。メッセージはライブラリのものです（[診断](1)）"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
-msgstr ""
+msgstr "Secret のキーは cert-manager が書くものと同じなので、`Certificate` で更新し続けられます。KMS を確認するたびに、Secret を読み直します。"
 
 #: docs/kubernetes.md
 msgid "Key of the Secret"
-msgstr ""
+msgstr "Secret のキー"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr ""
+msgstr "クライアントの証明書とその秘密鍵。PEM で、パスフレーズなし"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
-msgstr ""
+msgstr "サーバーの証明書に署名した認証局。代わりに `spec.ca` に書いてもよい。どちらかが必要: イメージ自身が信頼する認証局はない"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr ""
+msgstr "任意、1.5.0 以降: サーバーの証明書とそのチェーンを照合する、PEM の[失効リスト](1)。代わりに `spec.crl` に書いてもよい。どちらもなければ、何も照合しない"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
-msgstr ""
+msgstr "任意。それらを求めるサーバーのため"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr ""
+msgstr "任意、1.5.0 以降: クライアントを *Device* 認証情報で識別するサーバーのための、そのフィールド。パスワードだけの場合を除き、1 つあれば送信される"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
-msgstr ""
+msgstr "新しいリストは、新しい証明書と同じく、次の確認から使われます。"
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr ""
+msgstr "接続の残りの設定には、それぞれライブラリのデフォルトがあります（[設定](1)）: `port`、`transport`（`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`）、`serverName`、`kmipVersion`、`vendors`。独自の動作をするサーバーのための `profile` は、`profile: Cosmian KMS 5.30.0` のように書きます（[プロファイル](2)）。1.5.0 以降、[従うべきリスト](3)がある人のための TLS の設定があります: `minimumTlsVersion`、`maximumTlsVersion`、`cipherList`、`cipherSuites`、`groups`、`signatureAlgorithms`。さらに、次のものがあります。"
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
-msgstr ""
+msgstr "HTTPS でのリクエストのパス"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting, a read or a write may take"
-msgstr ""
+msgstr "接続、読み取り、書き込みにかけられる最長の時間"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting may take"
-msgstr ""
+msgstr "接続にかけられる最長の時間"
 
 #: docs/kubernetes.md
 msgid "The longest that a request and its whole answer may take"
-msgstr ""
+msgstr "リクエストとそのレスポンス全体にかけられる最長の時間"
 
 #: docs/kubernetes.md
 msgid "`per-request` for a server that closes the connection after its answer"
-msgstr ""
+msgstr "レスポンスの後で接続を閉じるサーバーには `per-request`"
 
 #: docs/kubernetes.md
 msgid "The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not: to be told which request it was, set `exchangeTimeoutSeconds` to less than 100."
-msgstr ""
+msgstr "オペレーターの制限時間は、これらだけです。ボリュームには別の制限があります。kubelet がマウントに与える時間は 2 分です。プロバイダーは、ドライバーが伝える時間の 9 割であきらめ、Pod のイベントに `KmipTimeout` を示します。デフォルトでは、存在しない KMS や何も応答しない KMS は、その前にわかります。非常に遅く応答する KMS はわかりません。どのリクエストだったかを知るには、`exchangeTimeoutSeconds` を 100 未満に設定してください。"
 
 #: docs/kubernetes.md
 msgid "`kubectl explain kmipconnection.spec` describes each, as for every resource here."
-msgstr ""
+msgstr "`kubectl explain kmipconnection.spec` が、それぞれを説明します。ここにあるほかのすべてのリソースも同じです。"
 
 #: docs/kubernetes.md
 msgid "A connection serves its own namespace and no other. No resource can name one of another namespace: there is no field for it."
-msgstr ""
+msgstr "接続は、自身の名前空間だけのものです。別の名前空間の接続を指定できるリソースはありません。そのためのフィールドがないためです。"
 
 #: docs/kubernetes.md
 msgid "Declare keys"
-msgstr ""
+msgstr "鍵を宣言する"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. In place of `symmetricKey`:"
-msgstr ""
+msgstr "オペレーターは、その名前のオブジェクトを探し、なければ作ります。`symmetricKey` の代わりに、次のものを指定できます。"
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
-msgstr ""
+msgstr "名前が `spec.name` の秘密鍵と、その公開鍵"
 
 #: docs/kubernetes.md
 msgid "[key-pair.yaml](1)"
-msgstr ""
+msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready"
-msgstr ""
+msgstr "自分のシークレット。Secret から 1 回だけ読み取り、登録する。リソースが Ready になれば、その Secret は削除できる"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
-msgstr ""
+msgstr "[secret-data.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "Algorithms, curves, usages and types have the names of KMIP. The API server refuses any other."
-msgstr ""
+msgstr "アルゴリズム、曲線、用途、種類の名前は、KMIP のものです。API サーバーは、ほかの名前をすべて拒否します。"
 
 #: docs/kubernetes.md
 msgid "`activate`, true by default, activates an object that is *Pre-Active*. With `false` it is left as the server made it."
-msgstr ""
+msgstr "`activate` は、デフォルトで true で、*Pre-Active* のオブジェクトをアクティブ化します。`false` では、サーバーが作ったままになります。"
 
 #: docs/kubernetes.md
 msgid "KMIP lets nobody change a key, so the API server refuses a change of what `spec` says of it. Declare another."
-msgstr ""
+msgstr "KMIP では誰も鍵を変更できないので、`spec` のうち鍵についての部分の変更は、API サーバーが拒否します。別の鍵を宣言してください。"
 
 #: docs/kubernetes.md
 msgid "When the resource is deleted"
-msgstr ""
+msgstr "リソースが削除されたとき"
 
 #: docs/kubernetes.md
 msgid "`Retain`, the default"
-msgstr ""
+msgstr "`Retain`、デフォルト"
 
 #: docs/kubernetes.md
 msgid "The object stays in the KMS as it is"
-msgstr ""
+msgstr "オブジェクトは、KMS にそのまま残る"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr ""
+msgstr "オブジェクトは、Active であれば失効し、**永久に**破棄される。それで暗号化したものは、二度と開けない"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."
-msgstr ""
+msgstr "**`Destroy` では、リソースとともに鍵が削除されます。** 名前空間を削除した場合も同じです。それで暗号化したものは失われます。データを保護するすべての鍵では、`Retain` のままにしてください。"
 
 #: docs/kubernetes.md
 msgid "With `Destroy`, the resource stays until the KMS has destroyed the object. If the KMS is gone for good, set `Retain` and the resource goes, once the attempt that is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed is the object in the status, or, if it was rotated since the last look, the one object that has the name now and is as declared. The ones before it, which lost the name, stay. If the operator never had the object as declared, nothing is destroyed, and nothing holds the resource."
-msgstr ""
+msgstr "`Destroy` では、KMS がオブジェクトを破棄するまで、リソースが残ります。KMS がもう戻らない場合は、`Retain` に設定してください。実行中の試みが終わると、リソースはなくなります。KMS が応答しない場合で約 30 秒です。破棄されるのは、ステータスにあるオブジェクトです。前回の確認の後にローテーションされていれば、現在その名前を持ち、宣言のとおりである 1 つのオブジェクトです。名前を失った以前のものは残ります。オペレーターが、宣言どおりのオブジェクトを一度も得ていなければ、何も破棄されず、リソースを引き止めるものもありません。"
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
@@ -12255,223 +12255,223 @@ msgstr ""
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
-msgstr ""
+msgstr "`kubectl get kmipobjects` は、条件 `Ready` とその理由を示します。オペレーターは、`refreshSeconds`（3600、最小 10）ごとと、リソースまたはその接続が変更されたときに確認し、何かが失敗したときは、より早く確認します。今すぐ確認させるには、任意のアノテーションを変更してください: `kubectl annotate kmipobject payments look=1`。"
 
 #: docs/kubernetes.md
 msgid "It was made, or it was there"
-msgstr ""
+msgstr "作られた、またはすでにあった"
 
 #: docs/kubernetes.md
 msgid "It is as declared again, after a failure"
-msgstr ""
+msgstr "失敗の後、再び宣言のとおりになった"
 
 #: docs/kubernetes.md
 msgid "The name leads to another object: the status has the new identifier"
-msgstr ""
+msgstr "名前が別のオブジェクトを指している: ステータスに新しい識別子がある"
 
 #: docs/kubernetes.md
 msgid "The object with that name is not as declared: another algorithm, length, usage. Nothing is changed"
-msgstr ""
+msgstr "その名前のオブジェクトが、宣言のとおりではない: アルゴリズム、長さ、用途が異なる。何も変更されない"
 
 #: docs/kubernetes.md
 msgid "Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name"
-msgstr ""
+msgstr "誰かが失効させた、または、もう存在しない。別のものは作られない: 最初のもので暗号化したものを開けないため。新しいものにするには、リソースを削除し、もう一度宣言する。その前に、まだその名前を持つもの（失効したオブジェクト、または残っている鍵ペアの片方）を、KMS で破棄するか、その名前を取り除かなければならない"
 
 #: docs/kubernetes.md
 msgid "Several objects have that name. Take the name from the others"
-msgstr ""
+msgstr "複数のオブジェクトがその名前を持っている。ほかのものから名前を取り除く"
 
 #: docs/kubernetes.md
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
-msgstr ""
+msgstr "名前の検索で、すべてのオブジェクトが得られなかった: KMS が、返したものより多くあると示しているか、100,000 個を超えて返している。その名前のオブジェクトがほかの中にあるかもしれないので、オブジェクトは作られない"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
-msgstr ""
+msgstr "名前空間に、不足があります。それが何かは、メッセージが示します"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
-msgstr ""
+msgstr "サーバーが、クライアントを拒否した: [接続](1)を参照"
 
 #: docs/kubernetes.md
 msgid "What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
-msgstr ""
+msgstr "オブジェクトが宣言したこと以外に何をできるかは、`status.extraUsage` にあります。これはエラーではありません。"
 
 #: docs/kubernetes.md
 msgid "A Secret kept in step"
-msgstr ""
+msgstr "同期される Secret"
 
 #: docs/kubernetes.md
 msgid "The operator makes the Secret `database` and keeps in it what the KMS has: secret data, or a key the server lets out (its *Extractable* attribute, and permission for this client). The Secret belongs to the resource and goes with it. One that exists already and is not its own is not touched (`SecretNotOurs`)."
-msgstr ""
+msgstr "オペレーターは、Secret `database` を作り、KMS にあるものをその中に保ちます。シークレットデータ、またはサーバーが取り出しを許可する鍵（*Extractable* 属性と、このクライアントへの許可）です。Secret はリソースに属し、リソースとともになくなります。すでに存在し、自身のものでない Secret には触れません（`SecretNotOurs`）。"
 
 #: docs/kubernetes.md
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
-msgstr ""
+msgstr "**ローテーション**: `name` は使用中のオブジェクトを指すので、名前が別のオブジェクトに移ると、Secret も変わります。次の確認のとき、または、その名前を宣言している名前空間の `KmipObject` が先に気付いた場合はすぐに変わります。`name` の代わりの `uniqueIdentifier` は、常に同じオブジェクトです。"
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
-msgstr ""
+msgstr "**ドリフト**: 誰かが変更または削除した Secret は、次の確認で元に戻され、ステータスが `Restored` とその日時を示します。"
 
 #: docs/kubernetes.md
 msgid "**If the KMS does not answer**, or the object was revoked, the Secret stays as it was and the status says why."
-msgstr ""
+msgstr "**KMS が応答しない場合**、またはオブジェクトが失効している場合、Secret は元のままで、ステータスが理由を示します。"
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and `NotFound` if no object has the name. The others are those of [a declared key](1)."
-msgstr ""
+msgstr "**示すもの**: `Synced`、`Restored`、失敗の後の `AsDeclared`、その名前のオブジェクトがない場合の `NotFound`。ほかは、[宣言した鍵](1)のものです。"
 
 #: docs/kubernetes.md
 msgid "An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key does in that state, not reading it."
-msgstr ""
+msgstr "まだアクティブでないオブジェクト（*Pre-Active*）も渡されます。KMIP がその状態で制限しているのは鍵の使用で、読み取りではありません。"
 
 #: docs/kubernetes.md
 msgid "The bytes are the ones the server gives: a password as it is, a symmetric key as raw bytes, a certificate in DER."
-msgstr ""
+msgstr "バイト列は、サーバーが返すとおりです。パスワードはそのまま、共通鍵は生のバイト列、証明書は DER です。"
 
 #: docs/kubernetes.md
 msgid "A pod that has the Secret as a volume sees the change in about a minute. One that has it in environment variables sees it when it restarts."
-msgstr ""
+msgstr "Secret をボリュームとして持つ Pod には、約 1 分で変更が反映されます。環境変数として持つ Pod には、再起動したときに反映されます。"
 
 #: docs/kubernetes.md
 msgid "Files in a pod"
-msgstr ""
+msgstr "Pod の中のファイル"
 
 #: docs/kubernetes.md
 msgid "Install the [driver](1), 1.6 or later, and `csi-provider.yaml`. A `SecretProviderClass` says which objects, and the pod mounts it:"
-msgstr ""
+msgstr "[ドライバー](1)（1.6 以降）と `csi-provider.yaml` をインストールします。どのオブジェクトかを `SecretProviderClass` で指定し、Pod がそれをマウントします。"
 
 #: docs/kubernetes.md
 msgid "`nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver with each call, so the provider has no permission to read Secrets on any node. As in the operator, an object is given by `name` or by `uniqueIdentifier`. A volume has 64 files at most, and none of them may be the folder of another."
-msgstr ""
+msgstr "`nodePublishSecretRef` は必須です。kubelet が、呼び出しのたびにその Secret をドライバーに渡すので、プロバイダーには、どのノードの Secret を読み取る権限もありません。オペレーターと同じく、オブジェクトは `name` または `uniqueIdentifier` で指定します。1 つのボリュームのファイルは最大 64 個で、どれも、ほかのファイルのフォルダーであってはなりません。"
 
 #: docs/kubernetes.md
 msgid "The driver's own features work as its documentation says:"
-msgstr ""
+msgstr "ドライバー自身の機能は、そのドキュメントのとおりに動作します。"
 
 #: docs/kubernetes.md
 msgid "[rotation](1) (`enableSecretRotation=true` in its chart): the files change when the name leads to another object. The version of each file, in the `SecretProviderClassPodStatus`, is the Unique Identifier;"
-msgstr ""
+msgstr "[ローテーション](1)（チャートの `enableSecretRotation=true`）: 名前が別のオブジェクトを指すようになると、ファイルが変わります。`SecretProviderClassPodStatus` にある各ファイルのバージョンは、*Unique Identifier* です。"
 
 #: docs/kubernetes.md
 msgid "[a Secret besides the files](1) (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod mounts them."
-msgstr ""
+msgstr "[ファイルに加えて Secret](1)（`syncSecret.enabled=true` と、クラスの `secretObjects`）: Pod がマウントしている間だけです。"
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`."
-msgstr ""
+msgstr "マウントできない Pod は、その理由をイベントで示します: `kubectl describe pod web`。"
 
 #: docs/kubernetes.md
 msgid "What it may do"
-msgstr ""
+msgstr "許可されること"
 
 #: docs/kubernetes.md
 msgid "Verbs"
-msgstr ""
+msgstr "動詞"
 
 #: docs/kubernetes.md
 msgid "Operator, the whole cluster"
-msgstr ""
+msgstr "オペレーター、クラスター全体"
 
 #: docs/kubernetes.md
 msgid "To see what is declared"
-msgstr ""
+msgstr "宣言されているものを見る"
 
 #: docs/kubernetes.md
 msgid "The connection a resource names"
-msgstr ""
+msgstr "リソースが指定する接続"
 
 #: docs/kubernetes.md
 msgid "The `status` of the three"
-msgstr ""
+msgstr "3 つの `status`"
 
 #: docs/kubernetes.md
 msgid "To say what it did"
-msgstr ""
+msgstr "行ったことを示す"
 
 #: docs/kubernetes.md
 msgid "The finalizer of `deletionPolicy: Destroy`. Kubernetes has no narrower verb"
-msgstr ""
+msgstr "`deletionPolicy: Destroy` のファイナライザー。Kubernetes に、これより限定された動詞はない"
 
 #: docs/kubernetes.md
 msgid "Operator, only the namespaces that [let it in](1)"
-msgstr ""
+msgstr "オペレーター、[許可した](1)名前空間だけ"
 
 #: docs/kubernetes.md
 msgid "That of a connection, the value of a `secretData`, and the one it keeps in step"
-msgstr ""
+msgstr "接続のもの、`secretData` の値、同期させるもの"
 
 #: docs/kubernetes.md
 msgid "The one it keeps in step"
-msgstr ""
+msgstr "同期させるもの"
 
 #: docs/kubernetes.md
 msgid "CSI provider, the whole cluster"
-msgstr ""
+msgstr "CSI プロバイダー、クラスター全体"
 
 #: docs/kubernetes.md
 msgid "The connection a volume names. There is no secret in it"
-msgstr ""
+msgstr "ボリュームが指定する接続。シークレットは含まれない"
 
 #: docs/kubernetes.md
 msgid "It never lists nor watches Secrets, nor deletes them: the garbage collector of Kubernetes does. The operator runs as an ordinary user. The provider runs as root, without any capability, because the directory of the driver's sockets belongs to root. Both have a read-only file system."
-msgstr ""
+msgstr "Secret を list、watch、delete することは決してありません。削除するのは、Kubernetes のガベージコレクターです。オペレーターは、一般ユーザーとして動作します。プロバイダーは、ドライバーのソケットのディレクトリが root のものなので、root として、ケイパビリティなしで動作します。どちらも、ファイルシステムは読み取り専用です。"
 
 #: docs/kubernetes.md
 msgid "**Who may write these resources may use what the operator reads.** With `create` on `kmipobjects` and `kmipconnections` of a namespace, somebody can have the operator send a value of any Secret of *that* namespace to a server of theirs. Give those permissions only to who may read its Secrets, as with pods, which can mount them. No role of Kubernetes (`edit`, `admin`) gets them by itself. A connection also makes the operator connect to the host it names: a NetworkPolicy that lets it out only to your KMS closes that."
-msgstr ""
+msgstr "**これらのリソースに書き込める人は、オペレーターが読み取るものを使えます。** ある名前空間の `kmipobjects` と `kmipconnections` に `create` の権限がある人は、*その* 名前空間の任意の Secret の値を、自分のサーバーに送るよう、オペレーターに行わせることができます。Secret をマウントできる Pod と同じように、これらの権限は、その Secret を読み取ってもよい人にだけ与えてください。Kubernetes のロール（`edit`、`admin`）に、自動でこれらの権限が付くことはありません。また、接続を作ると、オペレーターは、それが示すホストに接続します。自分の KMS への通信だけを許可する NetworkPolicy で、これを防げます。"
 
 #: docs/kubernetes.md
 msgid "**Secrets in memory.** The operator keeps none between two looks: it opens a connection, does what is needed, closes it, and erases the keys and values it held. The buffers of the HTTP and gRPC libraries that Kubernetes is spoken with are freed and not erased. No key, value or hash of one is in a status, an event or a log. `KMIPKIT_LOG` ([logs](1)) in the Deployment turns on the library's lines, which have none either."
-msgstr ""
+msgstr "**メモリの中のシークレット。** オペレーターは、確認と確認の間に何も保持しません。接続を開き、必要なことを行い、閉じて、保持していた鍵と値を消去します。Kubernetes と通信する HTTP と gRPC のライブラリのバッファーは、解放されますが、消去されません。ステータス、イベント、ログに、鍵、値、それらのハッシュが入ることはありません。Deployment の `KMIPKIT_LOG`（[ログ](1)）は、ライブラリの行を有効にします。そこにも、これらは含まれません。"
 
 #: docs/kubernetes.md
 msgid "Check the image"
-msgstr ""
+msgstr "イメージを確認する"
 
 #: docs/kubernetes.md
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr ""
+msgstr "[リリース](1)には、SBOM と、インターネットに接続していないクラスターのためのファイルとしてのイメージ `kmipkit-kubernetes-1.5.1-image.tar` があります。イメージに含まれるのは、OpenSSL を内蔵し、完全に静的リンクされた 1 つのプログラムと、そのライセンスです。シェルもパッケージもありません。OpenSSL の修正は、イメージの新しいバージョンで提供されます（[リリース](2)）。"
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
-msgstr ""
+msgstr "Helm チャート、KMS が発行する証明書、別の場所で作った鍵（`secretData` を除く）、オペレーターが開始するローテーション、複数の名前空間のための接続、形式の変換（DER から PEM）、パスフレーズのあるクライアントの秘密鍵、メトリクス、オペレーターの複数のレプリカ。オペレーターの再起動中も、すでにある Secret には何の変化もありません。必要なものがあれば、[issue](1) を作成してください。"
 
 #: docs/kubernetes.md
 msgid "It is a project of its own, with its own `Cargo.lock` ([why](1)), and needs Rust 1.95 and OpenSSL 3. The tests run the operator against a false API server, which refuses what the manifests do not allow, and the provider through its gRPC interface, both with the fake KMIP server of the repository."
-msgstr ""
+msgstr "専用の `Cargo.lock` を持つ独立したプロジェクトで（[理由](1)）、Rust 1.95 と OpenSSL 3 が必要です。テストは、オペレーターを、マニフェストが許可しないものを拒否する偽の API サーバーに対して実行し、プロバイダーを、その gRPC インターフェイスを通して実行します。どちらも、リポジトリの偽の KMIP サーバーを使います。"
 
 #: docs/kubernetes.md
 msgid "One test needs a cluster and is ignored without one: `tests/e2e.rs` applies the manifests and the [examples](1) as they are. The workflow [`kubernetes-build.yml`](2) builds the image as it is released and runs it in a cluster made with kind, with the driver installed."
-msgstr ""
+msgstr "1 つのテストにはクラスターが必要で、なければ無視されます。`tests/e2e.rs` は、マニフェストと[サンプル](1)をそのまま適用します。ワークフロー [`kubernetes-build.yml`](2) は、リリースされるとおりにイメージをビルドし、kind で作った、ドライバーがインストール済みのクラスターで実行します。"
 
 #: docs/kubernetes.md
 msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
-msgstr ""
+msgstr "2026-12-24 に、リリース 1.3.0 のファイルを、`ghcr.io` のイメージとともに、kind で作った Kubernetes 1.37.0 のクラスターで、ドライバー 1.6.2 を使い、KMIP 2.1 で Cosmian KMS 5.30.0 に対して試しました。試したすべてが、プロファイルなしで動作します。"
 
 #: docs/kubernetes.md
 msgid "the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;"
-msgstr ""
+msgstr "接続。`profile: Cosmian KMS 5.30.0` を指定した `json-https` でも試しました。"
 
 #: docs/kubernetes.md
 msgid "a key, a pair and a `secretData`, and what the operator says when one is changed, revoked, destroyed, rotated, or has its name twice;"
-msgstr ""
+msgstr "鍵、鍵ペア、`secretData` と、それらが変更、失効、破棄、ローテーションされた場合や、同じ名前が 2 つある場合に、オペレーターが示すもの。"
 
 #: docs/kubernetes.md
 msgid "`Retain` and `Destroy`, also with the KMS stopped;"
-msgstr ""
+msgstr "`Retain` と `Destroy`。KMS が停止している場合も含みます。"
 
 #: docs/kubernetes.md
 msgid "a Secret kept in step, with a password and with an AES key, changed and deleted by hand, and through a rotation;"
-msgstr ""
+msgstr "パスワードと AES 鍵の、同期される Secret。手作業での変更と削除、ローテーションの前後も試しました。"
 
 #: docs/kubernetes.md
 msgid "the files of a pod, by name and by identifier, their rotation (within 40 seconds, with the driver looking every 10), and the driver's Secret besides them;"
-msgstr ""
+msgstr "名前と識別子で指定した Pod のファイル、そのローテーション（ドライバーが 10 秒ごとに確認する設定で、40 秒以内）、それに加えたドライバーの Secret。"
 
 #: docs/kubernetes.md
 msgid "the KMS stopped, and one that takes the connection and does not answer: the Secrets and the files stay, the status and the events say why, and all goes on by itself when it is back;"
-msgstr ""
+msgstr "停止した KMS と、接続を受け入れて応答しない KMS: Secret とファイルは残り、ステータスとイベントが理由を示し、KMS が戻ると、すべてが自動的に続行します。"
 
 #: docs/kubernetes.md
 msgid "the operator without the RoleBinding: `Forbidden`."
