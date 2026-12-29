@@ -16,7 +16,6 @@
 #![allow(dead_code)]
 
 use std::io::{BufReader, Write};
-use std::net::TcpListener;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
@@ -30,12 +29,11 @@ use kmipkit::transport::tls::TlsTransport;
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Version};
-use openssl::ssl::SslVersion;
 use serde_json::Value as Json;
 
 use crate::certificates::Certificates;
 use crate::fake::{FakeServer, NOW, NameSearch, failure};
-use crate::servers::{Request, from_ttlv, read_message, read_request};
+use crate::servers::{Request, from_ttlv, read_message, read_request, serve_tls};
 
 /// One way the server departs from KMIP, or is stricter than it asks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,9 +250,13 @@ impl Deviant {
             faulted: AtomicBool::new(false),
         });
         let (tls, https) = (Arc::clone(&shared), Arc::clone(&shared));
-        let slow = has(Deviation::Slow);
+        let pause = if has(Deviation::Slow) {
+            SLOW
+        } else {
+            Duration::ZERO
+        };
         Deviant {
-            tls_port: listen(certificates, slow, move |mut stream| {
+            tls_port: serve_tls(certificates, pause, move |mut stream| {
                 while let Some(request) = read_message(&mut stream) {
                     let Some(answer) = tls.answer(&request) else {
                         return;
@@ -264,7 +266,7 @@ impl Deviant {
                     }
                 }
             }),
-            https_port: listen(certificates, slow, move |stream| {
+            https_port: serve_tls(certificates, pause, move |stream| {
                 let mut stream = BufReader::new(stream);
                 while let Some(request) = read_request(&mut stream) {
                     let (status, body) = match https.answer_http(&request) {
@@ -422,40 +424,6 @@ impl Scenario {
         asked.dedup();
         format!("{others} {left} {records} {}", asked.join(","))
     }
-}
-
-type Stream = openssl::ssl::SslStream<std::net::TcpStream>;
-
-/// A TLS listener on a free loopback port, each connection on a thread of
-/// its own: the port. Also on `::1` where it can: a program that connects to
-/// `localhost` tries it first, and Windows takes two seconds to say that
-/// nothing listens, in each of the hundred connections of a run.
-/// If `slow`, each waits [`SLOW`] before its handshake.
-fn listen(
-    certificates: &Certificates,
-    slow: bool,
-    serve: impl Fn(Stream) + Clone + Send + 'static,
-) -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let listeners = [Some(listener), TcpListener::bind(("::1", port)).ok()];
-    for listener in listeners.into_iter().flatten() {
-        let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-        let serve = serve.clone();
-        thread::spawn(move || {
-            for connection in listener.incoming() {
-                if slow {
-                    thread::sleep(SLOW);
-                }
-                let Ok(Ok(stream)) = connection.map(|tcp| acceptor.accept(tcp)) else {
-                    continue;
-                };
-                let serve = serve.clone();
-                thread::spawn(move || serve(stream));
-            }
-        });
-    }
-    port
 }
 
 impl Shared {

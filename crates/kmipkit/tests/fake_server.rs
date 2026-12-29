@@ -7,7 +7,7 @@ mod fake;
 mod servers;
 
 use std::io::{Read, Write};
-use std::net::TcpStream;
+use std::net::{TcpListener, TcpStream};
 
 use certificates::Certificates;
 use fake::moving::Moves;
@@ -184,6 +184,18 @@ fn what_is_not_said_is_as_the_standard_says() {
         let answer = call.parameters(pss(mask)).send().unwrap();
         let says = answer.validity_indicator == Some(ValidityIndicator::Valid.into());
         assert_eq!(says, valid, "{mask:?}");
+    }
+}
+
+/// A client that says `localhost` may try either first.
+#[test]
+fn the_servers_are_at_both_addresses_of_localhost() {
+    let server = servers::serve(&Certificates::new(), 0);
+    for address in ["127.0.0.1", "::1"] {
+        // A machine without IPv6 does not have the second.
+        if TcpListener::bind((address, 0)).is_ok() {
+            TcpStream::connect((address, server.port)).unwrap();
+        }
     }
 }
 

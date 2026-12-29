@@ -8,7 +8,6 @@ import io.github.kmipkit.Pool;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import java.io.File;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -165,11 +164,19 @@ class ExamplesTest {
             .filter(property -> given.stream().noneMatch(other -> name(other).equals(name(property))))
             .forEach(command::add);
         command.addAll(given);
-        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
-        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertThat(process.waitFor(60, TimeUnit.SECONDS)).isTrue();
-        assertThat(process.exitValue()).as(output).isZero();
-        return output;
+        // To a file: a pipe read to its end would have no time limit.
+        Path file = Files.createTempFile("kmipkit-spring-example", ".out");
+        try {
+            Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(file.toFile()).start();
+            boolean ended = process.waitFor(60, TimeUnit.SECONDS);
+            process.destroyForcibly().waitFor();
+            String output = Files.readString(file);
+            assertThat(ended).as(output).isTrue();
+            assertThat(process.exitValue()).as(output).isZero();
+            return output;
+        } finally {
+            Files.delete(file);
+        }
     }
 
     private static String name(String argument) {

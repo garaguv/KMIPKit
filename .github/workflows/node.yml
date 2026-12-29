@@ -49,21 +49,21 @@ jobs:
           rustup default stable
       - name: The generated modules are up to date
         run: cargo xtask node --check
-      # In this order: each uses the declarations of those before it.
+      # In this order: each uses the declarations of those before it. In each, npm
+      # could link the `tsc` of two packages: it must be that of `@typescript/native`
+      # (docs/node/internals.md, "Two versions of TypeScript").
       - name: The packages and the battery
         run: |
           for each in bindings/node bindings/node-agility verifications/node; do
             echo "== $each"
             (cd "$each" && npm ci --ignore-scripts --no-audit --no-fund)
+            (cd "$each" && npx --no-install tsc --version | grep -F 'Version 7.')
             if [ "$each" != verifications/node ]; then (cd "$each" && npm run build); fi
             (cd "$each" && npm run check && npm run lint)
           done
-      # Both have a `tsc`, and npm links that of `@typescript/native`
-      # (docs/node/internals.md, "Two versions of TypeScript").
-      - name: TypeScript 7 builds, and ESLint still needs TypeScript 6
+      - name: ESLint still needs TypeScript 6
         run: |
           cd bindings/node
-          npx --no-install tsc --version | grep -F 'Version 7.'
           range="$(node -p "require('typescript-eslint/package.json').peerDependencies.typescript")"
           if [ "$range" != '>=4.8.4 <6.1.0' ]; then
             echo "::error::typescript-eslint takes TypeScript $range now: see \"Two versions of TypeScript\" in docs/node/internals.md"
