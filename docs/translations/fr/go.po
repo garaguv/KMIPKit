@@ -91,7 +91,7 @@ msgstr "Cette erreur-là est un `KMIP_CA` manquant. `KMIPKit: ` dit que l'erreur
 
 #: docs/go.md
 msgid "**`Client`** is one connection to one server, made by `kmipkit.Connect(options)`. `Options` is where everything about the connection is said, once; a field left at zero is the library's default ([every setting](1)). `Close` frees it, usually deferred."
-msgstr ""
+msgstr "**`Client`** est une connexion à un serveur, construite par `kmipkit.Connect(options)`. `Options` est l'endroit où tout ce qui concerne la connexion se dit, une seule fois ; un champ laissé à zéro est la valeur par défaut de la bibliothèque ([tous les paramètres](1)). `Close` le libère, d'habitude de façon différée à la fin de la fonction."
 
 #: docs/go.md
 msgid "**A request** is a plain struct: `CreateRequest`, `GetRequest`... Nothing happens until it is given to a method. Before that it can be checked (`client.ValidateRequest`) and printed (`client.PreviewRequest`) without a server ([diagnostics](1))."
@@ -471,351 +471,351 @@ msgstr "À la compilation"
 
 #: docs/go/install.md
 msgid "The package says `#cgo pkg-config: kmipkit` (in [`link_pkgconfig.go`](1)): cgo asks pkg-config for the flags of `kmipkit.pc`, and pkg-config looks for it in `PKG_CONFIG_PATH` and its own directories. Four `.pc` files exist:"
-msgstr ""
+msgstr "Le paquet dit `#cgo pkg-config: kmipkit` (dans [`link_pkgconfig.go`](1)) : cgo demande à pkg-config les options de `kmipkit.pc`, et pkg-config le cherche dans `PKG_CONFIG_PATH` et dans ses propres répertoires. Il existe quatre fichiers `.pc` :"
 
 #: docs/go/install.md
 msgid "Written by"
-msgstr ""
+msgstr "Écrit par"
 
 #: docs/go/install.md
 msgid "Points at"
-msgstr ""
+msgstr "Désigne"
 
 #: docs/go/install.md
 msgid "Rpath"
-msgstr ""
+msgstr "Rpath"
 
 #: docs/go/install.md
 msgid "the installed library"
-msgstr ""
+msgstr "la bibliothèque installée"
 
 #: docs/go/install.md
 msgid "`make` in `bindings/go` (any target)"
-msgstr ""
+msgstr "`make` dans `bindings/go` (n'importe quelle cible)"
 
 #: docs/go/install.md
 msgid "`target/debug` of the clone, or `KMIPKIT_LIB`"
-msgstr ""
+msgstr "le `target/debug` du clone, ou `KMIPKIT_LIB`"
 
 #: docs/go/install.md
 msgid "the archive of a release of the C library"
-msgstr ""
+msgstr "l'archive d'une version publiée de la bibliothèque C"
 
 #: docs/go/install.md
 msgid "the unpacked library, wherever it is"
-msgstr ""
+msgstr "la bibliothèque décompressée, où qu'elle soit"
 
 #: docs/go/install.md
 msgid "your own"
-msgstr ""
+msgstr "le vôtre"
 
 #: docs/go/install.md
 msgid "you"
-msgstr ""
+msgstr "vous"
 
 #: docs/go/install.md
 msgid "where your build system puts the library"
-msgstr ""
+msgstr "là où votre système de compilation met la bibliothèque"
 
 #: docs/go/install.md
 msgid "your choice"
-msgstr ""
+msgstr "à vous de choisir"
 
 #: docs/go/install.md
 msgid "The second is for working in the repository: it adds `-Wl,-rpath,<the directory>`, so the programs built with it run without `LD_LIBRARY_PATH`. `make KMIPKIT_LIB=$PWD/../../target/release` points it at a release build (then build with `-a` once: [below](1))."
-msgstr ""
+msgstr "Le deuxième est pour travailler dans le dépôt : il ajoute `-Wl,-rpath,<the directory>`, de sorte que les programmes compilés avec lui s'exécutent sans `LD_LIBRARY_PATH`. `make KMIPKIT_LIB=$PWD/../../target/release` lui fait désigner une compilation en mode release (compilez ensuite une fois avec `-a` : [ci-dessous](1))."
 
 #: docs/go/install.md
 msgid "**By hand, with the build tag `kmipkit_manual`**, the package says nothing about where the library is, and `CGO_CFLAGS` and `CGO_LDFLAGS` do:"
-msgstr ""
+msgstr "**À la main, avec le tag de compilation `kmipkit_manual`**, le paquet ne dit rien de l'endroit où est la bibliothèque, et ce sont `CGO_CFLAGS` et `CGO_LDFLAGS` qui le disent :"
 
 #: docs/go/install.md
 msgid "That is the way when pkg-config is not available (Windows), or when a build system already knows the paths."
-msgstr ""
+msgstr "C'est la façon de faire quand pkg-config n'est pas disponible (Windows), ou quand un système de compilation connaît déjà les chemins."
 
 #: docs/go/install.md
 msgid "The build cache and kmipkit.pc"
-msgstr ""
+msgstr "Le cache de compilation et kmipkit.pc"
 
 #: docs/go/install.md
 msgid "**Go's build cache does not see a change of `kmipkit.pc`.** Pointing `PKG_CONFIG_PATH` at another `.pc` (the repository's, then the installed one) or editing the one in use leaves the package built with the flags of the first: tried with Go 1.27.5, the program kept the rpath of the old `.pc`, and once a linker line that named a directory since deleted. After changing where the library comes from, build once with `go build -a` or clear the cache (`go clean -cache`). `CGO_CFLAGS` and `CGO_LDFLAGS` are part of the cache key, so the tag `kmipkit_manual` does not have the problem. A tag given with `-tags` holds for that command; in `GOFLAGS=-tags=kmipkit_manual` it holds for every go command, tests that run the go command themselves included."
-msgstr ""
+msgstr "**Le cache de compilation de Go ne voit pas un changement de `kmipkit.pc`.** Faire désigner à `PKG_CONFIG_PATH` un autre `.pc` (celui du dépôt, puis celui qui est installé) ou modifier celui qui est utilisé laisse le paquet compilé avec les options du premier : essayé avec Go 1.27.5, le programme a gardé le rpath de l'ancien `.pc` et, une fois, une ligne de liaison qui nommait un répertoire supprimé depuis. Après avoir changé d'où vient la bibliothèque, compilez une fois avec `go build -a` ou videz le cache (`go clean -cache`). `CGO_CFLAGS` et `CGO_LDFLAGS` font partie de la clé du cache : le tag `kmipkit_manual` n'a donc pas ce problème. Un tag donné avec `-tags` vaut pour cette commande ; dans `GOFLAGS=-tags=kmipkit_manual`, il vaut pour toutes les commandes go, y compris pour les tests qui exécutent eux-mêmes la commande go."
 
 #: docs/go/install.md
 msgid "When running"
-msgstr ""
+msgstr "À l'exécution"
 
 #: docs/go/install.md
 msgid "A program linked with the shared library loads `libkmipkit_c.so` (`libkmipkit_c.dylib`, `kmipkit_c.dll`) when it starts. If it is not found it does not start:"
-msgstr ""
+msgstr "Un programme lié à la bibliothèque dynamique charge `libkmipkit_c.so` (`libkmipkit_c.dylib`, `kmipkit_c.dll`) à son démarrage. Si elle est introuvable, il ne démarre pas :"
 
 #: docs/go/install.md
 msgid "The `2` is the library's ABI: the program asks the loader for a library of the ABI it was built for. One that is found but has another ABI stops the program when it starts ([troubleshooting](1))."
-msgstr ""
+msgstr "Le `2` est l'ABI de la bibliothèque : le programme demande au chargeur une bibliothèque de l'ABI pour laquelle il a été compilé. Celle qui est trouvée mais a une autre ABI arrête le programme à son démarrage ([dépannage](1))."
 
 #: docs/go/install.md
 msgid "The library is"
-msgstr ""
+msgstr "La bibliothèque est"
 
 #: docs/go/install.md
 msgid "It is found because"
-msgstr ""
+msgstr "Elle est trouvée parce que"
 
 #: docs/go/install.md
 msgid "in `/usr/local/lib` after `make install`"
-msgstr ""
+msgstr "dans `/usr/local/lib` après `make install`"
 
 #: docs/go/install.md
 msgid "the system's loader looks there (run `sudo ldconfig` once on Linux)"
-msgstr ""
+msgstr "le chargeur du système y regarde (exécutez `sudo ldconfig` une fois sous Linux)"
 
 #: docs/go/install.md
 msgid "under another prefix, on Linux"
-msgstr ""
+msgstr "sous un autre préfixe, sous Linux"
 
 #: docs/go/install.md
 msgid "`LD_LIBRARY_PATH` names the directory"
-msgstr ""
+msgstr "`LD_LIBRARY_PATH` nomme le répertoire"
 
 #: docs/go/install.md
 msgid "installed with `make install`, on macOS"
-msgstr ""
+msgstr "installée avec `make install`, sous macOS"
 
 #: docs/go/install.md
 msgid "the library's install name is its full path under the prefix (`make install` sets it), and the linker copies that into the program"
-msgstr ""
+msgstr "le nom d'installation de la bibliothèque est son chemin complet sous le préfixe (`make install` le fixe), et l'éditeur de liens le copie dans le programme"
 
 #: docs/go/install.md
 msgid "in `target/` of the clone"
-msgstr ""
+msgstr "dans le `target/` du clone"
 
 #: docs/go/install.md
 msgid "the rpath the repository's `.pc` adds"
-msgstr ""
+msgstr "le rpath qu'ajoute le `.pc` du dépôt"
 
 #: docs/go/install.md
 msgid "fetched by `kmipkit-library`"
-msgstr ""
+msgstr "téléchargée par `kmipkit-library`"
 
 #: docs/go/install.md
 msgid "the rpath it prints in `CGO_LDFLAGS` ([how](1))"
-msgstr ""
+msgstr "le rpath qu'elle affiche dans `CGO_LDFLAGS` ([comment](1))"
 
 #: docs/go/install.md
 msgid "unpacked from the archive of a release, on Linux or macOS"
-msgstr ""
+msgstr "décompressée de l'archive d'une version publiée, sous Linux ou macOS"
 
 #: docs/go/install.md
 msgid "the program was linked with an rpath to its `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, or, on Linux, `LD_LIBRARY_PATH` names that `lib/` (its `lib/pkgconfig/kmipkit.pc`, which works wherever the archive is unpacked, adds no rpath): [from a release archive](1)"
-msgstr ""
+msgstr "le programme a été lié avec un rpath vers son `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, ou, sous Linux, `LD_LIBRARY_PATH` nomme ce `lib/` (son `lib/pkgconfig/kmipkit.pc`, qui fonctionne où que soit décompressée l'archive, n'ajoute pas de rpath) : [à partir de l'archive d'une version publiée](1)"
 
 #: docs/go/install.md
 msgid "next to the program"
-msgstr ""
+msgstr "à côté du programme"
 
 #: docs/go/install.md
 msgid "an rpath of `$ORIGIN` (Linux), given when building: below"
-msgstr ""
+msgstr "un rpath `$ORIGIN` (Linux), donné à la compilation : ci-dessous"
 
 #: docs/go/install.md
 msgid "on Windows"
-msgstr ""
+msgstr "sous Windows"
 
 #: docs/go/install.md
 msgid "its directory, and OpenSSL's, are in `PATH`"
-msgstr ""
+msgstr "son répertoire, et celui d'OpenSSL, sont dans le `PATH`"
 
 #: docs/go/install.md
 msgid "To ship the library next to the program, link with an rpath of `$ORIGIN`:"
-msgstr ""
+msgstr "Pour distribuer la bibliothèque à côté du programme, liez avec un rpath `$ORIGIN` :"
 
 #: docs/go/install.md
 msgid "The program then finds `libkmipkit_c.so.2` in its own directory wherever `dist/` is copied (`readelf -d dist/app` shows `RUNPATH [$ORIGIN]`). On macOS the install name decides instead (`otool -L app` shows it); moving the library next to the program there means changing it (`install_name_tool`), which was not tried."
-msgstr ""
+msgstr "Le programme trouve alors `libkmipkit_c.so.2` dans son propre répertoire où que soit copié `dist/` (`readelf -d dist/app` montre `RUNPATH [$ORIGIN]`). Sous macOS, c'est le nom d'installation qui décide (`otool -L app` le montre) ; y déplacer la bibliothèque à côté du programme veut dire le changer (`install_name_tool`), ce qui n'a pas été essayé."
 
 #: docs/go/install.md
 msgid "Windows has no pkg-config, so the tag `kmipkit_manual` is the way. cgo on Windows needs MinGW-w64's GCC, and `cargo build` there makes `kmipkit_c.dll` with Microsoft's toolchain. The GNU linker links the DLL itself, named whole (the import library `kmipkit_c.dll.lib` is Microsoft's and GCC does not read it), and the DLL, with OpenSSL's, must be in `PATH` when the program runs. In Git Bash, from the clone:"
-msgstr ""
+msgstr "Windows n'a pas pkg-config : le tag `kmipkit_manual` est donc la façon de faire. cgo sous Windows a besoin du GCC de MinGW-w64, et `cargo build` y fait `kmipkit_c.dll` avec la chaîne d'outils de Microsoft. L'éditeur de liens de GNU lie la DLL elle-même, nommée en entier (la bibliothèque d'import `kmipkit_c.dll.lib` est celle de Microsoft et GCC ne la lit pas), et la DLL, avec celles d'OpenSSL, doit être dans le `PATH` quand s'exécute le programme. Dans Git Bash, depuis le clone :"
 
 #: docs/go/install.md
 msgid "That is what the Windows job of [`go.yml`](1) does, every step on its own so that a failure says which one did not hold."
-msgstr ""
+msgstr "C'est ce que fait le job Windows de [`go.yml`](1), chaque étape à part pour qu'un échec dise laquelle n'a pas tenu."
 
 #: docs/go/install.md
 msgid "The build tags"
-msgstr ""
+msgstr "Les tags de compilation"
 
 #: docs/go/install.md
 msgid "Leaves out `#cgo pkg-config: kmipkit`: `CGO_CFLAGS` and `CGO_LDFLAGS` say where the header and the library are."
-msgstr ""
+msgstr "Omet `#cgo pkg-config: kmipkit` : ce sont `CGO_CFLAGS` et `CGO_LDFLAGS` qui disent où sont le header et la bibliothèque."
 
 #: docs/go/install.md
 msgid "No pkg-config (Windows), a build system that knows the paths, a static link."
-msgstr ""
+msgstr "Pas de pkg-config (Windows), un système de compilation qui connaît les chemins, une liaison statique."
 
 #: docs/go/install.md
 msgid "Leaves out `AsyncPool`, `Pending` and everything that uses the `kmip_async_*` functions."
-msgstr ""
+msgstr "Omet `AsyncPool`, `Pending` et tout ce qui utilise les fonctions `kmip_async_*`."
 
 #: docs/go/install.md
 msgid "The library was built without its asynchronous pool: `cargo build -p kmipkit-ffi --no-default-features`, or `make install FEATURES=\"\"`. Such a library has no tokio in it."
-msgstr ""
+msgstr "La bibliothèque a été compilée sans son pool asynchrone : `cargo build -p kmipkit-ffi --no-default-features`, ou `make install FEATURES=\"\"`. Une telle bibliothèque n'a pas tokio à l'intérieur."
 
 #: docs/go/install.md
 msgid "Leaves out `Probe`, `ProbeCleanup`, `ProbeCommand` and the command `kmipkit-probe` ([the probe](1))."
-msgstr ""
+msgstr "Omet `Probe`, `ProbeCleanup`, `ProbeCommand` et la commande `kmipkit-probe` ([la sonde](1))."
 
 #: docs/go/install.md
 msgid "The library was built without the probe: the same two ways, or `FEATURES=async`."
-msgstr ""
+msgstr "La bibliothèque a été compilée sans la sonde : les deux mêmes façons, ou `FEATURES=async`."
 
 #: docs/go/install.md
 msgid "A library built with `--no-default-features` needs both tags: `-tags kmipkit_no_async,kmipkit_no_probe`. Built with `kmipkit_no_async`, a program that names `kmipkit.AsyncPool` does not compile; one that does not is the same. The other way round (the tag missing for a library without the pool) fails when linking, with `undefined reference to kmip_async_pool_new`. CI builds and vets the package both ways."
-msgstr ""
+msgstr "Une bibliothèque compilée avec `--no-default-features` a besoin des deux tags : `-tags kmipkit_no_async,kmipkit_no_probe`. Compilé avec `kmipkit_no_async`, un programme qui nomme `kmipkit.AsyncPool` ne se compile pas ; celui qui ne le nomme pas est pareil. L'inverse (le tag qui manque pour une bibliothèque sans le pool) échoue à la liaison, avec `undefined reference to kmip_async_pool_new`. La CI compile le paquet et l'examine avec vet des deux façons."
 
 #: docs/go/install.md
 msgid "What cgo costs"
-msgstr ""
+msgstr "Ce que coûte cgo"
 
 #: docs/go/install.md
 msgid "The questions a reviewer asks of any cgo dependency, answered for this one."
-msgstr ""
+msgstr "Les questions que pose un relecteur sur toute dépendance avec cgo, avec leur réponse pour celle-ci."
 
 #: docs/go/install.md
 msgid "The package cannot be built without cgo: it is the native library. With cgo off (explicitly, by cross-compiling, or because Go found no C compiler) the files that use it are left out, and the one file left in their place ([`nocgo.go`](1)) stops the build with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`. A program that must build with `CGO_ENABLED=0` (for a `scratch` image, say) cannot use this package ([when not to use it](2))."
-msgstr ""
+msgstr "Le paquet ne peut pas se compiler sans cgo : il est la bibliothèque native. Avec cgo désactivé (explicitement, par une compilation croisée, ou parce que Go n'a pas trouvé de compilateur C), les fichiers qui l'utilisent sont omis, et le seul fichier laissé à leur place ([`nocgo.go`](1)) arrête la compilation avec `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`. Un programme qui doit se compiler avec `CGO_ENABLED=0` (pour une image `scratch`, par exemple) ne peut pas utiliser ce paquet ([quand ne pas l'utiliser](2))."
 
 #: docs/go/install.md
 msgid "Cross-compiling"
-msgstr ""
+msgstr "La compilation croisée"
 
 #: docs/go/install.md
 msgid "Not tested. With cgo, cross-compiling takes what any cgo package takes, and one thing more:"
-msgstr ""
+msgstr "Pas testée. Avec cgo, la compilation croisée demande ce que demande tout paquet avec cgo, et une chose de plus :"
 
 #: docs/go/install.md
 msgid "`CGO_ENABLED=1`, which Go does not set when `GOOS` or `GOARCH` differ from the host's, and `CC` naming a C compiler for the target (`aarch64-linux-gnu-gcc`)."
-msgstr ""
+msgstr "`CGO_ENABLED=1`, que Go ne fixe pas quand `GOOS` ou `GOARCH` diffèrent de ceux de la machine, et un `CC` qui nomme un compilateur C pour la cible (`aarch64-linux-gnu-gcc`)."
 
 #: docs/go/install.md
 msgid "The native library built for the target, `cargo build -p kmipkit-ffi --target aarch64-unknown-linux-gnu`, which needs that Rust target, a linker for it, and OpenSSL's headers and libraries for the target ([how cargo finds OpenSSL](1))."
-msgstr ""
+msgstr "La bibliothèque native compilée pour la cible, `cargo build -p kmipkit-ffi --target aarch64-unknown-linux-gnu`, ce qui demande cette cible de Rust, un éditeur de liens pour elle, et les headers et les bibliothèques d'OpenSSL pour la cible ([comment cargo trouve OpenSSL](1))."
 
 #: docs/go/install.md
 msgid "The tag `kmipkit_manual` with `CGO_CFLAGS` and `CGO_LDFLAGS` pointing at that build (or a `.pc` for the target and `PKG_CONFIG_SYSROOT_DIR`)."
-msgstr ""
+msgstr "Le tag `kmipkit_manual` avec des `CGO_CFLAGS` et des `CGO_LDFLAGS` qui désignent cette compilation (ou un `.pc` pour la cible et `PKG_CONFIG_SYSROOT_DIR`)."
 
 #: docs/go/install.md
 msgid "Building on the target system (or in a container of it) is simpler and is what CI does for each of its three systems."
-msgstr ""
+msgstr "Compiler sur le système visé (ou dans un conteneur de celui-ci) est plus simple, et c'est ce que fait la CI pour chacun de ses trois systèmes."
 
 #: docs/go/install.md
 msgid "`libkmipkit_c.a` can be linked into the program, so that only OpenSSL and the C library of the system are loaded at run time. Tried on Linux with the library `make install` installed:"
-msgstr ""
+msgstr "`libkmipkit_c.a` peut être liée dans le programme, pour que seuls OpenSSL et la bibliothèque C du système soient chargés à l'exécution. Essayé sous Linux avec la bibliothèque qu'a installée `make install` :"
 
 #: docs/go/install.md
 msgid "The `.a` is named whole: with `-lkmipkit_c`, a linker that finds the `.so` too prefers it. macOS adds `-framework Security -framework CoreFoundation` (what `Libs.private` of the installed `kmipkit.pc` lists)."
-msgstr ""
+msgstr "L'`.a` est nommée en entier : avec `-lkmipkit_c`, un éditeur de liens qui trouve aussi la `.so` la préfère. macOS ajoute `-framework Security -framework CoreFoundation` (ce que liste le `Libs.private` du `kmipkit.pc` installé)."
 
 #: docs/go/install.md
 msgid "**A fully static binary** (`-ldflags '-linkmode external -extldflags \"-static\"'`) was not obtained: Ubuntu's static `libcrypto.a` wants static libraries of jitterentropy, zlib and zstd that its packages do not install, and glibc warns about static programs that resolve host names. KMIPKit does not build its own OpenSSL ([platforms](1)). Static musl builds (Alpine) have not been tried."
-msgstr ""
+msgstr "**Un binaire entièrement statique** (`-ldflags '-linkmode external -extldflags \"-static\"'`) n'a pas été obtenu : la `libcrypto.a` statique d'Ubuntu veut des bibliothèques statiques de jitterentropy, zlib et zstd que n'installent pas ses paquets, et glibc avertit au sujet des programmes statiques qui résolvent des noms d'hôte. KMIPKit ne compile pas son propre OpenSSL ([plateformes](1)). Les compilations statiques avec musl (Alpine) n'ont pas été essayées."
 
 #: docs/go/install.md
 msgid "The race detector"
-msgstr ""
+msgstr "Le détecteur de concurrence"
 
 #: docs/go/install.md
 msgid "`go test -race` works, and CI runs the package's tests with it on Linux. What it watches is Go memory: the C copies the binding makes for a call, and the library's own threads, are outside its view. The package's own synchronisation is Go's (`sync.Mutex`), so a program that shares a `Client`, a `Pool` or an `AsyncPool` between goroutines is checked as any Go program is. `-race` needs cgo itself, so it costs nothing more here."
-msgstr ""
+msgstr "`go test -race` fonctionne, et la CI exécute avec lui les tests du paquet sous Linux. Ce qu'il surveille est la mémoire de Go : les copies en C que fait le binding pour un appel, et les threads de la bibliothèque elle-même, sont hors de sa vue. La synchronisation du paquet lui-même est celle de Go (`sync.Mutex`) : un programme qui partage un `Client`, un `Pool` ou un `AsyncPool` entre goroutines est donc vérifié comme n'importe quel programme en Go. `-race` a lui-même besoin de cgo : il ne coûte donc rien de plus ici."
 
 #: docs/go/install.md
 msgid "Goroutines in C, and the size of the program"
-msgstr ""
+msgstr "Les goroutines dans C, et la taille du programme"
 
 #: docs/go/install.md
 msgid "Each call that reaches the server holds an operating system thread for as long as it waits, as every cgo call does; [goroutines, pools and contexts](1) says which calls and how to keep the number of threads bounded."
-msgstr ""
+msgstr "Chaque appel qui atteint le serveur retient un thread du système d'exploitation aussi longtemps qu'il attend, comme le fait tout appel cgo ; [goroutines, pools et contextes](1) dit quels appels et comment garder borné le nombre de threads."
 
 #: docs/go/install.md
 msgid "A program linked with the shared library ships that library next to it; with the library linked statically it is one file, and a larger one. The library holds the client, the tables of the specification and, unless built without it, the tokio runtime of the asynchronous pool; OpenSSL stays a shared library of the system."
-msgstr ""
+msgstr "Un programme lié à la bibliothèque dynamique distribue celle-ci à côté de lui ; avec la bibliothèque liée statiquement, c'est un seul fichier, et un plus gros. La bibliothèque contient le client, les tableaux de la spécification et, sauf si elle est compilée sans lui, le runtime tokio du pool asynchrone ; OpenSSL reste une bibliothèque dynamique du système."
 
 #: docs/go/install.md
 msgid "A program built against the shared library needs, on the machine where it runs:"
-msgstr ""
+msgstr "Un programme compilé avec la bibliothèque dynamique a besoin, sur la machine où il s'exécute :"
 
 #: docs/go/install.md
 msgid "`libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`; Windows: `kmipkit_c.dll`), of the ABI the program was built for and as new as the headers it was built against, found as [above](1), or nothing if it was [linked statically](2);"
-msgstr ""
+msgstr "de `libkmipkit_c.so.2` (macOS : `libkmipkit_c.2.dylib` ; Windows : `kmipkit_c.dll`), de l'ABI pour laquelle a été compilé le programme et aussi récente que les headers avec lesquels il l'a été, trouvée comme [ci-dessus](1), ou de rien s'il a été [lié statiquement](2) ;"
 
 #: docs/go/install.md
 msgid "OpenSSL 3: `libssl.so.3` and `libcrypto.so.3` (on Windows, OpenSSL's DLLs), unless the library carries it (the macOS and Windows archives of a release). Most Linux images have them; a `distroless/base` or `debian-slim` image does, `scratch` and `distroless/static` do not."
-msgstr ""
+msgstr "d'OpenSSL 3 : `libssl.so.3` et `libcrypto.so.3` (sous Windows, les DLL d'OpenSSL), sauf si la bibliothèque le contient (les archives de macOS et de Windows d'une version publiée). La plupart des images Linux les ont ; une image `distroless/base` ou `debian-slim` les a, `scratch` et `distroless/static` ne les ont pas."
 
 #: docs/go/install.md
 msgid "No configuration file and nothing else: the library reads what `Options` gives it and the certificate files named there. The two environment variables it knows, `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, turn its logs on ([configuration](1))."
-msgstr ""
+msgstr "Aucun fichier de configuration et rien d'autre : la bibliothèque lit ce que lui donnent les `Options` et les fichiers de certificats qui y sont nommés. Les deux variables d'environnement qu'elle connaît, `KMIPKIT_LOG` et `KMIPKIT_LOG_FILE`, activent ses logs ([configuration](1))."
 
 #: docs/go/install.md
 msgid "[`go.yml`](1), on every change and every week:"
-msgstr ""
+msgstr "[`go.yml`](1), à chaque changement et chaque semaine :"
 
 #: docs/go/install.md
 msgid "generated code, gofmt, vet"
-msgstr ""
+msgstr "code généré, gofmt, vet"
 
 #: docs/go/install.md
 msgid "newest"
-msgstr ""
+msgstr "le plus récent"
 
 #: docs/go/install.md
 msgid "`cargo xtask go --check`; `gofmt -l`; `go vet` of the package, the examples and the battery; the package built and vetted with `kmipkit_no_async` and `kmipkit_no_probe` against a library without the pool and the probe; crypto-agility built so too."
-msgstr ""
+msgstr "`cargo xtask go --check` ; `gofmt -l` ; `go vet` du paquet, des exemples et de la batterie de tests ; le paquet compilé et examiné avec vet avec `kmipkit_no_async` et `kmipkit_no_probe`, avec une bibliothèque sans le pool ni la sonde ; la crypto-agilité compilée ainsi aussi."
 
 #: docs/go/install.md
 msgid "test"
-msgstr ""
+msgstr "tests"
 
 #: docs/go/install.md
 msgid "1.24 and newest"
-msgstr ""
+msgstr "1.24 et le plus récent"
 
 #: docs/go/install.md
 msgid "`go test ./...` against the test server; on Linux also `go test -race ./...` and the examples built; on Windows with `kmipkit_manual` and MinGW-w64."
-msgstr ""
+msgstr "`go test ./...` avec le serveur de test ; sous Linux, aussi `go test -race ./...` et les exemples compilés ; sous Windows, avec `kmipkit_manual` et MinGW-w64."
 
 #: docs/go/install.md
 msgid "battery"
-msgstr ""
+msgstr "batterie de tests"
 
 #: docs/go/install.md
 msgid "Linux, macOS"
-msgstr ""
+msgstr "Linux, macOS"
 
 #: docs/go/install.md
 msgid "[`verifications/go`](1) built, its own tests, and started."
-msgstr ""
+msgstr "[`verifications/go`](1) compilée, ses propres tests, et démarrée."
 
 #: docs/go/install.md
 msgid "The runners are GitHub's `ubuntu-latest`, `macos-latest` (arm64) and `windows-latest` ([platforms](1)). Linux on arm64, 32-bit systems, musl and the BSDs are not tested."
-msgstr ""
+msgstr "Les runners sont ceux de GitHub, `ubuntu-latest`, `macos-latest` (arm64) et `windows-latest` ([plateformes](1)). Linux sur arm64, les systèmes 32 bits, musl et les BSD ne sont pas testés."
 
 #: bindings/go/examples/README.md
 msgid "Examples in Go"
-msgstr ""
+msgstr "Exemples en Go"
 
 #: bindings/go/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) written with the Go package: the same steps, the same output. They write their requests with the [shortcuts](2), the Rust client's calls in Go (`client.CreateAESKey(ctx, 256, kmipkit.WithName(...))`, `kmipkit.NewEncryptRequest(key, data, ...)`); `diagnostics` writes one request whole, the request form, which reaches every field. The guide of the package is [`docs/go.md`](3)."
-msgstr ""
+msgstr "Des programmes complets, un par tâche, qui s'exécutent avec n'importe quel serveur KMIP. Chacun est un seul fichier fait pour être lu de haut en bas et pour qu'on y copie ; aucun ne demande de connaître le protocole. Ce sont les exemples de la bibliothèque Rust ([`crates/kmipkit/examples`](1)) écrits avec le paquet Go : les mêmes étapes, la même sortie. Ils écrivent leurs requêtes avec les [raccourcis](2), les appels du client Rust en Go (`client.CreateAESKey(ctx, 256, kmipkit.WithName(...))`, `kmipkit.NewEncryptRequest(key, data, ...)`) ; `diagnostics` écrit une requête en entier, la forme avec requête, qui atteint tous les champs. Le guide du paquet est [`docs/go.md`](3)."
 
 #: bindings/go/examples/README.md
 msgid "The first request: connect, create a key, read it back, destroy it. A whole program that uses nothing of the others, to copy as the `main.go` of a new module."
-msgstr ""
+msgstr "La première requête : se connecter, créer une clé, la relire, la détruire. Un programme complet qui n'utilise rien des autres, à copier comme le `main.go` d'un nouveau module."
 
 #: bindings/go/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first** against a new server."
-msgstr ""
+msgstr "Se connecter en TLS mutuel ; demander au serveur les versions de KMIP, les opérations et les objets qu'il propose ; afficher la version de TLS, la suite de chiffrement et le groupe d'échange de clés retenus. **Lancez d'abord celui-ci** avec un nouveau serveur."
 
 #: bindings/go/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `client.Retire` (revoked only if Active, then destroyed)."
@@ -823,35 +823,35 @@ msgstr "Créer une clé, la trouver par son nom, l'activer, en faire la rotation
 
 #: bindings/go/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip (the ID Placeholder); each request's own outcome."
-msgstr ""
+msgstr "Plusieurs requêtes dans un seul message : créer une clé et la relire en un seul aller-retour (l'ID Placeholder) ; le résultat propre à chaque requête."
 
 #: bindings/go/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through `database/sql` and the package `sqlfield` ([the guide](1)). It needs a server as `envelope` does. From 1.2.0 on."
-msgstr ""
+msgstr "Une colonne d'une base de données scellée à l'écriture et ouverte à la lecture, avec `database/sql` et le paquet `sqlfield` ([le guide](1)). Il a besoin d'un serveur comme `envelope`. À partir de la 1.2.0."
 
 #: bindings/go/examples/README.md
 msgid "Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`batch.Ephemeral`)."
-msgstr ""
+msgstr "Changer en un seul lot la clé qui protège des données chiffrées, sans que le texte en clair parvienne au programme : un *Decrypt* éphémère avec l'ancienne clé et un *Encrypt* de son résultat avec la nouvelle (`batch.Ephemeral`)."
 
 #: bindings/go/examples/README.md
 msgid "Share a pool of connections between goroutines; retries."
-msgstr ""
+msgstr "Partager un pool de connexions entre goroutines ; les nouvelles tentatives."
 
 #: bindings/go/examples/README.md
 msgid "The asynchronous pool: many requests in flight, collected from a channel."
-msgstr ""
+msgstr "Le pool asynchrone : de nombreuses requêtes en cours, dont les réponses se recueillent dans un channel."
 
 #: bindings/go/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it (`client.DetectProfile()`), which it prints."
-msgstr ""
+msgstr "Deux serveurs aux besoins différents, avec le même code : l'un comme le dit KMIP, l'autre avec son profil de serveur (Cosmian KMS 5.30.0) ; une requête avec un paramètre qui lui est propre. On demande à chaque serveur quel produit il est et quel profil existe pour lui (`client.DetectProfile()`), ce qu'il affiche."
 
 #: bindings/go/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_SLOG` set for `kmipkit.EnableLogging`). The request is written in the request form, every field by hand, beside the shortcut that builds it."
-msgstr ""
+msgstr "Tracer les messages, afficher et valider une requête avant de l'envoyer, distinguer les erreurs du serveur de celles de la bibliothèque, lire l'indication et le détail d'une erreur, activer les logs de la bibliothèque (`KMIPKIT_LOG=debug`, ou `KMIP_LOG_TO_SLOG` définie pour `kmipkit.EnableLogging`). La requête est écrite dans la forme avec requête, tous les champs à la main, à côté du raccourci qui la construit."
 
 #: bindings/go/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. Its own variables are `KMIP_HTTPS_PORT`, `KMIP_PROBE_READ_ONLY`, and what the server is, if it does not say it: `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_VENDOR` (whose extensions to try). The command [`cmd/kmipkit-probe`](2) is the same as a program."
-msgstr ""
+msgstr "Mesurer ce dont un serveur a besoin au-delà du standard depuis le code du programme lui-même ([la sonde](1)) ; Ctrl-C l'arrête et rien ne reste sur le serveur. Ses propres variables sont `KMIP_HTTPS_PORT`, `KMIP_PROBE_READ_ONLY` et, si le serveur ne le dit pas, ce qu'il est : `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` et `KMIP_PROBE_VENDOR` (les extensions de qui essayer). La commande [`cmd/kmipkit-probe`](2) est la même chose comme un programme."
 
 #: bindings/go/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.RequestHook`, [the guide](1))."
@@ -859,35 +859,35 @@ msgstr "Une règle pour les clés que le programme demande au serveur de créer,
 
 #: bindings/go/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](1)). From 1.2.0 on."
-msgstr ""
+msgstr "Les métriques de chaque appel à partir des événements de la trace, et les connexions qu'a prêtées un pool ; le module `bindings/go/otel` en fait des métriques et des spans d'OpenTelemetry ([le guide](1)). À partir de la 1.2.0."
 
 #: bindings/go/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with go-jose, so it is a module of its own (`cd examples/jwt && go run .`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Des JSON Web Tokens signés avec une clé qui ne quitte jamais le KMS, et le JWK Set qui les vérifie, pendant tout le changement de la clé : avec go-jose, et c'est donc un module à part (`cd examples/jwt && go run .`) ([le guide](1)). À partir de la 1.3.0"
 
 #: bindings/go/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, with `crypto/tls`, and its certificate, with `crypto/x509` ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Un serveur TLS dont la clé privée ne quitte jamais le KMS, avec `crypto/tls`, et son certificat, avec `crypto/x509` ([le guide](1)). À partir de la 1.3.0"
 
 #: bindings/go/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST` (and `KMIP_TARGET_PORT`, `KMIP_TARGET_CA`, `KMIP_TARGET_CERT` and `KMIP_TARGET_KEY`, if they are not those of the first), and the identifier of the wrapping key in each: `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on"
-msgstr ""
+msgstr "Une clé transférée à un autre serveur KMIP, enveloppée en chemin : une répétition à blanc, le transfert, son rapport et sa table ([le guide](1)). Il a besoin d'un second serveur, `KMIP_TARGET_HOST` (et `KMIP_TARGET_PORT`, `KMIP_TARGET_CA`, `KMIP_TARGET_CERT` et `KMIP_TARGET_KEY`, s'ils ne sont pas ceux du premier), et de l'identifiant de la clé d'enveloppement dans chacun : `KMIP_WRAPPING_KEY` et `KMIP_TARGET_WRAPPING_KEY`. À partir de la 1.3.0"
 
 #: bindings/go/examples/README.md
 msgid "Be the end a server connects to: accept its connections and answer its *Put* and *Notify*. Runs until stopped (five minutes with no server is `StatusTimeout`, and it accepts again; `StatusListenerClosed` ends it); uses nothing of the others."
-msgstr ""
+msgstr "Être l'extrémité à laquelle se connecte un serveur : accepter ses connexions et répondre à ses *Put* et *Notify*. S'exécute jusqu'à ce qu'on l'arrête (cinq minutes sans serveur sont `StatusTimeout`, et il accepte de nouveau ; `StatusListenerClosed` le termine) ; n'utilise rien des autres."
 
 #: bindings/go/examples/README.md
 msgid "The library first, then the examples, from `bindings/go` ([installing and building](1)):"
-msgstr ""
+msgstr "La bibliothèque d'abord, puis les exemples, depuis `bindings/go` ([installer et compiler](1)) :"
 
 #: bindings/go/examples/README.md
 msgid "or one at a time, once `PKG_CONFIG_PATH` names the `.pc`:"
-msgstr ""
+msgstr "ou un à la fois, une fois que `PKG_CONFIG_PATH` nomme le `.pc` :"
 
 #: bindings/go/examples/README.md
 msgid "`async_pool` needs a library built with the asynchronous pool (the default), and `probe` one built with the probe (also the default); with the tags `kmipkit_no_async` and `kmipkit_no_probe` they are left out."
-msgstr ""
+msgstr "`async_pool` a besoin d'une bibliothèque compilée avec le pool asynchrone (la valeur par défaut), et `probe` d'une compilée avec la sonde (aussi la valeur par défaut) ; avec les tags `kmipkit_no_async` et `kmipkit_no_probe`, ils sont omis."
 
 #: bindings/go/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate` then sends the subject in Cosmian's own structure. For `profiles`: the profile of the second server; the first has none."
@@ -907,7 +907,7 @@ msgstr "Pour `profiles` : un profil à charger d'abord, depuis un fichier dans 
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
-msgstr ""
+msgstr "`quickstart` et `listener` ne lisent que les variables dont ils ont besoin ; le second lit les siennes :"
 
 #: bindings/go/examples/README.md
 msgid "Variable (`listener`)"
@@ -915,15 +915,15 @@ msgstr "Variable (`listener`)"
 
 #: bindings/go/examples/README.md
 msgid "PEM files with the certificate this end presents and its key."
-msgstr ""
+msgstr "Fichiers PEM avec le certificat que présente cette extrémité et sa clé."
 
 #: bindings/go/examples/README.md
 msgid "Without a server of your own, the test server of the repository answers `quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles` (its HTTPS port as the second server of `profiles`), and its `--identity` ports `envelope` and `field_encryption`. The first server carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). `sign`, `certificate`, `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*, AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok` and `transfer`, the tests of the binding start others of its servers; `connect` and `key_lifecycle` have not been run against it. [The first request](2) says how to start it, and shows what the quickstart prints."
-msgstr ""
+msgstr "Sans serveur à vous, le serveur de test du dépôt répond à `quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (avec `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) et `profiles` (son port HTTPS comme deuxième serveur de `profiles`), et ses ports `--identity` à `envelope` et `field_encryption`. Le premier serveur exécute *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* et *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* et *Decrypt* (un XOR avec la clé, pas un chiffrement), *Discover Versions* et *Query* (sans dire quel produit il est) ([comment](1)). `sign`, `certificate`, `encrypt` et `wrap_export` ont besoin de ce qu'il n'a pas (paires de clés, *Sign*, AES-GCM, enveloppement de clés, certificats) ; pour `post_quantum`, `jwt`, `tls_key`, `byok` et `transfer`, les tests du binding démarrent d'autres de ses serveurs ; `connect` et `key_lifecycle` n'ont pas été exécutés avec lui. [La première requête](2) dit comment le démarrer, et montre ce qu'affiche le quickstart."
 
 #: bindings/go/examples/README.md
 msgid "Every example removes what it creates (`listener` creates nothing). When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "Chaque exemple supprime ce qu'il crée (`listener` ne crée rien). Quand l'un d'eux échoue, il affiche le type d'erreur et ce qui s'est passé, la raison donnée par le serveur si c'est lui qui a refusé et, quand la bibliothèque peut le dire, une indication de ce qu'il faut vérifier."
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -931,43 +931,43 @@ msgstr "[`internal/common`](1) contient ce qu'ils partagent (lire ces variables,
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
-msgstr ""
+msgstr "Tous réussissent ; `certificate` a besoin de `KMIP_VENDOR=cosmian`, que `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` a remplacé le 2026-12-10 (le serveur ne lit le sujet que dans une structure à lui : divergence D13 de `docs/interop/`). `quickstart`, `batch` et `listener` n'existaient pas encore."
 
 #: bindings/go/examples/README.md
 msgid "every change"
-msgstr ""
+msgstr "chaque changement"
 
 #: bindings/go/examples/README.md
 msgid "The test server of the repository, in the tests of the binding"
-msgstr ""
+msgstr "Le serveur de test du dépôt, dans les tests du binding"
 
 #: bindings/go/examples/README.md
 msgid "`quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](1) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` and `probe` run too; a test plays a server against `listener`."
-msgstr ""
+msgstr "`quickstart`, `batch`, `reencrypt`, `request_hook` et `profiles` s'exécutent et affichent ce que montre [le guide](1) ; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` et `probe` s'exécutent aussi ; un test joue le rôle d'un serveur avec `listener`."
 
 #: bindings/go/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Go 1.24 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for goroutines, an asynchronous pool, and what a server sends to the client. It is the C library of KMIPKit called through cgo, with nothing outside Go's standard library."
-msgstr ""
+msgstr "Un client du Key Management Interoperability Protocol (KMIP 2.0, 2.1 et 3.0) pour Go 1.24 et ultérieurs : toutes les opérations, sur TLS ou HTTPS, en TTLV, JSON ou XML, avec des lots, un pool de connexions pour les goroutines, un pool asynchrone, et ce qu'un serveur envoie au client. C'est la bibliothèque C de KMIPKit appelée par cgo, sans rien hors de la bibliothèque standard de Go."
 
 #: bindings/go/README.md
 msgid "`CreateAESKey` and `NewActivateRequest` are the Rust client's `create_aes_key` and `activate`: the requests programs write most have the same shortcuts as in Rust, with Rust's names and defaults ([shortcuts](1)). Every request is also a struct that can be written whole, with every field of the operation ([the request form](2))."
-msgstr ""
+msgstr "`CreateAESKey` et `NewActivateRequest` sont les `create_aes_key` et `activate` du client Rust : les requêtes que les programmes écrivent le plus ont les mêmes raccourcis qu'en Rust, avec les noms et les valeurs par défaut de Rust ([raccourcis](1)). Chaque requête est aussi une structure qui peut s'écrire en entier, avec tous les champs de l'opération ([la forme avec requête](2))."
 
 #: bindings/go/README.md
 msgid "The library writes what KMIP says. When the server is a product the library has a profile for, say so when connecting:"
-msgstr ""
+msgstr "La bibliothèque écrit ce que dit KMIP. Quand le serveur est un produit dont la bibliothèque a un profil, dites-le à la connexion :"
 
 #: bindings/go/README.md
 msgid "The profile (`Options.Profile`) does what that product needs where it departs from KMIP, such as reading only some of the forms KMIP allows in JSON and XML. Each of those is also a setting of `Options`, of `CallOptions` for one request and of `Batch` for one batch, the most specific first: a program that talks to several servers makes one client for each and never asks which server it is talking to ([a server's profile](1)). `client.DetectProfile()` asks a server which product it is and names the profile the library has for it, without applying it; a server the library has no profile for can be given one from a file (`kmipkit.LoadProfile`, [loading a profile](2))."
-msgstr ""
+msgstr "Le profil (`Options.Profile`) fait ce dont a besoin ce produit là où il s'écarte de KMIP, comme de ne lire que certaines des formes que permet KMIP en JSON et en XML. Chacune de ces choses est aussi un paramètre d'`Options`, de `CallOptions` pour une seule requête et de `Batch` pour un seul lot, le plus précis d'abord : un programme qui parle à plusieurs serveurs construit un client pour chacun et ne demande jamais à quel serveur il parle ([le profil d'un serveur](1)). `client.DetectProfile()` demande à un serveur quel produit il est et nomme le profil que la bibliothèque a pour lui, sans l'appliquer ; à un serveur dont la bibliothèque n'a pas le profil, on peut en donner un depuis un fichier (`kmipkit.LoadProfile`, [charger un profil](2))."
 
 #: bindings/go/README.md
 msgid "An error is one of the server (`errors.Is(err, kmipkit.ErrServer)`: it answered, and refused) or of the library (`kmipkit.ErrLibrary`: no answer to act on), with a hint of what may fix it. `KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`, shows what the library does."
-msgstr ""
+msgstr "Une erreur est du serveur (`errors.Is(err, kmipkit.ErrServer)` : il a répondu, et a refusé) ou de la bibliothèque (`kmipkit.ErrLibrary` : pas de réponse sur laquelle agir), avec une indication de ce qui peut la corriger. `KMIPKIT_LOG=debug`, ou `kmipkit.EnableLogging`, montre ce que fait la bibliothèque."
 
 #: bindings/go/README.md
 msgid "For a server the library has no profile for, `kmipkit.Probe`, or the command `cmd/kmipkit-probe`, measures what it needs and writes its profile ([the probe](1)). It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "Pour un serveur dont la bibliothèque n'a pas le profil, `kmipkit.Probe`, ou la commande `cmd/kmipkit-probe`, mesure ce dont il a besoin et écrit son profil ([la sonde](1)). Elle est dans toutes les versions publiées à partir de la 0.3.0."
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on, `kmipkit.NewEnvelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
@@ -975,63 +975,63 @@ msgstr "À partir de la 1.1.0, `kmipkit.NewEnvelope` scelle des données dans le
 
 #: bindings/go/README.md
 msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are in [`examples`](2); `go doc` has the reference of every type and function."
-msgstr ""
+msgstr "Le guide est [`docs/go.md`](1) ; les exemples, un programme par tâche, sont dans [`examples`](2) ; `go doc` a la référence de tous les types et de toutes les fonctions."
 
 #: bindings/go/README.md
 msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr ""
+msgstr "Deux parties : le paquet Go, que télécharge `go get`, et la bibliothèque native `kmipkit_c`, de l'ABI 2 : l'archive d'une version publiée de la bibliothèque C (`c-v1.5.1`, pour Linux x86-64 et arm64, macOS arm64 et x86-64, et Windows x86-64), ou compilée à partir d'un clone du dépôt (Rust 1.94 et OpenSSL 3 avec ses headers). Elle est trouvée avec pkg-config (`kmipkit.pc`), ou avec le tag de compilation `kmipkit_manual` et `CGO_CFLAGS`/`CGO_LDFLAGS`. Il faut un compilateur C, comme pour tout paquet avec cgo : sans lui, Go désactive cgo, et la compilation s'arrête avec `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
-msgstr ""
+msgstr "À partir de la 1.1.0, la commande `kmipkit-library` télécharge cette archive pour votre plateforme, la vérifie avec le `SHA256SUMS` de la version publiée, la décompresse dans votre cache et affiche ce qu'il faut définir (elle n'a besoin ni de cgo ni de la bibliothèque) :"
 
 #: bindings/go/README.md
 msgid "The archive can also be taken by hand ([installing](1))."
-msgstr ""
+msgstr "L'archive peut aussi se prendre à la main ([installer](1))."
 
 #: bindings/go/README.md
 msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr ""
+msgstr "`go get` télécharge le tag `bindings/go/v1.5.1`, par le proxy de modules par défaut ou depuis Git lui-même (`GOPROXY=direct`), avec Go 1.24 et ultérieurs. Il n'apporte que le paquet Go : `go build` a besoin de la bibliothèque native ci-dessus, trouvée avec pkg-config. La bibliothèque compilée à partir des sources, et un clone avec un `replace` pour des changements pas encore publiés, fonctionnent aussi. Tout cela, avec Windows, les tags de compilation, la liaison statique, la compilation croisée et le détecteur de concurrence, est dans [installer et compiler](1)."
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
-msgstr ""
+msgstr "`operations_gen.go`, `constants_gen.go` et `hints_gen.go` sont générés par `cargo xtask go`, à partir de la même source que le header C et à partir des headers : ne les modifiez jamais. Les tests démarrent les serveurs factices avec le `crates/kmipkit-test-server` de l'espace de travail, qu'ils compilent avec cargo."
 
 #: bindings/go/README.md
 msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr ""
+msgstr "Le module a sa propre version, `ModuleVersion` dans [`version.go`](1) (1.5.1), publiée comme un tag `bindings/go/vX.Y.Z` (la forme qu'exige Go d'un module dans un sous-répertoire du dépôt) par la CI ([versions publiées](2)) ; ce qui change est dans le [changelog](3). La première version publiée a été la 0.1.0, la dernière est la 1.5.1. La bibliothèque C a sa propre version ; ce qui doit correspondre est son ABI (`kmipkit.ABI`, 2) : un programme exécuté avec une bibliothèque d'une autre ABI s'arrête à son démarrage ([stabilité](4)). Apache-2.0, par les personnes qui contribuent à KMIPKit ([`LICENSE`](5))."
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "Fait partie du [guide de Go](1). Le programme par lequel commencer est [`examples/connect`](2) : il se connecte avec TLS mutuel et affiche quelles versions de KMIP, quelles opérations et quels types d'objet offre le serveur. Exécutez-le d'abord avec un nouveau serveur ; s'il fonctionne, les certificats sont bons."
 
 #: docs/go/connecting.md
 msgid "Everything about a connection is said once, in an `Options`, and `kmipkit.Connect` reads it:"
-msgstr ""
+msgstr "Tout ce qui concerne une connexion se dit une seule fois, dans des `Options`, et `kmipkit.Connect` les lit :"
 
 #: docs/go/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The rest of this page is what to add when the server wants something else. Every field, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "C'est du TTLV sur TLS au port 5696, ce qu'offre tout serveur KMIP. Le reste de cette page est ce qu'il faut ajouter quand le serveur veut autre chose. Tous les champs, avec leur valeur par défaut, sont dans [paramètres](1) ; quand changer chacun est dans [configuration.md](2)."
 
 #: docs/go/connecting.md
 msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), the same `Options` says so, and the library then does what that product needs where it departs from KMIP ([a server's profile](1)):"
-msgstr ""
+msgstr "Quand le serveur est un produit dont la bibliothèque a un profil (aujourd'hui Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 et 8.54.9), les mêmes `Options` le disent, et la bibliothèque fait alors ce dont a besoin ce produit là où il s'écarte de KMIP ([le profil d'un serveur](1)) :"
 
 #: docs/go/connecting.md
 msgid "`Options` is read when the client is made. Changing it afterwards changes nothing in a client that exists, and the same `Options` can make several clients (and pools) at once."
-msgstr ""
+msgstr "Les `Options` sont lues à la construction du client. Les changer ensuite ne change rien dans un client qui existe, et les mêmes `Options` peuvent construire plusieurs clients (et pools) à la fois."
 
 #: docs/go/connecting.md
 msgid "OpenSSL, not crypto/tls"
-msgstr ""
+msgstr "OpenSSL, pas crypto/tls"
 
 #: docs/go/connecting.md
 msgid "`crypto/tls` takes no part: no `tls.Config`, no `x509.CertPool`, no `GetClientCertificate`. Certificates and keys are given as PEM (files or bytes) or as a PKCS #12 archive."
-msgstr ""
+msgstr "`crypto/tls` n'intervient pas : ni `tls.Config`, ni `x509.CertPool`, ni `GetClientCertificate`. Les certificats et les clés se donnent en PEM (des fichiers ou des octets) ou comme une archive PKCS #12."
 
 #: docs/go/connecting.md
 msgid "\"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory), not the ones `crypto/x509` would load."
-msgstr ""
+msgstr "« Les autorités du système » ci-dessous sont celles qu'OpenSSL trouve sur la machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, son répertoire par défaut), pas celles que chargerait `crypto/x509`."
 
 #: docs/go/connecting.md
 msgid "The connection is opened by the library, not by `net`: `HTTP_PROXY`, `HTTPS_PROXY` and a `net.Dialer` do not apply. For a connection of your own (a tunnel, a proxy), [custom transports](1)."
