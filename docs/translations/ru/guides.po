@@ -10683,7 +10683,7 @@ msgstr "Уничтожает ключ. Ни один сервер не унич�
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr "**Это нельзя отменить**: то, что открывает только этот ключ, теряется навсегда, вместе с резервными копиями."
+msgstr "**Это нельзя отменить**: то, что открывает только этот ключ, теряется навсегда, включая резервные копии."
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
@@ -12695,7 +12695,7 @@ msgstr "О том, что метки *нет* ни у одного объект�
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr "**В течение этого времени программа может использовать ключ, который не следует.** Когда имя передано другому ключу (это делает *Re-key*) или ключ отозван либо уничтожен, по метке по-прежнему находится старый, пока не истекут эти секунды, и никогда не дольше. Если KMS ещё позволяет его использовать, то, что шифруется в это время, шифруется им. Поэтому, прежде чем уничтожить ключ, имя которого вы передали другому, подождите дольше этого времени и найдите, что было зашифровано за это время. Задавайте несколько секунд. Чтобы остановить ключ сразу, отзовите его: это KMS проверяет при каждом использовании."
+msgstr "**В течение этого времени программа может использовать ключ, который использовать не следует.** Когда имя передано другому ключу (это делает *Re-key*) или ключ отозван либо уничтожен, по метке по-прежнему находится старый, пока не истекут эти секунды, и никогда не дольше. Если KMS ещё позволяет его использовать, то, что шифруется в это время, шифруется им. Поэтому, прежде чем уничтожить ключ, имя которого вы передали другому, подождите дольше этого времени и найдите, что было зашифровано за это время. Задавайте несколько секунд. Чтобы остановить ключ сразу, отзовите его: это KMS проверяет при каждом использовании."
 
 #: docs/pkcs11.md
 msgid "The PIN"
@@ -13199,7 +13199,7 @@ msgstr "Если вы хотите, чтобы у AWS была копия соз
 
 #: docs/aws-external-key-store.md
 msgid "**A destroyed key is the data lost for ever.** Nobody can get it back, AWS included. Before you use a key, have a backup of the KMIP server that you have restored once."
-msgstr "**Уничтоженный ключ — это данные, потерянные навсегда.** Вернуть их не может никто, в том числе AWS. Прежде чем использовать ключ, сделайте резервную копию сервера KMIP, из которой вы один раз уже восстанавливались."
+msgstr "**Уничтоженный ключ — это данные, потерянные навсегда.** Вернуть их не может никто, в том числе AWS. Прежде чем использовать ключ, имейте резервную копию сервера KMIP, из которой вы уже один раз восстанавливались."
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
