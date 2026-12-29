@@ -4391,7 +4391,7 @@ msgstr "Первое из этих чтений начинает отсчёт в
 
 #: docs/python/server-requests.md
 msgid "**Stopping**: `listener.close()`, from any thread, interrupts an `accept` that waits within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says: that `accept` raises `ListenerClosed`, and so does every `accept` after it, which is where the loops above end. `close` waits for those calls to return, then releases the port; the connections already accepted are not touched:"
-msgstr ""
+msgstr "**Остановка**: `listener.close()`, из любого потока, прерывает ожидающий `accept` за несколько миллисекунд (библиотека проверяет каждые 10 мс), что бы ни говорил `accept_timeout_ms`: этот `accept` выбрасывает `ListenerClosed`, как и каждый следующий `accept`, и на этом заканчиваются циклы выше. `close` ждёт возврата этих вызовов, а затем освобождает порт; уже принятые соединения не затрагиваются:"
 
 #: docs/python/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `handshake_timeout_ms` (`timeout_ms` unless it is set) for the whole handshake."
@@ -4595,31 +4595,31 @@ msgstr "`Recorder` — это [транспорт, который ничего �
 
 #: docs/python/vendors.md
 msgid "A vendor's value goes where the standard values go: it is an `int` like them. A vendor's tag makes an `Item` like any other, and goes in an `Attributes` list with `add_item`."
-msgstr ""
+msgstr "Значение производителя указывают там же, где стандартные значения: это такое же `int`. С тегом производителя создают `Item`, как любой другой, и добавляют в список `Attributes` через `add_item`."
 
 #: docs/python/vendors.md
 msgid "A field of the request payload with a vendor's tag goes in `Call(extensions=[...])` ([requests](1)), or, in a batch, to one request with `batch.extensions(receipt, [...])`."
-msgstr ""
+msgstr "Поле полезной нагрузки запроса с тегом производителя указывают в `Call(extensions=[...])` ([запросы](1)), а в батче дают одному запросу через `batch.extensions(receipt, [...])`."
 
 #: docs/python/vendors.md
 msgid "What a response has with a vendor's tag is kept, as items: the fields of its payload in `response.extensions`, the attributes in its `Attributes` like any other. Read them with `child`, `find` and the getters of [`Item`](1)."
-msgstr ""
+msgstr "То, что в ответе имеет тег производителя, сохраняется в виде элементов: поля его полезной нагрузки — в `response.extensions`, атрибуты — в его `Attributes`, как любые другие. Читают их через `child`, `find` и методы чтения [`Item`](1)."
 
 #: docs/python/vendors.md
 msgid "`tag_name` and `value_name` name what the specification defines, so they give `None` for a vendor's numbers."
-msgstr ""
+msgstr "`tag_name` и `value_name` называют то, что определяет спецификация, поэтому для чисел производителя дают `None`."
 
 #: docs/python/vendors.md
 msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Список атрибутов принимает его через `add_vendor_attribute(name, value)`. Имена Cosmian KMS — это константы, каждая — `VendorAttributeName`, пара вместе со своим производителем ([список](1)). Сертификат, который действителен год:"
 
 #: docs/python/vendors.md
 msgid "Integer: 32 bits"
-msgstr ""
+msgstr "Integer: 32 bits"
 
 #: docs/python/vendors.md
 msgid "`datetime` with its time zone"
-msgstr ""
+msgstr "`datetime` с часовым поясом"
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
@@ -4627,43 +4627,43 @@ msgstr "Для сервера, у которого задан другой пр�
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
-msgstr ""
+msgstr "*Certify* принимает субъекта и издателя сертификата как атрибуты KMIP, по одному на поле (*Certificate Subject CN* и остальные, KMIP 2.1 §4.6): их читают другие серверы, и их отправляет `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)`. Cosmian KMS 5.30.0 их отклоняет (\"the subject name is not found in the attributes\") и вместо них читает собственную структуру, свои *Certificate Attributes* (тег `0x540001`), со всеми 24 полями. Строит её `Cosmian.CertificateAttributes`: поле — это именованный аргумент, названный как атрибут KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), каждое пусто, если не указано, а `to_item()` даёт структуру для `add_item`."
 
 #: docs/python/vendors.md
 msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
-msgstr ""
+msgstr "[`certificate.py`](1) отправляет её, если `KMIP_PROFILE` называет Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). Это приспособление библиотеки к одному серверу, записанное вместе с остальными в [interop.md](2); её никто не отправляет, если этого не делает программа."
 
 #: docs/python/vendors.md
 msgid "`Options(vendors=[...])`, or `client.add_vendor(...)` on a client already made, says which products the server is: a name (`\"Cosmian KMS\"`, or `\"cosmian\"`, its first word) or a `Vendor(product, version)`. It never changes what a request means. It is what:"
-msgstr ""
+msgstr "`Options(vendors=[...])` или, у уже созданного клиента, `client.add_vendor(...)` говорит, какими продуктами является сервер: имя (`\"Cosmian KMS\"` или его первое слово, `\"cosmian\"`) или `Vendor(product, version)`. Смысла запроса это никогда не меняет. Зато это:"
 
 #: docs/python/vendors.md
 msgid "names the vendor's values in the client's traces and previews;"
-msgstr ""
+msgstr "называет значения производителя в трассировках и просмотрах клиента;"
 
 #: docs/python/vendors.md
 msgid "reads the vendor's names in JSON and XML responses, which are converted before anyone can say whose a name is;"
-msgstr ""
+msgstr "читает имена производителя в ответах JSON и XML, которые преобразуются раньше, чем кто-либо может сказать, чьё это имя;"
 
 #: docs/python/vendors.md
 msgid "with `extension_names=ExtensionNames.BY_NAME`, writes its items by name in JSON and XML (the default, `ExtensionNames.HEXADECIMAL`, is the standard form);"
-msgstr ""
+msgstr "с `extension_names=ExtensionNames.BY_NAME` пишет его элементы по имени в JSON и XML (значение по умолчанию, `ExtensionNames.HEXADECIMAL`, — стандартная форма);"
 
 #: docs/python/vendors.md
 msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
-msgstr ""
+msgstr "с `version` до отправки отклоняет то, чего в этой версии продукта нет (`InvalidRequest`). Все строки Cosmian помечены как проверенные в 5.30.0, а это ничего не говорит о более старых версиях, поэтому из-за более старой версии ничего не отклоняется."
 
 #: docs/python/vendors.md
 msgid "`client.add_vendor(...)` does all of this from the call on, for every exchange: the product's names in JSON and XML are read, and written with `ExtensionNames.BY_NAME`, as with a vendor of `Options(vendors=[...])` from the start."
-msgstr ""
+msgstr "`client.add_vendor(...)` делает всё это с момента вызова, для каждого обмена: имена продукта в JSON и XML читаются, а с `ExtensionNames.BY_NAME` и пишутся, как у производителя, указанного в `Options(vendors=[...])` с самого начала."
 
 #: docs/python/vendors.md
 msgid "`vendor_products()` lists the products the library has tables of, and `vendor_product(\"cosmian\")` gives the full name. `vendor_tag(product, name)` and `vendor_value(product, tag, name)` turn the names a vendor writes into numbers (0 if not known), and `Naming` does for `Item.decode` and `Item.encode` what `Options` does for a connection."
-msgstr ""
+msgstr "`vendor_products()` перечисляет продукты, таблицы которых есть в библиотеке, а `vendor_product(\"cosmian\")` даёт полное имя. `vendor_tag(product, name)` и `vendor_value(product, tag, name)` превращают имена, которые пишет производитель, в числа (0, если неизвестно), а `Naming` делает для `Item.decode` и `Item.encode` то же, что `Options` — для соединения."
 
 #: docs/python/vendors.md
 msgid "`vendor_tags(product)` and `vendor_values(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wire_name` in JSON and XML), the type of a tag (`item_type`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendor_tags(product)` и `vendor_values(product)` перечисляют всё, что добавляет продукт, каждое — `VendorEntry` с числом (`value`), именами (`name` — для людей, `wire_name` — в JSON и XML), типом тега (`item_type`) или перечислением значения (`enumeration` и `tags`, которые его содержат) и версиями продукта, в которых это есть (`since`, `until`; `introduced` — появилось ли это в первой из них или это лишь самая старая из проверенных) (начиная с 1.4.0)."
 
 #: docs/python/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -4687,139 +4687,139 @@ msgstr "Некритичные расширения ответа находят�
 
 #: docs/python/vendors.md
 msgid "These are the library's, the same in every language ([vendors.md](1)): a vendor's field is kept in a response payload and among attributes, not inside another structure of KMIP; a request the server sends to the client ([answering the server](2)) does not keep a vendor's fields."
-msgstr ""
+msgstr "Это относится к библиотеке и одинаково на каждом языке ([vendors.md](1)): поле производителя сохраняется в полезной нагрузке ответа и среди атрибутов, но не внутри другой структуры KMIP; в запросе, который сервер отправляет клиенту ([ответы серверу](2)), поля производителя не сохраняются."
 
 #: docs/python/diagnostics.md
 msgid "How to find out why something does not work, in the order that usually finds it soonest: the exception and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. The same tools in every language are described in [diagnostics.md](1); the first failures people meet, with their messages, are in [troubleshooting](2)."
-msgstr ""
+msgstr "Как узнать, почему что-то не работает, в том порядке, который обычно быстрее всего приводит к причине: исключение и его подсказка, проверка и просмотр запроса до отправки, трассировка каждого обмена, логи самой библиотеки, сообщение, каким оно пришло, и ответ, который не удалось прочитать. Те же инструменты на всех языках описаны в [diagnostics.md](1); сбои, которые встречаются первыми, с их сообщениями — в разделе [устранение неполадок](2)."
 
 #: docs/python/diagnostics.md
 msgid "The exception and its hint"
-msgstr ""
+msgstr "Исключение и его подсказка"
 
 #: docs/python/diagnostics.md
 msgid "Every `KmipError` says where it comes from, the server (`KMIP server: `) or the library (`KMIPKit: `), what happened and, most of the time, what may fix it ([exceptions](1)). Read the hint first: it names the setting or the method to look at, with its Python name. `error.detail` has what is technical: OpenSSL's errors, what the operating system said."
-msgstr ""
+msgstr "Каждый `KmipError` говорит, откуда он, от сервера (`KMIP server: `) или от библиотеки (`KMIPKit: `), что произошло и, в большинстве случаев, что может помочь ([исключения](1)). Сначала прочитайте подсказку: она называет настройку или метод, на которые нужно посмотреть, именем из Python. Техническое — в `error.detail`: ошибки OpenSSL, что сказала операционная система."
 
 #: docs/python/diagnostics.md
 msgid "`validate_request` makes every check `send` makes and sends nothing: whether each field and value exists in the KMIP version of the connection, whether the request can be written. `preview_request` gives the whole message as text, with its Byte Strings and passwords hidden:"
-msgstr ""
+msgstr "`validate_request` выполняет все проверки, которые выполняет `send`, и ничего не отправляет: есть ли каждое поле и значение в версии KMIP соединения, можно ли записать запрос. `preview_request` даёт всё сообщение текстом, где Byte String и пароли скрыты:"
 
 #: docs/python/diagnostics.md
 msgid "What the version of the connection does not have is refused with `is_not_in_version`, before anything is sent:"
-msgstr ""
+msgstr "То, чего нет в версии соединения, отклоняется с `is_not_in_version`, до отправки чего бы то ни было:"
 
 #: docs/python/diagnostics.md
 msgid "Both work without a server, over a transport that sends nothing ([requests](1)), and `AsyncPool` has both as coroutines."
-msgstr ""
+msgstr "Обе работают и без сервера, поверх транспорта, который ничего не отправляет ([запросы](1)), а у `AsyncPool` обе есть в виде корутин."
 
 #: docs/python/diagnostics.md
 msgid "`Options(trace=function)`, or `client.set_trace(function)` later, gives the function (its type is `kmipkit.Trace`: `Callable[[Event], None]`) an `Event` as each thing happens. The function decides where the events go. To the standard `logging`, for example, with the messages at `DEBUG` and the rest at `WARNING`:"
-msgstr ""
+msgstr "`Options(trace=function)` или, позже, `client.set_trace(function)` передаёт функции (её тип — `kmipkit.Trace`: `Callable[[Event], None]`) `Event`, когда что-то происходит. Куда идут события, решает функция. Например, в стандартный `logging`, сообщения — уровнем `DEBUG`, а остальное — `WARNING`:"
 
 #: docs/python/diagnostics.md
 msgid "A message is about to be sent."
-msgstr ""
+msgstr "Сообщение сейчас будет отправлено."
 
 #: docs/python/diagnostics.md
 msgid "A message arrived."
-msgstr ""
+msgstr "Пришло сообщение."
 
 #: docs/python/diagnostics.md
 msgid "`message`; `elapsed_us`: how long the server took"
-msgstr ""
+msgstr "`message`; `elapsed_us`: сколько времени потребовалось серверу"
 
 #: docs/python/diagnostics.md
 msgid "A request is sent again after the connection failed, or connecting is tried again (`connect_retry`)."
-msgstr ""
+msgstr "Запрос отправляется снова после сбоя соединения, или снова пробуется подключение (`connect_retry`)."
 
 #: docs/python/diagnostics.md
 msgid "A call failed."
-msgstr ""
+msgstr "Вызов не удался."
 
 #: docs/python/diagnostics.md
 msgid "A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "Вызов закончился, после своего `FAILED`, если не удался: из этого делаются метрики ([метрики и трассировки](1)). Начиная с 1.2.0."
 
 #: docs/python/diagnostics.md
 msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
-msgstr ""
+msgstr "`operation`, `duration_us`, `error_kind`, `result_reason` (текст, `Item Not Found`; у `KmipError` это число)"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
-msgstr ""
+msgstr "`event.text` — это событие одной строкой, а за ней — сообщение, если оно есть: то, что пишут примеры выше."
 
 #: docs/python/diagnostics.md
 msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
-msgstr ""
+msgstr "**Чего трассировка никогда не показывает**: каждый Byte String и Big Integer (ключи, открытый текст, шифртекст, IV, подписи) показан только размером, а секрет учётных данных, который является текстом или числом (пароль), — как `(hidden)`. Теги, значения перечислений, числа, даты, имена и идентификаторы показаны; если для программы они чувствительны, фильтруйте события."
 
 #: docs/python/diagnostics.md
 msgid "The function runs on the thread that made the call, or on the thread of an `AsyncPool` ([concurrency](1)). It should be quick: the request waits for it."
-msgstr ""
+msgstr "Функция выполняется в потоке, который сделал вызов, или в потоке `AsyncPool` ([параллельная работа](1)). Она должна быть быстрой: запрос её ждёт."
 
 #: docs/python/diagnostics.md
 msgid "An exception it raises does not reach the call, which goes on: it is logged at `ERROR` on `kmipkit`, as `a trace failed; the call goes on`, and Python reports it through `sys.unraisablehook` too (by default, printed to standard error)."
-msgstr ""
+msgstr "Исключение, которое она выбрасывает, до вызова не доходит, и он продолжается: оно пишется в `kmipkit` уровнем `ERROR`, как `a trace failed; the call goes on`, а Python ещё и сообщает о нём через `sys.unraisablehook` (по умолчанию печатается в стандартный вывод ошибок)."
 
 #: docs/python/diagnostics.md
 msgid "`set_trace(None)` stops tracing. A pool's clients have the pool's trace; `set_trace` on a lent client lasts until it is given back. `set_trace` of an `AsyncPool` holds for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "`set_trace(None)` прекращает трассировку. У клиентов пула — трассировка пула; `set_trace` у выданного клиента действует, пока его не вернут. `set_trace` у `AsyncPool` действует для запросов, отправленных с этого момента; отправленные раньше ещё могут вызывать старую функцию, пока на них не ответят."
 
 #: docs/python/diagnostics.md
 msgid "A trace is the program's, for one client, as events it can read field by field. What the library does, for every client at once and as lines for a person, is in its logs."
-msgstr ""
+msgstr "Трассировка принадлежит программе, относится к одному клиенту и состоит из событий, которые можно читать поле за полем. То, что делает библиотека, для всех клиентов сразу и строками для человека, — в её логах."
 
 #: docs/python/diagnostics.md
 msgid "**From the program**, `kmipkit.enable_logging(level)` gives the lines to Python's `logging`, and the program's configuration of it decides where they go:"
-msgstr ""
+msgstr "**Из программы** `kmipkit.enable_logging(level)` передаёт строки в `logging` из Python, а куда они идут, решает его конфигурация в программе:"
 
 #: docs/python/diagnostics.md
 msgid "`enable_logging` takes a level of `logging` or its name (`\"debug\"`, `\"trace\"`), `logging.DEBUG` if none is given. `disable_logging()` turns the logs off; `logging_level()` is the level in force, or `None`. `kmipkit.constants.LogLevel` has the numbers the native library gives the levels, which no function of the package takes."
-msgstr ""
+msgstr "`enable_logging` принимает уровень `logging` или его имя (`\"debug\"`, `\"trace\"`), а если не указан — `logging.DEBUG`. `disable_logging()` выключает логи; `logging_level()` — это действующий уровень или `None`. В `kmipkit.constants.LogLevel` — числа, которые даёт уровням нативная библиотека; ни одна функция пакета их не принимает."
 
 #: docs/python/diagnostics.md
 msgid "Each part of the library has its logger: `kmipkit.client`, `kmipkit.transport`, `kmipkit.pool`, `kmipkit.profiles`, `kmipkit.listener` and `kmipkit.ffi`, all under `kmipkit`, which has a `NullHandler`: in a program that does not configure `logging`, the lines go nowhere. `enable_logging` also sets the level of the logger `kmipkit`, so the lines pass when the program's other logs are at `WARNING`; `disable_logging` puts back the one it had."
-msgstr ""
+msgstr "У каждой части библиотеки свой логгер: `kmipkit.client`, `kmipkit.transport`, `kmipkit.pool`, `kmipkit.profiles`, `kmipkit.listener` и `kmipkit.ffi`, все — под `kmipkit`, у которого есть `NullHandler`: в программе, которая не настраивает `logging`, строки никуда не идут. `enable_logging` задаёт и уровень логгера `kmipkit`, чтобы строки проходили, когда остальные логи программы — на уровне `WARNING`; `disable_logging` возвращает прежний."
 
 #: docs/python/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `enable_logging` comes first."
-msgstr ""
+msgstr "То, что задаёт программа, важнее окружения. Если значение `KMIPKIT_LOG` — не уровень, логи остаются выключенными, и об этом говорит одна строка в стандартном выводе ошибок. Окружение читается один раз, при первом использовании нативной библиотеки, а если раньше вызван `enable_logging` — ни разу."
 
 #: docs/python/diagnostics.md
 msgid "The lines come on whatever thread is in the call. An exception a handler raises goes where `logging` sends it and does not reach the call. Do not use the library from a handler: the call it is about is still going on. Only `enable_logging` and `disable_logging` may be called there; the lines other threads are writing are then not waited for. Anywhere else, they return once no line is being written for what was set before, so do not call them holding a lock a handler needs. `AsyncPool.close` raises `RuntimeError` there: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "Строки приходят в том потоке, который находится в вызове. Исключение, которое выбрасывает обработчик, идёт туда, куда его направляет `logging`, и до вызова не доходит. Не пользуйтесь библиотекой из обработчика: вызов, о котором идёт речь, ещё продолжается. Вызывать там можно только `enable_logging` и `disable_logging`; строк, которые пишут другие потоки, они тогда не ждут. В любом другом месте они возвращаются, когда для прежней настройки уже не пишется ни одной строки, поэтому не вызывайте их, удерживая блокировку, которая нужна обработчику. `AsyncPool.close` выбрасывает там `RuntimeError`: строка может быть в потоке пула, которого он ждёт."
 
 #: docs/python/diagnostics.md
 msgid "The logs end on their own when the interpreter does; turning them on after that (a function of `atexit`, a daemon thread) does nothing."
-msgstr ""
+msgstr "Логи заканчиваются сами вместе с интерпретатором; включать их после этого (из функции `atexit`, потока daemon) бесполезно: ничего не происходит."
 
 #: docs/python/diagnostics.md
 msgid "The same in every language: [the library's logs](1)."
-msgstr ""
+msgstr "То же на всех языках: [логи библиотеки](1)."
 
 #: docs/python/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte: `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses (and `BatchResults` the same). Unlike a trace, this has everything in it, key material included, and it is ordinary `bytes` of Python ([secrets](1)). To read a message by eye:"
-msgstr ""
+msgstr "Каждый ответ хранит сообщение, из которого прочитан, байт в байт: `raw_ttlv`, `raw_json` или `raw_xml`, смотря что использует соединение (и `BatchResults` — так же). В отличие от трассировки, здесь есть всё, вместе с ключевым материалом, и это обычные `bytes` из Python ([секреты](1)). Чтобы прочитать сообщение глазами:"
 
 #: docs/python/diagnostics.md
 msgid "A response the library refuses to read raises `InvalidResponse` and has no response object: the trace has it, since each message is traced before it is read, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.send_raw(request)` returns the payload of a response as an item without reading it, for a server that answers what KMIP does not say: every attribute is in it, whatever `unreadable_attributes` says. `await pool.send_raw(request)` of an `AsyncPool` does the same without blocking. An answer that cannot be read at all, the raw send included, is seen with `keep_unread_answer` ([below](2))."
-msgstr ""
+msgstr "Ответ, который библиотека отказывается читать, выбрасывает `InvalidResponse`, и объекта ответа нет: он есть в трассировке, потому что каждое сообщение трассируется до чтения, если в своей кодировке оно является KMIP. JSON или XML, который не является KMIP (`the server's answer is not KMIP in JSON: ...`), события ответа не даёт: где и что найдено, говорит ошибка, а в TTLV тот же запрос может быть прочитан ([диагностика](1)). `client.send_raw(request)` возвращает полезную нагрузку ответа элементом, без разбора, для сервера, который отвечает то, чего KMIP не говорит: в ней есть каждый атрибут, что бы ни говорил `unreadable_attributes`. `await pool.send_raw(request)` у `AsyncPool` делает то же без блокировки. Ответ, который нельзя прочитать вообще, даже необработанной отправкой, показывает `keep_unread_answer` ([ниже](2))."
 
 #: docs/python/diagnostics.md
 msgid "When the answer arrives whole but is not TTLV that can be read, or not KMIP in JSON or XML, there is no response, no event of it in the trace, and `send_raw` fails the same way: nobody sees what the server sent. Tell the client to keep its start, on the connection (`Options`), on one call (`Call`) or on a batch (`Batch`), with `keep_unread_answer`, the most bytes to keep ([settings](1)). The `InvalidResponse` then has them in `unread_answer` ([exceptions](2)):"
-msgstr ""
+msgstr "Если ответ пришёл целиком, но не является TTLV, который можно прочитать, или KMIP в JSON или XML, нет ни ответа, ни события о нём в трассировке, а `send_raw` завершается той же ошибкой: никто не видит, что отправил сервер. Попросите клиента сохранять его начало, для соединения (`Options`), одного вызова (`Call`) или батча (`Batch`), через `keep_unread_answer`, наибольшее число сохраняемых байт ([настройки](1)). Тогда они есть в `unread_answer` у `InvalidResponse` ([исключения](2)):"
 
 #: docs/python/diagnostics.md
 msgid "`text` is the answer for a person, with a last line that says how much was kept; TTLV is in hexadecimal there, and `data` is the bytes as they came. It also applies to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`: the error of `Client(...)` keeps it."
-msgstr ""
+msgstr "`text` — это ответ для человека, с последней строкой, где сказано, сколько сохранено; TTLV там в шестнадцатеричном виде, а `data` — это байты, какими они пришли. Действует это и для согласования версии, когда клиент подключается с `negotiation=Negotiation.ONLY_REFUSALS`: его хранит ошибка `Client(...)`."
 
 #: docs/python/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key, a password or data. Nothing prints it unless the program does: the message, the hint, the detail, `str` and `repr` of the error, the `repr` of the `UnreadAnswer`, the trace and the logs do not have it. Do not log `data` or `text` where others read, and turn the setting off again (`Call(keep_unread_answer=0)` turns it off for one call on a connection that keeps it)."
-msgstr ""
+msgstr "По умолчанию это выключено и нужно только для диагностики: в ответе могут быть ключ, пароль или данные. Никто этого не печатает, если этого не делает программа: этого нет ни в сообщении, подсказке, подробностях, `str` и `repr` ошибки, ни в `repr` для `UnreadAnswer`, ни в трассировке и логах. Не пишите `data` и `text` в лог там, где его читают другие, и снова выключите настройку (`Call(keep_unread_answer=0)` выключает её для одного вызова по соединению, которое его сохраняет)."
 
 #: docs/python/diagnostics.md
 msgid "`kmipkit.abi_version()` is the binary interface of the native library loaded (`2`), the number that must match the package's ([releases](1)), and `kmipkit.openssl_version()` (from 1.1.0 on) the OpenSSL it runs with ([OpenSSL](2)). `kmipkit.__file__` is where the package was imported from, and `kmipkit.library_path()` (from 1.3.0 on) the native library it loaded ([how the library is found](3)); only its name when the system's loader found it, since it does not say where."
-msgstr ""
+msgstr "`kmipkit.abi_version()` — это двоичный интерфейс загруженной нативной библиотеки (`2`), число, которое должно совпадать с числом пакета ([релизы](1)), а `kmipkit.openssl_version()` (начиная с 1.1.0) — OpenSSL, с которой она работает ([OpenSSL](2)). `kmipkit.__file__` — это место, откуда импортирован пакет, а `kmipkit.library_path()` (начиная с 1.3.0) — загруженная им нативная библиотека ([как находится библиотека](3)); только имя, если её нашёл загрузчик системы, потому что он не говорит где."
 
 #: docs/python/diagnostics.md
 msgid "From 1.5.0 on, `kmipkit.fips_state()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4827,39 +4827,39 @@ msgstr "Начиная с 1.5.0, `kmipkit.fips_state()` спрашивает о�
 
 #: docs/python/diagnostics.md
 msgid "It gives a `FipsState`, whose `in_use` is both `fips_by_default` and `provider_loaded`. It does not say that the program complies with FIPS 140. What each field means, and which OpenSSL it is about, is in [FIPS 140](1)."
-msgstr ""
+msgstr "Она даёт `FipsState`, у которого `in_use` — это `fips_by_default` и `provider_loaded` вместе. Она не говорит, что программа соответствует FIPS 140. Что значит каждое поле и о какой OpenSSL идёт речь, сказано в разделе [FIPS 140](1)."
 
 #: docs/python/telemetry.md
 msgid "Metrics and traces in Python"
-msgstr ""
+msgstr "Метрики и трассировки в Python"
 
 #: docs/python/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an `Event` of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `duration_us`, `error_kind` (a `Status`, None when it succeeded) and `result_reason` (the server's *Result Reason* as a text, `Item Not Found`, or None; that of a `KmipError` is a number, a `ResultReason`); a `POOL_WAITED` has `duration_us`. `Pool.in_use` and `AsyncPool.in_use` say how many connections are lent, next to `idle` and `size`."
-msgstr ""
+msgstr "Каждый клиент передаёт своей функции трассировки ([диагностика](1)) `Event` вида `EventKind.CALL`, когда заканчивается вызов, а пул — вида `EventKind.POOL_WAITED`, если вызов ждал соединения. У `CALL` есть `operation` (`Create`, `Get`; `Batch`; `Message` для уже закодированного), `duration_us`, `error_kind` (`Status`, при успехе — None) и `result_reason` (*Result Reason* сервера текстом, `Item Not Found`, или None; у `KmipError` это число, `ResultReason`); у `POOL_WAITED` есть `duration_us`. Сколько соединений выдано, говорят `Pool.in_use` и `AsyncPool.in_use`, рядом с `idle` и `size`."
 
 #: docs/python/telemetry.md
 msgid "`kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, 1.30 or later, an extra of the package: the package alone has no dependency."
-msgstr ""
+msgstr "`kmipkit.telemetry.Telemetry` превращает эти события в метрики и спаны OpenTelemetry. Ей нужен API OpenTelemetry, 1.30 или новее, дополнительная зависимость (extra) пакета: у самого пакета зависимостей нет."
 
 #: docs/python/telemetry.md
 msgid "`Telemetry()` uses the global meter and tracer providers; `Telemetry(meter_provider, tracer_provider)` the ones given. Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`Telemetry()` использует глобальные провайдеры meter и tracer; `Telemetry(meter_provider, tracer_provider)` — переданные. Её meter и tracer называются `kmipkit`, с версией библиотеки."
 
 #: docs/python/telemetry.md
 msgid "It is the trace function: `Options(trace=telemetry)`. To log the trace as well, call `telemetry(event)` from your own function."
-msgstr ""
+msgstr "Она и есть функция трассировки: `Options(trace=telemetry)`. Чтобы писать трассировку и в лог, вызывайте `telemetry(event)` из собственной функции."
 
 #: docs/python/telemetry.md
 msgid "`observe_pool(name, pool)` reports the connections of a `Pool` or an `AsyncPool` while it is alive and open; calling what it returns stops them."
-msgstr ""
+msgstr "`observe_pool(name, pool)` сообщает о соединениях `Pool` или `AsyncPool`, пока он существует и открыт; вызов того, что она возвращает, это прекращает."
 
 #: docs/python/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call. An `AsyncPool` calls it in a thread of the library; from 1.4.0 on, it runs there in a copy of the context (`contextvars`) of the task that made the request. So the current span, and every other context variable, are those of the request, also in a trace of your own that calls `telemetry(event)`. The context is copied only if the pool has a trace, and kept until the request is answered. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "У спана вызова родитель — спан, который был текущим там, где сделан вызов. `Client`, в том числе из `Pool`, вызывает свою трассировку в потоке вызова. `AsyncPool` вызывает её в потоке библиотеки; начиная с 1.4.0 она выполняется там в копии контекста (`contextvars`) той задачи, которая сделала запрос. Поэтому текущий спан и все остальные контекстные переменные — те же, что у запроса, в том числе в собственной трассировке, которая вызывает `telemetry(event)`. Контекст копируется, только если у пула есть трассировка, и хранится, пока на запрос не ответят. Отменённый запрос тоже измеряется, с `error.type` `CANCELLED`."
 
 #: docs/python/post-quantum.md
 msgid "Post-quantum keys in Python"
-msgstr ""
+msgstr "Постквантовые ключи в Python"
 
 #: docs/python/post-quantum.md
 msgid "[`post_quantum.py`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -4867,127 +4867,127 @@ msgstr "Всё это делает [`post_quantum.py`](1), вплоть до с�
 
 #: docs/python/jwt.md
 msgid "Signing JSON Web Tokens in Python"
-msgstr ""
+msgstr "Подпись JSON Web Token в Python"
 
 #: docs/python/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey(client, id, \"PS256\")`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "Ключ RSA подписывает по RS256; для другого алгоритма RSA укажите, какой: `JwsKey(client, id, \"PS256\")`. В `JwsKey` нечего закрывать, и одним могут пользоваться сразу много потоков, каждый со своим клиентом из [пула](1)."
 
 #: docs/python/jwt.md
 msgid "With PyJWT"
-msgstr ""
+msgstr "С PyJWT"
 
 #: docs/python/jwt.md
 msgid "PyJWT takes an algorithm of one's own, a subclass of `Algorithm` whose `sign` is one line over `JwsKey.sign`: the class `KmsSigner` of [`jwt_tokens.py`](1), to copy. Then `signer.token({\"sub\": \"ana\"})` is the token. KMIPKit does not depend on PyJWT."
-msgstr ""
+msgstr "PyJWT принимает собственный алгоритм, подкласс `Algorithm`, `sign` которого — это одна строка поверх `JwsKey.sign`: класс `KmsSigner` из [`jwt_tokens.py`](1), который можно скопировать. Тогда `signer.token({\"sub\": \"ana\"})` — это токен. От PyJWT KMIPKit не зависит."
 
 #: docs/python/jwt.md
 msgid "It signs with a `jwt.PyJWS` of its own, and not with `jwt.encode`: registering it for the whole process would change what `ES256` means to everything else there that uses PyJWT. `PyJWS` takes the claims as bytes, so a date in them is a number: `int(time.time()) + 600`."
-msgstr ""
+msgstr "Подписывает он собственным `jwt.PyJWS`, а не через `jwt.encode`: регистрация на весь процесс изменила бы смысл `ES256` для всего остального, что использует там PyJWT. `PyJWS` принимает утверждения байтами, поэтому дата в них — это число: `int(time.time()) + 600`."
 
 #: docs/python/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwk_set` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "Что программа отвечает на `/.well-known/jwks.json`: ключ, который подписывает, и другие, ещё или уже опубликованные. Создаёт это `jwk_set`, а `key.jwk` — это JSON Web Key одного ключа:"
 
 #: docs/python/jwt.md
 msgid "[`jwt_tokens.py`](1) signs with PyJWT, verifies with it and changes the key."
-msgstr ""
+msgstr "[`jwt_tokens.py`](1) подписывает через PyJWT, проверяет через неё же и меняет ключ."
 
 #: docs/python/platform-keys.md
 msgid "A key of the KMS as a private key of cryptography, in Python"
-msgstr ""
+msgstr "Ключ KMS в качестве закрытого ключа cryptography, на Python"
 
 #: docs/python/platform-keys.md
 msgid "That brings `cryptography` 46 or later."
-msgstr ""
+msgstr "Вместе с ним устанавливается `cryptography` 46 или новее."
 
 #: docs/python/platform-keys.md
 msgid "`private_key` gives an `RSAPrivateKey`, an `EllipticCurvePrivateKey` or an `Ed25519PrivateKey` of the package [cryptography](1), whichever the key is, and its private half stays in the KMS:"
-msgstr ""
+msgstr "`private_key` даёт `RSAPrivateKey`, `EllipticCurvePrivateKey` или `Ed25519PrivateKey` из пакета [cryptography](1), смотря какой это ключ, а его закрытая половина остаётся в KMS:"
 
 #: docs/python/platform-keys.md
 msgid "What takes a private key of `cryptography` to sign takes it: the builders of certificates, requests and revocation lists, and PKCS#7."
-msgstr ""
+msgstr "Его принимает всё, что принимает закрытый ключ `cryptography` для подписи: построители сертификатов, запросов и списков отзыва, а также PKCS#7."
 
 #: docs/python/platform-keys.md
 msgid "`sign` with `PKCS1v15` or `PSS`, and SHA-256, SHA-384 or SHA-512. With PSS, give `padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`: the longest salt, `MAX_LENGTH`, is refused, and so is another hash in the mask"
-msgstr ""
+msgstr "`sign` с `PKCS1v15` или `PSS` и SHA-256, SHA-384 или SHA-512. Для PSS передавайте `padding.PSS(padding.MGF1(hash), padding.PSS.DIGEST_LENGTH)`: самая длинная соль, `MAX_LENGTH`, отклоняется, как и другой хеш в маске"
 
 #: docs/python/platform-keys.md
 msgid "`decrypt`, a *Decrypt* of the KMS, with `OAEP` only: SHA-1, SHA-256, SHA-384 or SHA-512, MGF1 and no label"
-msgstr ""
+msgstr "`decrypt`, то есть *Decrypt* в KMS, только с `OAEP`: SHA-1, SHA-256, SHA-384 или SHA-512, MGF1 и без метки"
 
 #: docs/python/platform-keys.md
 msgid "P-256, P-384 or P-521"
-msgstr ""
+msgstr "P-256, P-384 или P-521"
 
 #: docs/python/platform-keys.md
 msgid "`sign` with `ECDSA`, not deterministic, and SHA-256, SHA-384 or SHA-512. No `exchange`"
-msgstr ""
+msgstr "`sign` с `ECDSA`, не детерминированным, и SHA-256, SHA-384 или SHA-512. Без `exchange`"
 
 #: docs/python/platform-keys.md
 msgid "Anything else raises `ConfigurationError`, and nothing is sent. `Prehashed` works, but the message is better: [some servers](1) do not sign a digest well. Each signature is checked with the public key before it is given: one that is not right raises `InvalidResponse`."
-msgstr ""
+msgstr "Всё остальное выбрасывает `ConfigurationError`, и ничего не отправляется. `Prehashed` работает, но лучше передавать сообщение: [некоторые серверы](1) плохо подписывают хеш. Каждая подпись, прежде чем её отдать, проверяется открытым ключом: неверная выбрасывает `InvalidResponse`."
 
 #: docs/python/platform-keys.md
 msgid "`key.private_key_id` is the identifier of the private key, a `str` or an `Id`, as it was given."
-msgstr ""
+msgstr "`key.private_key_id` — это идентификатор закрытого ключа, `str` или `Id`, каким его передали."
 
 #: docs/python/platform-keys.md
 msgid "A library that calls `private_bytes`, or that writes the key somewhere, cannot use it: it raises `ConfigurationError`."
-msgstr ""
+msgstr "Библиотека, которая вызывает `private_bytes` или куда-то записывает ключ, использовать его не может: выбрасывается `ConfigurationError`."
 
 #: docs/python/platform-keys.md
 msgid "It is synchronous. In a program of `asyncio`, call `asyncio.to_thread(key.sign, ...)`."
-msgstr ""
+msgstr "Он синхронный. В программе на `asyncio` вызывайте `asyncio.to_thread(key.sign, ...)`."
 
 #: docs/python/platform-keys.md
 msgid "[The example](1) makes a request and issues its certificate, with an authority that is in the KMS too, and prints:"
-msgstr ""
+msgstr "[Пример](1) создаёт запрос и выдаёт по нему сертификат, с центром, ключ которого тоже в KMS, и печатает:"
 
 #: docs/python/platform-keys.md
 msgid "**The module `ssl` does not take this object**, and so neither do `http.server`, `asyncio`, uvicorn, gunicorn, `requests` or `httpx`: `SSLContext.load_cert_chain` reads the key from a file, and there is no other way in. pyOpenSSL copies the key, and cannot either."
-msgstr ""
+msgstr "**Модуль `ssl` этот объект не принимает**, а значит, и `http.server`, `asyncio`, uvicorn, gunicorn, `requests` и `httpx`: `SSLContext.load_cert_chain` читает ключ из файла, и другого пути туда нет. pyOpenSSL копирует ключ и тоже не может."
 
 #: docs/python/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. `ssl` is OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "Ключ всё же может оставаться в KMS, с модулем PKCS#11 из KMIPKit, в Linux, macOS и Windows. `ssl` — это OpenSSL, а модуль начиная с 1.4.0 — [провайдер OpenSSL](1). На той странице есть оба нужных файла: `openssl.cnf` и файл PEM с адресом ключа."
 
 #: docs/python/platform-keys.md
 msgid "Start Python with the variables `KMIP_CONFIG` and `OPENSSL_CONF`. Nothing of the package `kmipkit` is used. It needs a Python with OpenSSL 3 or later: those of a Linux distribution, the official images of Docker, and those of python.org from 3.11 on. **The Python 3.10 of python.org cannot**: it has OpenSSL 1.1.1. `python -c \"import ssl; print(ssl.OPENSSL_VERSION)\"` says it. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "Запускайте Python с переменными `KMIP_CONFIG` и `OPENSSL_CONF`. Из пакета `kmipkit` ничего не используется. Нужен Python с OpenSSL 3 или новее: такие есть в дистрибутивах Linux, официальных образах Docker и на python.org начиная с 3.11. **Python 3.10 с python.org не подходит**: в нём OpenSSL 1.1.1. Узнать это можно через `python -c \"import ssl; print(ssl.OPENSSL_VERSION)\"`. [Целый сервер](1) проверяется при каждом изменении модуля, с ключами RSA и EC."
 
 #: docs/python/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too, with the Python of python.org ([`provider.rs`](1)). The other way is a proxy in front that ends TLS."
-msgstr ""
+msgstr "В Windows и macOS он тоже проверяется при каждом изменении, с Python с python.org ([`provider.rs`](1)). Другой способ — прокси впереди, на котором заканчивается TLS."
 
 #: docs/python/byok.md
 msgid "Taking a key of the KMS to a cloud, in Python"
-msgstr ""
+msgstr "Как передать ключ KMS в облако, на Python"
 
 #: docs/python/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version: `byok.wrap(client, key, Cloud.AZURE, wrapping_key, kek_id)`"
-msgstr ""
+msgstr "Блоб для передачи ключа, для `az keyvault key import --byok-file`. Нужен `kek_id`, то есть `kid` ключа обмена ключами, с версией: `byok.wrap(client, key, Cloud.AZURE, wrapping_key, kek_id)`"
 
 #: docs/python/tape.md
 msgid "The keys of tapes, in Python"
-msgstr ""
+msgstr "Ключи для лент, на Python"
 
 #: docs/python/tape.md
 msgid "`kmipkit.tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "В `kmipkit.tape` три функции. К KMS они не обращаются: две из них дают список атрибутов, для `attributes` вызова. Чтобы создать ключ:"
 
 #: docs/python/tape.md
 msgid "`None` is a `TypeError`: give `b\"\"` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`None` — это `TypeError`: для KAD, которого у ленты нет, передавайте `b\"\"`. [Пример](1) создаёт ключ для ленты и находит его:"
 
 #: docs/python/transfer.md
 msgid "Moving the keys of a server to another, in Python"
-msgstr ""
+msgstr "Перенос ключей одного сервера на другой, на Python"
 
 #: docs/python/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report:"
-msgstr ""
+msgstr "`transfer.run` принимает по клиенту каждого сервера, имя источника, которое вы выбираете и сохраняете, и файл журнала и даёт отчёт:"
 
 #: docs/python/transfer.md
 msgid "`None`: all the client can see"
@@ -4995,23 +4995,23 @@ msgstr "`None`: всё, что видит клиент"
 
 #: docs/python/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way, as a pair: its identifier in the source and that in the target"
-msgstr ""
+msgstr "Ключ AES, который есть на обоих серверах и оборачивает остальные в пути, парой: его идентификатор в источнике и в приёмнике"
 
 #: docs/python/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` (the name) and `dry_run`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject` (`None` is what there is not; the enumerations are in `kmipkit.constants`):"
-msgstr ""
+msgstr "У `TransferReport` есть `objects`, `notes`, `complete`, `stopped`, `source` (имя) и `dry_run`, а текстом — `text`, `json` и `csv`, таблица идентификаторов. У каждого `TransferredObject` (`None` — это то, чего нет; перечисления — в `kmipkit.constants`):"
 
 #: docs/python/transfer.md
 msgid "Its identifier in each server. `target_id` is `None` if it is not in the target"
-msgstr ""
+msgstr "Его идентификатор на каждом сервере. `target_id` — `None`, если в приёмнике его нет"
 
 #: docs/python/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`. `None` if it did not get to the target"
-msgstr ""
+msgstr "`TransferWay`: `IMPORT` или `REGISTER`. `None`, если он не попал в приёмник"
 
 #: docs/python/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`. `None` if it did not get to the target"
-msgstr ""
+msgstr "`TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` или `CLEAR`. `None`, если он не попал в приёмник"
 
 #: docs/python/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared` say that it is the same key"
@@ -5019,111 +5019,111 @@ msgstr "О чём оба сервера говорят одинаково и ч�
 
 #: docs/python/transfer.md
 msgid "Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the end: a process that is killed goes on where it was when it is run again. [The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "Ни один из двух клиентов в это время не обслуживает другой поток, а Python до конца не видит Ctrl-C: убитый процесс при повторном запуске продолжает с того места, где был. [Пример](1) выполняет пробный прогон и переносит ключ:"
 
 #: docs/python/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Python."
-msgstr ""
+msgstr "Что такое хук запросов, что он видит и каковы его правила, одинаково на всех языках и объяснено один раз в [request-hook.md](1); эта страница — о том, как его пишут и передают в Python."
 
 #: docs/python/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Python](2)): it reads the file and gives the client its hook, `guard.hook`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**Это строительный блок, а не место, где пишут политики.** Чтобы разрешить только некоторые алгоритмы или сказать, как создаётся каждый ключ, напишите файл политики для [`kmipkit-agility`](1) ([в Python](2)): он читает файл и даёт клиенту хук, `guard.hook`, и писать код вам не нужно. Собственный хук пишите для того, чего политика не охватывает: правила вашей программы или журнала того, что она отправляет."
 
 #: docs/python/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`: `Callable[[Item], Verdict]`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict` (`Send | Refuse | Fill`):"
-msgstr ""
+msgstr "Хук запросов — это `kmipkit.RequestHook`: `Callable[[Item], Verdict]`. Он получает сообщение с запросом как `Item`, без учётных данных из заголовка, и возвращает `Verdict` (`Send | Refuse | Fill`):"
 
 #: docs/python/request-hook.md
 msgid "The call raises `kmipkit.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "Вызов выбрасывает `kmipkit.Refused`, сообщение которого содержит `reason`; ничего не отправляется."
 
 #: docs/python/request-hook.md
 msgid "An exception raised in the hook, or anything else returned, refuses the request too, with what went wrong as its reason: `None` as well, so a hook that forgets its `return` sends nothing. A request the rule could not judge is not sent. An order to stop raised in the hook (`KeyboardInterrupt`, with Ctrl+C, or `SystemExit`) refuses it too, and the call raises it instead of `Refused`. Not with an `AsyncPool`, whose hook runs on the pool's thread, where Ctrl+C never arrives: one the hook raises itself is `Refused` like any other exception."
-msgstr ""
+msgstr "Исключение, выброшенное в хуке, или любое другое возвращённое значение тоже отклоняет запрос, а причина — то, что пошло не так; и `None` тоже, поэтому хук, в котором забыли `return`, не отправляет ничего. Запрос, о котором правило не смогло решить, не отправляется. Приказ остановиться, выброшенный в хуке (`KeyboardInterrupt` от Ctrl+C или `SystemExit`), тоже отклоняет запрос, и вызов выбрасывает его вместо `Refused`. Но не с `AsyncPool`, хук которого выполняется в потоке пула, куда Ctrl+C никогда не приходит: такое исключение, выброшенное самим хуком, — это `Refused`, как любое другое."
 
 #: docs/python/request-hook.md
 msgid "The call raises `Refused` (a `KmipLibraryError`, kind `Status.REFUSED`, `nothing_was_sent` true), and nothing is sent:"
-msgstr ""
+msgstr "Вызов выбрасывает `Refused` (это `KmipLibraryError` вида `Status.REFUSED`, `nothing_was_sent` равно true), и ничего не отправляется:"
 
 #: docs/python/request-hook.md
 msgid "The `Item` the hook is given, and every item read from it, is a copy: changing it changes nothing. A hook that adds fields builds the message to send, from copies of the parts it keeps, and returns it in `Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item`, который получает хук, и каждый прочитанный из него элемент — это копия: её изменение ничего не меняет. Хук, который добавляет поля, строит сообщение для отправки из копий тех частей, которые сохраняет, и возвращает его в `Fill`. Этот помещает ключ из каждого *Create* в группу, если программа не назвала свою (*Object Group*, которого в KMIP 3.0 нет: [запрос с ним завершается ошибкой](1)):"
 
 #: docs/python/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call raise `Refused` ([the rules](1))."
-msgstr ""
+msgstr "Из-за сообщения, которое меняет или убирает то, что написала программа, вызов выбрасывает `Refused` ([правила](1))."
 
 #: docs/python/request-hook.md
 msgid "On a client that exists, `client.set_request_hook(hook)` sets another from its next request, and `client.set_request_hook(None)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without `Options`, gets a hook."
-msgstr ""
+msgstr "У существующего клиента `client.set_request_hook(hook)` задаёт другой, начиная со следующего запроса, а с `client.set_request_hook(None)` спрашивать перестают. Клиент, выданный из пула, при возврате получает обратно хук пула. У `AsyncPool` это делает `pool.set_request_hook(hook)`, во время выполнения запросов ([изменение пула](1)): так получает хук пул, созданный через `AsyncPool.over`, без `Options`."
 
 #: docs/python/request-hook.md
 msgid "The rules in Python"
-msgstr ""
+msgstr "Правила в Python"
 
 #: docs/python/request-hook.md
 msgid "**It holds the GIL while it runs**, inside the call: a slow hook slows every thread that sends."
-msgstr ""
+msgstr "**Пока он выполняется, он держит GIL**, внутри вызова: медленный хук замедляет каждый поток, который отправляет."
 
 #: docs/python/request-hook.md
 msgid "**With an `AsyncPool` it runs on the pool's thread**, not in the event loop: it must not await anything nor use the pool."
-msgstr ""
+msgstr "**С `AsyncPool` он выполняется в потоке пула**, а не в цикле событий: ему нельзя ни ожидать что-либо через await, ни пользоваться пулом."
 
 #: docs/python/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*: like what a `Transport` is given, it stays in memory until it is collected."
-msgstr ""
+msgstr "**В сообщении есть значения из запроса**, включая ключевой материал для *Register*: как и то, что получает `Transport`, оно остаётся в памяти до сборки мусора."
 
 #: docs/python/envelope.md
 msgid "Part of the [Python guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Python of it."
-msgstr ""
+msgstr "Часть [руководства по Python](1). Начиная с 1.1.0. Данные запечатываются в программе собственным ключом, который используется один раз, а KMS шифрует одним из своих ключей только этот ключ. Что это такое, когда его использовать, а когда нет и чего стоит каждая настройка, сказано в [envelope.md](2); байты — в описании [формата](3). Эта страница — о том, как это выглядит в Python."
 
 #: docs/python/envelope.md
 msgid "It is synchronous only: from asyncio, run it in a thread (`asyncio.to_thread`). The example is [`envelope.py`](1)."
-msgstr ""
+msgstr "Он только синхронный: из asyncio выполняйте его в потоке (`asyncio.to_thread`). Пример — [`envelope.py`](1)."
 
 #: docs/python/envelope.md
 msgid "`kmipkit.Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `open` opens them with one *Decrypt*, into a `bytearray` that is yours to erase. `close` (or leaving a `with`) frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`kmipkit.Envelope(key)` создаёт конверт для ключа KMS (его *Unique Identifier*: ключ AES, *Active*, которому можно *Encrypt* и *Decrypt*). `seal` запечатывает байты одним *Encrypt* клиента и привязывает их к *контексту*: это ваши байты, которые не сохраняются и при открытии обязательно должны быть теми же. `open` открывает их одним *Decrypt* в `bytearray`, стирать который должны вы. `close` (или выход из `with`) освобождает конверт и сохранённые им ключи данных."
 
 #: docs/python/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, raise `kmipkit.Integrity` (`Status.INTEGRITY`), with one message that does not say which. Data sealed with a KMS key the envelope does not accept raises `ConfigurationError` before anything is sent."
-msgstr ""
+msgstr "Данные, которые изменены, а также контекст или ключ KMS, не те, с которыми их запечатали, выбрасывают `kmipkit.Integrity` (`Status.INTEGRITY`), с одним сообщением, которое не говорит, что именно. Данные, запечатанные ключом KMS, который конверт не принимает, выбрасывают `ConfigurationError` до отправки чего бы то ни было."
 
 #: docs/python/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`."
-msgstr ""
+msgstr "Он относится к одному столбцу, обслуживает сразу много потоков и обращается к KMS, только когда его открывают. `fingerprint` принимает `str` или байты и для `None` даёт `None`."
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Один ключ данных самое большее на `messages` сообщений (не больше 2^32) и `seconds`. Ноль в любом из них это выключает; меньше миллисекунды считается за одну."
 
 #: docs/python/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `seconds`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Хранит до `entries` открытых ключей данных, каждый — в течение `seconds`. Ноль в любом из них это выключает; меньше миллисекунды считается за одну."
 
 #: docs/python/envelope.md
 msgid "A negative number or time is a `ValueError`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `str`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "Отрицательное число или время — это `ValueError`. Числа таблицы — это константы: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` и `MAX_SEGMENT_SIZE` (размер сегмента по умолчанию и две его границы), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` и `MAX_REUSE_BYTES`. `envelope.key` — это идентификатор ключа KMS, которым он запечатывает, `str` или, если передали его, `Id`. Всё это — начиная с 1.4.0."
 
 #: docs/python/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running, and a function that one of them calls (a stream, a trace, a request hook) may call it (from 1.4.0 on). What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**Пока ключ данных используется повторно или хранится в кеше, отозванный ключ KMS продолжает работать**, пока не истечёт заданное время. `envelope.clear_data_keys()` (начиная с 1.3.0) стирает сохранённые ключи данных, чтобы следующий вызов обратился к KMS. В отличие от настройки, он не ждёт выполняющихся вызовов, и вызвать его может функция, которую вызывает один из них (поток данных, трассировка, хук запросов) (начиная с 1.4.0). Чего ещё стоят эти настройки и как выбрать числа, описано в [envelope.md](1)."
 
 #: docs/python/envelope.md
 msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`seal_stream` и `open_stream` читают двоичный файловый объект (`read`) до конца и пишут в другой (`write`), по одному сегменту; ни один не закрывается (их типы, для проверки типов, — `kmipkit.envelope.Reader` и `Writer`). То, что выбрасывает поток данных, выбрасывает и вызов. Потоку данных нельзя ни пользоваться клиентом этого вызова, ни закрывать конверт, ни менять его настройки: `RuntimeError` (до 1.3.0 включительно изменение ждало вызова вечно). Так же и в трассировке или хуке запросов этого клиента."
 
 #: docs/python/envelope.md
 msgid "`write` gives how many bytes it took, as in Python's `io`, and is called again with the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now: `BlockingIOError`. `None` from any other object says nothing, and counts as all."
-msgstr ""
+msgstr "`write` говорит, сколько байт приняла, как в `io` из Python, и вызывается снова с остатком, пока не примет всё (начиная с 1.4.0; раньше остаток терялся). Если не принято ничего, это `OSError`. `None` от `io.RawIOBase` говорит, что сейчас принять ничего нельзя: `BlockingIOError`. `None` от любого другого объекта ничего не говорит и считается за всё."
 
 #: docs/python/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` raises, discard everything it wrote."
-msgstr ""
+msgstr "**При открытии потока данные записываются раньше, чем проверен его конец.** Каждый сегмент аутентифицируется до записи, но обрезанные данные обнаруживаются только в конце: если `open_stream` выбрасывает исключение, отбросьте всё, что он записал."
 
 #: docs/python/envelope.md
 msgid "`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report (a `RewrapReport`) under `failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files` (начиная с 1.2.0) переводит много запечатанных файлов на собственный ключ конверта, на месте. Файл, который уже под ним, не трогается; остальные должны быть под ключом, который принимает конверт. Заголовок каждого файла читается каждый раз, поэтому после остановки его запускают снова, и он продолжает с того места, где был. Файл, с которым произошла ошибка, указан в отчёте (`RewrapReport`), в `failed`, вместе со своим исключением, а остальные всё равно переводятся. Что сохраняется у файла и что проверить, прежде чем уничтожать старый ключ: [envelope.md](1)."
 
 #: docs/python/envelope.md
 msgid "`Envelope.info` (bytes) and `Envelope.info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
@@ -5131,63 +5131,63 @@ msgstr "`Envelope.info` (байты) и `Envelope.info_file` (путь) чита
 
 #: docs/python/field-encryption.md
 msgid "Encrypted columns with SQLAlchemy"
-msgstr ""
+msgstr "Зашифрованные столбцы с SQLAlchemy"
 
 #: docs/python/field-encryption.md
 msgid "From 1.2.0 on. A column that SQLAlchemy seals on write and opens on read, with the program's envelope. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "Начиная с 1.2.0. Столбец, который SQLAlchemy запечатывает при записи и открывает при чтении, конвертом программы. Что хранится, чего нельзя делать с запечатанным столбцом и как работает контекст, сказано на [странице для всех языков](1): сначала прочитайте её."
 
 #: docs/python/field-encryption.md
 msgid "The types are in `kmipkit.sqlalchemy`, for SQLAlchemy 2, an extra of the package:"
-msgstr ""
+msgstr "Типы находятся в `kmipkit.sqlalchemy`, для SQLAlchemy 2, это дополнительная зависимость (extra) пакета:"
 
 #: docs/python/field-encryption.md
 msgid "`EncryptedString(envelope, pool, context)` is a text column, in base64; `EncryptedBytes(envelope, pool, context)` a binary one. Each value takes a client from the pool. Neither `Envelope` nor `Pool` connects when it is made, so both can be made where the tables are declared."
-msgstr ""
+msgstr "`EncryptedString(envelope, pool, context)` — это текстовый столбец, в base64; `EncryptedBytes(envelope, pool, context)` — двоичный. Каждое значение берёт клиента из пула. Ни `Envelope`, ни `Pool` при создании не подключаются, поэтому оба можно создать там, где объявлены таблицы."
 
 #: docs/python/field-encryption.md
 msgid "They work in a `Table` of SQLAlchemy Core too. With `AsyncSession` the conversion still is synchronous: the event loop waits for the KMS. Use the settings below, or keep those queries out of the loop."
-msgstr ""
+msgstr "Работают они и в `Table` из SQLAlchemy Core. С `AsyncSession` преобразование остаётся синхронным: цикл событий ждёт KMS. Используйте настройки ниже или не выполняйте такие запросы в цикле."
 
 #: docs/python/field-encryption.md
 msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(column, fingerprint, index)` once, after the class is declared. Each time the attribute of an object is set, the fingerprint is set too, `None` for `None`. A query compares the column with `index.fingerprint(value)`."
-msgstr ""
+msgstr "В примере выше это есть: столбец `String(64)` и `fingerprint_of(column, fingerprint, index)`, один раз, после объявления класса. Каждый раз, когда задаётся атрибут объекта, задаётся и отпечаток, для `None` — `None`. Запрос сравнивает столбец с `index.fingerprint(value)`."
 
 #: docs/python/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "Ключ отпечатков создают один раз, через `BlindIndex.new_key(envelope, client)` или [командную строку](1), и хранят вместе с настройками программы."
 
 #: docs/python/field-encryption.md
 msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
-msgstr ""
+msgstr "`BlindIndex(envelope, client, sealed_key, context)` обращается к KMS, один раз. Создавайте его при запуске программы, а не там, где объявлены таблицы."
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
-msgstr ""
+msgstr "Приводите значение к одному виду и перед записью, и перед поиском, как это делает `normalised`."
 
 #: docs/python/field-encryption.md
 msgid "**A `Table` of SQLAlchemy Core, and an `insert()` or `update()` of many rows, do not set the attribute of an object**: give them both columns."
-msgstr ""
+msgstr "**`Table` из SQLAlchemy Core и `insert()` или `update()` многих строк атрибут объекта не задают**: передавайте им оба столбца."
 
 #: docs/python/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column, with a second call of `fingerprint_of`. The walk, with SQL, which does not go through the types:"
-msgstr ""
+msgstr "[Шаги](1) одинаковы для обоих. Другой ключ — это другой столбец, со вторым вызовом `fingerprint_of`. Обход, на SQL, который не проходит через типы:"
 
 #: docs/python/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint."
-msgstr ""
+msgstr "Значения здесь приведены к одному виду до запечатывания; если ваши нет, приводите каждое перед вычислением отпечатка."
 
 #: docs/python/field-encryption.md
 msgid "Make the envelope with the new key and `accept` the old one, then move the stored values with SQL, which does not go through the type ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "Создайте конверт с новым ключом и примите старый через `accept`, а затем переведите сохранённые значения на SQL, который не проходит через тип ([почему это безопасно во время работы программы](1)):"
 
 #: docs/python/field-encryption.md
 msgid "Each value is a transaction of its own, so none waits for the KMS."
-msgstr ""
+msgstr "Каждое значение — это отдельная транзакция, поэтому ни одна не ждёт KMS."
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "Ни одна ошибка этих типов не несёт открытого значения, ни в своём тексте, ни в ошибках, которые за ней стоят. То, что пишет сама SQLAlchemy, — как всегда: ошибка базы данных и лог с `echo=True` показывают параметры такими, какими они отправлены, то есть запечатанные значения, а параметр незашифрованного столбца — в открытом виде. Запрос SQL со значением этих типов нельзя скомпилировать с `literal_binds`: открытое значение попало бы в его текст."
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5195,7 +5195,7 @@ msgstr "`Integrity` при чтении строки"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
-msgstr ""
+msgstr "Значение изменено или принадлежит другому столбцу. Или оно вообще не было запечатано: тогда сообщение говорит `this is not sealed data`."
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
@@ -5207,11 +5207,11 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made"
-msgstr ""
+msgstr "`ConnectionFailure`, `ServerError`, `PoolTimeout`... при записи строки или выполнении запроса"
 
 #: docs/python/field-encryption.md
 msgid "The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one."
-msgstr ""
+msgstr "Сбой KMS или пула. Это ошибка самой KMIPKit, а не внутри `StatementError`: в текст той SQLAlchemy записала бы параметры, то есть открытые значения."
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
@@ -5219,87 +5219,87 @@ msgstr "`ValueError` при записи строки"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
-msgstr ""
+msgstr "Значение — не текст (или, для `EncryptedBytes`, не байты) или содержит половину суррогатной пары, а это недопустимый Unicode. Ошибка называет столбец, но никогда — значение."
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` that names `literal_binds` when a statement is compiled"
-msgstr ""
+msgstr "`ValueError`, который называет `literal_binds`, при компиляции запроса SQL"
 
 #: docs/python/field-encryption.md
 msgid "See above: send the value as a parameter."
-msgstr ""
+msgstr "См. выше: отправляйте значение параметром."
 
 #: docs/python/safety.md
 msgid "Safety: closing, native code, values and secrets"
-msgstr ""
+msgstr "Безопасность: закрытие, нативный код, значения и секреты"
 
 #: docs/python/safety.md
 msgid "What a reviewer asks of a Python package that calls native code: when its objects end, what crosses into C and how it is checked, and where secrets go. The same questions for the library itself are answered in [secrets.md](1) and the [C guide](2)."
-msgstr ""
+msgstr "О чём спрашивает проверяющий у пакета Python, который вызывает нативный код: когда заканчиваются его объекты, что переходит в C и как это проверяется и куда попадают секреты. На те же вопросы о самой библиотеке отвечают [secrets.md](1) и [руководство по C](2)."
 
 #: docs/python/safety.md
 msgid "When connections end, and what closing waits for"
-msgstr ""
+msgstr "Когда заканчиваются соединения и чего ждёт закрытие"
 
 #: docs/python/safety.md
 msgid "[Closing](1)"
-msgstr ""
+msgstr "[Закрытие](1)"
 
 #: docs/python/safety.md
 msgid "What runs in native code, and what can crash the process"
-msgstr ""
+msgstr "Что выполняется в нативном коде и что может аварийно завершить процесс"
 
 #: docs/python/safety.md
 msgid "[Native code](1)"
-msgstr ""
+msgstr "[Нативный код](1)"
 
 #: docs/python/safety.md
 msgid "What is refused before it crosses to C"
-msgstr ""
+msgstr "Что отклоняется до перехода в C"
 
 #: docs/python/safety.md
 msgid "[Values](1)"
-msgstr ""
+msgstr "[Значения](1)"
 
 #: docs/python/safety.md
 msgid "What a server can make the library do"
-msgstr ""
+msgstr "К чему сервер может вынудить библиотеку"
 
 #: docs/python/safety.md
 msgid "[What a faulty or malicious server can do](1)"
-msgstr ""
+msgstr "[Что может сделать неисправный или злонамеренный сервер](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
-msgstr ""
+msgstr "Что стирается, что показывает `repr`, что могут показать лог или трассировка стека"
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"
-msgstr ""
+msgstr "[Секреты](1)"
 
 #: docs/python/safety.md
 msgid "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection` hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a `BlindIndex`: the keys they keep, which `close()` erases. Each is a context manager and has `close()`:"
-msgstr ""
+msgstr "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` и `Connection` держат нативный объект: соединение, его состояние TLS, поток. Как и `Envelope` и `BlindIndex`: ключи, которые они хранят, и стирает их `close()`. Каждый — это контекстный менеджер, и у каждого есть `close()`:"
 
 #: docs/python/safety.md
 msgid "`close()` stops new calls at once (they raise `ValueError: the client is closed`), waits for the calls in progress on other threads, and frees the native object. Closing again does nothing; `closed` says whether it is closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a `Listener`, a `Connection` and an `Envelope`; a `BlindIndex` has no `closed`."
-msgstr ""
+msgstr "`close()` сразу прекращает новые вызовы (они выбрасывают `ValueError: the client is closed`), ждёт вызовов, которые выполняются в других потоках, и освобождает нативный объект. Повторное закрытие ничего не делает; закрыт ли объект, говорит `closed`, у `Client`, а начиная с 1.3.0 — и у `Pool`, `AsyncPool`, `Listener`, `Connection` и `Envelope`; у `BlindIndex` нет `closed`."
 
 #: docs/python/safety.md
 msgid "A `Listener` first interrupts an `accept` that waits, in any thread (that `accept` raises `ListenerClosed` within a few milliseconds), so closing it does not wait for a server to connect ([stopping](1)). A `Connection` ends the `serve` in progress the same way: it raises `ConnectionFailure`, once the handler's method that is running returns."
-msgstr ""
+msgstr "`Listener` сначала прерывает ожидающий `accept`, в любом потоке (этот `accept` за несколько миллисекунд выбрасывает `ListenerClosed`), поэтому его закрытие не ждёт подключения сервера ([остановка](1)). `Connection` так же завершает выполняющийся `serve`: он выбрасывает `ConnectionFailure`, когда вернётся выполняющийся метод обработчика."
 
 #: docs/python/safety.md
 msgid "A `Pool` closes the clients it lent (each after the call it is in) before itself. An `AsyncPool` closes those it lent, and waits for every request in flight ([concurrency](1)). An `AsyncClient` waits for nothing: its requests in flight end, and then its connection goes back."
-msgstr ""
+msgstr "`Pool` раньше себя закрывает выданных клиентов (каждого — после вызова, в котором он находится). `AsyncPool` закрывает выданных им и ждёт каждого выполняющегося запроса ([параллельная работа](1)). `AsyncClient` ничего не ждёт: его выполняющиеся запросы заканчиваются, а затем его соединение возвращается."
 
 #: docs/python/safety.md
 msgid "An object nobody closed is closed when the garbage collector takes it, by a `weakref.finalize`, and at the exit of the interpreter. That finalizer waits at most a second for a call in progress (a daemon thread may still be in one at exit); after that the native object is left to the end of the process rather than freed under the call. Closing explicitly is what guarantees that a connection ends when the program says. An `AsyncPool` is kept alive by its requests in flight and is freed on a thread of its own ([an `AsyncPool` nobody closed](1))."
-msgstr ""
+msgstr "Объект, которого никто не закрыл, закрывается, когда его забирает сборщик мусора, через `weakref.finalize`, и при выходе интерпретатора. Этот финализатор ждёт выполняющегося вызова самое большее секунду (при выходе в нём ещё может находиться поток daemon); после этого нативный объект остаётся до конца процесса, а не освобождается под вызовом. Что соединение заканчивается тогда, когда говорит программа, гарантирует только явное закрытие. `AsyncPool` удерживают живым его выполняющиеся запросы, а освобождается он в отдельном потоке ([`AsyncPool`, который никто не закрыл](1))."
 
 #: docs/python/safety.md
 msgid "The native object is freed once, however many threads close it at the same time, and each `close()` returns when it is done. A closed object no longer keeps the trace, the hook or the transport it was given."
-msgstr ""
+msgstr "Нативный объект освобождается один раз, сколько бы потоков ни закрывали его одновременно, а каждый `close()` возвращается, когда это сделано. Закрытый объект больше не удерживает переданные ему трассировку, хук и транспорт."
 
 #: docs/python/safety.md
 msgid "A function the library is calling (a trace, a request hook, a transport, a handler) cannot close the object that is calling it, nor the `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`, which ends when the handler's method returns. The `close` of a transport may call its client's: it does nothing more."
@@ -5307,35 +5307,35 @@ msgstr ""
 
 #: docs/python/safety.md
 msgid "Items, `Attributes` and responses hold no connection: they are freed by the garbage collector like any object, with nothing to close."
-msgstr ""
+msgstr "Элементы, `Attributes` и ответы не держат соединения: их, как любой объект, освобождает сборщик мусора, и закрывать в них нечего."
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr ""
+msgstr "Каждый вызов проходит через `ctypes` к интерфейсу C библиотеки (`kmipkit_c`), объявленному функция за функцией по таблице, сгенерированной вместе с заголовочным файлом C ([как он устроен](1)). Библиотека написана на Rust: паника внутри неё перехватывается на границе C и не приводит к аварийному завершению. Вызов, который возвращает статус, выбрасывает `InternalError`; те немногие, что возвращают значение без статуса (число свободных соединений, чтение поля), дают вместо этого пустое значение (0, `None`, ноль байт), а запрос, который потерял асинхронный пул, выбрасывает `InternalError` из своего awaitable. Паника — это дефект библиотеки: сообщите о нём. Завершить процесс всё же может то же, что и любой процесс с нативным кодом: библиотека, которая не та, для которой сгенерирован пакет (отклоняется при загрузке, если у неё другой ABI или не хватает функции; не обнаруживается, если сигнатура изменилась при том же имени: предполагается, что номера версий пакета и библиотеки меняются вместе), и дефект в пакете или в библиотеке."
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
-msgstr ""
+msgstr "То, что держит нативный объект, нельзя сериализовать через pickle, потому что копия была бы адресом, который ничего не значит, когда исходного объекта уже нет или в другом процессе: `Item`, `Attributes`, ответ, в котором они есть, `Client`, `Pool` и остальные отказывают с `TypeError`. `copy.copy` копирует `Item`, но не `Client` и не то, что закрывается, как он. Чтобы передать элемент между процессами, отправьте `item.encode(Encoding.TTLV)` и прочитайте его там через `Item.decode`. Исключения сериализуются правильно."
 
 #: docs/python/safety.md
 msgid "Every value is checked in Python, before it crosses into C, against the C type of the field it goes to; what does not fit is a `TypeError` or a `ValueError` naming the field, never a number silently cut short or a text silently cut at a zero byte (`Recorder` is [the transport that sends nothing](1)):"
-msgstr ""
+msgstr "Каждое значение проверяется в Python, до перехода в C, на соответствие типу C того поля, в которое идёт; то, что не подходит, — это `TypeError` или `ValueError`, который называет поле, но никогда — молча урезанное число или текст, молча обрезанный на нулевом байте (`Recorder` — это [транспорт, который ничего не отправляет](1)):"
 
 #: docs/python/safety.md
 msgid "Accepted"
-msgstr ""
+msgstr "Принимается"
 
 #: docs/python/safety.md
 msgid "A number"
-msgstr ""
+msgstr "Число"
 
 #: docs/python/safety.md
 msgid "an `int` (an `IntEnum` is one) within the range of its C type"
-msgstr ""
+msgstr "`int` (в том числе `IntEnum`) в диапазоне своего типа C"
 
 #: docs/python/safety.md
 msgid "a `bool`, a `float`, out of range"
-msgstr ""
+msgstr "`bool`, `float`, вне диапазона"
 
 #: docs/python/safety.md
 msgid "`True` or `False`"
@@ -5343,119 +5343,119 @@ msgstr "`True` или `False`"
 
 #: docs/python/safety.md
 msgid "anything else, `0` and `1` too"
-msgstr ""
+msgstr "всё остальное, в том числе `0` и `1`"
 
 #: docs/python/safety.md
 msgid "A text"
-msgstr ""
+msgstr "Текст"
 
 #: docs/python/safety.md
 msgid "a `str` without a zero byte; that of an `Item` can have one"
-msgstr ""
+msgstr "`str` без нулевого байта; в тексте `Item` он может быть"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte"
-msgstr ""
+msgstr "`bytes`, нулевой байт"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
-msgstr ""
+msgstr "`bytes`, `bytearray`, `memoryview` (непрерывный)"
 
 #: docs/python/safety.md
 msgid "`str`, a list of numbers"
-msgstr ""
+msgstr "`str`, список чисел"
 
 #: docs/python/safety.md
 msgid "A path"
-msgstr ""
+msgstr "Путь"
 
 #: docs/python/safety.md
 msgid "a `str` or an `os.PathLike`"
-msgstr ""
+msgstr "`str` или `os.PathLike`"
 
 #: docs/python/safety.md
 msgid "An identifier"
-msgstr ""
+msgstr "Идентификатор"
 
 #: docs/python/safety.md
 msgid "a `str` or an `Id`"
-msgstr ""
+msgstr "`str` или `Id`"
 
 #: docs/python/safety.md
 msgid "What the library then checks (that a value exists in the version of the connection, that a request can be written) raises `InvalidRequest` before anything is sent ([diagnostics](1)). mypy finds most of the type mistakes earlier ([types](2))."
-msgstr ""
+msgstr "То, что затем проверяет библиотека (есть ли значение в версии соединения, можно ли записать запрос), выбрасывает `InvalidRequest` до отправки чего бы то ни было ([диагностика](1)). Большинство ошибок типа раньше находит mypy ([типы](2))."
 
 #: docs/python/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Python, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "Всё, что прочитано из сети, читает библиотека Rust, а не Python, в заданных пределах, а что не удалось разобрать, становится ошибкой:"
 
 #: docs/python/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "Ответ больше 16 MiB или с вложенностью глубже 64 уровней отклоняется раньше, чем под него выделяется память (оба предела меняют `Options.max_message_size` и `Options.max_depth`; у `ListenerOptions` такие же два для того, что читает слушатель; глубина больше 128 не принимается, чтобы сообщение не могло переполнить стек того, кто его читает)."
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
-msgstr ""
+msgstr "Ответ, который не является допустимым KMIP, — это `InvalidResponse`, его никогда не пропускают молча; паника библиотеки на том, что она читает, была бы `InternalError`, а не аварийным завершением ([нативный код](1))."
 
 #: docs/python/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off (`insecure_skip_verification`)."
-msgstr ""
+msgstr "Сертификат сервера и имя в нём проверяются, если программа этого не выключит (`insecure_skip_verification`)."
 
 #: docs/python/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is unpickled, evaluated or turned into Python objects by name, and nothing is loaded or run: the package copies what the library read into its dataclasses, `Item`s, `int`s, `str`s and `bytes`. What the server wrote in its *Result Message* is kept as the server wrote it, and the server's requests to a listener reach a `Handler` the same way."
-msgstr ""
+msgstr "Парсеры проходят фаззинг; что он охватывает, а что нет, сказано в [security.md](1). Ничто полученное не десериализуется через pickle, не вычисляется и не превращается в объекты Python по имени, и ничто не загружается и не запускается: пакет копирует прочитанное библиотекой в свои dataclass, `Item`, `int`, `str` и `bytes`. То, что сервер написал в *Result Message*, сохраняется таким, каким он это написал, и так же доходят до `Handler` запросы сервера к слушателю."
 
 #: docs/python/safety.md
 msgid "Bytes given to the library are copied once into a C buffer, without another copy in Python, and handed over; when a field can hold a secret (key material, *Data*, `key_pem`, `pkcs12`, passwords inside items), that buffer is overwritten with zeros when the call returns. The library erases its own copies of every secret when it is done with them, as in every language ([secrets.md](1))."
-msgstr ""
+msgstr "Байты, переданные библиотеке, один раз копируются в буфер C, без ещё одной копии в Python, и передаются; если в поле может быть секрет (ключевой материал, *Data*, `key_pem`, `pkcs12`, пароли внутри элементов), при возврате вызова этот буфер затирается нулями. Собственные копии каждого секрета библиотека стирает, когда они ей больше не нужны, как и на каждом языке ([secrets.md](1))."
 
 #: docs/python/safety.md
 msgid "Comparing two items and checking a request with a hook make no other copy that stays: the hook's `Item` is read from the library's memory, and what a `Fill` sends is written there."
-msgstr ""
+msgstr "Сравнение двух элементов и проверка запроса хуком других остающихся копий не создают: `Item` хука читается из памяти библиотеки, и туда же записывается то, что отправляет `Fill`."
 
 #: docs/python/safety.md
 msgid "What is in Python's memory is the program's, and Python cannot erase it:"
-msgstr ""
+msgstr "То, что находится в памяти Python, принадлежит программе, и стереть это Python не может:"
 
 #: docs/python/safety.md
 msgid "Python holds"
-msgstr ""
+msgstr "Что держит Python"
 
 #: docs/python/safety.md
 msgid "Erased?"
-msgstr ""
+msgstr "Стирается?"
 
 #: docs/python/safety.md
 msgid "The `bytes` a program passes (`data=b\"...\"`)"
-msgstr ""
+msgstr "`bytes`, которые передаёт программа (`data=b\"...\"`)"
 
 #: docs/python/safety.md
 msgid "No: an immutable `bytes` cannot be overwritten. Pass a `bytearray` and zero it after the call (`buffer[:] = bytes(len(buffer))`) to leave no copy of the package's."
-msgstr ""
+msgstr "Нет: неизменяемые `bytes` нельзя затереть. Чтобы не оставалось копии, доставшейся пакету, передавайте `bytearray` и после вызова обнуляйте его (`buffer[:] = bytes(len(buffer))`)."
 
 #: docs/python/safety.md
 msgid "A `str`: `password`, `pkcs12_password`, `Item.text`"
-msgstr ""
+msgstr "`str`: `password`, `pkcs12_password`, `Item.text`"
 
 #: docs/python/safety.md
 msgid "No: neither the `str` nor its UTF-8 copy can be erased."
-msgstr ""
+msgstr "Нет: нельзя стереть ни `str`, ни его копию в UTF-8."
 
 #: docs/python/safety.md
 msgid "What a response returns as `bytes` (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
-msgstr ""
+msgstr "То, что ответ возвращает как `bytes` (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
 
 #: docs/python/safety.md
 msgid "No: a new `bytes` object, the program's. The library's copy is erased."
-msgstr ""
+msgstr "Нет: это новый объект `bytes`, принадлежащий программе. Копия библиотеки стирается."
 
 #: docs/python/safety.md
 msgid "An `Item` (a key in `GetResponse.object`)"
-msgstr ""
+msgstr "`Item` (ключ в `GetResponse.object`)"
 
 #: docs/python/safety.md
 msgid "Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy."
-msgstr ""
+msgstr "Да: его значение находится в памяти библиотеки и стирается, когда элемент забирает сборщик мусора. Чтение через `get_bytes` или `key_bytes` создаёт копию в Python."
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
@@ -5463,79 +5463,79 @@ msgstr "`raw_ttlv`, `raw_json`, `raw_xml` ответа"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."
-msgstr ""
+msgstr "Нет: это `bytes`, со всем, что есть в сообщении, вместе с ключевым материалом."
 
 #: docs/python/safety.md
 msgid "The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](1))"
-msgstr ""
+msgstr "Запрос, который получает собственный транспорт программы (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [собственный транспорт](1))"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](1))."
-msgstr ""
+msgstr "Нет: это `bytes`, скопированные для вызова из буфера библиотеки, со всем, что есть в сообщении, вместе с ключевым материалом. Затереть их не могут ни пакет, ни транспорт; они исчезают, когда их забирает сборщик мусора. То, что возвращает `exchange`, тоже принадлежит программе; пакет стирает только копию, которую передаёт библиотеке. Java, C# и Go стирают свою копию запроса, когда возвращается `exchange` ([secrets.md](1))."
 
 #: docs/python/safety.md
 msgid "The request the guard of [`kmipkit-agility`](1) judges, or one given to `guard.decide`"
-msgstr ""
+msgstr "Запрос, который оценивает guard из [`kmipkit-agility`](1), или переданный в `guard.decide`"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` with everything in the message, key material included, that goes when it is collected."
-msgstr ""
+msgstr "Нет: это `bytes` со всем, что есть в сообщении, вместе с ключевым материалом, которые исчезают при сборке мусора."
 
 #: docs/python/safety.md
 msgid "`KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer`"
-msgstr ""
+msgstr "`KmipError.unread_answer` (`data` и `text`), только с `keep_unread_answer`"
 
 #: docs/python/safety.md
 msgid "No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](1))."
-msgstr ""
+msgstr "Нет: это `bytes` и `str`, скопированные из ошибки библиотеки, которая стирает собственную копию при освобождении. В них может быть всё, что было в ответе, в том числе ключ или пароль ([диагностика](1))."
 
 #: docs/python/safety.md
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr ""
+msgstr "Поля, в которых может быть секрет, не попадают в `repr` этих dataclass (настроек, запросов и ответов), а элемент показывает своё значение так же, как `describe()`: без Byte String и Big Integer (ключ, хеш), которые показаны размером, и без пароля:"
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr ""
+msgstr "`Attributes` показывает свои атрибуты так же. `describe()`, трассировка и просмотр показывают каждый Byte String и Big Integer только размером, а пароли — никак ([диагностика](1)). Текст остаётся на своей строке: перевод строки или другой управляющий символ пишется экранированным (`\\n`), чтобы текст нельзя было принять за другой элемент. Самих сообщений нет ни в одном `repr`."
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
-msgstr ""
+msgstr "В трассировках стека и логах"
 
 #: docs/python/safety.md
 msgid "A `KmipError` holds no key material: the library's messages name tags, values of enumerations and identifiers; the server's *Result Message* is what the server wrote ([exceptions](1)). The exception is `unread_answer`, the start of an answer that could not be read: `None` unless `keep_unread_answer` asks for it (it is off by default), and shown by no `str`, `repr`, hint or trace; the `UnreadAnswer` shows only its encoding and sizes. A program that prints its `text` or `data` prints what the server sent, secrets included: keep it for diagnosing, not for a log others read."
-msgstr ""
+msgstr "В `KmipError` нет ключевого материала: сообщения библиотеки называют теги, значения перечислений и идентификаторы; *Result Message* сервера — это то, что написал сервер ([исключения](1)). Исключение из этого — `unread_answer`, начало ответа, который не удалось прочитать: это `None`, если его не просит `keep_unread_answer` (по умолчанию он выключен), и его не показывает ни `str`, ни `repr`, ни подсказка, ни трассировка; сам `UnreadAnswer` показывает только кодировку и размеры. Программа, которая печатает его `text` или `data`, печатает то, что отправил сервер, вместе с секретами: используйте это для диагностики, а не для лога, который читают другие."
 
 #: docs/python/safety.md
 msgid "`detail` (OpenSSL's errors, the system's) and the [library's logs](1), at any level, have no key, password or data in them. The logs do name hosts, objects and their identifiers: keep their file as the program's other logs."
-msgstr ""
+msgstr "В `detail` (ошибки OpenSSL и системы) и в [логах библиотеки](1), любого уровня, нет ни ключей, ни паролей, ни данных. Но логи называют хосты, объекты и их идентификаторы: храните их файл так же, как остальные логи программы."
 
 #: docs/python/safety.md
 msgid "A standard traceback shows source lines, not the values of variables. Tools that do show locals (`traceback.TracebackException(..., capture_locals=True)`, some error-reporting services, a debugger) show them through `repr`, so the rules above hold for the package's objects; a program's own `bytes` of a key are shown as they are."
-msgstr ""
+msgstr "Обычная трассировка стека показывает строки исходного кода, а не значения переменных. Инструменты, которые показывают локальные переменные (`traceback.TracebackException(..., capture_locals=True)`, некоторые сервисы отчётов об ошибках, отладчик), показывают их через `repr`, поэтому для объектов пакета действуют правила выше; собственные `bytes` программы с ключом показываются как есть."
 
 #: docs/python/safety.md
 msgid "Of its own, the package logs only a handler's unexpected exception ([answering the server](1)), with its traceback."
-msgstr ""
+msgstr "От себя пакет пишет в лог только неожиданное исключение обработчика ([ответы серверу](1)), с его трассировкой стека."
 
 #: docs/python/safety.md
 msgid "`raw_ttlv` and the others, and anything decoded from them with `encode(Encoding.XML)`, are not for a log."
-msgstr ""
+msgstr "`raw_ttlv` и остальные и всё, что из них декодировано через `encode(Encoding.XML)`, — не для лога."
 
 #: docs/python/stability.md
 msgid "What can be relied on today, and what can change. The project's releases and the promises that hold for every language are in [releases](1) and [governance](2); the C interface the package is built on has its own page, [C stability](3), and everything said there holds here."
-msgstr ""
+msgstr "На что можно полагаться сегодня и что может измениться. Релизы проекта и обещания, которые действуют для всех языков, — в разделах [релизы](1) и [управление проектом](2); у интерфейса C, на котором построен пакет, своя страница, [стабильность C](3), и всё сказанное там действует и здесь."
 
 #: docs/python/stability.md
 msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`: `kmipkit.__version__` и `version` в `pyproject.toml` (если они различаются, `cargo xtask check` завершается ошибкой). Это версия самого пакета: у нативной библиотеки своя (`kmipkit.library_version()`, сегодня `1.5.1`) и свой ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 и 1.5.1, с тегом `python-v1.5.1`. Каждый собирает workflow выпуска: sdist и по wheel на платформу, с библиотекой внутри ([релизы](1)), и публикует их на PyPI, откуда их берёт `pip install kmipkit` ([установка](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
-msgstr ""
+msgstr "Классификатор"
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5543,67 +5543,67 @@ msgstr "[`bindings/python/CHANGELOG.md`](1): по разделу на релиз
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr ""
+msgstr "Семантическое версионирование по совместимости. Начиная с 1.0.0 совместимость программы нарушает только версия MAJOR: MINOR добавляет, PATCH исправляет, а о том, что объявлено устаревшим, говорят за одну MINOR до удаления ([что говорит номер версии](1)). Единственное исключение — 1.5.0 ([почему](2), [что изменить](3)). Между двумя релизами имена, сигнатуры и поведение в `main` могут меняться от одного commit к следующему."
 
 #: docs/python/stability.md
 msgid "Maintainers"
-msgstr ""
+msgstr "Сопровождающие"
 
 #: docs/python/stability.md
 msgid "One."
-msgstr ""
+msgstr "Один."
 
 #: docs/python/stability.md
 msgid "The package describes every function and structure of the native library to `ctypes` from a table generated from the C headers ([internals](1)), for one binary interface of the library, its ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). When it loads a library, it checks that its ABI (`kmip_abi_version()`) is the package's and that every function it needs is there, and refuses a library of another ABI or that lacks one (`load_library(check_abi=False)` takes a library of another ABI anyway) ([troubleshooting](2))."
-msgstr ""
+msgstr "Пакет описывает `ctypes` каждую функцию и структуру нативной библиотеки по таблице, сгенерированной из заголовочных файлов C ([как он устроен](1)), для одного двоичного интерфейса библиотеки, её ABI (`kmipkit._ffi.KMIP_ABI_VERSION`, `2`). При загрузке библиотеки он проверяет, что её ABI (`kmip_abi_version()`) — тот же, что у пакета, и что на месте каждая нужная ему функция, и отклоняет библиотеку с другим ABI или такую, где какой-то не хватает (`load_library(check_abi=False)` всё же берёт библиотеку с другим ABI) ([устранение неполадок](2))."
 
 #: docs/python/stability.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr ""
+msgstr "Пакет и библиотека работают вместе, если у них один ABI, а библиотека — из того релиза, с которым сгенерирован пакет, или из более нового ([релизы](1)). В wheel из релиза такая библиотека есть внутри. С sdist или из клона **установите пакет и соберите библиотеку из одного и того же состояния** (для sdist 1.5.1 — тег `c-v1.5.1`) и заново собирайте обе части вместе. Библиотека, которая заявляет ABI пакета, но раскладывает структуру иначе (собранная отдельно из изменённого исходного кода или загруженная с выключенной проверкой), загружается, а затем неправильно читает или пишет память; проверить это не может ничто."
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"
-msgstr ""
+msgstr "Числа `Status` и класс исключения для каждого"
 
 #: docs/python/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1)). A test checks that every class is in [the exceptions](2)."
-msgstr ""
+msgstr "Виды ошибок библиотеки, которые никогда не меняют номеров ([решение 0018](1)). Тест проверяет, что каждый класс есть в разделе [исключения](2)."
 
 #: docs/python/stability.md
 msgid "Which kind comes from where (`error.origin`, and whether the class is under `KmipServerError` or `KmipLibraryError`)"
-msgstr ""
+msgstr "Какой вид откуда приходит (`error.origin` и находится ли класс под `KmipServerError` или `KmipLibraryError`)"
 
 #: docs/python/stability.md
 msgid "The names and numbers of `kmipkit.constants`"
-msgstr ""
+msgstr "Имена и числа из `kmipkit.constants`"
 
 #: docs/python/stability.md
 msgid "KMIP's, generated from the tables of the specification and named as it names them. They change only if the specification does (KMIP 3.0 is still a draft at OASIS)."
-msgstr ""
+msgstr "Это имена и числа KMIP, сгенерированные из таблиц спецификации и названные как в ней. Меняются, только если меняется спецификация (KMIP 3.0 в OASIS — ещё черновик)."
 
 #: docs/python/stability.md
 msgid "The specification's, in snake case; the methods are those of the Rust library."
-msgstr ""
+msgstr "Имена из спецификации, в snake case; методы — те же, что в библиотеке Rust."
 
 #: docs/python/stability.md
 msgid "The generated modules match the headers"
-msgstr ""
+msgstr "Сгенерированные модули соответствуют заголовочным файлам"
 
 #: docs/python/stability.md
 msgid "`cargo xtask python --check` fails in CI if they do not."
-msgstr ""
+msgstr "Если нет, `cargo xtask python --check` в CI завершается ошибкой."
 
 #: docs/python/stability.md
 msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` and `kmipkit.telemetry` export (their `__all__`), and what this guide describes. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` and `kmipkit.serve` export nothing that `kmipkit` does not: import their names from `kmipkit`. The modules whose name starts with `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) are not part of it, nor is anything else with a leading `_`."
-msgstr ""
+msgstr "Публичный интерфейс — это то, что экспортируют `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` и `kmipkit.telemetry` (их `__all__`), и то, что описывает это руководство. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` и `kmipkit.serve` не экспортируют ничего, чего нет в `kmipkit`: импортируйте их имена из `kmipkit`. Модули, имя которых начинается с `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`), в него не входят, как и всё остальное, что начинается с `_`."
 
 #: docs/python/stability.md
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "[Публичный интерфейс](1) остаётся таким, какой есть, до релиза MAJOR: имена классов, методов и именованных аргументов, что принимает аргумент, поля ответа, классы исключений. Релиз MINOR добавляет к нему, способами, описанными ниже."
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
-msgstr ""
+msgstr "Сгенерированные классы следуют заголовочному файлу C. Поле, добавленное там в операцию, — это ещё один именованный аргумент её метода и класса запроса, и это ничего не нарушает для программы, которая передаёт их по имени, и ещё одно поле ответа, что нарушает только код, который сам строит ответ позиционными аргументами или распаковывает его через `dataclasses.astuple`. Читайте ответы по полям, `response.unique_identifier`, и такое изменение пройдёт незаметно."
 
 #: docs/python/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting` and `value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5611,80 +5611,80 @@ msgstr "Из того, что даёт [зонд](1), решайте по `Probe
 
 #: docs/python/stability.md
 msgid "Nothing: a response gives plain `int`s, so a number with no member yet is received as it is, and `value_name` returns `None` for it."
-msgstr ""
+msgstr "Ничего: ответ даёт простые `int`, поэтому число, для которого ещё нет имени, принимается как есть, а `value_name` возвращает для него `None`."
 
 #: docs/python/stability.md
 msgid "A field of a request or a response"
-msgstr ""
+msgstr "Поле запроса или ответа"
 
 #: docs/python/stability.md
 msgid "Pass fields by keyword: the methods of operations take only keywords, but for the arguments of the Rust call that the 24 shortcuts take first, by position or by name, in Rust's order ([shortcuts](1)). New fields come with a default."
-msgstr ""
+msgstr "Передавайте поля по имени: методы операций принимают только именованные аргументы, кроме аргументов вызова Rust, которые 24 кратких вызова принимают первыми, по месту или по имени, в порядке Rust ([краткие вызовы](1)). У новых полей есть значение по умолчанию."
 
 #: docs/python/stability.md
 msgid "A kind of error (`Status`)"
-msgstr ""
+msgstr "Вид ошибки (`Status`)"
 
 #: docs/python/stability.md
 msgid "A kind of a newer native library that this package does not know is raised as an `InternalError`, of kind `Status.INTERNAL`. Catch `KmipError` last, as [what to catch](1) does, and a new subclass is caught too."
-msgstr ""
+msgstr "Вид из более новой нативной библиотеки, которого этот пакет не знает, выбрасывается как `InternalError`, вида `Status.INTERNAL`. Перехватывайте `KmipError` последним, как в разделе [что перехватывать](1), и новый подкласс тоже будет перехвачен."
 
 #: docs/python/stability.md
 msgid "`message`, `hint`, `detail` and the lines of the logs are for people, and change between versions: decide by the class, `kind`, `origin` and `result_reason`."
-msgstr ""
+msgstr "`message`, `hint`, `detail` и строки логов предназначены для людей и меняются от версии к версии: решайте по классу, `kind`, `origin` и `result_reason`."
 
 #: docs/python/stability.md
 msgid "`Event.kind` is a plain `int` for a kind this package has no `EventKind` member for: ignore what you do not know."
-msgstr ""
+msgstr "`Event.kind` — это простой `int` для вида, которого в `EventKind` этого пакета нет: пропускайте то, чего не знаете."
 
 #: docs/python/stability.md
 msgid "A new field of `Options`, `Call`, `Batch` and `Settings`, with a default that keeps today's behaviour."
-msgstr ""
+msgstr "Новое поле `Options`, `Call`, `Batch` и `Settings`, со значением по умолчанию, которое сохраняет нынешнее поведение."
 
 #: docs/python/stability.md
 msgid "A [shortcut](1), or a keyword of one"
-msgstr ""
+msgstr "[Краткий вызов](1) или его именованный аргумент"
 
 #: docs/python/stability.md
 msgid "A new method or keyword argument; nothing changes for what exists."
-msgstr ""
+msgstr "Новый метод или именованный аргумент; для существующего ничего не меняется."
 
 #: docs/python/stability.md
 msgid "Read the changelog of the package between the two versions."
-msgstr ""
+msgstr "Прочитайте журнал изменений пакета между двумя версиями."
 
 #: docs/python/stability.md
 msgid "Install the new version (`pip install kmipkit==X.Y.Z`, or the new pin in the project's requirements). mypy (`--strict` finds the most) finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Установите новую версию (`pip install kmipkit==X.Y.Z` или новую закреплённую версию в требованиях проекта). То, что переименовано, находит mypy (больше всего — с `--strict`). Чего он найти не может, так это изменения поведения, и читать нужно именно эти записи: значение по умолчанию, что повторяется, что проверяется."
 
 #: docs/python/stability.md
 msgid "A wheel carries its library: a fix of the library reaches a program as a new release of the package, whose wheels carry the fixed library ([releases](1)). With the sdist, the library is built again from the `kmipkit_c` of the same GitHub release, or a newer one of the same ABI."
-msgstr ""
+msgstr "Wheel несёт свою библиотеку: исправление библиотеки доходит до программы как новый релиз пакета, в wheel которого — исправленная библиотека ([релизы](1)). С sdist библиотеку собирают заново из `kmipkit_c` того же релиза на GitHub или более нового с тем же ABI."
 
 #: docs/python/stability.md
 msgid "**A program that installs commits of `main`** stays at one commit and writes down which (`git rev-parse HEAD`, or the commit in the Git address: [install](1)); to move, it reads `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, installs the package and builds the library again, both from the new commit, and deploys them together, never one of them alone ([the package and the library](2))."
-msgstr ""
+msgstr "**Программа, которая устанавливает commit из `main`**, остаётся на одном commit и записывает, на каком (`git rev-parse HEAD` или commit в адресе Git: [установка](1)); чтобы перейти на другой, она читает `git log <old>..<new> -- bindings/python crates/kmipkit-ffi crates/kmipkit`, устанавливает пакет и заново собирает библиотеку, оба из нового commit, и разворачивает их вместе, никогда не одну часть без другой ([пакет и библиотека](2))."
 
 #: docs/python/stability.md
 msgid "A program that keeps the package behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "Программе, которая держит пакет за собственным интерфейсом, нужно менять только одно место ([как](1))."
 
 #: docs/python/stability.md
 msgid "Python versions"
-msgstr ""
+msgstr "Версии Python"
 
 #: docs/python/stability.md
 msgid "Python 3.10 and later, as `requires-python` says; CI tests the oldest and the newest, 3.10 and 3.15 ([install](1)). There is no policy yet for when a version stops being supported. The free-threaded build is not tested."
-msgstr ""
+msgstr "Python 3.10 и новее, как говорит `requires-python`; CI тестирует самую старую и самую новую, 3.10 и 3.15 ([установка](1)). Правила, когда версия перестаёт поддерживаться, пока нет. Сборка со свободными потоками не тестируется."
 
 #: docs/python/stability.md
 msgid "A wheel for a system other than the five of the release (Linux on musl, a glibc older than 2.34, Windows on arm64): there pip takes the sdist, and the library is built from source ([from PyPI](1))."
-msgstr ""
+msgstr "Wheel для системы, кроме пяти из релиза (Linux с musl, glibc старше 2.34, Windows на arm64): там pip берёт sdist, а библиотеку собирают из исходного кода ([из PyPI](1))."
 
 #: docs/python/stability.md
 msgid "A list of what changed between two commits other than the commit log; the changelog lists what changes between releases."
-msgstr ""
+msgstr "Список того, что изменилось между двумя commit, кроме самого журнала commit; что меняется между релизами, перечисляет журнал изменений."
 
 #: docs/python/stability.md
 msgid "A pure-Python implementation, or one that does not need the native library."
-msgstr ""
+msgstr "Реализация на чистом Python или такая, которой не нужна нативная библиотека."

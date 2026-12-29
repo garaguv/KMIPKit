@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` и `vendorValues(product)` перечисляют всё, что добавляет продукт, каждое — `VendorEntry` с числом (`value`), именами (`name` — для людей, `wireName` — в JSON и XML), типом тега (`itemType`) или перечислением значения (`enumeration` и `tags`, которые его содержат) и версиями продукта, в которых это есть (`since`, `until`; `introduced` — появилось ли это в первой из них или это лишь самая старая из проверенных) (начиная с 1.4.0)."
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -3931,7 +3931,7 @@ msgstr ""
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "Ключ отпечатков создают один раз, через `BlindIndex.newKey(envelope, client)` или [командную строку](1), и хранят вместе с настройками программы."
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "Что программа отвечает на `/.well-known/jwks.json`: ключ, который подписывает, и другие, ещё или уже опубликованные. Создаёт это `jwkSet`, а `key.jwk` — это JSON Web Key одного ключа:"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."

@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "То, что задаёт программа, важнее окружения. Если значение `KMIPKIT_LOG` — не уровень, логи остаются выключенными, и об этом говорит одна строка в стандартном выводе ошибок. Окружение читается один раз, при первом использовании нативной библиотеки, а если раньше вызван `EnableLogging` — ни разу."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
@@ -5209,7 +5209,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "У существующего клиента `client.SetRequestHook(hook)` задаёт другой, начиная со следующего запроса, а с `client.SetRequestHook(nil)` спрашивать перестают. Клиент, выданный из пула, при возврате получает обратно хук пула. У `AsyncPool` это делает `pool.SetRequestHook(hook)`, во время выполнения запросов ([изменение пула](1)): так получает хук пул, созданный через `AsyncPoolOver`, без `Options`."
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
