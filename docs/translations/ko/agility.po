@@ -1843,7 +1843,7 @@ msgstr "서명이 요청한 것이 아닙니다. `checks()`는 각각이 무엇�
 
 #: docs/java/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NOT_LINKED` and `OTHER_NAMES`; both have `NOT_AS_RECIPE`, a new key that is not what was asked for ([what to do with each](1)). With `NAME_NOT_MOVED` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. After it made the key, a migration does not throw, not even for an `Error`. A re-encryption and a verification change nothing on the server, and throw it as it is."
-msgstr ""
+msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NOT_LINKED`와 `OTHER_NAMES`. 요청한 것이 아닌 새 키를 뜻하는 `NOT_AS_RECIPE`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NAME_NOT_MOVED`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 이전은 예외를 던지지 않으며, `Error`여도 마찬가지입니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
 
 #: docs/java/agility.md
 msgid "[`PolicyMigrateExample.java`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -2371,11 +2371,11 @@ msgstr "`Change`에는 `Policy`(그 이름. 이름을 말하지 않는 폴더의
 
 #: docs/csharp/agility.md
 msgid "The listener of `OnChange` is called on the thread that read the policy: the store's, the program's (`Refresh`, the first `Guard`), or the connection to a central server, maybe two at once. It may use its store (a refresh tells its changes on the same thread) and, from 1.5.0 on, dispose it, but not change any listener (`InvalidArgument`). Disposing the store stops its thread; its guards keep the policies they have. Until then the store goes on, while the program has one of its guards."
-msgstr ""
+msgstr "`OnChange`의 리스너는 정책을 읽은 스레드에서 호출합니다: 저장소의 것, 프로그램의 것(`Refresh`, 첫 `Guard`), 또는 중앙 서버로 가는 연결의 것이며, 어쩌면 두 개가 동시에 호출합니다. 자신의 저장소를 사용할 수 있고(새로 고침은 같은 스레드에서 변경을 알립니다) 1.5.0부터는 dispose할 수도 있지만, 어떤 리스너도 바꿀 수 없습니다(`InvalidArgument`). 저장소를 dispose하면 스레드가 멈추고, 가드는 가지고 있는 정책을 유지합니다. 그때까지 저장소는 프로그램에 그 가드가 하나라도 있는 동안 계속됩니다."
 
 #: docs/csharp/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`PolicyFromKmipExample.cs`](1)). The store reads it with a connection of its own (`Source.Kmip`), and again when the program calls `Refresh()`, or every so often with `Every` of its `StoreOptions`:"
-msgstr ""
+msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`PolicyFromKmipExample.cs`](1)). 저장소는 자체 연결로 이를 읽고(`Source.Kmip`), 프로그램이 `Refresh()`를 호출할 때나 `StoreOptions`의 `Every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/csharp/agility.md
 msgid "A store given trusted keys (`SignedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`PolicySignedExample.cs`](2)):"
@@ -2387,19 +2387,19 @@ msgstr "키는 [형식 페이지](1)에 있는 대로 만든 PEM 파일 두 개�
 
 #: docs/csharp/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.Start(options)` fails if the folder or `clients.yaml` cannot be published. A `CentralOptions` has the folder, the certificate, its key and the authority of the clients' certificates, and may set `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatus.Of(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is null), or a policy that a program refused (from 1.4.0 on). A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`, `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server: `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (all but the folder may be left out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the file they wrote, signed again with `signing` if the policy is signed."
-msgstr ""
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer.Start(options)`가 실패합니다. `CentralOptions`에는 폴더, 인증서, 그 키, 클라이언트 인증서의 인증 기관이 있으며, `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout`, `MaxConnections`를 설정할 수 있습니다. 서버에는 `Address`, `Port`, `Refresh()`(새 버전이 있는 정책의 이름), `Policies()`(주는 정책마다의 `PublishedPolicy`, 그 `Name`과 버전의 `UniqueIdentifier`. 1.4.0부터), `Status()`(`status.json`의 JSON)가 있습니다. `CentralStatus.Of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `Policies`(각각 `PolicyStatus`), `Clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `Problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `HasTrouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `Line`이 null), 프로그램이 거부한 정책(1.4.0부터). Dispose한 서버도 여전히 `Address`와 `Port`를 말합니다. `Admin.Validate`, `Admin.Deprecate`, `Admin.Restore`는 그 명령이며 서버가 필요 없습니다. `Admin.Validate(folder, clients, keys, state)`는 폴더의 실수마다 한 줄을 주며, 게시할 수 있으면 비어 있습니다(폴더 외에는 모두 생략할 수 있음). `Admin.Deprecate(folder, name, signing)`과 `Admin.Restore`는 쓴 파일을 주며, 정책이 서명되어 있으면 `signing`으로 다시 서명합니다."
 
 #: docs/csharp/agility.md
 msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`. From 1.4.0 on."
-msgstr ""
+msgstr "`central.Clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `Number`, `Identity`(인증서의 주체), `Address`(연결해 온 곳), `Connected`, `Listening`, `Policies`(맞는 `clients.yaml` 줄이 없으면 null), `Deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `Policy`, `Object`(*Unique Identifier*), `Answer`(`DeliveryAnswer`: `Applied`, `Refused`, `Failed`, `Kept`. 이후 라이브러리의 것이면 `Other`), `Why`. 1.4.0부터."
 
 #: docs/csharp/agility.md
 msgid "`new CentralOptions(folder)` is given what the other constructor takes as files: the certificate of the server in one of three ways, and the authorities of the clients:"
-msgstr ""
+msgstr "`new CentralOptions(folder)`에는 다른 생성자가 파일로 받는 것을 지정합니다: 세 가지 방법 중 하나로 서버의 인증서, 그리고 클라이언트의 인증 기관:"
 
 #: docs/csharp/agility.md
 msgid "Properties"
-msgstr ""
+msgstr "속성"
 
 #: docs/csharp/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on."
@@ -2431,11 +2431,11 @@ msgstr "`Admin.Deprecate`는 `deprecated: true`로 하고 일련번호를 하나
 
 #: docs/csharp/agility.md
 msgid "The same over an `AsyncPool`, as a `Task`. From 1.4.0 on."
-msgstr ""
+msgstr "`AsyncPool`로 하는 같은 일. `Task`로 줍니다. 1.4.0부터."
 
 #: docs/csharp/agility.md
 msgid "The same report from the answer to a *Query* of `Policy.CheckAsks` that the program sent itself: nothing is sent. `answer` is its payload, as `SendRawAsync` gives it, and `version` the version of KMIP it was asked over. An `AgilityException` if it cannot be read. From 1.3.0 on."
-msgstr ""
+msgstr "프로그램이 직접 보낸, `Policy.CheckAsks`의 *Query*에 대한 응답에서 만드는 같은 보고서. 아무것도 보내지 않습니다. `answer`는 `SendRawAsync`가 주는 그대로의 페이로드이고, `version`은 물을 때 사용한 KMIP 버전입니다. 읽을 수 없으면 `AgilityException`입니다. 1.3.0부터."
 
 #: docs/csharp/agility.md
 msgid "Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most; zero does not wait). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. `InvalidPolicy` if the text `policy` is not valid."
@@ -2475,131 +2475,131 @@ msgstr "`CentralExample`, `PolicyCheckExample`, `PolicyTargetingExample`, `Polic
 
 #: docs/cpp/agility.md
 msgid "Crypto-agility in C++"
-msgstr ""
+msgstr "C++의 암호 민첩성"
 
 #: docs/cpp/agility.md
 msgid "The package `kmipkit-agility-cpp` (`bindings/cpp-agility`, CMake target `kmipkit::agility_cpp`, namespace `kmipkit::agility`) brings [crypto-agility](1) to C++: policies kept outside the program, applied to every request of a client, keys made by recipe, and policies kept up to date from a folder, a KMS or a [central server](2). It is apart from the core: a program that does not use it neither builds nor links it."
-msgstr ""
+msgstr "패키지 `kmipkit-agility-cpp`(`bindings/cpp-agility`, CMake 타깃 `kmipkit::agility_cpp`, 네임스페이스 `kmipkit::agility`)는 C++에 [암호 민첩성](1)을 가져옵니다: 프로그램 밖에 두고 클라이언트의 모든 요청에 적용하는 정책, 레시피로 만드는 키, 폴더나 KMS나 [중앙 서버](2)에서 최신으로 유지하는 정책. 코어와 별도입니다. 사용하지 않는 프로그램은 이를 빌드하지도 링크하지도 않습니다."
 
 #: docs/cpp/agility.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([its guide](1)), next to the core's `kmipkit_c`, as `kmipkit::cpp` runs on `kmipkit_c`: the two libraries pass each other only messages, in TTLV, and what the policies say of them. It has what the C library has: policies, signatures, the guard, keys by recipe, keys by name with their rotation and the inventory, the store, and the central server with its commands."
-msgstr ""
+msgstr "`kmipkit::cpp`가 `kmipkit_c` 위에서 실행되는 것처럼, 코어의 `kmipkit_c` 옆에 있는 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([가이드](1)) 위에서 실행됩니다. 두 라이브러리는 TTLV로 된 메시지와, 정책이 그에 대해 말하는 것만 주고받습니다. C 라이브러리에 있는 것이 있습니다: 정책, 서명, 가드, 레시피로 만드는 키, 이름으로 찾는 키와 그 교체와 인벤토리, 저장소, 명령이 있는 중앙 서버."
 
 #: docs/cpp/agility.md
 msgid "Every version from 1.0.0 on, tagged `cpp-agility-vX.Y.Z`, has the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`. Install the core's binding first ([how](1)), then this one, against the archives of the two C libraries, `A.B.C` and `D.E.F` below, which are in [the same release](2):"
-msgstr ""
+msgstr "1.0.0부터 `cpp-agility-vX.Y.Z` 태그가 붙은 모든 버전에는 소스 아카이브 `kmipkit-agility-cpp-X.Y.Z.tar.gz`가 있습니다. 코어의 바인딩을 먼저 설치하고([방법](1)), 그다음 이것을 [같은 릴리스](2)에 있는 C 라이브러리 두 개의 아카이브(아래의 `A.B.C`와 `D.E.F`)를 써서 설치하세요:"
 
 #: docs/cpp/agility.md
 msgid "From the root of the repository (Rust, a C++20 compiler, CMake 3.21 or later). It builds the core's binding too, and the tests and the examples:"
-msgstr ""
+msgstr "저장소의 루트에서(Rust, C++20 컴파일러, CMake 3.21 이상). 코어의 바인딩과, 테스트와 예제도 빌드합니다:"
 
 #: docs/cpp/agility.md
 msgid "A program finds it installed, with the core's binding, which comes with it. Neither C library is installed with them: copy both to the `lib` folder of the prefix, or name them with `-DKMIPKIT_C_LIBRARY` and `-DKMIPKIT_AGILITY_C_LIBRARY`:"
-msgstr ""
+msgstr "프로그램은 설치된 것을, 함께 오는 코어의 바인딩과 같이 찾습니다. C 라이브러리는 어느 것도 함께 설치되지 않습니다. 둘 다 프리픽스의 `lib` 폴더로 복사하거나, `-DKMIPKIT_C_LIBRARY`와 `-DKMIPKIT_AGILITY_C_LIBRARY`로 지정하세요:"
 
 #: docs/cpp/agility.md
 msgid "or with `pkg-config --cflags --libs kmipkit-agility-cpp`, or takes `bindings/cpp-agility` with `add_subdirectory`. One header has it all:"
-msgstr ""
+msgstr "또는 `pkg-config --cflags --libs kmipkit-agility-cpp`를 쓰거나, `add_subdirectory`로 `bindings/cpp-agility`를 가져옵니다. 헤더 하나에 모두 있습니다:"
 
 #: docs/cpp/agility.md
 msgid "CMake option"
-msgstr ""
+msgstr "CMake 옵션"
 
 #: docs/cpp/agility.md
 msgid "those of the repository, then those of the system"
-msgstr ""
+msgstr "저장소의 것, 그다음 시스템의 것"
 
 #: docs/cpp/agility.md
 msgid "The folder of `kmipkit_agility.h`, and the library `kmipkit_agility_c` (on Windows, `kmipkit_agility_c.dll.lib`)."
-msgstr ""
+msgstr "`kmipkit_agility.h`의 폴더와, 라이브러리 `kmipkit_agility_c`(Windows에서는 `kmipkit_agility_c.dll.lib`)."
 
 #: docs/cpp/agility.md
 msgid "Those of the core ([installation](1))."
-msgstr ""
+msgstr "코어의 것([설치](1))."
 
 #: docs/cpp/agility.md
 msgid "From 1.1.0 on: when `kmipkit_agility_c` is not found, download the archive of its release, checked against its `SHA256SUMS`, and in a clone the core's library the same way ([as the core's option](1)). From the source archive the core's binding is the installed one: give `KMIPKIT_C_INCLUDE_DIR` and `KMIPKIT_C_LIBRARY`."
-msgstr ""
+msgstr "1.1.0부터: `kmipkit_agility_c`를 찾지 못하면 그 릴리스의 아카이브를 다운로드해 `SHA256SUMS`로 확인하고, 복제한 저장소에서는 코어의 라이브러리도 같은 방법으로 가져옵니다([코어의 옵션처럼](1)). 소스 아카이브에서 코어의 바인딩은 설치된 것이므로 `KMIPKIT_C_INCLUDE_DIR`과 `KMIPKIT_C_LIBRARY`를 지정하세요."
 
 #: docs/cpp/agility.md
 msgid "The tests and the examples."
-msgstr ""
+msgstr "테스트와 예제."
 
 #: docs/cpp/agility.md
 msgid "`-Werror` or `/WX`."
-msgstr ""
+msgstr "`-Werror` 또는 `/WX`."
 
 #: docs/cpp/agility.md
 msgid "When the program runs, the system must find both C libraries, as it finds the core's ([where](1))."
-msgstr ""
+msgstr "프로그램이 실행될 때 시스템이 코어의 것을 찾는 것처럼 C 라이브러리를 둘 다 찾을 수 있어야 합니다([어디에서](1))."
 
 #: docs/cpp/agility.md
 msgid "A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key (a `KeyRequest`), and `rotate_every`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
-msgstr ""
+msgstr "읽고 확인한 정책: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`. 그 `name()`, `version()`, `serial()`, `deprecated()`, `recipes()`. 바뀌지 않으며 사본들이 이를 함께 씁니다. `recipe(name)`은 레시피가 말하는 것인 `Recipe`입니다: 키를 만드는 요청(`KeyRequest`)인 `makes`와 `rotate_every`. `under(floor)`는 다른 정책으로 제한한 정책이며, 제한하는 정책의 규칙은 먼저 오고 항상 적용되며 이름은 `floor/<rule>`입니다(둘 다 1.4.0부터)."
 
 #: docs/cpp/agility.md
 msgid "A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](1), or none for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`)."
-msgstr ""
+msgstr "정책에 서명하는 개인 키(`sign(text)`. SHA-256이 아닌 다른 다이제스트에는 `sign_with(text, digest)`, [어떤 것](1). 텍스트 자체에 서명하는 키이면 다이제스트 없음. 1.4.0부터)와, 서명된 정책을 확인하는 공개 키. 둘 다 `from_pem`으로 읽으며 어떤 알고리즘이든 됩니다. 개인 키의 텍스트는 프로그램이 지웁니다(`kmipkit::secure_erase`)."
 
 #: docs/cpp/agility.md
 msgid "Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `decide`, `set_policy`, `set_mode` and `mode()`, `set_tag` and `tag()`, `policies()`. Of a pair, `create_key` names the private key `name` and the public one `name` + `Guard::kPublicSuffix` (`-public`). It moves and is not copied."
-msgstr ""
+msgstr "모든 요청에 적용하는 정책: `Guard(policy, mode)` 또는 `store.guard(mode)`. 클라이언트를 위한 `hook()`, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `decide`, `set_policy`, `set_mode`와 `mode()`, `set_tag`와 `tag()`, `policies()`. 키 쌍이면 `create_key`는 개인 키의 이름을 `name`으로, 공개 키의 이름을 `name` + `Guard::kPublicSuffix`(`-public`)로 합니다. 이동할 수 있고 복사되지 않습니다."
 
 #: docs/cpp/agility.md
 msgid "`Off`, `Warn` (only report), `Enforce`."
-msgstr ""
+msgstr "`Off`, `Warn`(보고만 함), `Enforce`."
 
 #: docs/cpp/agility.md
 msgid "Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](1))."
-msgstr ""
+msgstr "만드는 객체마다 어떤 정책에 따라 만들었는지를 가드가 쓰는 곳: `ApplicationSpecificInformation`(기본값. 네임스페이스는 `Guard::kTagNamespace`), `VendorAttribute`(`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off`([표시](1))."
 
 #: docs/cpp/agility.md
 msgid "What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied."
-msgstr ""
+msgstr "규칙이 하거나 발견한 것: 정책, 규칙, 종류(`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: 표시가 들어가는 속성을 프로그램이 썼으므로 객체를 표시 없이 보냄), 작업, 메시지, 적용되었는지."
 
 #: docs/cpp/agility.md
 msgid "The key `create_key` made; the request it sends, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id::reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text` is its text."
-msgstr ""
+msgstr "`create_key`가 만든 키. 다른 방법으로 보낼 수 있는, 보내는 요청. 이 결과들(아래의 것 포함)에 있는 식별자는 1.5.0부터 각각 `Id`입니다: 텍스트이거나, KMIP 3.0 서버가 키를 *Reference*로 지정하면 `Id::reference`. 요청은 이를 그대로 받으며, `text`가 그 텍스트입니다."
 
 #: docs/cpp/agility.md
 msgid "A [server profile](1) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both."
-msgstr ""
+msgstr "`Connection::profile_product`를 위해 민첩성 라이브러리에 불러온 [서버 프로필](1). 라이브러리마다 자체 프로필이 있습니다. 코어의 `Profile::load`로 불러온 것은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
 
 #: docs/cpp/agility.md
 msgid "The central server and its commands."
-msgstr ""
+msgstr "중앙 서버와 그 명령."
 
 #: docs/cpp/agility.md
 msgid "What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors."
-msgstr ""
+msgstr "잘못된 것. `kmipkit::Error`가 아니라 `std::runtime_error`에서 파생합니다: 그 `status()`(`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [교체의 것](1), [이전의 것](2)), 그리고 읽을 수 없는 정책이면 `line()`, `column()`, `key()`. 서버나 연결이 말하는 것은 코어의 오류 중 하나입니다."
 
 #: docs/cpp/agility.md
 msgid "The samples of this page have `using namespace kmipkit;` before them, so they write `agility::Guard`. One that is not a whole function takes as given `client`, a connected `Client`, and `guard`, an `agility::Guard`."
-msgstr ""
+msgstr "이 페이지의 샘플에는 앞에 `using namespace kmipkit;`이 있으므로 `agility::Guard`라고 씁니다. 완전한 함수가 아닌 샘플은 연결된 `Client`인 `client`와 `agility::Guard`인 `guard`가 있다고 봅니다."
 
 #: docs/cpp/agility.md
 msgid "Both namespaces have a `Connection`: a program that uses both writes `agility::Connection`."
-msgstr ""
+msgstr "두 네임스페이스에 모두 `Connection`이 있습니다. 둘 다 사용하는 프로그램은 `agility::Connection`이라고 씁니다."
 
 #: docs/cpp/agility.md
 msgid "Each object frees what it holds when it is destroyed. `close()` of a `Guard`, a `Store` or a `CentralServer` does it before, and then every other method is an `AgilityError` of status `InvalidArgument`, except `hook()`, which gives one that refuses everything. Closing is safe while another thread is in a call: that call ends first as it began. Destroying, moving or assigning the object itself is as with any other object of C++: no other thread may be using it. A moved object is as a closed one: as a policy floor or a signing key it is refused, not taken as none."
-msgstr ""
+msgstr "객체마다 소멸할 때 가지고 있는 것을 해제합니다. `Guard`, `Store`, `CentralServer`의 `close()`는 그 전에 이를 하며, 그 뒤에는 모든 것을 거부하는 훅을 주는 `hook()`을 제외한 나머지 메서드가 모두 상태가 `InvalidArgument`인 `AgilityError`입니다. 다른 스레드가 호출 중일 때 닫아도 안전합니다. 그 호출은 시작한 대로 먼저 끝납니다. 객체 자체를 소멸시키거나, 이동하거나, 대입하는 것은 C++의 다른 모든 객체와 같습니다. 다른 스레드가 사용하고 있어서는 안 됩니다. 이동한 객체는 닫힌 객체와 같습니다. 정책의 floor나 서명 키로 쓰면 없는 것으로 보지 않고 거부합니다."
 
 #: docs/cpp/agility.md
 msgid "**A guard closed or destroyed refuses**: a client that still has its `hook()` sends nothing (`RefusedError`), never a request no policy looked at."
-msgstr ""
+msgstr "**닫히거나 소멸한 가드는 거부합니다.** 그 `hook()`이 아직 있는 클라이언트는 아무것도 보내지 않으며(`RefusedError`), 어떤 정책도 보지 않은 요청을 보내는 일은 절대 없습니다."
 
 #: docs/cpp/agility.md
 msgid "**A guard of a store keeps the store running**, so that it keeps following it, until the store is closed with `close()`; then it keeps the policies it has. Destroying the `Store` only takes its listener away."
-msgstr ""
+msgstr "**저장소의 가드는** 계속 저장소를 따르도록, `close()`로 저장소를 닫을 때까지 **저장소를 계속 실행되게 합니다**. 그 뒤에는 가지고 있는 정책을 유지합니다. `Store`를 소멸시키는 것은 그 리스너만 없앱니다."
 
 #: docs/cpp/agility.md
 msgid "What C cannot be given is refused before anything is called, with `InvalidArgument`: a text with a zero byte (C would cut it short there), a negative duration, a `Connection` without `certificate_file` and `key_file`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal, never a request sent as written. A `Mode`, a `PolicyTag` or a kind of a later library is its number; a word of one, the `Other` or `Unknown` of its type."
-msgstr ""
+msgstr "C에 줄 수 없는 것은 무엇이든 호출하기 전에 `InvalidArgument`로 거부합니다: 0바이트가 있는 텍스트(C는 거기서 자르게 됨), 음수인 기간, `certificate_file`과 `key_file`이 없는 `Connection`. 이 패키지가 모르는 이후 라이브러리의 판정이나 키 요청의 종류는 거부이며, 쓰인 그대로 보내는 일은 절대 없습니다. 이후 라이브러리의 `Mode`, `PolicyTag`, 종류는 그 번호이고, 이후 라이브러리의 단어는 그 타입의 `Other`나 `Unknown`입니다."
 
 #: docs/cpp/agility.md
 msgid "The program asks for a key by the name of its recipe, and names no algorithm: the policy says what it is. A request the policy forbids is refused before it leaves, with the core's `RefusedError`, whose message has the rule and the reason ([`policy.cpp`](1)):"
-msgstr ""
+msgstr "프로그램은 레시피의 이름으로 키를 요청하며 알고리즘은 지정하지 않습니다. 무엇인지는 정책이 말합니다. 정책이 금지하는 요청은 나가기 전에, 메시지에 규칙과 이유가 있는 코어의 `RefusedError`로 거부됩니다([`policy.cpp`](1)):"
 
 #: docs/cpp/agility.md
 msgid "A recipe no policy in force has, or one of a deprecated policy, is an `AgilityError` of status `Refused`, before anything is sent. To send the request another way (in a batch, through a pool), `key_request` gives it:"
@@ -2607,11 +2607,11 @@ msgstr "적용 중인 어떤 정책에도 없는 레시피나, 사용 중단 예
 
 #: docs/cpp/agility.md
 msgid "Gives it new material. `offset`, if given, is the seconds until the new key is *Active*. Returns a `Rotated`."
-msgstr ""
+msgstr "새 자료를 줍니다. `offset`을 지정하면 새 키가 *Active*가 될 때까지의 초입니다. `Rotated`를 반환합니다."
 
 #: docs/cpp/agility.md
 msgid "The same if the key is older than the `rotate_every` of its recipe; if not, `std::nullopt`."
-msgstr ""
+msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일을 합니다. 아니면 `std::nullopt`입니다."
 
 #: docs/cpp/agility.md
 msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it."
@@ -2619,7 +2619,7 @@ msgstr "클라이언트가 보는 모든 키: `Inventory`. `page_size`는 *Locat
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`."
-msgstr ""
+msgstr "각각 `Created`인 `created`와 `replaced`. 나중에 읽은 `state`, `public_state`, `replaced_state`, `replaced_public_state`(읽을 수 없었거나 공개 키가 없으면 비어 있음). 그리고 `problems`."
 
 #: docs/cpp/agility.md
 msgid "The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](1)); `Other`, one of a later library."
@@ -2627,7 +2627,7 @@ msgstr "키의 식별자가 있는 `message`와 `kind`: `NameNotMoved`, `NotActi
 
 #: docs/cpp/agility.md
 msgid "The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](1); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](2)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read."
-msgstr ""
+msgstr "`keys`와, 전부인지를 나타내는 `complete`. `csv()`와 `cbom()`은 이를 CSV와 CycloneDX 1.6 CBOM으로 씁니다([형식](1). 1.2.0부터). 각각: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe`(양자 컴퓨터에 견디는지. 알 수 없으면 비어 있음. 1.2.0부터), `made_under`(`InForce`, `Other`, `Unmarked`, `Unknown`. [정책 없이](2)이면 `NotAsked`), `policies`와 `recipe`(표시에 있는 것), `today`, `due`(알 수 없으면 비어 있음), 그리고 읽을 수 없었던 이유인 `error`."
 
 #: docs/cpp/agility.md
 msgid "Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](1)), the `policy` and the `rule` that refuse it, and `why`."
@@ -2639,11 +2639,11 @@ msgstr "표시에 있는 정책의 `name`, `version`, `serial`."
 
 #: docs/cpp/agility.md
 msgid "What fails is an `AgilityError` whose `status()` is `NotFound` (no *Active* key has the name; if a *Pre-Active* one has, the message has its identifier), `Several`, `NotAsRecipe`, `NotKnown` (the server did not say something that has to be known), `Expired` (the new key could not protect data) or `Refused` (no policy in force has the recipe); or what the request threw, as it is: the core's errors."
-msgstr ""
+msgstr "실패하는 것은 `status()`가 다음 중 하나인 `AgilityError`입니다: `NotFound`(그 이름이 있는 *Active* 키가 없음. *Pre-Active*인 것이 있으면 메시지에 그 식별자가 있음), `Several`, `NotAsRecipe`, `NotKnown`(알아야 하는 것을 서버가 말하지 않음), `Expired`(새 키로 데이터를 보호할 수 없게 됨), `Refused`(적용 중인 어떤 정책에도 그 레시피가 없음). 또는 요청이 던진 것 그대로인 코어의 오류입니다."
 
 #: docs/cpp/agility.md
 msgid "Once the server has made the new key, a rotation does not throw for what the requests that follow do, whatever it is: look at `problems`. Before it, and in the other methods, what a request threw is thrown as it is, also what is not a `std::exception`. Nothing stops them midway: the client's timeouts bound each request."
-msgstr ""
+msgstr "서버가 새 키를 만들고 나면, 뒤따르는 요청이 무엇을 하든 교체는 그 때문에 예외를 던지지 않습니다. `problems`를 살펴보세요. 그 전에는, 그리고 나머지 메서드에서는 요청이 던진 것을, `std::exception`이 아닌 것까지 그대로 던집니다. 중간에 이를 멈추는 것은 없습니다. 요청마다의 시간은 클라이언트의 타임아웃이 제한합니다."
 
 #: docs/cpp/agility.md
 msgid "The texts of the problems and of the inventory come from the server: escape them before they go to a terminal, as the example does ([`policy_rotate.cpp`](1)):"
@@ -2655,15 +2655,15 @@ msgstr "이 메서드들은 `create_key`처럼 `Client`를 받으며 기다립�
 
 #: docs/cpp/agility.md
 msgid "From 1.4.0 on, each has its pair with the same name and `_async` at the end, which takes an `AsyncPool` where the other takes the client, and a `std::stop_token` at the end, which may be left out. It returns a `std::future` that gives, or throws, the same. What it is given is copied before it returns. The hook of the pool sees each request."
-msgstr ""
+msgstr "1.4.0부터 각각, 이름이 같고 끝에 `_async`가 붙은 짝이 있습니다. 클라이언트를 받는 자리에 `AsyncPool`을 받으며, 끝에 생략할 수 있는 `std::stop_token`을 받습니다. 같은 것을 주거나 던지는 `std::future`를 반환합니다. 받은 것은 반환하기 전에 복사합니다. 풀의 훅이 요청마다 봅니다."
 
 #: docs/cpp/agility.md
 msgid "Once it is asked to stop, a task sends nothing more, and its future throws a `CancelledError`. What only reads, encrypts, signs or verifies does not wait for the request under way. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async` and `renew_certificate_async` wait for it: if the server had already made the new key, or the new certificate, the future does not throw, and gives it, with what was left to do in its `problems`. If it is that request that fails, the future throws its error: the server may have made it."
-msgstr ""
+msgstr "멈추라는 요청을 받으면 작업은 더는 아무것도 보내지 않고, 그 future는 `CancelledError`를 던집니다. 읽기, 암호화, 서명, 검증만 하는 것은 진행 중인 요청을 기다리지 않습니다. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async`, `renew_certificate_async`는 기다립니다. 서버가 이미 새 키나 새 인증서를 만들었으면 future는 예외를 던지지 않고, 남은 일이 `problems`에 있는 결과를 줍니다. 실패한 것이 바로 그 요청이면 future는 그 오류를 던집니다. 서버가 만들었을 수 있습니다."
 
 #: docs/cpp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it."
-msgstr ""
+msgstr "클라이언트가 보는 인증서: `CertificateInventory`. `within`은 `std::chrono` 기간이고, `page_size`는 *Locate*마다의 *Maximum Items*이며 없으면 500입니다."
 
 #: docs/cpp/agility.md
 msgid "Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name."
@@ -2671,11 +2671,11 @@ msgstr "서버에 인증서를 다시 발급하게 합니다: `Renewed`. `option
 
 #: docs/cpp/agility.md
 msgid "`offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate may be an `Id::reference`, a *Reference* of KMIP 3.0, and `public_key_reference` says that the public key is one (from 1.4.0 on)."
-msgstr ""
+msgstr "초 단위의 `offset`. 서버의 새 키 쌍의 것인 `public_key`. DER이나 PEM으로 된 PKCS#10인 `certificate_request`. 그리고 요청의 `attributes`. 인증서는 KMIP 3.0의 *Reference*인 `Id::reference`일 수 있으며, 공개 키가 *Reference*인지는 `public_key_reference`가 말합니다(1.4.0부터)."
 
 #: docs/cpp/agility.md
 msgid "The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key)."
-msgstr ""
+msgstr "`certificates`와, 전부인지를 나타내는 `complete`. 각각: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`와 `not_after`(`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring`(알 수 없으면 비어 있음), `error`. 1.4.0부터 `signature_algorithm`(OpenSSL에서의 이름), `key_algorithm`(공개 키의 것, KMIP에서의 이름), `key_length`(RSA, DSA, EC 키의 것)."
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal."
@@ -2683,7 +2683,7 @@ msgstr "나중에 읽은, 각각 `InventoryCertificate`인 `created`와 `replace
 
 #: docs/cpp/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityError` whose `status()` is `NotKnown` (the certificate or its *State* cannot be read), `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done); or what the request threw, as it is. Once there is one it does not fail: look at the problems before you install it."
-msgstr ""
+msgstr "새 인증서가 생기기 전에 갱신이 실패하는 오류는, `status()`가 `NotKnown`(인증서나 그 *State*를 읽을 수 없음), `Several`(어느 것이 이를 갱신한 것인지 알 수 없음), `Refused`(요청한 것을 할 수 없음)인 `AgilityError`이거나, 요청이 던진 것 그대로입니다. 새 인증서가 생긴 뒤에는 실패하지 않습니다. 설치하기 전에 문제를 살펴보세요."
 
 #: docs/cpp/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `examples::escaped` ([`certificate_expiry.cpp`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
@@ -2691,11 +2691,11 @@ msgstr "텍스트는 서버에서 옵니다. 예제가 `examples::escaped`로 �
 
 #: docs/cpp/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "클라이언트가 보는 모든 키를 아무것과도 비교하지 않고: [`guard.inventory`](1)의 것과 같은 `Inventory`. 키마다 `made_under`는 `MadeUnder::NotAsked`, `today.answer`는 `Answer::NotAsked`이고, `policies`, `recipe`, `due`는 비어 있습니다. `error`는 서버가 준 속성 중 읽을 수 없는 것이 어느 것인지도 말합니다."
 
 #: docs/cpp/agility.md
 msgid "The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are."
-msgstr ""
+msgstr "이 인벤토리나 가드의 인벤토리에 `agility::certificates`가 준 `CertificateInventory`를 더한 CBOM. `inventory.cbom()`에는 키만 있습니다. 요청은 보내지 않습니다. `csv()`와 마찬가지로 있는 그대로 씁니다."
 
 #: docs/cpp/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.cpp`](1) prints the CBOM of a KMS and changes nothing:"
@@ -2703,15 +2703,15 @@ msgstr "인벤토리의 텍스트는 서버에서 옵니다. 터미널로 가기
 
 #: docs/cpp/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or `std::nullopt` if there was nothing to do. The new key is named with `Guard::kMigratingSuffix` until it gets the name."
-msgstr ""
+msgstr "키 `name`이 지금 레시피가 말하는 것이 아니면 대체합니다: 교체와 같은 `Rotated`, 또는 할 일이 없었으면 `std::nullopt`. 그 이름을 받을 때까지 새 키의 이름에는 `Guard::kMigratingSuffix`가 붙습니다."
 
 #: docs/cpp/agility.md
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `std::nullopt` if that key had encrypted it already."
-msgstr ""
+msgstr "이전 키가 암호화한 것을 사용 중인 키로 암호화합니다: `Encrypted`, 또는 그 키로 이미 암호화한 것이었으면 `std::nullopt`."
 
 #: docs/cpp/agility.md
 msgid "Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](1))."
-msgstr ""
+msgstr "`SignWith` 두 개의 키로 한 `data`의 서명 두 개: 같은 순서로 된 `KeySignature` 두 개. 해시에 관한 규칙이 있으면 RSA나 ECDSA 키의 매개변수에 해시를 쓰세요([규칙을 적용하는 방법](1))."
 
 #: docs/cpp/agility.md
 msgid "All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then."
@@ -2723,7 +2723,7 @@ msgstr "`recipe`, `name`, 그리고 필요하면 `cryptographic_parameters`."
 
 #: docs/cpp/agility.md
 msgid "`public_key`, `signature` and `cryptographic_parameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference` says so, and `id()` is the key as a request takes it. An `Encrypted` has the same two."
-msgstr ""
+msgstr "`public_key`, `signature`, `cryptographic_parameters`. 1.4.0부터 KMIP 3.0 서버는 키를 *Reference*로 지정할 수 있습니다. 그런지는 `reference`가 말하고, `id()`는 요청이 받는 그대로의 키입니다. `Encrypted`에도 같은 두 가지가 있습니다."
 
 #: docs/cpp/agility.md
 msgid "The `state` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `why`. What a later library says and this package does not know is `Unknown`."
@@ -2731,7 +2731,7 @@ msgstr "`state`(`Valid`, `Invalid`, `Denied`, `Unknown`)와, 뒤의 둘에는 `w
 
 #: docs/cpp/agility.md
 msgid "Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and of this package is wiped, but **not every copy the core's binding makes** of a message on its way."
-msgstr ""
+msgstr "평문이 이 프로그램으로 왔다가 돌아가게 합니다. 절대 내주거나 로그에 남기지 않으며 C 라이브러리와 이 패키지의 메모리는 지우지만, **코어의 바인딩이 만드는** 오가는 메시지의 **모든 사본을 지우지는 않습니다**."
 
 #: docs/cpp/agility.md
 msgid "They fail as a rotation does, and with four statuses more of `AgilityError`:"
@@ -2739,15 +2739,15 @@ msgstr "교체처럼 실패하며, `AgilityError`의 상태가 네 개 더 있�
 
 #: docs/cpp/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. `unfinished()` is an `Unfinished`: the key `named`, if there is one; those `replaced`, **which have the data: do not destroy them**; and the new ones, `waiting`. The message says what to do."
-msgstr ""
+msgstr "이전의 것: 계속 이어 가지 않는 앞선 이전의 키가 있습니다. `unfinished()`는 `Unfinished`입니다: 있다면 그 이름이 있는 키 `named`, **데이터가 그 아래에 있으므로 파기하면 안 되는** `replaced`, 그리고 새 키들인 `waiting`. 할 일은 메시지에 있습니다."
 
 #: docs/cpp/agility.md
 msgid "The signatures are not what was asked for. `checks()` is what each is; none if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
-msgstr ""
+msgstr "서명이 요청한 것이 아닙니다. `checks()`는 각각이 무엇인지이며, 키 하나나 서명 하나가 두 번이거나, 알고리즘과 길이가 같은 키 두 개여서 살펴보지 않았으면 비어 있습니다."
 
 #: docs/cpp/agility.md
 msgid "A migration has two kinds of problem more than a rotation, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for ([what to do with each](1)). With `NameNotMoved` it stopped before its end: call it again. If the request that makes the key fails without an answer, the server may have made it: the next call finds it and says so. After it made the key, a migration does not throw for what a request does. A re-encryption and a verification change nothing on the server, and throw it as it is."
-msgstr ""
+msgstr "이전에는 교체보다 두 종류의 문제가 더 있습니다: `NotLinked`와 `OtherNames`. 요청한 것이 아닌 새 키를 뜻하는 `NotAsRecipe`는 둘 다에 있습니다([각각에 대해 할 일](1)). `NameNotMoved`가 있으면 끝나기 전에 멈춘 것입니다. 다시 호출하세요. 키를 만드는 요청이 응답 없이 실패하면 서버가 키를 만들었을 수 있습니다. 다음 호출이 이를 찾아 알려 줍니다. 키를 만든 뒤에 이전은 요청이 하는 일 때문에 예외를 던지지 않습니다. 다시 암호화하기와 검증은 서버의 아무것도 바꾸지 않으며, 그런 예외를 그대로 던집니다."
 
 #: docs/cpp/agility.md
 msgid "[`policy_migrate.cpp`](1) does it all, in a policy that asks for 256 bits where it asked for 128."
@@ -2759,11 +2759,11 @@ msgstr "더 엄격한 정책은 먼저 Warn 모드로 시험합니다. 이때 �
 
 #: docs/cpp/agility.md
 msgid "A listener sees every finding, in `Enforce` mode and in `Warn` mode, where nothing is refused and the program can see what would be:"
-msgstr ""
+msgstr "리스너는 `Enforce` 모드에서도, 아무것도 거부하지 않고 무엇이 거부될지 프로그램이 볼 수 있는 `Warn` 모드에서도 모든 발견 사항을 봅니다:"
 
 #: docs/cpp/agility.md
 msgid "It is called on the thread that sends the request, maybe several at once: it must be quick, must not block, and must be safe to call from several threads. What it throws goes to the logger, and the request goes on. `on_finding({})` stops it: once that returns, or once the guard is closed, it is called no more, so what it refers to may go then; only from inside a listener, of any guard or store, do these not wait for the calls in progress on other threads. It may use its guard (a request of its own is decided, and its findings told, on the same thread), and close it, but not change its own listener (`AgilityError` of status `InvalidArgument`)."
-msgstr ""
+msgstr "요청을 보내는 스레드에서, 어쩌면 여러 개가 동시에 호출합니다. 빨라야 하고, 블로킹해서는 안 되며, 여러 스레드에서 안전하게 호출할 수 있어야 합니다. 던진 예외는 로거로 가고 요청은 계속합니다. `on_finding({})`으로 멈춥니다. 이것이 반환하거나 가드가 닫히면 더는 호출하지 않으므로, 리스너가 참조하는 것은 그때 없어져도 됩니다. 어느 가드나 저장소의 것이든 리스너 안에서 할 때만, 이들은 다른 스레드에서 진행 중인 호출을 기다리지 않습니다. 리스너는 자신의 가드를 사용하고(자신의 요청은 같은 스레드에서 판단하고 그 발견 사항도 거기서 알립니다) 닫을 수 있지만, 자신의 리스너를 바꿀 수는 없습니다(상태가 `InvalidArgument`인 `AgilityError`)."
 
 #: docs/cpp/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `Guard::kTagNamespace` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`policy_tag.cpp`](2)). Reading the mark:"
@@ -2779,19 +2779,19 @@ msgstr "[`create_key_async`](1)는 `AsyncPool`로 키를 만듭니다. 요청 �
 
 #: docs/cpp/agility.md
 msgid "`Store(source, options)`, whose `StoreOptions` say how: `every` (a thread of the store's own; without it, the program calls `refresh()`), `floor`, `signed_by`, `reconnect_shortest` and `reconnect_longest`, `remember_serials`, `when_unavailable` (`KeepLast` or `Refuse`). A `Connection` is the store's own, apart from the program's clients: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (required: mutual TLS), `version`, `profile_product` and `profile_version`, `timeout`."
-msgstr ""
+msgstr "`Store(source, options)`. 방법은 `StoreOptions`가 정합니다: `every`(저장소 자체의 스레드. 없으면 프로그램이 `refresh()`를 호출함), `floor`, `signed_by`, `reconnect_shortest`와 `reconnect_longest`, `remember_serials`, `when_unavailable`(`KeepLast` 또는 `Refuse`). `Connection`은 프로그램의 클라이언트와 별도인 저장소 자체의 것입니다: `host`, `port`, `ca_file`, `certificate_file`과 `key_file`(필수: 상호 TLS), `version`, `profile_product`와 `profile_version`, `timeout`."
 
 #: docs/cpp/agility.md
 msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr ""
+msgstr "`Connection::options`는 코어의 `ClientOptions`를 받으며, 그 옆에 다른 것은 받지 않습니다. 연결 전체입니다: HTTPS로, JSON이나 XML로, 메모리나 PKCS#12의 인증서로, 자격 증명, 프로필. 저장소는 이것으로 정책을 읽고, `Store::check_with`는 이것으로 KMS를 확인합니다. 트레이스와 요청 훅은 클라이언트의 것이므로 여기서는 거부합니다. 프로필은 암호 민첩성 라이브러리가 아는 것이어야 합니다. 중앙 서버는 TLS를 통한 TTLV만 지원합니다. 1.4.0부터."
 
 #: docs/cpp/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take it. The store calls it for each connection it opens. From 1.5.0 on."
-msgstr ""
+msgstr "연결이 지정하는 파일은 저장소가 연결할 때마다 다시 읽습니다. 비밀번호, 메모리에 있는 인증서, 호스트는 그렇지 않습니다. 저장소가 살아 있는 동안 바뀌는 것에는 `Connection`을 반환하는 함수(`ConnectionFunction`)를 넘기세요. `Source::kmip`, `Source::central`, `Store::check_with`가 이를 받습니다. 저장소는 여는 연결마다 이를 호출합니다. 1.5.0부터."
 
 #: docs/cpp/agility.md
 msgid "**If it throws**, it is as if the server could not be reached: the first `guard()` throws `Status::Unavailable`, and later `when_unavailable` says what happens. The `what()` of the exception is in that error and in the logs, so it must have no password. A central server is never told it."
-msgstr ""
+msgstr "**예외를 던지면** 서버에 접근할 수 없는 것과 같습니다. 첫 `guard()`는 `Status::Unavailable`을 던지고, 그 뒤에는 무슨 일이 일어날지 `when_unavailable`이 정합니다. 예외의 `what()`은 그 오류와 로그에 들어가므로 비밀번호가 있어서는 안 됩니다. 중앙 서버에는 절대 알리지 않습니다."
 
 #: docs/cpp/agility.md
 msgid "**It has to return.** The store waits for it, and so do `refresh()`, `close()` and the `check_with` that replaces it. The `timeout` of the connection does not count it: give a limit to what it waits for."
@@ -2799,15 +2799,15 @@ msgstr "**반환해야 합니다.** 저장소가 이를 기다리며, `refresh()
 
 #: docs/cpp/agility.md
 msgid "**It cannot use its store**: inside it, `refresh()`, `guard()` and `check_with()` throw `Status::InvalidArgument`. `close()` closes it, without waiting for the call that closes it."
-msgstr ""
+msgstr "**자신의 저장소를 사용할 수 없습니다.** 이 함수 안에서 `refresh()`, `guard()`, `check_with()`는 `Status::InvalidArgument`를 던집니다. `close()`는 저장소를 닫으며, 이를 닫는 그 호출은 기다리지 않습니다."
 
 #: docs/cpp/agility.md
 msgid "**It is destroyed** once the store is freed, or by the `check_with` that replaces it. What it refers to has to live until then."
-msgstr ""
+msgstr "함수는 저장소가 해제되거나 `check_with`로 대체되면 **소멸합니다**. 함수가 참조하는 것은 그때까지 살아 있어야 합니다."
 
 #: docs/cpp/agility.md
 msgid "The copies the library makes of a password are wiped, and a `Secret` wipes itself ([secrets](1))."
-msgstr ""
+msgstr "라이브러리가 만드는 비밀번호의 사본은 지우며, `Secret`은 스스로를 지웁니다([시크릿](1))."
 
 #: docs/cpp/agility.md
 msgid "A folder, changed while the program runs ([`store.cpp`](1)):"
@@ -2815,15 +2815,15 @@ msgstr "프로그램이 실행되는 동안 바뀌는 폴더([`store.cpp`](1)):"
 
 #: docs/cpp/agility.md
 msgid "`store.refresh()` returns what happened, a `Change` for each policy that changed, and `on_change` tells a listener the same: the `policy`, a `message` and the `kind`, which is `Applied`, `Invalid` (the previous version stays), `Unavailable`, `Available`, `Deprecated`, `Withdrawn` (the source no longer gives it) or `Kept` (it no longer gives it, and it stays in force). `store.policies()` is every policy the store holds, deprecated ones too, each a `Stored`: the `policy` and its `fingerprint`."
-msgstr ""
+msgstr "`store.refresh()`는 일어난 일을, 바뀐 정책마다 `Change`로 반환하며, `on_change`는 리스너에 같은 것을 알립니다: `policy`, `message`, 그리고 `kind`. 종류는 `Applied`, `Invalid`(이전 버전이 남음), `Unavailable`, `Available`, `Deprecated`, `Withdrawn`(원본이 더 이상 주지 않음), `Kept`(더 이상 주지 않지만 계속 적용됨)입니다. `store.policies()`는 사용 중단 예정인 것을 포함해 저장소가 가지고 있는 모든 정책이며, 각각 `policy`와 그 `fingerprint`가 있는 `Stored`입니다."
 
 #: docs/cpp/agility.md
 msgid "The listener of `on_change` is called on the thread that read the policy: the store's, the program's (`refresh`, the first `guard`), or the connection to a central server, maybe two at once. It may use its store (a refresh tells its changes on the same thread), and close it, but not change its own listener (`InvalidArgument`). To stop it, `on_change({})`, as that of a guard. Closing the store stops its thread; its guards keep the policies they have."
-msgstr ""
+msgstr "`on_change`의 리스너는 정책을 읽은 스레드에서 호출합니다: 저장소의 것, 프로그램의 것(`refresh`, 첫 `guard`), 또는 중앙 서버로 가는 연결의 것이며, 어쩌면 두 개가 동시에 호출합니다. 자신의 저장소를 사용하고(새로 고침은 같은 스레드에서 변경을 알립니다) 닫을 수 있지만, 자신의 리스너를 바꿀 수는 없습니다(`InvalidArgument`). 가드의 것처럼 `on_change({})`로 멈춥니다. 저장소를 닫으면 스레드가 멈추고, 가드는 가지고 있는 정책을 유지합니다."
 
 #: docs/cpp/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`policy_from_kmip.cpp`](1)). The store reads it with a connection of its own (`Source::kmip`), and again when the program calls `refresh()`, or every so often with `every` of its `StoreOptions`:"
-msgstr ""
+msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`policy_from_kmip.cpp`](1)). 저장소는 자체 연결로 이를 읽고(`Source::kmip`), 프로그램이 `refresh()`를 호출할 때나 `StoreOptions`의 `every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/cpp/agility.md
 msgid "A store given trusted keys (`signed_by`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`policy_signed.cpp`](2)):"
@@ -2831,19 +2831,19 @@ msgstr "신뢰하는 키를 지정한 저장소(`signed_by`)는 그중 하나의
 
 #: docs/cpp/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer::start(options)` fails if the folder or `clients.yaml` cannot be published. Its `CentralOptions` are `folder`, the certificate and the authorities (below), required, and `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout` and `max_connections`. It has `address()`, `port()`, `refresh()` (the names of the policies with a new version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and the `unique_identifier` of its version; from 1.4.0 on) and `status()` (the JSON of its `status.json`). `CentralStatus::of(json)` reads it, or the text of a `status.json`: its `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `line` is none), or a policy that a program refused (from 1.4.0 on). A server that was closed still says its `address()` and its `port()`. The functions `agility::validate`, `agility::deprecate` and `agility::restore` are its commands."
-msgstr ""
+msgstr "[중앙 서버](1)는 폴더의 정책을 `clients.yaml`에 있는 프로그램에 제공하고, 새 버전마다 보냅니다. 폴더나 `clients.yaml`을 게시할 수 없으면 `CentralServer::start(options)`가 실패합니다. `CentralOptions`에는 필수인 `folder`와 인증서와 인증 기관(아래 참고), 그리고 `address`, `every`, `ping_every`, `signed_by`, `clients_file`, `state_folder`, `handshakes`, `handshakes_per_address`, `handshake_timeout`, `max_connections`가 있습니다. 서버에는 `address()`, `port()`, `refresh()`(새 버전이 있는 정책의 이름), `policies()`(주는 정책마다의 `PublishedPolicy`, 그 `name`과 버전의 `unique_identifier`. 1.4.0부터), `status()`(`status.json`의 JSON)가 있습니다. `CentralStatus::of(json)`은 이것이나 `status.json`의 텍스트를 읽습니다: 그 `policies`(각각 `PolicyStatus`), `clients`(정책마다 `PolicyStanding`이 있는 `ClientStatus`), `problems`, 그리고 사람이 필요한 것이 있는지를 말하는 `has_trouble`: 문제, `clients.yaml`의 어떤 줄에도 없는 프로그램(그 `line`이 비어 있음), 프로그램이 거부한 정책(1.4.0부터). 닫힌 서버도 여전히 `address()`와 `port()`를 말합니다. 함수 `agility::validate`, `agility::deprecate`, `agility::restore`는 그 명령입니다."
 
 #: docs/cpp/agility.md
 msgid "`central.clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `number`, `identity` (the subject of its certificate), `address` (from where it connected), `connected`, `listening`, `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A `Delivery` is the last version of a policy sent to it: `policy`, `object` (its *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`. From 1.4.0 on."
-msgstr ""
+msgstr "`central.clients()`는 열려 있는 연결과 끝난 마지막 256개를 포함해 연결마다 알고 있는 것을 각각의 `ClientReport`로 줍니다: `number`, `identity`(인증서의 주체), `address`(연결해 온 곳), `connected`, `listening`, `policies`(맞는 `clients.yaml` 줄이 없으면 비어 있음), `deliveries`. `Delivery`는 거기에 마지막으로 보낸 정책의 버전입니다: `policy`, `object`(*Unique Identifier*), `answer`(`Delivery::Answer::Applied`, `Refused`, `Failed`, `Kept`), `why`. 1.4.0부터."
 
 #: docs/cpp/agility.md
 msgid "The certificate of the server is given in one of three ways; the authorities of the clients, in one of two or in both:"
-msgstr ""
+msgstr "서버의 인증서는 세 가지 방법 중 하나로, 클라이언트의 인증 기관은 두 가지 중 하나나 둘 다로 지정합니다:"
 
 #: docs/cpp/agility.md
 msgid "A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (none: an empty one)."
-msgstr ""
+msgstr "인증서, 체인, 키가 있는, 메모리에 있는 PKCS#12 아카이브와 그 비밀번호(없으면 빈 비밀번호)."
 
 #: docs/cpp/agility.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake. From 1.2.0 on."
@@ -2855,11 +2855,11 @@ msgstr "받아들이는 TLS 1.2 암호 스위트와 TLS 1.3 암호 스위트. �
 
 #: docs/cpp/agility.md
 msgid "0: 120 seconds, or `timeout` if that is longer or for ever"
-msgstr ""
+msgstr "0: 120초, 또는 `timeout`이 더 길거나 무제한이면 그 값"
 
 #: docs/cpp/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 첫 바이트부터 마지막 바이트까지 메시지 전체에 걸릴 수 있는 시간. 이를 넘으면 연결을 닫으므로, 가끔 한 바이트씩 보내는 쪽이 연결을 붙잡아 둘 수 없습니다. 음수: `timeout` 외에 한도 없음(1.4.0부터. 그 전에는 `Status::InvalidArgument`). 1.2.0부터."
 
 #: docs/cpp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.cpp`](1)):"
@@ -2875,7 +2875,7 @@ msgstr "`agility::deprecate`는 `deprecated: true`로 하고 일련번호를 하
 
 #: docs/cpp/agility.md
 msgid "Checks the server of `client`. Returns a `KmsReport`. The *Query* passes the client's hook, as any other request. If it fails, the client's own error; if its answer cannot be read, `AgilityError`."
-msgstr ""
+msgstr "`client`의 서버를 확인합니다. `KmsReport`를 반환합니다. *Query*는 다른 모든 요청처럼 클라이언트의 훅을 거칩니다. 실패하면 클라이언트 자체의 오류이고, 응답을 읽을 수 없으면 `AgilityError`입니다."
 
 #: docs/cpp/agility.md
 msgid "The same over an `AsyncPool`, as a `std::future`. From 1.4.0 on."
@@ -2887,7 +2887,7 @@ msgstr "프로그램이 직접 보낸, `Policy::kCheckAsks`의 *Query*에 대한
 
 #: docs/cpp/agility.md
 msgid "What the server says it is (`vendor_identification`, `server_name`, `product_name`, `server_version`, none for what it does not say), the `version` of KMIP, `measured` (`MeasuredOn`: the product and the version whose verification it was compared with) and `recipes`, in the policy's order."
-msgstr ""
+msgstr "서버가 자신을 무엇이라고 하는지(`vendor_identification`, `server_name`, `product_name`, `server_version`. 말하지 않는 것은 비어 있음), KMIP의 `version`, `measured`(`MeasuredOn`: 검증 결과를 비교한 제품과 버전), 그리고 정책의 순서로 된 `recipes`."
 
 #: docs/cpp/agility.md
 msgid "`recipe` (its name), `can` (`Yes`, `No` or `Unknown`; an answer of a later library is `Unknown`) and `why`."
@@ -2895,7 +2895,7 @@ msgstr "`recipe`(이름), `can`(`Yes`, `No`, `Unknown`. 이후 라이브러리�
 
 #: docs/cpp/agility.md
 msgid "`cn`, `connection` (its number in the server's status), `outcome` and `has_trouble`: it did not answer, or one of its KMSs could not be asked or answers *no* for a recipe."
-msgstr ""
+msgstr "`cn`, `connection`(서버 상태에서의 번호), `outcome`, `has_trouble`: 응답하지 않았거나, KMS 중 하나에 물을 수 없었거나 어떤 레시피에 *no*라고 답하는지."
 
 #: docs/cpp/agility.md
 msgid "`state` (`Checked`, `NoConnections`, `Invalid`, `Unsupported`, `NotConnected`, `NoAnswer`, `Failed`; `Other`, one of a later library), `connections` (with `Checked`, a `KmsCheck` for each: its `name`, and its `report` or the `error` that says why there is none) and `why` (with `Invalid` and `Failed`)."
@@ -2915,71 +2915,71 @@ msgstr "`agility_example_central`, `agility_example_policy_check`, `agility_exam
 
 #: docs/python/agility.md
 msgid "Crypto-agility in Python"
-msgstr ""
+msgstr "Python의 암호 민첩성"
 
 #: docs/python/agility.md
 msgid "The package `kmipkit-agility` (module `kmipkit_agility`) brings [crypto-agility](1) to Python: policies kept outside the program, applied to every request of a client, keys made by recipe, and policies kept up to date from a folder, a KMS or a [central server](2). It is apart from the core: a program that does not use it does not load it."
-msgstr ""
+msgstr "패키지 `kmipkit-agility`(모듈 `kmipkit_agility`)는 Python에 [암호 민첩성](1)을 가져옵니다: 프로그램 밖에 두고 클라이언트의 모든 요청에 적용하는 정책, 레시피로 만드는 키, 폴더나 KMS나 [중앙 서버](2)에서 최신으로 유지하는 정책. 코어와 별도입니다. 사용하지 않는 프로그램은 이를 불러오지 않습니다."
 
 #: docs/python/agility.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([its guide](1)), through `ctypes`, next to the core's `kmipkit_c`, as `kmipkit` runs on `kmipkit_c`: the two libraries pass each other only messages, in TTLV, and what the policies say of them. It has what the C library has: policies, signatures, the guard, keys by recipe, keys by name with their rotation and the inventory, the store, and the central server with its commands."
-msgstr ""
+msgstr "`kmipkit`이 `kmipkit_c` 위에서 실행되는 것처럼, 코어의 `kmipkit_c` 옆에 있는 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([가이드](1)) 위에서 `ctypes`를 통해 실행됩니다. 두 라이브러리는 TTLV로 된 메시지와, 정책이 그에 대해 말하는 것만 주고받습니다. C 라이브러리에 있는 것이 있습니다: 정책, 서명, 가드, 레시피로 만드는 키, 이름으로 찾는 키와 그 교체와 인벤토리, 저장소, 명령이 있는 중앙 서버."
 
 #: docs/python/agility.md
 msgid "It is on PyPI from 1.0.0 on, and brings `kmipkit`. There is a wheel for each platform of the core's ([which](1)), with `kmipkit_agility_c` inside it, in `kmipkit_agility/_lib/`, and OpenSSL built into that: nothing else to install. Elsewhere pip takes the sdist, and the library is built as below."
-msgstr ""
+msgstr "1.0.0부터 PyPI에 있으며 `kmipkit`을 들여옵니다. 코어의 플랫폼마다 휠이 있고([어느 것](1)), 그 안의 `kmipkit_agility/_lib/`에 `kmipkit_agility_c`가, 다시 그 안에 OpenSSL이 포함되어 있습니다. 다른 것을 설치할 필요가 없습니다. 다른 곳에서는 pip가 sdist를 가져가며, 라이브러리는 아래와 같이 빌드합니다."
 
 #: docs/python/agility.md
 msgid "From the root of the repository (Rust, Python 3.10 or later):"
-msgstr ""
+msgstr "저장소의 루트에서(Rust, Python 3.10 이상):"
 
 #: docs/python/agility.md
 msgid "Install both packages from the same checkout: what is not released yet of this one may use what is not released yet of `kmipkit`."
-msgstr ""
+msgstr "두 패키지를 같은 체크아웃에서 설치하세요. 이 패키지의 아직 릴리스되지 않은 것이 `kmipkit`의 아직 릴리스되지 않은 것을 사용할 수 있습니다."
 
 #: docs/python/agility.md
 msgid "`KMIPKIT_AGILITY_LIBRARY` names the file of `kmipkit_agility_c`, as `KMIPKIT_LIBRARY` names the core's ([installation](1)); `kmipkit_agility.load_library(path)`, called first, does the same. Without either, it is the one inside the package, if the package came as a wheel; then the library is looked for by its name where the system's loader looks."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`가 코어의 파일을 지정하는 것처럼 `KMIPKIT_AGILITY_LIBRARY`는 `kmipkit_agility_c`의 파일을 지정합니다([설치](1)). 먼저 호출한 `kmipkit_agility.load_library(path)`도 같은 일을 합니다. 둘 다 없으면, 패키지가 휠로 왔을 때는 패키지 안의 것입니다. 그다음 시스템의 로더가 찾는 곳에서 이름으로 찾습니다."
 
 #: docs/python/agility.md
 msgid "A policy, read and checked: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name`, `version`, `serial`, `deprecated` and `recipes`. `recipe(name)` is what a recipe says, a `Recipe` (None if the policy has no such recipe): `makes`, the request that makes the key, and `rotate_every`, a `timedelta` (one that does not fit in it is `INVALID_POLICY`). `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
-msgstr ""
+msgstr "읽고 확인한 정책: `Policy.from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`. 그 `name`, `version`, `serial`, `deprecated`, `recipes`. `recipe(name)`은 레시피가 말하는 것인 `Recipe`입니다(정책에 그런 레시피가 없으면 None): 키를 만드는 요청인 `makes`와, `timedelta`인 `rotate_every`(들어가지 않는 것은 `INVALID_POLICY`). `under(floor)`는 다른 정책으로 제한한 정책이며, 제한하는 정책의 규칙은 먼저 오고 항상 적용되며 이름은 `floor/<rule>`입니다(둘 다 1.4.0부터)."
 
 #: docs/python/agility.md
 msgid "A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](1), or None for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both from PEM (`bytes`, or a `bytearray` the program wipes after), of any algorithm."
-msgstr ""
+msgstr "정책에 서명하는 개인 키(`sign(text)`. SHA-256이 아닌 다른 다이제스트에는 `sign_with(text, digest)`, [어떤 것](1). 텍스트 자체에 서명하는 키이면 None. 1.4.0부터)와, 서명된 정책을 확인하는 공개 키. 둘 다 PEM(`bytes`, 또는 나중에 프로그램이 지우는 `bytearray`)에서 읽으며 어떤 알고리즘이든 됩니다."
 
 #: docs/python/agility.md
 msgid "Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, and `decide(message)`, which says what the policies do with a message (an `Item`) and is what `hook` gives the client. Its methods may be called from any thread."
-msgstr ""
+msgstr "모든 요청에 적용하는 정책: `Guard(policy, mode)` 또는 `store.guard(mode)`. 클라이언트를 위한 `hook`, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `set_policy`, `mode`, `tag`, `policies()`, 그리고 정책이 메시지(`Item`)에 대해 무엇을 하는지 말하는, `hook`이 클라이언트에 주는 것인 `decide(message)`. 그 메서드는 어떤 스레드에서든 호출할 수 있습니다."
 
 #: docs/python/agility.md
 msgid "`OFF`, `WARN` (only report), `ENFORCE`. A guard always asks for it: there is no mode by default."
-msgstr ""
+msgstr "`OFF`, `WARN`(보고만 함), `ENFORCE`. 가드는 항상 이를 요구합니다. 기본 모드는 없습니다."
 
 #: docs/python/agility.md
 msgid "Where the guard writes, in each object it makes, which policies it was made under: `APPLICATION_SPECIFIC_INFORMATION` (the default), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF` ([the mark](1))."
-msgstr ""
+msgstr "만드는 객체마다 어떤 정책에 따라 만들었는지를 가드가 쓰는 곳: `APPLICATION_SPECIFIC_INFORMATION`(기본값), `VENDOR_ATTRIBUTE`, `DESCRIPTION`, `OFF`([표시](1))."
 
 #: docs/python/agility.md
 msgid "What a rule did or found: the policy, the rule, its kind (a `FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: the program wrote the attribute the mark goes in, and the object was sent unmarked; a plain number for a kind of a later library), the operation, a message, and whether it was applied."
-msgstr ""
+msgstr "규칙이 하거나 발견한 것: 정책, 규칙, 종류(`FindingKind`: `REFUSED`, `WARNED`, `FILLED`, `UNAVAILABLE`, `NOT_MARKED`: 표시가 들어가는 속성을 프로그램이 썼으므로 객체를 표시 없이 보냄. 이후 라이브러리의 종류이면 단순한 숫자), 작업, 메시지, 적용되었는지."
 
 #: docs/python/agility.md
 msgid "The key `create_key` made; `key_request` gives the request it sends (a core `CreateRequest` or `CreateKeyPairRequest`), to send another way. Each identifier that these results have (also those below) is the text or, if a server of KMIP 3.0 names its keys with a *Reference*, an `Id.reference` (from 1.5.0 on). A request takes it as it is; `str(identifier)` is for a person to read."
-msgstr ""
+msgstr "`create_key`가 만든 키. `key_request`는 다른 방법으로 보낼 수 있도록, 보내는 요청(코어의 `CreateRequest`나 `CreateKeyPairRequest`)을 줍니다. 이 결과들(아래의 것 포함)에 있는 식별자는 각각 텍스트이거나, KMIP 3.0 서버가 키를 *Reference*로 지정하면 `Id.reference`입니다(1.5.0부터). 요청은 이를 그대로 받으며, `str(identifier)`는 사람이 읽기 위한 것입니다."
 
 #: docs/python/agility.md
 msgid "`Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable`"
-msgstr ""
+msgstr "`Source`, `Connection`, `Store`, `Change`(그 `ChangeKind`), `Stored`, `Unavailable`"
 
 #: docs/python/agility.md
 msgid "The central server, and its commands."
-msgstr ""
+msgstr "중앙 서버와 그 명령."
 
 #: docs/python/agility.md
 msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both."
-msgstr ""
+msgstr "`Connection`의 `profile`을 위해 민첩성 라이브러리에 [서버 프로필](1)을 불러옵니다. 라이브러리마다 자체 프로필이 있습니다. 코어의 `Profile.load`로 불러온 것은 여기서 보이지 않으므로, 둘 다에 필요한 프로그램은 둘 다에서 불러옵니다."
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
@@ -2987,7 +2987,7 @@ msgstr "잘못된 것: 그 `status`(`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SI
 
 #: docs/python/agility.md
 msgid "Each object that holds something of the library (`Policy`, `Guard`, `Store`...) is a context manager: close it when done (`close()` or the end of a `with`), or it is freed once it is no longer reachable. `close()` may be called from any thread, also by several at once, and waits for the calls in progress on the same object; from inside the own listener of a guard it is an `AgilityError` of status `INVALID_ARGUMENT`, and closes nothing. A closed guard refuses every request. A guard of a store keeps the store alive, so that it keeps following it; a store whose listener refers to it, not closed, lasts until Python's garbage collector finds them."
-msgstr ""
+msgstr "라이브러리의 것을 가지고 있는 객체(`Policy`, `Guard`, `Store`...)는 각각 컨텍스트 관리자입니다. 다 쓰면 닫으세요(`close()` 또는 `with`의 끝). 아니면 더 이상 도달할 수 없을 때 해제됩니다. `close()`는 어떤 스레드에서든, 여러 스레드에서 동시에도 호출할 수 있으며, 같은 객체에서 진행 중인 호출을 기다립니다. 가드 자신의 리스너 안에서는 상태가 `INVALID_ARGUMENT`인 `AgilityError`이며 아무것도 닫지 않습니다. 닫힌 가드는 모든 요청을 거부합니다. 저장소의 가드는 계속 저장소를 따르도록 저장소를 살아 있게 합니다. 리스너가 저장소를 참조하는데 닫지 않은 저장소는 Python의 가비지 컬렉터가 둘을 찾을 때까지 남습니다."
 
 #: docs/python/agility.md
 msgid "What C cannot be given is refused before anything is called, with a `ValueError`: a text with a zero byte (C would cut it short there), a port out of 0-65535, a negative cap of `CentralServer`, a negative duration or wait, a `Connection` whose `certificate_file` or `key_file` is None, a mode or a tag that is not a number of 32 bits. An object of another class (a `Source` for a `Policy`) is a `TypeError`, and so is an option that is not a boolean. A verdict, or a kind of key request, of a later library that this package does not know is a refusal (`AgilityError` of status `INTERNAL` for the key request), never a request sent as written."
@@ -3371,7 +3371,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "`ModeOff`, `ModeWarn` (only report), `ModeEnforce`."
-msgstr ""
+msgstr "`ModeOff`, `ModeWarn`(보고만 함), `ModeEnforce`."
 
 #: docs/go/agility.md
 msgid "Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](1)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it."
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. As with `CSV()`, those there are."
-msgstr ""
+msgstr "이 인벤토리나 가드의 인벤토리에 `agility.Certificates`가 준 `*CertificateInventory`를 더한 CBOM. `inventory.CBOM()`에는 키만 있습니다. 요청은 보내지 않습니다. `CSV()`와 마찬가지로 있는 그대로 씁니다."
 
 #: docs/go/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`examples/kms_cbom`](1) prints the CBOM of a KMS and changes nothing:"
@@ -3639,7 +3639,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`examples/policy_from_kmip`](1)). The store reads it with a connection of its own (`SourceKMIP`), and again when the program calls `Refresh`, or every so often with `Every` of its `StoreOptions`:"
-msgstr ""
+msgstr "정책은 키를 만드는 서버에 있는, *Name*이 정책의 이름인 *Opaque Object*입니다([`examples/policy_from_kmip`](1)). 저장소는 자체 연결로 이를 읽고(`SourceKMIP`), 프로그램이 `Refresh`를 호출할 때나 `StoreOptions`의 `Every`로 일정한 간격마다 다시 읽습니다:"
 
 #: docs/go/agility.md
 msgid "A store given trusted keys (`SignedBy`) takes only policies signed with one of their private keys, and a new version only if its `serial` is higher than the one in force ([signed policies](1)). The example signs the sample policy, sees a change made without the key refused, a later signed version put in force, and the first version, put back with its good signature, refused for its serial ([`examples/policy_signed`](2)):"
@@ -3675,7 +3675,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "0: 120 seconds, or `Timeout` if that is longer or for ever"
-msgstr ""
+msgstr "0: 120초, 또는 `Timeout`이 더 길거나 무제한이면 그 값"
 
 #: docs/go/agility.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.3.0 on). From 1.1.0 on."
@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "The same if the key is older than the `rotate_every` of its recipe; if not, `null`."
-msgstr ""
+msgstr "키가 레시피의 `rotate_every`보다 오래되었으면 같은 일을 합니다. 아니면 `null`입니다."
 
 #: docs/node/agility.md
 msgid "Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500)."
