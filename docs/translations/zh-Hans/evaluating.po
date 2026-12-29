@@ -5775,1015 +5775,1015 @@ msgstr "**仓库的工具**，`crates/xtask`：`zip`、`sha2` 以及它们带来
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr ""
+msgstr "**只有程序 `kmipkit-probe` 使用的内容**（`crates/kmipkit-probe`，使用其 feature `command`）：`signal-hook` 及其带来的内容（`signal-hook-registry`、`errno`），使 Ctrl-C 结束运行时会经过清理；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr ""
+msgstr "**命令行 `kmipkit` 没有新增内容**（`crates/kmipkit-cli`）：它使用探测工具已经带来的 `nix`，并使用其 feature `term`（用于不回显地询问密码）；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
-msgstr ""
+msgstr "**只有测试和基准测试（`crates/kmipkit-bench`）使用的内容**：`tokio` 的运行时和宏；OpenTelemetry SDK（`opentelemetry_sdk`，连同 `futures`、`rand` 及其带来的内容），测试和遥测示例读取它的内存导出器；`josekit` 及其带来的内容，用于验证测试以及[签署令牌](1)示例中的令牌；以及带有 *ring* 的 `rustls`，用于[密钥在 KMS 中的 TLS 服务器](2)示例；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library already lists, to find the messages of a case;"
-msgstr ""
+msgstr "**OASIS 测试用例的回放器没有新增内容**（`crates/kmipkit-oasis-player`）：它使用库已列出的 `roxmltree` 来查找用例的消息；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr ""
+msgstr "**密码敏捷性的 crate** `crates/kmipkit-agility` 及其 C 库 `crates/kmipkit-agility-ffi`：没有自己独有的内容。它们需要 `log` 和 `saphyr-parser`，两者库中都已列出（`saphyr-parser` 需要启用库的 feature `profile-files`），不使用它们的程序两者都不会得到；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
-msgstr ""
+msgstr "**只有 [PKCS#11 模块](1)及其测试使用的内容**：`cryptoki-sys`、`cryptoki`、`libloading` 和 `secrecy`；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only other systems use**: `windows-sys`, `wasi`;"
-msgstr ""
+msgstr "**只有其他系统使用的内容**：`windows-sys`、`wasi`；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the build with OpenSSL inside uses**: `openssl-src` ([above](1))."
-msgstr ""
+msgstr "**只有内置 OpenSSL 的构建使用的内容**：`openssl-src`（[见上文](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
-msgstr ""
+msgstr "除 `openssl-src` 外，这些都不是使用 KMIPKit 的程序的依赖，而它也只是通过内置 OpenSSL 构建的库才成为依赖。模糊测试器是单独的项目，有自己的 `fuzz/Cargo.lock`；[在 Kubernetes 中运行的内容](1)也是如此。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
-msgstr ""
+msgstr "每个绑定增加什么"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing outside the standard library of its language, at run time. This is a rule of the project ([decision 0020](1)), and each manifest shows it:"
-msgstr ""
+msgstr "在运行时，除其语言的标准库外没有任何内容。这是本项目的一条规则（[决策 0020](1)），每个清单文件都体现了这一点："
 
 #: docs/evaluating/supply-chain.md
 msgid "Run-time dependencies"
-msgstr ""
+msgstr "运行时依赖"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where to look"
-msgstr ""
+msgstr "在哪里查看"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only to build or test"
-msgstr ""
+msgstr "只用于构建或测试"
 
 #: docs/evaluating/supply-chain.md
 msgid "`java.lang.foreign` (Java 22), no JNI"
-msgstr ""
+msgstr "`java.lang.foreign`（Java 22），没有 JNI"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/java/pom.xml`](1): `opentelemetry-api`, which is `<optional>` (a program that wants [telemetry](2) brings it), and five of scope `test`"
-msgstr ""
+msgstr "[`bindings/java/pom.xml`](1)：`opentelemetry-api`，它是 `<optional>` 的（需要[遥测](2)的程序自行引入），以及五个 scope 为 `test` 的依赖"
 
 #: docs/evaluating/supply-chain.md
 msgid "Maven and its standard plugins; JUnit, OpenTelemetry's SDK for tests, jose4j, Nimbus JOSE + JWT and Bouncy Castle"
-msgstr ""
+msgstr "Maven 及其标准插件；JUnit、OpenTelemetry 用于测试的 SDK、jose4j、Nimbus JOSE + JWT 和 Bouncy Castle"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[LibraryImport]` P/Invoke (.NET 8)"
-msgstr ""
+msgstr "`[LibraryImport]` P/Invoke（.NET 8）"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): no `<PackageReference>`"
-msgstr ""
+msgstr "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1)：没有 `<PackageReference>`"
 
 #: docs/evaluating/supply-chain.md
 msgid ".NET 8 SDK; xUnit in [`KmipKit.Tests.csproj`](1)"
-msgstr ""
+msgstr ".NET 8 SDK；[`KmipKit.Tests.csproj`](1) 中的 xUnit"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/cpp/CMakeLists.txt`](1): only C++20 STL and `kmipkit_c`"
-msgstr ""
+msgstr "[`bindings/cpp/CMakeLists.txt`](1)：只有 C++20 STL 和 `kmipkit_c`"
 
 #: docs/evaluating/supply-chain.md
 msgid "CMake 3.21+ and a C++20 compiler"
-msgstr ""
+msgstr "CMake 3.21+ 和 C++20 编译器"
 
 #: docs/evaluating/supply-chain.md
 msgid "`hatchling` to build a wheel; `pytest`, `ruff`, `mypy`: exact versions with their SHA-256 in [`requirements-build.txt`](1) and [`requirements-dev.txt`](2)"
-msgstr ""
+msgstr "用于构建 wheel 的 `hatchling`；`pytest`、`ruff`、`mypy`：精确的版本及其 SHA-256 在 [`requirements-build.txt`](1) 和 [`requirements-dev.txt`](2) 中"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/go/go.mod`](1): no `require`, and no `go.sum`"
-msgstr ""
+msgstr "[`bindings/go/go.mod`](1)：没有 `require`，也没有 `go.sum`"
 
 #: docs/evaluating/supply-chain.md
 msgid "A C compiler, as all cgo needs"
-msgstr ""
+msgstr "一个 C 编译器，所有 cgo 都需要"
 
 #: docs/evaluating/supply-chain.md
 msgid "An addon of the repository in C, through Node-API"
-msgstr ""
+msgstr "仓库中的一个 C 语言 addon，通过 Node-API"
 
 #: docs/evaluating/supply-chain.md
 msgid "None. `@opentelemetry/api` is an optional peer dependency; `kmipkit-agility` has `kmipkit` as its only one."
-msgstr ""
+msgstr "没有。`@opentelemetry/api` 是可选的对等依赖；`kmipkit-agility` 只有 `kmipkit` 这一个依赖。"
 
 #: docs/evaluating/supply-chain.md
 msgid "From the repository, a C compiler and what [`package-lock.json`](1) pins with its SHA-512: TypeScript, ESLint, Prettier, the headers of Node-API"
-msgstr ""
+msgstr "从仓库构建时，需要一个 C 编译器，以及 [`package-lock.json`](1) 用 SHA-512 固定的内容：TypeScript、ESLint、Prettier、Node-API 的头文件"
 
 #: docs/evaluating/supply-chain.md
 msgid "For Go, `go list -m all` in `bindings/go` prints one line, the module itself."
-msgstr ""
+msgstr "对于 Go，在 `bindings/go` 中运行 `go list -m all` 只输出一行，即该模块本身。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What every binding does need is the native library, `kmipkit_c`, at run time. Built from source ([below](1)), it links the system's OpenSSL. The C archives of a release for macOS and Windows, and every Python wheel, carry OpenSSL built into it instead ([releases](2)). The jars and the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and crypto-agility's `kmipkit_agility_c`) themselves, built by the same jobs from the same commit: on Linux both, the one linked to the system's OpenSSL tried first; on macOS and Windows the one with OpenSSL inside. Their releases have the SBOMs of both builds. Go and C++ fetch the archive of a C release, checked against its checksums, by a command and an option of CMake that are off until used."
-msgstr ""
+msgstr "每个绑定在运行时确实需要的是原生库 `kmipkit_c`。从源代码构建时（[见下文](1)），它链接系统的 OpenSSL。发布版本用于 macOS 和 Windows 的 C 归档，以及每个 Python wheel，则内置 OpenSSL（[发布版本](2)）。jar 和 NuGet 包（自 1.1.0 起）以及 npm 包自身带有 `kmipkit_c`（以及密码敏捷性的 `kmipkit_agility_c`），由同样的任务从同一个提交构建：在 Linux 上两种都有，先尝试链接系统 OpenSSL 的那个；在 macOS 和 Windows 上为内置 OpenSSL 的那个。它们的发布版本带有两种构建的 SBOM。Go 和 C++ 通过一条命令和 CMake 的一个选项获取 C 发布版本的归档，并对照其校验和检查；两者在使用之前都是关闭的。"
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
-msgstr ""
+msgstr "OpenSSL，从源代码构建时以及在发布版本的 Linux 归档中"
 
 #: docs/evaluating/supply-chain.md
 msgid "Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship."
-msgstr ""
+msgstr "动态链接：`ldd target/debug/libkmipkit_c.so` 显示系统的 `libssl.so.3` 和 `libcrypto.so.3`。它的补丁由你的系统提供，而不是由 KMIPKit 提供。"
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module"
-msgstr ""
+msgstr "OpenSSL，在发布版本的 macOS 和 Windows 归档中（C 库、探测工具、命令行），在每个 Python wheel 中，在系统没有 OpenSSL 时的 jar、NuGet 包（自 1.1.0 起）和 npm 包中，在 Terraform provider 中，在用于 Kubernetes 的镜像中，以及在 PKCS#11 模块中"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr ""
+msgstr "内置在库中：`kmipkit-ffi` 的 feature `vendored-openssl` 会开启 `openssl` crate 的 `vendored` 选项，编译 `openssl-src` 的 OpenSSL（在 `Cargo.lock` 中为 4.0.4）。它的补丁由 KMIPKit 以新发布版本的形式提供，并且[每天](1)有一个工作流检查是否有更新的版本（[支持哪些内容](2)）；这些文件的 SBOM 是带有 `-vendored-openssl` 的那个。其许可证文本 `LICENSE-OpenSSL.txt` 在每个带有它的包中（在 C 库、探测工具和命令行的归档中，自 1.5.1 起）。程序运行时使用的是哪一个：`kmip_openssl_version()` 及其对应函数。"
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
-msgstr ""
+msgstr "本仓库中的 C 代码"
 
 #: docs/evaluating/supply-chain.md
 msgid "No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), the npm package has a small addon in C, compiled for each platform (`bindings/node/native`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`)."
-msgstr ""
+msgstr "没有任何 C 代码编译到库中。这里的 C 代码是示例、测试和验证程序；Go 绑定有一些由 cgo 编译的 C 胶水代码（`bindings/go/shim.c`），npm 包有一个小型的 C 语言 addon，为每个平台编译（`bindings/node/native`），C++ 绑定是由程序编译并链接的 C++ 静态库（`bindings/cpp`）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The headers"
-msgstr ""
+msgstr "头文件"
 
 #: docs/evaluating/supply-chain.md
 msgid "`crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`)."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/*.h` 由 Rust 源代码生成，如果与所生成的不同，CI 会失败（`cargo xtask ffi --check`）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The policy, and who enforces it"
-msgstr ""
+msgstr "政策，以及由谁执行"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`deny.toml`](1) says what a dependency must be, and [`dependencies.yml`](2) runs [cargo-deny](3) with it on every push, every pull request and every day:"
-msgstr ""
+msgstr "[`deny.toml`](1) 规定了依赖必须是什么样的，[`dependencies.yml`](2) 在每次推送、每个拉取请求以及每天用它运行 [cargo-deny](3)："
 
 #: docs/evaluating/supply-chain.md
 msgid "No known vulnerability, no unmaintained crate"
-msgstr ""
+msgstr "没有已知漏洞，没有无人维护的 crate"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[advisories]`, with an empty list of exceptions"
-msgstr ""
+msgstr "`[advisories]`，例外列表为空"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only licences that keep the library Apache-2.0"
-msgstr ""
+msgstr "只允许能使库保持 Apache-2.0 的许可证"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, and [nine exceptions](1), each for one crate, none of them in the library"
-msgstr ""
+msgstr "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`，以及[九个例外](1)，每个针对一个 crate，其中没有一个在库中"
 
 #: docs/evaluating/supply-chain.md
 msgid "Crates from crates.io and nowhere else"
-msgstr ""
+msgstr "crate 只能来自 crates.io"
 
 #: docs/evaluating/supply-chain.md
 msgid "No `*` version"
-msgstr ""
+msgstr "没有 `*` 版本"
 
 #: docs/evaluating/supply-chain.md
 msgid "Two versions of one crate"
-msgstr ""
+msgstr "同一个 crate 的两个版本"
 
 #: docs/evaluating/supply-chain.md
 msgid "A warning, not an error"
-msgstr ""
+msgstr "是警告，不是错误"
 
 #: docs/evaluating/supply-chain.md
 msgid "It checks the workspace with every feature, and the fuzzers and what runs in Kubernetes apart. With cargo-deny installed, `cargo deny check` runs the same locally."
-msgstr ""
+msgstr "它检查启用每个 feature 的工作区，并分别检查模糊测试器和在 Kubernetes 中运行的内容。安装 cargo-deny 后，`cargo deny check` 在本地运行同样的检查。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The workflows themselves follow rules too: every action is named by its commit, not by a tag that can move; jobs have the least permissions they need; cargo always runs with `--locked` ([security](1)). No workflow that checks a change uses a secret. The release workflow has eight jobs that publish, each in a GitHub environment of its own, and a secret is given only to a job of its environment. All but `marketplaces`, which has no secret today, wait for the maintainer's approval and take only `main`, `release/*` and `hotfix/*`. That protection is a setting of each environment, not of a file ([environments and secrets](2)):"
-msgstr ""
+msgstr "工作流自身也遵守规则：每个 action 都用提交指定，而不是用可以移动的 Git 标签；任务只有所需的最低权限；cargo 始终使用 `--locked` 运行（[安全](1)）。检查更改的工作流都不使用机密信息。发布工作流有八个负责发布的任务，每个都在自己的 GitHub 环境中，机密信息只提供给所在环境的任务。除目前没有机密信息的 `marketplaces` 外，都要等待维护者批准，并且只接受 `main`、`release/*` 和 `hotfix/*`。该保护是每个环境的设置，而不在某个文件中（[环境和机密信息](2)）："
 
 #: docs/evaluating/supply-chain.md
 msgid "Environment"
-msgstr ""
+msgstr "环境"
 
 #: docs/evaluating/supply-chain.md
 msgid "Secrets the job reads"
-msgstr ""
+msgstr "任务读取的机密信息"
 
 #: docs/evaluating/supply-chain.md
 msgid "Set today"
-msgstr ""
+msgstr "目前是否已设置"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: crates.io's trusted publishing. Only for the first publish of a new crate, `CARGO_REGISTRY_TOKEN`"
-msgstr ""
+msgstr "没有：crates.io 的可信发布。只在首次发布新 crate 时使用 `CARGO_REGISTRY_TOKEN`"
 
 #: docs/evaluating/supply-chain.md
 msgid "[To be deleted](1)"
-msgstr ""
+msgstr "[待删除](1)"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: PyPI's trusted publishing"
-msgstr ""
+msgstr "没有：PyPI 的可信发布"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: npm's trusted publishing; 1.3.0 was published by hand"
-msgstr ""
+msgstr "没有：npm 的可信发布；1.3.0 由人工发布"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: NuGet's trusted publishing"
-msgstr ""
+msgstr "没有：NuGet 的可信发布"
 
 #: docs/evaluating/supply-chain.md
 msgid "No: nothing is published there"
-msgstr ""
+msgstr "否：没有在那里发布任何内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: the token of the job"
-msgstr ""
+msgstr "没有：使用任务的令牌"
 
 #: docs/evaluating/supply-chain.md
 msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
-msgstr ""
+msgstr "构建发布版本的内容也是固定的：Rust 工具链按版本（`release.yml` 中的 `RUST_TOOLCHAIN`，而不是“stable”）；uv 按版本；为各 crate、C 库和各程序写出 SBOM 的 cargo-cyclonedx，按版本并使用 `--locked`；为 jar 写出 SBOM 的 CycloneDX Maven 插件（自 1.2.0 起），按版本；为 wheel 打标签并检查 Linux wheel 的 `wheel` 和 `auditwheel` 及其所需内容，按版本和 SHA-256（在 `release.yml` 中，手工升级）；构建 Linux 库所用的 AlmaLinux 9 镜像，按摘要；hatchling 及其所需内容，按版本和 SHA-256（`requirements-build.txt`，用 `--require-hashes` 检查）；以及 Linux 容器中 rustup 的安装程序 `rustup-init`，按版本和 SHA-256。CI 以同样的方式安装 Python 测试工具、验证用例集的 `cryptography` 和该构建后端，只使用 wheel：来自 `requirements-dev.txt`、`verifications/python/requirements.txt` 和 `requirements-build.txt`（[Python CI](1)）。Node.js 的包用 TypeScript 7（一个原生程序）构建，按其 `package-lock.json` 中的版本和 SHA-512，用 `npm ci --ignore-scripts` 安装；包中没有任何来自 npm 的内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Not pinned in `release.yml`: the packages `dnf` installs in the Linux container (`gcc`, `perl`, `openssl-devel`...), whatever AlmaLinux 9 has that day; Java, by its major version (25) only; the .NET SDK, by its version 8.0 only; the Maven of the runner image (the plugins are pinned in the pom); the Perl of the Windows runner, which builds the vendored OpenSSL; and the Go of the job that asks proxy.golang.org for the module (`stable`), which builds nothing."
-msgstr ""
+msgstr "在 `release.yml` 中没有固定的：`dnf` 在 Linux 容器中安装的软件包（`gcc`、`perl`、`openssl-devel`……），使用 AlmaLinux 9 当天所提供的；Java，只按主版本（25）；.NET SDK，只按版本 8.0；运行器镜像的 Maven（插件在 pom 中固定）；Windows 运行器的 Perl，它构建内置的 OpenSSL；以及向 proxy.golang.org 请求该模块的任务所用的 Go（`stable`），它不构建任何内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The website of the documentation ([`docs.yml`](1)) is built with mdBook by its version and `--locked`, and draws its diagrams with Mermaid, a file downloaded by its version and checked against its SHA-256; both are in `crates/xtask/src/site.rs` ([the website](2)). They make the site only: nothing of either is in a package."
-msgstr ""
+msgstr "文档网站（[`docs.yml`](1)）用固定版本并带 `--locked` 的 mdBook 构建，用 Mermaid 绘制图，后者是按版本下载并对照 SHA-256 检查的文件；两者都在 `crates/xtask/src/site.rs` 中（[网站](2)）。它们只用来制作网站：两者的任何内容都不在包中。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Three packages beside the bindings have dependencies that these do not. The Go module of [OpenTelemetry](1) needs those of OpenTelemetry (`bindings/go/otel/go.mod`); the [Spring Boot starter](2), Spring Boot (`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET Core. A program that does not use them gets none of it."
-msgstr ""
+msgstr "与各绑定并列的三个包有绑定所没有的依赖。[OpenTelemetry](1) 的 Go 模块需要 OpenTelemetry 的模块（`bindings/go/otel/go.mod`）；[Spring Boot starter](2) 需要 Spring Boot（`bindings/java-spring-boot/pom.xml`）；`KmipKit.AspNetCore` 需要 ASP.NET Core 框架。不使用它们的程序不会得到其中任何内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [Terraform provider](1) has dependencies too: HashiCorp's `terraform-plugin-framework` and `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`). They are in its program, which its SBOM lists, and in no other package; most of HashiCorp's are [under MPL-2.0](2). The workflow that tests it takes Terraform and OpenTofu with the actions of HashiCorp and OpenTofu, pinned as the rest."
-msgstr ""
+msgstr "[Terraform provider](1) 也有依赖：HashiCorp 的 `terraform-plugin-framework` 和 `terraform-plugin-go`，它们带来 gRPC、protobuf 以及大约二十个其他模块（`bindings/go-terraform/go.mod`，每个都对照 `go.sum` 中的哈希检查）。它们在该程序中，由其 SBOM 列出，不在其他任何包中；HashiCorp 的模块大多[采用 MPL-2.0](2)。测试它的工作流用 HashiCorp 和 OpenTofu 的 action 取得 Terraform 和 OpenTofu，这些 action 与其他的一样是固定的。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What runs in Kubernetes"
-msgstr ""
+msgstr "在 Kubernetes 中运行的内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [operator and the CSI provider](1) speak to Kubernetes with `kube`, `k8s-openapi` and `tonic`, which bring some two hundred crates (HTTP, gRPC, a runtime of asynchronous tasks). They are a project apart, with its own `crates/kmipkit-kubernetes/Cargo.lock`, so that none of them is a dependency of the library or in any other package. [cargo-deny](2) checks them as the rest. The policy has three exceptions for them: two crates with parts under BSD-3-Clause (`encoding_rs`, `matchit`), whose text goes in the image, and one that only builds (`ar_archive_writer`). The image starts from nothing (`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store CSI Driver it is tested with is taken by its version from the project's Helm repository, and is in no package."
-msgstr ""
+msgstr "[operator 和 CSI provider](1) 用 `kube`、`k8s-openapi` 和 `tonic` 与 Kubernetes 通信，它们带来大约两百个 crate（HTTP、gRPC、异步任务运行时）。它们是单独的项目，有自己的 `crates/kmipkit-kubernetes/Cargo.lock`，因此其中没有一个是库的依赖，也不在其他任何包中。[cargo-deny](2) 像其他部分一样检查它们。政策为它们设了三个例外：两个有部分内容采用 BSD-3-Clause 的 crate（`encoding_rs`、`matchit`），其文本放在镜像中；以及一个只用于构建的 crate（`ar_archive_writer`）。镜像从零开始（`FROM scratch`），由按摘要指定的 BuildKit 打包。用来测试它的 Secrets Store CSI Driver 按版本取自该项目的 Helm 仓库，不在任何包中。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in the PKCS#11 module"
-msgstr ""
+msgstr "PKCS#11 模块中有什么"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [module](1) has the library, OpenSSL (but for the archives `-system-openssl`, which link the system's) and one crate more, `cryptoki-sys`: the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the provider of OpenSSL from the packages of Debian, in an image named by its digest, and on macOS and Windows the Python and the Node.js that the actions `setup-python` and `setup-node` install. It also compiles OpenSSL's FIPS provider, from the archive of its release, named by its hash, to try the module with it. That provider is in no package."
-msgstr ""
+msgstr "[该模块](1)含有库、OpenSSL（`-system-openssl` 归档除外，它们链接系统的 OpenSSL），以及另一个 crate `cryptoki-sys`：由 PKCS#11 头文件生成的类型和编号；它带来 `libloading`（ISC，政策的一个例外），模块并不使用后者，由链接器将其排除。它的测试使用 `cryptoki`，这是同一批作者（Parallaxsecond 项目）编写的 PKCS#11 模块客户端。它们在工作区的 `Cargo.lock` 中，不在其他任何包中。试用它的工作流从 Debian 的软件包取得 `pkcs11-tool`、nginx、SSH、Java 和 OpenSSL 的 provider，使用按摘要指定的镜像；在 macOS 和 Windows 上使用 action `setup-python` 和 `setup-node` 安装的 Python 和 Node.js。它还从按哈希指定的发布归档编译 OpenSSL 的 FIPS provider，以便用它试用该模块。该 provider 不在任何包中。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Automated updates"
-msgstr ""
+msgstr "自动更新"
 
 #: docs/evaluating/supply-chain.md
 msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of `KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, that of OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
-msgstr ""
+msgstr "[Dependabot](1) 提出更新，每个生态系统每周一个拉取请求：Rust 工作区、模糊测试器和在 Kubernetes 中运行的内容（cargo），工作流的 action，Maven（Java 的包、Spring Boot starter 的示例和验证用例集），NuGet（`KmipKit`、`KmipKit.Agility` 和 `KmipKit.AspNetCore` 的测试），pip（Python 绑定及其验证用例集的 `requirements-*.txt` 和 `pyproject.toml`），Go 模块、OpenTelemetry 的 Go 模块和令牌示例，Terraform provider 的模块，npm（Node.js 的两个包及其验证用例集，以及 VS Code 扩展）和 Gradle（用于 JetBrains IDE 的插件）。新版本要等七天之后才会提出。每个拉取请求都运行更改的全部检查，没有任何内容会自动合并。Dependabot 的警报和安全更新会在公告发布后立即出现，已在仓库的设置中开启（[分支](2)）。发布工作流的 Rust 工具链不是 Dependabot 能看到的依赖：由手工升级；构建网站的 mdBook 和 Mermaid 也是如此。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Building from source and checking what you built"
-msgstr ""
+msgstr "从源代码构建，并检查所构建的内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "A release's files are checked as [releases.md](1) says. The other way to know what you run is to build it from the source you reviewed:"
-msgstr ""
+msgstr "按 [releases.md](1) 所说检查发布版本的文件。要了解你运行的是什么，另一种方式是从你审阅过的源代码构建它："
 
 #: docs/evaluating/supply-chain.md
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr ""
+msgstr "记录该提交（或检出某个发布版本的 Git 标签，例如 `c-v1.5.1`）：它就是你审阅的版本。然后，使用与锁定完全一致的依赖："
 
 #: docs/evaluating/supply-chain.md
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr ""
+msgstr "会把 `libkmipkit_c.so`（或 `.dylib`，或 `kmipkit_c.dll`）和 `libkmipkit_c.a` 放在 `target/release/` 中。Rust 程序不需要这一步：它依赖该 crate（来自 crates.io，其 `.crate` 文件就是发布版本 `v1.5.1` 的那个；或作为 `git` 依赖，提交写在它的 `Cargo.lock` 中；或按路径依赖克隆的仓库），由 cargo 与程序一起构建。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
-msgstr ""
+msgstr "你可以在该代码树上检查什么："
 
 #: docs/evaluating/supply-chain.md
 msgid "The tests pass on your system"
-msgstr ""
+msgstr "测试在你的系统上通过"
 
 #: docs/evaluating/supply-chain.md
 msgid "The generated code is what the tables generate"
-msgstr ""
+msgstr "生成的代码就是各表所生成的内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "The C headers are what the Rust source generates"
-msgstr ""
+msgstr "C 头文件就是 Rust 源代码所生成的内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "No protocol number is typed by hand, and the other rules of the repository"
-msgstr ""
+msgstr "没有手工录入的协议编号，以及仓库的其他规则"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tables come from the OASIS documents"
-msgstr ""
+msgstr "各表来自 OASIS 文档"
 
 #: docs/evaluating/supply-chain.md
 msgid "`spec/sources.csv` has the SHA-256 of each specification file they were extracted from ([codegen.md](1))"
-msgstr ""
+msgstr "`spec/sources.csv` 有提取它们所用的每个规范文件的 SHA-256（[codegen.md](1)）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency policy holds"
-msgstr ""
+msgstr "依赖政策得到遵守"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo deny check` (needs cargo-deny)"
-msgstr ""
+msgstr "`cargo deny check`（需要 cargo-deny）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The licence of every crate"
-msgstr ""
+msgstr "每个 crate 的许可证"
 
 #: docs/evaluating/supply-chain.md
 msgid "To review or mirror the dependencies offline, `cargo vendor --locked` copies the source of every crate of `Cargo.lock` into `vendor/`."
-msgstr ""
+msgstr "要离线审阅或镜像各依赖，`cargo vendor --locked` 会把 `Cargo.lock` 中每个 crate 的源代码复制到 `vendor/`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "SLSA"
-msgstr ""
+msgstr "SLSA"
 
 #: docs/evaluating/supply-chain.md
 msgid "[SLSA](1) grades how a file can be traced to what built it. By this project's own reading of version 1.2, which nobody else has checked, **the files of its GitHub releases reach Build L2**:"
-msgstr ""
+msgstr "[SLSA](1) 对一个文件能在多大程度上追溯到构建它的过程进行分级。按本项目自己对 1.2 版的理解（没有其他人检查过），**其 GitHub 发布页的文件达到 Build L2**："
 
 #: docs/evaluating/supply-chain.md
 msgid "Build L2 asks"
-msgstr ""
+msgstr "Build L2 的要求"
 
 #: docs/evaluating/supply-chain.md
 msgid "The build runs on a hosted platform"
-msgstr ""
+msgstr "构建在托管平台上运行"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub's runners, by [`release.yml`](1); nothing is built by hand"
-msgstr ""
+msgstr "GitHub 的运行器，由 [`release.yml`](1) 执行；没有任何内容是手工构建的"
 
 #: docs/evaluating/supply-chain.md
 msgid "The platform makes the provenance and signs it"
-msgstr ""
+msgstr "由平台生成来源证明并签名"
 
 #: docs/evaluating/supply-chain.md
 msgid "`actions/attest-build-provenance`, for each file of a release and for the image for Kubernetes"
-msgstr ""
+msgstr "`actions/attest-build-provenance`，用于发布版本的每个文件以及用于 Kubernetes 的镜像"
 
 #: docs/evaluating/supply-chain.md
 msgid "Whoever receives the file can check it"
-msgstr ""
+msgstr "收到文件的任何人都能检查它"
 
 #: docs/evaluating/supply-chain.md
 msgid "`gh attestation verify` ([how](1))"
-msgstr ""
+msgstr "`gh attestation verify`（[做法](1)）"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub [says the same](1) of its attestations: Build L2, and L3 when the build is in a reusable workflow of its own, which it is not here."
-msgstr ""
+msgstr "GitHub 对其证明的[说法相同](1)：Build L2；当构建在单独的可重用工作流中时为 L3，而这里不是这样。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What that leaves out:"
-msgstr ""
+msgstr "不包括在内的："
 
 #: docs/evaluating/supply-chain.md
 msgid "**npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were [published by hand](1), so npm shows no provenance for them. The `.tgz` is the file of the GitHub release, whose attestation says how it was built: download it from there, or check the one npm gives with `gh attestation verify`."
-msgstr ""
+msgstr "**npm。** `kmipkit` 和 `kmipkit-agility` 1.3.0 由[人工发布](1)，因此 npm 没有显示它们的来源证明。`.tgz` 就是 GitHub 发布页的文件，其证明说明了它是如何构建的：请从那里下载，或用 `gh attestation verify` 检查 npm 提供的文件。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**The Go module**, which is source that Go takes from the tag: there is no file to attest."
-msgstr ""
+msgstr "**Go 模块**，它是 Go 从 Git 标签取得的源代码：没有可以证明的文件。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**OpenSSF's Scorecard** looks for signature files next to those of the release and does not see GitHub's attestations. Putting the attestation's own file in each release is the next step; it is not done, because it can only be tried by publishing."
-msgstr ""
+msgstr "**OpenSSF 的 Scorecard** 查找与发布版本的文件并列的签名文件，看不到 GitHub 的证明。下一步是把证明文件本身放入每个发布版本；目前还没有做，因为只有通过发布才能试用。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**A long release history.** Every release so far is of December 2026. The release workflow ([`release.yml`](1)) attaches to every release checksums, a CycloneDX SBOM (to those of the two editor plugins, after 1.2.0) and a build provenance attestation of each file, signed by GitHub (`gh attestation verify` checks it; [which SLSA level](2) that is). No third party rebuilds the files."
-msgstr ""
+msgstr "**较长的发布历史。** 目前的每个发布版本都在 2026 年 12 月。发布工作流（[`release.yml`](1)）为每个发布版本附上校验和、CycloneDX SBOM（两个编辑器插件自 1.2.0 之后才有），以及由 GitHub 签名的每个文件的构建来源证明（用 `gh attestation verify` 检查；[属于哪个 SLSA 级别](2)）。没有第三方重新构建这些文件。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Signatures of our own, except for Maven Central.** The provenance attestations are GitHub's. The only key of the project is the GPG release key ([`docs/release-signing-key.asc`](1)), which signs the files published to Maven Central, as Central requires ([fingerprint and how to check](2)); nothing else is signed with it. The Terraform Registry will need [a second one](3), for the checksums of the provider; it is not made yet. Commits are not signed as a rule (`git log --format=%G?` shows it)."
-msgstr ""
+msgstr "**我们自己的签名，Maven Central 除外。** 来源证明是 GitHub 的。本项目唯一的密钥是 GPG 发布密钥（[`docs/release-signing-key.asc`](1)），它按 Central 的要求为发布到 Maven Central 的文件签名（[指纹以及如何检查](2)）；没有用它为其他任何内容签名。Terraform Registry 将需要[第二个](3)，用于 provider 的校验和；目前尚未创建。提交通常不签名（用 `git log --format=%G?` 可以看到）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Reproducible-build verification**, except for the crate and the jars. The registry jobs build the crate and the jars again from the tagged commit and stop if they differ from the release's (the crate: the same archive, or the same files in it); `cargo package` gives the same archive after the sources' timestamps change, and so does the jar build ([checked once, by hand](1)). Nobody has checked it for the C libraries or the wheels."
-msgstr ""
+msgstr "**可重现构建的验证**，crate 和 jar 除外。registry 任务会从带 Git 标签的提交再次构建 crate 和 jar，如果与发布版本的不同就停止（对于 crate：归档相同，或其中的文件相同）；更改源代码的时间戳之后，`cargo package` 仍得到相同的归档，jar 的构建也是如此（[手工检查过一次](1)）。没有人对 C 库或 wheel 检查过这一点。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Independent review of the dependencies.** No `cargo vet` or `cargo crev` audits; the check is cargo-deny's advisories and licences."
-msgstr ""
+msgstr "**对依赖的独立审阅。** 没有 `cargo vet` 或 `cargo crev` 审计；检查的是 cargo-deny 的安全公告和许可证。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**An advisory check of the bindings' build tools.** cargo-deny covers Rust. Maven's plugins are pinned in the pom; `hatchling`, pytest, ruff and mypy by version and SHA-256 in the `requirements-*.txt` files; Go needs none. Dependabot proposes their updates, but no job checks them against an advisory database."
-msgstr ""
+msgstr "**对各绑定构建工具的安全公告检查。** cargo-deny 涵盖 Rust。Maven 的插件在 pom 中固定；`hatchling`、pytest、ruff 和 mypy 在 `requirements-*.txt` 文件中按版本和 SHA-256 固定；Go 不需要。Dependabot 会提出它们的更新，但没有任务对照安全公告数据库检查它们。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Every release has its SBOM but those of the two editor plugins (`vscode` and `jetbrains`) up to 1.2.0; from 1.2.0 on, that of every package in every language ([what a release contains](1)). The notes of a release of 2026-12-24 or later say which files are its SBOMs and what each covers. For a commit that is not released, generate one from the lock file with your own tool (for example CycloneDX's cargo plugin, the one the release workflow uses); it will list the crates of this page."
-msgstr ""
+msgstr "除 1.2.0 及之前的两个编辑器插件（`vscode` 和 `jetbrains`）外，每个发布版本都有 SBOM；自 1.2.0 起，包括每种语言的每个包（[发布版本包含什么](1)）。2026-12-24 及之后的发布版本，其说明会写明哪些文件是 SBOM，以及各自涵盖什么。对于尚未发布的提交，请用你自己的工具根据锁文件生成（例如 CycloneDX 的 cargo 插件，即发布工作流所用的那个）；它会列出本页的各个 crate。"
 
 #: docs/evaluating/audits.md
 msgid "Preparing an audit"
-msgstr ""
+msgstr "准备审计"
 
 #: docs/evaluating/audits.md
 msgid "For whoever has to show an auditor how a system with KMIPKit meets a standard. Each table says what the text asks, what the library gives and what stays with your organisation."
-msgstr ""
+msgstr "写给必须向审计员说明使用 KMIPKit 的系统如何符合某项标准的人。每个表都说明文本的要求、库提供什么，以及哪些仍由你的组织负责。"
 
 #: docs/evaluating/audits.md
 msgid "**None of these texts certifies a library, and KMIPKit complies with none of them by itself.** They are about an organisation, a system or a product. What is here saves you looking for the evidence: it is no assessment and no legal advice."
-msgstr ""
+msgstr "**这些文本都不认证任何库，KMIPKit 自身也不符合其中任何一个。** 它们针对的是组织、系统或产品。这里的内容可以省去你查找依据的工夫：它不是评估，也不是法律建议。"
 
 #: docs/evaluating/audits.md
 msgid "In all of them KMIPKit is the same thing: a component of your system, the client that asks a KMS for keys. It is no KMS, no HSM and no service, and no supplier with a contract is behind it."
-msgstr ""
+msgstr "在所有这些文本中，KMIPKit 都是同一种东西：你的系统的一个组件，即向 KMS 请求密钥的客户端。它不是 KMS，不是 HSM，也不是服务，背后没有签订合同的供应商。"
 
 #: docs/evaluating/audits.md
 msgid "Which texts were read, and which not:"
-msgstr ""
+msgstr "阅读了哪些文本，没有阅读哪些："
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1, with no later version found on 2026-12-26"
-msgstr ""
+msgstr "PCI DSS v4.0.1，在 2026-12-26 没有发现更新的版本"
 
 #: docs/evaluating/audits.md
 msgid "For the [pack of policies](1), on 2026-12-22, in a copy a university publishes. The numbers here are the pack's"
-msgstr ""
+msgstr "为[策略包](1)，于 2026-12-22，使用某大学发布的副本。这里的编号就是策略包的编号"
 
 #: docs/evaluating/audits.md
 msgid "Implementing Regulation (EU) 2024/2690 (NIS2), annex, points 5, 6 and 9"
-msgstr ""
+msgstr "Implementing Regulation (EU) 2024/2690（NIS2），附件，第 5、6 和 9 点"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at [EUR-Lex](1), 2026-12-26"
-msgstr ""
+msgstr "是，在 [EUR-Lex](1)，2026-12-26"
 
 #: docs/evaluating/audits.md
 msgid "Delegated Regulation (EU) 2024/1774 (DORA), article 7"
-msgstr ""
+msgstr "Delegated Regulation (EU) 2024/1774（DORA），第 7 条"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001 and 27002:2022"
-msgstr ""
+msgstr "ISO/IEC 27001 和 27002:2022"
 
 #: docs/evaluating/audits.md
 msgid "**No**: they are sold. Only the numbers and subjects of a few controls are used"
-msgstr ""
+msgstr "**否**：它们是收费的。只使用了少数控制项的编号和主题"
 
 #: docs/evaluating/audits.md
 msgid "Real Decreto 311/2022 (ENS), annex II"
-msgstr ""
+msgstr "Real Decreto 311/2022（ENS），附件 II"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at the [BOE](1)"
-msgstr ""
+msgstr "是，在 [BOE](1)"
 
 #: docs/evaluating/audits.md
 msgid "Guide CCN-STIC 807"
-msgstr ""
+msgstr "指南 CCN-STIC 807"
 
 #: docs/evaluating/audits.md
 msgid "**Not whole**, and not its edition of November 2026: [what the pack had of it](1)"
-msgstr ""
+msgstr "**没有完整阅读**，也不是其 2026 年 11 月版：[策略包所掌握的内容](1)"
 
 #: docs/evaluating/audits.md
 msgid "Regulation (EU) 2024/2847 (Cyber Resilience Act)"
-msgstr ""
+msgstr "Regulation (EU) 2024/2847（《网络韧性法案》）"
 
 #: docs/evaluating/audits.md
 msgid "Two pages of the Commission, and its guidance C(2026) 5252 of 27 July 2026 in a [transcription](1), section on open source. Not the regulation"
-msgstr ""
+msgstr "欧盟委员会的两个页面，以及其 2026 年 7 月 27 日的指南 C(2026) 5252 的[转录文本](1)，关于开源的部分。没有阅读该条例"
 
 #: docs/evaluating/audits.md
 msgid "FIPS 140 has [its own page](1), and so have the [TLS settings for CNSA 2.0, the European ACM, the BSI and ANSSI](2)."
-msgstr ""
+msgstr "FIPS 140 有[自己的页面](1)，[针对 CNSA 2.0、欧洲 ACM、BSI 和 ANSSI 的 TLS 设置](2)也是。"
 
 #: docs/evaluating/audits.md
 msgid "The evidence it can give you"
-msgstr ""
+msgstr "它能为你提供的依据"
 
 #: docs/evaluating/audits.md
 msgid "Evidence"
-msgstr ""
+msgstr "依据"
 
 #: docs/evaluating/audits.md
 msgid "What it does not"
-msgstr ""
+msgstr "它不说明什么"
 
 #: docs/evaluating/audits.md
 msgid "[The log](1) and [the trace](2)"
-msgstr ""
+msgstr "[日志](1)和[跟踪](2)"
 
 #: docs/evaluating/audits.md
 msgid "Each connection, call and failure, without secrets. Off by default"
-msgstr ""
+msgstr "每个连接、调用和失败，不含机密信息。默认关闭"
 
 #: docs/evaluating/audits.md
 msgid "Who did it: that is in the audit log of the KMS. They are not protected from changes"
-msgstr ""
+msgstr "由谁执行：这在 KMS 的审计日志中。它们没有防止更改的保护"
 
 #: docs/evaluating/audits.md
 msgid "How many calls of each operation, how long, which fail and why"
-msgstr ""
+msgstr "每种操作有多少次调用、耗时多久、哪些失败以及原因"
 
 #: docs/evaluating/audits.md
 msgid "The TLS details of a client ([configuration](1))"
-msgstr ""
+msgstr "客户端的 TLS 详细信息（[配置](1)）"
 
 #: docs/evaluating/audits.md
 msgid "The version, the suite and the group of a connection"
-msgstr ""
+msgstr "一个连接的版本、套件和组"
 
 #: docs/evaluating/audits.md
 msgid "The signature; other connections of your system"
-msgstr ""
+msgstr "签名；你的系统的其他连接"
 
 #: docs/evaluating/audits.md
 msgid "[The inventory](1)"
-msgstr ""
+msgstr "[清单](1)"
 
 #: docs/evaluating/audits.md
 msgid "The keys of a KMS that the client may see, their state, and what your policies say of each"
-msgstr ""
+msgstr "客户端可以看到的 KMS 密钥、它们的状态，以及你的策略对每个密钥的结论"
 
 #: docs/evaluating/audits.md
 msgid "Keys anywhere else"
-msgstr ""
+msgstr "其他任何地方的密钥"
 
 #: docs/evaluating/audits.md
 msgid "The same, [as a CBOM](1)"
-msgstr ""
+msgstr "同上，[以 CBOM 形式](1)"
 
 #: docs/evaluating/audits.md
 msgid "Those keys, and [the certificates](1), in CycloneDX"
-msgstr ""
+msgstr "这些密钥以及[证书](1)，CycloneDX 格式"
 
 #: docs/evaluating/audits.md
 msgid "The cryptography of your program"
-msgstr ""
+msgstr "你的程序的密码功能"
 
 #: docs/evaluating/audits.md
 msgid "[The SBOM of each release](1)"
-msgstr ""
+msgstr "[每个发布版本的 SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "What is in the file you use, in CycloneDX"
-msgstr ""
+msgstr "你所使用的文件中有什么，CycloneDX 格式"
 
 #: docs/evaluating/audits.md
 msgid "Your other components"
-msgstr ""
+msgstr "你的其他组件"
 
 #: docs/evaluating/audits.md
 msgid "[The provenance of each file](1)"
-msgstr ""
+msgstr "[每个文件的来源证明](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which run of which workflow built it; [SLSA Build L2](1), by the project's own reading"
-msgstr ""
+msgstr "由哪个工作流的哪次运行构建；按项目自己的理解为 [SLSA Build L2](1)"
 
 #: docs/evaluating/audits.md
 msgid "That the code is right. npm and Go [are apart](1)"
-msgstr ""
+msgstr "代码是否正确。npm 和 Go [另作说明](1)"
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1"
-msgstr ""
+msgstr "PCI DSS v4.0.1"
 
 #: docs/evaluating/audits.md
 msgid "Requirement"
-msgstr ""
+msgstr "要求"
 
 #: docs/evaluating/audits.md
 msgid "What the library gives"
-msgstr ""
+msgstr "库提供什么"
 
 #: docs/evaluating/audits.md
 msgid "What stays with you"
-msgstr ""
+msgstr "仍由你负责的内容"
 
 #: docs/evaluating/audits.md
 msgid "3.5.1.1, hashes of card numbers are keyed"
-msgstr ""
+msgstr "3.5.1.1，卡号的哈希要带密钥"
 
 #: docs/evaluating/audits.md
 msgid "[Blind indexes](1): HMAC-SHA-256 with a key of 256 bits that the KMS protects"
-msgstr ""
+msgstr "[盲索引](1)：HMAC-SHA-256，使用由 KMS 保护的 256 位密钥"
 
 #: docs/evaluating/audits.md
 msgid "Whether you need one at all; the management of that key"
-msgstr ""
+msgstr "你究竟是否需要它；对该密钥的管理"
 
 #: docs/evaluating/audits.md
 msgid "3.6.1, 3.6.1.2, how keys are protected and in which form they are stored"
-msgstr ""
+msgstr "3.6.1、3.6.1.2，密钥如何保护，以及以什么形式存储"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1): next to the data there is only a data key wrapped by an AES key of the KMS. The rule `wrapping-keys-256` of the [pack](2)"
-msgstr ""
+msgstr "[信封加密](1)：与数据放在一起的只有由 KMS 的 AES 密钥包装的数据密钥。[策略包](2)的规则 `wrapping-keys-256`"
 
 #: docs/evaluating/audits.md
 msgid "Where the KMS keeps its keys, and who has access (3.6.1.3)"
-msgstr ""
+msgstr "KMS 把密钥保存在哪里，以及谁有访问权限（3.6.1.3）"
 
 #: docs/evaluating/audits.md
 msgid "3.7.1, 3.7.4, 3.7.5, strong keys, cryptoperiods, replacement"
-msgstr ""
+msgstr "3.7.1、3.7.4、3.7.5，强密钥、密码周期、更换"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1) that refuse a weak key and give each a period; rotation; the [inventory](2) says which are due"
-msgstr ""
+msgstr "[策略](1)可以拒绝弱密钥，并为每个密钥规定周期；轮换；[清单](2)说明哪些已到期"
 
 #: docs/evaluating/audits.md
 msgid "The periods and their reasons; what is done with a compromised key"
-msgstr ""
+msgstr "周期及其理由；如何处理已泄露的密钥"
 
 #: docs/evaluating/audits.md
 msgid "3.7.2, 3.7.3, 3.7.6 to 3.7.8, distribution, storage, custodians"
-msgstr ""
+msgstr "3.7.2、3.7.3、3.7.6 到 3.7.8，分发、存储、保管人"
 
 #: docs/evaluating/audits.md
 msgid "All of it"
-msgstr ""
+msgstr "全部"
 
 #: docs/evaluating/audits.md
 msgid "4.2.1, strong cryptography in transit"
-msgstr ""
+msgstr "4.2.1，传输中的强加密"
 
 #: docs/evaluating/audits.md
 msgid "TLS 1.2 or later, with the server's certificate checked, by default ([configuration](1)); [settings for a list of algorithms](2)"
-msgstr ""
+msgstr "TLS 1.2 或更高版本，默认检查服务器的证书（[配置](1)）；[针对算法列表的设置](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your own networks; not turning the check off"
-msgstr ""
+msgstr "你自己的网络；不关闭该检查"
 
 #: docs/evaluating/audits.md
 msgid "6.3.2, an inventory of the components of your software"
-msgstr ""
+msgstr "6.3.2，软件组件的清单"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release"
-msgstr ""
+msgstr "每个发布版本的 [SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "The inventory, with the rest"
-msgstr ""
+msgstr "清单，连同其余组件"
 
 #: docs/evaluating/audits.md
 msgid "12.3.3, review of the cryptography in use"
-msgstr ""
+msgstr "12.3.3，审查正在使用的密码功能"
 
 #: docs/evaluating/audits.md
 msgid "What TLS agreed on in a connection (`client.tls_details()`, [configuration](1)); the inventory of keys as a CycloneDX CBOM ([how](2))"
-msgstr ""
+msgstr "TLS 在一个连接上协商的结果（`client.tls_details()`，[配置](1)）；CycloneDX CBOM 形式的密钥清单（[做法](2)）"
 
 #: docs/evaluating/audits.md
 msgid "The inventory of suites and protocols, and its review every 12 months"
-msgstr ""
+msgstr "套件和协议的清单，以及每 12 个月的审查"
 
 #: docs/evaluating/audits.md
 msgid "NIS2: Implementing Regulation (EU) 2024/2690"
-msgstr ""
+msgstr "NIS2：Implementing Regulation (EU) 2024/2690"
 
 #: docs/evaluating/audits.md
 msgid "It binds the kinds of provider its article 1 names (cloud, DNS, managed services, trust services and others). Point 9 of its annex is cryptography; 5 and 6 are suppliers, and buying and developing systems."
-msgstr ""
+msgstr "它约束其第 1 条所列的各类提供商（云、DNS、托管服务、信任服务等）。其附件第 9 点是密码学；第 5 点是供应商，第 6 点是系统的采购和开发。"
 
 #: docs/evaluating/audits.md
 msgid "5.1 and 6.1, the security of what you take from suppliers"
-msgstr ""
+msgstr "5.1 和 6.1，从供应商取得的内容的安全"
 
 #: docs/evaluating/audits.md
 msgid "The answers of [this section](1), the SBOM and the provenance"
-msgstr ""
+msgstr "[本部分](1)的回答、SBOM 和来源证明"
 
 #: docs/evaluating/audits.md
 msgid "The judgement, and the risk of [one maintainer and no contract](1)"
-msgstr ""
+msgstr "判断，以及[只有一名维护者且没有合同](1)的风险"
 
 #: docs/evaluating/audits.md
 msgid "9.1, a policy and procedures of cryptography"
-msgstr ""
+msgstr "9.1，密码学的政策和流程"
 
 #: docs/evaluating/audits.md
 msgid "[Policies as files](1), which can be signed, reviewed and kept in Git"
-msgstr ""
+msgstr "[文件形式的策略](1)，可以签名、审阅并保存在 Git 中"
 
 #: docs/evaluating/audits.md
 msgid "Writing the policy, and approving it"
-msgstr ""
+msgstr "编写政策并予以批准"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (a) and (b), strength, algorithms and protocols by the class of the asset, with cryptographic agility where appropriate"
-msgstr ""
+msgstr "9.2 (a) 和 (b)，按资产类别规定强度、算法和协议，并在适当时具备密码敏捷性"
 
 #: docs/evaluating/audits.md
 msgid "Rules by the name and the use of the key; [replacing an algorithm](1) without changing the program"
-msgstr ""
+msgstr "按密钥的名称和用途制定规则；[替换算法](1)而不更改程序"
 
 #: docs/evaluating/audits.md
 msgid "The classification, and the algorithms you approve"
-msgstr ""
+msgstr "分类，以及你批准的算法"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (i), (v), (vii), (x), keys generated, changed, revoked, destroyed"
-msgstr ""
+msgstr "9.2 (c) (i)、(v)、(vii)、(x)，密钥的生成、更换、吊销、销毁"
 
 #: docs/evaluating/audits.md
 msgid "*Create*, *Re-key*, *Revoke* and *Destroy* of KMIP ([operations](1)); [rotation](2)"
-msgstr ""
+msgstr "KMIP 的 *Create*、*Re-key*、*Revoke* 和 *Destroy*（[操作](1)）；[轮换](2)"
 
 #: docs/evaluating/audits.md
 msgid "When, and who may"
-msgstr ""
+msgstr "何时进行，以及谁可以进行"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (ii), certificates of public keys"
-msgstr ""
+msgstr "9.2 (c) (ii)，公钥的证书"
 
 #: docs/evaluating/audits.md
 msgid "*Certify*; [which end soon, and their renewal](1)"
-msgstr ""
+msgstr "*Certify*；[哪些即将到期，以及如何续期](1)"
 
 #: docs/evaluating/audits.md
 msgid "The authority"
-msgstr ""
+msgstr "CA"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (iii), (iv), distribution and storage"
-msgstr ""
+msgstr "9.2 (c) (iii)、(iv)，分发和存储"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS with the KMS; [what is erased from memory](1)"
-msgstr ""
+msgstr "与 KMS 的双向 TLS；[从内存中擦除什么](1)"
 
 #: docs/evaluating/audits.md
 msgid "The access rules of the KMS"
-msgstr ""
+msgstr "KMS 的访问规则"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (vi), (viii), (ix), compromised keys, recovery, backup"
-msgstr ""
+msgstr "9.2 (c) (vi)、(viii)、(ix)，已泄露的密钥、恢复、备份"
 
 #: docs/evaluating/audits.md
 msgid "*Revoke* with the reason *Key Compromise*; [moving the keys to another server](1)"
-msgstr ""
+msgstr "原因为 *Key Compromise* 的 *Revoke*；[把密钥转移到另一台服务器](1)"
 
 #: docs/evaluating/audits.md
 msgid "The backup of the KMS and the procedure"
-msgstr ""
+msgstr "KMS 的备份以及流程"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xi), logging and auditing"
-msgstr ""
+msgstr "9.2 (c) (xi)，日志和审计"
 
 #: docs/evaluating/audits.md
 msgid "[Metrics and traces](1) and logs without secrets, of the client"
-msgstr ""
+msgstr "客户端的[指标和跟踪](1)，以及不含机密信息的日志"
 
 #: docs/evaluating/audits.md
 msgid "The audit log of the KMS, which is the one that counts"
-msgstr ""
+msgstr "KMS 的审计日志，应以它为准"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xii), dates of activation and deactivation"
-msgstr ""
+msgstr "9.2 (c) (xii)，激活和停用的日期"
 
 #: docs/evaluating/audits.md
 msgid "*Activation Date* and *Deactivation Date*, which your program gives to the key; `rotate_every` in a [policy](1)"
-msgstr ""
+msgstr "*Activation Date* 和 *Deactivation Date*，由你的程序为密钥设置；[策略](1)中的 `rotate_every`"
 
 #: docs/evaluating/audits.md
 msgid "That the KMS enforces them: try it"
-msgstr ""
+msgstr "KMS 是否强制执行它们：请试一试"
 
 #: docs/evaluating/audits.md
 msgid "9.3, review of the policy"
-msgstr ""
+msgstr "9.3，审查政策"
 
 #: docs/evaluating/audits.md
 msgid "Policies with a version, and which one each key was made under ([how](1))"
-msgstr ""
+msgstr "带有版本的策略，以及每个密钥是在哪个策略下创建的（[做法](1)）"
 
 #: docs/evaluating/audits.md
 msgid "The review"
-msgstr ""
+msgstr "审查"
 
 #: docs/evaluating/audits.md
 msgid "DORA: Delegated Regulation (EU) 2024/1774, article 7"
-msgstr ""
+msgstr "DORA：Delegated Regulation (EU) 2024/1774，第 7 条"
 
 #: docs/evaluating/audits.md
 msgid "It binds financial entities. Article 6 asks for the policy of encryption that this one is part of."
-msgstr ""
+msgstr "它约束金融实体。第 6 条要求制定加密政策，本条是其中的一部分。"
 
 #: docs/evaluating/audits.md
 msgid "Paragraph"
-msgstr ""
+msgstr "款"
 
 #: docs/evaluating/audits.md
 msgid "1, keys managed through their whole life"
-msgstr ""
+msgstr "1，在密钥的整个生命周期中进行管理"
 
 #: docs/evaluating/audits.md
 msgid "The operations of KMIP and [rotation](1)"
-msgstr ""
+msgstr "KMIP 的各操作和[轮换](1)"
 
 #: docs/evaluating/audits.md
 msgid "The policy"
-msgstr ""
+msgstr "政策"
 
 #: docs/evaluating/audits.md
 msgid "2, controls against loss, misuse and exposure"
-msgstr ""
+msgstr "2，防止丢失、滥用和暴露的控制措施"
 
 #: docs/evaluating/audits.md
 msgid "A key used for its data need not leave the KMS; [envelope encryption](1); policies that refuse a request before it leaves"
-msgstr ""
+msgstr "用于处理数据的密钥不必离开 KMS；[信封加密](1)；能在请求发出之前就将其拒绝的策略"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, its access rules and its backup"
-msgstr ""
+msgstr "KMS、它的访问规则及其备份"
 
 #: docs/evaluating/audits.md
 msgid "3, replacing keys lost, compromised or damaged"
-msgstr ""
+msgstr "3，更换丢失、泄露或损坏的密钥"
 
 #: docs/evaluating/audits.md
 msgid "[Replacing a key](1) and [encrypting again](2) what it protected"
-msgstr ""
+msgstr "[替换密钥](1)，并[重新加密](2)它所保护的内容"
 
 #: docs/evaluating/audits.md
 msgid "The method, tried before it is needed"
-msgstr ""
+msgstr "方法，在需要之前先试用过"
 
 #: docs/evaluating/audits.md
 msgid "4, a register of certificates and of the devices that store them"
-msgstr ""
+msgstr "4，证书以及存储证书的设备的登记册"
 
 #: docs/evaluating/audits.md
 msgid "`kmipkit certificate expiring`, and the [certificates in the CBOM](1): those of one KMS"
-msgstr ""
+msgstr "`kmipkit certificate expiring`，以及 [CBOM 中的证书](1)：一个 KMS 的证书"
 
 #: docs/evaluating/audits.md
 msgid "The register: other certificates, and the devices"
-msgstr ""
+msgstr "登记册：其他证书，以及各设备"
 
 #: docs/evaluating/audits.md
 msgid "5, certificates renewed in time"
-msgstr ""
+msgstr "5，及时续期证书"
 
 #: docs/evaluating/audits.md
 msgid "[A warning before the end, and the renewal](1)"
-msgstr ""
+msgstr "[到期前的警告，以及续期](1)"
 
 #: docs/evaluating/audits.md
 msgid "Running it, and installing the new one"
-msgstr ""
+msgstr "运行它，并安装新证书"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001"
-msgstr ""
+msgstr "ISO/IEC 27001"
 
 #: docs/evaluating/audits.md
 msgid "It certifies the management system of an organisation. Its controls are explained in ISO/IEC 27002:2022. The texts were not read, so there is no line by line here: for control 8.24, use of cryptography, compare it yourself with the two tables above, which are about the same matters. What a reviewer usually wants to see:"
-msgstr ""
+msgstr "它认证的是组织的管理体系。其控制项在 ISO/IEC 27002:2022 中说明。没有阅读这些文本，因此这里没有逐条对照：关于控制项 8.24“密码学的使用”，请自行与上面两个表比较，它们涉及相同的内容。审阅者通常想看到的："
 
 #: docs/evaluating/audits.md
 msgid "5.19 to 5.21, suppliers and what they supply"
-msgstr ""
+msgstr "5.19 到 5.21，供应商及其提供的内容"
 
 #: docs/evaluating/audits.md
 msgid "The assessment of the supplier"
-msgstr ""
+msgstr "对供应商的评估"
 
 #: docs/evaluating/audits.md
 msgid "8.24, rules on the use of cryptography, applied"
-msgstr ""
+msgstr "8.24，使用密码学的规则，并已实施"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1), and the [ready ones for some standards](2)"
-msgstr ""
+msgstr "[策略](1)，以及[针对某些标准的现成策略](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your rules"
-msgstr ""
+msgstr "你的规则"
 
 #: docs/evaluating/audits.md
 msgid "8.24, the life of the keys"
-msgstr ""
+msgstr "8.24，密钥的生命周期"
 
 #: docs/evaluating/audits.md
 msgid "The [inventory](1): each key, its state, its policy, whether it is due"
-msgstr ""
+msgstr "[清单](1)：每个密钥、它的状态、它的策略，以及是否已到期"
 
 #: docs/evaluating/audits.md
 msgid "The rest of the keys, outside the KMS"
-msgstr ""
+msgstr "KMS 之外的其余密钥"
 
 #: docs/evaluating/audits.md
 msgid "ENS (Spain): Real Decreto 311/2022, annex II"
-msgstr ""
+msgstr "ENS（西班牙）：Real Decreto 311/2022，附件 II"
 
 #: docs/evaluating/audits.md
 msgid "op.exp.10, protection of cryptographic keys"
-msgstr ""
+msgstr "op.exp.10，保护密码密钥"
 
 #: docs/evaluating/audits.md
 msgid "The [ENS pack](1); keys that stay in the KMS"
-msgstr ""
+msgstr "[ENS 策略包](1)；留在 KMS 中的密钥"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, and the procedures of the life of the keys"
-msgstr ""
+msgstr "KMS，以及密钥生命周期的流程"
 
 #: docs/evaluating/audits.md
 msgid "mp.com.2, mp.com.3, protected communications"
-msgstr ""
+msgstr "mp.com.2、mp.com.3，受保护的通信"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS; [suites, groups and signatures can be set](1), and [revocation lists given](2)"
-msgstr ""
+msgstr "双向 TLS；[可以设置套件、组和签名](1)，并[提供吊销列表](2)"
 
 #: docs/evaluating/audits.md
 msgid "The algorithms that CCN-STIC 807 authorises for your category: read the guide"
-msgstr ""
+msgstr "CCN-STIC 807 为你的类别所批准的算法：请阅读该指南"
 
 #: docs/evaluating/audits.md
 msgid "mp.si.2, encrypted media"
-msgstr ""
+msgstr "mp.si.2，加密的介质"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1) of files"
-msgstr ""
+msgstr "对文件进行[信封加密](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which media; the category"
-msgstr ""
+msgstr "哪些介质；类别"
 
 #: docs/evaluating/audits.md
 msgid "[Signing with a key of the KMS](1)"
-msgstr ""
+msgstr "[用 KMS 的密钥签名](1)"
 
 #: docs/evaluating/audits.md
 msgid "The certificate, the format, and whether the signature has to be qualified"
-msgstr ""
+msgstr "证书、格式，以及签名是否必须是合格签名"
 
 #: docs/evaluating/audits.md
 msgid "op.pl.5, certified components (categories MEDIA and ALTA)"
-msgstr ""
+msgstr "op.pl.5，经过认证的组件（MEDIA 和 ALTA 类别）"
 
 #: docs/evaluating/audits.md
 msgid "**Nothing**: KMIPKit is not in the CPSTIC catalogue and has no certification"
-msgstr ""
+msgstr "**没有**：KMIPKit 不在 CPSTIC 目录中，也没有任何认证"
 
 #: docs/evaluating/audits.md
 msgid "Whether your system needs one here, and which"
-msgstr ""
+msgstr "你的系统在这里是否需要，以及需要哪一种"
 
 #: docs/evaluating/audits.md
 msgid "The Cyber Resilience Act"
-msgstr ""
+msgstr "《网络韧性法案》"
 
 #: docs/evaluating/audits.md
 msgid "This is not legal advice. Have a lawyer confirm what matters to you."
-msgstr ""
+msgstr "这不是法律建议。对你重要的内容，请由律师确认。"
 
 #: docs/evaluating/audits.md
 msgid "What the Commission's pages and its guidance say, read on 2026-12-26 (the numbers are paragraphs of the guidance):"
-msgstr ""
+msgstr "欧盟委员会的页面及其指南所说的内容，于 2026-12-26 查阅（数字为指南的段落编号）："
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr ""
+msgstr "自 2026 年 9 月 11 日起，带有数字元素的产品的制造商要报告遭到利用的漏洞和严重事件；开源软件的管理者自 2027 年 12 月 11 日起报告（[报告](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr ""
+msgstr "自由和开源软件在商业活动中投放市场时，属于适用范围；制作者没有从中获利的，不视为商业活动（42、43）。管理者是法人（70、71；[开源](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
-msgstr ""
+msgstr "对软件收费会使收费者成为其制造商（51），起价格作用的捐赠也是如此（62）。单纯的捐赠则不会（61）。"
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr ""
+msgstr "在产品中使用自由软件的制造商要对该产品负责，并对该组件负有尽职调查的义务（88，关于第 13(5) 条）。"
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
