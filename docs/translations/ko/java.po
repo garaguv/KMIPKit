@@ -2039,11 +2039,11 @@ msgstr "[배치](1)에서 요청의 데이터는 프로그램이 다시 보내�
 
 #: docs/java/errors.md
 msgid "Part of the [Java guide](1). Every failure of the library or of the server is a `KmipException`. It is unchecked (`RuntimeException`), so no method declares it; this page is where they are declared instead."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 라이브러리나 서버의 모든 실패는 `KmipException`입니다. 비검사 예외(`RuntimeException`)이므로 어떤 메서드도 이를 선언하지 않으며, 대신 이 페이지에서 설명합니다."
 
 #: docs/java/errors.md
 msgid "A call that works returns its response. One that does not throws one of two exceptions, both a `KmipException`, and the first question is which:"
-msgstr ""
+msgstr "동작한 호출은 응답을 반환합니다. 그렇지 않은 호출은 둘 다 `KmipException`인 두 예외 중 하나를 던지며, 첫 질문은 어느 쪽인가입니다:"
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2055,11 +2055,11 @@ msgstr "**`KmipLibraryException`**: 처리할 KMIP 응답이 없습니다. 다�
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`catch (KmipException error)`는 여전히 둘 다 잡으며, 예외를 잡는 대신 가지고 있는 프로그램(배치의 예외, `CompletionException`의 원인)을 위해 `error.origin()`이 어느 쪽인지 값으로 말합니다: `Origin.SERVER`나 `Origin.LIBRARY`. 테스트 대역을 위한 `new KmipException(kind, message)`도 계속 동작하며, 출처는 그 종류의 것입니다. 어느 종류가 어디에서 오는지는 모든 언어에서 같습니다([오류의 출처](1))."
 
 #: docs/java/errors.md
 msgid "`ErrorKind` is the stable part: each kind has a number that never changes (`kind.number()`), the same in every language ([error kinds](1)). Decide by the kind first; look at the rest only for what the kind does not say."
-msgstr ""
+msgstr "`ErrorKind`는 안정된 부분입니다. 종류마다 절대 바뀌지 않는 번호가 있고(`kind.number()`), 모든 언어에서 같습니다([오류 종류](1)). 먼저 종류로 판단하고, 종류가 말하지 않는 것이 필요할 때만 나머지를 보세요."
 
 #: docs/java/errors.md
 msgid "The `ErrorKind`."
@@ -2067,99 +2067,99 @@ msgstr "`ErrorKind` 값."
 
 #: docs/java/errors.md
 msgid "`Origin.SERVER` or `Origin.LIBRARY` ([above](1))."
-msgstr ""
+msgstr "`Origin.SERVER`나 `Origin.LIBRARY`([위](1))."
 
 #: docs/java/errors.md
 msgid "Whether the origin is the one or the other."
-msgstr ""
+msgstr "출처가 어느 쪽인지."
 
 #: docs/java/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `."
-msgstr ""
+msgstr "사람을 위한 텍스트로 된, 일어난 일. `KMIP server: `나 `KMIPKit: `으로 시작합니다."
 
 #: docs/java/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; null if there is nothing to add. Never a secret."
-msgstr ""
+msgstr "메시지와 별도인 기술적인 세부 정보: OpenSSL이나 운영 체제가 말한 것, 서버의 응답에서 문제가 있는 위치. 더할 것이 없으면 null입니다. 시크릿은 절대 없습니다."
 
 #: docs/java/errors.md
 msgid "What the server said, for the kind `SERVER`; 0, 0 and null otherwise."
-msgstr ""
+msgstr "종류가 `SERVER`이면 서버가 말한 것. 아니면 0, 0, null."
 
 #: docs/java/errors.md
 msgid "For the kind `PENDING`, what to give to *Poll*; empty otherwise."
-msgstr ""
+msgstr "종류가 `PENDING`이면 *Poll*에 줄 것. 아니면 비어 있습니다."
 
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
-msgstr ""
+msgstr "프로그램이 텍스트에서 찾지 않도록, 오류가 값으로 아는 것인 `ErrorValues`: `requestedIdentifier`와 `answeredIdentifier`(다른 객체에 관한 응답), `unreadableAttributes`(읽지 못한 속성의 태그), `serverVersions`(공통된 것이 없을 때 서버가 제공한 버전. `\"1.4\"`처럼), `waited`(모든 연결이 사용 중인 풀에서. 밀리초 단위의 정수이며 1보다 작은 부분은 버림), `kmipVersion`과 함께, 또는 `product`와 `productVersion`과 함께 `itemName`(그 KMIP 버전이나 벤더 제품의 버전에 없는 것), `productVersions`(다른 것을 요청했을 때 프로필이 아는 버전), `tag`, `parentTag`, `expectedTag`, `expectedType`, `foundType`(KMIP가 정의한 대로가 아닌 메시지의 항목, 그것이 있는 구조체, 기대한 것), `missing`과 `unexpected`(그 구조체에 항목이 없는지, 또는 있으면 안 되는데 있거나 KMIP가 허용하는 것보다 많이 있는지), `ttlvProblem`(`TtlvProblem`. `UNKNOWN`은 더 새로운 kmipkit_c의 것), `ttlvOffset`과 `ttlvValue`(TTLV에서 잘못된 것이 있는 바이트와, 문제가 된 숫자), `itemPath`(JSON이나 XML 문서가 잘못된 위치), `problem`(값, 문서, 프로필에서 잘못된 것. 위치는 없음), `step`(클라우드를 위한 키 래핑이 하고 있던 일), `profileFile`, `profileLine`, `profileColumn`, `profileKey`(프로필이 잘못된 위치). `setting`은 사용할 수 없는 TLS의 설정이며, [모든 언어에서 같은 단어](1)입니다(1.5.0부터). 그 실패의 것이 아닌 것은 null, 빈 값, 0입니다(이때 `ttlvOffset`은 -1). 실패에 하나도 없으면 비어 있습니다."
 
 #: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
-msgstr ""
+msgstr "종류가 `INVALID_RESPONSE`이면, 호출에 보관하라고 지정했을 때 읽을 수 없었던 응답의 앞부분([아래](1)). 아니면 비어 있습니다. 시크릿이 있을 수 있습니다."
 
 #: docs/java/errors.md
 msgid "The number and short name of the kind (`7`, `\"SERVER\"`), as the C ABI has them."
-msgstr ""
+msgstr "C ABI에 있는 대로의 종류의 번호와 짧은 이름(`7`, `\"SERVER\"`)."
 
 #: docs/java/errors.md
 msgid "`KmipServerException[SERVER]: the message (hint: the hint)`, for a log."
-msgstr ""
+msgstr "로그를 위한 `KmipServerException[SERVER]: the message (hint: the hint)`."
 
 #: docs/java/errors.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) is an `INVALID_RESPONSE` whose message says what was found, and `detail()` where, not the answer. To have the answer, the call is told to keep its start: `keepUnreadAnswer(bytes)` on the options, on a `Call` or on a `Batch`, or in a `Settings` ([settings](1)). It is off unless a program turns it on."
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)은 `INVALID_RESPONSE`입니다. 메시지는 무엇이 발견되었는지, `detail()`은 어디인지 말하며, 응답은 보여 주지 않습니다. 응답을 얻으려면 호출에 앞부분을 보관하라고 지정합니다: 옵션, `Call`, `Batch`의 `keepUnreadAnswer(bytes)`, 또는 `Settings`에서([설정](1)). 프로그램이 켜지 않으면 꺼져 있습니다."
 
 #: docs/java/errors.md
 msgid "The start that was kept, exactly as it arrived: the object's own array, not a copy."
-msgstr ""
+msgstr "정확히 도착한 그대로의, 보관한 앞부분. 사본이 아니라 객체 자체의 배열입니다."
 
 #: docs/java/errors.md
 msgid "Whether only its start was kept: fewer bytes than `length()`."
-msgstr ""
+msgstr "앞부분만 보관했는지: `length()`보다 적은 바이트."
 
 #: docs/java/errors.md
 msgid "For a person: JSON and XML as they are (what is not UTF-8 as U+FFFD), TTLV in upper-case hexadecimal (`42007B01...`), and, if only the start was kept, a last line `[truncated: 9 of 93 bytes kept]`."
-msgstr ""
+msgstr "사람을 위한 것: JSON과 XML은 그대로(UTF-8이 아닌 것은 U+FFFD로), TTLV는 대문자 16진수로(`42007B01...`). 앞부분만 보관했으면 마지막 줄은 `[truncated: 9 of 93 bytes kept]`."
 
 #: docs/java/errors.md
 msgid "Fills the bytes and the text it holds with zeros."
-msgstr ""
+msgstr "가지고 있는 바이트와 텍스트를 0으로 채웁니다."
 
 #: docs/java/errors.md
 msgid "The encoding and the sizes only: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "인코딩과 크기만: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
 
 #: docs/java/errors.md
 msgid "The most bytes kept, 1 MiB (1048576): a larger limit keeps this many."
-msgstr ""
+msgstr "보관하는 최대 바이트 수인 1 MiB(1048576). 더 큰 한도이면 이만큼만 보관합니다."
 
 #: docs/java/errors.md
 msgid "The answer can hold secrets: the key of a *Get*, a password. Nothing else shows it: not `getMessage()`, `hint()` or `toString()` of the exception, not a trace event. It is a field the serialization of the exception leaves out. What a program does with `bytes()` and `text()` is its own: do not log them; `erase()` when done, knowing that a `String` from `text()` cannot be erased ([secrets](1))."
-msgstr ""
+msgstr "응답에는 시크릿이 있을 수 있습니다: *Get*의 키, 비밀번호. 다른 어떤 것도 이를 보여 주지 않습니다. 예외의 `getMessage()`, `hint()`, `toString()`도, 트레이스의 이벤트도 그렇습니다. 예외의 직렬화에서 빠지는 필드입니다. `bytes()`와 `text()`로 무엇을 할지는 프로그램의 몫입니다. 로그에 남기지 말고, 끝나면 `erase()`를 호출하세요. `text()`가 준 `String`은 지울 수 없다는 점에 유의하세요([시크릿](1))."
 
 #: docs/java/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an exception that reaches the program is for a request it did not, or could not, retry."
-msgstr ""
+msgstr "라이브러리는 되풀이해도 안전한 것은 이미 되풀이합니다([connections.md](1)). 프로그램에 도달한 예외는 라이브러리가 다시 시도하지 않았거나 할 수 없었던 요청의 것입니다."
 
 #: docs/java/errors.md
 msgid "When the server understood the request and refused it, the kind is `SERVER` and the exception has the three things KMIP returns:"
-msgstr ""
+msgstr "서버가 요청을 이해하고 거부했으면 종류는 `SERVER`이며, 예외에 KMIP가 반환하는 세 가지가 있습니다:"
 
 #: docs/java/errors.md
 msgid "`resultReason()` is a value of `io.github.kmipkit.spec.ResultReason`; `Kmip.valueName(Tag.RESULT_REASON, error.resultReason())` is its name. `resultMessage()` is the server's own text and differs between servers: decide by the reason. Two messages as they read:"
-msgstr ""
+msgstr "`resultReason()`은 `io.github.kmipkit.spec.ResultReason`의 값이며, 이름은 `Kmip.valueName(Tag.RESULT_REASON, error.resultReason())`입니다. `resultMessage()`는 서버 자체의 텍스트이고 서버마다 다르므로 사유로 판단하세요. 두 메시지는 다음과 같이 나옵니다:"
 
 #: docs/java/errors.md
 msgid "A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "설정을 사용할 수 없습니다: 읽을 수 없는 파일, PEM이 아닌 인증서나 키, OpenSSL이 거부하는 암호 목록, 이름이나 주소만이 아닌 호스트(`kms.example.com:5696`)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
-msgstr ""
+msgstr "연결을 열 수 없었거나 사용하는 동안 끊겼습니다."
 
 #: docs/java/errors.md
 msgid "The server did not answer in the time allowed. From `listener.accept()`: no server connected in the accept timeout (5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "허용된 시간 안에 서버가 응답하지 않았습니다. `listener.accept()`에서는 연결 수락 타임아웃(기본값 5분) 안에 연결한 서버가 없었습니다. 리스너는 여전히 사용할 수 있으므로 다시 수락하세요."
 
 #: docs/java/errors.md
 msgid "Perhaps (nothing, from `accept()`, or if it was the connection or its TLS handshake that took too long: `nothingWasSent()`)."
@@ -2167,7 +2167,7 @@ msgstr "아마도(`accept()`에서, 또는 너무 오래 걸린 것이 연결이
 
 #: docs/java/errors.md
 msgid "What arrived is not a valid KMIP response to the request: not KMIP in the connection's version, an attribute not as KMIP defines it, or JSON or XML that arrived whole but is not KMIP in that encoding (`the server's answer is not KMIP in JSON: ...`), or a response about another object than the one the request named (`the server's answer is about the object ...`: the server may have done what was asked to either; `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch`, or in a `Settings` given to `ClientOptions.settings`, `Call.settings`, `Batch.settings` or `Client.setSettings`, stops the comparison: [settings](1), [decision 0029](2)). `client.sendRaw` shows what the server sent, over TTLV for JSON or XML that is not KMIP; `keepUnreadAnswer` keeps an answer that cannot be read in `unreadAnswer()` ([above](3), [troubleshooting](4))."
-msgstr ""
+msgstr "도착한 것이 요청에 대한 유효한 KMIP 응답이 아닙니다: 연결의 버전에서 KMIP가 아님, KMIP가 정의한 대로가 아닌 속성, 온전히 도착했지만 그 인코딩의 KMIP가 아닌 JSON이나 XML(`the server's answer is not KMIP in JSON: ...`), 또는 요청이 지정한 것과 다른 객체에 관한 응답(`the server's answer is about the object ...`: 서버는 요청받은 것을 둘 중 어느 쪽에든 했을 수 있음. 옵션, `Call`, `Batch`의 `identifierCheck(IdentifierCheck.OFF)`나, `ClientOptions.settings`, `Call.settings`, `Batch.settings`, `Client.setSettings`에 준 `Settings`가 비교를 멈춤: [설정](1), [결정 0029](2)). `client.sendRaw`는 서버가 보낸 것을 보여 주며, KMIP가 아닌 JSON이나 XML이면 TTLV로 합니다. `keepUnreadAnswer`는 읽을 수 없는 응답을 `unreadAnswer()`에 보관합니다([위](3), [문제 해결](4))."
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
@@ -2175,227 +2175,227 @@ msgstr "`poolWait`가 허용하는 시간 동안 풀의 모든 연결이 사용 
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "기다리기 전이나 기다리는 동안 닫힌(`listener.close()`) 리스너의 `listener.accept()`나 `listener.incoming()`. 실패가 아니라 연결 수락의 끝입니다."
 
 #: docs/java/errors.md
 msgid "The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "요청 훅(`ClientOptions.requestHook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
-msgstr ""
+msgstr "바인딩이 전달할 수 없는 것을 받았습니다: 옵션에 호스트가 없음, 작업의 필수 필드가 빠짐(setter의 이름으로 `objectType: is required`), NUL 문자(U+0000)나 서로게이트 쌍의 절반이 있는 텍스트, 태그가 아닌 태그의 항목, 라이브러리에 표가 없는 제품. 라이브러리에 없는 프로필, `major.minor.patch`로 쓰지 않은 버전(`Profile.find`), 읽을 수 없거나 거부되거나 요청한 버전이 없는 프로필 파일(`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
 
 #: docs/java/errors.md
 msgid "A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe."
-msgstr ""
+msgstr "라이브러리의 결함: 패닉했고 C 경계에서 잡았습니다. 또는 시스템이 `AsyncPool`이나 프로브를 위한 스레드를 라이브러리에 주지 않았습니다."
 
 #: docs/java/errors.md
 msgid "Not known after a panic; nothing if there was no thread (`nothingWasSent()`)."
-msgstr ""
+msgstr "패닉한 뒤에는 알 수 없음. 스레드가 없었으면 아무것도 보내지 않음(`nothingWasSent()`)."
 
 #: docs/java/errors.md
 msgid "The request was cancelled. No exception has it: a future that was cancelled ends with a `CancellationException` ([cancelling](1)), and `TIMEOUT` is only for a time that ran out. From 1.4.0 on."
-msgstr ""
+msgstr "요청이 취소되었습니다. 이 종류의 예외는 없습니다. 취소된 future는 `CancellationException`으로 끝나고([취소하기](1)), `TIMEOUT`은 시간이 다 된 것에만 씁니다. 1.4.0부터."
 
 #: docs/java/errors.md
 msgid "The first fifteen are the library's, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `INVALID_ARGUMENT` is a mistake of the program; `INTERNAL`, if its message says that the library panicked, is a bug to report ([troubleshooting](2))."
-msgstr ""
+msgstr "처음 열다섯 개는 라이브러리의 것이며 모든 언어에서 같습니다. 각각에 대해 할 일은 [diagnostics.md](1)에 있습니다. 마지막 세 개는 C ABI를 넘을 때만 있습니다. `INVALID_ARGUMENT`는 프로그램의 실수이고, 라이브러리가 패닉했다고 메시지가 말하는 `INTERNAL`은 보고할 버그입니다([문제 해결](2))."
 
 #: docs/java/errors.md
 msgid "A number this jar does not know (a kind added by a newer native library) is read as `INTERNAL`, and its number is not kept: one more reason to use the native library the jar was generated against (the same commit, or that release of `kmipkit_c`), not a newer one, when the kind matters."
-msgstr ""
+msgstr "이 jar가 모르는 번호(더 새로운 네이티브 라이브러리가 추가한 종류)는 `INTERNAL`로 읽으며 번호는 보관하지 않습니다. 종류가 중요할 때 더 새로운 것이 아니라 jar의 생성에 쓴 네이티브 라이브러리(같은 커밋, 또는 `kmipkit_c`의 그 릴리스)를 사용할 이유가 하나 더 있는 셈입니다."
 
 #: docs/java/errors.md
 msgid "A few mistakes of the program are reported with Java's own exceptions, as Java programs expect:"
-msgstr ""
+msgstr "프로그램의 몇 가지 실수는 Java 프로그램이 기대하는 대로 Java 자체의 예외로 보고합니다:"
 
 #: docs/java/errors.md
 msgid "Using a `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope` or `BlindIndex` after it was closed (`the client is closed`), except `listener.accept()` and `listener.incoming()`, which throw a `KmipException` of kind `LISTENER_CLOSED`. Using or closing an object from a function the library called during a call of that same object ([safety](1)). `batch.send()` on a batch of an `AsyncPool`, `sendAsync()` on one of a `Client`."
-msgstr ""
+msgstr "닫은 뒤에 `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope`, `BlindIndex`를 사용함(`the client is closed`). 예외는 종류가 `LISTENER_CLOSED`인 `KmipException`을 던지는 `listener.accept()`와 `listener.incoming()`입니다. 어떤 객체를 호출하는 동안 라이브러리가 부른 함수에서 그 같은 객체를 사용하거나 닫음([안전](1)). `AsyncPool`의 배치에 `batch.send()`, `Client`의 배치에 `sendAsync()`."
 
 #: docs/java/errors.md
 msgid "A null where a value is required: a null request, null options."
-msgstr ""
+msgstr "값이 필요한 곳의 null: null 요청, null 옵션."
 
 #: docs/java/errors.md
 msgid "A `timeout`, `connectTimeout`, `exchangeTimeout`, `handshakeTimeout` or `messageTimeout` of zero; a negative `maxMessageSize`, `maxDepth` or size of a pool; a negative number or duration in the settings of an `Envelope`; a port outside 0 to 65535; a negative `keepUnreadAnswer`; a negative number or duration in a `Retry`; a `Receipt` given to the results of another batch; a certificate that is not of the key in `KmipKey.keyManager`, or none."
-msgstr ""
+msgstr "0인 `timeout`, `connectTimeout`, `exchangeTimeout`, `handshakeTimeout`, `messageTimeout`. 음수인 `maxMessageSize`, `maxDepth`, 풀의 크기. `Envelope` 설정의 음수나 음의 기간. 0부터 65535까지를 벗어난 포트. 음수인 `keepUnreadAnswer`. `Retry`의 음수나 음의 기간. 다른 배치의 결과에 준 `Receipt`. `KmipKey.keyManager`에서 키의 것이 아닌 인증서, 또는 인증서 없음."
 
 #: docs/java/errors.md
 msgid "`AsyncPool` or `Probe` with a native library built without the feature it belongs to ([troubleshooting](1))."
-msgstr ""
+msgstr "속한 기능 없이 빌드한 네이티브 라이브러리로 `AsyncPool`이나 `Probe`를 사용함([문제 해결](1))."
 
 #: docs/java/errors.md
 msgid "The native library cannot be used: it was not found, is not a file, cannot be loaded as a library, has another ABI than the jar ([troubleshooting](1)), or native access is denied ([troubleshooting](2)). Every use of the binding in that JVM throws the same, with the file and the reason."
-msgstr ""
+msgstr "네이티브 라이브러리를 사용할 수 없습니다: 찾지 못했거나, 파일이 아니거나, 라이브러리로 로드할 수 없거나, ABI가 jar와 다르거나([문제 해결](1)), 네이티브 접근이 거부되었습니다([문제 해결](2)). 그 JVM에서 바인딩을 사용할 때마다 파일과 이유와 함께 같은 것을 던집니다."
 
 #: docs/java/errors.md
 msgid "From an `AsyncPool`, a `KmipException` arrives as the cause of a `CompletionException` (`join()`) or an `ExecutionException` (`get()`); `KmipException.from(failure)` unwraps it ([futures](1))."
-msgstr ""
+msgstr "`AsyncPool`에서 `KmipException`은 `CompletionException`(`join()`)이나 `ExecutionException`(`get()`)의 원인으로 도착하며, `KmipException.from(failure)`가 벗겨 냅니다([future](1))."
 
 #: docs/java/errors.md
 msgid "`KmipRefusal` is not a failure of the library: it is what a function of a `Handler` throws to refuse a request of the server ([answering the server](1))."
-msgstr ""
+msgstr "`KmipRefusal`은 라이브러리의 실패가 아닙니다. `Handler`의 함수가 서버의 요청을 거부하려고 던지는 것입니다([서버에 응답하기](1))."
 
 #: docs/java/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `getMessage()`, so that the message stays what happened; print it next to the message, as the examples do. It is null when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()`는 프로그램을 작성하거나 실행하는 사람을 위한 조언입니다: 확인할 설정, 켤 옵션. 메시지가 일어난 일로 남도록 `getMessage()`에는 들어 있지 않으므로, 예제들처럼 메시지 옆에 출력하세요. 더할 것이 없으면 null입니다. 텍스트는 사람을 위한 것이며 버전에 따라 바뀔 수 있으므로 이와 비교하지 마세요."
 
 #: docs/java/errors.md
 msgid "A hint of a refusal fits the connection it came on: a form of JSON or XML (`ClientOptions.maskNames(MaskNames.NUMBER)`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none. A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `Client.detectProfile()`, which asks the server which product it is and names its profile, built in or loaded ([detecting a server's profile](1))."
-msgstr ""
+msgstr "거부의 힌트는 거부가 온 연결에 맞습니다. JSON이나 XML의 형식(`ClientOptions.maskNames(MaskNames.NUMBER)`)은 요청이 그렇게 쓰인 JSON이나 XML 연결에서만, 서버의 프로필은 프로필이 없는 연결에서만 말합니다. 프로필이 없는 JSON이나 XML 연결에서 형식이 잘못되었다고 거부된 요청(*Invalid Message*, *Invalid Field*, 또는 사유 없음)에는, 더 정확한 것을 모를 때, 서버마다 읽는 형식이 다르다는 힌트가 있습니다. 프로필을 말하는 모든 힌트는 `Client.detectProfile()`도 말합니다. 이 메서드는 서버에 어떤 제품인지 묻고, 내장되었거나 불러온 그 프로필을 알려 줍니다([서버의 프로필 감지하기](1))."
 
 #: docs/java/errors.md
 msgid "The library writes its messages and hints once, for all languages, and the binding rewrites the names in them into Java's: a hint says `ClientOptions.caFile`, `ClientOptions.timeout`, `Client.locate`; the message of an `INVALID_ARGUMENT` names the field it is about by its setter (`objectType: is required`); a group of constants is its class (`not one of Encoding.*` for the C ABI's `KMIP_ENCODING_*`). A name with no Java equivalent stays as the C ABI has it (`kmip_...`); that is a gap to report, not a different error."
-msgstr ""
+msgstr "라이브러리는 모든 언어를 위해 메시지와 힌트를 한 번 쓰고, 바인딩이 그 안의 이름을 Java의 것으로 바꿔 씁니다. 힌트는 `ClientOptions.caFile`, `ClientOptions.timeout`, `Client.locate`라고 하고, `INVALID_ARGUMENT`의 메시지는 관련된 필드를 그 setter로 말하며(`objectType: is required`), 상수의 묶음은 그 클래스입니다(C ABI의 `KMIP_ENCODING_*`은 `not one of Encoding.*`). Java에 해당하는 것이 없는 이름은 C ABI에 있는 대로 남습니다(`kmip_...`). 이는 다른 오류가 아니라 보고할 빠진 부분입니다."
 
 #: docs/java/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validityIndicator()` equal to `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "검증되지 않는 서명이나 MAC: 호출은 성공하고 `validityIndicator()`가 `ValidityIndicator.INVALID`와 같습니다([암호 기능](1))."
 
 #: docs/java/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers()` is empty."
-msgstr ""
+msgstr "아무것도 찾지 못한 *Locate*: `uniqueIdentifiers()`가 비어 있습니다."
 
 #: docs/java/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(receipt)` throws that request's exception."
-msgstr ""
+msgstr "배치에서 실패한 요청: `batch.send()`는 성공하고, `results.get(receipt)`가 그 요청의 예외를 던집니다."
 
 #: docs/java/errors.md
 msgid "An exception thrown by a trace function: it is logged on the logger `io.github.kmipkit` as `a trace failed; the call goes on`, and the request goes on."
-msgstr ""
+msgstr "트레이스 함수가 던진 예외: 로거 `io.github.kmipkit`에 `a trace failed; the call goes on`이라고 로그에 남기며, 요청은 계속됩니다."
 
 #: docs/java/errors.md
 msgid "`getMessage()`, `hint()`, `detail()` and `toString()` carry no key, data or password: the library writes them without ([secrets](1)), and they never show the answer `unreadAnswer()` gives. They do carry the server's *Result Message*, identifiers of objects, host names and paths of certificate files."
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()`, `toString()`에는 키, 데이터, 비밀번호가 없습니다. 라이브러리가 이들을 빼고 쓰며([시크릿](1)), `unreadAnswer()`가 주는 응답도 절대 보여 주지 않습니다. 서버의 *Result Message*, 객체의 식별자, 호스트 이름, 인증서 파일의 경로는 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Part of the [Java guide](1). The things that go wrong first, in the order they tend to: building, starting the JVM, connecting, the first request, the requests after it, and the JVM itself. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 처음에 잘못되는 것들을 보통 일어나는 순서대로 다룹니다: 빌드, JVM 시작, 연결, 첫 요청, 그 뒤의 요청, JVM 자체. 항목마다 보이는 것과 할 일이 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Every message shown here was printed when the case was reproduced, on Linux with Java 25 and OpenSSL 3.5, against the test server of this repository. In parentheses, a failure of TLS or of the network has OpenSSL's or the system's reason, which can change with their versions; their whole text is in `error.detail()`. The rest is the library's or the JVM's. A test of the binding (`GuideTest`) reproduces the cases whose blocks are marked in this page's source, and fails if the library's hint (and, where nothing of the system is in it, its message) is no longer the one shown."
-msgstr ""
+msgstr "여기에 나오는 모든 메시지는 Linux에서 Java 25와 OpenSSL 3.5로, 이 저장소의 테스트 서버를 상대로 그 경우를 재현했을 때 출력된 것입니다. TLS나 네트워크의 실패에서 괄호 안은 OpenSSL이나 시스템의 이유이며 그 버전에 따라 바뀔 수 있습니다. 전체 텍스트는 `error.detail()`에 있습니다. 나머지는 라이브러리나 JVM의 것입니다. 바인딩의 테스트(`GuideTest`)는 이 페이지의 소스에 블록이 표시된 경우들을 재현하고, 라이브러리의 힌트가(시스템의 것이 들어 있지 않으면 메시지도) 더 이상 여기 있는 것과 같지 않으면 실패합니다."
 
 #: docs/java/troubleshooting.md
 msgid "Print both the error and its hint, as [`Quickstart.java`](1) does; the hint is often the answer ([exceptions](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](3)). To see what the library did before it failed, **turn on the logs**: run the program again with `KMIPKIT_LOG=debug`, or `-Dkmipkit.log=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "[`Quickstart.java`](1)처럼 오류와 힌트를 모두 출력하세요. 힌트가 답인 경우가 많습니다([예외](2)). `KMIP server: `로 시작하는 메시지는 서버의 거부이고, `KMIPKit: `으로 시작하는 메시지에는 그 뒤에 KMIP 응답이 없었습니다([어느 것이 어느 것인지](3)). 라이브러리가 실패하기 전에 한 일을 보려면 **로그를 켜세요**. `KMIPKIT_LOG=debug`나 `-Dkmipkit.log=debug`로 프로그램을 다시 실행하세요([라이브러리의 로그](4))."
 
 #: docs/java/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building"
-msgstr ""
+msgstr "빌드하는 동안 `Could not find directory of OpenSSL installation`"
 
 #: docs/java/troubleshooting.md
 msgid "[The Java is too old](1)"
-msgstr ""
+msgstr "[Java가 너무 오래되었습니다](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[UnsatisfiedLinkError: the library is not found](1)"
-msgstr ""
+msgstr "[UnsatisfiedLinkError: 라이브러리를 찾지 못합니다](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library inside the jar cannot be used](1)"
-msgstr ""
+msgstr "[jar 안의 라이브러리를 사용할 수 없습니다](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The native-access warning](1)"
-msgstr ""
+msgstr "[네이티브 접근 경고](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[A library built without a feature](1)"
-msgstr ""
+msgstr "[기능 없이 빌드한 라이브러리](1)"
 
 #: docs/java/troubleshooting.md
 msgid "`cannot read the file ...`, `the private key cannot be read as PEM`, a JKS key store"
-msgstr ""
+msgstr "`cannot read the file ...`, `the private key cannot be read as PEM`, JKS 키 저장소"
 
 #: docs/java/troubleshooting.md
 msgid "A JSON or XML request refused over a mask or an enumeration name (`invalid type: string \"Encrypt\\|Decrypt\"`, `Unknown enumeration value`)"
-msgstr ""
+msgstr "마스크나 열거형 이름 때문에 거부된 JSON이나 XML 요청(`invalid type: string \"Encrypt\\|Decrypt\"`, `Unknown enumeration value`)"
 
 #: docs/java/troubleshooting.md
 msgid "The file of a profile being loaded: the message says what is wrong, and where ([loading a profile](1), [the format](2))"
-msgstr ""
+msgstr "불러오는 프로필의 파일: 메시지가 무엇이 어디에서 잘못되었는지 말합니다([프로필 불러오기](1), [형식](2))"
 
 #: docs/java/troubleshooting.md
 msgid "`listener.accept()` throws `TIMEOUT` after five minutes; `LISTENER_CLOSED`"
-msgstr ""
+msgstr "5분 뒤에 `listener.accept()`가 `TIMEOUT`을 던짐. `LISTENER_CLOSED`"
 
 #: docs/java/troubleshooting.md
 msgid "[A thread waits forever](1), [answering the server](2)"
-msgstr ""
+msgstr "[스레드가 영원히 기다립니다](1), [서버에 응답하기](2)"
 
 #: docs/java/troubleshooting.md
 msgid "Threads that do not wake up, a program that stops moving"
-msgstr ""
+msgstr "깨어나지 않는 스레드, 더 이상 진행하지 않는 프로그램"
 
 #: docs/java/troubleshooting.md
 msgid "[The JVM crashes](1)"
-msgstr ""
+msgstr "[JVM이 비정상 종료됩니다](1)"
 
 #: docs/java/troubleshooting.md
 msgid "The native library is built by cargo and links to the system's OpenSSL, which it needs with its headers. The cure for each system is in the [Rust troubleshooting](1), since it is the same build."
-msgstr ""
+msgstr "네이티브 라이브러리는 cargo가 빌드하고 시스템의 OpenSSL에 링크하며, 헤더가 있는 OpenSSL이 필요합니다. 같은 빌드이므로 시스템마다의 해결 방법은 [Rust 문제 해결](1)에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The Java is too old"
-msgstr ""
+msgstr "Java가 너무 오래되었습니다"
 
 #: docs/java/troubleshooting.md
 msgid "Maven, on a JDK older than 22:"
-msgstr ""
+msgstr "22보다 오래된 JDK에서 Maven:"
 
 #: docs/java/troubleshooting.md
 msgid "A program run with a Java older than 22:"
-msgstr ""
+msgstr "22보다 오래된 Java로 실행한 프로그램:"
 
 #: docs/java/troubleshooting.md
 msgid "The binding uses the Foreign Function & Memory API, final from Java 22, and is compiled for 22. There is no build for older Java. `java -version` says which Java runs the program; `JAVA_HOME` is the one Maven uses (`mvn -v` says)."
-msgstr ""
+msgstr "바인딩은 Java 22에서 확정된 Foreign Function & Memory API를 사용하며 22용으로 컴파일됩니다. 더 오래된 Java용 빌드는 없습니다. 어떤 Java가 프로그램을 실행하는지는 `java -version`이 말하고, Maven이 사용하는 것은 `JAVA_HOME`입니다(`mvn -v`가 말함)."
 
 #: docs/java/troubleshooting.md
 msgid "UnsatisfiedLinkError: the library is not found"
-msgstr ""
+msgstr "UnsatisfiedLinkError: 라이브러리를 찾지 못합니다"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing named the file, neither the system's loader nor `java.library.path` has it, and the jar has none: a jar built from source, or one of 1.0.0 or older (from 1.1.0 on the released jar carries it; with a jar that does and a platform it covers, see [the next section](1)). Name it:"
-msgstr ""
+msgstr "파일을 지정한 것이 없고, 시스템의 로더와 `java.library.path`에도 없으며, jar에도 없습니다: 소스에서 빌드한 jar이거나 1.0.0 이하의 것(1.1.0부터 릴리스된 jar에는 들어 있음. 들어 있는 jar와 그것이 다루는 플랫폼이라면 [다음 절](1) 참고). 지정하세요:"
 
 #: docs/java/troubleshooting.md
 msgid "The property and the variable name the **file**, not its directory, and a relative path is relative to where the JVM was started. The file's name differs by system: `libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`. The order in which the places are tried is in [installing](1)."
-msgstr ""
+msgstr "속성과 변수는 디렉터리가 아니라 **파일**을 지정하며, 상대 경로는 JVM을 시작한 곳이 기준입니다. 파일의 이름은 시스템마다 다릅니다: `libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`. 찾는 순서는 [설치](1)에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The library is looked for once per JVM. When it cannot be used, every use of the binding in that JVM, the first and every later one, throws an `UnsatisfiedLinkError` with the same message: which file, and why. What is pure Java (`ClientOptions`, the requests) is built without it."
-msgstr ""
+msgstr "라이브러리는 JVM마다 한 번 찾습니다. 사용할 수 없으면 그 JVM에서 바인딩을 사용할 때마다, 처음이든 나중이든, 어느 파일이고 왜인지 말하는 같은 메시지의 `UnsatisfiedLinkError`를 던집니다. 순수한 Java인 것(`ClientOptions`, 요청)은 이것 없이도 만들어집니다."
 
 #: docs/java/troubleshooting.md
 msgid "The library inside the jar cannot be used"
-msgstr ""
+msgstr "jar 안의 라이브러리를 사용할 수 없습니다"
 
 #: docs/java/troubleshooting.md
 msgid "From 1.1.0 on, after the places a library is named or installed, the jar's own is tried ([installing](1)). The message then ends with why each of its libraries could not be used:"
-msgstr ""
+msgstr "1.1.0부터, 라이브러리를 지정하거나 설치하는 곳들 다음에 jar 자체의 것을 시도합니다([설치](1)). 그때 메시지는 라이브러리마다 사용할 수 없었던 이유로 끝납니다:"
 
 #: docs/java/troubleshooting.md
 msgid "The reason"
-msgstr ""
+msgstr "이유"
 
 #: docs/java/troubleshooting.md
 msgid "`libssl.so.3: cannot open shared object file`, with `KMIPKIT_OPENSSL=system`"
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system`일 때 `libssl.so.3: cannot open shared object file`"
 
 #: docs/java/troubleshooting.md
 msgid "The system has no OpenSSL 3: install it, or leave `KMIPKIT_OPENSSL` unset (the jar then uses the library with OpenSSL inside)."
-msgstr ""
+msgstr "시스템에 OpenSSL 3이 없습니다. 설치하거나 `KMIPKIT_OPENSSL`을 설정하지 마세요(그러면 jar는 OpenSSL이 들어 있는 라이브러리를 사용함)."
 
 #: docs/java/troubleshooting.md
 msgid "Correct the variable or `-Dkmipkit.openssl`."
-msgstr ""
+msgstr "변수나 `-Dkmipkit.openssl`을 고치세요."
 
 #: docs/java/troubleshooting.md
 msgid "macOS and Windows have no OpenSSL to link to: unset it, or name a library of your own with `KMIPKIT_LIBRARY`."
-msgstr ""
+msgstr "macOS와 Windows에는 링크할 OpenSSL이 없습니다. 설정을 없애거나 `KMIPKIT_LIBRARY`로 자체 라이브러리를 지정하세요."
 
 #: docs/java/troubleshooting.md
 msgid "`cannot copy /native/... out of the jar`, or `failed to map segment from shared object`"
@@ -2403,131 +2403,131 @@ msgstr "`cannot copy /native/... out of the jar` 또는 `failed to map segment f
 
 #: docs/java/troubleshooting.md
 msgid "The temporary directory is not writable, or is mounted `noexec`: name another with `-Dkmipkit.library.extractDir=<directory>`."
-msgstr ""
+msgstr "임시 디렉터리에 쓸 수 없거나 `noexec`로 마운트되어 있습니다. `-Dkmipkit.library.extractDir=<directory>`로 다른 곳을 지정하세요."
 
 #: docs/java/troubleshooting.md
 msgid "A platform the jar does not cover (Linux on another processor, FreeBSD): build the library and name it ([building from source](1))."
-msgstr ""
+msgstr "jar가 다루지 않는 플랫폼입니다(다른 프로세서의 Linux, FreeBSD). 라이브러리를 빌드해 지정하세요([소스에서 빌드하기](1))."
 
 #: docs/java/troubleshooting.md
 msgid "A Linux older than RHEL 9, Debian 12, Ubuntu 22.04: build the library on it."
-msgstr ""
+msgstr "RHEL 9, Debian 12, Ubuntu 22.04보다 오래된 Linux입니다. 거기에서 라이브러리를 빌드하세요."
 
 #: docs/java/troubleshooting.md
 msgid "The file exists, and the system's loader refused it. What follows the second colon is the loader's reason (here OpenSSL 3 is not found; a file that is not a library at all gives `file too short` or `invalid ELF header`). The usual causes:"
-msgstr ""
+msgstr "파일은 있지만 시스템의 로더가 거부했습니다. 두 번째 콜론 뒤에 오는 것이 로더의 이유입니다(여기서는 OpenSSL 3을 찾지 못함. 아예 라이브러리가 아닌 파일이면 `file too short`나 `invalid ELF header`가 나옴). 흔한 원인은 다음과 같습니다:"
 
 #: docs/java/troubleshooting.md
 msgid "How to see it"
-msgstr ""
+msgstr "확인하는 방법"
 
 #: docs/java/troubleshooting.md
 msgid "OpenSSL 3 is not where the system's loader looks."
-msgstr ""
+msgstr "시스템의 로더가 찾는 곳에 OpenSSL 3이 없습니다."
 
 #: docs/java/troubleshooting.md
 msgid "Linux: `ldd libkmipkit_c.so` shows `libssl.so.3 => not found`. macOS: `otool -L libkmipkit_c.dylib`. Windows: the directory of OpenSSL's DLLs must be in `PATH`."
-msgstr ""
+msgstr "Linux: `ldd libkmipkit_c.so`가 `libssl.so.3 => not found`를 보여 줍니다. macOS: `otool -L libkmipkit_c.dylib`. Windows: OpenSSL의 DLL 디렉터리가 `PATH`에 있어야 합니다."
 
 #: docs/java/troubleshooting.md
 msgid "The library was built for another system or processor than the JVM's (an x86-64 build on an arm64 JVM)."
-msgstr ""
+msgstr "라이브러리를 JVM의 것과 다른 시스템이나 프로세서용으로 빌드했습니다(arm64 JVM에서 x86-64 빌드)."
 
 #: docs/java/troubleshooting.md
 msgid "`file libkmipkit_c.so`; `java -XshowSettings:properties -version` shows `os.arch`."
-msgstr ""
+msgstr "`file libkmipkit_c.so`. `java -XshowSettings:properties -version`이 `os.arch`를 보여 줍니다."
 
 #: docs/java/troubleshooting.md
 msgid "The file is not the library (a download that failed, a symbolic link to nothing)."
-msgstr ""
+msgstr "파일이 라이브러리가 아닙니다(실패한 다운로드, 아무것도 가리키지 않는 심볼릭 링크)."
 
 #: docs/java/troubleshooting.md
 msgid "On Linux, a glibc older than the one the library was built against."
-msgstr ""
+msgstr "Linux에서, 라이브러리를 빌드할 때의 것보다 오래된 glibc입니다."
 
 #: docs/java/troubleshooting.md
 msgid "`ldd libkmipkit_c.so` says which `GLIBC_` version is not found. Build on the oldest system it runs on ([what to ship](1)); the Linux archives of a release need glibc 2.34 or newer ([releases](2))."
-msgstr ""
+msgstr "어느 `GLIBC_` 버전을 찾지 못했는지는 `ldd libkmipkit_c.so`가 말합니다. 실행할 가장 오래된 시스템에서 빌드하세요([배포할 것](1)). 릴리스의 Linux 아카이브에는 glibc 2.34 이상이 필요합니다([릴리스](2))."
 
 #: docs/java/troubleshooting.md
 msgid "A 32-bit JVM is refused before any of this: `UnsatisfiedLinkError: KMIPKit for Java needs a 64-bit system`."
-msgstr ""
+msgstr "32비트 JVM은 이 모든 것보다 먼저 거부합니다: `UnsatisfiedLinkError: KMIPKit for Java needs a 64-bit system`."
 
 #: docs/java/troubleshooting.md
 msgid "The JVM may print a warning before the error, `You have loaded library ... which might have disabled stack guard`: HotSpot says it of any file it cannot read as a library. The error after it is the one that says why."
-msgstr ""
+msgstr "JVM이 오류 전에 경고 `You have loaded library ... which might have disabled stack guard`를 출력할 수 있습니다. HotSpot은 라이브러리로 읽을 수 없는 모든 파일에 이렇게 말합니다. 이유를 말하는 것은 그 뒤의 오류입니다."
 
 #: docs/java/troubleshooting.md
 msgid "The jar is generated for one binary interface of the C library, its ABI (`Abi.ABI_VERSION`). When it loads the library, it asks it its ABI (`kmip_abi_version()`) and refuses one of another: a jar and a library of two ABIs do not agree on the layout of some structure or function, which would show as wrong values, not as an error. The message names the file loaded and both numbers."
-msgstr ""
+msgstr "jar는 C 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`Abi.ABI_VERSION`)를 위해 생성됩니다. 라이브러리를 로드할 때 그 ABI를 묻고(`kmip_abi_version()`) 다른 ABI의 것을 거부합니다. ABI가 다른 jar와 라이브러리는 어떤 구조체나 함수의 레이아웃이 서로 맞지 않으며, 이는 오류가 아니라 틀린 값으로 나타나게 됩니다. 메시지는 로드한 파일과 두 번호를 말합니다."
 
 #: docs/java/troubleshooting.md
 msgid "Use a library of the jar's ABI: a release of `kmipkit_c` with that ABI, the one the jar was generated against or newer ([releases](1)), or a library built from the same commit as the jar. `-Dkmipkit.library.checkAbi=false` uses the library anyway, for who knows that the two agree."
-msgstr ""
+msgstr "jar의 ABI인 라이브러리를 사용하세요: 그 ABI인 `kmipkit_c`의 릴리스 중 jar의 생성에 쓴 것이나 더 새로운 것([릴리스](1)), 또는 jar와 같은 커밋에서 빌드한 라이브러리. 둘이 맞는다는 것을 아는 경우에는 `-Dkmipkit.library.checkAbi=false`가 그래도 라이브러리를 사용하게 합니다."
 
 #: docs/java/troubleshooting.md
 msgid "A library with no ABI at all is refused with another message:"
-msgstr ""
+msgstr "ABI가 아예 없는 라이브러리는 다른 메시지로 거부합니다:"
 
 #: docs/java/troubleshooting.md
 msgid "The version of the library (`Kmip.libraryVersion()`) is not checked: it is information."
-msgstr ""
+msgstr "라이브러리의 버전(`Kmip.libraryVersion()`)은 확인하지 않습니다. 참고용입니다."
 
 #: docs/java/troubleshooting.md
 msgid "The native-access warning"
-msgstr ""
+msgstr "네이티브 접근 경고"
 
 #: docs/java/troubleshooting.md
 msgid "Without `--enable-native-access`, Java 22 to 25 run the program and print this the first time the library is loaded:"
-msgstr ""
+msgstr "`--enable-native-access`가 없으면 Java 22부터 25까지는 프로그램을 실행하고, 라이브러리를 처음 로드할 때 다음을 출력합니다:"
 
 #: docs/java/troubleshooting.md
 msgid "With `--illegal-native-access=deny` (Java 24 and later), and in a future Java by default, it is an error instead, at every use of the binding:"
-msgstr ""
+msgstr "`--illegal-native-access=deny`이면(Java 24 이상), 그리고 앞으로의 Java에서는 기본적으로, 대신 바인딩을 사용할 때마다 오류입니다:"
 
 #: docs/java/troubleshooting.md
 msgid "Give the flag wherever the JVM is started: `--enable-native-access=ALL-UNNAMED` on the class path, `--enable-native-access=io.github.kmipkit` on the module path. Where it goes when the command line is not yours (an IDE, a test runner, `JDK_JAVA_OPTIONS`) is in [installing](1)."
-msgstr ""
+msgstr "JVM을 시작하는 곳 어디서든 플래그를 지정하세요: 클래스 경로에서는 `--enable-native-access=ALL-UNNAMED`, 모듈 경로에서는 `--enable-native-access=io.github.kmipkit`. 명령줄을 바꿀 수 없을 때(IDE, 테스트 러너, `JDK_JAVA_OPTIONS`) 넣는 곳은 [설치](1)에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "A library built without a feature"
-msgstr ""
+msgstr "기능 없이 빌드한 라이브러리"
 
 #: docs/java/troubleshooting.md
 msgid "The library was built without the asynchronous pool (`async`) or the probe (`probe`), which can be left out of a build ([building](1)). The libraries of the releases have both. `Kmip.libraryVersion()` says which version was loaded, and `Kmip.libraryPath()` (from 1.3.0 on) from which file. What goes wrong when a library and a jar do not agree is in [safety](2)."
-msgstr ""
+msgstr "라이브러리를 비동기 풀(`async`)이나 프로브(`probe`) 없이 빌드했습니다. 둘은 빌드에서 뺄 수 있습니다([빌드하기](1)). 릴리스의 라이브러리에는 둘 다 있습니다. 어떤 버전을 로드했는지는 `Kmip.libraryVersion()`이, 어느 파일에서인지는 `Kmip.libraryPath()`(1.3.0부터)가 말합니다. 라이브러리와 jar가 서로 맞지 않을 때 잘못되는 것은 [안전](2)에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `caFile` the client trusts the authorities OpenSSL finds on the machine; a KMIP server's certificate is usually signed by a private one. Give it:"
-msgstr ""
+msgstr "괄호 안의 말은 OpenSSL의 이유입니다. `self-signed certificate in certificate chain`과 `unable to get local issuer certificate`는 서버의 인증서에 서명한 인증 기관이 클라이언트가 신뢰하는 것이 아니라는 뜻입니다. `caFile`이 없으면 클라이언트는 OpenSSL이 컴퓨터에서 찾는 인증 기관을 신뢰하는데, KMIP 서버의 인증서는 보통 사설 인증 기관이 서명합니다. 이를 지정하세요:"
 
 #: docs/java/troubleshooting.md
 msgid "The JDK's `cacerts`, `javax.net.ssl.trustStore` and a `TrustManager` play no part: TLS is OpenSSL's ([why](1)). To see the certificate the server presents:"
-msgstr ""
+msgstr "JDK의 `cacerts`, `javax.net.ssl.trustStore`, `TrustManager`는 관여하지 않습니다. TLS는 OpenSSL의 것입니다([이유](1)). 서버가 제시하는 인증서를 보려면:"
 
 #: docs/java/troubleshooting.md
 msgid "`.insecureSkipVerification(true)` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
-msgstr ""
+msgstr "`.insecureSkipVerification(true)`는 서버가 누구인지 확인하지 않음으로써 오류를 없앱니다. 한 번 쓰고 버리는 인증서로 하는 테스트를 위한 것입니다."
 
 #: docs/java/troubleshooting.md
 msgid "Other servers send a TLS alert, which OpenSSL reports by name: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. Most KMIP servers know the user by that certificate:"
-msgstr ""
+msgstr "다른 서버는 OpenSSL이 이름으로 보고하는 TLS 알림(alert)을 보냅니다: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired`([Rust 가이드에 있는 대로](1)). 서버가 모든 클라이언트에 인증서를 요구하는데, 이 클라이언트는 보내지 않았거나 서버가 신뢰하지 않는 것을 보냈습니다. 대부분의 KMIP 서버는 그 인증서로 사용자를 압니다:"
 
 #: docs/java/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to where the JVM was started."
-msgstr ""
+msgstr "경로가 틀렸거나 프로그램에 파일을 읽을 권한이 없습니다. 상대 경로는 JVM을 시작한 곳이 기준입니다."
 
 #: docs/java/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase with `keyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM 키가 암호화되어 있습니다. `keyPassphrase`로 패스프레이즈를 지정하세요([연결](1)). 터미널에서는 아무것도 묻지 않습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The certificates are in a JKS or JCEKS key store"
-msgstr ""
+msgstr "인증서가 JKS나 JCEKS 키 저장소에 있습니다"
 
 #: docs/java/troubleshooting.md
 msgid "Not read. `keytool -importkeystore -srckeystore client.jks -destkeystore client.p12 -deststoretype PKCS12` makes a PKCS#12 archive, which `.pkcs12(...)` takes."
-msgstr ""
+msgstr "읽지 않습니다. `keytool -importkeystore -srckeystore client.jks -destkeystore client.p12 -deststoretype PKCS12`는 `.pkcs12(...)`가 받는 PKCS#12 아카이브를 만듭니다."
 
 #: docs/java/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `CONFIGURATION`: nothing was sent."
@@ -2539,11 +2539,11 @@ msgstr "포트는 따로 지정하고(`ClientOptions.port`), IPv6 주소는 `::1
 
 #: docs/java/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve. In both, nothing left the program: `nothingWasSent()` is true. A firewall that drops packets without refusing gives neither: `Client.connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `.connectTimeout(Duration.ofSeconds(2))` makes that shorter. The JVM's proxy settings (`https.proxyHost`, `socksProxyHost`) do not apply: the connection is made by the native library."
-msgstr ""
+msgstr "첫 번째는 틀린 포트, 실행 중이 아닌 서버, 또는 거부하는 방화벽입니다. 두 번째는 주소를 찾을 수 없는 호스트 이름입니다. 둘 다 프로그램에서 아무것도 나가지 않았습니다. `nothingWasSent()`가 참입니다. 거부하지 않고 패킷을 버리는 방화벽에서는 어느 것도 나오지 않습니다. `Client.connect`가 연결 타임아웃(달리 지정하지 않으면 30초)까지 기다린 뒤 종류 `TIMEOUT`으로 실패하며, `.connectTimeout(Duration.ofSeconds(2))`로 이를 줄입니다. 연결은 네이티브 라이브러리가 하므로 JVM의 프록시 설정(`https.proxyHost`, `socksProxyHost`)은 적용되지 않습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels straight over TLS or as HTTPS requests, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "클라이언트와 서버가 그 포트에서 같은 것으로 말하지 않습니다. KMIP는 보통 각각 자체 포트에서 바로 TLS로, 또는 HTTPS 요청으로, 세 가지 인코딩으로 오갑니다:"
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
@@ -2555,83 +2555,83 @@ msgstr "JSON이나 XML을 보냄(`.encoding(...)`)"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"
-msgstr ""
+msgstr "첫 번째의 힌트는 타임아웃과 HTTPS를 모두 말합니다. 서버로 보내는 맨 첫 요청이 시간 초과되면 타임아웃을 늘리기 전에 포트와 전송 방식을 살펴보세요. 어느 포트가 무엇을 받는지 서버의 문서에서 알아내고 지정하세요([연결](1)):"
 
 #: docs/java/troubleshooting.md
 msgid "Nothing was sent (kind `INVALID_REQUEST`, and `isNotInVersion()` is true). The library knows what each KMIP version has, and refuses a request the agreed version does not define instead of letting the server answer something obscure. [operations](1) marks the operations that are not in all three; `client.version()` says which one the connection speaks. A program for servers of several versions asks first:"
-msgstr ""
+msgstr "아무것도 보내지 않았습니다(종류 `INVALID_REQUEST`이고 `isNotInVersion()`이 참). 라이브러리는 KMIP 버전마다 무엇이 있는지 알며, 협상한 버전이 정의하지 않는 요청은 서버가 알기 어려운 응답을 하게 두는 대신 거부합니다. 세 버전 모두에 있지는 않은 작업은 [작업](1)에 표시되어 있고, 연결이 어느 것을 쓰는지는 `client.version()`이 말합니다. 여러 버전의 서버를 위한 프로그램은 먼저 묻습니다:"
 
 #: docs/java/troubleshooting.md
 msgid "A server that speaks none of the versions the client may use fails `Client.connect` with the kind `NO_COMMON_VERSION`: it is a KMIP 1.x server, which this library does not speak, or the client was limited with `.versions(...)` to versions the server lacks. A server that does not answer *Discover Versions* is given one version, which asks nothing: `.version(KmipVersion.V2_1)` ([connecting](1))."
-msgstr ""
+msgstr "클라이언트가 쓸 수 있는 버전을 하나도 쓰지 않는 서버이면 `Client.connect`가 종류 `NO_COMMON_VERSION`으로 실패합니다. 이 라이브러리가 쓰지 않는 KMIP 1.x 서버이거나, 클라이언트를 `.versions(...)`로 서버에 없는 버전으로 제한한 것입니다. *Discover Versions*에 응답하지 않는 서버에는 버전 하나를 지정하며, 그러면 아무것도 묻지 않습니다: `.version(KmipVersion.V2_1)`([연결](1))."
 
 #: docs/java/troubleshooting.md
 msgid "The kind is `SERVER`: the request arrived, was understood and was refused. In parentheses is KMIP's *Result Reason* (`error.resultReason()`); after it, the server's own message, in the server's words. What each reason usually means is in the [Rust troubleshooting](1), which is the same for every language; how to read it in code is in [exceptions](2)."
-msgstr ""
+msgstr "종류는 `SERVER`입니다. 요청이 도착해 이해되었고 거부되었습니다. 괄호 안에는 KMIP의 *Result Reason*(`error.resultReason()`)이, 그 뒤에는 서버의 말로 된 서버 자체의 메시지가 있습니다. 사유마다 보통 무엇을 뜻하는지는 모든 언어에서 같으며 [Rust 문제 해결](1)에, 코드에서 읽는 방법은 [예외](2)에 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "The kind `INVALID_RESPONSE`: the answer is not what KMIP defines for that request, and the server may have done what was asked. The message says which: `the server's answer is not KMIP in JSON: ...` (or XML) for a message that arrived whole but is not KMIP in its encoding, `the server's answer has attributes that are not as KMIP defines them (...)` for a response that would be valid without them."
-msgstr ""
+msgstr "종류 `INVALID_RESPONSE`: 응답이 KMIP가 그 요청에 정의한 것이 아니며, 서버는 요청받은 것을 했을 수 있습니다. 어느 경우인지는 메시지가 말합니다: 온전히 도착했지만 그 인코딩의 KMIP가 아닌 메시지이면 `the server's answer is not KMIP in JSON: ...`(또는 XML), 문제의 속성이 없으면 유효할 응답이면 `the server's answer has attributes that are not as KMIP defines them (...)`."
 
 #: docs/java/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the response: a message is traced before it is read, if it is KMIP in its encoding. TTLV that is not valid, and JSON or XML that is not KMIP (step 3), have only the failure in the trace, and the message of the error says where and what was found; `keepUnreadAnswer` (below) keeps the answer itself in the exception."
-msgstr ""
+msgstr "[트레이스](1)를 켜고 응답을 살펴보세요. 그 인코딩의 KMIP이면 메시지를 읽기 전에 추적합니다. 유효하지 않은 TTLV와 KMIP가 아닌 JSON이나 XML(3단계)은 트레이스에 실패만 있으며, 오류의 메시지가 어디에서 무엇이 발견되었는지 말합니다. `keepUnreadAnswer`(아래 참고)는 응답 자체를 예외에 보관합니다."
 
 #: docs/java/troubleshooting.md
 msgid "For attributes not as KMIP defines them, the hint names the setting: `.unreadableAttributes(UnreadableAttributes.KEEP)` on the options or on a `Call` reads the rest, and `response.unreadAttributes()` has those attributes as they arrived."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 속성이면 힌트가 설정을 말합니다. 옵션이나 `Call`의 `.unreadableAttributes(UnreadableAttributes.KEEP)`은 나머지를 읽으며, `response.unreadAttributes()`에 그 속성들이 도착한 그대로 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "For JSON or XML that is not KMIP, a server that writes names of its own is read with its profile (`ClientOptions.profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.sendRaw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "KMIP가 아닌 JSON이나 XML이면, 자체 이름을 쓰는 서버는 그 프로필로 읽습니다(`ClientOptions.profile`, [연결](1)). 이름이 없는 TTLV로는 같은 요청을 읽을 수도 있으며, 거기에서는 `client.sendRaw`(아래 참고)가 서버의 응답을 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없습니다."
 
 #: docs/java/troubleshooting.md
 msgid "To see the answer itself, as it arrived, tell the client to keep its start: `keepUnreadAnswer(bytes)` on the options, on a `Call` or on a `Batch`, and the exception has it in `unreadAnswer()` ([diagnostics](1)). It is off by default, because the answer can hold keys and passwords: turn it on while diagnosing, and do not log what it gives."
-msgstr ""
+msgstr "도착한 그대로의 응답 자체를 보려면 클라이언트에 앞부분을 보관하라고 지정하세요: 옵션, `Call`, `Batch`의 `keepUnreadAnswer(bytes)`. 그러면 예외의 `unreadAnswer()`에 있습니다([진단](1)). 응답에는 키와 비밀번호가 있을 수 있으므로 기본적으로 꺼져 있습니다. 진단하는 동안 켜고, 그것이 주는 것을 로그에 남기지 마세요."
 
 #: docs/java/troubleshooting.md
 msgid "To see what the server answered, as items, `client.sendRaw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadableAttributes` says ([requests](1)):"
-msgstr ""
+msgstr "서버가 응답한 것을 항목으로 보려면, `client.sendRaw`가 평소처럼 요청을 보내고 읽지 않은 페이로드를 줍니다. `unreadableAttributes`가 무엇이든 따로 두거나 다시 쓰는 것은 없습니다([요청](1)):"
 
 #: docs/java/troubleshooting.md
 msgid "The kind `INVALID_RESPONSE`, with the message `the server's answer is about the object ..., not the one the request named (...)`. KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) carries the *Unique Identifier* its request named, and the library checks it: a server that answers with another may have mixed up two requests, and may have done what was asked to either object. Check both objects before going on."
-msgstr ""
+msgstr "종류는 `INVALID_RESPONSE`이고 메시지는 `the server's answer is about the object ..., not the one the request named (...)`입니다. KMIP는 객체 하나에 대한 작업(*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...)의 응답에 요청이 지정한 *Unique Identifier*가 있다고 정하며, 라이브러리가 이를 확인합니다. 다른 것으로 응답하는 서버는 두 요청을 혼동했을 수 있고, 요청받은 것을 둘 중 어느 객체에든 했을 수 있습니다. 계속하기 전에 두 객체를 모두 확인하세요."
 
 #: docs/java/troubleshooting.md
 msgid "A server that writes the same identifier in a form of its own (another case, a prefix) is not a mixed-up answer: for it, `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch` stops the comparison ([settings](1)). Nothing changes on the wire either way."
-msgstr ""
+msgstr "같은 식별자를 자체 형식(다른 대소문자, 접두사)으로 쓰는 서버의 응답은 혼동한 것이 아닙니다. 이런 서버에는 옵션, `Call`, `Batch`의 `identifierCheck(IdentifierCheck.OFF)`로 비교를 멈춥니다([설정](1)). 어느 쪽이든 주고받는 것은 바뀌지 않습니다."
 
 #: docs/java/troubleshooting.md
 msgid "In JSON and XML, KMIP lets a mask be written by the names of its bits or as its number, an enumeration value by name or in hexadecimal, and more ([profiles.md](1)). A server must read both; some read only one, and refuse the other with a message of their own. When that message sounds like it, the hint says which setting writes the other form and which profiles the library has (the message after the reason is the server's own words, left out here):"
-msgstr ""
+msgstr "JSON과 XML에서 KMIP는 마스크를 비트의 이름으로도 숫자로도, 열거형 값을 이름으로도 16진수로도 쓸 수 있게 하며, 그 밖에도 더 있습니다([profiles.md](1)). 서버는 둘 다 읽어야 하지만, 일부는 하나만 읽고 다른 것은 자체 메시지로 거부합니다. 그 메시지가 그런 것으로 보이면, 어떤 설정이 다른 형식으로 쓰는지와 라이브러리에 어떤 프로필이 있는지를 힌트가 말합니다(사유 뒤의 메시지는 서버 자체의 말이며 여기서는 생략함):"
 
 #: docs/java/troubleshooting.md
 msgid "The server is a product the library has a profile for: give the connection its profile, `.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))` ([connecting](1)). A version the profile does not know is refused with the versions it knows; choose one explicitly. If which product the server is is not known, `client.detectProfile()` asks it, and names its profile if there is one ([detecting a server's profile](2))."
-msgstr ""
+msgstr "서버가 라이브러리에 프로필이 있는 제품일 때: 연결에 그 프로필을 주세요, `.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`([연결](1)). 프로필이 모르는 버전은 아는 버전과 함께 거부하므로 명시적으로 하나를 고르세요. 서버가 어떤 제품인지 모르면 `client.detectProfile()`이 서버에 묻고, 프로필이 있으면 알려 줍니다([서버의 프로필 감지하기](2))."
 
 #: docs/java/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.fromFile(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "라이브러리에 프로필이 없을 때: 작성해서 불러올 수 있습니다, `Profile.fromFile(path, version)`([프로필 불러오기](1))."
 
 #: docs/java/troubleshooting.md
 msgid "Otherwise, the setting the hint names, on the options for every request (`.maskNames(MaskNames.NUMBER)`, `.enumerationNames(EnumerationNames.HEXADECIMAL)`), or on a `Call` or a batch for the requests that need it ([settings](1))."
-msgstr ""
+msgstr "그 밖에는 힌트가 말하는 설정을 모든 요청을 위해 옵션에(`.maskNames(MaskNames.NUMBER)`, `.enumerationNames(EnumerationNames.HEXADECIMAL)`), 또는 필요한 요청을 위해 `Call`이나 배치에 지정하세요([설정](1))."
 
 #: docs/java/troubleshooting.md
 msgid "TTLV has one form of each: a server that offers TTLV avoids the question."
-msgstr ""
+msgstr "TTLV에는 각각 형식이 하나뿐이므로, TTLV를 제공하는 서버에서는 이 문제를 피할 수 있습니다."
 
 #: docs/java/troubleshooting.md
 msgid "A profile is prepared for the versions of the product it was measured against, and `Profile.find` refuses any other, before anything connects:"
-msgstr ""
+msgstr "프로필은 측정한 제품의 버전에 맞춰 준비되며, `Profile.find`는 무언가를 연결하기 전에 다른 버전을 거부합니다:"
 
 #: docs/java/troubleshooting.md
 msgid "It is a `KmipException` of the kind `INVALID_ARGUMENT`, with no hint: the message says what to do."
-msgstr ""
+msgstr "힌트가 없는, 종류가 `INVALID_ARGUMENT`인 `KmipException`입니다. 할 일은 메시지가 말합니다."
 
 #: docs/java/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around, or broken something else: the library does not guess. If the server behaves as the version named did, ask for that one; if not, set the settings it needs ([settings](1)), or write a profile for that version and load it ([loading a profile](2)). `client.detectProfile()` on such a server gives no profile, and in `nearest()` the one of the nearest older version: only for the program to decide to try."
-msgstr ""
+msgstr "더 새로운 버전은 프로필이 우회하는 것을 고쳤을 수도, 다른 것을 망가뜨렸을 수도 있으므로 라이브러리는 추측하지 않습니다. 서버가 메시지에 나온 버전처럼 동작하면 그것을 요청하세요. 아니면 필요한 설정을 지정하거나([설정](1)), 그 버전의 프로필을 작성해 불러오세요([프로필 불러오기](2)). 이런 서버에서 `client.detectProfile()`은 프로필을 주지 않고, `nearest()`에 더 오래된 버전 중 가장 가까운 것의 프로필을 줍니다. 시도할지는 프로그램만 정합니다."
 
 #: docs/java/troubleshooting.md
 msgid "This happens only when `poolWait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without a try-with-resources. From virtual threads it can also happen with connections free: [virtual threads](1)."

@@ -2331,11 +2331,11 @@ msgstr ""
 
 #: docs/python/errors.md
 msgid "`Listener.accept` or `Listener.incoming` on a listener that was closed (`Listener.close`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "기다리기 전이나 기다리는 동안 닫힌(`Listener.close`) 리스너의 `Listener.accept`나 `Listener.incoming`. 실패가 아니라 연결 수락의 끝입니다."
 
 #: docs/python/errors.md
 msgid "The request hook (`Options.request_hook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "요청 훅(`Options.request_hook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "라이브러리에 프로필이 없을 때: 작성해서 불러올 수 있습니다, `Profile.from_file(path, version)`([프로필 불러오기](1))."
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."

@@ -2323,7 +2323,7 @@ msgstr "`*Error`의 메서드"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
-msgstr ""
+msgstr "`OriginServer`나 `OriginLibrary`([위](1))."
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
@@ -2415,11 +2415,11 @@ msgstr "`Options.PoolWait`가 허용하는 시간 동안 풀의 모든 연결이
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "기다리기 전이나 기다리는 동안 닫힌(`listener.Close()`) 리스너의 `listener.Accept()`나 `listener.Incoming()`. 실패가 아니라 연결 수락의 끝입니다."
 
 #: docs/go/errors.md
 msgid "The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "요청 훅(`Options.RequestHook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
@@ -2511,7 +2511,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid` ([cryptography](1))."
-msgstr ""
+msgstr "검증되지 않는 서명이나 MAC: 호출은 성공하고 `ValidityIndicator`가 `kmipkit.ValidityIndicatorInvalid`와 같습니다([암호 기능](1))."
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
