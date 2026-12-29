@@ -3939,7 +3939,7 @@ msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` fragt das KMS, e
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
-msgstr "`dispose()` löscht seinen Schlüssel, sobald nichts ihn mehr verwendet."
+msgstr "`dispose()` löscht seinen Schlüssel, wenn nichts den Index mehr verwendet."
 
 #: docs/node/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column. The walk:"
