@@ -3,131 +3,131 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/java.md
 msgid "KMIPKit for Java"
-msgstr ""
+msgstr "用于 Java 的 KMIPKit"
 
 #: docs/java.md
 msgid "`io.github.kmipkit:kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It works from any language of the JVM that calls Java (Kotlin, Scala)."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit` 是用于 [KMIP](1) 的客户端库；KMIP 是密钥管理服务器（KMS、HSM 前端）所使用的 OASIS 协议。程序用它让服务器创建、存储、提供和使用密钥、证书和机密，而不需要了解协议如何书写。它可以从任何能够调用 Java 的 JVM 语言（Kotlin、Scala）中使用。"
 
 #: docs/java.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name(\"k\").send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `Client` 的一个方法，接受其请求（[列表](1)）；最常用的 22 个还可以从与 Rust 同名的快捷方法开始（共 24 个），即 `client.createAesKey(256).name(\"k\").send()`（[快捷方法](2)）。对服务器到客户端的操作作出响应（[指南](3)）。"
 
 #: docs/java.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK."
-msgstr ""
+msgstr "TTLV、JSON 或 XML；直接基于 TLS（端口 5696）或作为 HTTPS 请求。TLS 1.2 和 1.3，由本机库内的 OpenSSL 提供，而不是由 JDK 提供。"
 
 #: docs/java.md
 msgid "A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s."
-msgstr ""
+msgstr "阻塞式的 `Client`，用 try-with-resources 关闭。用于线程的 `Pool`。`AsyncPool`，其方法返回 `CompletableFuture`。"
 
 #: docs/java.md
 msgid "The Rust library of this project behind its [C ABI](1), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own."
-msgstr ""
+msgstr "本项目的 Rust 库，位于其 [C ABI](1) 之后，通过外部函数和内存 API（`java.lang.foreign`）调用。没有 JNI，绑定自身也没有 C 代码。"
 
 #: docs/java.md
 msgid "Java 22 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1)). The JVM started with `--enable-native-access` ([why](2))."
-msgstr ""
+msgstr "Java 22 或更高版本。本机库 `kmipkit_c`：自 1.1.0 起，对于发布版本的五个平台位于 jar 内；否则来自 C 发布版本的归档，或从本仓库构建（Rust 1.94、OpenSSL 3 及其头文件、C 编译器：[platforms.md](1)）。JVM 要用 `--enable-native-access` 启动（[原因](2)）。"
 
 #: docs/java.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "只支持 64 位。每次更改时，测试都在 Linux x86-64、macOS arm64 和 Windows x86-64 上，使用 Java 22 和 Java 25 运行（[在哪里测试](1)）。"
 
 #: docs/java.md
 msgid "No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](1) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](2))."
-msgstr ""
+msgstr "没有 Java 依赖项：该 jar 只使用模块 `java.base`。只有 [`Telemetry`](1) 需要 OpenTelemetry API，由使用它的程序加入。一个本机库：jar 中的库（自 1.1.0 起）在 Linux 上如果有系统的 OpenSSL 3 就使用它，否则使用自带的，在 macOS 和 Windows 上也使用自带的；从源代码构建的则链接到系统的（[使用哪个 OpenSSL](2)）。"
 
 #: docs/java.md
 msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](1), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](2), and the hash of a long message to sign. A KMIP server."
-msgstr ""
+msgstr "纯 Java 实现；`KeyStore`，或提供每个 `Cipher` 的 provider：各操作由服务器执行。唯一的 JCA provider [`KmipProvider`](1) 使用留在 KMS 中的密钥进行签名，以及用 OAEP 解密 RSA。在程序中计算的是[信封加密和盲索引](2)，以及要签名的长消息的哈希。KMIP 服务器。"
 
 #: docs/java.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`，Git 标签为 `java-v1.5.1`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.5.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外。目前针对三台真实的服务器测试过（[测试了什么](3)）。见[稳定性](4)。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "从其他语言使用它：[Rust](1)、[C](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/java.md
 msgid "The jar from Maven Central, which from 1.1.0 on carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64). Maven:"
-msgstr ""
+msgstr "来自 Maven Central 的 jar，自 1.1.0 起带有用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）的本机库。Maven："
 
 #: docs/java.md
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr ""
+msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
-msgstr ""
+msgstr "允许 JVM 进行本机访问，不需要其他任何内容："
 
 #: docs/java.md
 msgid "On Linux the jar's library uses the system's OpenSSL 3 if it is installed, and one with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.openSslVersion()` says which. A library of your own, named with `-Dkmipkit.library.path` or installed on the system, comes first (up to 1.0.0 it was needed: the jar had none); all of it is in [installing](1)."
-msgstr ""
+msgstr "在 Linux 上，如果安装了系统的 OpenSSL 3，jar 中的库就使用它，否则使用内置 OpenSSL 的库；在 macOS 和 Windows 上使用自带的。`Kmip.openSslVersion()` 说明使用的是哪一个。你自己的库，无论是用 `-Dkmipkit.library.path` 指明的还是安装在系统上的，都优先使用（在 1.0.0 及之前必须有它：当时 jar 中没有库）；完整说明见[安装](1)。"
 
 #: docs/java.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, a JDK (22 or later) and Maven (3.9 or later) installed,"
-msgstr ""
+msgstr "**从源代码构建**，用于其他平台或尚未发布的提交：在安装了 Rust、JDK（22 或更高版本）和 Maven（3.9 或更高版本）之后，"
 
 #: docs/java.md
 msgid "[Installing and running](1) has the rest: Maven and Gradle, [the files of a release](2) and how to check them, the release build and the debug one, where the native library is looked for, the native-access flag, the module path, the systems tested."
-msgstr ""
+msgstr "[安装和运行](1)含有其余内容：Maven 和 Gradle、[发布版本的文件](2)以及如何检查它们、release 构建和 debug 构建、在哪里查找本机库、本机访问标志、模块路径、测试过的系统。"
 
 #: docs/java.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/Quickstart.java`](1); it uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/Quickstart.java`](1)；它不使用其他示例的任何内容，因此可以复制为新项目的主类。"
 
 #: docs/java.md
 msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, `-Dkmipkit.library.path` the native library, and `--enable-native-access` lets the jar call it. The identifier is whatever the server chose; `fake-1` is what the test server answers."
-msgstr ""
+msgstr "`java` 在内存中编译源文件并运行它。`-cp` 是 jar，`-Dkmipkit.library.path` 是本机库，`--enable-native-access` 允许 jar 调用它。标识符由服务器选择；测试服务器给出的是 `fake-1`。"
 
 #: docs/java.md
 msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
-msgstr ""
+msgstr "**并非在所有方面都遵循 KMIP 的服务器**需要其 profile：即库针对该产品和版本所具有的设置，这样程序本身仍符合标准。对于以自有方式书写某些属性和名称的 Cosmian KMS 5.30.0，快速入门从环境中取得它："
 
 #: docs/java.md
 msgid "In a program of your own it is one line, `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`; without it the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.detectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
-msgstr ""
+msgstr "在你自己的程序中只需一行，即 `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`；没有它时，客户端使用标准的 KMIP。库具有哪些产品和版本的 profile，以及每个设置什么，见[服务器的 profile](1)。当服务器拒绝某项 profile 可以解决的内容时，错误的提示会指明该 profile。`client.detectProfile()` 询问服务器是哪个产品并指明其 profile，仅作为建议；库所没有的 profile 从其文件加载（[检测和加载](2)）。"
 
 #: docs/java.md
 msgid "That one is a missing `KMIP_CA`. An `UnsatisfiedLinkError` is the native library not found, and lines that start with `WARNING: A restricted method` are a missing `--enable-native-access`. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "这里缺少的是 `KMIP_CA`。`UnsatisfiedLinkError` 表示没有找到本机库，以 `WARNING: A restricted method` 开头的各行表示缺少 `--enable-native-access`。这些以及其他最先出现的问题见[故障排查](1)。"
 
 #: docs/java.md
 msgid "**In a project of your own**, add the dependency of [Installation](1) and start the JVM with `--enable-native-access`. The jar of Maven Central needs nothing else. A jar built from the clone has no native library inside: it is the one `mvn install` put in the local Maven repository, and the JVM is also given `-Dkmipkit.library.path`, as above. Gradle, the module path and where to put the native library in a deployment are in [Installing and running](2)."
-msgstr ""
+msgstr "**在你自己的项目中**，请加入[安装](1)中的依赖项，并用 `--enable-native-access` 启动 JVM。来自 Maven Central 的 jar 不需要其他任何内容。从克隆的仓库构建的 jar 内没有本机库：它就是 `mvn install` 放入本地 Maven 仓库的那个，还要像上面那样为 JVM 给出 `-Dkmipkit.library.path`。Gradle、模块路径以及部署时把本机库放在哪里，见[安装和运行](2)。"
 
 #: docs/java.md
 msgid "The shortcuts are the Rust client's calls, with the same names in Java's case (`create_aes_key` is `createAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr ""
+msgstr "各快捷方法就是 Rust 客户端的调用，名称相同，采用 Java 的大小写形式（`create_aes_key` 为 `createAesKey`），用于程序最常编写的 24 个请求（[快捷方法](1)）。每个快捷方法之下都是请求形式，六十多个操作中的每一个都有它：每个操作一个请求类，KMIP 的每个字段一个设置方法，并交给该操作的方法。上面的快捷方法所构造的正是这个请求："
 
 #: docs/java.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It is `AutoCloseable`."
-msgstr ""
+msgstr "**`Client`** 是到一台服务器的一个连接。它由 `Client.connect(options)` 创建；`ClientOptions` 是一次说明关于连接的一切的地方（[每个设置](1)）。它是 `AutoCloseable`。"
 
 #: docs/java.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.request()` gives it). Nothing happens until it is sent. Before that it can be checked (`.validate()`, `client.validateRequest(request)`) and printed (`.preview()`, `client.previewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**请求**是普通的对象：`CreateRequest`、`GetRequest`……快捷方法会填写一个（由 `.request()` 给出）。在发送之前不会发生任何事。在此之前，可以在没有服务器的情况下检查它（`.validate()`、`client.validateRequest(request)`）和输出它（`.preview()`、`client.previewRequest(request)`）（[诊断](1)）。"
 
 #: docs/java.md
 msgid "**A response** is a record with the fields the specification gives that operation: `response.uniqueIdentifier()`, `response.object()`, `response.data()`. It is a copy in Java: it stays valid after the client is closed."
-msgstr ""
+msgstr "**响应**是一个 record，具有规范为该操作规定的字段：`response.uniqueIdentifier()`、`response.object()`、`response.data()`。它是 Java 中的副本：在客户端关闭之后仍然有效。"
 
 #: docs/java.md
 msgid "**An error** is a `KmipException`, unchecked: a `KmipServerException` if the server answered and refused, a `KmipLibraryException` if there was no answer to act on. `error.kind()` says which kind it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**错误**是非受检的 `KmipException`：如果服务器作出响应并拒绝，则为 `KmipServerException`；如果没有可供处理的响应，则为 `KmipLibraryException`。`error.kind()` 说明属于哪一种，`error.hint()` 说明可能的解决办法（[错误](1)）。"
 
 #: docs/java.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `int` constants in `io.github.kmipkit.spec`: `ObjectType.SYMMETRIC_KEY`, `Tag.CRYPTOGRAPHIC_LENGTH`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**协议的数字**（标签、枚举值、掩码位）是 `io.github.kmipkit.spec` 中的 `int` 常量：`ObjectType.SYMMETRIC_KEY`、`Tag.CRYPTOGRAPHIC_LENGTH`。不属于请求字段的 KMIP 结构是 `Item`；对象的属性是 `Attributes` 列表（[请求、响应、属性和条目](1)）。"
 
 #: docs/java.md
 msgid "The names are the specification's in Java's case: *Re-key* is `client.reKey(key)` and `client.reKey(new ReKeyRequest())`, *Unique Identifier* is `uniqueIdentifier`. Two names end with `_` because they are keywords of Java: `client.import_(...)` and `Pkcs11Request.interface_(...)`."
-msgstr ""
+msgstr "名称就是规范的名称，采用 Java 的大小写形式：*Re-key* 为 `client.reKey(key)` 和 `client.reKey(new ReKeyRequest())`，*Unique Identifier* 为 `uniqueIdentifier`。有两个名称因为是 Java 的关键字而以 `_` 结尾：`client.import_(...)` 和 `Pkcs11Request.interface_(...)`。"
 
 #: docs/java.md
 msgid "In the pages of this guide, a fragment that is not a whole method takes these as given: `client` (a connected `Client`), `options` (a `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` and `wrappingKey` (identifiers, as `String`), `data` and `signature` (`byte[]`) and `handler` (a `Handler`). The imports are those of `io.github.kmipkit`, `io.github.kmipkit.spec` and the JDK. Every fragment is compiled by the tests of the binding ([how](1))."
-msgstr ""
+msgstr "在本指南的各页中，不是完整方法的代码片段把以下内容视为已有：`client`（已连接的 `Client`）、`options`（`ClientOptions`）、`key`、`privateKey`、`publicKey`、`certificate` 和 `wrappingKey`（标识符，为 `String`）、`data` 和 `signature`（`byte[]`）以及 `handler`（`Handler`）。导入的是 `io.github.kmipkit`、`io.github.kmipkit.spec` 和 JDK 的内容。每个片段都由绑定的测试编译（[做法](1)）。"
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
@@ -135,491 +135,491 @@ msgstr "每一项都从 [`bindings/java/examples/`](1) 的一个程序开始，�
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
-msgstr ""
+msgstr "构建它，把它加入 Maven 或 Gradle 项目，启动 JVM"
 
 #: docs/java.md
 msgid "[Shortcuts: the Rust calls in Java](1)"
-msgstr ""
+msgstr "[快捷方法：用 Java 编写 Rust 的调用](1)"
 
 #: docs/java.md
 msgid "Use the server from several threads, or from virtual threads"
-msgstr ""
+msgstr "从多个线程或虚拟线程使用服务器"
 
 #: docs/java.md
 msgid "Send requests without a thread waiting for each: `CompletableFuture`"
-msgstr ""
+msgstr "发送请求而不必让一个线程等待每个请求：`CompletableFuture`"
 
 #: docs/java.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.run`, and the command with `java -jar`"
-msgstr ""
+msgstr "实测服务器在标准之外需要什么，并写出其 profile：`Probe.run`，以及使用 `java -jar` 的命令"
 
 #: docs/java.md
 msgid "Mark a column of a database with JPA, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "用 JPA 标记数据库的列，使其在写入时密封、在读取时解封；按精确的值查找行（自 1.3.0 起）"
 
 #: docs/java.md
 msgid "Give `SSLContext` or `Signature` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "为 `SSLContext` 或 `Signature` 提供留在 KMS 中的私钥（自 1.3.0 起）"
 
 #: docs/java.md
 msgid "[Crypto-agility in Java](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Java 中的密码敏捷性](1)、[策略的格式](2)"
 
 #: docs/java.md
 msgid "Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own)"
-msgstr ""
+msgstr "在 Spring Boot 中使用它：`application.yml` 中的 `kmipkit.*`、可以注入的连接池、信封、策略以及健康指示器（单独的软件包）"
 
 #: docs/java.md
 msgid "Every setting, how Java spells it, its default"
-msgstr ""
+msgstr "每个设置、它在 Java 中的写法及其默认值"
 
 #: docs/java.md
 msgid "[java/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[java/settings.md](1)；何时更改每个设置：[configuration.md](2)"
 
 #: docs/java.md
 msgid "[java/operations.md](1)"
-msgstr ""
+msgstr "[java/operations.md](1)"
 
 #: docs/java.md
 msgid "[java/shortcuts.md](1); what each fills: [shortcuts.md](2)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)；每个填写什么：[shortcuts.md](2)"
 
 #: docs/java.md
 msgid "[java/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[java/errors.md](1)、[diagnostics.md](2)"
 
 #: docs/java.md
 msgid "Closing, threads, callbacks, native memory, what a crash looks like"
-msgstr ""
+msgstr "关闭、线程、回调、本机内存，以及崩溃时的样子"
 
 #: docs/java.md
 msgid "[java/safety.md](1)"
-msgstr ""
+msgstr "[java/safety.md](1)"
 
 #: docs/java.md
 msgid "[java/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[java/safety.md](1)、[secrets.md](2)"
 
 #: docs/java.md
 msgid "What is stable, what may change, supported Java"
-msgstr ""
+msgstr "哪些是稳定的，哪些可能改变，所支持的 Java"
 
 #: docs/java.md
 msgid "[java/stability.md](1)"
-msgstr ""
+msgstr "[java/stability.md](1)"
 
 #: docs/java.md
 msgid "[java/internals.md](1)"
-msgstr ""
+msgstr "[java/internals.md](1)"
 
 #: docs/java.md
 msgid "The Javadoc, below"
-msgstr ""
+msgstr "Javadoc，见下文"
 
 #: docs/java.md
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr ""
+msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.5.1-javadoc.jar`（也在 GitHub 发布页 `java-v1.5.1` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "如果程序希望能够更换为另一个库，可以把该库放在自己的一个接口之后，其中只有它所做的少数几件事（`encrypt`、`decrypt`、`newKey`……）；[采用](1)说明了做法。库中没有任何内容妨碍这样做：标识符是文本，密钥和数据以 `byte[]` 给出。留在服务器那一侧的内容（密钥、它们的名称和属性）属于 KMIP，而不属于该库：其他任何 KMIP 客户端都能读取。"
 
 #: docs/java/install.md
 msgid "Part of the [Java guide](1). What the binding needs, how to get it into a project, and how the JVM must be started."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。绑定需要什么，如何将其加入项目，以及必须如何启动 JVM。"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar carries the C library it runs on, for every platform of a release: add the dependency, start Java with one flag, and the program runs."
-msgstr ""
+msgstr "自 1.1.0 起，jar 带有它运行所用的 C 库，适用于发布版本的每个平台：加入依赖项，用一个标志启动 Java，程序就可以运行。"
 
 #: docs/java/install.md
 msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and which OpenSSL the program runs with. What is inside the jar, and how to use a library of your own instead, is [below](1)."
-msgstr ""
+msgstr "`Kmip.libraryVersion()` 和 `Kmip.openSslVersion()` 说明程序运行时使用哪个库和哪个 OpenSSL。jar 中含有什么，以及如何改用你自己的库，见[下文](1)。"
 
 #: docs/java/install.md
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr ""
+msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.5.1，最新的 C 库为 1.5.1，属于 ABI 2。"
 
 #: docs/java/install.md
 msgid "A Java runtime"
-msgstr ""
+msgstr "Java 运行时"
 
 #: docs/java/install.md
 msgid "The Foreign Function & Memory API (`java.lang.foreign`) is final from Java 22. Java 21 and earlier cannot load the classes: they are compiled for 22."
-msgstr ""
+msgstr "外部函数和内存 API（`java.lang.foreign`）自 Java 22 起为正式版。Java 21 及更早版本无法加载这些类：它们是针对 22 编译的。"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the jar's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's."
-msgstr ""
+msgstr "自 1.1.0 起不需要安装任何内容：在 Linux 上，如果有系统的 OpenSSL 3（`libssl.so.3`），jar 中的库就使用它，否则使用自带的；在 macOS 和 Windows 上使用自带的（[是哪一个以及原因](1)）。你自己从源代码构建的库，或来自 C 发布版本 Linux 归档的库，需要系统的 OpenSSL。"
 
 #: docs/java/install.md
 msgid "To build the jar and the library from source, also:"
-msgstr ""
+msgstr "从源代码构建 jar 和库时，还需要："
 
 #: docs/java/install.md
 msgid "Maven"
-msgstr ""
+msgstr "Maven"
 
 #: docs/java/install.md
 msgid "3.9 or later"
-msgstr ""
+msgstr "3.9 或更高版本"
 
 #: docs/java/install.md
 msgid "Building the jar. The build refuses older ones."
-msgstr ""
+msgstr "构建 jar。构建会拒绝更旧的版本。"
 
 #: docs/java/install.md
 msgid "The Rust build of OpenSSL's bindings needs one. The binding itself has no C code."
-msgstr ""
+msgstr "OpenSSL 绑定的 Rust 构建需要它。绑定自身没有 C 代码。"
 
 #: docs/java/install.md
 msgid "On Windows no option of the JVM is needed: the library works around [a defect of the JDKs before 28](1) that can end a program in a native library."
-msgstr ""
+msgstr "在 Windows 上不需要任何 JVM 选项：库会规避 [28 之前各 JDK 的一个缺陷](1)，该缺陷可能使程序在本机库中终止。"
 
 #: docs/java/install.md
 msgid "TLS is done by the native library, not by the JDK: `javax.net.ssl`, `KeyStore` and the JDK's trust store play no part ([Connecting](1))."
-msgstr ""
+msgstr "TLS 由本机库完成，而不是由 JDK 完成：`javax.net.ssl`、`KeyStore` 和 JDK 的信任库都不参与（[连接](1)）。"
 
 #: docs/java/install.md
 msgid "In a Maven or Gradle project"
-msgstr ""
+msgstr "在 Maven 或 Gradle 项目中"
 
 #: docs/java/install.md
 msgid "The coordinates are **`io.github.kmipkit:kmipkit:<version>`**, published to Maven Central by the release workflow with the release `java-vX.Y.Z` ([releases](1)): the jar, its sources and its Javadoc, each with a GPG signature (`.asc`) made with the project's release key ([a signature from Maven Central](2)). The jar of Maven Central is the jar of the GitHub release, with the C library inside from 1.1.0 on ([the library inside the jar](3)). The group id is expected to move to a domain of the project's own in a future MAJOR version ([stability](4))."
-msgstr ""
+msgstr "坐标为 **`io.github.kmipkit:kmipkit:<version>`**，由发布工作流随发布版本 `java-vX.Y.Z` 发布到 Maven Central（[发布版本](1)）：jar、它的源代码和 Javadoc，每个都带有用项目发布密钥制作的 GPG 签名（`.asc`）（[来自 Maven Central 的签名](2)）。Maven Central 的 jar 就是 GitHub 发布页的 jar，自 1.1.0 起内含 C 库（[jar 内的库](3)）。预计在将来的某个 MAJOR 版本中，group id 会改为项目自己的域名（[稳定性](4)）。"
 
 #: docs/java/install.md
 msgid "Maven:"
-msgstr ""
+msgstr "Maven："
 
 #: docs/java/install.md
 msgid "with `<maven.compiler.release>22</maven.compiler.release>` or later, and for the tests, the flag of [native access](1) in the `argLine` of the Surefire plugin (with 1.0.0, or a library of your own, also `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`):"
-msgstr ""
+msgstr "使用 `<maven.compiler.release>22</maven.compiler.release>` 或更高版本；对于测试，在 Surefire 插件的 `argLine` 中使用[本机访问](1)的标志（使用 1.0.0 或你自己的库时，还要有 `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`）："
 
 #: docs/java/install.md
 msgid "Gradle (Kotlin DSL):"
-msgstr ""
+msgstr "Gradle（Kotlin DSL）："
 
 #: docs/java/install.md
 msgid "The Maven dependency and the Gradle file were tried by hand against the test server of the repository (Maven 3.9, Gradle 9, Java 25), before the first release, with the jar taken from the local Maven repository (`mavenLocal()` in Gradle) where `mvn install` had put it; the Surefire lines are those of the binding's own `pom.xml`. In the continuous integration, the two other packages of the project (`kmipkit-agility` and the Spring Boot starter) take the jar as a Maven dependency; no job builds a Gradle project that depends on it."
-msgstr ""
+msgstr "在第一个发布版本之前，曾针对仓库的测试服务器手工试用过 Maven 依赖项和 Gradle 文件（Maven 3.9、Gradle 9、Java 25），jar 取自 `mvn install` 所放入的本地 Maven 仓库（在 Gradle 中为 `mavenLocal()`）；Surefire 的各行就是绑定自己的 `pom.xml` 中的内容。在持续集成中，项目的另外两个软件包（`kmipkit-agility` 和 Spring Boot starter）以 Maven 依赖项形式使用该 jar；没有任务构建依赖它的 Gradle 项目。"
 
 #: docs/java/install.md
 msgid "To use a version of the binding that is not released (a commit of `main`), build it from source: `mvn install` puts it in the local Maven repository under the version of its `pom.xml`, and Gradle reads that repository with `repositories { mavenLocal() }`; that jar has no C library inside ([building from source](1)). Services and plugins that build a dependency from its Git address (JitPack, Gradle's source dependencies) were not tried; one that did would build only the jar, not the native library."
-msgstr ""
+msgstr "要使用尚未发布的绑定版本（`main` 的某个提交），请从源代码构建：`mvn install` 会以其 `pom.xml` 的版本把它放入本地 Maven 仓库，Gradle 用 `repositories { mavenLocal() }` 读取该仓库；该 jar 内没有 C 库（[从源代码构建](1)）。没有试用过从 Git 地址构建依赖项的服务和插件（JitPack、Gradle 的源代码依赖项）；即使可行，也只会构建 jar，而不会构建本机库。"
 
 #: docs/java/install.md
 msgid "For a team, the same three jars can be put in the organisation's own repository manager (as a proxy of Maven Central, or with its usual `deploy` step); from 1.1.0 on the C library goes with them, inside the jar."
-msgstr ""
+msgstr "对于团队，可以把同样的三个 jar 放入组织自己的仓库管理器（作为 Maven Central 的代理，或使用其通常的 `deploy` 步骤）；自 1.1.0 起，C 库位于 jar 内，随之一起放入。"
 
 #: docs/java/install.md
 msgid "[The release of KMIPKit](1) has the jar and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `java-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr ""
+msgstr "[KMIPKit 的发布页](1)含有 jar 和本机库，各有自己的版本（[发布版本包含什么](2)）；在 1.3.0 及之前，每个都有自己的发布页，即 `java-vX.Y.Z` 和 `c-vA.B.C`。请先对照校验和与证明检查所下载的内容（[检查下载内容](3)）。"
 
 #: docs/java/install.md
 msgid "**The native library.** From 1.1.0 on the jar has it, and this is needed only for [a library of your own](1) (and for 1.0.0): the archive of `kmipkit_c` A.B.C for the platform the program runs on, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar was generated for, the release it was generated against or a newer one ([the library and the jar](2)). The platforms are `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64` ([which systems each runs on](3)). Unpack it anywhere: the library is one file of it, and the JVM is given that **file**:"
-msgstr ""
+msgstr "**本机库。** 自 1.1.0 起 jar 中已有它，只有使用[你自己的库](1)（以及 1.0.0）时才需要这一步：即适用于程序运行平台的 `kmipkit_c` A.B.C 的归档 `kmipkit_c-A.B.C-<platform>.tar.gz`（在 Windows 上为 `.zip`），其 ABI 为 jar 生成时所针对的 ABI，版本为它生成时所针对的发布版本或更新的版本（[库和 jar](2)）。各平台为 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 和 `windows-x86_64`（[每个在哪些系统上运行](3)）。请将其解压到任何位置：库是其中的一个文件，向 JVM 给出的就是该**文件**："
 
 #: docs/java/install.md
 msgid "`-Dkmipkit.library.path` names the file, not its directory ([finding the native library](1)). The headers, the static library and `kmipkit.pc` of the archive are for C programs: Java needs none of them. [What to ship](2) is the same as for a build."
-msgstr ""
+msgstr "`-Dkmipkit.library.path` 指明的是文件，而不是其目录（[查找本机库](1)）。归档中的头文件、静态库和 `kmipkit.pc` 用于 C 程序：Java 不需要其中任何一个。[要分发的内容](2)与自行构建时相同。"
 
 #: docs/java/install.md
 msgid "**The jar, without Maven Central.** The release has `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven Central serves, without their signatures. A program run by hand needs only the jar, on the class path; the jar has no dependency. To use them from Maven or Gradle without Maven Central, put them in the local Maven repository:"
-msgstr ""
+msgstr "**jar，不通过 Maven Central。** 发布页含有 `kmipkit-X.Y.Z.jar`、`kmipkit-X.Y.Z-sources.jar`、`kmipkit-X.Y.Z-javadoc.jar` 和 `kmipkit-X.Y.Z.pom`：即 Maven Central 所提供的文件，不含其签名。手工运行的程序只需要类路径上的 jar；该 jar 没有依赖项。要在没有 Maven Central 的情况下从 Maven 或 Gradle 使用它们，请把它们放入本地 Maven 仓库："
 
 #: docs/java/install.md
 msgid "The project then depends on `io.github.kmipkit:kmipkit` as in [the section above](1), reading `mavenLocal()`."
-msgstr ""
+msgstr "然后，项目像[上面的部分](1)那样依赖 `io.github.kmipkit:kmipkit`，并读取 `mavenLocal()`。"
 
 #: docs/java/install.md
 msgid "For a platform no C release has an archive for, a library that links to the system's OpenSSL everywhere, or a commit that is not released. The jar `mvn install` makes has no C library inside (the release puts it in with `-Dkmipkit.native=<directory>`): the program is given the one cargo builds."
-msgstr ""
+msgstr "用于 C 发布版本没有相应归档的平台、在所有平台上都链接到系统 OpenSSL 的库，或尚未发布的提交。`mvn install` 所创建的 jar 内没有 C 库（发布时用 `-Dkmipkit.native=<directory>` 将其放入）：要向程序给出 cargo 所构建的库。"
 
 #: docs/java/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same."
-msgstr ""
+msgstr "`--release` 是用于部署的构建：大小约为 debug 构建的十分之一；后者由 `cargo build -p kmipkit-ffi` 放在 `target/debug/` 中，在 Linux 上超过 100 MB。两者的行为相同。"
 
 #: docs/java/install.md
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr ""
+msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`）："
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
-msgstr ""
+msgstr "它的源代码，供 IDE 使用。"
 
 #: docs/java/install.md
 msgid "Its Javadoc, for the IDE."
-msgstr ""
+msgstr "它的 Javadoc，供 IDE 使用。"
 
 #: docs/java/install.md
 msgid "`-DskipTests` skips the tests of the binding, which need the debug build of the native library and of the test server (`cargo build -p kmipkit-ffi -p kmipkit-test-server`); without the flag, `mvn install` runs them ([how it is tested](1)). A jar built at a commit after a release still says the version of its `pom.xml`, which is the last release's until the next one is prepared: in the local Maven repository it takes the place of the released jar of that version."
-msgstr ""
+msgstr "`-DskipTests` 会跳过绑定的测试，这些测试需要本机库和测试服务器的 debug 构建（`cargo build -p kmipkit-ffi -p kmipkit-test-server`）；没有该标志时，`mvn install` 会运行它们（[如何测试](1)）。在发布之后的某个提交上构建的 jar，仍会显示其 `pom.xml` 的版本，在准备下一个发布版本之前就是上一个发布版本的版本：在本地 Maven 仓库中，它会占据该版本已发布 jar 的位置。"
 
 #: docs/java/install.md
 msgid "**Kotlin and Scala** call the same classes: there is nothing Java-only in the interface (no annotation processor, no reflection asked of the caller). The classes carry no nullability annotations, so Kotlin sees platform types; the Javadoc of each method says when it returns null. Neither language is tested by this project."
-msgstr ""
+msgstr "**Kotlin 和 Scala** 调用同样的类：接口中没有只适用于 Java 的内容（没有注解处理器，也不要求调用方使用反射）。各类没有可空性注解，因此 Kotlin 看到的是平台类型；每个方法的 Javadoc 说明它何时返回 null。本项目没有测试这两种语言。"
 
 #: docs/java/install.md
 msgid "Native access"
-msgstr ""
+msgstr "本机访问"
 
 #: docs/java/install.md
 msgid "The binding calls native code, which Java treats as a *restricted* operation: the JVM wants to be told that the program allows it."
-msgstr ""
+msgstr "绑定会调用本机代码，Java 将其视为*受限*操作：JVM 要求告知它程序允许这样做。"
 
 #: docs/java/install.md
 msgid "The jar is on"
-msgstr ""
+msgstr "jar 位于"
 
 #: docs/java/install.md
 msgid "The class path (`-cp`, the usual case)"
-msgstr ""
+msgstr "类路径（`-cp`，通常的情况）"
 
 #: docs/java/install.md
 msgid "The module path (`--module-path`)"
-msgstr ""
+msgstr "模块路径（`--module-path`）"
 
 #: docs/java/install.md
 msgid "`ALL-UNNAMED` allows native calls to everything on the class path, not only to this jar: the class path has no finer grain. The module path has, and names this library alone."
-msgstr ""
+msgstr "`ALL-UNNAMED` 允许类路径上的一切进行本机调用，而不只是该 jar：类路径没有更细的粒度。模块路径则有，并且只指明该库。"
 
 #: docs/java/install.md
 msgid "**Without the flag** Java 22 to 25 still run the program, and print this on standard error the first time the library is used:"
-msgstr ""
+msgstr "**没有该标志时**，Java 22 到 25 仍会运行程序，并在首次使用库时在标准错误上输出以下内容："
 
 #: docs/java/install.md
 msgid "As the last line says, a later Java will refuse instead of warning. Java 24 and later can be told to refuse already, which is what that future looks like:"
-msgstr ""
+msgstr "如最后一行所说，以后的 Java 会拒绝而不是警告。可以要求 Java 24 及更高版本现在就拒绝，将来的情形就是这样："
 
 #: docs/java/install.md
 msgid "So: give the flag now, wherever the JVM is started."
-msgstr ""
+msgstr "因此：无论在哪里启动 JVM，请现在就给出该标志。"
 
 #: docs/java/install.md
 msgid "Started by"
-msgstr ""
+msgstr "由什么启动"
 
 #: docs/java/install.md
 msgid "Where the flag goes"
-msgstr ""
+msgstr "标志放在哪里"
 
 #: docs/java/install.md
 msgid "`java` on a command line or in a script"
-msgstr ""
+msgstr "命令行或脚本中的 `java`"
 
 #: docs/java/install.md
 msgid "On the command line, before `-cp` or `-jar`."
-msgstr ""
+msgstr "在命令行中，放在 `-cp` 或 `-jar` 之前。"
 
 #: docs/java/install.md
 msgid "The same; or the line `Enable-Native-Access: ALL-UNNAMED` in the manifest of `app.jar` itself."
-msgstr ""
+msgstr "同上；或在 `app.jar` 自身的清单中加入一行 `Enable-Native-Access: ALL-UNNAMED`。"
 
 #: docs/java/install.md
 msgid "Something that hides the command line"
-msgstr ""
+msgstr "隐藏命令行的程序"
 
 #: docs/java/install.md
 msgid "The environment variable `JDK_JAVA_OPTIONS`, which the `java` launcher reads."
-msgstr ""
+msgstr "环境变量 `JDK_JAVA_OPTIONS`，由 `java` 启动器读取。"
 
 #: docs/java/install.md
 msgid "Maven Surefire, Gradle"
-msgstr ""
+msgstr "Maven Surefire、Gradle"
 
 #: docs/java/install.md
 msgid "`argLine`, `jvmArgs`: [above](1)."
-msgstr ""
+msgstr "`argLine`、`jvmArgs`：[见上文](1)。"
 
 #: docs/java/install.md
 msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr ""
+msgstr "`kmipkit-1.5.1.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
-msgstr ""
+msgstr "库在绑定的某个类首次需要它时加载，每个 JVM 一次。按以下顺序查找它："
 
 #: docs/java/install.md
 msgid "The file named by the system property `kmipkit.library.path`"
-msgstr ""
+msgstr "系统属性 `kmipkit.library.path` 所指明的文件"
 
 #: docs/java/install.md
 msgid "A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
-msgstr ""
+msgstr "知道自己把文件放在哪里的部署：`-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
 
 #: docs/java/install.md
 msgid "The same, when the command line is not yours."
-msgstr ""
+msgstr "同上，用于命令行不由你控制的情况。"
 
 #: docs/java/install.md
 msgid "Where the system's loader looks for a library called `kmipkit_c`"
-msgstr ""
+msgstr "系统的加载器查找名为 `kmipkit_c` 的库的位置"
 
 #: docs/java/install.md
 msgid "A library installed on the system: `LD_LIBRARY_PATH` and the system's directories on Linux, `DYLD_LIBRARY_PATH` on macOS, the directory of the program and `PATH` on Windows."
-msgstr ""
+msgstr "安装在系统上的库：在 Linux 上为 `LD_LIBRARY_PATH` 和系统的各目录，在 macOS 上为 `DYLD_LIBRARY_PATH`，在 Windows 上为程序所在的目录和 `PATH`。"
 
 #: docs/java/install.md
 msgid "The directories of `java.library.path`"
-msgstr ""
+msgstr "`java.library.path` 的各目录"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the one inside the jar"
-msgstr ""
+msgstr "自 1.1.0 起，jar 内的库"
 
 #: docs/java/install.md
 msgid "Everything else: [the library inside the jar](1)."
-msgstr ""
+msgstr "其他一切情况：[jar 内的库](1)。"
 
 #: docs/java/install.md
 msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library found in rows 3 and 4 wins over the jar's, so that one an administrator installed is the one used; if it is of another ABI than the jar's, the jar's is used instead."
-msgstr ""
+msgstr "前两项指明的是**文件**，而不是其目录。所指明的文件如果找不到或无法使用，会立即成为错误；不会继续查找下一行。在第 3 行和第 4 行找到的库优先于 jar 中的库，这样所使用的就是管理员安装的库；如果它的 ABI 与 jar 的不同，则改为使用 jar 中的库。"
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
-msgstr ""
+msgstr "文件自身的依赖项由系统查找，而不是由 Java 查找：OpenSSL 3 必须位于系统的加载器能够找到的位置，除非库自带它（macOS 和 Windows 上 jar 中的库、Linux 上 jar 中的第二个库，以及 C 发布版本的 macOS 和 Windows 归档都自带）。对于在 Windows 上从源代码构建的库，这意味着 OpenSSL 的 DLL 所在的目录要在 `PATH` 中（在项目的测试中为 `C:\\Program Files\\OpenSSL\\bin`）。"
 
 #: docs/java/install.md
 msgid "Only 64-bit systems are supported: the binding refuses to load on a 32-bit JVM."
-msgstr ""
+msgstr "只支持 64 位系统：绑定在 32 位 JVM 上会拒绝加载。"
 
 #: docs/java/install.md
 msgid "A library that cannot be used fails no class of the binding: every use of it throws the same `UnsatisfiedLinkError`, which names the file and why."
-msgstr ""
+msgstr "无法使用的库不会使绑定的任何类加载失败：每次使用它都会抛出同一个 `UnsatisfiedLinkError`，其中指明文件以及原因。"
 
 #: docs/java/install.md
 msgid "When it is not found, see [troubleshooting](1)."
-msgstr ""
+msgstr "找不到它时，见[故障排查](1)。"
 
 #: docs/java/install.md
 msgid "The library inside the jar"
-msgstr ""
+msgstr "jar 内的库"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar has the C library of the same release of the repository for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64`, in `native/<platform>/`, with OpenSSL's licence (`native/LICENSE-OpenSSL.txt`). Two on Linux, one elsewhere:"
-msgstr ""
+msgstr "自 1.1.0 起，jar 在 `native/<platform>/` 中含有仓库同一发布版本的 C 库，适用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 和 `windows-x86_64`，并附有 OpenSSL 的许可证（`native/LICENSE-OpenSSL.txt`）。在 Linux 上有两个，在其他系统上有一个："
 
 #: docs/java/install.md
 msgid "`system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`system`：链接到系统的 OpenSSL 3"
 
 #: docs/java/install.md
 msgid "`bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`bundled`：内置 OpenSSL"
 
 #: docs/java/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` (or `-Dkmipkit.openssl=`) takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.openSslVersion()` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the jar ([releases](2))."
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` 或 `bundled`（或 `-Dkmipkit.openssl=`）只使用所指定的那个；在 macOS 或 Windows 上使用 `system` 是错误，其他任何值也是错误（[配置](1)）。`Kmip.openSslVersion()` 说明正在使用哪个 OpenSSL。OpenSSL 的修正只有通过 jar 的新发布版本才能到达 `bundled` 库（[发布版本](2)）。"
 
 #: docs/java/install.md
 msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name, readable only by its user where the system has POSIX permissions, under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
-msgstr ""
+msgstr "Java 无法从 jar 内加载库：会先把它复制到一个新的目录中，该目录由进程以随机名称创建，在系统具有 POSIX 权限时只有其用户可以读取，位于 `java.io.tmpdir` 之下。`-Dkmipkit.library.extractDir=<directory>` 将其放到其他位置，用于以 `noexec` 挂载的 `/tmp`。在 Linux 和 macOS 上，副本在加载之后立即移除，目录在程序结束时移除。Windows 不允许移除已加载的 DLL：副本会一直保留，直到之后某次启动时移除不再有程序使用的内容（超过一小时的 `kmipkit-native-*` 目录）。"
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "kmipkit-agility 的 jar 对其库做同样的事，并使用与核心库相同的 OpenSSL（[敏捷性](1)）。"
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "从源代码构建的库、使用更新的 OpenSSL 的库，或用于 jar 没有涵盖的平台的库：请用 `-Dkmipkit.library.path` 或 `KMIPKIT_LIBRARY` 指明它，或将其安装到系统查找库的位置（上述第 1 行到第 4 行）。使用 C 发布版本的归档（1.0.0 需要它）：[来自发布版本的文件](1)。"
 
 #: docs/java/install.md
 msgid "The library and the jar"
-msgstr ""
+msgstr "库和 jar"
 
 #: docs/java/install.md
 msgid "The jar is generated for one binary interface of the C library, its ABI (`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks it its ABI (`kmip_abi_version()`) and refuses one of another, unless the system property `kmipkit.library.checkAbi` is `false` ([troubleshooting](1)). `Kmip.abiVersion()` gives the ABI of the library loaded, `Kmip.libraryVersion()` its version, and `Kmip.libraryPath()` (from 1.3.0 on) its file ([diagnostics](2)), for information."
-msgstr ""
+msgstr "jar 是针对 C 库的一个二进制接口，即其 ABI（`Abi.ABI_VERSION`，目前为 `2`）生成的。加载库时，jar 会询问其 ABI（`kmip_abi_version()`），并拒绝 ABI 不同的库，除非系统属性 `kmipkit.library.checkAbi` 为 `false`（[故障排查](1)）。`Kmip.abiVersion()` 给出所加载的库的 ABI，`Kmip.libraryVersion()` 给出其版本，`Kmip.libraryPath()`（自 1.3.0 起）给出其文件（[诊断](2)），供参考。"
 
 #: docs/java/install.md
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr ""
+msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.5.1` 的 jar 和 `c-v1.5.1` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
 
 #: docs/java/install.md
 msgid "The module path"
-msgstr ""
+msgstr "模块路径"
 
 #: docs/java/install.md
 msgid "The jar has no `module-info`: it is an automatic module named `io.github.kmipkit` (the `Automatic-Module-Name` of its manifest). A modular program writes `requires io.github.kmipkit;` and is started like this:"
-msgstr ""
+msgstr "该 jar 没有 `module-info`：它是名为 `io.github.kmipkit` 的自动模块（其清单的 `Automatic-Module-Name`）。模块化的程序写入 `requires io.github.kmipkit;`，并这样启动："
 
 #: docs/java/install.md
 msgid "Loading the automatic module this way, with the flag naming it, was run by hand on Java 22 and 25. The tests of the project use the class path. A runtime image made with `jlink` was not tried: `jlink` does not take automatic modules."
-msgstr ""
+msgstr "以这种方式加载自动模块，并用标志指明它，已在 Java 22 和 25 上手工运行过。项目的测试使用类路径。没有试用过用 `jlink` 制作的运行时映像：`jlink` 不接受自动模块。"
 
 #: docs/java/install.md
 msgid "With the program's other jars. From 1.1.0 on it carries the native library: nothing else to ship."
-msgstr ""
+msgstr "与程序的其他 jar 放在一起。自 1.1.0 起它带有本机库：不需要分发其他内容。"
 
 #: docs/java/install.md
 msgid "The flag"
-msgstr ""
+msgstr "标志"
 
 #: docs/java/install.md
 msgid "A library of your own, if any"
-msgstr ""
+msgstr "你自己的库（如果有）"
 
 #: docs/java/install.md
 msgid "One build per system and processor the program runs on, of the jar's ABI ([the library and the jar](1)), named with `-Dkmipkit.library.path` unless it is on the system's path; and OpenSSL 3 on the machine, unless the library carries it."
-msgstr ""
+msgstr "程序运行所在的每种系统和处理器各一个构建，具有 jar 的 ABI（[库和 jar](1)），除非位于系统的路径中，否则用 `-Dkmipkit.library.path` 指明；并且机器上要有 OpenSSL 3，除非库自带它。"
 
 #: docs/java/install.md
 msgid "On Linux the native library also links to the C library it was built against (glibc): build it on a system no newer than the oldest it runs on. A build for musl (Alpine) is not tested."
-msgstr ""
+msgstr "在 Linux 上，本机库还链接到它构建时所针对的 C 库（glibc）：请在不比其运行的最旧系统更新的系统上构建它。没有测试针对 musl（Alpine）的构建。"
 
 #: docs/java/install.md
 msgid "On every change, and every week, `.github/workflows/java.yml` builds the native library and runs the whole test suite of the binding (`mvn install`) on six combinations:"
-msgstr ""
+msgstr "在每次更改时以及每周，`.github/workflows/java.yml` 都会在六种组合上构建本机库并运行绑定的全部测试（`mvn install`）："
 
 #: docs/java/install.md
 msgid "Java 22"
-msgstr ""
+msgstr "Java 22"
 
 #: docs/java/install.md
 msgid "Java 25"
-msgstr ""
+msgstr "Java 25"
 
 #: docs/java/install.md
 msgid "The JDK is Eclipse Temurin. 22 is the oldest Java the binding runs on; 25 is the long-term-support release current when this was written. Other JDK builds and the versions between are not tested. What no job covers (Linux on arm64, musl, 32-bit systems) is in [platforms.md](1)."
-msgstr ""
+msgstr "JDK 为 Eclipse Temurin。22 是绑定所能运行的最旧 Java 版本；25 是编写本文时的长期支持版本。没有测试其他 JDK 构建以及两者之间的版本。没有任何任务涵盖的内容（arm64 上的 Linux、musl、32 位系统）见 [platforms.md](1)。"
 
 #: bindings/java/examples/README.md
 msgid "Examples in Java"
-msgstr ""
+msgstr "Java 示例"
 
 #: bindings/java/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) and of the C library ([`crates/kmipkit-ffi/examples`](2)) written in Java: the same steps, the same output. The guide of the Java binding is [`docs/java.md`](3)."
-msgstr ""
+msgstr "完整的程序，每项任务一个，可以针对任何 KMIP 服务器运行。每个都是单独的一个文件，用于从头到尾阅读和从中复制；都不需要了解协议。它们是用 Java 编写的 Rust 库示例（[`crates/kmipkit/examples`](1)）和 C 库示例（[`crates/kmipkit-ffi/examples`](2)）：步骤相同，输出相同。Java 绑定的指南为 [`docs/java.md`](3)。"
 
 #: bindings/java/examples/README.md
 msgid "They start their requests with the [shortcuts](1), the Rust client's calls with the same names in Java's case: `client.createAesKey(256).name(name).send()`. `Diagnostics.java` writes its requests in the request form instead (`client.create(new CreateRequest()...)`), the one every operation and every field has, and says when to use it."
-msgstr ""
+msgstr "它们用[快捷方法](1)开始请求，即与 Rust 客户端同名、采用 Java 大小写形式的调用：`client.createAesKey(256).name(name).send()`。`Diagnostics.java` 则以请求形式编写其请求（`client.create(new CreateRequest()...)`），每个操作和每个字段都有这种形式，并说明何时使用它。"
 
 #: bindings/java/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "第一个请求：连接，让服务器创建一个密钥，读回它，销毁它。它不使用其他示例的任何内容，因此可以复制为新项目的主类。"
 
 #: bindings/java/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1))."
-msgstr ""
+msgstr "来自 KMS 的程序设置：在程序启动时按名称读取的密码，没有它就不启动（[指南](1)）。"
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
-msgstr ""
+msgstr "异步连接池：以 `CompletableFuture` 形式进行的请求，不必让一个线程等待每个请求。"
 
 #: bindings/java/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
-msgstr ""
+msgstr "两台需要不同内容的服务器，使用同样的代码：一台按 KMIP 的规定，一台使用其服务器 profile（Cosmian KMS 5.30.0）；以及一个带有自己设置的请求。询问每台服务器是哪个产品，以及有哪个适用于它的 profile。"
 
 #: bindings/java/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form."
-msgstr ""
+msgstr "跟踪各消息，在发送之前预览和检查请求，区分服务器的错误和库的错误，读取错误的提示和详细信息，开启库的日志（`KMIPKIT_LOG=debug`，或为 `Kmip.enableLogging` 设置 `KMIP_LOG_TO_JAVA`）。以请求形式编写。"
 
 #: bindings/java/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command."
-msgstr ""
+msgstr "从程序自己的代码中实测服务器在标准之外需要什么（[探测工具](1)）；不会在服务器上留下任何内容，在 Ctrl-C 之后也是如此。`KMIP_HTTPS_PORT`、`KMIP_PROBE_VENDOR` 和 `KMIP_PROBE_READ_ONLY` 是它自己的变量，`KMIP_PROBE_PRODUCT`、`KMIP_PROBE_PRODUCT_VERSION` 和 `KMIP_PROBE_PRODUCT_VENDOR` 也是，用于没有说明自己是什么的服务器。使用 `java -jar` 的 jar 是命令形式的同样内容。"
 
 #: bindings/java/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](1))."
