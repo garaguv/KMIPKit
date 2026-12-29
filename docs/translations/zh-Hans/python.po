@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 OpenSSL 的语法：与 `Options` 中一样是两个设置。没有共同套件的一方握手会失败；OpenSSL 不接受的列表为 `Listener` 的 `ConfigurationError`。KMIP Profiles 2.1（3.1.2）对 TLS 1.2 要求 `\"AES256-SHA256:AES128-SHA256\"`，而默认值不包括它们。自 1.2.0 起。"
 
 #: docs/python/server-requests.md
 msgid "the library's (16 MiB, 64)"
