@@ -1091,1175 +1091,1175 @@ msgstr "Eseguire un programma con il provider FIPS di OpenSSL: quali sono valida
 
 #: docs/README.md
 msgid "[tls-recipes.md](1)"
-msgstr ""
+msgstr "[tls-recipes.md](1)"
 
 #: docs/README.md
 msgid "The TLS settings for CNSA 2.0, the European ACM, BSI TR-02102 and ANSSI, each tried with a connection."
-msgstr ""
+msgstr "Le impostazioni TLS per CNSA 2.0, gli ACM europei, BSI TR-02102 e ANSSI, ognuna provata con una connessione."
 
 #: docs/README.md
 msgid "[client-profiles.md](1)"
-msgstr ""
+msgstr "[client-profiles.md](1)"
 
 #: docs/README.md
 msgid "Which client profiles of KMIP 2.0, 2.1 and 3.0 the library meets, clause by clause, with which TLS settings and which test shows it."
-msgstr ""
+msgstr "Quali profili client di KMIP 2.0, 2.1 e 3.0 soddisfa la libreria, clausola per clausola, con quali impostazioni TLS e quale test lo mostra."
 
 #: docs/README.md
 msgid "[evaluating/stack.md](1)"
-msgstr ""
+msgstr "[evaluating/stack.md](1)"
 
 #: docs/README.md
 msgid "How much of the caller's stack each call uses, measured, and how."
-msgstr ""
+msgstr "Quanto stack di chi chiama usa ogni chiamata, misurato, e come."
 
 #: docs/README.md
 msgid "[evaluating/supply-chain.md](1)"
-msgstr ""
+msgstr "[evaluating/supply-chain.md](1)"
 
 #: docs/README.md
 msgid "The dependency tree and why each crate; what each binding adds; building and verifying."
-msgstr ""
+msgstr "L'albero delle dipendenze e il perché di ogni crate; cosa aggiunge ogni binding; compilare e verificare."
 
 #: docs/README.md
 msgid "[evaluating/licensing.md](1)"
-msgstr ""
+msgstr "[evaluating/licensing.md](1)"
 
 #: docs/README.md
 msgid "Apache-2.0, the dependencies' licences, third-party content, cryptography."
-msgstr ""
+msgstr "Apache-2.0, le licenze delle dipendenze, i contenuti di terzi, la crittografia."
 
 #: docs/README.md
 msgid "[evaluating/governance.md](1)"
-msgstr ""
+msgstr "[evaluating/governance.md](1)"
 
 #: docs/README.md
 msgid "Who maintains it, releases and stability, support, privacy."
-msgstr ""
+msgstr "Chi la mantiene, release e stabilità, supporto, privacy."
 
 #: docs/README.md
 msgid "[releases.md](1)"
-msgstr ""
+msgstr "[releases.md](1)"
 
 #: docs/README.md
 msgid "The versions of each package, the ABI of the C library, what a release contains and how to check a download."
-msgstr ""
+msgstr "Le versioni di ogni pacchetto, l'ABI della libreria C, cosa contiene una release e come controllare un file scaricato."
 
 #: docs/README.md
 msgid "[upgrading-to-1.5.0.md](1)"
-msgstr ""
+msgstr "[upgrading-to-1.5.0.md](1)"
 
 #: docs/README.md
 msgid "What a program written for 1.4.0 has to change, by language."
-msgstr ""
+msgstr "Cosa deve modificare un programma scritto per la 1.4.0, linguaggio per linguaggio."
 
 #: docs/README.md
 msgid "[upgrading-to-1.5.1.md](1)"
-msgstr ""
+msgstr "[upgrading-to-1.5.1.md](1)"
 
 #: docs/README.md
 msgid "What changes with the OpenSSL 4 that 1.5.1 has inside."
-msgstr ""
+msgstr "Cosa cambia con l'OpenSSL 4 che la 1.5.1 ha all'interno."
 
 #: docs/README.md
 msgid "[branching.md](1)"
-msgstr ""
+msgstr "[branching.md](1)"
 
 #: docs/README.md
 msgid "The branches and their names, where each may be merged, how changes are reviewed, and what is protected."
-msgstr ""
+msgstr "I branch e i loro nomi, dove si può fare il merge di ognuno, come si revisionano le modifiche, e cosa è protetto."
 
 #: docs/README.md
 msgid "How to report a vulnerability."
-msgstr ""
+msgstr "Come segnalare una vulnerabilità."
 
 #: docs/README.md
 msgid "I work on it"
-msgstr ""
+msgstr "Ci lavoro"
 
 #: docs/README.md
 msgid "Before the first change: setting up, the rules, the checks to run, the sign-off, how a pull request is reviewed."
-msgstr ""
+msgstr "Prima della prima modifica: la preparazione, le regole, i controlli da eseguire, il sign-off, come si revisiona una pull request."
 
 #: docs/README.md
 msgid "Which branch to work on and what to name it (`feature/`, `fix/`, `doc/`, `chore/`); where each may be merged; stabilising a release, fixing a released version; what checks the names and what GitHub enforces."
-msgstr ""
+msgstr "Su quale branch lavorare e che nome dargli (`feature/`, `fix/`, `doc/`, `chore/`); dove si può fare il merge di ognuno; stabilizzare una release, correggere una versione pubblicata; cosa controlla i nomi e cosa fa rispettare GitHub."
 
 #: docs/README.md
 msgid "How everyone who takes part behaves, and how to report what does not."
-msgstr ""
+msgstr "Come si comporta chiunque partecipi, e come segnalare ciò che non va."
 
 #: docs/README.md
 msgid "[architecture.md](1)"
-msgstr ""
+msgstr "[architecture.md](1)"
 
 #: docs/README.md
 msgid "You want to know where something lives and how a request flows."
-msgstr ""
+msgstr "Vuoi sapere dove si trova qualcosa e come si muove una richiesta."
 
 #: docs/README.md
 msgid "You touch anything that differs between KMIP 2.0, 2.1 and 3.0 (almost everything): how one code base handles the three."
-msgstr ""
+msgstr "Tocchi qualcosa che è diverso fra KMIP 2.0, 2.1 e 3.0 (quasi tutto): come una sola base di codice gestisce le tre."
 
 #: docs/README.md
 msgid "You need a tag, enumeration or mask, or the specification's tables change."
-msgstr ""
+msgstr "Ti serve un tag, un'enumerazione o una maschera, o cambiano le tabelle della specifica."
 
 #: docs/README.md
 msgid "[adding-an-operation.md](1)"
-msgstr ""
+msgstr "[adding-an-operation.md](1)"
 
 #: docs/README.md
 msgid "You implement or change a KMIP operation."
-msgstr ""
+msgstr "Implementi o modifichi un'operazione di KMIP."
 
 #: docs/README.md
 msgid "You add what a vendor's product adds to KMIP."
-msgstr ""
+msgstr "Aggiungi ciò che il prodotto di un produttore aggiunge a KMIP."
 
 #: docs/README.md
 msgid "You add a field that can hold a key, a password or plaintext."
-msgstr ""
+msgstr "Aggiungi un campo che può contenere una chiave, una password o testo in chiaro."
 
 #: docs/README.md
 msgid "[c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)"
-msgstr ""
+msgstr "[c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)"
 
 #: docs/README.md
 msgid "You change what the library exports to C, or one of the bindings: each guide says how it is made and tested."
-msgstr ""
+msgstr "Modifichi ciò che la libreria esporta verso C, o uno dei binding: ogni guida dice com'è fatto e come si testa."
 
 #: docs/README.md
 msgid "You want the rules every binding follows."
-msgstr ""
+msgstr "Vuoi le regole che segue ogni binding."
 
 #: docs/README.md
 msgid "[testing.md](1)"
-msgstr ""
+msgstr "[testing.md](1)"
 
 #: docs/README.md
 msgid "You write or run tests; you want to know what CI does."
-msgstr ""
+msgstr "Scrivi o esegui test; vuoi sapere cosa fa la CI."
 
 #: docs/README.md
 msgid "You run a fuzzer, or one failed."
-msgstr ""
+msgstr "Esegui un fuzzer, o uno ha trovato un errore."
 
 #: docs/README.md
 msgid "You test against a real server, or write code for one."
-msgstr ""
+msgstr "Testi con un server reale, o scrivi codice per uno."
 
 #: docs/README.md
 msgid "You make a release, or change a version or the C ABI."
-msgstr ""
+msgstr "Fai una release, o cambi una versione o l'ABI C."
 
 #: docs/README.md
 msgid "[decisions/](1)"
-msgstr ""
+msgstr "[decisions/](1)"
 
 #: docs/README.md
 msgid "You wonder *why* something is done a certain way."
-msgstr ""
+msgstr "Ti chiedi *perché* qualcosa è fatto in un certo modo."
 
 #: docs/README.md
 msgid "The documents that define KMIP"
-msgstr ""
+msgstr "I documenti che definiscono KMIP"
 
 #: docs/README.md
 msgid "The OASIS documents this project implements, published at <https://docs.oasis-open.org/kmip/>:"
-msgstr ""
+msgstr "I documenti OASIS che questo progetto implementa, pubblicati su <https://docs.oasis-open.org/kmip/>:"
 
 #: docs/README.md
 msgid "Specification"
-msgstr ""
+msgstr "Specifica"
 
 #: docs/README.md
 msgid "Test cases"
-msgstr ""
+msgstr "Casi di test"
 
 #: docs/README.md
 msgid "KMIP Specification v2.0 (OASIS Standard)"
-msgstr ""
+msgstr "KMIP Specification v2.0 (OASIS Standard)"
 
 #: docs/README.md
 msgid "KMIP Profiles v2.0 (OASIS Standard)"
-msgstr ""
+msgstr "KMIP Profiles v2.0 (OASIS Standard)"
 
 #: docs/README.md
 msgid "KMIP Test Cases v2.0 (Committee Note Draft 02)"
-msgstr ""
+msgstr "KMIP Test Cases v2.0 (Committee Note Draft 02)"
 
 #: docs/README.md
 msgid "KMIP Specification v2.1 (OASIS Standard)"
-msgstr ""
+msgstr "KMIP Specification v2.1 (OASIS Standard)"
 
 #: docs/README.md
 msgid "KMIP Profiles v2.1 (OASIS Standard)"
-msgstr ""
+msgstr "KMIP Profiles v2.1 (OASIS Standard)"
 
 #: docs/README.md
 msgid "KMIP Test Cases v2.1 (Committee Note 01)"
-msgstr ""
+msgstr "KMIP Test Cases v2.1 (Committee Note 01)"
 
 #: docs/README.md
 msgid "KMIP Specification v3.0 (draft)"
-msgstr ""
+msgstr "KMIP Specification v3.0 (bozza)"
 
 #: docs/README.md
 msgid "KMIP Profiles v3.0 (Committee Specification Draft 02)"
-msgstr ""
+msgstr "KMIP Profiles v3.0 (Committee Specification Draft 02)"
 
 #: docs/README.md
 msgid "KMIP Test Cases v3.0 (Committee Note Draft 01)"
-msgstr ""
+msgstr "KMIP Test Cases v3.0 (Committee Note Draft 01)"
 
 #: docs/README.md
 msgid "The tables every protocol number comes from are in [`spec/`](1), with the SHA-256 of each specification file; the test cases are in [`tests/vectors/oasis/`](2)."
-msgstr ""
+msgstr "Le tabelle da cui viene ogni numero del protocollo sono in [`spec/`](1), con lo SHA-256 di ogni file della specifica; i casi di test sono in [`tests/vectors/oasis/`](2)."
 
 #: docs/kmip.md
 msgid "What KMIP is, and why a client library"
-msgstr ""
+msgstr "Cos'è KMIP, e perché una libreria client"
 
 #: docs/kmip.md
 msgid "You are here because a key manager or an HSM \"speaks KMIP\" and an application has to talk to it. This page says what that means in ten minutes. The words in *italics* are KMIP's own; the [glossary](1) has each of them."
-msgstr ""
+msgstr "Sei qui perché un gestore di chiavi o un HSM \"parla KMIP\" e un'applicazione deve parlarci. Questa pagina dice cosa significa in dieci minuti. Le parole in *corsivo* sono quelle di KMIP; il [glossario](1) le ha tutte."
 
 #: docs/kmip.md
 msgid "The problem KMIP solves"
-msgstr ""
+msgstr "Il problema che KMIP risolve"
 
 #: docs/kmip.md
 msgid "An application that encrypts needs keys, and the worst place to keep a key is next to the data it protects. A **key manager** (or an HSM with a network interface) keeps the keys somewhere else, under its own access control and audit, and the application asks it for what it needs: \"make me a key\", \"encrypt this with key X\", \"which key is called `payments`?\", \"this key is compromised\"."
-msgstr ""
+msgstr "Un'applicazione che cifra ha bisogno di chiavi, e il posto peggiore in cui tenere una chiave è accanto ai dati che protegge. Un **gestore di chiavi** (o un HSM con un'interfaccia di rete) tiene le chiavi da un'altra parte, con il proprio controllo degli accessi e il proprio audit, e l'applicazione gli chiede ciò che le serve: \"creami una chiave\", \"cifra questo con la chiave X\", \"quale chiave si chiama `payments`?\", \"questa chiave è compromessa\"."
 
 #: docs/kmip.md
 msgid "Every vendor of such servers had its own way to ask. **KMIP**, the Key Management Interoperability Protocol, is the standard way: an OASIS standard that says which requests exist, what each one carries and how it is written on the wire, so that one client can talk to any server that implements it."
-msgstr ""
+msgstr "Ogni produttore di questi server aveva il suo modo di chiedere. **KMIP**, il Key Management Interoperability Protocol, è il modo standard: uno standard OASIS che dice quali richieste esistono, cosa porta ognuna e come si scrive in rete, così che un solo client possa parlare con qualsiasi server che lo implementi."
 
 #: docs/kmip.md
 msgid "flowchart LR\n    A[Your application] -- \"KMIP requests<br/>over TLS\" --> S[KMIP server<br/>key manager or HSM]\n    S -- \"responses\" --> A\n    S --- K[(Keys, certificates,<br/>secrets)]\n"
-msgstr ""
+msgstr "flowchart LR\n    A[La tua applicazione] -- \"richieste KMIP<br/>su TLS\" --> S[Server KMIP<br/>gestore di chiavi o HSM]\n    S -- \"risposte\" --> A\n    S --- K[(Chiavi, certificati,<br/>segreti)]\n"
 
 #: docs/kmip.md
 msgid "What it looks like"
-msgstr ""
+msgstr "Che aspetto ha"
 
 #: docs/kmip.md
 msgid "A KMIP conversation is requests and responses over a TLS connection, usually on port 5696, where the client is identified by its certificate (mutual TLS)."
-msgstr ""
+msgstr "Una conversazione KMIP è fatta di richieste e risposte su una connessione TLS, di solito sulla porta 5696, in cui il client è identificato dal suo certificato (TLS reciproco)."
 
 #: docs/kmip.md
 msgid "The server stores **managed objects**: symmetric keys, private and public keys, certificates, secret data (a password, a seed), split keys, opaque objects. Each has a *Unique Identifier* the server gives it."
-msgstr ""
+msgstr "Il server conserva **oggetti gestiti**: chiavi simmetriche, chiavi private e pubbliche, certificati, dati segreti (una password, un seme), chiavi divise, oggetti opachi. Ognuno ha un *Unique Identifier* che gli dà il server."
 
 #: docs/kmip.md
 msgid "An object has **attributes**: its algorithm and length, what it may be used for (the *Cryptographic Usage Mask*), its names, its dates, its *State*. *Locate* finds objects by their attributes."
-msgstr ""
+msgstr "Un oggetto ha **attributi**: il suo algoritmo e la sua lunghezza, per cosa si può usare (la *Cryptographic Usage Mask*), i suoi nomi, le sue date, il suo *State*. *Locate* trova gli oggetti in base ai loro attributi."
 
 #: docs/kmip.md
 msgid "An object has a **life**: *Pre-Active* when it is made, *Active* when it may be used, then *Deactivated* or *Compromised*, and finally *Destroyed*. Operations move it along: *Activate*, *Revoke*, *Destroy*."
-msgstr ""
+msgstr "Un oggetto ha un **ciclo di vita**: *Pre-Active* quando si crea, *Active* quando si può usare, poi *Deactivated* o *Compromised*, e infine *Destroyed*. Le operazioni lo fanno avanzare: *Activate*, *Revoke*, *Destroy*."
 
 #: docs/kmip.md
 msgid "The client asks with **operations**. Some manage objects (*Create*, *Register*, *Get*, *Locate*, *Re-key*, *Destroy*, the attribute operations); some use a key without taking it out of the server (*Encrypt*, *Decrypt*, *Sign*, *MAC*, *Derive Key*); some ask the server about itself (*Query*, *Discover Versions*)."
-msgstr ""
+msgstr "Il client chiede con **operazioni**. Alcune gestiscono oggetti (*Create*, *Register*, *Get*, *Locate*, *Re-key*, *Destroy*, le operazioni sugli attributi); altre usano una chiave senza estrarla dal server (*Encrypt*, *Decrypt*, *Sign*, *MAC*, *Derive Key*); altre chiedono al server di sé (*Query*, *Discover Versions*)."
 
 #: docs/kmip.md
 msgid "A **message** carries one or more operations (a *batch*) and a header with the protocol version and, if the server wants them, credentials."
-msgstr ""
+msgstr "Un **messaggio** porta una o più operazioni (un *batch*) e un header con la versione del protocollo e, se il server le vuole, le credenziali."
 
 #: docs/kmip.md
 msgid "A server implements the part of KMIP it needs: none of the [servers tested](1) implements all of it. *Query* says which operations and object types a server offers."
-msgstr ""
+msgstr "Un server implementa la parte di KMIP che gli serve: nessuno dei [server testati](1) lo implementa tutto. *Query* dice quali operazioni e quali tipi di oggetto offre un server."
 
 #: docs/kmip.md
 msgid "Versions, encodings and transports"
-msgstr ""
+msgstr "Versioni, codifiche e trasporti"
 
 #: docs/kmip.md
 msgid "Three things vary between one server and the next, and a client has to match each:"
-msgstr ""
+msgstr "Tre cose cambiano da un server all'altro, e un client deve adeguarsi a ognuna:"
 
 #: docs/kmip.md
 msgid "The choices"
-msgstr ""
+msgstr "Le scelte"
 
 #: docs/kmip.md
 msgid "What servers do"
-msgstr ""
+msgstr "Cosa fanno i server"
 
 #: docs/kmip.md
 msgid "KMIP 1.0 to 1.4, 2.0, 2.1, and 3.0 (a draft)"
-msgstr ""
+msgstr "KMIP da 1.0 a 1.4, 2.0, 2.1, e 3.0 (una bozza)"
 
 #: docs/kmip.md
 msgid "A client asks with *Discover Versions* and both use the first of the server's list that the client also has. The 2.x messages are not the 1.x ones, and 3.0 changes the layout again."
-msgstr ""
+msgstr "Un client chiede con *Discover Versions* ed entrambi usano la prima versione dell'elenco del server che ha anche il client. I messaggi della 2.x non sono quelli della 1.x, e la 3.0 cambia di nuovo la struttura."
 
 #: docs/kmip.md
 msgid "Encoding"
-msgstr ""
+msgstr "Codifica"
 
 #: docs/kmip.md
 msgid "**TTLV**, a binary format of KMIP's own (Tag, Type, Length, Value); **JSON**; **XML**"
-msgstr ""
+msgstr "**TTLV**, un formato binario proprio di KMIP (Tag, Type, Length, Value); **JSON**; **XML**"
 
 #: docs/kmip.md
 msgid "Every server speaks TTLV: the *Profiles* require it. JSON and XML are the same messages as text, defined by the *Profiles* too; a server may offer them (Cosmian KMS 5.30.0 has JSON)."
-msgstr ""
+msgstr "Ogni server parla TTLV: lo richiedono i *Profiles*. JSON e XML sono gli stessi messaggi come testo, definiti anch'essi dai *Profiles*; un server può offrirli (Cosmian KMS 5.30.0 ha JSON)."
 
 #: docs/kmip.md
 msgid "Straight over **TLS** (port 5696), or as **HTTPS** `POST` requests"
-msgstr ""
+msgstr "Direttamente su **TLS** (porta 5696), o come richieste **HTTPS** `POST`"
 
 #: docs/kmip.md
 msgid "Every server offers TLS: the *Profiles* require it. HTTPS is a profile a server may offer (Cosmian KMS 5.30.0 does, for TTLV and JSON)."
-msgstr ""
+msgstr "Ogni server offre TLS: lo richiedono i *Profiles*. HTTPS è un profilo che un server può offrire (Cosmian KMS 5.30.0 lo fa, per TTLV e JSON)."
 
 #: docs/kmip.md
 msgid "KMIPKit speaks KMIP 2.0, 2.1 and 3.0, the three encodings and both transports. It does not speak KMIP 1.x ([scope](1))."
-msgstr ""
+msgstr "KMIPKit parla KMIP 2.0, 2.1 e 3.0, le tre codifiche ed entrambi i trasporti. Non parla KMIP 1.x ([ambito](1))."
 
 #: docs/kmip.md
 msgid "Requests the server sends"
-msgstr ""
+msgstr "Le richieste che invia il server"
 
 #: docs/kmip.md
 msgid "A few operations go the other way: the server asks and the client answers. *Notify* and *Put* let a server tell a client that an object changed or hand it a new one. KMIP calls them **server-to-client** operations, and a client that wants them either lets the server use its connection or listens for the server to connect. Most applications never need them; KMIPKit has both ways."
-msgstr ""
+msgstr "Alcune operazioni vanno nell'altro verso: il server chiede e il client risponde. *Notify* e *Put* permettono a un server di dire a un client che un oggetto è cambiato, o di consegnargliene uno nuovo. KMIP le chiama operazioni **server-to-client**, e un client che le vuole lascia che il server usi la sua connessione, oppure resta in ascolto che il server si connetta. La maggior parte delle applicazioni non ne ha mai bisogno; KMIPKit ha entrambi i modi."
 
 #: docs/kmip.md
 msgid "Why a library, and not the protocol by hand"
-msgstr ""
+msgstr "Perché una libreria, e non il protocollo a mano"
 
 #: docs/kmip.md
 msgid "KMIP is a large standard. The specification this library is generated from defines 414 tags and 66 enumerations; the three versions differ in what a field is, whether it is required and where it goes; and each message can be written in three encodings. A request that is wrong by one type is refused, and a response that is read wrongly is a wrong key."
-msgstr ""
+msgstr "KMIP è uno standard grande. La specifica da cui si genera questa libreria definisce 414 tag e 66 enumerazioni; le tre versioni sono diverse in cos'è un campo, se è obbligatorio e dove va; e ogni messaggio si può scrivere in tre codifiche. Una richiesta sbagliata per un solo tipo viene rifiutata, e una risposta letta male è una chiave sbagliata."
 
 #: docs/kmip.md
 msgid "A client library does that part once:"
-msgstr ""
+msgstr "Una libreria client fa quella parte una volta sola:"
 
 #: docs/kmip.md
 msgid "it writes and reads the messages, in whichever version, encoding and transport the server has;"
-msgstr ""
+msgstr "scrive e legge i messaggi, in qualunque versione, codifica e trasporto abbia il server;"
 
 #: docs/kmip.md
 msgid "it offers the operations as calls with names (`create_aes_key(256)`), so that an application never sees a tag;"
-msgstr ""
+msgstr "offre le operazioni come chiamate con un nome (`create_aes_key(256)`), così che un'applicazione non vede mai un tag;"
 
 #: docs/kmip.md
 msgid "it handles what happens around a request: the TLS connection and its certificates, a connection that drops, several threads, timeouts;"
-msgstr ""
+msgstr "gestisce ciò che succede intorno a una richiesta: la connessione TLS e i suoi certificati, una connessione che cade, più thread, i timeout;"
 
 #: docs/kmip.md
 msgid "it says what went wrong in terms a person can act on."
-msgstr ""
+msgstr "dice cosa è andato storto in termini su cui una persona può agire."
 
 #: docs/kmip.md
 msgid "And servers differ from the standard. What each real server tested does, check by check, is in [`docs/interop/`](1); how KMIPKit deals with a server that is not strict, without ceasing to be standard for the others, is in [interop.md](2)."
-msgstr ""
+msgstr "E i server si discostano dallo standard. Cosa fa ogni server reale testato, controllo per controllo, è in [`docs/interop/`](1); come KMIPKit tratta un server che non è rigoroso, senza smettere di essere standard per gli altri, è in [interop.md](2)."
 
 #: docs/kmip.md
 msgid "What KMIP is not"
-msgstr ""
+msgstr "Cosa non è KMIP"
 
 #: docs/kmip.md
 msgid "**Not a cryptographic library.** KMIP asks a server to encrypt or sign; the mathematics happens there. KMIP asks for no cipher in the client, beyond its TLS."
-msgstr ""
+msgstr "**Non è una libreria crittografica.** KMIP chiede a un server di cifrare o firmare; la matematica avviene lì. KMIP non richiede nessun cifrario nel client, a parte il suo TLS."
 
 #: docs/kmip.md
 msgid "**Not PKCS#11.** PKCS#11 is a programming interface to a token attached to the machine; KMIP is a network protocol to a server. An HSM may offer both."
-msgstr ""
+msgstr "**Non è PKCS#11.** PKCS#11 è un'interfaccia di programmazione verso un token collegato alla macchina; KMIP è un protocollo di rete verso un server. Un HSM può offrire entrambi."
 
 #: docs/kmip.md
 msgid "**Not the server's own REST interface.** Many key managers also have an API of their own, with features KMIP does not define. KMIP is the part that is the same from one vendor to the next."
-msgstr ""
+msgstr "**Non è l'interfaccia REST del server.** Molti gestori di chiavi hanno anche un'API propria, con funzionalità che KMIP non definisce. KMIP è la parte che è la stessa da un produttore all'altro."
 
 #: docs/kmip.md
 msgid "Where to read more"
-msgstr ""
+msgstr "Dove leggere di più"
 
 #: docs/kmip.md
 msgid "The standard itself: <https://docs.oasis-open.org/kmip/>. The *Specification* defines the operations and objects; the *Profiles*, the encodings and transports; the *Test Cases*, example conversations. The versions this library was built from are listed in [the index](1)."
-msgstr ""
+msgstr "Lo standard stesso: <https://docs.oasis-open.org/kmip/>. La *Specification* definisce le operazioni e gli oggetti; i *Profiles*, le codifiche e i trasporti; i *Test Cases*, conversazioni di esempio. Le versioni da cui è stata costruita questa libreria sono elencate nell'[indice](1)."
 
 #: docs/kmip.md
 msgid "The [glossary](1)."
-msgstr ""
+msgstr "Il [glossario](1)."
 
 #: docs/kmip.md
 msgid "A first request with KMIPKit: the [README](1), then the guide of your language: [Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)."
-msgstr ""
+msgstr "Una prima richiesta con KMIPKit: il [README](1), poi la guida del tuo linguaggio: [Rust](2), [C](3), [Java](4), [C#](5), [C++](6), [Python](7), [Go](8), [Node.js](9)."
 
 #: docs/glossary.md
 msgid "Glossary"
-msgstr ""
+msgstr "Glossario"
 
 #: docs/glossary.md
 msgid "The words of KMIP, for someone who has never used it, and the words this project adds. KMIP's own names are written in *italics* in every document, exactly as the specification writes them. For the ideas behind them, read [What KMIP is](1) first."
-msgstr ""
+msgstr "Le parole di KMIP, per chi non lo ha mai usato, e le parole che aggiunge questo progetto. I nomi propri di KMIP sono scritti in *corsivo* in ogni documento, esattamente come li scrive la specifica. Per le idee che ci sono dietro, leggi prima [Cos'è KMIP](1)."
 
 #: docs/glossary.md
 msgid "Term"
-msgstr ""
+msgstr "Termine"
 
 #: docs/glossary.md
 msgid "**Attribute**"
-msgstr ""
+msgstr "**Attributo**"
 
 #: docs/glossary.md
 msgid "A named property of a managed object that the server stores with it: *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *State*, *Activation Date*... Some are set by the client, some only by the server."
-msgstr ""
+msgstr "Una proprietà con un nome di un oggetto gestito, che il server conserva con esso: *Cryptographic Algorithm*, *Cryptographic Length*, *Name*, *State*, *Activation Date*... Alcuni li imposta il client, altri solo il server."
 
 #: docs/glossary.md
 msgid "**Batch**"
-msgstr ""
+msgstr "**Batch**"
 
 #: docs/glossary.md
 msgid "Several operations in one message. The server performs them in order and answers each; it can be told to stop or to continue after a failure."
-msgstr ""
+msgstr "Più operazioni in un solo messaggio. Il server le esegue in ordine e risponde a ognuna; gli si può dire di fermarsi o di proseguire dopo un errore."
 
 #: docs/glossary.md
 msgid "**Batch item**"
-msgstr ""
+msgstr "**Elemento del batch**"
 
 #: docs/glossary.md
 msgid "One operation inside a request or response message. Every message has at least one."
-msgstr ""
+msgstr "Un'operazione dentro un messaggio di richiesta o di risposta. Ogni messaggio ne ha almeno uno."
 
 #: docs/glossary.md
 msgid "**Client-to-server (C2S)**"
-msgstr ""
+msgstr "**Client-to-server (C2S)**"
 
 #: docs/glossary.md
 msgid "An operation the client requests and the server performs. Almost all of them."
-msgstr ""
+msgstr "Un'operazione che il client richiede e il server esegue. Quasi tutte."
 
 #: docs/glossary.md
 msgid "**Credential**"
-msgstr ""
+msgstr "**Credenziale**"
 
 #: docs/glossary.md
 msgid "Who the client says it is, inside the message: a user name and password, a device, a ticket... In addition to the TLS client certificate, which says who the client is when the message has no credential."
-msgstr ""
+msgstr "Chi dice di essere il client, dentro il messaggio: un nome utente e una password, un dispositivo, un ticket... Si aggiunge al certificato client di TLS, che dice chi è il client quando il messaggio non ha credenziali."
 
 #: docs/glossary.md
 msgid "***Cryptographic Usage Mask***"
-msgstr ""
+msgstr "***Cryptographic Usage Mask***"
 
 #: docs/glossary.md
 msgid "The attribute that says what a key may be used for: *Encrypt*, *Decrypt*, *Sign*, *Verify*, *Wrap Key*... One bit each. A server refuses an operation the mask does not allow."
-msgstr ""
+msgstr "L'attributo che dice per cosa si può usare una chiave: *Encrypt*, *Decrypt*, *Sign*, *Verify*, *Wrap Key*... Un bit per ognuno. Un server rifiuta un'operazione che la maschera non permette."
 
 #: docs/glossary.md
 msgid "***Discover Versions***"
-msgstr ""
+msgstr "***Discover Versions***"
 
 #: docs/glossary.md
 msgid "The operation that asks which KMIP versions the other end speaks. A client sends it first, to agree on one."
-msgstr ""
+msgstr "L'operazione che chiede quali versioni di KMIP parla l'altra estremità. Un client la invia per prima, per negoziarne una."
 
 #: docs/glossary.md
 msgid "**Encoding**"
-msgstr ""
+msgstr "**Codifica**"
 
 #: docs/glossary.md
 msgid "How a message is written: TTLV, JSON or XML. The message is the same; only its spelling changes."
-msgstr ""
+msgstr "Come si scrive un messaggio: TTLV, JSON o XML. Il messaggio è lo stesso; cambia solo la sua scrittura."
 
 #: docs/glossary.md
 msgid "**Enumeration**"
-msgstr ""
+msgstr "**Enumerazione**"
 
 #: docs/glossary.md
 msgid "A field whose value is one of a list the specification defines, each with a number and a name: *Object Type*, *Cryptographic Algorithm*, *Result Reason*."
-msgstr ""
+msgstr "Un campo il cui valore è uno di un elenco che la specifica definisce, ognuno con un numero e un nome: *Object Type*, *Cryptographic Algorithm*, *Result Reason*."
 
 #: docs/glossary.md
 msgid "**Extension**"
-msgstr ""
+msgstr "**Estensione**"
 
 #: docs/glossary.md
 msgid "A tag or an enumeration value a vendor adds to KMIP, in the ranges the specification reserves for that (tags `540000` to `54FFFF`, values `8XXXXXXX`)."
-msgstr ""
+msgstr "Un tag o un valore di enumerazione che un produttore aggiunge a KMIP, negli intervalli che la specifica riserva a questo (tag da `540000` a `54FFFF`, valori `8XXXXXXX`)."
 
 #: docs/glossary.md
 msgid "**HSM**"
-msgstr ""
+msgstr "**HSM**"
 
 #: docs/glossary.md
 msgid "Hardware security module: a device that keeps keys and computes with them inside tamper-resistant hardware. Many have a KMIP interface."
-msgstr ""
+msgstr "Hardware security module: un dispositivo che conserva le chiavi e calcola con esse dentro hardware resistente alle manomissioni. Molti hanno un'interfaccia KMIP."
 
 #: docs/glossary.md
 msgid "***ID Placeholder***"
-msgstr ""
+msgstr "***ID Placeholder***"
 
 #: docs/glossary.md
 msgid "Inside a batch, \"the object of the operation before\": it lets one message create a key and activate it without knowing its identifier yet."
-msgstr ""
+msgstr "Dentro un batch, \"l'oggetto dell'operazione precedente\": permette a un solo messaggio di creare una chiave e attivarla senza conoscerne ancora l'identificatore."
 
 #: docs/glossary.md
 msgid "**Item**"
-msgstr ""
+msgstr "**Item**"
 
 #: docs/glossary.md
 msgid "One node of a message: a tag, a type and a value. A *Structure* is an item whose value is more items, so a message is a tree."
-msgstr ""
+msgstr "Un nodo di un messaggio: un tag, un tipo e un valore. Una *Structure* è un item il cui valore sono altri item, quindi un messaggio è un albero."
 
 #: docs/glossary.md
 msgid "**Key block**"
-msgstr ""
+msgstr "**Blocco della chiave**"
 
 #: docs/glossary.md
 msgid "The structure a key travels in: its format, its bytes (or its numbers, for a *transparent* key), its algorithm and length, and how it is wrapped, if it is."
-msgstr ""
+msgstr "La struttura in cui viaggia una chiave: il suo formato, i suoi byte (o i suoi numeri, per una chiave *trasparente*), il suo algoritmo e la sua lunghezza, e come ne è stato fatto il wrapping, se c'è."
 
 #: docs/glossary.md
 msgid "***Key Format Type***"
-msgstr ""
+msgstr "***Key Format Type***"
 
 #: docs/glossary.md
 msgid "How the bytes of a key are laid out: *Raw*, *PKCS#8*, *X.509*, *Transparent RSA Private Key*..."
-msgstr ""
+msgstr "Come sono disposti i byte di una chiave: *Raw*, *PKCS#8*, *X.509*, *Transparent RSA Private Key*..."
 
 #: docs/glossary.md
 msgid "**Key manager**, **KMS**"
-msgstr ""
+msgstr "**Gestore di chiavi**, **KMS**"
 
 #: docs/glossary.md
 msgid "A server that stores keys and controls who uses them. \"KMS\" is also the name of several cloud products, which are not all KMIP servers."
-msgstr ""
+msgstr "Un server che conserva chiavi e controlla chi le usa. \"KMS\" è anche il nome di diversi prodotti cloud, che non sono tutti server KMIP."
 
 #: docs/glossary.md
 msgid "**Key wrapping**"
-msgstr ""
+msgstr "**Wrapping di una chiave**"
 
 #: docs/glossary.md
 msgid "Encrypting a key with another key, so that it can leave the server protected."
-msgstr ""
+msgstr "Cifrare una chiave con un'altra chiave, perché possa lasciare il server protetta."
 
 #: docs/glossary.md
 msgid "**Managed object**"
-msgstr ""
+msgstr "**Oggetto gestito**"
 
 #: docs/glossary.md
 msgid "What a KMIP server stores: a *Symmetric Key*, *Public Key*, *Private Key*, *Split Key*, *Certificate*, *Certificate Request*, *Secret Data*, *Opaque Object* or *PGP Key*. KMIP 3.0 adds users, groups and credentials."
-msgstr ""
+msgstr "Ciò che conserva un server KMIP: una *Symmetric Key*, *Public Key*, *Private Key*, *Split Key*, *Certificate*, *Certificate Request*, *Secret Data*, *Opaque Object* o *PGP Key*. KMIP 3.0 aggiunge utenti, gruppi e credenziali."
 
 #: docs/glossary.md
 msgid "**Mask**"
-msgstr ""
+msgstr "**Maschera**"
 
 #: docs/glossary.md
 msgid "A field whose value is a set of bits, each with a name: the *Cryptographic Usage Mask*, the *Storage Status Mask*."
-msgstr ""
+msgstr "Un campo il cui valore è un insieme di bit, ognuno con un nome: la *Cryptographic Usage Mask*, la *Storage Status Mask*."
 
 #: docs/glossary.md
 msgid "**Message**"
-msgstr ""
+msgstr "**Messaggio**"
 
 #: docs/glossary.md
 msgid "What travels: a request or a response, with a header (the protocol version, credentials, options) and one or more batch items."
-msgstr ""
+msgstr "Ciò che viaggia: una richiesta o una risposta, con un header (la versione del protocollo, le credenziali, le opzioni) e uno o più elementi del batch."
 
 #: docs/glossary.md
 msgid "**Mutual TLS**"
-msgstr ""
+msgstr "**TLS reciproco**"
 
 #: docs/glossary.md
 msgid "TLS in which the client also presents a certificate. It is how a KMIP server knows who is asking: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it."
-msgstr ""
+msgstr "TLS in cui anche il client presenta un certificato. È il modo in cui un server KMIP sa chi chiede: i profili di KMIP 2.0 e 2.1 lo richiedono, e quelli della 3.0 lo raccomandano."
 
 #: docs/glossary.md
 msgid "**OASIS**"
-msgstr ""
+msgstr "**OASIS**"
 
 #: docs/glossary.md
 msgid "The standards organisation that publishes KMIP: <https://docs.oasis-open.org/kmip/>."
-msgstr ""
+msgstr "L'organizzazione di standardizzazione che pubblica KMIP: <https://docs.oasis-open.org/kmip/>."
 
 #: docs/glossary.md
 msgid "**Operation**"
-msgstr ""
+msgstr "**Operazione**"
 
 #: docs/glossary.md
 msgid "A request the protocol defines: *Create*, *Get*, *Locate*, *Encrypt*, *Destroy*... KMIP 2.0 to 3.0 define 66 between them."
-msgstr ""
+msgstr "Una richiesta che il protocollo definisce: *Create*, *Get*, *Locate*, *Encrypt*, *Destroy*... KMIP dalla 2.0 alla 3.0 ne definisce 66 in tutto."
 
 #: docs/glossary.md
 msgid "**Profile**"
-msgstr ""
+msgstr "**Profilo**"
 
 #: docs/glossary.md
 msgid "A named subset of KMIP, with the test cases a server or client must pass to claim it. The *Profiles* document also defines the JSON and XML encodings and the HTTPS transport."
-msgstr ""
+msgstr "Un sottoinsieme di KMIP con un nome, con i casi di test che un server o un client deve superare per dichiararlo. Il documento *Profiles* definisce anche le codifiche JSON e XML e il trasporto HTTPS."
 
 #: docs/glossary.md
 msgid "***Query***"
-msgstr ""
+msgstr "***Query***"
 
 #: docs/glossary.md
 msgid "The operation that asks a server what it offers: operations, object types, its vendor and version, its profiles."
-msgstr ""
+msgstr "L'operazione che chiede a un server cosa offre: operazioni, tipi di oggetto, il suo produttore e la sua versione, i suoi profili."
 
 #: docs/glossary.md
 msgid "***Result Status***, ***Result Reason***"
-msgstr ""
+msgstr "***Result Status***, ***Result Reason***"
 
 #: docs/glossary.md
 msgid "How a server answers each batch item: *Success*, *Operation Failed*, *Operation Pending* or *Operation Undone*; and, when it failed, why (*Item Not Found*, *Permission Denied*, *Operation Not Supported*...), with a message for people."
-msgstr ""
+msgstr "Come risponde un server a ogni elemento del batch: *Success*, *Operation Failed*, *Operation Pending* o *Operation Undone*; e, quando non è riuscito, perché (*Item Not Found*, *Permission Denied*, *Operation Not Supported*...), con un messaggio per le persone."
 
 #: docs/glossary.md
 msgid "**Server-to-client (S2C)**"
-msgstr ""
+msgstr "**Server-to-client (S2C)**"
 
 #: docs/glossary.md
 msgid "An operation the server requests and the client answers: *Notify*, *Put*, and, in that direction, *Query*, *Discover Versions* and *Set Endpoint Role*."
-msgstr ""
+msgstr "Un'operazione che il server richiede e a cui il client risponde: *Notify*, *Put* e, in quel verso, *Query*, *Discover Versions* e *Set Endpoint Role*."
 
 #: docs/glossary.md
 msgid "***State***"
-msgstr ""
+msgstr "***State***"
 
 #: docs/glossary.md
 msgid "Where an object is in its life: *Pre-Active*, *Active*, *Deactivated*, *Compromised*, *Destroyed*, *Destroyed Compromised*."
-msgstr ""
+msgstr "A che punto del suo ciclo di vita è un oggetto: *Pre-Active*, *Active*, *Deactivated*, *Compromised*, *Destroyed*, *Destroyed Compromised*."
 
 #: docs/glossary.md
 msgid "**Tag**"
-msgstr ""
+msgstr "**Tag**"
 
 #: docs/glossary.md
 msgid "The number that says what a field is: `420094` is *Unique Identifier*. Three bytes. The specifications 2.0 to 3.0 define 414 between them."
-msgstr ""
+msgstr "Il numero che dice cos'è un campo: `420094` è *Unique Identifier*. Tre byte. Le specifiche dalla 2.0 alla 3.0 ne definiscono 414 in tutto."
 
 #: docs/glossary.md
 msgid "**Test cases**"
-msgstr ""
+msgstr "**Casi di test**"
 
 #: docs/glossary.md
 msgid "The example conversations OASIS publishes with each version of KMIP, as XML files. This repository has the 609 of versions 2.0, 2.1 and 3.0 and tests every message of them ([testing.md](1))."
-msgstr ""
+msgstr "Le conversazioni di esempio che OASIS pubblica con ogni versione di KMIP, come file XML. Questo repository ha i 609 delle versioni 2.0, 2.1 e 3.0 e testa ogni messaggio che contengono ([testing.md](1))."
 
 #: docs/glossary.md
 msgid "**Transparent key**"
-msgstr ""
+msgstr "**Chiave trasparente**"
 
 #: docs/glossary.md
 msgid "A key given as its numbers (the modulus and exponents of RSA, for example) and not as bytes in some format."
-msgstr ""
+msgstr "Una chiave data come i suoi numeri (il modulo e gli esponenti di RSA, per esempio) e non come byte in qualche formato."
 
 #: docs/glossary.md
 msgid "**TTLV**"
-msgstr ""
+msgstr "**TTLV**"
 
 #: docs/glossary.md
 msgid "Tag, Type, Length, Value: KMIP's binary encoding, and the one every server speaks."
-msgstr ""
+msgstr "Tag, Type, Length, Value: la codifica binaria di KMIP, e quella che parla ogni server."
 
 #: docs/glossary.md
 msgid "***Unique Identifier***"
-msgstr ""
+msgstr "***Unique Identifier***"
 
 #: docs/glossary.md
 msgid "The name the server gives an object, by which every later request refers to it. A text the server chooses; a request can also give one of a few fixed values instead, such as the *ID Placeholder*."
-msgstr ""
+msgstr "Il nome che il server dà a un oggetto, con cui ogni richiesta successiva lo indica. Un testo scelto dal server; una richiesta può anche dare al suo posto uno di alcuni valori fissi, come l'*ID Placeholder*."
 
 #: docs/glossary.md
 msgid "This project"
-msgstr ""
+msgstr "Questo progetto"
 
 #: docs/glossary.md
 msgid "**Battery**"
-msgstr ""
+msgstr "**Batteria**"
 
 #: docs/glossary.md
 msgid "The whole set of checks of a verification: some 620 in each configuration. See *Verification*."
-msgstr ""
+msgstr "L'intero insieme di controlli di una verifica: circa 620 in ogni configurazione. Vedi *Verifica*."
 
 #: docs/glossary.md
 msgid "**Binding**"
-msgstr ""
+msgstr "**Binding**"
 
 #: docs/glossary.md
 msgid "The library in another language, built on the C ABI: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "La libreria in un altro linguaggio, costruita sull'ABI C: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: docs/glossary.md
 msgid "**C ABI**"
-msgstr ""
+msgstr "**ABI C**"
 
 #: docs/glossary.md
 msgid "The library as a C header and a shared library, `kmipkit_c` ([c-abi.md](1)). Everything every other language uses."
-msgstr ""
+msgstr "La libreria come un header C e una libreria condivisa, `kmipkit_c` ([c-abi.md](1)). È ciò che usa ogni altro linguaggio."
 
 #: docs/glossary.md
 msgid "**Call**"
-msgstr ""
+msgstr "**Chiamata**"
 
 #: docs/glossary.md
 msgid "What a method of the client returns: a request being filled, sent with `send()`. `client.create_aes_key(256).name(\"k\").send()`."
-msgstr ""
+msgstr "Ciò che restituisce un metodo del client: una richiesta che si sta riempiendo, che si invia con `send()`. `client.create_aes_key(256).name(\"k\").send()`."
 
 #: docs/glossary.md
 msgid "**Claims**"
-msgstr ""
+msgstr "**Dichiarazioni**"
 
 #: docs/glossary.md
 msgid "What a server's documentation says it supports, written as data, so that a verification can compare it with what it measures ([`verifications/claims/`](1))."
-msgstr ""
+msgstr "Ciò che la documentazione di un server dice che supporta, scritto come dati, perché una verifica possa confrontarlo con ciò che misura ([`verifications/claims/`](1))."
 
 #: docs/glossary.md
 msgid "**Configuration** (of a verification)"
-msgstr ""
+msgstr "**Configurazione** (di una verifica)"
 
 #: docs/glossary.md
 msgid "One KMIP version over one transport and encoding: \"2.1 TTLV/TLS\"."
-msgstr ""
+msgstr "Una versione di KMIP su un trasporto e una codifica: \"2.1 TTLV/TLS\"."
 
 #: docs/glossary.md
 msgid "**Decision record**"
-msgstr ""
+msgstr "**Registro di una decisione**"
 
 #: docs/glossary.md
 msgid "A short document that says what was decided and why ([decisions/](1))."
-msgstr ""
+msgstr "Un breve documento che dice cosa si è deciso e perché ([decisions/](1))."
 
 #: docs/glossary.md
 msgid "**Fake server**"
-msgstr ""
+msgstr "**Server simulato**"
 
 #: docs/glossary.md
 msgid "The small KMIP server the tests use, also a program: `kmipkit-test-server` ([testing.md](1)). It is not a real server."
-msgstr ""
+msgstr "Il piccolo server KMIP che usano i test, anche come programma: `kmipkit-test-server` ([testing.md](1)). Non è un server reale."
 
 #: docs/glossary.md
 msgid "**Generated code**"
-msgstr ""
+msgstr "**Codice generato**"
 
 #: docs/glossary.md
 msgid "Code written by `cargo xtask` from the specification's tables or from the Rust source, never by hand ([codegen.md](1))."
-msgstr ""
+msgstr "Codice scritto da `cargo xtask` a partire dalle tabelle della specifica o dai sorgenti Rust, mai a mano ([codegen.md](1))."
 
 #: docs/glossary.md
 msgid "**Hint**"
-msgstr ""
+msgstr "**Suggerimento**"
 
 #: docs/glossary.md
 msgid "The sentence an error carries that says what to check ([diagnostics.md](1))."
-msgstr ""
+msgstr "La frase che porta un errore e che dice cosa controllare ([diagnostics.md](1))."
 
 #: docs/glossary.md
 msgid "**`INTEROP` note**"
-msgstr ""
+msgstr "**Nota `INTEROP`**"
 
 #: docs/glossary.md
 msgid "The comment that marks code written because one server departs from the standard ([interop.md](1))."
-msgstr ""
+msgstr "Il commento che segna il codice scritto perché un server si discosta dallo standard ([interop.md](1))."
 
 #: docs/glossary.md
 msgid "**Listener**"
-msgstr ""
+msgstr "**Listener**"
 
 #: docs/glossary.md
 msgid "The part of a program that accepts the connections a server opens to send its own requests (*Put*, *Notify*): a TLS or HTTPS server for KMIP. It can be closed from another thread ([answering the server](1))."
-msgstr ""
+msgstr "La parte di un programma che accetta le connessioni che un server apre per inviare le proprie richieste (*Put*, *Notify*): un server TLS o HTTPS per KMIP. Si può chiudere da un altro thread ([rispondere al server](1))."
 
 #: docs/glossary.md
 msgid "**Probe**"
-msgstr ""
+msgstr "**Sonda**"
 
 #: docs/glossary.md
 msgid "`kmipkit-probe`: what measures which settings a server needs and writes its server profile, a command and a function in every language ([probe.md](1))."
-msgstr ""
+msgstr "`kmipkit-probe`: misura di quali impostazioni ha bisogno un server e ne scrive il profilo, un comando e una funzione in ogni linguaggio ([probe.md](1))."
 
 #: docs/glossary.md
 msgid "**Request hook**"
-msgstr ""
+msgstr "**Hook delle richieste**"
 
 #: docs/glossary.md
 msgid "A function given to a client that sees every request message before it leaves and says to send it, refuse it (kind `REFUSED`, nothing sent) or send it with fields added. Off by default ([request-hook.md](1))."
-msgstr ""
+msgstr "Una funzione data a un client che vede ogni messaggio di richiesta prima dell'invio e dice di inviarlo, di rifiutarlo (tipo `REFUSED`, non si invia nulla) o di inviarlo con dei campi aggiunti. Disattivato di default ([request-hook.md](1))."
 
 #: docs/glossary.md
 msgid "**Server profile**"
-msgstr ""
+msgstr "**Profilo del server**"
 
 #: docs/glossary.md
 msgid "Not a KMIP *Profile*: this library's name for the settings one server product at one version needs, each with why (`profiles::cosmian_kms(\"5.30.0\")`). Chosen per connection; what the connection or a call says comes first ([profiles.md](1))."
-msgstr ""
+msgstr "Non è un *Profile* di KMIP: è il nome che questa libreria dà alle impostazioni di cui ha bisogno il prodotto di un server a una certa versione, ognuna con il suo perché (`profiles::cosmian_kms(\"5.30.0\")`). Si sceglie per connessione; ciò che dice la connessione o una chiamata prevale ([profiles.md](1))."
 
 #: docs/glossary.md
 msgid "**Standard way**, **flexible way**"
-msgstr ""
+msgstr "**Modo standard**, **modo flessibile**"
 
 #: docs/glossary.md
 msgid "A verification tries each check with the library as it is by default (strictly KMIP), and only if that fails, with the options that adapt it to a server. The report says which one passed ([interop.md](1))."
-msgstr ""
+msgstr "Una verifica prova ogni controllo con la libreria così com'è di default (rigorosamente KMIP) e, solo se non riesce, con le opzioni che la adattano a un server. Il rapporto dice quale dei due è riuscito ([interop.md](1))."
 
 #: docs/glossary.md
 msgid "**Vendor tables**"
-msgstr ""
+msgstr "**Tabelle del produttore**"
 
 #: docs/glossary.md
 msgid "What one vendor's product adds to KMIP, as data in `vendors/<vendor>/` ([vendors.md](1))."
-msgstr ""
+msgstr "Ciò che il prodotto di un produttore aggiunge a KMIP, come dati in `vendors/<vendor>/` ([vendors.md](1))."
 
 #: docs/glossary.md
 msgid "**Verification**"
-msgstr ""
+msgstr "**Verifica**"
 
 #: docs/glossary.md
 msgid "Trying everything KMIP defines against a server and writing what it does as a report ([`verifications/`](1))."
-msgstr ""
+msgstr "Provare su un server tutto ciò che KMIP definisce e scrivere cosa fa, come un rapporto ([`verifications/`](1))."
 
 #: docs/glossary.md
 msgid "The repository's own tool: `cargo xtask check`, `codegen`, `ffi`... ([CONTRIBUTING.md](1))."
-msgstr ""
+msgstr "Lo strumento del repository stesso: `cargo xtask check`, `codegen`, `ffi`... ([CONTRIBUTING.md](1))."
 
 #: docs/platforms.md
 msgid "Platforms and requirements"
-msgstr ""
+msgstr "Piattaforme e requisiti"
 
 #: docs/platforms.md
 msgid "What KMIPKit needs to be built and used, and where it is tested. \"Tested\" here means that a job of the continuous integration builds and runs it on every change ([testing.md](1)); the workflow files in [`.github/workflows/`](2) are the evidence."
-msgstr ""
+msgstr "Cosa serve per compilare e usare KMIPKit, e dove si testa. \"Testato\" qui significa che un job dell'integrazione continua lo compila e lo esegue a ogni modifica ([testing.md](1)); i file dei workflow in [`.github/workflows/`](2) ne sono la prova."
 
 #: docs/platforms.md
 msgid "What every language needs"
-msgstr ""
+msgstr "Cosa serve a ogni linguaggio"
 
 #: docs/platforms.md
 msgid "What builds the library from source. A program that takes a prebuilt library does not need it: the C archives of a release and the packages of Python, Java, C# and Node.js carry `kmipkit_c` already built ([prebuilt libraries](1)). The Rust crate from crates.io, a binding on a platform without a prebuilt library, and any commit that is not released are built from source ([releases](2)):"
-msgstr ""
+msgstr "Ciò con cui si compila la libreria dai sorgenti. A un programma che prende una libreria precompilata non serve: gli archivi C di una release e i pacchetti di Python, Java, C# e Node.js contengono `kmipkit_c` già compilata ([librerie precompilate](1)). Il crate Rust da crates.io, un binding su una piattaforma senza una libreria precompilata, e qualsiasi commit non pubblicato in una release si compilano dai sorgenti ([release](2)):"
 
 #: docs/platforms.md
 msgid "Rust toolchain"
-msgstr ""
+msgstr "Toolchain Rust"
 
 #: docs/platforms.md
 msgid "1.94 or later (the stable channel)"
-msgstr ""
+msgstr "1.94 o successiva (il canale stable)"
 
 #: docs/platforms.md
 msgid "The library is Rust. The oldest version is checked on every change (`msrv` in `ci.yml`)."
-msgstr ""
+msgstr "La libreria è in Rust. La versione più vecchia si controlla a ogni modifica (`msrv` in `ci.yml`)."
 
 #: docs/platforms.md
 msgid "3.0 or later, with its headers and, on Linux and macOS, `pkg-config`"
-msgstr ""
+msgstr "3.0 o successiva, con i suoi header e, su Linux e macOS, `pkg-config`"
 
 #: docs/platforms.md
 msgid "TLS. Built from source, the library links to the system's OpenSSL. The feature `vendored-openssl` of `kmipkit-ffi` builds OpenSSL into it instead, which needs `perl` rather than OpenSSL's headers ([C building](1)); the macOS and Windows archives of a release, and every Python wheel, are built that way ([which OpenSSL each file has](2))."
-msgstr ""
+msgstr "TLS. Compilata dai sorgenti, la libreria si collega all'OpenSSL del sistema. La feature `vendored-openssl` di `kmipkit-ffi` vi compila invece OpenSSL all'interno, e allora serve `perl` al posto degli header di OpenSSL ([compilare in C](1)); gli archivi di una release per macOS e Windows, e ogni wheel di Python, sono compilati così ([quale OpenSSL ha ogni file](2))."
 
 #: docs/platforms.md
 msgid "The build of the `openssl-sys` crate needs one."
-msgstr ""
+msgstr "Serve alla compilazione del crate `openssl-sys`."
 
 #: docs/platforms.md
 msgid "On Debian and Ubuntu those are the packages `build-essential`, `pkg-config` and `libssl-dev`, plus Rust from <https://rustup.rs>. On macOS, OpenSSL is Homebrew's. On Windows the build is told where OpenSSL is with `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR`, as the workflows do."
-msgstr ""
+msgstr "Su Debian e Ubuntu sono i pacchetti `build-essential`, `pkg-config` e `libssl-dev`, più Rust da <https://rustup.rs>. Su macOS, OpenSSL è quello di Homebrew. Su Windows si dice alla compilazione dov'è OpenSSL con `OPENSSL_LIB_DIR` e `OPENSSL_INCLUDE_DIR`, come fanno i workflow."
 
 #: docs/platforms.md
 msgid "What each language adds"
-msgstr ""
+msgstr "Cosa aggiunge ogni linguaggio"
 
 #: docs/platforms.md
 msgid "Also needed"
-msgstr ""
+msgstr "Serve anche"
 
 #: docs/platforms.md
 msgid "Nothing. The asynchronous client is the feature `tokio`."
-msgstr ""
+msgstr "Nulla. Il client asincrono è la feature `tokio`."
 
 #: docs/platforms.md
 msgid "C11; the header is also checked as C++11 and C++17"
-msgstr ""
+msgstr "C11; l'header si controlla anche come C++11 e C++17"
 
 #: docs/platforms.md
 msgid "`make` or CMake for the examples"
-msgstr ""
+msgstr "`make` o CMake per gli esempi"
 
 #: docs/platforms.md
 msgid "Maven to build. No JNI: the Foreign Function & Memory API."
-msgstr ""
+msgstr "Maven per compilare. Niente JNI: la Foreign Function & Memory API."
 
 #: docs/platforms.md
 msgid ".NET 8 SDK to build. Source-generated `[LibraryImport]` P/Invoke; NativeAOT compatible."
-msgstr ""
+msgstr ".NET 8 SDK per compilare. P/Invoke `[LibraryImport]` generato in fase di compilazione; compatibile con NativeAOT."
 
 #: docs/platforms.md
 msgid "C++20"
-msgstr ""
+msgstr "C++20"
 
 #: docs/platforms.md
 msgid "CMake 3.21+ (`find_package(kmipkit-cpp)` or `pkg-config`). Zero third-party runtime dependencies."
-msgstr ""
+msgstr "CMake 3.21+ (`find_package(kmipkit-cpp)` o `pkg-config`). Nessuna dipendenza di terzi a runtime."
 
 #: docs/platforms.md
 msgid "Nothing: `ctypes`."
-msgstr ""
+msgstr "Nulla: `ctypes`."
 
 #: docs/platforms.md
 msgid "1.24 or later"
-msgstr ""
+msgstr "1.24 o successiva"
 
 #: docs/platforms.md
 msgid "cgo, so a C compiler; on Windows, a MinGW-w64 GCC."
-msgstr ""
+msgstr "cgo, quindi un compilatore C; su Windows, un GCC MinGW-w64."
 
 #: docs/platforms.md
 msgid "22.13 or later"
-msgstr ""
+msgstr "22.13 o successiva"
 
 #: docs/platforms.md
 msgid "Nothing to use it from npm. To build it: a C compiler; npm brings the headers and the tools, by its lock file."
-msgstr ""
+msgstr "Nulla per usarlo da npm. Per compilarlo: un compilatore C; npm porta gli header e gli strumenti, secondo il suo lock file."
 
 #: docs/platforms.md
 msgid "C, Java, C#, C++, Python, Go and Node.js load the native library `kmipkit_c` (`libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`), built with `cargo build -p kmipkit-ffi`. No binding has a dependency outside its language's standard library ([supply chain](1))."
-msgstr ""
+msgstr "C, Java, C#, C++, Python, Go e Node.js caricano la libreria nativa `kmipkit_c` (`libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`), compilata con `cargo build -p kmipkit-ffi`. Nessun binding ha una dipendenza al di fuori della libreria standard del suo linguaggio ([supply chain](1))."
 
 #: docs/platforms.md
 msgid "OpenSSL: installed apart, or inside"
-msgstr ""
+msgstr "OpenSSL: installato a parte, o all'interno"
 
 #: docs/platforms.md
 msgid "TLS is done with OpenSSL ([decision 0008](1)). Whether a program's machine needs it installed depends on the language and the system:"
-msgstr ""
+msgstr "TLS si fa con OpenSSL ([decisione 0008](1)). Se la macchina di un programma debba averlo installato dipende dal linguaggio e dal sistema:"
 
 #: docs/platforms.md
 msgid "Python, wheel from PyPI"
-msgstr ""
+msgstr "Python, wheel da PyPI"
 
 #: docs/platforms.md
 msgid "Inside"
-msgstr ""
+msgstr "All'interno"
 
 #: docs/platforms.md
 msgid "Java and C#, the package from Maven Central or NuGet, from 1.1.0 on"
-msgstr ""
+msgstr "Java e C#, il pacchetto da Maven Central o NuGet, dalla 1.1.0"
 
 #: docs/platforms.md
 msgid "The system's OpenSSL 3 if installed, else inside (the package has both libraries)"
-msgstr ""
+msgstr "L'OpenSSL 3 del sistema se è installato, altrimenti all'interno (il pacchetto ha entrambe le librerie)"
 
 #: docs/platforms.md
 msgid "Node.js, the package, from its first release on"
-msgstr ""
+msgstr "Node.js, il pacchetto, dalla sua prima release"
 
 #: docs/platforms.md
 msgid "The same as Java and C#"
-msgstr ""
+msgstr "Come Java e C#"
 
 #: docs/platforms.md
 msgid "Java, C#, C++, Go, C, with a release archive of the C library (as the command `kmipkit-library` of Go and the option `KMIPKIT_CPP_FETCH_C` of C++ fetch)"
-msgstr ""
+msgstr "Java, C#, C++, Go, C, con un archivio della libreria C di una release (come quello che scaricano il comando `kmipkit-library` di Go e l'opzione `KMIPKIT_CPP_FETCH_C` di C++)"
 
 #: docs/platforms.md
 msgid "Installed: OpenSSL 3 (every supported distribution has it)"
-msgstr ""
+msgstr "Installato: OpenSSL 3 (lo ha ogni distribuzione supportata)"
 
 #: docs/platforms.md
 msgid "The programs `kmipkit` and `kmipkit-probe`, from their release archives"
-msgstr ""
+msgstr "I programmi `kmipkit` e `kmipkit-probe`, dagli archivi delle loro release"
 
 #: docs/platforms.md
 msgid "Installed: OpenSSL 3"
-msgstr ""
+msgstr "Installato: OpenSSL 3"
 
 #: docs/platforms.md
 msgid "The Terraform provider, the PKCS#11 module, and the image for Kubernetes (Linux only)"
-msgstr ""
+msgstr "Il provider Terraform, il modulo PKCS#11, e l'immagine per Kubernetes (solo Linux)"
 
 #: docs/platforms.md
 msgid "The PKCS#11 module, the archives `-system-openssl`, from 1.5.0 on"
-msgstr ""
+msgstr "Il modulo PKCS#11, gli archivi `-system-openssl`, dalla 1.5.0"
 
 #: docs/platforms.md
 msgid "Rust (the crate, compiled into the program)"
-msgstr ""
+msgstr "Rust (il crate, compilato dentro il programma)"
 
 #: docs/platforms.md
 msgid "Installed, with its headers, to build"
-msgstr ""
+msgstr "Installato, con i suoi header, per compilare"
 
 #: docs/platforms.md
 msgid "Any language, the library built from source"
-msgstr ""
+msgstr "Qualsiasi linguaggio, con la libreria compilata dai sorgenti"
 
 #: docs/platforms.md
 msgid "Installed, unless built with `vendored-openssl`"
-msgstr ""
+msgstr "Installato, a meno che non si compili con `vendored-openssl`"
 
 #: docs/platforms.md
 msgid "Why:"
-msgstr ""
+msgstr "Perché:"
 
 #: docs/platforms.md
 msgid "**Linux: the system's.** Every distribution has OpenSSL 3 and keeps it up to date: a fix of a vulnerability reaches every program at once, without a new release of KMIPKit, and the system's configuration of OpenSSL is used, its FIPS provider among it ([what that covers](1)). A library with its own OpenSSL would lose both."
-msgstr ""
+msgstr "**Linux: quello del sistema.** Ogni distribuzione ha OpenSSL 3 e lo tiene aggiornato: la correzione di una vulnerabilità raggiunge tutti i programmi in una volta, senza una nuova release di KMIPKit, e si usa la configurazione di OpenSSL del sistema, compreso il suo provider FIPS ([cosa copre](1)). Una libreria con il proprio OpenSSL perderebbe entrambe le cose."
 
 #: docs/platforms.md
 msgid "**macOS and Windows: inside.** Neither system has an OpenSSL a library can link to (each has TLS of its own), and a library that needed one installed by hand would not load on a machine without it. The cost: a fix of OpenSSL needs a new release of everything that carries it (the C library, the Python and npm packages, from 1.1.0 on the jars and the NuGet packages, the programs, the Terraform provider and the PKCS#11 module), and no FIPS provider comes inside ([which can load one](1))."
-msgstr ""
+msgstr "**macOS e Windows: all'interno.** Nessuno dei due sistemi ha un OpenSSL a cui una libreria possa collegarsi (ognuno ha un TLS proprio), e una libreria che ne richiedesse uno installato a mano non si caricherebbe su una macchina che non lo ha. Il costo: una correzione di OpenSSL richiede una nuova release di tutto ciò che lo contiene (la libreria C, i pacchetti di Python e npm, dalla 1.1.0 i jar e i pacchetti NuGet, i programmi, il provider Terraform e il modulo PKCS#11), e all'interno non c'è nessun provider FIPS ([quali possono caricarne uno](1))."
 
 #: docs/platforms.md
 msgid "**The PKCS#11 module, from 1.5.0 on: two archives for Linux.** The usual one has OpenSSL inside, because the OpenSSL of the program may be the one that calls it. The other links the system's, for a system that has to use its FIPS provider ([which to take](1))."
-msgstr ""
+msgstr "**Il modulo PKCS#11, dalla 1.5.0: due archivi per Linux.** Quello abituale ha OpenSSL all'interno, perché l'OpenSSL del programma può essere quello che lo chiama. L'altro si collega a quello del sistema, per un sistema che deve usare il proprio provider FIPS ([quale prendere](1))."
 
 #: docs/platforms.md
 msgid "**Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the library linked to the system's OpenSSL, tried first, and one with OpenSSL inside, for a system without OpenSSL 3 (a minimal container image). `KMIPKIT_OPENSSL=system|bundled` forces one ([configuration](1))."
-msgstr ""
+msgstr "**Java e C#, dalla 1.1.0, e Node.js: entrambi su Linux.** Il pacchetto contiene la libreria collegata all'OpenSSL del sistema, che si prova per prima, e una con OpenSSL all'interno, per un sistema senza OpenSSL 3 (un'immagine di container minima). `KMIPKIT_OPENSSL=system|bundled` ne impone una ([configurazione](1))."
 
 #: docs/platforms.md
 msgid "**Python: always inside.** A wheel must carry what it needs (the `manylinux` rules do not let it link the system's `libssl`), as every wheel that uses OpenSSL does."
-msgstr ""
+msgstr "**Python: sempre all'interno.** Una wheel deve contenere ciò di cui ha bisogno (le regole `manylinux` non le permettono di collegarsi al `libssl` del sistema), come fa ogni wheel che usa OpenSSL."
 
 #: docs/platforms.md
 msgid "**Rust: the program's choice.** The crate is compiled into each program, and, as is usual in Rust, links the system's OpenSSL. To carry OpenSSL inside the program instead, add to its `Cargo.toml` `openssl = { version = \"0.10\", features = [\"vendored\"] }`: Cargo then builds OpenSSL from source for every crate of the program, KMIPKit included (it needs Perl and `make`, and takes a few minutes)."
-msgstr ""
+msgstr "**Rust: lo sceglie il programma.** Il crate si compila dentro ogni programma e, come è consueto in Rust, si collega all'OpenSSL del sistema. Per avere invece OpenSSL dentro il programma, aggiungi al suo `Cargo.toml` `openssl = { version = \"0.10\", features = [\"vendored\"] }`: Cargo allora compila OpenSSL dai sorgenti per tutti i crate del programma, KMIPKit compreso (servono Perl e `make`, e richiede qualche minuto)."
 
 #: docs/platforms.md
 msgid "Which OpenSSL each file of a release carries, and how a fix of OpenSSL is released, is in [releases](1)."
-msgstr ""
+msgstr "Quale OpenSSL contiene ogni file di una release, e come si pubblica una correzione di OpenSSL, è in [releases](1)."
 
 #: docs/platforms.md
 msgid "Prebuilt libraries of a release"
-msgstr ""
+msgstr "Librerie precompilate di una release"
 
 #: docs/platforms.md
 msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr ""
+msgstr "Il workflow di release compila la libreria C, e le wheel di Python, i jar e i pacchetti NuGet (dalla 1.1.0) e i pacchetti npm (dalla 1.3.0) che la contengono, per Linux x86-64 e arm64 (glibc 2.34 o più recente, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 e più recenti), macOS arm64 e x86-64 (11 o più recente) e Windows x86-64. [releases.md](1) ha la tabella e quale OpenSSL usa ognuna. Ogni release le pubblica (l'ultima, 1.5.1): gli archivi `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` su Windows) nella release di GitHub [`v1.5.1`](2), e i pacchetti nei loro registri ([quali](3)). I programmi [`kmipkit-probe`](4) e [`kmipkit`](5) e il [modulo PKCS#11](6) hanno archivi per le stesse cinque piattaforme nelle proprie release (il modulo due per ogni Linux, dalla 1.5.0); il [provider Terraform](7) e l'[immagine per Kubernetes](8) indicano le loro. Un programma scopre con quale OpenSSL funziona chiedendolo alla libreria (`kmip_openssl_version()` e il suo equivalente in ogni linguaggio, dalla 1.1.0)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
-msgstr ""
+msgstr "I sistemi sono i runner ospitati da GitHub `ubuntu-latest`, `macos-latest` e `windows-latest`: al momento in cui si scrive, Linux su x86-64, macOS su arm64 e Windows su x86-64."
 
 #: docs/platforms.md
 msgid "The tests of the Rust workspace (`cargo test --workspace`), with the asynchronous client: the default feature of `kmipkit-ffi`, `async`, turns on the feature `tokio` of `kmipkit` for every crate of the workspace"
-msgstr ""
+msgstr "I test del workspace Rust (`cargo test --workspace`), con il client asincrono: la feature predefinita di `kmipkit-ffi`, `async`, attiva la feature `tokio` di `kmipkit` per tutti i crate del workspace"
 
 #: docs/platforms.md
 msgid "The tests of the Rust library without the asynchronous client (`cargo test -p kmipkit`)"
-msgstr ""
+msgstr "I test della libreria Rust senza il client asincrono (`cargo test -p kmipkit`)"
 
 #: docs/platforms.md
 msgid "Clippy, warnings as errors: the workspace, the library without the asynchronous client, the C library without its asynchronous pool and the probe"
-msgstr ""
+msgstr "Clippy, con gli avvisi come errori: il workspace, la libreria senza il client asincrono, la libreria C senza il suo pool asincrono e la sonda"
 
 #: docs/platforms.md
 msgid "Build with the oldest Rust supported (1.94): the workspace, and the library without the asynchronous client"
-msgstr ""
+msgstr "Compilazione con il Rust più vecchio supportato (1.94): il workspace, e la libreria senza il client asincrono"
 
 #: docs/platforms.md
 msgid "The C library and its examples built as a C program would"
-msgstr ""
+msgstr "La libreria C e i suoi esempi compilati come farebbe un programma C"
 
 #: docs/platforms.md
 msgid "make, CMake"
-msgstr ""
+msgstr "make, CMake"
 
 #: docs/platforms.md
 msgid "CMake"
-msgstr ""
+msgstr "CMake"
 
 #: docs/platforms.md
 msgid "The C test program, with the address and undefined-behaviour sanitizers"
-msgstr ""
+msgstr "Il programma di test in C, con i sanitizer degli indirizzi e del comportamento indefinito"
 
 #: docs/platforms.md
 msgid "`ci.yml` (part of the Rust tests; Unix only)"
-msgstr ""
+msgstr "`ci.yml` (parte dei test Rust; solo Unix)"
 
 #: docs/platforms.md
 msgid "The stack each call uses, in the build a release has ([the measures](1))"
-msgstr ""
+msgstr "Lo stack che usa ogni chiamata, nella compilazione che ha una release ([le misure](1))"
 
 #: docs/platforms.md
 msgid "The C library without its asynchronous pool and the probe: its tests, the C program included, and a program built against it"
-msgstr ""
+msgstr "La libreria C senza il suo pool asincrono e la sonda: i suoi test, compreso il programma C, e un programma compilato con essa"
 
 #: docs/platforms.md
 msgid "The C library installed with `make install` and found with pkg-config"
-msgstr ""
+msgstr "La libreria C installata con `make install` e trovata con pkg-config"
 
 #: docs/platforms.md
 msgid "Java 22 and Java 25"
-msgstr ""
+msgstr "Java 22 e Java 25"
 
 #: docs/platforms.md
 msgid "C# (.NET 8)"
-msgstr ""
+msgstr "C# (.NET 8)"
 
 #: docs/platforms.md
 msgid "C++20 (`bindings/cpp`, CMake + CTest + install)"
-msgstr ""
+msgstr "C++20 (`bindings/cpp`, CMake + CTest + install)"
 
 #: docs/platforms.md
 msgid "Python 3.10 and Python 3.15"
-msgstr ""
+msgstr "Python 3.10 e Python 3.15"
 
 #: docs/platforms.md
 msgid "Go 1.24 and the current stable Go"
-msgstr ""
+msgstr "Go 1.24 e l'attuale Go stabile"
 
 #: docs/platforms.md
 msgid "yes, also with the race detector"
-msgstr ""
+msgstr "sì, anche con il race detector"
 
 #: docs/platforms.md
 msgid "yes, with MinGW-w64"
-msgstr ""
+msgstr "sì, con MinGW-w64"
 
 #: docs/platforms.md
 msgid "Node.js 22 and 26, and 24 on Linux"
-msgstr ""
+msgstr "Node.js 22 e 26, e 24 su Linux"
 
 #: docs/platforms.md
 msgid "The [PKCS#11 module](1) as it is released, through its functions, when it or the library changes"
-msgstr ""
+msgstr "Il [modulo PKCS#11](1) come si pubblica, attraverso le sue funzioni, quando cambia il modulo o la libreria"
 
 #: docs/platforms.md
 msgid "yes, on arm64 too"
-msgstr ""
+msgstr "sì, anche su arm64"
 
 #: docs/platforms.md
 msgid "The [Terraform provider](1) as it is released, with Terraform, when it or the library changes"
-msgstr ""
+msgstr "Il [provider Terraform](1) come si pubblica, con Terraform, quando cambia il provider o la libreria"
 
 #: docs/platforms.md
 msgid "The [image for Kubernetes](1), in a cluster, when it or the library changes"
-msgstr ""
+msgstr "L'[immagine per Kubernetes](1), in un cluster, quando cambia l'immagine o la libreria"
 
 #: docs/platforms.md
 msgid "The tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe, with the OpenSSL that the [packages carry](1), every day and when it changes"
-msgstr ""
+msgstr "I test delle librerie Rust e C, dell'agilità crittografica, del modulo PKCS#11, della riga di comando e della sonda, con l'OpenSSL che [contengono i pacchetti](1), ogni giorno e quando cambia"
 
 #: docs/platforms.md
 msgid "The fuzzers"
-msgstr ""
+msgstr "I fuzzer"
 
 #: docs/platforms.md
 msgid "But for `openssl.yml`, each runner brings its own OpenSSL, so three versions are covered without choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest Homebrew has (4.1.1 in December 2026). The workflows run every week too, so that a new Rust, OpenSSL, JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit."
-msgstr ""
+msgstr "Tranne `openssl.yml`, ogni runner porta il proprio OpenSSL, quindi si coprono tre versioni senza sceglierle: la 3.0 su Linux, una 3.x su Windows e, su macOS, la più recente che ha Homebrew (la 4.1.1 a dicembre 2026). I workflow si eseguono anche ogni settimana, così che un nuovo Rust, OpenSSL, JDK, .NET SDK, compilatore C++, Python, Go o Node.js che rompe qualcosa si veda senza bisogno di un commit."
 
 #: docs/platforms.md
 msgid "What is not tested"
-msgstr ""
+msgstr "Cosa non si testa"
 
 #: docs/platforms.md
 msgid "Listed here so that nobody has to find out the hard way:"
-msgstr ""
+msgstr "Elencato qui perché nessuno debba scoprirlo a proprie spese:"
 
 #: docs/platforms.md
 msgid "**Other processors and systems.** The tests of the library and of the bindings do not run on Linux arm64, on 32-bit systems, on musl (Alpine), on the BSDs, on Android or on iOS. For Rust, C and Python, nothing in the code is known to prevent them; nothing proves them either. (On Linux arm64, the PKCS#11 module and the Terraform provider are tried as the table above says, and the release workflow runs a small C program with the C library and tries the jars, the NuGet packages and the npm packages. On macOS x86-64 it builds the C library and runs the C program only where the runner has Rosetta. The Terraform provider and the image for Kubernetes are linked to musl.)"
-msgstr ""
+msgstr "**Altri processori e sistemi.** I test della libreria e dei binding non si eseguono su Linux arm64, su sistemi a 32 bit, su musl (Alpine), sui BSD, su Android né su iOS. Per Rust, C e Python, nulla nel codice, per quanto si sa, impedisce che funzionino; nulla nemmeno lo dimostra. (Su Linux arm64, il modulo PKCS#11 e il provider Terraform si provano come dice la tabella qui sopra, e il workflow di release esegue un piccolo programma C con la libreria C e prova i jar, i pacchetti NuGet e i pacchetti npm. Su macOS x86-64 compila la libreria C ed esegue il programma C solo dove il runner ha Rosetta. Il provider Terraform e l'immagine per Kubernetes sono collegati a musl.)"
 
 #: docs/platforms.md
 msgid "**32-bit systems.** What is known: the Java binding refuses to load on a 32-bit JVM (it checks that `size_t` has 8 bytes; [Java install](1)). The Go binding is documented for 64-bit systems only ([go.md](2)), though no build constraint refuses another. The addon of Node.js does not compile for one: it checks the sizes of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not check it. Rust, C and Python have no such check either, and none of these has been built or run on a 32-bit system. On one, build the program against the header of the same release as the `kmipkit_c` it runs with, and update both together: where `int64_t` is aligned to 8 bytes (ARM, Windows), `kmip_options` grew inside the padding at its end in 1.4.0, so a program and a library of different releases do not agree on it."
