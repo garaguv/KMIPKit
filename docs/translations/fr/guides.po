@@ -16259,7 +16259,7 @@ msgstr "**Pas de vérifications de version éparpillées.** N'écrivez pas `if v
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**Soyez exhaustif.** Quand le comportement diffère, faites un `match` sur `Version` et énumérez toutes les versions. Ajouter une version doit produire des erreurs de compilation à chaque endroit qui demande une décision."
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
@@ -16955,76 +16955,76 @@ msgstr "Chacun a sa propre version, son changelog et son tag (`java-vX.Y.Z`, `cs
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "Publié comme"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:1.5.1` sur Maven Central"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "À l'intérieur du jar, pour les cinq mêmes plateformes que les wheels Python ; ailleurs, une archive de la version publiée de C [`v1.5.1`](1), ou compilée depuis le code source"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "`KmipKit` 1.5.1 sur NuGet"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "À l'intérieur du paquet, pour les cinq mêmes plateformes ; ailleurs, une archive de la version publiée de C [`v1.5.1`](1), ou compilée depuis le code source"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`, du code source pour CMake et `pkg-config`, dans la version publiée sur GitHub [`v1.5.1`](1)"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Une archive de la version publiée de C [`v1.5.1`](1), ou compilée depuis le code source"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "`kmipkit` 1.5.1 sur PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "À l'intérieur de la wheel sous Linux (x86-64, arm64), macOS (arm64, x86-64) et Windows (x86-64) ; ailleurs, pip prend la sdist, et la bibliothèque est compilée depuis le code source"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "Une archive de la version publiée de C, ou compilée depuis le code source, trouvée avec pkg-config"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "[`kmipkit`](1) sur npm, à partir de la 1.3.0 ([installation](2)) ; le même fichier, `kmipkit-1.5.1.tgz`, est dans la version publiée sur GitHub [`v1.5.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "À l'intérieur du paquet, pour les cinq mêmes plateformes ; ailleurs, compilée depuis le code source, avec l'addon"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "Chaque guide a les détails : [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "Pour travailler sur un binding, ou pour utiliser un commit qui n'est pas publié, chacun s'utilise depuis ce dépôt, après avoir compilé la bibliothèque native :"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "Cela laisse `libkmipkit_c.so` (`.dylib` sous macOS, `kmipkit_c.dll` sous Windows) dans `target/debug/` ; ajoutez `--release` pour `target/release/`. Il faut Rust et OpenSSL ([docs/platforms.md](1)). Comment un binding trouve la bibliothèque, et comment il est compilé et testé, est dans son guide."
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "Changer un binding"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "Les fichiers générés ne se modifient jamais : changez le générateur dans `crates/xtask` et lancez `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` et `node --check` échouent quand un fichier généré n'est pas ce que génèrent ses sources ; la CI les lance."
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` apporte une opération ou une constante à tous les bindings sans écrire une ligne. Une nouvelle fonction de l'ABI reçoit une fonction correspondante dans chaque runtime, avec son test."
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "Les tests de tous les bindings s'exécutent avec le même programme, `kmipkit-test-server` ([docs/testing.md](1))."
