@@ -123,7 +123,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Each starts from a program of [`bindings/csharp/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Jede geht von einem Programm aus [`bindings/csharp/examples/`](1) aus, das gegen jeden KMIP-Server läuft."
 
 #: docs/csharp.md
 msgid "Build it, add the NuGet package, locate `kmipkit_c`"

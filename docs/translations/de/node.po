@@ -591,15 +591,15 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Das Produkt und die Version des Profils des Servers, `Cosmian KMS 5.30.0` für diesen Server ([Profile](1)): Jedes Beispiel verbindet sich damit, und `certificate.ts` sendet das Subject dann in Cosmians eigener Struktur. Bei `profiles.ts`: das Profil des zweiten Servers; der erste hat keines."
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "keines, KMIP nach dem Standard (`profiles.ts`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Für `profiles.ts`: der Port des zweiten Servers, auf `KMIP_HOST`, und ob er HTTPS spricht (dann in JSON)."
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."

@@ -127,7 +127,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Each starts from a program of [`bindings/go/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Jede geht von einem Programm aus [`bindings/go/examples/`](1) aus, das gegen jeden KMIP-Server läuft."
 
 #: docs/go.md
 msgid "Add it to a module, find the native library, build for another system, ship it"
@@ -891,15 +891,15 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate` then sends the subject in Cosmian's own structure. For `profiles`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Das Produkt und die Version des Profils des Servers, `Cosmian KMS 5.30.0` für diesen Server ([Profile](1)): Jedes Beispiel verbindet sich damit, und `certificate` sendet das Subject dann in Cosmians eigener Struktur. Bei `profiles`: das Profil des zweiten Servers; der erste hat keines."
 
 #: bindings/go/examples/README.md
 msgid "none, standard KMIP (`profiles`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "keines, KMIP nach dem Standard (`profiles`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Für `profiles`: der Port des zweiten Servers, auf `KMIP_HOST`, und ob er HTTPS spricht (dann in JSON)."
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."

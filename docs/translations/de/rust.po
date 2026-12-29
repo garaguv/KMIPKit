@@ -3,491 +3,491 @@ msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/rust.md
 msgid "KMIPKit for Rust"
-msgstr ""
+msgstr "KMIPKit für Rust"
 
 #: docs/rust.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` ist eine Client-Bibliothek für [KMIP](1), das OASIS-Protokoll, das Schlüsselverwaltungsserver (KMS, HSM-Frontends) sprechen. Ein Programm verwendet sie, um einen Server Schlüssel, Zertifikate und Geheimnisse erzeugen, aufbewahren, herausgeben und verwenden zu lassen, ohne zu wissen, wie das Protokoll geschrieben wird."
 
 #: docs/rust.md
 msgid "Every client-to-server operation of those versions has a call ([the list](1)); the five server-to-client ones are answered ([guide](2))."
-msgstr ""
+msgstr "Jede Client-zu-Server-Operation dieser Versionen hat einen Aufruf ([die Liste](1)); die fünf Server-zu-Client-Operationen werden beantwortet ([Anleitung](2))."
 
 #: docs/rust.md
 msgid "Synchronous by default. The same client with `.await`, on tokio, behind the feature `tokio`. A pool for threads and one for tasks."
-msgstr ""
+msgstr "Standardmäßig synchron. Derselbe Client mit `.await`, auf tokio, hinter dem Feature `tokio`. Ein Pool für Threads und einer für Tasks."
 
 #: docs/rust.md
 msgid "Rust 1.94 or later. OpenSSL 3.0 or later with its headers, found at build time ([platforms.md](1))."
-msgstr ""
+msgstr "Rust 1.94 oder neuer. OpenSSL 3.0 oder neuer mit seinen Headern, beim Bauen gefunden ([platforms.md](1))."
 
 #: docs/rust.md
 msgid "Linux, macOS and Windows: the tests run on the three on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux, macOS und Windows: Die Tests laufen bei jeder Änderung auf allen dreien ([wo es getestet wird](1))."
 
 #: docs/rust.md
 msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
-msgstr ""
+msgstr "Acht Crates und was sie brauchen: `openssl`, `openssl-sys` und `foreign-types`, worauf `openssl` aufbaut, `zeroize`, `serde_json` und `serde_core` (JSON), `roxmltree` (XML) und `log`, die Fassade, an die seine [Logs](1) geschrieben werden. Mit dem Feature `tokio` auch `tokio` und `tokio-openssl`; mit `profile-files` der YAML-Parser `saphyr-parser` ([Lieferkette](2)); mit `opentelemetry` das Crate dieses Namens ([Lieferkette](3))."
 
 #: docs/rust.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1), the check of a signature) is OpenSSL's."
-msgstr ""
+msgstr "Ein KMIP-Server oder -Proxy, ein Schlüsselspeicher oder eine Kryptografiebibliothek: Der Server erzeugt und verwendet seine Schlüssel, und was im Programm berechnet wird (TLS, [Envelope-Verschlüsselung](1), die Prüfung einer Signatur), kommt von OpenSSL."
 
 #: docs/rust.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr ""
+msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), auf [crates.io](1). Releases tragen das Tag `rust-vX.Y.Z` und werden auf crates.io veröffentlicht, jedes mit seinem Abschnitt des [Changelogs](2) ([Releases](3)). Nur eine MAJOR-Version macht ein Programm inkompatibel, außer bei 1.5.0, der einzigen Ausnahme. Bisher gegen drei wirkliche Server getestet ([was getestet wurde](4)). Siehe [Stabilität](5)."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
-msgstr ""
+msgstr "Verwendung aus C, Java, C#, C++, Python, Go oder Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/rust.md
 msgid "The crate is on crates.io:"
-msgstr ""
+msgstr "Das Crate ist auf crates.io:"
 
 #: docs/rust.md
 msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr ""
+msgstr "Das schreibt `kmipkit = \"1.5.1\"` unter `[dependencies]`, was auch jede spätere 1.x nimmt. Für den asynchronen Client `cargo add kmipkit --features tokio`. Der Build braucht Rust 1.94 oder neuer, OpenSSL 3.0 oder neuer mit seinen Headern und einen C-Compiler; unter Debian und Ubuntu:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
-msgstr ""
+msgstr "[Installation](1) enthält den Rest: was noch nicht veröffentlicht ist, aus Git oder einem Klon, die `.crate`-Datei eines Releases und was jedes System braucht."
 
 #: docs/rust.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.rs`](1); copy it as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "Ein ganzes Programm: verbinden, den Server einen Schlüssel erzeugen lassen, ihn zurücklesen, ihn vernichten. Es ist [`examples/quickstart.rs`](1); kopieren Sie es als `src/main.rs` eines neuen Projekts."
 
 #: docs/rust.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), keeping its objects in memory ([how](1)). In a clone of the repository:"
-msgstr ""
+msgstr "**Kein KMIP-Server zur Hand?** Das Repository enthält den, den seine Tests verwenden. Er beantwortet *Create*, *Get*, *Destroy* und *Discover Versions*, was dieses Programm braucht, und *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, die vier Attributoperationen, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* und *Decrypt* (ein XOR mit dem Schlüssel, keine Kryptografie) und hält seine Objekte im Speicher ([wie](1)). In einem Klon des Repositorys:"
 
 #: docs/rust.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal:"
-msgstr ""
+msgstr "Er hat eine Zertifizierungsstelle, ein Serverzertifikat und ein Client-Zertifikat nach `/tmp/kmipkit-certs` geschrieben und lauscht auf dem ersten Port (KMIP über TLS; der zweite ist HTTPS), bis seine Standardeingabe geschlossen wird. In einem anderen Terminal:"
 
 #: docs/rust.md
 msgid "That one is a missing `KMIP_CA`. The ones that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "Dieser kommt von einem fehlenden `KMIP_CA`. Die, die zuerst auftreten, stehen in der [Fehlerbehebung](1)."
 
 #: docs/rust.md
 msgid "**`Client`** is one connection to one server. It is made by `Client::builder(host)`, where everything about the connection is said, once ([settings](1))."
-msgstr ""
+msgstr "**`Client`** ist eine Verbindung zu einem Server. Er wird mit `Client::builder(host)` erzeugt, wo alles über die Verbindung einmal gesagt wird ([Einstellungen](1))."
 
 #: docs/rust.md
 msgid "**A call** does nothing until `send`. Before that it can be checked (`validate`) and printed (`preview`) without a server ([diagnostics](1)). The request it holds is a plain struct, which can also be written whole and sent with `client.send` ([requests](2))."
-msgstr ""
+msgstr "**Ein Aufruf** tut bis `send` nichts. Vorher lässt er sich ohne Server prüfen (`validate`) und ausgeben (`preview`) ([Diagnose](1)). Die Anfrage, die er enthält, ist ein einfaches Struct, das sich auch ganz schreiben und mit `client.send` senden lässt ([Anfragen](2))."
 
 #: docs/rust.md
 msgid "**A response** has the fields the specification gives that operation, with Rust types: `response.unique_identifier`, `response.object`, `response.data`."
-msgstr ""
+msgstr "**Eine Antwort** hat die Felder, die die Spezifikation dieser Operation gibt, mit Rust-Typen: `response.unique_identifier`, `response.object`, `response.data`."
 
 #: docs/rust.md
 msgid "**An error** is a `kmipkit::Error`. `error.kind()` says which of fifteen kinds it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**Ein Fehler** ist ein `kmipkit::Error`. `error.kind()` sagt, welche der fünfzehn Arten es ist, und `error.hint()`, was ihn beheben kann ([Fehler](1))."
 
 #: docs/rust.md
 msgid "**Nothing of the protocol shows** unless you ask for it: no tags, no TTLV, no batch items. They are there when needed (`kmipkit::protocol`, `kmipkit::ttlv`: [requests](1))."
-msgstr ""
+msgstr "**Nichts vom Protokoll zeigt sich**, wenn Sie nicht danach fragen: keine Tags, kein TTLV, keine Batch-Elemente. Sie sind da, wenn sie gebraucht werden (`kmipkit::protocol`, `kmipkit::ttlv`: [Anfragen](1))."
 
 #: docs/rust.md
 msgid "Each starts from a program of [`crates/kmipkit/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Jede geht von einem Programm aus [`crates/kmipkit/examples/`](1) aus, das gegen jeden KMIP-Server läuft."
 
 #: docs/rust.md
 msgid "Add the crate to a project: from crates.io, Git, a clone or a release's file; what the build needs"
-msgstr ""
+msgstr "Das Crate zu einem Projekt hinzufügen: von crates.io, aus Git, aus einem Klon oder aus der Datei eines Releases; was der Build braucht"
 
 #: docs/rust.md
 msgid "Write a request whole, read a response, build any structure of KMIP; send a request built by hand"
-msgstr ""
+msgstr "Eine Anfrage ganz schreiben, eine Antwort lesen, jede Struktur von KMIP bauen; eine von Hand gebaute Anfrage senden"
 
 #: docs/rust.md
 msgid "Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement"
-msgstr ""
+msgstr "Die Anfragen schreiben, die Programme am häufigsten schreiben: `create_aes_key(256).name(..)`, `encrypt(key, data)`; jeder Aufruf und jede Ergänzung"
 
 #: docs/rust.md
 msgid "Find out why something fails; see an answer that cannot be read; see a payload the library will not read (`send_raw`)"
-msgstr ""
+msgstr "Herausfinden, warum etwas fehlschlägt; eine Antwort sehen, die sich nicht lesen lässt; ein Payload sehen, das die Bibliothek nicht liest (`send_raw`)"
 
 #: docs/rust.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection and of a call; several servers at once"
-msgstr ""
+msgstr "Mit einem Server sprechen, der nur manche Formen liest: sein Profil, die Einstellungen einer Verbindung und eines Aufrufs; mehrere Server zugleich"
 
 #: docs/rust.md
 msgid "[Server profiles and settings](1), [connecting: a server's profile](2), [settings](3)"
-msgstr ""
+msgstr "[Serverprofile und Einstellungen](1), [Verbinden: das Profil eines Servers](2), [Einstellungen](3)"
 
 #: docs/rust.md
 msgid "Use it from `async` code"
-msgstr ""
+msgstr "Es aus `async`-Code verwenden"
 
 #: docs/rust.md
 msgid "[Asynchronous code](1)"
-msgstr ""
+msgstr "[Asynchroner Code](1)"
 
 #: docs/rust.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, and stop listening"
-msgstr ""
+msgstr "Empfangen, was ein Server sendet: *Put*, *Notify*, *Query*; lauschen und das Lauschen beenden"
 
 #: docs/rust.md
 msgid "[Answering the server](1), [stopping a listener](2)"
-msgstr ""
+msgstr "[Dem Server antworten](1), [einen Listener beenden](2)"
 
 #: docs/rust.md
 msgid "Measure what a server needs beyond the standard, and write its profile: the crate and the command `kmipkit-probe`"
-msgstr ""
+msgstr "Messen, was ein Server über den Standard hinaus braucht, und sein Profil schreiben: das Crate und der Befehl `kmipkit-probe`"
 
 #: docs/rust.md
 msgid "[The probe](1), [from Rust](2)"
-msgstr ""
+msgstr "[Die Sonde](1), [aus Rust](2)"
 
 #: docs/rust.md
 msgid "Give rustls, or another crate, a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "rustls oder einem anderen Crate einen privaten Schlüssel geben, der im KMS bleibt (ab 1.3.0)"
 
 #: docs/rust.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "Wissen, welche Zertifikate des KMS bald ablaufen, und sie neu ausstellen lassen (ab 1.2.0 von `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "Wissen, welche Schlüssel und Zertifikate im KMS liegen, ganz ohne Richtlinie, und eine CycloneDX-CBOM davon schreiben (ab 1.3.0 von `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused (the crate `kmipkit-agility`)"
-msgstr ""
+msgstr "Die Algorithmen wechseln, ohne das Programm zu ändern: Eine Richtliniendatei sagt, wie jeder Schlüssel erzeugt wird und was abgelehnt wird (das Crate `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "[Crypto-agility in Rust](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Kryptoagilität in Rust](1), [das Format einer Richtlinie](2)"
 
 #: docs/rust.md
 msgid "Every setting and where it is given"
-msgstr ""
+msgstr "Jede Einstellung und wo sie angegeben wird"
 
 #: docs/rust.md
 msgid "[rust/settings.md](1); what each decides, its default and when to change it, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[rust/settings.md](1); was jede entscheidet, ihr Standardwert und wann er zu ändern ist, in jeder Sprache: [configuration.md](2)"
 
 #: docs/rust.md
 msgid "Threads, pools, `async`"
-msgstr ""
+msgstr "Threads, Pools, `async`"
 
 #: docs/rust.md
 msgid "[rust/concurrency.md](1)"
-msgstr ""
+msgstr "[rust/concurrency.md](1)"
 
 #: docs/rust.md
 msgid "[rust/operations.md](1)"
-msgstr ""
+msgstr "[rust/operations.md](1)"
 
 #: docs/rust.md
 msgid "Every shortcut and refinement, and which the bindings have"
-msgstr ""
+msgstr "Jede Kurzform und Ergänzung, und welche die Bindings haben"
 
 #: docs/rust.md
 msgid "[rust/shortcuts.md](1); what each fills, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1); was jede ergänzt, in jeder Sprache: [shortcuts.md](2)"
 
 #: docs/rust.md
 msgid "[rust/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[rust/errors.md](1); die Arten, in jeder Sprache: [diagnostics.md](2)"
 
 #: docs/rust.md
 msgid "Threads, closing, lifetimes, cancelling"
-msgstr ""
+msgstr "Threads, Schließen, Lebensdauern, Abbrechen"
 
 #: docs/rust.md
 msgid "[rust/safety.md](1)"
-msgstr ""
+msgstr "[rust/safety.md](1)"
 
 #: docs/rust.md
 msgid "[secrets.md](1), and [in Rust](2)"
-msgstr ""
+msgstr "[secrets.md](1), und [in Rust](2)"
 
 #: docs/rust.md
 msgid "What is stable, what may change, supported Rust"
-msgstr ""
+msgstr "Was stabil ist, was sich ändern kann, unterstütztes Rust"
 
 #: docs/rust.md
 msgid "[rust/stability.md](1)"
-msgstr ""
+msgstr "[rust/stability.md](1)"
 
 #: docs/rust.md
 msgid "How the crate is made and tested"
-msgstr ""
+msgstr "Wie das Crate gebaut und getestet ist"
 
 #: docs/rust.md
 msgid "[rust/internals.md](1)"
-msgstr ""
+msgstr "[rust/internals.md](1)"
 
 #: docs/rust.md
 msgid "The crate's rustdoc, below"
-msgstr ""
+msgstr "Die rustdoc des Crates, unten"
 
 #: docs/rust.md
 msgid "The rustdoc is the reference to search: every operation is a method of `Client`, every request and response a type of `kmipkit::protocol::operations`, every tag, enumeration and mask of the specification a constant of `kmipkit::spec`. docs.rs builds it for every version published on crates.io, with every feature: [docs.rs/kmipkit](1). To read it offline, or for a commit not released, build it in a clone:"
-msgstr ""
+msgstr "Die rustdoc ist die Referenz zum Suchen: Jede Operation ist eine Methode von `Client`, jede Anfrage und Antwort ein Typ von `kmipkit::protocol::operations`, jedes Tag, jede Aufzählung und jede Maske der Spezifikation eine Konstante von `kmipkit::spec`. docs.rs baut sie für jede auf crates.io veröffentlichte Version, mit jedem Feature: [docs.rs/kmipkit](1). Um sie offline zu lesen, oder für einen nicht veröffentlichten Commit, bauen Sie sie in einem Klon:"
 
 #: docs/rust.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a trait of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...). Nothing in the library works against that: `Client` is a plain value, the identifiers are text (`Identifier::Id`), and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Ein Programm, das die Bibliothek wechseln können will, hält `kmipkit` hinter einem eigenen Trait mit den wenigen Dingen, die es tut (`encrypt`, `decrypt`, `new_key` …). Nichts in der Bibliothek arbeitet dagegen: `Client` ist ein einfacher Wert, die Kennungen sind Text (`Identifier::Id`), und Schlüssel und Daten kommen als Bytes heraus. Was auf der anderen Seite des Servers bleibt (die Schlüssel, ihre Namen und Attribute), gehört zu KMIP, nicht zu dieser Bibliothek: Jeder andere KMIP-Client liest es."
 
 #: docs/rust/install.md
 msgid "Part of the [Rust guide](1). How to add `kmipkit` to a project: from crates.io, from Git or a clone (for what is not released yet), or from the `.crate` file of a release; what the build needs; and the optional features."
-msgstr ""
+msgstr "Teil der [Rust-Anleitung](1). Wie Sie `kmipkit` zu einem Projekt hinzufügen: von crates.io, aus Git oder einem Klon (für das, was noch nicht veröffentlicht ist) oder aus der `.crate`-Datei eines Releases; was der Build braucht; und die optionalen Features."
 
 #: docs/rust/install.md
 msgid "Know what the build needs"
-msgstr ""
+msgstr "Wissen, was der Build braucht"
 
 #: docs/rust/install.md
 msgid "Add the crate to a project"
-msgstr ""
+msgstr "Das Crate zu einem Projekt hinzufügen"
 
 #: docs/rust/install.md
 msgid "[From crates.io](1)"
-msgstr ""
+msgstr "[Von crates.io](1)"
 
 #: docs/rust/install.md
 msgid "Use what is on `main` and not released yet"
-msgstr ""
+msgstr "Verwenden, was auf `main` und noch nicht veröffentlicht ist"
 
 #: docs/rust/install.md
 msgid "[From Git](1), [from a clone](2)"
-msgstr ""
+msgstr "[Aus Git](1), [aus einem Klon](2)"
 
 #: docs/rust/install.md
 msgid "Use the `.crate` file of a release"
-msgstr ""
+msgstr "Die `.crate`-Datei eines Releases verwenden"
 
 #: docs/rust/install.md
 msgid "[From a release's files](1)"
-msgstr ""
+msgstr "[Aus den Dateien eines Releases](1)"
 
 #: docs/rust/install.md
 msgid "Use the asynchronous client"
-msgstr ""
+msgstr "Den asynchronen Client verwenden"
 
 #: docs/rust/install.md
 msgid "[The `tokio` feature](1)"
-msgstr ""
+msgstr "[Das Feature `tokio`](1)"
 
 #: docs/rust/install.md
 msgid "Load server profiles, or the tables of a vendor, from files at run time"
-msgstr ""
+msgstr "Serverprofile oder die Tabellen eines Herstellers zur Laufzeit aus Dateien laden"
 
 #: docs/rust/install.md
 msgid "[The `profile-files` feature](1)"
-msgstr ""
+msgstr "[Das Feature `profile-files`](1)"
 
 #: docs/rust/install.md
 msgid "Measure the calls with OpenTelemetry"
-msgstr ""
+msgstr "Die Aufrufe mit OpenTelemetry messen"
 
 #: docs/rust/install.md
 msgid "[The `opentelemetry` feature](1)"
-msgstr ""
+msgstr "[Das Feature `opentelemetry`](1)"
 
 #: docs/rust/install.md
 msgid "Know which version a project has"
-msgstr ""
+msgstr "Wissen, welche Version ein Projekt hat"
 
 #: docs/rust/install.md
 msgid "[Which version a project has](1)"
-msgstr ""
+msgstr "[Welche Version ein Projekt hat](1)"
 
 #: docs/rust/install.md
 msgid "The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. [platforms.md](1) says what that is on each system and where it is tested. On Debian and Ubuntu:"
-msgstr ""
+msgstr "Der Build braucht Rust 1.94 oder neuer, OpenSSL 3.0 oder neuer mit seinen Headern und einen C-Compiler. [platforms.md](1) sagt, was das auf jedem System ist und wo es getestet wird. Unter Debian und Ubuntu:"
 
 #: docs/rust/install.md
 msgid "The program links the system's OpenSSL, which must then be on the machine where it runs. To carry OpenSSL inside the program instead, built from source, add to its `Cargo.toml`:"
-msgstr ""
+msgstr "Das Programm linkt das OpenSSL des Systems, das dann auf dem Rechner sein muss, auf dem es läuft. Um stattdessen OpenSSL im Programm mitzuführen, aus den Quellen gebaut, fügen Sie seiner `Cargo.toml` hinzu:"
 
 #: docs/rust/install.md
 msgid "Why each language does what it does: [OpenSSL: installed apart, or inside](1). To run with OpenSSL's FIPS provider: [FIPS 140](2)."
-msgstr ""
+msgstr "Warum jede Sprache tut, was sie tut: [OpenSSL: getrennt installiert oder darin](1). Um mit dem FIPS-Provider von OpenSSL zu arbeiten: [FIPS 140](2)."
 
 #: docs/rust/install.md
 msgid "From crates.io"
-msgstr ""
+msgstr "Von crates.io"
 
 #: docs/rust/install.md
 msgid "The crate is published on [crates.io](1), from version 0.1.0, and this is all:"
-msgstr ""
+msgstr "Das Crate ist ab Version 0.1.0 auf [crates.io](1) veröffentlicht, und das ist alles:"
 
 #: docs/rust/install.md
 msgid "It writes the dependency into `Cargo.toml`:"
-msgstr ""
+msgstr "Es schreibt die Abhängigkeit in `Cargo.toml`:"
 
 #: docs/rust/install.md
 msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
-msgstr ""
+msgstr "`\"1.5.1\"` (wie `\"1\"`) nimmt jede spätere 1.x, die hinzufügt und behebt, aber ein Programm nicht inkompatibel macht, und nie eine 2.0 ([Stabilität](1)). Der Release-Workflow veröffentlicht jedes Release dort ([Releases](2)), und docs.rs baut seine Referenz: [docs.rs/kmipkit](3)."
 
 #: docs/rust/install.md
 msgid "From Git"
-msgstr ""
+msgstr "Aus Git"
 
 #: docs/rust/install.md
 msgid "For a change on `main` that is not released yet, cargo takes the crate from the repository on GitHub:"
-msgstr ""
+msgstr "Für eine Änderung auf `main`, die noch nicht veröffentlicht ist, nimmt cargo das Crate aus dem Repository auf GitHub:"
 
 #: docs/rust/install.md
 msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
-msgstr ""
+msgstr "Cargo findet das Crate `kmipkit` im Repository über seinen Namen, holt den Standardbranch und hält den Commit in `Cargo.lock` fest. Fügen Sie `rev = \"<commit>\"` hinzu, um den Commit selbst zu nennen, oder `branch = \"main\"`, um zu sagen, welcher Branch. Jede Form funktioniert aus einem leeren Projekt: mit cargo 1.100.1 kein `rev`, `rev`, `branch` und `features = [\"tokio\"]`; mit cargo 1.94.1, dem ältesten, das das Crate unterstützt, kein `rev`; und `cargo fetch` mit `net.git-fetch-with-cli = true`, das das `git` des Systems verwendet ([was ausprobiert wurde](1)). `tag = \"rust-v1.5.1\"` nennt ein Release auf dieselbe Weise."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
-msgstr ""
+msgstr "Klonen Sie das Repository neben Ihr Projekt, und hängen Sie über den Pfad vom Klon ab; so ist auch vorzugehen, um am Crate selbst zu arbeiten:"
 
 #: docs/rust/install.md
 msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([releases](2)), the file crates.io serves for that version: `cargo add kmipkit` is the normal way and takes the same file. Without crates.io (a machine with no access to it), the `.crate` is a gzipped tar of the crate's sources: unpack it into the project and depend on it by path."
-msgstr ""
+msgstr "[Das GitHub-Release](1) hat `kmipkit-X.Y.Z.crate` unter seinen Dateien ([Releases](2)), die Datei, die crates.io für diese Version ausliefert: `cargo add kmipkit` ist der normale Weg und nimmt dieselbe Datei. Ohne crates.io (ein Rechner ohne Zugang dazu) ist die `.crate` ein mit gzip komprimiertes tar der Quellen des Crates: Entpacken Sie sie in das Projekt, und hängen Sie über den Pfad davon ab."
 
 #: docs/rust/install.md
 msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr ""
+msgstr "Prüfen Sie die Datei zuerst gegen ihre Prüfsummen, `SHA256SUMS-rust-X.Y.Z` ([einen Download prüfen](1)). cargo nimmt keine `.crate` direkt von einer URL oder aus einer Datei. Die eigenen Abhängigkeiten des Crates kommen weiterhin von crates.io oder aus einem Spiegel oder einem `cargo vendor`-Verzeichnis, das in `.cargo/config.toml` (`[source]`) konfiguriert ist; ein Projekt, das schon von `kmipkit` aus crates.io oder git abhängt, kann es mit `[patch.crates-io]` oder `[patch.\"<git url>\"]` auf die entpackte Kopie zeigen lassen, statt die Abhängigkeit zu ändern. Ein neues Projekt baut gegen die entpackte `kmipkit-1.5.1.crate` von `cargo package` mit `cargo build --offline` und den Abhängigkeiten im Cache von cargo ([was ausprobiert wurde](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
-msgstr ""
+msgstr "Das Feature `tokio`"
 
 #: docs/rust/install.md
 msgid "For the asynchronous client, `kmipkit::aio`, add `features = [\"tokio\"]` to the dependency, whichever form it has:"
-msgstr ""
+msgstr "Für den asynchronen Client, `kmipkit::aio`, fügen Sie der Abhängigkeit `features = [\"tokio\"]` hinzu, welche Form sie auch hat:"
 
 #: docs/rust/install.md
 msgid "It brings in `tokio` and `tokio-openssl`; without it the crate has no asynchronous dependency ([supply chain](1)). How the asynchronous client is used is in [concurrency](2)."
-msgstr ""
+msgstr "Es bringt `tokio` und `tokio-openssl` mit; ohne es hat das Crate keine asynchrone Abhängigkeit ([Lieferkette](1)). Wie der asynchrone Client verwendet wird, steht unter [Nebenläufigkeit](2)."
 
 #: docs/rust/install.md
 msgid "The `profile-files` feature"
-msgstr ""
+msgstr "Das Feature `profile-files`"
 
 #: docs/rust/install.md
 msgid "For loading server profiles from files at run time (`Profile::from_file`, `profiles::load_file`; [profiles](1)), and the tables of a vendor the library does not have (`vendors::load_file`; [vendors](2)), add `features = [\"profile-files\"]`:"
-msgstr ""
+msgstr "Um Serverprofile zur Laufzeit aus Dateien zu laden (`Profile::from_file`, `profiles::load_file`; [Profile](1)) und die Tabellen eines Herstellers, den die Bibliothek nicht hat (`vendors::load_file`; [Hersteller](2)), fügen Sie `features = [\"profile-files\"]` hinzu:"
 
 #: docs/rust/install.md
 msgid "It brings in the YAML parser `saphyr-parser` and what it uses ([supply chain](1)); without it the crate reads no YAML. The profiles built into the library, and detecting a server's (`client.detect_profile()`), need nothing."
-msgstr ""
+msgstr "Es bringt den YAML-Parser `saphyr-parser` mit und was dieser verwendet ([Lieferkette](1)); ohne es liest das Crate kein YAML. Die in die Bibliothek eingebauten Profile und das Erkennen des Profils eines Servers (`client.detect_profile()`) brauchen nichts."
 
 #: docs/rust/install.md
 msgid "The `opentelemetry` feature"
-msgstr ""
+msgstr "Das Feature `opentelemetry`"
 
 #: docs/rust/install.md
 msgid "For metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`, [metrics and traces](1)), from 1.2.0 on, add `features = [\"opentelemetry\"]`:"
-msgstr ""
+msgstr "Für Metriken und Spans jedes Aufrufs über OpenTelemetry (`kmipkit::telemetry`, [Metriken und Traces](1)), ab 1.2.0, fügen Sie `features = [\"opentelemetry\"]` hinzu:"
 
 #: docs/rust/install.md
 msgid "It brings in the crate `opentelemetry`, the API alone ([supply chain](1)): the program chooses the SDK and the exporter."
-msgstr ""
+msgstr "Es bringt das Crate `opentelemetry` mit, nur die API ([Lieferkette](1)): Das Programm wählt das SDK und den Exporter."
 
 #: docs/rust/install.md
 msgid "Which version a project has"
-msgstr ""
+msgstr "Welche Version ein Projekt hat"
 
 #: docs/rust/install.md
 msgid "From crates.io, the version: `Cargo.lock` holds the one cargo chose within what `Cargo.toml` allows (`cargo tree -p kmipkit --depth 0` prints it), and the tag `rust-vX.Y.Z` names the commit it was built from ([releases](1)). What each version changed is in the [changelog](2)."
-msgstr ""
+msgstr "Von crates.io die Version: `Cargo.lock` enthält die, die cargo innerhalb dessen gewählt hat, was `Cargo.toml` erlaubt (`cargo tree -p kmipkit --depth 0` gibt sie aus), und das Tag `rust-vX.Y.Z` nennt den Commit, aus dem sie gebaut wurde ([Releases](1)). Was jede Version geändert hat, steht im [Changelog](2)."
 
 #: docs/rust/install.md
 msgid "From Git or a clone, a commit: `Cargo.lock` holds the one a `git` dependency is at (`source = \"git+https://...#<commit>\"`), and `git rev-parse HEAD` the one of a clone. Move it on purpose ([stability](1))."
-msgstr ""
+msgstr "Aus Git oder einem Klon ein Commit: `Cargo.lock` enthält den, auf dem eine `git`-Abhängigkeit steht (`source = \"git+https://...#<commit>\"`), und `git rev-parse HEAD` den eines Klons. Wechseln Sie ihn nur bewusst ([Stabilität](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. The guide that explains them is [docs/rust.md](1)."
-msgstr ""
+msgstr "Vollständige Programme, eines je Aufgabe, die gegen jeden KMIP-Server laufen. Jedes ist eine einzige Datei, zum Lesen von oben nach unten und zum Kopieren gedacht; keines setzt Kenntnisse des Protokolls voraus. Die Anleitung, die sie erklärt, ist [docs/rust.md](1)."
 
 #: crates/kmipkit/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "Die erste Anfrage: verbinden, den Server einen Schlüssel erzeugen lassen, ihn zurücklesen, ihn vernichten. Es verwendet nichts von den anderen Beispielen, lässt sich also als `src/main.rs` eines neuen Projekts kopieren."
 
 #: crates/kmipkit/examples/README.md
 msgid "The asynchronous client (tokio): tasks that share a pool of connections. Run it with `cargo run -p kmipkit --features tokio --example async_pool`."
-msgstr ""
+msgstr "Der asynchrone Client (tokio): Tasks, die sich einen Pool von Verbindungen teilen. Führen Sie es mit `cargo run -p kmipkit --features tokio --example async_pool` aus."
 
 #: crates/kmipkit/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`)."
-msgstr ""
+msgstr "Die Nachrichten mitschneiden, eine Anfrage vor dem Senden ansehen und prüfen, die Fehler des Servers von denen der Bibliothek unterscheiden, den Hinweis und das Detail eines Fehlers lesen, die Logs der Bibliothek einschalten (`KMIPKIT_LOG=debug`)."
 
 #: crates/kmipkit/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass ([the guide](1))."
-msgstr ""
+msgstr "Eine Regel für die Schlüssel, die das Programm vom Server erzeugen lässt, an einer Stelle: Eine Funktion, die jede Anfrage sieht, bevor sie hinausgeht, lehnt ein *Create* ab, das nicht für AES ist, und jedes *Create Key Pair* und legt den Schlüssel eines *Create* in eine Gruppe. *Register*, *Import*, *Derive Key* und die anderen, die Schlüssel erzeugen, gehen durch ([die Anleitung](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool ([the guide](1)). Run it with `--features opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "Metriken und Spans jedes Aufrufs über OpenTelemetry: Aufrufe je Operation, Dauer, Fehler nach Art und Grund, die Verbindungen eines Pools ([die Anleitung](1)). Führen Sie es mit `--features opentelemetry` aus. Ab 1.2.0."
 
 #: crates/kmipkit/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own, verified by josekit ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "JSON Web Tokens, signiert mit einem Schlüssel, der das KMS nie verlässt, und das JWK Set, das sie verifiziert, auch über den Wechsel des Schlüssels hinweg: eigene Tokens, von josekit verifiziert ([die Anleitung](1)). Ab 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS: the two traits of rustls over a `SigningKey`, to copy, and a client with OpenSSL that connects ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Ein TLS-Server, dessen privater Schlüssel das KMS nie verlässt: die beiden Traits von rustls über einem `SigningKey`, zum Kopieren, und ein Client mit OpenSSL, der sich verbindet ([die Anleitung](1)). Ab 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "A key moved to another KMIP server without being in clear: the same wrapping key put in both, a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`. From 1.3.0 on"
-msgstr ""
+msgstr "Ein Schlüssel, auf einen anderen KMIP-Server übertragen, ohne im Klartext zu sein: derselbe Wrapping-Schlüssel auf beiden abgelegt, ein Probelauf, die Übertragung, ihr Bericht und ihre Tabelle ([die Anleitung](1)). Benötigt einen zweiten Server, `KMIP_TARGET_HOST`. Ab 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "[`probe.rs`](1), of the crate `kmipkit-probe`"
-msgstr ""
+msgstr "[`probe.rs`](1), des Crates `kmipkit-probe`"
 
 #: crates/kmipkit/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); stop it with Ctrl-C and leave nothing on the server. Run it with `cargo run -p kmipkit-probe --example probe`; its own variables are at its beginning."
-msgstr ""
+msgstr "Aus dem eigenen Code des Programms messen, was ein Server über den Standard hinaus braucht ([die Anleitung](1)); mit Strg+C anhalten und nichts auf dem Server zurücklassen. Führen Sie es mit `cargo run -p kmipkit-probe --example probe` aus; seine eigenen Variablen stehen an seinem Anfang."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server is named with environment variables. `connect.rs` and `quickstart.rs` make their own client: they do not read `KMIP_TRACE` nor `KMIP_CONNECTION`, and `connect.rs` does not read `KMIP_PROFILE` either."
-msgstr ""
+msgstr "Der Server wird mit Umgebungsvariablen genannt. `connect.rs` und `quickstart.rs` erzeugen ihren eigenen Client: Sie lesen weder `KMIP_TRACE` noch `KMIP_CONNECTION`, und `connect.rs` liest auch `KMIP_PROFILE` nicht."
 
 #: crates/kmipkit/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Das Produkt und die Version des Profils des Servers, `Cosmian KMS 5.30.0` für diesen Server ([Profile](1)): Jedes Beispiel verbindet sich damit, und `certificate.rs` sendet das Subject dann in Cosmians eigener Struktur. Bei `profiles.rs`: das Profil des zweiten Servers; der erste hat keines."
 
 #: crates/kmipkit/examples/README.md
 msgid "none, standard KMIP (`profiles.rs`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "keines, KMIP nach dem Standard (`profiles.rs`: `Cosmian KMS 5.30.0`)"
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Für `profiles.rs`: der Port des zweiten Servers, auf `KMIP_HOST`, und ob er HTTPS spricht (dann in JSON)."
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`, built with the feature `profile-files`: a profile to load first, from a file in [the format of a profile](1), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Für `profiles.rs`, gebaut mit dem Feature `profile-files`: ein zuerst zu ladendes Profil, aus einer Datei im [Format eines Profils](1), das `KMIP_PROFILE` dann nennen kann."
 
 #: crates/kmipkit/examples/README.md
 msgid "Every example that runs to its end removes what it created; one that stops on an error may leave an object on the server. When one fails it prints the error and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "Jedes Beispiel, das bis zum Ende läuft, entfernt, was es erzeugt hat; eines, das bei einem Fehler anhält, kann ein Objekt auf dem Server zurücklassen. Schlägt eines fehl, gibt es den Fehler aus und, wenn die Bibliothek es erkennen kann, einen Hinweis, was zu prüfen ist."
 
 #: crates/kmipkit/examples/README.md
 msgid "[`common/mod.rs`](1) holds what they share (reading those variables, reporting an error, removing an object); it is not an example. `quickstart.rs` and `listener.rs` do not use it."
-msgstr ""
+msgstr "[`common/mod.rs`](1) enthält, was sie gemeinsam haben (diese Variablen lesen, einen Fehler melden, ein Objekt entfernen); es ist kein Beispiel. `quickstart.rs` und `listener.rs` verwenden es nicht."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server the tests of this repository use answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). That is enough for `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt` and `telemetry`. The others stop against this one: `sign` and `certificate` at *Create Key Pair*, `key_lifecycle` at the *Short Unique Identifier* it sends as a Text String on purpose, `encrypt` and `envelope` because it returns no IV nor tag, `wrap_export` because it does not wrap the key."
-msgstr ""
+msgstr "Der Server, den die Tests dieses Repositorys verwenden, beantwortet *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, die vier Attributoperationen, *Re-key*, *Re-key Key Pair*, *Encrypt* und *Decrypt* (ein XOR mit dem Schlüssel), *Discover Versions* und *Query* (ohne zu sagen, welches Produkt er ist) ([wie](1)). Das genügt für `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt` und `telemetry`. Die anderen halten gegen diesen an: `sign` und `certificate` bei *Create Key Pair*, `key_lifecycle` beim *Short Unique Identifier*, den es absichtlich als Text String sendet, `encrypt` und `envelope`, weil er weder IV noch Tag zurückgibt, `wrap_export`, weil er den Schlüssel nicht verpackt."
 
 #: crates/kmipkit/examples/README.md
 msgid "The same program has other servers for most of those. It prints the port of each on a line that starts with its name:"
-msgstr ""
+msgstr "Dasselbe Programm hat für die meisten davon andere Server. Es gibt den Port jedes einzelnen in einer Zeile aus, die mit seinem Namen beginnt:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`identity`, started with the argument `--identity 'acme\\|Acme KMS\\|1.0.0'`"
-msgstr ""
+msgstr "`identity`, gestartet mit dem Argument `--identity 'acme\\|Acme KMS\\|1.0.0'`"
 
 #: crates/kmipkit/examples/README.md
 msgid "`signing`, started by the line `signing` on its standard input"
-msgstr ""
+msgstr "`signing`, gestartet durch die Zeile `signing` auf seiner Standardeingabe"
 
 #: crates/kmipkit/examples/README.md
 msgid "`post-quantum`, by the line `post-quantum`; it needs the program `openssl` 3.5 or later"
-msgstr ""
+msgstr "`post-quantum`, durch die Zeile `post-quantum`; er braucht das Programm `openssl` 3.5 oder neuer"
 
 #: crates/kmipkit/examples/README.md
 msgid "`wraps`, by the line `wraps well`, which also writes `wrapping-key.pem`, the file for `WRAPPING_KEY`, beside the certificates"
