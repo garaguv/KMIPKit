@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Le pool ne peut pas rouvrir le transport : après un échec, toute requête échoue avec `StatusConnection` sans rien envoyer. Construisez un nouveau pool sur un nouveau transport."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
@@ -4383,11 +4383,11 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
-msgstr ""
+msgstr "renvoie `nil`"
 
 #: docs/go/server-requests.md
 msgid "returns `&kmipkit.Refusal{Reason: ..., Message: ...}`"
-msgstr ""
+msgstr "renvoie `&kmipkit.Refusal{Reason: ..., Message: ...}`"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message."
