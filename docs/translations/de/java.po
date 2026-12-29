@@ -4155,7 +4155,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
-msgstr ""
+msgstr "`ProbeObject` enthält den `uniqueIdentifier`, den `name` und die `kind` des Objekts, was der Server auf *Destroy* geantwortet hat (`destroyed`), und was davon bleibt (`remains`), in Worten in `remainsText`:"
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."

@@ -3683,7 +3683,7 @@ msgstr "Wie lange der gesamte TLS-Handshake mit einem Server, der sich verbunden
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 Sekunden, oder `Timeout`, wenn das länger ist; keiner, wenn dieser ausgeschaltet ist"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` ist [etwas anderes, das er sich angesehen hat](1): da
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` enthält den `UniqueIdentifier`, den `Name` und die `Kind` des Objekts, was der Server auf *Destroy* geantwortet hat (`Destroyed`), und was davon bleibt (`Remains`), in Worten in `RemainsText`:"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
