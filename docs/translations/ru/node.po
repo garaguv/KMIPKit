@@ -58,10 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "Сервер или прокси KMIP. Пакет для браузера. Криптографическая библиотека: вычисляет сервер, кроме [конверта](1), который шифрует в программе."
 
 #: docs/node.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
 msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "Версия 1.5.1 (первый релиз — 1.3.0): на npm как [`kmipkit`](1) ([установка](2)), с тегом `node-v1.5.1` и [журналом изменений](3). Насколько нам известно, в рабочей среде его пока никто не использовал. Библиотека Rust под ним стабильна начиная с 1.0.0 ([стабильность](4))."
+msgstr "Версия 1.6.0 (первый релиз — 1.3.0): на npm как [`kmipkit`](1) ([установка](2)), с тегом `node-v1.6.0` и [журналом изменений](3). Насколько нам известно, в рабочей среде его пока никто не использовал. Библиотека Rust под ним стабильна начиная с 1.0.0 ([стабильность](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -388,10 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**Один пакет для всех систем.** Он занимает при скачивании около 35 МБ и содержит библиотеки для пяти платформ, поэтому lock-файл, кеш или `node_modules`, созданные в одной системе, подходят и в другой ([почему](1)). В образе для одной платформы остальные папки из `node_modules/kmipkit/prebuilt/` можно удалить."
 
 #: docs/node/install.md
-#, fuzzy
-#| msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "**Файл из релиза** тоже можно установить, без подключения к npm или чтобы проверить, где он создан: `npm install ./kmipkit-1.5.1.tgz`, скачанный из релиза на GitHub [`v1.5.1`](1) ([как его проверить](2)). Это тот же файл. Там же есть и файл `kmipkit-agility`."
+msgstr "**Файл из релиза** тоже можно установить, без подключения к npm или чтобы проверить, где он создан: `npm install ./kmipkit-1.6.0.tgz`, скачанный из релиза на GitHub [`v1.6.0`](1) ([как его проверить](2)). Это тот же файл. Там же есть и файл `kmipkit-agility`."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -1878,10 +1874,8 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "Настройку нельзя использовать: файла нет, ключ не удаётся прочитать, хост — не просто имя или адрес"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "Нет, кроме случаев, когда ключ не подписывает, подпись нельзя проверить здесь либо [конверт](1) или [перенос](2) завершается ошибкой после первого запроса: об этом говорит `nothing_was_sent` (начиная с 1.6.0)"
+msgstr "Нет, кроме случаев, когда ключ не подписывает, подпись нельзя проверить здесь либо [конверт](1) или [перенос](2) завершается ошибкой после первого запроса. Для ключа, конверта, облака или переноса `nothingWasSent` — false, когда бы ошибка ни возникла (начиная с 1.6.0)."
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1948,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[Хук запросов](1) отклонил запрос; его причина — в сообщении"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)."
-msgstr "Нет, кроме вызова, который отправляет несколько запросов (`retire`, `rewrap`, перенос, задача [криптогибкости](1)) и получает отказ после первого: об этом говорит `nothing_was_sent` (начиная с 1.6.0)"
+msgstr "Нет, кроме вызова, который отправляет несколько запросов (`retire`, `rewrap`, перенос, задача [криптогибкости](1)) и получает отказ после первого: об этом говорит `nothingWasSent` (начиная с 1.6.0)."
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -4386,10 +4378,8 @@ msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the pr
 msgstr "**Библиотека, названная через окружение** (`KMIPKIT_LIBRARY`), выполняется в процессе: тот, кто может задать переменную или записать этот файл, выполняет что захочет. Программа, у которой больше прав, чем у того, кто её запустил, эту переменную не читает ([как находится библиотека](1))."
 
 #: docs/node/stability.md
-#, fuzzy
-#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "Пакет новый. Его интерфейс следует семантическому версионированию начиная с первой версии, 1.3.0: совместимость программы нарушает только MAJOR ([что говорит номер версии](1)), с одним исключением: MINOR может сделать библиотеку строже там, где это делает программу безопаснее ([где](2)). Дальше этого зашла только одна версия, 1.5.0 ([почему](3), [что изменить](4)). То, что под ним, библиотека Rust и её C ABI, — то же, что использует каждый биндинг, и стабильно начиная с 1.0.0; у JavaScript те же тесты, что у других языков, но в рабочей среде, насколько нам известно, его пока никто не использовал. Сопровождающий у него один."
+msgstr "Пакет новый. Его интерфейс следует семантическому версионированию начиная с первой версии, 1.3.0: совместимость программы нарушает только MAJOR ([что говорит номер версии](1)), с одним исключением: MINOR может сделать библиотеку строже там, где это делает программу безопаснее ([где](2)). Дальше этого зашла только одна версия, 1.5.0 ([почему](3), [что изменить](4)), а 1.6.0 изменила то, как [сравниваются](5) два элемента. То, что под ним, библиотека Rust и её C ABI, — то же, что использует каждый биндинг, и стабильно начиная с 1.0.0; у JavaScript те же тесты, что у других языков, но в рабочей среде, насколько нам известно, его пока никто не использовал. Сопровождающий у него один."
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"

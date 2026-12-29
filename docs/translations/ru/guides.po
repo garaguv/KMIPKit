@@ -14,10 +14,8 @@ msgid "One library written in Rust, and the same library from **C**, **Java**, *
 msgstr "Одна библиотека, написанная на Rust, и она же из **C**, **Java**, **C#**, **C++**, **Python**, **Go** и **Node.js**."
 
 #: README.md
-#, fuzzy
-#| msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
 msgid "**Status: version 1.6.0; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
-msgstr "**Состояние: версия 1.5.1; первым стабильным релизом был 1.0.0.** У каждого пакета (Rust, C, Java, C#, C++, Python, Go, Node.js) своя версия, свой журнал изменений и свой тег, а собирает и публикует релизы CI ([версии и релизы](1)); для Node.js первый релиз — 1.3.0. Все операции KMIP 2.0, 2.1 и 3.0 реализованы и протестированы, а тесты OASIS читаются и записываются: они охватывают 56 из 64 операций, которые отправляет клиент ([тестирование](2)); на сегодня проверены три реальных сервера (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 и KMIP-сервер PQCToday 0.17.0, с KMIP 3.0). Интерфейс устоялся: программу ломает только версия MAJOR, хотя [версия MINOR может быть строже](3); дальше этого зашла только 1.5.0 ([почему](4), [что изменить](5)). Для тех, кто должен одобрить библиотеку, записано, [что в ней есть и чего нет](6)."
+msgstr "**Состояние: версия 1.6.0; первым стабильным релизом был 1.0.0.** У каждого пакета (Rust, C, Java, C#, C++, Python, Go, Node.js) своя версия, свой журнал изменений и свой тег, а собирает и публикует релизы CI ([версии и релизы](1)); для Node.js первый релиз — 1.3.0. Все операции KMIP 2.0, 2.1 и 3.0 реализованы и протестированы, а тесты OASIS читаются и записываются: они охватывают 56 из 64 операций, которые отправляет клиент ([тестирование](2)); на сегодня проверены три реальных сервера (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 и KMIP-сервер PQCToday 0.17.0, с KMIP 3.0). Интерфейс устоялся: программу ломает только версия MAJOR, хотя [версия MINOR может быть строже](3); дальше этого зашла только 1.5.0 ([почему](4), [что изменить](5)). Для тех, кто должен одобрить библиотеку, записано, [что в ней есть и чего нет](6)."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
@@ -136,10 +134,8 @@ msgid "A C11 compiler"
 msgstr "Компилятор C11"
 
 #: README.md
-#, fuzzy
-#| msgid "A prebuilt archive of the [release `v1.5.1`](1)"
 msgid "A prebuilt archive of the [release `v1.6.0`](1)"
-msgstr "Готовый архив из [релиза `v1.5.1`](1)"
+msgstr "Готовый архив из [релиза `v1.6.0`](1)"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
@@ -178,10 +174,8 @@ msgid "A C++20 compiler, CMake 3.21+"
 msgstr "Компилятор C++20, CMake 3.21+"
 
 #: README.md
-#, fuzzy
-#| msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
 msgid "The sources of the [release `v1.6.0`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr "Исходный код из [релиза `v1.5.1`](1), собранный с помощью CMake, и библиотека C (начиная с 1.1.0 её скачивает `-DKMIPKIT_CPP_FETCH_C=ON`)"
+msgstr "Исходный код из [релиза `v1.6.0`](1), собранный с помощью CMake, и библиотека C (начиная с 1.1.0 её скачивает `-DKMIPKIT_CPP_FETCH_C=ON`)"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
@@ -204,10 +198,8 @@ msgid "Go 1.24 or later, with cgo"
 msgstr "Go 1.24 или новее, с cgo"
 
 #: README.md
-#, fuzzy
-#| msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1` и библиотека C (начиная с 1.1.0 её скачивает `go run .../cmd/kmipkit-library`)"
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0` и библиотека C (начиная с 1.1.0 её скачивает `go run .../cmd/kmipkit-library`)"
 
 #: README.md
 msgid "[docs/go.md](1)"
@@ -606,10 +598,8 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr "Всё, что написано о KMIPKit, разложенное по читателям. [README](1) в корне — версия на одну минуту. Те же страницы, с боковой панелью и поиском, есть на сайте: <https://garaguv.github.io/KMIPKit/> ([как он сделан](2)). Там они есть и ещё на девяти языках: переключиться можно через меню в верхней панели ([перевод](3)). Исходный текст — английский, и основными считаются его страницы: переводы пока не проверял ни один носитель языка."
 
 #: docs/README.md
-#, fuzzy
-#| msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](2))."
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; for crypto-agility, `rust-agility-v1.6.0` and so on; [all of them](2))."
-msgstr "Эти страницы описывают ветку `main`, которая может опережать последний релиз: в журнале изменений каждого пакета, в разделе *Unreleased*, сказано, что ещё не вошло в релиз; то же говорят [файлы из `docs/changes`](1), которые сайт показывает там же. Чтобы открыть страницы конкретного релиза, перейдите на GitHub к его тегу (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; для криптогибкости — `rust-agility-v1.5.1` и так далее; [все теги](2))."
+msgstr "Эти страницы описывают ветку `main`, которая может опережать последний релиз: в журнале изменений каждого пакета, в разделе *Unreleased*, сказано, что ещё не вошло в релиз; то же говорят [файлы из `docs/changes`](1), которые сайт показывает там же. Чтобы открыть страницы конкретного релиза, перейдите на GitHub к его тегу (`rust-v1.6.0`, `c-v1.6.0`, `java-v1.6.0`, `csharp-v1.6.0`, `cpp-v1.6.0`, `python-v1.6.0`, `bindings/go/v1.6.0`, `node-v1.6.0`, `probe-v1.6.0`, `cli-v1.6.0`; для криптогибкости — `rust-agility-v1.6.0` и так далее; [все теги](2))."
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
@@ -2152,10 +2142,8 @@ msgid "Prebuilt libraries of a release"
 msgstr "Готовые библиотеки релиза"
 
 #: docs/platforms.md
-#, fuzzy
-#| msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
 msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.6.0): the archives `kmipkit_c-1.6.0-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.6.0`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr "Workflow релиза собирает библиотеку C и содержащие её wheel для Python, файлы jar и пакеты NuGet (начиная с 1.1.0) и пакеты npm (начиная с 1.3.0) для Linux x86-64 и arm64 (glibc 2.34 или новее, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 и новее), macOS arm64 и x86-64 (11 или новее) и Windows x86-64. В [releases.md](1) есть таблица и указано, какую OpenSSL использует каждый. Они публикуются с каждым релизом (последний — 1.5.1): архивы `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` для Windows) в релизе GitHub [`v1.5.1`](2), а пакеты — в своих реестрах ([в каких](3)). У программ [`kmipkit-probe`](4) и [`kmipkit`](5) и у [модуля PKCS#11](6) есть архивы для тех же пяти платформ в собственных релизах (у модуля — по два для каждой Linux, начиная с 1.5.0); для [провайдера Terraform](7) и [образа для Kubernetes](8) платформы указаны на их страницах. Программа узнаёт, с какой OpenSSL она работает, спросив библиотеку (`kmip_openssl_version()` и её аналог на каждом языке, начиная с 1.1.0)."
+msgstr "Workflow релиза собирает библиотеку C и содержащие её wheel для Python, файлы jar и пакеты NuGet (начиная с 1.1.0) и пакеты npm (начиная с 1.3.0) для Linux x86-64 и arm64 (glibc 2.34 или новее, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 и новее), macOS arm64 и x86-64 (11 или новее) и Windows x86-64. В [releases.md](1) есть таблица и указано, какую OpenSSL использует каждый. Они публикуются с каждым релизом (последний — 1.6.0): архивы `kmipkit_c-1.6.0-<platform>.tar.gz` (`.zip` для Windows) в релизе GitHub [`v1.6.0`](2), а пакеты — в своих реестрах ([в каких](3)). У программ [`kmipkit-probe`](4) и [`kmipkit`](5) и у [модуля PKCS#11](6) есть архивы для тех же пяти платформ в собственных релизах (у модуля — по два для каждой Linux, начиная с 1.5.0); для [провайдера Terraform](7) и [образа для Kubernetes](8) платформы указаны на их страницах. Программа узнаёт, с какой OpenSSL она работает, спросив библиотеку (`kmip_openssl_version()` и её аналог на каждом языке, начиная с 1.1.0)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
@@ -3614,10 +3602,8 @@ msgid "Moving keys from a server to another: `transfer_of_a_key`."
 msgstr "Перенос ключей с одного сервера на другой: `transfer_of_a_key`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
 msgid "Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`."
-msgstr "Политики в YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
+msgstr "Политики в YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`."
 
 #: docs/languages.md
 msgid "A store that remembers the serials of its policies: `agility_serials_of_each_key`."
@@ -6161,7 +6147,7 @@ msgstr "`kmip.pool.name`, `kmip.client.connection.state` = `used` или `idle`"
 
 #: docs/telemetry.md
 msgid "`idle` counts the connections of the pool that nobody is using. One that was closed, after a failure, a cancelled request or each request (`PerRequest`), counts too: its next request opens it again."
-msgstr ""
+msgstr "`idle` — это число соединений пула, которые никто не использует. Закрытое — после сбоя, отменённого запроса или каждого запроса (`PerRequest`) — тоже считается: следующий запрос через него открывает его снова."
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
@@ -7529,7 +7515,7 @@ msgstr "два пустых KAD, которые ничего не идентиф
 
 #: docs/tape.md
 msgid "a barcode that is empty, or has a zero byte."
-msgstr ""
+msgstr "пустой штрихкод или штрихкод с нулевым байтом."
 
 #: docs/tape.md
 msgid "What is left to the program"
@@ -7800,10 +7786,8 @@ msgid "What was cut in the middle is looked for in the target, and finished."
 msgstr "То, что прервалось посередине, отыскивается в приёмнике и доводится до конца."
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has 500 of them or more, a note of the report says that they were not looked at: do not lose the journal there."
 msgid "What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has 500 of them or more, or its list may not be whole, a note of the report says that they were not all looked at: do not lose the journal there."
-msgstr "То, что кто-то уничтожил в приёмнике, заново не создаётся. Без журнала, начиная с 1.6.0, у приёмника запрашиваются и уничтоженные и архивные объекты. Если он отказывается их искать или не ищет по *Alternative Name* и их у него 500 или больше, примечание в отчёте говорит, что они не проверены: в этом случае не теряйте журнал."
+msgstr "То, что кто-то уничтожил в приёмнике, заново не создаётся. Без журнала, начиная с 1.6.0, у приёмника запрашиваются и уничтоженные и архивные объекты. Если он отказывается их искать или не ищет по *Alternative Name* и их у него 500 или больше либо его список может быть неполным, примечание в отчёте говорит, что проверены не все: в этом случае не теряйте журнал."
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. A name does not show that it is the same key: from 1.6.0 on it is `already_there` only if its *Digest*, or its use with `--check-use`, does; if nothing does, it `differs`, and the reason says so. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
@@ -8286,26 +8270,20 @@ msgid "What it does, in this order"
 msgstr "Что делается и в каком порядке"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for, nor is a renewal that stopped gone on with: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
-msgstr "Читается старый сертификат. Если это не удаётся, всё останавливается: никто не смог бы сказать, правилен ли новый. То же, если не удалось прочитать его *State*: он может быть *Compromised*, а такой ключ больше использовать нельзя. Начиная с 1.6.0 читается и *State* открытого ключа, для которого предназначен новый сертификат, и *State* его закрытого ключа, если сервер их связывает: *Revoke* меняет один объект, а не сертификат его пары. Если один из них *Compromised*, ничего не запрашивается: продлите сертификат для другой пары. То, чего сервер о них не сообщает, есть в логе. Сертификат, в котором больше 64 имён, не продлевается."
+msgstr "Читается старый сертификат. Если это не удаётся, всё останавливается: никто не смог бы сказать, правилен ли новый. То же, если не удалось прочитать его *State*: он может быть *Compromised*, а такой ключ больше использовать нельзя. Начиная с 1.6.0 читается и *State* открытого ключа, для которого предназначен новый сертификат, и *State* его закрытого ключа, если сервер их связывает: *Revoke* меняет один объект, а не сертификат его пары. Если один из них *Compromised*, ничего не запрашивается, а остановившееся продление не продолжается: продлите сертификат для другой пары. То, чего сервер о них не сообщает, есть в логе. Сертификат, в котором больше 64 имён, не продлевается."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
 msgstr "У сервера запрашивается новый. **До этого момента ошибка — это ошибка**, и ничего не изменилось."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed, or at the *Activation Date* given among the attributes) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
-msgstr "Читается новый и сравнивается: тот же субъект, по меньшей мере те же альтернативные имена, тот ключ, для которого он должен быть, действителен сейчас (или когда пройдёт `offset`) и к тому времени не истёк. Ключ — это тот, что внутри сертификата: для нового открытого ключа он сравнивается с этим ключом, каким его отдаёт сервер (*Get*; начиная с 1.6.0), и только если прочитать его не удаётся, достаточно *Certificate Link* открытого ключа."
+msgstr "Читается новый и сравнивается: тот же субъект, по меньшей мере те же альтернативные имена, тот ключ, для которого он должен быть, действителен сейчас (или когда пройдёт `offset` либо в *Activation Date*, указанную среди атрибутов) и к тому времени не истёк. Ключ — это тот, что внутри сертификата: для нового открытого ключа он сравнивается с этим ключом, каким его отдаёт сервер (*Get*; начиная с 1.6.0), и только если прочитать его не удаётся, достаточно *Certificate Link* открытого ключа."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
 msgid "It activates it if the server did not, and it does not have to wait (`offset`, or an *Activation Date* to come)."
-msgstr "Он активируется, если этого не сделал сервер и если ему не нужно ждать (`offset`)."
+msgstr "Он активируется, если этого не сделал сервер и если ему не нужно ждать (`offset` или ещё не наступившая *Activation Date*)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to, in place of its identifier: the object that has that name at that moment is looked for, with a *Locate*, here and in every step."
@@ -8364,16 +8342,12 @@ msgid "Dates"
 msgstr "Даты"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
 msgid "It has ended already, it ends before it begins, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr "Он уже истёк, ещё не действителен или действует не дольше старого: многие центры сертификации заканчивают срок сертификата вместе со своим собственным."
+msgstr "Он уже истёк, истекает раньше, чем начинает действовать, ещё не действителен или действует не дольше старого: многие центры сертификации заканчивают срок сертификата вместе со своим собственным."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it begins or is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr "Посмотрите на `not_before` и `not_after`. Если он ещё не действителен, вызовите снова, когда станет. Если он истёк или истекает раньше, чем станет *Active*, [отмените](1). Если он лишь истекает слишком рано, продление продолжилось."
+msgstr "Посмотрите на `not_before` и `not_after`. Если он ещё не действителен, вызовите снова, когда станет. Если он истёк или истекает раньше, чем начнёт действовать или станет *Active*, [отмените](1). Если он лишь истекает слишком рано, продление продолжилось."
 
 #: docs/certificates.md
 msgid "Not active"
@@ -8856,14 +8830,12 @@ msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, it
 msgstr "Переобёртывание начиная с 1.2.0 сохраняет то, что было у файла назначения: права, владельца и группу (в Unix). Отдать файл другому пользователю может только root, а другой пользователь — только группе, в которой состоит: файл, для которого нельзя сохранить владельца или группу, если у неё есть на него какие-либо права, **остаётся прежним**, а вызов завершается ошибкой (в `rewrap_files` этот файл попадает в число неудачных) и говорит, от чьего имени его запускать. Иначе тот, кто пользовался файлом, больше не смог бы его открыть. Списки доступа и расширенные атрибуты не сохраняются. Файл назначения, которого не было, доступен только владельцу."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix, if another file has taken its place when it ends, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
 msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix the name is looked at again just before the rename: if another file has taken its place, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
-msgstr "Переобёртывание на месте (файл назначения — сам источник) один раз переходит по ссылке: файл, к которому она ведёт, читается и заменяется в той папке, где он находится, куда бы путь ни вёл к тому времени. В Unix, если к концу на его месте оказался другой файл, этот файл **остаётся прежним**, а вызов завершается ошибкой. Начиная с 1.6.0, любой другой файл назначения, который является ссылкой, — это ошибка: указывайте файл, к которому она ведёт."
+msgstr "Переобёртывание на месте (файл назначения — сам источник) один раз переходит по ссылке: файл, к которому она ведёт, читается и заменяется в той папке, где он находится, куда бы путь ни вёл к тому времени. В Unix прямо перед переименованием имя проверяется ещё раз: если на месте прежнего оказался другой файл, этот файл **остаётся прежним**, а вызов завершается ошибкой. Начиная с 1.6.0, любой другой файл назначения, который является ссылкой, — это ошибка: указывайте файл, к которому она ведёт."
 
 #: docs/envelope.md
 msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
-msgstr ""
+msgstr "**Блокировки нет: программы, которые записывают один и тот же файл, должны делать это по очереди.** Из двух, которые переобёртывают его одновременно, та, что заканчивает позже, обычно завершается ошибкой, а файл цел и переведён на новый ключ. Ни одна система не проверяет и не переименовывает за один шаг, поэтому, если обе сделают это в одно и то же мгновение, файл, записанный раньше, будет заменён более поздним: у двух переобёртываний данные одни и те же, для ключа более позднего, но то, что туда только что поместила другая программа, теряется."
 
 #: docs/envelope.md
 msgid "What is opened or rewrapped, and what `info_file` reads, is a regular file: from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the streams for one. `seal_file` takes a pipe as its source."
@@ -10479,7 +10451,7 @@ msgstr "Сервер может отдать больше объектов, че
 
 #: docs/config-secrets.md
 msgid "From 1.6.0 on it is an error too if the KMS may have more objects with the name than it gives: it says so (*Located Items*), or it does not, and gives the same ones again when it is asked for the next (*Offset Items*). Name the secret by its identifier then."
-msgstr ""
+msgstr "Начиная с 1.6.0 это ошибка и тогда, когда у KMS может быть больше объектов с этим именем, чем он отдаёт: он сам об этом говорит (*Located Items*) либо не говорит, а когда у него просят следующие (*Offset Items*), снова отдаёт те же. Тогда укажите секрет по его идентификатору."
 
 #: docs/config-secrets.md
 msgid "What it may be"
@@ -10838,10 +10810,8 @@ msgid "How many more times it is tried when the connection cannot be opened or i
 msgstr "Сколько ещё раз делается попытка, если соединение не удаётся открыть или оно потеряно: через 1 секунду, 2, 4... и никогда не больше 30; или с SECONDS в качестве первого ожидания (`5,0`: без ожидания). Запрос, который мог что-то изменить, дважды не отправляется. По умолчанию: один раз, и только для соединения, которое было открыто; `0`: никогда. Начиная с 1.6.0."
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot stop the echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal, which does not show it as you type it. From 1.6.0 on, if the terminal cannot hide it, it is not asked: the command stops with an error that names the variable and the file. On Windows it is always so: use one of the two there. Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**Пароль** никогда не бывает параметром и никогда не пишется в файл конфигурации: параметр видит каждый пользователь машины (`ps`), а файл конфигурации копируют и передают другим. Он берётся из `KMIP_PASSWORD`, иначе из файла пароля, который может читать только владелец (`chmod 600`; в противном случае инструмент его отклоняет), иначе запрашивается в терминале без отображения и не запрашивается, если терминал не может отключить отображение (в Windows приглашение его отображает: там используйте переменную или файл). Если нет ни терминала, ни того, ни другого, пароль не отправляется. Если `--server NAME` называет сервер из файла конфигурации, у которого есть собственный `password-file`, то пароль из `KMIP_PASSWORD` или `KMIP_PASSWORD_FILE` может быть паролем другого сервера, поэтому, когда есть и то и другое, команда останавливается и не отправляет ни одного (начиная с 1.6.0; то же для пароля *Device* и для `KMIP_CREDENTIAL_FILE`, если у сервера есть собственный `credential-file`). Уберите переменную или назовите сервер через `KMIP_SERVER`: тогда действует переменная."
+msgstr "**Пароль** никогда не бывает параметром и никогда не пишется в файл конфигурации: параметр видит каждый пользователь машины (`ps`), а файл конфигурации копируют и передают другим. Он берётся из `KMIP_PASSWORD`, иначе из файла пароля, который может читать только владелец (`chmod 600`; в противном случае инструмент его отклоняет), иначе запрашивается в терминале, который не показывает его при вводе. Начиная с 1.6.0, если терминал не может скрыть пароль, он не запрашивается: команда останавливается с ошибкой, в которой названы переменная и файл. В Windows так всегда: используйте там одно из двух. Если нет ни терминала, ни того, ни другого, пароль не отправляется. Если `--server NAME` называет сервер из файла конфигурации, у которого есть собственный `password-file`, то пароль из `KMIP_PASSWORD` или `KMIP_PASSWORD_FILE` может быть паролем другого сервера, поэтому, когда есть и то и другое, команда останавливается и не отправляет ни одного (начиная с 1.6.0; то же для пароля *Device* и для `KMIP_CREDENTIAL_FILE`, если у сервера есть собственный `credential-file`). Уберите переменную или назовите сервер через `KMIP_SERVER`: тогда действует переменная."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -11040,10 +11010,8 @@ msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of
 msgstr "Начиная с 1.6.0 команда, операнд которой — `ID|-`, при `-` выполняется для каждой строки стандартного ввода по одному соединению:"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
 msgid "Each line is an identifier as it is, its spaces too; an empty line is ignored. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
-msgstr "Каждая строка — это идентификатор как есть, вместе с его пробелами; пустая ничего не значит. Если для одного произошла ошибка или он неверен, остальные продолжаются: вывод говорит почему, а код завершения — 1, на каком бы месте он ни стоял. Код 2 — только если все они — неверное использование: ничего не сделано. Если сервер больше не отвечает, остальные не пробуются, и об этом сообщается. Команда, которая спрашивает `yes`, здесь спросить не может: ей нужен `--yes` или `--dry-run`."
+msgstr "Каждая строка — это идентификатор как есть, вместе с его пробелами; пустая строка пропускается. Если для одного произошла ошибка или он неверен, остальные продолжаются: вывод говорит почему, а код завершения — 1, на каком бы месте он ни стоял. Код 2 — только если все они — неверное использование: ничего не сделано. Если сервер больше не отвечает, остальные не пробуются, и об этом сообщается. Команда, которая спрашивает `yes`, здесь спросить не может: ей нужен `--yes` или `--dry-run`."
 
 #: docs/cli.md
 msgid "An object whose identifier is `-` is named in the same way: `echo - | kmipkit key show -`. Where the operand is `FILE|-`, `-` is the standard input too, and a file called `-` is `./-`. Until 1.5, `-` was for the commands of keys an identifier, and for `key import` a file."
@@ -11318,10 +11286,8 @@ msgid "It is a fact, not a certificate, and speaks of this program, not of yours
 msgstr "Это факт, а не сертификат, и относится он к этой программе, а не к вашей: [как это читать](1). Код завершения — 0 при любом ответе; скрипт смотрит на `in_use` в `--json`."
 
 #: docs/cli/server.md
-#, fuzzy
-#| msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
 msgid "The version of the program, `kmipkit 1.6.0`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr "Версия программы, `kmipkit 1.5.1`, и ничего больше. Также `-V`. Начиная с 1.4.0."
+msgstr "Версия программы, `kmipkit 1.6.0`, и ничего больше. Также `-V`. Начиная с 1.4.0."
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
@@ -11753,13 +11719,11 @@ msgstr "По умолчанию AES для необработанных байт
 
 #: docs/cli/objects.md
 msgid "From 1.6.0 on. That of the file if it is not given. Of raw bytes it has to be the one they have, but for DES and 3DES, whose bytes have parity"
-msgstr ""
+msgstr "Начиная с 1.6.0. Если не указана, берётся длина из файла. Для необработанных байтов она должна быть той, какая у них есть, кроме DES и 3DES, в байтах которых есть биты чётности"
 
 #: docs/cli/objects.md
-#, fuzzy
-#| msgid "As in `key create`. The usage of a public key is `verify` by default"
 msgid "As in `key create`. The usage of a public key is `verify` by default. An algorithm or a length in `--attribute` that is not that of the key is wrong usage"
-msgstr "Как в `key create`. Использование открытого ключа по умолчанию — `verify`"
+msgstr "Как в `key create`. Использование открытого ключа по умолчанию — `verify`. Алгоритм или длина в `--attribute`, которые не совпадают с алгоритмом или длиной ключа, — это неверное использование"
 
 #: docs/cli/objects.md
 msgid "From 1.6.0 on. The passphrase of an encrypted private key, in a file that only its owner can read"
@@ -12874,20 +12838,16 @@ msgid "A new folder to write them in, for `--policy` and the other commands of t
 msgstr "Новая папка, в которую их записать, для `--policy` и остальных команд этой страницы"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "The longest that reading them all may take. Default: 3600"
 msgid "The longest that finding and reading them all may take. Default: 3600"
-msgstr "Сколько самое большее может занять чтение их всех. По умолчанию: 3600"
+msgstr "Сколько самое большее могут занять поиск и чтение их всех. По умолчанию: 3600"
 
 #: docs/cli/policy.md
 msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it gives, or of which that is not known, and two policies of the same name to write."
 msgstr "Читается не больше 1024 объектов и 16 MiB политик: больше — это ошибка. Ошибкой будет и то, что у сервера больше объектов, чем он отдаёт, или что это неизвестно, а также две политики с одним именем, которые нужно записать."
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not what is there: it may be a secret of another program."
 msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is not a valid policy it says the line and the column where the problem is, and never shows its text: it may be a secret of another program."
-msgstr "Если какая-то неверна, не записывается ничего, а код завершения — 3: часть политик пропускала бы то, что отклоняют остальные. Папка появляется, когда в ней уже есть все политики. Об объекте, который не является политикой, говорится, в какой строке ошибка, но не что в ней написано: это может быть секрет другой программы."
+msgstr "Если какая-то неверна, не записывается ничего, а код завершения — 3: часть политик пропускала бы то, что отклоняют остальные. Папка появляется, когда в ней уже есть все политики. Об объекте, который не является действительной политикой, говорится, в какой строке и в каком столбце ошибка, а его текст никогда не показывается: это может быть секрет другой программы."
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
@@ -13194,10 +13154,8 @@ msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the
 msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` запускает программу с секретами из KMS в её окружении (начиная с 1.3.0). Переменная со значением `kmip@name=NAME` или `kmip@ID` получает значение этого объекта; остальное окружение передаётся как есть."
 
 #: docs/cli/run.md
-#, fuzzy
-#| msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. So it is if two objects have the name, or if the server has more with it than it gives, or it is not known that it has not: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. It is the same if two objects have the name, if the server has more objects with it than it gives, or if the server does not let `kmipkit` know whether it gave them all: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr "Читает *Secret Data*, *Opaque Object* или сертификат, в виде текста ([что принимается](1)). Если какой-то не удалось прочитать, программа не запускается, а код завершения — 1. То же, если это имя есть у двух объектов, если на сервере объектов с ним больше, чем он отдаёт, или если неизвестно, что это не так: для `kmip@ID` поиск не нужен. После этого в Linux и macOS `kmipkit` *становится* этой программой: тот же процесс, с её сигналами и её кодом завершения. В Windows он ждёт её и завершается с её кодом. Если ни одна переменная не называет секрет, программа запускается, а к KMS никто не обращается. Пишите `--`: без него параметры программы будут приняты за параметры `kmipkit`."
+msgstr "Читает *Secret Data*, *Opaque Object* или сертификат, в виде текста ([что принимается](1)). Если какой-то не удалось прочитать, программа не запускается, а код завершения — 1. То же, если это имя есть у двух объектов, если на сервере объектов с ним больше, чем он отдаёт, или если сервер не даёт `kmipkit` узнать, все ли он отдал: для `kmip@ID` поиск не нужен. После этого в Linux и macOS `kmipkit` *становится* этой программой: тот же процесс, с её сигналами и её кодом завершения. В Windows он ждёт её и завершается с её кодом. Если ни одна переменная не называет секрет, программа запускается, а к KMS никто не обращается. Пишите `--`: без него параметры программы будут приняты за параметры `kmipkit`."
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
@@ -13693,7 +13651,7 @@ msgstr "Не для командной строки: это та версия, �
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it has no such question, and the message says what failed"
-msgstr ""
+msgstr "Не для командной строки: такого вопроса в ней нет, а о том, что завершилось ошибкой, говорит сообщение"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
@@ -13932,10 +13890,8 @@ msgid "Without the registry"
 msgstr "Без реестра"
 
 #: docs/terraform.md
-#, fuzzy
-#| msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.6.0`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr "Пока его там нет или на машине без интернета, поместите zip для вашей платформы из [релиза на GitHub `v1.5.1`](1) в один из каталогов, где ищет Terraform, с таким путём и не распаковывая:"
+msgstr "Пока его там нет или на машине без интернета, поместите zip для вашей платформы из [релиза на GitHub `v1.6.0`](1) в один из каталогов, где ищет Terraform, с таким путём и не распаковывая:"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
@@ -14010,10 +13966,8 @@ msgid "A server of KMIP 3.0 may name its objects by a *Reference* and take nothi
 msgstr "Сервер KMIP 3.0 может называть свои объекты через *Reference* и не принимать обратно ничего другого. Начиная с 1.6.0, провайдер хранит это вместе с состоянием. Для идентификатора, который написали вы, или состояния более ранней версии он запрашивает *Identifier*, а если такого на сервере нет — *Reference*."
 
 #: docs/terraform.md
-#, fuzzy
-#| msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search."
 msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search. So does the error if the server may have more objects with the name than it gives: it says so, or gives the same ones again when it is asked for the next (*Offset Items*)."
-msgstr "Поиск по имени, здесь и в источнике данных `kmip_object`, запрашивает у сервера объекты с этим именем и читает каждый. Начиная с 1.6.0 он прекращается через 20 минут или если идентификаторы, которые отдаёт сервер, занимают больше 16 MiB: ошибка советует указать Unique Identifier, для которого поиск не нужен."
+msgstr "Поиск по имени, здесь и в источнике данных `kmip_object`, запрашивает у сервера объекты с этим именем и читает каждый. Начиная с 1.6.0 он прекращается через 20 минут или если идентификаторы, которые отдаёт сервер, занимают больше 16 MiB: ошибка советует указать Unique Identifier, для которого поиск не нужен. То же советует ошибка, если у сервера может быть больше объектов с этим именем, чем он отдаёт: он сам об этом говорит либо снова отдаёт те же, когда у него просят следующие (*Offset Items*)."
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
@@ -14168,10 +14122,8 @@ msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
 msgstr "Kubernetes 1.33 или новее, на узлах Linux (amd64 или arm64):"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.6.0-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr "Это обычные файлы, для `kubectl`, Kustomize, Argo CD или Flux. В файлах релиза образ назван по его digest. Образ релиза появляется в `ghcr.io` чуть позже его файлов; пока при его загрузке ответ — `denied`, скопируйте `kmipkit-kubernetes-1.5.1-image.tar` из релиза в собственный реестр и укажите его там в `image:` двух последних. В файлах репозитория ([`manifests/`](1)) он назван по версии."
+msgstr "Это обычные файлы, для `kubectl`, Kustomize, Argo CD или Flux. В файлах релиза образ назван по его digest. Образ релиза появляется в `ghcr.io` чуть позже его файлов; пока при его загрузке ответ — `denied`, скопируйте `kmipkit-kubernetes-1.6.0-image.tar` из релиза в собственный реестр и укажите его там в `image:` двух последних. В файлах репозитория ([`manifests/`](1)) он назван по версии."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
@@ -14578,10 +14530,8 @@ msgid "Check the image"
 msgstr "Проверка образа"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.6.0-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr "В [релизе](1) есть SBOM и образ в виде файла, `kmipkit-kubernetes-1.5.1-image.tar`, для кластера без интернета. В образе одна программа, полностью слинкованная, с OpenSSL внутри, и её лицензии: ни оболочки, ни пакетов. Исправление OpenSSL приходит с новой версией образа ([релизы](2))."
+msgstr "В [релизе](1) есть SBOM и образ в виде файла, `kmipkit-kubernetes-1.6.0-image.tar`, для кластера без интернета. В образе одна программа, полностью слинкованная, с OpenSSL внутри, и её лицензии: ни оболочки, ни пакетов. Исправление OpenSSL приходит с новой версией образа ([релизы](2))."
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
@@ -14688,10 +14638,8 @@ msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS se
 msgstr "Тот же файл начиная с 1.4.0 является и [провайдером OpenSSL](1): с ним ключ сервера TLS на Python или Node.js находится в KMS, в том числе в Windows и macOS."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
 msgid "Take the file of your platform from the [release `v1.6.0`](1), `kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr "Возьмите файл для вашей платформы из [релиза `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (в Windows — `.zip`):"
+msgstr "Возьмите файл для вашей платформы из [релиза `v1.6.0`](1), `kmipkit-pkcs11-1.6.0-<platform>.tar.gz` (в Windows — `.zip`):"
 
 #: docs/pkcs11.md
 msgid "The module"
@@ -14850,14 +14798,12 @@ msgid "From 1.6.0 on. A search is many requests: the pages of a list, and up to 
 msgstr "Начиная с 1.6.0. Поиск — это много запросов: страницы списка и до четырёх на каждый объект, которого модуль ещё не видел. У каждого действуют ограничения времени, описанные выше, но KMS, который вовремя отвечает на каждый, может так никогда и не закончить свой список. Для этого есть `find-timeout`: это время поиска целиком, а он весь происходит в `C_FindObjectsInit`, и время поиска ключа, когда модуль работает как [провайдер OpenSSL](1)."
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "**When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was `find-timeout`. A list that is not whole is never given as if it were. The objects that it had read are remembered, so the next search has fewer to read."
 msgid "**When it passes, the search is an error and gives nothing**: `CKR_DEVICE_ERROR`, and the log says that it was `find-timeout`. The part that it had read is not given. The objects that it had read are remembered, so the next search has fewer to read."
-msgstr "**Когда оно истекает, поиск завершается ошибкой и ничего не даёт**: `CKR_DEVICE_ERROR`, а лог говорит, что это был `find-timeout`. Неполный список никогда не выдаётся за полный. Уже прочитанные объекты запоминаются, поэтому следующему поиску читать меньше."
+msgstr "**Когда оно истекает, поиск завершается ошибкой и ничего не даёт**: `CKR_DEVICE_ERROR`, а лог говорит, что это был `find-timeout`. Уже прочитанная часть не выдаётся. Прочитанные объекты запоминаются, поэтому следующему поиску читать меньше."
 
 #: docs/pkcs11.md
 msgid "**A search by a label is an error too if the KMS may have more objects with it** than it gives: it says so (*Located Items*), or gives the same ones again when it is asked for the next (*Offset Items*). A program takes the first that it is given, and another may have the label. Look the key up by its `CKA_ID` (`id=`) then. A search without a label gives what there is, and the log has a warning."
-msgstr ""
+msgstr "**Поиск по метке — тоже ошибка, если у KMS может быть больше объектов с ней**, чем он отдаёт: он сам об этом говорит (*Located Items*) либо снова отдаёт те же, когда у него просят следующие (*Offset Items*). Программа берёт первый, который ей дали, а такая метка может быть и у другого. Тогда ищите ключ по его `CKA_ID` (`id=`). Поиск без метки даёт то, что есть, а в логе появляется предупреждение."
 
 #: docs/pkcs11.md
 msgid "**The default is above what a token that works takes.** The most that one can hold, some 850,000 pairs of EC keys, is read with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20."
@@ -17988,10 +17934,8 @@ msgid "**A session is only for the same settings.** It belongs to a client or a 
 msgstr "**Сессия — только для тех же настроек.** Она принадлежит клиенту или пулу (в Rust — `ClientBuilder` и его копиям) и относится к одному хосту, порту и имени сервера. У клиента с другим сертификатом, ключом, центром или шифром — своя. Сертификат, продлённый на диске, использует новый клиент, первое рукопожатие которого — полное."
 
 #: docs/tls-recipes.md
-#, fuzzy
-#| msgid "**A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole handshake in the same connection. The program does not notice. If the server fails instead, the client connects once more, without a session, and offers it none again."
 msgid "**A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole handshake in the same connection. The program does not notice. If the server fails instead, or does not answer in the `timeout`, the client connects once more, without a session and with the same time again. If that works, it offers it none again."
-msgstr "**Сервер, который не знает сессию**, потому что его перезапустили или это другой сервер за тем же адресом, выполняет полное рукопожатие в том же соединении. Программа этого не замечает. Если же на сервере происходит сбой, клиент подключается ещё один раз, без сессии, и больше ему сессий не предлагает."
+msgstr "**Сервер, который не знает сессию**, потому что его перезапустили или это другой сервер за тем же адресом, выполняет полное рукопожатие в том же соединении. Программа этого не замечает. Если же на сервере происходит сбой или он не отвечает за `timeout`, клиент подключается ещё один раз, без сессии и снова с тем же временем. Если это удаётся, больше он ему сессий не предлагает."
 
 #: docs/tls-recipes.md
 msgid "A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT)."
@@ -18254,10 +18198,8 @@ msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
 msgstr "Каждый из семи (Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
-#, fuzzy
-#| msgid "Its latest release: 1.5.1"
 msgid "Its latest release: 1.6.0"
-msgstr "Последний релиз: 1.5.1"
+msgstr "Последний релиз: 1.6.0"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
@@ -18280,10 +18222,8 @@ msgid "The plugins of the editors"
 msgstr "Плагины для редакторов"
 
 #: SECURITY.md
-#, fuzzy
-#| msgid "Their latest release: 1.5.0"
 msgid "Their latest release: 1.6.0"
-msgstr "Последний релиз: 1.5.0"
+msgstr "Последний релиз: 1.6.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
@@ -19551,11 +19491,11 @@ msgstr "Обновление с 1.5 на 1.6.0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "1.6.0 brings [most of what the library does](1) to the command line `kmipkit`, TLS sessions that are used again, more control of a listener, the keys of tapes, and one format for the file of a vendor. It also puts limits on what a program takes from a server, a file or the environment, and refuses what it cannot trust or check: **most programs change nothing** for it."
-msgstr ""
+msgstr "В 1.6.0 командная строка `kmipkit` получает [большую часть того, что умеет библиотека](1), сессии TLS используются повторно, слушателем можно управлять подробнее, есть ключи лент и единый формат файла производителя. Эта версия также ограничивает то, что программа принимает от сервера, из файла или из окружения, и отклоняет то, чему не может доверять или чего не может проверить: **в большинстве программ из-за неё ничего менять не нужно**."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
-msgstr ""
+msgstr "На этой странице — то, с чем может столкнуться программа, и что тогда делать. Каждая строка есть в журнале изменений своего пакета, в разделе *Changed*, с первым словом *Breaking*, кроме строк [последней таблицы](1)."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program safer](1): these changes are that."
@@ -19567,7 +19507,7 @@ msgstr "То, что сохранила 1.x, по-прежнему читает�
 
 #: docs/upgrading-to-1.6.0.md
 msgid "**Update every package of KMIPKit that a program uses together**, crypto-agility too, and the C library where it is installed apart: the C++ and the Go of 1.6.0 do not compile with the headers of an earlier one."
-msgstr ""
+msgstr "**Обновите все пакеты KMIPKit, которые программа использует вместе**, в том числе криптогибкость, и библиотеку C там, где она установлена отдельно: C++ и Go версии 1.6.0 не компилируются с заголовочными файлами более ранней."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In every language"
@@ -19602,10 +19542,8 @@ msgid "An item, a trace or a preview, as text"
 msgstr "Элемент, трассировка или просмотр запроса в виде текста"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "A text or a number that KMIP does not say what it is, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB"
 msgid "A text or a number whose meaning KMIP does not define, such as the value of a vendor's attribute, is `(hidden)`; the text is cut at 1 MiB"
-msgstr "Текст или число, о которых KMIP не говорит, что это такое, например значение атрибута производителя, — это `(hidden)`; текст обрезается на 1 MiB"
+msgstr "Текст или число, смысл которых в KMIP не определён, например значение атрибута производителя, — это `(hidden)`; текст обрезается на 1 MiB"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read the value from the item, and not from its text ([what a trace never shows](1))"
@@ -19648,10 +19586,8 @@ msgid "The journal of a transfer"
 msgstr "Журнал переноса"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Not read if it is a link or, on Unix, if it is of another user or others can write it. A disk without permissions, as `/mnt/c` in WSL, is one"
 msgid "Not read if it is a link or, on Unix, if it is of another user or others can write it. On a disk without permissions, as `/mnt/c` in WSL, others can always write it"
-msgstr "Не читается, если это ссылка или, в Unix, если он принадлежит другому пользователю или в него могут писать другие. К таким относится и диск без прав доступа, например `/mnt/c` в WSL"
+msgstr "Не читается, если это ссылка или, в Unix, если он принадлежит другому пользователю или в него могут писать другие. На диск без прав доступа, например `/mnt/c` в WSL, другие могут писать всегда"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`chmod 600`, or keep it on another disk ([stopping and going on](1))"
@@ -19674,10 +19610,8 @@ msgid "A request that the program's own hook refuses, or the library, when the c
 msgstr "Запрос, отклонённый собственным хуком программы или библиотекой, когда вызов уже отправил до него другие: `retire`, `rewrap`, `transfer`, обёртывание ключа для облака и задачи криптогибкости"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
 msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
-msgstr "`nothing_was_sent` — false, а раньше было true, и текст того, что говорит сама библиотека, заканчивается на `(the call had sent others before)`. В Rust это ошибка `Error::LaterRequest`, внутри которой находится другая. Вид ошибки прежний"
+msgstr "`nothing_was_sent` — false, а раньше было true, и текст того, что говорит сама библиотека, заканчивается на `(the call had sent others before)`; в задаче криптогибкости у запроса, отклонённого до отправки, такое окончание есть только в Rust. В Rust это ошибка `Error::LaterRequest`, внутри которой находится другая. Вид ошибки прежний. В журналах изменений Rust это *Breaking*, а в журналах остальных языков это в разделе *Fixed*"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
@@ -19685,15 +19619,15 @@ msgstr "Прежде чем повторять вызов, посмотрите,
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
-msgstr ""
+msgstr "Сообщение, которое программа закодировала сама, отправленное с параметром вызова для ответа, который читает библиотека: `Match` (сравнивается идентификатор ответа) или `Keep` (сохраняются атрибуты, которые нельзя прочитать)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is refused, and not sent. The option was ignored"
-msgstr ""
+msgstr "Отклоняется и не отправляется. Раньше параметр не учитывался"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says"
-msgstr ""
+msgstr "Уберите параметр и проверяйте ответ в программе либо отправляйте запрос через библиотеку: она делает то, что говорит параметр"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
@@ -19732,8 +19666,6 @@ msgid "C# on Windows"
 msgstr "C# в Windows"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "`PATH` is not looked in"
 msgid "`PATH` is not searched"
 msgstr "В `PATH` поиск не ведётся"
 
@@ -19770,8 +19702,6 @@ msgid "An empty list of trusted keys, for a store, a central server or `validate
 msgstr "Пустой список доверенных ключей для хранилища, центрального сервера или `validate` (не в Rust и не в C++)"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one"
 msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, check that there is one"
 msgstr "Чтобы не требовать подписи, не передавайте никакого списка. Если ключи откуда-то читаются, проверяйте, что есть хоть один"
 
@@ -19825,61 +19755,59 @@ msgstr "Просмотрите правила, в которых назван т
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A rule on *Attribute Reference*"
-msgstr ""
+msgstr "Правило для *Attribute Reference*"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is applied also where a request of KMIP 3.0 names the attribute with a text, as in what to wrap with a key"
-msgstr ""
+msgstr "Применяется и там, где запрос KMIP 3.0 называет атрибут текстом, например в том, что обернуть вместе с ключом"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Look at the rules that name it"
-msgstr ""
+msgstr "Просмотрите правила, в которых он назван"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Signing with two keys, and `reencrypt`, with a guard that enforces"
-msgstr ""
+msgstr "Подпись двумя ключами и `reencrypt` с guard, который применяет политики"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Are refused also if a rule requires a field of the *Cryptographic Parameters* that neither the parameters nor the key say, or refuses the algorithm, the length or the curve of the key in use"
-msgstr ""
+msgstr "Отклоняются и тогда, когда правило требует поля *Cryptographic Parameters*, о котором не говорят ни параметры, ни ключ, либо отклоняет алгоритм, длину или кривую используемого ключа"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Say the field in the parameters, or [migrate the key](1)"
-msgstr ""
+msgstr "Укажите поле в параметрах или [выполните миграцию ключа](1)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Verifying two signatures that do not say their *Cryptographic Parameters*"
-msgstr ""
+msgstr "Проверка двух подписей, для которых не указаны их *Cryptographic Parameters*"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Looks at those of the private key too: those of the public key do not stand for them"
-msgstr ""
+msgstr "Рассматриваются и параметры закрытого ключа: параметров открытого вместо них недостаточно"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give each signature its parameters ([two signatures](1))"
-msgstr ""
+msgstr "Укажите для каждой подписи её параметры ([две подписи](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "What a program writes where the mark of the policies goes, and is not a mark"
-msgstr ""
+msgstr "То, что программа записывает на место метки политик и что меткой не является"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is the program's: the rules see it, and the object is not marked, which the guard reports"
-msgstr ""
+msgstr "Принадлежит программе: правила это видят, а объект остаётся без метки, о чём сообщает guard"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Write it in another attribute ([the mark](1))"
-msgstr ""
+msgstr "Записывайте это в другой атрибут ([метка](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
 msgstr "Очень большие источники"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "1,024 policies and 16 MiB for each source; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed"
 msgid "1,024 policies and 16 MiB for each source, which a server has ten minutes to give; 65,536 recipes times rules, and a name of 1,024 bytes, for a policy; 256 MiB of text in an inventory; 64 names on a certificate that is renewed"
-msgstr "1,024 политики и 16 MiB на каждый источник; для политики — 65,536 как произведение рецептов на правила и имя в 1,024 байта; 256 MiB текста в инвентаризации; 64 имени в сертификате, который продлевается"
+msgstr "1,024 политики и 16 MiB на каждый источник, и у сервера есть десять минут, чтобы их отдать; для политики — 65,536 как произведение рецептов на правила и имя в 1,024 байта; 256 MiB текста в инвентаризации; 64 имени в сертификате, который продлевается"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Divide them"
@@ -19906,10 +19834,8 @@ msgid "What a client sends"
 msgstr "То, что отправляет клиент"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says"
 msgid "64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says"
-msgstr "Не больше 64 KiB; ответ на проверку — 2 MiB или столько, сколько говорит `max_message_size`"
+msgstr "Не больше 64 KiB и 16,384 элементов; ответ на проверку — 2 MiB или столько, сколько говорит `max_message_size`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing: the library sends less"
@@ -19924,8 +19850,6 @@ msgid "True also when the status was written over 60 seconds ago"
 msgstr "True и тогда, когда состояние записано больше 60 секунд назад"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Look whether the server runs, and whether it can write its state folder"
 msgid "Check that the server runs, and that it can write its state folder"
 msgstr "Проверьте, работает ли сервер и может ли он писать в свою папку состояния"
 
@@ -19986,10 +19910,8 @@ msgid "`KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a serve
 msgstr "`KMIP_PASSWORD` или `KMIP_PASSWORD_FILE` с `--server NAME` и сервером, у которого есть собственный `password-file`"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`"
 msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`, and for `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`"
-msgstr "Это неверное использование, и пароль не отправляется. То же для `KMIP_DEVICE_PASSWORD` и `KMIP_DEVICE_PASSWORD_FILE`"
+msgstr "Это неверное использование, и пароль не отправляется. То же для `KMIP_DEVICE_PASSWORD` и `KMIP_DEVICE_PASSWORD_FILE`, а также для `KMIP_CREDENTIAL_FILE` и сервера, у которого есть собственный `credential-file`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](1))"
@@ -19997,15 +19919,15 @@ msgstr "Уберите переменную или назовите сервер
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A user name without a password, at a terminal of Windows, or at one that cannot hide what is typed"
-msgstr ""
+msgstr "Имя пользователя без пароля в терминале Windows или в таком, который не может скрыть вводимое"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The password is not asked for, since it would be seen: it is an error"
-msgstr ""
+msgstr "Пароль не запрашивается, потому что его было бы видно: это ошибка"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`KMIP_PASSWORD`, or `--password-file` ([the connection](1))"
-msgstr ""
+msgstr "`KMIP_PASSWORD` или `--password-file` ([соединение](1))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`-` as the identifier of `key show`, `activate`, `revoke`, `destroy` and `rotate`, or as the file of `key import`"
@@ -20044,10 +19966,8 @@ msgid "Give the client a server or a user that lists them all, and run it again"
 msgstr "Дайте клиенту сервер или пользователя, с которым перечисляются все ключи, и запустите команду снова"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete`"
 msgid "`kmipkit run` with `kmip@name=NAME`, if the server may have more objects with that name than it gives: it says so, or gives the same ones again when it is asked for the next, and does not say how many there are"
-msgstr "Имя не используется, если у KMS может быть больше объектов, чем он отдаёт: когда у него просят следующие, он снова отдаёт те же и не говорит, сколько их всего. Причина — `Incomplete`"
+msgstr "`kmipkit run` с `kmip@name=NAME`, если у сервера может быть больше объектов с этим именем, чем он отдаёт: он сам об этом говорит либо снова отдаёт те же, когда у него просят следующие, и не говорит, сколько их всего"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is an error, and the program does not run"
@@ -20079,7 +19999,7 @@ msgstr "Это ошибка, и файл остаётся прежним"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give the table another name. Never delete the journal: it is what lets the transfer go on. A table that was left half written may be deleted"
-msgstr ""
+msgstr "Дайте таблице другое имя. Никогда не удаляйте журнал: именно он позволяет продолжить перенос. Таблицу, которая осталась записанной наполовину, удалить можно"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In one package only"
@@ -20103,7 +20023,7 @@ msgstr "При проверке подписи у KMS запрашивается
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing, but a verification now needs the KMS to answer"
-msgstr ""
+msgstr "Ничего, но теперь для проверки нужно, чтобы KMS ответил"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The objects of a volume have 1 MiB, all together"
@@ -20139,19 +20059,15 @@ msgstr "Уничтожьте объект, верните ему имя или �
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Crypto-agility in every language, Terraform, Kubernetes, the PKCS#11 module, Spring Boot and ASP.NET Core"
-msgstr ""
+msgstr "Криптогибкость на каждом языке, Terraform, Kubernetes, модуль PKCS#11, Spring Boot и ASP.NET Core"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete`"
 msgid "An object is not taken by its name (or its label) if the server may have others with it: it says that it has more than it gives, or gives the same ones again when it is asked for the next, and does not say how many there are. In Kubernetes the reason is `Incomplete`"
-msgstr "Имя не используется, если у KMS может быть больше объектов, чем он отдаёт: когда у него просят следующие, он снова отдаёт те же и не говорит, сколько их всего. Причина — `Incomplete`"
+msgstr "Объект не берётся по имени (или по метке), если у сервера могут быть и другие с таким же: он говорит, что их больше, чем он отдаёт, либо снова отдаёт те же, когда у него просят следующие, и не говорит, сколько их всего. В Kubernetes причина — `Incomplete`"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items*"
 msgid "Name the object by its identifier, or use a server that looks at *Offset Items* or gives *Located Items*"
-msgstr "Назовите объект по его `uniqueIdentifier` или используйте KMS, который учитывает *Offset Items* или отдаёт *Located Items*"
+msgstr "Назовите объект по его идентификатору или используйте сервер, который учитывает *Offset Items* или отдаёт *Located Items*"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty`"
@@ -20162,20 +20078,16 @@ msgid "Bind it with `@ConfigurationProperties` ([the starter](1))"
 msgstr "Связывайте его через `@ConfigurationProperties` ([стартер](1))"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value. In C a text ends there, and would name another object"
 msgid "A text of a request with a zero byte is refused, and nothing is sent, as in the other languages: an identifier, a link, a name, a credential, a correlation value, the vendor of a *Message Extension*. A text of C ends there"
-msgstr "Текст запроса с нулевым байтом отклоняется, и ничего не отправляется, как и в других языках: идентификатор, ссылка, имя, учётные данные, значение корреляции. В C текст на этом месте заканчивается и назвал бы другой объект"
+msgstr "Текст запроса с нулевым байтом отклоняется, и ничего не отправляется, как и в других языках: идентификатор, ссылка, имя, учётные данные, значение корреляции, производитель в *Message Extension*. В C текст на этом месте заканчивается"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Use a text without it. To send one all the same, [make the item](1)"
 msgstr "Используйте текст без него. Чтобы всё же его отправить, [создайте элемент](1)"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, a revocation list or a field given so was left out without a word"
 msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, what was given so was left out without a word"
-msgstr "Байты с длиной и указателем null отклоняются, как уже отклонялся список, а в криптогибкости — и список: раньше переданный так список отозванных сертификатов или такое же поле молча пропускались"
+msgstr "Байты с длиной и указателем null отклоняются, как уже отклонялся список, а в криптогибкости — и список: раньше переданное так молча пропускалось"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give 0 as the length of what is not given"
@@ -20211,71 +20123,59 @@ msgstr "Отправляйте число, которое помещается"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Different, and nothing to change"
-msgstr ""
+msgstr "Изменилось, но менять ничего не нужно"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "These are in the changelogs without the word *Breaking*: a limit far above what a program does, or a correction."
-msgstr ""
+msgstr "В журналах изменений эти строки — без слова *Breaking*: это предел, который намного выше того, что делает программа, или исправление."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "If it matters"
-msgstr ""
+msgstr "Если это важно"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An error of the kind `Configuration` of a signing key, an envelope, a wrapping for a cloud or a transfer: a file that cannot be read, a hash that the key does not take, a name that cannot be used"
-msgstr ""
+msgstr "Ошибка вида `Configuration` у ключа подписи, конверта, обёртывания для облака или переноса: файл, который нельзя прочитать, хеш, который для этого ключа не подходит, имя, которое нельзя использовать"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`nothing_was_sent` is false, also when the call ended before it sent anything, since the error does not say when it came. It was true. The error is the same as before"
-msgstr ""
+msgstr "`nothing_was_sent` — false, даже если вызов закончился до того, как что-либо отправил, потому что ошибка не говорит, когда она возникла. Раньше было true. Сама ошибка та же, что и раньше"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing, unless the program made the call again for that answer: correct first what the message says"
-msgstr ""
+msgstr "Ничего, если только программа не повторяла вызов, полагаясь на этот ответ: сначала исправьте то, о чём говорит сообщение"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "The file of serials of a store, and the journal of a central server"
 msgid "Crypto-agility: the file of serials of a store, and the journal of a central server"
-msgstr "Файл serial хранилища и журнал центрального сервера"
+msgstr "Криптогибкость: файл serial хранилища и журнал центрального сервера"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
 msgid "They have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
 msgstr "В них есть наибольший serial для каждого подписавшего ключа, и учитываются только serial тех ключей, которым доверяют сейчас. То, что записала 1.5, учитывается при любых ключах"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
 msgid "After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
-msgstr "Ничего. После кражи ключа подписи один раз удалите файл serial, записанный версией 1.5 ([подписанные политики](1)), или один раз переместите журнал в другое место ([что хранит сервер](2))"
+msgstr "После кражи ключа подписи один раз удалите файл serial, записанный версией 1.5 ([подписанные политики](1)), или один раз переместите журнал в другое место ([что хранит сервер](2))"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "An inventory, or the list of the certificates"
 msgid "Crypto-agility and the command line: an inventory, or the list of the certificates"
-msgstr "Инвентаризация или список сертификатов"
+msgstr "Криптогибкость и командная строка: инвентаризация или список сертификатов"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Takes an hour at most"
 msgstr "Занимает не больше часа"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Give it another `time_limit`"
 msgid "Give it another `time_limit`, or `--time-limit`"
-msgstr "Задайте другой `time_limit`"
+msgstr "Задайте другой `time_limit` или `--time-limit`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Spring Boot and ASP.NET Core: a secret looked for by its name"
-msgstr ""
+msgstr "Spring Boot и ASP.NET Core: секрет, который ищут по имени"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer"
 msgid "The search takes 120 seconds at most, and then it is as if the KMS did not answer"
-msgstr "Поиск секрета по имени занимает не больше 120 секунд, а потом считается, что KMS не ответил"
+msgstr "Поиск занимает не больше 120 секунд, а потом считается, что KMS не ответил"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout`"
@@ -20283,23 +20183,19 @@ msgstr "`kmipkit.exchange-timeout` или `KmipKit:ExchangeTimeout`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Kubernetes: a request that the KMS refused"
-msgstr ""
+msgstr "Kubernetes: запрос, в котором KMS отказал"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
 msgid "The message has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
-msgstr "В сообщении о запросе, в котором KMS отказал, есть операция, её *Result Reason* и то, что может помочь, но нет слов самого KMS"
+msgstr "В сообщении есть операция, её *Result Reason* и то, что может помочь, но нет слов самого KMS"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read those in the log of the KMS"
 msgstr "Читайте их в логе KMS"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "A text of the server or of a file, in what a command writes for people"
 msgid "`kmipkit`: a text of the server or of a file, in what a command writes for people"
-msgstr "Текст от сервера или из файла в том, что команда пишет для людей"
+msgstr "`kmipkit`: текст от сервера или из файла в том, что команда пишет для людей"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is on one line: a line break is `\\n`, and a tab is escaped too"
@@ -20310,20 +20206,16 @@ msgid "Read `--json` in a script"
 msgstr "В скрипте читайте `--json`"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "An output that cannot be written (a full disk)"
 msgid "`kmipkit`: an output that cannot be written (a full disk)"
-msgstr "Вывод, который не удаётся записать (диск заполнен)"
+msgstr "`kmipkit`: вывод, который не удаётся записать (диск заполнен)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The exit status is 1. A reader that went away, as `head`, is still 0"
 msgstr "Код завершения — 1. Если читатель завершился раньше, как `head`, это по-прежнему 0"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Changelogs: [Rust](1) and [its crypto-agility](2), [C](3) and [its](4), [Java](5) and [its](6), [C#](7) and [its](8), [C++](9) and [its](10), [Python](11) and [its](12), [Go](13) and [its](14), [Node.js](15) and [its](16), [Spring Boot](17), [the command line](18), [the PKCS#11 module](19), [Kubernetes](20)."
 msgid "Changelogs: [Rust](1) and [its crypto-agility](2), [C](3) and [its](4), [Java](5) and [its](6), [C#](7) and [its](8), [C++](9) and [its](10), [Python](11) and [its](12), [Go](13) and [its](14), [Node.js](15) and [its](16), [Spring Boot](17), [the command line](18), [ASP.NET Core](19), [the PKCS#11 module](20), [Terraform](21), [Kubernetes](22)."
-msgstr "Журналы изменений: [Rust](1) и [его криптогибкость](2), [C](3) и [его](4), [Java](5) и [её](6), [C#](7) и [его](8), [C++](9) и [его](10), [Python](11) и [его](12), [Go](13) и [его](14), [Node.js](15) и [его](16), [Spring Boot](17), [командная строка](18), [модуль PKCS#11](19), [Kubernetes](20)."
+msgstr "Журналы изменений: [Rust](1) и [его криптогибкость](2), [C](3) и [его](4), [Java](5) и [её](6), [C#](7) и [его](8), [C++](9) и [его](10), [Python](11) и [его](12), [Go](13) и [его](14), [Node.js](15) и [его](16), [Spring Boot](17), [командная строка](18), [ASP.NET Core](19), [модуль PKCS#11](20), [Terraform](21), [Kubernetes](22)."
 
 #: bindings/README.md
 msgid "Language bindings"
@@ -20422,56 +20314,40 @@ msgid "**One ABI, checked when the library is loaded.** Each binding is generate
 msgstr "**Один ABI, который проверяется при загрузке библиотеки.** Каждый биндинг сгенерирован для одного двоичного интерфейса `kmipkit_c` (`KMIP_ABI_VERSION`) и отказывается от библиотеки с другим, называя файл и оба номера. Биндинг работает с тем релизом библиотеки, для которого сгенерирован, или с более новым с тем же ABI ([релизы](1))."
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.6.0 ([registries](1)):"
-msgstr "У каждого свои версия, журнал изменений и тег (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), а выпускает их CI. Последний релиз каждого — 1.5.1 ([реестры](1)):"
+msgstr "У каждого свои версия, журнал изменений и тег (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), а выпускает их CI. Последний релиз каждого — 1.6.0 ([реестры](1)):"
 
 #: bindings/README.md
 msgid "Published as"
 msgstr "Как публикуется"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
 msgid "`io.github.kmipkit:kmipkit:1.6.0` on Maven Central"
-msgstr "`io.github.kmipkit:kmipkit:1.5.1` в Maven Central"
+msgstr "`io.github.kmipkit:kmipkit:1.6.0` в Maven Central"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
-msgstr "Внутри jar, для тех же пяти платформ, что и wheel для Python; для остальных — архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
+msgstr "Внутри jar, для тех же пяти платформ, что и wheel для Python; для остальных — архив релиза C [`v1.6.0`](1) или сборка из исходного кода"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`KmipKit` 1.5.1 on NuGet"
 msgid "`KmipKit` 1.6.0 on NuGet"
-msgstr "`KmipKit` 1.5.1 в NuGet"
+msgstr "`KmipKit` 1.6.0 в NuGet"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.6.0`](1), or built from source"
-msgstr "Внутри пакета, для тех же пяти платформ; для остальных — архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
+msgstr "Внутри пакета, для тех же пяти платформ; для остальных — архив релиза C [`v1.6.0`](1) или сборка из исходного кода"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
 msgid "`kmipkit-cpp-1.6.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.6.0`](1)"
-msgstr "`kmipkit-cpp-1.5.1.tar.gz`, исходный код для CMake и `pkg-config`, в релизе на GitHub [`v1.5.1`](1)"
+msgstr "`kmipkit-cpp-1.6.0.tar.gz`, исходный код для CMake и `pkg-config`, в релизе на GitHub [`v1.6.0`](1)"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "An archive of the C release [`v1.5.1`](1), or built from source"
 msgid "An archive of the C release [`v1.6.0`](1), or built from source"
-msgstr "Архив релиза C [`v1.5.1`](1) или сборка из исходного кода"
+msgstr "Архив релиза C [`v1.6.0`](1) или сборка из исходного кода"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "`kmipkit` 1.5.1 on PyPI"
 msgid "`kmipkit` 1.6.0 on PyPI"
-msgstr "`kmipkit` 1.5.1 в PyPI"
+msgstr "`kmipkit` 1.6.0 в PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
@@ -20482,10 +20358,8 @@ msgid "An archive of the C release, or built from source, found with pkg-config"
 msgstr "Архив релиза C или сборка из исходного кода, находится через pkg-config"
 
 #: bindings/README.md
-#, fuzzy
-#| msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.6.0.tgz`, is on the GitHub release [`v1.6.0`](3)"
-msgstr "[`kmipkit`](1) в npm, начиная с 1.3.0 ([установка](2)); тот же файл, `kmipkit-1.5.1.tgz`, есть в релизе на GitHub [`v1.5.1`](3)"
+msgstr "[`kmipkit`](1) в npm, начиная с 1.3.0 ([установка](2)); тот же файл, `kmipkit-1.6.0.tgz`, есть в релизе на GitHub [`v1.6.0`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"

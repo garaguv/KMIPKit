@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "Криптографический провайдер или реализация HSM: криптографические операции выполняет сервер KMIP, кроме [конвертного шифрования, слепого индекса](1) и проверки подписи, которые выполняются в программе. Не сервер KMIP."
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Версия 1.5.1 (первый стабильный релиз — 1.0.0), с тегом [`cpp-v1.5.1`](1). Пакет — `kmipkit-cpp` (`find_package(kmipkit-cpp)` и `pkg-config`), с [журналом изменений](2). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
+msgstr "Версия 1.6.0 (первый стабильный релиз — 1.0.0), с тегом [`cpp-v1.6.0`](1). Пакет — `kmipkit-cpp` (`find_package(kmipkit-cpp)` и `pkg-config`), с [журналом изменений](2). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "или в проекте, который добавляет биндинг через `add_subdirectory` или `FetchContent`, — `set(KMIPKIT_CPP_FETCH_C ON)` перед этим. Если библиотека уже найдена (`KMIPKIT_C_LIBRARY`, `target/` репозитория, системная), используется она. В Linux библиотека из архива использует OpenSSL 3 системы (`libssl.so.3`), которая должна быть установлена; в Windows её `bin/` должен быть в `PATH`, когда программа работает. Библиотеку C `cmake --install` не устанавливает: для установленного биндинга скопируйте её в папку `lib` того же префикса (из `build/_kmipkit/` или из архива ниже) или назовите через `-DKMIPKIT_C_LIBRARY` при настройке программы. С какой OpenSSL работает программа, говорит `kmipkit::openssl_version()`; как работать с провайдером FIPS, сказано в разделе [FIPS 140](1). `KMIPKIT_AGILITY_CPP_FETCH_C` делает то же для [криптогибкости](2), а в клоне — и для основной библиотеки."
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "Скачайте архив библиотеки C для вашей платформы из релиза [`v1.5.1`](1) на GitHub, а из него же — архив исходного кода C++ `kmipkit-cpp-1.5.1.tar.gz`:"
+msgstr "Скачайте архив библиотеки C для вашей платформы из релиза [`v1.6.0`](1) на GitHub, а из него же — архив исходного кода C++ `kmipkit-cpp-1.6.0.tar.gz`:"
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**Без других зависимостей**: собирается с CMake 3.21 или новее и компилятором C++20 и линкуется с `kmipkit_c`. Тестируется с GCC, Apple Clang и MSVC ([где](1))."
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "В релизе [`v1.5.1`](1) есть исходный код, `kmipkit-cpp-1.5.1.tar.gz`, и библиотека `kmipkit_c` для вашей платформы. Соберите первый со второй через CMake ([как](2)); начиная с 1.1.0 с `-DKMIPKIT_CPP_FETCH_C=ON` CMake скачивает и проверяет вторую сам ([как](3))."
+msgstr "В релизе [`v1.6.0`](1) есть исходный код, `kmipkit-cpp-1.6.0.tar.gz`, и библиотека `kmipkit_c` для вашей платформы. Соберите первый со второй через CMake ([как](2)); начиная с 1.1.0 с `-DKMIPKIT_CPP_FETCH_C=ON` CMake скачивает и проверяет вторую сам ([как](3))."
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: токен асинхронной корреляции у `PendingError`."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: можно ли повторить и дело ли в версии. Для `ConfigurationError` первый — false, если ключ, конверт или перенос завершается ошибкой после первого запроса; а для любой ошибки — как только вызов, который отправляет несколько запросов (`retire`, `rewrap`, перенос, задача [криптогибкости](1)), отправил один из них (начиная с 1.6.0)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: можно ли повторить и дело ли в версии. Для `ConfigurationError` ключа, конверта, облака или переноса первый — false, когда бы ошибка ни возникла; а для любой ошибки — как только вызов, который отправляет несколько запросов (`retire`, `rewrap`, перенос, задача [криптогибкости](1)), отправил один из них (начиная с 1.6.0)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."

@@ -42,10 +42,8 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "Чистый управляемый C#. Хранилище ключей или провайдер, которым мог бы пользоваться `SslStream`: операции выполняет сервер. Два класса `System.Security.Cryptography`, [`KmipRsa` и `KmipECDsa`](1), используют ключи, которые остаются в KMS. В программе вычисляются [конвертное шифрование и слепой индекс](2), то, для чего нужен только открытый ключ этих двух классов, `KmipEd25519` или [`JwsKey`](3), и хеш длинного подписываемого сообщения. Ключ Ed25519, для которого в .NET нет класса, — это [`KmipEd25519`](4). Сервер KMIP."
 
 #: docs/csharp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Версия 1.5.1 (первый стабильный релиз — 1.0.0): в NuGet как `KmipKit`, с тегом `csharp-v1.5.1` и [журналом изменений](1). Для пакета нужна `kmipkit_c` с тем же ABI (`Abi.AbiVersion`, 2), которая выпускается отдельно как `c-v1.5.1` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
+msgstr "Версия 1.6.0 (первый стабильный релиз — 1.0.0): в NuGet как `KmipKit`, с тегом `csharp-v1.6.0` и [журналом изменений](1). Для пакета нужна `kmipkit_c` с тем же ABI (`Abi.AbiVersion`, 2), которая выпускается отдельно как `c-v1.6.0` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, хотя [версия MINOR может быть строже](3). Пока проверено на трёх реальных серверах ([что проверено](4)). См. [стабильность](5)."
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "In a .NET project"
 msgstr "В проекте .NET"
 
 #: docs/csharp/install.md
-#, fuzzy
-#| msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.5.1."
 msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
-msgstr "Идентификатор пакета NuGet — **`KmipKit`**; в NuGet его публикует workflow выпуска вместе с релизом `csharp-vX.Y.Z` ([релизы](1)). Последний — 1.5.1."
+msgstr "Идентификатор пакета NuGet — **`KmipKit`**; в NuGet его публикует workflow выпуска вместе с релизом `csharp-vX.Y.Z` ([релизы](1)). Последний — 1.6.0."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
@@ -306,10 +302,8 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "В [релизе KMIPKit](1) есть пакет NuGet и нативная библиотека, у каждого — своя версия ([что содержит релиз](2)); до 1.3.0 включительно у каждого был собственный релиз, `csharp-vX.Y.Z` и `c-vA.B.C`. Сначала проверьте скачанное по контрольным суммам и аттестациям ([проверка скачанного](3))."
 
 #: docs/csharp/install.md
-#, fuzzy
-#| msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
 msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr "**Нативная библиотека.** Начиная с 1.1.0 она есть в пакете, и это нужно только для [собственной библиотеки](1) (и для 1.0.0). Это та, что в том же релизе, или более новая с её ABI. Для `KmipKit` 1.5.1 это `c-v1.5.1`. Распакуйте `kmipkit_c-A.B.C-<platform>.tar.gz` (в Windows — `.zip`) для `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` или `windows-x86_64`:"
+msgstr "**Нативная библиотека.** Начиная с 1.1.0 она есть в пакете, и это нужно только для [собственной библиотеки](1) (и для 1.0.0). Это та, что в том же релизе, или более новая с её ABI. Для `KmipKit` 1.6.0 это `c-v1.6.0`. Распакуйте `kmipkit_c-A.B.C-<platform>.tar.gz` (в Windows — `.zip`) для `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` или `windows-x86_64`:"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
@@ -672,10 +666,8 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**Руководство — [`docs/csharp.md`](1)**: что ей нужно, первый запрос за пять минут, по странице на задачу, все настройки, все исключения, параллельная работа, устранение неполадок. Примеры, по одному на задачу, — в [`examples`](2)."
 
 #: bindings/csharp/README.md
-#, fuzzy
-#| msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.5.1."
 msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
-msgstr "Добавьте пакет NuGet `KmipKit` (выпускается как `csharp-vX.Y.Z`: [релизы](1)). Последний — 1.5.1."
+msgstr "Добавьте пакет NuGet `KmipKit` (выпускается как `csharp-vX.Y.Z`: [релизы](1)). Последний — 1.6.0."
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
@@ -3526,10 +3518,8 @@ msgid "Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`
 msgstr "Изменения у выданного `Client` (`SetSettings`, `AddCredential`, `AddVendor`, `SetTrace`, `SetRequestHook`, `SetUnreadableAttributes`) действуют только до его освобождения, то есть возврата в пул."
 
 #: docs/csharp/concurrency.md
-#, fuzzy
-#| msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of currently open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
 msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of those that nobody is using, closed and to be opened again or not, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
-msgstr "`pool.Size` — это наибольшая вместимость; `pool.Idle` — число открытых свободных соединений, а `pool.InUse` (начиная с 1.2.0) — число выданных. У закрытого пула все три выбрасывают `ObjectDisposedException`."
+msgstr "`pool.Size` — это наибольшая вместимость; `pool.Idle` — число соединений, которые никто не использует, открытых или закрытых (такие открываются снова), а `pool.InUse` (начиная с 1.2.0) — число выданных. У закрытого пула все три выбрасывают `ObjectDisposedException`."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Dispose()` closes the clients it lent, waiting for a call one of them is making, then the pool. Using such a client afterwards throws `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that waits in another thread throws `ObjectDisposedException` too."
@@ -5672,20 +5662,16 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "Часть [руководства по C#](1). На что можно полагаться сегодня, что может измениться и как выпускаются релизы `KmipKit` для .NET. Правила выпуска для всего проекта — в разделах [релизы](2) и [управление проектом](3)."
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "`1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
 msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr "`1.5.1` (первый релиз — 1.0.0), в `bindings/csharp/src/KmipKit/KmipKit.csproj`, независимо от версии библиотеки C ([релизы](1))."
+msgstr "`1.6.0` (первый релиз — 1.0.0), в `bindings/csharp/src/KmipKit/KmipKit.csproj`, независимо от версии библиотеки C ([релизы](1))."
 
 #: docs/csharp/stability.md
 msgid "Release line"
 msgstr "Линия версий"
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
 msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr "С тегом `csharp-vX.Y.Z` (последний — [`csharp-v1.5.1`](1)). Workflow выпуска собирает `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), прикрепляет его к релизу на GitHub и публикует в NuGet ([релизы](2))."
+msgstr "С тегом `csharp-vX.Y.Z` (последний — [`csharp-v1.6.0`](1)). Workflow выпуска собирает `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), прикрепляет его к релизу на GitHub и публикует в NuGet ([релизы](2))."
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."
