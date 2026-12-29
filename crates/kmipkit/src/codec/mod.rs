@@ -46,6 +46,8 @@ pub use describe::{describe, describe_naming};
 
 use std::fmt;
 
+use zeroize::Zeroizing;
+
 use crate::spec::{Enumeration, ItemType, Tag, TagValues, ValueNames, pkcs11_names, tag_values};
 use crate::ttlv::{EncodeError, TagId, Ttlv, Value};
 use crate::vendors::Vendor;
@@ -475,7 +477,8 @@ fn sign_extended(bytes: &[u8]) -> Vec<u8> {
     } else {
         (8 - bytes.len() % 8) % 8
     };
-    let mut out = vec![fill; pad];
+    let mut out = Vec::with_capacity(pad + bytes.len());
+    out.resize(pad, fill);
     out.extend_from_slice(bytes);
     out
 }
@@ -628,10 +631,11 @@ fn value_text(tag: TagId, value: &Value, syntax: Syntax, vendors: &Naming) -> St
         Value::Integer(v) => mask_text(tag, *v, syntax, vendors).unwrap_or_else(|| v.to_string()),
         Value::LongInteger(v) => v.to_string(),
         Value::BigInteger(bytes) => {
-            let digits = hex_bytes(&sign_extended(bytes));
+            let digits = hex_bytes(&Zeroizing::new(sign_extended(bytes)));
             match syntax {
                 Syntax::Xml => digits,
-                Syntax::Json => format!("0x{digits}"),
+                // As long as it is from the start: one that grew would leave a copy.
+                Syntax::Json => ["0x", &Zeroizing::new(digits)].concat(),
             }
         }
         Value::Enumeration(v) => enumeration_text(tag, *v, vendors),

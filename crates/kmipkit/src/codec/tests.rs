@@ -797,6 +797,31 @@ mod shared {
     }
 
     #[test]
+    fn json_is_written_where_the_program_says_and_its_failure_is_told() {
+        let item = Ttlv::structure(
+            Tag::KeyMaterial,
+            vec![
+                Ttlv::new(Tag::D, Value::BigInteger(vec![0x80, 1])),
+                Ttlv::new(Tag::Key, Value::ByteString(vec![7; 300])),
+                Ttlv::new(Tag::Comment, Value::TextString("a\"\n\u{e9}".into())),
+            ],
+        );
+        let names = Naming::default();
+        let text = json::encode(&item).unwrap();
+        assert!(text.contains(r#""0xFFFFFFFFFFFF8001""#), "{text}");
+        assert!(text.contains("\"a\\\"\\n\u{e9}\""), "{text}");
+        let mut room = [0; 1024];
+        let mut left = &mut room[..];
+        json::encode_to(&mut left, &item, &names).unwrap();
+        let written = 1024 - left.len();
+        assert_eq!(&room[..written], text.as_bytes());
+
+        let mut small = [0; 100];
+        let error = json::encode_to(&mut &mut small[..], &item, &names).unwrap_err();
+        assert_eq!(error.path, "KeyMaterial/Key");
+    }
+
+    #[test]
     fn json_reads_its_own_output_at_the_deepest_level_the_limits_allow() {
         let deepest = Limits::default().max_depth;
         for tree in [empty_chain(deepest), chain(deepest)] {

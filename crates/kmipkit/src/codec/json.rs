@@ -31,9 +31,11 @@
 
 use std::borrow::Cow;
 use std::fmt;
+use std::io;
 
 use serde_core::de::{DeserializeSeed, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::Number;
+use zeroize::Zeroizing;
 
 use super::describe::holds_secrets;
 use super::{
@@ -56,10 +58,21 @@ pub fn encode(item: &Ttlv) -> Result<String, Error> {
 
 /// Like [`encode`], writing the items of vendors as `names` says.
 pub fn encode_naming(item: &Ttlv, names: &Naming) -> Result<String, Error> {
+    let mut out = Vec::new();
+    encode_to(&mut out, item, names)?;
+    Ok(String::from_utf8(out).expect("JSON is UTF-8"))
+}
+
+/// Like [`encode_naming`], writing in `out`: what of the text is kept, and
+/// whether its memory is erased, is of whoever gives it. A [`Vec`] that grows
+/// leaves what it outgrew in memory that is freed and not erased. Nothing of
+/// the values of `item` is left in the memory this uses.
+///
+/// If it fails, `out` may have a part of the text. An error of `out` is one
+/// more reason to fail.
+pub fn encode_to(out: &mut impl io::Write, item: &Ttlv, names: &Naming) -> Result<(), Error> {
     tags_of_kmip(item)?;
-    let mut out = String::new();
-    write_item(&mut out, item, 1, Limits::default().max_depth, "", names)?;
-    Ok(out)
+    write_item(out, item, 1, Limits::default().max_depth, "", names)
 }
 
 /// Reads a JSON document containing one item (usually a whole message), with
@@ -150,7 +163,7 @@ fn nested_deeper_than(text: &str, limit: usize) -> bool {
 // --- Encoding -------------------------------------------------------------------
 
 fn write_item(
-    out: &mut String,
+    out: &mut impl io::Write,
     item: &Ttlv,
     depth: usize,
     max_depth: usize,
@@ -164,65 +177,76 @@ fn write_item(
             format!("structures are nested deeper than {max_depth} levels"),
         ));
     }
+    let unwritten = |error: io::Error| Error::new(&path, format!("cannot be written: {error}"));
     let tag = tag_name(item.tag, names).map_or_else(|| tag_hex(item.tag), str::to_string);
-    out.push_str("{\"tag\":");
-    out.push_str(&string(&tag));
+    out.write_all(b"{\"tag\":").map_err(unwritten)?;
+    string(out, &tag).map_err(unwritten)?;
     match &item.value {
         Value::Structure(children) => {
             if names.structure_types {
-                out.push_str(",\"type\":\"Structure\"");
+                out.write_all(b",\"type\":\"Structure\"")
+                    .map_err(unwritten)?;
             }
-            out.push_str(",\"value\":[");
+            out.write_all(b",\"value\":[").map_err(unwritten)?;
             for (i, child) in children.iter().enumerate() {
                 if i > 0 {
-                    out.push(',');
+                    out.write_all(b",").map_err(unwritten)?;
                 }
                 write_item(out, child, depth + 1, max_depth, &path, names)?;
             }
-            out.push(']');
+            out.write_all(b"]").map_err(unwritten)?;
         }
         value => {
-            out.push_str(",\"type\":");
-            out.push_str(&string(value.item_type().wire_name()));
-            out.push_str(",\"value\":");
-            out.push_str(&value_json(item.tag, value, names));
+            out.write_all(b",\"type\":").map_err(unwritten)?;
+            string(out, value.item_type().wire_name()).map_err(unwritten)?;
+            out.write_all(b",\"value\":").map_err(unwritten)?;
+            write_value(out, item.tag, value, names).map_err(unwritten)?;
         }
     }
-    out.push('}');
-    Ok(())
+    out.write_all(b"}").map_err(unwritten)
 }
 
-/// The JSON text of a value that is not a structure.
-fn value_json(tag: TagId, value: &Value, names: &Naming) -> String {
+/// Writes the JSON text of a value that is not a structure.
+fn write_value(
+    out: &mut impl io::Write,
+    tag: TagId,
+    value: &Value,
+    names: &Naming,
+) -> io::Result<()> {
     let hexadecimal = names.hexadecimal_numbers;
     match value {
         // A mask is the names of its bits, unless `names` says to write it
         // as the Integer it is.
         Value::Integer(v) => match value_text(tag, value, Syntax::Json, names) {
-            text if text.starts_with(|c: char| c.is_ascii_alphabetic()) => string(&text),
-            _ if hexadecimal => string(&format!("0x{:08X}", *v as u32)),
-            _ => v.to_string(),
+            text if text.starts_with(|c: char| c.is_ascii_alphabetic()) => string(out, &text),
+            _ if hexadecimal => write!(out, "\"0x{:08X}\"", *v as u32),
+            _ => write!(out, "{v}"),
         },
         Value::LongInteger(v) | Value::DateTimeExtended(v) => {
             if !hexadecimal && v.unsigned_abs() < EXACT_LIMIT.unsigned_abs() {
-                v.to_string()
+                write!(out, "{v}")
             } else {
-                string(&format!("0x{:016X}", *v as u64))
+                write!(out, "\"0x{:016X}\"", *v as u64)
             }
         }
-        Value::Boolean(v) if hexadecimal => string(&format!("0x{:016X}", u64::from(*v))),
-        Value::Boolean(v) => v.to_string(),
-        Value::Interval(v) if hexadecimal => string(&format!("0x{v:08X}")),
-        Value::Interval(v) => v.to_string(),
+        Value::Boolean(v) if hexadecimal => write!(out, "\"0x{:016X}\"", u64::from(*v)),
+        Value::Boolean(v) => write!(out, "{v}"),
+        Value::Interval(v) if hexadecimal => write!(out, "\"0x{v:08X}\""),
+        Value::Interval(v) => write!(out, "{v}"),
         Value::DateTime(v) if names.hexadecimal_date_times => {
-            string(&format!("0x{:016X}", *v as u64))
+            write!(out, "\"0x{:016X}\"", *v as u64)
         }
-        value => string(&value_text(tag, value, Syntax::Json, names)),
+        // A key is one of these.
+        value => string(
+            out,
+            &Zeroizing::new(value_text(tag, value, Syntax::Json, names)),
+        ),
     }
 }
 
-fn string(text: &str) -> String {
-    serde_json::to_string(text).expect("strings always serialize")
+/// Writes `text` as a string of JSON, a piece after another: with no copy.
+fn string(out: &mut impl io::Write, text: &str) -> io::Result<()> {
+    serde_json::to_writer(out, text).map_err(io::Error::from)
 }
 
 // --- Decoding -------------------------------------------------------------------

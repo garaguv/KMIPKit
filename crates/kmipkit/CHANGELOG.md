@@ -43,6 +43,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - `listener::Connection::receive_http` and `reply_http`: any request of HTTP that comes to a
   listener, and its answer, for a program that serves something else than KMIP over the same TLS,
   such as a page. Rust alone has them.
+- `codec::json::encode_to`: `encode_naming` in a writer of the program, which can so erase a text
+  that has a key, with no copy of it left on the way. Rust alone has it.
 
 ### Changed
 

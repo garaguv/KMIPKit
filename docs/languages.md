@@ -126,6 +126,7 @@ server ([below](#requests-of-the-server)); a program can also send them.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Finding an item in another by its tag, at any depth | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | An item whose text has a zero character, read and written again in TTLV and JSON | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| An item written as JSON in memory of the program's own, which can erase it [(26)](#notes) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Checking and showing a request without sending it (`validate`, `preview`) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same with a pool for threads, without a connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
@@ -424,6 +425,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(24)** In Rust it is `protocol::description` ([requests](rust/requests.md#what-a-message-is-made-of)). The others have the tags, the enumerations and the masks with their names, and the types of each request and response, which a program that runs cannot list.
 - **(25)** `Connection::receive_http` and `Connection::reply_http`, for a server written with the library that has a page or an API of its own. A listener of the other languages answers KMIP alone.
+- **(26)** `codec::json::encode_to`. In the others the text is a value of the language or of the library, which the program cannot tell where to be.
 
 ## How it is known
 
