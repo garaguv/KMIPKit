@@ -208,5 +208,7 @@ class StructuresTest {
             assertEquals(java.util.Optional.of(new Item.Link(replacement, "new-key")), link.asLink());
         }
         assertTrue(Item.text(Tag.NAME, "x").asLink().isEmpty());
+        assertEquals(Id.of("new-key"),
+            new io.github.kmipkit.types.Link().linkedObject("new-key").linkedObject());
     }
 }

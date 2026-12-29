@@ -675,3 +675,64 @@ impl CallOptions {
 }
 
 setting_methods!([] CallOptions, settings);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::transport::{self, Transport};
+    use crate::{Client, Version};
+
+    /// Nothing is sent through it.
+    struct Nowhere;
+
+    impl Transport for Nowhere {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            unreachable!("nothing is sent")
+        }
+    }
+
+    /// Every method, with a value that is not the default.
+    macro_rules! each_set {
+        ($on:expr) => {
+            $on.tag_names(TagNames::Hexadecimal)
+                .enumeration_names(EnumerationNames::Hexadecimal)
+                .mask_names(MaskNames::Number)
+                .extension_names(ExtensionNames::ByName)
+                .json_numbers(JsonNumbers::Hexadecimal)
+                .json_date_times(JsonDateTimes::Hexadecimal)
+                .structure_types(StructureTypes::Written)
+                .xml_namespace(XmlNamespace::Written)
+                .text_reading(TextReading::Strict)
+                .unreadable_attributes(UnreadableAttributes::Keep)
+                .keep_unread_answer(7)
+                .identifier_check(IdentifierCheck::Off)
+        };
+    }
+
+    #[test]
+    fn a_call_and_a_batch_have_every_setting() {
+        // Every field by name: a setting that is new does not compile here.
+        let all = Settings {
+            tag_names: Some(TagNames::Hexadecimal),
+            enumeration_names: Some(EnumerationNames::Hexadecimal),
+            mask_names: Some(MaskNames::Number),
+            extension_names: Some(ExtensionNames::ByName),
+            json_numbers: Some(JsonNumbers::Hexadecimal),
+            json_date_times: Some(JsonDateTimes::Hexadecimal),
+            structure_types: Some(StructureTypes::Written),
+            xml_namespace: Some(XmlNamespace::Written),
+            text_reading: Some(TextReading::Strict),
+            unreadable_attributes: Some(UnreadableAttributes::Keep),
+            keep_unread_answer: Some(7),
+            identifier_check: Some(IdentifierCheck::Off),
+        };
+        let mut client = Client::over(Nowhere, Version::V2_1);
+        let names = Settings::new().tag_names(TagNames::ByName);
+        assert_eq!(each_set!(client.batch()).requests.settings, all);
+        let batch = each_set!(client.batch()).settings(names);
+        assert_eq!(batch.requests.settings, names.or(all));
+        assert_eq!(each_set!(client.destroy("1")).options.settings, all);
+        let call = each_set!(client.destroy("1")).settings(names);
+        assert_eq!(call.options.settings, names.or(all));
+    }
+}

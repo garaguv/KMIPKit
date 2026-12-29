@@ -91,6 +91,9 @@ func TestNamesAndStatuses(t *testing.T) {
 	expect(t, ok && mask == "Encrypt | Decrypt", "DescribeMask")
 	expect(t, (kmipkit.CryptographicUsageMaskEncrypt|kmipkit.CryptographicUsageMaskDecrypt).String() == "Encrypt | Decrypt", "mask String")
 	expect(t, kmipkit.CryptographicUsageMask(0).String() == "0", "empty mask")
+	expect(t, (kmipkit.ObjectClassMaskUser|kmipkit.ObjectClassMaskSystem).String() == "User | System", "object class mask")
+	expect(t, kmipkit.ProtectionStorageMask(0).String() == "0", "empty protection storage mask")
+	expect(t, kmipkit.StorageStatusMask(0).String() == "0", "empty storage status mask")
 	_, ok = kmipkit.DescribeMask(kmipkit.TagObjectType, 1)
 	expect(t, !ok, "no mask")
 }

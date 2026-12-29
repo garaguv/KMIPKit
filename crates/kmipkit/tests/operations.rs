@@ -93,6 +93,11 @@ impl List {
         assert_eq!(read, expected, "{:?}, {form}", O::OPERATION);
         let extension = &response.extensions()[0];
         assert!(extension.tag.is_extension() && extension.value == Value::Integer(7));
+        assert!(
+            response.unread_attributes().is_empty(),
+            "{:?}",
+            O::OPERATION
+        );
     }
 }
 
