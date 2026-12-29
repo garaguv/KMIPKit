@@ -5,6 +5,10 @@ format is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the versions follow [Semantic Versioning](https://semver.org/) as
 [docs/releases.md](../../docs/releases.md) says.
 
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
+
 ## [Unreleased]
 
 ## [1.6.0] - 2026-12-29

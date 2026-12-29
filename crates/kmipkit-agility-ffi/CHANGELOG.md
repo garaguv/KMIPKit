@@ -6,7 +6,9 @@ All notable changes to the C library of crypto-agility, `kmipkit_agility_c`
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility.
 
-A change to the library adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
 

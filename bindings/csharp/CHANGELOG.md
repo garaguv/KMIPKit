@@ -4,11 +4,9 @@ All notable changes to the NuGet package `KmipKit` (`bindings/csharp`) are
 documented here. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-A change to the binding adds a line under **Unreleased** in the same commit. A
-release moves those lines under a heading with its version and date, and bumps
-`<Version>` in `src/KmipKit/KmipKit.csproj`; the tag `csharp-vX.Y.Z` and the
-GitHub release are then made by the release workflow
-([docs/releases.md](../../docs/releases.md)).
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 The NuGet package has the native library for each platform inside. One built from the
 source without it loads the `kmipkit_c` of the system, which has to be of the binary

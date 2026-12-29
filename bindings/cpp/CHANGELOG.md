@@ -3,6 +3,10 @@
 All notable changes to the C++ binding (`kmipkit-cpp`) are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
+
 ## [Unreleased]
 
 ## [1.6.0] - 2026-12-29

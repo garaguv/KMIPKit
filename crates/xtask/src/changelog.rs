@@ -745,4 +745,18 @@ mod tests {
             assert_eq!(package.changelog.matches('/').count(), 2);
         }
     }
+
+    /// Whoever opens a changelog reads where a change is written.
+    #[test]
+    fn every_changelog_says_where_a_change_is_written() {
+        const SAYS: &str = "\n\nEach change is written in a file of its own in `docs/changes`, in the \
+             same commit,\nand a release gathers those files here, under its version and its \
+             date\n([docs/releases.md](../../docs/releases.md#writing-down-a-change)).\n\n";
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for package in &release::PACKAGES {
+            let text = fs::read_to_string(root.join(package.changelog)).unwrap();
+            let (introduction, _) = text.split_once("## [Unreleased]").unwrap();
+            assert!(introduction.contains(SAYS), "{}", package.changelog);
+        }
+    }
 }

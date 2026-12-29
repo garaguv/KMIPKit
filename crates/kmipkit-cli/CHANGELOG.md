@@ -7,7 +7,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of the program, its options, its exit status and the shapes of
 its `--json`, which scripts depend on.
 
-A change to the crate adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
 

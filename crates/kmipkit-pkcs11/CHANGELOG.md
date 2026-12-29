@@ -7,7 +7,9 @@ written here. The format is
 configuration, of what the objects and their attributes are, and of the functions and
 mechanisms.
 
-A change to the module adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
 

@@ -7,10 +7,9 @@ compatibility: MAJOR when a program that uses it has to change, MINOR when
 something is added (an operation, a setting, a KMIP version), PATCH for a
 fix.
 
-A change to the binding adds a line under **Unreleased** in the same commit. A
-release moves those lines under a heading with its version and date, and
-bumps the version in `pom.xml`; the tag `java-vX.Y.Z` and the GitHub release are
-then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 Up to 1.0.0 the jar does not carry the native library: it loads a
 `kmipkit_c` of the binary interface it was generated for

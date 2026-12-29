@@ -7,7 +7,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) by
 compatibility: of its resources, their arguments and what a plan does with
 them.
 
-A change to the package adds a line under **Unreleased** in the same commit.
+Each change is written in a file of its own in `docs/changes`, in the same commit,
+and a release gathers those files here, under its version and its date
+([docs/releases.md](../../docs/releases.md#writing-down-a-change)).
 
 ## [Unreleased]
 
