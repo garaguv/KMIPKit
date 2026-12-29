@@ -5543,367 +5543,367 @@ msgstr "Ein Hinweis ist ein Rat für den Menschen, der das Programm schreibt ode
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr ""
+msgstr "Eine Anfrage zu validieren führt, ohne etwas zu senden, jede Prüfung durch, die keinen Server braucht: Die Anfrage lässt sich in der KMIP-Version der Verbindung schreiben (jedes Feld, jedes Attribut und jeder Wert einer Enumeration existiert darin), sie verwendet nichts von einem Hersteller, das das angegebene Produkt nicht hat, und sie passt in eine Nachricht. Das Senden führt dieselben Prüfungen durch, Validieren ist also nie erforderlich: Es ist für Tests da, und um es zu wissen, bevor der Server, auf den es ankommt, zur Hand ist."
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
-msgstr ""
+msgstr "Es weiß **nicht**, was ein bestimmter Server unterstützt oder verlangt, und prüft nicht die Regeln jeder Operation, die die Spezifikation in Worten angibt (welche Felder zusammengehören). Sie durchzusetzen ist Sache des Servers."
 
 #: docs/diagnostics.md
 msgid "Previewing a request returns the whole message as text, credentials included, without its secrets, written in the forms the call's settings say ([profiles.md](1))."
-msgstr ""
+msgstr "Die Vorschau einer Anfrage gibt die ganze Nachricht als Text zurück, Zugangsdaten eingeschlossen, ohne ihre Geheimnisse, in den Formen geschrieben, die die Einstellungen des Aufrufs angeben ([profiles.md](1))."
 
 #: docs/diagnostics.md
 msgid "Every language has both, for a request built by hand as well as for a shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An asynchronous pool has them too, in every language, in the version the pool speaks: they need no connection, and neither open one nor wait for one. The pool for threads has them in the same way (in C `kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on outside Rust), in the version its first connection agreed on; before there is one, in the newest it may ask for. That of Go takes one of its connections for the check and sends nothing on it."
-msgstr ""
+msgstr "Jede Sprache hat beides, für eine von Hand gebaute Anfrage ebenso wie für eine Kurzform (in C `kmip_request_validate` und `kmip_request_preview`). Ein asynchroner Pool hat sie auch, in jeder Sprache, in der Version, die der Pool spricht: Sie brauchen keine Verbindung und öffnen weder eine, noch warten sie auf eine. Der Pool für Threads hat sie auf dieselbe Weise (in C `kmip_pool_request_validate` und `kmip_pool_request_preview`; außerhalb von Rust ab 1.4.0), in der Version, die seine erste Verbindung vereinbart hat; bevor es eine gibt, in der neuesten, nach der er fragen darf. Der von Go nimmt für die Prüfung eine seiner Verbindungen und sendet nichts darauf."
 
 #: docs/diagnostics.md
 msgid "A trace is a function of the program, given to the client, that is told each thing as it happens: a request, a response (with the time it took), a reconnection, a retry, and a failure (with the error and its hint). Each event has a text form, below. The function decides where the events go. A trace is the program's, for one client; the library's own lines, for all of it, are [its logs](1)."
-msgstr ""
+msgstr "Ein Trace ist eine Funktion des Programms, die dem Client übergeben wird und jedes Ereignis erfährt, sobald es eintritt: eine Anfrage, eine Antwort (mit der Zeit, die sie gebraucht hat), einen Wiederaufbau der Verbindung, eine Wiederholung und einen Fehlschlag (mit dem Fehler und seinem Hinweis). Jedes Ereignis hat eine Textform, siehe unten. Die Funktion entscheidet, wohin die Ereignisse gehen. Ein Trace gehört dem Programm, für einen Client; die eigenen Zeilen der Bibliothek, für alles zusammen, sind [ihre Logs](1)."
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr ""
+msgstr "Den Text erzeugt `codec::describe`. Es **verbirgt jeden Byte String und jeden Big Integer** (es zeigt ihre Größe), alles, was ein *Credential Value* enthält, außer für wen es ist (der *Username* und die Kennungen eines Geräts), und einen Text oder eine Zahl an einer Stelle, an der ein Geheimnis steht (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). Ein Baum kann einen Schlüssel nicht von einem Zertifikat unterscheiden, also verbirgt es sie alle: Schlüssel, Klartext, Chiffrat, IVs, Signaturen, Digests. Tags, Werte von Enumerationen, Zahlen, Datumsangaben, Namen und Kennungen werden gezeigt."
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
-msgstr ""
+msgstr "Jedes Item steht in einer eigenen Zeile: Ein Zeilenumbruch, ein Tabulator oder ein anderes Steuerzeichen in einem Text wird als Escape geschrieben (`\\n`, `\\t`, `\\u{1b}`), und ein Backslash daher als `\\\\`, damit ein Wert, den der Server gesendet hat, in einem Log keine Zeile beginnen kann, die wie ein anderes Item aussieht."
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
-msgstr ""
+msgstr "Was Schlüsselmaterial angeht, lässt sich ein Trace also sicher in ein Log schreiben. Namen und Kennungen stehen darin; sind die für Sie sensibel, filtern Sie die Ereignisse."
 
 #: docs/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte (in Rust `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses). This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "Jede Antwort behält die Nachricht, aus der sie gelesen wurde, Byte für Byte (in Rust `raw_ttlv`, `raw_json` oder `raw_xml`, je nachdem, was die Verbindung verwendet). Diese enthält die Geheimnisse sehr wohl und wird im Speicher gelöscht, wenn die Antwort freigegeben wird ([secrets.md](1))."
 
 #: docs/diagnostics.md
 msgid "For a response the library refuses to read once it has its tree (a field KMIP does not define there, an attribute not as KMIP defines it), the trace shows it (it is traced before it is interpreted), and a tree can be written in the standard XML form with everything in it (in Rust `kmipkit::codec::xml::encode`). A message that does not even give a tree, TTLV that is not valid (`Error::Decode`) or JSON or XML that is not KMIP in that encoding (`Error::DecodeText`: a name KMIP does not define, an answer in another KMIP version), has no `Response` event: the trace has only the `Failed` one, and the error says where in the message and what was found. A raw send in the same encoding fails the same way. To see such an answer, keep it in the error ([below](1)); over TTLV, which has no names, the same request may also be read, and a raw send shows what the server answered. A raw send (in Rust `Client::send_raw`, and `aio::Client::send_raw` without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([profiles](2), which names it in every language; the asynchronous pools have it as well)."
-msgstr ""
+msgstr "Bei einer Antwort, die die Bibliothek zu lesen ablehnt, obwohl sie ihren Baum schon hat (ein Feld, das KMIP dort nicht definiert, ein Attribut, das nicht so ist, wie KMIP es definiert), zeigt der Trace sie (sie wird aufgezeichnet, bevor sie interpretiert wird), und ein Baum lässt sich in der XML-Form des Standards mit allem darin schreiben (in Rust `kmipkit::codec::xml::encode`). Eine Nachricht, die nicht einmal einen Baum ergibt, also TTLV, das nicht gültig ist (`Error::Decode`), oder JSON oder XML, das in dieser Kodierung kein KMIP ist (`Error::DecodeText`: ein Name, den KMIP nicht definiert, eine Antwort in einer anderen KMIP-Version), hat kein Ereignis `Response`: Der Trace hat nur das Ereignis `Failed`, und der Fehler sagt, wo in der Nachricht und was gefunden wurde. Ein rohes Senden in derselben Kodierung schlägt genauso fehl. Um eine solche Antwort zu sehen, behalten Sie sie im Fehler ([siehe unten](1)); über TTLV, das keine Namen hat, lässt sich dieselbe Anfrage womöglich auch lesen, und ein rohes Senden zeigt, was der Server geantwortet hat. Ein rohes Senden (in Rust `Client::send_raw`, und `aio::Client::send_raw` ohne zu blockieren) sendet eine Anfrage und gibt den Payload ihrer Antwort als Baum, nicht gelesen, mit jedem Attribut dort, wo der Server es hingesetzt hat ([Profile](2), wo es für jede Sprache genannt ist; die asynchronen Pools haben es ebenfalls)."
 
 #: docs/diagnostics.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) is shown by none of the tools above. The setting `keep_unread_answer` keeps its start in the error, which gives it to the program that asks (in Rust `Error::unread_answer`). A program that prints the error and then that answer, against a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)), prints:"
-msgstr ""
+msgstr "Eine Antwort, die ganz ankam und sich nicht lesen lässt (TTLV, das nicht gültig ist, `Error::Decode`; JSON oder XML, das kein KMIP ist, `Error::DecodeText`), zeigt keines der Werkzeuge oben. Die Einstellung `keep_unread_answer` behält ihren Anfang im Fehler, der ihn dem Programm gibt, das danach fragt (in Rust `Error::unread_answer`). Ein Programm, das den Fehler und dann diese Antwort ausgibt, gegen einen Server, der mit einem Tag antwortet, das KMIP nicht hat (`kmipkit-test-server --unreadable`, [testing.md](1)), gibt aus:"
 
 #: docs/diagnostics.md
 msgid "**Off by default, in every language**, and no profile turns it on. One call can ask for it alone, a batch too, and a call can turn it off over the connection: with 0, and in C and Go with a negative number, as 0 there leaves it as the connection says ([configuration.md](1))."
-msgstr ""
+msgstr "**Standardmäßig ausgeschaltet, in jeder Sprache**, und kein Profil schaltet sie ein. Ein einzelner Aufruf kann sie für sich verlangen, auch ein Batch, und ein Aufruf kann sie gegen die Verbindung ausschalten: mit 0, und in C und Go mit einer negativen Zahl, weil 0 dort alles so lässt, wie die Verbindung es angibt ([configuration.md](1))."
 
 #: docs/diagnostics.md
 msgid "**Capped**: at most the limit given, and never more than 1 MiB. A longer answer is kept truncated, says so, and gives the whole answer's length; its text ends with `[truncated: 4096 of 10000 bytes kept]`."
-msgstr ""
+msgstr "**Begrenzt**: höchstens das angegebene Limit und nie mehr als 1 MiB. Eine längere Antwort wird gekürzt aufbewahrt, sagt das und nennt die Länge der ganzen Antwort; ihr Text endet mit `[truncated: 4096 of 10000 bytes kept]`."
 
 #: docs/diagnostics.md
 msgid "**Exact**: its bytes are what arrived; its text is them for a person, TTLV in hexadecimal."
-msgstr ""
+msgstr "**Exakt**: Ihre Bytes sind das, was ankam; ihr Text ist dasselbe für einen Menschen, TTLV hexadezimal."
 
 #: docs/diagnostics.md
 msgid "**Secret**: the answer is the server's message with every key, password and plaintext in it. It is never in the error's message or debug form (which give its sizes only), its hint, or the trace: only the accessor gives it, and the library's copy is erased from memory with the error ([secrets.md](1)). Do not write it to a log that others read."
-msgstr ""
+msgstr "**Geheim**: Die Antwort ist die Nachricht des Servers mit jedem Schlüssel, jedem Passwort und jedem Klartext darin. Sie steht nie in der Meldung oder der Debug-Form des Fehlers (die nur ihre Größen angeben), in seinem Hinweis oder im Trace: Nur der Accessor gibt sie heraus, und die Kopie der Bibliothek wird zusammen mit dem Fehler im Speicher gelöscht ([secrets.md](1)). Schreiben Sie sie nicht in ein Log, das andere lesen."
 
 #: docs/diagnostics.md
 msgid "It covers what arrived and could not be decoded. An answer that gives a tree but is not a valid response (`Error::InvalidResponse`) is in the trace and in a raw send already; what a transport refuses before the answer is whole (`transport::Error::Framing`, an HTTP status other than 200) is not kept."
-msgstr ""
+msgstr "Sie gilt für das, was ankam und sich nicht dekodieren ließ. Eine Antwort, die einen Baum ergibt, aber keine gültige Antwort ist (`Error::InvalidResponse`), steht schon im Trace und in einem rohen Senden; was ein Transport ablehnt, bevor die Antwort ganz da ist (`transport::Error::Framing`, ein anderer HTTP-Status als 200), wird nicht aufbewahrt."
 
 #: docs/diagnostics.md
 msgid "In Rust it is the setting `keep_unread_answer` and `Error::unread_answer` ([Rust diagnostics](1)); in C, `keep_unread_answer` of `kmip_options` and `kmip_call`, and `kmip_error_unread_answer` and its like ([C errors](2)); each binding has it on its exception or error (its errors page)."
-msgstr ""
+msgstr "In Rust sind es die Einstellung `keep_unread_answer` und `Error::unread_answer` ([Diagnose in Rust](1)); in C `keep_unread_answer` von `kmip_options` und `kmip_call`, und `kmip_error_unread_answer` mit seinen Entsprechungen ([Fehler in C](2)); jedes Binding hat es an seiner Exception oder seinem Fehler (auf seiner Seite zu Fehlern)."
 
 #: docs/diagnostics.md
 msgid "The library can say what it does, as lines for a person. They are **off by default**, and cost nothing then: a line that is off is never formatted."
-msgstr ""
+msgstr "Die Bibliothek kann sagen, was sie tut, in Zeilen für Menschen. Sie sind **standardmäßig ausgeschaltet** und kosten dann nichts: Eine ausgeschaltete Zeile wird nie formatiert."
 
 #: docs/diagnostics.md
 msgid "Each call that failed: where it comes from, its kind, its message and its hint."
-msgstr ""
+msgstr "Jeder fehlgeschlagene Aufruf: woher der Fehler kommt, seine Art, seine Meldung und sein Hinweis."
 
 #: docs/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version."
-msgstr ""
+msgstr "Was die Bibliothek toleriert oder angepasst hat: eine noch einmal gesendete Anfrage, eine wieder geöffnete Verbindung, eine Antwort, die sie über das hinaus gelesen hat, was KMIP definiert (`UnreadableAttributes::Keep`, eine nicht lesbare Antwort auf *Discover Versions*, die als Ablehnung gewertet wurde), eine Antwort in einer anderen KMIP-Version."
 
 #: docs/diagnostics.md
 msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped."
-msgstr ""
+msgstr "Geöffnete und geschlossene Verbindungen (wohin, worüber, in welcher KMIP-Version, mit welchem Profil), erzeugte und geschlossene Pools, geladene und erkannte Profile, gestartete und beendete Listener."
 
 #: docs/diagnostics.md
 msgid "Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool."
-msgstr ""
+msgstr "Jede Anfrage und Antwort in Kürze (die Operationen, die Größe, wie lange der Server gebraucht hat), die geltenden Einstellungen, das technische Detail jedes Fehlers, eine von einem Pool verliehene Verbindung."
 
 #: docs/diagnostics.md
 msgid "Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings."
-msgstr ""
+msgstr "Jede Nachricht als Text, wie ein Trace sie zeigt, ohne ihre Geheimnisse; die Schritte von TLS (der Handshake, seine Version und Cipher), von HTTPS und der Kodierungen."
 
 #: docs/diagnostics.md
 msgid "Every line has a **target**, the part of the library that wrote it: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener` and `kmipkit::ffi` (the C library itself). Every line starts with **`conn=N call=M`**, the connection and the call it is about (`-` where there is none), so that the lines of one request can be told from the others on a pool:"
-msgstr ""
+msgstr "Jede Zeile hat ein **Target**, den Teil der Bibliothek, der sie geschrieben hat: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener` und `kmipkit::ffi` (die C-Bibliothek selbst). Jede Zeile beginnt mit **`conn=N call=M`**, der Verbindung und dem Aufruf, um die es geht (`-`, wo es keine gibt), damit sich in einem Pool die Zeilen einer Anfrage von den anderen unterscheiden lassen:"
 
 #: docs/diagnostics.md
 msgid "(The C library, every language through it, and the programs below write a time in UTC before each line that goes to the standard error or a file: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
-msgstr ""
+msgstr "(Die C-Bibliothek, jede Sprache darüber und die Programme weiter unten schreiben eine Zeit in UTC vor jede Zeile, die auf die Standardfehlerausgabe oder in eine Datei geht: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
 
 #: docs/diagnostics.md
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line."
-msgstr ""
+msgstr "**Eine Zeile ist eine Zeile**, außer bei den Nachrichten der Stufe `trace`, die so geschrieben werden, wie ein Trace sie schreibt. In einer Zeile der Stufe `error` ist das, was auf das erste `; hint: ` folgt, der Hinweis der Bibliothek: In den Worten des Servers werden diese Zeichen als Escape geschrieben (`; hint\\u{3a} `). Jede Sprache schreibt den Hinweis mit ihren eigenen Namen, und sonst nichts an der Zeile."
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
-msgstr ""
+msgstr "**Einschalten.** Aus dem Programm heraus oder ohne es anzufassen:"
 
 #: docs/diagnostics.md
 msgid "From the program"
-msgstr ""
+msgstr "Aus dem Programm"
 
 #: docs/diagnostics.md
 msgid "Without changing it"
-msgstr ""
+msgstr "Ohne es zu ändern"
 
 #: docs/diagnostics.md
 msgid "Any logger of the `log` facade: `env_logger`, `tracing` with `tracing-log`... (`RUST_LOG=kmipkit=debug` with `env_logger`). The crate never installs one."
-msgstr ""
+msgstr "Ein beliebiger Logger der Fassade `log`: `env_logger`, `tracing` mit `tracing-log`... (`RUST_LOG=kmipkit=debug` mit `env_logger`). Das Crate installiert nie einen."
 
 #: docs/diagnostics.md
 msgid "Its logger's own (`RUST_LOG`). `kmipkit::logging::env_level()` reads `KMIPKIT_LOG` for a program that wants to honour it too."
-msgstr ""
+msgstr "Was sein Logger vorsieht (`RUST_LOG`). `kmipkit::logging::env_level()` liest `KMIPKIT_LOG` für ein Programm, das auch diese Variable beachten will."
 
 #: docs/diagnostics.md
 msgid "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`; a null function writes to the standard error."
-msgstr ""
+msgstr "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`; eine Null-Funktion schreibt auf die Standardfehlerausgabe."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, and `KMIPKIT_LOG_FILE=<path>` for a file."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, und `KMIPKIT_LOG_FILE=<path>` für eine Datei."
 
 #: docs/diagnostics.md
 msgid "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: to the `System.Logger` named `io.github.kmipkit`."
-msgstr ""
+msgstr "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: an den `System.Logger` mit dem Namen `io.github.kmipkit`."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. Or `-Dkmipkit.log=debug`, for one JVM: it wins over both variables and always writes to the standard error."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. Oder `-Dkmipkit.log=debug`, für eine einzelne JVM: Es geht beiden Variablen vor und schreibt immer auf die Standardfehlerausgabe."
 
 #: docs/diagnostics.md
 msgid "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`; without a function, to `System.Diagnostics.Trace`."
-msgstr ""
+msgstr "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`; ohne Funktion an `System.Diagnostics.Trace`."
 
 #: docs/diagnostics.md
 msgid "`kmipkit::set_logger(LogLevel::Debug, function)`, or a `ScopedLogger`, which turns them off when it ends; without a function, to the standard error."
-msgstr ""
+msgstr "`kmipkit::set_logger(LogLevel::Debug, function)`, oder ein `ScopedLogger`, der sie ausschaltet, wenn er endet; ohne Funktion auf die Standardfehlerausgabe."
 
 #: docs/diagnostics.md
 msgid "`kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...)."
-msgstr ""
+msgstr "`kmipkit.enable_logging(logging.DEBUG)`: an den Logger `kmipkit` und seine Kinder (`kmipkit.client`...)."
 
 #: docs/diagnostics.md
 msgid "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`."
-msgstr ""
+msgstr "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: an einen `*slog.Logger`."
 
 #: docs/diagnostics.md
 msgid "`enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error."
-msgstr ""
+msgstr "`enableLogging('debug', ({ level, target, text }) => ...)`; ohne Funktion auf die Standardfehlerausgabe."
 
 #: docs/diagnostics.md
 msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
-msgstr ""
+msgstr "Die Programme [`kmipkit-probe`](1) und [`kmipkit-verify`](2)"
 
 #: docs/diagnostics.md
 msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr ""
+msgstr "Die C-Bibliothek der [Kryptoagilität](1), `kmipkit_agility_c`"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, gelesen, wenn sie zum ersten Mal verwendet wird. Das `kmip_log_set` des Kerns erreicht sie nicht."
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
-msgstr ""
+msgstr "Das [PKCS#11-Modul](1)"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, gelesen, wenn ein Programm es zum ersten Mal aufruft."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr ""
+msgstr "`KMIPKIT_LOG` nimmt `off`, `error`, `warn`, `info`, `debug` oder `trace`, in Groß- oder Kleinschreibung. Die native Bibliothek liest diese Variable und `KMIPKIT_LOG_FILE` einmal, wenn sie zum ersten Mal verwendet wird (nach ihrer Version zu fragen zählt nicht; die beiden Programme beim Start), und schreibt auf die Standardfehlerausgabe oder hängt an die Datei an, die sie so anlegt, dass nur ihr Eigentümer sie lesen kann. Ein Wert, der keine Stufe ist, lässt die Logs ausgeschaltet und sagt es in einer Zeile auf der Standardfehlerausgabe (in der Eigenschaft von Java lässt er sie, wie die Variable es sagt). **Was das Programm setzt, geht der Umgebung vor**, und wenn es das Erste ist, was das Programm tut, wird die Umgebung gar nicht gelesen: Ihre Datei wird nicht geöffnet, und keine Zeile wird anderswohin geschrieben als dorthin, wo das Programm es gesagt hat."
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
-msgstr ""
+msgstr "**Ausschalten oder ändern.** Wenn der Aufruf zurückkehrt, wird für das, was vorher gesetzt war, keine Zeile mehr geschrieben: Eine Zeile, die gerade unterwegs ist, geht an den Logger, für den sie bestimmt war, und auf dessen Aufruf wird gewartet. Der Aufruf darf also nicht erfolgen, während eine Sperre gehalten wird, die der Logger braucht. Ein Logger darf die Logs selbst ausschalten oder ändern, während er eine Zeile bekommt, auch wenn mehrere Threads es gleichzeitig tun: Die Änderung wird vorgenommen, und auf die Zeilen, die andere Threads gerade schreiben, wird nicht gewartet. Die Bibliothek hält keine eigene Sperre, während sie eine Funktion des Programms aufruft: einen Logger, einen Trace, einen Transport, einen Handler, den Fortschritt einer Sonde. Am Ende des Prozesses enden die Logs von Java, C# und Python vor der Sprache selbst und lassen sich nicht wieder einschalten; C und Go brauchen nichts. In Node.js gehen ihre Zeilen nirgendwohin mehr, sobald der Thread endet, der sie eingeschaltet hat (der des Programms oder der eines Workers). Ein C++-Programm schaltet seinen Logger aus (oder lässt seinen `ScopedLogger` enden), bevor zerstört wird, was seine Funktion verwendet."
 
 #: docs/diagnostics.md
 msgid "**What a line never carries**: keys, passwords, plaintext, ciphertext, or any other Byte String or Big Integer; the messages are written as a trace writes them ([above](1)). A test in each language runs a key's whole life at `trace` and looks for each secret, as text, hexadecimal and base64. A line does carry host names, ports, the identifiers and names of objects and the server's messages: the logs are for developing and diagnosing. A program in production leaves them off, or at `error`."
-msgstr ""
+msgstr "**Was eine Zeile nie enthält**: Schlüssel, Passwörter, Klartext, Chiffrat oder irgendeinen anderen Byte String oder Big Integer; die Nachrichten werden so geschrieben, wie ein Trace sie schreibt ([siehe oben](1)). Ein Test in jeder Sprache führt den ganzen Lebenszyklus eines Schlüssels mit der Stufe `trace` aus und sucht nach jedem Geheimnis, als Text, hexadezimal und in Base64. Eine Zeile enthält sehr wohl Hostnamen, Ports, die Kennungen und Namen von Objekten und die Meldungen des Servers: Die Logs sind zum Entwickeln und Diagnostizieren da. Ein Programm in Produktion lässt sie ausgeschaltet oder auf `error`."
 
 #: docs/diagnostics.md
 msgid "**Logs and a trace.** A trace is set by the program on one client and is told each exchange as an event it can read field by field; it is how a program measures or records what it does. The logs are the library's, for every client and pool at once, as lines for a person, and can be turned on by whoever runs the program. They do not replace each other."
-msgstr ""
+msgstr "**Logs und ein Trace.** Einen Trace setzt das Programm auf einem Client, und er erfährt jeden Austausch als Ereignis, das er Feld für Feld lesen kann; so misst oder zeichnet ein Programm auf, was es tut. Die Logs sind die der Bibliothek, für jeden Client und Pool zugleich, als Zeilen für Menschen, und einschalten kann sie, wer das Programm betreibt. Das eine ersetzt das andere nicht."
 
 #: docs/diagnostics.md
 msgid "For contributors"
-msgstr ""
+msgstr "Für alle, die beitragen"
 
 #: docs/diagnostics.md
 msgid "When you add an error or meet a failure whose cause took time to find, add its hint in `Error::hint` (`client/mod.rs`) and a line to `errors_say_what_may_fix_them` (`tests/client_calls.rs`)."
-msgstr ""
+msgstr "Wenn Sie einen Fehler hinzufügen oder auf einen stoßen, dessen Ursache zu finden Zeit gekostet hat, ergänzen Sie seinen Hinweis in `Error::hint` (`client/mod.rs`) und eine Zeile in `errors_say_what_may_fix_them` (`tests/client_calls.rs`)."
 
 #: docs/diagnostics.md
 msgid "The numbers of the kinds are held by a test in `client/kind.rs`; a new kind is added at the end, there and in the table above."
-msgstr ""
+msgstr "Die Nummern der Fehlerarten hält ein Test in `client/kind.rs` fest; eine neue Fehlerart wird am Ende hinzugefügt, dort und in der Tabelle oben."
 
 #: docs/telemetry.md
 msgid "A program that runs KMIPKit in production can see, in Prometheus, Grafana or any OpenTelemetry backend: how many calls it makes of each operation, how long they take, which fail and why, and how busy its pools are. From 1.2.0 on."
-msgstr ""
+msgstr "Ein Programm, das KMIPKit in Produktion einsetzt, kann in Prometheus, Grafana oder jedem OpenTelemetry-Backend sehen: wie viele Aufrufe es von jeder Operation macht, wie lange sie dauern, welche fehlschlagen und warum, und wie ausgelastet seine Pools sind. Ab 1.2.0."
 
 #: docs/telemetry.md
 msgid "It is in two parts:"
-msgstr ""
+msgstr "Es besteht aus zwei Teilen:"
 
 #: docs/telemetry.md
 msgid "**The events of the trace.** Every client tells the function given as its trace one `Call` event when a call ends, and a pool tells it a `PoolWaited` event when a call had to wait for a connection. They are there in every language, C and C++ included, with no other dependency. A pool also says how many of its connections are in use."
-msgstr ""
+msgstr "**Die Ereignisse des Trace.** Jeder Client meldet der Funktion, die als sein Trace übergeben wurde, ein Ereignis `Call`, wenn ein Aufruf endet, und ein Pool meldet ihr ein Ereignis `PoolWaited`, wenn ein Aufruf auf eine Verbindung warten musste. Es gibt sie in jeder Sprache, C und C++ eingeschlossen, ohne weitere Abhängigkeit. Ein Pool sagt außerdem, wie viele seiner Verbindungen in Gebrauch sind."
 
 #: docs/telemetry.md
 msgid "**An adapter for OpenTelemetry**, optional, in every language: it turns those events into metrics and spans with the language's standard OpenTelemetry API, and reads the pools' connections. A program that does not use OpenTelemetry does not get its dependency. C and C++ have theirs from 1.4.0 on, over opentelemetry-cpp."
-msgstr ""
+msgstr "**Ein Adapter für OpenTelemetry**, optional, in jeder Sprache: Er macht aus diesen Ereignissen Metriken und Spans mit der üblichen OpenTelemetry-API der Sprache und liest die Verbindungen der Pools. Ein Programm, das OpenTelemetry nicht verwendet, bekommt dessen Abhängigkeit nicht. C und C++ haben ihren ab 1.4.0, über opentelemetry-cpp."
 
 #: docs/telemetry.md
 msgid "How each language does it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Why it is made so: [decision 0047](9)."
-msgstr ""
+msgstr "Wie jede Sprache es macht: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Warum es so gebaut ist: [Entscheidung 0047](9)."
 
 #: docs/telemetry.md
 msgid "Event"
-msgstr ""
+msgstr "Ereignis"
 
 #: docs/telemetry.md
 msgid "Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call."
-msgstr ""
+msgstr "Einmal für jeden Aufruf des Programms, wenn er endet, nach dem Ereignis `Failed`, falls er fehlschlug. Ein Batch ist ein Aufruf."
 
 #: docs/telemetry.md
 msgid "The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](1)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why."
-msgstr ""
+msgstr "Die Operation, wie KMIP sie nennt (`Create`, `Get`; `Batch` für einen Batch, `Message` für eine, die das Programm selbst kodiert hat); wie lange der ganze Aufruf gedauert hat, Wiederholungen und Wartezeiten eingeschlossen; die Fehlerart, falls er fehlschlug ([die Fehlerarten](1)); der *Result Reason* des Servers (`Item Not Found`), falls der Server abgelehnt und gesagt hat, warum."
 
 #: docs/telemetry.md
 msgid "When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`."
-msgstr ""
+msgstr "Wenn jede Verbindung eines Pools in Gebrauch war und ein Aufruf auf eine gewartet hat, ob er eine bekam oder mit `PoolTimeout` fehlschlug."
 
 #: docs/telemetry.md
 msgid "How long it waited."
-msgstr ""
+msgstr "Wie lange er gewartet hat."
 
 #: docs/telemetry.md
 msgid "**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool that the program cancels while it is under way ends as a `Call` whose kind of error is `CANCELLED`. In Rust, where cancelling is dropping the future of the call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no measure and no span."
-msgstr ""
+msgstr "**Ein Aufruf, der abgebrochen wird**, ab 1.4.0. Eine Anfrage eines asynchronen Pools, die das Programm abbricht, während sie läuft, endet als `Call`, dessen Fehlerart `CANCELLED` ist. In Rust, wo Abbrechen heißt, das Future des Aufrufs freizugeben (`tokio::time::timeout`, `select!`), ist das Ereignis `Cancelled`, mit der Operation, der Zeit und ab 1.5.0 der Angabe, ob sie gesendet worden sein kann. Vor 1.4.0 hinterließ ein solcher Aufruf kein Ereignis und daher weder Messwert noch Span."
 
 #: docs/telemetry.md
 msgid "**A call that never had a connection has no `Call` event**: one that fails with `PoolTimeout`, one whose connection cannot be opened by a pool, and one cancelled while it still waited. A `PoolWaited` says how long it waited."
-msgstr ""
+msgstr "**Ein Aufruf, der nie eine Verbindung hatte, hat kein Ereignis `Call`**: einer, der mit `PoolTimeout` fehlschlägt, einer, dessen Verbindung ein Pool nicht öffnen kann, und einer, der abgebrochen wurde, während er noch wartete. Ein `PoolWaited` sagt, wie lange er gewartet hat."
 
 #: docs/telemetry.md
 msgid "The *Discover Versions* a client sends while it connects is not a call of the program, and has no `Call` event. A call that is only checked or previewed (`validate`, `preview`) sends nothing and has none either."
-msgstr ""
+msgstr "Das *Discover Versions*, das ein Client beim Verbinden sendet, ist kein Aufruf des Programms und hat kein Ereignis `Call`. Ein Aufruf, der nur geprüft oder vorab angesehen wird (`validate`, `preview`), sendet nichts und hat auch keines."
 
 #: docs/telemetry.md
 msgid "The trace is one function: a program that sets the adapter and also wants to log the trace calls the adapter from its own function."
-msgstr ""
+msgstr "Der Trace ist eine einzige Funktion: Ein Programm, das den Adapter setzt und den Trace auch protokollieren will, ruft den Adapter aus seiner eigenen Funktion auf."
 
 #: docs/telemetry.md
 msgid "The names follow OpenTelemetry's stable conventions for RPC, and those for connection pools, and say `kmip` where there is no convention. They are the same in every language."
-msgstr ""
+msgstr "Die Namen folgen den stabilen Konventionen von OpenTelemetry für RPC und denen für Verbindungspools und sagen `kmip`, wo es keine Konvention gibt. Sie sind in jeder Sprache dieselben."
 
 #: docs/telemetry.md
 msgid "Metric"
-msgstr ""
+msgstr "Metrik"
 
 #: docs/telemetry.md
 msgid "Instrument"
-msgstr ""
+msgstr "Instrument"
 
 #: docs/telemetry.md
 msgid "Unit"
-msgstr ""
+msgstr "Einheit"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per call"
-msgstr ""
+msgstr "Histogramm, ein Messwert je Aufruf"
 
 #: docs/telemetry.md
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
-msgstr ""
+msgstr "`rpc.system.name` = `kmip`, `rpc.method` = die Operation, `error.type` = die Fehlerart (`SERVER`, `TIMEOUT`, ...), falls er fehlschlug, `kmip.result_reason` = der Grund des Servers (`Item Not Found`), falls er einen angegeben hat"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
-msgstr ""
+msgstr "Histogramm, ein Messwert je Wartezeit"
 
 #: docs/telemetry.md
 msgid "Gauge (an up-down counter read when exported)"
-msgstr ""
+msgstr "Gauge (ein Zähler auf und ab, der beim Exportieren gelesen wird)"
 
 #: docs/telemetry.md
 msgid "`kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle`"
-msgstr ""
+msgstr "`kmip.pool.name`, `kmip.client.connection.state` = `used` oder `idle`"
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
-msgstr ""
+msgstr "Die beiden Histogramme haben Buckets in Sekunden, von 0.1 ms bis eine Minute, die, die die Konventionen für `rpc.client.call.duration` angeben: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go und Node.js bittet die Bibliothek das SDK darum, und eine eigene View des Programms geht vor. In [C](1), [C#](2) und [C++](3) bietet OpenTelemetry keine Möglichkeit, darum zu bitten: Das Programm gibt sie an, mit einer View."
 
 #: docs/telemetry.md
 msgid "The number of calls, and of failures, is the count of the histogram: a backend counts its measures (in Prometheus, `rpc_client_call_duration_seconds_count`, by `rpc_method` and `error_type`)."
-msgstr ""
+msgstr "Die Anzahl der Aufrufe und der Fehlschläge ist die Anzahl des Histogramms: Ein Backend zählt dessen Messwerte (in Prometheus `rpc_client_call_duration_seconds_count`, nach `rpc_method` und `error_type`)."
 
 #: docs/telemetry.md
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr ""
+msgstr "**Spans.** Jeder Aufruf ist ein Span der Art *client* mit dem Namen `KMIP` und der Operation (`KMIP Create`), mit den Attributen des Messwerts und dem Status *error* mit der Fehlerart, wenn er fehlschlug. Er wird erzeugt, wenn der Aufruf endet, mit zurückgesetzter Startzeit. Der Meter und der Tracer heißen `kmipkit`."
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**Der übergeordnete Span ist der, der dort aktuell war, wo der Aufruf erfolgte**, in jeder Sprache, ab 1.4.0:"
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "Ein Aufruf eines Clients, eines Pools von Clients, ein Batch und alles, was über sie Aufrufe macht (der Envelope, das Übertragen von Schlüsseln, ein Signaturschlüssel, eine Aufgabe der Kryptoagilität): Die Trace-Funktion wird von dem Thread aufgerufen, der den Aufruf macht, und der Adapter findet den Span des Programms dort. In Go ist es der Span des `ctx`, das dem Aufruf übergeben wurde, oder der von `WithContext` ([Go](1))."
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "Eine Anfrage eines asynchronen Pools: Ihre Ereignisse werden auf einem Thread der Bibliothek gemeldet, daher nimmt jedes Binding den Kontext dort, wo die Anfrage gestellt wird, behält ihn bei der Anfrage, bis ihre Antwort übergeben ist, und führt die Trace-Funktion darin aus. Nach der Antwort wird nichts behalten, und ohne gesetzten Trace wird nichts genommen. In C tut es `kmip_otel_call`, das das Programm für jede Anfrage aufruft ([C](1)). In Rust wird der Trace in der Task aufgerufen, die den Aufruf gemacht hat."
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "Wie jede Sprache den Kontext nimmt und was ein Programm, das den Adapter in seine eigene Trace-Funktion einpackt, tut, um ihn zu behalten, steht auf ihrer Seite."
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "**Bekannte Unterschiede zu den Konventionen von OpenTelemetry** für die Spans eines RPC-Clients, beibehalten, weil die Namen in 1.2.0 veröffentlicht wurden:"
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "Der Name des Spans ist `KMIP` und die Operation. Die Konventionen verlangen nur die Methode (`Create`), die in `rpc.method` steht."
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "Die Spans und die Messwerte haben weder `server.address` noch `server.port`, die die Konventionen verlangen, wenn sie verfügbar sind: Die Ereignisse sagen nicht, an welchen Server der Aufruf ging."
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "Die Gauges des Pools bekommen den Namen, den das Programm dem Pool gibt, damit sich mehrere Pools unterscheiden lassen: Geben Sie jedem seinen eigenen, weil ein Backend die mit demselben Namen addiert. Was `observePool` zurückgibt, beendet sie, um einen anderen Pool unter einen Namen zu stellen; in Rust tut es `stop_observing_pool` oder das Freigeben des Pools. In C und C++ muss es beendet werden, bevor der Pool verschwindet. Ein Pool wird einmal gemeldet: noch einmal beobachtet, unter seinem letzten Namen. Von einem geschlossenen Pool wird nichts gemeldet; in C, sobald seine Beobachtung freigegeben ist. Sie halten den Pool nicht offen, außer in Go, das ihn hält, bis er geschlossen oder die von `ObservePool` zurückgegebene Funktion aufgerufen wird."
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "Die Aufrufe eines Envelopes"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "Die [Envelope-Verschlüsselung](1) hat keine eigene Metrik. Versiegeln ist ein *Encrypt* und Öffnen ein *Decrypt*, gezählt wie jeder Aufruf. Mit [behaltenen Datenschlüsseln](2) macht eine Nachricht, die einen davon verwendet hat, keinen Aufruf und wird nicht gezählt: Die verbleibenden Aufrufe sind die Male, in denen es keinen zu verwenden gab."
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "Was es kostet"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**Ohne Trace**: nichts, was sich messen ließe. Ein Aufruf liest die Uhr einmal mehr; es wird kein Ereignis erzeugt."
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**Mit dem Adapter**: Die Ereignisse des Trace werden erzeugt, auch Anfrage und Antwort als Text (einige Mikrosekunden je Aufruf), und an den Adapter übergeben (in den Bindings über die C-ABI). Ein Messwert im Histogramm und ein Span sind billig neben einem Roundtrip zum Server; ist kein OpenTelemetry-Provider installiert, werden sie verworfen."
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
