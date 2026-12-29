@@ -5711,7 +5711,7 @@ msgstr "Une nouvelle valeur d'`ErrorKind`"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `error.Kind`."
-msgstr ""
+msgstr "Ajoutez une branche `default` / `_` là où vous distinguez les valeurs d'`error.Kind`."
 
 #: docs/csharp/stability.md
 msgid "New `EventKind` value (`Call` and `PoolWaited` in 1.2.0)"
@@ -5719,7 +5719,7 @@ msgstr "Une nouvelle valeur d'`EventKind` (`Call` et `PoolWaited` dans la 1.2.0)
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `ev.Kind`: a trace receives every kind."
-msgstr ""
+msgstr "Ajoutez une branche `default` / `_` là où vous distinguez les valeurs d'`ev.Kind` : une trace reçoit tous les types."
 
 #: docs/csharp/stability.md
 msgid "New exception wording or hints"
