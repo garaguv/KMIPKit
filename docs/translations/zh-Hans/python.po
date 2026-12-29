@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "保存在 KMS 中、在程序启动时读取的密码或令牌：配置中有它的名称（`name=database-password`）或它的 Unique Identifier。它所遵循的规则以及如何更换机密，见[程序配置中的机密](1)。它接受 *Secret Data*，不接受该页面的其他任何对象，并且接受 KMS 没有给出其 *State* 的对象。请从 [`config_secret.py`](2) 复制该函数："
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "程序：[`reencrypt.py`](1)。"
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

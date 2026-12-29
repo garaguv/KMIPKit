@@ -667,7 +667,7 @@ msgstr "`AsyncPool` 也有（`pool.tls_details()`，自 1.4.0 起）：最近使
 
 #: docs/cpp/connecting.md
 msgid "`ClientOptions::check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions::check_tls` 会像连接时那样读取文件并把一切交给 OpenSSL，但不保留任何内容。不发送任何内容，也不查询任何名称，因此程序可以在启动时说明其配置中哪里有误："
 
 #: docs/cpp/connecting.md
 msgid "Transports and encodings"

@@ -1435,23 +1435,23 @@ msgstr "**请写明参数。** 没有 `.parameters(..)` 时，服务器使用与
 
 #: docs/rust/cryptography.md
 msgid "**The data is a `Secret`**, in both directions: erased from memory when dropped and never printed by `{:?}`. It reads like a `Vec<u8>` (`plaintext.len()`, `&plaintext[..]`); `to_vec()` makes a copy that is yours to erase ([secrets.md](1))."
-msgstr ""
+msgstr "**数据是 `Secret`**，两个方向都是如此：丢弃时从内存中擦除，绝不会由 `{:?}` 输出。读取它的方式与 `Vec<u8>` 相同（`plaintext.len()`、`&plaintext[..]`）；`to_vec()` 会制作一个副本，由你负责擦除（[secrets.md](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "**The IV.** `random_iv(true)` in the parameters asks the server to make it, and the answer has it. Without that, and without an IV in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(..)` on `encrypt` gives one instead."
-msgstr ""
+msgstr "**IV。** 参数中的 `random_iv(true)` 要求服务器生成它，响应中会有它。没有该参数并且请求中没有 IV 时，有些服务器会选择一个，另一些则会拒绝（Utimaco ESKM 8.54.9 就是这样）。也可以改用 `encrypt` 上的 `.iv(..)` 给出 IV。"
 
 #: docs/rust/cryptography.md
 msgid "**A wrong tag or other additional data** makes the server refuse the decryption: an error of the kind `Server`."
-msgstr ""
+msgstr "**错误的认证标签或不同的附加认证数据**会使服务器拒绝解密：为类别 `Server` 的错误。"
 
 #: docs/rust/cryptography.md
 msgid "**Not sent again.** If the connection is lost during an *Encrypt*, the library does not repeat it by itself: each use may count against the key's usage limits. A program for which repeating is harmless says so with `Retry::also` ([connections.md](1))."
-msgstr ""
+msgstr "**不会再次发送。** 如果连接在 *Encrypt* 期间丢失，库不会自行重复它：每次使用都可能计入密钥的使用限制。如果重复对程序没有害处，请用 `Retry::also` 说明这一点（[connections.md](1)）。"
 
 #: docs/rust/cryptography.md
 msgid "Program: [`sign.rs`](1): an RSA key pair, RSASSA-PSS with SHA-256."
-msgstr ""
+msgstr "程序：[`sign.rs`](1)：一个 RSA 密钥对，使用 SHA-256 的 RSASSA-PSS。"
 
 #: docs/rust/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `SigningKey` says them by itself ([keys of the platform](1))."
@@ -1459,551 +1459,551 @@ msgstr "除填充方式外，还要指定掩码、掩码的哈希和盐值：对
 
 #: docs/rust/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `Invalid`. Check it. The private key needs `CryptographicUsageMask::SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with `get` and used locally."
-msgstr ""
+msgstr "不匹配的签名**不是错误**：调用成功，而 `validity_indicator` 为 `Invalid`。请检查它。私钥需要 `CryptographicUsageMask::SIGN`，公钥需要 `VERIFY`（[其他密钥类型](1)）；也可以用 `get` 取得公钥并在本地使用。"
 
 #: docs/rust/cryptography.md
 msgid "KMIP 3.0 adds key encapsulation: `client.encapsulate(&public_key)` and `client.decapsulate(&private_key, encapsulated)`."
-msgstr ""
+msgstr "KMIP 3.0 增加了密钥封装：`client.encapsulate(&public_key)` 和 `client.decapsulate(&private_key, encapsulated)`。"
 
 #: docs/rust/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` and `hash` have the same three methods. Not every server streams: a *Query* with `QueryFunction::QueryCapabilities` answers `streaming_capability`, where the server says it. The largest message the library reads is a setting, 16 MiB by default ([configuration.md](1))."
-msgstr ""
+msgstr "每个响应含有服务器到目前为止能够处理的内容的密文。`decrypt`、`sign`、`signature_verify`、`mac`、`mac_verify` 和 `hash` 有同样的三个方法。并非每台服务器都支持流式处理：带有 `QueryFunction::QueryCapabilities` 的 *Query* 会响应 `streaming_capability`，服务器在其中说明这一点。库所读取的最大消息是一项设置，默认为 16 MiB（[configuration.md](1)）。"
 
 #: docs/rust/errors.md
 msgid "Errors in Rust"
-msgstr ""
+msgstr "Rust 中的错误"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。每个调用都返回 `Result<_, kmipkit::Error>`。本页讲述 Rust 程序如何读取该错误。十五种类别、各自的原因以及应该怎么做，在每种语言中都相同，见 [diagnostics.md](2)；Rust 中的提示、预览和跟踪，见[诊断](3)。"
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`Origin::Server`**：服务器用 KMIP 作出了响应，而其响应不是成功。它拒绝或失败了（`ErrorKind::Server`），正在稍后执行（`Pending`），或在批处理中跳过了它（`NotPerformed`）。消息以 `KMIP server: ` 开头，并指明操作、原因以及服务器自己的说明。"
 
 #: docs/rust/errors.md
 msgid "**`Origin::Library`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`Origin::Library`**：没有可供处理的 KMIP 响应。其他每种类别：设置、网络、TLS、超时、不是有效 KMIP 的响应、连接池、库自己对请求的拒绝。消息以 `KMIPKit: ` 开头。"
 
 #: docs/rust/errors.md
 msgid "`error.is_server()` and `error.is_library()` ask one of the two, and `ErrorKind::origin()` says it of a kind. `Origin` is `#[non_exhaustive]`, so a `match` needs a `_` arm. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.is_server()` 和 `error.is_library()` 分别询问是否为两者之一，`ErrorKind::origin()` 则说明某个类别的来源。`Origin` 为 `#[non_exhaustive]`，因此 `match` 需要 `_` 分支。哪种类别来自哪里，在每种语言中都相同（[错误来自哪里](1)）。"
 
 #: docs/rust/errors.md
 msgid "`error.detail()` has what is technical, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. It is `None` when there is nothing to add, and never has a secret. `{:?}` of the error is for the programmer of the library; a log for whoever diagnoses has the message, the hint and the detail."
-msgstr ""
+msgstr "`error.detail()` 含有与消息分开的技术内容：OpenSSL 或操作系统所说的内容，服务器响应中问题所在的位置。没有可补充的内容时为 `None`，并且绝不含有机密信息。错误的 `{:?}` 供库的程序员使用；供诊断人员使用的日志应含有消息、提示和详细信息。"
 
 #: docs/rust/errors.md
 msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that never changes (`kind.code()`), the same in every language. Decide by the kind first; look inside the error only for what the kind does not say."
-msgstr ""
+msgstr "`ErrorKind` 是稳定的部分：十五种类别，每个都有绝不改变的编号（`kind.code()`），在每种语言中都相同。请先按类别作出决定；只在需要类别没有说明的内容时才查看错误内部。"
 
 #: docs/rust/errors.md
 msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
-msgstr ""
+msgstr "`error.nothing_was_sent()` 就是类别所说的内容（`error.kind().nothing_was_sent()`：`Configuration`、`Tls`、`InvalidRequest`、`PoolTimeout`、`ListenerClosed`、`Refused`），对于从未打开的连接也为 true：该地址上没有程序在监听，主机名没有地址，或者连接或 TLS 握手用时过长。这些错误的类别为 `Connection` 或 `Timeout`，与中途丢失的连接相同，而后者可能已经传送了请求。对于用 `Client::over` 创建的客户端，如果之前的失败关闭了其连接，则此后的每个调用也为 true。对于 `Error::Byok`，无论其类别如何都绝不为 true：失败的请求之前的各请求可能已经发送。"
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
-msgstr ""
+msgstr "库已经会重复可以安全重复的内容（[connections.md](1)）：到达程序的错误，是库没有重试或无法重试的错误。"
 
 #: docs/rust/errors.md
 msgid "When the server understood the request and refused it, the error is `Error::Server` with the three things KMIP returns, and a fourth of the library's: `sent`, how the request was written (the encoding, the settings of the call and the connection, the server's profile), which `error.hint()` reads to say whether a setting of JSON and XML or the profile may be what is missing ([hints](1)):"
-msgstr ""
+msgstr "当服务器理解了请求并拒绝它时，错误为 `Error::Server`，含有 KMIP 返回的三项内容，以及库自己的第四项：`sent`，即请求是如何书写的（编码、调用和连接的设置、服务器的 profile）；`error.hint()` 会读取它，以说明所缺少的是否可能是 JSON 和 XML 的某项设置或 profile（[提示](1)）："
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
-msgstr ""
+msgstr "*Result Reason* 是 `Enumerated<ResultReason>`：KMIP 定义的为 `Known(..)`，厂商的为 `Unknown(number)`。对于某些失败，KMIP 有多个原因（不存在的对象可能是 *Item Not Found* 或 *Object Not Found*），因此请匹配你所用的服务器实际发送的原因；[跟踪](1)会显示它们。"
 
 #: docs/rust/errors.md
 msgid "Error variants"
-msgstr ""
+msgstr "错误的变体"
 
 #: docs/rust/errors.md
 msgid "`Error` is `#[non_exhaustive]`: a `match` needs a `_` arm, and a variant can be added without breaking programs."
-msgstr ""
+msgstr "`Error` 为 `#[non_exhaustive]`：`match` 需要 `_` 分支，这样可以增加变体而不破坏程序。"
 
 #: docs/rust/errors.md
 msgid "A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](1). From 1.5.0 on."
-msgstr ""
+msgstr "无法使用某项 TLS 设置：无法读取的文件、不是 PEM 的证书或密钥、OpenSSL 所拒绝的密码套件列表。`setting` 用[在每种语言中都相同的词](1)说明是哪一项。自 1.5.0 起。"
 
 #: docs/rust/errors.md
 msgid "Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "无法使用其他某项设置：主机不是单独的名称或地址（`kms.example.com:5696`）。"
 
 #: docs/rust/errors.md
 msgid "`Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock`"
-msgstr ""
+msgstr "`Connection`；当 `io::Error` 为 `TimedOut` 或 `WouldBlock` 时为 `Timeout`"
 
 #: docs/rust/errors.md
 msgid "The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other."
-msgstr ""
+msgstr "无法打开连接、连接丢失，或服务器没有及时响应。对于这些错误，包括在 `Byok` 内部时，`is_connection_failure()` 为 true，对其他任何错误都不是。"
 
 #: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
-msgstr ""
+msgstr "到达的内容在开头不像该端口上的 KMIP 消息（对 HTTPS 端口使用了 TTLV），或大于限制。"
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request."
-msgstr ""
+msgstr "无法用连接的 JSON 或 XML 书写该请求：XML 不能含有制表符、换行符和回车符以外的控制字符。没有发送任何内容；TTLV 能容纳任何请求。"
 
 #: docs/rust/errors.md
 msgid "A listener was closed (`Listener::close`), perhaps while `accept` waited in another thread. Nothing was sent: stop accepting ([answering the server](1))."
-msgstr ""
+msgstr "监听器已关闭（`Listener::close`），可能是在 `accept` 于另一个线程中等待期间。没有发送任何内容：请停止接受连接（[响应服务器](1)）。"
 
 #: docs/rust/errors.md
 msgid "The request hook ([`ClientBuilder::request_hook`](1)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent."
-msgstr ""
+msgstr "请求钩子（[`ClientBuilder::request_hook`](1)）以该原因拒绝了请求，或交回了一个更改程序所写内容的请求。没有发送任何内容。"
 
 #: docs/rust/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "无法解封[信封加密](1)的密封数据：它已被更改，或上下文或 KMS 密钥不同，或它不是密封数据。自 1.1.0 起。"
 
 #: docs/rust/errors.md
 msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on."
-msgstr ""
+msgstr "信封无法完成所要求的内容：设置超出其界限，它不接受的 KMS 密钥，无法读取或写入的文件或流。自 1.1.0 起。"
 
 #: docs/rust/errors.md
 msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
-msgstr ""
+msgstr "为[签署令牌](1)而读取的密钥无法用于此目的：它不是公钥，JOSE 没有适用于它的算法，或它太短。也用于 [`SigningKey`](2)，以及向它要求它所没有的哈希或填充时；还用于[云](3)不能导入的密钥。自 1.3.0 起。"
 
 #: docs/rust/errors.md
 msgid "That of `error`"
-msgstr ""
+msgstr "`error` 的类别"
 
 #: docs/rust/errors.md
 msgid "Wrapping a key [for a cloud](1) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on."
-msgstr ""
+msgstr "[为云](1)包装密钥的过程在其某个请求处停止。`step` 说明是哪一个，以及 KMS 中留下了什么（如果有）；`error` 是失败的内容，由 `cause()` 给出。自 1.3.0 起。"
 
 #: docs/rust/errors.md
 msgid "[Moving the objects of a server to another](1) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on."
-msgstr ""
+msgstr "无法开始[把一台服务器的对象转移到另一台](1)：无法使用源的名称、转移记录或包装密钥，或目标不能创建对象。自 1.3.0 起。"
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
-msgstr ""
+msgstr "无法用连接的 KMIP 版本书写该请求。`protocol::Error::NotInVersion` 说明该版本缺少什么。"
 
 #: docs/rust/errors.md
 msgid "The request is too large or too deeply nested to encode."
-msgstr ""
+msgstr "请求过大或嵌套过深，无法编码。"
 
 #: docs/rust/errors.md
 msgid "The request uses something of a vendor that the declared version of its product does not have ([vendors.md](1))."
-msgstr ""
+msgstr "请求使用了厂商的某项内容，而其产品所声明的版本没有它（[vendors.md](1)）。"
 
 #: docs/rust/errors.md
 msgid "The response is not valid KMIP in the connection's version."
-msgstr ""
+msgstr "响应不是连接版本中有效的 KMIP。"
 
 #: docs/rust/errors.md
 msgid "The response would be valid without these attributes, which are not as KMIP defines them. `UnreadableAttributes::Keep` reads it without them."
-msgstr ""
+msgstr "如果没有这些不符合 KMIP 定义的属性，响应就是有效的。`UnreadableAttributes::Keep` 会读取它而不包括这些属性。"
 
 #: docs/rust/errors.md
 msgid "The response is not valid TTLV. `answer` is its start as it arrived, if the call was told to keep it ([below](1))."
-msgstr ""
+msgstr "响应不是有效的 TTLV。如果要求调用保留它，`answer` 是其开头，按到达时的样子（[见下文](1)）。"
 
 #: docs/rust/errors.md
 msgid "The response arrived whole, in JSON or XML, and is not KMIP in that encoding: a value by a name KMIP does not define, a document that is not JSON or XML. `error.path` says where (`ResponseMessage/BatchItem/...`); `answer` as for `Decode`."
-msgstr ""
+msgstr "响应完整到达，采用 JSON 或 XML，但不是该编码中的 KMIP：值所用的名称 KMIP 没有定义，或文档不是 JSON 或 XML。`error.path` 说明位置（`ResponseMessage/BatchItem/...`）；`answer` 与 `Decode` 的相同。"
 
 #: docs/rust/errors.md
 msgid "Valid KMIP, but not an answer to the request."
-msgstr ""
+msgstr "是有效的 KMIP，但不是对该请求的响应。"
 
 #: docs/rust/errors.md
 msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
-msgstr ""
+msgstr "响应涉及的对象与请求所指明的不同：KMIP 规定它要指明请求的对象。服务器可能对其中任何一个执行了请求；请检查该对象。`.identifier_check(IdentifierCheck::Off)` 会停止该比较（[决策 0029](1)）。"
 
 #: docs/rust/errors.md
 msgid "The server refused or failed. `sent` (`Option<Box<client::Sent>>`) is how a client of this library wrote the request: `None` for an error made otherwise."
-msgstr ""
+msgstr "服务器拒绝或失败。`sent`（`Option<Box<client::Sent>>`）说明该库的客户端是如何书写请求的：对于以其他方式产生的错误为 `None`。"
 
 #: docs/rust/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait` allows."
-msgstr ""
+msgstr "在 `pool_wait` 所允许的整段时间内，连接池的每个连接都在使用中。"
 
 #: docs/rust/errors.md
 msgid "The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on."
-msgstr ""
+msgstr "连接池，或借出该客户端的连接池，已用 `Pool::close` 关闭。自 1.5.0 起。"
 
 #: docs/rust/errors.md
 msgid "The server offers none of the KMIP versions the client may speak. `server` is what it offers."
-msgstr ""
+msgstr "服务器没有提供客户端可以使用的任何 KMIP 版本。`server` 是它所提供的版本。"
 
 #: docs/rust/errors.md
 msgid "The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with everything there is to say: what failed and, after `: error:`, its technical detail, which for a handshake is what OpenSSL said (`...: error:0A000086:SSL routines:...`). A client's error gives the two apart, the first in its message and the second in `detail()`. The words are for a person and can change."
-msgstr ""
+msgstr "`Configuration`、`Setting`、`Handshake` 和 `Encoding` 中的文本是包含全部内容的一行：什么失败了，以及在 `: error:` 之后的技术细节，对于握手就是 OpenSSL 所说的内容（`...: error:0A000086:SSL routines:...`）。客户端的错误把两者分开给出，前者在其消息中，后者在 `detail()` 中。措辞供人阅读，可能会改变。"
 
 #: docs/rust/errors.md
 msgid "`transport::Error` is `#[non_exhaustive]` too: a `match` on it needs a `_` arm. A listener's accept timeout is `transport::Error::Io` (kind `Timeout`), told apart from a read that timed out by `listener::is_accept_timeout`: it is not a failure, and a loop that serves accepts again."
-msgstr ""
+msgstr "`transport::Error` 同样为 `#[non_exhaustive]`：对它的 `match` 需要 `_` 分支。监听器的接受超时为 `transport::Error::Io`（类别 `Timeout`），用 `listener::is_accept_timeout` 与读取超时区分：它不是失败，提供服务的循环会再次接受连接。"
 
 #: docs/rust/errors.md
 msgid "A transport used on its own (`Transport::exchange`) reports a JSON or XML message it cannot read as `transport::Error::DecodeText` (with the start of the answer, up to `UnreadAnswer::MAX`, in its `answer`); a client turns that into `Error::DecodeText`, keeping of the answer only what its setting says, so a response that cannot be read is never a `Transport` error. A request the server sends to `Client::serve` that cannot be read keeps the transport's error, `Transport(transport::Error::DecodeText { .. })`, of kind `InvalidResponse`."
-msgstr ""
+msgstr "单独使用的传输（`Transport::exchange`）把无法读取的 JSON 或 XML 消息报告为 `transport::Error::DecodeText`（其 `answer` 中有响应的开头，最多 `UnreadAnswer::MAX`）；客户端将其转换为 `Error::DecodeText`，只按其设置保留响应的内容，因此无法读取的响应绝不会是 `Transport` 错误。服务器发送给 `Client::serve` 的请求如果无法读取，则保留传输的错误，即类别为 `InvalidResponse` 的 `Transport(transport::Error::DecodeText { .. })`。"
 
 #: docs/rust/errors.md
 msgid "Finding or loading a profile has an error of its own, `profiles::Error` (`#[non_exhaustive]`), not a `client::Error`: nothing is sent."
-msgstr ""
+msgstr "查找或加载 profile 有自己的错误 `profiles::Error`（`#[non_exhaustive]`），而不是 `client::Error`：没有发送任何内容。"
 
 #: docs/rust/errors.md
 msgid "`profiles::find` knows no profile of that product, built in or loaded."
-msgstr ""
+msgstr "`profiles::find` 不知道该产品的任何 profile，无论是内置的还是已加载的。"
 
 #: docs/rust/errors.md
 msgid "The version is not `major.minor.patch`."
-msgstr ""
+msgstr "版本不是 `major.minor.patch`。"
 
 #: docs/rust/errors.md
 msgid "The profile was not prepared for that version; `known` are the versions it was. A newer server may have fixed what the profile works around, or broken something else: the message suggests the nearest older version, to ask for explicitly."
-msgstr ""
+msgstr "该 profile 不是针对该版本准备的；`known` 是它所针对的版本。更新的服务器可能已经修正了 profile 所规避的问题，也可能破坏了其他内容：消息会建议最接近的更旧版本，供明确请求。"
 
 #: docs/rust/errors.md
 msgid "A profile file or text was refused, or could not be read (`load_file`, `load_str`, `Profile::from_file`; feature `profile-files`). `LoadError` has the file, and, for what is wrong in its text, the line, the column and the key ([loading a profile](1))."
-msgstr ""
+msgstr "profile 文件或文本遭到拒绝，或无法读取（`load_file`、`load_str`、`Profile::from_file`；feature `profile-files`）。`LoadError` 含有文件；对于文本中的错误，还含有行、列和键（[加载 profile](1)）。"
 
 #: docs/rust/errors.md
 msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
-msgstr ""
+msgstr "`Decode` 和 `DecodeText` 说明哪里有误以及位置，而没有其他任何内容会显示该响应：跟踪由已读取的消息组成，使用相同编码的原始发送也会以同样的方式失败。如果要求连接或调用保留它（`keep_unread_answer(bytes)`，默认关闭，[配置](1)），错误中会有其开头，由 `error.unread_answer()` 给出（保留什么以及为什么默认关闭：[诊断](2)）："
 
 #: docs/rust/errors.md
 msgid "The start of the answer, exactly as it arrived."
-msgstr ""
+msgstr "响应的开头，与到达时完全相同。"
 
 #: docs/rust/errors.md
 msgid "Whether only its start was kept (the answer was longer than the limit)."
-msgstr ""
+msgstr "是否只保留了开头（响应比限制长）。"
 
 #: docs/rust/errors.md
 msgid "The encoding it arrived in."
-msgstr ""
+msgstr "它到达时所用的编码。"
 
 #: docs/rust/errors.md
 msgid "A `Secret<String>` for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only the start was kept."
-msgstr ""
+msgstr "供人阅读的 `Secret<String>`：JSON 和 XML 按原样，TTLV 为十六进制；如果只保留了开头，最后还有一行 `[truncated: 12 of 93 bytes kept]`。"
 
 #: docs/rust/errors.md
 msgid "**It can hold secrets** (keys, passwords, plaintext), as the server sent them: neither `{}` nor `{:?}` of the error shows it (`{:?}` gives its sizes and `bytes: <redacted>`), nor the hint or the trace. It is erased from memory when the error is dropped ([secrets](1)). `UnreadAnswer::MAX`, 1 MiB, is the most kept whatever the limit. `tests/https.rs` and `tests/client.rs` check it, for JSON, XML and TTLV."
-msgstr ""
+msgstr "**它可能含有机密信息**（密钥、密码、明文），与服务器所发送的相同：错误的 `{}` 和 `{:?}` 都不会显示它（`{:?}` 给出其大小以及 `bytes: <redacted>`），提示和跟踪也不会。丢弃错误时会从内存中擦除它（[机密信息](1)）。无论限制是多少，最多保留 `UnreadAnswer::MAX`，即 1 MiB。`tests/https.rs` 和 `tests/client.rs` 针对 JSON、XML 和 TTLV 检查这一点。"
 
 #: docs/rust/errors.md
 msgid "`Error` implements `std::error::Error`; `source()` is the error below it (the `transport::Error`, and under that the `std::io::Error`). It is `Send`, `Sync` and `'static`, so it goes into `Box<dyn Error + Send + Sync>` and into the error types built on that."
-msgstr ""
+msgstr "`Error` 实现了 `std::error::Error`；`source()` 是其下层的错误（`transport::Error`，再往下是 `std::io::Error`）。它是 `Send`、`Sync` 和 `'static`，因此可以放入 `Box<dyn Error + Send + Sync>` 以及建立在它之上的错误类型。"
 
 #: docs/rust/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `Display`, so that the message of an error stays what happened; print it next to the error, as the examples do (`report` in [`examples/common/mod.rs`](1)). It is `None` when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()` 是给编写或运行程序的人的建议：应检查的设置，应开启的选项。它不属于 `Display`，这样错误的消息只说明所发生的事；请把它与错误一起输出，如各示例所做的那样（[`examples/common/mod.rs`](1) 中的 `report`）。没有可补充的内容时为 `None`。它的文本供人阅读，可能会随版本改变：不要对它进行匹配。"
 
 #: docs/rust/errors.md
 msgid "A hint of a refusal fits the connection it came on: the error carries how the request was written (`sent`). When the server could not read a value, the hint names a setting of JSON and XML only on a connection in JSON or XML whose request was written that way (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), and the server's profile only on a connection that has none. Over TTLV, a value of an enumeration the server does not know (*Unknown Enumeration*) is just that: the hint says to check the values given. When the server sends something KMIP does not define (`UnreadableAttributes`, `InvalidResponse`, an answer in JSON or XML that cannot be read), the hint names the setting that reads past it and the profiles: a profile sets everything a known server needs ([profiles](1))."
-msgstr ""
+msgstr "拒绝的提示与产生它的连接相符：错误中带有请求是如何书写的（`sent`）。当服务器无法读取某个值时，只有在使用 JSON 或 XML 且请求以那种方式书写的连接上，提示才会指明 JSON 和 XML 的设置（`.mask_names(MaskNames::Number)`、`.enumeration_names(EnumerationNames::Hexadecimal)`）；只有在没有 profile 的连接上，才会提到服务器的 profile。使用 TTLV 时，服务器不认识的枚举值（*Unknown Enumeration*）就只是如此：提示会说明要检查所给的值。当服务器发送 KMIP 没有定义的内容时（`UnreadableAttributes`、`InvalidResponse`、无法读取的 JSON 或 XML 响应），提示会指明能够越过它继续读取的设置以及 profile：profile 会设置已知服务器所需的一切（[profile](1)）。"
 
 #: docs/rust/errors.md
 msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
-msgstr ""
+msgstr "无论使用哪种编码，有些拒绝有自己的提示：*Wrong Key Lifecycle State* 说明每种状态允许什么，并指明 `client.revoke()` 和 `client.retire()`；*Permission Denied* 指明两种原因，即客户端的身份和对象的状态（Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，而用 `client.export()` 可以给出它）；Cosmian KMS 对 *Certify* 主体的拒绝会指明 `cosmian::CertificateAttributes`，如果连接没有 profile，还会指明 profile（[故障排查](1)）。按名称书写而遭到拒绝的掩码，无论含有一个位（`Encrypt`）还是多个位（`Encrypt|Decrypt`）都能识别。"
 
 #: docs/rust/errors.md
 msgid "A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read and to ask the server which profile it needs: `client.detect_profile()`, which names the product and its profile ([profiles](1)). Every hint that names the profiles says the same, and names the profiles loaded at run time with those built in (`profiles::find(\"Acme KMS\", \"2.4.1\")` for a loaded one)."
-msgstr ""
+msgstr "在使用 JSON 或 XML 且没有 profile 的连接上，如果请求因格式错误而遭到拒绝（*Invalid Message*、*Invalid Field* 或没有原因），并且没有更确切的信息，提示会说明各服务器读取的形式不同，并建议询问服务器需要哪个 profile：`client.detect_profile()`，它会指明产品及其 profile（[profile](1)）。每个提到 profile 的提示都会这样说，并把运行时加载的 profile 与内置的一起列出（对于已加载的为 `profiles::find(\"Acme KMS\", \"2.4.1\")`）。"
 
 #: docs/rust/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validity_indicator` set to `Invalid` ([cryptography](1))."
-msgstr ""
+msgstr "没有通过验证的签名或 MAC：调用成功，`validity_indicator` 设为 `Invalid`（[密码运算](1)）。"
 
 #: docs/rust/errors.md
 msgid "*Locate* that finds nothing: an empty `unique_identifiers`."
-msgstr ""
+msgstr "没有找到任何内容的 *Locate*：`unique_identifiers` 为空。"
 
 #: docs/rust/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(..)` returns that request's error."
-msgstr ""
+msgstr "批处理中失败的请求：`batch.send()` 成功，`results.get(..)` 返回该请求的错误。"
 
 #: docs/rust/troubleshooting.md
 msgid "Part of the [Rust guide](1). The things that go wrong first, in the order they tend to: building, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。最先出错的事情，按通常出现的顺序：构建、连接、第一个请求、之后的请求。每个条目都有所看到的内容以及应该怎么做。"
 
 #: docs/rust/troubleshooting.md
 msgid "Every error and hint shown here is what the library printed when the case was reproduced, with OpenSSL 3.5 on Linux, against the test server of this repository. The text that starts with `error:` is OpenSSL's (its code, its part, its function and its reason, as OpenSSL writes them, without the file and line of its source) and changes with its version; the rest is the library's."
-msgstr ""
+msgstr "这里显示的每个错误和提示，都是重现该情况时库所输出的内容，使用 Linux 上的 OpenSSL 3.5，针对本仓库的测试服务器。以 `error:` 开头的文本来自 OpenSSL（它的代码、部分、函数和原因，按 OpenSSL 的写法，不含其源代码的文件和行），并随其版本改变；其余来自库。"
 
 #: docs/rust/troubleshooting.md
 msgid "Print both the error and its hint, as [`quickstart.rs`](1) does. The hint is often the answer:"
-msgstr ""
+msgstr "请同时输出错误及其提示，如 [`quickstart.rs`](1) 所做的那样。提示往往就是答案："
 
 #: docs/rust/troubleshooting.md
 msgid "A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](1)). What OpenSSL or the system said is in `error.detail()`. To see what the library did before it failed, **turn on its logs**: with `env_logger` in the program, run it again with `RUST_LOG=kmipkit=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "以 `KMIP server: ` 开头的消息是服务器的拒绝；以 `KMIPKit: ` 开头的消息背后没有 KMIP 响应（[如何区分](1)）。OpenSSL 或系统所说的内容在 `error.detail()` 中。要查看库在失败之前做了什么，请**开启它的日志**：如果程序中有 `env_logger`，请用 `RUST_LOG=kmipkit=debug` 再次运行（[库的日志](2)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when building"
-msgstr ""
+msgstr "构建时出现 `Could not find directory of OpenSSL installation`"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request waits and then fails, or `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "第一个请求等待之后失败，或出现 `the server did not answer in time`、`the other end closed the connection`、`404 Not Found`"
 
 #: docs/rust/troubleshooting.md
 msgid "A response that cannot be read (`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
-msgstr ""
+msgstr "无法读取的响应（`InvalidResponse`、`UnreadableAttributes`、`the server's answer is not KMIP in JSON`）"
 
 #: docs/rust/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()` 给出 `no server connected to the listener in time`"
 
 #: docs/rust/troubleshooting.md
 msgid "`the listener was closed` from `listener.accept()`"
-msgstr ""
+msgstr "`listener.accept()` 给出 `the listener was closed`"
 
 #: docs/rust/troubleshooting.md
 msgid "The listener was closed: [stop accepting](1)"
-msgstr ""
+msgstr "监听器已关闭：[停止接受连接](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no method named extractable found`, `could not find aio in kmipkit` when compiling"
-msgstr ""
+msgstr "编译时出现 `no method named extractable found`、`could not find aio in kmipkit`"
 
 #: docs/rust/troubleshooting.md
 msgid "[It does not compile](1)"
-msgstr ""
+msgstr "[无法编译](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers ([platforms.md](1))."
-msgstr ""
+msgstr "构建在 crate `openssl-sys` 中停止，消息以 `Could not find directory of OpenSSL installation` 开头。库链接到系统的 OpenSSL，并需要其头文件（[platforms.md](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "Debian, Ubuntu"
-msgstr ""
+msgstr "Debian、Ubuntu"
 
 #: docs/rust/troubleshooting.md
 msgid "`brew install openssl@3`; the `openssl` crate looks in Homebrew by itself"
-msgstr ""
+msgstr "`brew install openssl@3`；`openssl` crate 会自行在 Homebrew 中查找"
 
 #: docs/rust/troubleshooting.md
 msgid "Install an OpenSSL build and set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR` to its `lib` and `include` directories, as [`ci.yml`](1) does"
-msgstr ""
+msgstr "安装 OpenSSL 的一个构建，并把 `OPENSSL_LIB_DIR` 和 `OPENSSL_INCLUDE_DIR` 设为它的 `lib` 和 `include` 目录，如 [`ci.yml`](1) 所做的那样"
 
 #: docs/rust/troubleshooting.md
 msgid "Anywhere, OpenSSL in an unusual place"
-msgstr ""
+msgstr "任何系统，OpenSSL 位于不常见的位置"
 
 #: docs/rust/troubleshooting.md
 msgid "Set `OPENSSL_DIR` to the directory that has `lib` and `include`"
-msgstr ""
+msgstr "把 `OPENSSL_DIR` 设为含有 `lib` 和 `include` 的目录"
 
 #: docs/rust/troubleshooting.md
 msgid "The variables are the `openssl` crate's, and [its documentation](1) has them all. Its `vendored` feature builds OpenSSL from source and puts it inside the program ([installation](2)). No test of this project runs with it: only the release workflow builds with it, for the prebuilt C libraries of macOS and Windows and the Python wheels."
-msgstr ""
+msgstr "这些变量属于 `openssl` crate，[它的文档](1)列出了全部。它的 feature `vendored` 从源代码构建 OpenSSL 并把它放在程序内部（[安装](2)）。本项目没有任何测试使用它运行：只有发布工作流使用它构建，用于 macOS 和 Windows 的预构建 C 库以及 Python wheel。"
 
 #: docs/rust/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `ca_file` the client trusts the system's authorities, and a KMIP server's certificate is usually signed by a private one. Give it:"
-msgstr ""
+msgstr "括号中的内容是 OpenSSL 的原因。`self-signed certificate in certificate chain` 和 `unable to get local issuer certificate` 表示为服务器证书签名的 CA 不是客户端所信任的。没有 `ca_file` 时，客户端信任系统的 CA，而 KMIP 服务器的证书通常由私有 CA 签名。请给出它："
 
 #: docs/rust/troubleshooting.md
 msgid "To see the certificate the server presents:"
-msgstr ""
+msgstr "要查看服务器出示的证书："
 
 #: docs/rust/troubleshooting.md
 msgid "`insecure_skip_verification()` makes the error go away by not checking who the server is. It is for a test with throwaway certificates ([Connecting](1))."
-msgstr ""
+msgstr "`insecure_skip_verification()` 通过不检查服务器是谁来使该错误消失。它用于使用一次性证书的测试（[连接](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one the client connected to. This is usual when connecting by IP address or through a tunnel. Say which name the certificate has:"
-msgstr ""
+msgstr "`IP address mismatch` 或 `hostname mismatch`：证书受信任，但签发给另一个名称，与客户端所连接的不同。按 IP 地址连接或通过隧道连接时常会这样。请说明证书中的名称："
 
 #: docs/rust/troubleshooting.md
 msgid "The server asks every client for a certificate and this one sent none, or sent one the server does not trust (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Most KMIP servers know the user by that certificate:"
-msgstr ""
+msgstr "服务器要求每个客户端提供证书，而该客户端没有发送，或发送了服务器不信任的证书（`alert unknown ca`、`alert bad certificate`、`alert certificate expired`）。大多数 KMIP 服务器通过该证书识别用户："
 
 #: docs/rust/troubleshooting.md
 msgid "With TLS 1.3 the server's refusal arrives after the handshake, with the first message, so the kind of this error is `Connection` and not `Tls`. If the server has closed the connection before the client reads, the same failure reads `the other end closed the connection`."
-msgstr ""
+msgstr "使用 TLS 1.3 时，服务器的拒绝在握手之后随第一条消息到达，因此该错误的类别为 `Connection`，而不是 `Tls`。如果服务器在客户端读取之前已关闭连接，同样的失败显示为 `the other end closed the connection`。"
 
 #: docs/rust/troubleshooting.md
 msgid "If the certificate is right and the server still refuses, the server's own log says why: the library sees only the alert."
-msgstr ""
+msgstr "如果证书正确而服务器仍然拒绝，服务器自己的日志会说明原因：库只能看到警报。"
 
 #: docs/rust/troubleshooting.md
 msgid "They are read when connecting, and the error is of the kind `Configuration`: nothing was sent. `TlsConfig::check` says it before ([how](1))."
-msgstr ""
+msgstr "在连接时读取它们，错误的类别为 `Configuration`：没有发送任何内容。`TlsConfig::check` 会更早地说明这一点（[做法](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "The path is wrong or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "路径错误，或程序没有读取该文件的权限。相对路径相对于程序运行的位置。"
 
 #: docs/rust/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate was given twice, or the key is in DER. Convert it with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "该文件不是 PEM 私钥：两次都给出了证书，或密钥采用 DER。请用 `openssl pkey -inform DER -in key.der -out key.pem` 转换它。"
 
 #: docs/rust/troubleshooting.md
 msgid "The two files of `identity_files` are not a pair."
-msgstr ""
+msgstr "`identity_files` 的两个文件不是一对。"
 
 #: docs/rust/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase with `TlsConfig::key_passphrase` ([Connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM 密钥已加密：请用 `TlsConfig::key_passphrase` 给出它的口令（[连接](1)）。不会在终端上询问任何内容。"
 
 #: docs/rust/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `Configuration`: nothing was sent."
-msgstr ""
+msgstr "主机是单独的名称或地址。其中如果有端口，或为带方括号的 IPv6 地址，会在查询任何内容之前以类别 `Configuration` 遭到拒绝：没有发送任何内容。"
 
 #: docs/rust/troubleshooting.md
 msgid "Give the port apart (`ClientBuilder::port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "请单独给出端口（`ClientBuilder::port`），并以 `::1` 或 `fe80::1%eth0` 的形式给出 IPv6 地址。"
 
 #: docs/rust/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve (the error is of the `io::ErrorKind` `NotFound`; what the system said is in `error.detail()`). In both, nothing was sent: `error.nothing_was_sent()` is true, and asking again is safe whatever the operation. A firewall that drops packets without refusing gives neither: `connect()` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `Timeout`. `connect_timeout` makes that shorter ([configuration.md](1))."
-msgstr ""
+msgstr "第一种情况是端口错误、服务器没有运行，或防火墙拒绝。第二种情况是无法解析的主机名（错误的 `io::ErrorKind` 为 `NotFound`；系统所说的内容在 `error.detail()` 中）。两种情况都没有发送任何内容：`error.nothing_was_sent()` 为 true，无论是什么操作，再次请求都是安全的。丢弃数据包而不拒绝的防火墙不会给出这两种错误：`connect()` 会一直等到连接超时（除非另行指定，为 30 秒），并以类别 `Timeout` 失败。`connect_timeout` 可以缩短它（[configuration.md](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels in two ways, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "客户端和服务器在该端口上使用的内容不同。KMIP 以两种方式传输，通常各有自己的端口，并有三种编码："
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing, until the timeout (30 seconds by default): `the server did not answer in time`, kind `Timeout`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "在超时之前没有任何内容（默认 30 秒）：`the server did not answer in time`，类别 `Timeout`。服务器正在等待 HTTP 请求。"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS (`.https()`)"
-msgstr ""
+msgstr "发送 HTTPS（`.https()`）"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(..)`)"
-msgstr ""
+msgstr "发送 JSON 或 XML（`.encoding(..)`）"
 
 #: docs/rust/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `Http`"
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`，类别 `Http`"
 
 #: docs/rust/troubleshooting.md
 msgid "The hint of the first case names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer."
-msgstr ""
+msgstr "第一种情况的提示同时指明超时和 HTTPS：如果对服务器的第一个请求就超时，请在延长超时之前先查看端口和传输方式。"
 
 #: docs/rust/troubleshooting.md
 msgid "What to do: find out from the server's documentation which port takes what, and say it in the builder ([Connecting](1)):"
-msgstr ""
+msgstr "应该怎么做：从服务器的文档中查明哪个端口接受什么，并在 builder 中说明（[连接](1)）："
 
 #: docs/rust/troubleshooting.md
 msgid "A connection that the server closes on the first request can also be a client certificate it wanted and did not get ([above](1))."
-msgstr ""
+msgstr "服务器在第一个请求时关闭连接，也可能是因为它需要客户端证书而没有得到（[见上文](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`connect()` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list that the client has too. A server that speaks only KMIP 1.x cannot be used with this library. If the builder was limited with `.versions([...])`, widen it. A server that does not answer *Discover Versions* can be told the version instead, which asks nothing:"
-msgstr ""
+msgstr "`connect()` 询问服务器支持哪些版本（*Discover Versions*），并使用其列表中客户端也具有的第一个版本。只支持 KMIP 1.x 的服务器不能与该库一起使用。如果用 `.versions([...])` 限制了 builder，请扩大范围。对于不响应 *Discover Versions* 的服务器，可以改为指明版本，这样不会询问任何内容："
 
 #: docs/rust/troubleshooting.md
 msgid "(The message above is the library's, shown with the versions a KMIP 1.x server would offer; that case was not reproduced against a server.)"
-msgstr ""
+msgstr "（上面的消息是库的消息，用 KMIP 1.x 服务器会提供的版本来显示；没有针对服务器重现过该情况。）"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing was sent (kind `InvalidRequest`). The library knows what each KMIP version has, and refuses to send a request the agreed version does not define instead of letting the server answer something obscure. `client.version()` says which version the connection speaks; [operations.md](1) marks the calls that are not in all three. A program that must work with servers of several versions asks before:"
-msgstr ""
+msgstr "没有发送任何内容（类别 `InvalidRequest`）。库知道每个 KMIP 版本有什么，并拒绝发送所协商的版本没有定义的请求，而不是让服务器给出难以理解的响应。`client.version()` 说明连接使用哪个版本；[operations.md](1) 标出了并非三个版本都有的调用。必须与多个版本的服务器配合的程序会事先询问："
 
 #: docs/rust/troubleshooting.md
 msgid "The kind is `Server`: the request arrived, was understood and was refused. The message names the operation and KMIP's *Result Reason*, and quotes the server's own message."
-msgstr ""
+msgstr "类别为 `Server`：请求已到达、得到理解并遭到拒绝。消息指明操作和 KMIP 的 *Result Reason*，并引用服务器自己的消息。"
 
 #: docs/rust/troubleshooting.md
 msgid "No server has every operation. [Ask it](1) what it has."
-msgstr ""
+msgstr "没有任何服务器具有每个操作。请[询问它](1)有哪些。"
 
 #: docs/rust/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "该用户不能对该对象执行此操作（由其证书或凭据决定），或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 `client.export(id)` 可以给出它（[D17](1)）。提示会指明两种原因。对于某种状态，服务器给出这两个原因中的哪一个可能不同。"
 
 #: docs/rust/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 只从自有的结构 `vendors::cosmian::CertificateAttributes` 中读取 *Certify* 的主体，它作为属性给出（`.attribute(subject)`）（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
 
 #: docs/rust/troubleshooting.md
 msgid "How to read the reason in code is in [errors](1)."
-msgstr ""
+msgstr "如何在代码中读取原因，见[错误](1)。"
 
 #: docs/rust/troubleshooting.md
 msgid "The kind `InvalidResponse` (`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "类别 `InvalidResponse`（`Error::InvalidResponse`、`UnreadableAttributes`、`Decode`、`DecodeText`）：响应不是 KMIP 为该请求所定义的内容。服务器可能已经完成了所要求的内容。"
 
 #: docs/rust/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. A message that does not give a tree (`Decode`, `DecodeText`) is not in it: the trace has only the failure, and the error says where in the message and what was found. To see such an answer, `.keep_unread_answer(4096)` on the builder or the call keeps its start in the error: `error.unread_answer()` ([errors](2)). It can hold secrets: turn it on only while diagnosing."
-msgstr ""
+msgstr "请开启[跟踪](1)并查看消息。不能得到树的消息（`Decode`、`DecodeText`）不在其中：跟踪中只有该失败，错误会说明在消息中的位置以及所发现的内容。要查看这样的响应，builder 或调用上的 `.keep_unread_answer(4096)` 会在错误中保留其开头：`error.unread_answer()`（[错误](2)）。它可能含有机密信息：请只在诊断期间开启。"
 
 #: docs/rust/troubleshooting.md
 msgid "If the error is `UnreadableAttributes`, its hint names the setting: `.unreadable_attributes(UnreadableAttributes::Keep)` reads the rest and keeps those attributes as they arrived. If the error is `DecodeText`, the message is JSON or XML that is not KMIP, and the hint says what may cause it. A server that writes names of its own is read with its profile (`ClientBuilder::profile`, [profiles](1)). The same request over TTLV, which has no names, may be read, and there `Client::send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "如果错误为 `UnreadableAttributes`，其提示会指明设置：`.unreadable_attributes(UnreadableAttributes::Keep)` 读取其余内容，并按到达时的样子保留这些属性。如果错误为 `DecodeText`，则消息是不属于 KMIP 的 JSON 或 XML，提示会说明可能的原因。书写自有名称的服务器用其 profile 读取（`ClientBuilder::profile`，[profile](1)）。TTLV 没有名称，因此通过它发送同一个请求可能可以读取，在那里 `Client::send_raw`（见下文）会显示服务器的响应；使用 JSON 或 XML 时，原始发送同样无法读取该响应。"
 
 #: docs/rust/troubleshooting.md
 msgid "Over JSON or XML, a server that does not read every enumeration by name may take `.enumeration_names(EnumerationNames::Hexadecimal)`, and one that refuses masks by name, `.mask_names(MaskNames::Number)`. When the server's refusal says so, the hint of the error names the setting and the profiles."
-msgstr ""
+msgstr "在 JSON 或 XML 上，不能按名称读取每个枚举的服务器可能接受 `.enumeration_names(EnumerationNames::Hexadecimal)`，拒绝按名称书写的掩码的服务器可能接受 `.mask_names(MaskNames::Number)`。当服务器的拒绝表明这一点时，错误的提示会指明该设置和 profile。"
 
 #: docs/rust/troubleshooting.md
 msgid "To see what the server answered, as items, `Client::send_raw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "要以条目形式查看服务器的响应，`Client::send_raw` 会照常发送请求，并给出未读取的载荷。无论 `unreadable_attributes` 如何设置，都不会单独保存或改写任何内容（[profile](1)）："
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client has the same, `kmipkit::aio::Client::send_raw`, with the same guarantee: `client.send_raw(&request, &options).await`."
-msgstr ""
+msgstr "异步客户端有同样的方法 `kmipkit::aio::Client::send_raw`，保证也相同：`client.send_raw(&request, &options).await`。"
 
 #: docs/rust/troubleshooting.md
 msgid "These settings are off by default because the default is what KMIP says; the server's profile (`ClientBuilder::profile`) sets those it needs, and [profiles.md](1) lists every point where servers differ. `client.detect_profile()` asks the server what it is and names its profile, if the library has one; a server it has none for gets one as a file, loaded at run time ([profiles](2)). [interop.md](3) has the rule and what each tested server needed."
-msgstr ""
+msgstr "这些设置默认关闭，因为默认值就是 KMIP 的规定；服务器的 profile（`ClientBuilder::profile`）会设置它所需的那些，[profiles.md](1) 列出了服务器有所不同的每一处。`client.detect_profile()` 询问服务器它是什么，并指明其 profile（如果库有）；库没有相应 profile 的服务器，可以使用文件形式的 profile，在运行时加载（[profile](2)）。[interop.md](3) 有该规则以及每台测试过的服务器的需要。"
 
 #: docs/rust/troubleshooting.md
 msgid "`Error::IdentifierMismatch`, of kind `InvalidResponse`:"
-msgstr ""
+msgstr "`Error::IdentifierMismatch`，类别为 `InvalidResponse`："
 
 #: docs/rust/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "KMIP 规定，对单个对象进行操作（*Get*、*Activate*、*Destroy*、*Encrypt*……）的响应要指明该对象，而这个响应指明的是另一个。请求已经发送：服务器可能把它与另一个混淆，并对其中任何一个对象执行了操作。请在继续之前检查该对象。"
 
 #: docs/rust/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is told apart with `.identifier_check(IdentifierCheck::Off)`, on the builder for the connection or on one call ([configuration](1), [decision 0029](2))."
-msgstr ""
+msgstr "以自有形式书写标识符的服务器（同一个对象，写法不同），可以用 `.identifier_check(IdentifierCheck::Off)` 单独处理，在 builder 上用于连接，或用于单个调用（[配置](1)、[决策 0029](2)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "This happens only when `pool_wait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is dropped, so the usual cause is a client kept in a variable across work that does not use it ([A pool for several threads](1))."
-msgstr ""
+msgstr "只有设置了 `pool_wait` 时才会这样：默认情况下，`pool.get()` 需要多久就等多久。客户端在丢弃时归还给连接池，因此通常的原因是：在不使用客户端的工作期间，仍把它保留在变量中（[用于多个线程的连接池](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "It does not compile"
-msgstr ""
+msgstr "无法编译"
 
 #: docs/rust/troubleshooting.md
 msgid "The compiler says"
-msgstr ""
+msgstr "编译器所说的内容"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `extractable` (or `sensitive`, `comment`, `cryptographic_usage_mask`...) for a call"
-msgstr ""
+msgstr "某个调用没有名为 `extractable`（或 `sensitive`、`comment`、`cryptographic_usage_mask`……）的方法"
 
 #: docs/rust/troubleshooting.md
 msgid "The methods named after an attribute come from a trait: add `use kmipkit::client::WithAttributes;`."
-msgstr ""
+msgstr "以属性命名的方法来自一个 trait：请加上 `use kmipkit::client::WithAttributes;`。"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `name` for `create_key_pair`"
-msgstr ""
+msgstr "`create_key_pair` 没有名为 `name` 的方法"
 
 #: docs/rust/troubleshooting.md
 msgid "One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` ([why](1))."
-msgstr ""
+msgstr "否则两个密钥会使用同一个名称。请用 `private_key_attribute` 和 `public_key_attribute` 分别为它们命名（[原因](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "It cannot find `aio` in `kmipkit`, or `connect_async` in `ClientBuilder`"
-msgstr ""
+msgstr "在 `kmipkit` 中找不到 `aio`，或在 `ClientBuilder` 中找不到 `connect_async`"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client is behind a feature: `features = [\"tokio\"]` in `Cargo.toml`."
-msgstr ""
+msgstr "异步客户端需要启用 feature：`Cargo.toml` 中的 `features = [\"tokio\"]`。"
 
 #: docs/rust/troubleshooting.md
 msgid "A call cannot be sent to another thread, or `client` is borrowed"
-msgstr ""
+msgstr "调用不能发送到另一个线程，或 `client` 已被借用"
 
 #: docs/rust/troubleshooting.md
 msgid "A call borrows its client until `send`. One client is one connection, used by one thread at a time: use a pool ([safety](1))."
-msgstr ""
+msgstr "调用在 `send` 之前借用其客户端。一个客户端是一个连接，一次由一个线程使用：请使用连接池（[安全](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`` non-exhaustive patterns: `_` not covered `` on a `match` of `ErrorKind`, `transport::Error`, `End` or another enum of the library, or `cannot create non-exhaustive struct using struct expression` for `Limits`, `Naming`..."
-msgstr ""
+msgstr "对 `ErrorKind`、`transport::Error`、`End` 或库的其他枚举使用 `match` 时出现 `` non-exhaustive patterns: `_` not covered ``，或对 `Limits`、`Naming` 等出现 `cannot create non-exhaustive struct using struct expression`"
 
 #: docs/rust/troubleshooting.md
 msgid "Those types are `#[non_exhaustive]`: add a `_` arm, and build the struct from `default()` (or `new`) and change its fields ([stability](1))."
@@ -2187,7 +2187,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
-msgstr ""
+msgstr "程序：[`batch.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
@@ -2255,7 +2255,7 @@ msgstr ""
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
-msgstr ""
+msgstr "程序：[`reencrypt.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "程序：[`listener.rs`](1)。"
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
