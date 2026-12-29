@@ -699,7 +699,7 @@ msgstr "`kmipkit_c-X.Y.Z-windows-x86_64.zip`: `bin/kmipkit_c.dll`、`lib/kmipkit
 
 #: docs/c/building.md
 msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, in [OpenSSL in the prebuilt libraries](2). Unpack it anywhere and point pkg-config at it:"
-msgstr "それぞれが動作するシステムは[リリース](1)に、OpenSSL が異なる理由は[ビルド済みライブラリの OpenSSL](2)にあります。どこにでも展開し、pkg-config に場所を指定してください。"
+msgstr "それぞれが動作するシステムは[リリース](1)に、OpenSSL が異なる理由は[ビルド済みライブラリの OpenSSL](2) にあります。どこにでも展開し、pkg-config に場所を指定してください。"
 
 #: docs/c/building.md
 msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
@@ -7247,7 +7247,7 @@ msgstr "エラーの後は、メッセージを読んでください。KMS は�
 
 #: docs/c/byok.md
 msgid "[`byok.c`](1) makes a key in the KMS and writes the file for AWS:"
-msgstr "[`byok.c`](1)は、KMS に鍵を作り、AWS 用のファイルを書きます。"
+msgstr "[`byok.c`](1) は、KMS に鍵を作り、AWS 用のファイルを書きます。"
 
 #: docs/c/tape.md
 msgid "The keys of tapes, in C"
@@ -7263,7 +7263,7 @@ msgstr "**送信する前にステータスを確認してください。** 2 �
 
 #: docs/c/tape.md
 msgid "Adds the *Alternative Name* and the *Application Specific Information*"
-msgstr "*Alternative Name* と *Application Specific Information*を加えます"
+msgstr "*Alternative Name* と *Application Specific Information* を加えます"
 
 #: docs/c/tape.md
 msgid "Adds only the second"
@@ -7863,7 +7863,7 @@ msgstr "ネットワークから読み取るすべてのものに上限があり
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr "`max_message_size`（16 MiB）を超える、または `max_depth`（64 階層）より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。メッセージが、それを読み取るスタックをあふれさせることがないように、`max_depth` の指定にかかわらず、128 を超える深さは受け付けません。ライブラリを呼び出すスレッドには、320 KB のスタックの空きが必要です（[それぞれの呼び出しが使う量](1)）。Windows では、関数がそれをコミットします。"
+msgstr "`max_message_size`（16 MiB）を超える、または `max_depth`（64 階層）より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。メッセージが、それを読み取るスタックをあふれさせることがないように、`max_depth` の指定にかかわらず、128 を超える深さは受け付けません。ライブラリを呼び出すスレッドには、320 KB のスタックを空けておくべきです（[それぞれの呼び出しが使う量](1)）。Windows では、関数がそれをコミットします。"
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
