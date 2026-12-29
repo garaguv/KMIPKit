@@ -1235,7 +1235,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "a `tuple`"
-msgstr ""
+msgstr "un `tuple`"
 
 #: docs/python/requests.md
 msgid "Every response also has `raw_ttlv`, `raw_json` and `raw_xml` (the whole message as it arrived, in the encoding of the connection; the others are `None`), `extensions` (the fields with a vendor's tag) and `unread_attributes` (what a lenient client could not read: [settings](1)). None of them is in the `repr` of the response."

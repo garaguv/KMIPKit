@@ -1339,7 +1339,7 @@ msgstr ""
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
-msgstr ""
+msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([produttori](1))"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."

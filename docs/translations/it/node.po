@@ -1491,7 +1491,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "Field of `Call`"
-msgstr ""
+msgstr "Campo di `Call`"
 
 #: docs/node/requests.md
 msgid "nothing is said, which a server takes as Prohibited"
