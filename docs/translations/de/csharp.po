@@ -1233,7 +1233,7 @@ msgstr "Eine Name Reference von KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `Text`; if you store the text, store its `Kind` with it."
-msgstr ""
+msgstr "Ein Server mit KMIP 3.0 darf seine Objekte in seinen Antworten mit einer *Reference* benennen und nichts anderes zurücknehmen. Geben Sie dem nächsten Aufruf deshalb die `Id` der Antwort und nicht ihren `Text`; speichern Sie den Text, dann speichern Sie seine `Kind` mit ihm."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."

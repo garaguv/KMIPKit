@@ -1309,7 +1309,7 @@ msgstr "Ein Objekt über eine Referenz."
 
 #: docs/java/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text()`; if you store the text, store its `kind()` with it."
-msgstr ""
+msgstr "Ein Server mit KMIP 3.0 darf seine Objekte in seinen Antworten mit einer *Reference* benennen und nichts anderes zurücknehmen. Geben Sie dem nächsten Aufruf deshalb die `Id` der Antwort und nicht ihren `text()`; speichern Sie den Text, dann speichern Sie seine `kind()` mit ihm."
 
 #: docs/java/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of(\"\")`) is sent as it is, and the server says that there is no such object. A form the connection's version does not have is refused before anything is sent. In a response, `id.text()` is the identifier, and `id.toString()` prints it."
@@ -2117,7 +2117,7 @@ msgstr "Bei der Art `PENDING`, was *Poll* anzugeben ist; sonst leer."
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "Ob sicher ist, dass der Server nichts bekommen hat. False, sobald ein Aufruf, der mehrere Anfragen sendet (`retire`, `rewrap`, eine Übertragung), eine gesendet hat, was auch immer ihn anhält (ab 1.6.0)."
 
 #: docs/java/errors.md
 #, fuzzy
@@ -3347,7 +3347,7 @@ msgstr "keine: Ein verschlüsselter Schlüssel ist `CONFIGURATION` von `bind`"
 
 #: docs/java/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "Die Zertifizierungsstellen, deren Server angenommen werden, eine PEM-Datei. Eine Sperrliste darin wird abgelehnt: Die gehört in `crlFile` ([wie](1); ab 1.6.0)."
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
