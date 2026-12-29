@@ -437,7 +437,7 @@ impl Operation {
                 .digital_signature_algorithm(hash.rsa),
         };
         let request = SignRequest {
-            unique_identifier: Some(self.key.uid.as_str().into()),
+            unique_identifier: Some(self.key.uid.clone()),
             cryptographic_parameters: Some(parameters),
             data,
             digested_data: digested,
@@ -569,7 +569,7 @@ impl Operation {
             _ => return Err(CKR_FUNCTION_FAILED),
         };
         let mut client = token.client()?;
-        let uid = self.key.uid.as_str();
+        let uid = &self.key.uid;
         if self.job == Job::Decrypt {
             // PKCS#11 has the tag after the data, and KMIP apart.
             let end = data.len() - self.tag();

@@ -32,6 +32,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - An identifier that is not a plain word is quoted in the warnings and the errors, with its control
   characters as escapes.
 - An error that lists the objects with one name lists twenty.
+- The resources and the data source work with a server of KMIP 3.0 that names its objects by a *Reference*
+  ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)). The states of earlier versions are read as they are.
 
 ## [1.5.1] - 2026-12-28
 

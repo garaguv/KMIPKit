@@ -161,6 +161,10 @@ import {
 }
 ```
 
+A server of KMIP 3.0 may name its objects by a *Reference* and take nothing else back. From 1.6.0 on the provider
+keeps that with the state. Of an identifier that you write, or of a state of an earlier version, it asks for the
+*Identifier* and, if the server has none, for the *Reference*.
+
 A search by name, here and in the data source `kmip_object`, asks the server for the objects with
 the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server
 gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search.

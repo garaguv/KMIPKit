@@ -121,7 +121,7 @@ the key when the module is [a provider of OpenSSL](#as-a-provider-of-openssl).
   with four million requests: 70 minutes if each takes a millisecond, and 23 hours if it takes 20.
 - **A program that looks for a few keys can have much less**, as a TLS server or SSH: with `object=web`, a search is some five
   requests. One that lists thousands of objects needs what they take.
-- The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that
+- The wait for a connection counts, but what ends it is `pool-wait`: the search is then an error, also if it needed nothing more of the KMS. A request that is lost is sent once more, with the time that
   was left to it, so a search may end somewhat later than this says.
 - A module or a `kmipkit` older than 1.6.0 refuses a file that has `find-timeout`.
 
@@ -179,7 +179,10 @@ tells programs to finish them before.
   `pkcs11:` address. An object with several is found by any of them.
 - **`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public
   key and its certificate, so that a program finds the three with one. For an AES
-  key it is its own. In a `pkcs11:` address, `id=` followed by it.
+  key it is its own. In a `pkcs11:` address, `id=` followed by it. With a label too, the object must have both: which
+  objects have the label is asked of the KMS, or [remembered](#a-program-that-looks-its-key-up-each-time). KMIP 3.0 has two
+  kinds of identifier, an *Identifier* and a *Reference*, and `CKA_ID` is the text of either: of one that the module has not seen
+  yet, it asks for the first and, if there is none, for the second.
 - A key must be *Active* to sign or encrypt. One that is *Deactivated* or
   *Compromised* only opens what it closed. Others are not shown, but for a public
   key, which verifies nothing until it is *Active*. If the KMS gives a *State* that

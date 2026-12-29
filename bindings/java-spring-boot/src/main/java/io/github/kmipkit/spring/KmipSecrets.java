@@ -1,6 +1,7 @@
 package io.github.kmipkit.spring;
 
 import io.github.kmipkit.Attributes;
+import io.github.kmipkit.Call;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.GetAttributesCall;
@@ -100,7 +101,7 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
             } catch (IllegalStateException failure) {
                 throw wrong(property, failure);
             }
-            keep(Map.of(property, value));
+            value = first(property, value);
         }
         // Without a default, Spring Boot would leave the text of the placeholder itself as the password.
         if (optional && value.isEmpty() && !withDefault.contains(property)) {
@@ -179,6 +180,21 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return given.stream().anyMatch(text::contains);
     }
 
+    /**
+     * Keeps what the first read of {@code property} gave, and gives what is kept: another thread may have read it
+     * meanwhile, and that value stays, unless it is that there is none and this is one.
+     */
+    private Optional<String> first(String property, Optional<String> value) {
+        synchronized (given) {
+            Optional<String> before = values.get(property);
+            if (before != null && (before.isPresent() || value.isEmpty())) {
+                return before;
+            }
+            keep(Map.of(property, value));
+            return value;
+        }
+    }
+
     private void keep(Map<String, Optional<String>> fresh) {
         synchronized (given) {
             fresh.values().forEach(value -> value.ifPresent(given::add));
@@ -237,24 +253,28 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         // Each is a request more, and the server says how many there are.
         Duration limit = Binder.get(environment).bind("kmipkit.exchange-timeout", Duration.class)
             .orElse(Duration.ofSeconds(120));
+        boolean limited = !limit.isNegative() && candidates.size() > 1;
         long start = System.nanoTime();
         for (Id id : candidates) {
-            if (!limit.isNegative() && Duration.ofNanos(System.nanoTime() - start).compareTo(limit) > 0) {
-                throw new KmipException(ErrorKind.TIMEOUT, "the KMS gave " + candidates.size()
-                    + " objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
-            }
+            Call call = limited ? new Call().exchangeTimeout(left(limit, start, candidates.size())) : new Call();
             GetAttributesResponse answer;
             try {
                 GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
                 // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
-                answer = (name == null ? asked : asked.attribute(Tag.NAME)).send();
+                answer = (name == null ? asked : asked.attribute(Tag.NAME)).call(call).send();
             } catch (KmipException failure) {
                 if (failure.resultReason() == ResultReason.ITEM_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_DESTROYED) {
                     continue;
                 }
+                if (limited && failure.kind() == ErrorKind.TIMEOUT) {
+                    left(limit, start, candidates.size());
+                }
                 throw failure;
+            }
+            if (limited) {
+                left(limit, start, candidates.size());
             }
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.unreadAttributes().stream().anyMatch(each -> each.tag() == Tag.STATE || each.tag() == Tag.NAME)) {
@@ -281,6 +301,16 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
                 + ": it is not to be used any more");
         }
         return found.stream().findFirst();
+    }
+
+    /** What is left of {@code limit} to look at the objects of a name; an error if nothing is. */
+    private static Duration left(Duration limit, long start, int objects) {
+        Duration left = limit.minusNanos(System.nanoTime() - start);
+        if (!left.isPositive()) {
+            throw new KmipException(ErrorKind.TIMEOUT, "the KMS gave " + objects
+                + " objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+        }
+        return left;
     }
 
     /** {@code id}, as the KMS wrote it, if it is of a kind that says an object. */

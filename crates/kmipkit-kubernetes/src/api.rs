@@ -364,6 +364,9 @@ pub struct ObjectStatus {
     pub unique_identifier: Option<String>,
     /// That of the public key of a pair.
     pub public_key_unique_identifier: Option<String>,
+    /// `Reference`, if that is how the server gives the identifiers, as KMIP 3.0
+    /// lets it. Absent: as an identifier.
+    pub unique_identifier_type: Option<String>,
     /// Its *State*, as KMIP names it.
     pub state: Option<String>,
     /// What the object may do that was not declared, as KMIP names it.

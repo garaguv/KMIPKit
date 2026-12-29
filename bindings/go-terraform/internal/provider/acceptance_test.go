@@ -145,7 +145,7 @@ func TestAcceptance(t *testing.T) {
 	if out := run(0, "destroy", "-auto-approve"); !strings.Contains(out, "for ever") {
 		t.Fatalf("the destroy does not warn: %s", out)
 	}
-	if f := must(other.read(t.Context(), id))(t); f != nil {
+	if f := must(other.read(t.Context(), kmipkit.TextID(id)))(t); f != nil {
 		t.Fatal("destroyed, and still on the server")
 	}
 }
