@@ -4869,11 +4869,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**更改它。** `client.SetTrace(function)` 在已连接的客户端上替换它，`client.SetTrace(nil)` 将其移除。在 `Pool` 借出的客户端上，这持续到归还该客户端。`AsyncPool` 的 `SetTrace` 对从那时起发送的请求有效；之前发送的请求在得到响应之前仍可能调用旧的函数。"
 
 #: docs/go/diagnostics.md
 msgid "`examples/diagnostics` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`examples/internal/common`)."
-msgstr ""
+msgstr "`examples/diagnostics` 始终进行跟踪，写到标准错误；其他示例在 `KMIP_TRACE` 设为任意值时进行跟踪（`examples/internal/common`）。"
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
@@ -5053,7 +5053,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "来自 `ReadJWSKey`：它不是公钥，JOSE 没有适用于它的算法，它不属于所要求的算法，或它是不足 2048 位的 RSA 密钥。来自 `Sign`：OpenSSL 无法在此处检查签名，因此不会给出签名"
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."
@@ -5353,7 +5353,7 @@ msgstr ""
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
-msgstr ""
+msgstr "示例为 [`field_encryption`](1)。"
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."

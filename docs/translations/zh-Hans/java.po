@@ -4911,79 +4911,79 @@ msgstr "读取行时出现 `the column does not hold a sealed value: it is not b
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException`"
-msgstr ""
+msgstr "类别为 `INTEGRITY` 的 `KmipException`，往往作为 `PersistenceException` 的原因"
 
 #: docs/java/field-encryption.md
 msgid "`@Column(length = ...)` is too short for the [sealed size](1)."
-msgstr ""
+msgstr "`@Column(length = ...)` 对[密封后的大小](1)来说太短。"
 
 #: docs/java/field-encryption.md
 msgid "`kmipkit.envelope.index-keys` is not set."
-msgstr ""
+msgstr "没有设置 `kmipkit.envelope.index-keys`。"
 
 #: docs/java/spring-boot.md
 msgid "From 1.1.0 on, the starter `io.github.kmipkit:kmipkit-spring-boot-starter` ([`bindings/java-spring-boot`](1)) sets KMIPKit up in a Spring Boot application from `application.yml`:"
-msgstr ""
+msgstr "自 1.1.0 起，starter `io.github.kmipkit:kmipkit-spring-boot-starter`（[`bindings/java-spring-boot`](1)）根据 `application.yml` 在 Spring Boot 应用程序中配置 KMIPKit："
 
 #: docs/java/spring-boot.md
 msgid "the [`ClientOptions`](1) of the settings `kmipkit.*`, with the same names as the [command line](2), and their metadata, so that an IDE completes and explains them;"
-msgstr ""
+msgstr "设置 `kmipkit.*` 的 [`ClientOptions`](1)，名称与[命令行](2)的相同，并附有其元数据，使 IDE 能够补全和解释它们；"
 
 #: docs/java/spring-boot.md
 msgid "a [`Pool`](1) of connections, which connects at its first use and is closed with the context;"
-msgstr ""
+msgstr "一个连接的 [`Pool`](1)，在首次使用时进行连接，并随上下文关闭；"
 
 #: docs/java/spring-boot.md
 msgid "an [`Envelope`](1) when `kmipkit.envelope.key` is set;"
-msgstr ""
+msgstr "设置了 `kmipkit.envelope.key` 时，一个 [`Envelope`](1)；"
 
 #: docs/java/spring-boot.md
 msgid "the guard of a [crypto-agility](1) policy when `kmipkit-agility` is on the class path;"
-msgstr ""
+msgstr "`kmipkit-agility` 位于类路径上时，[密码敏捷性](1)策略的守卫；"
 
 #: docs/java/spring-boot.md
 msgid "[metrics and spans](1) of the calls and of the pool, with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);"
-msgstr ""
+msgstr "`kmipkit.telemetry` 为 `true` 时，使用 OpenTelemetry 的各调用和连接池的[指标和 span](1)（自 1.2.0 起）；"
 
 #: docs/java/spring-boot.md
 msgid "a health indicator for Actuator;"
-msgstr ""
+msgstr "用于 Actuator 的健康指示器；"
 
 #: docs/java/spring-boot.md
 msgid "[secrets of the KMS](1) in any setting of the application (from 1.3.0 on)."
-msgstr ""
+msgstr "应用程序的任何设置中的 [KMS 机密](1)（自 1.3.0 起）。"
 
 #: docs/java/spring-boot.md
 msgid "Each bean is made only when the application has none of its own of that type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The starter is thin: it uses the public API of the jar `kmipkit` and nothing else."
-msgstr ""
+msgstr "只有当应用程序没有该类型的自有 bean 时才会创建每个 bean，`KmipKitOptionsCustomizer` bean 可以在代码中更改选项。starter 很薄：它只使用 jar `kmipkit` 的公共 API。"
 
 #: docs/java/spring-boot.md
 msgid "It is written for **Spring Boot 4.0 and later**, built and tested with 4.2, and needs Java 22 or later, as the binding does. Spring Boot 3 is not supported: its health classes are elsewhere."
-msgstr ""
+msgstr "它是为 **Spring Boot 4.0 及更高版本**编写的，使用 4.2 构建和测试，并与绑定一样需要 Java 22 或更高版本。不支持 Spring Boot 3：它的健康相关类位于其他地方。"
 
 #: docs/java/spring-boot.md
 msgid "It brings the jar `kmipkit`, which carries the C library ([install](1)). For the policies, add `io.github.kmipkit:kmipkit-agility` too; for the health indicator, `spring-boot-starter-actuator`. Run the JVM with `--enable-native-access=ALL-UNNAMED`, as every program of the binding."
-msgstr ""
+msgstr "它会带来 jar `kmipkit`，后者带有 C 库（[安装](1)）。要使用策略，还要加入 `io.github.kmipkit:kmipkit-agility`；要使用健康指示器，加入 `spring-boot-starter-actuator`。与绑定的每个程序一样，请用 `--enable-native-access=ALL-UNNAMED` 运行 JVM。"
 
 #: docs/java/spring-boot.md
 msgid "From a clone of the repository, for what is not released yet:"
-msgstr ""
+msgstr "从克隆的仓库构建，用于尚未发布的内容："
 
 #: docs/java/spring-boot.md
 msgid "A connection taken from the pool goes back with `close()`. The example application, [`examples/`](1), also seals and opens a word with the envelope. From the root of the repository, after the commands above, against a server of yours:"
-msgstr ""
+msgstr "从连接池取得的连接用 `close()` 归还。示例应用程序 [`examples/`](1) 还会用信封密封和解封一个单词。在上述命令之后，在仓库的根目录中，针对你的服务器："
 
 #: docs/java/spring-boot.md
 msgid "Give the paths of the PEM files whole: Maven runs the application in the folder of its `pom.xml`. That `pom.xml` names the C library of Linux; on macOS and Windows, add the path of the one just built, whole too: `-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`, or `kmipkit_c.dll`."
-msgstr ""
+msgstr "请给出 PEM 文件的完整路径：Maven 在其 `pom.xml` 所在的文件夹中运行应用程序。该 `pom.xml` 指明的是 Linux 的 C 库；在 macOS 和 Windows 上，请加上刚构建的库的路径，同样为完整路径：`-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`，或 `kmipkit_c.dll`。"
 
 #: docs/java/spring-boot.md
 msgid "Spring reads each setting from the environment too: `KMIPKIT_HOST`, `KMIPKIT_ENVELOPE_KEY`."
-msgstr ""
+msgstr "Spring 也从环境中读取每个设置：`KMIPKIT_HOST`、`KMIPKIT_ENVELOPE_KEY`。"
 
 #: docs/java/spring-boot.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "放在一个 PKCS#12 归档中的客户端证书及其密钥，代替 `cert` 和 `key`，以及它的密码。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
 msgid "A [profile file](1) to load first; `kmipkit.profile` then names it."
@@ -4991,35 +4991,35 @@ msgstr "首先加载的 [profile 文件](1)；然后用 `kmipkit.profile` 指定
 
 #: docs/java/spring-boot.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`."
-msgstr ""
+msgstr "每次读取和每次写入以及整个 TLS 握手可以用多长时间；没有设置 `kmipkit.connect-timeout` 时，也用于连接：`10s`。它不是整个请求的限制：那是 `kmipkit.exchange-timeout`。"
 
 #: docs/java/spring-boot.md
 msgid "The time connecting may take."
-msgstr ""
+msgstr "连接可以用的时间。"
 
 #: docs/java/spring-boot.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on."
-msgstr ""
+msgstr "当全部连接都在使用中时，线程等待连接的最长时间；之后调用以类别 `POOL_TIMEOUT` 失败。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
 msgid "Connect when the application starts, and fail the start if that fails."
-msgstr ""
+msgstr "在应用程序启动时进行连接，如果失败则启动失败。"
 
 #: docs/java/spring-boot.md
 msgid "The KMS key of the `Envelope` bean; without it there is none."
-msgstr ""
+msgstr "`Envelope` bean 的 KMS 密钥；没有它就没有该 bean。"
 
 #: docs/java/spring-boot.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys."
-msgstr ""
+msgstr "其已密封的数据也可以解封的其他 KMS 密钥：以前的密钥。"
 
 #: docs/java/spring-boot.md
 msgid "The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](1) (from 1.3.0 on): one, or two while it is being changed."
-msgstr ""
+msgstr "[按加密列查找行](1)所用指纹的已密封密钥，采用 base64（自 1.3.0 起）：一个，或在更换期间为两个。"
 
 #: docs/java/spring-boot.md
 msgid "A policy file applied to every request (with `kmipkit-agility`)."
-msgstr ""
+msgstr "应用于每个请求的策略文件（使用 `kmipkit-agility`）。"
 
 #: docs/java/spring-boot.md
 msgid "`enforce`, `warn` or `off`."
@@ -5027,407 +5027,407 @@ msgstr "`enforce`、`warn` 或 `off`。"
 
 #: docs/java/spring-boot.md
 msgid "`true`: [metrics and spans](1) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "`true`：每个调用和连接池的[指标和 span](1)，需要类路径上有 OpenTelemetry API。自 1.2.0 起。"
 
 #: docs/java/spring-boot.md
 msgid "The time the health check may take."
-msgstr ""
+msgstr "健康检查可以用的时间。"
 
 #: docs/java/spring-boot.md
 msgid "Spring's switch of the health indicator."
-msgstr ""
+msgstr "Spring 的健康指示器开关。"
 
 #: docs/java/spring-boot.md
 msgid "Not to verify the server's certificate is only in code (`insecureSkipVerification`), on purpose: a property of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `kmipkit.ca`."
-msgstr ""
+msgstr "不验证服务器的证书只能在代码中设置（`insecureSkipVerification`），这是有意为之：测试环境的属性会通过文件或变量进入生产环境，这时作出响应的任何一方都会得到你的凭据和密钥。对于具有自有证书的服务器，请在 `kmipkit.ca` 中指明其 CA。"
 
 #: docs/java/spring-boot.md
 msgid "Any other setting of [`ClientOptions`](1) is given in code:"
-msgstr ""
+msgstr "[`ClientOptions`](1) 的其他任何设置都在代码中给出："
 
 #: docs/java/spring-boot.md
 msgid "An application that declares its own `ClientOptions`, `Pool` or `Envelope` bean gets it instead of the starter's. Spring's SSL bundles are not read: the files are given to the library as they are. The certificates and the key are read at the first connection and kept; with `kmipkit.crl-file`, every file is read again for each connection."
-msgstr ""
+msgstr "声明了自己的 `ClientOptions`、`Pool` 或 `Envelope` bean 的应用程序，得到的是它自己的，而不是 starter 的。不读取 Spring 的 SSL bundle：文件按原样交给库。证书和密钥在第一次连接时读取并保留；使用 `kmipkit.crl-file` 时，每次连接都会重新读取每个文件。"
 
 #: docs/java/spring-boot.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `kmipkit.ca` or `kmipkit.crl-file` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `kmipkit.pool.connect-at-start`. From 1.5.0 on."
-msgstr ""
+msgstr "错误的 TLS 设置会使启动失败，并指明其名称：`kmipkit.ca` 或 `kmipkit.crl-file` 的文件无法读取或含有其他内容，或列表中有 OpenSSL 所没有的名称。证书或密钥的错误会使第一次连接失败，使用 `kmipkit.pool.connect-at-start` 时即在启动时。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
 msgid "From 1.3.0 on. Any setting can take its value from the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "自 1.3.0 起。任何设置都可以从 KMS 取得其值，按对象的名称或其 Unique Identifier："
 
 #: docs/java/spring-boot.md
 msgid "It works wherever Spring resolves `${...}`: `application.yml` and its profiles, environment variables (`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`), the command line, `@Value`. It does not in what says which files are read (`spring.config.*`, `spring.profiles.*`), nor in `kmipkit.*`. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "它适用于 Spring 解析 `${...}` 的任何地方：`application.yml` 及其各 profile、环境变量（`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`）、命令行、`@Value`。它不适用于说明读取哪些文件的设置（`spring.config.*`、`spring.profiles.*`），也不适用于 `kmipkit.*`。对象可以是什么、如何成为文本以及如何更换它：[程序配置中的机密](1)。"
 
 #: docs/java/spring-boot.md
 msgid "By *Name*"
-msgstr ""
+msgstr "按 *Name*"
 
 #: docs/java/spring-boot.md
 msgid "By Unique Identifier"
-msgstr ""
+msgstr "按 Unique Identifier"
 
 #: docs/java/spring-boot.md
 msgid "Optional: what follows the first `:` is the value when the KMS does not answer or has no such object. The log says it was left out"
-msgstr ""
+msgstr "可选：第一个 `:` 之后的内容，是 KMS 没有响应或没有这样的对象时的值。日志会说明略去了它"
 
 #: docs/java/spring-boot.md
 msgid "Without `optional`, a secret that cannot be read stops the start, **also if the setting has a default** (`${kmip@name=x:changeme}`). Write none there: `x:changeme` is the name then, which goes to the KMS and into the errors, and it stops the start also if there is an `x`."
-msgstr ""
+msgstr "没有 `optional` 时，无法读取的机密会使启动停止，**即使该设置有默认值也是如此**（`${kmip@name=x:changeme}`）。请不要在那里书写默认值：这时名称为 `x:changeme`，它会进入 KMS 和各错误中，而且即使有名为 `x` 的对象，也会使启动停止。"
 
 #: docs/java/spring-boot.md
 msgid "A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an optional one, what follows the colon is the default."
-msgstr ""
+msgstr "含有冒号的名称只有在没有 `optional` 时才能使用（`${kmip@name=app:database}`）：在可选的引用中，冒号之后的内容是默认值。"
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."
-msgstr ""
+msgstr "**何时读取**：首次请求该设置时，使用自己的一个到 KMS 的连接，在 starter 的连接池存在之前。`KmipKitOptionsCustomizer` 或 `ClientOptions` bean 不会作用于该连接：它只根据 `kmipkit.*` 建立。值会一直保留到应用程序停止或刷新。"
 
 #: docs/java/spring-boot.md
 msgid "**To read them again** without a restart, the application needs Spring Cloud (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the beans of `@ConfigurationProperties` get the new value, and those of `@RefreshScope` are made again. If one cannot be read, the refresh fails and all stay as they were; if the KMS does not answer and every secret is optional, they stay too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring Cloud leaves it out): restart the application for a new password of the database."
-msgstr ""
+msgstr "**要在不重新启动的情况下再次读取它们**，应用程序需要 Spring Cloud（`spring-cloud-starter`），其 `/actuator/refresh` 与对任何设置的作用相同：`@ConfigurationProperties` 的 bean 得到新的值，`@RefreshScope` 的 bean 重新创建。如果其中一个无法读取，刷新会失败，全部保持原样；如果 KMS 没有响应而每个机密都是可选的，它们也保持原样，日志中有警告，而不会失败。只在代码中的引用（在 `@Value` 中）这时保留其值，日志中有警告。Spring Boot 的 `HikariDataSource` 不会刷新（Spring Cloud 将其排除在外）：要使用新的数据库密码，请重新启动应用程序。"
 
 #: docs/java/spring-boot.md
 msgid "**Actuator does not show them**: in `/env` and `/configprops` a setting with a value of the KMS is `******`, also with `show-values: always`."
-msgstr ""
+msgstr "**Actuator 不会显示它们**：在 `/env` 和 `/configprops` 中，具有 KMS 值的设置为 `******`，使用 `show-values: always` 时也是如此。"
 
 #: docs/java/spring-boot.md
 msgid "With Actuator, the indicator `kmipkit` takes a connection of the pool and asks the server a *Query* with the credential of this client. Up means that the KMS answered this client within `kmipkit.health.timeout`:"
-msgstr ""
+msgstr "使用 Actuator 时，指示器 `kmipkit` 从连接池取得一个连接，并用该客户端的凭据向服务器发送 *Query*。正常表示 KMS 在 `kmipkit.health.timeout` 之内对该客户端作出了响应："
 
 #: docs/java/spring-boot.md
 msgid "Details"
-msgstr ""
+msgstr "详细信息"
 
 #: docs/java/spring-boot.md
 msgid "Up"
-msgstr ""
+msgstr "正常"
 
 #: docs/java/spring-boot.md
 msgid "`version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "`version`，该客户端所使用的 KMIP 版本；`openssl`，库的 OpenSSL；`fips`，[它的 FIPS 模块是否在使用中](1)"
 
 #: docs/java/spring-boot.md
 msgid "Up: it took the client"
-msgstr ""
+msgstr "正常：它接受了该客户端"
 
 #: docs/java/spring-boot.md
 msgid "Down"
-msgstr ""
+msgstr "不正常"
 
 #: docs/java/spring-boot.md
 msgid "`error`: the reason, without the words of the server"
-msgstr ""
+msgstr "`error`：原因，不含服务器的措辞"
 
 #: docs/java/spring-boot.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in `/actuator/health`, and in the group `readiness` only if you include it (`management.endpoint.health.group.readiness.include=readinessState,kmipkit`)."
-msgstr ""
+msgstr "请将其用于就绪检查，而不要用于存活检查：重新启动应用程序不能修复 KMS。Spring 会把它放在 `/actuator/health` 中，只有在你包括它时才会放在 `readiness` 组中（`management.endpoint.health.group.readiness.include=readinessState,kmipkit`）。"
 
 #: docs/java/spring-boot.md
 msgid "It never shows the password or a key. Off with `management.health.kmipkit.enabled=false`. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "它绝不显示密码或密钥。用 `management.health.kmipkit.enabled=false` 将其关闭。如果下一次检查到来时上一次仍在等待服务器，不会同时进行两次：下一次会等待上一次。"
 
 #: docs/java/spring-boot.md
 msgid "Envelope and agility"
-msgstr ""
+msgstr "信封和敏捷性"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit.envelope.key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)); a change of the KMS key keeps the former one in `kmipkit.envelope.accept` until everything is [rewrapped](2)."
-msgstr ""
+msgstr "使用 `kmipkit.envelope.key` 时，请注入 `Envelope`，并与连接池的客户端一起使用（[信封加密](1)）；更换 KMS 密钥时，请把以前的密钥保留在 `kmipkit.envelope.accept` 中，直到全部内容都已[重新包装](2)。"
 
 #: docs/java/spring-boot.md
 msgid "With JPA on the class path, a column can be sealed on write and opened on read with that envelope: [encrypted columns](1) (from 1.2.0 on)."
-msgstr ""
+msgstr "JPA 位于类路径上时，可以用该信封在写入时密封列、在读取时解封列：[加密列](1)（自 1.2.0 起）。"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit-agility` on the class path and `kmipkit.agility.policy` set, the starter makes a `Guard` of that file and puts its request hook in the options, so every request of the pool goes through the policy ([crypto-agility in Java](1)). For a store or a central server of policies, make the `Guard` bean yourself: the starter then uses it."
-msgstr ""
+msgstr "当 `kmipkit-agility` 位于类路径上并设置了 `kmipkit.agility.policy` 时，starter 用该文件创建 `Guard`，并把其请求钩子放入选项，这样连接池的每个请求都会经过策略（[Java 中的密码敏捷性](1)）。对于策略的存储或中央服务器，请自行创建 `Guard` bean：starter 就会使用它。"
 
 #: docs/java/spring-boot.md
 msgid "An application that signs its own [tokens](1) needs two beans: one that reads the keys and signs, and the address of the JWK Set. The starter does not bring them, since which keys and which tokens is the application's matter. The keys, from the settings:"
-msgstr ""
+msgstr "签署自己的[令牌](1)的应用程序需要两个 bean：一个读取各密钥并进行签名，另一个是 JWK Set 的地址。starter 不带有它们，因为使用哪些密钥和哪些令牌是应用程序的事。根据设置得到的各密钥："
 
 #: docs/java/spring-boot.md
 msgid "And their address:"
-msgstr ""
+msgstr "以及它们的地址："
 
 #: docs/java/spring-boot.md
 msgid "If the application has Spring Security, let that address through without a user. The whole of it, with the signer of Nimbus JOSE + JWT (the library Spring Security uses), is [`TokensExample.java`](1). The change of a key is a change of two settings, [one step at a time](2). Another Spring application verifies the tokens as those of any issuer, with `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`."
-msgstr ""
+msgstr "如果应用程序有 Spring Security，请允许在没有用户的情况下访问该地址。完整的内容，包括 Nimbus JOSE + JWT（Spring Security 所使用的库）的签名器，见 [`TokensExample.java`](1)。更换密钥就是更改两个设置，[每次一步](2)。另一个 Spring 应用程序像验证任何签发者的令牌一样验证这些令牌，使用 `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`。"
 
 #: docs/java/spring-boot.md
 msgid "The beans can be replaced as in any Spring test. To run against a server in a test, give the settings in the test's properties; to run without one, give a `Pool` bean of your own, or leave `kmipkit.pool.connect-at-start` off: the starter connects nothing until a connection is taken. The starter's own tests use `ApplicationContextRunner` against the repository's test server ([`bindings/java-spring-boot/src/test`](1))."
-msgstr ""
+msgstr "与任何 Spring 测试一样，可以替换各 bean。要在测试中针对服务器运行，请在测试的属性中给出各设置；要在没有服务器的情况下运行，请给出自己的 `Pool` bean，或使 `kmipkit.pool.connect-at-start` 保持关闭：在取得连接之前，starter 不会进行任何连接。starter 自己的测试使用 `ApplicationContextRunner`，针对仓库的测试服务器运行（[`bindings/java-spring-boot/src/test`](1)）。"
 
 #: docs/java/spring-boot.md
 msgid "The start fails with `kmipkit.host: not set` (or another setting)"
-msgstr ""
+msgstr "启动失败，显示 `kmipkit.host: not set`（或另一个设置）"
 
 #: docs/java/spring-boot.md
 msgid "`UnsatisfiedLinkError` at the first use"
-msgstr ""
+msgstr "首次使用时出现 `UnsatisfiedLinkError`"
 
 #: docs/java/spring-boot.md
 msgid "No C library: a jar before 1.1.0, or `-Dkmipkit.library.path` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "没有 C 库：1.1.0 之前的 jar，或 `-Dkmipkit.library.path` 没有指向任何文件（[安装](1)）。"
 
 #: docs/java/spring-boot.md
 msgid "No object has that name, it was destroyed, or the certificate of `kmipkit.cert` may not see it."
-msgstr ""
+msgstr "没有对象具有该名称，该对象已销毁，或 `kmipkit.cert` 的证书不能看到它。"
 
 #: docs/java/spring-boot.md
 msgid "The KMS does not answer, and that secret is not `kmip-optional@`."
-msgstr ""
+msgstr "KMS 没有响应，而该机密不是 `kmip-optional@`。"
 
 #: docs/java/spring-boot.md
 msgid "An optional secret that is not there, in a setting without a default: end it with `:`."
-msgstr ""
+msgstr "可选的机密不存在，而该设置没有默认值：请以 `:` 结尾。"
 
 #: docs/java/spring-boot.md
 msgid "No `Envelope` bean"
-msgstr ""
+msgstr "没有 `Envelope` bean"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.envelope.key` is not set."
-msgstr ""
+msgstr "没有设置 `kmipkit.envelope.key`。"
 
 #: docs/java/spring-boot.md
 msgid "No `Guard` bean"
-msgstr ""
+msgstr "没有 `Guard` bean"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set."
-msgstr ""
+msgstr "`kmipkit-agility` 不在类路径上，或没有设置 `kmipkit.agility.policy`。"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.telemetry: true` measures nothing"
-msgstr ""
+msgstr "`kmipkit.telemetry: true` 没有计量任何内容"
 
 #: docs/java/spring-boot.md
 msgid "`io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it."
-msgstr ""
+msgstr "`io.opentelemetry:opentelemetry-api` 不在类路径上；应用程序没有 `OpenTelemetry` bean，也没有全局的；应用程序自己的 `ClientOptions` bean 或设置了跟踪的 customizer 替换了它。"
 
 #: docs/java/spring-boot.md
 msgid "Health down: `the server refused who the client is`"
-msgstr ""
+msgstr "健康状态不正常：`the server refused who the client is`"
 
 #: docs/java/spring-boot.md
 msgid "Health down: `no answer in PT5S`"
-msgstr ""
+msgstr "健康状态不正常：`no answer in PT5S`"
 
 #: docs/java/spring-boot.md
 msgid "The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`)."
-msgstr ""
+msgstr "服务器缓慢或没有响应；连接池也可能忙（`kmipkit.pool.size`）。"
 
 #: bindings/java-spring-boot/README.md
 msgid "kmipkit-spring-boot-starter"
-msgstr ""
+msgstr "kmipkit-spring-boot-starter"
 
 #: bindings/java-spring-boot/README.md
 msgid "KMIPKit in [Spring Boot](1) 4.0 and later: `kmipkit.*` in `application.yml`, a `Pool` of connections ready to inject, the [envelope](2), [encrypted columns](3) with JPA (from 1.2.0 on), the policies of [crypto-agility](4), a health indicator for Actuator, and [secrets of the KMS](5) in any setting (from 1.3.0 on). Maven coordinates `io.github.kmipkit:kmipkit-spring-boot-starter`, package `io.github.kmipkit.spring`. It is thin: everything goes through the public API of the core's jar ([`bindings/java`](6))."
-msgstr ""
+msgstr "用于 [Spring Boot](1) 4.0 及更高版本的 KMIPKit：`application.yml` 中的 `kmipkit.*`、可以直接注入的连接 `Pool`、[信封](2)、使用 JPA 的[加密列](3)（自 1.2.0 起）、[密码敏捷性](4)的策略、用于 Actuator 的健康指示器，以及任何设置中的 [KMS 机密](5)（自 1.3.0 起）。Maven 坐标为 `io.github.kmipkit:kmipkit-spring-boot-starter`，软件包为 `io.github.kmipkit.spring`。它很薄：一切都通过核心 jar 的公共 API（[`bindings/java`](6)）进行。"
 
 #: bindings/java-spring-boot/README.md
 msgid "The guide: [Spring Boot](1). The example application: [`examples/`](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0."
-msgstr ""
+msgstr "指南：[Spring Boot](1)。示例应用程序：[`examples/`](2)。更改内容：[CHANGELOG.md](3)。许可证：Apache-2.0。"
 
 #: docs/java/safety.md
 msgid "Part of the [Java guide](1). The binding puts native code inside the JVM. This page is what that means for a program: what must be closed, what the functions the library calls may do, what happens when native code fails, and where secrets are. Threads are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。绑定把本机代码放入 JVM 内部。本页说明这对程序意味着什么：必须关闭什么，由库调用的函数可以做什么，本机代码失败时会怎样，以及机密信息在哪里。线程见[线程、连接池和 future](2)。"
 
 #: docs/java/safety.md
 msgid "Native code in the JVM"
-msgstr ""
+msgstr "JVM 中的本机代码"
 
 #: docs/java/safety.md
 msgid "Every method of the binding that talks to a server ends in a call to the native library `kmipkit_c`, made with the Foreign Function & Memory API (`java.lang.foreign`). There is no JNI and no C code of the binding's own: the native side is the Rust library of this project and the OpenSSL it links to."
-msgstr ""
+msgstr "绑定中每个与服务器通信的方法，最终都会调用本机库 `kmipkit_c`，通过外部函数和内存 API（`java.lang.foreign`）进行。没有 JNI，绑定自身也没有 C 代码：本机一侧是本项目的 Rust 库及其所链接的 OpenSSL。"
 
 #: docs/java/safety.md
 msgid "What that changes for a Java program:"
-msgstr ""
+msgstr "这为 Java 程序带来的改变："
 
 #: docs/java/safety.md
 msgid "In pure Java"
-msgstr ""
+msgstr "在纯 Java 中"
 
 #: docs/java/safety.md
 msgid "Starting the JVM"
-msgstr ""
+msgstr "启动 JVM"
 
 #: docs/java/safety.md
 msgid "nothing special"
-msgstr ""
+msgstr "没有特别之处"
 
 #: docs/java/safety.md
 msgid "`--enable-native-access` ([install](1))."
-msgstr ""
+msgstr "`--enable-native-access`（[安装](1)）。"
 
 #: docs/java/safety.md
 msgid "A blocked thread"
-msgstr ""
+msgstr "被阻塞的线程"
 
 #: docs/java/safety.md
 msgid "can be interrupted"
-msgstr ""
+msgstr "可以中断"
 
 #: docs/java/safety.md
 msgid "cannot ([threads](1))."
-msgstr ""
+msgstr "不能中断（[线程](1)）。"
 
 #: docs/java/safety.md
 msgid "A virtual thread that blocks"
-msgstr ""
+msgstr "发生阻塞的虚拟线程"
 
 #: docs/java/safety.md
 msgid "unmounts"
-msgstr ""
+msgstr "会卸载"
 
 #: docs/java/safety.md
 msgid "is pinned ([virtual threads](1))."
-msgstr ""
+msgstr "会被固定（[虚拟线程](1)）。"
 
 #: docs/java/safety.md
 msgid "JSSE, `KeyStore`"
-msgstr ""
+msgstr "JSSE、`KeyStore`"
 
 #: docs/java/safety.md
 msgid "OpenSSL, PEM files ([connecting](1))."
-msgstr ""
+msgstr "OpenSSL、PEM 文件（[连接](1)）。"
 
 #: docs/java/safety.md
 msgid "all on the Java heap"
-msgstr ""
+msgstr "全部在 Java 堆上"
 
 #: docs/java/safety.md
 msgid "part of it native, freed by `close()` ([below](1))."
-msgstr ""
+msgstr "一部分是本机内存，由 `close()` 释放（[见下文](1)）。"
 
 #: docs/java/safety.md
 msgid "A bug in the library"
-msgstr ""
+msgstr "库中的缺陷"
 
 #: docs/java/safety.md
 msgid "an exception"
-msgstr ""
+msgstr "异常"
 
 #: docs/java/safety.md
 msgid "an exception, or, for a memory fault in native code, the end of the process ([below](1))."
-msgstr ""
+msgstr "异常；对于本机代码中的内存错误，则为进程结束（[见下文](1)）。"
 
 #: docs/java/safety.md
 msgid "A security manager, an agent, a heap dump"
-msgstr ""
+msgstr "安全管理器、agent、堆转储"
 
 #: docs/java/safety.md
 msgid "see everything"
-msgstr ""
+msgstr "看到一切"
 
 #: docs/java/safety.md
 msgid "do not see inside the native library."
-msgstr ""
+msgstr "看不到本机库的内部。"
 
 #: docs/java/safety.md
 msgid "Nine classes own something native and are `AutoCloseable`. Open them in a try-with-resources."
-msgstr ""
+msgstr "有九个类拥有本机内容，并且是 `AutoCloseable`。请在 try-with-resources 中打开它们。"
 
 #: docs/java/safety.md
 msgid "`close()` of"
-msgstr ""
+msgstr "对以下对象调用 `close()`"
 
 #: docs/java/safety.md
 msgid "Closes the connection, telling the server first as TLS asks, and frees the client."
-msgstr ""
+msgstr "关闭连接，先按 TLS 的要求告知服务器，并释放客户端。"
 
 #: docs/java/safety.md
 msgid "A request another thread is making with it."
-msgstr ""
+msgstr "另一个线程正在用它进行的请求。"
 
 #: docs/java/safety.md
 msgid "A `Client` taken from a `Pool`"
-msgstr ""
+msgstr "从 `Pool` 取得的 `Client`"
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool; it stays open."
-msgstr ""
+msgstr "把连接归还给连接池；它保持打开。"
 
 #: docs/java/safety.md
 msgid "Closes the clients it lent, then its connections."
-msgstr ""
+msgstr "关闭它借出的客户端，然后关闭其各连接。"
 
 #: docs/java/safety.md
 msgid "A request one of those clients is making."
-msgstr ""
+msgstr "其中某个客户端正在进行的请求。"
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool once its requests in flight end."
-msgstr ""
+msgstr "在其进行中的请求结束之后，把连接归还给连接池。"
 
 #: docs/java/safety.md
 msgid "Stops taking requests, closes the clients it lent, then closes its connections and its thread."
-msgstr ""
+msgstr "停止接受请求，关闭它借出的客户端，然后关闭其各连接和线程。"
 
 #: docs/java/safety.md
 msgid "Every answer still expected."
-msgstr ""
+msgstr "仍在等待的每个响应。"
 
 #: docs/java/safety.md
 msgid "Frees the batch."
-msgstr ""
+msgstr "释放批处理。"
 
 #: docs/java/safety.md
 msgid "Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening."
-msgstr ""
+msgstr "中断另一个线程所处的 `accept()`（它在几毫秒之内抛出 `LISTENER_CLOSED`），然后停止监听。"
 
 #: docs/java/safety.md
 msgid "That `accept()` to return, which is at once ([stopping](1))."
-msgstr ""
+msgstr "该 `accept()` 返回，它会立即返回（[停止](1)）。"
 
 #: docs/java/safety.md
 msgid "Closes the connection to the server, if its handshake was not made."
-msgstr ""
+msgstr "关闭到服务器的连接，如果没有进行握手。"
 
 #: docs/java/safety.md
 msgid "Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server."
-msgstr ""
+msgstr "结束另一个线程所处的 `serve`（它抛出类别 `CONNECTION`），然后关闭到服务器的连接。"
 
 #: docs/java/safety.md
 msgid "That `serve` to return, which is at once unless a handler's function is running ([stopping](1))."
-msgstr ""
+msgstr "该 `serve` 返回，除非处理程序的函数正在运行，否则会立即返回（[停止](1)）。"
 
 #: docs/java/safety.md
 msgid "A `JwsKey` and a `KmipKey` also own something native, with nothing secret in it: they have no `close()`, and the garbage collector frees it."
-msgstr ""
+msgstr "`JwsKey` 和 `KmipKey` 也拥有本机内容，其中没有任何机密信息：它们没有 `close()`，由垃圾收集器释放。"
 
 #: docs/java/safety.md
 msgid "**Closing twice does nothing.** `isClosed()` says whether it is closed, on every one but `Batch` and `BlindIndex`; on others than `Client`, from 1.3.0 on."
-msgstr ""
+msgstr "**关闭两次不会有任何作用。** `isClosed()` 说明是否已关闭，除 `Batch` 和 `BlindIndex` 之外都有它；对于 `Client` 之外的类，自 1.3.0 起提供。"
 
 #: docs/java/safety.md
 msgid "**Using a closed object throws `IllegalStateException`** (`the client is closed`). It never reaches native code: a closed handle cannot be used after it is freed."
-msgstr ""
+msgstr "**使用已关闭的对象会抛出 `IllegalStateException`**（`the client is closed`）。它绝不会到达本机代码：已关闭的句柄在释放之后无法使用。"
 
 #: docs/java/safety.md
 msgid "**What is never closed** is freed when the garbage collector finds it unreachable (a `java.lang.ref.Cleaner`). That is a safety net: the connection stays open until the collector runs, which may be never. A test of the binding checks that a forgotten client is freed. A trace or a request hook may refer to the client or the pool it was given to. But close what these refer to, or it is never freed: a transport, its own client or pool; a function of a client, a batch of it; one of a pool, a client it lent."
-msgstr ""
+msgstr "**从未关闭的内容**会在垃圾收集器发现其不可达时释放（`java.lang.ref.Cleaner`）。这是一道安全网：连接会一直打开到收集器运行，而这可能永远不会发生。绑定的一个测试检查是否会释放遗忘的客户端。跟踪或请求钩子可以引用得到它们的客户端或连接池。但如果以下内容引用了相应的对象，请将其关闭，否则绝不会释放：传输引用自己的客户端或连接池；客户端的函数引用该客户端的批处理；连接池的函数引用它借出的客户端。"
 
 #: docs/java/safety.md
 msgid "**A process that ends** without closing (`System.exit`, a kill) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "没有关闭就**结束的进程**（`System.exit`、强行终止）会像任何进程一样关闭其套接字；服务器会看到连接结束。"
 
 #: docs/java/safety.md
 msgid "What a request or a response holds needs no closing. A request is copied into native memory for the length of one call; a response is copied out into Java before the method returns, and what the library allocated for it is freed then. Nothing in a response points into the library, so it can outlive the client."
-msgstr ""
+msgstr "请求或响应所含的内容不需要关闭。请求会在一次调用期间复制到本机内存中；响应会在方法返回之前复制到 Java 中，库为其分配的内容随即释放。响应中没有任何内容指向库，因此它可以比客户端存在得更久。"
 
 #: docs/java/safety.md
 msgid "Eight kinds of function of the program are called by the library, from native code, inside a call the program made or on a thread of the library:"
-msgstr ""
+msgstr "库会从本机代码中调用程序的八种函数，处于程序所进行的调用内部，或在库的线程上："
 
 #: docs/java/safety.md
 msgid "Called during"
-msgstr ""
+msgstr "在什么期间调用"
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
@@ -5435,7 +5435,7 @@ msgstr "跟踪（`Consumer<Event>`）"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
-msgstr ""
+msgstr "得到它的客户端或连接池的任何请求。"
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
@@ -5443,11 +5443,11 @@ msgstr "请求钩子（`RequestHook`）"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
-msgstr ""
+msgstr "得到它的客户端或连接池的任何请求，在发送之前（[检查请求](1)）。"
 
 #: docs/java/safety.md
 msgid "Any request of the client made with `Client.over`."
-msgstr ""
+msgstr "用 `Client.over` 创建的客户端的任何请求。"
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
@@ -5455,15 +5455,15 @@ msgstr "`AsyncTransport.exchange` 和 `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."
-msgstr ""
+msgstr "用 `AsyncPool.over` 创建的连接池的任何请求。"
 
 #: docs/java/safety.md
 msgid "Anything the library does, once its [logs](1) are on."
-msgstr ""
+msgstr "库所做的任何事，在其[日志](1)开启之后。"
 
 #: docs/java/safety.md
 msgid "The `InputStream` and the `OutputStream` of an `Envelope`"
-msgstr ""
+msgstr "`Envelope` 的 `InputStream` 和 `OutputStream`"
 
 #: docs/java/safety.md
 msgid "`sealStream` and `openStream`."
@@ -5471,231 +5471,231 @@ msgstr "`sealStream` 和 `openStream`。"
 
 #: docs/java/safety.md
 msgid "**They cannot use or close the object the call is for**: the client (and its batch and its pool), the connection being served (`peer()` and `peerCertificate()` are the exception, and `close()`: the connection ends when the function returns). Doing so throws `IllegalStateException` in the function, instead of freeing memory the call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a queue, a logger) they may use. What a call of an `Envelope` calls, its streams among them, cannot close that envelope nor change its settings either: the same exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool ([change it](1), send a request) but not close it nor another `AsyncPool`, nor wait for an answer."
-msgstr ""
+msgstr "**它们不能使用或关闭该调用所针对的对象**：客户端（及其批处理和连接池）、正在提供服务的连接（`peer()` 和 `peerCertificate()` 例外，`close()` 也例外：连接在函数返回时结束）。这样做会在该函数中抛出 `IllegalStateException`，而不是释放调用仍在使用的内存或等待自己（对于 `Pool`，涉及 `get` 和 `close`）。它们可以使用其他对象（另一个客户端、队列、日志记录器）。由 `Envelope` 的调用所调用的内容，包括它的各流，也不能关闭该信封或更改其设置：抛出同样的异常（在 1.3.0 及之前会永远等待）。`AsyncPool` 的函数可以使用该连接池（[更改它](1)、发送请求），但不能关闭它或另一个 `AsyncPool`，也不能等待响应。"
 
 #: docs/java/safety.md
 msgid "**Nothing they throw crosses into native code.** What a trace throws is dropped, and the request goes on. What a request hook throws refuses the request, with what it threw as the reason. What a `Transport` or an `AsyncTransport` throws, or what its stage fails with, fails the request, as a `KmipException` with its message. What a handler's function throws refuses the server's request ([which way](1)). What a progress function or a logger throws is dropped. What a stream of an `Envelope` throws ends the call, and `sealStream` or `openStream` throws it. An `Error` (`OutOfMemoryError`, `StackOverflowError`) is caught the same way."
-msgstr ""
+msgstr "**它们所抛出的任何内容都不会进入本机代码。** 跟踪所抛出的内容会丢弃，请求会继续。请求钩子所抛出的内容会拒绝请求，并以所抛出的内容作为原因。`Transport` 或 `AsyncTransport` 所抛出的内容，或使其 stage 失败的内容，会使请求失败，成为带有其消息的 `KmipException`。处理程序的函数所抛出的内容会拒绝服务器的请求（[方式](1)）。进度函数或日志记录器所抛出的内容会丢弃。`Envelope` 的流所抛出的内容会结束该调用，并由 `sealStream` 或 `openStream` 抛出。`Error`（`OutOfMemoryError`、`StackOverflowError`）以同样的方式捕获。"
 
 #: docs/java/safety.md
 msgid "**They run on a thread the JVM knows** ([which one](1)). On an `AsyncPool` that is the library's own thread, attached to the JVM as a daemon thread: it has no context class loader of an application server and no thread-local of yours."
-msgstr ""
+msgstr "**它们在 JVM 所知道的线程上运行**（[是哪一个](1)）。对于 `AsyncPool`，这是库自己的线程，作为守护线程附加到 JVM：它没有应用服务器的上下文类加载器，也没有你的线程局部变量。"
 
 #: docs/java/safety.md
 msgid "**They should be quick.** The request, or the whole asynchronous pool, waits for them."
-msgstr ""
+msgstr "**它们应该很快。** 请求或整个异步连接池都在等待它们。"
 
 #: docs/java/safety.md
 msgid "How it is made: there is one native entry point per kind of function for the whole JVM, not one per client. The library passes back a number that names the Java object in a table; it never holds an address of the Java heap, and the garbage collector is free to move everything. The table refers weakly to a trace and a request hook, which their client or pool keeps alive."
-msgstr ""
+msgstr "其构造方式：对于整个 JVM，每种函数有一个本机入口点，而不是每个客户端一个。库会传回一个数字，用来在表中指明 Java 对象；它绝不持有 Java 堆的地址，垃圾收集器可以自由移动一切。该表对跟踪和请求钩子采用弱引用，由其客户端或连接池使它们保持存在。"
 
 #: docs/java/safety.md
 msgid "There are three ways, and they look different."
-msgstr ""
+msgstr "有三种方式，它们的表现不同。"
 
 #: docs/java/safety.md
 msgid "**1. The library reports an error.** Almost everything: a refused connection, a bad certificate, a server that says no, a response that is not KMIP. It is a `KmipException` ([exceptions](1)). The JVM is fine."
-msgstr ""
+msgstr "**1. 库报告错误。** 几乎所有情况：遭到拒绝的连接、错误的证书、作出拒绝的服务器、不是 KMIP 的响应。它是 `KmipException`（[异常](1)）。JVM 正常。"
 
 #: docs/java/safety.md
 msgid "**2. The library panics.** A defect in the Rust code that Rust itself detects (an index out of range, an arithmetic overflow in a debug build). Every function of the C ABI catches it at the boundary. One that returns a status returns an error: the program sees a `KmipException` of the kind `INTERNAL` with the message `the library panicked: this is a defect, report it`. One that returns a value (a getter of a response, an item's field) returns an empty one instead, null, 0 or `false`, not an error; one that returns nothing (a `_free`) just returns ([the C table](1)). The panic's message goes to standard error. The JVM goes on. Close that client and open another; report it."
-msgstr ""
+msgstr "**2. 库发生 panic。** Rust 代码中由 Rust 自己检测到的缺陷（索引越界、debug 构建中的算术溢出）。C ABI 的每个函数都会在边界处捕获它。返回状态的函数返回错误：程序看到类别为 `INTERNAL` 的 `KmipException`，消息为 `the library panicked: this is a defect, report it`。返回值的函数（响应的读取方法、条目的字段）则返回空值，即 null、0 或 `false`，而不是错误；没有返回值的函数（`_free`）则直接返回（[C 的表](1)）。panic 的消息写到标准错误。JVM 会继续。请关闭该客户端并打开另一个；并请报告它。"
 
 #: docs/java/safety.md
 msgid "**3. Native code crashes.** A memory fault (`SIGSEGV`, an access violation on Windows) in the library or in OpenSSL cannot be caught: the operating system ends the process. No exception is thrown, no `finally` runs, no shutdown hook runs. The JVM writes a crash log, `hs_err_pid<pid>.log`, in the working directory (or where `-XX:ErrorFile=` says), that starts like this:"
-msgstr ""
+msgstr "**3. 本机代码崩溃。** 库或 OpenSSL 中的内存错误（`SIGSEGV`，在 Windows 上为访问冲突）无法捕获：操作系统会结束进程。不会抛出异常，不会运行 `finally`，也不会运行关闭钩子。JVM 会在工作目录中（或 `-XX:ErrorFile=` 所指明的位置）写出崩溃日志 `hs_err_pid<pid>.log`，其开头如下："
 
 #: docs/java/safety.md
 msgid "and has, further down, the stack of the thread, with the Java frames that led there (`io.github.kmipkit.Native.kmip_...`, then `Client.send`)."
-msgstr ""
+msgstr "再往下是该线程的栈，含有到达那里的 Java 栈帧（`io.github.kmipkit.Native.kmip_...`，然后是 `Client.send`）。"
 
 #: docs/java/safety.md
 msgid "What the project does so that the third does not happen:"
-msgstr ""
+msgstr "为避免第三种情况，项目所做的事："
 
 #: docs/java/safety.md
 msgid "The Rust library has no `unsafe` code of its own, but a few calls to OpenSSL in one file; the C ABI, which must have it, is where the pointers of other languages are checked ([security](1))."
-msgstr ""
+msgstr "除一个文件中对 OpenSSL 的少数调用之外，Rust 库自身没有 `unsafe` 代码；必须使用它的 C ABI，则是检查其他语言指针的地方（[安全性](1)）。"
 
 #: docs/java/safety.md
 msgid "The binding never gives the library a pointer it could misuse from Java: closed objects are refused in Java, callbacks cannot free what is in use, and every structure is laid out as the C header says, which a test (`LayoutTest`) computes from the header itself."
-msgstr ""
+msgstr "绑定绝不会把可能从 Java 误用的指针交给库：在 Java 中就会拒绝已关闭的对象，回调无法释放正在使用的内容，每个结构都按 C 头文件的规定布局，由一个测试（`LayoutTest`）根据头文件本身计算。"
 
 #: docs/java/safety.md
 msgid "The tests of the C ABI run under the address and undefined-behaviour sanitizers on Linux and macOS ([testing.md](1))."
-msgstr ""
+msgstr "C ABI 的测试在 Linux 和 macOS 上使用地址和未定义行为 sanitizer 运行（[testing.md](1)）。"
 
 #: docs/java/safety.md
 msgid "What it cannot rule out: a defect in OpenSSL, one of the JVM itself ([the one of Windows before JDK 28](1) is worked around), and **a native library that does not agree with the jar**. When it loads the library, the jar checks its binary interface: a library of another ABI is refused ([troubleshooting](2)), unless `-Dkmipkit.library.checkAbi=false` turns the check off. A function that is missing is detected when it is called. A library that claims the jar's ABI and lays out a structure otherwise (one built apart from a modified source, or with the check turned off) is not detected, and using it is undefined. Ship the jar with a library of its ABI, the release it was generated against or newer, or both built from the same commit ([releases](3))."
-msgstr ""
+msgstr "它无法排除的情况：OpenSSL 的缺陷、JVM 自身的缺陷（已规避 [JDK 28 之前 Windows 上的那个缺陷](1)），以及**与 jar 不一致的本机库**。加载库时，jar 会检查其二进制接口：ABI 不同的库会遭到拒绝（[故障排查](2)），除非用 `-Dkmipkit.library.checkAbi=false` 关闭该检查。缺少的函数会在调用时发现。如果库声称具有 jar 的 ABI，而某个结构的布局不同（从修改过的源代码单独构建的库，或关闭了检查），则不会发现，使用它是未定义行为。请把 jar 与具有其 ABI 的库一起分发，即它生成时所针对的发布版本或更新的版本，或两者都从同一个提交构建（[发布版本](3)）。"
 
 #: docs/java/safety.md
 msgid "`Kmip.libraryVersion()` says the version of the loaded library and `Kmip.abiVersion()` its ABI, for a start-up check or a log line. What to send when reporting a crash is in [troubleshooting](1)."
-msgstr ""
+msgstr "`Kmip.libraryVersion()` 说明所加载的库的版本，`Kmip.abiVersion()` 说明其 ABI，用于启动检查或日志行。报告崩溃时应发送什么，见[故障排查](1)。"
 
 #: docs/java/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Java, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "从网络读取的一切都由 Rust 库而不是 Java 读取，有大小限制，并在解析中把错误转为相应的错误："
 
 #: docs/java/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`maxMessageSize`, `maxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "大于 16 MiB 或嵌套深于 64 级的响应，会在为其预留内存之前遭到拒绝（`maxMessageSize`、`maxDepth` 可以更改两者；不接受超过 128 的深度，这样消息就无法使读取它的栈溢出）。"
 
 #: docs/java/safety.md
 msgid "A response that is not valid KMIP is a `KmipException` of the kind `INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "不是有效 KMIP 的响应为类别为 `INVALID_RESPONSE` 的 `KmipException`，绝不会悄悄跳过。"
 
 #: docs/java/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is deserialized into Java classes by name, and nothing is loaded or run: a response becomes records, `Item`s, numbers, texts and `byte[]`."
-msgstr ""
+msgstr "各解析器经过模糊测试；它涵盖什么、不涵盖什么，见 [security.md](1)。收到的任何内容都不会按名称反序列化为 Java 类，也不会加载或运行任何内容：响应会成为 record、`Item`、数字、文本和 `byte[]`。"
 
 #: docs/java/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). The JVM adds its own part: Java cannot erase what the garbage collector manages, except an array the program fills itself."
-msgstr ""
+msgstr "关于库的完整说明，包括**不**擦除的内容，见 [secrets.md](1)。JVM 还有自己的部分：Java 无法擦除由垃圾收集器管理的内容，由程序自行填充的数组除外。"
 
 #: docs/java/safety.md
 msgid "Native memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "绑定用来传递请求或读取响应的本机内存"
 
 #: docs/java/safety.md
 msgid "Lives for one call, in a confined `Arena`. Every text and byte string written there is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "只在一次调用期间存在，位于受限的 `Arena` 中。写入其中的每个文本和字节串都会在调用结束时用零覆盖，然后释放。"
 
 #: docs/java/safety.md
 msgid "A `byte[]` the program gave (`data(bytes)`, `Item.bytes(tag, bytes)`)"
-msgstr ""
+msgstr "由程序给出的 `byte[]`（`data(bytes)`、`Item.bytes(tag, bytes)`）"
 
 #: docs/java/safety.md
 msgid "The program's. A request keeps the array it was given; an `Item` keeps a copy."
-msgstr ""
+msgstr "归程序所有。请求保留所给的数组；`Item` 保留一个副本。"
 
 #: docs/java/safety.md
 msgid "A `byte[]` in a response (`data()`, `client.keyBytes(...)`)"
-msgstr ""
+msgstr "响应中的 `byte[]`（`data()`、`client.keyBytes(...)`）"
 
 #: docs/java/safety.md
 msgid "A fresh array on the Java heap. The program can fill it with zeros when done; a response returns its own array each time, so that erases the response's copy too."
-msgstr ""
+msgstr "Java 堆上的新数组。程序可以在使用完后用零填充它；响应每次返回的都是自己的数组，因此这样也会擦除响应的副本。"
 
 #: docs/java/safety.md
 msgid "The raw message of a response (`rawTtlv()`...)"
-msgstr ""
+msgstr "响应的原始消息（`rawTtlv()`……）"
 
 #: docs/java/safety.md
 msgid "A `byte[]` with everything in it, the key of a *Get* included, kept by the response until the collector frees it."
-msgstr ""
+msgstr "含有其中一切的 `byte[]`，包括 *Get* 的密钥，由响应保留，直到收集器将其释放。"
 
 #: docs/java/safety.md
 msgid "An answer that could not be read (`error.unreadAnswer()`)"
-msgstr ""
+msgstr "无法读取的响应（`error.unreadAnswer()`）"
 
 #: docs/java/safety.md
 msgid "Only if the program turned `keepUnreadAnswer` on. The library's copy is erased when the exception is made; the exception holds a copy, its bytes and its text as arrays, until it is collected. `bytes()` is that array: `erase()` fills both with zeros. A `String` from `text()` cannot be erased. Serializing the exception leaves it out."
-msgstr ""
+msgstr "只在程序开启 `keepUnreadAnswer` 时才有。库的副本在创建异常时擦除；异常以数组形式持有一个副本，包括其字节和文本，直到被回收。`bytes()` 就是该数组：`erase()` 用零填充两者。来自 `text()` 的 `String` 无法擦除。序列化异常时会略去它。"
 
 #: docs/java/safety.md
 msgid "The request a `Transport` is handed (`exchange(byte[] request)`, [own transport](1))"
-msgstr ""
+msgstr "交给 `Transport` 的请求（`exchange(byte[] request)`，[自己的传输](1)）"
 
 #: docs/java/safety.md
 msgid "A copy of the whole message, key material included, filled with zeros as soon as `exchange` returns or throws. What the transport copied from it, and the array it returns, are the program's; the binding erases its own native copy of the answer."
-msgstr ""
+msgstr "整条消息的副本，包括密钥材料，在 `exchange` 返回或抛出时立即用零填充。传输从中复制的内容以及它所返回的数组归程序所有；绑定会擦除自己的响应本机副本。"
 
 #: docs/java/safety.md
 msgid "The request an `AsyncTransport` is handed"
-msgstr ""
+msgstr "交给 `AsyncTransport` 的请求"
 
 #: docs/java/safety.md
 msgid "The same, filled with zeros when the stage ends, when `exchange` throws, or when the transport is closed."
-msgstr ""
+msgstr "同上，在该 stage 结束、`exchange` 抛出或传输关闭时用零填充。"
 
 #: docs/java/safety.md
 msgid "An `Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "`Item`（*Get* 的对象、手工构造的凭据）"
 
 #: docs/java/safety.md
 msgid "Immutable: its bytes cannot be erased, only collected."
-msgstr ""
+msgstr "不可变：它的字节无法擦除，只能被回收。"
 
 #: docs/java/safety.md
 msgid "A `String` (a password, a PKCS#12 password)"
-msgstr ""
+msgstr "`String`（密码、PKCS#12 密码）"
 
 #: docs/java/safety.md
 msgid "Cannot be erased in Java."
-msgstr ""
+msgstr "在 Java 中无法擦除。"
 
 #: docs/java/safety.md
 msgid "So a key the program reads with *Get* is in the Java heap, in more than one place, until the collector runs; and a heap dump of the JVM contains it. That is true of any Java program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "因此，程序用 *Get* 读取的密钥会在 Java 堆中，并且不止一处，直到收集器运行；JVM 的堆转储也会含有它。任何持有密钥的 Java 程序都是如此。要使它不出现在那里，就不要取出它：[在服务器上使用密钥](1)。"
 
 #: docs/java/safety.md
 msgid "`toString()` of a request, a response, `Attributes`, a `Call`"
-msgstr ""
+msgstr "请求、响应、`Attributes`、`Call` 的 `toString()`"
 
 #: docs/java/safety.md
 msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
-msgstr ""
+msgstr "以大小代替字节：`EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`。"
 
 #: docs/java/safety.md
 msgid "`toString()` and `describe()` of an `Item`"
-msgstr ""
+msgstr "`Item` 的 `toString()` 和 `describe()`"
 
 #: docs/java/safety.md
 msgid "The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\\n`."
-msgstr ""
+msgstr "同上，适用于每个 Byte String 和 Big Integer：`Key Material=<32 bytes>`、`KeyMaterial: (32 bytes, hidden)`。*Password* 为 `<6 characters>`。文本保持在自己的一行中：换行写为 `\\n`。"
 
 #: docs/java/safety.md
 msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
-msgstr ""
+msgstr "`ClientOptions`、`ListenerOptions` 的 `toString()`"
 
 #: docs/java/safety.md
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
-msgstr ""
+msgstr "`keyPem=<set>`、`pkcs12=<set>`、`password=<set>`。用户名、主机和文件路径会显示。"
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
-msgstr ""
+msgstr "跟踪事件、`client.previewRequest(...)`"
 
 #: docs/java/safety.md
 msgid "`getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException`"
-msgstr ""
+msgstr "`KmipException` 的 `getMessage()`、`hint()`、`detail()`、`toString()`"
 
 #: docs/java/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives."
-msgstr ""
+msgstr "有什么错误以及服务器说了什么（其 *Result Message*）。不含请求或响应的值，也不含 `unreadAnswer()` 所给出的响应。"
 
 #: docs/java/safety.md
 msgid "`toString()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer` 的 `toString()`"
 
 #: docs/java/safety.md
 msgid "Its encoding and sizes: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "它的编码和大小：`UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`。"
 
 #: docs/java/safety.md
 msgid "`bytes()`, `text()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer` 的 `bytes()`、`text()`"
 
 #: docs/java/safety.md
 msgid "**Everything** that was kept of the answer."
-msgstr ""
+msgstr "所保留响应的**一切内容**。"
 
 #: docs/java/safety.md
 msgid "`rawTtlv()`, `rawJson()`, `rawXml()` of a response or of `BatchResults`"
-msgstr ""
+msgstr "响应或 `BatchResults` 的 `rawTtlv()`、`rawJson()`、`rawXml()`"
 
 #: docs/java/safety.md
 msgid "The `byte[]` itself (`Arrays.toString`, `HexFormat`)"
-msgstr ""
+msgstr "`byte[]` 本身（`Arrays.toString`、`HexFormat`）"
 
 #: docs/java/safety.md
 msgid "So: log exceptions, events, requests, responses and items freely; never log a raw message, an encoded item, an array or the text of an unread answer. A test of the binding (`SecretsTest`) goes over every request and response class by reflection and fails if a `toString()` shows the bytes it was given."
-msgstr ""
+msgstr "因此：可以放心地把异常、事件、请求、响应和条目记入日志；绝不要把原始消息、已编码的条目、数组或未能读取的响应的文本记入日志。绑定的一个测试（`SecretsTest`）通过反射检查每个请求类和响应类，如果某个 `toString()` 显示了所给的字节，则失败。"
 
 #: docs/java/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "条目树无法区分密钥和证书，因此以大小代替所有字节：密文、IV、签名和证书也是如此。"
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
@@ -5703,35 +5703,35 @@ msgstr "**在传输中。** 一切都在 TLS 内部传输。关闭验证（`inse
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
-msgstr ""
+msgstr "Java 接口的稳定性"
 
 #: docs/java/stability.md
 msgid "Part of the [Java guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Java program."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及如何应对。项目的发布版本、版本以及适用于每种语言的承诺见[发布版本](2)和[治理](3)；本页说明它们对 Java 程序的含义。"
 
 #: docs/java/stability.md
 msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr ""
+msgstr "`bindings/java/pom.xml` 中的 `1.5.1`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
 
 #: docs/java/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `java-v1.5.1`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/java/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
-msgstr ""
+msgstr "以兼容性为依据的语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在两个发布版本之间，`main` 的接口可能会在各提交之间改变。"
 
 #: docs/java/stability.md
 msgid "The jar and the native library"
-msgstr ""
+msgstr "jar 和本机库"
 
 #: docs/java/stability.md
 msgid "Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](1))."
-msgstr ""
+msgstr "两个文件，分别发布。jar 是针对 C 库的一个 ABI（`Abi.ABI_VERSION`，`2`）生成的，并在加载时拒绝 ABI 不同的库（用 `-Dkmipkit.library.checkAbi=false` 关闭该检查）。当两者的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[库和 jar](1)）。"
 
 #: docs/java/stability.md
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"

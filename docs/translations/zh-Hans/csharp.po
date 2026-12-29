@@ -3867,7 +3867,7 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "调用抛出类别为 `ErrorKind.Refused` 的 `KmipLibraryException`，其消息带有 `reason`；不发送任何内容。"
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
@@ -3875,15 +3875,15 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "调用抛出 `ErrorKind.Refused`（即 `KmipLibraryException`，`NothingWasSent` 为 true），不发送任何内容："
 
 #: docs/csharp/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item` 不能更改。加入字段的钩子会构造要发送的消息，保留它不更改的部分，并用 `Verdict.Fill` 返回它。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/csharp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.Refused` ([the rules](1))."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用抛出 `ErrorKind.Refused`（[规则](1)）。"
 
 #: docs/csharp/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is disposed."
@@ -3923,7 +3923,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.Integrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.Configuration` before anything is sent."
-msgstr ""
+msgstr "已更改的数据，或不是密封时所用的上下文或 KMS 密钥，会以类别为 `ErrorKind.Integrity` 的 `KmipException` 失败，使用同一条消息，不说明是哪一种。用信封所不接受的 KMS 密钥密封的数据，会在发送任何内容之前以 `ErrorKind.Configuration` 失败。"
 
 #: docs/csharp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `pool.Get()` gives them ([threads and pools](1))."
@@ -3935,15 +3935,15 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息（最多 2^32）和一个 `TimeSpan`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计。"
 
 #: docs/csharp/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留一个 `TimeSpan`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计。"
 
 #: docs/csharp/envelope.md
 msgid "A negative number or time is an `ArgumentOutOfRangeException`. The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`. `envelope.Key` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "负的数字或时间为 `ArgumentOutOfRangeException`。表中的数字为常量：`Envelope.DefaultSegmentSize`、`MinSegmentSize` 和 `MaxSegmentSize`（默认的段大小及其上下限）、`DefaultReuseBytes`、`MaxReuseMessages` 和 `MaxReuseBytes`。`envelope.Key` 是它用来密封的 KMS 密钥的标识符，为 `Id`。这些都自 1.4.0 起提供。"
 
 #: docs/csharp/envelope.md
 msgid "`SealStream` and `OpenStream` read a `Stream` to its end and write another, a segment at a time; neither is closed. What a stream throws, the call throws."
@@ -3951,7 +3951,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都会经过认证，但被截短的数据只有在结尾才能发现：当 `OpenStream` 抛出异常时，请丢弃它所写出的一切。"
 
 #: docs/csharp/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `Failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -4007,7 +4007,7 @@ msgstr ""
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
-msgstr ""
+msgstr "示例为 [`FieldEncryption`](1)。"
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
@@ -4885,7 +4885,7 @@ msgstr ""
 
 #: docs/csharp/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.Call` when a call ends, and a pool one of kind `EventKind.PoolWaited` when a call waited for a connection. A `Call` has `Operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `DurationUs`, `ErrorKind` (null when it succeeded) and `ResultReason` (the server's *Result Reason*, or null); a `PoolWaited` has `DurationUs`. `Pool.InUse` and `AsyncPool.InUse` say how many connections are lent, next to `Idle` and `Size`."
-msgstr ""
+msgstr "每个客户端在调用结束时，向其跟踪函数（[诊断](1)）给出类别为 `EventKind.Call` 的事件；连接池在调用等待过连接时，给出类别为 `EventKind.PoolWaited` 的事件。`Call` 含有 `Operation`（`Create`、`Get`；`Batch`；对于已编码的消息为 `Message`）、`DurationUs`、`ErrorKind`（成功时为 null）和 `ResultReason`（服务器的 *Result Reason*，或 null）；`PoolWaited` 含有 `DurationUs`。`Pool.InUse` 和 `AsyncPool.InUse` 说明借出了多少个连接，此外还有 `Idle` 和 `Size`。"
 
 #: docs/csharp/telemetry.md
 msgid "Metrics and activities"
@@ -4969,7 +4969,7 @@ msgstr ""
 
 #: docs/csharp/jwt.md
 msgid "From `Read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "来自 `Read`：它不是公钥，JOSE 没有适用于它的算法，它不属于所要求的算法，或它是不足 2048 位的 RSA 密钥。来自 `Sign`：OpenSSL 无法在此处检查签名，因此不会给出签名"
 
 #: docs/csharp/jwt.md
 msgid "[`JwtExample.cs`](1) signs with Microsoft.IdentityModel, verifies with it and changes the key. How to run it is in the [README of the examples](2)."
@@ -5161,7 +5161,7 @@ msgstr "`Byok.Wrap` 接收密钥在 KMS 中的标识符以及云平台所给的�
 
 #: docs/csharp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`。它还需要一个参数 `kekId`，即密钥交换密钥的 `kid`，包括其版本：`Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 
 #: docs/csharp/tape.md
 msgid "The keys of tapes, in C#"
@@ -5189,7 +5189,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (the name) and `DryRun`, and as text `Text`, `Json` and `Csv`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` 含有 `Objects`、`Notes`、`Complete`、`Stopped`、`Source`（名称）和 `DryRun`，以及文本形式的 `Text`、`Json` 和标识符对照表 `Csv`。每个 `TransferredObject` 含有（null 表示没有）："
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
@@ -5197,15 +5197,15 @@ msgstr "一个 `TransferOutcome`：`Moved`、`AlreadyThere`、`WouldMove`、`Dif
 
 #: docs/csharp/transfer.md
 msgid "A `TransferWay`: `Import` or `Register`"
-msgstr ""
+msgstr "一个 `TransferWay`：`Import` 或 `Register`"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferMaterial`: `Wrapped`, `AsStored`, `Public` or `Clear`"
-msgstr ""
+msgstr "一个 `TransferMaterial`：`Wrapped`、`AsStored`、`Public` 或 `Clear`"
 
 #: docs/csharp/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key"
-msgstr ""
+msgstr "两台服务器说法相同的内容，以及无法比较的内容。只有 `Compared` 中的 `Digest` 和 `Use` 才能说明是同一个密钥"
 
 #: docs/csharp/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long, and has no asynchronous version: use `Task.Run`. [The example](1) rehearses and moves a key:"
