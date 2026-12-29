@@ -426,6 +426,7 @@ var arguments = strings.NewReplacer(
 	"`Options.HTTPSPath`", "`https_path`", "`Options.Connection`", "`connection`",
 	"`Options.ConnectTimeout`", "`connect_timeout`", "`Options.ExchangeTimeout`", "`exchange_timeout`",
 	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
+	"`Options.DisableTLSSessionReuse`", "`disable_tls_session_reuse`",
 )
 
 // explain is what an error says, with what may fix it.

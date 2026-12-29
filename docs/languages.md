@@ -181,6 +181,7 @@ language have a type as objects.
 | The authorities to trust in several files, for a client and for a listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reusing the TLS session of an earlier connection, or not | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Checking the settings of TLS without connecting, and which one is wrong ([the words](tls-recipes.md#which-setting-is-wrong)) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, cipher and group of an open connection: client | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -372,6 +373,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - A user name goes before: `credentials_in_their_order`.
 - Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`.
 - Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`.
+- Reusing the TLS session of an earlier connection, or not: `tls_session_reused`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
 - Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`.

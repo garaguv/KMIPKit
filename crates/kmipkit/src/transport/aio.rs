@@ -37,7 +37,7 @@ use super::https::{
 };
 use super::lines::without_query;
 use super::tls::{DEFAULT_EXCHANGE_TIMEOUT, LOOK, LOOKS, TlsConfig, TlsDetails, with_verification};
-use super::{Encoding, Error, Received, lines};
+use super::{Encoding, Error, Received, lines, sessions};
 use crate::codec::Naming;
 use crate::ttlv::{self, Limits};
 
@@ -265,22 +265,32 @@ async fn connect_tcp_once(
 /// Opens a TCP connection to `host:port` and completes the TLS handshake
 /// on it.
 async fn open(host: &str, port: u16, config: &TlsConfig) -> Result<SslStream<TcpStream>, Error> {
-    open_once(host, port, config)
-        .await
-        .inspect_err(|error| lines::not_opened(host, port, error))
+    let mut offered = true;
+    let mut opened = open_once(host, port, config, &mut offered).await;
+    if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+        lines::whole_handshake(host, port, error);
+        opened = open_once(host, port, config, &mut false)
+            .await
+            .inspect(|stream| sessions::offer_no_more(stream.ssl()));
+    }
+    opened.inspect_err(|error| lines::not_opened(host, port, error))
 }
 
+/// `offer` is whether a TLS session may be offered, and then whether one was.
 async fn open_once(
     host: &str,
     port: u16,
     config: &TlsConfig,
+    offer: &mut bool,
 ) -> Result<SslStream<TcpStream>, Error> {
+    let may_offer = std::mem::take(offer);
     super::tls::check_address(host, port)?;
     config.check_timeouts()?;
-    let session = config.session(host)?;
+    let mut session = config.session(host)?;
     let timeout = config.time_allowed();
     let tcp = connect_tcp(host, port, config.time_to_connect()).await?;
     tcp.set_nodelay(true)?;
+    *offer = sessions::begin(&mut session, config.server(host, port), may_offer);
     let mut stream = SslStream::new(session, tcp).map_err(|e| super::tls::refused_settings(&e))?;
     config.log_handshaking(host, port);
     let handshake = Pin::new(&mut stream).connect();

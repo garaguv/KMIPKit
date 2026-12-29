@@ -96,7 +96,8 @@ func TestSettingsFromTheEnvironment(t *testing.T) {
 func TestTheSettingsOfTLSReachTheConnection(t *testing.T) {
 	kms := startFake(t)
 	c := kms.core(t, kms.tls, values{"minimum_tls_version": "1.3", "cipher_suites": "TLS_AES_128_GCM_SHA256",
-		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl")})
+		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl"),
+		"disable_tls_session_reuse": true})
 	c.destroy(symmetric, c.make(symmetric, aes("tls")))
 	for wanted, wrong := range map[string]values{
 		"revoked":   {"crl_file": filepath.Join(kms.dir, "revoked.crl")},

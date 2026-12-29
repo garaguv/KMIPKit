@@ -400,6 +400,11 @@ row The version, the cipher and the group, the three of one connection
 server none
 do Asks a client what TLS agreed on, over a transport of the program that says another connection each time it is asked: first `TLSv1.2`, `one` and `one`, and then `TLSv1.3`, `two` and `two`.
 then It says `TLSv1.2`, `one` and `one`; asked again, `TLSv1.3`, `two` and `two`.
+case tls_session_reused
+row Reusing the TLS session of an earlier connection, or not
+server test
+do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
+then Of the first client, some did. The two others add none.
 
 # Listeners.
 

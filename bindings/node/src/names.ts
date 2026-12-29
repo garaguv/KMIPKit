@@ -764,6 +764,7 @@ export const NAMES: Readonly<Record<string, string>> = {
   'kmip_options.credentials': 'Options.credentials',
   'kmip_options.crl_file': 'Options.crlFile',
   'kmip_options.crl_pem': 'Options.crlPem',
+  'kmip_options.disable_tls_session_reuse': 'Options.disableTlsSessionReuse',
   'kmip_options.encoding': 'Options.encoding',
   'kmip_options.enumeration_names': 'Options.enumerationNames',
   'kmip_options.exchange_timeout_ms': 'Options.exchangeTimeoutMs',

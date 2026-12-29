@@ -90,6 +90,7 @@ under the table says so.
 | [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 | [0087](0087-the-openssl-inside-has-support.md) | The OpenSSL inside the packages is one that OpenSSL supports, and it is asked every day | Accepted |
+| [0088](0088-the-client-reuses-tls-sessions.md) | The client reuses TLS sessions: on by default, for five minutes, and never with revocation lists | Accepted |
 | [0089](0089-who-a-listener-lets-in.md) | Who a listener lets in, and how many at once | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes

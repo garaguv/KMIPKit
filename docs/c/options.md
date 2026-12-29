@@ -151,6 +151,7 @@ What is sent again and what is not:
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
 | `crl_file` | nothing is checked | `TlsConfig::crl_file` |
 | `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
+| `disable_tls_session_reuse` | `false`: a later connection offers the TLS session of an earlier one | `TlsConfig::disable_session_reuse` |
 
 ### Server compatibility
 

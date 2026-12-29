@@ -1551,6 +1551,7 @@ derivation_method	DeriveKeyRequest.derivationMethod
 derivation_parameters	DeriveKeyRequest.derivationParameters
 digested_data	digestedData
 digital_signature_algorithm	CryptographicParameters.digitalSignatureAlgorithm
+disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 enumeration_names	ClientOptions.enumerationNames
 exchange_timeout_ms	ClientOptions.exchangeTimeout
 extension_information	QueryResponse.extensionInformation()
@@ -2259,6 +2260,7 @@ kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
 kmip_options.crl_file	ClientOptions.crlFile
 kmip_options.crl_pem	ClientOptions.crlPem
+kmip_options.disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 kmip_options.encoding	ClientOptions.encoding
 kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout

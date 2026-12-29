@@ -330,6 +330,7 @@ export const kmip_options = {
     ca_files: [472, kmip_text_list],
     crl_pem: [488, kmip_bytes],
     max_message_items: [504, 'z'],
+    disable_tls_session_reuse: [504, 'b'],
   },
 } as const;
 

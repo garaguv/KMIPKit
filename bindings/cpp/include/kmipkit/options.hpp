@@ -134,6 +134,12 @@ struct ClientOptions {
     std::optional<std::int64_t> keep_unread_answer{};
     std::optional<IdentifierCheck> identifier_check{};
 
+    /// Make a whole TLS handshake for every connection. false: the connections of a client, or of a
+    /// pool, after the first offer the server a TLS session of the ones before, for five minutes at
+    /// most, and the handshake is shorter. A session is only for the same server and these same
+    /// options, and with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+    bool disable_tls_session_reuse{false};
+
     /// Checks the settings of TLS without connecting: it reads the files and gives everything to
     /// OpenSSL, as `Client::connect` would, and keeps nothing. Nothing is sent and no name is looked
     /// up: the host is not needed. Throws `ConfigurationError` if one cannot be used, and

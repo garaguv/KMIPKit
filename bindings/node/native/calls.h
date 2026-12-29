@@ -743,6 +743,7 @@ static void call_kmip_request_hook_answered(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(void *, const uint8_t *, size_t, kmip_verdict *))f)(a[0].p, a[1].p, (size_t)a[2].u, a[3].p);
 }
+_Static_assert(offsetof(kmip_options, disable_tls_session_reuse) == 504, "kmip_options.disable_tls_session_reuse");
 static void call_kmip_verdict_refuse(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, const char *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);

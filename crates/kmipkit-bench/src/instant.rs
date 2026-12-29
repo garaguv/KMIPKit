@@ -133,8 +133,9 @@ pub struct Ports {
 /// program ends.
 pub fn start(certificates: &Certificates, address: &str, tls_port: u16, https_port: u16) -> Ports {
     let answers = Answers::new();
-    // TLS 1.3, as KMIP 2.1 servers of today offer.
-    let acceptor = Arc::new(certificates.acceptor(SslVersion::TLS1_3).build());
+    // TLS 1.3, as KMIP 2.1 servers of today offer, with sessions to reuse.
+    let acceptor = certificates.acceptor_with_sessions(SslVersion::TLS1_3);
+    let acceptor = Arc::new(acceptor.build());
     let tls = TcpListener::bind((address, tls_port)).expect("the TLS port is free");
     let https = TcpListener::bind((address, https_port)).expect("the HTTPS port is free");
     let ports = Ports {

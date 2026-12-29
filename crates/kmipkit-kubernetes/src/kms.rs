@@ -308,6 +308,9 @@ fn connect(
     if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
         tls = tls.crl_pem(lists);
     }
+    if spec.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
+    }
     let time = bounds.time;
     let end = Instant::now() + time;
     // The hook sees every request, those of a call that makes several too.

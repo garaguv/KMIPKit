@@ -518,6 +518,29 @@ int main() {
             const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
             KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
         }},
+        {"common_tls_session_reused", [&] {
+            const auto number = [&](const std::string& line) {
+                const std::string answer = server.ask_server(line);
+                return std::stoi(answer.substr(answer.rfind(' ') + 1));
+            };
+            const int port = number("resumes");
+            const auto resumed = [&](const ClientOptions& options) {
+                auto client = Client::connect(options);
+                for (int sent = 0; sent < 3; ++sent) (void)client.discover_versions({});
+                return number("resumed " + std::to_string(port));
+            };
+            auto options = server.tls_options(static_cast<std::uint16_t>(port));
+            options.connection = ConnectionMode::PerRequest;
+            const int reused = resumed(options);
+            KMIP_CHECK(reused > 0);
+            options.disable_tls_session_reuse = true;
+            KMIP_CHECK_EQ(resumed(options), reused);
+            auto other = server.tls_options(static_cast<std::uint16_t>(port));
+            other.version = Version::V2_1;
+            other.certificate_file = (server.dir / "other.pem").string();
+            other.key_file = (server.dir / "other.key").string();
+            KMIP_CHECK_EQ(resumed(other), reused);
+        }},
         {"common_tls_checked_without_connecting", [&] {
             const std::string none = (server.dir / "no-such-file").string();
             const std::string encrypted = (server.dir / "client-encrypted.key").string();

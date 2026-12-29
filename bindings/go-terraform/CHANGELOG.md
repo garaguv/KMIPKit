@@ -11,6 +11,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The connections of the provider after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disable_tls_session_reuse = true` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+
 ### Changed
 
 - The search of an object by its name is left after 20 minutes, or if the identifiers the server

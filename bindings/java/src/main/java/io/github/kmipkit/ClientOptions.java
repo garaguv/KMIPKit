@@ -54,6 +54,7 @@ public final class ClientOptions {
     private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
     private static final long CRL_FILE = offset("crl_file");
     private static final long CRL_PEM = offset("crl_pem");
+    private static final long DISABLE_TLS_SESSION_REUSE = offset("disable_tls_session_reuse");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long MAXIMUM_TLS = offset("maximum_tls_version");
     private static final long HTTPS = offset("https");
@@ -121,6 +122,7 @@ public final class ClientOptions {
     private String signatureAlgorithms;
     private Path crlFile;
     private byte[] crlPem;
+    private boolean disableTlsSessionReuse;
     private TlsVersion minimumTlsVersion;
     private TlsVersion maximumTlsVersion;
     private boolean https;
@@ -406,6 +408,22 @@ public final class ClientOptions {
      */
     public ClientOptions crlPem(byte[] pem) {
         this.crlPem = pem == null ? null : pem.clone();
+        return this;
+    }
+
+    /**
+     * Makes a whole TLS handshake for every connection. Without it, the
+     * connections of a client, or of a pool, after the first offer the server a
+     * TLS session of the ones before, for five minutes at most, and the
+     * handshake is shorter. A session is only for the same server and these same
+     * options, and with {@link #crlFile} or {@link #crlPem} none is offered.
+     * From 1.6.0 on.
+     *
+     * @param disable true to offer none; false by default
+     * @return these options
+     */
+    public ClientOptions disableTlsSessionReuse(boolean disable) {
+        this.disableTlsSessionReuse = disable;
         return this;
     }
 
@@ -1098,6 +1116,7 @@ public final class ClientOptions {
             marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
         marshal.bytes(o, CRL_PEM, crlPem);
+        o.set(JAVA_BOOLEAN, DISABLE_TLS_SESSION_REUSE, disableTlsSessionReuse);
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());
         o.set(JAVA_BOOLEAN, HTTPS, https);
@@ -1190,6 +1209,7 @@ public final class ClientOptions {
             "signatureAlgorithms", signatureAlgorithms,
             "crlFile", crlFile,
             "crlPem", crlPem,
+            "disableTlsSessionReuse", disableTlsSessionReuse ? true : null,
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,

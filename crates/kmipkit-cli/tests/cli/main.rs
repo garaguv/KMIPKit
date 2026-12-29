@@ -1633,6 +1633,8 @@ fn the_settings_of_tls_reach_the_connection() {
         "ecdsa_secp256r1_sha256",
         "--crl-file",
         &list,
+        "--disable-tls-session-reuse",
+        "true",
     ]);
     assert_eq!(agreed.code, 0, "{}", agreed.out);
     assert_eq!(
@@ -1660,6 +1662,7 @@ fn the_settings_of_tls_reach_the_connection() {
         ("groups", "x25519:NO-SUCH-NAME"),
         ("signature-algorithms", "NO-SUCH-NAME"),
         ("crl-file", "no-such.crl"),
+        ("disable-tls-session-reuse", "yes"),
     ] {
         let flag = format!("--{setting}");
         let wrong = lab.bare(&["info", "--host", "elsewhere.invalid", &flag, value], &[]);

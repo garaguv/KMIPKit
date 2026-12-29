@@ -28,6 +28,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_reencrypt_with_old_keys`: the old keys whose data is encrypted again, each with
   the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
   to be those of one of them.
+- The connection of a store takes `kmip_options.disable_tls_session_reuse` (kmipkit_c 1.6.0): a
+  whole TLS handshake for every connection.
 
 ### Changed
 

@@ -296,4 +296,15 @@ impl Certificates {
         acceptor.set_session_cache_mode(SslSessionCacheMode::OFF);
         acceptor
     }
+
+    /// An [`acceptor`](Certificates::acceptor) that gives sessions and takes
+    /// them up, as most servers do.
+    pub fn acceptor_with_sessions(&self, tls: SslVersion) -> SslAcceptorBuilder {
+        let mut acceptor = self.acceptor(tls);
+        acceptor.clear_options(SslOptions::NO_TICKET);
+        acceptor.set_num_tickets(2).unwrap();
+        acceptor.set_session_cache_mode(SslSessionCacheMode::SERVER);
+        acceptor.set_session_id_context(b"kmipkit").unwrap();
+        acceptor
+    }
 }

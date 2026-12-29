@@ -78,6 +78,12 @@ spec:
                   Default: `ca.crl` of the Secret. Without either, nothing is checked.
                 nullable: true
                 type: string
+              disableTlsSessionReuse:
+                default: false
+                description: |-
+                  Makes a whole TLS handshake for every connection. Default: `false`, a
+                  later connection offers the TLS session of an earlier one.
+                type: boolean
               exchangeTimeoutSeconds:
                 description: |-
                   The longest that a request and its whole answer may take, in seconds.

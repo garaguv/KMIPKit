@@ -536,6 +536,13 @@ pub struct kmip_options {
     /// once it is read. 0: the default, 262,144, or one for each 64 bytes of
     /// `max_message_size` if that is more. From 1.6.0 on.
     pub max_message_items: usize,
+    /// Make a whole TLS handshake for every connection. false: the
+    /// connections of a client, or of a pool, after the first offer the server a
+    /// TLS session of the ones before, for five minutes at most, and the
+    /// handshake is shorter. A session is only for the same server and these
+    /// same options, and with `crl_file` or `crl_pem` none is offered. From
+    /// 1.6.0 on.
+    pub disable_tls_session_reuse: bool,
 }
 
 /// KMIP 2.0.
@@ -2020,6 +2027,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
     if let Some(pem) = bytes(options.crl_pem) {
         tls = tls.crl_pem(pem);
+    }
+    if options.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
     }
     tls = match options.minimum_tls_version {
         0 => tls,

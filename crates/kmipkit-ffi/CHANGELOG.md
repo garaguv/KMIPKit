@@ -80,6 +80,10 @@ says so, and the heading of the release gives the new number.
   `kmip_blind_index_bind_key` seals it again for its column, with the same fingerprints, and
   `kmip_blind_index_open_bound` takes no other
   ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crl_file` or `crl_pem`. `kmip_options.disable_tls_session_reuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 
 ### Changed
 

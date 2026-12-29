@@ -63,6 +63,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   of 1.5, is still read by the constructor, which says so in the logs; `BlindIndex.bindKey` seals
   it again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other
   ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crlFile` or `crlPem`. `ClientOptions.disableTlsSessionReuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 
 ### Changed
 

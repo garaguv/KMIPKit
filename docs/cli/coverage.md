@@ -170,6 +170,7 @@ that is not in these pages, is an error.
 | The authorities to trust in several files, for a client and for a listener | `--ca`, a file with all of them |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
+| Reusing the TLS session of an earlier connection, or not | `--disable-tls-session-reuse` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | `kmipkit config check` |

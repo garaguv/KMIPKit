@@ -1728,6 +1728,7 @@ struct-sized kmip_options
     kmip_text_list ca_files
     kmip_bytes crl_pem
     size_t max_message_items
+    bool disable_tls_session_reuse
 function kmip_options_check_tls(const kmip_options *, kmip_error **) -> kmip_status
 struct-sized kmip_otp_credential
     size_t size

@@ -103,7 +103,7 @@ configuration wins. They are those of the
 [command line `kmipkit`](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md),
 and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor
 `KMIP_SERVER`, which the provider does not read: the password comes from
-`password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made
+`password` or `KMIP_PASSWORD`. `insecure`, `disable_tls_session_reuse` and `vendors` have none. All must be known when Terraform plans: a server made
 by the same configuration needs an apply of its own first.
 
 <!-- begin: arguments -->
@@ -119,6 +119,7 @@ by the same configuration needs an apply of its own first.
 - `device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`.
 - `device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`.
 - `device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`.
+- `disable_tls_session_reuse` (true or false) Makes a whole TLS handshake for every connection. Default: `false`, a later connection offers the TLS session of an earlier one.
 - `exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes.
 - `groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's.
 - `host` (text) The server. Required, here or in `KMIP_HOST`.

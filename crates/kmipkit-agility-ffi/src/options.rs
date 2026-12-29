@@ -148,6 +148,7 @@ pub struct kmip_options {
     pub ca_files: kmip_list<*const c_char>,
     pub crl_pem: kmip_bytes,
     pub max_message_items: usize,
+    pub disable_tls_session_reuse: bool,
 }
 
 /// The text at `pointer` of the field `field`, or `None` if it is null.
@@ -296,6 +297,9 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
     }
     if let Some(pem) = bytes(options.crl_pem, "crl_pem")? {
         tls = tls.crl_pem(pem);
+    }
+    if options.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
     }
     let version = |number, field| match number {
         0 => Ok(None),

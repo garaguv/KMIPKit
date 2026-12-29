@@ -50,6 +50,10 @@ and the versions follow [Semantic Versioning](https://semver.org/) as
   other ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
 - The addon has what `kmipkit-agility` 1.6.0 calls in `kmipkit_agility_c` 1.6.0 to give an inventory
   a time limit.
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crlFile` or `crlPem`. `disableTlsSessionReuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 
 ### Changed
 

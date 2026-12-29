@@ -48,7 +48,7 @@ KMIPKit is a Rust client library for OASIS KMIP (2.0, 2.1, 3.0) with C ABI (`kmi
 - reached by: P1, P2, P5
 - input: TLS handshakes/certificates, HTTP/1.1 responses and listener requests, KMIP streams, retry/pool/timeout state.
 - invariants:
-  - I1 Outbound TLS defaults to >= TLS 1.2 with certificate and hostname verification unless `insecure_skip_verification` is explicitly called. Enforced: `crates/kmipkit/src/transport/tls.rs` `TlsConfig::new`, `TlsTransport::connect`.
+  - I1 Outbound TLS defaults to >= TLS 1.2 with certificate and hostname verification unless `insecure_skip_verification` is explicitly called. Enforced: `crates/kmipkit/src/transport/tls.rs` `TlsConfig::new`, `TlsTransport::connect`. A TLS session is reused only with the same settings, host, port and name, for five minutes from its whole handshake, and never with revocation lists. Enforced: `crates/kmipkit/src/transport/sessions.rs`.
   - I2 HTTP head parsing bounds line length (`MAX_LINE = 8 KiB`), header count (`MAX_HEADERS = 100`), rejects ambiguous framing, and enforces body/timeout limits. Enforced: `crates/kmipkit/src/transport/https.rs` `MAX_LINE`, `MAX_HEADERS`.
   - I3 Incoming server-to-client listener requires mTLS client verification unless `insecure_accept_anyone` is set and bounds the time of a handshake. Enforced: `crates/kmipkit/src/transport/listener.rs`.
   - I4 Secret wire buffers are held in `Zeroizing<Vec<u8>>` and redacted from logs/traces/errors; write operations are not auto-retried once sent. Enforced: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/client/core.rs`.

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -326,6 +327,30 @@ public sealed class ClientTest
             () => Client.Connect(server.Options().WithCrlPem(revoked)));
         Assert.Equal(ErrorKind.Tls, refused.Kind);
         Assert.Contains("certificate revoked", refused.Message);
+    }
+
+    [Fact]
+    public void CommonTlsSessionReused()
+    {
+        var server = TestServer.Get();
+        int port = int.Parse(server.Ask("resumes").Split(' ')[1], CultureInfo.InvariantCulture);
+        int Resumed(ClientOptions options)
+        {
+            using (var client = Client.Connect(options.WithPort(port)))
+            {
+                for (int sent = 0; sent < 3; sent++)
+                {
+                    client.DiscoverVersions(new DiscoverVersionsRequest());
+                }
+            }
+            return int.Parse(server.Ask($"resumed {port}").Split(' ')[2], CultureInfo.InvariantCulture);
+        }
+        int reused = Resumed(server.Options().WithConnection(ConnectionMode.PerRequest));
+        Assert.True(reused > 0);
+        Assert.Equal(reused, Resumed(
+            server.Options().WithConnection(ConnectionMode.PerRequest).WithDisableTlsSessionReuse()));
+        Assert.Equal(reused, Resumed(server.Options().WithVersion(KmipVersion.V2_1)
+            .WithCertificateFile(server.FilePath("other.pem")).WithKeyFile(server.FilePath("other.key"))));
     }
 
     [Fact]

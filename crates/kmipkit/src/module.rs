@@ -4,12 +4,11 @@
 //! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
 //! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
-//! a TLS context was left with, and whether a certificate is for one of several
-//! names. And whether the process has more rights than who started it, which only
-//! the system says. It is the only file of the library with `unsafe`, which
-//! `cargo xtask check` looks after. Every function of OpenSSL called here is a
-//! public one of 3.0
-//! and later.
+//! a TLS context was left with, whether a certificate is for one of several
+//! names, and offering a TLS session. And whether the process has more rights
+//! than who started it, which only the system says. It is the only file of the
+//! library with `unsafe`, which `cargo xtask check` looks after. Every function
+//! of OpenSSL called here is a public one of 3.0 and later.
 #![allow(unsafe_code)]
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -22,7 +21,7 @@ use foreign_types::{ForeignType, ForeignTypeRef};
 use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
-use openssl::ssl::SslContextBuilder;
+use openssl::ssl::{SslContextBuilder, SslRef, SslSessionRef};
 use openssl::x509::store::X509StoreBuilderRef;
 use openssl::x509::{GeneralNameRef, X509CrlRef, X509Ref, X509VerifyResult};
 use openssl_sys as ffi;
@@ -246,6 +245,15 @@ fn common_name(certificate: &X509Ref) -> c_uint {
 pub(crate) fn of_another_name() -> X509VerifyResult {
     // SAFETY: any number is one: it is only looked up in OpenSSL's table of texts.
     unsafe { X509VerifyResult::from_raw(ffi::X509_V_ERR_HOSTNAME_MISMATCH) }
+}
+
+/// Has the handshake of `ssl` offer `session`, one that a connection of the same
+/// context was given (`docs/decisions/0088-the-client-reuses-tls-sessions.md`).
+pub(crate) fn offer_session(ssl: &mut SslRef, session: &SslSessionRef) -> Result<(), ErrorStack> {
+    // SAFETY: a session has to be of the context of `ssl`. The only caller,
+    // transport/sessions.rs, takes it from what that very context keeps, where
+    // only its own connections put theirs.
+    unsafe { ssl.set_session(session) }
 }
 
 /// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.

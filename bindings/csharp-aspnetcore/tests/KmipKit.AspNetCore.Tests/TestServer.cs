@@ -81,7 +81,7 @@ internal sealed class TestServer
     /// <summary>Has it write those attributes with a value of another type; none for as they were.</summary>
     internal void Garbles(string tags) => Assert.Equal("garbles", Say("garbles " + tags));
 
-    private string Say(string order)
+    internal string Say(string order)
     {
         _process.StandardInput.Write(order + "\n");
         _process.StandardInput.Flush();

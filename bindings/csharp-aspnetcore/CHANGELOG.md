@@ -14,6 +14,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 - `IsFingerprintedWithKmip` with `bound: true` takes only a sealed key that is of that column
   ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+- The connections of the pool after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `KmipKit:DisableTlsSessionReuse` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 
 ### Changed
 
