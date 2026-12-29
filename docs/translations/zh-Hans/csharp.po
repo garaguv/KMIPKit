@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。以下字段只有程序才能指定，可以针对连接（`ClientOptions.HeaderFields`）、调用（`Call.HeaderFields`）或批处理（`Batch.WithHeaderFields`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3095,11 +3095,11 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "接受连接方使用的最旧 TLS 版本。使用 `TlsVersion.Tls1_3` 时，只提供 TLS 1.2 的一方握手会失败（`Accept` 给出 `ErrorKind.Tls`）。自 1.2.0 起。"
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 OpenSSL 的语法：与 `ClientOptions` 中一样是两个设置。没有共同套件的一方握手会失败；OpenSSL 不接受的列表在 `Listener.Bind` 时为 `ErrorKind.Configuration`。KMIP Profiles 2.1（3.1.2）对 TLS 1.2 要求 `\"AES256-SHA256:AES128-SHA256\"`，而默认值不包括它们。自 1.2.0 起。"
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "`ToString()` 显示什么"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
@@ -3211,7 +3211,7 @@ msgstr "程序：[`ReencryptExample.cs`](1)。"
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "批处理的每个请求都以其输出作出响应。请求也可以要求服务器保留其 *Data*（*Ephemeral*），由之后的请求用 `OperationData.OutputOf(...)` 指明它。这样，数据可以改用新的密钥或新的算法，而明文从不会到达程序："
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
@@ -3267,7 +3267,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** 是无法读取的响应的载荷，为具有服务器所发送的每个字段的条目；也是对 `AddOperation` 请求的响应的载荷（[你自己编写的载荷](1)）。对于服务器拒绝的请求，会抛出其错误。对于已读取的响应，则为 `ArgumentException`，除非在发送批处理之前指定了 `WithKeepPayloads(true)`（自 1.5.0 起）：这时每个响应都有其载荷，并会保存两份。"
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
@@ -3291,7 +3291,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**厂商字段**交给一个请求：`batch.Extensions(receipt, [item])` 在该请求的字段之后发送它们，不涉及其他任何请求。再次调用时会增加。自 1.4.0 起（[厂商](1)）。"
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."
@@ -3451,11 +3451,11 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.Send(request)` 和 `pool.Send(request, call)` 发送一个请求而不必取得客户端：连接池为它取得一个客户端，并在结束时收回。如果要逐个发送多个请求，或使用简短的调用（`client.Encrypt(...)`），请取得客户端。自 1.5.0 起。"
 
 #: docs/csharp/concurrency.md
 msgid "`pool.ValidateRequest(request)` and `pool.PreviewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.ValidateRequest(request)` 和 `pool.PreviewRequest(request)` 检查和显示请求，不使用连接池的客户端：它们不需要连接，也不发送任何内容。按第一个连接所协商的 KMIP 版本检查请求；在有连接之前，则按选项所允许的最新版本。自 1.4.0 起（[诊断](1)）。"
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
-msgstr ""
+msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。如果全部在使用中，`GetAsync` 会等待一个，时间由 `WithPoolWait` 指定。"
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "可以在使用连接池期间更改选项所指定的内容，使用已连接的客户端的各方法：`AddCredential`、`RemoveCredential`、`AddVendor`、`SetUnreadableAttributes`、`SetSettings`、`Settings`、`SetTrace` 和 `SetRequestHook`（[每个的作用](1)）。例如续期票据："
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
