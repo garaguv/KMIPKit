@@ -747,6 +747,8 @@ fn node_name(c: &str, python: &str) -> String {
         "kmip_async_pool_new" => return "AsyncPool.connect".into(),
         "kmip_blind_index_open" => return "BlindIndex.open".into(),
         "kmip_jws_key_read" => return "JwsKey.read".into(),
+        // `fileno` is of the files of Python.
+        "kmip_incoming_socket" => return "Incoming.socket".into(),
         // A constant, which Node names as Python does.
         _ if c.starts_with("KMIP_") => return python.into(),
         _ => {}
