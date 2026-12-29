@@ -6047,384 +6047,384 @@ msgstr "Что находится в состоянии"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "Идентификаторы, имена, состояния и атрибуты объектов: никогда — ни ключ, который не покидает сервер, ни значение `kmip_secret_data`, которое передаётся аргументом только для записи. Настроек провайдера в состоянии тоже нет. В сохранённом плане есть те, которые задаёт конфигурация: передавайте `password`, `key_passphrase` и текст PEM для `key` через окружение или эфемерными переменными, и тогда их в нём нет. Если `key` — это путь к файлу, туда попадает только путь."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "Что меняется на месте"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "Имя, собственные атрибуты и активация. Изменить алгоритм, длину, кривую, использование или значение объекта в KMIP нельзя, поэтому изменение любого из них заменяет объект."
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "Имена из KMIP"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "Алгоритмы, кривые, виды использования, типы и состояния пишутся так, как их называет спецификация KMIP: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. Неверное имя — это ошибка `terraform validate`, которая перечисляет верные. Известны и имена, которые производитель даёт собственным значениям."
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "Аргумент, в описании которого названа переменная окружения, можно взять из неё; конфигурация важнее. Это те же переменные, что у [командной строки `kmipkit`](1), и `KMIP_KEY_PASSPHRASE`, но не `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` и `KMIP_SERVER`, которых провайдер не читает: пароль берётся из `password` или `KMIP_PASSWORD`. У `insecure` и `vendors` переменной нет. Все должны быть известны, когда Terraform составляет план: серверу, который создаёт та же конфигурация, сначала нужен отдельный apply."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca` (текст) Сертификаты центров, по которым проверяется сервер: файл PEM или сам текст PEM. `KMIP_CA`. Если не указан — те, что называют `SSL_CERT_FILE` и `SSL_CERT_DIR`: у провайдера собственная OpenSSL, которая не знает, где их хранит система."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert` (текст) Клиентский сертификат, вместе с `key`: файл PEM или сам текст PEM. `KMIP_CERT`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list` (текст) Наборы шифров TLS 1.2, как их называет OpenSSL, через двоеточие. `KMIP_CIPHER_LIST`. По умолчанию — как в OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites` (текст) Наборы шифров TLS 1.3, через двоеточие: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. По умолчанию — как в OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout` (текст) Сколько самое большее может длиться подключение. `KMIP_CONNECT_TIMEOUT`, в секундах. По умолчанию — как `timeout`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection` (текст) `persistent` или, для сервера, который закрывает соединение после ответа, `per-request`. `KMIP_CONNECTION`. По умолчанию — `persistent`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file` (текст) Файл PEM со списками отзыва, в которых ищутся сертификат сервера и его цепочка: нужен список каждого центра цепочки. `KMIP_CRL_FILE`. По умолчанию ничего не проверяется."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier` (текст) Идентификатор устройства. `KMIP_DEVICE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password` (текст, чувствительный) Пароль устройства. `KMIP_DEVICE_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number` (текст) Серийный номер в учётных данных Device, которые отправляются с каждым запросом серверу, узнающему по ним своих клиентов. Они отправляются, если задан любой атрибут устройства. `KMIP_DEVICE_SERIAL_NUMBER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout` (текст) Сколько самое большее могут длиться запрос и весь ответ на него. `KMIP_EXCHANGE_TIMEOUT`, в секундах. По умолчанию — 2 минуты."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups` (текст) Группы обмена ключами TLS, через двоеточие, первая — предпочтительная: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. По умолчанию — как в OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host` (текст) Сервер. Обязателен, здесь или в `KMIP_HOST`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path` (текст) Путь запросов через HTTPS. `KMIP_HTTPS_PATH`. По умолчанию — `/kmip`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure` (true или false) Не проверять сертификат сервера: тот, кто ответит, получит ваши учётные данные и ваши секреты. Только для тестов. По умолчанию — `false`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key` (текст, чувствительный) Закрытый ключ клиентского сертификата: файл PEM или сам текст PEM. `KMIP_KEY`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase` (текст, чувствительный) Парольная фраза для `key`, если он зашифрован. `KMIP_KEY_PASSPHRASE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version` (текст) `2.0`, `2.1` или `3.0`. `KMIP_VERSION`. По умолчанию согласуется с сервером."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier` (текст) Идентификатор машины у устройства. `KMIP_MACHINE_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version` (текст) Самая новая предлагаемая версия TLS: `1.2` или `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. По умолчанию — `1.3`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier` (текст) Идентификатор носителя у устройства. `KMIP_MEDIA_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version` (текст) Самая старая допустимая версия TLS: `1.2` или `1.3`. `KMIP_MINIMUM_TLS_VERSION`. По умолчанию — `1.2`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier` (текст) Сетевой идентификатор устройства. `KMIP_NETWORK_IDENTIFIER`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password` (текст, чувствительный) Его пароль. `KMIP_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12` (текст) Файл PKCS#12 с клиентским сертификатом и его ключом, вместо `cert` и `key`. `KMIP_PKCS12`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password` (текст, чувствительный) Пароль архива. `KMIP_PKCS12_PASSWORD`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port` (число) Его порт. `KMIP_PORT`. По умолчанию — 5696, в том числе через HTTPS, который у Cosmian KMS — на 9998."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile` (текст) Профиль сервера, продукт и версия: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. По умолчанию — стандартный KMIP."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file` (текст) Файл профиля, который загружается сначала; затем его называет `profile`. `KMIP_PROFILE_FILE`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name` (текст) Имя, с которым сверяется сертификат сервера, если это не хост. `KMIP_SERVER_NAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms` (текст) Алгоритмы подписи рукопожатия TLS, через двоеточие: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. По умолчанию — как в OpenSSL."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout` (текст) Сколько самое большее может длиться подключение, чтение или запись, в виде `10s` или `2m`. `KMIP_TIMEOUT`, в секундах. По умолчанию — 30 секунд."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport` (текст) `ttlv-tls`, `ttlv-https`, `json-https` или `xml-https`. `KMIP_TRANSPORT`. По умолчанию — `ttlv-tls`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username` (текст) Имя пользователя, которое отправляется с каждым запросом. `KMIP_USERNAME`."
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors` (список текстов) Продукты, которыми является сервер и имена которых KMIPKit тогда знает, каждый — с версией или без неё: `Cosmian KMS 5.30.0`. Профиль уже называет свой."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key, ресурс - KMIP\" description: |- Симметричный ключ, который создаёт сервер."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key (ресурс)"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "Симметричный ключ, который создаёт сервер. Сам ключ никогда не покидает сервер, и в состоянии его нет."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Уничтожение этого ресурса или изменение его алгоритма, длины или использования уничтожает ключ на сервере **навсегда**. См. [Уничтожение](1)."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "Аргументы и атрибуты"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm` (текст) Его *Cryptographic Algorithm*, как его называет KMIP, например `AES`. Изменение заменяет ключ."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length` (число) Его длина в битах, например `256`. Изменение заменяет ключ."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name` (текст) Его *Name*. Меняется на месте."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage` (множество текстов) Что может делать ключ, его *Cryptographic Usage Mask*: имена, как их пишет KMIP, например `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Изменение заменяет ключ: менять это клиенту KMIP не позволяет."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate` (true или false) Делает объект *Active*, чтобы его можно было использовать. С `false` Terraform его состояние не трогает: новый объект — *Pre-Active*, если сервер не говорит иного. Объект, который уже Active, таким и остаётся, когда это меняют на `false`: обратного пути в KMIP нет. По умолчанию — `true`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes` (отображение текстов) Собственные атрибуты, текст по имени. Ключ `name` — это атрибут производителя `x`, то есть клиента, как KMIP отводит для собственных атрибутов; `vendor:name` — атрибут другого производителя. Те, что есть у объекта, но здесь не названы, не трогаются."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy` (true или false) Оставить объект на сервере, когда Terraform уничтожает или заменяет ресурс, и только забыть его. Примените это до уничтожения: учитывается значение в состоянии. По умолчанию — `false`: объект отзывается и уничтожается, **и отменить это нельзя**."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "Только для чтения"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id` (текст) *Unique Identifier* ключа."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state` (текст) *State* объекта, как его называет KMIP: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "Собственных атрибутов, которые есть у ключа, импорт не приносит: план после него показывает атрибуты из конфигурации как новые, а его применение их записывает."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair, ресурс - KMIP\" description: |- Закрытый ключ и его открытый ключ, созданные сервером."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair (ресурс)"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "Закрытый ключ и его открытый ключ, созданные сервером. Закрытый ключ никогда его не покидает, и ни одного из ключей нет в состоянии."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id` и `state` — это идентификатор и состояние закрытого ключа; `activate`, `custom_attributes` и `skip_destroy` относятся к обоим ключам."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Уничтожение этого ресурса или изменение его алгоритма, длины, кривой или видов использования уничтожает оба ключа на сервере **навсегда**. См. [Уничтожение](1)."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm` (текст) *Cryptographic Algorithm*, как его называет KMIP, например `RSA`, `EC`, `ML-DSA-65`. Изменение заменяет пару."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name` (текст) *Name* закрытого ключа. Меняется на месте."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage` (множество текстов) Что может делать закрытый ключ, его *Cryptographic Usage Mask*, например `Sign`. Изменение заменяет пару."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name` (текст) *Name* открытого ключа: другое, потому что KMIP требует уникальных имён. Меняется на месте."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage` (множество текстов) Что может делать открытый ключ, например `Verify`. Изменение заменяет пару."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length` (число) Длина в битах, например `3072`. Не указывайте её там, где её уже определяет алгоритм или кривая. Изменение заменяет пару."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve` (текст) *Recommended Curve* для пары на эллиптической кривой, как её называет KMIP, например `P-256`. Изменение заменяет пару."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id` (текст) *Unique Identifier* закрытого ключа."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id` (текст) *Unique Identifier* открытого ключа."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state` (текст) *State* открытого ключа."
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "Если одного из двух больше нет"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "Если закрытый ключ уничтожен вне Terraform, пара уходит из состояния, с предупреждением, которое называет открытый ключ, оставшийся на сервере. Если уничтожен только открытый, пара остаётся, а `public_key_state` — `Destroyed`: закрытый ключ по-прежнему работает, и сам Terraform его не заменяет."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data, ресурс - KMIP\" description: |- Ваш секрет, который хранится на сервере, например пароль."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data (ресурс)"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "Ваш секрет, который хранится на сервере, например пароль: в KMIP это *Secret Data*. Значение попадает на сервер, и больше никуда: `value_wo` — это аргумент только для записи, которого Terraform не пишет ни в план, ни в состояние."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "Поэтому Terraform не может увидеть, что значение изменилось. Меняйте вместе с ним `value_wo_version`: тогда секрет заменяется другим, с новым значением и **другим идентификатором**. Программы, которые находят его по имени, видят новый."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> Уничтожение этого ресурса или изменение его версии, типа или использования уничтожает секрет на сервере **навсегда**. См. [Уничтожение](1)."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "Значение, написанное в самом файле `.tf`, навсегда остаётся в репозитории конфигурации: используйте эфемерную переменную, как здесь, или эфемерный ресурс другого провайдера."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo` (текст, чувствительный, только для записи) Секрет, текстом. Только для записи: Terraform нигде его не хранит, а значит, не может увидеть, что он изменился: сообщите об этом через `value_wo_version`."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version` (число) Ваш собственный номер значения: меняйте его, когда меняется `value_wo`, и объект заменяется другим, с новым значением."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type` (текст) Его *Secret Data Type*: `Password` или `Seed`. По умолчанию — `Password`. Когда сервер спрашивают об атрибутах, он его не сообщает, поэтому изменение вне Terraform не видно. Изменение заменяет объект."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage` (множество текстов) Что может делать секрет, его *Cryptographic Usage Mask*, например `Derive Key`. По умолчанию — то, что даёт ему сервер. Изменение заменяет объект."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id` (текст) *Unique Identifier* объекта."
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "После него первый `value_wo_version` из конфигурации считается номером того значения, которое есть на сервере: секрет не заменяется."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object, источник данных - KMIP\" description: |- Объект, который уже есть на сервере, найденный по идентификатору или по имени."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object (источник данных)"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "Объект, который уже есть на сервере, найденный по идентификатору или по имени: его атрибуты, но никогда — ключ. Он нужен для того, чем управляет другая команда или другая конфигурация; чтобы управлять им отсюда, импортируйте его."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id` (текст) Его *Unique Identifier*. Укажите его или `name`."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name` (текст) Его *Name*. Оно должно быть ровно у одного объекта: ни одного или больше одного — это ошибка."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type` (текст) Его *Object Type*, как его называет KMIP, например `Symmetric Key` или `Public Key`. Если указан, находится только объект этого типа."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm` (текст) Его *Cryptographic Algorithm*, если он есть."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length` (число) Его длина в битах, если она есть."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state` (текст) Его *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. Уничтоженный объект не находится."
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage` (множество текстов) Что он может делать, его *Cryptographic Usage Mask*."
