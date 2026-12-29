@@ -2910,10 +2910,8 @@ msgid "The clients of a pool call the trace from several threads, perhaps at onc
 msgstr "プールのクライアントは、複数のスレッドから、場合によっては同時に、トレースを呼び出します。数えるものはロックで守ってください。"
 
 #: docs/cpp/telemetry.md
-#, fuzzy
-#| msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
 msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many nobody is using, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr "`Pool::in_use()` は、プールが貸し出して、まだ戻っていない接続の数、`idle()` は開いていて使われていない数、`size()` は開く最大の数を示します。`AsyncPool` にも同じ 3 つと、送信したリクエストとバッチのうちまだ終わっていないものの数 `in_flight()` があります。プログラムは、メトリクスが収集されるときに読み取ります。"
+msgstr "`Pool::in_use()` は、プールが貸し出して、まだ戻っていない接続の数、`idle()` は誰も使っていない数、`size()` は開く最大の数を示します。`AsyncPool` にも同じ 3 つと、送信したリクエストとバッチのうちまだ終わっていないものの数 `in_flight()` があります。プログラムは、メトリクスが収集されるときに読み取ります。"
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."

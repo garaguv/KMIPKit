@@ -3842,10 +3842,8 @@ msgid "Gives the connection back."
 msgstr "接続を戻します。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
 msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "持てる接続の数。開いていて貸し出していない数。貸し出している数（1.2.0 以降）。閉じたプールでは `ClosedError`。"
+msgstr "持てる接続の数。誰も使っていない数。貸し出している数（1.2.0 以降）。閉じたプールでは `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3924,10 +3922,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "クライアントと同じで、プールが使うバージョンについて行います。接続は必要ありません。開くことも待つこともなく、何も送信せず、すぐに戻ります。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
 msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "合意したバージョン。最大の接続の数。開いていて使われていない数。リクエストに貸し出している数（1.2.0 以降）。受け付けて、まだ終わっていないリクエストの数。"
+msgstr "合意したバージョン。最大の接続の数。誰も使っていない数。リクエストに貸し出している数（1.2.0 以降）。受け付けて、まだ終わっていないリクエストの数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
