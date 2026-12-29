@@ -149,6 +149,7 @@
 | issue (a certificate) | 签发 |
 | item (of a message; of a list) | 条目；项 |
 | journal (of a transfer) | 转移记录 |
+| journal (of the central server of policies) | 发布记录 |
 | key, key pair | 密钥、密钥对 |
 | key block, key material | 密钥块、密钥材料 |
 | key exchange group | 密钥交换组 |
