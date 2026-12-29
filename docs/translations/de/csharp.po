@@ -391,11 +391,11 @@ msgstr ""
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`kmipkit_c-system`: gegen das OpenSSL 3 des Systems gelinkt"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`kmipkit_c-bundled`: OpenSSL eingebaut"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."

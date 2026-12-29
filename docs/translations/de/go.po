@@ -855,7 +855,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Eine Regel für die Schlüssel, die das Programm vom Server erzeugen lässt, an einer Stelle: Eine Funktion, die jede Anfrage sieht, bevor sie hinausgeht, lehnt ein *Create* ab, das nicht für AES ist, und jedes *Create Key Pair* und legt den Schlüssel eines *Create* in eine Gruppe. *Register*, *Import*, *Derive Key* und die anderen, die Schlüssel erzeugen, gehen durch (`Options.RequestHook`, [die Anleitung](1))."
 
 #: bindings/go/examples/README.md
 msgid "Metrics of every call from the events of the trace, and the connections a pool has lent; the module `bindings/go/otel` makes OpenTelemetry metrics and spans of them ([the guide](1)). From 1.2.0 on."
