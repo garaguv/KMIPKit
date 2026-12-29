@@ -5755,36 +5755,36 @@ msgstr "`KmipKit` zielt auf **`net8.0`** (.NET 8 LTS), das auf .NET 8 und neuere
 
 #: docs/csharp/stability.md
 msgid "From one release to the next (1.0.0 was the first):"
-msgstr ""
+msgstr "Von einem Release zum nächsten (1.0.0 war das erste):"
 
 #: docs/csharp/stability.md
 msgid "Read [`bindings/csharp/CHANGELOG.md`](1) (and `crates/kmipkit-ffi/CHANGELOG.md` if updating `kmipkit_c`)."
-msgstr ""
+msgstr "Lesen Sie [`bindings/csharp/CHANGELOG.md`](1) (und `crates/kmipkit-ffi/CHANGELOG.md`, wenn Sie `kmipkit_c` aktualisieren)."
 
 #: docs/csharp/stability.md
 msgid "Bump the `KmipKit` `<PackageReference>` version and rebuild."
-msgstr ""
+msgstr "Heben Sie die Version von `KmipKit` in der `<PackageReference>` an, und bauen Sie neu."
 
 #: docs/csharp/stability.md
 msgid "Ensure your deployed `kmipkit_c` binary has the matching `Abi.AbiVersion` and is at least the C release the package was generated against. A newer `kmipkit_c` of the same ABI can be upgraded independently to pick up core or OpenSSL fixes ([releases](1))."
-msgstr ""
+msgstr "Sorgen Sie dafür, dass Ihre ausgelieferte Binärdatei `kmipkit_c` die passende `Abi.AbiVersion` hat und mindestens das C-Release ist, gegen das das Paket generiert wurde. Eine neuere `kmipkit_c` mit derselben ABI lässt sich unabhängig aktualisieren, um Korrekturen des Kerns oder von OpenSSL zu bekommen ([Releases](1))."
 
 #: docs/csharp/stability.md
 msgid "Test against your target KMIP server before rolling out."
-msgstr ""
+msgstr "Testen Sie gegen Ihren KMIP-Zielserver, bevor Sie ausrollen."
 
 #: docs/csharp/stability.md
 msgid "Up to 1.0.0 no native library is inside the `KmipKit` NuGet package (ship `kmipkit_c` from the C release archive or build from source); from 1.1.0 on it is, for the five platforms of a release."
-msgstr ""
+msgstr "Bis 1.0.0 ist im NuGet-Paket `KmipKit` keine native Bibliothek (liefern Sie `kmipkit_c` aus dem Archiv des C-Releases mit aus, oder bauen Sie sie aus dem Quelltext); ab 1.1.0 ist sie darin, für die fünf Plattformen eines Releases."
 
 #: docs/csharp/stability.md
 msgid "No prebuilt C release archives for Alpine/musl, 32-bit systems, or Windows ARM64 ([building from source](1))."
-msgstr ""
+msgstr "Keine vorgefertigten Archive des C-Releases für Alpine/musl, 32-Bit-Systeme oder Windows ARM64 ([aus dem Quelltext bauen](1))."
 
 #: docs/csharp/stability.md
 msgid "No hosted HTML API docs website (XML docs `KmipKit.xml` are bundled in the NuGet package for IDE tooling)."
-msgstr ""
+msgstr "Keine Website mit der API-Dokumentation in HTML (die XML-Dokumentation `KmipKit.xml` ist für IDEs im NuGet-Paket enthalten)."
 
 #: docs/csharp/stability.md
 msgid "No long-term-support branch and no backports: fixes go in the latest release."
-msgstr ""
+msgstr "Kein Zweig mit Langzeitunterstützung und keine Backports: Korrekturen kommen in das neueste Release."
