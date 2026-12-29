@@ -3,1251 +3,1251 @@ msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\nContent-Transf
 
 #: docs/evaluating/README.md
 msgid "Evaluating KMIPKit"
-msgstr ""
+msgstr "Avaliar o KMIPKit"
 
 #: docs/evaluating/README.md
 msgid "For the people who approve a dependency and will never write a line with it. Each reviewer's question is answered here in a few lines, with a link to the evidence: a file, a command you can run, a job of the continuous integration. Where the project has no answer, this page says so."
-msgstr ""
+msgstr "Para quem aprova uma dependência e nunca escreverá uma linha com ela. A pergunta de cada revisor é respondida aqui em poucas linhas, com um link para a evidência: um arquivo, um comando que você pode executar, um job da integração contínua. Onde o projeto não tem resposta, esta página o diz."
 
 #: docs/evaluating/README.md
 msgid "Everything here describes the repository as it is at the commit you are reading; nothing is a plan."
-msgstr ""
+msgstr "Tudo o que está aqui descreve o repositório como ele está no commit que você lê; nada é um plano."
 
 #: docs/evaluating/README.md
 msgid "This one"
-msgstr ""
+msgstr "Esta"
 
 #: docs/evaluating/README.md
 msgid "Everyone: the answers in short, and the list of what does not exist"
-msgstr ""
+msgstr "Todos: as respostas em resumo, e a lista do que não existe"
 
 #: docs/evaluating/README.md
 msgid "[Adoption](1)"
-msgstr ""
+msgstr "[Adoção](1)"
 
 #: docs/evaluating/README.md
 msgid "Tech lead: scope, fit, cost to learn, cost to leave"
-msgstr ""
+msgstr "Líder técnico: alcance, encaixe, custo de aprender, custo de sair"
 
 #: docs/evaluating/README.md
 msgid "Application security: threat model, attack surface, fuzzing, `unsafe`, CI checks"
-msgstr ""
+msgstr "Segurança de aplicações: modelo de ameaças, superfície de ataque, fuzzing, `unsafe`, verificações da CI"
 
 #: docs/evaluating/README.md
 msgid "[Stack](1)"
-msgstr ""
+msgstr "[Pilha](1)"
 
 #: docs/evaluating/README.md
 msgid "Application security: how much of the caller's stack a call uses, measured"
-msgstr ""
+msgstr "Segurança de aplicações: quanto da pilha de quem chama uma chamada usa, medido"
 
 #: docs/evaluating/README.md
 msgid "Application security, architecture: the dependency tree, building and verifying"
-msgstr ""
+msgstr "Segurança de aplicações, arquitetura: a árvore de dependências, compilar e verificar"
 
 #: docs/evaluating/README.md
 msgid "Compliance: what PCI DSS, NIS2, DORA, ISO 27001 and the ENS ask, what the library gives and what stays with you; the evidence; what the project is under the Cyber Resilience Act"
-msgstr ""
+msgstr "Conformidade: o que pedem PCI DSS, NIS2, DORA, ISO 27001 e o ENS, o que a biblioteca dá e o que fica com você; a evidência; o que é o projeto sob o Cyber Resilience Act"
 
 #: docs/evaluating/README.md
 msgid "Legal, open-source office: licences, notices, patents, cryptography"
-msgstr ""
+msgstr "Jurídico, escritório de código aberto: licenças, avisos, patentes, criptografia"
 
 #: docs/evaluating/README.md
 msgid "[Governance](1)"
-msgstr ""
+msgstr "[Governança](1)"
 
 #: docs/evaluating/README.md
 msgid "Third-party risk: maintainer, releases, stability, support, privacy"
-msgstr ""
+msgstr "Risco de terceiros: manutenção, releases, estabilidade, suporte, privacidade"
 
 #: docs/evaluating/README.md
 msgid "The answers in short"
-msgstr ""
+msgstr "As respostas em resumo"
 
 #: docs/evaluating/README.md
 msgid "Tech lead: does it fit, is it mature, what does it cost to learn and to leave?"
-msgstr ""
+msgstr "Líder técnico: ele se encaixa, está maduro, o que custa aprendê-lo e deixá-lo?"
 
 #: docs/evaluating/README.md
 msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, not a cryptographic library ([scope](1))."
-msgstr ""
+msgstr "**O que é.** Um cliente KMIP para o KMIP 2.0, 2.1 e 3.0: todas as operações, TTLV, JSON e XML, sobre TLS e HTTPS, a partir de Rust, C, Java, C#, C++, Python, Go e Node.js. Não é um servidor, não é KMIP 1.x, não é uma biblioteca criptográfica ([alcance](1))."
 
 #: docs/evaluating/README.md
 msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
-msgstr ""
+msgstr "**Maturidade.** Completo em relação à especificação e a seus 609 casos de teste da OASIS; jovem em tudo o mais. Versão 1.5.1 (a primeira release estável foi a 1.0.0); histórico desde 2026-12-07, três servidores reais testados ([interoperabilidade](1)). A interface está assentada: a partir da 1.0.0, só uma release MAJOR quebra um programa, salvo a 1.5.0 ([estabilidade](2))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
-msgstr ""
+msgstr "**Custo de aprender.** Uma só forma de chamada para todas as operações, um guia por linguagem que começa por um programa que funciona, um programa por tarefa ([adoção](1))."
 
 #: docs/evaluating/README.md
 msgid "**Cost to leave.** Low. Keys stay in the server as standard KMIP objects; identifiers are the server's text. Only data sealed with [envelope encryption](1) is in a format of the library's, which is [documented](2). A sketch of an interface of your own that hides it is in [adoption](3)."
-msgstr ""
+msgstr "**Custo de sair.** Baixo. As chaves ficam no servidor como objetos do padrão KMIP; os identificadores são o texto do servidor. Só os dados selados com [criptografia de envelope](1) estão em um formato próprio da biblioteca, que está [documentado](2). Um esboço de uma interface sua que a esconda está em [adoção](3)."
 
 #: docs/evaluating/README.md
 msgid "**When not to use it:** [the list](1)."
-msgstr ""
+msgstr "**Quando não usá-lo:** [a lista](1)."
 
 #: docs/evaluating/README.md
 msgid "Architecture board: is it coherent with our stack, what does it bring in, does it duplicate something?"
-msgstr ""
+msgstr "Comitê de arquitetura: é coerente com nossa pilha, o que traz consigo, duplica algo?"
 
 #: docs/evaluating/README.md
 msgid "**One core.** The Rust library is the only implementation. C is the same library behind a generated header; Java, C#, C++, Python, Go and Node.js call that C library with their language's own mechanism. No logic is written twice ([diagram](1), [architecture](2))."
-msgstr ""
+msgstr "**Um só núcleo.** A biblioteca Rust é a única implementação. C é a mesma biblioteca atrás de um header gerado; Java, C#, C++, Python, Go e Node.js chamam essa biblioteca C com o mecanismo próprio de sua linguagem. Nenhuma lógica é escrita duas vezes ([diagrama](1), [arquitetura](2))."
 
 #: docs/evaluating/README.md
 msgid "**What it brings in.** OpenSSL: the system's, when built from source and in the Linux archives of a release; built in, in the macOS and Windows archives and in the packages of the other languages ([which and why](1)). In Rust, 15 linked crates (21 with the optional asynchronous client). In Java, C#, C++, Python, Go and Node.js: one native library and no other package ([the tree, justified](2))."
-msgstr ""
+msgstr "**O que traz.** O OpenSSL: o do sistema, quando é compilada a partir do código-fonte e nos pacotes compactados de Linux de uma release; dentro, nos pacotes compactados de macOS e Windows e nos pacotes das outras linguagens ([qual e por quê](1)). Em Rust, 15 crates linkados (21 com o cliente assíncrono opcional). Em Java, C#, C++, Python, Go e Node.js: uma biblioteca nativa e nenhum outro pacote ([a árvore, justificada](2))."
 
 #: docs/evaluating/README.md
 msgid "**What it does not bring.** No HTTP library, no logging library (its logs go to the `log` facade, to the logger the program chooses), no serialization framework, no async runtime unless asked for."
-msgstr ""
+msgstr "**O que não traz.** Nenhuma biblioteca HTTP, nenhuma biblioteca de logs (seus logs vão para a fachada `log`, para o logger que o programa escolhe), nenhum framework de serialização, nenhum runtime assíncrono a menos que seja pedido."
 
 #: docs/evaluating/README.md
 msgid "**Duplication.** Built from source, it uses the OpenSSL you already have; the [prebuilt files that have it built in](1) carry a copy of their own. In a product that is rustls-only it adds OpenSSL, by a recorded decision ([0008](2))."
-msgstr ""
+msgstr "**Duplicação.** Compilada a partir do código-fonte, usa o OpenSSL que você já tem; os [arquivos já compilados que o têm dentro](1) levam uma cópia própria. Em um produto que só usa rustls acrescenta o OpenSSL, por uma decisão registrada ([0008](2))."
 
 #: docs/evaluating/README.md
 msgid "**Platforms.** Tested on Linux, macOS and Windows on every change; Rust 1.94+, Java 22+, .NET 8+, C++20, Python 3.10+, Go 1.24+, Node.js 22.13+ ([platforms](1))."
-msgstr ""
+msgstr "**Plataformas.** Testado no Linux, no macOS e no Windows a cada mudança; Rust 1.94+, Java 22+, .NET 8+, C++20, Python 3.10+, Go 1.24+, Node.js 22.13+ ([plataformas](1))."
 
 #: docs/evaluating/README.md
 msgid "Application security: vulnerability history, supply chain, attack surface, transitive dependencies?"
-msgstr ""
+msgstr "Segurança de aplicações: histórico de vulnerabilidades, cadeia de suprimentos, superfície de ataque, dependências transitivas?"
 
 #: docs/evaluating/README.md
 msgid "**History.** No vulnerability reported; no audit; the history of the repository is days old, so the absence proves little ([security](1))."
-msgstr ""
+msgstr "**Histórico.** Nenhuma vulnerabilidade comunicada; nenhuma auditoria; o histórico do repositório tem dias, portanto a ausência prova pouco ([segurança](1))."
 
 #: docs/evaluating/README.md
 msgid "**Disclosure.** Private reporting through GitHub; one maintainer, no committed response time ([`SECURITY.md`](1))."
-msgstr ""
+msgstr "**Divulgação.** Comunicação privada pelo GitHub; uma só pessoa como mantenedora, sem prazo de resposta comprometido ([`SECURITY.md`](1))."
 
 #: docs/evaluating/README.md
 msgid "**Attack surface.** What a peer can make it parse: TTLV, JSON, XML, HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded in size, depth and time ([what is read](1))."
-msgstr ""
+msgstr "**Superfície de ataque.** O que um interlocutor pode fazê-la interpretar: TTLV, JSON, XML, HTTP/1.1 e mensagens KMIP; o TLS em si é do OpenSSL. Com a feature `profile-files`, também os arquivos de perfis e de fabricantes que um programa carrega. Tudo limitado em tamanho, profundidade e tempo ([o que se lê](1))."
 
 #: docs/evaluating/README.md
 msgid "**Fuzzing.** Twelve fuzzers over all of that, on every change and every night ([`fuzz.yml`](1), [how](2)); the files of crypto-agility, a package apart, are not fuzzed."
-msgstr ""
+msgstr "**Fuzzing.** Doze fuzzers sobre tudo isso, a cada mudança e toda noite ([`fuzz.yml`](1), [como](2)); não se faz fuzzing dos arquivos de agilidade criptográfica, um pacote à parte."
 
 #: docs/evaluating/README.md
 msgid "**`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the module makes, a key derivation, and a revocation list given as text. Confined, besides, to the two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs under sanitizers, and to the PKCS#11 module ([the boundary](1))."
-msgstr ""
+msgstr "**`unsafe`.** Recusado pelo compilador na biblioteca salvo em um arquivo (a partir da 1.5.0), algumas poucas chamadas que o crate `openssl` não tem: o estado do módulo FIPS, um nonce que o módulo faz, uma derivação de chaves, e uma lista de revogação dada como texto. Confinado, além disso, aos dois crates da ABI de C (o da biblioteca e o da agilidade criptográfica), onde nenhum panic atravessa para C e o programa de teste é executado com sanitizers, e ao módulo PKCS#11 ([a fronteira](1))."
 
 #: docs/evaluating/README.md
 msgid "**Secrets.** Erased from memory when freed, where the library controls it; never in traces or `Debug` output; the limits are listed ([secrets.md](1))."
-msgstr ""
+msgstr "**Segredos.** Apagados da memória ao serem liberados, onde a biblioteca a controla; nunca nos traces nem na saída de `Debug`; os limites estão listados ([secrets.md](1))."
 
 #: docs/evaluating/README.md
 msgid "**Supply chain.** crates.io only, lock file committed, `--locked` builds, cargo-deny daily against RustSec, Dependabot weekly, actions pinned by commit, CodeQL, SonarCloud and zizmor. No secret in any workflow that checks a change; the release workflow has those of the registries that need one, each in a GitHub environment: four for Maven Central, and, not set yet, those of the editors' marketplaces and of the Terraform registries; crates.io, PyPI, npm and NuGet take trusted publishing, without a secret ([policy](1), [CI](2))."
-msgstr ""
+msgstr "**Cadeia de suprimentos.** Só crates.io, arquivo de lock no repositório, compilações com `--locked`, cargo-deny diário contra a RustSec, Dependabot semanal, ações fixadas por commit, CodeQL, SonarCloud e zizmor. Nenhum segredo em nenhum workflow que verifica uma mudança; o workflow de releases tem os dos registros que precisam de um, cada um em um ambiente do GitHub: quatro para o Maven Central, e, ainda não definidos, os dos marketplaces dos editores e dos registros do Terraform; crates.io, PyPI, npm e NuGet aceitam a publicação confiável, sem um segredo ([política](1), [CI](2))."
 
 #: docs/evaluating/README.md
 msgid "**Verifying a build.** Every file of a release has its SHA-256 in the checksums of its package and a build provenance attestation signed by GitHub, which `gh attestation verify` checks, and every release but those of the two editor plugins up to 1.2.0 has an SBOM ([checking a download](1)); or you build the commit you reviewed ([how](2))."
-msgstr ""
+msgstr "**Verificar uma compilação.** Cada arquivo de uma release tem seu SHA-256 nas somas de verificação de seu pacote e um atestado de proveniência da compilação assinado pelo GitHub, que `gh attestation verify` verifica, e toda release menos as dos dois plugins de editores até a 1.2.0 tem um SBOM ([verificar um download](1)); ou você compila o commit que revisou ([como](2))."
 
 #: docs/evaluating/README.md
 msgid "Legal and open-source office: licence, attribution, patents, export?"
-msgstr ""
+msgstr "Jurídico e escritório de código aberto: licença, atribuição, patentes, exportação?"
 
 #: docs/evaluating/README.md
 msgid "**Licence.** Apache-2.0 for everything in the project ([`LICENSE`](1))."
-msgstr ""
+msgstr "**Licença.** Apache-2.0 para tudo no projeto ([`LICENSE`](1))."
 
 #: docs/evaluating/README.md
 msgid "**Dependencies.** Those of the library, all available under MIT or Apache-2.0; no copyleft in what is linked; enforced by a job ([the list](1)). The Terraform provider, a program apart, has [modules under MPL-2.0](2)."
-msgstr ""
+msgstr "**Dependências.** As da biblioteca, todas disponíveis sob MIT ou Apache-2.0; nenhum copyleft no que é linkado; um job o garante ([a lista](1)). O provider do Terraform, um programa à parte, tem [módulos sob a MPL-2.0](2)."
 
 #: docs/evaluating/README.md
 msgid "**Attribution.** No `NOTICE` file and no copyright headers exist; collect the dependencies' notices with your usual tool ([details](1))."
-msgstr ""
+msgstr "**Atribuição.** Não existe um arquivo `NOTICE` nem cabeçalhos de copyright; reúna os avisos das dependências com sua ferramenta habitual ([detalhes](1))."
 
 #: docs/evaluating/README.md
 msgid "**Patents.** The Apache-2.0 grant from contributors. KMIP itself is an OASIS standard under OASIS's IPR policy, which the project cannot speak for ([details](1))."
-msgstr ""
+msgstr "**Patentes.** A concessão da Apache-2.0 por parte de quem contribui. O próprio KMIP é um padrão da OASIS sob a política de propriedade intelectual da OASIS, pela qual o projeto não pode falar ([detalhes](1))."
 
 #: docs/evaluating/README.md
 msgid "**Export.** It implements no cryptographic algorithm of its own. It uses OpenSSL's, for TLS and, on the program's side, for envelope encryption (AES-256-GCM), hashes, HMAC and the verification of signatures. No classification has been obtained ([the facts](1))."
-msgstr ""
+msgstr "**Exportação.** Não implementa nenhum algoritmo criptográfico próprio. Usa os do OpenSSL, para o TLS e, do lado do programa, para a criptografia de envelope (AES-256-GCM), hashes, HMAC e a verificação de assinaturas. Não se obteve nenhuma classificação ([os fatos](1))."
 
 #: docs/evaluating/README.md
 msgid "**Third-party content.** OASIS test cases and tables extracted from the OASIS specification are in the repository, under OASIS's terms, and are not linked into programs ([what and where](1))."
-msgstr ""
+msgstr "**Conteúdo de terceiros.** Os casos de teste da OASIS e tabelas extraídas da especificação da OASIS estão no repositório, sob os termos da OASIS, e não são linkados nos programas ([o quê e onde](1))."
 
 #: docs/evaluating/README.md
 msgid "Third-party risk: who maintains it, what support, telemetry, privacy?"
-msgstr ""
+msgstr "Risco de terceiros: quem o mantém, que suporte há, telemetria, privacidade?"
 
 #: docs/evaluating/README.md
 msgid "**Maintainer.** One person. No organisation named behind it ([governance](1)). Contributions by pull request, signed off, under a code of conduct ([how changes are made](2))."
-msgstr ""
+msgstr "**Manutenção.** Uma pessoa. Nenhuma organização nomeada por trás ([governança](1)). Contribuições por pull request, com sign-off, sob um código de conduta ([como se fazem as mudanças](2))."
 
 #: docs/evaluating/README.md
 msgid "**Continuity.** Apache-2.0, and everything needed to build, test and regenerate the library is in the repository."
-msgstr ""
+msgstr "**Continuidade.** Apache-2.0, e tudo o que é preciso para compilar, testar e gerar de novo a biblioteca está no repositório."
 
 #: docs/evaluating/README.md
 msgid "**Support.** The issue tracker, best effort. No contract, no response times ([support](1))."
-msgstr ""
+msgstr "**Suporte.** O rastreador de issues, na medida do possível. Sem contrato, sem prazos de resposta ([suporte](1))."
 
 #: docs/evaluating/README.md
 msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to 1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix of all but the plugins of the editors ([releases](1))."
-msgstr ""
+msgstr "**Releases.** Dezessete pacotes, e oito de agilidade criptográfica, cada um com sua própria versão, seu changelog e sua tag, compilados e publicados pela CI. Dez releases de cinco deles (Rust, C, Java, Python e Go), da 0.1.0 à 1.5.0, além de correções; cinco da sonda de perfis, e uma correção; seis de C# e C++ e da agilidade criptográfica de Java, C#, C++ e Python, a partir da 1.0.0, e cinco da agilidade criptográfica de Rust, C e Go, que não tem 1.4.0; cinco da linha de comando, e quatro das integrações com frameworks, além de correções, a partir da 1.1.0; três dos plugins dos editores, 1.1.0, 1.2.0 e 1.5.0, e uma correção; quatro, da 1.3.0 à 1.5.1, de Node.js e sua agilidade criptográfica e do módulo PKCS#11; duas, 1.3.0 e 1.5.0, e uma correção do provider do Terraform e da imagem para Kubernetes. A última é a 1.5.1, uma correção de todos menos os plugins dos editores ([releases](1))."
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
-msgstr ""
+msgstr "**Telemetria.** Nenhuma. Só se conecta ao servidor que lhe é dado, e só lê e escreve os arquivos que lhe são dados ([privacidade](1))."
 
 #: docs/evaluating/README.md
 msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
-msgstr ""
+msgstr "**Com o que se sabe que funciona.** Três produtos de servidor, com um relatório de cada um neste repositório e cada diferença encontrada; um programa para produzir o mesmo relatório para o seu ([interoperabilidade](1))."
 
 #: docs/evaluating/README.md
 msgid "In one place, so that nobody has to discover it. Each line links to where the current state is described."
-msgstr ""
+msgstr "Em um só lugar, para que ninguém tenha que descobri-lo. Cada linha leva a onde se descreve o estado atual."
 
 #: docs/evaluating/README.md
 msgid "A reviewer will look for"
-msgstr ""
+msgstr "Um revisor vai procurar"
 
 #: docs/evaluating/README.md
 msgid "State today"
-msgstr ""
+msgstr "Estado hoje"
 
 #: docs/evaluating/README.md
 msgid "A release, a tag"
-msgstr ""
+msgstr "Uma release, uma tag"
 
 #: docs/evaluating/README.md
 msgid "1.5.1, of all but the plugins of the editors. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr ""
+msgstr "1.5.1, de todos menos os plugins dos editores. Antes dela, 1.5.0 de todos os pacotes, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 da maioria; antes dessas, 1.0.0 de cada um dos quinze primeiros, e 0.1.0, 0.2.0, 0.3.0 e 0.4.0 de cinco (Rust, C, Java, Python e Go), e 0.1.0 e 0.2.0 da sonda de perfis; C#, C++ e a agilidade criptográfica começam na 1.0.0; a linha de comando, as integrações com frameworks e os plugins dos editores na 1.1.0; Node.js, o provider do Terraform, a imagem para Kubernetes e o módulo PKCS#11 na 1.3.0. Um histórico curto: todo de dezembro de 2026. [Governança](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
-msgstr ""
+msgstr "Pacotes em crates.io, Maven Central, PyPI, NuGet, npm; uma tag de módulo Go"
 
 #: docs/evaluating/README.md
 msgid "Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](1)"
-msgstr ""
+msgstr "Publicados com cada release: o crate `kmipkit`, `io.github.kmipkit:kmipkit`, o `kmipkit` de Python, o `KmipKit` do NuGet, o `kmipkit` do npm (a partir da 1.3.0, essa à mão), o módulo Go por sua tag; a biblioteca C, e o código-fonte do binding de C++, como pacotes compactados em suas releases do GitHub. Nenhum pacote de sistema (deb, rpm, Homebrew). [Releases](1)"
 
 #: docs/evaluating/README.md
 msgid "Signed artifacts, checksums, an SBOM, SLSA provenance"
-msgstr ""
+msgstr "Artefatos assinados, somas de verificação, um SBOM, proveniência SLSA"
 
 #: docs/evaluating/README.md
 msgid "Every release has checksums, a build provenance attestation signed by GitHub and an SBOM (the two editor plugins, after 1.2.0); PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. SLSA Build L2 by the project's own reading. [Supply chain](1)"
-msgstr ""
+msgstr "Toda release tem somas de verificação, um atestado de proveniência da compilação assinado pelo GitHub e um SBOM (os dois plugins de editores, depois da 1.2.0); os arquivos do PyPI, um atestado cada um; os jars no Maven Central, uma assinatura GPG com a chave de releases do projeto. SLSA Build L2 segundo a leitura do próprio projeto. [Cadeia de suprimentos](1)"
 
 #: docs/evaluating/README.md
 msgid "A second maintainer; an organisation; adopters"
-msgstr ""
+msgstr "Uma segunda pessoa mantenedora; uma organização; quem o usa"
 
 #: docs/evaluating/README.md
 msgid "None named. [Governance](1)"
-msgstr ""
+msgstr "Ninguém nomeado. [Governança](1)"
 
 #: docs/evaluating/README.md
 msgid "Review of every change by a second person"
-msgstr ""
+msgstr "Revisão de cada mudança por uma segunda pessoa"
 
 #: docs/evaluating/README.md
 msgid "No. Contributions come as pull requests that the maintainer reviews; the maintainer's own changes come as pull requests too, with the checks passed, and nobody else approves them. [Governance](1)"
-msgstr ""
+msgstr "Não. As contribuições vêm como pull requests que a pessoa mantenedora revisa; suas próprias mudanças também vêm como pull requests, com as verificações em ordem, e ninguém mais as aprova. [Governança](1)"
 
 #: docs/evaluating/README.md
 msgid "Stable or long-term-support branches, backports"
-msgstr ""
+msgstr "Branches estáveis ou de suporte prolongado, backports"
 
 #: docs/evaluating/README.md
 msgid "None. A release can be stabilised on a `release/` branch (a freeze: fixes, documentation and release preparation only) and a published version fixed from its tag on a `hotfix/` branch, both protected; no long-lived line exists. [Branching](1)"
-msgstr ""
+msgstr "Nenhum. Uma release pode ser estabilizada em um branch `release/` (um congelamento: só correções, documentação e preparação da release) e uma versão publicada corrigida a partir de sua tag em um branch `hotfix/`, os dois protegidos; não existe nenhuma linha de longa duração. [Branches](1)"
 
 #: docs/evaluating/README.md
 msgid "A compatibility promise"
-msgstr ""
+msgstr "Uma promessa de compatibilidade"
 
 #: docs/evaluating/README.md
 msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
-msgstr ""
+msgstr "SemVer por compatibilidade: só uma release MAJOR quebra um programa, salvo a 1.5.0; o número da ABI da biblioteca C diz se os binários se encaixam. [Estabilidade](1)"
 
 #: docs/evaluating/README.md
 msgid "A support contract, response times"
-msgstr ""
+msgstr "Um contrato de suporte, prazos de resposta"
 
 #: docs/evaluating/README.md
 msgid "None. [Governance](1)"
-msgstr ""
+msgstr "Nenhum. [Governança](1)"
 
 #: docs/evaluating/README.md
 msgid "An external security audit, a bug bounty"
-msgstr ""
+msgstr "Uma auditoria de segurança externa, um programa de recompensas"
 
 #: docs/evaluating/README.md
 msgid "None. [Security](1)"
-msgstr ""
+msgstr "Nenhum. [Segurança](1)"
 
 #: docs/evaluating/README.md
 msgid "A record of vulnerabilities handled"
-msgstr ""
+msgstr "Um registro de vulnerabilidades tratadas"
 
 #: docs/evaluating/README.md
 msgid "None yet to show."
-msgstr ""
+msgstr "Nenhuma ainda a mostrar."
 
 #: docs/evaluating/README.md
 msgid "FIPS 140 validation"
-msgstr ""
+msgstr "Validação FIPS 140"
 
 #: docs/evaluating/README.md
 msgid "None: the module is OpenSSL's. Tests with its FIPS provider, on Linux; what is not an approved service. [FIPS 140](1)"
-msgstr ""
+msgstr "Nenhuma: o módulo é o do OpenSSL. Testes com seu provider FIPS, no Linux; o que não é um serviço aprovado. [FIPS 140](1)"
 
 #: docs/evaluating/README.md
 msgid "A statement of conformance to a KMIP profile"
-msgstr ""
+msgstr "Uma declaração de conformidade com um perfil do KMIP"
 
 #: docs/evaluating/README.md
 msgid "The project's own, for clients, clause by clause and with the test of each; nobody else has checked it. [The KMIP client profiles](1)"
-msgstr ""
+msgstr "A do próprio projeto, para clientes, cláusula a cláusula e com o teste de cada uma; ninguém mais a verificou. [Os perfis de cliente do KMIP](1)"
 
 #: docs/evaluating/README.md
 msgid "More than two real servers tested"
-msgstr ""
+msgstr "Mais de dois servidores reais testados"
 
 #: docs/evaluating/README.md
 msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
-msgstr ""
+msgstr "Três: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 e o servidor KMIP do PQCToday 0.17.0, um servidor de laboratório só de KMIP 3.0. [Interoperabilidade](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
-msgstr ""
+msgstr "Testes com XML, ou com KMIP 3.0 sobre JSON ou HTTPS, em um servidor real"
 
 #: docs/evaluating/README.md
 msgid "None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML."
-msgstr ""
+msgstr "Nenhum: o KMIP 3.0 encontrou dois servidores (Utimaco ESKM e PQCToday), sobre TTLV; nenhum servidor testado oferece XML."
 
 #: docs/evaluating/README.md
 msgid "Benchmarks"
-msgstr ""
+msgstr "Medições de desempenho"
 
 #: docs/evaluating/README.md
 msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
-msgstr ""
+msgstr "Em duas máquinas pequenas da AWS (2 processadores cada): o tempo da própria biblioteca, e os transportes, perfis, lotes, conexões e concorrência contra um servidor que responde na hora e contra o Cosmian KMS 5.30.0. Ainda não para C nem para os bindings de Java, C#, C++, Python, Go e Node.js, nem em máquinas grandes o bastante para encontrar o limite da própria biblioteca com muitas conexões. [Desempenho](1)"
 
 #: docs/evaluating/README.md
 msgid "A `NOTICE` file, copyright headers, a contributor licence agreement"
-msgstr ""
+msgstr "Um arquivo `NOTICE`, cabeçalhos de copyright, um acordo de licença de contribuidores"
 
 #: docs/evaluating/README.md
 msgid "None; contributions are signed off under the DCO instead. [Licensing](1)"
-msgstr ""
+msgstr "Nenhum; em vez disso as contribuições levam o sign-off do DCO. [Licenças](1)"
 
 #: docs/evaluating/README.md
 msgid "An export classification"
-msgstr ""
+msgstr "Uma classificação de exportação"
 
 #: docs/evaluating/README.md
 msgid "None obtained. [Licensing](1)"
-msgstr ""
+msgstr "Nenhuma obtida. [Licenças](1)"
 
 #: docs/evaluating/README.md
 msgid "Static analysis of the Java, C, C# and C++ code"
-msgstr ""
+msgstr "Análise estática do código Java, C, C# e C++"
 
 #: docs/evaluating/README.md
 msgid "CodeQL covers Rust and the workflows; SonarCloud covers Rust, Python, Go, TypeScript and the workflows. What SonarCloud does with the C# and the C++ has not been checked. [Security](1)"
-msgstr ""
+msgstr "CodeQL cobre Rust e os workflows; SonarCloud cobre Rust, Python, Go, TypeScript e os workflows. O que o SonarCloud faz com o C# e o C++ não foi verificado. [Segurança](1)"
 
 #: docs/evaluating/README.md
 msgid "Hosted API documentation"
-msgstr ""
+msgstr "Documentação da API hospedada"
 
 #: docs/evaluating/README.md
 msgid "Rust: docs.rs builds it from the published crate. Go: pkg.go.dev, from the module. Java: the Javadoc is a jar on Maven Central, not a site of the project. C, C#, C++, Python and Node.js: none hosted apart from their guides, which are on [the website](1) with the rest of the documentation; and `cargo doc` in a clone. [API references](2)"
-msgstr ""
+msgstr "Rust: docs.rs a gera a partir do crate publicado. Go: pkg.go.dev, a partir do módulo. Java: o Javadoc é um jar no Maven Central, não um site do projeto. C, C#, C++, Python e Node.js: nenhuma hospedada além de seus guias, que estão no [site](1) com o resto da documentação; e `cargo doc` em um clone. [Referências da API](2)"
 
 #: docs/evaluating/README.md
 msgid "Checking it yourself"
-msgstr ""
+msgstr "Verificá-lo você mesmo"
 
 #: docs/evaluating/README.md
 msgid "In a clone, with Rust and OpenSSL installed. Each command is the evidence for a line above:"
-msgstr ""
+msgstr "Em um clone, com Rust e OpenSSL instalados. Cada comando é a evidência de uma linha acima:"
 
 #: docs/evaluating/README.md
 msgid "To check"
-msgstr ""
+msgstr "Para verificar"
 
 #: docs/evaluating/README.md
 msgid "What the library links"
-msgstr ""
+msgstr "O que a biblioteca linka"
 
 #: docs/evaluating/README.md
 msgid "The licence of each crate"
-msgstr ""
+msgstr "A licença de cada crate"
 
 #: docs/evaluating/README.md
 msgid "That the library has `unsafe` in one file only"
-msgstr ""
+msgstr "Que a biblioteca só tem `unsafe` em um arquivo"
 
 #: docs/evaluating/README.md
 msgid "`grep -rnw \"unsafe\" crates/kmipkit/src` (`module.rs`, and comments), `unsafe_code = \"deny\"` in `crates/kmipkit/Cargo.toml`, and `cargo xtask check`, which refuses a second file"
-msgstr ""
+msgstr "`grep -rnw \"unsafe\" crates/kmipkit/src` (`module.rs`, e comentários), `unsafe_code = \"deny\"` em `crates/kmipkit/Cargo.toml`, e `cargo xtask check`, que recusa um segundo arquivo"
 
 #: docs/evaluating/README.md
 msgid "Every use of cryptographic code"
-msgstr ""
+msgstr "Cada uso de código criptográfico"
 
 #: docs/evaluating/README.md
 msgid "`grep -rn \"openssl::\" crates/*/src`; Java and .NET hash the long messages they sign ([licensing](1))"
-msgstr ""
+msgstr "`grep -rn \"openssl::\" crates/*/src`; Java e .NET calculam o hash das mensagens longas que assinam ([licenças](1))"
 
 #: docs/evaluating/README.md
 msgid "That nothing is typed by hand that should be generated"
-msgstr ""
+msgstr "Que nada do que deveria ser gerado foi digitado à mão"
 
 #: docs/evaluating/README.md
 msgid "That it works on your system"
-msgstr ""
+msgstr "Que funciona em seu sistema"
 
 #: docs/evaluating/README.md
 msgid "Who wrote it, and when"
-msgstr ""
+msgstr "Quem o escreveu, e quando"
 
 #: docs/evaluating/README.md
 msgid "What a server of yours does with it"
-msgstr ""
+msgstr "O que um servidor seu faz com ele"
 
 #: docs/evaluating/adoption.md
 msgid "Adopting it: scope, fit, and how to leave"
-msgstr ""
+msgstr "Adotá-lo: alcance, encaixe, e como sair"
 
 #: docs/evaluating/adoption.md
 msgid "For those who decide whether KMIPKit goes into a product: what it covers, when it is the wrong choice, what it costs to learn, how to keep it behind an interface of your own, and what leaving it involves."
-msgstr ""
+msgstr "Para quem decide se o KMIPKit entra em um produto: o que cobre, quando é a escolha errada, o que custa aprendê-lo, como mantê-lo atrás de uma interface sua, e o que implica deixá-lo."
 
 #: docs/evaluating/adoption.md
 msgid "What it is, and what it is not"
-msgstr ""
+msgstr "O que é, e o que não é"
 
 #: docs/evaluating/adoption.md
 msgid "The scope was decided at the start ([decision 0002](1)); envelope encryption came later ([decision 0043](2)):"
-msgstr ""
+msgstr "O alcance foi decidido no começo ([decisão 0002](1)); a criptografia de envelope veio depois ([decisão 0043](2)):"
 
 #: docs/evaluating/adoption.md
 msgid "In scope"
-msgstr ""
+msgstr "Dentro do alcance"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **client**"
-msgstr ""
+msgstr "Um **cliente** KMIP"
 
 #: docs/evaluating/adoption.md
 msgid "Every client-to-server operation of the specification, and answering every server-to-client one."
-msgstr ""
+msgstr "Todas as operações de cliente para servidor da especificação, e responder a todas as de servidor para cliente."
 
 #: docs/evaluating/adoption.md
 msgid "KMIP **2.0, 2.1 and 3.0**"
-msgstr ""
+msgstr "KMIP **2.0, 2.1 e 3.0**"
 
 #: docs/evaluating/adoption.md
 msgid "One code base; the version is agreed with the server. 3.0 follows the OASIS draft."
-msgstr ""
+msgstr "Uma só base de código; a versão é combinada com o servidor. A 3.0 segue o rascunho da OASIS."
 
 #: docs/evaluating/adoption.md
 msgid "**TTLV, JSON and XML**, over **TLS** and **HTTPS**"
-msgstr ""
+msgstr "**TTLV, JSON e XML**, sobre **TLS** e **HTTPS**"
 
 #: docs/evaluating/adoption.md
 msgid "Every combination."
-msgstr ""
+msgstr "Todas as combinações."
 
 #: docs/evaluating/adoption.md
 msgid "A **high-level interface**"
-msgstr ""
+msgstr "Uma **interface de alto nível**"
 
 #: docs/evaluating/adoption.md
 msgid "An application does not need to know a tag, TTLV or a batch item. The lower layers are public too, for who needs them."
-msgstr ""
+msgstr "Uma aplicação não precisa saber o que é uma tag, TTLV ou um item do lote. As camadas inferiores também são públicas, para quem precisa delas."
 
 #: docs/evaluating/adoption.md
 msgid "**[Envelope encryption](1)**"
-msgstr ""
+msgstr "**[Criptografia de envelope](1)**"
 
 #: docs/evaluating/adoption.md
 msgid "Data encrypted in the program, with a data key that the KMS protects."
-msgstr ""
+msgstr "Dados criptografados no programa, com uma chave de dados que o KMS protege."
 
 #: docs/evaluating/adoption.md
 msgid "**Rust, C, Java, C#, C++, Python, Go, Node.js**"
-msgstr ""
+msgstr "**Rust, C, Java, C#, C++, Python, Go, Node.js**"
 
 #: docs/evaluating/adoption.md
 msgid "One implementation, in Rust; the others call it."
-msgstr ""
+msgstr "Uma implementação, em Rust; as outras a chamam."
 
 #: docs/evaluating/adoption.md
 msgid "Out of scope"
-msgstr ""
+msgstr "Fora do alcance"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **server**, a proxy, a gateway"
-msgstr ""
+msgstr "Um **servidor** KMIP, um proxy, um gateway"
 
 #: docs/evaluating/adoption.md
 msgid "The repository has a small server for its own tests. It is not a product."
-msgstr ""
+msgstr "O repositório tem um pequeno servidor para seus próprios testes. Não é um produto."
 
 #: docs/evaluating/adoption.md
 msgid "**KMIP 1.x**"
-msgstr ""
+msgstr "**KMIP 1.x**"
 
 #: docs/evaluating/adoption.md
 msgid "Not written, not read. A server that only speaks 1.x cannot be used."
-msgstr ""
+msgstr "Não se escreve, não se lê. Um servidor que só fala 1.x não pode ser usado."
 
 #: docs/evaluating/adoption.md
 msgid "**A cryptographic library**"
-msgstr ""
+msgstr "**Uma biblioteca criptográfica**"
 
 #: docs/evaluating/adoption.md
 msgid "*Encrypt*, *Sign* and the rest are requests to the server. It has no cipher of its own: what it does compute in the program (envelope encryption, blind indexes, hashes, the verification of a signature) is OpenSSL's ([the whole list](1))."
-msgstr ""
+msgstr "*Encrypt*, *Sign* e as demais são requisições ao servidor. Não tem nenhuma cifra própria: o que calcula sim no programa (a criptografia de envelope, os índices cegos, os hashes, a verificação de uma assinatura) é do OpenSSL ([a lista completa](1))."
 
 #: docs/evaluating/adoption.md
 msgid "**A key store, a cache, a policy engine**"
-msgstr ""
+msgstr "**Um armazenamento de chaves, um cache, um motor de políticas**"
 
 #: docs/evaluating/adoption.md
 msgid "It keeps no state between calls except connections, and the data keys of an envelope if [the program asks](1). What to do with a key once fetched is the application's. Policies are in a package apart, [crypto-agility](2)."
-msgstr ""
+msgstr "Não guarda nenhum estado entre chamadas salvo as conexões, e as chaves de dados de um envelope se [o programa o pede](1). O que fazer com uma chave uma vez obtida cabe à aplicação. As políticas estão em um pacote à parte, a [agilidade criptográfica](2)."
 
 #: docs/evaluating/adoption.md
 msgid "**The non-KMIP interfaces of a product**"
-msgstr ""
+msgstr "**As interfaces de um produto que não são KMIP**"
 
 #: docs/evaluating/adoption.md
 msgid "A vendor's own REST API is not KMIP. What a vendor adds *inside* KMIP is covered ([vendors.md](1))."
-msgstr ""
+msgstr "A API REST própria de um fabricante não é KMIP. O que um fabricante acrescenta *dentro* do KMIP está coberto ([vendors.md](1))."
 
 #: docs/evaluating/adoption.md
 msgid "The project states which client profiles of KMIP the library meets, with which TLS settings and which test shows each clause: [the KMIP client profiles](1). The library reads and writes every message of the 609 OASIS test cases, with the exceptions listed one by one in [testing.md](2); all that is evidence, not a certificate: OASIS certifies no product."
-msgstr ""
+msgstr "O projeto declara quais perfis de cliente do KMIP a biblioteca cumpre, com quais configurações de TLS e qual teste mostra cada cláusula: [os perfis de cliente do KMIP](1). A biblioteca lê e escreve cada mensagem dos 609 casos de teste da OASIS, com as exceções listadas uma a uma em [testing.md](2); tudo isso é evidência, não um certificado: a OASIS não certifica nenhum produto."
 
 #: docs/evaluating/adoption.md
 msgid "When not to use it"
-msgstr ""
+msgstr "Quando não usá-lo"
 
 #: docs/evaluating/adoption.md
 msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr ""
+msgstr "**Você precisa hoje de algo maduro e com suporte.** A 1.0.0 foi a primeira release estável, a 1.5.1 é a última. Seu histórico é curto, todo de dezembro de 2026 (C# e C++ começam na 1.0.0), e tem uma só pessoa como mantenedora ([governança](1), [releases](2)). Se sua política precisa de um fornecedor, um contrato ou um branch estável, isto ainda não é o que você procura."
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
-msgstr ""
+msgstr "**Seu servidor só fala KMIP 1.x.**"
 
 #: docs/evaluating/adoption.md
 msgid "**You cannot have OpenSSL.** TLS is OpenSSL's, by decision ([0008](1)): the cipher suites the KMIP profiles require are not in rustls. A build with another TLS library does not exist."
-msgstr ""
+msgstr "**Você não pode ter o OpenSSL.** O TLS é o do OpenSSL, por decisão ([0008](1)): os conjuntos de cifras que os perfis do KMIP exigem não estão no rustls. Não existe uma compilação com outra biblioteca TLS."
 
 #: docs/evaluating/adoption.md
 msgid "**You need a FIPS-validated client stack with papers.** KMIPKit has none: the papers are those of the OpenSSL you run it with, and not every use of it is an approved service. [FIPS 140](1) says what each package can use."
-msgstr ""
+msgstr "**Você precisa de uma pilha de cliente validada em FIPS com papéis.** O KMIPKit não os tem: os papéis são os do OpenSSL com que você o executa, e nem todo uso dele é um serviço aprovado. [FIPS 140](1) diz o que cada pacote pode usar."
 
 #: docs/evaluating/adoption.md
 msgid "**Your key manager is not a KMIP server.** The key services of the large cloud providers have their own protocols and SDKs. KMIP is for servers that implement it: many HSMs and on-premises key managers."
-msgstr ""
+msgstr "**Seu gerenciador de chaves não é um servidor KMIP.** Os serviços de chaves dos grandes provedores de nuvem têm seus próprios protocolos e SDKs. O KMIP é para os servidores que o implementam: muitos HSMs e gerenciadores de chaves instalados em casa."
 
 #: docs/evaluating/adoption.md
 msgid "**Your server's vendor gives you a client it supports**, and you use nothing else. The vendor's client will follow that server's quirks first; KMIPKit follows the standard first."
-msgstr ""
+msgstr "**O fabricante de seu servidor lhe dá um cliente a que ele dá suporte**, e você não usa mais nada. O cliente do fabricante seguirá primeiro as peculiaridades desse servidor; o KMIPKit segue primeiro o padrão KMIP."
 
 #: docs/evaluating/adoption.md
 msgid "**Your platform is not among the tested ones** and you cannot test it yourself ([platforms](1))."
-msgstr ""
+msgstr "**Sua plataforma não está entre as testadas** e você não pode testá-la você mesmo ([plataformas](1))."
 
 #: docs/evaluating/adoption.md
 msgid "**Your Java is older than 22**, your .NET older than 8, your C++ compiler without C++20, your Python older than 3.10, your Go older than 1.24 or your Node.js older than 22.13."
-msgstr ""
+msgstr "**Seu Java é anterior ao 22**, seu .NET anterior ao 8, seu compilador de C++ não tem C++20, seu Python é anterior ao 3.10, seu Go anterior ao 1.24 ou seu Node.js anterior ao 22.13."
 
 #: docs/evaluating/adoption.md
 msgid "**You only need to read one key once.** A dependency with a native library is a lot for that; your server's command-line tool may do."
-msgstr ""
+msgstr "**Você só precisa ler uma chave uma vez.** Uma dependência com uma biblioteca nativa é muito para isso; a ferramenta de linha de comando de seu servidor pode bastar."
 
 #: docs/evaluating/adoption.md
 msgid "And when it fits: you talk to a KMIP 2.x or 3.0 server, perhaps to more than one product, from one or several of these eight languages; you want the standard's behaviour by default and a written record of where a server departs from it; and you can take a prebuilt library (Linux, macOS and Windows on the processors the release builds for) or build from source."
-msgstr ""
+msgstr "E quando ele se encaixa: você fala com um servidor KMIP 2.x ou 3.0, talvez com mais de um produto, a partir de uma ou várias destas oito linguagens; quer por padrão o comportamento do padrão KMIP e um registro escrito de onde um servidor se afasta dele; e pode usar uma biblioteca já compilada (Linux, macOS e Windows nos processadores para os quais a release compila) ou compilá-la a partir do código-fonte."
 
 #: docs/evaluating/adoption.md
 msgid "Does it duplicate something you have?"
-msgstr ""
+msgstr "Duplica algo que você tem?"
 
 #: docs/evaluating/adoption.md
 msgid "It replaces a KMIP client, not a TLS stack or a cryptographic library:"
-msgstr ""
+msgstr "Substitui um cliente KMIP, não uma pilha TLS nem uma biblioteca criptográfica:"
 
 #: docs/evaluating/adoption.md
 msgid "If your product already links OpenSSL, KMIPKit built from source uses that same OpenSSL; it does not bring a second TLS implementation. Many files of a release carry a copy of their own ([which](1))."
-msgstr ""
+msgstr "Se seu produto já linka o OpenSSL, o KMIPKit compilado a partir do código-fonte usa esse mesmo OpenSSL; não traz uma segunda implementação de TLS. Muitos arquivos de uma release levam uma cópia própria ([quais](1))."
 
 #: docs/evaluating/adoption.md
 msgid "If your product is rustls-only, KMIPKit adds OpenSSL to it. That is the cost of the decision above."
-msgstr ""
+msgstr "Se seu produto só usa rustls, o KMIPKit lhe acrescenta o OpenSSL. Esse é o custo da decisão acima."
 
 #: docs/evaluating/adoption.md
 msgid "It brings no HTTP client, no async runtime unless you ask for one (`tokio`, optional), no logging library (its logs go to the `log` facade, which the program's own logger reads) and no serialization framework ([the dependency tree](1))."
-msgstr ""
+msgstr "Não traz nenhum cliente HTTP, nenhum runtime assíncrono a menos que você peça um (`tokio`, opcional), nenhuma biblioteca de logs (seus logs vão para a fachada `log`, que o logger do próprio programa lê) nem nenhum framework de serialização ([a árvore de dependências](1))."
 
 #: docs/evaluating/adoption.md
 msgid "In Java, C#, C++, Python, Go and Node.js it adds one native library and no other package."
-msgstr ""
+msgstr "Em Java, C#, C++, Python, Go e Node.js acrescenta uma biblioteca nativa e nenhum outro pacote."
 
 #: docs/evaluating/adoption.md
 msgid "One core under every language"
-msgstr ""
+msgstr "Um só núcleo sob todas as linguagens"
 
 #: docs/evaluating/adoption.md
 msgid "flowchart TD\n    R[\"Rust program\"] --> K\n    C[\"C program\"] --> F\n    J[\"Java (FFM)\"] --> F\n    CS[\"C# (LibraryImport)\"] --> F\n    CPP[\"C++ (C ABI)\"] --> F\n    P[\"Python (ctypes)\"] --> F\n    G[\"Go (cgo)\"] --> F\n    N[\"Node.js (Node-API)\"] --> F\n    F[\"kmipkit_c: the C ABI<br/>no behaviour of its own\"] --> K\n    K[\"kmipkit: the Rust library\"] --> O[\"OpenSSL: the system's,<br/>or built into kmipkit_c\"]\n    O --> S[(\"KMIP server\")]\n"
-msgstr ""
+msgstr "flowchart TD\n    R[\"Programa Rust\"] --> K\n    C[\"Programa C\"] --> F\n    J[\"Java (FFM)\"] --> F\n    CS[\"C# (LibraryImport)\"] --> F\n    CPP[\"C++ (ABI de C)\"] --> F\n    P[\"Python (ctypes)\"] --> F\n    G[\"Go (cgo)\"] --> F\n    N[\"Node.js (Node-API)\"] --> F\n    F[\"kmipkit_c: a ABI de C<br/>sem comportamento próprio\"] --> K\n    K[\"kmipkit: a biblioteca Rust\"] --> O[\"OpenSSL: o do sistema,<br/>ou dentro de kmipkit_c\"]\n    O --> S[(\"Servidor KMIP\")]\n"
 
 #: docs/evaluating/adoption.md
 msgid "A request written in Go and one written in Rust are encoded, sent and checked by the same code. So a behaviour is fixed once, a difference with a server is found once, and the eight verification programs must give the same report for the same server ([architecture](1), [decision 0020](2)). The cost: every language needs the native library, and through it OpenSSL, on the machine where it runs."
-msgstr ""
+msgstr "Uma requisição escrita em Go e uma escrita em Rust são codificadas, enviadas e verificadas pelo mesmo código. Portanto um comportamento é corrigido uma vez, uma diferença com um servidor é encontrada uma vez, e os oito programas de verificação têm que dar o mesmo relatório para o mesmo servidor ([arquitetura](1), [decisão 0020](2)). O custo: toda linguagem precisa da biblioteca nativa, e através dela do OpenSSL, na máquina em que é executada."
 
 #: docs/evaluating/adoption.md
 msgid "What it costs to learn"
-msgstr ""
+msgstr "O que custa aprendê-lo"
 
 #: docs/evaluating/adoption.md
 msgid "**One shape.** Every operation is a call that takes what the operation needs and is sent: in Rust, `client.create_aes_key(256).name(\"k\").send()`. The other languages have a request and a response per operation, with the same names."
-msgstr ""
+msgstr "**Uma só forma.** Toda operação é uma chamada que recebe o que a operação precisa e é enviada: em Rust, `client.create_aes_key(256).name(\"k\").send()`. As outras linguagens têm uma requisição e uma resposta por operação, com os mesmos nomes."
 
 #: docs/evaluating/adoption.md
 msgid "**One page to start** in each language, from a program that runs, and a program per task to copy from (connecting, the life of a key, encrypting, signing, wrapping, certificates, pools, diagnostics): [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "**Uma página para começar** em cada linguagem, a partir de um programa que funciona, e um programa por tarefa do qual copiar (conectar, a vida de uma chave, criptografar, assinar, empacotar, certificados, pools, diagnóstico): [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/evaluating/adoption.md
 msgid "**KMIP itself** is the larger part of what there is to learn: what an object's state allows, which attributes a server sets. [What KMIP is](1) and the [glossary](2) are the start; the rest is your server's documentation, and what it really does can be measured ([`verifications/`](3))."
-msgstr ""
+msgstr "**O próprio KMIP** é a maior parte do que há a aprender: o que o estado de um objeto permite, quais atributos um servidor define. [O que é o KMIP](1) e o [glossário](2) são o começo; o resto é a documentação de seu servidor, e o que ele realmente faz pode ser medido ([`verifications/`](3))."
 
 #: docs/evaluating/adoption.md
 msgid "**When something fails**, the error has a kind, and usually a hint that says what to check ([diagnostics.md](1))."
-msgstr ""
+msgstr "**Quando algo falha**, o erro tem um tipo, e normalmente uma dica que diz o que verificar ([diagnostics.md](1))."
 
 #: docs/evaluating/adoption.md
 msgid "Keeping it behind an interface of your own"
-msgstr ""
+msgstr "Mantê-lo atrás de uma interface sua"
 
 #: docs/evaluating/adoption.md
 msgid "An application usually needs a handful of things from a key manager. Declare those in your own words and let one type be the only place that names KMIPKit:"
-msgstr ""
+msgstr "Uma aplicação normalmente precisa de um punhado de coisas de um gerenciador de chaves. Declare-as com suas próprias palavras e deixe que um só tipo seja o único lugar que nomeia o KMIPKit:"
 
 #: docs/evaluating/adoption.md
 msgid "What makes this easy with KMIPKit:"
-msgstr ""
+msgstr "O que facilita isso com o KMIPKit:"
 
 #: docs/evaluating/adoption.md
 msgid "**Identifiers are text**, the server's own. Nothing of the library is stored with your data, unless you seal it with [envelope encryption](1)."
-msgstr ""
+msgstr "**Os identificadores são texto**, o do próprio servidor. Nada da biblioteca é guardado com seus dados, a menos que você os sele com [criptografia de envelope](1)."
 
 #: docs/evaluating/adoption.md
 msgid "**Keys and data come out as bytes.** (`to_vec()` above makes a copy that is yours to erase; see [secrets.md](1).)"
-msgstr ""
+msgstr "**As chaves e os dados saem como bytes.** (O `to_vec()` acima faz uma cópia que cabe a você apagar; veja [secrets.md](1).)"
 
 #: docs/evaluating/adoption.md
 msgid "**Errors reduce to a number**: fifteen kinds, the same in every language ([diagnostics.md](1))."
-msgstr ""
+msgstr "**Os erros se reduzem a um número**: quinze tipos, os mesmos em todas as linguagens ([diagnostics.md](1))."
 
 #: docs/evaluating/adoption.md
 msgid "**A client is a plain value**, or a pool that lends one. No initialisation call, no background thread unless you use the asynchronous pool from C or a binding, and nothing global but where the logs go and the profiles loaded from files."
-msgstr ""
+msgstr "**Um cliente é um valor simples**, ou um pool que empresta um. Nenhuma chamada de inicialização, nenhuma thread em segundo plano a menos que você use o pool assíncrono a partir de C ou de um binding, e nada global salvo para onde vão os logs e os perfis carregados de arquivos."
 
 #: docs/evaluating/adoption.md
 msgid "The same wrapper in the other languages is a class or a struct around their `Client`; their guides show the calls."
-msgstr ""
+msgstr "O mesmo invólucro nas outras linguagens é uma classe ou uma struct em torno de seu `Client`; seus guias mostram as chamadas."
 
 #: docs/evaluating/adoption.md
 msgid "A wrapper also gives you the place to test without a server: implement your interface in memory. If you want the real client against a fake server instead, `Client::over(transport, version)` takes any transport, which is how the library's own tests run."
-msgstr ""
+msgstr "Um invólucro também lhe dá o lugar para testar sem um servidor: implemente sua interface na memória. Se em vez disso você quer o cliente real contra um servidor simulado, `Client::over(transport, version)` recebe qualquer transporte, que é como os testes da própria biblioteca são executados."
 
 #: docs/evaluating/adoption.md
 msgid "What you would have to change, and what you would not:"
-msgstr ""
+msgstr "O que você teria que mudar, e o que não:"
 
 #: docs/evaluating/adoption.md
 msgid "**Your keys**"
-msgstr ""
+msgstr "**Suas chaves**"
 
 #: docs/evaluating/adoption.md
 msgid "Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own, with two exceptions, if you use them. [Moving keys to another server](1) leaves on each object it makes there an *Alternative Name* that starts with `kmipkit-transfer:`, which can be deleted. And the package of crypto-agility writes on each object made under its policies [which ones they were](2), and finds the keys it rotates [by their names](3): standard attributes both."
-msgstr ""
+msgstr "Nada. Estão no servidor, como objetos do padrão KMIP com atributos do padrão KMIP. Qualquer outro cliente KMIP, ou as ferramentas do próprio servidor, as lê. O KMIPKit não acrescenta nenhum atributo nem esquema de nomes próprio, com duas exceções, se você as usa. [Mover chaves para outro servidor](1) deixa em cada objeto que cria ali um *Alternative Name* que começa com `kmipkit-transfer:`, que pode ser apagado. E o pacote de agilidade criptográfica escreve em cada objeto criado sob suas políticas [quais eram](2), e encontra as chaves que rotaciona [por seus nomes](3): atributos do padrão KMIP nos dois casos."
 
 #: docs/evaluating/adoption.md
 msgid "**Your stored identifiers**"
-msgstr ""
+msgstr "**Os identificadores que você guardou**"
 
 #: docs/evaluating/adoption.md
 msgid "Nothing. They are the server's *Unique Identifiers*, as text."
-msgstr ""
+msgstr "Nada. São os *Unique Identifiers* do servidor, como texto."
 
 #: docs/evaluating/adoption.md
 msgid "**Your code**"
-msgstr ""
+msgstr "**Seu código**"
 
 #: docs/evaluating/adoption.md
 msgid "The type behind your interface, if you made one; otherwise every place that calls the library. The calls map one to one to KMIP operations, so they translate to any client that has them."
-msgstr ""
+msgstr "O tipo que está atrás de sua interface, se você fez uma; senão, todo lugar que chama a biblioteca. As chamadas correspondem uma a uma às operações do KMIP, portanto se traduzem para qualquer cliente que as tenha."
 
 #: docs/evaluating/adoption.md
 msgid "**Options you turned on for a server** (`EnumerationNames`, `UnreadableAttributes`, vendor tables)"
-msgstr ""
+msgstr "**As opções que você ativou para um servidor** (`EnumerationNames`, `UnreadableAttributes`, tabelas de fabricantes)"
 
 #: docs/evaluating/adoption.md
 msgid "They compensate for what your server does differently from the standard. Another client will meet the same server: the report of what it does differently ([`docs/interop/`](1), or your own run of the verification) is what you take with you."
-msgstr ""
+msgstr "Compensam o que seu servidor faz de maneira diferente do padrão KMIP. Outro cliente encontrará o mesmo servidor: o relatório do que ele faz de maneira diferente ([`docs/interop/`](1), ou sua própria execução da verificação) é o que você leva consigo."
 
 #: docs/evaluating/adoption.md
 msgid "**Your build**"
-msgstr ""
+msgstr "**Sua compilação**"
 
 #: docs/evaluating/adoption.md
 msgid "Remove the native library and, if nothing else uses it, OpenSSL."
-msgstr ""
+msgstr "Retire a biblioteca nativa e, se nada mais o usa, o OpenSSL."
 
 #: docs/evaluating/adoption.md
 msgid "**Data formats, files, services**"
-msgstr ""
+msgstr "**Formatos de dados, arquivos, serviços**"
 
 #: docs/evaluating/adoption.md
 msgid "None to migrate, unless you used [envelope encryption](1) or [blind indexes](2): that data is in a format of KMIPKit's, [documented](3) and with test vectors, so open it with the library before you leave, or write a reader. The library runs no service. A server profile you made is a YAML file in [an open format](4)."
-msgstr ""
+msgstr "Nada a migrar, a menos que você tenha usado a [criptografia de envelope](1) ou os [índices cegos](2): esses dados estão em um formato próprio do KMIPKit, [documentado](3) e com vetores de teste, portanto abra-os com a biblioteca antes de sair, ou escreva um leitor. A biblioteca não executa nenhum serviço. Um perfil de servidor que você fez é um arquivo YAML em [um formato aberto](4)."
 
 #: docs/evaluating/adoption.md
 msgid "And the other way of leaving, if the project stops: the licence lets you keep the code and change it, and the repository has everything needed to do so ([governance](1))."
-msgstr ""
+msgstr "E a outra maneira de sair, se o projeto para: a licença deixa você manter o código e mudá-lo, e o repositório tem tudo o que é preciso para isso ([governança](1))."
 
 #: docs/evaluating/licensing.md
 msgid "Licensing"
-msgstr ""
+msgstr "Licenças"
 
 #: docs/evaluating/licensing.md
 msgid "What licence KMIPKit has, what licences come with it, what else is in the repository, and the facts about cryptography that an export or compliance review asks for. This page states facts; it is not legal advice."
-msgstr ""
+msgstr "Qual licença tem o KMIPKit, quais licenças vêm com ele, o que mais há no repositório, e os fatos sobre criptografia que uma revisão de exportação ou de conformidade pede. Esta página enuncia fatos; não é aconselhamento jurídico."
 
 #: docs/evaluating/licensing.md
 msgid "Question"
-msgstr ""
+msgstr "Pergunta"
 
 #: docs/evaluating/licensing.md
 msgid "Licence of KMIPKit"
-msgstr ""
+msgstr "Licença do KMIPKit"
 
 #: docs/evaluating/licensing.md
 msgid "Apache License 2.0, for all of it: the Rust library, the C ABI, the bindings, the tools. One [`LICENSE`](1) at the root."
-msgstr ""
+msgstr "Apache License 2.0, para tudo: a biblioteca Rust, a ABI de C, os bindings, as ferramentas. Um [`LICENSE`](1) na raiz."
 
 #: docs/evaluating/licensing.md
 msgid "Licences of what the library depends on"
-msgstr ""
+msgstr "Licenças daquilo de que a biblioteca depende"
 
 #: docs/evaluating/licensing.md
 msgid "MIT or Apache-2.0, every one. No copyleft licence (GPL, LGPL, MPL...) in what is linked. The [Terraform provider](1), a program apart, has modules under MPL-2.0."
-msgstr ""
+msgstr "MIT ou Apache-2.0, todas. Nenhuma licença copyleft (GPL, LGPL, MPL...) no que é linkado. O [provider do Terraform](1), um programa à parte, tem módulos sob a MPL-2.0."
 
 #: docs/evaluating/licensing.md
 msgid "Is there a `NOTICE` file?"
-msgstr ""
+msgstr "Há um arquivo `NOTICE`?"
 
 #: docs/evaluating/licensing.md
 msgid "Patents"
-msgstr ""
+msgstr "Patentes"
 
 #: docs/evaluating/licensing.md
 msgid "Apache-2.0 carries a patent grant from each contributor (its section 3)."
-msgstr ""
+msgstr "A Apache-2.0 leva uma concessão de patentes de cada pessoa que contribui (sua seção 3)."
 
 #: docs/evaluating/licensing.md
 msgid "Does it contain cryptography?"
-msgstr ""
+msgstr "Contém criptografia?"
 
 #: docs/evaluating/licensing.md
 msgid "No algorithm of its own. TLS and everything cryptographic it does on the client go through OpenSSL: the system's, or, in [many of the files of a release](1), one built in."
-msgstr ""
+msgstr "Nenhum algoritmo próprio. O TLS e tudo o que ele faz de criptográfico no cliente passam pelo OpenSSL: o do sistema, ou, em [muitos dos arquivos de uma release](1), um que vai dentro."
 
 #: docs/evaluating/licensing.md
 msgid "Third-party material in the repository"
-msgstr ""
+msgstr "Material de terceiros no repositório"
 
 #: docs/evaluating/licensing.md
 msgid "The OASIS test cases and tables extracted from the OASIS specification, under OASIS's terms. They are not part of what a program links."
-msgstr ""
+msgstr "Os casos de teste da OASIS e tabelas extraídas da especificação da OASIS, sob os termos da OASIS. Não fazem parte do que um programa linka."
 
 #: docs/evaluating/licensing.md
 msgid "The licence of KMIPKit"
-msgstr ""
+msgstr "A licença do KMIPKit"
 
 #: docs/evaluating/licensing.md
 msgid "Apache License, Version 2.0. Where it is declared:"
-msgstr ""
+msgstr "Apache License, Version 2.0. Onde está declarada:"
 
 #: docs/evaluating/licensing.md
 msgid "The text of the licence, unmodified."
-msgstr ""
+msgstr "O texto da licença, sem modificar."
 
 #: docs/evaluating/licensing.md
 msgid "`license = \"Apache-2.0\"`, inherited by every crate."
-msgstr ""
+msgstr "`license = \"Apache-2.0\"`, herdada por todos os crates."
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, which `cargo package` puts in the crate published on crates.io."
-msgstr ""
+msgstr "Uma cópia do texto, que `cargo package` põe no crate publicado no crates.io."
 
 #: docs/evaluating/licensing.md
 msgid "`<license><name>Apache-2.0</name>`; the build copies the root `LICENSE` into the jar and the sources jar as `META-INF/LICENSE`."
-msgstr ""
+msgstr "`<license><name>Apache-2.0</name>`; a compilação copia o `LICENSE` da raiz para o jar e o jar de fontes como `META-INF/LICENSE`."
 
 #: docs/evaluating/licensing.md
 msgid "`<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>`; `dotnet pack` copies the root `LICENSE` into the `.nupkg`."
-msgstr ""
+msgstr "`<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>`; `dotnet pack` copia o `LICENSE` da raiz para o `.nupkg`."
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, which goes in the source archive of a release."
-msgstr ""
+msgstr "Uma cópia do texto, que vai no pacote compactado de fontes de uma release."
 
 #: docs/evaluating/licensing.md
 msgid "`license = \"Apache-2.0\"`, with a copy of the text in `bindings/python/LICENSE`"
-msgstr ""
+msgstr "`license = \"Apache-2.0\"`, com uma cópia do texto em `bindings/python/LICENSE`"
 
 #: docs/evaluating/licensing.md
 msgid "A copy of the text, where Go's tools look for it."
-msgstr ""
+msgstr "Uma cópia do texto, onde as ferramentas de Go a procuram."
 
 #: docs/evaluating/licensing.md
 msgid "`\"license\": \"Apache-2.0\"`, with a copy of the text in `bindings/node/LICENSE`"
-msgstr ""
+msgstr "`\"license\": \"Apache-2.0\"`, com uma cópia do texto em `bindings/node/LICENSE`"
 
 #: docs/evaluating/licensing.md
 msgid "What a reviewer will notice, said here first:"
-msgstr ""
+msgstr "O que um revisor vai notar, dito aqui antes:"
 
 #: docs/evaluating/licensing.md
 msgid "**No `NOTICE` file.** Apache-2.0 asks redistributors to keep one if it exists; none does."
-msgstr ""
+msgstr "**Nenhum arquivo `NOTICE`.** A Apache-2.0 pede a quem redistribui que mantenha um se existe; não existe nenhum."
 
 #: docs/evaluating/licensing.md
 msgid "**No copyright line.** The appendix of `LICENSE` is the unfilled template, and source files carry no copyright or SPDX header. The copyright belongs to the authors of the commits; the bindings' manifests name them \"The KMIPKit contributors\"."
-msgstr ""
+msgstr "**Nenhuma linha de copyright.** O apêndice de `LICENSE` é o modelo sem preencher, e os arquivos de código-fonte não levam cabeçalho de copyright nem de SPDX. O copyright pertence aos autores dos commits; os manifestos dos bindings os chamam de “The KMIPKit contributors”."
 
 #: docs/evaluating/licensing.md
 msgid "**No contributor licence agreement; a sign-off instead.** There is no CLA. Contributions are under Apache-2.0 by its section 5 (\"Submission of Contributions\"), and from commit `300a3a8` (2026-12-10) on, every commit is signed off under the [Developer Certificate of Origin 1.1](1), except merge commits and Dependabot's; CI checks the commits of each pull request the same way ([CONTRIBUTING](2); [decision 0026](3)). The commits before it carry no sign-off; every one of them has the maintainer as its author ([governance](4))."
-msgstr ""
+msgstr "**Nenhum acordo de licença de contribuidores; em vez disso, um sign-off.** Não há CLA. As contribuições estão sob a Apache-2.0 por sua seção 5 (“Submission of Contributions”), e a partir do commit `300a3a8` (2026-12-10), todo commit leva o sign-off do [Developer Certificate of Origin 1.1](1), salvo os commits de merge e os do Dependabot; a CI verifica do mesmo modo os commits de cada pull request ([CONTRIBUTING](2); [decisão 0026](3)). Os commits anteriores a esse não levam sign-off; todos eles têm como autor a pessoa mantenedora ([governança](4))."
 
 #: docs/evaluating/licensing.md
 msgid "The licences of the dependencies"
-msgstr ""
+msgstr "As licenças das dependências"
 
 #: docs/evaluating/licensing.md
 msgid "The crates a program links when it uses the library, with the asynchronous client and profile files included (the 32 of [the dependency tree](1), on Linux):"
-msgstr ""
+msgstr "Os crates que um programa linka quando usa a biblioteca, incluídos o cliente assíncrono e os arquivos de perfis (os 32 da [árvore de dependências](1), no Linux):"
 
 #: docs/evaluating/licensing.md
 msgid "Licence expression"
-msgstr ""
+msgstr "Expressão da licença"
 
 #: docs/evaluating/licensing.md
 msgid "Crates"
-msgstr ""
+msgstr "Crates"
 
 #: docs/evaluating/licensing.md
 msgid "`MIT OR Apache-2.0` (also written `MIT/Apache-2.0`, `Apache-2.0 OR MIT`)"
-msgstr ""
+msgstr "`MIT OR Apache-2.0` (também escrita `MIT/Apache-2.0`, `Apache-2.0 OR MIT`)"
 
 #: docs/evaluating/licensing.md
 msgid "`arraydeque`, `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `openssl-macros`, `pin-project-lite`, `proc-macro2`, `quote`, `roxmltree`, `saphyr-parser`, `serde_core`, `serde_json`, `socket2`, `syn` (two versions), `thiserror`, `thiserror-impl`, `tokio-openssl`, `zeroize`"
-msgstr ""
+msgstr "`arraydeque`, `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `openssl-macros`, `pin-project-lite`, `proc-macro2`, `quote`, `roxmltree`, `saphyr-parser`, `serde_core`, `serde_json`, `socket2`, `syn` (duas versões), `thiserror`, `thiserror-impl`, `tokio-openssl`, `zeroize`"
 
 #: docs/evaluating/licensing.md
 msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers the character tables it carries)"
-msgstr ""
+msgstr "`unicode-ident` (usado só pelo compilador; a licença Unicode cobre as tabelas de caracteres que leva)"
 
 #: docs/evaluating/licensing.md
 msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
-msgstr ""
+msgstr "Todos podem ser tomados sob MIT ou Apache-2.0. Sem o cliente assíncrono, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` e `tokio-openssl` não estão ali; sem os arquivos de perfis (a biblioteca Rust por padrão), nem `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` e o segundo `syn`. `nix` é da sonda, no Linux e no macOS."
 
 #: docs/evaluating/licensing.md
 msgid "MIT and Apache-2.0 both ask that their notice travel with copies. If you ship a binary that contains KMIPKit, your usual tool for collecting the notices of Rust crates (for example `cargo about` or `cargo license`) collects these; the project does not ship a ready-made attribution file."
-msgstr ""
+msgstr "MIT e Apache-2.0 pedem ambas que seu aviso acompanhe as cópias. Se você distribui um binário que contém o KMIPKit, sua ferramenta habitual para reunir os avisos de crates Rust (por exemplo `cargo about` ou `cargo license`) reúne estes; o projeto não entrega um arquivo de atribuição já pronto."
 
 #: docs/evaluating/licensing.md
 msgid "How CI keeps the licences to this list"
-msgstr ""
+msgstr "Como a CI mantém as licenças nesta lista"
 
 #: docs/evaluating/licensing.md
 msgid "[`deny.toml`](1) allows four licences and nothing else: `Apache-2.0`, `MIT`, `Unicode-3.0` and `Zlib`. A crate that cannot be taken under one of them fails the `cargo-deny` job ([`dependencies.yml`](2)), which runs on every change and every day, over the whole workspace: the library, the tools and the tests."
-msgstr ""
+msgstr "[`deny.toml`](1) permite quatro licenças e nada mais: `Apache-2.0`, `MIT`, `Unicode-3.0` e `Zlib`. Um crate que não pode ser tomado sob uma delas faz falhar o job `cargo-deny` ([`dependencies.yml`](2)), que é executado a cada mudança e todos os dias, sobre o workspace inteiro: a biblioteca, as ferramentas e os testes."
 
 #: docs/evaluating/licensing.md
 msgid "`Zlib` is there for the repository's tooling, not for the library: `crates/xtask` reads the OASIS `.docx` files with a zip library. The policy has nine exceptions, each for one crate, and none of those crates is in the library:"
-msgstr ""
+msgstr "`Zlib` está ali pelas ferramentas do repositório, não pela biblioteca: `crates/xtask` lê os arquivos `.docx` da OASIS com uma biblioteca de zip. A política tem nove exceções, cada uma para um crate, e nenhum desses crates está na biblioteca:"
 
 #: docs/evaluating/licensing.md
 msgid "Crate"
-msgstr ""
+msgstr "Crate"
 
 #: docs/evaluating/licensing.md
 msgid "Where it is"
-msgstr ""
+msgstr "Onde está"
 
 #: docs/evaluating/licensing.md
 msgid "`libfuzzer-sys` (LLVM's fuzzing engine)"
-msgstr ""
+msgstr "`libfuzzer-sys` (o motor de fuzzing do LLVM)"
 
 #: docs/evaluating/licensing.md
 msgid "The fuzzers of `fuzz/`"
-msgstr ""
+msgstr "Os fuzzers de `fuzz/`"
 
 #: docs/evaluating/licensing.md
 msgid "The image for [Kubernetes](1), which has their text"
-msgstr ""
+msgstr "A imagem para [Kubernetes](1), que tem o texto delas"
 
 #: docs/evaluating/licensing.md
 msgid "Only builds that image"
-msgstr ""
+msgstr "Só compila essa imagem"
 
 #: docs/evaluating/licensing.md
 msgid "The build of the [PKCS#11 module](1), which does not use it: the linker leaves it out"
-msgstr ""
+msgstr "A compilação do [módulo PKCS#11](1), que não o usa: o linker o deixa de fora"
 
 #: docs/evaluating/licensing.md
 msgid "The tests and the example of a [TLS server whose key is in the KMS](1)"
-msgstr ""
+msgstr "Os testes e o exemplo de um [servidor TLS cuja chave está no KMS](1)"
 
 #: docs/evaluating/licensing.md
 msgid "Built from source, KMIPKit links to the OpenSSL of the system it is built on; it does not contain or redistribute OpenSSL. The exception is the feature `vendored-openssl`, which builds OpenSSL in. These files of a release are made so, and contain OpenSSL ([which and why](1)): the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels; the jars, the NuGet packages and the npm packages; the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes. That OpenSSL comes from the crate `openssl-src` (`MIT/Apache-2.0`), which carries its source; the version is in `Cargo.lock`, and the `README.txt` of each macOS and Windows archive of the C libraries names it. OpenSSL 3.0 and later are themselves under Apache-2.0. If you distribute OpenSSL with your product, inside one of those files or beside it, its licence is yours to comply with, as for any program that uses TLS."
-msgstr ""
+msgstr "Compilado a partir do código-fonte, o KMIPKit é linkado com o OpenSSL do sistema em que é compilado; não contém nem redistribui o OpenSSL. A exceção é a feature `vendored-openssl`, que compila o OpenSSL dentro. Estes arquivos de uma release são feitos assim, e contêm o OpenSSL ([quais e por quê](1)): os pacotes compactados de macOS e Windows das bibliotecas C, da sonda e da linha de comando; os wheels de Python; os jars, os pacotes NuGet e os do npm; o provider do Terraform, o módulo PKCS#11 (mas não seus pacotes compactados `-system-openssl`, a partir da 1.5.0) e a imagem para Kubernetes. Esse OpenSSL vem do crate `openssl-src` (`MIT/Apache-2.0`), que leva seu código-fonte; a versão está em `Cargo.lock`, e o `README.txt` de cada pacote compactado de macOS e Windows das bibliotecas C a nomeia. O OpenSSL 3.0 e posteriores estão eles mesmos sob a Apache-2.0. Se você distribui o OpenSSL com seu produto, dentro de um desses arquivos ou ao lado dele, cabe a você cumprir sua licença, como para qualquer programa que usa TLS."
 
 #: docs/evaluating/licensing.md
 msgid "The bindings"
-msgstr ""
+msgstr "Os bindings"
 
 #: docs/evaluating/licensing.md
 msgid "No binding has a run-time dependency, so there is no other licence to list: Java uses the JDK, C# the libraries of .NET, and C++, Python, Go and Node.js their standard libraries ([what each binding adds](1)). The tools that build and test them (Maven's plugins, JUnit, the .NET SDK, xUnit, CMake, hatchling, pytest, ruff, mypy) are not distributed with the library."
-msgstr ""
+msgstr "Nenhum binding tem uma dependência em tempo de execução, portanto não há outra licença a listar: Java usa o JDK, C# as bibliotecas do .NET, e C++, Python, Go e Node.js suas bibliotecas padrão ([o que cada binding acrescenta](1)). As ferramentas que os compilam e testam (os plugins do Maven, JUnit, o SDK do .NET, xUnit, CMake, hatchling, pytest, ruff, mypy) não são distribuídas com a biblioteca."
 
 #: docs/evaluating/licensing.md
 msgid "The Terraform provider and the image for Kubernetes"
-msgstr ""
+msgstr "O provider do Terraform e a imagem para Kubernetes"
 
 #: docs/evaluating/licensing.md
 msgid "These two are programs apart, with dependencies of their own that no other package has:"
-msgstr ""
+msgstr "Estes dois são programas à parte, com dependências próprias que nenhum outro pacote tem:"
 
 #: docs/evaluating/licensing.md
 msgid "**The [Terraform provider](1)** is built with HashiCorp's modules for providers (`terraform-plugin-framework`, `terraform-plugin-go` and what they bring). HashiCorp's own, all but `go-hclog` (MIT), are under the Mozilla Public License 2.0, a copyleft licence that covers their files; they are used unchanged. All the modules are in `bindings/go-terraform/go.mod` and in the SBOM of the release. Its section 3.2 asks who gives the program to say where the source of those files is: `LICENSE-third-party.txt`, in the zip of each platform after 1.3.0, has the licence of every Go module and the address of its source."
-msgstr ""
+msgstr "**O [provider do Terraform](1)** é compilado com os módulos da HashiCorp para providers (`terraform-plugin-framework`, `terraform-plugin-go` e o que eles trazem). Os da própria HashiCorp, todos menos `go-hclog` (MIT), estão sob a Mozilla Public License 2.0, uma licença copyleft que cobre os arquivos deles; são usados sem modificar. Todos os módulos estão em `bindings/go-terraform/go.mod` e no SBOM da release. Sua seção 3.2 pede a quem entrega o programa que diga onde está o código-fonte desses arquivos: `LICENSE-third-party.txt`, no zip de cada plataforma depois da 1.3.0, tem a licença de cada módulo Go e o endereço de seu código-fonte."
 
 #: docs/evaluating/licensing.md
 msgid "**The [image for Kubernetes](1)** has some two hundred crates under the licences `deny.toml` allows; their texts are in the image, in `LICENSE-third-party.txt`."
-msgstr ""
+msgstr "**A [imagem para Kubernetes](1)** tem uns duzentos crates sob as licenças que `deny.toml` permite; seus textos estão na imagem, em `LICENSE-third-party.txt`."
 
 #: docs/evaluating/licensing.md
 msgid "What is in the repository that is not KMIPKit's"
-msgstr ""
+msgstr "O que há no repositório que não é do KMIPKit"
 
 #: docs/evaluating/licensing.md
 msgid "Whose, and under what"
-msgstr ""
+msgstr "De quem é, e sob o quê"
 
 #: docs/evaluating/licensing.md
 msgid "The 609 XML test cases OASIS publishes with the KMIP *Profiles* and *Test Cases* of 2.0, 2.1 and 3.0, copied unchanged. Used by the tests only."
-msgstr ""
+msgstr "Os 609 casos de teste em XML que a OASIS publica com os *Profiles* e *Test Cases* do KMIP 2.0, 2.1 e 3.0, copiados sem alterações. Usados só pelos testes."
 
 #: docs/evaluating/licensing.md
 msgid "Copyright © OASIS Open. The OASIS documents allow copying \"in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included\"; the [folder's README](1) has the sources."
-msgstr ""
+msgstr "Copyright © OASIS Open. Os documentos da OASIS permitem copiar “in whole or in part, without restriction of any kind, provided that the above copyright notice and this section are included”; o [README da pasta](1) tem as fontes."
 
 #: docs/evaluating/licensing.md
 msgid "The names and numbers of KMIP's tags, enumerations and masks, as CSV, extracted from the OASIS specifications. The library's constants are generated from them. Two tables more have those of PKCS#11, taken from its headers."
-msgstr ""
+msgstr "Os nomes e números das tags, enumerações e máscaras do KMIP, como CSV, extraídos das especificações da OASIS. As constantes da biblioteca são geradas a partir deles. Mais duas tabelas têm os do PKCS#11, tirados de seus headers."
 
 #: docs/evaluating/licensing.md
 msgid "The same documents. `spec/sources.csv` has the SHA-256 of each. The headers of PKCS#11, one of OASIS and one in the public domain, are in [`spec/README.md`](1)."
-msgstr ""
+msgstr "Os mesmos documentos. `spec/sources.csv` tem o SHA-256 de cada um. Os headers do PKCS#11, um da OASIS e um em domínio público, estão em [`spec/README.md`](1)."
 
 #: docs/evaluating/licensing.md
 msgid "The names and numbers of what Cosmian KMS adds to KMIP, taken from its public repository; each row says where from."
-msgstr ""
+msgstr "Os nomes e números do que o Cosmian KMS acrescenta ao KMIP, tirados de seu repositório público; cada linha diz de onde."
 
 #: docs/evaluating/licensing.md
 msgid "Cosmian's product; see [`vendors/README.md`](1) for the rule on what may be published there."
-msgstr ""
+msgstr "Produto da Cosmian; veja [`vendors/README.md`](1) para a regra sobre o que pode ser publicado ali."
 
 #: docs/evaluating/licensing.md
 msgid "What the documentation of two servers says they support, rewritten as data: Cosmian's public documentation, and Utimaco's *ESKM User Guide* (Document No. 2021-0046)."
-msgstr ""
+msgstr "O que a documentação de dois servidores diz que eles oferecem, reescrito como dados: a documentação pública da Cosmian, e o *ESKM User Guide* da Utimaco (Document No. 2021-0046)."
 
 #: docs/evaluating/licensing.md
 msgid "A description of each document, with its source."
-msgstr ""
+msgstr "Uma descrição de cada documento, com sua fonte."
 
 #: docs/evaluating/licensing.md
 msgid "The OASIS specification documents themselves are not in the repository."
-msgstr ""
+msgstr "Os próprios documentos da especificação da OASIS não estão no repositório."
 
 #: docs/evaluating/licensing.md
 msgid "KMIP and patents"
-msgstr ""
+msgstr "O KMIP e as patentes"
 
 #: docs/evaluating/licensing.md
 msgid "KMIP is an OASIS standard. Its specification states that it \"is provided under the RF on RAND Terms Mode of the OASIS IPR Policy\" and refers to the KMIP Technical Committee's page for any patent disclosures (<https://www.oasis-open.org/committees/kmip/ipr.php>). This project is not a member of that committee and cannot speak for it; whether implementing KMIP touches anyone's patents is a question for that page and for your counsel. What the project gives is what Apache-2.0 gives: a patent licence from its contributors for their contributions."
-msgstr ""
+msgstr "O KMIP é um padrão da OASIS. Sua especificação declara que “is provided under the RF on RAND Terms Mode of the OASIS IPR Policy” e remete à página do Comitê Técnico do KMIP para qualquer divulgação de patentes (<https://www.oasis-open.org/committees/kmip/ipr.php>). Este projeto não é membro desse comitê e não pode falar por ele; se implementar o KMIP toca as patentes de alguém é uma pergunta para essa página e para sua assessoria jurídica. O que o projeto dá é o que a Apache-2.0 dá: uma licença de patentes de quem contribui por suas contribuições."
 
 #: docs/evaluating/licensing.md
 msgid "Cryptography, for an export or compliance review"
-msgstr ""
+msgstr "Criptografia, para uma revisão de exportação ou de conformidade"
 
 #: docs/evaluating/licensing.md
 msgid "The facts, checked in the code:"
-msgstr ""
+msgstr "Os fatos, verificados no código:"
 
 #: docs/evaluating/licensing.md
 msgid "**KMIPKit implements no cryptographic algorithm.** There is no cipher, hash, signature, key derivation or random number generator written in its source: each is OpenSSL's. `grep -rn \"openssl::\" crates/*/src` lists every use of cryptographic code of the crates."
-msgstr ""
+msgstr "**O KMIPKit não implementa nenhum algoritmo criptográfico.** Não há nenhuma cifra, hash, assinatura, derivação de chaves nem gerador de números aleatórios escrito em seu código-fonte: cada um é do OpenSSL. `grep -rn \"openssl::\" crates/*/src` lista cada uso de código criptográfico dos crates."
 
 #: docs/evaluating/licensing.md
 msgid "**What the library calls OpenSSL for**, on the program's own machine:"
-msgstr ""
+msgstr "**Para que a biblioteca chama o OpenSSL**, na própria máquina do programa:"
 
 #: docs/evaluating/licensing.md
 msgid "TLS 1.2 and 1.3 connections (as a client, and as a server only in the optional listener), and reading X.509 certificates, private keys and PKCS#12 archives for them (`transport/`);"
-msgstr ""
+msgstr "conexões TLS 1.2 e 1.3 (como cliente, e como servidor só no listener opcional), e ler certificados X.509, chaves privadas e arquivos PKCS#12 para elas (`transport/`);"
 
 #: docs/evaluating/licensing.md
 msgid "[envelope encryption](1), which encrypts and decrypts data in the program: AES-256-GCM, HKDF-SHA-256, KBKDF with HMAC-SHA-256, SHA-256 and random keys (`envelope.rs`, and `module.rs` for its suite 2);"
-msgstr ""
+msgstr "a [criptografia de envelope](1), que criptografa e descriptografa dados no programa: AES-256-GCM, HKDF-SHA-256, KBKDF com HMAC-SHA-256, SHA-256 e chaves aleatórias (`envelope.rs`, e `module.rs` para sua suíte 2);"
 
 #: docs/evaluating/licensing.md
 msgid "[blind indexes](1): HMAC-SHA-256 and a random key (`blind_index.rs`);"
-msgstr ""
+msgstr "os [índices cegos](1): HMAC-SHA-256 e uma chave aleatória (`blind_index.rs`);"
 
 #: docs/evaluating/licensing.md
 msgid "[signing tokens](1) and [signing with a key of the KMS](2): the server signs; the library hashes long messages (SHA-256, SHA-384, SHA-512), checks the signature with the public key (RSA, ECDSA, EdDSA, ML-DSA) and computes the SHA-256 that names a key (`signing.rs`, `jws.rs`);"
-msgstr ""
+msgstr "[assinar tokens](1) e [assinar com uma chave do KMS](2): quem assina é o servidor; a biblioteca calcula o hash das mensagens longas (SHA-256, SHA-384, SHA-512), verifica a assinatura com a chave pública (RSA, ECDSA, EdDSA, ML-DSA) e calcula o SHA-256 que nomeia uma chave (`signing.rs`, `jws.rs`);"
 
 #: docs/evaluating/licensing.md
 msgid "[taking a key to a cloud](1): reading the cloud's public key; the server wraps the key (`byok.rs`);"
-msgstr ""
+msgstr "[levar uma chave para uma nuvem](1): ler a chave pública da nuvem; quem empacota a chave é o servidor (`byok.rs`);"
 
 #: docs/evaluating/licensing.md
 msgid "random identifiers (`byok.rs`, `transfer.rs`) and a constant-time comparison of two byte strings (`secret.rs`, `envelope.rs`)."
-msgstr ""
+msgstr "identificadores aleatórios (`byok.rs`, `transfer.rs`) e uma comparação em tempo constante de duas cadeias de bytes (`secret.rs`, `envelope.rs`)."
 
 #: docs/evaluating/licensing.md
 msgid "**What \"encrypt\" means in its interface.** `client.encrypt(...)`, `sign(...)`, `create_aes_key(...)` are requests to the KMIP server. The computation happens on the server; the library carries the request and the answer. Only `Envelope`, `BlindIndex` and what is built on them compute on the program's side."
-msgstr ""
+msgstr "**O que significa “encrypt” em sua interface.** `client.encrypt(...)`, `sign(...)`, `create_aes_key(...)` são requisições ao servidor KMIP. O cálculo acontece no servidor; a biblioteca leva a requisição e a resposta. Só `Envelope`, `BlindIndex` e o que se constrói sobre eles calculam do lado do programa."
 
 #: docs/evaluating/licensing.md
 msgid "**Other packages compute too**, with OpenSSL as well: [crypto-agility](1) signs and verifies policies and hashes them; the [PKCS#11 module](2) hashes, verifies signatures and gives random bytes; the [command line](3) seals and opens files with the envelope. The Java and C# packages hash with Java and .NET a message of more than 1 MiB that they [sign with a key of the KMS](4)."
-msgstr ""
+msgstr "**Outros pacotes também calculam**, igualmente com o OpenSSL: a [agilidade criptográfica](1) assina e verifica políticas e calcula seu hash; o [módulo PKCS#11](2) calcula hashes, verifica assinaturas e dá bytes aleatórios; a [linha de comando](3) sela e abre arquivos com o envelope. Os pacotes de Java e C# calculam com Java e com o .NET o hash de uma mensagem de mais de 1 MiB que [assinam com uma chave do KMS](4)."
 
 #: docs/evaluating/licensing.md
 msgid "**Key material passes through it.** A program can ask the server for a key (*Get*, *Export*) or send it one (*Register*, *Import*). The library then holds that key in memory for as long as the program keeps it ([secrets.md](1))."
-msgstr ""
+msgstr "**O material de chave passa por ele.** Um programa pode pedir uma chave ao servidor (*Get*, *Export*) ou enviar-lhe uma (*Register*, *Import*). A biblioteca tem então essa chave na memória enquanto o programa a mantém ([secrets.md](1))."
 
 #: docs/evaluating/licensing.md
 msgid "**Some prebuilt files carry OpenSSL** ([the list](1)); a build from source, and the Linux archives of the C libraries, the probe and the command line, link the system's."
-msgstr ""
+msgstr "**Alguns arquivos já compilados levam o OpenSSL** ([a lista](1)); uma compilação a partir do código-fonte, e os pacotes compactados de Linux das bibliotecas C, da sonda e da linha de comando, são linkados com o do sistema."
 
 #: docs/evaluating/licensing.md
 msgid "**The verification programs are different.** `verifications/` (the programs that test a server) do compute with OpenSSL on their own side, to check the server's answers. They are test tools, not part of the library."
-msgstr ""
+msgstr "**Os programas de verificação são diferentes.** `verifications/` (os programas que testam um servidor) calculam sim com o OpenSSL de seu próprio lado, para verificar as respostas do servidor. São ferramentas de teste, não parte da biblioteca."
 
 #: docs/evaluating/licensing.md
 msgid "So the library is software that uses cryptography from OpenSSL, for transport security and to encrypt data in the program, and manages keys held elsewhere. The project has not obtained an export classification and has filed no notification with any authority; if your organisation needs one, the list above is what it starts from."
-msgstr ""
+msgstr "Portanto a biblioteca é um software que usa criptografia do OpenSSL, para a segurança do transporte e para criptografar dados no programa, e gerencia chaves que estão em outro lugar. O projeto não obteve uma classificação de exportação nem apresentou nenhuma notificação a nenhuma autoridade; se sua organização precisa de uma, a lista acima é de onde ela parte."
 
 #: docs/evaluating/licensing.md
 msgid "What the project is under the European Cyber Resilience Act is in [Preparing an audit](1)."
-msgstr ""
+msgstr "O que é o projeto sob o Cyber Resilience Act europeu está em [Preparar uma auditoria](1)."
 
 #: docs/evaluating/licensing.md
 msgid "KMIPKit is not affiliated with or endorsed by OASIS, nor by any vendor whose product is named in this repository. Product names are used to say what was tested."
-msgstr ""
+msgstr "O KMIPKit não é afiliado à OASIS nem endossado por ela, nem por nenhum fabricante cujo produto é nomeado neste repositório. Os nomes de produtos são usados para dizer o que foi testado."
 
 #: docs/evaluating/governance.md
 msgid "Governance and maintenance"
-msgstr ""
+msgstr "Governança e manutenção"
 
 #: docs/evaluating/governance.md
 msgid "Who maintains KMIPKit, how changes and decisions are made, what a version number means today, what support exists, and what the library does with your data. Stated as it is."
-msgstr ""
+msgstr "Quem mantém o KMIPKit, como se fazem as mudanças e se tomam as decisões, o que significa hoje um número de versão, que suporte existe, e o que a biblioteca faz com seus dados. Dito como é."
 
 #: docs/evaluating/governance.md
 msgid "Who maintains it?"
-msgstr ""
+msgstr "Quem o mantém?"
 
 #: docs/evaluating/governance.md
 msgid "One person, the owner of the repository."
-msgstr ""
+msgstr "Uma pessoa, dona do repositório."
 
 #: docs/evaluating/governance.md
 msgid "Is there an organisation behind it?"
-msgstr ""
+msgstr "Há uma organização por trás?"
 
 #: docs/evaluating/governance.md
 msgid "None is named."
-msgstr ""
+msgstr "Nenhuma nomeada."
 
 #: docs/evaluating/governance.md
 msgid "How long has it existed?"
-msgstr ""
+msgstr "Desde quando existe?"
 
 #: docs/evaluating/governance.md
 msgid "The history of the repository starts on 2026-12-07."
-msgstr ""
+msgstr "O histórico do repositório começa em 2026-12-07."
 
 #: docs/evaluating/governance.md
 msgid "Is there a release?"
-msgstr ""
+msgstr "Há uma release?"
 
 #: docs/evaluating/governance.md
 msgid "Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases."
-msgstr ""
+msgstr "Sim, a 1.5.1, de todos menos os plugins dos editores, cada pacote com sua própria versão, seu changelog e sua tag, publicada pela CI. Antes dela, 1.5.0 de todos os pacotes, e 1.4.0, 1.3.0, 1.2.0 e 1.1.0 da maioria; antes dessas, 1.0.0 dos quinze primeiros; antes disso, quatro de Rust, C, Java, Python e Go (0.1.0 a 0.4.0) e duas da sonda de perfis (0.1.0 e 0.2.0); C#, C++ e a agilidade criptográfica começam na 1.0.0; a linha de comando, as integrações com frameworks e os plugins dos editores na 1.1.0; Node.js, o provider do Terraform, a imagem para Kubernetes e o módulo PKCS#11 na 1.3.0. São publicados em crates.io, Maven Central, PyPI, NuGet e npm, os módulos Go por suas tags, a imagem para Kubernetes em `ghcr.io`, o resto em suas releases do GitHub."
 
 #: docs/evaluating/governance.md
 msgid "What compatibility is promised?"
-msgstr ""
+msgstr "Que compatibilidade é prometida?"
 
 #: docs/evaluating/governance.md
 msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
-msgstr ""
+msgstr "Semantic Versioning: a partir da 1.0.0, só uma release MAJOR quebra um programa, salvo a 1.5.0. A biblioteca C tem um número de ABI que diz se os binários se encaixam. Algumas coisas já estão fixadas para sempre: veja [Estabilidade](1)."
 
 #: docs/evaluating/governance.md
 msgid "What support is there?"
-msgstr ""
+msgstr "Que suporte há?"
 
 #: docs/evaluating/governance.md
 msgid "The issue tracker of the repository, answered by the maintainer when he can. No contract, no response times."
-msgstr ""
+msgstr "O rastreador de issues do repositório, respondido pela pessoa mantenedora quando pode. Sem contrato, sem prazos de resposta."
 
 #: docs/evaluating/governance.md
 msgid "How do I report a vulnerability?"
-msgstr ""
+msgstr "Como comunico uma vulnerabilidade?"
 
 #: docs/evaluating/governance.md
 msgid "Privately, as [`SECURITY.md`](1) says."
-msgstr ""
+msgstr "Em particular, como diz [`SECURITY.md`](1)."
 
 #: docs/evaluating/governance.md
 msgid "Telemetry, data collection?"
-msgstr ""
+msgstr "Telemetria, coleta de dados?"
 
 #: docs/evaluating/governance.md
 msgid "If the maintainer stops?"
-msgstr ""
+msgstr "E se quem o mantém para?"
 
 #: docs/evaluating/governance.md
 msgid "The licence lets you keep and change the code, and everything needed to build, test and regenerate it is in the repository."
-msgstr ""
+msgstr "A licença deixa você manter e mudar o código, e tudo o que é preciso para compilá-lo, testá-lo e gerá-lo de novo está no repositório."
 
 #: docs/evaluating/governance.md
 msgid "Who maintains it"
-msgstr ""
+msgstr "Quem o mantém"
 
 #: docs/evaluating/governance.md
 msgid "One maintainer: the owner of the repository, [garaguv](1) on GitHub, who reviews and merges every pull request. `git shortlog -sn` shows two authors: the maintainer and Dependabot. There is no second maintainer, no company, foundation or sponsor named behind the project, and no list of adopters."
-msgstr ""
+msgstr "Uma só pessoa como mantenedora: quem é dono do repositório, [garaguv](1) no GitHub, que revisa e faz o merge de cada pull request. `git shortlog -sn` mostra dois autores: a pessoa mantenedora e o Dependabot. Não há uma segunda pessoa mantenedora, nem empresa, fundação ou patrocinador nomeado por trás do projeto, nem uma lista de quem o usa."
 
 #: docs/evaluating/governance.md
 msgid "For a dependency in a product, that is the main risk of this project, and there is no way to write around it. What limits it:"
-msgstr ""
+msgstr "Para uma dependência de um produto, esse é o principal risco deste projeto, e não há como contorná-lo com palavras. O que o limita:"
 
 #: docs/evaluating/governance.md
 msgid "**The licence.** Apache-2.0: you may keep using, changing and distributing the code whatever happens to the project ([licensing](1))."
-msgstr ""
+msgstr "**A licença.** Apache-2.0: você pode continuar usando, mudando e distribuindo o código aconteça o que acontecer com o projeto ([licenças](1))."
 
 #: docs/evaluating/governance.md
 msgid "**Nothing is kept outside the repository.** The source, the tables every protocol number is generated from, the generators, the tests, the 609 OASIS test cases, the fuzzers and the CI definitions are all in it. The only input that is not is the OASIS specification itself, which is public; the tables record the SHA-256 of each file they came from."
-msgstr ""
+msgstr "**Nada é mantido fora do repositório.** O código-fonte, as tabelas a partir das quais se gera cada número do protocolo, os geradores, os testes, os 609 casos de teste da OASIS, os fuzzers e as definições da CI estão todos nele. A única entrada que não está é a própria especificação da OASIS, que é pública; as tabelas registram o SHA-256 de cada arquivo de que vieram."
 
 #: docs/evaluating/governance.md
 msgid "**It is written to be taken over.** One request and one response type per operation, each a table that reads like the specification's ([adding-an-operation.md](1)); the reasons for every structural choice are written down ([decisions/](2)); rules that matter are enforced by a command, not by memory ([CONTRIBUTING.md](3))."
-msgstr ""
+msgstr "**Está escrito para que outra pessoa possa assumi-lo.** Um tipo de requisição e um de resposta por operação, cada um uma tabela que se lê como a da especificação ([adding-an-operation.md](1)); os motivos de cada escolha estrutural estão escritos ([decisions/](2)); as regras que importam são impostas por um comando, não pela memória ([CONTRIBUTING.md](3))."
 
 #: docs/evaluating/governance.md
 msgid "**It can be wrapped and left** ([adoption](1))."
-msgstr ""
+msgstr "**Pode ser envolvido e abandonado** ([adoção](1))."
 
 #: docs/evaluating/governance.md
 msgid "How changes are made"
-msgstr ""
+msgstr "Como se fazem as mudanças"
 
 #: docs/evaluating/governance.md
 msgid "The rules are [decision 0026](1), amended by [decision 0027](2); [branching](3) is the guide for contributors."
-msgstr ""
+msgstr "As regras são a [decisão 0026](1), emendada pela [decisão 0027](2); [branches](3) é o guia para quem contribui."
 
 #: docs/evaluating/governance.md
 msgid "**By pull request, the maintainer's too.** Since 2026-12-26 a ruleset lets `main` change only by a pull request with the required checks passed, and nobody can go around it. CI checks a contribution from anyone else and the maintainer reviews and merges it; its workflows run with a read-only token and no secret, and those of a first-time contributor only once the maintainer allows them."
-msgstr ""
+msgstr "**Por pull request, também as da pessoa mantenedora.** Desde 2026-12-26 um ruleset só deixa `main` mudar por um pull request com as verificações exigidas em ordem, e ninguém pode contorná-lo. A CI verifica uma contribuição de qualquer outra pessoa e a pessoa mantenedora a revisa e faz o merge; seus workflows são executados com um token só de leitura e sem nenhum segredo, e os de quem contribui pela primeira vez, só quando a pessoa mantenedora os autoriza."
 
 #: docs/evaluating/governance.md
 msgid "Still, **no second person reviews the maintainer's changes** before they land: no approval is required while there is one maintainer, as GitHub lets nobody approve their own pull request. The fuzzers and CodeQL run on each pull request, and are not among [the checks it requires](1)."
-msgstr ""
+msgstr "Mesmo assim, **nenhuma segunda pessoa revisa as mudanças da pessoa mantenedora** antes de entrarem: não se exige nenhuma aprovação enquanto há uma só pessoa mantenedora, já que o GitHub não deixa ninguém aprovar seu próprio pull request. Os fuzzers e o CodeQL são executados em cada pull request, e não estão entre [as verificações que ele exige](1)."
 
 #: docs/evaluating/governance.md
 msgid "**What else is protected**, by GitHub's rulesets: the branches a release is stabilised or a released version fixed on (`release/*`, `hotfix/*`) cannot be force-pushed or deleted, and change only by pull request with the code owners' review and the checks passed (the maintainer may push to them); the release tags cannot be moved or deleted, and only the release workflow and the maintainer create them ([what GitHub enforces](1))."
-msgstr ""
+msgstr "**O que mais está protegido**, pelos rulesets do GitHub: nos branches em que uma release é estabilizada ou uma versão publicada é corrigida (`release/*`, `hotfix/*`) não se pode fazer force-push nem apagá-los, e eles só mudam por pull request com a revisão dos donos do código e as verificações em ordem (a pessoa mantenedora pode fazer push neles); as tags das releases não podem ser movidas nem apagadas, e só o workflow de releases e a pessoa mantenedora as criam ([o que o GitHub impõe](1))."
 
 #: docs/evaluating/governance.md
 msgid "**Branch names are part of the model.** A pull request comes from a branch named `feature/`, `fix/`, `doc/`, `chore/`, `release/`, `hotfix/<package>-X.Y.Z` or `dependabot/`, and goes only where that name may go: a release branch, for instance, is a freeze that takes no feature. A required check, `branch names`, enforces it on `main`, on the `release/` and on the `hotfix/` branches: on a pull request that breaks the model it fails, and its log says the allowed names; it does not close the pull request. GitHub cannot refuse the name of a branch on this plan, so a branch of any name can still be pushed by someone with write access (only the maintainer today); it cannot be merged by a pull request. On the `release/` and `hotfix/` branches the maintainer can go around the check; on `main`, nobody ([what checks the names](1))."
-msgstr ""
+msgstr "**Os nomes dos branches fazem parte do modelo.** Um pull request vem de um branch chamado `feature/`, `fix/`, `doc/`, `chore/`, `release/`, `hotfix/<package>-X.Y.Z` ou `dependabot/`, e só vai para onde esse nome pode ir: um branch de release, por exemplo, é um congelamento que não aceita nenhuma funcionalidade. Uma verificação exigida, `branch names`, o impõe em `main`, nos branches `release/` e nos `hotfix/`: em um pull request que descumpre o modelo ela falha, e seu log diz os nomes permitidos; não fecha o pull request. O GitHub não pode recusar o nome de um branch neste plano, portanto alguém com acesso de escrita (hoje só a pessoa mantenedora) ainda pode fazer push de um branch com qualquer nome; não se pode fazer seu merge por um pull request. Nos branches `release/` e `hotfix/` a pessoa mantenedora pode contornar a verificação; em `main`, ninguém ([o que verifica os nomes](1))."
 
 #: docs/evaluating/governance.md
 msgid "**Who reviews what** is in [`.github/CODEOWNERS`](1): one person today, written per area (the library, C, each binding but that of Node.js, the tables, the workflows) so that another can take one on."
-msgstr ""
+msgstr "**Quem revisa o quê** está em [`.github/CODEOWNERS`](1): hoje uma pessoa, escrito por área (a biblioteca, C, cada binding menos o de Node.js, as tabelas, os workflows) para que outra possa assumir uma."
 
 #: docs/evaluating/governance.md
 msgid "**Contributors sign off** every commit (the [Developer Certificate of Origin](1), checked by CI); there is no contributor licence agreement. Everyone who takes part follows the [code of conduct](2) (the Contributor Covenant 2.1), reported privately through the repository's private reporting."
-msgstr ""
+msgstr "**Quem contribui assina** cada commit com um sign-off (o [Developer Certificate of Origin](1), verificado pela CI); não há acordo de licença de contribuidores. Todos os que participam seguem o [código de conduta](2) (o Contributor Covenant 2.1), cujas violações são comunicadas em particular pela comunicação privada do repositório."
 
 #: docs/evaluating/governance.md
 msgid "**The checks are many**, and they are the same for everyone: formatting, Clippy with warnings as errors, the tests on three systems, generated code compared with its sources, the dependency policy, the fuzzers, static analysis ([testing.md](1), [security](2))."
-msgstr ""
+msgstr "**As verificações são muitas**, e são as mesmas para todos: formatação, Clippy com os avisos como erros, os testes em três sistemas, o código gerado comparado com suas fontes, a política de dependências, os fuzzers, a análise estática ([testing.md](1), [segurança](2))."
 
 #: docs/evaluating/governance.md
 msgid "**Contributions** are welcome as pull requests; [CONTRIBUTING.md](1) has the rules."
-msgstr ""
+msgstr "**As contribuições** são bem-vindas como pull requests; [CONTRIBUTING.md](1) tem as regras."
 
 #: docs/evaluating/governance.md
 msgid "How decisions are recorded"
-msgstr ""
+msgstr "Como se registram as decisões"
 
 #: docs/evaluating/governance.md
 msgid "Every decision that shapes the library has a record in [`docs/decisions/`](1): the context, what was decided and what follows from it; [the index](2) lists them. A record is never rewritten to change a decision: a new one supersedes it and both stay, so the history of why is in the repository, not in someone's head."
-msgstr ""
+msgstr "Toda decisão que dá forma à biblioteca tem um registro em [`docs/decisions/`](1): o contexto, o que se decidiu e o que decorre disso; [o índice](2) as lista. Um registro nunca é reescrito para mudar uma decisão: um novo o substitui e os dois ficam, portanto o histórico do porquê está no repositório, não na cabeça de alguém."
 
 #: docs/evaluating/governance.md
 msgid "Decisions about one server are recorded apart: each difference found between a server and the standard, with the evidence and what was done about it, in [`docs/interop/`](1), and each piece of code written for one server is marked where it is ([interop.md](2))."
-msgstr ""
+msgstr "As decisões sobre um servidor são registradas à parte: cada diferença encontrada entre um servidor e o padrão KMIP, com a evidência e o que se fez a respeito, em [`docs/interop/`](1), e cada trecho de código escrito para um servidor está marcado onde está ([interop.md](2))."
 
 #: docs/evaluating/governance.md
 msgid "Releases and versions"
-msgstr ""
+msgstr "Releases e versões"
 
 #: docs/evaluating/governance.md
 msgid "What exists today ([versions and releases](1) has all of it; the reasons are in [decision 0021](2)):"
-msgstr ""
+msgstr "O que existe hoje ([versões e releases](1) tem tudo; os motivos estão na [decisão 0021](2)):"
 
 #: docs/evaluating/governance.md
 msgid "One per package, each with its own tag: the Rust crate (`rust-vX.Y.Z`), the C library `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), the Go module (`bindings/go/vX.Y.Z`), the profile probe (`probe-vX.Y.Z`) and crypto-agility in each language (`rust-agility-vX.Y.Z` and so on); [the whole list](1). Semantic Versioning, by compatibility."
-msgstr ""
+msgstr "Uma por pacote, cada uma com sua própria tag: o crate Rust (`rust-vX.Y.Z`), a biblioteca C `kmipkit_c` (`c-vX.Y.Z`), Java (`java-vX.Y.Z`), C# (`csharp-vX.Y.Z`), C++ (`cpp-vX.Y.Z`), Python (`python-vX.Y.Z`), o módulo Go (`bindings/go/vX.Y.Z`), a sonda de perfis (`probe-vX.Y.Z`) e a agilidade criptográfica em cada linguagem (`rust-agility-vX.Y.Z` e assim por diante); [a lista completa](1). Semantic Versioning, por compatibilidade."
 
 #: docs/evaluating/governance.md
 msgid "The C library's binary interface"
-msgstr ""
+msgstr "A interface binária da biblioteca C"
 
 #: docs/evaluating/governance.md
 msgid "An ABI number of its own, `2` from 1.5.0 on and `1` before (`KMIP_ABI_VERSION`, `kmip_abi_version()`). It changes only when a program built against an older header could no longer use the library; CI checks it, and every binding refuses a library of another ABI."
