@@ -961,6 +961,9 @@ fn the_program_serves_with_each_of_its_options() {
             .args(["--max-connections", "8", "--message-timeout", "7"])
             .args(["--max-connections-per-client", "6"])
             .args(["--max-message-size", "1000000"])
+            .args(["--max-message-items", "1000"])
+            .args(["--client-name", "elsewhere.example"])
+            .args(["--client-name", "client"])
             .args(["--minimum-tls-version", "1.3"])
             .args(["--cipher-list", "ECDHE+AESGCM"])
             .args(["--cipher-suites", "TLS_AES_256_GCM_SHA384"])
@@ -1096,6 +1099,10 @@ fn the_program_says_what_is_wrong_with_its_options() {
             "not a whole number above 0",
         ),
         (&["--max-message-size", "2M"], "not a whole number above 0"),
+        (
+            &["--max-message-items", "0"],
+            "not a whole number above 0",
+        ),
         (&["status"], "--state or --folder is required"),
         (&["validate"], "--folder is required"),
         (

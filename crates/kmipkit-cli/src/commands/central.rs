@@ -86,6 +86,16 @@ const MAX_MESSAGE_SIZE: Flag = flag(
     "BYTES",
     "The largest answer to policy server check that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most.",
 );
+const CLIENT_NAME: Flag = flag(
+    "client-name",
+    "NAME",
+    "A name (a host or an address) that the certificate of a program has to be for, or it is not let in; given several times, one of them. Default: any certificate of --ca.",
+);
+const MAX_MESSAGE_ITEMS: Flag = flag(
+    "max-message-items",
+    "NUMBER",
+    "The most items of a message of a program. Default: 16384.",
+);
 const CN: Flag = flag(
     "cn",
     "PATTERN",
@@ -157,6 +167,8 @@ pub const COMMANDS: &[Command] = &[
             MAX_CONNECTIONS,
             MAX_CONNECTIONS_PER_CLIENT,
             MAX_MESSAGE_SIZE,
+            MAX_MESSAGE_ITEMS,
+            CLIENT_NAME,
         ],
         "Runs the central server of policies until you stop it (Ctrl-C). --cert and --key, or --pkcs12, are its own certificate, and --ca signs those of the programs: on the command line, as the variables and the configuration file are of a client. validate, deprecate, restore, status and check after it are commands too.",
         "kmipkit policy server --folder /etc/kmipkit/policies --cert server.pem --key server.key --ca clients-ca.pem",
@@ -335,6 +347,9 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
     };
     let mut limits = Limits::default();
     limits.max_message_size = count(args, MAX_MESSAGE_SIZE)?.unwrap_or(DEFAULT_MAX_MESSAGE_SIZE);
+    if let Some(items) = count(args, MAX_MESSAGE_ITEMS)? {
+        limits.max_message_items = items;
+    }
     let mut listener = ListenerConfig::new()
         .limits(limits)
         .ca_file(args.needed("ca")?)
@@ -370,6 +385,9 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
     };
     if let Some(lists) = args.value("crl-file") {
         listener = listener.crl_file(lists);
+    }
+    for name in args.every(CLIENT_NAME.name) {
+        listener = listener.server_name(name);
     }
     if let Some(list) = args.value("cipher-list") {
         listener = listener.cipher_list(list);

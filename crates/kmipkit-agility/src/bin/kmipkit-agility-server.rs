@@ -69,6 +69,9 @@ Options:
   --crl-file <lists.pem>    the revocation lists of the authorities (CRL): a client whose
                             certificate is in one is not let in. Read again for each
                             connection; while it cannot be used, nobody is let in
+  --client-name <name>      a name (a host or an address) that the certificate of a client
+                            has to be for, or it is not let in; given more than once, one
+                            of them (default: any certificate of --ca)
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
@@ -80,6 +83,7 @@ Options:
                             copies of a program that share a certificate are one client
   --max-message-size <n>    the largest answer to a check read, in bytes (default 2097152,
                             2 MiB); any other message has 64 KiB at most
+  --max-message-items <n>   the most items of a message of a client (default 16384)
   --trusted <public.pem>    publish only policies signed by this key; may be given more than once
   --help                    this text
 
@@ -137,6 +141,8 @@ struct Settings {
     max_connections: usize,
     max_connections_per_client: usize,
     max_message_size: usize,
+    max_message_items: Option<usize>,
+    client_names: Vec<String>,
     trusted: Vec<String>,
 }
 
@@ -170,6 +176,7 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
     let (mut max_connections_per_client, mut max_message_size) =
         (DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE);
     let (mut clients, mut state, mut crl_file) = (None, None, None);
+    let (mut max_message_items, mut client_names) = (None, Vec::new());
     let mut trusted = Vec::new();
     let mut rest = arguments.iter();
     while let Some(flag) = rest.next() {
@@ -208,6 +215,8 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
             "--max-connections" => max_connections = count(flag, &value)?,
             "--max-connections-per-client" => max_connections_per_client = count(flag, &value)?,
             "--max-message-size" => max_message_size = count(flag, &value)?,
+            "--max-message-items" => max_message_items = Some(count(flag, &value)?),
+            "--client-name" => client_names.push(value),
             "--trusted" => trusted.push(value),
             _ => return Err(format!("{flag}: not an option of this program")),
         }
@@ -235,6 +244,8 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         max_connections,
         max_connections_per_client,
         max_message_size,
+        max_message_items,
+        client_names,
         trusted,
     }))
 }
@@ -242,6 +253,9 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
 fn run(settings: Settings) -> Result<CentralServer, String> {
     let mut limits = Limits::default();
     limits.max_message_size = settings.max_message_size;
+    if let Some(items) = settings.max_message_items {
+        limits.max_message_items = items;
+    }
     let mut listener = ListenerConfig::new()
         .limits(limits)
         .identity_files(&settings.certificate, &settings.key)
@@ -261,6 +275,9 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
     }
     if let Some(lists) = settings.crl_file {
         listener = listener.crl_file(lists);
+    }
+    for name in settings.client_names {
+        listener = listener.server_name(name);
     }
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)

@@ -285,7 +285,7 @@ language have a type as objects.
 | A store that remembers the serials of its policies in a file, the highest of each key that signed them | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading them from a KMS over any connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A store with a client of the program: its trace, its request hook, its credentials, its transport [(25)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A store with a client of the program: its trace, its request hook, its credentials, its transport [(28)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A vendor the library does not know, in the options of a store | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Refusing or reporting what the policy does not allow; tagging what is made [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -471,10 +471,10 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](rust/agility.md#with-a-pool-and-with-the-asynchronous-client), and the key is looked for by its name.
 - **(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person.
 - **(24)** A list of the keys that sign policies with no key in it is refused: it would ask for no signature. In C it is a pointer that is not null with a count of 0. Rust and C++ cannot tell it from one that is not given: in Rust each key is given with a call of its own, and in C++ the number of keys says it. There the program has to look at whether it has any.
-- **(25)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is the program's own type, and not lent: there is one library.
 - **(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`.
 - **(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it.
 - **(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike.
+- **(28)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is the program's own type, and not lent: there is one library.
 
 ## How it is known
 

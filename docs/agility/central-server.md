@@ -84,6 +84,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--key <file>` | Its private key in PEM | required |
 | `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file` | required |
 | `--crl-file <file>` | The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on | nothing is checked |
+| `--client-name <name>` | A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on | any certificate of `--ca` is let in |
 | `--address <host:port>` | Where to listen | `0.0.0.0:5696` |
 | `--every <seconds>` | How often the folder is read | 1 |
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
@@ -97,6 +98,7 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
 | `--max-connections-per-client <number>` | How many of them of one client: past it, a new one is closed, with a line in the log. A client is a Common Name, so the copies of a program that share a certificate are one: give more for more than some 200 copies. From 1.6.0 on | 256 |
 | `--max-message-size <bytes>` | The largest answer of a program to a [check](#asking-what-the-kmss-can-do) that is read. Anything else that a program sends has 64 KiB at most, whatever this says. Past it, the connection is closed. From 1.6.0 on | 2097152 (2 MiB) |
+| `--max-message-items <number>` | The most items of a message of a program. Past it, the connection is closed. From 1.6.0 on | 16384 |
 | `--trusted <public.pem>` | Publish only policies signed by this key; can be given more than once | none: no signature asked for |
 | `--help` | The options | |
 

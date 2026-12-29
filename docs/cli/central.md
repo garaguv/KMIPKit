@@ -28,6 +28,7 @@ variables `KMIP_...` and the configuration file are not read: they have the cert
 | `--ca FILE` | Who signs the certificates of the programs. Required: a program with no certificate is not let in |
 | `--minimum-tls-version`, `--cipher-list`, `--cipher-suites` | As in [the connection](../cli.md) |
 | `--crl-file FILE` | The [revocation lists](../tls-recipes.md#revoked-certificates) of `--ca`: a program whose certificate is in one is not let in. Read again for each connection; while it cannot be used, nobody is let in |
+| `--client-name NAME` | A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets |
 | `--timeout SECONDS` | The longest wait for a read, a write or the next request of a program. Default here: 10 |
 
 `--server-name`, `--groups`, `--maximum-tls-version`, `--signature-algorithms` and `--insecure` are of a client,
@@ -48,6 +49,7 @@ and refused.
 | `--max-connections NUMBER` | The most connections open at once. Default: 2048 |
 | `--max-connections-per-client NUMBER` | The most of them with one Common Name: the copies of a program that share a certificate are one client. Default: 256 |
 | `--max-message-size BYTES` | The largest answer to a [`check`](#kmipkit-policy-server-check-file-) that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most |
+| `--max-message-items NUMBER` | The most items of a message of a program. Default: 16384 |
 
 The default of an option is what it is without it: a zero is refused.
 

@@ -294,12 +294,12 @@ that is not in these pages, is an error.
 | The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as the same JSON | `--json` of `kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory` and `kmipkit certificate expiring`; what a central server knows of a connection is for a program, and a command gives its status |
 | The central server of policies, its commands and its state | `kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](../agility/central-server.md) |
 | How many connections one client may have with a central server, and when the server wrote its status | `kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status` |
-| Whom a central server lets in: the revocation lists, the names of the certificates; and the most items of a message | `kmipkit policy server` with `--crl-file`; the names and the items are for a program: a client is told by the Common Name in `clients.yaml`, and has 16,384 items at most |
+| Whom a central server lets in: the revocation lists, the names of the certificates; and the most items of a message | `kmipkit policy server` with `--crl-file`, `--client-name` and `--max-message-items` |
 | Its certificate in PKCS#12 or from memory | `kmipkit policy server` with `--pkcs12`; from memory is for a program |
 | Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit policy server` with `--timeout`, `--message-timeout`, `--handshake-timeout`, `--max-message-size`; without limit, and the depth, are for a program |
 | Its status, field by field, and whether something in it needs a person | `kmipkit policy server status` |
 | A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory | `kmipkit policy server`: an option that is not given is the default, and a zero is refused |
-| The defaults of a store and of a central server, by name | Not for a command line: the page of [`kmipkit policy server`](policy.md) says the default of each option |
+| The defaults of a store and of a central server, by name | Not for a command line: the page of [`kmipkit policy server`](central.md) says the default of each option |
 | The log of crypto-agility, where that of the library goes | `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, for both |
 | How long an inventory, or the list of the certificates, may take in all | `--time-limit`, in every command that lists them |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit policy server status`, and the log of `kmipkit policy server`; the object of each delivery is for a program |
