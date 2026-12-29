@@ -875,7 +875,7 @@ msgstr "Quatro níveis decidem o que uma mensagem usa, primeiro o mais específi
 
 #: docs/node/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is an `InvalidArgument`, whose message names the ones it knows. A version that is not there may need nothing, or something else: do not take the nearest without trying it. Which profiles exist, what each sets and why: [profiles.md](1). `profile.entries()` gives the same in the program, with the reason of each setting."
-msgstr "`Profile.find` só conhece as versões para as quais um perfil foi preparado: outra é um `InvalidArgument`, cuja mensagem nomeia as que ele conhece. Uma versão que não está ali pode não precisar de nada, ou de outra coisa: não tome a mais próxima sem experimentá-la. Quais perfis existem, o que cada um define e por quê: [profiles.md](1). `profile.entries()` dá o mesmo no programa, com a razão de cada configuração."
+msgstr "`Profile.find` só conhece as versões para as quais um perfil foi preparado: outra é um `InvalidArgument`, cuja mensagem nomeia as que ele conhece. Uma versão que não está ali pode não precisar de nada, ou precisar de outra coisa: não tome a mais próxima sem experimentá-la. Quais perfis existem, o que cada um define e por quê: [profiles.md](1). `profile.entries()` dá o mesmo no programa, com a razão de cada configuração."
 
 #: docs/node/connecting.md
 msgid "`client.detectProfile()` sends one *Query* and gives a `DetectedProfile`: what the server says it is, and the profile there is for it. **It only suggests**: no setting changes, and no connection asks this by itself."
@@ -1823,7 +1823,7 @@ msgstr "O que um erro leva"
 
 #: docs/node/errors.md
 msgid "What the program's own mistakes give"
-msgstr "O que dão os erros do próprio programa"
+msgstr "O que os erros do próprio programa dão"
 
 #: docs/node/errors.md
 msgid "What fails without an error"
@@ -2059,7 +2059,7 @@ msgstr "Estes não são um `KmipError` e não têm `nothingWasSent`: nada foi en
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
-msgstr "O que uma função de um handler lança recusa a requisição do servidor ([responder ao servidor](1)). Pelo que lança uma função de trace ou de log ninguém espera: é um aviso do processo (`process.on('warning')`), chamado `KmipkitWarning`, e a chamada continua. O de um trace diz `a trace failed; the call goes on`, com o que ele lançou."
+msgstr "O que uma função de um handler lança recusa a requisição do servidor ([responder ao servidor](1)). Ninguém espera pelo que uma função de trace ou de log lança: é um aviso do processo (`process.on('warning')`), chamado `KmipkitWarning`, e a chamada continua. O de um trace diz `a trace failed; the call goes on`, com o que ele lançou."
 
 #: docs/node/errors.md
 msgid "A signature or a MAC that does not verify: `validityIndicator` is `ValidityIndicator.INVALID` ([cryptography](1))."
@@ -3683,7 +3683,7 @@ msgstr "Sem o OpenTelemetry, os mesmos números estão nos eventos: `EventKind.C
 
 #: docs/node/post-quantum.md
 msgid "Part of the [Node.js guide](1). What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](2). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr "Parte do [guia de Node.js](1). O que fazem ML-DSA e ML-KEM, o que um servidor tem que ter, e a que prestar atenção está na [página para todas as linguagens](2). **Precisa de um servidor KMIP 3.0**: com 2.0 ou 2.1 a biblioteca recusa a requisição e não envia nada."
+msgstr "Parte do [guia de Node.js](1). O que ML-DSA e ML-KEM fazem, o que um servidor tem que ter, e a que prestar atenção está na [página para todas as linguagens](2). **Precisa de um servidor KMIP 3.0**: com 2.0 ou 2.1 a biblioteca recusa a requisição e não envia nada."
 
 #: docs/node/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length, and is written with its fields:"
@@ -3739,11 +3739,11 @@ msgstr "Este recusa cada *Destroy*:"
 
 #: docs/node/request-hook.md
 msgid "The item the hook is given is a copy: changing it changes nothing. A hook that adds fields builds the message to send and returns it in `fill`: [`examples/request-hook.ts`](1) puts the key of a *Create* in a group, and refuses any algorithm but AES and every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and it lets them through. A message that changes or takes away what the program wrote is `Refused`."
-msgstr "O item que o hook recebe é uma cópia: mudá-la não muda nada. Um hook que acrescenta campos monta a mensagem a enviar e a retorna em `fill`: [`examples/request-hook.ts`](1) põe a chave de um *Create* em um grupo, e recusa qualquer algoritmo que não seja AES e todo *Create Key Pair*. Não é uma regra para todas as chaves: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* e *Join Split Key* também criam chaves, e ele os deixa passar. Uma mensagem que muda ou tira o que o programa escreveu é `Refused`."
+msgstr "O item que o hook recebe é uma cópia: mudá-la não muda nada. Um hook que acrescenta campos monta a mensagem a enviar e a retorna em `fill`: [`examples/request-hook.ts`](1) põe a chave de um *Create* em um grupo, e recusa todo *Create Key Pair* e qualquer algoritmo que não seja AES. Não é uma regra para todas as chaves: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* e *Join Split Key* também criam chaves, e ele os deixa passar. Uma mensagem que muda ou tira o que o programa escreveu é `Refused`."
 
 #: docs/node/request-hook.md
 msgid "`requestHook` in the options: every client of a `Pool` made with them, and an `AsyncPool`, asks it. On a client or an `AsyncPool` that exists, `setRequestHook(hook)` sets another, and `setRequestHook(null)` stops asking. `validateRequest` and `previewRequest` ask it too."
-msgstr "`requestHook` nas opções: perguntam a ele cada cliente de um `Pool` criado com elas, e um `AsyncPool`. Em um cliente ou um `AsyncPool` que já existe, `setRequestHook(hook)` define outro, e `setRequestHook(null)` deixa de perguntar. `validateRequest` e `previewRequest` também lhe perguntam."
+msgstr "`requestHook` nas opções: cada cliente de um `Pool` criado com elas, e um `AsyncPool`, lhe perguntam. Em um cliente ou um `AsyncPool` que já existe, `setRequestHook(hook)` define outro, e `setRequestHook(null)` deixa de perguntar. `validateRequest` e `previewRequest` também lhe perguntam."
 
 #: docs/node/request-hook.md
 msgid "The rules here"
