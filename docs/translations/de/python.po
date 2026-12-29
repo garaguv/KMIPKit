@@ -2543,7 +2543,7 @@ msgstr "Das Paket loggt in den Logger `kmipkit` von `logging`. Eines immer: ein 
 
 #: docs/python/errors.md
 msgid "The library already sends again what only reads, once, after a lost connection ([connecting](1))."
-msgstr "Die Bibliothek sendet schon einmal erneut, was nur liest, nach einer verlorenen Verbindung ([verbinden](1))."
+msgstr "Nach einer verlorenen Verbindung sendet die Bibliothek schon von sich aus erneut, was nur liest, und zwar einmal ([verbinden](1))."
 
 #: docs/python/troubleshooting.md
 msgid "The failures people meet first, each with the message it really prints: every block below is the output of [`tests/guide.py`](1), compared with this page by the tests on Linux (with durations and ports left out of the comparison: they change from one run to the next). In parentheses, what a failure of TLS or of the network says is OpenSSL's or the system's reason, which can change with their version; their whole text is in `error.detail`."
@@ -4027,7 +4027,7 @@ msgstr "Er wird nicht eingesammelt, solange eine Anfrage von ihm läuft, auch ei
 
 #: docs/python/concurrency.md
 msgid "It is never freed on the thread where it was collected, which may be the event loop's (the loop would stop until the requests end) or the pool's own (which would wait for itself). A thread named `kmipkit-free` frees it, and is not a daemon: the interpreter waits for it at exit. At the exit itself, when no thread can be started, the pool is freed by the thread that exits, unless that is the pool's own thread: then it is left to the end of the process."
-msgstr "Er wird nie in dem Thread freigegeben, in dem er eingesammelt wurde, der der der Ereignisschleife sein kann (die Schleife stünde still, bis die Anfragen enden) oder der eigene des Pools (der auf sich selbst warten würde). Ein Thread namens `kmipkit-free` gibt ihn frei und ist kein Daemon: Der Interpreter wartet beim Ende auf ihn. Beim Ende selbst, wenn sich kein Thread mehr starten lässt, gibt der Thread, der endet, den Pool frei, es sei denn, er ist der eigene Thread des Pools: Dann bleibt der Pool bis zum Ende des Prozesses bestehen."
+msgstr "Er wird nie in dem Thread freigegeben, in dem er eingesammelt wurde: Das kann der Thread der Ereignisschleife sein (die Schleife stünde still, bis die Anfragen enden) oder der eigene des Pools (der auf sich selbst warten würde). Ein Thread namens `kmipkit-free` gibt ihn frei und ist kein Daemon: Der Interpreter wartet beim Ende auf ihn. Beim Ende selbst, wenn sich kein Thread mehr starten lässt, gibt der Thread, der endet, den Pool frei, es sei denn, er ist der eigene Thread des Pools: Dann bleibt der Pool bis zum Ende des Prozesses bestehen."
 
 #: docs/python/concurrency.md
 msgid "Its trace is not called any more once the pool is collected: what the library traces while it frees the pool (connections closing) is dropped. A request its hook would still be asked about is refused. Either may refer to its pool; that does not keep the pool alive."
