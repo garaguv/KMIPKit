@@ -3986,10 +3986,8 @@ msgid "All the client can see"
 msgstr "클라이언트가 볼 수 있는 모든 객체"
 
 #: docs/rust/transfer.md
-#, fuzzy
-#| msgid "Only these objects, by their identifier in the source. An empty list moves none"
 msgid "Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so"
-msgstr "원본 서버의 식별자로 지정한 객체만 이전합니다. 빈 목록이면 아무것도 이전하지 않습니다"
+msgstr "원본 서버의 식별자로 지정한 객체만 이전합니다. 빈 목록이면 아무것도 이전하지 않으며, 보고서의 참고 사항에 그렇게 나옵니다"
 
 #: docs/rust/transfer.md
 msgid "None"
@@ -4453,11 +4451,11 @@ msgstr "태그"
 
 #: docs/c/messages.md
 msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on."
-msgstr ""
+msgstr "KMIP 2.0, 2.1, 3.0의 모든 태그. 번호 순서입니다. 1.6.0부터."
 
 #: docs/c/messages.md
 msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on."
-msgstr ""
+msgstr "열거형의 값이나 마스크의 비트 하나에 대해 같은 것을 알려 줍니다. 1.6.0부터."
 
 #: docs/c/messages.md
 msgid "Every attribute by its name"
@@ -4489,7 +4487,7 @@ msgstr "**버전을 묻지 않습니다.** 항목은 KMIP 2.1 방식으로 쓰�
 
 #: docs/c/messages.md
 msgid "The payload as an item"
-msgstr ""
+msgstr "항목으로 된 페이로드"
 
 #: docs/c/memory.md
 msgid "What you give"
@@ -4904,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: 아무것도 확인하지 않음"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 둘 다 있으면 모든 목록이 적용됩니다. 1.6.0부터"
+msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 이 모두에 있는 모든 목록이 적용됩니다. 1.6.0부터."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5679,7 +5675,7 @@ msgstr "`client.exchange`는 프로그램이 TTLV로 인코딩한 요청 메시�
 
 #: docs/java/requests.md
 msgid "The payload that goes in such a message is made from the typed request, and the one of an answer is read as the typed response, both in the version of the message. From 1.6.0 on."
-msgstr ""
+msgstr "이런 메시지에 들어가는 페이로드는 타입이 있는 요청에서 만들고, 응답의 페이로드는 타입이 있는 응답으로 읽습니다. 둘 다 메시지의 버전을 따릅니다. 1.6.0부터."
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
@@ -5707,7 +5703,7 @@ msgstr "단축 호출의 구조"
 
 #: docs/java/shortcuts.md
 msgid "The other operations"
-msgstr ""
+msgstr "다른 작업"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
@@ -5755,7 +5751,7 @@ msgstr "**KMIP 3.0에서 *Revoke*는 객체를 항상 Compromised로 만듭니�
 
 #: docs/java/keys.md
 msgid "`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.objectType()`은 항목으로 만든 관리 객체(*Symmetric Key*, *Certificate* 등)의 *Object Type*을 그 태그에서 알아내 알려 줍니다. 1.6.0부터."
 
 #: docs/java/errors.md
 msgid "Exceptions"
@@ -5775,7 +5771,7 @@ msgstr "요청이 연결의 KMIP 버전에 없는 것을 사용하는지 여부.
 
 #: docs/java/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
-msgstr ""
+msgstr "거부된 벤더 파일([직접 만드는 벤더](1))에서 잘못된 것 모두를 하나씩: 줄, 열, 키, 그리고 무엇이 잘못되었는지. 프로필이면 첫 번째 것만. 1.6.0부터. `LoadProblem`의 목록."
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
@@ -6071,7 +6067,7 @@ msgstr "서버 인증서 체인에 있는 모든 인증 기관의 폐기 목록�
 
 #: docs/java/settings.md
 msgid "More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
-msgstr ""
+msgstr "이런 파일을 더 지정합니다. 각각 연결마다 다시 읽으며, 이 모두에 있는 목록이 적용됩니다. 1.6.0부터."
 
 #: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -6174,10 +6170,8 @@ msgid "The names of the servers accepted: host names or IP addresses ([who gets 
 msgstr "받아들이는 서버의 이름: 호스트 이름이나 IP 주소([누가 들어올 수 있는지](1)). 1.6.0부터."
 
 #: docs/java/settings.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on."
-msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록: 연결마다 다시 읽는 PEM 파일, 그리고 메모리에 있는 같은 내용. 1.6.0부터."
+msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록: 연결마다 다시 읽는 PEM 파일과 추가 파일들, 그리고 메모리에 있는 같은 내용. 1.6.0부터."
 
 #: docs/java/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
@@ -7021,7 +7015,7 @@ msgstr "벤더가 클라이언트에게 요청의 페이로드와 별도로 전�
 
 #: docs/csharp/settings.md
 msgid "`fields.Or(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.Or(others)`는 이 필드들과, 이것이 말하지 않는 것에 대해서는 `others`의 필드를 줍니다. 1.6.0부터."
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -7661,7 +7655,7 @@ msgstr "*Maximum Response Size* 같은 요청 헤더의 다른 필드([설정](1
 
 #: docs/python/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "모든 작업에서 양방향으로 동작합니다. 프로그램의 전송 계층이 받거나 [요청 훅](1)이 보는 항목에서 요청을 만들 수도 있고, 스스로 응답하는 전송 계층을 위해 응답의 항목을 만들 수도 있습니다. 응답의 `extensions`는 함께 들어가지만, 응답을 둘러싼 다른 것은 들어가지 않습니다. 버전이 나타낼 수 없는 요청은 `InvalidRequest`이고, 그 작업의 페이로드가 아닌 항목은 `InvalidArgument`입니다. 메시지의 나머지인 헤더와 배치 항목은 [태그로](2) 접근합니다."
 
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
