@@ -3795,7 +3795,7 @@ msgstr "**数据也是如此。** 用 `kmipkit.DataOutputOf(kmipkit.DataEncrypt)
 
 #: docs/go/batches.md
 msgid "**`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch is of that client."
-msgstr "**`client.SendBatch(ctx, batch)`** 像任何请求一样发送它并等待。该批处理必须属于该客户端。"
+msgstr "**`client.SendBatch(ctx, batch)`** 像任何请求一样发送它并等待。该批处理属于该客户端。"
 
 #: docs/go/batches.md
 msgid "A batch is sent once"
