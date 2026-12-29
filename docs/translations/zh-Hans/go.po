@@ -3355,211 +3355,211 @@ msgstr "它的服务器在对 *Query* 的响应中如何说明自己是该产品
 
 #: docs/go/settings.md
 msgid "The `*Vendor` the connection is told, at the profile's version; `nil` if the library has no extensions of the product."
-msgstr ""
+msgstr "告知连接使用的 `*Vendor`，为 profile 的版本；如果库没有该产品的扩展，则为 `nil`。"
 
 #: docs/go/settings.md
 msgid "A `ProfileEntry` per setting: `Setting` (`\"mask_names\"`), `Value` (the constant of the setting's own type, `MaskNamesNumber`), `Since` and `Until` (the versions that need it; `Until` is `\"\"` for every later one the profile knows), and `Note`, a `ProfileNote` with why: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
-msgstr ""
+msgstr "每个设置一个 `ProfileEntry`：`Setting`（`\"mask_names\"`）、`Value`（该设置自己类型的常量，`MaskNamesNumber`）、`Since` 和 `Until`（需要它的版本；对于 profile 所知道的之后的每个版本，`Until` 为 `\"\"`），以及 `Note`，即说明原因的 `ProfileNote`：`Date`、`Change`、`Reason`、`Standard`、`Tested`。"
 
 #: docs/go/settings.md
 msgid "What it sets, as `Settings`, 0 where it says nothing."
-msgstr ""
+msgstr "它设置什么，为 `Settings`，没有指定的地方为 0。"
 
 #: docs/go/settings.md
 msgid "What it says of the agreement on the version, 0 if nothing."
-msgstr ""
+msgstr "它对版本协商的指定，没有时为 0。"
 
 #: docs/go/settings.md
 msgid "For a `Profile` the library does not have (one written by hand), each is the zero value (`nil` for `Identifies()`): `FindProfile` says why."
-msgstr ""
+msgstr "对于库所没有的 `Profile`（手工书写的），每个都是零值（对于 `Identifies()` 为 `nil`）：`FindProfile` 会说明原因。"
 
 #: docs/go/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share, with the same names and types as the fields of `Options` (all but `Negotiation`, which belongs to the connection): for a program that reads them from its configuration. 0 leaves a field unset."
-msgstr ""
+msgstr "`Settings` 含有连接、调用和批处理共有的十二个设置，名称和类型与 `Options` 的字段相同（属于连接的 `Negotiation` 除外）：用于从自己的配置中读取它们的程序。0 表示不设置该字段。"
 
 #: docs/go/settings.md
 msgid "0: nothing said"
-msgstr ""
+msgstr "0：没有指定"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`."
-msgstr ""
+msgstr "与 `Options` 的字段相同。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)); negative keeps nothing. No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "与 `Options` 的字段相同（[见下文](1)）；负数表示不保留任何内容。没有任何 profile 设置它：`profile.Settings()` 中为 0。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)). No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "与 `Options` 的字段相同（[见下文](1)）。没有任何 profile 设置它：`profile.Settings()` 中为 0。"
 
 #: docs/go/settings.md
 msgid "`options.SetSettings(s)`, `callOptions.SetSettings(s)` and `batch.SetSettings(s)` set the fields `s` says over what they said; what `s` does not say stays. `s.Or(fallback)` is `s`, and `fallback` for what `s` does not say: `call.Or(connection)` is what a call uses."
-msgstr ""
+msgstr "`options.SetSettings(s)`、`callOptions.SetSettings(s)` 和 `batch.SetSettings(s)` 用 `s` 所指定的字段覆盖原有的指定；`s` 没有指定的保持不变。`s.Or(fallback)` 为 `s`，而对于 `s` 没有指定的内容使用 `fallback`：`call.Or(connection)` 就是调用所使用的设置。"
 
 #: docs/go/settings.md
 msgid "A `Vendor`:"
-msgstr ""
+msgstr "`Vendor`："
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, or its first word. `kmipkit.VendorProducts()` lists those the library knows."
-msgstr ""
+msgstr "产品：`\"Cosmian KMS\"`，或它的第一个词。`kmipkit.VendorProducts()` 列出库所知道的产品。"
 
 #: docs/go/settings.md
 msgid "The product's major version, when `Versioned`."
-msgstr ""
+msgstr "产品的主版本，在 `Versioned` 时使用。"
 
 #: docs/go/settings.md
 msgid "Its minor version."
-msgstr ""
+msgstr "它的次版本。"
 
 #: docs/go/settings.md
 msgid "Its patch version."
-msgstr ""
+msgstr "它的修订版本。"
 
 #: docs/go/settings.md
 msgid "`nil`: nothing"
-msgstr ""
+msgstr "`nil`：没有"
 
 #: docs/go/settings.md
 msgid "A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "得知每次交互、重新连接和重试的 `func(kmipkit.Event)`（[诊断](1)）。"
 
 #: docs/go/settings.md
 msgid "A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "在每个请求离开之前询问的 `kmipkit.RequestHook`：发送它、拒绝它，或在加入字段之后发送它（[检查请求](1)）。"
 
 #: docs/go/settings.md
 msgid "0: nothing kept"
-msgstr ""
+msgstr "0：不保留任何内容"
 
 #: docs/go/settings.md
 msgid "How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](1))."
-msgstr ""
+msgstr "对于无法读取的响应，错误为 `failure.UnreadAnswer()` 保留多少字节（[见下文](1)）。"
 
 #: docs/go/settings.md
 msgid "Unless its logs are turned on ([from the program or with `KMIPKIT_LOG`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. Finding the native library is the build's business ([install](3))."
-msgstr ""
+msgstr "除非开启其日志（[从程序中或使用 `KMIPKIT_LOG`](1)），否则库自身不会向任何地方写入任何内容：既不写到标准输出，也不写到文件。唯一的例外是库发生 panic 时（属于缺陷）写到标准错误的消息（[安全](2)）。它不读取任何环境变量来决定如何连接；OpenSSL 读取自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）来查找系统的 CA。查找本机库则由构建负责（[安装](3)）。"
 
 #: docs/go/settings.md
 msgid "When the server's answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP; the kind is `StatusInvalidResponse`), nothing shows it by default: the trace is made of messages the library read, and `SendRaw` cannot read it either. `KeepUnreadAnswer` keeps its start in the error, where `failure.UnreadAnswer()` gives it ([errors](1))."
-msgstr ""
+msgstr "当服务器的响应完整到达而无法读取时（无效的 TTLV、不是 KMIP 的 JSON 或 XML；类别为 `StatusInvalidResponse`），默认情况下没有任何内容会显示它：跟踪由库已读取的消息构成，`SendRaw` 也无法读取它。`KeepUnreadAnswer` 在错误中保留其开头，由 `failure.UnreadAnswer()` 给出（[错误](1)）。"
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, nothing is kept."
-msgstr ""
+msgstr "不设置它：由下一级决定。对于连接，不保留任何内容。"
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr ""
+msgstr "不保留任何内容，无论连接如何指定：由调用或批处理给出，用于对单个请求将其关闭。"
 
 #: docs/go/settings.md
 msgid "Positive"
-msgstr ""
+msgstr "正数"
 
 #: docs/go/settings.md
 msgid "Keeps up to that many bytes; more than `kmipkit.UnreadAnswerMax` (1 MiB) keeps that many."
-msgstr ""
+msgstr "最多保留该字节数；大于 `kmipkit.UnreadAnswerMax`（1 MiB）时保留后者的字节数。"
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, as for the settings [above](1), and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back, `-1` for a connection told to keep nothing). It is for diagnosing, not a property of a server: no profile sets it. It also keeps the answer to *Discover Versions* when connecting, when that answer ends the agreement (`NegotiationOnlyRefusals`), and the answer to a `SendRaw`."
-msgstr ""
+msgstr "它是 `Options`、`CallOptions`、`Batch` 和 `Settings` 的字段；与[上面](1)的各设置一样，调用或批处理优先于连接，`client.SetSettings` 在已连接的客户端上更改它（`client.Settings()` 将其读回，对于要求不保留任何内容的连接为 `-1`）。它用于诊断，而不是服务器的特性：没有任何 profile 设置它。它还会保留连接时对 *Discover Versions* 的响应（当该响应结束协商时，即 `NegotiationOnlyRefusals`），以及对 `SendRaw` 的响应。"
 
 #: docs/go/settings.md
 msgid "It is off by default because the answer can hold secrets: the key of a *Get*, a password, a decrypted plaintext. What is kept is shown by `UnreadAnswer()` alone, never by the error's message, its hint, a trace or `fmt` ([secrets](1)). Turn it on while diagnosing a server, and do not log what it gives."
-msgstr ""
+msgstr "它默认关闭，因为响应可能含有机密信息：*Get* 的密钥、密码、已解密的明文。所保留的内容只由 `UnreadAnswer()` 显示，绝不会由错误的消息、其提示、跟踪或 `fmt` 显示（[机密信息](1)）。请在诊断服务器期间开启它，不要把它所给出的内容记入日志。"
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP 规定，对针对单个对象的操作（*Get*、*Activate*、*Revoke*、*Destroy*、*Encrypt*、*Decrypt*、*Sign*、*Get Attributes*……）的响应，要指明其请求所指明的对象。默认情况下，指明另一个对象的响应会以 `StatusInvalidResponse` 失败，消息指明两个标识符：服务器可能混淆了两个请求，并且可能已对其中任何一个对象执行了所请求的内容。在批处理中，对于用 ID 占位符指明对象的请求，响应中的标识符必须是同一批处理中先前的条目所返回的。没有标识符而继续分段操作的请求（它有 *Correlation Value*）不进行比较：它的密钥就是所继续的操作的密钥。所传输的内容没有任何改变。"
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
-msgstr ""
+msgstr "不设置它：由下一级决定。对于连接为 `IdentifierCheckMatch`。"
 
 #: docs/go/settings.md
 msgid "The identifiers are not compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "不比较标识符：用于已知以自有形式书写标识符的服务器。"
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back). No profile sets it."
-msgstr ""
+msgstr "它是 `Options`、`CallOptions`、`Batch` 和 `Settings` 的字段；调用或批处理优先于连接，`client.SetSettings` 在已连接的客户端上更改它（`client.Settings()` 将其读回）。没有任何 profile 设置它。"
 
 #: docs/go/settings.md
 msgid "What can change after `Connect`:"
-msgstr ""
+msgstr "在 `Connect` 之后可以更改的内容："
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr ""
+msgstr "[`Settings`](1) 的十二个字段（[上表](2)中除 `Profile`、`Vendors` 和 `Negotiation` 之外的字段，以及 [`KeepUnreadAnswer`](3)），以一个 `Settings` 给出：它的指定覆盖客户端原有的指定；为 0 的字段保持不变。调用或批处理仍然最优先（[见下文](4)）。"
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
-msgstr ""
+msgstr "连接当前的设置：对它的指定，没有指定的地方则为其 profile 的设置；两者都没有指定的地方为 0，即标准。"
 
 #: docs/go/settings.md
 msgid "As the option."
-msgstr ""
+msgstr "与该选项相同。"
 
 #: docs/go/settings.md
 msgid "Stops sending a credential; whether it was there."
-msgstr ""
+msgstr "停止发送某个凭据；返回是否有该凭据。"
 
 #: docs/go/settings.md
 msgid "One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start."
-msgstr ""
+msgstr "服务器还是哪个产品：从现在起，对照其版本检查各请求，并按它的方式在 JSON 和 XML 中书写和读取其名称，相当于一开始就由 `Options.Vendors` 指定。"
 
 #: docs/go/settings.md
 msgid "Another trace function, or `nil` for none."
-msgstr ""
+msgstr "另一个跟踪函数，或为 `nil`，表示没有。"
 
 #: docs/go/settings.md
 msgid "Another request hook, or `nil` for none ([checking requests](1))."
-msgstr ""
+msgstr "另一个请求钩子，或为 `nil`，表示没有（[检查请求](1)）。"
 
 #: docs/go/settings.md
 msgid "A `Client` makes one call at a time: a change waits for a call another goroutine is making on it, and applies to the calls that start after it returns. On a client lent by a `Pool` the changes last until `Close` gives it back: the pool lends the connection again as its `Options` say. A `Pool` has nothing to change once made, because all its goroutines share its settings: a request that needs others says so in its `CallOptions` (or its `Batch`), which no other request sees. An `AsyncPool` has the methods of this table; they do not wait, and change it for every goroutine ([changing the pool](1))."
-msgstr ""
+msgstr "`Client` 一次进行一个调用：更改会等待另一个 goroutine 正在用它进行的调用，并适用于在更改返回之后开始的调用。在由 `Pool` 借出的客户端上，更改持续到用 `Close` 归还它：连接池再次借出该连接时按自己的 `Options` 的指定。`Pool` 创建之后没有可以更改的内容，因为其所有 goroutine 共用它的设置：需要其他设置的请求在自己的 `CallOptions`（或其 `Batch`）中指定，其他任何请求都看不到。`AsyncPool` 有本表的各方法；它们不等待，并为每个 goroutine 更改设置（[更改连接池](1)）。"
 
 #: docs/go/settings.md
 msgid "`CallOptions` is what one request is sent with besides its fields (`client.SendWith(ctx, request, response, options)`)."
-msgstr ""
+msgstr "`CallOptions` 说明除字段之外用什么发送单个请求（`client.SendWith(ctx, request, response, options)`）。"
 
 #: docs/go/settings.md
 msgid "Whether the server may perform the request later: an `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "服务器是否可以稍后执行请求：为 `AsynchronousIndicator`（[异步操作](1)）。"
 
 #: docs/go/settings.md
 msgid "A vendor's fields, sent after the request's own ([vendor extensions](1))."
-msgstr ""
+msgstr "厂商的字段，在请求自己的字段之后发送（[厂商扩展](1)）。"
 
 #: docs/go/settings.md
 msgid "0: the connection's"
-msgstr ""
+msgstr "0：连接的设置"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only."
-msgstr ""
+msgstr "与 `Options` 的字段相同，只用于该请求。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request."
-msgstr ""
+msgstr "与 `Options` 的字段相同，用于对该请求的响应。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](1))."
-msgstr ""
+msgstr "与 `Options` 的字段相同，用于对该请求的响应；负数表示不保留任何内容，无论连接如何指定（[见上文](1)）。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request ([above](1))."
-msgstr ""
+msgstr "与 `Options` 的字段相同，用于对该请求的响应（[见上文](1)）。"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it."
-msgstr ""
+msgstr "与 `Options` 的字段相同，只用于该请求；负数：没有限制。超过时，调用以 `StatusTimeout` 失败，并关闭连接；服务器仍可能执行所请求的内容。在程序自己的传输上（`ClientOver`），除非该传输有 `LimitNextExchange`，否则调用会在发送任何内容之前失败。基于这种传输的 `AsyncPool`（`AsyncPoolOver`）则可以限制它。"
 
 #: docs/go/settings.md
 msgid "\"\": none is sent; `EmptyText`: an empty one"
-msgstr ""
+msgstr "\"\"：不发送；`EmptyText`：发送空文本"
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
@@ -3567,55 +3567,55 @@ msgstr "`nil`：连接的设置"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
-msgstr ""
+msgstr "调用的设置优先于连接的设置，后者优先于其 profile 的设置（[profiles.md](1)）。属于连接而由其所有调用共用的内容，调用不能更改：TLS、传输、版本和 `Negotiation`。"
 
 #: docs/go/settings.md
 msgid "A `Batch` is sent as one message, and says how that message is written with the same fields as `CallOptions` (`ValuesAsGiven` from 1.5.0 on, for every request in it) but `Extensions` (a method, which gives them to one request), besides its own two ([batches](1)):"
-msgstr ""
+msgstr "`Batch` 作为一条消息发送，并用与 `CallOptions` 相同的字段说明如何书写该消息（`ValuesAsGiven` 自 1.5.0 起提供，用于其中的每个请求），但 `Extensions` 除外（它是方法，把它们交给一个请求），此外还有自己的两个字段（[批处理](1)）："
 
 #: docs/go/settings.md
 msgid "0: the server's default"
-msgstr ""
+msgstr "0：服务器的默认值"
 
 #: docs/go/settings.md
 msgid "What the server does with the rest of the batch when one request fails: a `BatchErrorContinuationOption`."
-msgstr ""
+msgstr "某个请求失败时，服务器如何处理批处理的其余部分：为 `BatchErrorContinuationOption`。"
 
 #: docs/go/settings.md
 msgid "0: not said"
-msgstr ""
+msgstr "0：没有指定"
 
 #: docs/go/settings.md
 msgid "Whether the server may answer later: an `AsynchronousIndicator`."
-msgstr ""
+msgstr "服务器是否可以稍后响应：为 `AsynchronousIndicator`。"
 
 #: docs/go/settings.md
 msgid "As the field of `CallOptions`, for the batch's message."
-msgstr ""
+msgstr "与 `CallOptions` 的字段相同，用于批处理的消息。"
 
 #: docs/go/settings.md
 msgid "The same, for the batch's response."
-msgstr ""
+msgstr "同上，用于批处理的响应。"
 
 #: docs/go/settings.md
 msgid "The same, for the batch's answer: kept in the error of the batch (`SendBatch`, `GoBatch`)."
-msgstr ""
+msgstr "同上，用于批处理的响应：保留在批处理的错误中（`SendBatch`、`GoBatch`）。"
 
 #: docs/go/settings.md
 msgid "The same, for each response of the batch."
-msgstr ""
+msgstr "同上，用于批处理的每个响应。"
 
 #: docs/go/settings.md
 msgid "The same, for the exchange of the batch."
-msgstr ""
+msgstr "同上，用于批处理的交互。"
 
 #: docs/go/settings.md
 msgid "\"\": none is sent"
-msgstr ""
+msgstr "\"\"：不发送"
 
 #: docs/go/settings.md
 msgid "The same, for the header of the batch."
-msgstr ""
+msgstr "同上，用于批处理的头部。"
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
@@ -3631,35 +3631,35 @@ msgstr "*Maximum Response Size*：程序能够接收的 TTLV 最大字节数。�
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*：`TimeStampOmitted`、`TimeStampNow`，或 `TimeStampAt` 及字段 `TimeStampAt`。"
 
 #: docs/go/settings.md
 msgid "Where \"\" means \"not given\", in any text of these pages, `kmipkit.EmptyText` (from 1.5.0 on) is an empty text that is given."
-msgstr ""
+msgstr "在 \"\" 表示“没有给出”的地方，对于这些页面中的任何文本，`kmipkit.EmptyText`（自 1.5.0 起）都是已给出的空文本。"
 
 #: docs/go/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)), given to `kmipkit.Listen`."
-msgstr ""
+msgstr "`ListenerOptions` 用于接收服务器所发送内容的程序（[响应服务器](1)），交给 `kmipkit.Listen`。"
 
 #: docs/go/settings.md
 msgid "Where to listen: `\"0.0.0.0:5696\"`; port 0 lets the system choose one, which `listener.Port()` then says."
-msgstr ""
+msgstr "在哪里监听：`\"0.0.0.0:5696\"`；端口 0 表示由系统选择一个，之后由 `listener.Port()` 说明。"
 
 #: docs/go/settings.md
 msgid "The certificate this end presents (with its chain), a PEM file."
-msgstr ""
+msgstr "本端所出示的证书（及其证书链），为 PEM 文件。"
 
 #: docs/go/settings.md
 msgid "The key, in memory."
-msgstr ""
+msgstr "密钥，在内存中。"
 
 #: docs/go/settings.md
 msgid "Both as a PKCS #12 archive."
-msgstr ""
+msgstr "以 PKCS #12 归档给出两者。"
 
 #: docs/go/settings.md
 msgid "The archive's password."
-msgstr ""
+msgstr "归档的密码。"
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
@@ -3667,15 +3667,15 @@ msgstr "没有：已加密的密钥在 `Listen` 时为 `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "消息是否以 HTTPS `POST` 请求到达，每条都采用其 `Content-Type` 所指明的编码。"
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever."
-msgstr ""
+msgstr "对每次读取和写入等待多久，因此也是等待服务器的下一个请求的时间。负数表示一直等待。"
 
 #: docs/go/settings.md
 msgid "How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way."
-msgstr ""
+msgstr "`listener.Accept()` 等待服务器连接多久，之后以 `StatusTimeout` 失败（提示：“accept again”）；监听器仍可使用，提供服务的循环会再次接受连接。`NoWait`：不等待，只接受已经连接的服务器。其他负数：需要多久就等多久。无论哪种情况，`listener.Close()` 都会中断等待。"
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -3687,7 +3687,7 @@ msgstr "0：120 秒，如果 `Timeout` 更长则为它；如果它已关闭，�
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论各字节如何分布：包括所接收的内容（使用 HTTPS 时为整个请求）和所发送的响应。超过之后，`Serve` 以 `StatusTimeout` 失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。其中不包括对下一条消息的等待：那是 `Timeout`。负数：除每次读取和写入的 `Timeout` 之外没有限制。自 1.2.0 起。"
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
@@ -3699,139 +3699,139 @@ msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 Op
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "`nil`：标准的各形式，只使用 KMIP 的名称"
 
 #: docs/go/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](1))."
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写响应，读取请求有多严格，以及理解哪些产品的名称：为 `*Naming`，见下文（[响应服务器](1)）。"
 
 #: docs/go/settings.md
 msgid "In the four times a 0 is one not given: its default."
-msgstr ""
+msgstr "在这四个时间设置中，0 表示没有给出：使用其默认值。"
 
 #: docs/go/settings.md
 msgid "`Naming` says how `EncodeNaming` and `DecodeNaming` write and read names in JSON and XML ([vendors](1)), and how a listener writes its answers (`ListenerOptions.Naming`); `nil` is the forms of the standard, with the specification's names only. Its flags are the settings of a client, said as the C ABI's `kmip_naming` says them: true is the other form."
-msgstr ""
+msgstr "`Naming` 说明 `EncodeNaming` 和 `DecodeNaming` 在 JSON 和 XML 中如何书写和读取名称（[厂商](1)），以及监听器如何书写其响应（`ListenerOptions.Naming`）；`nil` 为标准的各形式，只使用规范的名称。它的各标志就是客户端的设置，按 C ABI 的 `kmip_naming` 的方式表示：true 为另一种形式。"
 
 #: docs/go/settings.md
 msgid "The products (`VendorProduct`) whose names are understood when reading."
-msgstr ""
+msgstr "读取时理解其名称的产品（`VendorProduct`）。"
 
 #: docs/go/settings.md
 msgid "Writes their items by name instead of in hexadecimal (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "按名称书写它们的条目，而不是以十六进制书写（`ExtensionNamesByName`）。"
 
 #: docs/go/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name (`EnumerationNamesHexadecimal`)."
-msgstr ""
+msgstr "以十六进制书写 KMIP 的枚举值，而不是按名称书写（`EnumerationNamesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes KMIP's tags in hexadecimal (`TagNamesHexadecimal`)."
-msgstr ""
+msgstr "以十六进制书写 KMIP 的标签（`TagNamesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes masks as numbers (`MaskNamesNumber`)."
-msgstr ""
+msgstr "把掩码写成数字（`MaskNamesNumber`）。"
 
 #: docs/go/settings.md
 msgid "JSON: writes numbers and booleans as hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "JSON：把数字和布尔值写成十六进制字符串（`JSONNumbersHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "JSON: writes Date-Time values in hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "JSON：以十六进制书写 Date-Time 值（`JSONDateTimesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "Writes structures with their type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "书写结构时带有其类型（`StructureTypesWritten`）。"
 
 #: docs/go/settings.md
 msgid "XML: puts the message in KMIP's namespace (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "XML：把消息放入 KMIP 的命名空间（`XMLNamespaceWritten`）。"
 
 #: docs/go/settings.md
 msgid "Reads only the forms the KMIP Profiles define (`TextReadingStrict`)."
-msgstr ""
+msgstr "只读取 KMIP Profiles 所定义的各形式（`TextReadingStrict`）。"
 
 #: docs/go/settings.md
 msgid "What printing shows"
-msgstr ""
+msgstr "输出时显示什么"
 
 #: docs/go/settings.md
 msgid "`fmt` prints an `Options` as any struct, except the secrets: `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase` and `Password` print as `<redacted>` ([secrets](1)). `encoding/json` cannot encode an `Options` at all, because `Trace` and `RequestHook` are functions (even when `nil`): a configuration file is read into a struct of your own and copied into `Options`."
-msgstr ""
+msgstr "`fmt` 像任何结构一样输出 `Options`，但机密信息除外：`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase` 和 `Password` 输出为 `<redacted>`（[机密信息](1)）。`encoding/json` 完全不能对 `Options` 编码，因为 `Trace` 和 `RequestHook` 是函数（即使为 `nil`）：请把配置文件读取到你自己的结构中，再复制到 `Options`。"
 
 #: docs/go/settings.md
 msgid "An item in `CallOptions` or anywhere else prints as items do: sizes of bytes, never their content."
-msgstr ""
+msgstr "`CallOptions` 或其他任何地方的条目，都以条目的方式输出：显示字节的大小，绝不显示其内容。"
 
 #: docs/go/batches.md
 msgid "Part of the [Go guide](1). Two things KMIP calls by names that mean something else in Go: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about goroutines or channels; those are in [goroutines, pools and contexts](2)."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。KMIP 中有两项内容的名称在 Go 中有其他含义：*批处理*是一条消息中的多个请求，*异步操作*是由服务器稍后执行的操作。两者都与 goroutine 或 channel 无关；后者见 [goroutine、连接池和上下文](2)。"
 
 #: docs/go/batches.md
 msgid "The program is [`examples/batch`](1):"
-msgstr ""
+msgstr "该程序为 [`examples/batch`](1)："
 
 #: docs/go/batches.md
 msgid "Against the test server of the repository, with the variables of [the first request](1) and `go run ./examples/batch`, it prints:"
-msgstr ""
+msgstr "针对仓库的测试服务器，使用[第一个请求](1)的各变量，运行 `go run ./examples/batch` 会输出："
 
 #: docs/go/batches.md
 msgid "**`client.NewBatch()`** makes an empty batch, for one goroutine at a time, sent once ([below](1)). An `AsyncPool` has it too. If the client is closed, using the batch says it (`ErrClosed`)."
-msgstr ""
+msgstr "**`client.NewBatch()`** 创建空的批处理，一次由一个 goroutine 使用，只发送一次（[见下文](1)）。`AsyncPool` 也有它。如果客户端已关闭，使用该批处理时会说明这一点（`ErrClosed`）。"
 
 #: docs/go/batches.md
 msgid "**`batch.Add(request, response)`** adds a request with the response it is to fill (`nil` when only success matters, as for the *Destroy* above), and returns a `Receipt`, which is of this batch: any other refuses it. The request is read here: what you change in it afterwards is not sent, and a `[]byte` of it can be erased at once. One that the KMIP version of the connection does not have, or that cannot be written, is an error here, and the batch keeps the others. The request is one a [shortcut](1) builds (`kmipkit.NewAESKeyRequest(256, ...)`, Rust's `client.create_aes_key(256).into_request()`) or one written whole. The response must be of the request's operation. `batch.Len()` is how many it has; printing a batch names its operations and nothing of what they hold."
-msgstr ""
+msgstr "**`batch.Add(request, response)`** 加入请求以及要填写的响应（只关心是否成功时为 `nil`，如上面的 *Destroy*），并返回属于该批处理的 `Receipt`：其他任何批处理都会拒绝它。请求在这里读取：之后在其中所作的更改不会发送，并可以立即擦除其中的 `[]byte`。连接的 KMIP 版本所没有的或无法书写的请求在这里就是错误，批处理保留其他请求。请求可以由[快捷方法](1)构造（`kmipkit.NewAESKeyRequest(256, ...)`，即 Rust 的 `client.create_aes_key(256).into_request()`），也可以完整书写。响应必须属于该请求的操作。`batch.Len()` 是它有多少个请求；输出批处理时会指明其各操作，而不显示它们所含的任何内容。"
 
 #: docs/go/batches.md
 msgid "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between. Other values of `UniqueIdentifier` name other objects the server remembers, and `kmipkit.IndexID(n)` is the nth identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**`kmipkit.PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`** 就是 *ID Placeholder*：批处理中最后一个有对象的请求的对象。由服务器保存它；客户端不会看到中间的标识符。`UniqueIdentifier` 的其他值指明服务器所记住的其他对象，`kmipkit.IndexID(n)` 是批处理的第 n 个标识符，从 0 开始计数；负数往回计数。"
 
 #: docs/go/batches.md
 msgid "**Data, too.** `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` in place of `DataBytes` is the output of an earlier *Encrypt* of the batch, and `kmipkit.DataIndex(n)` the nth data the batch produced, counting from 0 (a request that gives no data does not count); a negative number counts back. The shortcuts take data as bytes: set `Data` on the request one built ([how](1))."
-msgstr ""
+msgstr "**数据也是如此。** 用 `kmipkit.DataOutputOf(kmipkit.DataEncrypt)` 代替 `DataBytes`，表示批处理中先前的 *Encrypt* 的输出；`kmipkit.DataIndex(n)` 是批处理所产生的第 n 个数据，从 0 开始计数（没有给出数据的请求不计入）；负数往回计数。快捷方法以字节形式接受数据：请在它所构造的请求上设置 `Data`（[做法](1)）。"
 
 #: docs/go/batches.md
 msgid "**`client.SendBatch(ctx, batch)`** sends it and waits, as any request. The batch is of that client."
-msgstr ""
+msgstr "**`client.SendBatch(ctx, batch)`** 像任何请求一样发送它并等待。该批处理必须属于该客户端。"
 
 #: docs/go/batches.md
 msgid "A batch is sent once"
-msgstr ""
+msgstr "批处理只发送一次"
 
 #: docs/go/batches.md
 msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "再次发送批处理会重复其中的每个请求，也包括已成功的请求（第二个密钥、第二次销毁）。因此在发送之后，向它加入内容和再次发送它都是类别为 `StatusInvalidRequest` 的错误，必须创建另一个。如果 `SendBatch` 的错误表明没有发送任何内容（`NothingWasSent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），或为已结束的上下文的错误，批处理会保持原样，并可以再次发送。"
 
 #: docs/go/batches.md
 msgid "A batch with no request fails with `StatusInvalidRequest`, and nothing is sent."
-msgstr ""
+msgstr "没有请求的批处理以 `StatusInvalidRequest` 失败，不发送任何内容。"
 
 #: docs/go/batches.md
 msgid "`SendBatch` returns an error only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not: its error is what `results.Err(receipt)` returns for that request, the same `*Error` it would have been alone."
-msgstr ""
+msgstr "`SendBatch` 只在无法交互该消息或响应不是有效的 KMIP 时返回错误。服务器拒绝某个请求时则不会：它的错误由 `results.Err(receipt)` 为该请求返回，与单独发送时的 `*Error` 相同。"
 
 #: docs/go/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). For a request the server refused it returns its error. For a response that was read it is an error of kind `StatusInvalidArgument`, unless the batch said `KeepPayloads` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** 是无法读取的响应的载荷，为含有服务器所发送的每个字段的条目；也用于对 `AddOperation` 请求的响应（[你自己编写的载荷](1)）。对于服务器拒绝的请求，它返回其错误。对于已读取的响应，则为类别为 `StatusInvalidArgument` 的错误，除非批处理在发送之前指定了 `KeepPayloads`（自 1.5.0 起）：这时每个响应都有其载荷，并保留两份。"
 
 #: docs/go/batches.md
 msgid "The server performed it, and its response was filled."
-msgstr ""
+msgstr "服务器已执行它，并已填写其响应。"
 
 #: docs/go/batches.md
 msgid "an `*Error` of the kind `StatusServer`"
-msgstr ""
+msgstr "类别为 `StatusServer` 的 `*Error`"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusNotPerformed`"
-msgstr ""
+msgstr "类别为 `StatusNotPerformed` 的错误"
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusInvalidResponse`"
-msgstr ""
+msgstr "类别为 `StatusInvalidResponse` 的错误"
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
@@ -3839,11 +3839,11 @@ msgstr "对它的响应无效，或涉及的对象与请求所指明的不同（
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
-msgstr ""
+msgstr "类别为 `StatusPending` 的错误"
 
 #: docs/go/batches.md
 msgid "What the server does with the rest of a batch when a request fails is `batch.ErrorContinuation`: `BatchErrorContinuationOptionStop` is what happens when nothing is said, `BatchErrorContinuationOptionContinue` goes on with the next request, `BatchErrorContinuationOptionUndo` asks the server to undo those already performed, where it can."
-msgstr ""
+msgstr "某个请求失败时，服务器如何处理批处理的其余部分由 `batch.ErrorContinuation` 指定：没有指定时为 `BatchErrorContinuationOptionStop`；`BatchErrorContinuationOptionContinue` 继续下一个请求；`BatchErrorContinuationOptionUndo` 要求服务器在能够做到时撤销已执行的请求。"
 
 #: docs/go/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation `Retry` names (`Also`) ([connections.md](1))."
@@ -3851,7 +3851,7 @@ msgstr "**重试。** 连接断开后，只有当批处理中的每个请求都�
 
 #: docs/go/batches.md
 msgid "**`CallOptions` do not go into a batch.** `batch.Add` takes the request alone; the batch itself says what a call would, for its whole message: `batch.Asynchronous` whether the server may answer later, and `batch.MaskNames`, `batch.EnumerationNames` and the other settings of [`CallOptions`](1) how the message is written and its response read, before what the connection and its profile say. A batch that says nothing is written as the connection says (an example [below](2)). `batch.ValuesAsGiven`, from 1.5.0 on, is for the requests added after it is set."
-msgstr ""
+msgstr "**`CallOptions` 不会放入批处理。** `batch.Add` 只接受请求；由批处理自身为其整条消息指定调用所指定的内容：`batch.Asynchronous` 说明服务器是否可以稍后响应，`batch.MaskNames`、`batch.EnumerationNames` 以及 [`CallOptions`](1) 的其他设置说明如何书写消息和读取其响应，优先于连接及其 profile 的指定。没有指定任何内容的批处理按连接的指定书写（示例[见下文](2)）。`batch.ValuesAsGiven`（自 1.5.0 起）用于在设置它之后加入的请求。"
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
@@ -3859,31 +3859,31 @@ msgstr "**厂商字段**交给一个请求：`batch.Extensions(receipt, []*kmipk
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
-msgstr ""
+msgstr "**每个响应都指明其对象。** 对针对单个对象的请求的响应，必须指明该请求所指明的对象；对使用 ID 占位符的请求的响应，必须指明该批处理中先前的请求在响应中得到过的对象（以其 *Correlation Value* 继续分段操作的请求不进行比较）；否则 `results.Err(receipt)` 为类别为 `StatusInvalidResponse` 的错误。`batch.IdentifierCheck = kmipkit.IdentifierCheckOff` 对该批处理停止比较（[设置](1)）。"
 
 #: docs/go/batches.md
 msgid "**The raw message.** `results.Raw(kmipkit.EncodingTTLV)` (or JSON, XML) is the response message as it arrived, readable even when no request succeeded; `results.Wipe()` erases it. `results.Len()` is how many requests there were, and printing the results says how many failed, never what they held."
-msgstr ""
+msgstr "**原始消息。** `results.Raw(kmipkit.EncodingTTLV)`（或 JSON、XML）是到达时的响应消息，即使没有任何请求成功也可以读取；`results.Wipe()` 将其擦除。`results.Len()` 是有多少个请求，输出结果时会说明有多少个失败，绝不显示它们所含的内容。"
 
 #: docs/go/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([connecting](1), [interop.md](2)). In TTLV it does."
-msgstr ""
+msgstr "**JSON 和一台服务器。** 除非客户端以十六进制书写枚举，否则 Cosmian KMS 5.30.0 不会在 JSON 中读取占位符，它的 profile 会这样书写（[连接](1)、[interop.md](2)）。在 TTLV 中则会读取。"
 
 #: docs/go/batches.md
 msgid "**Pools.** A `Pool` has no `SendBatch`: `Acquire` a client and send the batch with it. An `AsyncPool` has `SendBatch` and `GoBatch` ([the asynchronous pool](1))."
-msgstr ""
+msgstr "**连接池。** `Pool` 没有 `SendBatch`：请用 `Acquire` 取得一个客户端，并用它发送批处理。`AsyncPool` 有 `SendBatch` 和 `GoBatch`（[异步连接池](1)）。"
 
 #: docs/go/batches.md
 msgid "A batch's own settings"
-msgstr ""
+msgstr "批处理自己的设置"
 
 #: docs/go/batches.md
 msgid "A batch is one message, and says how that message is written with the same fields `CallOptions` has ([settings](1)):"
-msgstr ""
+msgstr "批处理是一条消息，并用与 `CallOptions` 相同的字段说明如何书写该消息（[设置](1)）："
 
 #: docs/go/batches.md
 msgid "Program: [`reencrypt`](1). Against the test server, `go run ./examples/reencrypt` prints:"
-msgstr ""
+msgstr "程序：[`reencrypt`](1)。针对测试服务器，`go run ./examples/reencrypt` 输出："
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3891,11 +3891,11 @@ msgstr "批处理的每个请求都以其输出作出响应。请求也可以要
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
-msgstr ""
+msgstr "**`batch.Ephemeral(receipt)`** 标记已加入的请求；批处理所没有的回执为类别为 `StatusInvalidArgument` 的错误。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中 `Data` 为 nil。"
 
 #: docs/go/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: `results.Err` is an error for them. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**响应必须有 *Data* 的操作**（*RNG Retrieve*、*Encapsulate*）在没有它时无法读取：对它们来说 `results.Err` 为错误。请把它用于其输出由另一个请求接受的那些操作。"
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3907,7 +3907,7 @@ msgstr "这时每个响应都必须说明它属于哪个请求（*Unique Batch I
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
-msgstr ""
+msgstr "服务器可以接受请求而稍后执行。只有当请求通过 [`CallOptions`](1) 允许时，它才会这样做（即 Rust 的 `.asynchronous(...)`；请求可以由快捷方法构造，`kmipkit.NewAESKeyRequest(256)`）："
 
 #: docs/go/batches.md
 msgid "`0`, or `AsynchronousIndicatorProhibited`"
@@ -3915,255 +3915,255 @@ msgstr "`0`，或 `AsynchronousIndicatorProhibited`"
 
 #: docs/go/batches.md
 msgid "may answer *Operation Pending*: the call returns an `*Error` of the kind `StatusPending`, with the *Asynchronous Correlation Value* in `CorrelationValue`."
-msgstr ""
+msgstr "可以响应 *Operation Pending*：调用返回类别为 `StatusPending` 的 `*Error`，并在 `CorrelationValue` 中带有 *Asynchronous Correlation Value*。"
 
 #: docs/go/batches.md
 msgid "With the correlation value: `client.Poll` asks for the result, which `PollResponse.Into` reads as the response of the operation, `client.Cancel` asks the server to stop, and, from KMIP 2.1, `client.Process` asks it to start without waiting and `client.QueryAsynchronousRequests` lists what is pending."
-msgstr ""
+msgstr "使用该关联值：`client.Poll` 询问结果，由 `PollResponse.Into` 将其作为该操作的响应读取；`client.Cancel` 要求服务器停止；自 KMIP 2.1 起，`client.Process` 要求它不等待而开始，`client.QueryAsynchronousRequests` 列出待处理的内容。"
 
 #: docs/go/batches.md
 msgid "`StatusPending` is the one kind of error that is not a failure. Waiting between polls is the program's; the loop above waits with the context, so cancelling it stops the polling."
-msgstr ""
+msgstr "`StatusPending` 是唯一不表示失败的错误类别。各次轮询之间的等待由程序负责；上面的循环使用上下文等待，因此取消上下文会停止轮询。"
 
 #: docs/go/concurrency.md
 msgid "Goroutines, pools and contexts"
-msgstr ""
+msgstr "goroutine、连接池和上下文"
 
 #: docs/go/concurrency.md
 msgid "Part of the [Go guide](1). How to use a server from many goroutines, what a `context.Context` does and does not stop, and what waiting in C costs. The programs are [`examples/pool`](2) and [`examples/async_pool`](3)."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。如何从多个 goroutine 使用服务器，`context.Context` 会停止什么、不会停止什么，以及在 C 中等待的代价。这些程序为 [`examples/pool`](2) 和 [`examples/async_pool`](3)。"
 
 #: docs/go/concurrency.md
 msgid "Shared by goroutines"
-msgstr ""
+msgstr "是否由各 goroutine 共用"
 
 #: docs/go/concurrency.md
 msgid "yes: they take turns"
-msgstr ""
+msgstr "是：它们轮流使用"
 
 #: docs/go/concurrency.md
 msgid "the calling goroutine is in C, on an OS thread of its own"
-msgstr ""
+msgstr "进行调用的 goroutine 位于 C 中，占用自己的一个操作系统线程"
 
 #: docs/go/concurrency.md
 msgid "the same, one thread per request in flight"
-msgstr ""
+msgstr "同上，每个进行中的请求占用一个线程"
 
 #: docs/go/concurrency.md
 msgid "Up to *n* connections, driven by one thread of the library"
-msgstr ""
+msgstr "最多 *n* 个连接，由库的一个线程驱动"
 
 #: docs/go/concurrency.md
 msgid "yes: hundreds in flight"
-msgstr ""
+msgstr "是：数百个进行中的请求"
 
 #: docs/go/concurrency.md
 msgid "the goroutine waits on a channel, in Go; no thread is held"
-msgstr ""
+msgstr "goroutine 在 Go 中等待 channel；不占用线程"
 
 #: docs/go/concurrency.md
 msgid "The three have the same methods for the operations (`Create`, `Get`, `Encrypt`...) with the same requests and responses: code written against one works with another. An interface of your own with the methods you use lets the program choose:"
-msgstr ""
+msgstr "三者对各操作都有同样的方法（`Create`、`Get`、`Encrypt`……），使用同样的请求和响应：针对其中一个编写的代码可以用于另一个。用你自己的、含有所用方法的接口，可以由程序进行选择："
 
 #: docs/go/concurrency.md
 msgid "A `Client` is one connection, which carries one request at a time. Its methods may be called from several goroutines: they take turns, each waiting for the one before (a `sync.Mutex` inside). That is right for a program that sends now and then; one that sends from many goroutines at once wants a pool."
-msgstr ""
+msgstr "`Client` 是一个连接，一次传送一个请求。可以从多个 goroutine 调用它的方法：它们轮流使用，每个都等待前一个（内部使用 `sync.Mutex`）。这适合偶尔发送请求的程序；同时从多个 goroutine 发送的程序需要连接池。"
 
 #: docs/go/concurrency.md
 msgid "`Close` takes the same turn: it waits for the request in progress, then closes. A client closed while others wait makes them fail with `KMIPKit: the client is closed`."
-msgstr ""
+msgstr "`Close` 也轮流进行：它等待正在进行的请求，然后关闭。在其他 goroutine 等待期间关闭的客户端，会使它们以 `KMIPKit: the client is closed` 失败。"
 
 #: docs/go/concurrency.md
 msgid "What a context does"
-msgstr ""
+msgstr "上下文的作用"
 
 #: docs/go/concurrency.md
 msgid "The context is the first argument of every call, as everywhere in Go, and it is honoured as far as the library can be stopped:"
-msgstr ""
+msgstr "上下文是每个调用的第一个参数，与 Go 的各处相同，并在库能够停止的范围内得到遵循："
 
 #: docs/go/concurrency.md
 msgid "Context done before the call"
-msgstr ""
+msgstr "上下文在调用之前结束"
 
 #: docs/go/concurrency.md
 msgid "Context done during the call"
-msgstr ""
+msgstr "上下文在调用期间结束"
 
 #: docs/go/concurrency.md
 msgid "`Client`: every operation, `Send`, `SendBatch`, `SendRaw`"
-msgstr ""
+msgstr "`Client`：每个操作、`Send`、`SendBatch`、`SendRaw`"
 
 #: docs/go/concurrency.md
 msgid "fails with [`StatusCancelled`](1); nothing sent"
-msgstr ""
+msgstr "以 [`StatusCancelled`](1) 失败；不发送任何内容"
 
 #: docs/go/concurrency.md
 msgid "**not noticed**: the request goes on until it is answered or `Options.Timeout` (a read or write) or `Options.ExchangeTimeout` (the whole exchange) passes"
-msgstr ""
+msgstr "**不会察觉**：请求会继续，直到得到响应，或超过 `Options.Timeout`（单次读取或写入）或 `Options.ExchangeTimeout`（整个交互）"
 
 #: docs/go/concurrency.md
 msgid "`Pool`: every operation, `Send`"
-msgstr ""
+msgstr "`Pool`：每个操作、`Send`"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting for a free connection (`Options.PoolWait` bounds that), but looked at again once there is one: the same error, and nothing sent. **Not noticed** while the request is out"
-msgstr ""
+msgstr "在等待空闲连接期间**不会察觉**（由 `Options.PoolWait` 限制），但在取得连接之后会再次查看：为同样的错误，不发送任何内容。在请求已发出期间**不会察觉**"
 
 #: docs/go/concurrency.md
 msgid "the same error"
-msgstr ""
+msgstr "同样的错误"
 
 #: docs/go/concurrency.md
 msgid "**not noticed** while waiting: `Options.PoolWait`"
-msgstr ""
+msgstr "在等待期间**不会察觉**：`Options.PoolWait`"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool`: every operation, `Send`, `SendBatch`, `SendRaw`, `Retire`, `DetectProfile`"
-msgstr ""
+msgstr "`AsyncPool`：每个操作、`Send`、`SendBatch`、`SendRaw`、`Retire`、`DetectProfile`"
 
 #: docs/go/concurrency.md
 msgid "**fails with it at once** and leaves the response as it was; **the request is abandoned**: one that waits for a connection is not sent, the connection of one already sent is closed, and one with nothing under way stays open"
-msgstr ""
+msgstr "**立即以它失败**，并使响应保持原样；**放弃请求**：正在等待连接的请求不会发送，对于已经发送的请求会关闭其连接，没有进行中内容的连接保持打开"
 
 #: docs/go/concurrency.md
 msgid "take no context"
-msgstr ""
+msgstr "不接受上下文"
 
 #: docs/go/concurrency.md
 msgid "`Options.ConnectTimeout` and `Options.Timeout`; `Options.ConnectRetry` tries again a first connection that fails"
-msgstr ""
+msgstr "`Options.ConnectTimeout` 和 `Options.Timeout`；`Options.ConnectRetry` 会再次尝试失败的第一个连接"
 
 #: docs/go/concurrency.md
 msgid "The error is always a `*kmipkit.Error` of kind `StatusCancelled`, and `errors.Is(err, context.Canceled)` (or `context.DeadlineExceeded`) is true of it; `err == context.Canceled` is not:"
-msgstr ""
+msgstr "错误始终是类别为 `StatusCancelled` 的 `*kmipkit.Error`，并且 `errors.Is(err, context.Canceled)`（或 `context.DeadlineExceeded`）对它为 true；`err == context.Canceled` 则不是："
 
 #: docs/go/concurrency.md
 msgid "Why not more in a `Client`: its request is in C, in the middle of a TLS exchange, on the thread that called. So a request that is out there is bounded by time, not by a context:"
-msgstr ""
+msgstr "为什么在 `Client` 中不能做得更多：它的请求位于 C 中，处于 TLS 交互的中间，在进行调用的线程上。因此，已发出的请求由时间限制，而不是由上下文限制："
 
 #: docs/go/concurrency.md
 msgid "**`Options.Timeout`** bounds each wait for the server (30 seconds by default); a request that times out is a `StatusTimeout` error and the connection is closed and opened again for the next one ([connections.md](1))."
-msgstr ""
+msgstr "**`Options.Timeout`** 限制对服务器的每次等待（默认为 30 秒）；超时的请求为 `StatusTimeout` 错误，会关闭连接，并为下一个请求重新打开（[connections.md](1)）。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.ExchangeTimeout`** bounds a whole exchange, the request written and the whole answer read (120 seconds by default; negative: no bound beyond `Timeout`): a server that answers a few bytes at a time cannot stretch it. It is a `StatusTimeout` error too."
-msgstr ""
+msgstr "**`Options.ExchangeTimeout`** 限制整个交互，即写入请求并读取全部响应（默认为 120 秒；负数：除 `Timeout` 之外没有限制）：每次只响应几个字节的服务器无法将其拉长。它也是 `StatusTimeout` 错误。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.ConnectTimeout`** bounds opening a connection."
-msgstr ""
+msgstr "**`Options.ConnectTimeout`** 限制打开连接。"
 
 #: docs/go/concurrency.md
 msgid "**`Options.PoolWait`** bounds waiting for a free connection of a pool: `StatusPoolTimeout` when it passes (no limit by default; `kmipkit.NoWait` does not wait)."
-msgstr ""
+msgstr "**`Options.PoolWait`** 限制等待连接池的空闲连接：超过时为 `StatusPoolTimeout`（默认没有限制；`kmipkit.NoWait` 不等待）。"
 
 #: docs/go/concurrency.md
 msgid "A program that serves requests with deadlines sets `Timeout` below them, or uses an `AsyncPool`, whose requests end with the context. Even then nothing is undone on the server: **a *Create* that was abandoned may have created the key**, or be creating it. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). **`AsyncPool.Retire`** is up to three requests: those not sent yet are not sent, and the object may be left revoked (or deactivated) and not destroyed. `Retire` again goes on from there. What `Go`, `GoRaw` and `GoBatch` gave, which take no context, is abandoned with `Pending.Cancel`: its `Pending` is still sent on `Done`, with an `Err` of kind `StatusCancelled`, whose `NothingWasSent` says whether the request had not left. If a [request hook](2) is running, its end is waited for, because it decides whether the request leaves. The server's own *Cancel* is for asynchronous operations ([batches](3))."
-msgstr ""
+msgstr "处理带有截止时间的请求的程序，应把 `Timeout` 设为小于截止时间，或使用 `AsyncPool`，它的请求随上下文结束。即使如此，也不会撤销服务器上的任何内容：**已放弃的 *Create* 可能已经创建了密钥**，或正在创建它。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。**`AsyncPool.Retire`** 最多为三个请求：尚未发送的不会发送，对象可能处于已吊销（或已停用）而没有销毁的状态。再次调用 `Retire` 会从那里继续。不接受上下文的 `Go`、`GoRaw` 和 `GoBatch` 所给出的内容用 `Pending.Cancel` 放弃：仍会通过 `Done` 发送其 `Pending`，它的 `Err` 类别为 `StatusCancelled`，其 `NothingWasSent` 说明请求是否尚未离开。如果[请求钩子](2)正在运行，会等待其结束，因为由它决定请求是否离开。服务器自己的 *Cancel* 用于异步操作（[批处理](3)）。"
 
 #: docs/go/concurrency.md
 msgid "Whether it had been sent"
-msgstr ""
+msgstr "是否已经发送"
 
 #: docs/go/concurrency.md
 msgid "`NothingWasSent` of that error says whether the request can be sent again without doing anything twice:"
-msgstr ""
+msgstr "该错误的 `NothingWasSent` 说明是否可以再次发送请求而不会把任何内容执行两次："
 
 #: docs/go/concurrency.md
 msgid "`failure.Unwrap()` gives the context's error. The call returns once the library has let the request go, at once, and not when the server answers; if the answer arrived first, the call returns it."
-msgstr ""
+msgstr "`failure.Unwrap()` 给出上下文的错误。库一旦放弃请求，调用就会立即返回，而不是在服务器响应时；如果响应先到达，则调用返回该响应。"
 
 #: docs/go/concurrency.md
 msgid "What blocks in C"
-msgstr ""
+msgstr "什么会在 C 中阻塞"
 
 #: docs/go/concurrency.md
 msgid "Every call that reaches the server is a cgo call that waits there: the goroutine stays on its OS thread until it returns, and the Go scheduler starts another thread for the other goroutines. Which calls:"
-msgstr ""
+msgstr "到达服务器的每个调用都是在那里等待的 cgo 调用：goroutine 在返回之前一直停留在其操作系统线程上，Go 调度器则为其他 goroutine 启动另一个线程。哪些调用："
 
 #: docs/go/concurrency.md
 msgid "Waits in C"
-msgstr ""
+msgstr "在 C 中等待"
 
 #: docs/go/concurrency.md
 msgid "the TCP connection, TLS, *Discover Versions*: `NewAsyncPool` opens its first connection to agree on the version. `NewPool` opens nothing."
-msgstr ""
+msgstr "TCP 连接、TLS、*Discover Versions*：`NewAsyncPool` 打开其第一个连接以协商版本。`NewPool` 不打开任何连接。"
 
 #: docs/go/concurrency.md
 msgid "Every operation of a `Client` or a `Pool`, their `Send` and `SendWith`; `SendBatch`, `SendRaw` and `Serve` of a `Client`"
-msgstr ""
+msgstr "`Client` 或 `Pool` 的每个操作，以及它们的 `Send` 和 `SendWith`；`Client` 的 `SendBatch`、`SendRaw` 和 `Serve`"
 
 #: docs/go/concurrency.md
 msgid "the answer, up to `Options.Timeout` per read or write and `Options.ExchangeTimeout` in all"
-msgstr ""
+msgstr "响应，每次读取或写入最多为 `Options.Timeout`，总共最多为 `Options.ExchangeTimeout`"
 
 #: docs/go/concurrency.md
 msgid "`Pool.Acquire` (and the methods of a `Pool` that send)"
-msgstr ""
+msgstr "`Pool.Acquire`（以及 `Pool` 中发送请求的各方法）"
 
 #: docs/go/concurrency.md
 msgid "a free connection, up to `Options.PoolWait`, then the request"
-msgstr ""
+msgstr "空闲连接，最多为 `Options.PoolWait`，然后是请求"
 
 #: docs/go/concurrency.md
 msgid "the TLS close, a short write"
-msgstr ""
+msgstr "TLS 关闭，一次短暂的写入"
 
 #: docs/go/concurrency.md
 msgid "every request in flight to be answered"
-msgstr ""
+msgstr "每个进行中的请求得到响应"
 
 #: docs/go/concurrency.md
 msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout`"
-msgstr ""
+msgstr "下一个连接，最多为 `ListenerOptions.AcceptTimeout`（默认为 5 分钟），由 `Listener.Close` 在几毫秒之内中断；然后是其 TLS 握手，最多为 `ListenerOptions.HandshakeTimeout`"
 
 #: docs/go/concurrency.md
 msgid "the server's requests, until it ends the connection"
-msgstr ""
+msgstr "服务器的各请求，直到它结束连接"
 
 #: docs/go/concurrency.md
 msgid "**Not** in C"
-msgstr ""
+msgstr "**不**在 C 中"
 
 #: docs/go/concurrency.md
 msgid "`AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client` or a `Pool`, building requests, `Encode`, `Decode` (short C calls that return at once)"
-msgstr ""
+msgstr "`AsyncPool.Go`、`AsyncPool.Send`、`AsyncPool.GoRaw`、`AsyncPool.SendRaw`（等待 channel）、`Client` 或 `Pool` 的 `ValidateRequest` 和 `PreviewRequest`、构造请求、`Encode`、`Decode`（立即返回的短暂 C 调用）"
 
 #: docs/go/concurrency.md
 msgid "So: **a goroutine waiting in a `Client` or `Pool` call holds an OS thread.** A thousand goroutines sending through a `Pool` of ten connections are ten threads sending and up to 990 threads waiting in `Pool.Acquire`, each a real thread with its stack. Go allows 10 000 threads by default (`runtime/debug.SetMaxThreads`) and stops the program beyond that."
-msgstr ""
+msgstr "因此：**在 `Client` 或 `Pool` 的调用中等待的 goroutine 会占用一个操作系统线程。** 通过有十个连接的 `Pool` 发送的一千个 goroutine，是十个正在发送的线程以及最多 990 个在 `Pool.Acquire` 中等待的线程，每个都是带有自己的栈的真实线程。Go 默认允许 10 000 个线程（`runtime/debug.SetMaxThreads`），超过时会停止程序。"
 
 #: docs/go/concurrency.md
 msgid "To keep the number of threads bounded, either use the `AsyncPool`, whose waits are on channels and whose requests in flight are advanced by one thread of the library whatever their number, or bound the goroutines that call with a semaphore the size of the pool, so that the waiting happens in Go:"
-msgstr ""
+msgstr "要限制线程的数量，可以使用 `AsyncPool`，它的等待针对 channel，并且无论进行中的请求有多少，都由库的一个线程推进；也可以用大小与连接池相同的信号量限制进行调用的 goroutine，使等待在 Go 中进行："
 
 #: docs/go/concurrency.md
 msgid "The same semaphore makes the wait for a connection honour the context. `golang.org/x/sync/semaphore` does the same with weights."
-msgstr ""
+msgstr "同一个信号量会使对连接的等待遵循上下文。`golang.org/x/sync/semaphore` 以权重做同样的事。"
 
 #: docs/go/concurrency.md
 msgid "Several goroutines: a pool"
-msgstr ""
+msgstr "多个 goroutine：连接池"
 
 #: docs/go/concurrency.md
 msgid "`NewPool(options, size)` takes the same `Options` as `Connect`, and opens up to `size` connections as they are needed. Its methods take a connection, send, and give it back. For several requests in a row on one connection (a batch, a *Login* followed by what it allows), take a client:"
-msgstr ""
+msgstr "`NewPool(options, size)` 接受与 `Connect` 相同的 `Options`，并在需要时打开最多 `size` 个连接。它的方法取得一个连接，发送，然后归还。要在一个连接上连续进行多个请求（批处理、*Login* 及其所允许的内容），请取得客户端："
 
 #: docs/go/concurrency.md
 msgid "A `Pool` has the methods of the [shortcuts](1) that send (`pool.CreateAESKey(ctx, 256, ...)`, `pool.CreateSymmetricKey(...)`, `pool.Retire(ctx, id, reason)`), and takes the requests the others build, as a `Client` does."
-msgstr ""
+msgstr "`Pool` 有[快捷方法](1)中发送请求的各方法（`pool.CreateAESKey(ctx, 256, ...)`、`pool.CreateSymmetricKey(...)`、`pool.Retire(ctx, id, reason)`），并与 `Client` 一样接受其他快捷方法所构造的请求。"
 
 #: docs/go/concurrency.md
 msgid "**`Acquire`** waits as long as `Options.PoolWait` says (no limit by default), then fails with `StatusPoolTimeout` ([troubleshooting](1)). **`TryAcquire`** does not wait: it returns `nil` and no error when every connection is in use."
-msgstr ""
+msgstr "**`Acquire`** 的等待时间由 `Options.PoolWait` 指定（默认没有限制），然后以 `StatusPoolTimeout` 失败（[故障排查](1)）。**`TryAcquire`** 不等待：每个连接都在使用中时，它返回 `nil`，没有错误。"
 
 #: docs/go/concurrency.md
 msgid "**`Close` of a lent client gives its connection back.** A client that is never closed is given back when the garbage collector finds it, which may be much later: until then the pool has one connection fewer."
-msgstr ""
+msgstr "**对借出的客户端调用 `Close` 会归还其连接。** 从不关闭的客户端在垃圾收集器找到它时归还，这可能会晚得多：在此之前，连接池会少一个连接。"
 
 #: docs/go/concurrency.md
 msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr ""
+msgstr "**`Size`** 是连接池最多可以有的连接数，**`Idle`** 是已打开而空闲的连接数，**`InUse`**（自 1.2.0 起）是已借出的连接数。连接池关闭之后，三者都为 0。**`Closed`**（自 1.3.0 起）说明它是否已关闭。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
