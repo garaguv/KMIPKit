@@ -5467,391 +5467,391 @@ msgstr "Teil der [C-Anleitung](1). Ein Client ist eine Verbindung, und eine Verb
 
 #: docs/c/pools.md
 msgid "Blocks the thread that sends it until the answer arrives."
-msgstr ""
+msgstr "Blockiert den Thread, der sie sendet, bis die Antwort ankommt."
 
 #: docs/c/pools.md
 msgid "Returns at once; the answer is given to a function of yours."
-msgstr ""
+msgstr "Kehrt sofort zurück; die Antwort wird einer Funktion von Ihnen gegeben."
 
 #: docs/c/pools.md
 msgid "Yours: one per request in flight."
-msgstr ""
+msgstr "Ihre: einer je laufender Anfrage."
 
 #: docs/c/pools.md
 msgid "One, of the library, for every request in flight."
-msgstr ""
+msgstr "Einer, der der Bibliothek, für alle laufenden Anfragen."
 
 #: docs/c/pools.md
 msgid "The same as for one client: `kmip_<operation>`, `kmip_retire`."
-msgstr ""
+msgstr "Dieselben wie für einen einzelnen Client: `kmip_<operation>`, `kmip_retire`."
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>`, `kmip_async_retire` ([retiring](1))."
-msgstr ""
+msgstr "`kmip_async_<operation>`, `kmip_async_retire` ([außer Betrieb nehmen](1))."
 
 #: docs/c/pools.md
 msgid "Nothing more."
-msgstr ""
+msgstr "Sonst nichts."
 
 #: docs/c/pools.md
 msgid "The feature `async` of the library, which is on unless it was built without ([building](1))."
-msgstr ""
+msgstr "Das Feature `async` der Bibliothek, das eingeschaltet ist, es sei denn, sie wurde ohne es gebaut ([bauen](1))."
 
 #: docs/c/pools.md
 msgid "What both do when a connection is lost, and what is sent again, is the same as for one client: [connections.md](1)."
-msgstr ""
+msgstr "Was beide tun, wenn eine Verbindung verloren geht, und was erneut gesendet wird, ist dasselbe wie bei einem einzelnen Client: [connections.md](1)."
 
 #: docs/c/pools.md
 msgid "`kmip_pool_new` makes a pool of at most so many connections, from the same `kmip_options` as `kmip_connect`. Nothing is opened yet: connections are made when first needed."
-msgstr ""
+msgstr "`kmip_pool_new` erzeugt einen Pool mit höchstens so vielen Verbindungen, aus denselben `kmip_options` wie `kmip_connect`. Noch wird nichts geöffnet: Verbindungen entstehen, wenn sie zum ersten Mal gebraucht werden."
 
 #: docs/c/pools.md
 msgid "Each thread takes a client, uses it for one unit of work and gives it back:"
-msgstr ""
+msgstr "Jeder Thread nimmt einen Client, verwendet ihn für eine Arbeitseinheit und gibt ihn zurück:"
 
 #: docs/c/pools.md
 msgid "Takes a connection, waiting for one if all are in use. With `pool_wait_ms` set in the options, it waits at most that long and then fails with `KMIP_STATUS_POOL_TIMEOUT`."
-msgstr ""
+msgstr "Nimmt eine Verbindung und wartet auf eine, wenn alle in Verwendung sind. Ist `pool_wait_ms` in den Optionen gesetzt, wartet es höchstens so lange und schlägt dann mit `KMIP_STATUS_POOL_TIMEOUT` fehl."
 
 #: docs/c/pools.md
 msgid "The same without waiting: if every connection is in use it succeeds and `client` receives null."
-msgstr ""
+msgstr "Dasselbe, ohne zu warten: Ist jede Verbindung in Verwendung, gelingt es, und `client` erhält null."
 
 #: docs/c/pools.md
 msgid "Gives a client of a pool back to it, still connected."
-msgstr ""
+msgstr "Gibt einen Client eines Pools an diesen zurück, weiterhin verbunden."
 
 #: docs/c/pools.md
 msgid "Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on."
-msgstr ""
+msgstr "Sendet eine einzelne Anfrage, ohne einen Client zu nehmen, wie `kmip_send_with`: Der Pool nimmt einen dafür, wobei er wartet wie `kmip_pool_get`, und hat ihn am Ende zurück, auch nach einem Fehler. Für mehrere Anfragen nacheinander nehmen Sie einen Client. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "How many connections the pool may have."
-msgstr ""
+msgstr "Wie viele Verbindungen der Pool haben darf."
 
 #: docs/c/pools.md
 msgid "How many are open and not in use."
-msgstr ""
+msgstr "Wie viele offen und nicht in Verwendung sind."
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
-msgstr ""
+msgstr "Wie viele er ausgeliehen und nicht zurückbekommen hat. Ab 1.2.0."
 
 #: docs/c/pools.md
 msgid "Check and describe a request as a client of the pool would send it ([diagnostics](1)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on."
-msgstr ""
+msgstr "Prüfen und beschreiben eine Anfrage, wie ein Client des Pools sie senden würde ([Diagnose](1)), ohne Verbindung: Es wird keine geöffnet und auf keine gewartet. Die KMIP-Version ist die, die die erste Verbindung vereinbart hat; davor die neueste von `versions`. Ab 1.4.0."
 
 #: docs/c/pools.md
 msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
-msgstr ""
+msgstr "Schließt den Pool und die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in dem er ist, aus jedem Thread. Von da an schlagen `kmip_pool_get`, auch eines, das wartet, und jeder Aufruf dieser Clients mit `KMIP_STATUS_CONFIGURATION` fehl, und nichts wird gesendet. Die Clients und dann der Pool sind trotzdem noch freizugeben. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "Schließt den Pool, wie es `kmip_pool_close` tut, und gibt ihn frei: Kein anderer Aufruf darf den Pool gerade verwenden. Ein ausgeliehener Client darf davor oder danach freigegeben werden; bis dahin schlagen seine Aufrufe mit `KMIP_STATUS_CONFIGURATION` fehl."
 
 #: docs/c/pools.md
 msgid "The pool itself can be used by every thread at once. A client taken from it is, like any client, for one thread at a time."
-msgstr ""
+msgstr "Den Pool selbst kann jeder Thread zugleich verwenden. Ein daraus genommener Client ist, wie jeder Client, jeweils nur für einen Thread."
 
 #: docs/c/pools.md
 msgid "A client whose connection fails is not thrown away: it connects again by itself when next used."
-msgstr ""
+msgstr "Ein Client, dessen Verbindung ausfällt, wird nicht verworfen: Er verbindet sich bei der nächsten Verwendung von selbst wieder."
 
 #: docs/c/pools.md
 msgid "What was changed on a lent client (a trace, a credential, a vendor, its settings) ends when it goes back: the pool lends every connection as it made it."
-msgstr ""
+msgstr "Was an einem ausgeliehenen Client geändert wurde (ein Trace, Zugangsdaten, ein Hersteller, seine Einstellungen), endet, wenn er zurückgeht: Der Pool leiht jede Verbindung so aus, wie er sie erzeugt hat."
 
 #: docs/c/pools.md
 msgid "[`pool.c`](1) is a complete program: eight threads encrypt through three connections."
-msgstr ""
+msgstr "[`pool.c`](1) ist ein vollständiges Programm: Acht Threads verschlüsseln über drei Verbindungen."
 
 #: docs/c/pools.md
 msgid "Without waiting: the asynchronous pool"
-msgstr ""
+msgstr "Ohne zu warten: der asynchrone Pool"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` returns as soon as the request is read. The answer is given to a *completion function* of yours, on a thread the pool owns, where all the requests in flight advance: a hundred requests are one thread, not a hundred."
-msgstr ""
+msgstr "`kmip_async_<operation>` kehrt zurück, sobald die Anfrage gelesen ist. Die Antwort wird einer *Abschlussfunktion* von Ihnen gegeben, in einem Thread, der dem Pool gehört und in dem alle laufenden Anfragen vorankommen: Hundert Anfragen sind ein Thread, nicht hundert."
 
 #: docs/c/pools.md
 msgid "The completion functions, and what they share with the rest of the program:"
-msgstr ""
+msgstr "Die Abschlussfunktionen, und was sie mit dem Rest des Programms gemeinsam haben:"
 
 #: docs/c/pools.md
 msgid "And the program that sends twenty requests and waits for them all:"
-msgstr ""
+msgstr "Und das Programm, das zwanzig Anfragen sendet und auf alle wartet:"
 
 #: docs/c/pools.md
 msgid "A completion function has this shape, whatever the operation (`kmip_completion`):"
-msgstr ""
+msgstr "Eine Abschlussfunktion hat diese Form, welche Operation es auch ist (`kmip_completion`):"
 
 #: docs/c/pools.md
 msgid "The pointer given with the request. It must stay valid until the function has been called."
-msgstr ""
+msgstr "Der mit der Anfrage angegebene Zeiger. Er muss gültig bleiben, bis die Funktion aufgerufen wurde."
 
 #: docs/c/pools.md
 msgid "How it went: what the blocking function would have returned."
-msgstr ""
+msgstr "Wie es ausging: was die blockierende Funktion zurückgegeben hätte."
 
 #: docs/c/pools.md
 msgid "If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw` and `kmip_async_send_operation`, the payload: a `const kmip_item *`; for `kmip_async_exchange`, the answer: a `const kmip_bytes *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null."
-msgstr ""
+msgstr "Wenn es gut ging, die Antwortstruktur der Operation: Wandeln Sie sie mit einem Cast in `const kmip_<operation>_response *` um (ihre `size`, von der Bibliothek gesetzt, sagt, welche Felder sie hat). Bei `kmip_async_send_raw` und `kmip_async_send_operation` das Payload: ein `const kmip_item *`; bei `kmip_async_exchange` die Antwort: ein `const kmip_bytes *`; bei `kmip_async_detect_profile` ein `const kmip_detected *`. Sonst null."
 
 #: docs/c/pools.md
 msgid "If it did not, the details. Otherwise null."
-msgstr ""
+msgstr "Wenn nicht, die Einzelheiten. Sonst null."
 
 #: docs/c/pools.md
 msgid "The rules a completion function lives by:"
-msgstr ""
+msgstr "Die Regeln, nach denen eine Abschlussfunktion lebt:"
 
 #: docs/c/pools.md
 msgid "It is called exactly once for each request that was accepted"
-msgstr ""
+msgstr "Sie wird genau einmal für jede angenommene Anfrage aufgerufen"
 
 #: docs/c/pools.md
 msgid "If `kmip_async_<operation>` itself fails (a request the library cannot read), the function is never called for it, and the error is returned the usual way. If the library loses a request it accepted (a defect: it panicked), the function is still called, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "Schlägt `kmip_async_<operation>` selbst fehl (eine Anfrage, die die Bibliothek nicht lesen kann), wird die Funktion dafür nie aufgerufen, und der Fehler wird auf dem üblichen Weg zurückgegeben. Verliert die Bibliothek eine angenommene Anfrage (ein Fehler in ihr selbst: Sie hat eine Panic ausgelöst), wird die Funktion trotzdem aufgerufen, mit `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/pools.md
 msgid "It runs on the pool's thread, not on yours"
-msgstr ""
+msgstr "Sie läuft im Thread des Pools, nicht in Ihrem"
 
 #: docs/c/pools.md
 msgid "What it shares with the rest of the program needs a lock, as `count` above has."
-msgstr ""
+msgstr "Was sie mit dem Rest des Programms gemeinsam hat, braucht einen Lock, wie ihn `count` oben hat."
 
 #: docs/c/pools.md
 msgid "`response` and `error` are lent"
-msgstr ""
+msgstr "`response` und `error` sind ausgeliehen"
 
 #: docs/c/pools.md
 msgid "They live only during the call. Copy what is kept (`kmip_error_clone` for the error) and free nothing ([memory](1))."
-msgstr ""
+msgstr "Sie leben nur während des Aufrufs. Kopieren Sie, was behalten wird (`kmip_error_clone` für den Fehler), und geben Sie nichts frei ([Speicher](1))."
 
 #: docs/c/pools.md
 msgid "It may send more requests"
-msgstr ""
+msgstr "Sie darf weitere Anfragen senden"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` from inside it is fine, as `on_key_created` does."
-msgstr ""
+msgstr "`kmip_async_<operation>` darin ist in Ordnung, wie es `on_key_created` tut."
 
 #: docs/c/pools.md
 msgid "It must not block for long"
-msgstr ""
+msgstr "Sie darf nicht lange blockieren"
 
 #: docs/c/pools.md
 msgid "Every other answer waits for it."
-msgstr ""
+msgstr "Jede andere Antwort wartet auf sie."
 
 #: docs/c/pools.md
 msgid "It must not call `kmip_async_pool_free`"
-msgstr ""
+msgstr "Sie darf `kmip_async_pool_free` nicht aufrufen"
 
 #: docs/c/pools.md
 msgid "It waits for the pool, which is waiting for the function. `kmip_async_request_validate`, `kmip_async_request_preview` and the functions that [change the pool](1) are fine: they need no connection."
-msgstr ""
+msgstr "Es wartet auf den Pool, der auf die Funktion wartet. `kmip_async_request_validate`, `kmip_async_request_preview` und die Funktionen, die [den Pool ändern](1), sind in Ordnung: Sie brauchen keine Verbindung."
 
 #: docs/c/pools.md
 msgid "Makes the pool and starts its thread. It opens the first connection now, to agree the KMIP version: if the server cannot be reached, this is what fails."
-msgstr ""
+msgstr "Erzeugt den Pool und startet seinen Thread. Es öffnet die erste Verbindung sofort, um die KMIP-Version zu vereinbaren: Ist der Server nicht erreichbar, schlägt dies hier fehl."
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
-msgstr ""
+msgstr "Dasselbe über [einen eigenen Transport](1)."
 
 #: docs/c/pools.md
 msgid "Waits until every request given has been answered and its function has returned, closes the connections and stops the thread. This is how a program waits for everything it sent."
-msgstr ""
+msgstr "Wartet, bis jede gegebene Anfrage beantwortet und ihre Funktion zurückgekehrt ist, schließt die Verbindungen und beendet den Thread. So wartet ein Programm auf alles, was es gesendet hat."
 
 #: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Bricht die laufenden Anfragen ab, die mit einem `user` angegeben wurden ([unten](1)). Ab 1.4.0."
 
 #: docs/c/pools.md
 msgid "The KMIP version the pool speaks."
-msgstr ""
+msgstr "Die KMIP-Version, die der Pool spricht."
 
 #: docs/c/pools.md
 msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr ""
+msgstr "Wie viele Verbindungen er haben darf, wie viele offen und frei sind, wie viele jetzt an Anfragen ausgeliehen sind (ab 1.2.0) und wie viele Anfragen nicht beendet sind: Eine zählt, bis ihre Abschlussfunktion zurückgekehrt ist, nicht nur, bis ihre Antwort ankommt."
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "Was jedes `kmip_async_<operation>` aufruft: die Operation als Zahl, und mit einem `kmip_call` ([mehr als die Felder einer Anfrage](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_send_raw` through the pool: the completion's `response` is the payload as the server sent it, a `const kmip_item *` lent for the call ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_send_raw` über den Pool: Die `response` der Abschlussfunktion ist das Payload, wie der Server es gesendet hat, ein `const kmip_item *`, für den Aufruf ausgeliehen ([Diagnose](1))."
 
 #: docs/c/pools.md
 msgid "A payload the program writes, and a message it encoded itself ([messages](1))."
-msgstr ""
+msgstr "Ein Payload, das das Programm schreibt, und eine Nachricht, die es selbst kodiert hat ([Nachrichten](1))."
 
 #: docs/c/pools.md
 msgid "A client of the pool to keep for several calls ([below](1)). From 1.5.0 on."
-msgstr ""
+msgstr "Ein Client des Pools, der für mehrere Aufrufe behalten wird ([unten](1)). Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "Check and describe a request as the pool would send it, in the version of KMIP the pool speaks ([diagnostics](1)). They need no connection: they neither open one nor wait for one, send nothing, and may be called from any thread, a completion function included."
-msgstr ""
+msgstr "Prüfen und beschreiben eine Anfrage, wie der Pool sie senden würde, in der KMIP-Version, die der Pool spricht ([Diagnose](1)). Sie brauchen keine Verbindung: Sie öffnen keine und warten auf keine, senden nichts und dürfen aus jedem Thread aufgerufen werden, auch aus einer Abschlussfunktion."
 
 #: docs/c/pools.md
 msgid "A batch through the pool ([batches](1))."
-msgstr ""
+msgstr "Ein Batch über den Pool ([Batches](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_retire` through the pool: its requests are sent one after the other on one of its connections, and the completion receives the `kmip_destroy_response` ([retiring an object](1))."
-msgstr ""
+msgstr "`kmip_retire` über den Pool: Seine Anfragen werden nacheinander auf einer seiner Verbindungen gesendet, und die Abschlussfunktion erhält die `kmip_destroy_response` ([ein Objekt außer Betrieb nehmen](1))."
 
 #: docs/c/pools.md
 msgid "`kmip_profile_detect` through the pool: the completion's `response` is the `const kmip_detected *`, lent for the call; the profiles it gives live as long as the program, its texts are copied to be kept, and it is not freed ([detecting the server's profile](1)). Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "`kmip_profile_detect` über den Pool: Die `response` der Abschlussfunktion ist das `const kmip_detected *`, für den Aufruf ausgeliehen; die Profile, die es liefert, leben so lange wie das Programm, seine Texte werden kopiert, um behalten zu werden, und es wird nicht freigegeben ([das Profil des Servers erkennen](1)). Nur ein Vorschlag: Der Pool läuft weiter, wie er war."
 
 #: docs/c/pools.md
 msgid "The pool can be used by every thread at once. More requests than connections is fine: the ones that do not have a connection yet wait for one inside the pool, without blocking the caller."
-msgstr ""
+msgstr "Den Pool kann jeder Thread zugleich verwenden. Mehr Anfragen als Verbindungen sind in Ordnung: Die, die noch keine Verbindung haben, warten im Pool auf eine, ohne den Aufrufer zu blockieren."
 
 #: docs/c/pools.md
 msgid "There is no way to be told from another event loop (a file descriptor to poll): the completion function is the only notification. A program with its own event loop has the function wake it up."
-msgstr ""
+msgstr "Es gibt keinen Weg, aus einer anderen Event-Loop benachrichtigt zu werden (ein abzufragender Dateideskriptor): Die Abschlussfunktion ist die einzige Benachrichtigung. Ein Programm mit eigener Event-Loop lässt sich von der Funktion aufwecken."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_cancel` cancels the requests in flight that were given with a `user`, and returns how many: give each request a `user` of its own to cancel one alone. It returns 0 if they had all been answered."
-msgstr ""
+msgstr "`kmip_async_pool_cancel` bricht die laufenden Anfragen ab, die mit einem `user` angegeben wurden, und gibt zurück, wie viele: Geben Sie jeder Anfrage einen eigenen `user`, um eine einzelne abzubrechen. Es gibt 0 zurück, wenn alle schon beantwortet waren."
 
 #: docs/c/pools.md
 msgid "The completion function is still called once, on the pool's thread, soon after; it is what says that `user` can be freed. Its status is `KMIP_STATUS_CANCELLED`, unless the answer arrived first."
-msgstr ""
+msgstr "Die Abschlussfunktion wird trotzdem einmal aufgerufen, im Thread des Pools, kurz danach; sie ist es, die sagt, dass `user` freigegeben werden darf. Ihr Status ist `KMIP_STATUS_CANCELLED`, es sei denn, die Antwort kam zuerst an."
 
 #: docs/c/pools.md
 msgid "A request that was waiting for a connection, or whose request hook was being asked, is not sent, and `kmip_error_nothing_was_sent` says so. The connection of one already sent is closed before its completion function is called, and the next request opens another. **The server may have done it all the same**, or be doing it: cancelling undoes nothing there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "Eine Anfrage, die auf eine Verbindung wartete oder deren Anfrage-Hook gerade gefragt wurde, wird nicht gesendet, und `kmip_error_nothing_was_sent` sagt es. Die Verbindung einer schon gesendeten wird geschlossen, bevor ihre Abschlussfunktion aufgerufen wird, und die nächste Anfrage öffnet eine andere. **Der Server kann sie trotzdem ausgeführt haben** oder gerade ausführen: Das Abbrechen macht dort nichts rückgängig. Um es herauszufinden, suchen Sie mit *Locate* über den vergebenen Namen, was sie erzeugt hat, oder lesen Sie den Zustand dessen, was sie geändert hat, bevor Sie sie erneut senden ([wurde etwas gesendet](1))."
 
 #: docs/c/pools.md
 msgid "A batch and a `kmip_async_retire` are cancelled the same way; the requests that a retire had not sent yet are not sent, nor is its hook asked about them."
-msgstr ""
+msgstr "Ein Batch und ein `kmip_async_retire` werden auf dieselbe Weise abgebrochen; die Anfragen, die ein Retire noch nicht gesendet hatte, werden nicht gesendet, und sein Hook wird auch nicht dazu gefragt."
 
 #: docs/c/pools.md
 msgid "A connection with nothing under way stays in the pool: that of a request its hook cancelled, or of a retire between two of its requests. So does a transport of your own."
-msgstr ""
+msgstr "Eine Verbindung, auf der nichts läuft, bleibt im Pool: die einer Anfrage, die ihr Hook abgebrochen hat, oder die eines Retire zwischen zweien seiner Anfragen. Ebenso ein eigener Transport von Ihnen."
 
 #: docs/c/pools.md
 msgid "Never give the `user` of a request whose function has returned: a new request may have the same address."
-msgstr ""
+msgstr "Geben Sie nie den `user` einer Anfrage an, deren Funktion zurückgekehrt ist: Eine neue Anfrage kann dieselbe Adresse haben."
 
 #: docs/c/pools.md
 msgid "A `kmip_client` and a `kmip_pool` have no way to: the request is bounded by `exchange_timeout_ms`."
-msgstr ""
+msgstr "Ein `kmip_client` und ein `kmip_pool` können das nicht: Die Anfrage wird durch `exchange_timeout_ms` begrenzt."
 
 #: docs/c/pools.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, take a client from the pool and give it back at the end. From 1.5.0 on."
-msgstr ""
+msgstr "Jede Anfrage nimmt die Verbindung, die gerade frei ist. Für mehrere, die über dieselbe gehen müssen, etwa eine Session, die der Server an ihre Verbindung bindet, nehmen Sie einen Client aus dem Pool und geben ihn am Ende zurück. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_get(pool, on_client, user, &error)` asks for it. The function it takes is a `kmip_async_client_completion`: as any completion, but **the client is yours**, to free with `kmip_async_client_free`, also if you had stopped waiting for it."
-msgstr ""
+msgstr "`kmip_async_pool_get(pool, on_client, user, &error)` verlangt ihn. Die Funktion, die es nimmt, ist eine `kmip_async_client_completion`: wie jede Abschlussfunktion, aber **der Client gehört Ihnen**, mit `kmip_async_client_free` freizugeben, auch wenn Sie aufgehört hatten, auf ihn zu warten."
 
 #: docs/c/pools.md
 msgid "**Its calls go one after the other**, however many you give at once."
-msgstr ""
+msgstr "**Seine Aufrufe gehen einer nach dem anderen**, wie viele Sie auch zugleich angeben."
 
 #: docs/c/pools.md
 msgid "**It is one connection less for the others** until it is freed. If all are in use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that comes too late does not lose the client: the function is called with it."
-msgstr ""
+msgstr "**Er ist eine Verbindung weniger für die anderen**, bis er freigegeben wird. Sind alle in Verwendung, wartet `kmip_async_pool_get` auf eine, so lange, wie `pool_wait_ms` sagt; es ist eine laufende Anfrage, die `kmip_async_pool_cancel` beendet. Ein zu spätes Abbrechen verliert den Client nicht: Die Funktion wird mit ihm aufgerufen."
 
 #: docs/c/pools.md
 msgid "**What you change through it is its own** (a credential, the settings, the trace, the request hook) and ends when it goes back."
-msgstr ""
+msgstr "**Was Sie über ihn ändern, gehört nur ihm** (Zugangsdaten, die Einstellungen, der Trace, der Anfrage-Hook) und endet, wenn er zurückgeht."
 
 #: docs/c/pools.md
 msgid "**If its connection is lost**, or a call of it is cancelled half way, its next call opens another, as in a pool. What the server kept of the first is gone."
-msgstr ""
+msgstr "**Geht seine Verbindung verloren** oder wird einer seiner Aufrufe mittendrin abgebrochen, öffnet sein nächster Aufruf eine andere, wie in einem Pool. Was der Server für die erste aufbewahrt hatte, ist weg."
 
 #: docs/c/pools.md
 msgid "`kmip_async_client_free` never waits, and may be called in a completion function: the calls in flight end first."
-msgstr ""
+msgstr "`kmip_async_client_free` wartet nie und darf in einer Abschlussfunktion aufgerufen werden: Die laufenden Aufrufe enden zuerst."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_free` closes the clients too: from then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for them to be freed, and the connection of each, and the thread of the pool, end when the last of them is. Free them before, for nothing to be left."
-msgstr ""
+msgstr "`kmip_async_pool_free` schließt auch die Clients: Von da an schlagen ihre Aufrufe mit `KMIP_STATUS_CONFIGURATION` fehl, und nichts wird gesendet. Es wartet nicht, bis sie freigegeben sind, und die Verbindung jedes einzelnen und der Thread des Pools enden, wenn der letzte von ihnen freigegeben wird. Geben Sie sie vorher frei, damit nichts übrig bleibt."
 
 #: docs/c/pools.md
 msgid "What the options said can be changed while the pool is used:"
-msgstr ""
+msgstr "Was die Optionen gesagt haben, lässt sich ändern, während der Pool verwendet wird:"
 
 #: docs/c/pools.md
 msgid "The credentials sent with every request: a ticket that is renewed, for one."
-msgstr ""
+msgstr "Die Zugangsdaten, die mit jeder Anfrage gesendet werden: etwa ein Ticket, das erneuert wird."
 
 #: docs/c/pools.md
 msgid "One more product the server is ([vendors](1))."
-msgstr ""
+msgstr "Ein weiteres Produkt, das der Server ist ([Hersteller](1))."
 
 #: docs/c/pools.md
 msgid "What is done with attributes the library cannot read."
-msgstr ""
+msgstr "Was mit Attributen geschieht, die die Bibliothek nicht lesen kann."
 
 #: docs/c/pools.md
 msgid "How messages are written and read, as one `kmip_settings`; a field that is 0 stays as it was. `kmip_async_pool_settings` reads them back."
-msgstr ""
+msgstr "Wie Nachrichten geschrieben und gelesen werden, als ein `kmip_settings`; ein Feld, das 0 ist, bleibt, wie es war. `kmip_async_pool_settings` liest sie zurück."
 
 #: docs/c/pools.md
 msgid "The function told what the requests do; null removes it."
-msgstr ""
+msgstr "Die Funktion, der mitgeteilt wird, was die Anfragen tun; null entfernt sie."
 
 #: docs/c/pools.md
 msgid "The function asked about every request before it leaves ([checking requests](1)); null removes it. A pool [over a transport](2), which has no options, is given its hook here."
-msgstr ""
+msgstr "Die Funktion, die zu jeder Anfrage gefragt wird, bevor sie hinausgeht ([Anfragen prüfen](1)); null entfernt sie. Ein Pool [über einem Transport](2), der keine Optionen hat, bekommt seinen Hook hier."
 
 #: docs/c/pools.md
 msgid "Each takes what the function of the same name for a client takes ([changing a connected client](1))."
-msgstr ""
+msgstr "Jede nimmt, was die gleichnamige Funktion für einen Client nimmt ([einen verbundenen Client ändern](1))."
 
 #: docs/c/pools.md
 msgid "Any thread may call them, a completion function included. They do not wait and send nothing."
-msgstr ""
+msgstr "Jeder Thread darf sie aufrufen, auch eine Abschlussfunktion. Sie warten nicht und senden nichts."
 
 #: docs/c/pools.md
 msgid "A change holds for the requests that take a connection after it, over a connection that was already open or a new one. A request already on a connection keeps what it had. `kmip_async_request_validate` and `kmip_async_request_preview` see the change at once."
-msgstr ""
+msgstr "Eine Änderung gilt für die Anfragen, die danach eine Verbindung nehmen, über eine schon offene oder eine neue. Eine Anfrage, die schon auf einer Verbindung ist, behält, was sie hatte. `kmip_async_request_validate` und `kmip_async_request_preview` sehen die Änderung sofort."
 
 #: docs/c/pools.md
 msgid "**The old trace function** may still be called by the requests sent before `kmip_async_pool_set_trace` returned, each until its completion function is called. After the last of those completions, the old function and its `user` can be freed. `kmip_async_pool_in_flight` saying 0 once, after the change, is enough to know; so is `kmip_async_pool_free` having returned."
-msgstr ""
+msgstr "**Die alte Trace-Funktion** kann von den Anfragen, die gesendet wurden, bevor `kmip_async_pool_set_trace` zurückkehrte, noch aufgerufen werden, jeweils bis deren Abschlussfunktion aufgerufen ist. Nach dem letzten dieser Abschlüsse dürfen die alte Funktion und ihr `user` freigegeben werden. Dass `kmip_async_pool_in_flight` nach der Änderung einmal 0 sagt, genügt, um es zu wissen; ebenso, dass `kmip_async_pool_free` zurückgekehrt ist."
 
 #: docs/c/pools.md
 msgid "**The old request hook** is free at the same moment as an old trace, and not before the `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned, which call it too. Until then it judges the requests that were already on a connection: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "**Der alte Anfrage-Hook** ist im selben Moment frei wie ein alter Trace, und nicht, bevor die laufenden `kmip_async_request_validate` und `kmip_async_request_preview` zurückgekehrt sind, die ihn auch aufrufen. Bis dahin beurteilt er die Anfragen, die schon auf einer Verbindung waren: Keine Anfrage wird wegen der Änderung unbeurteilt gesendet."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_over` makes a pool of one connection that carries its messages through functions of yours, as `kmip_client_over` does for a client ([custom transports](1)), without blocking: `exchange` starts sending and returns, and the answer is given later."
-msgstr ""
+msgstr "`kmip_async_pool_over` erzeugt einen Pool mit einer einzigen Verbindung, der seine Nachrichten durch Funktionen von Ihnen überträgt, wie es `kmip_client_over` für einen Client tut ([eigene Transporte](1)), ohne zu blockieren: `exchange` beginnt zu senden und kehrt zurück, und die Antwort wird später gegeben."
 
 #: docs/c/pools.md
 msgid "Called on the pool's thread, once for each message, one at a time. It must not block: no other answer is delivered meanwhile."
-msgstr ""
+msgstr "Im Thread des Pools aufgerufen, einmal für jede Nachricht, eine nach der anderen. Sie darf nicht blockieren: Währenddessen wird keine andere Antwort zugestellt."
 
 #: docs/c/pools.md
 msgid "The bytes of the request"
-msgstr ""
+msgstr "Die Bytes der Anfrage"
 
 #: docs/c/pools.md
 msgid "Live only until `exchange` returns. Copy what is needed later, and erase the copy: it can carry a key or a password."
-msgstr ""
+msgstr "Leben nur, bis `exchange` zurückkehrt. Kopieren Sie, was später gebraucht wird, und löschen Sie die Kopie: Sie kann einen Schlüssel oder ein Passwort enthalten."
 
 #: docs/c/pools.md
 msgid "Yours from the moment `exchange` is called. Give it back **exactly once**, with `kmip_async_reply_set`, `kmip_async_reply_fail` or `kmip_async_reply_fail_unsent`, inside `exchange` or later, from any thread. They free it."
-msgstr ""
+msgstr "Gehört Ihnen von dem Moment an, in dem `exchange` aufgerufen wird. Geben Sie sie **genau einmal** zurück, mit `kmip_async_reply_set`, `kmip_async_reply_fail` oder `kmip_async_reply_fail_unsent`, in `exchange` oder später, aus jedem Thread. Diese geben sie frei."
 
 #: docs/c/pools.md
 msgid "`kmip_async_reply_fail_unsent` says it, for what the transport finds before it writes: the call fails with `KMIP_STATUS_CONFIGURATION`, and the pool keeps the transport for the next one. From 1.5.0 on."
-msgstr ""
+msgstr "`kmip_async_reply_fail_unsent` sagt es, für das, was der Transport feststellt, bevor er schreibt: Der Aufruf schlägt mit `KMIP_STATUS_CONFIGURATION` fehl, und der Pool behält den Transport für den nächsten. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "An answer that comes late"
-msgstr ""
+msgstr "Eine Antwort, die spät kommt"
 
 #: docs/c/pools.md
 msgid "If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks."
@@ -5859,47 +5859,47 @@ msgstr ""
 
 #: docs/c/pools.md
 msgid "An answer that never comes"
-msgstr ""
+msgstr "Eine Antwort, die nie kommt"
 
 #: docs/c/pools.md
 msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of its `kmip_call`. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
-msgstr ""
+msgstr "Der Aufruf schlägt nach 120 Sekunden mit `KMIP_STATUS_TIMEOUT` fehl oder nach dem `exchange_timeout_ms` seines `kmip_call`. Bis dahin wartet `kmip_async_pool_free` auf ihn. Ein Aufruf ohne Limit (negativ) wartet, bis die Antwort gegeben ist, und ebenso das Freigeben."
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
-msgstr ""
+msgstr "Einmal aufgerufen, wenn keine Nachrichten mehr gegeben werden: wenn ein Austausch fehlschlägt, seine Zeit abläuft oder er abgebrochen wird, vor der Abschlussfunktion dieser Anfrage; wenn der Pool freigegeben wird, bevor `kmip_async_pool_free` zurückkehrt; oder von `kmip_async_pool_over`, wenn es fehlschlägt, nachdem es den Transport übernommen hat. Es läuft im Thread des Pools oder in dem, der den Pool freigibt oder erzeugt. Nicht aufgerufen, wenn die Struktur abgelehnt wird (eine nicht gesetzte `size`, kein `exchange`). Darf null sein."
 
 #: docs/c/pools.md
 msgid "Must stay valid until `close` has been called. A reply still not given does not need it."
-msgstr ""
+msgstr "Muss gültig bleiben, bis `close` aufgerufen wurde. Eine noch nicht gegebene Antwort braucht es nicht."
 
 #: docs/c/pools.md
 msgid "As in [`kmip_transport`](1): messages in JSON or XML, and what `kmip_async_pool_copy_tls_details` says. From 1.4.0 on."
-msgstr ""
+msgstr "Wie in [`kmip_transport`](1): Nachrichten in JSON oder XML, und was `kmip_async_pool_copy_tls_details` sagt. Ab 1.4.0."
 
 #: docs/c/pools.md
 msgid "As in `kmip_transport`: called each time `kmip_async_pool_copy_tls_details` asks while no request is under way, on its thread, and once when the pool is made. From 1.5.0 on."
-msgstr ""
+msgstr "Wie in `kmip_transport`: jedes Mal aufgerufen, wenn `kmip_async_pool_copy_tls_details` fragt, während keine Anfrage läuft, in dessen Thread, und einmal, wenn der Pool erzeugt wird. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "Told, before the `exchange` of a call with an `exchange_timeout_ms` of its own, the milliseconds that exchange may take (negative: no limit). For a transport that passes it on: the pool ends the exchange by itself. On the pool's thread; it must not block. May be null. From 1.5.0 on."
-msgstr ""
+msgstr "Bekommt vor dem `exchange` eines Aufrufs mit eigenem `exchange_timeout_ms` die Millisekunden mitgeteilt, die dieser Austausch dauern darf (negativ: kein Limit). Für einen Transport, der es weitergibt: Der Pool beendet den Austausch von selbst. Im Thread des Pools; es darf nicht blockieren. Darf null sein. Ab 1.5.0."
 
 #: docs/c/pools.md
 msgid "With 0, `kmip_async_pool_over` asks the server and waits for the answer: it must not depend on the thread that made the call (an event loop of yours, for one)."
-msgstr ""
+msgstr "Mit 0 fragt `kmip_async_pool_over` den Server und wartet auf die Antwort: Sie darf nicht von dem Thread abhängen, der den Aufruf gemacht hat (etwa einer eigenen Event-Loop von Ihnen)."
 
 #: docs/c/pools.md
 msgid "The pool cannot open the transport again. After `close`, every later request fails with `KMIP_STATUS_CONNECTION` without sending anything: free the pool and make another over a new transport."
-msgstr ""
+msgstr "Der Pool kann den Transport nicht wieder öffnen. Nach `close` schlägt jede spätere Anfrage mit `KMIP_STATUS_CONNECTION` fehl, ohne etwas zu senden: Geben Sie den Pool frei, und erzeugen Sie einen anderen über einem neuen Transport."
 
 #: docs/c/pools.md
 msgid "[`async_pool.c`](1) is a complete program, with a condition variable to wait for the answers without freeing the pool."
-msgstr ""
+msgstr "[`async_pool.c`](1) ist ein vollständiges Programm, mit einer Bedingungsvariable, um auf die Antworten zu warten, ohne den Pool freizugeben."
 
 #: docs/c/server-requests.md
 msgid "Part of the [C guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). KMIP hat fünf *Server-zu-Client-Operationen*, bei denen der Server die Anfrage sendet und der Client antwortet:"
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
@@ -5911,47 +5911,47 @@ msgstr "Ihr `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
-msgstr ""
+msgstr "Die Bibliothek; Ihr `on_query`, um mehr zu sagen."
 
 #: docs/c/server-requests.md
 msgid "To read them, set `on_message_extensions` of `kmip_handler` (from 1.5.0 on). It is called once for each request that has any, before any request of the message is performed, with the operation, a structure whose items are the extensions (`kmip_message_extension_from_item` reads each, and `kmip_message_extension_to_item` makes one), the KMIP version, and the structure the extensions for the response are added to with `kmip_item_add`. Both structures are the library's. It returns 0 if it understood every one that is critical. If it did not, it returns `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same reason when none is critical means that they are ignored. Any other reason refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen, setzen Sie `on_message_extensions` von `kmip_handler` (ab 1.5.0). Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor irgendeine Anfrage der Nachricht ausgeführt wird, mit der Operation, einer Struktur, deren Items die Erweiterungen sind (`kmip_message_extension_from_item` liest jede, und `kmip_message_extension_to_item` erzeugt eine), der KMIP-Version und der Struktur, der die Erweiterungen für die Antwort mit `kmip_item_add` hinzugefügt werden. Beide Strukturen gehören der Bibliothek. Es gibt 0 zurück, wenn es jede kritische verstanden hat. Wenn nicht, gibt es `KMIP_RESULT_REASON_UNKNOWN_MESSAGE_EXTENSION` zurück, und die ganze Nachricht wird abgelehnt; derselbe Grund, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jeder andere Grund lehnt die ganze Nachricht ab."
 
 #: docs/c/server-requests.md
 msgid "A server opens connections to clients that listen for it. This program accepts them and prints what arrives. It is [`listener.c`](1), and like the first program of the guide it uses nothing of the other examples."
-msgstr ""
+msgstr "Ein Server öffnet Verbindungen zu Clients, die auf ihn lauschen. Dieses Programm nimmt sie an und gibt aus, was ankommt. Es ist [`listener.c`](1), und wie das erste Programm der Anleitung verwendet es nichts von den anderen Beispielen."
 
 #: docs/c/server-requests.md
 msgid "When a server connects, sends a *Put* with a 256-bit key and then a *Notify*, and closes:"
-msgstr ""
+msgstr "Wenn sich ein Server verbindet, ein *Put* mit einem 256-Bit-Schlüssel und dann ein *Notify* sendet und schließt:"
 
 #: docs/c/server-requests.md
 msgid "That output is from the tests, where this library's own client plays the server's part on the loopback interface: the address and the port are the test's."
-msgstr ""
+msgstr "Diese Ausgabe stammt aus den Tests, in denen der eigene Client dieser Bibliothek auf der Loopback-Schnittstelle die Rolle des Servers spielt: Die Adresse und der Port sind die des Tests."
 
 #: docs/c/server-requests.md
 msgid "The handler"
-msgstr ""
+msgstr "Der Handler"
 
 #: docs/c/server-requests.md
 msgid "A `kmip_handler` is five functions and a `user` pointer given to each. It starts from `KMIP_HANDLER_INIT`, which sets its `size`, as every structure does. A function that is null is answered by the library: *Put* and *Notify* are refused as not supported, *Query* gets the library's own answer. The fourth, `on_message`, answers nothing: it is told the KMIP version (`KMIP_VERSION_*`) of each message the server sends, before the other functions are called for its requests. The fifth, `on_message_extensions`, is explained at the start of this page."
-msgstr ""
+msgstr "Ein `kmip_handler` sind fünf Funktionen und ein `user`-Zeiger, den jede bekommt. Er beginnt als `KMIP_HANDLER_INIT`, das seine `size` setzt, wie jede Struktur. Für eine Funktion, die null ist, antwortet die Bibliothek: *Put* und *Notify* werden als nicht unterstützt abgelehnt, *Query* bekommt die eigene Antwort der Bibliothek. Die vierte, `on_message`, beantwortet nichts: Ihr wird die KMIP-Version (`KMIP_VERSION_*`) jeder Nachricht mitgeteilt, die der Server sendet, bevor die anderen Funktionen für deren Anfragen aufgerufen werden. Die fünfte, `on_message_extensions`, ist am Anfang dieser Seite erklärt."
 
 #: docs/c/server-requests.md
 msgid "Return 0"
-msgstr ""
+msgstr "0 zurückgeben"
 
 #: docs/c/server-requests.md
 msgid "The request is accepted: the server is told *Success*."
-msgstr ""
+msgstr "Die Anfrage wird angenommen: Dem Server wird *Success* gesagt."
 
 #: docs/c/server-requests.md
 msgid "Return a `KMIP_RESULT_REASON_*`"
-msgstr ""
+msgstr "Einen `KMIP_RESULT_REASON_*` zurückgeben"
 
 #: docs/c/server-requests.md
 msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
-msgstr ""
+msgstr "Die Anfrage wird mit diesem *Result Reason* abgelehnt und mit der *Result Message*, die `kmip_refusal_set_message` gegeben wurde, falls vorhanden."
 
 #: docs/c/server-requests.md
 msgid "The request (`put`, `notification`)"
