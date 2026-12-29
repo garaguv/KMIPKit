@@ -2531,11 +2531,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "Der Host ist nur ein Name oder eine Adresse. Ein Port darin oder eine IPv6-Adresse in Klammern wird abgelehnt, bevor etwas aufgelöst wird, mit der Art `CONFIGURATION`: Es wurde nichts gesendet."
 
 #: docs/java/troubleshooting.md
 msgid "Give the port apart (`ClientOptions.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Geben Sie den Port getrennt an (`ClientOptions.port`) und eine IPv6-Adresse als `::1` oder `fe80::1%eth0`."
 
 #: docs/java/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve. In both, nothing left the program: `nothingWasSent()` is true. A firewall that drops packets without refusing gives neither: `Client.connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `.connectTimeout(Duration.ofSeconds(2))` makes that shorter. The JVM's proxy settings (`https.proxyHost`, `socksProxyHost`) do not apply: the connection is made by the native library."
@@ -2547,11 +2547,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
-msgstr ""
+msgstr "Sendet HTTPS (`.https(true)`)"
 
 #: docs/java/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(...)`)"
-msgstr ""
+msgstr "Sendet JSON oder XML (`.encoding(...)`)"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"

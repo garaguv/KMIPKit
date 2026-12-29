@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Geben Sie den Port getrennt an (`Options.port`) und eine IPv6-Adresse als `::1` oder `fe80::1%eth0`."
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
@@ -2743,7 +2743,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "Der Benutzer darf das an diesem Objekt nicht tun (sein Zertifikat oder seine Zugangsdaten), oder das Objekt gehört einem anderen Benutzer; oder die Richtlinie des Servers verweigert es im Zustand des Objekts: Cosmian KMS 5.30.0 verweigert ein *Get* eines Schlüssels im Zustand Deactivated, wie ihn jedes *Re-key* zurücklässt, und gibt ihn mit `client.export(unique_identifier=key_id)` heraus ([D17](1)). Der Hinweis nennt beide Ursachen. Welchen dieser beiden Gründe ein Server bei einem Zustand angibt, kann verschieden sein."
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "Um zu sehen, was der Server geantwortet hat, als Items, sendet `client.send_raw(request)` die Anfrage wie immer und liefert das Payload ungelesen. Nichts wird beiseitegelegt oder umgeschrieben, was auch immer `unreadable_attributes` sagt ([Profile](1)):"
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
