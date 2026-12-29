@@ -263,6 +263,19 @@ pub fn reference(text: &str, version: Version) -> Result<AttributeReference, Fai
         })
 }
 
+/// The name of an attribute that is named and not given, as [`shown`] says it.
+pub fn name_of(reference: &AttributeReference, names: &Naming) -> String {
+    match reference {
+        AttributeReference::Vendor {
+            vendor_identification,
+            attribute_name,
+        } => format!("{vendor_identification}:{attribute_name}"),
+        AttributeReference::Standard(tag) => {
+            shown_tag(&Ttlv::new(*tag, ttlv::Value::Boolean(true)), names)
+        }
+    }
+}
+
 /// The name and the value of an attribute, as `--json` gives them: `{"name",
 /// "value"}`. The value is a number, a text, a Boolean, the names of an
 /// enumeration or of the bits of a mask, a date as `2027-01-31T12:00:00+00:00`,

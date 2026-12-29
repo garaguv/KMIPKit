@@ -160,6 +160,43 @@ fn a_problem_of_a_file_has_one_line() {
     }
 }
 
+/// A credential of a variable is not sent to a server that `--server` names and that has
+/// its own: it may be of another.
+#[test]
+fn a_credential_of_a_variable_is_not_for_a_server_with_its_own() {
+    let lab = Lab::new("credentials");
+    let ticket = |name: &str, user: &str| {
+        let text = format!(
+            r#"{{"tag":"Credential","value":[{{"tag":"CredentialType","type":"Enumeration","value":"UsernameAndPassword"}},{{"tag":"CredentialValue","value":[{{"tag":"Username","type":"TextString","value":"{user}"}}]}}]}}"#
+        );
+        lab.secret(name, &text)
+    };
+    let (own, other) = (ticket("own.json", "ana"), ticket("other.json", "eva"));
+    let config = lab.path("config.yaml");
+    let server = format!(
+        "servers:\n  lab:\n    host: localhost\n    port: {}\n    ca: {}\n    cert: {}\n    key: {}\n    credential-file: {own}\n",
+        lab.server.port,
+        lab.path("ca.pem"),
+        lab.path("client.pem"),
+        lab.path("client.key")
+    );
+    std::fs::write(&config, server).unwrap();
+    let variable = ("KMIP_CREDENTIAL_FILE", &*other);
+    let ping = ["server", "ping", "--config", &config];
+    let named = [&ping[..], &["--server", "lab"]].concat();
+    let ran = lab.bare(&named, &[variable]);
+    assert_eq!(ran.code, 2, "{}", ran.out);
+    assert!(
+        ran.err.contains("KMIP_CREDENTIAL_FILE is set"),
+        "{}",
+        ran.err
+    );
+    assert!(lab.server.state.lock().unwrap().received.is_empty());
+    // Its own, or that of the variable when the variable names the server too.
+    assert_eq!(lab.bare(&named, &[]).code, 0);
+    assert_eq!(lab.bare(&ping, &[variable, ("KMIP_SERVER", "lab")]).code, 0);
+}
+
 /// The host of a server of the file, its password and the signature of a policy
 /// are looked at before any command does anything, a dry run too.
 #[test]
@@ -195,6 +232,7 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
     let pair = openssl::pkey::PKey::generate_ed25519().unwrap();
     std::fs::write(&key, pair.public_key_to_pem().unwrap()).unwrap();
 
+    let never = lab.path("never");
     let received = || lab.server.state.lock().unwrap().received.len();
     let before = received();
     let run = |args: &[&str], more: &[&str], env: &[(&str, &str)]| {
@@ -210,6 +248,27 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
         &["key", "destroy", "-", "--yes"],
         &["key", "destroy", "-", "--dry-run"],
         &["key", "create", "--dry-run"],
+        &["key", "retire", "-", "--reason", "cessation", "--yes"],
+        &["key", "archive", "-"],
+        &["attribute", "set", "-", "comment=a"],
+        &["object", "backup", &id, "--out", &never],
+        &["secret", "create"],
+        &["certificate", "show", "-"],
+        &["crypto", "encrypt", &id, &payload, "--out", &never],
+        &["jwt", "sign", &id, "-", "--jws", "--show"],
+        &[
+            "blind-index",
+            "create-key",
+            &id,
+            "--any-column",
+            "--out",
+            &never,
+        ],
+        &["session", "login", "--out", &never],
+        &["constraints", "get"],
+        &["async", "list"],
+        &["server", "ping"],
+        &["info", "--all"],
     ] {
         for (more, env, code, why) in [
             (&other[..], &[][..], 2, "server lab is localhost"),
@@ -223,6 +282,41 @@ fn what_is_refused_is_refused_in_every_command_and_in_a_dry_run() {
             assert_eq!(ran.out, "", "{command:?}");
         }
     }
+    // The commands of the policies have theirs in an operand.
+    for command in ["check", "inventory", "rotate", "migrate"] {
+        let ran = run(&["policy", command, &unsigned], &["--trusted", &key], &[]);
+        assert_eq!(ran.code, 1, "{command}: {}", ran.out);
+        assert!(ran.err.contains("sign"), "{command}: {}", ran.err);
+    }
+    // The probe opens its own connections, with what is of this server.
+    let out = lab.path("measured");
+    let probe = ["probe", "--dry-run"];
+    for (more, env, why) in [
+        (&other[..], &[][..], "server lab is localhost"),
+        (&[], &[variable], "KMIP_PASSWORD is set"),
+        (
+            &["--", "--out", &out, "--host", "127.0.0.1"],
+            &[],
+            "--host before --",
+        ),
+        (
+            &["--", "--out", &out, "--host=127.0.0.1"],
+            &[],
+            "--host before --",
+        ),
+    ] {
+        let ran = run(&probe, more, env);
+        assert_eq!(ran.code, 2, "{more:?}: {}{}", ran.out, ran.err);
+        assert!(ran.err.contains(why), "{more:?}: {}", ran.err);
+    }
+    // Nor is it looked over without connecting as if it were right.
+    let offline = run(&["config", "check", "--offline"], &[], &[variable]);
+    assert_ne!(offline.code, 0, "{}", offline.out);
+    assert!(
+        (offline.out + &offline.err).contains("KMIP_PASSWORD is set"),
+        "it says why"
+    );
+    assert!(!std::path::Path::new(&never).exists());
     assert_eq!(received(), before);
 
     // What sends nothing has no password to refuse.

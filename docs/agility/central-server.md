@@ -68,6 +68,9 @@ cargo install --locked kmipkit-agility
 (From 1.0.0 on. From a clone of the repository:
 `cargo install --locked --path crates/kmipkit-agility`.)
 
+[`kmipkit policy server`](../cli/central.md) of the command line runs the same server, with the same words
+after it, from 1.6.0 on.
+
 ```bash
 kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem --key server.key --ca clients-ca.pem
 ```

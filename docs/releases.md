@@ -70,7 +70,7 @@ that does not exist.
 | Package | Asks for | Where |
 |---|---|---|
 | `probe`, `rust-agility` | `kmipkit`, that version or a newer compatible one | `kmipkit = { ..., version = "X.Y.Z"` in its `Cargo.toml` |
-| `cli` | `kmipkit` and `kmipkit-agility`, those versions or newer compatible ones | `kmipkit = { ..., version = "X.Y.Z"` and `kmipkit-agility = { ..., version = "X.Y.Z"` in its `Cargo.toml` |
+| `cli` | `kmipkit`, `kmipkit-probe` (from 1.6.0 on) and `kmipkit-agility`, those versions or newer compatible ones | `kmipkit = { ..., version = "X.Y.Z"`, and the same of the other two, in its `Cargo.toml` |
 | `java-agility` | `io.github.kmipkit:kmipkit` X.Y.Z | Its `pom.xml` (and `verifications/java/pom.xml`) |
 | `java-spring-boot` | `io.github.kmipkit:kmipkit` X.Y.Z, and `kmipkit-agility` X.Y.Z as an optional dependency | Its `pom.xml`. It is the version in this repository, which a local build installs first (`mvn install` of `bindings/java` and `bindings/java-agility`) |
 | `csharp-aspnetcore` | `KmipKit`, that version or a newer one | Nothing to write: `dotnet pack` takes it from the project of `KmipKit`, at the release's commit |
@@ -89,7 +89,7 @@ that does not exist.
 `cargo xtask check` holds each of them to the version in this repository, and
 the release workflow does not release a package of crypto-agility, or the
 probe, before that version of the package of the core has its tag, or in the same run, where the
-core's goes first; nor `cli` before `rust-agility` (which comes after `rust`).
+core's goes first; nor `cli` before `probe` and `rust-agility` (which come after `rust`).
 `java-spring-boot` and `csharp-aspnetcore` come after the packages of their
 language in the same run, and their jobs install those first.
 
@@ -270,9 +270,9 @@ binding is a PATCH of Java alone. Three cases need a second package:
 - **A new ABI**: the bindings are generated for one ABI. A C release with
   a new ABI is followed by a release of each binding generated for it.
 - **A change of the probe** reaches the users of Python through the wheels,
-  and those of C, Java, C#, C++ and Go through the C library, which carry it: so a
-  release of `probe` is followed by one of `c` and `python` when they should
-  have it. A release of the Rust crate raises the `kmipkit` the probe asks
+  those of C, Java, C#, C++ and Go through the C library, and those of `kmipkit probe`
+  through the command line, which carry it: so a release of `probe` is followed by one of
+  `c`, `python` and `cli` when they should have it. A release of the Rust crate raises the `kmipkit` the probe asks
   for (the check above), and the next release of `probe` takes it along.
 - **Crypto-agility.** A release of a package of the core raises the version
   that its `-agility` package asks for, and the next release of that one takes
@@ -1155,7 +1155,7 @@ deleted ([what GitHub enforces](branching.md#what-github-enforces)).
 
 One job publishes the four crates, `kmipkit` first, then `kmipkit-probe`
 and `kmipkit-agility`, which need it, and `kmipkit-cli`, which needs the
-first and the third: those that the run released. A crate that
+three: those that the run released. A crate that
 crates.io does not have at all is published only with a token in the
 environment (below); without one, the job says so and goes on.
 

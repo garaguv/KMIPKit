@@ -74,13 +74,12 @@ column alone**.
 - **When the KMS key is rotated**, [`rewrap`](envelope.md#rotating-the-kms-key)
   the sealed key as any other sealed value. The fingerprints stay as they are.
 
-Each language makes it with one call. The [command line](cli.md) does it too,
-since what is sealed is only 32 random bytes with a context that has the name of
-the column at its end (this is for Linux and macOS):
+Each language makes it with one call, and so does the
+[command line](cli/tokens.md#kmipkit-blind-index-create-key-id) (from 1.6.0 on):
 
 ```bash
-openssl rand 32 | kmipkit encrypt /dev/stdin --key-id KMS-KEY-ID --context "kmipkit blind index key 2 customers.iban" --out index.key
-base64 -w0 index.key     # for a setting in text
+kmipkit blind-index create-key KMS-KEY-ID --context customers.iban --out index.key
+base64 -w0 index.key     # for a setting in text (Linux)
 ```
 
 ### Of one column, or of any

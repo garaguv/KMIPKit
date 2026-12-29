@@ -22,6 +22,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - `find-timeout`, in the configuration of a server: the seconds that a whole search may take, with every page of the
   list and every object that is read. Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR`, nothing of the list is given, and the
   log says so ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+- `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
+  them. Without `retry`, a lost connection is opened again once, as before.
 
 ### Changed
 

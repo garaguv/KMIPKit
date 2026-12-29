@@ -3,6 +3,10 @@
 The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts:
 any size, and only the data key travels ([Envelope encryption](../envelope.md)).
 
+To have the server encrypt the data itself, for a program that decrypts them with KMIP, there is
+[`kmipkit crypto encrypt`](crypto.md) (from 1.6.0 on): the data travel to it, and the IV and the tag have to be kept.
+What it gives is opened with `kmipkit crypto decrypt`, and a sealed file with `kmipkit decrypt`.
+
 ## `kmipkit encrypt FILE`
 
 Seals a file with [envelope encryption](../envelope.md): the KMS key

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
-use kmipkit::client::Verdict;
+use kmipkit::client::{ClientBuilder, Verdict};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::{Client, Error, Secret, transport};
@@ -17,7 +17,7 @@ use crate::args::Args;
 use crate::server::{
     self, Problem, SECRETS, SETTINGS, default_config, expand, read_config, variable,
 };
-use crate::{Failure, dry_run, plain};
+use crate::{Failure, dry_run, findings, plain};
 
 impl From<Problem> for Failure {
     fn from(problem: Problem) -> Failure {
@@ -45,6 +45,8 @@ pub struct Settings {
     /// The host of that server, if it is another than the one to connect to:
     /// nothing of it is used then.
     unused: Option<String>,
+    /// Whether that server has a `credential-file` of its own.
+    has_credential: bool,
 }
 
 fn other(message: impl Into<String>, hint: &str) -> Failure {
@@ -86,6 +88,7 @@ impl Settings {
                 .then_some("file"),
             file: Some((path, name.to_string())),
             unused: None,
+            has_credential: false,
             target: true,
         })
     }
@@ -163,9 +166,9 @@ impl Settings {
         }
         let mut found = BTreeMap::new();
         for (name, variable_name) in SETTINGS {
-            let value = args
-                .value(name)
-                .map(|value| (value.to_string(), "flag"))
+            let given: Vec<&str> = args.every(name).collect();
+            let value = (!given.is_empty())
+                .then(|| (given.join(","), "flag"))
                 .or_else(|| variable(variable_name).map(|value| (value, "variable")))
                 .or_else(|| {
                     file_settings
@@ -184,10 +187,12 @@ impl Settings {
             target: false,
             file,
             unused,
+            has_credential: file_settings.contains_key("credential-file"),
         })
     }
 
-    fn get(&self, name: &str) -> Option<&str> {
+    /// The value of a setting.
+    pub fn get(&self, name: &str) -> Option<&str> {
         self.found.get(name).map(|(value, _)| value.as_str())
     }
 
@@ -243,7 +248,7 @@ impl Settings {
     }
 
     /// One of [`SECRETS`]: its variable, else its file.
-    fn secret(&self, name: &str) -> Result<Option<Secret<String>>, Problem> {
+    pub fn secret(&self, name: &str) -> Result<Option<Secret<String>>, Problem> {
         let of = SECRETS.iter().find(|(secret, _)| *secret == name);
         let given = of.filter(|_| !self.target);
         match given.and_then(|(_, name)| variable(name)) {
@@ -254,7 +259,7 @@ impl Settings {
 
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
     /// asked on a terminal.
-    fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
+    pub fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
         if let Some(password) = self.secret("password")? {
             return Ok(Some(password));
         }
@@ -265,9 +270,10 @@ impl Settings {
         Ok(None)
     }
 
-    /// Refuses the password of a variable for a server that `--server` names and
-    /// that has its own: whose it is, nobody knows, and it would be sent.
-    fn one_password(&self, args: &Args) -> Result<(), Failure> {
+    /// Refuses the password or the credential of a variable for a server that
+    /// `--server` names and that has its own: whose it is, nobody knows, and it
+    /// would be sent.
+    pub fn one_password(&self, args: &Args) -> Result<(), Failure> {
         let named = args.value("server").filter(|_| !self.target);
         for (name, of) in [
             ("password-file", "KMIP_PASSWORD"),
@@ -280,6 +286,15 @@ impl Settings {
                     "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
                 )));
             }
+        }
+        if let (Some(server), true, Some((_, "variable"))) = (
+            named,
+            self.has_credential,
+            self.found.get("credential-file"),
+        ) {
+            return Err(Failure::Usage(format!(
+                "server {server} has its credential-file, and KMIP_CREDENTIAL_FILE is set: unset it, or name the server with KMIP_SERVER to send it"
+            )));
         }
         Ok(())
     }
@@ -297,26 +312,61 @@ impl Settings {
         Ok(names)
     }
 
-    /// Connects, through the policies of `--policy` if it is given.
-    pub fn connect(&self, args: &Args) -> Result<(Client, Option<Guard>), Failure> {
+    /// Where "insecure" came from, if it was asked for: `flag` or `file`.
+    pub fn insecure(&self) -> Option<&'static str> {
+        self.insecure
+    }
+
+    /// The error of a connection, or of a listener, with the setting that is
+    /// wrong as the person wrote it.
+    pub fn refused(&self, error: transport::Error) -> Failure {
+        match error {
+            transport::Error::Setting { setting, reason } => {
+                server::wrong(setting, &reason, |name| self.written(name)).into()
+            }
+            error => Failure::Kmip(Error::Transport(error)),
+        }
+    }
+
+    /// The client of these settings, but for its user.
+    fn builder(&self, args: &Args) -> Result<ClientBuilder, Failure> {
         let host = self.get("host").ok_or_else(|| {
             Failure::Usage(
                 "no server: give --host, KMIP_HOST, or a server of the configuration file (kmipkit config check)".into(),
             )
         })?;
         self.one_password(args)?;
+        if self.get("username").is_none() && self.get("password-file").is_some() {
+            return Err(Failure::Usage("password-file needs username".into()));
+        }
         let get = |name: &str| self.get(name).map(str::to_string);
         let secret = |name: &str| self.secret(name);
         let insecure = self.insecure.is_some();
         let written = |name: &str| self.written(name);
-        let mut builder = server::builder(host, "--", insecure, false, written, get, secret)?;
+        let builder = server::builder(host, "--", insecure, false, written, get, secret)?;
+        Ok(builder)
+    }
+
+    /// Looks at all of them, with the files of TLS and the key of the client, and
+    /// does not connect.
+    pub fn check(&self, args: &Args) -> Result<(), Failure> {
+        self.builder(args)?;
+        self.secret("password")?;
+        let get = |name: &str| self.get(name).map(str::to_string);
+        let secret = |name: &str| self.secret(name);
+        let written = |name: &str| self.written(name);
+        let tls = server::tls("--", self.insecure.is_some(), false, written, get, secret)?;
+        tls.check().map_err(|error| self.refused(error))
+    }
+
+    /// Connects, through the policies of `--policy` if it is given.
+    pub fn connect(&self, args: &Args) -> Result<(Client, Option<Guard>), Failure> {
+        let mut builder = self.builder(args)?;
         if let Some(username) = self.get("username") {
             builder = builder.credential(Credential::UsernameAndPassword {
                 username: username.to_string(),
                 password: self.password(username)?,
             });
-        } else if self.get("password-file").is_some() {
-            return Err(Failure::Usage("password-file needs username".into()));
         }
         let policies = args.value("policy");
         // It would do nothing, and nobody would know.
@@ -325,6 +375,15 @@ impl Settings {
             && !args.command.path.starts_with("policy ")
         {
             return Err(Failure::Usage("--trusted needs --policy".into()));
+        }
+        // The commands of the policies have theirs in their operands.
+        if policies.is_none()
+            && args.value("policy-mode").is_some()
+            && !args.command.path.starts_with("policy ")
+        {
+            return Err(Failure::Usage(
+                "--policy-mode is for the policies of --policy".into(),
+            ));
         }
         let guard = policies.map(|path| guard(args, path)).transpose()?;
         let dry = args.on("dry-run");
@@ -347,9 +406,7 @@ impl Settings {
             builder = builder.trace(|event| eprintln!("{}", plain(&event.to_string())));
         }
         let client = builder.connect().map_err(|error| match error {
-            Error::Transport(transport::Error::Setting { setting, reason }) => {
-                server::wrong(setting, &reason, written).into()
-            }
+            Error::Transport(error) => self.refused(error),
             error => Failure::Kmip(error),
         })?;
         Ok((client, guard))
@@ -394,21 +451,28 @@ pub fn policy(path: &str, trusted: &[TrustedKey]) -> Result<Policy, PolicyError>
     Policy::from_signed_yaml(&text, trusted)
 }
 
-/// The policies of a file, or of a folder of them, enforced; only those of a
-/// key of `--trusted`, if it is given.
+/// The policies of a file, or of a folder of them: enforced, or as
+/// `--policy-mode` says; only those of a key of `--trusted`, if it is given.
 pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
+    let guard = guard_in(args, path, findings::mode(args)?)?;
+    findings::listen(&guard);
+    Ok(guard)
+}
+
+/// The same, in this mode, and it tells nothing.
+pub fn guard_in(args: &Args, path: &str, mode: Mode) -> Result<Guard, Failure> {
     let trusted = trusted(args)?;
-    if Path::new(path).is_dir() {
+    Ok(if Path::new(path).is_dir() {
         let mut store = Store::builder(Source::folder(path));
         for key in trusted {
             store = store.signed_by(key);
         }
-        store.build().guard(Mode::Enforce).map_err(|error| {
+        store.build().guard(mode).map_err(|error| {
             other(
                 format!("{path}: {error}"),
                 "kmipkit policy validate says what is wrong",
             )
-        })
+        })?
     } else {
         let policy = policy(path, &trusted).map_err(|error| {
             other(
@@ -416,8 +480,8 @@ pub fn guard(args: &Args, path: &str) -> Result<Guard, Failure> {
                 "kmipkit policy validate says what is wrong",
             )
         })?;
-        Ok(Guard::new(policy, Mode::Enforce))
-    }
+        Guard::new(policy, mode)
+    })
 }
 
 /// Asks for a line on the terminal without echoing it.
@@ -474,6 +538,7 @@ mod tests {
                 target: false,
                 file: None,
                 unused: None,
+                has_credential: false,
             }
         };
         assert!(at(None).is_same_server(&at(Some("/kmip"))));

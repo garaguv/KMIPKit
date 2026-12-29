@@ -37,10 +37,77 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
 - `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
-  `--policy` and those of `kmipkit policy validate`, `check`, `inventory` and `rotate`. One that none signed is
+  `--policy` and those of the commands that begin with `kmipkit policy`. One that none signed is
   refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
 - The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
   ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+- `kmipkit attribute list`, `get`, `add`, `set`, `modify`, `delete` and `adjust`: the attributes of an object, one
+  by one, of KMIP or of a vendor by its name, or from a file in JSON, XML or TTLV; `delete` asks first
+  ([page](../../docs/cli/attribute.md)).
+- `kmipkit key retire` revokes a key if it is *Active* and destroys it; `key obliterate` leaves no trace of an
+  object (KMIP 3.0); `key archive` and `key recover`; `key check` asks whether a key may be used so, and ends
+  with 3 if not; `key lease` and `key allocate` obtain a lease and units of its *Usage Limits* (the second asks first).
+- `kmipkit key list`: `--type`, `--since`, `--until`, `--attribute`, `--archived`, `--offset`, and `--ids`, which prints
+  only the identifiers, for a command that takes `-`.
+- `kmipkit key revoke --compromised-at DATE`: when the compromise happened.
+- `kmipkit key create` makes a pair of any algorithm KMIP has (`Ed25519`, `X25519`, `ML-DSA-65`, `ML-KEM-768`...),
+  and gives a key any attribute with `--attribute`.
+- `kmipkit key export` and `key import` with `--key-format`: PEM, DER or a *Key Format Type* of KMIP, private and public
+  keys too, an encrypted one with `--passphrase-file`; and with `--wrapped-with`, a key that another of the server
+  wraps on its way. `key export` gives the bytes of any object, and `key import` reads the standard input.
+- `kmipkit key derive`: a new key out of one of the server, by any *Derivation Method*, *Encrypt* too with its
+  `--mode` and `--iv`.
+- `kmipkit secret create` and `secret import`, `opaque import`, `split-key create` and `split-key join`
+  ([page](../../docs/cli/stored.md)).
+- `kmipkit object backup` writes an object with all its attributes to a file, wrapped or not, and `object restore`
+  puts it back.
+- `kmipkit certificate import`, `certificate show`, `certificate issue` and `certificate validate`.
+- `kmipkit crypto encrypt`, `decrypt`, `sign`, `verify`, `mac`, `mac-verify`, `hash`, `random` and `seed`: the
+  server does it with its key, which never leaves it. The *Cryptographic Parameters* are options (`--mode`,
+  `--padding`, `--hash`, `--algorithm`) or a file (`--parameters`), and `--part-size` sends a large file in parts.
+  What is secret goes to a new file that only its owner can read, or to the terminal only with `--show`; a
+  signature or a code that is not good ends with exit status 3.
+- `kmipkit crypto encapsulate` and `decapsulate`: a shared secret that stays in the server (ML-KEM, KMIP 3.0).
+- `kmipkit crypto reencrypt`: data that an old key encrypted, under the key in use of a recipe, checked before
+  they are written. Data without a tag, or of a key that no link of the server leads to, only with `--old-key`.
+- `kmipkit jwt sign`, a JSON Web Token signed by a key of the server, and `kmipkit jwt jwks`, the public keys as
+  a JWK Set.
+- `kmipkit blind-index create-key` and `kmipkit blind-index fingerprint`: the key of the fingerprints that find a
+  row by an encrypted value, and those of the lines of a file.
+  The key is of one column, `--context`, or of `--any-column`, and is opened with the KMS key `--key-id`, or with
+  `--any-key`.
+- `kmipkit constraints get` and `set`, `kmipkit defaults get` and `set`: what the server requires of the attributes
+  of its objects, and what it gives to a new one, read, kept in a file and replaced
+  ([page](../../docs/cli/administration.md)). What replaces them shows those there are, and asks first.
+- `kmipkit session login`, `delegate` and `logout`: a ticket to authenticate with, for you or for somebody else, in
+  a file that only its owner can read.
+- `kmipkit user create`, `group create` and `credential create` (KMIP 3.0). They ask first.
+- `kmipkit async list`, `poll`, `cancel` and `process`: the requests that a server answers later. `poll` ends with
+  exit status 3 while there is no result.
+- `kmipkit listen`: the requests that a server sends by itself, *Notify* and *Put*, over TLS or HTTPS, said as they
+  come, and the objects kept in a folder ([page](../../docs/cli/listen.md)).
+- `kmipkit profile list`, `show` and `check`, and `kmipkit probe`, which measures a server with the connection of
+  `kmipkit` ([page](../../docs/cli/profile.md)).
+- `kmipkit vendor list` and `show`: the vendors the library knows, and what each adds to KMIP, with its numbers.
+- `kmipkit server ping` and `kmipkit server log`.
+- `kmipkit info --all`: all that the server says of itself, each function of *Query*.
+- `kmipkit config check --offline`: looks at the settings, the files of TLS and the key of the client without a
+  connection.
+- Settings of the connection, as an option, a variable and in the configuration file: `--credential-file`, a
+  *Credential* of KMIP of any type, a ticket too; `--setting NAME=VALUE`, the settings of server compatibility one by
+  one; and `--retry TIMES[,SECONDS]`, how many more times it is tried when the connection cannot be opened or is lost.
+- `kmipkit policy sign` and `policy verify`: sign a policy with a private key, and tell whether a policy, or each
+  one of a folder, is signed by a key you trust ([page](../../docs/cli/policy.md)).
+- `kmipkit policy fetch`: the policies that a KMS or a central server keeps, checked, and written in a new
+  folder for `--policy`.
+- `kmipkit policy migrate`: a new key for every key that is not what its recipe says now, or for one with
+  `--name` and `--recipe`. It says which and why, and asks first.
+- `kmipkit policy sign-dual` and `policy verify-dual`: two signatures of the same data, with the keys of two recipes.
+  To verify them it asks for the public keys, `--signed-by`, or for `--any-key`.
+- `kmipkit policy server`: the central server of policies, with `validate`, `deprecate`, `restore`, `status` and
+  `check` after it, as in `kmipkit-agility-server` ([page](../../docs/cli/central.md)).
+- `--policy-mode warn`, beside `--policy`: what the policies do not allow is sent and said, with its rule, on standard
+  error and in the `findings` of `--json`, and the exit status is 3. The default, `enforce`, refuses it, as before.
 
 ### Changed
 
@@ -56,14 +123,19 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   `--server` or `KMIP_SERVER`, it is wrong usage. A server without `host` is for any
   ([docs/cli.md](../../docs/cli.md#a-server-of-the-file-is-for-its-host)).
 - Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
-  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`.
+  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`, and for
+  `credential-file` and `KMIP_CREDENTIAL_FILE`.
   With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
 - `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
   ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
 - What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
-  `kmipkit policy rotate` and `kmipkit certificate expiring`) takes an hour at most, or what
+  `kmipkit policy rotate`, `kmipkit policy migrate` and `kmipkit certificate expiring`) takes an hour at most, or what
   `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
   its list by then, it is an error; what was listed and not read yet has its error in its line.
+- `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
+- The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
+  `kmipkit crypto decrypt`.
+- `kmipkit key export --json` always has `key_hex`, null without `--show`.
 
 ### Fixed
 

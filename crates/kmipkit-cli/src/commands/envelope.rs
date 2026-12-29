@@ -13,8 +13,8 @@ use super::{OUT, OWNER_ONLY, SHOW};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::{Done, Failure, one_line};
 
-const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
-const ANY_KEY: Flag = flag(
+pub const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
+pub const ANY_KEY: Flag = flag(
     "any-key",
     "",
     "Open it with whatever KMS key the file names, in place of --key-id: who can write the file chooses that key.",
@@ -36,13 +36,26 @@ const FROM: Flag = flag(
     "The KMS key what is given is sealed with now. A file that names another is refused. Required.",
 );
 
+/// The KMS key of `--key-id`, or none with `--any-key`: one of the two has to be
+/// said, as the file is not asked whether it is to be trusted.
+pub fn sealed_by(args: &Args) -> Result<Option<&str>, Failure> {
+    let key = args.value("key-id");
+    if key.is_some() == args.on("any-key") {
+        return Err(Failure::Usage(format!(
+            "{} needs --key-id ID, the KMS key that sealed the file, or --any-key, to open it with the one it names (kmipkit inspect says which)",
+            args.command.path
+        )));
+    }
+    Ok(key)
+}
+
 /// Its commands.
 pub const COMMANDS: &[Command] = &[
     command(
         "encrypt",
         "FILE",
         &[KEY_ID, OUT, CONTEXT, SUITE],
-        "Seals a file with envelope encryption: a data key from the KMS key --key-id encrypts it locally.",
+        "Seals a file with envelope encryption: a data key from the KMS key --key-id encrypts it locally, whatever its size, and the sealed file has all it needs. To have the KMS encrypt the data itself, use kmipkit crypto encrypt: they travel to it, and the IV and the tag have to be kept.",
         "kmipkit encrypt report.pdf --key-id 1f0c2a --out report.pdf.sealed --context report-2026",
         Run::Client(seal),
     ),
@@ -50,7 +63,7 @@ pub const COMMANDS: &[Command] = &[
         "decrypt",
         "FILE",
         &[KEY_ID, ANY_KEY, OUT, CONTEXT, SHOW],
-        "Opens a sealed file, if the KMS key --key-id sealed it, into a new file only its owner can read; to the terminal only with --show.",
+        "Opens a sealed file, if the KMS key --key-id sealed it, into a new file only its owner can read; to the terminal only with --show. What kmipkit crypto encrypt gave is for kmipkit crypto decrypt.",
         "kmipkit decrypt report.pdf.sealed --key-id 1f0c2a --out report.pdf --context report-2026",
         Run::Client(seal),
     ),
@@ -109,14 +122,7 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                         .into(),
                 ));
             }
-            // The file is not asked whether it is to be trusted.
-            let (key, any) = (args.value("key-id"), args.on("any-key"));
-            if key.is_some() == any {
-                return Err(Failure::Usage(
-                    "decrypt needs --key-id ID, the KMS key that sealed the file, or --any-key, to open it with the one it names (kmipkit inspect says which)"
-                        .into(),
-                ));
-            }
+            let key = sealed_by(args)?;
             let info = envelope::info_file(source)?;
             let envelope = match key {
                 Some(key) => Envelope::new(key),

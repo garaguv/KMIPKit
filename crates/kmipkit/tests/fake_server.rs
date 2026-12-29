@@ -33,7 +33,7 @@ fn answers(server: &mut FakeServer, operation: Operation, version: Version) -> b
 
 #[test]
 fn query_lists_what_it_does() {
-    let kinds: [fn(&mut FakeServer); 9] = [
+    let kinds: [fn(&mut FakeServer); 10] = [
         |_| (),
         |server| server.certifies = true,
         |server| server.issues = true,
@@ -43,6 +43,7 @@ fn query_lists_what_it_does() {
         |server| server.post_quantum = true,
         |server| server.moves = Moves::ExportAndImport,
         |server| server.settings = Some(Settings::some()),
+        |server| server.keeps = true,
     ];
     for version in [Version::V2_0, Version::V2_1, Version::V3_0] {
         for (kind, set) in kinds.iter().enumerate() {

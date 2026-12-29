@@ -1,10 +1,11 @@
 # The command line: `kmipkit`
 
 `kmipkit` is a program that manages keys on any KMIP server from a terminal
-or a script. It makes, finds, shows, activates, revokes, destroys, rotates,
-exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with
-[envelope encryption](envelope.md). It checks [crypto-agility](agility.md)
-policies, lists the keys that break them and rotates the keys that are due.
+or a script. It makes, finds, rotates, revokes, destroys, exports and imports keys, certificates and
+secrets, and reads and changes their attributes. It lists all there is, also as a CBOM. It encrypts and
+decrypts files with [envelope encryption](envelope.md), and has the server encrypt, sign and make tokens
+with its keys. It checks [crypto-agility](agility.md) policies, lists the keys that break them, rotates
+the keys that are due, and serves the policies to other programs.
 Its output is text for people, or JSON for scripts (`--json`).
 
 It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on.
@@ -117,6 +118,9 @@ is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its
 | `--device-serial-number TEXT` | `KMIP_DEVICE_SERIAL_NUMBER` | `device-serial-number` | The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request. |
 | `--device-password-file FILE` | `KMIP_DEVICE_PASSWORD_FILE` | `device-password-file` | The file of its password. |
 | `--device-identifier`, `--network-identifier`, `--machine-identifier`, `--media-identifier` | `KMIP_DEVICE_IDENTIFIER`, `KMIP_NETWORK_IDENTIFIER`, `KMIP_MACHINE_IDENTIFIER`, `KMIP_MEDIA_IDENTIFIER` | `device-identifier`, `network-identifier`, `machine-identifier`, `media-identifier` | Its other fields. |
+| `--credential-file FILE` | `KMIP_CREDENTIAL_FILE` | `credential-file` | The file of a *Credential* of KMIP, of any type, or of several (an *Authentication*), in JSON, XML or TTLV, sent with every request: a one-time password, an attestation, or the ticket of [`kmipkit session login`](cli/administration.md#kmipkit-session-login). Only its owner may read it (`chmod 600`). From 1.6.0 on. |
+| `--setting NAME=VALUE` | `KMIP_SETTING` | `setting` | One of the [settings of server compatibility](profiles.md), by its name in a [profile](profiles/format.md): `mask_names=number`; or `identifier_check=off`. It goes before what `--profile` says. The option may be given several times; the variable and the file separate them by commas. From 1.6.0 on. |
+| `--retry TIMES[,SECONDS]` | `KMIP_RETRY` | `retry` | How many more times it is tried when the connection cannot be opened or is lost, after 1 second, 2, 4... and never more than 30; or with SECONDS as the first wait (`5,0`: without waiting). A request that may have changed something is not sent twice. Default: once, and only of a connection that was open; `0`: never. From 1.6.0 on. |
 | `--insecure` | | `insecure: true` | Do not verify the server's certificate. For tests only. |
 
 **The password** is never a flag and never in the configuration file: a flag
@@ -128,7 +132,7 @@ prompt echoes it: use the variable or the file there). Without a terminal
 and without those, no password is sent. If `--server NAME` names a server of the
 configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of
 another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the
-*Device* password). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins.
+*Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins.
 
 The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`,
 `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
@@ -201,15 +205,23 @@ Every command takes the options of the connection, `--policy`, `--trusted`, `--t
 
 | To | Commands | Page |
 |---|---|---|
-| Know the server and check the connection | `info`, `config check`, `fips-state`, `completions` | [The server](cli/server.md) |
-| Make a key, take it out or bring it in | `key create`, `export`, `import`, `byok` | [The keys themselves](cli/objects.md) |
-| Find a key, use it from a day on, retire it | `key list`, `show`, `activate`, `revoke`, `destroy`, `rotate` | [The life of a key](cli/key.md) |
-| See which certificates end, and renew them | `certificate expiring`, `renew` | [Certificates](cli/certificate.md) |
-| Encrypt files | `encrypt`, `decrypt`, `rewrap`, `rewrap-all`, `inspect` | [Files](cli/envelope.md) |
+| Know the server and check the connection | `info`, `config check`, `server ping`, `server log`, `fips-state`, `completions` | [The server](cli/server.md) |
+| Say what a server requires and gives by default, who uses it, and what it answers later | `constraints get`, `set`, `defaults get`, `set`, `session login`, `delegate`, `logout`, `user create`, `group create`, `credential create`, `async list`, `poll`, `cancel`, `process` | [Administration](cli/administration.md) |
+| Receive what a server sends by itself | `listen` | [What a server sends](cli/listen.md) |
+| Know what a server needs beyond KMIP | `profile list`, `show`, `check`, `probe` | [Profiles](cli/profile.md) |
+| Make a key, take it out or bring it in | `key create`, `export`, `import`, `derive`, `byok` | [The keys themselves](cli/objects.md) |
+| Find a key, use it from a day on, retire it | `key list`, `show`, `activate`, `check`, `lease`, `allocate`, `rotate`, `revoke`, `archive`, `recover`, `destroy`, `retire`, `obliterate` | [The life of a key](cli/key.md) |
+| Read and change the attributes of an object | `attribute list`, `get`, `add`, `set`, `modify`, `delete`, `adjust` | [Attributes](cli/attribute.md) |
+| Keep passwords and files, split a key, back an object up | `secret create`, `import`, `opaque import`, `split-key create`, `join`, `object backup`, `restore` | [Secrets and backups](cli/stored.md) |
+| Bring a certificate in, look at it, have one issued, see which end and renew them | `certificate import`, `show`, `issue`, `validate`, `expiring`, `renew` | [Certificates](cli/certificate.md) |
+| Encrypt files here, of any size | `encrypt`, `decrypt`, `rewrap`, `rewrap-all`, `inspect` | [Files](cli/envelope.md) |
+| Have the server encrypt, sign or give random bytes | `crypto encrypt`, `decrypt`, `sign`, `verify`, `mac`, `mac-verify`, `hash`, `random`, `seed`, `encapsulate`, `decapsulate`, `reencrypt` | [Cryptography of the server](cli/crypto.md) |
+| Sign tokens, and find a row by an encrypted value | `jwt sign`, `jwks`, `blind-index create-key`, `fingerprint` | [Tokens and fingerprints](cli/tokens.md) |
 | Move everything to another server | `transfer` | [Moving](cli/transfer.md) |
-| Know what there is, and what the policies say of it | `inventory`, `policy validate`, `check`, `inventory`, `rotate` | [Policies](cli/policy.md) |
+| Know what there is, what the policies say of it, and have the keys follow them | `inventory`, `policy validate`, `sign`, `verify`, `fetch`, `check`, `inventory`, `rotate`, `migrate`, `sign-dual`, `verify-dual` | [Policies](cli/policy.md) |
+| Serve the policies to other programs | `policy server`, and `validate`, `deprecate`, `restore`, `status`, `check` after it | [The central server](cli/central.md) |
 | Run a program with secrets of the KMS | `run` | [Running](cli/run.md) |
-| Check the file of a vendor | `vendor check` | [The names of a vendor](cli/vendor.md) |
+| See the names of a vendor, and check its file | `vendor list`, `show`, `check` | [The names of a vendor](cli/vendor.md) |
 | Send any other operation of KMIP, or read a message | `send`, `message show`, `message convert` | [Any operation](cli/send.md) |
 
 What the library does, row by row, and with which command: [the whole table](cli/coverage.md).
@@ -266,8 +278,8 @@ kmipkit: error (REFUSED): ... aes-256 ...
 
 A [signed policy](agility/policy-format.md#signed-policies) is read as any other unless you say whose
 signature you want: the signature is not looked at, and nothing says so. From 1.6.0 on, `--trusted FILE`
-gives the public key (PEM) that has to have signed every policy, of `--policy` and of [`policy
-validate`, `check`, `inventory` and `rotate`](cli/policy.md). Given several times, any of the keys will do: for
+gives the public key (PEM) that has to have signed every policy, of `--policy` and of the [commands of
+policies](cli/policy.md), the [central server](cli/central.md) too. Given several times, any of the keys will do: for
 when the signing key changes. A policy that none signed, or that was changed since, is
 refused: for `policy validate` it is a problem (exit status 3), for the others an error (1), with no
 key made nor read, also with `--dry-run`.
@@ -276,6 +288,13 @@ key made nor read, also with `--dry-run`.
 kmipkit policy validate policies/ --trusted signing.pub.pem
 kmipkit key create --name payments --policy policies/ --recipe payments-dek --trusted signing.pub.pem
 ```
+
+`--policy-mode warn` (from 1.6.0 on) tries the policies on what you already do: what they do not allow is
+said on standard error, with its rule, and the exit status is 3.
+
+> [!WARNING]
+> With `warn`, a request that the policies do not allow **is sent**
+> ([what it does and does not](cli/policy.md#trying-a-policy---policy-mode)).
 
 ## JSON
 
@@ -290,6 +309,7 @@ The shape of each is in the page of its command. These are of all:
 | An error | `{"error": {"kind", "message", "hint"}}` on standard error |
 | [Identifiers from the standard input](#identifiers-from-the-standard-input) | `{"results": [...]}`: of each one the document of the command, or `{"id", "error": {"kind", "message", "hint"}}` |
 | [`--dry-run`](#trying-it-first---dry-run) | `{"dry_run": true, "requests": [{"operations": ["Destroy"], "message": the text of what was not sent}]}` |
+| [`--policy-mode`](cli/policy.md#json), whichever it is | `"findings": [...]` in the document of the command, or beside `"error"` |
 
 `kind` is the library's [kind of error](diagnostics.md) (`SERVER`,
 `CONNECTION`...), or `usage` and `failed` for the tool's own.
@@ -299,9 +319,30 @@ The shape of each is in the page of its command. These are of all:
 | Status | Meaning |
 |---|---|
 | 0 | Done. (`run`: once the program runs, the status is the program's.) |
-| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`. |
+| 1 | It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`. |
 | 2 | The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done. |
-| 3 | It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0. |
+| 3 | It ran and found something ([what, by command](#what-status-3-says)). Not a rotated key with problems (`policy rotate`): that is 0. |
+
+### What status 3 says
+
+| Command | What it found |
+|---|---|
+| `policy validate`, `policy server validate`, `vendor check`, `profile check` | A file with problems |
+| `policy verify`, `policy fetch` | A policy that is not good, or not signed by a key you trust |
+| `policy check` | A recipe that the KMS cannot do |
+| `policy inventory` | Keys that break the policies |
+| `policy verify-dual`, `crypto verify`, `crypto mac-verify` | A signature or a code that is not valid, or of which the server does not say it |
+| `policy server status`, `policy server check` | A program or a policy that needs a person |
+| `certificate expiring`, `certificate renew` | A certificate that ends soon; a new one with a problem |
+| `certificate validate` | A chain that the server does not say is valid |
+| `key check` | You may not use the key so |
+| `object backup`, `object restore` | An attribute that is not in the file, or was left out |
+| `async poll`, `async cancel` | No result yet; a request that was not cancelled in time |
+| `probe` | A setting that a person has to decide |
+| Any, with `--policy-mode warn` | A request that the policies do not allow, and was sent |
+
+All but `policy validate`, `policy check`, `policy inventory`, `certificate expiring` and `certificate renew` are from
+1.6.0 on.
 
 ## In scripts and CI
 
@@ -325,17 +366,18 @@ and a password comes from `KMIP_PASSWORD` or a password file.
 
 ## Safety
 
-- **It asks before what cannot be undone**: `key revoke`, `key destroy` and
-  `policy rotate` say exactly what they will touch (each key, with its
+- **It asks before what cannot be undone, or changes a whole server**: `key revoke`, `destroy`, `retire`,
+  `obliterate` and `allocate`; `attribute delete`; `policy rotate` and `migrate`; `object restore --replace`; `constraints set`
+  and `defaults set`; `user`, `group` and `credential create`; `policy server deprecate`; and what `send` cannot tell is
+  harmless. They say exactly what they will touch (each key, with its
   names and state) and ask for `yes` on a terminal. Elsewhere they need
   `--yes`, and without it they stop with status 2, having done nothing.
   `--dry-run` shows the request and does not send it.
-- **No secret on the screen unless asked**: key material only with
-  `key export --show`, plaintext only with `decrypt --show`. The password is
-  never printed, nor in `config check`.
-- **Files only their owner reads**: `key export` and `decrypt` write new
-  files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and
-  `encrypt` do. On
+- **No secret on the screen unless asked**: key material, plaintext, random bytes, tickets and tokens
+  only with `--show`. The password is never printed, nor in `config check`.
+- **Files only their owner reads**: what has a secret goes to `--out`, a new
+  file with mode 600 on Unix, never over one that exists; only `encrypt` and
+  `decrypt` write over theirs. On
   Windows they get the folder's permissions.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).

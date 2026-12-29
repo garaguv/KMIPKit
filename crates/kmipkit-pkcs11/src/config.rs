@@ -116,7 +116,14 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     }
     // A signature, or a message encrypted, twice does no harm, and the program
     // that waits for it does not know what a connection is.
-    let again = Retry::times(1).also([Operation::Sign, Operation::Encrypt, Operation::Decrypt]);
+    let again = match server::retry("", get).map_err(told)? {
+        Some(never) if never == Retry::never() => never,
+        again => again.unwrap_or_default().also([
+            Operation::Sign,
+            Operation::Encrypt,
+            Operation::Decrypt,
+        ]),
+    };
     let written = |name: &str| match get(name) {
         Some(value) => format!("{name} {value}"),
         None => name.into(),

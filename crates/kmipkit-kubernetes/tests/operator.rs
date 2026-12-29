@@ -1128,6 +1128,13 @@ async fn a_look_brings_so_many_bytes_and_no_more() {
     assert!(ready, "{reason}: {message}");
 }
 
+/// Asks the KMS twice, with a second between the two: longer than its look has.
+fn ask_twice(client: &mut kmipkit::Client) -> Result<(Version, &'static str), kms::Failure> {
+    kms::check(client)?;
+    std::thread::sleep(Duration::from_secs(1));
+    kms::check(client)
+}
+
 /// After its time a look asks nothing more, however many requests it lacks.
 #[tokio::test]
 async fn a_look_has_an_end() {
@@ -1140,11 +1147,7 @@ async fn a_look_has_an_end() {
         ..Bounds::default()
     };
     let who = Credentials::new(who.collect()).unwrap();
-    let failure = with_kms(connection, who, bounds, |client| {
-        kms::check(client)?;
-        std::thread::sleep(Duration::from_secs(1));
-        kms::check(client)
-    });
+    let failure = with_kms(connection, who, bounds, ask_twice);
     let failure = failure.await.unwrap_err();
     assert_eq!(failure.reason, "KmipTimeout");
     assert!(failure.message.contains("in 1 seconds"), "{failure}");

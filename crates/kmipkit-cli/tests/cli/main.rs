@@ -14,8 +14,22 @@ mod fake;
 #[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
+mod administration;
+mod attribute;
+mod central;
+mod certificate;
+mod crypto;
 mod framework;
+mod key;
+mod listen;
+mod objects;
+mod policy;
+mod profile;
 mod send;
+mod server;
+mod stored;
+mod tokens;
+mod vendor;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -440,16 +454,13 @@ fn the_life_of_a_key() {
         code => assert!(code == 1 && pair.err.contains("error"), "{}", pair.err),
     }
 
-    // Nor is a symmetric key made of any other algorithm of key pairs.
+    // The raw bytes of a file are not a key of an algorithm of pairs.
     for algorithm in [
         "Ed25519",
         "ML-DSA-65",
         "Hash-SLH-DSA-SHA2-128s-with-SHA256",
         "X25519MLKEM768",
     ] {
-        let pair = lab.run(&["key", "create", "--algorithm", algorithm]);
-        assert_eq!(pair.code, 2, "{algorithm}: {}", pair.err);
-        assert!(pair.err.contains("it is of key pairs"), "{}", pair.err);
         let stored = lab.run(&[
             "key",
             "import",
@@ -829,6 +840,12 @@ fn an_identifier_begins_no_line_and_no_command() {
     std::fs::write(&raw, [7; 32]).unwrap();
     one_line(&lab.run(&["key", "import", &raw]));
     one_line(&lab.run(&["key", "create", "--algorithm", "EC"]));
+    one_line(&lab.run(&["secret", "create", "--name", "seed"]));
+    one_line(&lab.run(&["opaque", "import", &raw]));
+    let ca = lab.path("ca.pem");
+    one_line(&lab.run(&["certificate", "import", &ca]));
+    let ids = lab.run(&["key", "list", "--ids"]).out;
+    assert!(ids.lines().all(|id| id.starts_with("a\\nb; c ")), "{ids}");
 
     let (sealed, opened) = (lab.path("sealed"), lab.path("opened"));
     lab.ok(&["encrypt", &raw, "--key-id", id, "--out", &sealed, "--json"]);
@@ -1561,8 +1578,9 @@ fn a_list_ends_when_its_time_does() {
     let lab = Lab::new("time-limit");
     let policy = lab.path("limit.yaml");
     std::fs::write(&policy, "format: 1\nname: orders\n").unwrap();
-    let commands: [&[&str]; 4] = [
+    let commands: [&[&str]; 5] = [
         &["inventory"],
+        &["policy", "migrate", &policy, "--dry-run"],
         &["policy", "inventory", &policy],
         &["policy", "rotate", &policy, "--dry-run"],
         &["certificate", "expiring"],

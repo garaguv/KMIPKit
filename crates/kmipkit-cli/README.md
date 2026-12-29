@@ -1,10 +1,11 @@
 # kmipkit-cli: the command line `kmipkit`
 
 `kmipkit` manages keys on any KMIP server from a terminal or a script:
-create, list, show, activate, revoke, destroy, rotate, export and import
-keys; encrypt and decrypt files with envelope encryption; validate policies
-of crypto-agility, check them against the server, list the keys that break
-them and rotate the keys that are due. Output for people, or `--json`.
+keys, certificates, secrets and their attributes, from the first day to the
+last; files encrypted here with envelope encryption, or by the server with its
+own keys; signatures and tokens; the administration of the server; and the
+policies of crypto-agility: checked, signed, served, and followed by the keys.
+Output for people, or `--json`.
 
 ```bash
 cargo install --locked kmipkit-cli      # Rust 1.94+, OpenSSL 3 with its headers

@@ -82,6 +82,9 @@
 //! Locate finds the objects that have every attribute of the request, equal
 //! (a *Name*, an *Object Type*, a *State*...), in the order they were made.
 //!
+//! [`FakeServer::hashes`] and [`FakeServer::streams`] add MAC, MAC Verify, Hash,
+//! RNG Retrieve and RNG Seed, and data in several parts (`streaming.rs`).
+//!
 //! [`FakeServer::moves`] makes it a server that objects are moved from and to,
 //! with *Export* and *Import* (`moving.rs`).
 //!
@@ -93,11 +96,15 @@
 //! `--other-identifier`) need.
 #![allow(dead_code)] // each test binary uses a different part
 
+pub mod administration;
 pub mod authority;
 pub mod jose;
+pub mod keeping;
 pub mod moving;
 pub mod post_quantum;
 mod real;
+mod streaming;
+pub mod using;
 pub mod wrapping;
 
 use std::collections::HashMap;
@@ -112,7 +119,7 @@ use kmipkit::protocol::message::{
     EphemeralSetting, RequestBatchItem, RequestMessage, ResponseBatchItem, ResponseHeader,
     ResponseMessage,
 };
-use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject};
+use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
     ActivateRequest, ActivateResponse, AddAttributeRequest, AddAttributeResponse,
     AttributeReference, CertifyRequest, CertifyResponse, CreateKeyPairRequest,
@@ -120,7 +127,7 @@ use kmipkit::protocol::operations::{
     DeactivateResponse, DecryptRequest, DecryptResponse, DeleteAttributeRequest,
     DeleteAttributeResponse, DestroyRequest, DestroyResponse, DiscoverVersionsRequest,
     DiscoverVersionsResponse, EncryptRequest, EncryptResponse, GetAttributesRequest,
-    GetAttributesResponse, GetRequest, GetResponse, LocateRequest, LocateResponse,
+    GetAttributesResponse, GetRequest, GetResponse, HashRequest, LocateRequest, LocateResponse,
     ModifyAttributeRequest, ModifyAttributeResponse, Payload, ProtocolVersion, QueryRequest,
     QueryResponse, ReKeyKeyPairRequest, ReKeyKeyPairResponse, ReKeyRequest, ReKeyResponse,
     RegisterRequest, RegisterResponse, RevokeRequest, RevokeResponse, ServerInformation,
@@ -132,7 +139,7 @@ use kmipkit::spec;
 use kmipkit::spec::{
     BatchErrorContinuationOption, BlockCipherMode, CertificateType, CryptographicAlgorithm,
     KeyWrapType, LinkType, ObjectType, Operation, QueryFunction, ResultReason, ResultStatus,
-    RevocationReasonCode, RngAlgorithm, State, Tag,
+    RevocationReasonCode, RngAlgorithm, SecretDataType, State, Tag,
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, TagId, Ttlv, Value};
@@ -205,6 +212,12 @@ pub struct FakeServer {
     pub names_certificates: bool,
     /// Whether it answers Sign and Signature Verify. False by default.
     pub signs: bool,
+    /// Whether it answers MAC, MAC Verify, Hash, RNG Retrieve and RNG Seed
+    /// (`streaming.rs`). False by default.
+    pub hashes: bool,
+    /// Whether it takes the data of an operation in several parts
+    /// (`streaming.rs`). False by default.
+    pub streams: bool,
     /// Whether it makes ML-DSA-65 and ML-KEM-768 key pairs and does with
     /// them, for real, what `post_quantum.rs` says. False by default; it
     /// needs [`post_quantum::available`].
@@ -364,6 +377,17 @@ pub struct FakeServer {
     /// client sends after them is then seen (`verifications/rust/src/recorded.rs`).
     /// Not by default.
     pub agrees: bool,
+    /// How many units of *Usage Limits* each key has left, if it answers the
+    /// operations of `using.rs`: Check, Obtain Lease, Get Usage Allocation, Get
+    /// Attribute List, Adjust Attribute and Obliterate. Not by default.
+    pub units: Option<i64>,
+    /// Whether it splits keys, joins their parts and validates certificates
+    /// ([`keeping`]). Not by default.
+    pub keeps: bool,
+    /// The requests it answers later, if it answers the operations of
+    /// `administration.rs`: Ping, Log, Delegated Login, Logout, and those of what
+    /// is answered later. Not by default.
+    pub later: Option<Vec<administration::Later>>,
     objects: HashMap<String, Stored>,
     /// The real key of each public key it certified.
     certified_keys: HashMap<String, openssl::pkey::PKey<openssl::pkey::Public>>,
@@ -380,6 +404,9 @@ pub struct FakeServer {
     /// The output of the last Encrypt and of the last Decrypt of the batch,
     /// for a later request to name (`Data::OutputOf`).
     outputs: HashMap<spec::Data, Vec<u8>>,
+    /// The operations in several parts that have not ended, by their
+    /// *Correlation Value*.
+    parts: HashMap<Vec<u8>, streaming::Stream>,
 }
 
 /// Leaves out of a response payload what the *Ephemeral* of its request
@@ -526,6 +553,8 @@ impl FakeServer {
             misnames: None,
             names_certificates: true,
             signs: false,
+            hashes: false,
+            streams: false,
             post_quantum: false,
             signs_tokens: false,
             spoils_public_keys: false,
@@ -587,11 +616,15 @@ impl FakeServer {
             archived: Vec::new(),
             settings: None,
             agrees: false,
+            units: None,
+            keeps: false,
+            later: None,
             objects: HashMap::new(),
             created: 0,
             ivs: 0,
             placeholder: None,
             outputs: HashMap::new(),
+            parts: HashMap::new(),
         }
     }
 
@@ -747,6 +780,14 @@ impl FakeServer {
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
+        if self.streams
+            && let Some(answer) = self.part(item, version)
+        {
+            return answer;
+        }
+        if let Some(answer) = self.administration(item) {
+            return answer;
+        }
         let fields = &item.payload;
         let payload = match item.operation.known() {
             Some(operation) if self.refuses.contains(&operation) => Err((
@@ -791,6 +832,9 @@ impl FakeServer {
             Some(Operation::SignatureVerify) if self.signs || self.computes => {
                 self.signature_verify(fields, version)
             }
+            Some(Operation::CreateSplitKey) if self.keeps => self.split(fields, version),
+            Some(Operation::JoinSplitKey) if self.keeps => self.join(fields, version),
+            Some(Operation::Validate) if self.keeps => self.validate(fields, version),
             Some(Operation::Create) => self.create(fields, version),
             Some(Operation::CreateKeyPair) if self.certifies || self.issues || self.computes => {
                 self.create_key_pair(fields, version)
@@ -823,6 +867,13 @@ impl FakeServer {
             Some(Operation::ReKeyKeyPair) => self.re_key_key_pair(fields, version),
             Some(Operation::Encrypt) => self.encrypt(fields, version),
             Some(Operation::Decrypt) => self.decrypt(fields, version),
+            Some(
+                operation @ (Operation::Mac
+                | Operation::MacVerify
+                | Operation::Hash
+                | Operation::RngRetrieve
+                | Operation::RngSeed),
+            ) if self.hashes => self.hash(operation, fields, version),
             Some(Operation::DiscoverVersions) => self.discover_versions(fields, version),
             Some(Operation::Query) => self.query(fields, version),
             Some(
@@ -840,6 +891,14 @@ impl FakeServer {
                 | Operation::CreateGroup
                 | Operation::Encapsulate),
             ) if self.agrees => Ok(self.agree(operation, fields, version)),
+            Some(
+                operation @ (Operation::Check
+                | Operation::ObtainLease
+                | Operation::GetUsageAllocation
+                | Operation::GetAttributeList
+                | Operation::AdjustAttribute
+                | Operation::Obliterate),
+            ) if self.units.is_some() => self.using(operation, fields, version),
             None if item.operation.value() == VENDOR_OPERATION => Ok(fields.clone()),
             _ => Err((
                 ResultReason::OperationNotSupported,
@@ -883,7 +942,11 @@ impl FakeServer {
         if self.keeps_keys != KeepsKeys::No && !attributes.iter().any(says) {
             attributes.push(Attribute::Extractable(false));
         }
-        let id = self.store(ManagedObject::SymmetricKey(key), attributes);
+        let object = match request.object_type == ObjectType::SecretData {
+            true => ManagedObject::SecretData(SecretData::new(SecretDataType::Seed, key)),
+            false => ManagedObject::SymmetricKey(key),
+        };
+        let id = self.store(object, attributes);
         let id = self.named_for(Operation::Create, id);
         let response = CreateResponse {
             object_type: request.object_type,
@@ -1424,6 +1487,11 @@ impl FakeServer {
             };
             return response.encode(version).map_err(invalid);
         }
+        let date = |attribute: &Attribute| match attribute {
+            Attribute::InitialDate(date) => Some(*date),
+            _ => None,
+        };
+        let dates: Vec<i64> = request.attributes.iter().filter_map(date).collect();
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
@@ -1435,6 +1503,10 @@ impl FakeServer {
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();
                 request.attributes.iter().all(|wanted| {
+                    // Two of the same are a range (2.1 §6.1.28).
+                    if let (Some(_), [from, to]) = (date(wanted), dates.as_slice()) {
+                        return (all.iter().filter_map(date)).any(|is| (*from..=*to).contains(&is));
+                    }
                     let by_mark = matches!(wanted, Attribute::AlternativeName(_));
                     let by_type = matches!(wanted, Attribute::ObjectType(_));
                     (by_mark && self.ignores_alternative_names)
@@ -2101,6 +2173,11 @@ impl FakeServer {
                 Operation::SignatureVerify,
                 real || self.signs || self.computes,
             ),
+            (Operation::Mac, self.hashes),
+            (Operation::MacVerify, self.hashes),
+            (Operation::Hash, self.hashes),
+            (Operation::RngRetrieve, self.hashes),
+            (Operation::RngSeed, self.hashes),
             (Operation::Export, export),
             (Operation::Import, export),
             (Operation::GetConstraints, settings),
@@ -2108,6 +2185,9 @@ impl FakeServer {
             (Operation::SetDefaults, settings),
             (Operation::Encapsulate, real),
             (Operation::Decapsulate, real),
+            (Operation::CreateSplitKey, self.keeps),
+            (Operation::JoinSplitKey, self.keeps),
+            (Operation::Validate, self.keeps),
         ]
         .into_iter()
         .filter(|(operation, does)| {
