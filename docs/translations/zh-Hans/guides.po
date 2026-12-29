@@ -3,1219 +3,1219 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: README.md
 msgid "The documentation in **English** · [Español](1)"
-msgstr ""
+msgstr "文档语言：**English** · [Español](1)"
 
 #: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
-msgstr ""
+msgstr "**KMIP**（OASIS 密钥管理互操作协议）的客户端库。KMIP 是密钥管理系统和 HSM 使用的协议，应用程序可以通过它创建、查找和使用密钥，并让密钥退役，而密钥从不离开服务器（[一页了解什么是 KMIP](1)）。"
 
 #: README.md
 msgid "One library written in Rust, and the same library from **C**, **Java**, **C#**, **C++**, **Python**, **Go** and **Node.js**."
-msgstr ""
+msgstr "一个用 Rust 编写的库；在 **C**、**Java**、**C#**、**C++**、**Python**、**Go** 和 **Node.js** 中使用的也是同一个库。"
 
 #: README.md
 msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
-msgstr ""
+msgstr "**状态：版本 1.5.1；第一个稳定版本是 1.0.0。** 每个包（Rust、C、Java、C#、C++、Python、Go、Node.js）都有自己的版本、变更日志和标签，由 CI 构建并发布（[版本与发布](1)）；Node.js 的第一个版本是 1.3.0。KMIP 2.0、2.1 和 3.0 的每个操作都已实现并经过测试，OASIS 测试用例都能读取和写入：它们覆盖了客户端所发送的 64 个操作中的 56 个（[测试](2)）；到目前为止测试过三台真实服务器（Cosmian KMS 5.31.0、Utimaco ESKM 8.54.9，以及支持 KMIP 3.0 的 PQCToday KMIP server 0.17.0）。接口已经稳定：只有 MAJOR 版本才会破坏现有程序，唯一的例外是 1.5.0（[原因](3)、[需要修改什么](4)）。[哪些已有、哪些没有](5)都写成了文档，供需要审批它的人查阅。"
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
-msgstr ""
+msgstr "2.0、2.1 和 3.0（3.0 在 OASIS 仍是草案）。服务器的版本列表按其偏好排序，客户端使用其中第一个自己也支持的版本。不支持 KMIP 1.x。"
 
 #: README.md
 msgid "Every one in the specification: the 64 a client sends (*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...), and answering the 5 a server can send (*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
-msgstr ""
+msgstr "规范中的全部操作：客户端发送的 64 个（*Create*、*Get*、*Locate*、*Encrypt*、*Sign*、*Re-key*、*Certify*……），以及对服务器可以发送的 5 个操作（*Notify*、*Put*、*Query*、*Discover Versions*、*Set Endpoint Role*）的响应。"
 
 #: README.md
 msgid "Encodings"
-msgstr ""
+msgstr "编码"
 
 #: README.md
 msgid "TTLV (binary), JSON and XML."
-msgstr ""
+msgstr "TTLV（二进制）、JSON 和 XML。"
 
 #: README.md
 msgid "TLS on port 5696, and HTTPS. TLS is OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12."
-msgstr ""
+msgstr "端口 5696 上的 TLS，以及 HTTPS。TLS 由 OpenSSL 提供：TLS 1.2 和 1.3、双向 TLS、PEM 和 PKCS#12。"
 
 #: README.md
 msgid "Client"
-msgstr ""
+msgstr "客户端"
 
 #: README.md
 msgid "Blocking, and asynchronous on tokio. Reconnects, by default repeats only requests that only read, pools of connections, batches."
-msgstr ""
+msgstr "阻塞式，以及基于 tokio 的异步式。会自动重新连接，默认只重复发送仅读取数据的请求；支持连接池和批处理。"
 
 #: README.md
 msgid "From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](1) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`; from 1.3.0 on, their rows [found by an exact value](2), and what that reveals. A documented format with test vectors ([envelope encryption](3))."
-msgstr ""
+msgstr "自 1.1.0 起：在程序中密封字节、数据库字段和文件，每份数据用各自的密钥，该密钥由 KMS 密钥保护，并与上下文绑定；轮换 KMS 密钥时无需重新加密数据。自 1.2.0 起，由 JPA、Entity Framework Core、SQLAlchemy 或 `database/sql` 密封和解封[数据库的列](1)；自 1.3.0 起，可以[按精确值查找](2)其中的行，并说明这会泄露什么。格式有文档说明，并附有测试向量（[信封加密](3)）。"
 
 #: README.md
 msgid "Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](1)."
-msgstr ""
+msgstr "通过 KMIP 3.0：用 ML-DSA 签名，用 ML-KEM 共享秘密，私钥从不离开服务器，[每种语言都有示例](1)。"
 
 #: README.md
 msgid "JSON Web Tokens"
-msgstr ""
+msgstr "JSON Web Tokens"
 
 #: README.md
 msgid "From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](1)."
-msgstr ""
+msgstr "自 1.3.0 起：用从不离开 KMS 的密钥签名；如果程序已有的 JWT 库接受外部签名器，就通过该库完成；公钥以 JWK Set 形式提供，[每种语言都有示例](1)。"
 
 #: README.md
 msgid "Keys for TLS and certificates"
-msgstr ""
+msgstr "用于 TLS 和证书的密钥"
 
 #: README.md
 msgid "From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C# (and, from 1.4.0 on, a type for Ed25519), `cryptography` in Python, and [how in every language](1), with what does not work."
-msgstr ""
+msgstr "自 1.3.0 起：把从不离开 KMS 的私钥以平台所需的形式提供：Go 中的 `crypto.Signer`、Java 中的 JCA provider、C# 中的 `RSA` 和 `ECDsa`（自 1.4.0 起还有用于 Ed25519 的类型）、Python 中的 `cryptography`，以及[在每种语言中的用法](1)和哪些用法行不通。"
 
 #: README.md
 msgid "Keys for a cloud"
-msgstr ""
+msgstr "用于云平台的密钥"
 
 #: README.md
 msgid "From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](1)). The import itself has not been tried in any of them."
-msgstr ""
+msgstr "自 1.3.0 起：由 KMS 自己把其中的密钥包装成 AWS KMS、Azure Key Vault 和 Google Cloud KMS 可导入的形式（[自带密钥](1)）。导入这一步本身尚未在其中任何一个平台上试过。"
 
 #: README.md
 msgid "Keys of tapes"
-msgstr ""
+msgstr "磁带的密钥"
 
 #: README.md
 msgid "From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](1))."
-msgstr ""
+msgstr "自 1.6.0 起：按 KMIP 的 *Tape Library Client* profile 的要求，把磁带的条形码和密钥标识符作为其密钥的属性（[磁带的密钥](1)）。"
 
 #: README.md
 msgid "Another server"
-msgstr ""
+msgstr "换到另一台服务器"
 
 #: README.md
 msgid "From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](1)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM."
-msgstr ""
+msgstr "自 1.3.0 起：把一台 KMIP 服务器的全部密钥转移到另一台，途中经过包装；整个过程可以演练，也可以中途停止，并给出报告和新标识符对照表（[转移密钥](1)）。在真实服务器中，已对 Cosmian KMS 和 Utimaco ESKM 运行过。"
 
 #: README.md
 msgid "From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](1))."
-msgstr ""
+msgstr "自 1.3.0 起（Rust、C 和 Go 的密码敏捷性包自 1.2.0 起）：KMS 中哪些证书即将到期，并给出可供监控系统使用的退出码；以及用同一个密钥或新密钥为它们续期，旧证书会保留（[证书](1)）。"
 
 #: README.md
 msgid "Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](1))."
-msgstr ""
+msgstr "每个错误都会说明是服务器拒绝了请求（`KMIP server: ...`），还是库没有得到可据以处理的响应（`KMIPKit: ...`），并给出错误类别；库能够判断时，还会提示该检查什么。请求可以在发送前校验和预览；跟踪会显示每条消息，但不含机密信息；库的日志默认关闭，开启后会显示它在做什么（[诊断](1)）。"
 
 #: README.md
 msgid "Servers that are not strict"
-msgstr ""
+msgstr "不严格遵循标准的服务器"
 
 #: README.md
 msgid "The default is what KMIP says. What a particular server needs beyond that is a setting, off unless asked for, of the connection or of one call; a server's **profile** (`profiles::cosmian_kms(\"5.30.0\")`) sets those one product at one version needs; `client.detect_profile()` asks the server which profile it needs, without applying it, and a profile for a server the library does not have can be loaded from a file ([profiles](1), [the format](2)). Each vendor's additions are tables of their own."
-msgstr ""
+msgstr "默认行为就是 KMIP 的规定。某台服务器在此之外的特殊需要是一项设置，针对连接或单个调用，不主动要求就不会开启；服务器的 **profile**（`profiles::cosmian_kms(\"5.30.0\")`）会设置某个产品的某个版本所需的各项设置；`client.detect_profile()` 询问服务器需要哪个 profile，但不会应用它；库中没有的服务器 profile 可以从文件加载（[profile](1)、[格式](2)）。每个厂商增加的内容都放在各自的表中。"
 
 #: README.md
 msgid "It is a client. It is not a KMIP server or a proxy, and it contains no cryptographic algorithm of its own: keys are made and used by the server, and TLS is OpenSSL's. [Scope, and when not to use it](1)."
-msgstr ""
+msgstr "它是客户端，不是 KMIP 服务器或代理，也不包含任何自己实现的密码算法：密钥由服务器创建和使用，TLS 由 OpenSSL 提供。[适用范围，以及何时不应使用](1)。"
 
 #: README.md
 msgid "Languages"
-msgstr ""
+msgstr "语言"
 
 #: README.md
 msgid "Rust 1.94 or later, OpenSSL 3 with its headers"
-msgstr ""
+msgstr "Rust 1.94 或更高版本，OpenSSL 3 及其头文件"
 
 #: README.md
 msgid "`cargo add kmipkit` ([crates.io](1))"
-msgstr ""
+msgstr "`cargo add kmipkit` ([crates.io](1))"
 
 #: README.md
 msgid "[docs/rust.md](1)"
-msgstr ""
+msgstr "[docs/rust.md](1)"
 
 #: README.md
 msgid "A C11 compiler"
-msgstr ""
+msgstr "C11 编译器"
 
 #: README.md
 msgid "A prebuilt archive of the [release `v1.5.1`](1)"
-msgstr ""
+msgstr "[发布版本 `v1.5.1`](1) 的预构建归档"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
-msgstr ""
+msgstr "[docs/c-abi.md](1)"
 
 #: README.md
 msgid "Java 22 or later (no JNI)"
-msgstr ""
+msgstr "Java 22 或更高版本（不使用 JNI）"
 
 #: README.md
 msgid "`io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit`（Maven Central）；自 1.1.0 起内含 C 库"
 
 #: README.md
 msgid "[docs/java.md](1)"
-msgstr ""
+msgstr "[docs/java.md](1)"
 
 #: README.md
 msgid "C# (.NET)"
-msgstr ""
+msgstr "C# (.NET)"
 
 #: README.md
 msgid ".NET 8 (LTS) or later (NativeAOT compatible)"
-msgstr ""
+msgstr ".NET 8（LTS）或更高版本（兼容 NativeAOT）"
 
 #: README.md
 msgid "`dotnet add package KmipKit` ([NuGet](1)); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`dotnet add package KmipKit`（[NuGet](1)）；自 1.1.0 起内含 C 库"
 
 #: README.md
 msgid "[docs/csharp.md](1)"
-msgstr ""
+msgstr "[docs/csharp.md](1)"
 
 #: README.md
 msgid "A C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "C++20 编译器，CMake 3.21+"
 
 #: README.md
 msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "[发布版本 `v1.5.1`](1) 的源代码，用 CMake 构建，以及 C 库（自 1.1.0 起可用 `-DKMIPKIT_CPP_FETCH_C=ON` 获取）"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
-msgstr ""
+msgstr "[docs/cpp.md](1)"
 
 #: README.md
 msgid "Python 3.10 or later"
-msgstr ""
+msgstr "Python 3.10 或更高版本"
 
 #: README.md
 msgid "`pip install kmipkit` ([PyPI](1))"
-msgstr ""
+msgstr "`pip install kmipkit` ([PyPI](1))"
 
 #: README.md
 msgid "[docs/python.md](1)"
-msgstr ""
+msgstr "[docs/python.md](1)"
 
 #: README.md
 msgid "Go 1.24 or later, with cgo"
-msgstr ""
+msgstr "Go 1.24 或更高版本，需要 cgo"
 
 #: README.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`，以及 C 库（自 1.1.0 起可用 `go run .../cmd/kmipkit-library` 获取）"
 
 #: README.md
 msgid "[docs/go.md](1)"
-msgstr ""
+msgstr "[docs/go.md](1)"
 
 #: README.md
 msgid "Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript"
-msgstr ""
+msgstr "Node.js 22.13 或更高版本；ES 模块或 CommonJS，附带 TypeScript 类型"
 
 #: README.md
 msgid "`npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](1))"
-msgstr ""
+msgstr "`npm install kmipkit`（npm），1.3.0 新增；内含 C 库（[支持哪些系统](1)）"
 
 #: README.md
 msgid "[docs/node.md](1)"
-msgstr ""
+msgstr "[docs/node.md](1)"
 
 #: README.md
 msgid "Every language has every operation of KMIP with all its fields, its own guide and examples, and the same verification of a server. Of the rest of the Rust library each has nearly all: [what each language has](1) says it, row by row. C, Java, C#, C++, Python, Go and Node.js call one native library, `kmipkit_c`, which is the Rust library behind a C header; none of them adds a dependency beyond its language's standard library."
-msgstr ""
+msgstr "每种语言都有 KMIP 的全部操作及其全部字段、自己的指南和示例，以及同样的服务器验证。至于 Rust 库的其余功能，每种语言也几乎都有：[各语言提供的功能](1)逐行列出。C、Java、C#、C++、Python、Go 和 Node.js 调用同一个原生库 `kmipkit_c`，也就是套上 C 头文件的 Rust 库；除各自语言的标准库外，它们都不增加任何依赖。"
 
 #: README.md
 msgid "The C library is published as archives on GitHub, for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); the Python wheels for those five platforms carry it inside. Elsewhere, or for a commit that is not released, the library is built from this repository, which needs a Rust toolchain and OpenSSL with its headers. [Platforms and requirements](1) has the systems and versions that are tested; [versions and releases](2) what each release contains and how to check a download."
-msgstr ""
+msgstr "C 库以归档形式发布在 GitHub 上，支持 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）；用于这五个平台的 Python wheel 内含该库。在其他平台上，或者要使用尚未发布的提交时，需要从本仓库构建该库，这要求有 Rust 工具链以及 OpenSSL 及其头文件。[平台与要求](1)列出了测试过的系统和版本；[版本与发布](2)说明每个发布版本包含什么以及如何校验下载的文件。"
 
 #: README.md
 msgid "[Crypto-agility](1), policies about keys and algorithms that are kept outside the program, is a package of its own in each of the eight languages, `kmipkit-agility`. It is optional."
-msgstr ""
+msgstr "[密码敏捷性](1)，即把有关密钥和算法的策略放在程序之外，在八种语言中都是独立的包 `kmipkit-agility`。它是可选的。"
 
 #: README.md
 msgid "The KMIP profiles it covers"
-msgstr ""
+msgstr "它覆盖的 KMIP profile"
 
 #: README.md
 msgid "A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over TLS, and reads the answers."
-msgstr ""
+msgstr "profile 规定客户端或服务器具备 KMIP 的哪一部分，OASIS 为每个 profile 发布了测试用例。下表是 *KMIP Profiles* 2.0、2.1 和 3.0 的客户端 profile，以及每个 profile 的必选用例通过了多少：库用自己的类型化调用，通过 TLS 发送用例中的请求，并读取响应。"
 
 #: README.md
 msgid "13 of 13"
-msgstr ""
+msgstr "13 / 13"
 
 #: README.md
 msgid "21 of 21"
-msgstr ""
+msgstr "21 / 21"
 
 #: README.md
 msgid "1 of 1"
-msgstr ""
+msgstr "1 / 1"
 
 #: README.md
 msgid "3 of 3"
-msgstr ""
+msgstr "3 / 3"
 
 #: README.md
 msgid "4 of 4"
-msgstr ""
+msgstr "4 / 4"
 
 #: README.md
 msgid "22 of 22"
-msgstr ""
+msgstr "22 / 22"
 
 #: README.md
 msgid "18 of 18"
-msgstr ""
+msgstr "18 / 18"
 
 #: README.md
 msgid "3 of 3, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "3 / 3，[使用磁带属性](1)"
 
 #: README.md
 msgid "2 of 2"
-msgstr ""
+msgstr "2 / 2"
 
 #: README.md
 msgid "2 of 2, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "2 / 2，需要 OpenSSL 3.5 或更高版本"
 
 #: README.md
 msgid "in part, 1 of 1"
-msgstr ""
+msgstr "部分满足，1 / 1"
 
 #: README.md
 msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
-msgstr ""
+msgstr "**这是本项目的测试所表明的结果，不是认证**：没有其他人检查过。"
 
 #: README.md
 msgid "It is with [these TLS settings](1). By default the client also offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "前提是使用[这些 TLS 设置](1)。默认情况下，客户端还会提供 profile 没有列出的密码套件。"
 
 #: README.md
 msgid "*In part*: something that the profile asks for is not there, or is for the program to do: [what, and why](1)."
-msgstr ""
+msgstr "*部分满足*：profile 要求的某些内容没有实现，或者要由程序来做：[是什么，为什么](1)。"
 
 #: README.md
 msgid "The profiles of a server are not here: the library is a client."
-msgstr ""
+msgstr "这里不包括服务器的 profile：本库是客户端。"
 
 #: README.md
 msgid "[Clause by clause, with the test of each](1)."
-msgstr ""
+msgstr "[逐条说明，并附每条对应的测试](1)。"
 
 #: README.md
 msgid "A first request"
-msgstr ""
+msgstr "第一个请求"
 
 #: README.md
 msgid "Connect with mutual TLS, have the server make an AES key, and encrypt with it. The key never leaves the server:"
-msgstr ""
+msgstr "用双向 TLS 连接，让服务器创建一个 AES 密钥，并用它加密。密钥从不离开服务器："
 
 #: README.md
 msgid "No tags, no TTLV, no batch items: every operation of the specification has a call of this shape. A first program in [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6) and [Node.js](7) is at the top of each guide."
-msgstr ""
+msgstr "没有标签，没有 TTLV，也没有批处理项：规范中的每个操作都有这种形式的调用。[C](1)、[Java](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6) 和 [Node.js](7) 的指南开头各有一个入门程序。"
 
 #: README.md
 msgid "Try it now, without a KMIP server"
-msgstr ""
+msgstr "没有 KMIP 服务器也能马上试用"
 
 #: README.md
 msgid "The repository has the small server its own tests use. It answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), *Discover Versions* and *Query* ([how](1)), and keeps its keys in memory: enough for a first request, not a server to keep keys in. You need Rust and OpenSSL's headers (on Debian and Ubuntu, the packages `libssl-dev` and `pkg-config`)."
-msgstr ""
+msgstr "仓库中有供自身测试使用的小型服务器。它支持 *Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、四个属性操作、*Re-key*、*Re-key Key Pair*、*Encrypt* 和 *Decrypt*（只是与密钥做 XOR，不是真正的加密）、*Discover Versions* 和 *Query*（[用法](1)），密钥保存在内存中：足以完成第一个请求，但不能用来保管密钥。需要 Rust 和 OpenSSL 的头文件（在 Debian 和 Ubuntu 上是 `libssl-dev` 和 `pkg-config` 包）。"
 
 #: README.md
 msgid "It wrote certificates in `/tmp/kmipkit-certs` and listens on the first port it printed (yours will be another) until its input is closed. In a second terminal, in the same directory, run [`quickstart.rs`](1), a whole program that connects, creates a key, reads it back and destroys it:"
-msgstr ""
+msgstr "它已把证书写入 `/tmp/kmipkit-certs`，并在它输出的第一个端口上监听（你的端口会不同），直到其输入关闭。在第二个终端中，在同一目录下运行 [`quickstart.rs`](1)，这是一个完整的程序，它会连接、创建密钥、读取它并销毁它："
 
 #: README.md
 msgid "Against your own server, set `KMIP_HOST` and the three files to its own. From there:"
-msgstr ""
+msgstr "对你自己的服务器，把 `KMIP_HOST` 和三个文件设为它的值。接下来："
 
 #: README.md
 msgid "The guide of your language starts from a program like this one and goes on to everything else: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "你所用语言的指南从一个类似的程序开始，然后讲解其他所有内容：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: README.md
 msgid "Complete programs, one per task (connecting, the life of a key, encrypting, signing, exporting a wrapped key, certificates, pools, diagnostics), are in [`crates/kmipkit/examples/`](1), and in [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8)."
-msgstr ""
+msgstr "完整的程序，每项任务一个（连接、密钥的生命周期、加密、签名、导出已包装的密钥、证书、连接池、诊断），位于 [`crates/kmipkit/examples/`](1)，也有 [C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 和 [Node.js](8) 的版本。"
 
 #: README.md
 msgid "You"
-msgstr ""
+msgstr "你的情况"
 
 #: README.md
 msgid "Start at"
-msgstr ""
+msgstr "从这里开始"
 
 #: README.md
 msgid "Write Rust"
-msgstr ""
+msgstr "编写 Rust"
 
 #: README.md
 msgid "Write C, or a binding for another language"
-msgstr ""
+msgstr "编写 C，或为其他语言编写绑定"
 
 #: README.md
 msgid "Write Java, C#, C++, Python, Go or JavaScript"
-msgstr ""
+msgstr "编写 Java、C#、C++、Python、Go 或 JavaScript"
 
 #: README.md
 msgid "[docs/java.md](1), [docs/csharp.md](2), [docs/cpp.md](3), [docs/python.md](4), [docs/go.md](5), [docs/node.md](6)"
-msgstr ""
+msgstr "[docs/java.md](1)、[docs/csharp.md](2)、[docs/cpp.md](3)、[docs/python.md](4)、[docs/go.md](5)、[docs/node.md](6)"
 
 #: README.md
 msgid "Look for one operation"
-msgstr ""
+msgstr "查找某个操作"
 
 #: README.md
 msgid "Its page, with a basic and an advanced example, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) or [Node.js](8)"
-msgstr ""
+msgstr "该操作的页面，包含一个基础示例和一个进阶示例：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 或 [Node.js](8)"
 
 #: README.md
 msgid "Have never used KMIP"
-msgstr ""
+msgstr "从未用过 KMIP"
 
 #: README.md
 msgid "[What KMIP is](1) and the [glossary](2)"
-msgstr ""
+msgstr "[什么是 KMIP](1) 和[术语表](2)"
 
 #: README.md
 msgid "Have to approve it as a dependency (security, legal, architecture, risk)"
-msgstr ""
+msgstr "需要批准把它作为依赖（安全、法务、架构、风险）"
 
 #: README.md
 msgid "[docs/evaluating/](1): each question answered in a few lines, with the evidence"
-msgstr ""
+msgstr "[docs/evaluating/](1)：每个问题用几行文字回答，并附上依据"
 
 #: README.md
 msgid "Want to know what has passed against a real server, check by check, in your language"
-msgstr ""
+msgstr "想逐项了解在你所用的语言中，哪些检查对真实服务器通过了"
 
 #: README.md
 msgid "[The table of the verifications](1)"
-msgstr ""
+msgstr "[验证结果表](1)"
 
 #: README.md
 msgid "Want to know what a server really does"
-msgstr ""
+msgstr "想知道某台服务器的实际行为"
 
 #: README.md
 msgid "[`verifications/`](1): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](2)"
-msgstr ""
+msgstr "[`verifications/`](1)：对任意 KMIP 服务器进行约 620 项检查，并写成报告。[Cosmian KMS 5.31.0 的报告](2)"
 
 #: README.md
 msgid "Use it in Spring Boot or ASP.NET Core"
-msgstr ""
+msgstr "在 Spring Boot 或 ASP.NET Core 中使用"
 
 #: README.md
 msgid "[The starter](1): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](2): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key"
-msgstr ""
+msgstr "[starter](1)：`application.yml` 中的 `kmipkit.*`、连接池、健康检查；[`KmipKit.AspNetCore`](2)：`AddKmipKit`、健康检查、用 KMS 密钥密封的 Data Protection 密钥环"
 
 #: README.md
 msgid "Manage the keys of a KMS as infrastructure"
-msgstr ""
+msgstr "以基础设施即代码的方式管理 KMS 中的密钥"
 
 #: README.md
 msgid "[Terraform](1): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server"
-msgstr ""
+msgstr "[Terraform](1)：provider `kmipkit/kmip`，用于 Terraform 和 OpenTofu，适用于任何 KMIP 服务器"
 
 #: README.md
 msgid "Give pods keys and secrets of a KMS, or declare its keys in a cluster"
-msgstr ""
+msgstr "为 pod 提供 KMS 中的密钥和机密，或在集群中声明 KMS 的密钥"
 
 #: README.md
 msgid "[Kubernetes](1): an operator, and a provider for the Secrets Store CSI Driver"
-msgstr ""
+msgstr "[Kubernetes](1)：一个 operator，以及一个用于 Secrets Store CSI Driver 的 provider"
 
 #: README.md
 msgid "Have OpenSSL, nginx, SSH or Java use the keys of a KMS"
-msgstr ""
+msgstr "让 OpenSSL、nginx、SSH 或 Java 使用 KMS 中的密钥"
 
 #: README.md
 msgid "[PKCS#11](1): a module that turns PKCS#11 into KMIP; the keys never leave the KMS"
-msgstr ""
+msgstr "[PKCS#11](1)：把 PKCS#11 转换为 KMIP 的模块；密钥从不离开 KMS"
 
 #: README.md
 msgid "Keep the root key of your data in AWS in your own KMIP server"
-msgstr ""
+msgstr "把 AWS 中数据的根密钥保存在你自己的 KMIP 服务器中"
 
 #: README.md
 msgid "[An external key store of AWS KMS](1), with the sample proxy of AWS and the PKCS#11 module"
-msgstr ""
+msgstr "[AWS KMS 的外部密钥存储](1)，使用 AWS 的示例代理和 PKCS#11 模块"
 
 #: README.md
 msgid "Write policies and code with help in the editor"
-msgstr ""
+msgstr "在编辑器的帮助下编写策略和代码"
 
 #: README.md
 msgid "[Editors](1): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs"
-msgstr ""
+msgstr "[编辑器](1)：适用于任何编辑器的 JSON Schema，以及 VS Code 和 JetBrains IDE 的插件"
 
 #: README.md
 msgid "Take a password, a token or a certificate of the configuration from the KMS"
-msgstr ""
+msgstr "从 KMS 获取配置中的密码、令牌或证书"
 
 #: README.md
 msgid "[Secrets in a program's configuration](1): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`"
-msgstr ""
+msgstr "[程序配置中的机密](1)：Spring Boot、.NET、Python、Go、Node.js，或用 `kmipkit run` 运行的任何程序"
 
 #: README.md
 msgid "Manage keys, encrypt files or check policies from a terminal or a script"
-msgstr ""
+msgstr "在终端或脚本中管理密钥、加密文件或检查策略"
 
 #: README.md
 msgid "[`kmipkit`](1), the command line: `kmipkit key create --name k --activate`, `--json` for scripts"
-msgstr ""
+msgstr "[`kmipkit`](1) 命令行：`kmipkit key create --name k --activate`，脚本可使用 `--json`"
 
 #: README.md
 msgid "Have a server KMIPKit has no profile for"
-msgstr ""
+msgstr "你的服务器在 KMIPKit 中还没有 profile"
 
 #: README.md
 msgid "[`kmipkit-probe`](1): measures what it needs and writes its profile. A command and a function, in every language"
-msgstr ""
+msgstr "[`kmipkit-probe`](1)：测量服务器需要什么，并写出它的 profile。既是命令，也是函数，每种语言都有"
 
 #: README.md
 msgid "Want to change KMIPKit"
-msgstr ""
+msgstr "想修改 KMIPKit"
 
 #: README.md
 msgid "[CONTRIBUTING.md](1), [docs/architecture.md](2) and [docs/branching.md](3); everyone follows the [code of conduct](4)"
-msgstr ""
+msgstr "[CONTRIBUTING.md](1)、[docs/architecture.md](2) 和 [docs/branching.md](3)；所有人都要遵守[行为准则](4)"
 
 #: README.md
 msgid "Found a vulnerability"
-msgstr ""
+msgstr "发现了漏洞"
 
 #: README.md
 msgid "[SECURITY.md](1)"
-msgstr ""
+msgstr "[SECURITY.md](1)"
 
 #: README.md
 msgid "Everything else is in the index, [docs/README.md](1). The whole documentation, with a sidebar and search, is also a website, in English and in other languages: <https://garaguv.github.io/KMIPKit/>."
-msgstr ""
+msgstr "其他内容都在索引 [docs/README.md](1) 中。全部文档也以网站形式提供，带侧边栏和搜索，有英文和其他语言版本：<https://garaguv.github.io/KMIPKit/>。"
 
 #: README.md
 msgid "What is in the repository"
-msgstr ""
+msgstr "仓库内容"
 
 #: README.md
 msgid "Contents"
-msgstr ""
+msgstr "内容"
 
 #: README.md
 msgid "The Rust library."
-msgstr ""
+msgstr "Rust 库。"
 
 #: README.md
 msgid "The C ABI: the library `kmipkit_c`, its headers (generated from the Rust source) and the C examples."
-msgstr ""
+msgstr "C ABI：`kmipkit_c` 库、它的头文件（由 Rust 源代码生成）以及 C 示例。"
 
 #: README.md
 msgid "The [probe](1), which measures what a server needs and writes its profile: a crate and a program, and part of the C library."
-msgstr ""
+msgstr "[探测工具](1)，测量服务器需要什么并写出它的 profile：一个 crate 和一个程序，也是 C 库的一部分。"
 
 #: README.md
 msgid "The [command line](1) `kmipkit`, for administrators and scripts."
-msgstr ""
+msgstr "[命令行](1) `kmipkit`，供管理员和脚本使用。"
 
 #: README.md
 msgid "The [PKCS#11 module](1)."
-msgstr ""
+msgstr "[PKCS#11 模块](1)。"
 
 #: README.md
 msgid "The [operator and the CSI provider](1) for Kubernetes."
-msgstr ""
+msgstr "用于 Kubernetes 的 [operator 和 CSI provider](1)。"
 
 #: README.md
 msgid "[Crypto-agility](1): policies kept outside the program, a package of its own, and its C ABI."
-msgstr ""
+msgstr "[密码敏捷性](1)：放在程序之外的策略，是一个独立的包，并有自己的 C ABI。"
 
 #: README.md
 msgid "The Java, C#, C++, Python, Go and Node.js bindings, on the C ABI, those of crypto-agility, the Spring Boot starter, the package for ASP.NET Core and the [Terraform provider](1) (`go-terraform`)."
-msgstr ""
+msgstr "基于 C ABI 的 Java、C#、C++、Python、Go 和 Node.js 绑定，密码敏捷性的绑定，Spring Boot starter，用于 ASP.NET Core 的包，以及 [Terraform provider](1)（`go-terraform`）。"
 
 #: README.md
 msgid "The [plugins](1) for VS Code and the JetBrains IDEs."
-msgstr ""
+msgstr "VS Code 和 JetBrains IDE 的[插件](1)。"
 
 #: README.md
 msgid "Programs that verify what a KMIP server does and write it as a report: one per language, the same checks."
-msgstr ""
+msgstr "验证 KMIP 服务器行为并写成报告的程序：每种语言一个，检查内容相同。"
 
 #: README.md
 msgid "Tables extracted from the OASIS specification: the one source of every protocol number, in every language."
-msgstr ""
+msgstr "从 OASIS 规范中提取的表：所有语言中每个协议编号的唯一来源。"
 
 #: README.md
 msgid "Tables of what each vendor's product adds to KMIP."
-msgstr ""
+msgstr "各厂商的产品为 KMIP 增加的内容的表。"
 
 #: README.md
 msgid "The server profiles: what settings each product, at each version, needs, and why."
-msgstr ""
+msgstr "服务器 profile：每个产品的每个版本需要哪些设置，以及原因。"
 
 #: README.md
 msgid "Fuzzers for everything the library reads from the network."
-msgstr ""
+msgstr "对库从网络读取的所有内容进行模糊测试的程序。"
 
 #: README.md
 msgid "The 609 test cases OASIS publishes with KMIP, unchanged."
-msgstr ""
+msgstr "OASIS 随 KMIP 发布的 609 个测试用例，未作改动。"
 
 #: README.md
 msgid "The repository's tooling (code generation, checks) and the server of the tests."
-msgstr ""
+msgstr "仓库的工具（代码生成、检查）以及测试所用的服务器。"
 
 #: README.md
 msgid "How fast the library is: the program behind [docs/performance.md](1)."
-msgstr ""
+msgstr "库的速度：[docs/performance.md](1) 中数据所用的程序。"
 
 #: README.md
 msgid "Plays the OASIS test cases against a server and says which pass ([docs/oasis-player.md](1))."
-msgstr ""
+msgstr "对服务器回放 OASIS 测试用例，并说明哪些通过（[docs/oasis-player.md](1)）。"
 
 #: README.md
 msgid "The guides, the pages for evaluators, the developer documentation and the decision records; `docs/website/`, how they become [the website](1)."
-msgstr ""
+msgstr "指南、供评估者阅读的页面、开发者文档和决策记录；`docs/website/` 说明它们如何变成[网站](1)。"
 
 #: README.md
 msgid "To build and test everything Rust in it (Rust 1.94 or later, OpenSSL):"
-msgstr ""
+msgstr "构建并测试其中的全部 Rust 代码（Rust 1.94 或更高版本，OpenSSL）："
 
 #: README.md
 msgid "[docs/testing.md](1) says what the tests check and how each binding is tested."
-msgstr ""
+msgstr "[docs/testing.md](1) 说明测试检查什么，以及每个绑定如何测试。"
 
 #: README.md
 msgid "[Apache License, Version 2.0](1). The licenses of what it depends on, and what it contains itself, are in [docs/evaluating/licensing.md](2)."
-msgstr ""
+msgstr "[Apache License, Version 2.0](1)。所依赖内容的许可证以及仓库自身包含的内容，见 [docs/evaluating/licensing.md](2)。"
 
 #: docs/README.md
 msgid "KMIPKit documentation"
-msgstr ""
+msgstr "KMIPKit 文档"
 
 #: docs/README.md
 msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the root is the one-minute version. The same pages, with a sidebar and search, are on the website: <https://garaguv.github.io/KMIPKit/> ([how it is made](2)). It has them in other languages too: the menu of the bar changes from one to another ([translating](3)). The pages in English are the ones that count."
-msgstr ""
+msgstr "关于 KMIPKit 的全部文档，按读者分类。根目录的 [README](1) 是一分钟版本。同样的页面在网站上也有，带侧边栏和搜索：<https://garaguv.github.io/KMIPKit/>（[网站如何生成](2)）。网站还提供其他语言版本：用顶栏的菜单切换（[翻译](3)）。一切以英文页面为准。"
 
 #: docs/README.md
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
-msgstr ""
+msgstr "这些页面描述的是 `main` 分支，它可能领先于最新的发布版本：各包的变更日志在 *Unreleased* 下列出尚未发布的内容。要查看某个发布版本的页面，请在 GitHub 上打开它的标签（`rust-v1.5.1`、`c-v1.5.1`、`java-v1.5.1`、`csharp-v1.5.1`、`cpp-v1.5.1`、`python-v1.5.1`、`bindings/go/v1.5.1`、`node-v1.5.1`、`probe-v1.5.1`、`cli-v1.5.1`；密码敏捷性则是 `rust-agility-v1.5.1` 等；[全部标签](1)）。"
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
-msgstr ""
+msgstr "网站的顺序与此相同：**简介**；每种语言的指南（包括各自的简介、**基础**任务、每个**操作**的页面，以及**进阶**任务）；在所有语言中都相同的进阶内容；以及**其他**：测试过的服务器、评估、发布、参与贡献。直接找到你需要的部分："
 
 #: docs/README.md
 msgid "Start here"
-msgstr ""
+msgstr "从这里开始"
 
 #: docs/README.md
 msgid "write a program that uses keys of a server"
-msgstr ""
+msgstr "编写使用服务器密钥的程序"
 
 #: docs/README.md
 msgid "[Your language's guide](1), and its [page for each operation](2)"
-msgstr ""
+msgstr "[你所用语言的指南](1)，以及它的[每个操作的页面](2)"
 
 #: docs/README.md
 msgid "run the server, or have to make it and the library agree"
-msgstr ""
+msgstr "运维服务器，或者需要让服务器与库配合工作"
 
 #: docs/README.md
 msgid "[What a server does](1)"
-msgstr ""
+msgstr "[服务器的行为](1)"
 
 #: docs/README.md
 msgid "decide whether to use it: architecture, security, legal"
-msgstr ""
+msgstr "决定是否使用它：架构、安全、法务"
 
 #: docs/README.md
 msgid "[Evaluating it](1)"
-msgstr ""
+msgstr "[评估](1)"
 
 #: docs/README.md
 msgid "want to change it or fix something"
-msgstr ""
+msgstr "想修改它或修复问题"
 
 #: docs/README.md
 msgid "[Working on it](1)"
-msgstr ""
+msgstr "[参与开发](1)"
 
 #: docs/README.md
 msgid "I am new to KMIP"
-msgstr ""
+msgstr "我刚接触 KMIP"
 
 #: docs/README.md
 msgid "[What KMIP is, and why a client library](1)"
-msgstr ""
+msgstr "[什么是 KMIP，以及为什么需要客户端库](1)"
 
 #: docs/README.md
 msgid "The protocol in ten minutes: servers, objects, operations, versions, encodings."
-msgstr ""
+msgstr "十分钟了解该协议：服务器、对象、操作、版本、编码。"
 
 #: docs/README.md
 msgid "Every word of KMIP and of this project, one line each."
-msgstr ""
+msgstr "KMIP 和本项目的每个术语，各用一行说明。"
 
 #: docs/README.md
 msgid "I use it"
-msgstr ""
+msgstr "我要使用它"
 
 #: docs/README.md
 msgid "Each guide starts from a program that runs and goes on to every task: first the basic ones (connecting, the life of a key, encrypting and signing, certificates, attributes), then the advanced ones (batches, pools, asynchronous use, answering a server, profiles, the probe)."
-msgstr ""
+msgstr "每份指南都从一个可以运行的程序开始，然后讲解各项任务：先是基础任务（连接、密钥的生命周期、加密和签名、证书、属性），然后是进阶任务（批处理、连接池、异步使用、响应服务器的请求、profile、探测工具）。"
 
 #: docs/README.md
 msgid "In the repository"
-msgstr ""
+msgstr "在仓库中的位置"
 
 #: docs/README.md
 msgid "[rust.md](1)"
-msgstr ""
+msgstr "[rust.md](1)"
 
 #: docs/README.md
 msgid "C, or to write a binding for another language"
-msgstr ""
+msgstr "C，或为其他语言编写绑定"
 
 #: docs/README.md
 msgid "Each operation of KMIP has a page in each language: what it is for, a basic and an advanced example, its fields and what can go wrong. They are in two groups: what the client sends to the server, and what the server sends to the client."
-msgstr ""
+msgstr "KMIP 的每个操作在每种语言中都有一页：它的用途、一个基础示例和一个进阶示例、它的字段以及可能出现的问题。它们分为两组：客户端发送给服务器的，以及服务器发送给客户端的。"
 
 #: docs/README.md
 msgid "Sent by the client"
-msgstr ""
+msgstr "由客户端发送"
 
 #: docs/README.md
 msgid "[operations](1)"
-msgstr ""
+msgstr "[操作](1)"
 
 #: docs/README.md
 msgid "[Put, Notify, Query...](1)"
-msgstr ""
+msgstr "[Put、Notify、Query……](1)"
 
 #: docs/README.md
 msgid "What a program can do with the library beyond the basic, which is the same in every language, is written once, in the pages below; each language's guide has the code, and its own page for each topic. Where these pages name a setting or a type, they use the Rust name, and each guide says how its language spells it."
-msgstr ""
+msgstr "基础任务之外程序还能用库做什么，在所有语言中都一样，因此只在下列页面中写一次；代码在各语言的指南中，每个主题都有自己的页面。这些页面提到设置或类型时，使用的是 Rust 名称，各指南会说明在该语言中如何书写。"
 
 #: docs/README.md
 msgid "[platforms.md](1)"
-msgstr ""
+msgstr "[platforms.md](1)"
 
 #: docs/README.md
 msgid "What each language needs, and the systems and versions that are tested."
-msgstr ""
+msgstr "每种语言需要什么，以及测试过的系统和版本。"
 
 #: docs/README.md
 msgid "[languages.md](1)"
-msgstr ""
+msgstr "[languages.md](1)"
 
 #: docs/README.md
 msgid "What each language has and has not, row by row: the operations of KMIP and everything else in the library."
-msgstr ""
+msgstr "每种语言有什么、没有什么，逐行列出：KMIP 的操作以及库中的其他所有功能。"
 
 #: docs/README.md
 msgid "[shortcuts.md](1)"
-msgstr ""
+msgstr "[shortcuts.md](1)"
 
 #: docs/README.md
 msgid "The short way to write the requests people write most (`create_aes_key(256).name(\"k\")`), in every language, and what each fills."
-msgstr ""
+msgstr "用简短的方式写出最常用的请求（`create_aes_key(256).name(\"k\")`），涵盖每种语言，并说明各自填写了什么。"
 
 #: docs/README.md
 msgid "[configuration.md](1)"
-msgstr ""
+msgstr "[configuration.md](1)"
 
 #: docs/README.md
 msgid "Every setting of a client, its default and when to change it."
-msgstr ""
+msgstr "客户端的每个设置、默认值以及何时更改。"
 
 #: docs/README.md
 msgid "What happens when a connection drops, what is sent again and what never is, pools, threads, asynchronous code."
-msgstr ""
+msgstr "连接断开时会发生什么、哪些请求会重新发送、哪些绝不会，以及连接池、线程、异步代码。"
 
 #: docs/README.md
 msgid "[diagnostics.md](1)"
-msgstr ""
+msgstr "[diagnostics.md](1)"
 
 #: docs/README.md
 msgid "Why something fails: whether the server refused or the library had no answer, the fifteen kinds of error, hints, validating and previewing a request, traces, the library's logs (`KMIPKIT_LOG`)."
-msgstr ""
+msgstr "失败的原因：是服务器拒绝了，还是库没有得到响应；十五种错误类别；提示；校验和预览请求；跟踪；库的日志（`KMIPKIT_LOG`）。"
 
 #: docs/README.md
 msgid "[vendors.md](1)"
-msgstr ""
+msgstr "[vendors.md](1)"
 
 #: docs/README.md
 msgid "Using what a vendor's product adds to KMIP."
-msgstr ""
+msgstr "使用厂商的产品为 KMIP 增加的内容。"
 
 #: docs/README.md
 msgid "[profiles.md](1)"
-msgstr ""
+msgstr "[profiles.md](1)"
 
 #: docs/README.md
 msgid "Every point where servers differ, its default and its setting; the profile of each known server, and which setting wins; asking a server which profile it needs, and loading a profile from a file at run time."
-msgstr ""
+msgstr "服务器之间的每个差异点、默认值和对应的设置；每台已知服务器的 profile，以及哪个设置优先；询问服务器需要哪个 profile，以及在运行时从文件加载 profile。"
 
 #: docs/README.md
 msgid "[profiles/format.md](1)"
-msgstr ""
+msgstr "[profiles/format.md](1)"
 
 #: docs/README.md
 msgid "The format of a profile file (YAML), what a reader refuses, and its JSON Schema."
-msgstr ""
+msgstr "profile 文件的格式（YAML）、读取时会拒绝什么，以及它的 JSON Schema。"
 
 #: docs/README.md
 msgid "[envelope.md](1)"
-msgstr ""
+msgstr "[envelope.md](1)"
 
 #: docs/README.md
 msgid "Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](1)."
-msgstr ""
+msgstr "信封加密：在程序中用数据自己的密钥密封数据，该密钥由 KMS 密钥保护；何时使用、如何轮换 KMS 密钥，以及[它的格式](1)。"
 
 #: docs/README.md
 msgid "[blind-index.md](1)"
-msgstr ""
+msgstr "[blind-index.md](1)"
 
 #: docs/README.md
 msgid "Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping."
-msgstr ""
+msgstr "用保存带密钥指纹的第二列，按精确值查找加密列中的行：它会泄露什么、何时不应使用、它的密钥，以及如何在不停机的情况下添加它或更换其密钥。"
 
 #: docs/README.md
 msgid "[field-encryption.md](1)"
-msgstr ""
+msgstr "[field-encryption.md](1)"
 
 #: docs/README.md
 msgid "Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key."
-msgstr ""
+msgstr "数据库的加密列：通过 JPA、Entity Framework Core、SQLAlchemy 或 `database/sql`，写入时密封，读取时解封；存储的是什么、为什么无法搜索，以及如何轮换 KMS 密钥。"
 
 #: docs/README.md
 msgid "[config-secrets.md](1)"
-msgstr ""
+msgstr "[config-secrets.md](1)"
 
 #: docs/README.md
 msgid "A password, a token or a certificate of the KMS in a program's configuration: Spring Boot and ASP.NET Core, a function to copy in every language, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives."
-msgstr ""
+msgstr "在程序配置中使用 KMS 中的密码、令牌或证书：Spring Boot 和 ASP.NET Core、每种语言中可直接复制的函数，或用 `kmipkit run` 运行的任何程序；如何命名、会拒绝什么、新的值如何生效。"
 
 #: docs/README.md
 msgid "[post-quantum.md](1)"
-msgstr ""
+msgstr "[post-quantum.md](1)"
 
 #: docs/README.md
 msgid "Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x."
-msgstr ""
+msgstr "服务器中的后量子密钥：用 ML-DSA 签名和验证，用 ML-KEM 共享秘密；哪些需要 KMIP 3.0，以及使用 2.x 时会怎样。"
 
 #: docs/README.md
 msgid "[jwt.md](1)"
-msgstr ""
+msgstr "[jwt.md](1)"
 
 #: docs/README.md
 msgid "Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs."
-msgstr ""
+msgstr "用从不离开 KMS 的密钥为 JSON Web Token 签名，并把它的公钥发布为 JWK Set：使用哪种算法、如何更换密钥、JWK Set 可以缓存多久，以及每个令牌的开销。"
 
 #: docs/README.md
 msgid "[platform-keys.md](1)"
-msgstr ""
+msgstr "[platform-keys.md](1)"
 
 #: docs/README.md
 msgid "A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then."
-msgstr ""
+msgstr "把从不离开 KMS 的密钥当作各平台的私钥，用于平台的 TLS 实现和证书：用什么签名、由谁计算哈希、哪些用法行不通以及应改用什么。"
 
 #: docs/README.md
 msgid "[byok.md](1)"
-msgstr ""
+msgstr "[byok.md](1)"
 
 #: docs/README.md
 msgid "Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work."
-msgstr ""
+msgstr "由 KMS 包装其中的密钥，带到 AWS KMS、Azure Key Vault 或 Google Cloud KMS：各平台接受什么、导入前后要执行的命令、KMS 必须支持什么、哪些用法行不通。"
 
 #: docs/README.md
 msgid "[tape.md](1)"
-msgstr ""
+msgstr "[tape.md](1)"
 
 #: docs/README.md
 msgid "The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program."
-msgstr ""
+msgstr "磁带的密钥，按 *Tape Library Client* profile 的要求：把条形码和密钥标识符（KAD）作为密钥的属性、各种格式及其限制，以及留给程序处理的事项。"
 
 #: docs/README.md
 msgid "[transfer.md](1)"
-msgstr ""
+msgstr "[transfer.md](1)"
 
 #: docs/README.md
 msgid "Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work."
-msgstr ""
+msgstr "把一台 KMIP 服务器的密钥转移到另一台：演练、可以中途停止的运行、每种方式会丢失什么、用来包装其他密钥的密钥、新旧标识符对照表、哪些用法行不通。"
 
 #: docs/README.md
 msgid "[certificates.md](1)"
-msgstr ""
+msgstr "[certificates.md](1)"
 
 #: docs/README.md
 msgid "The certificates of the KMS: which end soon, from a program, a monitor or a metric; having them issued again for the same key or a new one, what to do with each problem, and with a server that cannot."
-msgstr ""
+msgstr "KMS 中的证书：通过程序、监控系统或指标了解哪些即将到期；用同一个密钥或新密钥让服务器重新签发；如何处理每种问题，以及服务器不能签发时怎么办。"
 
 #: docs/README.md
 msgid "[agility.md](1)"
-msgstr ""
+msgstr "[agility.md](1)"
 
 #: docs/README.md
 msgid "Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language."
-msgstr ""
+msgstr "密码敏捷性：放在程序之外的策略，规定密钥如何创建、拒绝什么，适用于所有语言。"
 
 #: docs/README.md
 msgid "[java/spring-boot.md](1), [csharp/aspnetcore.md](2)"
-msgstr ""
+msgstr "[java/spring-boot.md](1)、[csharp/aspnetcore.md](2)"
 
 #: docs/README.md
 msgid "KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies, secrets of the KMS in any setting) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key, secrets of the KMS in the configuration)."
-msgstr ""
+msgstr "在 Spring Boot 中使用 KMIPKit（`application.yml` 中的设置、连接池、健康检查、信封、策略、任意设置中的 KMS 机密），以及在 ASP.NET Core 中使用（`AddKmipKit`、健康检查、用 KMS 密钥密封的 Data Protection 密钥环、配置中的 KMS 机密）。"
 
 #: docs/README.md
 msgid "[terraform.md](1)"
-msgstr ""
+msgstr "[terraform.md](1)"
 
 #: docs/README.md
 msgid "The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state."
-msgstr ""
+msgstr "Terraform provider `kmipkit/kmip`：把对称密钥、密钥对和机密作为资源；`destroy` 会做什么以及如何避免、偏移（drift）、导入，以及状态中保存了什么。"
 
 #: docs/README.md
 msgid "[kubernetes.md](1)"
-msgstr ""
+msgstr "[kubernetes.md](1)"
 
 #: docs/README.md
 msgid "An operator and a provider for the Secrets Store CSI Driver: keys declared as objects of the cluster, Secrets kept in step with the KMS, and files in a pod; what each may read, and what happens on deletion."
-msgstr ""
+msgstr "一个 operator 和一个用于 Secrets Store CSI Driver 的 provider：把密钥声明为集群中的对象、与 KMS 保持同步的 Secret，以及 pod 中的文件；各自可以读取什么，以及删除时会发生什么。"
 
 #: docs/README.md
 msgid "[pkcs11.md](1)"
-msgstr ""
+msgstr "[pkcs11.md](1)"
 
 #: docs/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers: how to set up OpenSSL, nginx, Python, Node.js, SSH and Java with keys of the KMS; its functions and mechanisms, and what each error means."
-msgstr ""
+msgstr "一个 PKCS#11 模块，它的令牌就是 KMIP 服务器：如何让 OpenSSL、nginx、Python、Node.js、SSH 和 Java 使用 KMS 中的密钥；它的函数和机制，以及每个错误的含义。"
 
 #: docs/README.md
 msgid "[aws-external-key-store.md](1)"
-msgstr ""
+msgstr "[aws-external-key-store.md](1)"
 
 #: docs/README.md
 msgid "An external key store of AWS KMS (XKS) with the key in a KMIP server: AWS's sample proxy and the PKCS#11 module, how to try it without AWS, how fast it was, what happens when something is down."
-msgstr ""
+msgstr "AWS KMS 的外部密钥存储（XKS），密钥保存在 KMIP 服务器中：AWS 的示例代理和 PKCS#11 模块、如何在没有 AWS 的情况下试用、速度如何、某个部分停止工作时会怎样。"
 
 #: docs/README.md
 msgid "[editors.md](1)"
-msgstr ""
+msgstr "[editors.md](1)"
 
 #: docs/README.md
 msgid "Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save)."
-msgstr ""
+msgstr "编辑器中的帮助：策略、profile 和工具配置的 JSON Schema，适用于任何编辑器；VS Code 和 JetBrains IDE 的插件（代码片段、保存时校验策略）。"
 
 #: docs/README.md
 msgid "[cli.md](1)"
-msgstr ""
+msgstr "[cli.md](1)"
 
 #: docs/README.md
 msgid "The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety."
-msgstr ""
+msgstr "`kmipkit` 命令行：在终端或脚本中处理密钥、用信封加密密封的文件和密码敏捷性策略，以及使用 KMS 机密来运行程序；它的配置文件、`--json`、退出码和安全性。"
 
 #: docs/README.md
 msgid "[probe.md](1)"
-msgstr ""
+msgstr "[probe.md](1)"
 
 #: docs/README.md
 msgid "`kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language."
-msgstr ""
+msgstr "`kmipkit-probe`：逐项测量服务器需要哪些设置，并写出它的 profile；它会在服务器上留下什么；在每种语言中的位置。"
 
 #: docs/README.md
 msgid "[verifying-your-server.md](1)"
-msgstr ""
+msgstr "[verifying-your-server.md](1)"
 
 #: docs/README.md
 msgid "For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure."
-msgstr ""
+msgstr "供 KMS 的制造商阅读：对它运行哪个测试套件、如何解读结果，以及失败时怎么办。"
 
 #: docs/README.md
 msgid "[adding-a-server.md](1)"
-msgstr ""
+msgstr "[adding-a-server.md](1)"
 
 #: docs/README.md
 msgid "From a server nobody has tried to its profile, its report and its analysis, step by step, and what usually goes wrong."
-msgstr ""
+msgstr "从一台没有人试过的服务器，一步步得到它的 profile、报告和分析，以及通常会出什么问题。"
 
 #: docs/README.md
 msgid "[interop.md](1)"
-msgstr ""
+msgstr "[interop.md](1)"
 
 #: docs/README.md
 msgid "Servers that are not strict: the options that adapt the library, and the servers tested."
-msgstr ""
+msgstr "不严格遵循标准的服务器：让库适应它们的选项，以及测试过的服务器。"
 
 #: docs/README.md
 msgid "API references"
-msgstr ""
+msgstr "API 参考"
 
 #: docs/README.md
 msgid "The reference of every type, function and constant, where each language keeps it. The guides above say how to use them; these list everything."
-msgstr ""
+msgstr "每个类型、函数和常量的参考，位于各语言通常存放的地方。上面的指南说明如何使用；这些参考则列出全部内容。"
 
 #: docs/README.md
 msgid "[docs.rs/kmipkit](1), built for every version published on crates.io, with every feature"
-msgstr ""
+msgstr "[docs.rs/kmipkit](1)，为发布在 crates.io 上的每个版本构建，启用全部 feature"
 
 #: docs/README.md
 msgid "The header, [`kmipkit.h`](1), and its guide: [every operation and its function](2), [every option](3)"
-msgstr ""
+msgstr "头文件 [`kmipkit.h`](1) 及其指南：[每个操作及其函数](2)、[全部选项](3)"
 
 #: docs/README.md
 msgid "The Javadoc, published with each version of the jar as `kmipkit-<version>-javadoc.jar` [on Maven Central](1), which an IDE attaches by itself ([reading it in a browser](2))"
-msgstr ""
+msgstr "Javadoc，随 jar 的每个版本以 `kmipkit-<version>-javadoc.jar` 的形式[发布在 Maven Central](1)，IDE 会自动关联（[在浏览器中阅读](2)）"
 
 #: docs/README.md
 msgid "XML documentation (`KmipKit.xml`) bundled inside the `KmipKit` NuGet package for Visual Studio, Rider, and VS Code ([reference](1))"
-msgstr ""
+msgstr "XML 文档（`KmipKit.xml`），随 `KmipKit` NuGet 包提供，可用于 Visual Studio、Rider 和 VS Code（[参考](1)）"
 
 #: docs/README.md
 msgid "The headers under [`bindings/cpp/include/kmipkit/`](1) and the guide: [every operation and its method](2), [every setting](3)"
-msgstr ""
+msgstr "[`bindings/cpp/include/kmipkit/`](1) 下的头文件和指南：[每个操作及其方法](2)、[全部设置](3)"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package is typed, so an editor shows the rest"
-msgstr ""
+msgstr "指南：[每个操作及其方法](1)；这个包带有类型信息，因此编辑器会显示其余内容"
 
 #: docs/README.md
 msgid "[pkg.go.dev](1), for every tagged version, and `go doc`"
-msgstr ""
+msgstr "[pkg.go.dev](1)，涵盖每个带标签的版本，以及 `go doc`"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package brings its TypeScript declarations, so an editor shows the rest"
-msgstr ""
+msgstr "指南：[每个操作及其方法](1)；这个包附带 TypeScript 声明，因此编辑器会显示其余内容"
 
 #: docs/README.md
 msgid "I want to know what a server does"
-msgstr ""
+msgstr "我想知道服务器的行为"
 
 #: docs/README.md
 msgid "The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say."
-msgstr ""
+msgstr "针对 KMIPKit 不认识的服务器的完整流程：准备服务器、探测、验证，以及解读它们的结果。"
 
 #: docs/README.md
 msgid "The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each."
-msgstr ""
+msgstr "对服务器逐一尝试 KMIP 所定义的一切并写出报告的程序。只需一条命令。其他测试套件则尝试 KMIPKit 用该服务器能做的事，以及产品为 KMIP 增加的内容；并说明每种语言有哪些套件。"
 
 #: docs/README.md
 msgid "[vendor-cases.md](1)"
-msgstr ""
+msgstr "[vendor-cases.md](1)"
 
 #: docs/README.md
 msgid "How to write a case of your own for a KMS, a file with requests and right answers, without code."
-msgstr ""
+msgstr "如何为 KMS 编写自己的用例：一个包含请求和正确响应的文件，无需代码。"
 
 #: docs/README.md
 msgid "[oasis-player.md](1)"
-msgstr ""
+msgstr "[oasis-player.md](1)"
 
 #: docs/README.md
 msgid "The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in."
-msgstr ""
+msgstr "把 OASIS 发布的测试用例发送给服务器的程序，它会说明服务器通过了哪些，以及响应可以在哪些方面不同。"
 
 #: docs/README.md
 msgid "[Tested KMS servers](1)"
-msgstr ""
+msgstr "[测试过的 KMS 服务器](1)"
 
 #: docs/README.md
 msgid "A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) and [the PQCToday KMIP server 0.17.0](3): what works with it, table by table, its profile, and the analysis of every difference."
-msgstr ""
+msgstr "KMIPKit 运行过的每台服务器各有一页：[Cosmian KMS 5.31.0](1)、[Utimaco ESKM 8.54.9](2) 和 [PQCToday KMIP server 0.17.0](3)：逐表列出哪些功能可用、它的 profile，以及对每个差异的分析。"
 
 #: docs/README.md
 msgid "[verification-table.md](1)"
-msgstr ""
+msgstr "[verification-table.md](1)"
 
 #: docs/README.md
 msgid "Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when."
-msgstr ""
+msgstr "八种语言的验证程序中的每项检查：哪些已对真实服务器通过、是哪台服务器、在什么时候。"
 
 #: docs/README.md
 msgid "Quick tests of the library against a real server, and the record of each server tested."
-msgstr ""
+msgstr "库对真实服务器的快速测试，以及每台测试过的服务器的记录。"
 
 #: docs/README.md
 msgid "I am evaluating it"
-msgstr ""
+msgstr "我正在评估它"
 
 #: docs/README.md
 msgid "For those who approve a dependency: security, legal, architecture, risk."
-msgstr ""
+msgstr "供审批依赖的人阅读：安全、法务、架构、风险。"
 
 #: docs/README.md
 msgid "[evaluating/](1)"
-msgstr ""
+msgstr "[evaluating/](1)"
 
 #: docs/README.md
 msgid "**Start here.** Each reviewer's question answered in a few lines, with the evidence, and the list of what does not exist."
-msgstr ""
+msgstr "**从这里开始。** 对审查者的每个问题用几行文字回答，并附上依据，以及尚不存在的内容的清单。"
 
 #: docs/README.md
 msgid "[evaluating/adoption.md](1)"
-msgstr ""
+msgstr "[evaluating/adoption.md](1)"
 
 #: docs/README.md
 msgid "Scope and non-goals, when not to use it, how to wrap it, how to leave."
-msgstr ""
+msgstr "范围与非目标、何时不应使用、如何封装它、如何弃用它。"
 
 #: docs/README.md
 msgid "[performance.md](1)"
-msgstr ""
+msgstr "[performance.md](1)"
 
 #: docs/README.md
 msgid "How fast it is: the library's own time, the transports, batches, connections and concurrency, measured with `kmipkit-bench`."
-msgstr ""
+msgstr "它有多快：库自身的耗时、各种传输方式、批处理、连接和并发，用 `kmipkit-bench` 测量。"
 
 #: docs/README.md
 msgid "[evaluating/security.md](1)"
-msgstr ""
+msgstr "[evaluating/security.md](1)"
 
 #: docs/README.md
 msgid "Threat model, what is parsed from the network, fuzzing, `unsafe`, what CI checks."
-msgstr ""
+msgstr "威胁模型、从网络解析哪些内容、模糊测试、`unsafe`、CI 检查什么。"
 
 #: docs/README.md
 msgid "What is erased from memory and when, and what is not."
-msgstr ""
+msgstr "哪些内容会从内存中擦除、何时擦除，以及哪些不会。"
 
 #: docs/README.md
 msgid "[fips.md](1)"
-msgstr ""
+msgstr "[fips.md](1)"
 
 #: docs/README.md
 msgid "Running a program with OpenSSL's FIPS provider: which are validated, what each package can use, what is not an approved service."
-msgstr ""
+msgstr "使用 OpenSSL 的 FIPS provider 运行程序：哪些已通过验证、每个包可以使用什么、哪些不是获批准的服务。"
 
 #: docs/README.md
 msgid "[tls-recipes.md](1)"
-msgstr ""
+msgstr "[tls-recipes.md](1)"
 
 #: docs/README.md
 msgid "The TLS settings for CNSA 2.0, the European ACM, BSI TR-02102 and ANSSI, each tried with a connection."
-msgstr ""
+msgstr "针对 CNSA 2.0、欧洲 ACM、BSI TR-02102 和 ANSSI 的 TLS 设置，每一种都用实际连接试过。"
 
 #: docs/README.md
 msgid "[client-profiles.md](1)"
-msgstr ""
+msgstr "[client-profiles.md](1)"
 
 #: docs/README.md
 msgid "Which client profiles of KMIP 2.0, 2.1 and 3.0 the library meets, clause by clause, with which TLS settings and which test shows it."
-msgstr ""
+msgstr "库满足 KMIP 2.0、2.1 和 3.0 的哪些客户端 profile，逐条说明需要哪些 TLS 设置，以及由哪个测试证明。"
 
 #: docs/README.md
 msgid "[evaluating/stack.md](1)"
-msgstr ""
+msgstr "[evaluating/stack.md](1)"
 
 #: docs/README.md
 msgid "How much of the caller's stack each call uses, measured, and how."
-msgstr ""
+msgstr "每个调用占用调用方多少栈空间：测量结果以及测量方法。"
 
 #: docs/README.md
 msgid "[evaluating/supply-chain.md](1)"
-msgstr ""
+msgstr "[evaluating/supply-chain.md](1)"
 
 #: docs/README.md
 msgid "The dependency tree and why each crate; what each binding adds; building and verifying."
-msgstr ""
+msgstr "依赖树以及使用每个 crate 的原因；每个绑定增加了什么；构建与校验。"
 
 #: docs/README.md
 msgid "[evaluating/licensing.md](1)"
-msgstr ""
+msgstr "[evaluating/licensing.md](1)"
 
 #: docs/README.md
 msgid "Apache-2.0, the dependencies' licences, third-party content, cryptography."
-msgstr ""
+msgstr "Apache-2.0、依赖的许可证、第三方内容、密码技术。"
 
 #: docs/README.md
 msgid "[evaluating/governance.md](1)"
-msgstr ""
+msgstr "[evaluating/governance.md](1)"
 
 #: docs/README.md
 msgid "Who maintains it, releases and stability, support, privacy."
-msgstr ""
+msgstr "由谁维护、发布与稳定性、支持、隐私。"
 
 #: docs/README.md
 msgid "[releases.md](1)"
-msgstr ""
+msgstr "[releases.md](1)"
 
 #: docs/README.md
 msgid "The versions of each package, the ABI of the C library, what a release contains and how to check a download."
-msgstr ""
+msgstr "每个包的版本、C 库的 ABI、发布版本包含什么，以及如何校验下载的文件。"
 
 #: docs/README.md
 msgid "[upgrading-to-1.5.0.md](1)"
-msgstr ""
+msgstr "[upgrading-to-1.5.0.md](1)"
 
 #: docs/README.md
 msgid "What a program written for 1.4.0 has to change, by language."
-msgstr ""
+msgstr "为 1.4.0 编写的程序需要修改什么，按语言列出。"
 
 #: docs/README.md
 msgid "[upgrading-to-1.5.1.md](1)"
-msgstr ""
+msgstr "[upgrading-to-1.5.1.md](1)"
 
 #: docs/README.md
 msgid "What changes with the OpenSSL 4 that 1.5.1 has inside."
-msgstr ""
+msgstr "1.5.1 内含的 OpenSSL 4 带来了哪些变化。"
 
 #: docs/README.md
 msgid "[branching.md](1)"
-msgstr ""
+msgstr "[branching.md](1)"
 
 #: docs/README.md
 msgid "The branches and their names, where each may be merged, how changes are reviewed, and what is protected."
-msgstr ""
+msgstr "各分支及其名称、每个分支可以合并到哪里、如何审查变更，以及哪些受到保护。"
 
 #: docs/README.md
 msgid "How to report a vulnerability."
-msgstr ""
+msgstr "如何报告漏洞。"
 
 #: docs/README.md
 msgid "I work on it"
-msgstr ""
+msgstr "我参与开发"
 
 #: docs/README.md
 msgid "Before the first change: setting up, the rules, the checks to run, the sign-off, how a pull request is reviewed."
-msgstr ""
+msgstr "第一次修改之前：环境准备、规则、要运行的检查、签署（sign-off）、拉取请求如何审查。"
 
 #: docs/README.md
 msgid "Which branch to work on and what to name it (`feature/`, `fix/`, `doc/`, `chore/`); where each may be merged; stabilising a release, fixing a released version; what checks the names and what GitHub enforces."
-msgstr ""
+msgstr "在哪个分支上工作以及如何命名（`feature/`、`fix/`、`doc/`、`chore/`）；每个分支可以合并到哪里；稳定一个发布版本、修复已发布的版本；由什么检查名称，以及 GitHub 强制执行哪些规则。"
 
 #: docs/README.md
 msgid "How everyone who takes part behaves, and how to report what does not."
-msgstr ""
+msgstr "所有参与者应有的行为，以及如何报告不当行为。"
 
 #: docs/README.md
 msgid "[architecture.md](1)"
-msgstr ""
+msgstr "[architecture.md](1)"
 
 #: docs/README.md
 msgid "You want to know where something lives and how a request flows."
-msgstr ""
+msgstr "想知道某部分代码在哪里，以及请求如何流转。"
 
 #: docs/README.md
 msgid "You touch anything that differs between KMIP 2.0, 2.1 and 3.0 (almost everything): how one code base handles the three."
-msgstr ""
+msgstr "要修改在 KMIP 2.0、2.1 和 3.0 之间有差异的内容（几乎所有内容）：一套代码如何处理三个版本。"
 
 #: docs/README.md
 msgid "You need a tag, enumeration or mask, or the specification's tables change."
-msgstr ""
+msgstr "需要某个标签、枚举或掩码，或者规范的表有变化。"
 
 #: docs/README.md
 msgid "[adding-an-operation.md](1)"
-msgstr ""
+msgstr "[adding-an-operation.md](1)"
 
 #: docs/README.md
 msgid "You implement or change a KMIP operation."
-msgstr ""
+msgstr "要实现或修改某个 KMIP 操作。"
 
 #: docs/README.md
 msgid "You add what a vendor's product adds to KMIP."
-msgstr ""
+msgstr "要添加厂商的产品为 KMIP 增加的内容。"
 
 #: docs/README.md
 msgid "You add a field that can hold a key, a password or plaintext."
