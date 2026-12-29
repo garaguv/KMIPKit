@@ -16,12 +16,14 @@ from __future__ import annotations
 
 import contextvars
 import dataclasses
+import itertools
 import logging
 import os
 import threading
 import weakref
 from collections.abc import Callable, Sequence
 from ctypes import (
+    CFUNCTYPE,
     addressof,
     byref,
     c_bool,
@@ -1511,6 +1513,26 @@ class _Changeable(Uncopied):
         return read_settings(c)
 
 
+#: The clients that another library of KMIPKit has: what frees each, its handle and
+#: what C calls for it.
+_relayed: dict[int, tuple[Life, int, object]] = {}
+_relayed_numbers = itertools.count(1)
+
+
+def _relay_closed(number: int | None) -> None:
+    """The other library is done with a client."""
+    try:
+        life, handle, kept = _relayed.pop(number or 0)
+        life.free(handle)
+        del kept  # until here
+    except Exception as error:  # noqa: BLE001 - nothing may be raised into the library
+        _log.error("a client of a store could not be closed", exc_info=error)
+
+
+#: Kept for the life of the program: the library holds its address.
+_RELAY_CLOSED = CFUNCTYPE(None, c_void_p)(_relay_closed)
+
+
 class Client(_Changeable, Operations):
     """A connection to a KMIP server.
 
@@ -1609,6 +1631,31 @@ class Client(_Changeable, Operations):
             # C calls them no more, and a closed client keeps nothing.
             for held in (self._keep_alive, self._traces, self._hooks):
                 held.clear()
+
+    def _relay(self, take: Callable[[Any], None]) -> None:
+        """Gives this client to another library of KMIPKit: `take` is given the
+        `kmip_relay` of it, and whoever has it closes it. To the program it is
+        closed from here on."""
+        self._life.refuse_inside()
+        self._life.stop()
+        handle = self._life.take()
+        if handle is None:
+            raise ClosedError("the client is closed, or in use: a store takes one that is free")
+        self._finalizer.detach()
+        number = next(_relayed_numbers)
+        relay, error = _ffi.kmip_relay(size=sizeof(_ffi.kmip_relay)), c_void_p()
+        try:
+            check(_lib().kmip_client_relay(handle, byref(relay), byref(error)), error)
+        except BaseException:
+            self._life.free(handle)
+            raise
+        # What C calls lives until the client is freed, whatever the program does
+        # with this object.
+        kept = (self._keep_alive, self._traces, self._hooks)
+        self._keep_alive, self._traces, self._hooks = [], [], []
+        _relayed[number] = (self._life, handle, kept)
+        relay.close, relay.close_user = _RELAY_CLOSED, number
+        take(byref(relay))
 
     @property
     def closed(self) -> bool:

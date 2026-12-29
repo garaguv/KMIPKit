@@ -1402,8 +1402,6 @@ def test_a_policy_kept_in_a_kms(server: Server) -> None:
         ):
             assert [held.name for held in guard.policies()] == ["kept-in-the-kms"]
             assert serial(guard) == 5
-    with pytest.raises(ValueError, match="trace"):
-        Source.central(dataclasses.replace(https, trace=lambda event: None))
     wrong = [Item.text(Tag.USERNAME, "not a credential")]
     with pytest.raises(AgilityError, match=r"connection\.credentials"):
         Source.central(dataclasses.replace(https, credentials=wrong))
@@ -1460,7 +1458,6 @@ def test_a_function_gives_each_connection(tmp_path: Path, server: Server) -> Non
         (lambda: dataclasses.replace(good, key_passphrase="of yesterday"), "cannot connect"),
         (lambda: dataclasses.replace(good, crl_file="no-such.crl"), "no-such.crl"),
         (lambda: connection(server, 1), "cannot connect"),
-        (lambda: dataclasses.replace(good, trace=lambda event: None), "trace"),
         (misuses, None),
     ]
     calls = 0
