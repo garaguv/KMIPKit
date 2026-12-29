@@ -4091,7 +4091,7 @@ msgstr "**(30)** В Rust это `TcpStream`. В остальных — его н
 
 #: docs/languages.md
 msgid "**(31)** The function that gives each connection gives a client. In C, with `kmip_agility_connecting_client`; in the other languages a trace and a request hook may also be in the options of the store, which makes such a client of them each time. The client may be used, and closed, a moment after the store is closed. In Rust it is a client like any other, since there is only one library."
-msgstr "**(31)** Функция, которая даёт каждое соединение, даёт клиента. В C — через `kmip_agility_connecting_client`; в остальных языках трассировка и хук запросов могут быть и в параметрах хранилища, которое каждый раз создаёт с ними такого клиента. Клиент может использоваться, а закрыт он может быть, ещё мгновение после закрытия хранилища. В Rust это такой же клиент, как любой другой, потому что библиотека там только одна."
+msgstr "**(31)** Функция, которая даёт каждое соединение, даёт клиента. В C — через `kmip_agility_connecting_client`; в остальных языках трассировка и хук запросов могут быть и в параметрах хранилища, которое каждый раз создаёт с ними такого клиента. Клиент может использоваться ещё мгновение после закрытия хранилища, и закрыт он может быть чуть позже него. В Rust это такой же клиент, как любой другой, потому что библиотека там только одна."
 
 #: docs/languages.md
 msgid "**(32)** In C and Node.js the fields of a header are a structure and a plain object, and the program joins two of them by itself: field by field in C, and `{ ...others, ...fields }` in Node.js."
@@ -4579,7 +4579,7 @@ msgstr "Политика их перечисляет ([настройки для
 
 #: docs/configuration.md
 msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. For several files it is called once for each; the other languages have a list, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), from 1.6.0 on. From 1.5.0 on."
-msgstr "Файл PEM со списками отозванных сертификатов, в которых ищутся сертификат сервера и его цепочка. Читается для каждого соединения. Для нескольких файлов вызывается по разу на каждый; в остальных языках есть список, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), начиная с 1.6.0. Начиная с 1.5.0."
+msgstr "Файл PEM со списками отозванных сертификатов, в которых ищутся сертификат сервера и его цепочка. Читается для каждого соединения. Для нескольких файлов вызывается по разу на каждый; в остальных языках есть список, `crl_files` (`crlFiles`, `CrlFiles`, `CRLFiles`), начиная с 1.6.0. Сама настройка — начиная с 1.5.0."
 
 #: docs/configuration.md
 msgid "You have to refuse a KMS whose certificate was revoked ([how to keep the file](1))."
@@ -5467,11 +5467,11 @@ msgstr "Настройки центрального сервера, програ
 
 #: docs/configuration.md
 msgid "more files of the authorities of its clients (`ca_files`);"
-msgstr "ещё файлы центров сертификации её клиентов (`ca_files`);"
+msgstr "ещё файлы центров сертификации его клиентов (`ca_files`);"
 
 #: docs/configuration.md
 msgid "the revocation lists in which its clients are looked for (`crl_file`, `crl_files`, `crl_pem`): without them, a program whose certificate was revoked is let in. With one that cannot be used, or whose *Next Update* has passed, nobody is;"
-msgstr "списки отозванных сертификатов, в которых ищут её клиентов (`crl_file`, `crl_files`, `crl_pem`): без них допускается и программа, сертификат которой отозван. Если какой-то из них непригоден или его *Next Update* прошло, не допускается никто;"
+msgstr "списки отозванных сертификатов, в которых ищут его клиентов (`crl_file`, `crl_files`, `crl_pem`): без них допускается и программа, сертификат которой отозван. Если какой-то из них непригоден или его *Next Update* прошло, не допускается никто;"
 
 #: docs/configuration.md
 msgid "the names that the certificate of a client may be for (`server_names`): without them, any certificate of the authorities is let in;"
@@ -6371,7 +6371,7 @@ msgstr "[Криптогибкость](1) (начиная с 1.6.0)"
 
 #: docs/diagnostics.md
 msgid "Rust: the same logger. C: `kmip_agility_log_set`, as `kmip_log_set`, which does not reach it: a program calls both. The other languages: the call above, whose lines are then those of both. The target is `kmipkit::agility` (in Java `io.github.kmipkit.agility`, in C# `KmipKit.agility`, in Python `kmipkit.agility`)."
-msgstr "Rust: тот же логгер. C: `kmip_agility_log_set`, такая же, как `kmip_log_set`, которая на неё не действует: программа вызывает обе. Остальные языки: вызов, указанный выше, и тогда его строки приходят от обеих. Target — `kmipkit::agility` (в Java `io.github.kmipkit.agility`, в C# `KmipKit.agility`, в Python `kmipkit.agility`)."
+msgstr "Rust: тот же логгер. C: `kmip_agility_log_set`, такая же, как `kmip_log_set`, которая на неё не действует: программа вызывает обе. Остальные языки: вызов, указанный выше, и тогда приходят строки обеих библиотек. Target — `kmipkit::agility` (в Java `io.github.kmipkit.agility`, в C# `KmipKit.agility`, в Python `kmipkit.agility`)."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when its library is first used."
