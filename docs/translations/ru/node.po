@@ -631,7 +631,7 @@ msgstr "Для `listener.ts`: адрес, на котором слушать. `K
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Для `listener.ts`: имя, на которое должен быть выдан сертификат принимаемых серверов."
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -1879,7 +1879,7 @@ msgstr "Настройку нельзя использовать: файла н�
 
 #: docs/node/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "Нет, кроме случаев, когда ключ не подписывает, подпись нельзя проверить здесь либо [конверт](1) или [перенос](2) завершается ошибкой после первого запроса: об этом говорит `nothingWasSent` (начиная с 1.6.0)"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1949,7 +1949,7 @@ msgstr "[Хук запросов](1) отклонил запрос; его пр�
 
 #: docs/node/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "Нет, кроме вызова, который отправляет несколько запросов (`retire`, `rewrap`, перенос) и получает отказ после первого: об этом говорит `nothingWasSent` (начиная с 1.6.0)"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."

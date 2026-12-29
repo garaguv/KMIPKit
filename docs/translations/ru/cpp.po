@@ -577,7 +577,7 @@ msgstr "Для `listener.cpp`: адрес, на котором слушать. `
 
 #: bindings/cpp/examples/README.md
 msgid "For `listener.cpp`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Для `listener.cpp`: имя, на которое должен быть выдан сертификат принимаемых серверов."
 
 #: bindings/cpp/examples/README.md
 msgid "The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml`"

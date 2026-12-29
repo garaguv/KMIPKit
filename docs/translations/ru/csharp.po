@@ -619,7 +619,7 @@ msgstr "Адрес, на котором слушает `ListenerExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "For `ListenerExample`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Для `ListenerExample`: имя, на которое должен быть выдан сертификат принимаемых серверов."
 
 #: bindings/csharp/examples/README.md
 msgid "HTTPS port of the server, for `ProbeExample`"
