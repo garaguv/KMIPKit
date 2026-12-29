@@ -270,11 +270,11 @@ methods:
 `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`,
 `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`,
 `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`,
-`WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message and preserved if the batch
-is reused ([batches](batches.md#the-settings-of-a-batch)). Here
+`WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message
+([batches](batches.md#the-settings-of-a-batch)). Here
 `WithKeepUnreadAnswer` takes an `int`, not null, and
 `WithClientCorrelationValue(null)` throws `ArgumentNullException`.
-`WithValuesAsGiven()`, from 1.5.0 on, is for every request in it. `Extensions(receipt, items)`
+`WithValuesAsGiven()`, from 1.5.0 on, is for the requests added after. `Extensions(receipt, items)`
 gives fields of a vendor to one of its requests. `WithKeepPayloads(bool)`, off by
 default, says whether `BatchResults.Payload` gives the payload of every answer, from
 1.5.0 on ([each item has its own

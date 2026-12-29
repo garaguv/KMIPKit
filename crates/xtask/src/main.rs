@@ -20,7 +20,10 @@
 //!     exist, and the README has its table (`client_profiles.rs`);
 //!   - the texts of the library and of the bindings are ASCII (`ascii.rs`);
 //!   - every language has the names of every product of `vendors/`
-//!     (`vendor_names.rs`).
+//!     (`vendor_names.rs`);
+//!   - the catalogues of the documentation in other languages can be read, and
+//!     each translation has the code, links and names of its English
+//!     (`translations.rs`).
 //! - `extract-spec <docs-dir>`: copies the specification tables into `spec/`.
 //! - `operation-pages [--check]`: writes the pages of the operations but for
 //!   their examples, their indexes and their part of the sidebar.
@@ -91,8 +94,11 @@
 //! - `openssl`: whether the OpenSSL that the packages carry has support and is the
 //!   newest of its line, by OpenSSL's page (`supply_chain.rs`). The network can
 //!   make it fail, so `check` does not run it: `.github/workflows/openssl.yml` does.
-//! - `site`: builds the website of the documentation in `target/site/book`
-//!   and fails on a link that leads nowhere (see `docs/website/README.md`).
+//! - `site [en] [<language>...]`: builds the website of the documentation in
+//!   `target/site/book`, in English and in the languages named, or in all, and
+//!   fails on a link that leads nowhere (see `docs/website/README.md`).
+//! - `translations update | check | status | todo | fill`: the catalogues of
+//!   the documentation in other languages (see `docs/translating.md`).
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -132,9 +138,11 @@ mod python;
 mod python_c;
 mod release;
 mod samples;
+mod search;
 mod server_pages;
 mod site;
 mod supply_chain;
+mod translations;
 mod unsafe_code;
 mod vendor_format;
 mod vendor_names;
@@ -251,6 +259,7 @@ fn main() -> ExitCode {
         Some("doc-examples") => report(doc_examples::run(&repo_root(), checking)),
         Some("operation-pages") => report(operation_pages::run(&repo_root(), checking)),
         Some("site") => report(site::run(&repo_root(), &args[1..])),
+        Some("translations") => report(translations::run(&repo_root(), &args[1..])),
         Some("verify") => report(verify::run(&repo_root(), &args[1..])),
         Some("server-pages") => report(server_pages::run(&repo_root(), &args[1..])),
         Some("verification-table") => report(verification_table::run(&repo_root(), &args[1..])),
@@ -315,7 +324,16 @@ fn print_help() {
          common-tests             write in docs/languages.md which common tests hold each row\n  \
          changelog --since <rev>  every package whose code changed since <rev> has a line more for its changelog\n  \
          changelog gather         move the changes of docs/changes to the changelogs, to prepare a release\n  \
-         site                     build the website of the documentation in target/site/book, checking every link\n  \
+         site [en] [<language>...]\n                           \
+         build the website of the documentation in target/site/book, in English and in those languages, or in all, checking every link\n  \
+         translations update [<language>...]\n                           \
+         bring the catalogues of the documentation in other languages to the English of today\n  \
+         translations check | status\n                           \
+         whether the catalogues can be read and agree with their English; how much of each language there is\n  \
+         translations todo <language> <page or catalogue> [<words>]\n                           \
+         the texts without a translation, with numbers\n  \
+         translations fill <language> <file of todo> <file of translations>\n                           \
+         put in the catalogues the translations of those numbers\n  \
          verify [--languages LIST] [--build-only] [--published [VERSION] [--wait MINUTES]] OPTIONS\n                           \
          build the verification programs of every language, run them against a server and compare what they say;\n                           \
          with --published, on the packages of the registries and not on the sources\n  \
@@ -333,9 +351,12 @@ fn report(result: Result<(), String>) -> ExitCode {
     }
 }
 
-/// Root of the repository (two levels above this crate's manifest).
+/// Root of the repository (two levels above this crate's manifest). Cargo says
+/// where that is when it runs a program, so one that was built in another copy of
+/// the repository works on the one it is run in.
 fn repo_root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
+    env::var_os("CARGO_MANIFEST_DIR")
+        .map_or_else(|| env!("CARGO_MANIFEST_DIR").into(), PathBuf::from)
         .ancestors()
         .nth(2)
         .expect("xtask lives in <root>/crates/xtask")
@@ -440,6 +461,10 @@ fn check() -> ExitCode {
         vendor_names::problems(&root),
     );
     rule(
+        "the documentation in other languages",
+        translations::problems(&root),
+    );
+    rule(
         "`unsafe` outside its file of the library",
         unsafe_code::problems(&root),
     );
@@ -448,7 +473,7 @@ fn check() -> ExitCode {
             "check: ok (no hand-written KMIP tags outside generated code; every payload is fuzzed; \
              versions, changelogs and licences agree; the catalogues of the verifications agree; \
              every language has the common tests; the supply chain page agrees with Cargo.lock; the tests and cases \
-             of the client profiles exist; the texts of the library are ASCII; \
+             of the client profiles exist; the texts of the library are ASCII; the catalogues of the translations are right; \
              its `unsafe` is in one file)"
         );
         ExitCode::SUCCESS

@@ -81,7 +81,7 @@ reading; nothing is a plan.
   HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature
   `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded
   in size, depth and time ([what is read](security.md#what-is-read-from-the-network)).
-- **Fuzzing.** Eleven fuzzers over all of that, on every change and every
+- **Fuzzing.** Twelve fuzzers over all of that, on every change and every
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
   [how](security.md#how-it-is-fuzzed)); the files of crypto-agility, a
   package apart, are not fuzzed.
@@ -150,7 +150,7 @@ reading; nothing is a plan.
   crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the
   crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and
   four of the integrations with frameworks, besides fixes, from 1.1.0 on; three
-  of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; three, from 1.3.0 to
+  of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to
   1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two,
   1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix
   of all but the plugins of the editors ([releases](governance.md#releases-and-versions)).

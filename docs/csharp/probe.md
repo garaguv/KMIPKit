@@ -2,7 +2,7 @@
 
 Part of the [C# guide](../csharp.md). The probe measures what a KMIP server
 needs beyond standard KMIP and generates a ready-to-use [profile](../profiles.md),
-cleaning up every temporary object it creates. [The probe guide](../probe.md)
+leaving nothing of its own on the server that can be used. [The probe guide](../probe.md)
 explains the methodology, cleanup guarantees, permissions needed, and report
 format; this page covers the C# API.
 

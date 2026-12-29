@@ -36,7 +36,7 @@ Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
 ## Installation
 
 The GitHub release
-[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1),
+[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)
 has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz`
 for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`,
 and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers,

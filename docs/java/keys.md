@@ -263,7 +263,7 @@ all; it is null when it does not.
 Program: [`WrapExport.java`](../../bindings/java/examples/WrapExport.java).
 
 **Out, in the clear.** *Get* returns the object. A server lets a key out
-only if it is extractable and not sensitive; many keys should be neither.
+only if it is extractable and not sensitive; many keys should never be let out.
 
 ```java
 GetResponse got = client.get(key).send();

@@ -419,8 +419,8 @@ ssl_conf_command SignatureAlgorithms RSA+SHA256:RSA+SHA384:RSA+SHA512;
 
 Each handshake that is not resumed is a signature of the KMS, and the worker of nginx
 that asks for it waits and does nothing else meanwhile: not even for the connections it
-already has. If the KMS does not answer, that is up to twice the `timeout`, 30 seconds
-by default, for each handshake. Give the server of the KMS a short one:
+already has. If the KMS does not answer, that is up to twice the `timeout` (which is
+30 seconds by default) for each handshake. Give the server of the KMS a short one:
 
 ```yaml
 # /etc/kmipkit/config.yaml, in the server

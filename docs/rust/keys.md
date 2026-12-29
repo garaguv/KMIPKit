@@ -325,7 +325,7 @@ cargo run -p kmipkit --example wrap_export
 ```
 
 **Out, in the clear.** *Get* returns the object. A server lets a key out
-only if it is extractable and not sensitive; many keys should be neither.
+only if it is extractable and not sensitive; many keys should never be let out.
 
 ```rust
 let got = client.get(&key).send()?;

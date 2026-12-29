@@ -187,8 +187,7 @@ overrides as a `Call`: `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`,
 `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`,
 `WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, and
 `WithSettings(Settings)`. Each overrides the
-connection and profile settings for that batch and persists if the batch is
-reused:
+connection and profile settings for that batch:
 
 ```csharp
 static BatchResults CreateTwoWithNumbers(Client client, CreateRequest first, CreateRequest second)

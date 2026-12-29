@@ -269,11 +269,13 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 149 packages: the 12 of this workspace and 137 from
+`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
-  bring, to read the OASIS documents and generate code. Its output is
+  bring, to read the OASIS documents and generate code, and `pulldown-cmark`
+  with `unicase`, to read the pages of the documentation that are
+  [translated](../translating.md). Its output is
   committed, so building the library never runs it, and the library has no
   build script of its own;
 - **what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`,
