@@ -3975,67 +3975,67 @@ msgstr "A requisição que uma função recebe (`PutRequest`, `NotifyRequest`) �
 
 #: docs/java/server-requests.md
 msgid "`onMessage`, if set, is told the KMIP version (`KmipVersion`) of each message the server sends, before the other functions are called for its requests: a *Put* or a *Notify* is written in that version, which `Kmip.objectKeyBytes` needs. It answers nothing; what it throws is logged, and the serving goes on."
-msgstr ""
+msgstr "`onMessage`, se se define, é avisado da versão do KMIP (`KmipVersion`) de cada mensagem que o servidor envia, antes de as outras funções serem chamadas para suas requisições: um *Put* ou um *Notify* está escrito nessa versão, de que `Kmip.objectKeyBytes` precisa. Não responde nada; o que lança é registrado, e a conexão continua sendo atendida."
 
 #: docs/java/server-requests.md
 msgid "The functions run on the thread that called `serve`, inside that call: [what they may do](1)."
-msgstr ""
+msgstr "As funções são executadas na thread que chamou `serve`, dentro dessa chamada: [o que podem fazer](1)."
 
 #: docs/java/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener.bind` throws a `KmipException` of the kind `CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "Um listener é um servidor TLS. É preciso dar-lhe um certificado a apresentar e a autoridade que assinou os certificados dos servidores que ele aceita; sem qualquer um dos dois, `Listener.bind` lança uma `KmipException` do tipo `CONFIGURATION`. **Só entra um servidor com um certificado dessa autoridade**: o que chega aqui é material de chave em que se vai confiar."
 
 #: docs/java/server-requests.md
 msgid "Every setter of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."
-msgstr ""
+msgstr "Cada setter de `ListenerOptions` e seu valor padrão está em [configurações](1); o TLS é do OpenSSL, como para um cliente, com as versões e os conjuntos de cifras que diz o [guia de Rust](2)."
 
 #: docs/java/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone(true)`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the jar does it, and one of your own, or installed on the system ([which is used](1)), has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "A partir da 1.5.1, cada conexão faz um handshake inteiro: o listener não guarda nenhuma sessão TLS nem dá um ticket para uma. A menos que aceite qualquer um (`insecureAcceptAnyone(true)`), olham-se a cada vez o certificado, suas datas e sua autoridade. Isto está na biblioteca nativa: a que está dentro do jar o faz, e uma sua, ou instalada no sistema ([qual se usa](1)), tem que ser a `kmipkit_c` 1.5.1 ou mais nova."
 
 #: docs/java/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` throw a `KmipException` of the kind `TLS`; the listener is still usable, and the example goes on to the next connection:"
-msgstr ""
+msgstr "Um servidor que não é aceito faz `listener.accept()` lançar uma `KmipException` do tipo `TLS`; o listener ainda é utilizável, e o exemplo passa à próxima conexão:"
 
 #: docs/java/server-requests.md
 msgid "`connection.peer()` (the address, as text) and `connection.peerCertificate()` (DER, or null) tell servers apart. From 1.3.0 on both answer in any thread, inside a function of the handler too, and once the connection is closed. `listener.port()` is the port it listens on, for an address given with port 0, and `listener.address()` the whole address (`\"127.0.0.1:5697\"`, from 1.4.0 on)."
-msgstr ""
+msgstr "`connection.peer()` (o endereço, como texto) e `connection.peerCertificate()` (DER, ou null) distinguem os servidores. A partir da 1.3.0 os dois respondem em qualquer thread, também dentro de uma função do handler, e uma vez fechada a conexão. `listener.port()` é a porta em que escuta, para um endereço dado com a porta 0, e `listener.address()` o endereço inteiro (`\"127.0.0.1:5697\"`, a partir da 1.4.0)."
 
 #: docs/java/server-requests.md
 msgid "In JSON or XML, the listener answers in the forms of the standard and reads the requests leniently, as a client does unless told otherwise. A server that reads only some of the forms KMIP allows is answered in those with a `Naming` ([settings](1), [profiles.md](2)):"
-msgstr ""
+msgstr "Em JSON ou XML, o listener responde nas formas do padrão KMIP e lê as requisições com tolerância, como faz um cliente a menos que se lhe diga outra coisa. A um servidor que só lê algumas das formas que o KMIP permite se responde nessas com um `Naming` ([configurações](1), [profiles.md](2)):"
 
 #: docs/java/server-requests.md
 msgid "A listener has no profile: what a profile sets for a client, the `Naming` says with flags of the same meaning (`maskNumbers` for `MaskNames.NUMBER`...)."
-msgstr ""
+msgstr "Um listener não tem perfil: o que um perfil define para um cliente, o `Naming` diz com flags do mesmo significado (`maskNumbers` para `MaskNames.NUMBER`...)."
 
 #: docs/java/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread. One `Handler` can serve them all, once its functions are set; the functions are then called from each thread and must be safe for that."
-msgstr ""
+msgstr "`accept` entrega uma conexão, e `serve` fica nela até que termine. Para atender várias ao mesmo tempo, dê cada conexão a uma thread. Um só `Handler` pode atender todas, uma vez definidas suas funções; as funções são então chamadas de cada thread e têm que ser seguras para isso."
 
 #: docs/java/server-requests.md
 msgid "Use platform threads for this: `serve` waits in native code, which pins a virtual thread to its carrier ([virtual threads](1))."
-msgstr ""
+msgstr "Use para isto threads de plataforma: `serve` espera em código nativo, o que prende uma thread virtual a sua portadora ([threads virtuais](1))."
 
 #: docs/java/server-requests.md
 msgid "`accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshakeTimeout`). From 1.4.0 on `incoming()` only waits, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept()` faz duas coisas: espera que um servidor se conecte, e faz com ele o handshake TLS. Um servidor que se conecta e não diz nada retém essa chamada tanto quanto pode durar o handshake (`handshakeTimeout`). A partir da 1.4.0 `incoming()` só espera, e dá um `Incoming`: seu `peer()` é o endereço do servidor, e seu `handshake()`, em uma thread própria, dá a `Connection`:"
 
 #: docs/java/server-requests.md
 msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an `Incoming` whose handshake was not made closes its connection, and `isClosed()` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "`incoming()` falha como `accept()`, menos pelo handshake. Fechar um `Incoming` cujo handshake não foi feito fecha sua conexão, e `isClosed()` diz se o handshake já não pode ser feito."
 
 #: docs/java/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeout`), which is for all of them and the handshake together. Past it, the read fails with a `KmipException` of kind `TIMEOUT`; if the other end closes the connection before, with one of kind `CONNECTION`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "A primeira destas leituras inicia o tempo do handshake (`handshakeTimeout`), que é para todas elas e o handshake juntos. Além dele, a leitura falha com uma `KmipException` do tipo `TIMEOUT`; se a outra ponta fecha a conexão antes, com uma do tipo `CONNECTION`. Depois de qualquer uma das duas a conexão não serve mais: feche-a."
 
 #: docs/java/server-requests.md
 msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accept()` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the accept timeout, and throws a `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after it. `close()` waits for that `accept()` to return, then releases the port, and `listener.isClosed()` is true from then on. The connections already accepted are not touched: `connection.close()`, from another thread, ends its `serve`, which throws a `KmipException` of the kind `CONNECTION` at once (or when the handler's function it is in returns), and waits for that. A handler's function may call it for its own connection: it returns at once, and `serve` throws when that function has returned. `closedHere()` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "`listener.close()`, a partir de qualquer thread, interrompe um laço que aceita: um `accept()` que espera é interrompido em poucos milissegundos (a biblioteca olha a cada 10 ms), seja qual for o timeout de aceitação, e lança uma `KmipException` do tipo `LISTENER_CLOSED`; também cada `accept()` depois dele. `close()` espera que esse `accept()` retorne, depois libera a porta, e `listener.isClosed()` é verdadeiro a partir de então. Nas conexões já aceitas não se toca: `connection.close()`, a partir de outra thread, termina seu `serve`, que lança uma `KmipException` do tipo `CONNECTION` na hora (ou quando retorna a função do handler em que está), e espera por isso. Uma função do handler pode chamá-lo para sua própria conexão: ele retorna na hora, e `serve` lança quando essa função tiver retornado. O `closedHere()` da exceção é verdadeiro nos dois casos: foi o programa que fechou a conexão, ela não se perdeu."
 
 #: docs/java/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
-msgstr ""
+msgstr "Um handshake em curso quando o listener é fechado é terminado antes; tem `ListenerOptions.handshakeTimeout` (o `timeout` se não se define) para o handshake inteiro. `Thread.interrupt()` não interrompe `accept()` nem `serve`, que esperam em código nativo: a maneira é `close()`. `ListenerOptions.timeout` limita quanto `serve` espera pela próxima requisição de um servidor (30 segundos a menos que se diga outra coisa): além dele, `serve` lança uma `KmipException` do tipo `TIMEOUT`. `ListenerOptions.messageTimeout` (120 segundos, ou o `timeout` se esse é mais longo; nenhum se esse está desativado) limita uma mensagem inteira, repartam-se seus bytes como se repartirem."
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4043,43 +4043,43 @@ msgstr "Um servidor também pode enviar suas requisições em uma conexão que o
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
-msgstr ""
+msgstr "Precisa de uma conexão persistente diretamente sobre TLS (o valor padrão): sobre HTTPS, ou com uma conexão por requisição, falha com o tipo `CONFIGURATION` antes de enviar qualquer coisa. A espera por cada requisição está sujeita ao timeout do cliente: crie o cliente com `.timeout(Duration.ofSeconds(-1))` para esperar o tempo que for preciso."
 
 #: docs/java/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. `onQuery` receives that answer and returns the one to send; `QueryResponse` is a record, and its `with...` methods copy it with one field changed:"
-msgstr ""
+msgstr "Por padrão a biblioteca responde a *Query* com as cinco operações de acima e todos os tipos de objeto da versão do KMIP da conexão. `onQuery` recebe essa resposta e retorna a que se envia; `QueryResponse` é um record, e seus métodos `with...` o copiam com um campo mudado:"
 
 #: docs/java/server-requests.md
 msgid "For a program that carries the messages itself, `Kmip.respond(handler, requestBytes)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "Para um programa que transporta ele mesmo as mensagens, `Kmip.respond(handler, requestBytes)` transforma uma mensagem de requisição, em TTLV, em sua mensagem de resposta, sem tocar em uma conexão:"
 
 #: docs/java/server-requests.md
 msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` diz o *Time Stamp* da resposta (null: agora) e os limites com que se lê a requisição (0: 16 MiB e 64 níveis). A uma requisição que passa deles se responde com *Invalid Message*."
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Em uma conexão de um listener, `receive()` e `reply(response)` fazem o que faz `serve`, uma mensagem por vez: para um programa que faz algo entre duas delas. `receive()` retorna null quando o servidor fechou a conexão. Os tempos e os limites são os do listener."
 
 #: docs/java/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable(true)`, `receive()` throws a `KmipException` of the kind `INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "A uma requisição sobre HTTPS cujo JSON ou XML não pode ser lido se responde `400 Bad Request`, e o programa não fica sabendo dela. Com `ListenerOptions.handOverUnreadable(true)`, `receive()` lança uma `KmipException` do tipo `INVALID_RESPONSE`, como faz sem HTTPS, e a conexão continua: responda com `reply`, e receba de novo. `serve` termina com esse erro, sem responder; depois de `reply` pode ser chamado de novo. A resposta a dar é a de `respond` ao que não é KMIP, *Invalid Message*."
 
 #: docs/java/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with the kind `HTTP`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "A uma requisição cujo cabeçalho HTTP não pode ser lido se responde `400 Bad Request`, e a uma que passa do maior tamanho `413 Content Too Large`. Então `receive()` e `serve` falham com o tipo `HTTP`, e a conexão terminou: o próximo `receive()` dá null."
 
 #: docs/java/probe.md
 msgid "The probe from Java"
-msgstr ""
+msgstr "A sonda a partir de Java"
 
 #: docs/java/probe.md
 msgid "Part of the [Java guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Java uses it."
-msgstr ""
+msgstr "Parte do [guia de Java](1). A sonda mede o que um servidor KMIP precisa além do padrão KMIP e o escreve como um [perfil](2), sem deixar no servidor nada seu que possa ser usado. [O guia da sonda](3) diz como ela mede, o que deixa, o que sua conta precisa e como se lê seu relatório; esta página é como Java a usa."
 
 #: docs/java/probe.md
 msgid "the [command](1): the jar itself, with `java -jar`;"
-msgstr ""
+msgstr "o [comando](1): o próprio jar, com `java -jar`;"
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
@@ -4087,35 +4087,35 @@ msgstr "[`Probe.run`](1), para medir a partir do código do próprio programa."
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
-msgstr ""
+msgstr "Os dois precisam de uma biblioteca nativa compilada com a sonda, como são as das releases. Com uma compilada sem ela falham com uma `UnsupportedOperationException` que nomeia a função."
 
 #: docs/java/probe.md
 msgid "With the jar ([from a release's files](1)):"
-msgstr ""
+msgstr "Com o jar ([a partir dos arquivos de uma release](1)):"
 
 #: docs/java/probe.md
 msgid "It is in every release from 0.3.0 on. From 1.1.0 on the jar has the native library inside; set `KMIPKIT_LIBRARY` to the path of one only to use another, or with an older jar. `java -jar` needs no flag: its manifest allows the native access. On a class path it is the class `io.github.kmipkit.Probe`."
-msgstr ""
+msgstr "Está em todas as releases a partir da 0.3.0. A partir da 1.1.0 o jar tem a biblioteca nativa dentro; defina `KMIPKIT_LIBRARY` com o caminho de uma só para usar outra, ou com um jar mais antigo. `java -jar` não precisa de nenhuma flag: seu manifesto permite o acesso nativo. Em um class path é a classe `io.github.kmipkit.Probe`."
 
 #: docs/java/probe.md
 msgid "`Probe.command(arguments)` runs it inside a program and gives its exit code. It writes on the standard output and error of the process, not on `System.out`; interrupting the thread stops it as Ctrl-C does."
-msgstr ""
+msgstr "`Probe.command(arguments)` o executa dentro de um programa e dá seu código de saída. Escreve na saída padrão e na saída de erro padrão do processo, não em `System.out`; interromper a thread o interrompe como faz um Ctrl-C."
 
 #: docs/java/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`ProbeExample.java`](1) is a whole program."
-msgstr ""
+msgstr "Abre suas próprias conexões, portanto recebe opções e não um `Client`, e dura de alguns segundos a minutos. [`ProbeExample.java`](1) é um programa inteiro."
 
 #: docs/java/probe.md
 msgid "**What is an exception.** Only options that cannot be: a `KmipException` of kind `INVALID_ARGUMENT`, before anything is sent. A setting the server refuses, a server that does not answer and a run that was interrupted are results: `exit()` says how it ended and `problems()` why."
-msgstr ""
+msgstr "**O que é uma exceção.** Só opções que não podem ser: uma `KmipException` do tipo `INVALID_ARGUMENT`, antes de enviar qualquer coisa. Uma configuração que o servidor recusa, um servidor que não responde e uma execução que foi interrompida são resultados: `exit()` diz como ela terminou e `problems()` por quê."
 
 #: docs/java/probe.md
 msgid "Setter"
-msgstr ""
+msgstr "Setter"
 
 #: docs/java/probe.md
 msgid "`ClientOptions` with `host`, the setters of TLS, the waiting (`timeout`, `connectTimeout`, `exchangeTimeout`), the limits of an answer (`maxMessageSize`, `maxDepth`), `credential` (once for each), `httpsPath`, and in `versions` the versions to measure. The probe decides everything else itself: any other that is set is refused, by its name."
-msgstr ""
+msgstr "`ClientOptions` com `host`, os setters do TLS, as esperas (`timeout`, `connectTimeout`, `exchangeTimeout`), os limites de uma resposta (`maxMessageSize`, `maxDepth`), `credential` (uma vez para cada uma), `httpsPath`, e em `versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro que se define é recusado, por seu nome."
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4127,31 +4127,31 @@ msgstr "O que o servidor diz. [Se ele não o diz](1), a execução não mede nad
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
-msgstr ""
+msgstr "A `LocalDate` das notas do perfil."
 
 #: docs/java/probe.md
 msgid "`false`: objects are made where a setting needs one, and destroyed."
-msgstr ""
+msgstr "`false`: criam-se objetos onde uma configuração precisa de um, e se destroem."
 
 #: docs/java/probe.md
 msgid "Keep every exchange, without credentials or key material, in `transcript()`."
-msgstr ""
+msgstr "Guardar cada troca, sem credenciais nem material de chave, em `transcript()`."
 
 #: docs/java/probe.md
 msgid "A `ProbeOptions.Progress`, told each request before it is sent: its number and what it asks. The thread that measures (`kmipkit-probe`) calls it, not the one that called `Probe.run`; what it throws is dropped. It must not call `System.exit`, which would wait for the run, and the run for it."
-msgstr ""
+msgstr "Um `ProbeOptions.Progress`, avisado de cada requisição antes de ela ser enviada: seu número e o que ela pergunta. Quem o chama é a thread que mede (`kmipkit-probe`), não a que chamou `Probe.run`; o que ele lança é descartado. Não deve chamar `System.exit`, que esperaria pela execução, e a execução por ele."
 
 #: docs/java/probe.md
 msgid "A record: a copy in Java, with nothing to close. A text that is not there is null; a list is never null."
-msgstr ""
+msgstr "Um record: uma cópia em Java, sem nada a fechar. Um texto que não está ali é null; uma lista nunca é null."
 
 #: docs/java/probe.md
 msgid "A `ProbeExit`: `DONE` (0), `FAILED` (1) or `NEEDS_PERSON` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "Um `ProbeExit`: `DONE` (0), `FAILED` (1) ou `NEEDS_PERSON` (2), [os códigos de saída do comando](1)."
 
 #: docs/java/probe.md
 msgid "The profile, as text; null if it could not be written."
-msgstr ""
+msgstr "O perfil, como texto; null se não pôde ser escrito."
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
@@ -4159,35 +4159,35 @@ msgstr "`ProbeObject` tem o `uniqueIdentifier`, o `name` e o `kind` do objeto, o
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
-msgstr ""
+msgstr "Estes e `ProbeExit` não são um `enum` de Java: cada constante é um objeto, que `==` compara, e um número que uma biblioteca nativa mais nova dá e este jar não conhece é mantido, em `number()`."
 
 #: docs/java/probe.md
 msgid "Whatever ends the run, its objects are destroyed first. It can be asked at any moment and as many times as wanted: [the rule is that of every language](1)."
-msgstr ""
+msgstr "Seja o que for que termine a execução, antes se destroem seus objetos. Pode-se pedir a qualquer momento e quantas vezes se queira: [a regra é a de todas as linguagens](1)."
 
 #: docs/java/probe.md
 msgid "**Interrupting the thread** that called (`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`) stops it: the measuring is done by a thread of its own, so the one that called can be told while it waits. What is under way is waited for (at most the connection's `exchangeTimeout`), no other request is sent but those of the cleanup, and `Probe.run` returns a result with `stopped()`, `ProbeExit.FAILED`, no profile, the settings that were not reached as `NOT_PROBED`, and what remains of each object. It throws no `InterruptedException`, so that the result is not lost, and the thread stays interrupted. One that was interrupted before it called gets the same, and nothing is sent. From the progress function, interrupt the thread that called, or the current one: the request it was told of is not sent."
-msgstr ""
+msgstr "**Interromper a thread** que chamou (`Thread.interrupt()`, `Future.cancel(true)`, `ExecutorService.shutdownNow()`) a interrompe: a medição é feita por uma thread própria, portanto se pode avisar a que chamou enquanto ela espera. Espera-se pelo que está em curso (no máximo o `exchangeTimeout` da conexão), não se envia nenhuma outra requisição além das da limpeza, e `Probe.run` retorna um resultado com `stopped()`, `ProbeExit.FAILED`, nenhum perfil, as configurações a que não se chegou como `NOT_PROBED`, e o que resta de cada objeto. Não lança uma `InterruptedException`, para que o resultado não se perca, e a thread continua interrompida. Uma que foi interrompida antes de chamar obtém o mesmo, e nada é enviado. A partir da função de progresso, interrompa a thread que chamou, ou a atual: a requisição de que ela foi avisada não é enviada."
 
 #: docs/java/probe.md
 msgid "**The end of the JVM** (Ctrl-C, SIGTERM, `System.exit`) stops it too, and waits for the cleanup: while it runs, the probe has a shutdown hook. Nothing has to be done for it. The result is then lost with the JVM; the ledger says what the run had made."
-msgstr ""
+msgstr "**O fim da JVM** (Ctrl-C, SIGTERM, `System.exit`) também a interrompe, e espera pela limpeza: enquanto é executada, a sonda tem um hook de encerramento. Não é preciso fazer nada para isso. O resultado se perde então com a JVM; o registro do que foi criado diz o que a execução tinha criado."
 
 #: docs/java/probe.md
 msgid "If the JVM is killed"
-msgstr ""
+msgstr "Se a JVM é morta"
 
 #: docs/java/probe.md
 msgid "`kill -9`, `Runtime.halt` and a crash of the JVM leave no time for a cleanup. With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it; `Probe.cleanup` then destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`kill -9`, `Runtime.halt` e uma quebra da JVM não deixam tempo para uma limpeza. Com `ledger`, a execução escreve nesse arquivo o nome de cada objeto antes de pedi-lo, e seu identificador quando o tem; `Probe.cleanup` destrói então o que o arquivo lista, e nada mais:"
 
 #: docs/java/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: an interruption waits, and so does the end of the JVM."
-msgstr ""
+msgstr "O servidor e as portas têm que ser os da execução. Pode ser repetida, e nada a interrompe uma vez começada: uma interrupção espera, e também o fim da JVM."
 
 #: docs/java/probe.md
 msgid "**Without a ledger**, a JVM that is killed leaves nothing that says what the run had made. If the program knows the identifier of the run (it set `run` itself), `Probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sem um registro do que foi criado**, uma JVM que é morta não deixa nada que diga o que a execução tinha criado. Se o programa conhece o identificador da execução (ele mesmo definiu `run`), `Probe.cleanup` com `run` procura os objetos por seus nomes, o que só funciona em um servidor que procura objetos pelo nome e diz o *Name* de cada um. Sem nenhum dos dois, os objetos têm que ser encontrados com as ferramentas do servidor: seus nomes começam com `kmipkit-probe-`."
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
@@ -4195,81 +4195,79 @@ msgstr "O registro é o único arquivo que `Probe.run` e `Probe.cleanup` escreve
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
-msgstr ""
+msgstr "Parte do [guia de Java](1). O KMIP deixa um fabricante acrescentar tags e valores de enumerações próprios. Um programa que só usa o que o KMIP define não precisa de nada desta página. [vendors.md](2) tem as regras, que são as mesmas em todas as linguagens, e [o que está incluído](3): hoje, as tabelas de um produto, o Cosmian KMS. Esta página é como Java o escreve."
 
 #: docs/java/vendors.md
 msgid "The product's tags and values, as `int` constants, and its name (`Cosmian.PRODUCT`). Generated from the same tables as the library's."
-msgstr ""
+msgstr "As tags e os valores do produto, como constantes `int`, e seu nome (`Cosmian.PRODUCT`). Gerados a partir das mesmas tabelas que os da biblioteca."
 
 #: docs/java/vendors.md
 msgid "Tells a client: from the start, or from now on. Either way a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML (its tags, enumerations...) are read; they are written only with `ExtensionNames.BY_NAME` ([below](1))."
-msgstr ""
+msgstr "Dizem-no a um cliente: desde o início, ou a partir de agora. Nos dois casos uma requisição que usa o que a versão do produto não tem falha sem ser enviada, e se leem os nomes do produto em JSON e XML (suas tags, enumerações...); só são escritos com `ExtensionNames.BY_NAME` ([abaixo](1))."
 
 #: docs/java/vendors.md
 msgid "Cosmian KMS's *Certificate Attributes*, the subject of *Certify* as that server reads it ([below](1))."
-msgstr ""
+msgstr "Os *Certificate Attributes* do Cosmian KMS, o sujeito de *Certify* como esse servidor o lê ([abaixo](1))."
 
 #: docs/java/vendors.md
 msgid "A vendor's field of a request, sent after the request's own."
-msgstr ""
+msgstr "Um campo de um fabricante em uma requisição, enviado depois dos da própria requisição."
 
 #: docs/java/vendors.md
 msgid "The same numbers found by name, at run time."
-msgstr ""
+msgstr "Os mesmos números encontrados pelo nome, em tempo de execução."
 
 #: docs/java/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "Tudo o que o produto acrescenta, cada coisa um `VendorEntry` com seu número (`value`), seus nomes (`name` para as pessoas, `wireName` em JSON e XML), o tipo de uma tag (`itemType`) ou a enumeração de um valor (`enumeration`, e as `tags` que o contêm), e as versões do produto que o têm (`since`, `until`; `introduced`, se apareceu na primeira ou se essa é só a mais antiga verificada) (a partir da 1.4.0)."
 
 #: docs/java/vendors.md
 msgid "Because the constants of the binding are `int`, a vendor's value goes where the standard one would, with nothing to convert:"
-msgstr ""
+msgstr "Como as constantes do binding são `int`, o valor de um fabricante vai onde iria o do padrão KMIP, sem nada a converter:"
 
 #: docs/java/vendors.md
 msgid "The constants are inside the class of the product by their kind: a tag is in `Cosmian.Tag`, and a value in the class of the standard enumeration it extends (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) is a whole program that sends a vendor's attribute (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "As constantes estão dentro da classe do produto segundo seu tipo: uma tag está em `Cosmian.Tag`, e um valor na classe da enumeração do padrão KMIP que ele estende (`Cosmian.CryptographicAlgorithm`, `Cosmian.KeyFormatType`). [`Certificate.java`](1) é um programa inteiro que envia o atributo de um fabricante (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "A request with a list of attributes takes one with `.vendorAttribute(name, value)`, and `Attributes` with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "Uma requisição com uma lista de atributos recebe um com `.vendorAttribute(name, value)`, e `Attributes` com `addVendorAttribute(name, value)`. Os nomes do Cosmian KMS são constantes, cada uma com seu fabricante ([a lista](1)). Um certificado que é válido por um ano:"
 
 #: docs/java/vendors.md
 msgid "For a server that was given another vendor, write the pair: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
-msgstr ""
+msgstr "Para um servidor a que se deu outro fabricante, escreva o par: `VendorAttributeName.of(\"other\", Cosmian.Attribute.TAG.attributeName())`."
 
 #: docs/java/vendors.md
 msgid "KMIP gives the subject and the issuer of the certificate *Certify* makes as one attribute per field: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [keys](1)). Cosmian KMS 5.30.0 refuses them (\"Certify from Subject: the subject name is not found in the attributes\") and reads the subject only from a structure of its own, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), with all of its 24 fields, the empty ones too ([interop.md](2)). `Cosmian.CertificateAttributes` builds it: one setter per field, named as the KMIP attribute (`subjectCn` is *Certificate Subject CN*, `issuerDnQualifier` is *Certificate Issuer DN Qualifier*), every field empty until set, and `item()` for the request:"
-msgstr ""
+msgstr "O KMIP dá o sujeito e o emissor do certificado que *Certify* cria como um atributo por campo: *Certificate Subject CN*, *Certificate Subject O*... (`addText(Tag.CERTIFICATE_SUBJECT_CN, ...)`, [chaves](1)). O Cosmian KMS 5.30.0 os recusa (“Certify from Subject: the subject name is not found in the attributes”) e só lê o sujeito de uma estrutura própria, *Certificate Attributes* (`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), com todos os seus 24 campos, também os vazios ([interop.md](2)). `Cosmian.CertificateAttributes` a monta: um setter por campo, com o nome do atributo do KMIP (`subjectCn` é *Certificate Subject CN*, `issuerDnQualifier` é *Certificate Issuer DN Qualifier*), cada campo vazio até ser definido, e `item()` para a requisição:"
 
 #: docs/java/vendors.md
 msgid "`Cosmian.CertificateAttributes.subject(commonName)` is the common name alone. It is the structure of the Rust `vendors::cosmian::CertificateAttributes` and of C's `kmip_item_cosmian_certificate_attributes`, item for item. Nothing sends it unless the program does: to a server that follows KMIP, send the standard attributes. [`Certificate.java`](1) sends one or the other (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
-msgstr ""
+msgstr "`Cosmian.CertificateAttributes.subject(commonName)` é só o nome comum. É a estrutura do `vendors::cosmian::CertificateAttributes` de Rust e do `kmip_item_cosmian_certificate_attributes` de C, item por item. Nada a envia a menos que o programa o faça: a um servidor que segue o KMIP, envie os atributos do padrão KMIP. [`Certificate.java`](1) envia uma ou os outros (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`)."
 
 #: docs/java/vendors.md
 msgid "`Vendor.of(\"cosmian\")` works too: a product is found by its full name or by its first word. A product the library has no tables for is a `KmipException` of the kind `INVALID_ARGUMENT` when the client is made."
-msgstr ""
+msgstr "`Vendor.of(\"cosmian\")` também funciona: um produto é encontrado por seu nome completo ou por sua primeira palavra. Um produto para o qual a biblioteca não tem tabelas é uma `KmipException` do tipo `INVALID_ARGUMENT` quando se cria o cliente."
 
 #: docs/java/vendors.md
 msgid "Nothing is interpreted until the program asks. A vendor's attribute arrives among the others, as the item it is; a vendor's field of a response is in `response.extensions()`:"
-msgstr ""
+msgstr "Nada é interpretado até que o programa o peça. O atributo de um fabricante chega entre os outros, como o item que é; o campo de um fabricante em uma resposta está em `response.extensions()`:"
 
 #: docs/java/vendors.md
 msgid "The names are the ones the product writes in JSON and XML ([`wire_name`](1) of its file), not the names of the constants. Both return 0 for a name the product does not have."
-msgstr ""
+msgstr "Os nomes são os que o produto escreve em JSON e XML (o [`wire_name`](1) de seu arquivo), não os nomes das constantes. Os dois retornam 0 para um nome que o produto não tem."
 
 #: docs/java/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`; for an item encoded by hand it is a `Naming`:"
-msgstr ""
+msgstr "Em JSON e XML os itens de um fabricante são escritos em hexadecimal a menos que se diga outra coisa, já que o KMIP não lhes dá nomes ([JSON e XML](1)). Para uma conexão isso é `ClientOptions.extensionNames(ExtensionNames.BY_NAME)`; para um item codificado à mão é um `Naming`:"
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "Um produto que a biblioteca não tem é descrito em um arquivo, um `vendor.yaml` no [formato das tabelas da própria biblioteca](1), que `Kmip.loadVendor` lê para o resto do programa (`Kmip.loadVendorText`, seu texto). A partir de então a biblioteca aceita o nome do produto onde quer que receba um:"
 
 #: docs/java/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da versão do produto são então os de qualquer outro produto. O mesmo arquivo carregado de novo não altera nada. Um que não está no formato, ou que diz algo diferente das tabelas que a biblioteca tem desse produto, é recusado com o motivo, e com a linha do que não está no formato: `InvalidArgument`. Os atributos de fabricante do arquivo são verificados e não são guardados: não precisam de tabela ([por fabricante e nome](1)). A partir da 1.5.0. Para ter as constantes do produto na biblioteca, para todos: [acrescentar um fabricante](2)."
+msgstr "Os nomes em JSON e XML, o texto para uma pessoa e a verificação da versão do produto são então os de qualquer outro produto. O mesmo arquivo carregado de novo não muda nada. Um que não está no formato é recusado com tudo o que está errado, cada coisa com sua linha e o que ela tem que ser, no texto de um só erro (`kmipkit vendor check` diz o mesmo [antes que um programa o faça](1)); também se recusa um que diz algo diferente das tabelas que a biblioteca tem desse produto: uma `KmipException` do tipo `INVALID_ARGUMENT`. Os atributos de fabricante do arquivo são verificados e não guardados: não precisam de nenhuma tabela ([por fabricante e nome](2)). A partir da 1.5.0; um arquivo daquela época, sem `format`, continua sendo carregado."
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4277,7 +4275,7 @@ msgstr "Uma enumeração própria do produto tem o nome de sua tag, e seus valor
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "É uma chamada como qualquer outra: a versão, as credenciais e o cabeçalho da conexão, seus erros e seu trace. A biblioteca não pode saber o que a operação faz, portanto a requisição só é enviada de novo se nada dela tinha sido enviado. Em um lote é `Batch.addOperation`, cuja resposta `BatchResults.payload` dá. A partir da 1.4.0. Os três também recebem o número de uma operação do KMIP, para um conteúdo do próprio programa ([requisições](1))."
 
 #: docs/java/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions()` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -4285,175 +4283,175 @@ msgstr "As extensões da resposta que não são críticas vêm em `messageExtens
 
 #: docs/java/vendors.md
 msgid "Those of [vendors.md](1). In Java, also: the constants of a vendor are plain `int`s, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."
-msgstr ""
+msgstr "Os de [vendors.md](1). Em Java, também: as constantes de um fabricante são simples `int`s, portanto o compilador não impede um programa de dar o valor de um fabricante a um servidor de outro, como fazem os tipos de Rust."
 
 #: docs/java/diagnostics.md
 msgid "Part of the [Java guide](1). How to find out why something does not work: the tools of [diagnostics.md](2), which are the same in every language, as Java spells them. The program that uses them all is [`Diagnostics.java`](3)."
-msgstr ""
+msgstr "Parte do [guia de Java](1). Como descobrir por que algo não funciona: as ferramentas de [diagnostics.md](2), que são iguais em todas as linguagens, como Java as escreve. O programa que as usa todas é [`Diagnostics.java`](3)."
 
 #: docs/java/diagnostics.md
 msgid "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [exceptions](1)"
-msgstr ""
+msgstr "`catch (KmipServerException e)`, `catch (KmipLibraryException e)`: [exceções](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.kind()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.kind()`: [exceções](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.hint()`: [below](1)"
-msgstr ""
+msgstr "`error.hint()`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "`error.detail()`: [exceptions](1)"
-msgstr ""
+msgstr "`error.detail()`: [exceções](1)"
 
 #: docs/java/diagnostics.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)`: [below](1)"
-msgstr ""
+msgstr "`client.validateRequest(request)`, `client.previewRequest(request)`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "`ClientOptions.trace(...)`: [below](1)"
-msgstr ""
+msgstr "`ClientOptions.trace(...)`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging`: [below](1)"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` ou `Kmip.enableLogging`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "`response.rawTtlv()`: [below](1)"
-msgstr ""
+msgstr "`response.rawTtlv()`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "An answer that could not be read"
-msgstr ""
+msgstr "Uma resposta que não pôde ser lida"
 
 #: docs/java/diagnostics.md
 msgid "`keepUnreadAnswer(bytes)`, then `error.unreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`keepUnreadAnswer(bytes)`, depois `error.unreadAnswer()`: [abaixo](1)"
 
 #: docs/java/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, null when there is nothing to add. The library writes it once for every language; the binding puts Java's names in it (`Client.locate`, `ClientOptions.caFile`) in place of the C ABI's. It is not part of `getMessage()`, and its words may change between versions: print it, do not match on it ([exceptions](1))."
-msgstr ""
+msgstr "A dica é um conselho para quem escreve ou executa o programa, null quando não há nada a acrescentar. A biblioteca a escreve uma só vez para todas as linguagens; o binding põe nela os nomes de Java (`Client.locate`, `ClientOptions.caFile`) em lugar dos da ABI de C. Não faz parte de `getMessage()`, e suas palavras podem mudar entre versões: imprima-a, não compare com ela ([exceções](1))."
 
 #: docs/java/diagnostics.md
 msgid "Neither sends anything, but both need a connected client: what is valid depends on the KMIP version the connection agreed on. `validateRequest` throws the `KmipException` that sending would throw before anything left: the kind `INVALID_REQUEST` for what the version does not have, or for what the declared product lacks; `INVALID_ARGUMENT` for a field the operation requires that was not given. What it checks, and what it does not (what a particular server supports), is in [diagnostics.md](1)."
-msgstr ""
+msgstr "Nenhum dos dois envia nada, mas os dois precisam de um cliente conectado: o que é válido depende da versão do KMIP que a conexão combinou. `validateRequest` lança a `KmipException` que o envio lançaria antes de algo sair: o tipo `INVALID_REQUEST` para o que a versão não tem, ou para o que falta ao produto declarado; `INVALID_ARGUMENT` para um campo que a operação exige e que não se deu. O que verifica, e o que não (o que um servidor concreto oferece), está em [diagnostics.md](1)."
 
 #: docs/java/diagnostics.md
 msgid "A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow."
-msgstr ""
+msgstr "Um `Pool` também tem os dois (a partir da 1.4.0), e não abre nenhuma conexão: antes da primeira, a requisição é verificada para a versão mais nova que as opções permitem."
 
 #: docs/java/diagnostics.md
 msgid "Both take a `Call` as a second argument, and `AsyncPool` has both too; the preview is then written in the forms the call says ([settings](1)). The preview is the whole message as text, credentials included, without its secrets ([what a trace never shows](2))."
-msgstr ""
+msgstr "Os dois recebem uma `Call` como segundo argumento, e `AsyncPool` também tem os dois; o texto é então escrito nas formas que a chamada diz ([configurações](1)). É a mensagem inteira como texto, credenciais incluídas, sem seus segredos ([o que um trace nunca mostra](2))."
 
 #: docs/java/diagnostics.md
 msgid "A [shortcut](1) has the two as methods: `client.createAesKey(256).name(\"backups\").preview()` prints the same message as above, and `.validate()` checks it, with the call the shortcut was given."
-msgstr ""
+msgstr "Um [atalho](1) tem os dois como métodos: `client.createAesKey(256).name(\"backups\").preview()` imprime a mesma mensagem que acima, e `.validate()` a verifica, com a chamada que se deu ao atalho."
 
 #: docs/java/diagnostics.md
 msgid "The function is given an `Event` each time something happens. `event.text()` is what to log: its first line says what happened, and the message sent or received follows on the next lines:"
-msgstr ""
+msgstr "A função recebe um `Event` cada vez que algo acontece. `event.text()` é o que se registra em um log: sua primeira linha diz o que aconteceu, e a mensagem enviada ou recebida segue nas linhas seguintes:"
 
 #: docs/java/diagnostics.md
 msgid "`message()`: the message alone."
-msgstr ""
+msgstr "`message()`: só a mensagem."
 
 #: docs/java/diagnostics.md
 msgid "`message()`; `elapsedMicros()`, how long the server took."
-msgstr ""
+msgstr "`message()`; `elapsedMicros()`, quanto o servidor levou."
 
 #: docs/java/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`connectRetry`)."
-msgstr ""
+msgstr "Uma requisição é enviada de novo ([o que é](1)), ou se tenta conectar de novo (`connectRetry`)."
 
 #: docs/java/diagnostics.md
 msgid "An event of a newer native library that this jar does not know."
-msgstr ""
+msgstr "Um evento de uma biblioteca nativa mais nova que este jar não conhece."
 
 #: docs/java/diagnostics.md
 msgid "`text()` says what."
-msgstr ""
+msgstr "`text()` diz o quê."
 
 #: docs/java/diagnostics.md
 msgid "**No logging framework.** A trace writes nothing anywhere by itself: send `event.text()` to `System.Logger`, SLF4J, Log4j or `java.util.logging` from the function; the binding depends on none of them. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**Nenhum framework de logs.** Um trace não escreve nada em lugar nenhum por conta própria: envie `event.text()` a `System.Logger`, SLF4J, Log4j ou `java.util.logging` a partir da função; o binding não depende de nenhum deles. As linhas da própria biblioteca, para todos os seus clientes, são [seus logs](1)."
 
 #: docs/java/diagnostics.md
 msgid "**Where it runs.** On the thread that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the library's own thread, which every answer of the pool waits for: keep it quick ([which thread](1))."
-msgstr ""
+msgstr "**Onde é executado.** Na thread que chamou o cliente, dentro da chamada. Os clientes de um `Pool` o chamam cada um, talvez ao mesmo tempo. O trace de um `AsyncPool` é executado na própria thread da biblioteca, pela qual esperam todas as respostas do pool: que seja rápido ([qual thread](1))."
 
 #: docs/java/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces (the trace of an `AsyncPool` may change the pool, not wait for it or close it); what it throws is dropped and the request goes on ([safety](1))."
-msgstr ""
+msgstr "**O que pode fazer.** Não pode usar o cliente cujo trace faz (o trace de um `AsyncPool` pode mudar o pool, não esperar por ele nem fechá-lo); o que lança é descartado e a requisição continua ([segurança](1))."
 
 #: docs/java/diagnostics.md
 msgid "**Changing it.** `client.setTrace(function)` replaces it on a client that is connected, and `client.setTrace(null)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `setTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**Mudá-lo.** `client.setTrace(function)` o substitui em um cliente que está conectado, e `client.setTrace(null)` o remove. Em um cliente emprestado por um `Pool` isso dura até o cliente ser devolvido. O `setTrace` de um `AsyncPool` o faz para as requisições enviadas a partir de então; as enviadas antes ainda podem chamar a função antiga até que se responda a elas."
 
 #: docs/java/diagnostics.md
 msgid "`Diagnostics.java` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`Common.java`)."
-msgstr ""
+msgstr "`Diagnostics.java` sempre faz um trace, na saída de erro padrão; os outros exemplos o fazem quando `KMIP_TRACE` está definida com qualquer valor (`Common.java`)."
 
 #: docs/java/diagnostics.md
 msgid "**Without touching the program**, the environment variable `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only). The system property `kmipkit.log` does the same for one JVM, always to the standard error: it wins over both variables."
-msgstr ""
+msgstr "**Sem tocar no programa**, a variável de ambiente `KMIPKIT_LOG` os ativa, na saída de erro padrão, ou no arquivo que `KMIPKIT_LOG_FILE` nomeia (ao qual se acrescenta no fim, e que só seu dono pode ler). A propriedade de sistema `kmipkit.log` faz o mesmo para uma JVM, sempre na saída de erro padrão: prevalece sobre as duas variáveis."
 
 #: docs/java/diagnostics.md
 msgid "**From the program**, `Kmip.enableLogging` gives each line to the Java platform's own logging, `System.Logger`, and the configuration of what is behind it (`java.util.logging`, or Log4j or SLF4J with their bridge) says where it goes:"
-msgstr ""
+msgstr "**A partir do programa**, `Kmip.enableLogging` dá cada linha ao sistema de logs da própria plataforma Java, `System.Logger`, e a configuração do que está por trás dele (`java.util.logging`, ou Log4j ou SLF4J com sua ponte) diz para onde vai:"
 
 #: docs/java/diagnostics.md
 msgid "(as the environment variable writes them; a `System.Logger` gives each its own date and format.)"
-msgstr ""
+msgstr "(como a variável de ambiente as escreve; um `System.Logger` dá a cada uma sua própria data e seu formato.)"
 
 #: docs/java/diagnostics.md
 msgid "**Two levels.** The one given to `enableLogging` is what the library writes; the logger has one of its own, which the line must pass too. With `java.util.logging`, the default, that is `INFO` unless its configuration says otherwise, for the logger and for its handler (`io.github.kmipkit.level = FINE` and `java.util.logging.ConsoleHandler.level = FINE` in its file)."
-msgstr ""
+msgstr "**Dois níveis.** O dado a `enableLogging` é o que a biblioteca escreve; o logger tem um próprio, que a linha também tem que passar. Com `java.util.logging`, o padrão, esse é `INFO` a menos que sua configuração diga outra coisa, para o logger e para seu handler (`io.github.kmipkit.level = FINE` e `java.util.logging.ConsoleHandler.level = FINE` em seu arquivo)."
 
 #: docs/java/diagnostics.md
 msgid "Each part of the library has its logger: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` and `.ffi`, all under `io.github.kmipkit`."
-msgstr ""
+msgstr "Cada parte da biblioteca tem seu logger: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` e `.ffi`, todos sob `io.github.kmipkit`."
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.disableLogging()` turns the logs off: when it returns, no line is being given to a logger. `Kmip.loggingLevel()` is the level in force (`OFF` if they are off). The end of the JVM turns them off too, waiting at most two seconds for the lines being written; turning them on after that (a shutdown hook, another thread) does nothing."
-msgstr ""
+msgstr "`Kmip.disableLogging()` desativa os logs: quando retorna, nenhuma linha está sendo dada a um logger. `Kmip.loggingLevel()` é o nível em vigor (`OFF` se estão desativados). O fim da JVM também os desativa, esperando no máximo dois segundos pelas linhas que estão sendo escritas; ativá-los depois disso (um hook de encerramento, outra thread) não faz nada."
 
 #: docs/java/diagnostics.md
 msgid "What the program sets wins over the property, and the property over `KMIPKIT_LOG`. A value that is not a level leaves the logs off, and one line on the standard error says so. The property is read once, when the native library is loaded, and the variables when it is first used: not at all if the property is there or `enableLogging` comes first."
-msgstr ""
+msgstr "O que o programa define prevalece sobre a propriedade, e a propriedade sobre `KMIPKIT_LOG`. Um valor que não é um nível deixa os logs desativados, e uma linha na saída de erro padrão o diz. A propriedade é lida uma vez, quando se carrega a biblioteca nativa, e as variáveis quando ela é usada pela primeira vez: não são lidas de modo nenhum se a propriedade está ali ou `enableLogging` vem antes."
 
 #: docs/java/diagnostics.md
 msgid "The logger is called inside the call the line is about, on its thread or on the library's, so a handler must not use the binding. Only `enableLogging` and `disableLogging` may be called there; the lines of other threads are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. `AsyncPool.close()` throws `IllegalStateException` there if the line is on the thread of an `AsyncPool`, for which it would wait. What a handler throws is dropped."
-msgstr ""
+msgstr "O logger é chamado dentro da chamada de que a linha trata, em sua thread ou na da biblioteca, portanto um handler não deve usar o binding. Ali só se podem chamar `enableLogging` e `disableLogging`; não se espera então pelas linhas de outras threads. Em qualquer outro lugar esperam por elas, portanto não os chame segurando um lock de que o handler precisa. `AsyncPool.close()` lança ali `IllegalStateException` se a linha está na thread de um `AsyncPool`, pela qual ele esperaria. O que um handler lança é descartado."
 
 #: docs/java/diagnostics.md
 msgid "Every response, and `BatchResults`, keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are null. Unlike the trace, it has everything in it, the key of a *Get* included, and Java cannot erase it: it lives until the response is collected ([secrets](1)). Do not log it."
-msgstr ""
+msgstr "Toda resposta, e `BatchResults`, mantém a mensagem de que foi lida, byte a byte, naquele dos três que é a codificação da conexão; os outros dois são null. Ao contrário do trace, tem tudo dentro, incluída a chave de um *Get*, e Java não pode apagá-la: vive até a resposta ser coletada ([segredos](1)). Não a escreva em um log."
 
 #: docs/java/diagnostics.md
 msgid "To read such a message, `Item.decode(Encoding.TTLV, bytes)` turns it into an item, and `item.describe()` gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.sendRaw` (and `AsyncPool.sendRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "Para ler uma mensagem assim, `Item.decode(Encoding.TTLV, bytes)` a transforma em um item, e `item.describe()` dá o mesmo texto que o trace, com os segredos ocultos. Para uma resposta que a biblioteca se recusa a ler, o trace já a mostrou: uma mensagem aparece no trace antes de ser interpretada, contanto que seja KMIP em sua codificação. JSON ou XML que não é KMIP (`the server's answer is not KMIP in JSON: ...`) não dá nenhum evento de resposta: o erro diz onde e o que se encontrou, e sobre TTLV a mesma requisição talvez possa ser lida ([diagnóstico](1)). `client.sendRaw` (e `AsyncPool.sendRaw`) retorna o conteúdo sem interpretar, com todos os atributos dentro ([requisições](2))."
 
 #: docs/java/diagnostics.md
 msgid "An answer that arrived whole and cannot be read, TTLV that is not valid or JSON or XML that is not KMIP, has no response to take it from, no trace event and no raw send that reads it. To see it, the client keeps its start in the exception, when told to:"
-msgstr ""
+msgstr "Uma resposta que chegou inteira e não pode ser lida, TTLV que não é válido ou JSON ou XML que não é KMIP, não tem uma resposta de que tomá-la, nem um evento de trace, nem um envio sem interpretar que a leia. Para vê-la, o cliente guarda seu começo na exceção, quando se lhe diz:"
 
 #: docs/java/diagnostics.md
 msgid "with `options.keepUnreadAnswer(4096)` when the client is made, or `new Call().keepUnreadAnswer(4096)` for one request ([settings](1)). `answer.text()` ends with a line `[truncated: 4096 of 15000 bytes kept]` when only the start was kept; `answer.bytes()` is that start as it arrived, and `answer.length()` the length of the whole answer ([exceptions](2))."
-msgstr ""
+msgstr "com `options.keepUnreadAnswer(4096)` quando se cria o cliente, ou `new Call().keepUnreadAnswer(4096)` para uma requisição ([configurações](1)). `answer.text()` termina com uma linha `[truncated: 4096 of 15000 bytes kept]` quando só o começo foi guardado; `answer.bytes()` é esse começo como chegou, e `answer.length()` o comprimento da resposta inteira ([exceções](2))."
 
 #: docs/java/diagnostics.md
 msgid "It is off by default because the answer can hold secrets, a key or a password, and nothing hides them in it as the trace does: the message, the hint and `toString()` of the exception never show it, and what the program prints from it is the program's. Turn it on while diagnosing a server, not in production; do not log `text()`, and `answer.erase()` when done ([secrets](1))."
-msgstr ""
+msgstr "Está desativado por padrão porque a resposta pode conter segredos, uma chave ou uma senha, e nada os oculta nela como faz o trace: a mensagem, a dica e o `toString()` da exceção nunca a mostram, e o que o programa imprime dela é responsabilidade do programa. Ative-o enquanto diagnostica um servidor, não em produção; não escreva `text()` em um log, e chame `answer.erase()` ao terminar ([segredos](1))."
 
 #: docs/java/diagnostics.md
 msgid "Three things need no connection at all:"
-msgstr ""
+msgstr "Três coisas não precisam de nenhuma conexão:"
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that Java or the system found it is only the name, since they do not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`Kmip.libraryVersion()` é a primeira coisa a imprimir em uma linha de log ao iniciar ou em um relatório de defeito: diz qual biblioteca nativa a JVM carregou, e `Kmip.abiVersion()` sua interface binária (`2`) ([solução de problemas](1)). `Kmip.libraryPath()`, a partir da 1.3.0, é o arquivo de que foi carregada: a cópia da do próprio jar, ou o que o programa nomeia. Para uma biblioteca que Java ou o sistema encontrou é só o nome, já que eles não dizem onde ela estava. `Kmip.openSslVersion()` (a partir da 1.1.0) diz com qual OpenSSL essa biblioteca funciona, o do sistema ou o seu próprio, para saber se um aviso de segurança do OpenSSL afeta o programa ([OpenSSL](2))."
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4461,51 +4459,51 @@ msgstr "A partir da 1.5.0, `Kmip.fipsState()` pergunta ao OpenSSL com que a bibl
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
-msgstr ""
+msgstr "Métricas e traces em Java"
 
 #: docs/java/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation()` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationMicros()`, `errorKind()` (null when it succeeded) and `resultReason()` (the server's *Result Reason*, or null); a `POOL_WAITED` has `durationMicros()`. `Pool.inUse()` and `AsyncPool.inUse()` say how many connections are lent, next to `idle()` and `size()`."
-msgstr ""
+msgstr "Todo cliente dá a sua função de trace ([diagnóstico](1)) um evento do tipo `EventKind.CALL` quando uma chamada termina, e um pool um do tipo `EventKind.POOL_WAITED` quando uma chamada esperou por uma conexão. Um `CALL` tem `operation()` (`Create`, `Get`; `Batch`; `Message` para uma já codificada), `durationMicros()`, `errorKind()` (null quando teve sucesso) e `resultReason()` (o *Result Reason* do servidor, ou null); um `POOL_WAITED` tem `durationMicros()`. `Pool.inUse()` e `AsyncPool.inUse()` dizem quantas conexões estão emprestadas, junto a `idle()` e `size()`."
 
 #: docs/java/telemetry.md
 msgid "`io.github.kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`, 1.32 or later, an optional dependency of the jar: a program that uses the class adds it (the Java agent and the SDK bring it), one that does not gets nothing."
-msgstr ""
+msgstr "`io.github.kmipkit.telemetry.Telemetry` transforma esses eventos em métricas e spans do OpenTelemetry. Usa `io.opentelemetry:opentelemetry-api`, 1.32 ou posterior, uma dependência opcional do jar: um programa que usa a classe a acrescenta (o agente de Java e o SDK a trazem), um que não a usa não recebe nada."
 
 #: docs/java/telemetry.md
 msgid "With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave `<version>` out."
-msgstr ""
+msgstr "Com o BOM do OpenTelemetry ou do Spring Boot, que dá a versão, omita `<version>`."
 
 #: docs/java/telemetry.md
 msgid "`new Telemetry(openTelemetry)`, or `Telemetry.global()` for `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`new Telemetry(openTelemetry)`, ou `Telemetry.global()` para `GlobalOpenTelemetry` (o que o agente de Java instala). Seu meter e seu tracer se chamam `kmipkit`, com a versão da biblioteca."
 
 #: docs/java/telemetry.md
 msgid "It is a `Consumer<Event>`: give it as the trace, `options.trace(telemetry)`. To log the trace as well, call `telemetry.accept(event)` from your own function."
-msgstr ""
+msgstr "É um `Consumer<Event>`: dê-o como o trace, `options.trace(telemetry)`. Para registrar também o trace em um log, chame `telemetry.accept(event)` a partir de sua própria função."
 
 #: docs/java/telemetry.md
 msgid "`observePool(name, pool)` and `observeAsyncPool(name, pool)` report the connections of a pool while it is open; closing what they return stops them."
-msgstr ""
+msgstr "`observePool(name, pool)` e `observeAsyncPool(name, pool)` informam as conexões de um pool enquanto está aberto; fechar o que retornam os interrompe."
 
 #: docs/java/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call, where that span still is current."
-msgstr ""
+msgstr "O span de uma chamada tem como pai o span que estava em vigor onde a chamada foi feita. Um `Client`, também um de um `Pool`, chama seu trace na thread da chamada, onde esse span continua em vigor."
 
 #: docs/java/telemetry.md
 msgid "An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, `Telemetry` gives it the OpenTelemetry `Context` that was current when the request was made: it is taken in the thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the request is answered, and current while its trace runs and while its future completes. So a request made in a `thenCompose` of another has the same parent. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "Um `AsyncPool` chama seu trace em uma thread da biblioteca. A partir da 1.4.0, `Telemetry` lhe dá o `Context` do OpenTelemetry que estava em vigor quando a requisição foi feita: é tomado na thread que chama `pool.get(...)` ou `batch.sendAsync()`, mantido até que se responda à requisição, e está em vigor enquanto seu trace é executado e enquanto seu future se completa. Portanto uma requisição feita em um `thenCompose` de outra tem o mesmo pai. Uma requisição que é cancelada também é medida, com `error.type` `CANCELLED`."
 
 #: docs/java/telemetry.md
 msgid "A trace of your own that calls `telemetry.accept(event)` hides this from the pool. For an `AsyncPool`, give `options.trace` what `telemetry.andThen(event -> log(event))` returns: it keeps the context, and `log` runs in it too. For something else than OpenTelemetry (the MDC of a log, for one), a trace that also implements `TraceContext` says what is kept of the thread that makes a request, and puts it back."
-msgstr ""
+msgstr "Um trace seu que chama `telemetry.accept(event)` esconde isto do pool. Para um `AsyncPool`, dê a `options.trace` o que `telemetry.andThen(event -> log(event))` retorna: mantém o contexto, e `log` também é executado nele. Para algo diferente do OpenTelemetry (o MDC de um log, por exemplo), um trace que também implementa `TraceContext` diz o que se guarda da thread que faz uma requisição, e o põe de volta."
 
 #: docs/java/telemetry.md
 msgid "With the [Spring Boot starter](1) and `kmipkit.telemetry: true`, nothing is written in code: when `opentelemetry-api` is on the class path, the starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or with the global one if there is none, sets it as the trace of the options, and observes the pool as `kmipkit`. The metrics need a meter provider in that `OpenTelemetry`, and the spans a tracer provider. It is off by default, because each call then also makes the events of the trace. A `KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the bean's `telemetry.accept(event)` from it to keep both."
-msgstr ""
+msgstr "Com o [starter de Spring Boot](1) e `kmipkit.telemetry: true`, não se escreve nada em código: quando `opentelemetry-api` está no class path, o starter cria um `Telemetry` com o bean `OpenTelemetry` da aplicação, ou com o global se não há nenhum, o define como o trace das opções, e observa o pool como `kmipkit`. As métricas precisam de um provider de métricas nesse `OpenTelemetry`, e os spans de um provider de traces. Está desativado por padrão, porque cada chamada então também cria os eventos do trace. Um `KmipKitOptionsCustomizer` que define um trace próprio o substitui: chame a partir dele o `telemetry.accept(event)` do bean para manter os dois."
 
 #: docs/java/post-quantum.md
 msgid "Post-quantum keys in Java"
-msgstr ""
+msgstr "Chaves pós-quânticas em Java"
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
@@ -4517,27 +4515,27 @@ msgstr "[`PostQuantumExample.java`](1) faz tudo isto, até uma mensagem que um l
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
-msgstr ""
+msgstr "Assinar JSON Web Tokens em Java"
 
 #: docs/java/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "Uma chave RSA assina com RS256; para outro algoritmo de RSA, diga qual: `JwsKey.read(client, id, \"PS256\")`. Uma chave Ed25519 ou Ed448 diz `EdDSA`, ou seu próprio nome se você o pede: `\"Ed25519\"`. Uma `JwsKey` não tem nada a fechar, e muitas threads usam uma ao mesmo tempo, cada uma com um cliente do [pool](1)."
 
 #: docs/java/jwt.md
 msgid "With Nimbus JOSE + JWT"
-msgstr ""
+msgstr "Com Nimbus JOSE + JWT"
 
 #: docs/java/jwt.md
 msgid "Nimbus takes any signer that implements its interface `JWSSigner`, whose `sign` is one line over `JwsKey.sign`: the class `KmsSigner` of [`JwtExample.java`](1), to copy. Then a `SignedJWT` is signed as always, `token.sign(signer)`. Anything built on Nimbus takes it too. KMIPKit does not depend on Nimbus."
-msgstr ""
+msgstr "O Nimbus aceita qualquer assinador que implemente sua interface `JWSSigner`, cujo `sign` é uma linha sobre `JwsKey.sign`: a classe `KmsSigner` de [`JwtExample.java`](1), para copiar. Depois um `SignedJWT` é assinado como sempre, `token.sign(signer)`. Tudo o que se constrói sobre o Nimbus também o aceita. O KMIPKit não depende do Nimbus."
 
 #: docs/java/jwt.md
 msgid "`current.jwk()` is the JSON of one key, with its `kid`, its `alg` and `\"use\":\"sig\"`. With Spring Boot, [the address is a few lines](1)."
-msgstr ""
+msgstr "`current.jwk()` é o JSON de uma chave, com seu `kid`, seu `alg` e `\"use\":\"sig\"`. Com Spring Boot, [o endereço são umas poucas linhas](1)."
 
 #: docs/java/jwt.md
 msgid "From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "De `read`: não é uma chave pública, JOSE não tem um algoritmo para ela, não é do algoritmo que se pede, ou é uma chave RSA de menos de 2048 bits. De `sign`: o OpenSSL não conseguiu verificar a assinatura aqui, e ela não é dada"
 
 #: docs/java/jwt.md
 msgid "From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
@@ -4545,107 +4543,107 @@ msgstr "De `sign`: a assinatura não está certa para a chave pública. A chave 
 
 #: docs/java/jwt.md
 msgid "[`JwtExample.java`](1) signs with Nimbus, verifies with it and changes the key. It needs `com.nimbusds:nimbus-jose-jwt` on the class path; how to run it is in the [README of the examples](2)."
-msgstr ""
+msgstr "[`JwtExample.java`](1) assina com o Nimbus, verifica com ele e troca a chave. Precisa de `com.nimbusds:nimbus-jose-jwt` no class path; como executá-lo está no [README dos exemplos](2)."
 
 #: docs/java/platform-keys.md
 msgid "A key of the KMS as a PrivateKey, in Java"
-msgstr ""
+msgstr "Uma chave do KMS como uma PrivateKey, em Java"
 
 #: docs/java/platform-keys.md
 msgid "The key and the provider"
-msgstr ""
+msgstr "A chave e o provider"
 
 #: docs/java/platform-keys.md
 msgid "A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey` without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of the JCA that signs, and decrypts, with it. `privateKeyId()` is the `Id` of the private key, and `publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:"
-msgstr ""
+msgstr "Uma `KmipKey` é um par do KMS. Sua `privateKey()` é uma `java.security.PrivateKey` sem material (`getEncoded()` é `null`), e `KmipProvider` é o provider da JCA que assina, e descriptografa, com ela. `privateKeyId()` é o `Id` da chave privada, e `publicKey()` a `java.security.PublicKey` do par. Registre o provider uma vez:"
 
 #: docs/java/platform-keys.md
 msgid "`addProvider` puts it last, which is its place: Java gives each key to the first provider that takes it, and those of the JDK do not take this one. It takes no other key, so nothing else changes in the program. Its name is `KMIPKit`. It does not verify: use the public key with the provider of the JDK."
-msgstr ""
+msgstr "`addProvider` o põe por último, que é seu lugar: Java dá cada chave ao primeiro provider que a aceita, e os do JDK não aceitam esta. Ele não aceita nenhuma outra chave, portanto nada mais muda no programa. Seu nome é `KMIPKit`. Não verifica: use a chave pública com o provider do JDK."
 
 #: docs/java/platform-keys.md
 msgid "RSA"
-msgstr ""
+msgstr "RSA"
 
 #: docs/java/platform-keys.md
 msgid "`RSASSA-PSS`, with a `PSSParameterSpec` whose salt is as long as the hash and whose mask uses the same hash"
-msgstr ""
+msgstr "`RSASSA-PSS`, com um `PSSParameterSpec` cujo salt tem o comprimento do hash e cuja máscara usa o mesmo hash"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withRSAandMGF1` and those of 384 and 512, as Bouncy Castle calls PSS"
-msgstr ""
+msgstr "`SHA256withRSAandMGF1` e os de 384 e 512, como o Bouncy Castle chama o PSS"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`; with `inP1363Format` after the name, R and S instead of DER"
-msgstr ""
+msgstr "`SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`; com `inP1363Format` depois do nome, R e S em vez de DER"
 
 #: docs/java/platform-keys.md
 msgid "EC"
-msgstr ""
+msgstr "EC"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithECDSA`, `NONEwithECDSAinP1363Format`: of a digest"
-msgstr ""
+msgstr "`NONEwithECDSA`, `NONEwithECDSAinP1363Format`: de um hash"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSA`: of a `DigestInfo`"
-msgstr ""
+msgstr "`NONEwithRSA`: de um `DigestInfo`"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSAandMGF1`, with a `PSSParameterSpec`: of a digest"
-msgstr ""
+msgstr "`NONEwithRSAandMGF1`, com um `PSSParameterSpec`: de um hash"
 
 #: docs/java/platform-keys.md
 msgid "**The `NONEwith...` are for who has only the digest**, of SHA-256, SHA-384 or SHA-512. The length of the digest says which one to `NONEwithECDSA`. `NONEwithRSA` takes what PKCS#1 pads, as that of the JDK: the `DigestInfo`, which is the digest with the name of its hash. When you can choose, use the others: the KMS hashes the message, and [some servers](1) do not sign a digest well. A message of more than 1 MiB is hashed in the program and sent as a digest too."
-msgstr ""
+msgstr "**Os `NONEwith...` são para quem só tem o hash**, de SHA-256, SHA-384 ou SHA-512. O comprimento do hash diz qual a `NONEwithECDSA`. `NONEwithRSA` recebe o que o PKCS#1 preenche, como o do JDK: o `DigestInfo`, que é o hash com o nome de seu algoritmo. Quando puder escolher, use os outros: o hash da mensagem é feito pelo KMS, e [alguns servidores](1) não assinam bem um hash. De uma mensagem de mais de 1 MiB também se calcula o hash no programa e se envia assim."
 
 #: docs/java/platform-keys.md
 msgid "With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it has a key, Java does not know which provider it is for."
-msgstr ""
+msgstr "Com `RSASSA-PSS` e `NONEwithRSAandMGF1`, chame `initSign` antes de `setParameter`: até ter uma chave, Java não sabe para qual provider é."
 
 #: docs/java/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1). The same `Cipher` that encrypts with the public key, in the JDK, decrypts with the key of the KMS:"
-msgstr ""
+msgstr "Uma chave RSA também descriptografa, a partir da 1.4.0, [só com OAEP](1). O mesmo `Cipher` que criptografa com a chave pública, no JDK, descriptografa com a chave do KMS:"
 
 #: docs/java/platform-keys.md
 msgid "The names are `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, those with `SHA-1`, `SHA-384` and `SHA-512`, and `RSA/ECB/OAEPPadding`, which is SHA-1. **Without parameters the mask has SHA-1**, whatever the name says, as in the JDK; most other libraries use one hash for both, so give the parameters."
-msgstr ""
+msgstr "Os nomes são `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, os que têm `SHA-1`, `SHA-384` e `SHA-512`, e `RSA/ECB/OAEPPadding`, que é SHA-1. **Sem parâmetros a máscara tem SHA-1**, diga o nome o que disser, como no JDK; a maioria das outras bibliotecas usa um só hash para os dois, portanto dê os parâmetros."
 
 #: docs/java/platform-keys.md
 msgid "`Cipher.UNWRAP_MODE` gives a `SecretKey`, and no other kind of key."
-msgstr ""
+msgstr "`Cipher.UNWRAP_MODE` dá uma `SecretKey`, e nenhum outro tipo de chave."
 
 #: docs/java/platform-keys.md
 msgid "**The JDK of Oracle loads a `Cipher` only from a provider that they have signed**, and that of KMIPKit is not. There, call `key.decrypt`. OpenJDK (Temurin, Corretto, the packages of the distributions...) has no such limit."
-msgstr ""
+msgstr "**O JDK da Oracle só carrega um `Cipher` de um provider que eles assinaram**, e o do KMIPKit não está assinado. Ali, chame `key.decrypt`. O OpenJDK (Temurin, Corretto, os pacotes das distribuições...) não tem esse limite."
 
 #: docs/java/platform-keys.md
 msgid "`keyManager` is what `SSLContext` takes, for a server or for a client with a certificate. Give it the certificate of the key, and those of its authorities up to the root; if the first is not of this key, or there is none, it throws an `IllegalArgumentException`:"
-msgstr ""
+msgstr "`keyManager` é o que `SSLContext` recebe, para um servidor ou para um cliente com um certificado. Dê-lhe o certificado da chave, e os de suas autoridades até a raiz; se o primeiro não é desta chave, ou não há nenhum, lança uma `IllegalArgumentException`:"
 
 #: docs/java/platform-keys.md
 msgid "The `KmipProvider` must be registered: TLS asks the JCA for the signature. That context is what Tomcat, Jetty, Netty (with the provider `JDK` and not `OPENSSL`) and `HttpClient` take."
-msgstr ""
+msgstr "O `KmipProvider` tem que estar registrado: o TLS pede a assinatura à JCA. Esse contexto é o que recebem Tomcat, Jetty, Netty (com o provider `JDK` e não `OPENSSL`) e `HttpClient`."
 
 #: docs/java/platform-keys.md
 msgid "**A `KeyStore` file cannot have it**: there is nothing to write in it. A program that only takes a `KeyStore` in its configuration can use the provider of PKCS#11 of the JDK, `SunPKCS11`, with the PKCS#11 module of KMIPKit."
-msgstr ""
+msgstr "**Um arquivo `KeyStore` não pode tê-la**: não há nada a escrever nele. Um programa que só aceita um `KeyStore` em sua configuração pode usar o provider de PKCS#11 do JDK, `SunPKCS11`, com o módulo PKCS#11 do KMIPKit."
 
 #: docs/java/platform-keys.md
 msgid "Java has no public class to make them. [Bouncy Castle](1) does, and takes the key as any other: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [The example](2) makes a certificate with it and serves TLS."
-msgstr ""
+msgstr "Java não tem nenhuma classe pública para criá-los. O [Bouncy Castle](1) os cria, e aceita a chave como qualquer outra: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [O exemplo](2) cria um certificado com ele e serve TLS."
 
 #: docs/java/platform-keys.md
 msgid "A `SignatureException` whose cause is the `KmipException`, which says the [kind](1); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes."
-msgstr ""
+msgstr "Uma `SignatureException` cuja causa é a `KmipException`, que diz o [tipo](1); se o pool está fechado, sua causa é uma `IllegalStateException`. No TLS, a `SSLException` do handshake a tem entre suas causas."
 
 #: docs/java/platform-keys.md
 msgid "A `Cipher` throws a `BadPaddingException` with the same causes, also when it is not the padding what failed, or an `InvalidKeyException` when it unwraps. `KmipKey.decrypt` throws the `KmipException` itself. Parameters that are not of OAEP with those hashes are an `InvalidAlgorithmParameterException`."
-msgstr ""
+msgstr "Um `Cipher` lança uma `BadPaddingException` com as mesmas causas, também quando o que falhou não é o padding, ou uma `InvalidKeyException` quando desempacota. `KmipKey.decrypt` lança a própria `KmipException`. Uns parâmetros que não são de OAEP com esses hashes são uma `InvalidAlgorithmParameterException`."
 
 #: docs/java/byok.md
 msgid "Taking a key of the KMS to a cloud, in Java"
-msgstr ""
+msgstr "Levar uma chave do KMS a uma nuvem, em Java"
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -4653,103 +4651,103 @@ msgstr "`Byok.wrap` recebe o identificador da chave no KMS e a chave pública qu
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
-msgstr ""
+msgstr "O key transfer blob, para `az keyvault key import --byok-file`. Precisa de mais um argumento, `kekId`, o `kid` da chave de troca de chaves, com sua versão: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
 
 #: docs/java/byok.md
 msgid "The `kid` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "O `kid` falta para o Azure, ou foi dado para outra. Nada foi enviado"
 
 #: docs/java/byok.md
 msgid "`Client` is of one call at a time; from a program with a [pool](1), take one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
-msgstr ""
+msgstr "`Client` é de uma chamada por vez; a partir de um programa com um [pool](1), tome um dele. [O exemplo](2) cria uma chave no KMS e escreve o arquivo para a AWS: `WRAPPING_KEY` nomeia o arquivo com a chave pública."
 
 #: docs/java/tape.md
 msgid "The keys of tapes, in Java"
-msgstr ""
+msgstr "As chaves das fitas, em Java"
 
 #: docs/java/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
-msgstr ""
+msgstr "`Tape` tem três funções. Não perguntam nada ao KMS: duas delas dão uma lista de atributos, a que o programa acrescenta o resto da requisição:"
 
 #: docs/java/tape.md
 msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."
-msgstr ""
+msgstr "Um argumento null é uma `NullPointerException`: dê um array vazio para um KAD que a fita não tem. [O exemplo](1) cria a chave de uma fita e a encontra."
 
 #: docs/java/transfer.md
 msgid "Moving the keys of a server to another, in Java"
-msgstr ""
+msgstr "Mover as chaves de um servidor para outro, em Java"
 
 #: docs/java/transfer.md
 msgid "`Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters, digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:"
-msgstr ""
+msgstr "`Transfer.run` recebe um cliente de cada servidor, um nome para a origem que você escolhe e mantém (de 1 a 64 letras, dígitos, `-`, `_` ou `.`), o arquivo do diário e as opções (null para os valores padrão), e dá um relatório:"
 
 #: docs/java/transfer.md
 msgid "`TransferReport` has `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (the name) and `dryRun()`, and as text `text()`, `json()` and `csv()`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` tem `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (o nome) e `dryRun()`, e como texto `text()`, `json()` e `csv()`, a tabela de identificadores. De cada `TransferredObject` (null é o que não há):"
 
 #: docs/java/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "Um `TransferWay`: `IMPORT` ou `REGISTER`"
 
 #: docs/java/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
-msgstr ""
+msgstr "Um `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` ou `CLEAR`"
 
 #: docs/java/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key"
-msgstr ""
+msgstr "Aquilo de que os dois servidores dizem o mesmo, e o que não pôde ser comparado. Só `Digest` e `Use` em `compared()` dizem que é a mesma chave"
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
-msgstr ""
+msgstr "Nenhum dos dois clientes atende outra thread enquanto isso. Pode demorar muito: chame-a em uma thread própria. [O exemplo](1) ensaia e move uma chave; precisa da chave de empacotamento de cada servidor, `KMIP_WRAPPING_KEY` e `KMIP_TARGET_WRAPPING_KEY`, e do segundo servidor em `KMIP_TARGET_HOST` ([as variáveis](2))."
 
 #: docs/java/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Java."
-msgstr ""
+msgstr "O que é um hook de requisições, o que ele vê e suas regras são iguais em todas as linguagens e são explicados uma só vez em [request-hook.md](1); esta página é como ele se escreve e se dá em Java."
 
 #: docs/java/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Java](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**Uma peça de construção, não onde se escrevem as políticas.** Para permitir só alguns algoritmos, ou para dizer como cada chave é criada, escreva um arquivo de política para [`kmipkit-agility`](1) ([em Java](2)): ele lê o arquivo e dá ao cliente seu hook, `guard.hook()`, sem código seu. Escreva você mesmo um hook para o que uma política não cobre: uma regra de seu próprio programa, ou um log do que ele envia."
 
 #: docs/java/request-hook.md
 msgid "A request hook is a `RequestHook`: a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "Um hook de requisições é um `RequestHook`: uma função que recebe a mensagem de requisição como um `Item`, sem as credenciais de seu cabeçalho, e retorna um `Verdict`:"
 
 #: docs/java/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.REFUSED`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "A chamada lança uma `KmipLibraryException` do tipo `ErrorKind.REFUSED`, cuja mensagem leva `reason`; nada é enviado."
 
 #: docs/java/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent. `Verdict` is a sealed interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), so a `switch` over one needs no `default`."
-msgstr ""
+msgstr "Uma exceção lançada no hook, ou um null que ele retorna, também recusa a requisição, com o que deu errado como seu motivo: uma requisição que a regra não conseguiu julgar não é enviada. `Verdict` é uma interface selada (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), portanto um `switch` sobre um não precisa de `default`."
 
 #: docs/java/request-hook.md
 msgid "The call throws `ErrorKind.REFUSED` (a `KmipLibraryException`, `nothingWasSent()` true), and nothing is sent:"
-msgstr ""
+msgstr "A chamada lança `ErrorKind.REFUSED` (uma `KmipLibraryException`, com `nothingWasSent()` verdadeiro), e nada é enviado:"
 
 #: docs/java/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "Um `Item` não pode mudar. Um hook que acrescenta campos monta a mensagem a enviar, mantendo as partes que não muda, e a retorna com `Verdict.fill`. Este põe a chave de cada *Create* em um grupo, a menos que o programa tenha nomeado um (*Object Group*, que o KMIP 3.0 não tem: [uma requisição com ele falha](1)):"
 
 #: docs/java/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.REFUSED` ([the rules](1))."
-msgstr ""
+msgstr "Uma mensagem que muda ou tira o que o programa escreveu faz a chamada lançar `ErrorKind.REFUSED` ([as regras](1))."
 
 #: docs/java/request-hook.md
 msgid "On a client that exists, `client.setRequestHook(hook)` sets another from its next request, and `client.setRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is closed. `pool.setRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without options, gets a hook."
-msgstr ""
+msgstr "Em um cliente que já existe, `client.setRequestHook(hook)` define outro a partir de sua próxima requisição, e `client.setRequestHook(null)` deixa de perguntar. Um cliente emprestado por um pool recupera o do pool quando é fechado. `pool.setRequestHook(hook)` o faz em um `AsyncPool`, enquanto há requisições em execução ([mudar o pool](1)): é assim que um criado com `AsyncPool.over`, sem opções, recebe um hook."
 
 #: docs/java/request-hook.md
 msgid "The rules in Java"
-msgstr ""
+msgstr "As regras em Java"
 
 #: docs/java/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread** (in `validateRequest` and `previewRequest`, on the one that calls them, perhaps at the same time): it must not block, nor wait for a future of the pool."
-msgstr ""
+msgstr "**Com um `AsyncPool` é executado na thread da biblioteca** (em `validateRequest` e `previewRequest`, na que os chama, talvez ao mesmo tempo): não deve bloquear, nem esperar por um future do pool."
 
 #: docs/java/envelope.md
 msgid "Part of the [Java guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Java of it."
-msgstr ""
+msgstr "Parte do [guia de Java](1). A partir da 1.1.0. Os dados são selados no programa com uma chave própria, usada uma vez, e o KMS só criptografa essa chave com uma das suas. O que é, quando usá-la e quando não, e o que custa cada configuração, está em [envelope.md](2); os bytes, no [formato](3). Esta página é como se faz em Java."
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
@@ -4757,27 +4755,27 @@ msgstr "É só síncrono. O exemplo é [`EnvelopeExample.java`](1)."
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`new Envelope(key)` cria um envelope para a chave do KMS (seu *Unique Identifier*: uma chave AES, *Active*, que possa fazer *Encrypt* e *Decrypt*). `seal` sela bytes com um *Encrypt* do cliente, vinculados a um *contexto*: bytes seus, que não são guardados e têm que ser os mesmos para abrir; null é nenhum, como um array vazio. `open` os abre com um *Decrypt*; apagar o array que ele retorna cabe a você. `close` libera o envelope e as chaves de dados que ele guardava."
 
 #: docs/java/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.INTEGRITY`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.CONFIGURATION` before anything is sent."
-msgstr ""
+msgstr "Dados que foram alterados, ou um contexto ou uma chave do KMS que não são aqueles com que foram selados, falham com uma `KmipException` do tipo `ErrorKind.INTEGRITY`, com uma só mensagem que não diz qual. Dados selados com uma chave do KMS que o envelope não aceita falham com `ErrorKind.CONFIGURATION` antes de enviar qualquer coisa."
 
 #: docs/java/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a text or a `byte[]`, and gives null for null."
-msgstr ""
+msgstr "É de uma coluna, serve a muitas threads ao mesmo tempo, e só pergunta ao KMS quando é aberto. `fingerprint` recebe um texto ou um `byte[]`, e dá null para null."
 
 #: docs/java/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Uma chave de dados para até `messages` mensagens (2^32 no máximo) e uma `Duration`. Zero em qualquer um dos dois o desativa; menos de um milissegundo conta como um."
 
 #: docs/java/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "Guarda até `entries` chaves de dados abertas, cada uma por uma `Duration`. Zero em qualquer um dos dois o desativa; menos de um milissegundo conta como um."
 
 #: docs/java/envelope.md
 msgid "A negative number or time is an `IllegalArgumentException`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key()` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "Um número ou um tempo negativos são uma `IllegalArgumentException`. Os números da tabela são constantes: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` e `MAX_SEGMENT_SIZE` (o tamanho padrão de um segmento e seus dois extremos), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` e `MAX_REUSE_BYTES`. `envelope.key()` é o identificador da chave do KMS com que ele sela, um `Id`. Todos são da 1.4.0 em diante."
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -4785,15 +4783,15 @@ msgstr "**Enquanto uma chave de dados é reutilizada ou mantida em cache, uma ch
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`sealStream` e `openStream` leem um `InputStream` até o fim e escrevem em um `OutputStream`, um segmento por vez; nenhum dos dois é fechado. O que um fluxo lança, a chamada lança, também as exceções não verificadas (a partir da 1.1.1). Um fluxo não pode usar nem o cliente da chamada nem o `close` e as configurações do envelope: `IllegalStateException` (até a 1.3.0, esses dois do envelope esperavam para sempre pela chamada). O mesmo vale em um trace ou um hook de requisições desse cliente."
 
 #: docs/java/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**Abrir um fluxo escreve dados antes de seu fim ser verificado.** Cada segmento é autenticado antes de ser escrito, mas só no fim se descobre que os dados foram cortados: quando `openStream` lança, descarte tudo o que ele escreveu."
 
 #: docs/java/envelope.md
 msgid "`sealFile` and `openFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1)). A file that cannot be read or written is a `KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`."
-msgstr ""
+msgstr "`sealFile` e `openFile` recebem dois caminhos. O destino é escrito em um arquivo novo ao lado e renomeado só no fim; ao abrir, só seu dono pode ler esse arquivo (no Unix), e uma falha o remove e deixa o destino como estava. Uma falha vem depois, no Unix: a renomeação que não pode ser escrita no disco. Seu erro diz que o destino foi substituído ([mais](1)). Um arquivo que não pode ser lido ou escrito é uma `KmipException` do tipo `ErrorKind.CONFIGURATION`, não uma `IOException`."
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
