@@ -203,7 +203,7 @@ msgstr "Garanzie e interni"
 
 #: docs/node.md
 msgid "Know what is closed, checked and erased, and what cannot be"
-msgstr "Sapere cosa si chiude, si controlla e si cancella, e cosa non si può cancellare"
+msgstr "Sapere cosa si chiude, si controlla e si cancella, e per cosa non è possibile"
 
 #: docs/node.md
 msgid "Know what may change, and which versions of Node.js are supported"
@@ -1799,7 +1799,7 @@ msgstr "I dati troppo grandi per un solo messaggio si inviano in parti: la prima
 
 #: docs/node/cryptography.md
 msgid "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the three fields. Not every server offers it: PQCToday KMIP 0.17.0 does not. A part cannot be repeated, so after a lost connection the library does not send one again, and the program starts over. It does if `retry.also` names the operation ([retries](1)): do not name one that you send in parts. For large data, the [envelope](2) needs one small request."
-msgstr "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* e *Hash* hanno i tre campi. Non lo offre ogni server: PQCToday KMIP 0.17.0 no. Una parte non si può ripetere, quindi dopo una connessione persa la libreria non ne invia di nuovo una, e il programma ricomincia. Lo fa se `retry.also` indica l'operazione ([nuovi tentativi](1)): non indicarne una che invii in parti. Per dati grandi, l'[envelope](2) ha bisogno di una sola richiesta piccola."
+msgstr "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* e *Hash* hanno i tre campi. Non lo offre ogni server: PQCToday KMIP 0.17.0 no. Una parte non si può ripetere, quindi dopo una connessione persa la libreria non ne invia di nuovo una, e il programma ricomincia. La libreria la invia di nuovo se `retry.also` indica l'operazione ([nuovi tentativi](1)): non indicarne una che invii in parti. Per dati grandi, l'[envelope](2) ha bisogno di una sola richiesta piccola."
 
 #: docs/node/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier one produced, and its key the object an earlier one made, so that neither leaves the server ([batches](1))."
@@ -2259,7 +2259,7 @@ msgstr "Un client preso con `pool.get()` e non chiuso non si restituisce mai: `p
 
 #: docs/node/troubleshooting.md
 msgid "Each wait has a limit: 30 seconds for a read, 120 for an exchange. What has none is the wait for a connection of a pool (`poolWaitMs`), and a client used from two places: a call waits for the one before it. A client used from a function its own call is waiting for would hang for ever, and is a `StateError` instead."
-msgstr "Ogni attesa ha un limite: 30 secondi per una lettura, 120 per uno scambio. Non ne ha l'attesa di una connessione di un pool (`poolWaitMs`), e un client usato da due posti: una chiamata aspetta quella prima. Un client usato da una funzione che la sua stessa chiamata sta aspettando si bloccherebbe per sempre, e invece è uno `StateError`."
+msgstr "Ogni attesa ha un limite: 30 secondi per una lettura, 120 per uno scambio. Non ne hanno l'attesa di una connessione di un pool (`poolWaitMs`) e un client usato da due posti: una chiamata aspetta quella prima. Un client usato da una funzione che la sua stessa chiamata sta aspettando si bloccherebbe per sempre, e invece è uno `StateError`."
 
 #: docs/node/troubleshooting.md
 msgid "If the process does not end, a call is in progress, or a `Listener` waits in `accept()`: close it."
@@ -3431,7 +3431,7 @@ msgstr "Un processo ucciso lascia gli oggetti di quel momento. Con `ledger`, o c
 
 #: docs/node/vendors.md
 msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own and values to the enumerations. Two products may give one number different meanings, so the library takes a vendor's number for nothing until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. The design, and how a vendor's tables are added: [vendors.md](2)."
-msgstr "Parte della [guida di Node.js](1). KMIP permette a un prodotto di aggiungere tag propri e valori alle enumerazioni. Due prodotti possono dare a uno stesso numero significati diversi, quindi la libreria non prende il numero di un produttore per nulla finché il programma non dice di chi è. Un programma che usa solo ciò che definisce KMIP non ha bisogno di nulla di questa pagina. Il progetto, e come si aggiungono le tabelle di un produttore: [vendors.md](2)."
+msgstr "Parte della [guida di Node.js](1). KMIP permette a un prodotto di aggiungere tag propri e valori alle enumerazioni. Due prodotti possono dare a uno stesso numero significati diversi, quindi la libreria non dà nessun significato al numero di un produttore finché il programma non dice di chi è. Un programma che usa solo ciò che definisce KMIP non ha bisogno di nulla di questa pagina. Il progetto, e come si aggiungono le tabelle di un produttore: [vendors.md](2)."
 
 #: docs/node/vendors.md
 msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
