@@ -3851,1459 +3851,1459 @@ msgstr "Обязательные тесты, которые пройдены"
 
 #: docs/client-profiles.md
 msgid "Shown by"
-msgstr ""
+msgstr "Показывает"
 
 #: docs/client-profiles.md
 msgid "yes, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "да, [с атрибутами для лент](1)"
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "да, с OpenSSL 3.5 или новее"
 
 #: docs/client-profiles.md
 msgid "[in part](1)"
-msgstr ""
+msgstr "[частично](1)"
 
 #: docs/client-profiles.md
 msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
-msgstr ""
+msgstr "*Да* — это заявление: пункты профиля выполнены, и **все** его обязательные тесты пройдены. *Частично* — не заявление: [чего не хватает](1). Таблицу в [README](2) создаёт из этой `cargo xtask client-profiles`, который считает тесты."
 
 #: docs/client-profiles.md
 msgid "The tests are of the Rust library. The other seven languages use that same library through its C interface, with the same settings."
-msgstr ""
+msgstr "Тесты относятся к библиотеке Rust. Остальные семь языков используют ту же библиотеку через её интерфейс C, с теми же настройками."
 
 #: docs/client-profiles.md
 msgid "A program that uses the library can break a clause that the library keeps: by other TLS settings, or by what it stores. The claim is of the library."
-msgstr ""
+msgstr "Программа, которая использует библиотеку, может нарушить пункт, который библиотека соблюдает: другими настройками TLS или тем, что она хранит. Заявление относится к библиотеке."
 
 #: docs/client-profiles.md
 msgid "**Tape Library Client is claimed only for a program that gives the key of each tape [the attributes that the library makes for it](1)** when it creates the key, and looks for the key by the ones to locate it. The library cannot do it alone: only the program knows its tapes."
-msgstr ""
+msgstr "**Tape Library Client заявлен только для программы, которая даёт ключу каждой ленты [атрибуты, создаваемые для него библиотекой](1)**, когда создаёт ключ, и ищет ключ по тем, которые предназначены для поиска. Сама библиотека этого сделать не может: свои ленты знает только программа."
 
 #: docs/client-profiles.md
 msgid "The TLS settings"
-msgstr ""
+msgstr "Настройки TLS"
 
 #: docs/client-profiles.md
 msgid "Each client profile asks for an *Authentication Suite*: the versions of TLS, the cipher suites and who proves who they are. The settings that exist are enough; there is no preset."
-msgstr ""
+msgstr "Каждый профиль клиента требует *Authentication Suite*: версии TLS, наборы шифров и то, кто подтверждает свою личность. Имеющихся настроек достаточно; готового набора нет."
 
 #: docs/client-profiles.md
 msgid "**Basic (3.1) and HTTPS (3.2), with TLS 1.3 only.** The simplest, and the one that also works with a strict FIPS provider ([FIPS 140](1)):"
-msgstr ""
+msgstr "**Basic (3.1) и HTTPS (3.2), только с TLS 1.3.** Самый простой вариант, который работает и со строгим провайдером FIPS ([FIPS 140](1)):"
 
 #: docs/client-profiles.md
 msgid "Oldest TLS"
-msgstr ""
+msgstr "Самая старая версия TLS"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Client certificate"
-msgstr ""
+msgstr "Сертификат клиента"
 
 #: docs/client-profiles.md
 msgid "yours"
-msgstr ""
+msgstr "ваш"
 
 #: docs/client-profiles.md
 msgid "**The same with TLS 1.2 too**, for a server without TLS 1.3. If a client offers TLS 1.2, two suites with RSA key transport are mandatory. They have no forward secrecy, and they need a server with an RSA certificate:"
-msgstr ""
+msgstr "**То же с TLS 1.2**, для сервера без TLS 1.3. Если клиент предлагает TLS 1.2, обязательны два набора с передачей ключа через RSA. У них нет прямой секретности (forward secrecy), и им нужен сервер с сертификатом RSA:"
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, the default"
-msgstr ""
+msgstr "TLS 1.2, по умолчанию"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.2"
-msgstr ""
+msgstr "Наборы шифров TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "The profiles allow other suites of TLS 1.2 beside those two. `ECDHE` with RSA certificates and `AES-GCM`, which most servers prefer, is not one of them."
-msgstr ""
+msgstr "Кроме этих двух, профили допускают и другие наборы TLS 1.2. `ECDHE` с сертификатами RSA и `AES-GCM`, который предпочитает большинство серверов, в их число не входит."
 
 #: docs/client-profiles.md
 msgid "**Quantum Safe (3.3), of KMIP 3.0 only.** It needs OpenSSL 3.5 or later, and meets the Basic suite too:"
-msgstr ""
+msgstr "**Quantum Safe (3.3), только в KMIP 3.0.** Нужна OpenSSL 3.5 или новее; соответствует и набору Basic:"
 
 #: docs/client-profiles.md
 msgid "In Rust:"
-msgstr ""
+msgstr "В Rust:"
 
 #: docs/client-profiles.md
 msgid "With [OpenSSL's FIPS provider](1), which has no ChaCha20, give only the first suite: one that OpenSSL does not have is refused."
-msgstr ""
+msgstr "С [провайдером FIPS из OpenSSL](1), в котором нет ChaCha20, указывайте только первый набор: набор, которого нет в OpenSSL, отклоняется."
 
 #: docs/client-profiles.md
 msgid "Their names in each language"
-msgstr ""
+msgstr "Их имена на каждом языке"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.3"
-msgstr ""
+msgstr "Наборы TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.2"
-msgstr ""
+msgstr "Наборы TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "Groups"
-msgstr ""
+msgstr "Группы"
 
 #: docs/client-profiles.md
 msgid "After connecting, the TLS details of the client say the version, the suite and the group that were agreed on."
-msgstr ""
+msgstr "После подключения подробности TLS у клиента говорят, какие версия, набор и группа согласованы."
 
 #: docs/client-profiles.md
 msgid "The authentication suites"
-msgstr ""
+msgstr "Authentication suites"
 
 #: docs/client-profiles.md
 msgid "Clause"
-msgstr ""
+msgstr "Пункт"
 
 #: docs/client-profiles.md
 msgid "What it asks of a client"
-msgstr ""
+msgstr "Чего он требует от клиента"
 
 #: docs/client-profiles.md
 msgid "SHOULD support TLS 1.3, MAY support TLS 1.2"
-msgstr ""
+msgstr "SHOULD поддерживать TLS 1.3, MAY поддерживать TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "Both."
-msgstr ""
+msgstr "Обе."
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support TLS 1.1, TLS 1.0 or SSL"
-msgstr ""
+msgstr "SHALL NOT поддерживать TLS 1.1, TLS 1.0 или SSL"
 
 #: docs/client-profiles.md
 msgid "No setting allows them."
-msgstr ""
+msgstr "Ни одна настройка их не разрешает."
 
 #: docs/client-profiles.md
 msgid "TLS 1.3: at least one of its two suites"
-msgstr ""
+msgstr "TLS 1.3: хотя бы один из двух наборов"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above. With the FIPS provider, only AES-256-GCM."
-msgstr ""
+msgstr "Оба, с настройками выше. С провайдером FIPS — только AES-256-GCM."
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, if supported: the two suites with RSA"
-msgstr ""
+msgstr "TLS 1.2, если поддерживается: два набора с RSA"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above."
-msgstr ""
+msgstr "Оба, с настройками выше."
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support any other suite"
-msgstr ""
+msgstr "SHALL NOT поддерживать любые другие наборы"
 
 #: docs/client-profiles.md
 msgid "**Only with the settings above.** The test reads the first message of the handshake. By default the client offers others, such as `TLS_AES_128_GCM_SHA256`."
-msgstr ""
+msgstr "**Только с настройками выше.** Тест читает первое сообщение рукопожатия. По умолчанию клиент предлагает и другие, например `TLS_AES_128_GCM_SHA256`."
 
 #: docs/client-profiles.md
 msgid "The client proves who it is with its certificate. In KMIP 3.0, a client of a server that asks for no certificate SHALL send credentials"
-msgstr ""
+msgstr "Клиент подтверждает свою личность сертификатом. В KMIP 3.0 клиент сервера, который не запрашивает сертификат, SHALL отправлять учётные данные"
 
 #: docs/client-profiles.md
 msgid "It presents the certificate it is given, and sends the credentials it is given with every request. To give them is for the program."
-msgstr ""
+msgstr "Он предъявляет сертификат, который ему дали, и с каждым запросом отправляет учётные данные, которые ему дали. Дать их должна программа."
 
 #: docs/client-profiles.md
 msgid "3.2.1 to 3.2.3"
-msgstr ""
+msgstr "От 3.2.1 до 3.2.3"
 
 #: docs/client-profiles.md
 msgid "HTTPS: as 3.1.1 to 3.1.3"
-msgstr ""
+msgstr "HTTPS: как от 3.1.1 до 3.1.3"
 
 #: docs/client-profiles.md
 msgid "The same TLS and the same settings."
-msgstr ""
+msgstr "Тот же TLS и те же настройки."
 
 #: docs/client-profiles.md
 msgid "HTTPS: the port can be configured"
-msgstr ""
+msgstr "HTTPS: порт можно настроить"
 
 #: docs/client-profiles.md
 msgid "It is a setting."
-msgstr ""
+msgstr "Это настройка."
 
 #: docs/client-profiles.md
 msgid "3.3.1, KMIP 3.0"
-msgstr ""
+msgstr "3.3.1, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3, and nothing older"
-msgstr ""
+msgstr "TLS 1.3, и ничего старее"
 
 #: docs/client-profiles.md
 msgid "With the settings above."
-msgstr ""
+msgstr "С настройками выше."
 
 #: docs/client-profiles.md
 msgid "3.3.2, KMIP 3.0"
-msgstr ""
+msgstr "3.3.2, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the two suites, and no other"
-msgstr ""
+msgstr "Хотя бы один из двух наборов и никакой другой"
 
 #: docs/client-profiles.md
 msgid "3.3.3, KMIP 3.0"
-msgstr ""
+msgstr "3.3.3, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the three hybrid groups, and no other"
-msgstr ""
+msgstr "Хотя бы одна из трёх гибридных групп и никакая другая"
 
 #: docs/client-profiles.md
 msgid "With the settings above: the three are offered. The test agrees on `X25519MLKEM768`."
-msgstr ""
+msgstr "С настройками выше предлагаются все три. В тесте согласуется `X25519MLKEM768`."
 
 #: docs/client-profiles.md
 msgid "3.3.4, KMIP 3.0"
-msgstr ""
+msgstr "3.3.4, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3"
-msgstr ""
+msgstr "Как 3.1.3"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3."
-msgstr ""
+msgstr "Как 3.1.3."
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1.3"
-msgstr ""
+msgstr "тесты из 3.1.3"
 
 #: docs/client-profiles.md
 msgid "Clause 6.1, *Baseline Client Basic Profile Conformance*:"
-msgstr ""
+msgstr "Пункт 6.1, *Baseline Client Basic Profile Conformance*:"
 
 #: docs/client-profiles.md
 msgid "What it asks"
-msgstr ""
+msgstr "Чего требует"
 
 #: docs/client-profiles.md
 msgid "Support the KMIP specification"
-msgstr ""
+msgstr "Поддерживать спецификацию KMIP"
 
 #: docs/client-profiles.md
 msgid "Its chapter on conformance asks a client to meet one client profile: this one."
-msgstr ""
+msgstr "Её глава о соответствии требует от клиента соответствовать одному профилю клиента: этому."
 
 #: docs/client-profiles.md
 msgid "the rows below"
-msgstr ""
+msgstr "строки ниже"
 
 #: docs/client-profiles.md
 msgid "The Basic Authentication Suite"
-msgstr ""
+msgstr "Basic Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "[Above](1)."
-msgstr ""
+msgstr "[Выше](1)."
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1"
-msgstr ""
+msgstr "тесты из 3.1"
 
 #: docs/client-profiles.md
 msgid "The conditions of 5.1.1"
-msgstr ""
+msgstr "Условия из 5.1.1"
 
 #: docs/client-profiles.md
 msgid "The next table."
-msgstr ""
+msgstr "Следующая таблица."
 
 #: docs/client-profiles.md
 msgid "the next table"
-msgstr ""
+msgstr "следующая таблица"
 
 #: docs/client-profiles.md
 msgid "One or more of the mandatory test cases"
-msgstr ""
+msgstr "Один или несколько обязательных тестов"
 
 #: docs/client-profiles.md
 msgid "All of them: `BL-M-*`, 13 in KMIP 2.0 and in 2.1, and 21 in 3.0."
-msgstr ""
+msgstr "Все: `BL-M-*`, 13 в KMIP 2.0 и в 2.1 и 21 в 3.0."
 
 #: docs/client-profiles.md
 msgid "Section 5.1.1, *Baseline Client*:"
-msgstr ""
+msgstr "Раздел 5.1.1, *Baseline Client*:"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of the specification"
-msgstr ""
+msgstr "Пункт спецификации о соответствии"
 
 #: docs/client-profiles.md
 msgid "as 10:1"
-msgstr ""
+msgstr "как 10:1"
 
 #: docs/client-profiles.md
 msgid "The attributes *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
-msgstr ""
+msgstr "Атрибуты *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
 
 #: docs/client-profiles.md
 msgid "[`oasis_attributes`](1): the test cases of each version have the eight"
-msgstr ""
+msgstr "[`oasis_attributes`](1): в тестах каждой версии есть все восемь"
 
 #: docs/client-profiles.md
 msgid "*Get*, *Get Attributes*, *Locate*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*, *Locate*"
 
 #: docs/client-profiles.md
 msgid "*Asynchronous Indicator*"
-msgstr ""
+msgstr "*Asynchronous Indicator*"
 
 #: docs/client-profiles.md
 msgid "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; in 2.x *Batch Count*"
-msgstr ""
+msgstr "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; в 2.x — *Batch Count*"
 
 #: docs/client-profiles.md
 msgid "*Batch Error Continuation Option*"
-msgstr ""
+msgstr "*Batch Error Continuation Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
-msgstr ""
+msgstr "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
 
 #: docs/client-profiles.md
 msgid "17:5, KMIP 2.x"
-msgstr ""
+msgstr "17:5, KMIP 2.x"
 
 #: docs/client-profiles.md
 msgid "*Batch Order Option*"
-msgstr ""
+msgstr "*Batch Order Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false is written, and true, which is what its absence means, is left out"
-msgstr ""
+msgstr "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false записывается, а true, то есть то, что и означает его отсутствие, — нет"
 
 #: docs/client-profiles.md
 msgid "*Unique Batch Item ID*"
-msgstr ""
+msgstr "*Unique Batch Item ID*"
 
 #: docs/client-profiles.md
 msgid "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
-msgstr ""
+msgstr "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
 
 #: docs/client-profiles.md
 msgid "*Message Extension*"
-msgstr ""
+msgstr "*Message Extension*"
 
 #: docs/client-profiles.md
 msgid "*Authentication*"
-msgstr ""
+msgstr "*Authentication*"
 
 #: docs/client-profiles.md
 msgid "*Transport*"
-msgstr ""
+msgstr "*Transport*"
 
 #: docs/client-profiles.md
 msgid "*TTLV*"
-msgstr ""
+msgstr "*TTLV*"
 
 #: docs/client-profiles.md
 msgid "MAY support more"
-msgstr ""
+msgstr "MAY поддерживать больше"
 
 #: docs/client-profiles.md
 msgid "nothing to show"
-msgstr ""
+msgstr "показывать нечего"
 
 #: docs/client-profiles.md
 msgid "HTTPS, XML and JSON"
-msgstr ""
+msgstr "HTTPS, XML и JSON"
 
 #: docs/client-profiles.md
 msgid "HTTPS Client: the specification and the Baseline Client"
-msgstr ""
+msgstr "HTTPS Client: спецификация и Baseline Client"
 
 #: docs/client-profiles.md
 msgid "the tests of the Baseline Client"
-msgstr ""
+msgstr "тесты Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The HTTPS Authentication Suite"
-msgstr ""
+msgstr "HTTPS Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.2"
-msgstr ""
+msgstr "тесты из 3.2"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.0 or HTTP/1.1 over TLS, with `POST`"
-msgstr ""
+msgstr "HTTP/1.0 или HTTP/1.1 поверх TLS, с `POST`"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.1 with `POST`."
-msgstr ""
+msgstr "HTTP/1.1 с `POST`."
 
 #: docs/client-profiles.md
 msgid "[`create_get_destroy_over_https_in_every_encoding`](1): its server refuses anything else"
-msgstr ""
+msgstr "[`create_get_destroy_over_https_in_every_encoding`](1): его сервер отклоняет всё остальное"
 
 #: docs/client-profiles.md
 msgid "The path `/kmip`, and one the user can configure"
-msgstr ""
+msgstr "Путь `/kmip` и путь, который может настроить пользователь"
 
 #: docs/client-profiles.md
 msgid "`/kmip` by default, and a setting."
-msgstr ""
+msgstr "`/kmip` по умолчанию, и есть настройка."
 
 #: docs/client-profiles.md
 msgid "25:5 to 25:7"
-msgstr ""
+msgstr "От 25:5 до 25:7"
 
 #: docs/client-profiles.md
 msgid "The *Content-Type* of TTLV, XML and JSON"
-msgstr ""
+msgstr "*Content-Type* для TTLV, XML и JSON"
 
 #: docs/client-profiles.md
 msgid "The three."
-msgstr ""
+msgstr "Все три."
 
 #: docs/client-profiles.md
 msgid "25:8 to 25:10"
-msgstr ""
+msgstr "От 25:8 до 25:10"
 
 #: docs/client-profiles.md
 msgid "*Content-Length*, *Cache-Control: no-cache*, the message in the body"
-msgstr ""
+msgstr "*Content-Length*, *Cache-Control: no-cache*, сообщение в теле"
 
 #: docs/client-profiles.md
 msgid "25, last"
-msgstr ""
+msgstr "25, последний"
 
 #: docs/client-profiles.md
 msgid "A client that answers requests of the server behaves as an HTTPS server"
-msgstr ""
+msgstr "Клиент, который отвечает на запросы сервера, ведёт себя как сервер HTTPS"
 
 #: docs/client-profiles.md
 msgid "The listener for them can speak HTTPS."
-msgstr ""
+msgstr "Слушатель для них может работать через HTTPS."
 
 #: docs/client-profiles.md
 msgid "**All** the mandatory test cases"
-msgstr ""
+msgstr "**Все** обязательные тесты"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-HTTPS-M-1`, the only one."
-msgstr ""
+msgstr "`MSGENC-HTTPS-M-1`, единственный."
 
 #: docs/client-profiles.md
 msgid "XML Client: the specification, the Basic Authentication Suite and the Baseline Client"
-msgstr ""
+msgstr "XML Client: спецификация, Basic Authentication Suite и Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The XML encoding of 5.4.1"
-msgstr ""
+msgstr "Кодировка XML из 5.4.1"
 
 #: docs/client-profiles.md
 msgid "It reads and writes the messages of the 609 test cases, with [the deviations listed](1)."
-msgstr ""
+msgstr "Читает и записывает сообщения 609 тестов, с [перечисленными отступлениями](1)."
 
 #: docs/client-profiles.md
 msgid "`MSGENC-XML-M-1`, the only one, in XML, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-XML-M-1`, единственный, в XML, через HTTPS и прямо поверх TLS."
 
 #: docs/client-profiles.md
 msgid "JSON Client: as the XML Client"
-msgstr ""
+msgstr "JSON Client: как XML Client"
 
 #: docs/client-profiles.md
 msgid "The JSON encoding of 5.5.1"
-msgstr ""
+msgstr "Кодировка JSON из 5.5.1"
 
 #: docs/client-profiles.md
 msgid "The same messages go to JSON and back without a change."
-msgstr ""
+msgstr "Те же сообщения преобразуются в JSON и обратно без изменений."
 
 #: docs/client-profiles.md
 msgid "`MSGENC-JSON-M-1`, the only one, in JSON, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-JSON-M-1`, единственный, в JSON, через HTTPS и прямо поверх TLS."
 
 #: docs/client-profiles.md
 msgid "The other profiles"
-msgstr ""
+msgstr "Остальные профили"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of each has the same five points: the specification, the Basic Authentication Suite, the conditions of the profile, one or more of its mandatory test cases, and the Baseline Client. The first, the second and the fifth are [above](1). The conditions of the profile are to be a Baseline Client and what the table says. The library does **all** the mandatory test cases of each, in the three versions."
-msgstr ""
+msgstr "В пункте о соответствии у каждого одни и те же пять требований: спецификация, Basic Authentication Suite, условия профиля, один или несколько его обязательных тестов и Baseline Client. Первое, второе и пятое — [выше](1). Условия профиля — быть Baseline Client и то, что сказано в таблице. Библиотека выполняет **все** обязательные тесты каждого, в трёх версиях."
 
 #: docs/client-profiles.md
 msgid "Conditions of its own"
-msgstr ""
+msgstr "Собственные условия"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases"
-msgstr ""
+msgstr "Обязательные тесты"
 
 #: docs/client-profiles.md
 msgid "Symmetric Key Lifecycle (107)"
-msgstr ""
+msgstr "Symmetric Key Lifecycle (107)"
 
 #: docs/client-profiles.md
 msgid "none (111)"
-msgstr ""
+msgstr "нет (111)"
 
 #: docs/client-profiles.md
 msgid "Basic Symmetric Key Foundry (81)"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry (81)"
 
 #: docs/client-profiles.md
 msgid "none (71)"
-msgstr ""
+msgstr "нет (71)"
 
 #: docs/client-profiles.md
 msgid "Intermediate Symmetric Key Foundry (82)"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry (82)"
 
 #: docs/client-profiles.md
 msgid "none (73)"
-msgstr ""
+msgstr "нет (73)"
 
 #: docs/client-profiles.md
 msgid "Advanced Symmetric Key Foundry (83)"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry (83)"
 
 #: docs/client-profiles.md
 msgid "none (74)"
-msgstr ""
+msgstr "нет (74)"
 
 #: docs/client-profiles.md
 msgid "Asymmetric Key Lifecycle (40)"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle (40)"
 
 #: docs/client-profiles.md
 msgid "none (35)"
-msgstr ""
+msgstr "нет (35)"
 
 #: docs/client-profiles.md
 msgid "Basic Cryptographic (47)"
-msgstr ""
+msgstr "Basic Cryptographic (47)"
 
 #: docs/client-profiles.md
 msgid "*Encrypt* or *Decrypt* (41:2): both"
-msgstr ""
+msgstr "*Encrypt* или *Decrypt* (41:2): обе"
 
 #: docs/client-profiles.md
 msgid "Advanced Cryptographic (48)"
-msgstr ""
+msgstr "Advanced Cryptographic (48)"
 
 #: docs/client-profiles.md
 msgid "One of nine operations (42:2): the cases use *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* and *Signature Verify*"
-msgstr ""
+msgstr "Одна из девяти операций (42:2): в тестах используются *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* и *Signature Verify*"
 
 #: docs/client-profiles.md
 msgid "RNG Cryptographic (54)"
-msgstr ""
+msgstr "RNG Cryptographic (54)"
 
 #: docs/client-profiles.md
 msgid "*RNG Retrieve* or *RNG Seed* (43:2): the case uses the first"
-msgstr ""
+msgstr "*RNG Retrieve* или *RNG Seed* (43:2): в тесте используется первая"
 
 #: docs/client-profiles.md
 msgid "Opaque Managed Object Store (58)"
-msgstr ""
+msgstr "Opaque Managed Object Store (58)"
 
 #: docs/client-profiles.md
 msgid "none (53)"
-msgstr ""
+msgstr "нет (53)"
 
 #: docs/client-profiles.md
 msgid "Storage Array with Self-Encrypting Drives (68)"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives (68)"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says (60:2): the library adds none by itself"
-msgstr ""
+msgstr "SHOULD NOT повторять в атрибуте производителя то, что говорит стандартный (60:2): сама библиотека ни одного не добавляет"
 
 #: docs/client-profiles.md
 msgid "Tape Library (103)"
-msgstr ""
+msgstr "Tape Library (103)"
 
 #: docs/client-profiles.md
 msgid "[Below](1): what the key of each tape has (85)"
-msgstr ""
+msgstr "[Ниже](1): что есть у ключа каждой ленты (85)"
 
 #: docs/client-profiles.md
 msgid "AES XTS (135)"
-msgstr ""
+msgstr "AES XTS (135)"
 
 #: docs/client-profiles.md
 msgid "none (128)"
-msgstr ""
+msgstr "нет (128)"
 
 #: docs/client-profiles.md
 msgid "Quantum Safe (149)"
-msgstr ""
+msgstr "Quantum Safe (149)"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes the place of the Basic one (149:2)"
-msgstr ""
+msgstr "TLS 1.3 (138:2). В KMIP 3.0 место Basic занимает Quantum Safe Authentication Suite (149:2)"
 
 #: docs/client-profiles.md
 msgid "Its clause of conformance, 103, has the five points and two more: the conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4 (103:3). What they ask that a Baseline Client does not do:"
-msgstr ""
+msgstr "В его пункте о соответствии, 103, есть эти пять требований и ещё два: условия из 5.12.2 (103:4) и из 5.12.3 (103:5), помимо условий из 5.12.4 (103:3). Чего они требуют сверх того, что делает Baseline Client:"
 
 #: docs/client-profiles.md
 msgid "The attribute *Alternative Name*, with the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "Атрибут *Alternative Name* с типом *Uninterpreted Text String*"
 
 #: docs/client-profiles.md
 msgid "It has both."
-msgstr ""
+msgstr "Есть и то, и другое."
 
 #: docs/client-profiles.md
 msgid "The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created"
-msgstr ""
+msgstr "Штрихкод ленты в *Alternative Name*, начиная с первого использования ключа для шифрования, обычно — при его создании"
 
 #: docs/client-profiles.md
 msgid "It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](1)."
-msgstr ""
+msgstr "Библиотека создаёт атрибут, **который программа добавляет в *Create* или *Register***: [ключи для лент](1)."
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): it is the one of the *Create* of `TL-M-2`"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): это тот, что в *Create* из `TL-M-2`"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT locate the key by the *Alternative Name*"
-msgstr ""
+msgstr "SHALL NOT искать ключ по *Alternative Name*"
 
 #: docs/client-profiles.md
 msgid "The attributes to locate a key do not have it."
-msgstr ""
+msgstr "Среди атрибутов для поиска ключа его нет."
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type*"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): это те, что в *Locate* из `TL-M-3`, кроме его *Object Type*"
 
 #: docs/client-profiles.md
 msgid "SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape"
-msgstr ""
+msgstr "SHOULD поддерживать *Application Specific Information*, где *Application Data* создаётся из KAD ленты"
 
 #: docs/client-profiles.md
 msgid "It makes it, with the algorithm, the five namespaces and the limits of the profile."
-msgstr ""
+msgstr "Библиотека создаёт её, с алгоритмом, пятью пространствами имён и ограничениями профиля."
 
 #: docs/client-profiles.md
 msgid "Each identifier is unique in its namespace"
-msgstr ""
+msgstr "Каждый идентификатор уникален в своём пространстве имён"
 
 #: docs/client-profiles.md
 msgid "**For the program**, which chooses the KAD."
-msgstr ""
+msgstr "**За программой**, которая выбирает KAD."
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode`"
-msgstr ""
+msgstr "SHOULD NOT повторять в атрибуте производителя то, что говорит стандартный; MAY содержать `x-Barcode`"
 
 #: docs/client-profiles.md
 msgid "It adds none."
-msgstr ""
+msgstr "Не добавляет ни одного."
 
 #: docs/client-profiles.md
 msgid "The last two tests are [common tests](1): the other seven languages have the same, with the same data."
-msgstr ""
+msgstr "Два последних теста — [общие](1): в остальных семи языках есть такие же, с теми же данными."
 
 #: docs/client-profiles.md
 msgid "What is not claimed"
-msgstr ""
+msgstr "Что не заявлено"
 
 #: docs/client-profiles.md
 msgid "**PKCS#11 Client.** It asks that the parameters of each function be encoded as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those bytes, but the program makes them: the claim is the program's to make. The client does its only case, `PKCS11-M-1` ([`pkcs11`](1))."
-msgstr ""
+msgstr "**PKCS#11 Client.** Он требует, чтобы параметры каждой функции кодировались так, как говорит его раздел *PKCS#11 Encoding* (5.18.1). Библиотека передаёт эти байты, но создаёт их программа: заявлять это должна она. Единственный тест, `PKCS11-M-1`, клиент выполняет ([`pkcs11`](1))."
 
 #: docs/client-profiles.md
 msgid "**Any server profile.** The library is a client."
-msgstr ""
+msgstr "**Ни один профиль сервера.** Библиотека — это клиент."
 
 #: docs/client-profiles.md
 msgid "**The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a client for them."
-msgstr ""
+msgstr "**Необязательные тесты** (`SKLC-O-1`, `AKLC-O-1`): ни один пункт не требует их от клиента."
 
 #: docs/client-profiles.md
 msgid "**That a server passes.** The tests use a double that answers what the case says. What real servers do with the cases is in [the OASIS case player](1)."
-msgstr ""
+msgstr "**Что сервер проходит тесты.** В тестах используется имитация, которая отвечает так, как говорит тест. Что делают с ними реальные серверы, сказано в разделе [проигрыватель тестов OASIS](1)."
 
 #: docs/client-profiles.md
 msgid "**Anything about FIPS 140.** The Foundry profiles have it in their name; it is about the algorithms of the keys, not about a validated module ([FIPS 140](1))."
-msgstr ""
+msgstr "**Ничего о FIPS 140.** У профилей Foundry это есть в названии; речь там об алгоритмах ключей, а не о модуле, прошедшем валидацию ([FIPS 140](1))."
 
 #: docs/client-profiles.md
 msgid "How a client says its profiles"
-msgstr ""
+msgstr "Как клиент сообщает свои профили"
 
 #: docs/client-profiles.md
 msgid "The standard has one place: the answer to a *Query* that **the server** sends to the client, with the function *Query Profiles*. The client answers with *Profile Information*, once for each profile. *Profile Name* has a value for each client profile, such as *Baseline Client*."
-msgstr ""
+msgstr "В стандарте для этого есть одно место: ответ на *Query*, который **сервер** отправляет клиенту, с функцией *Query Profiles*. Клиент отвечает через *Profile Information*, по одной на каждый профиль. В *Profile Name* есть значение для каждого профиля клиента, например *Baseline Client*."
 
 #: docs/client-profiles.md
 msgid "A client has no place to say it in a request of its own: the *Profile Information* that a client receives says the profiles of the server."
-msgstr ""
+msgstr "В собственном запросе клиенту сказать об этом негде: *Profile Information*, которую получает клиент, говорит о профилях сервера."
 
 #: docs/client-profiles.md
 msgid "By itself the library says none, because it depends on the settings and on the program. A program says them in its answer to that *Query*, in the eight languages: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). In Rust, shown by [`a_client_says_its_profiles_when_the_server_asks`](9):"
-msgstr ""
+msgstr "Сама библиотека не сообщает ни одного, потому что это зависит от настроек и от программы. Программа сообщает их в своём ответе на этот *Query*, на восьми языках: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) и [Node.js](8). В Rust это показывает [`a_client_says_its_profiles_when_the_server_asks`](9):"
 
 #: docs/client-profiles.md
 msgid "`crates/kmipkit-oasis-player/tests/client_profiles.rs` takes each request of each mandatory case, reads it into the typed request of its operation and sends it with the client, over TLS with the settings above. The message the client writes must be the one of the case. Two things may differ: the value of *Unique Batch Item ID*, which section 4.1.2 leaves to the client, and a *Batch Order Option* of true, which the client leaves out. The other end answers what the case says, and the client must read that answer."
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` берёт каждый запрос каждого обязательного теста, читает его в типизированный запрос его операции и отправляет клиентом, через TLS с настройками выше. Сообщение, которое записывает клиент, должно совпадать с сообщением теста. Отличаться могут две вещи: значение *Unique Batch Item ID*, которое раздел 4.1.2 оставляет клиенту, и *Batch Order Option* со значением true, которую клиент не пишет. Другая сторона отвечает то, что говорит тест, и клиент должен прочитать этот ответ."
 
 #: docs/client-profiles.md
 msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
-msgstr ""
+msgstr "`cargo xtask check` завершается ошибкой, если на этой странице назван тест, которого не существует, или если таблица в README не совпадает с таблицей этой страницы."
 
 #: verifications/README.md
 msgid "Verifications"
-msgstr ""
+msgstr "Верификации"
 
 #: verifications/README.md
 msgid "Programs that verify what a KMIP server does: they try everything KMIP defines against it, check by check, and write what they found as a document. With [`--suite`](1), also what KMIPKit does with it. The same checks for every server, so that the documents can be compared."
-msgstr ""
+msgstr "Программы, которые проверяют, что делает сервер KMIP: они пробуют на нём всё, что определяет KMIP, проверка за проверкой, и записывают найденное в виде документа. С [`--suite`](1) — ещё и то, что делает с ним KMIPKit. Проверки одинаковы для всех серверов, чтобы документы можно было сравнивать."
 
 #: verifications/README.md
 msgid "Use one before you depend on a server: to know which operations, object types, algorithms and attributes it really has, in which KMIP versions and encodings, and where it departs from the standard. A report looks like [the one of Cosmian KMS 5.31.0](1)."
-msgstr ""
+msgstr "Запустите её, прежде чем полагаться на сервер: чтобы знать, какие операции, типы объектов, алгоритмы и атрибуты у него есть на самом деле, в каких версиях и кодировках KMIP и где он отступает от стандарта. Отчёт выглядит как [отчёт о Cosmian KMS 5.31.0](1)."
 
 #: verifications/README.md
 msgid "`kmipkit-verify`, built on the Rust library ([`rust/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify`, написан с библиотекой Rust ([`rust/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-c`, built on the C ABI ([`c/README.md`](1)): the same checks, options and report."
-msgstr ""
+msgstr "`kmipkit-verify-c`, написан с C ABI ([`c/README.md`](1)): те же проверки, параметры и отчёт."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-java`, built on the Java binding ([`java/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-java`, написан с биндингом Java ([`java/README.md`](1))."
 
 #: verifications/README.md
 msgid "`KmipKit.Verify`, built on the C# binding ([`csharp/README.md`](1))."
-msgstr ""
+msgstr "`KmipKit.Verify`, написан с биндингом C# ([`csharp/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-cpp`, built on the C++20 binding ([`cpp/README.md`](1)). It compiles the files of `c/` that make no request."
-msgstr ""
+msgstr "`kmipkit-verify-cpp`, написан с биндингом C++20 ([`cpp/README.md`](1)). Компилирует файлы из `c/`, которые не отправляют запросов."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-python`, built on the Python binding ([`python/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-python`, написан с биндингом Python ([`python/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-go`, built on the Go binding ([`go/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-go`, написан с биндингом Go ([`go/README.md`](1))."
 
 #: verifications/README.md
 msgid "`kmipkit-verify-node`, built on the Node.js binding ([`node/README.md`](1))."
-msgstr ""
+msgstr "`kmipkit-verify-node`, написан с биндингом Node.js ([`node/README.md`](1))."
 
 #: verifications/README.md
 msgid "What each server's documentation says it supports, as data, to compare with what is measured. Shared by every language."
-msgstr ""
+msgstr "Что поддерживает каждый сервер по его документации, в виде данных, чтобы сравнивать с измеренным. Общее для всех языков."
 
 #: verifications/README.md
 msgid "One project per language: when the library exists in another one, its verification goes in a folder next to `rust/`, with the same checks, the same options and the same report. Two reports of the same server made with two languages must say the same: a difference is a defect of one of the libraries, or something one of them cannot do."
-msgstr ""
+msgstr "По одному проекту на язык: когда библиотека появляется на ещё одном, её верификация помещается в папку рядом с `rust/`, с теми же проверками, параметрами и отчётом. Два отчёта об одном сервере, сделанные на двух языках, должны говорить одно и то же: расхождение — это дефект одной из библиотек или то, чего одна из них не умеет."
 
 #: verifications/README.md
 msgid "What has passed so far, check by check, in which language and against which server, is in [one table](1)."
-msgstr ""
+msgstr "Что пройдено до сих пор, проверка за проверкой, на каком языке и с каким сервером, собрано в [одной таблице](1)."
 
 #: verifications/README.md
 msgid "One language is enough to know a server. There are two ways, and the report is the same:"
-msgstr ""
+msgstr "Чтобы узнать сервер, достаточно одного языка. Есть два способа, и отчёт одинаков:"
 
 #: verifications/README.md
 msgid "For whom"
-msgstr ""
+msgstr "Для кого"
 
 #: verifications/README.md
 msgid "[The published packages](1)"
-msgstr ""
+msgstr "[Опубликованные пакеты](1)"
 
 #: verifications/README.md
 msgid "The library as the registries serve it"
-msgstr ""
+msgstr "Библиотека такая, какой её отдают реестры"
 
 #: verifications/README.md
 msgid "Who has a server to try. Only the program of Rust needs Rust"
-msgstr ""
+msgstr "Для тех, кому нужно проверить сервер. Rust нужен только программе на Rust"
 
 #: verifications/README.md
 msgid "[The sources](1)"
-msgstr ""
+msgstr "[Исходный код](1)"
 
 #: verifications/README.md
 msgid "The library built from this repository"
-msgstr ""
+msgstr "Библиотека, собранная из этого репозитория"
 
 #: verifications/README.md
 msgid "Who changes KMIPKit, or needs a function that is not published yet"
-msgstr ""
+msgstr "Для тех, кто меняет KMIPKit или кому нужна функция, которая ещё не опубликована"
 
 #: verifications/README.md
 msgid "With the published packages"
-msgstr ""
+msgstr "С опубликованными пакетами"
 
 #: verifications/README.md
 msgid "Take the programs of a release, and give them the packages of that release. A program uses the functions of its own version of the library: one of another version may not build ([decision 0083](1))."
-msgstr ""
+msgstr "Возьмите программы одного релиза и дайте им пакеты того же релиза. Программа использует функции своей версии библиотеки: с другой версией она может не собраться ([решение 0083](1))."
 
 #: verifications/README.md
 msgid "`$V` is also the version of each package, unless the table *Packages* of [its release](1) says another one. Then, in one language, from that folder. The options are [below](2); here `OPTIONS` stands for them, and the least are `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
-msgstr ""
+msgstr "`$V` — это и версия каждого пакета, если в таблице *Packages* [её релиза](1) не указана другая. Затем — на одном из языков, из этой папки. Параметры перечислены [ниже](2); здесь вместо них стоит `OPTIONS`, а самое меньшее — это `--host kms.example.com --ca ca.pem --cert client-cert.pem --key client-key.pem`."
 
 #: verifications/README.md
 msgid "**Rust**, with [Rust](1) and OpenSSL 3 with its headers:"
-msgstr ""
+msgstr "**Rust**, с [Rust](1) и OpenSSL 3 с заголовочными файлами:"
 
 #: verifications/README.md
 msgid "**C**, with `make`, a C compiler and OpenSSL 3 with its headers. The archives are for each platform ([which](1), and [how to check them](2)):"
-msgstr ""
+msgstr "**C**, с `make`, компилятором C и OpenSSL 3 с заголовочными файлами. Архивы — отдельные для каждой платформы ([какие](1) и [как их проверить](2)):"
 
 #: verifications/README.md
 msgid "**Java**, with JDK 22 or later and Maven. The version is in its `pom.xml`:"
-msgstr ""
+msgstr "**Java**, с JDK 22 или новее и Maven. Версия указана в его `pom.xml`:"
 
 #: verifications/README.md
 msgid "**C#**, with the .NET 8 SDK:"
-msgstr ""
+msgstr "**C#**, с .NET 8 SDK:"
 
 #: verifications/README.md
 msgid "**C++**, with CMake, a C++20 compiler with `std::format` and OpenSSL 3 with its headers. The binding is published as sources, which are those of this folder; CMake downloads the C libraries:"
-msgstr ""
+msgstr "**C++**, с CMake, компилятором C++20 с `std::format` и OpenSSL 3 с заголовочными файлами. Биндинг публикуется в виде исходного кода, того же, что в этой папке; библиотеки C скачивает CMake:"
 
 #: verifications/README.md
 msgid "**Python**, 3.10 or later:"
-msgstr ""
+msgstr "**Python**, 3.10 или новее:"
 
 #: verifications/README.md
 msgid "**Go**, 1.24 or later, with a C compiler, `pkg-config` and OpenSSL 3 with its headers. A command of the module downloads the C libraries, which a Go module cannot carry:"
-msgstr ""
+msgstr "**Go**, 1.24 или новее, с компилятором C, `pkg-config` и OpenSSL 3 с заголовочными файлами. Библиотеки C, которых модуль Go содержать не может, скачивает команда модуля:"
 
 #: verifications/README.md
 msgid "**Node.js**, 22.18 or later:"
-msgstr ""
+msgstr "**Node.js**, 22.18 или новее:"
 
 #: verifications/README.md
 msgid "With the sources"
-msgstr ""
+msgstr "Из исходного кода"
 
 #: verifications/README.md
 msgid "The same in C, with the same options:"
-msgstr ""
+msgstr "То же на C, с теми же параметрами:"
 
 #: verifications/README.md
 msgid "In Java, C#, C++, Python, Go and Node.js the options are the same too; the README of each says how it is built and run. For a server nobody has tried yet, start with [adding-a-server.md](1)."
-msgstr ""
+msgstr "В Java, C#, C++, Python, Go и Node.js параметры тоже те же; как программа собирается и запускается, сказано в README каждой. С сервером, который ещё никто не проверял, начните с [adding-a-server.md](1)."
 
 #: verifications/README.md
 msgid "With only the server and who the client is, it verifies every KMIP version the server offers (of 2.0, 2.1 and 3.0) over TTLV on TLS, port 5696, and writes `<server name and version>-results.md` in the current directory. The options, which `--help` lists:"
-msgstr ""
+msgstr "Если указаны только сервер и то, кто такой клиент, она проверяет каждую версию KMIP, которую предлагает сервер (из 2.0, 2.1 и 3.0), через TTLV поверх TLS, порт 5696, и пишет `<server name and version>-results.md` в текущий каталог. Параметры, которые перечисляет `--help`:"
 
 #: verifications/README.md
 msgid "[The suites](1) to run, separated by commas; `suite:part` runs a part. Default: `kmip`, and `vendor` too with `--vendor`."
-msgstr ""
+msgstr "[Наборы](1), которые нужно запустить, через запятую; `suite:part` запускает часть. По умолчанию — `kmip`, а с `--vendor` — ещё и `vendor`."
 
 #: verifications/README.md
 msgid "What each suite tries, its parts, what it needs of the server and its own options. Nothing is sent."
-msgstr ""
+msgstr "Что пробует каждый набор, его части, что ему нужно от сервера и его собственные параметры. Ничего не отправляется."
 
 #: verifications/README.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Every check runs once over each. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, через запятую. Каждая проверка выполняется по одному разу через каждый. По умолчанию — `ttlv-tls`."
 
 #: verifications/README.md
 msgid "`2.0`, `2.1`, `3.0`. Default: those of them the server lists in *Discover Versions*."
-msgstr ""
+msgstr "`2.0`, `2.1`, `3.0`. По умолчанию — те из них, которые сервер перечисляет в *Discover Versions*."
 
 #: verifications/README.md
 msgid "Default: 5696, 5696 too and `/kmip`: many servers have HTTPS on a port of its own."
-msgstr ""
+msgstr "По умолчанию — 5696, тоже 5696 и `/kmip`: у многих серверов HTTPS на отдельном порту."
 
 #: verifications/README.md
 msgid "An IPv6 address of the server, for the IPv6 check. Default: one `--host` has (it is one, or its name has one); with none, that check is not tried."
-msgstr ""
+msgstr "Адрес IPv6 сервера, для проверки IPv6. По умолчанию — тот, что есть у `--host` (он сам им является или есть у его имени); если такого нет, эта проверка не выполняется."
 
 #: verifications/README.md
 msgid "`persistent` (one connection kept open, the default) or `per-request` (a new connection for each request, for a server that closes it after each answer)."
-msgstr ""
+msgstr "`persistent` (одно соединение остаётся открытым, по умолчанию) или `per-request` (новое соединение на каждый запрос, для сервера, который закрывает его после каждого ответа)."
 
 #: verifications/README.md
 msgid "How long to wait for the server in each read and write. Default: 30."
-msgstr ""
+msgstr "Сколько ждать сервер при каждом чтении и записи. По умолчанию — 30."
 
 #: verifications/README.md
 msgid "The product, if KMIPKit has its tables (`cosmian`). Its own items are written by name in the flexible way, and the suite `vendor`, what it adds to KMIP, runs too."
-msgstr ""
+msgstr "Продукт, если его таблицы есть в KMIPKit (`cosmian`). Его собственные элементы при гибком способе записываются по имени, и запускается ещё набор `vendor` — то, что он добавляет к KMIP."
 
 #: verifications/README.md
 msgid "Only in Rust. A folder with [cases of your own](1), requests and right answers in files, of the suite `vendor`."
-msgstr ""
+msgstr "Только в Rust. Папка с [вашими собственными тестами](1), запросами и правильными ответами в файлах, для набора `vendor`."
 
 #: verifications/README.md
 msgid "A server profile, as [`kmipkit-probe`](1) writes it: the flexible way is then its settings."
-msgstr ""
+msgstr "Профиль сервера, какой записывает [`kmipkit-probe`](1): тогда гибкий способ — это его настройки."
 
 #: verifications/README.md
 msgid "What the server's documentation says, to compare with what is measured."
-msgstr ""
+msgstr "Что говорит документация сервера, чтобы сравнить с измеренным."
 
 #: verifications/README.md
 msgid "The name of the report and where it is written."
-msgstr ""
+msgstr "Имя отчёта и куда он записывается."
 
 #: verifications/README.md
 msgid "Also try what [changes the whole server](1) for a moment: *Set Constraints* and *Set Defaults*."
-msgstr ""
+msgstr "Проверить и то, что [ненадолго меняет весь сервер](1): *Set Constraints* и *Set Defaults*."
 
 #: verifications/README.md
 msgid "Only the checks of the rows whose name contains the text; no report is written. A check that is the evidence for other rows too is counted in them, and one that belongs to another row is not run though it is evidence for this one."
-msgstr ""
+msgstr "Только проверки из строк, имя которых содержит этот текст; отчёт не пишется. Проверка, которая служит подтверждением и для других строк, засчитывается и в них, а та, что относится к другой строке, не выполняется, хотя и служит подтверждением для этой."
 
 #: verifications/README.md
 msgid "Print the checks that pass too."
-msgstr ""
+msgstr "Печатать и пройденные проверки."
 
 #: verifications/README.md
 msgid "Every option can be given in the environment instead: `--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`. That is the place for a password. A switch (`--insecure`, `--verbose`, `--help`) is there `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`; with anything else the program stops before it does anything (`check-options.sh` holds it in every language)."
-msgstr ""
+msgstr "Каждый параметр можно задать и через окружение: `--tls-port` — это `KMIPKIT_INTEROP_TLS_PORT`. Именно там место паролю. Переключатель (`--insecure`, `--verbose`, `--help`) там — это `1`, `true`, `yes` или `on` либо `0`, `false`, `no` или `off`; при любом другом значении программа останавливается, ничего не сделав (на каждом языке за этим следит `check-options.sh`)."
 
 #: verifications/README.md
 msgid "The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done (the server cannot be reached, an option is wrong) or it left objects on the server."
-msgstr ""
+msgstr "Программа завершается с 0, если верификация выполнена, что бы ни поддерживал сервер, и с 1, если выполнить её не удалось (сервер недоступен, параметр неверен) или она оставила объекты на сервере."
 
 #: verifications/README.md
 msgid "The options of a suite are [below](1), and one of a suite that was not asked for is an error, before anything is sent."
-msgstr ""
+msgstr "Параметры наборов описаны [ниже](1), а параметр набора, который не запрошен, — это ошибка, до отправки чего бы то ни было."
 
 #: verifications/README.md
 msgid "The suites"
-msgstr ""
+msgstr "Наборы"
 
 #: verifications/README.md
 msgid "What it tries"
-msgstr ""
+msgstr "Что пробует"
 
 #: verifications/README.md
 msgid "Its options"
-msgstr ""
+msgstr "Его параметры"
 
 #: verifications/README.md
 msgid "What KMIP defines, whatever the server is"
-msgstr ""
+msgstr "То, что определяет KMIP, каким бы ни был сервер"
 
 #: verifications/README.md
 msgid "What of it resists a quantum computer. Its rows are of other suites: they run once and count in both"
-msgstr ""
+msgstr "Что из этого устойчиво к квантовому компьютеру. Его строки — из других наборов: они выполняются один раз и засчитываются в обоих"
 
 #: verifications/README.md
 msgid "[Data that the program encrypts](1) with keys that a key of the KMS protects"
-msgstr ""
+msgstr "[Данные, которые шифрует программа](1), ключами, которые защищает ключ KMS"
 
 #: verifications/README.md
 msgid "[Signing with a key that does not leave the KMS](1)"
-msgstr ""
+msgstr "[Подпись ключом, который не покидает KMS](1)"
 
 #: verifications/README.md
 msgid "[Taking keys to a cloud, or to another server](1)"
-msgstr ""
+msgstr "[Передача ключей в облако или на другой сервер](1)"
 
 #: verifications/README.md
 msgid "`--cloud-key`, `--to-host` and the rest of `--to-`"
-msgstr ""
+msgstr "`--cloud-key`, `--to-host` и остальные `--to-`"
 
 #: verifications/README.md
 msgid "What the library does between the program and the server: pools, retries, what is cancelled, errors"
-msgstr ""
+msgstr "Что делает библиотека между программой и сервером: пулы, повторы, отмена, ошибки"
 
 #: verifications/README.md
 msgid "What one product adds to KMIP"
-msgstr ""
+msgstr "Что добавляет к KMIP один продукт"
 
 #: verifications/README.md
 msgid "`--vendor-cases`, only in Rust"
-msgstr ""
+msgstr "`--vendor-cases`, только в Rust"
 
 #: verifications/README.md
 msgid "[The test cases of OASIS](1). Only in Rust"
-msgstr ""
+msgstr "[Тесты OASIS](1). Только в Rust"
 
 #: verifications/README.md
 msgid "[What a server must refuse](1). Only in Rust"
-msgstr ""
+msgstr "[Что сервер обязан отклонять](1). Только в Rust"
 
 #: verifications/README.md
 msgid "[How many operations a second](1). Only in Rust"
-msgstr ""
+msgstr "[Сколько операций в секунду](1). Только в Rust"
 
 #: verifications/README.md
 msgid "[The programs of KMIPKit](1). Only in Rust"
-msgstr ""
+msgstr "[Программы KMIPKit](1). Только в Rust"
 
 #: verifications/README.md
 msgid "`--suite all` is every one but `load`, which has to be named; `vendor` is in it only with `--vendor`. Each suite has its own result, and they are not added. Why it is so: [decision 0082](1). Which one to choose, for the maker of a KMS: [Trying your KMS](2)."
-msgstr ""
+msgstr "`--suite all` — это все, кроме `load`, который нужно назвать явно; `vendor` входит, только если указан `--vendor`. У каждого набора свой результат, и они не складываются. Почему так: [решение 0082](1). Какой выбрать тому, кто делает KMS: [Проверка вашего KMS](2)."
 
 #: verifications/README.md
 msgid "[`suites.txt`](1) has the parts of each one and what it needs of the server; it is what `--list-suites` prints. A check that needs an option or an operation that is not there is *not run*, which is no failure."
-msgstr ""
+msgstr "В [`suites.txt`](1) перечислены части каждого и то, что ему нужно от сервера; это же печатает `--list-suites`. Проверка, которой нужен отсутствующий параметр или операция, — *not run*, и это не ошибка."
 
 #: verifications/README.md
 msgid "Suites"
-msgstr ""
+msgstr "Suites"
 
 #: verifications/README.md
 msgid "All, with those that measure the server or a program made in Rust: `oasis`, `security`, `load` and `tools` ([`suites-rust.txt`](1))"
-msgstr ""
+msgstr "Все, включая те, что измеряют сервер или программу, написанную на Rust: `oasis`, `security`, `load` и `tools` ([`suites-rust.txt`](1))"
 
 #: verifications/README.md
 msgid "C, C++, C#, Go, Java, Node.js, Python"
-msgstr ""
+msgstr "C, C++, C#, Go, Java, Node.js, Python"
 
 #: verifications/README.md
 msgid "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` and `vendor`. Asked for one of the four of Rust, they end with 1 and say so"
-msgstr ""
+msgstr "`kmip`, `post-quantum`, `agility`, `data`, `signing`, `transfer`, `client` и `vendor`. Если запросить один из четырёх, которые есть в Rust, они завершаются с 1 и говорят об этом"
 
 #: verifications/README.md
 msgid "They have the same rows, and say the same of a server. These are the exceptions; a language that is not named does as Rust:"
-msgstr ""
+msgstr "Строки у них одинаковые, и о сервере они говорят одно и то же. Вот исключения; язык, который не назван, делает как Rust:"
 
 #: verifications/README.md
 msgid "Row"
-msgstr ""
+msgstr "Строка"
 
 #: verifications/README.md
 msgid "In the others"
-msgstr ""
+msgstr "В остальных"
 
 #: verifications/README.md
 msgid "*Those of the product* and *Those of --vendor-cases* (`vendor:cases`)"
-msgstr ""
+msgstr "*Those of the product* и *Those of --vendor-cases* (`vendor:cases`)"
 
 #: verifications/README.md
 msgid "**The seven**: not run, only the program in Rust plays files"
-msgstr ""
+msgstr "**Все семь**: не выполняется, файлы воспроизводит только программа на Rust"
 
 #: verifications/README.md
 msgid "*Error: what was closed*"
-msgstr ""
+msgstr "*Error: what was closed*"
 
 #: verifications/README.md
 msgid "Not run: using what is closed does not compile"
-msgstr ""
+msgstr "Не выполняется: использование закрытого не компилируется"
 
 #: verifications/README.md
 msgid "**C**: not run, what was freed is not to be used. **The other six**: run"
-msgstr ""
+msgstr "**C**: не выполняется, освобождённым пользоваться нельзя. **Остальные шесть**: выполняется"
 
 #: verifications/README.md
 msgid "*Envelope: a writer that takes a part each time*"
-msgstr ""
+msgstr "*Envelope: a writer that takes a part each time*"
 
 #: verifications/README.md
 msgid "The rest is written"
-msgstr ""
+msgstr "Остальное записывается"
 
 #: verifications/README.md
 msgid "**C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so"
-msgstr ""
+msgstr "**C, C#, Java, Node.js**: не выполняется, запись либо принимает всё, либо завершается ошибкой. **C++, Go**: запись, которая приняла меньше, чем ей дали, завершилась ошибкой, и проверяется, что ошибка об этом говорит"
 
 #: verifications/README.md
 msgid "*Platform key: a TLS server*"
-msgstr ""
+msgstr "*Platform key: a TLS server*"
 
 #: verifications/README.md
 msgid "**C, C++, Node.js, Python**: run with `--pkcs11-module`, through the PKCS#11 module. **C#**: not run, `SslStream` takes no such key in .NET 8"
-msgstr ""
+msgstr "**C, C++, Node.js, Python**: выполняется с `--pkcs11-module`, через модуль PKCS#11. **C#**: не выполняется, `SslStream` в .NET 8 такой ключ не принимает"
 
 #: verifications/README.md
 msgid "*Platform key: a certificate request*"
-msgstr ""
+msgstr "*Platform key: a certificate request*"
 
 #: verifications/README.md
 msgid "The request is read, and its signature verified"
-msgstr ""
+msgstr "Запрос читается, и его подпись проверяется"
 
 #: verifications/README.md
 msgid "**Node.js**: only its signature is verified, since `node:crypto` reads no request"
-msgstr ""
+msgstr "**Node.js**: проверяется только подпись, потому что `node:crypto` запросы не читает"
 
 #: verifications/README.md
 msgid "The columns of a database (`data:field-encryption`)"
-msgstr ""
+msgstr "Столбцы базы данных (`data:field-encryption`)"
 
 #: verifications/README.md
 msgid "The envelope, with the column as its context"
-msgstr ""
+msgstr "Конверт, со столбцом в качестве контекста"
 
 #: verifications/README.md
 msgid "**Go**: the package `sqlfield`; a moved value is written again under the new key"
-msgstr ""
+msgstr "**Go**: пакет `sqlfield`; перемещённое значение записывается заново под новым ключом"
 
 #: verifications/README.md
 msgid "The eight at once"
-msgstr ""
+msgstr "Все восемь сразу"
 
 #: verifications/README.md
 msgid "Builds the C libraries and the eight programs, runs them one after another with the options given, and compares what they say check by check. The reports go to `target/verify/<language>/` (or `--output DIR`), next to `comparison.md`. It ends with an error if one cannot be built, does not end well, runs no check (an `--only` that matches no row), or says something else than another of a check that both ran. A check that a language does not have, or did not run, is no difference: `comparison.md` names the languages that ran it."
-msgstr ""
+msgstr "Собирает библиотеки C и восемь программ, запускает их одну за другой с заданными параметрами и сравнивает то, что они говорят, проверка за проверкой. Отчёты помещаются в `target/verify/<language>/` (или `--output DIR`), рядом с `comparison.md`. Завершается ошибкой, если какую-то не удалось собрать, она завершилась неудачно, не выполнила ни одной проверки (`--only`, который не совпал ни с одной строкой) или говорит о проверке, которую выполнили обе, не то, что другая. Проверка, которой нет в каком-то языке или которую он не выполнил, — не расхождение: `comparison.md` называет языки, которые её выполнили."
 
 #: verifications/README.md
 msgid "Everything is built each time: a program left from before a change would measure another thing and nothing would say it. They never run at the same time, because some checks change what the whole server does for a moment."
-msgstr ""
+msgstr "Каждый раз всё собирается: программа, оставшаяся с момента до изменения, измеряла бы другое, и ничто об этом не сказало бы. Одновременно они никогда не работают, потому что некоторые проверки ненадолго меняют то, что делает весь сервер."
 
 #: verifications/README.md
 msgid "Says another"
-msgstr ""
+msgstr "Указать другой"
 
 #: verifications/README.md
 msgid "Rust, and the C libraries"
-msgstr ""
+msgstr "Rust и библиотеки C"
 
 #: verifications/README.md
 msgid "`cargo`, OpenSSL with its headers"
-msgstr ""
+msgstr "`cargo`, OpenSSL с заголовочными файлами"
 
 #: verifications/README.md
 msgid "`make`, a C compiler, OpenSSL with its headers"
-msgstr ""
+msgstr "`make`, компилятор C, OpenSSL с заголовочными файлами"
 
 #: verifications/README.md
 msgid "JDK 22 or later and Maven"
-msgstr ""
+msgstr "JDK 22 или новее и Maven"
 
 #: verifications/README.md
 msgid ".NET 8 SDK"
-msgstr ""
+msgstr ".NET 8 SDK"
 
 #: verifications/README.md
 msgid "`cmake`, a C++20 compiler with `std::format` (CI builds it with the GCC of `ubuntu-latest`), OpenSSL with its headers"
-msgstr ""
+msgstr "`cmake`, компилятор C++20 с `std::format` (CI собирает его с GCC из `ubuntu-latest`), OpenSSL с заголовочными файлами"
 
 #: verifications/README.md
 msgid "`CMAKE`, `CXX`, and `CMAKE_BUILD_PARALLEL_LEVEL`, how many files at once: without it, all that the machine can"
-msgstr ""
+msgstr "`CMAKE`, `CXX` и `CMAKE_BUILD_PARALLEL_LEVEL`, сколько файлов одновременно: без неё — сколько может машина"
 
 #: verifications/README.md
 msgid "`verifications/python/.venv`, [installed once](1)"
-msgstr ""
+msgstr "`verifications/python/.venv`, [устанавливается один раз](1)"
 
 #: verifications/README.md
 msgid "`go`, `pkg-config`, a C compiler"
-msgstr ""
+msgstr "`go`, `pkg-config`, компилятор C"
 
 #: verifications/README.md
 msgid "Node.js 22.18 or later with npm, a C compiler"
-msgstr ""
+msgstr "Node.js 22.18 или новее с npm, компилятор C"
 
 #: verifications/README.md
 msgid "`--languages rust,c` runs only those, and `--build-only` only builds."
-msgstr ""
+msgstr "`--languages rust,c` запускает только их, а `--build-only` только собирает."
 
 #: verifications/README.md
 msgid "With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed is added to [the table of what has passed against a real server](1), in [`results/`](2). Only for the servers that have [their page](3)."
-msgstr ""
+msgstr "С `--keep` и `--name`, где указаны продукт и его версия (`cosmian-kms-5.31.0`), пройденное добавляется в [таблицу того, что пройдено на реальном сервере](1), в [`results/`](2). Только для серверов, у которых есть [своя страница](3)."
 
 #: verifications/README.md
 msgid "The eight with the published packages"
-msgstr ""
+msgstr "Все восемь с опубликованными пакетами"
 
 #: verifications/README.md
 msgid "The same, with what the registries serve: crates.io, Maven Central, NuGet, PyPI, npm, the Go proxy and the releases of GitHub. It is the proof that a release works, and it does by itself what is [above](1)."
-msgstr ""
+msgstr "То же, но с тем, что отдают реестры: crates.io, Maven Central, NuGet, PyPI, npm, прокси Go и релизы на GitHub. Это доказательство того, что релиз работает, и команда сама делает то, что описано [выше](1)."
 
 #: verifications/README.md
 msgid "**The program of each language is that of the tag of its package** (`java-v1.5.0`), the newest that this clone has: `git fetch --tags` first. `--published 1.4.0` takes the newest up to that version."
-msgstr ""
+msgstr "**Программа каждого языка — та, что под тегом его пакета** (`java-v1.5.0`), самым новым из имеющихся в этом клоне: сначала выполните `git fetch --tags`. `--published 1.4.0` берёт самый новый до этой версии включительно."
 
 #: verifications/README.md
 msgid "**It is copied to `~/.cache/kmipkit-verify/<language>/`**, without the sources of the library, and built there with nothing left from another time: a new environment of Python, a new repository of Maven, a new folder of packages of NuGet."
-msgstr ""
+msgstr "**Она копируется в `~/.cache/kmipkit-verify/<language>/`**, без исходного кода библиотеки, и собирается там, где ничего не осталось от прошлого раза: новое окружение Python, новый репозиторий Maven, новая папка пакетов NuGet."
 
 #: verifications/README.md
 msgid "**A registry that does not have the version yet** is named, with what it has: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` asks again for an hour."
-msgstr ""
+msgstr "**Реестр, в котором ещё нет этой версии**, называется вместе с тем, что в нём есть: \"its program needs kmipkit 1.5.0, and the newest of Maven Central is 1.4.0\". `--wait 60` спрашивает снова в течение часа."
 
 #: verifications/README.md
 msgid "**One language that fails does not stop the others**: they run, and the command ends with an error that names it."
-msgstr ""
+msgstr "**Язык, который завершился ошибкой, не останавливает остальные**: они выполняются, а команда завершается ошибкой, которая его называет."
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr ""
+msgstr "В каждом отчёте и в `comparison.md` сказано, что использовались опубликованные пакеты и какие. Команда завершается ошибкой, если программа называет не ту версию библиотеки, что у её пакета."
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
-msgstr ""
+msgstr "Нужны `curl`, `tar`, `git` и [инструменты, перечисленные выше](1), а для Python — `uv` (другой указывает `UV`). Linux и macOS; проверено в Linux."
 
 #: verifications/README.md
 msgid "The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults* without being asked, and leave the server with none: the command says so before it starts."
-msgstr ""
+msgstr "В программах до 1.4.0 включительно наборов нет. *Set Constraints* и *Set Defaults* они пробуют без запроса и оставляют сервер без тех и других: команда говорит об этом перед началом."
 
 #: verifications/README.md
 msgid "What a run does"
-msgstr ""
+msgstr "Что делает прогон"
 
 #: verifications/README.md
 msgid "Every check is one thing tried in one configuration (a KMIP version over a transport): an operation, an object type, a key format, an algorithm, an attribute. It is tried **the standard way** first, with the library as it is by default, which is strictly what KMIP says. Only if that does not pass, it is tried again **the flexible way**, with the options the library has to adapt to a server: the other forms the KMIP Profiles allow for enumerations and masks in JSON and XML, and attributes that cannot be read kept apart (the settings of the server profiles, [`docs/profiles.md`](1)). Passing either way counts as compatible, and the report says which. When both ways fail, the report shows the flexible way's outcome, the furthest the check got (what the server does once it can read the request), with the standard way's failure as a note (\"the standard way: ...\") when it was another."
-msgstr ""
+msgstr "Каждая проверка — это одно действие, опробованное в одной конфигурации (версия KMIP через транспорт): операция, тип объекта, формат ключа, алгоритм, атрибут. Сначала она пробуется **стандартным способом**, с библиотекой такой, какая она по умолчанию, то есть строго по KMIP. Только если она не пройдена, она пробуется снова **гибким способом**, с параметрами, которые есть у библиотеки, чтобы подстроиться под сервер: другими формами, которые KMIP Profiles допускают для перечислений и масок в JSON и XML, и с сохранением отдельно тех атрибутов, которые не удалось прочитать (настройки профилей серверов, [`docs/profiles.md`](1)). Пройденная любым способом проверка считается совместимой, а отчёт говорит, каким. Если не удались оба, отчёт показывает результат гибкого способа, самое дальнее, до чего дошла проверка (что делает сервер, когда может прочитать запрос), а неудачу стандартного — как примечание (\"the standard way: ...\"), если она была другой."
 
 #: verifications/README.md
 msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr ""
+msgstr "При гибком способе программы делают одно и то же: значения перечислений в шестнадцатеричном виде, маски числами (`MaskNames::Number`; `MaskNames.NUMBER` в Java, Python и Node.js, `MaskNames.Number` в C#, `MaskNames::Number` в C++, `MaskNamesNumber` в Go, `KMIP_MASK_NAMES_NUMBER` в C), а атрибуты, которые не удалось прочитать, сохраняются отдельно. По умолчанию библиотека записывает маски именами битов, как в тестах KMIP; сервер, который читает только числа, как Cosmian KMS 5.30.0 в JSON, получает их из своего профиля или, здесь, при гибком способе. С таким сервером каждая проверка в JSON, которая отправляет маску, стандартным способом не проходит, и так задумано."
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
-msgstr ""
+msgstr "Все они могут взять гибкий способ и из профиля сервера (`--profile FILE`, какой записывает [`kmipkit-probe`](1)): [как](2)."
 
 #: verifications/README.md
 msgid "The flexible way, a check may also follow a rule the standard lets a server have and gives no way to learn. There is one: a *Rotate Name* is then the *Unique Identifier* of its object, set with *Add Attribute*."
-msgstr ""
+msgstr "При гибком способе проверка может следовать и правилу, которое стандарт позволяет иметь серверу, не давая способа о нём узнать. Такое одно: тогда *Rotate Name* — это *Unique Identifier* его объекта, заданный через *Add Attribute*."
 
 #: verifications/README.md
 msgid "A check never stops the run. The objects it creates have a name that starts with `kmipkit-interop-` and are destroyed when it ends; the report lists any that could not be, and the program then ends with 1."
-msgstr ""
+msgstr "Проверка никогда не останавливает прогон. У объектов, которые она создаёт, имя начинается с `kmipkit-interop-`, и в конце они уничтожаются; те, с которыми это не удалось, перечислены в отчёте, и тогда программа завершается с 1."
 
 #: verifications/README.md
 msgid "In KMIP 3.0 it also creates users, groups and credentials, if the server lets it, and removes them with *Destroy* or, where that is refused, *Obliterate*. One that neither removes is in that list: take it out yourself, because it could let somebody in."
-msgstr ""
+msgstr "В KMIP 3.0 она создаёт ещё пользователей, группы и учётные данные, если сервер это позволяет, и удаляет их через *Destroy* или, если это отклонено, *Obliterate*. Те, которые не удалось удалить ни так, ни так, есть в этом списке: удалите их сами, потому что с ними кто-то мог бы войти."
 
 #: verifications/README.md
 msgid "Every night"
-msgstr ""
+msgstr "Каждую ночь"
 
 #: verifications/README.md
 msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr ""
+msgstr "Workflow `interop.yml` запускает восемь программ с Cosmian KMS 5.31.0 в контейнере ([`cosmian/`](1)): о каждой проверке они должны сказать одно и то же, а сводка отчёта Rust должна совпадать с опубликованной в `docs/interop/`."
 
 #: verifications/README.md
 msgid "After each release"
-msgstr ""
+msgstr "После каждого релиза"
 
 #: verifications/README.md
 msgid "The workflow `interop-published.yml` runs the eight [with the published packages](1), against the same server, when the workflow of a release ends, and by hand with a version:"
-msgstr ""
+msgstr "Workflow `interop-published.yml` запускает все восемь [с опубликованными пакетами](1), с тем же сервером, когда заканчивается workflow релиза, а также вручную, с указанием версии:"
 
 #: verifications/README.md
 msgid "It waits up to two hours for the registries. One that is late is an error that names it."
-msgstr ""
+msgstr "Реестры он ждёт до двух часов. О том, который опаздывает, сообщается ошибкой, которая его называет."
 
 #: verifications/README.md
 msgid "The table *Connection* is about how the server is reached, not about a message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2: `security:tls` tries that it is refused), whether it agrees on the group `X25519MLKEM768` in TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6 address. Each sends *Query* on a connection of its own. One of them failing to connect is its result, not a server out of reach: it does not make the run end with 1."
-msgstr ""
+msgstr "Таблица *Connection* — о том, как подключаются к серверу, а не о сообщении: принимает ли он TLS 1.2, когда не предлагается ничего новее, и TLS 1.3, когда не принимается ничего старее (KMIP не допускает ничего старее 1.2: что это отклоняется, проверяет `security:tls`), согласует ли группу `X25519MLKEM768` в TLS 1.3 (проверяется с OpenSSL 3.5 или новее) и отвечает ли по адресу IPv6. Каждая отправляет *Query* по собственному соединению. Если одной из них не удалось подключиться, это её результат, а не недоступность сервера: из-за этого прогон не завершается с 1."
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr ""
+msgstr "Три проверки из строки *Credential* отправляют *Query* не с теми учётными данными, что у прогона: с собственными *Username and Password*, с учётными данными *Device* и без каких-либо, даже если `--username` их задаёт."
 
 #: verifications/README.md
 msgid "Tokens"
-msgstr ""
+msgstr "Tokens"
 
 #: verifications/README.md
 msgid "`signing:tokens` signs a [JSON Web Token](1) with a key of the KMS, as a program does. The rows of *Sign and Signature Verify*, in `kmip:algorithms`, try each form of the parameters by itself; these try the one the library sends, which says the algorithm in the two ways that servers read. *Wrong result* means that the server signs in another way than it was asked, and no token can be signed there with that algorithm."
-msgstr ""
+msgstr "`signing:tokens` подписывает [JSON Web Token](1) ключом KMS, как это делает программа. Строки *Sign and Signature Verify* в `kmip:algorithms` пробуют каждую форму параметров отдельно; эти пробуют ту, которую отправляет библиотека, где алгоритм указан обоими способами, которые читают серверы. *Wrong result* означает, что сервер подписывает не так, как его просили, и с этим алгоритмом подписать там токен нельзя."
 
 #: verifications/README.md
 msgid "`signing:platform-keys` uses a key of the KMS as [a private key of the platform](1): it signs, decrypts, makes a certificate request and is the key of a TLS server. Some libraries give it a digest: the three rows `Digested Data` of `kmip:algorithms` say whether the server signs one as it is and does not hash it again."
-msgstr ""
+msgstr "`signing:platform-keys` использует ключ KMS как [закрытый ключ платформы](1): он подписывает, расшифровывает, создаёт запрос на сертификат и служит ключом сервера TLS. Некоторые библиотеки передают ему хеш: подписывает ли сервер его как есть, не хешируя снова, говорят три строки `Digested Data` в `kmip:algorithms`."
 
 #: verifications/README.md
 msgid "The package of crypto-agility"
-msgstr ""
+msgstr "Пакет криптогибкости"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr ""
+msgstr "Набор `agility` использует пакет криптогибкости каждого языка ([agility.md](1)), с собственными политиками или с теми, что в `--policy`: ключи, созданные по рецепту, запросы, которые правило отклоняет или дополняет, инвентаризация, политика, которая меняется во время работы программы, ротация, миграция и две подписи. Он также запускает на этой машине центральный сервер политик и обращается к нему, как это делает программа. Что сам сервер делает при смене ключа, проверяется в `kmip:rotation`."
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
-msgstr ""
+msgstr "Непройденная проверка говорит, чего на этом сервере не может делать программа с политиками: *server refuses* — если запрос отклонён, *wrong result* — о том, что говорит сам пакет. *Policy: whether the server can make its keys* сравнивает то, что пакет говорит до создания ключа, с тем, что происходит."
 
 #: verifications/README.md
 msgid "`data:envelope` uses the envelope encryption of each language ([envelope.md](1)): the program seals the data with a data key, and a key of the KMS protects that one with *Encrypt* and *Decrypt* in AES-GCM. It needs only that of the server. The large file is 5 MB, or `--file-size`."
-msgstr ""
+msgstr "`data:envelope` использует конвертное шифрование каждого языка ([envelope.md](1)): программа запечатывает данные ключом данных, а его защищает ключ KMS через *Encrypt* и *Decrypt* в AES-GCM. От сервера нужно только это. Большой файл — 5 MB или столько, сколько указано в `--file-size`."
 
 #: verifications/README.md
 msgid "The rest of the suite `data` is built on it: [the columns of a database](1) and [their blind index](2), without a database, and [the secrets of a configuration](3). One that does not pass says what a program that seals data cannot do on that server."
-msgstr ""
+msgstr "На этом построен остальной набор `data`: [столбцы базы данных](1) и [их слепой индекс](2), без базы данных, и [секреты конфигурации](3). Непройденная проверка говорит, чего на этом сервере не может делать программа, которая запечатывает данные."
 
 #: verifications/README.md
 msgid "`agility:certificates` uses the list and the renewal of each language ([certificates.md](1))."
-msgstr ""
+msgstr "`agility:certificates` использует список и продление из каждого языка ([certificates.md](1))."
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr ""
+msgstr "*the one that ends soon*: созданный здесь сертификат на 30 дней регистрируется, и список тех, которые истекают в ближайшие 60, содержит его, с датой. Читаются все сертификаты, которые видит клиент."
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
-msgstr ""
+msgstr "*one issued again*: сервер выпускает сертификат для ключа, и сертификат продлевается; смотреть остаётся только на даты: два, выпущенных один за другим, могут истекать одновременно. Если сервер отказывается делать это без запроса PKCS#10, его просят снова, уже с запросом, и отчёт об этом говорит."
 
 #: verifications/README.md
 msgid "*one of the authority of `--issuer`*: *Certify*, of a PKCS#10 request made here, with a *Certificate Link* to the certificate of an authority that is in the server already. The option is its identifier. That authority is only read, and the new certificate is destroyed."
-msgstr ""
+msgstr "*one of the authority of `--issuer`*: *Certify* по созданному здесь запросу PKCS#10, с *Certificate Link* на сертификат центра, который уже есть на сервере. В параметре указывается его идентификатор. Этот центр только читается, а новый сертификат уничтожается."
 
 #: verifications/README.md
 msgid "*Server refuses* in the second means that there is no renewal through that server: the list is still of use."
-msgstr ""
+msgstr "*Server refuses* во второй означает, что продлить через этот сервер нельзя: список всё равно полезен."
 
 #: verifications/README.md
 msgid "The test cases of OASIS"
-msgstr ""
+msgstr "Тесты OASIS"
 
 #: verifications/README.md
 msgid "`oasis` sends the cases that OASIS publishes with KMIP ([how, and what an answer may differ in](1)), with a result for each profile. Three things to know before:"
-msgstr ""
+msgstr "`oasis` отправляет тесты, которые OASIS публикует вместе с KMIP ([как и в чём может отличаться ответ](1)), с результатом для каждого профиля. Заранее нужно знать три вещи:"
 
 #: verifications/README.md
 msgid "**They use names of their own**, those of the cases, and not `kmipkit-interop-`. A request that would work with an object that the cases did not make is not sent, and what they made is destroyed at the end."
-msgstr ""
+msgstr "**Имена в них свои**, из самих тестов, а не `kmipkit-interop-`. Запрос, который действовал бы на объект, созданный не тестами, не отправляется, а созданное ими в конце уничтожается."
 
 #: verifications/README.md
 msgid "**Some make users and passwords** of the case, for a moment. `--username` is not sent with them."
-msgstr ""
+msgstr "**Некоторые ненадолго создают пользователей и пароли** из теста. `--username` с ними не отправляется."
 
 #: verifications/README.md
 msgid "The cases of *Set Defaults* and *Set Constraints* run only with `--server-settings`."
-msgstr ""
+msgstr "Тесты с *Set Defaults* и *Set Constraints* выполняются только с `--server-settings`."
 
 #: verifications/README.md
 msgid "`--oasis-profiles BL,SKLC` plays only those whose names start so."
-msgstr ""
+msgstr "`--oasis-profiles BL,SKLC` воспроизводит только те, имена которых начинаются так."
 
 #: verifications/README.md
 msgid "`security` looks for what a server lets pass and must not. A few messages of each kind, one after the other: it does not try to bring the server down with many."
-msgstr ""
+msgstr "`security` ищет то, что сервер пропускает, хотя не должен. По нескольку сообщений каждого вида, одно за другим: вывести сервер из строя их количеством он не пытается."
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr ""
+msgstr "**Сервер может остановиться.** Слишком длинное или слишком глубокое сообщение отправляется именно для этого: никогда не запускайте этот набор на сервере, которым пользуются другие."
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
-msgstr ""
+msgstr "**О том, что не пройдено, сначала сообщают производителю сервера, конфиденциально.** Не публикуйте отчёт."
 
 #: verifications/README.md
 msgid "Part"
-msgstr ""
+msgstr "Часть"
 
 #: verifications/README.md
 msgid "What must happen"
-msgstr ""
+msgstr "Что должно произойти"
 
 #: verifications/README.md
 msgid "TLS 1.0 and 1.1 are refused, and so is a client without a certificate, with one of another authority, or with one that has ended (`--ended-cert`)"
-msgstr ""
+msgstr "TLS 1.0 и 1.1 отклоняются, как и клиент без сертификата, с сертификатом другого центра или с истёкшим (`--ended-cert`)"
 
 #: verifications/README.md
 msgid "The client of `--other-cert` cannot find, read, use, change nor destroy a key of the first"
-msgstr ""
+msgstr "Клиент из `--other-cert` не может ни найти, ни прочитать, ни использовать, ни изменить, ни уничтожить ключ первого"
 
 #: verifications/README.md
 msgid "One that is cut, too long, too deep or with a wrong length is answered or its connection is closed, and the server goes on attending: the connection that was open, and a new one"
-msgstr ""
+msgstr "На оборванное, слишком длинное, слишком глубокое сообщение или сообщение с неверной длиной приходит ответ либо его соединение закрывается, а сервер продолжает обслуживать: и соединение, которое было открыто, и новое"
 
 #: verifications/README.md
 msgid "`clients` says what the server does, and not that it is wrong: if both are of one user or of one group, sharing the keys may be what was asked of it. Without its options, what needs them is *not run*. In TLS 1.0 and 1.1, *not run* means that the OpenSSL of the program no longer has them."
-msgstr ""
+msgstr "`clients` говорит, что делает сервер, а не что это неправильно: если оба принадлежат одному пользователю или одной группе, общий доступ к ключам может быть тем, о чём его и просили. Без параметров этой части то, чему они нужны, — *not run*. Для TLS 1.0 и 1.1 *not run* означает, что в OpenSSL программы их больше нет."
 
 #: verifications/README.md
 msgid "`load` calls the server as fast as it answers, for 3 seconds each thing (`--duration`, up to 60), over one connection and then over 1, 4 and 16 at once (`--connections`, up to 64). It says what it is going to do before it starts. Not on a server that others use."
-msgstr ""
+msgstr "`load` вызывает сервер так быстро, как тот отвечает, по 3 секунды на каждое действие (`--duration`, до 60), по одному соединению, а затем по 1, 4 и 16 сразу (`--connections`, до 64). Перед началом он говорит, что собирается делать. Не для сервера, которым пользуются другие."
 
 #: verifications/README.md
 msgid "The report has the operations a second and the times of a call: half of them, 99 of 100 and the longest. **They are of this machine, the network and the server together**, with a program built without `--release` they are lower, and no check fails for being slow: only if a call does. To compare, and to know what is of the library, [performance.md](1)."
-msgstr ""
+msgstr "В отчёте есть число операций в секунду и время вызова: у половины, у 99 из 100 и самое долгое. **Это числа этой машины, сети и сервера вместе**, с программой, собранной без `--release`, они ниже, и ни одна проверка не считается непройденной из-за медленности: только если вызов завершился ошибкой. Чтобы сравнить и узнать, что приходится на библиотеку, — [performance.md](1)."
 
 #: verifications/README.md
 msgid "The programs of KMIPKit"
-msgstr ""
+msgstr "Программы KMIPKit"
 
 #: verifications/README.md
 msgid "`tools` runs each program where its option says, with the connection of the run, and looks at what it did with the library. Without the option, that part is *not run*."
-msgstr ""
+msgstr "`tools` запускает каждую программу, путь к которой указан в её параметре, с соединением прогона и проверяет библиотекой то, что она сделала. Без параметра эта часть — *not run*."
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr ""
+msgstr "[`kmipkit`](1) создаёт, находит, отзывает и уничтожает ключ, запечатывает и открывает файл, передаёт секрет программе и отправляет операцию, записанную в файле"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) записывает профиль, и соединение с ним работает"
 
 #: verifications/README.md
 msgid "[The module](1) signs and encrypts, and OpenSSL checks it here"
-msgstr ""
+msgstr "[Модуль](1) подписывает и шифрует, а OpenSSL проверяет это здесь"
 
 #: verifications/README.md
 msgid "Apply, a plan with nothing to do, and destroy ([the provider](1)). The first can be `tofu`; the folder has the program of the provider"
-msgstr ""
+msgstr "Применение, план, в котором нечего делать, и уничтожение ([провайдер](1)). Первым может быть `tofu`; в папке находится программа провайдера"
 
 #: verifications/README.md
 msgid "[The operator](1) runs here and makes a key that a `KmipObject` declares, in a namespace of its own that is deleted after. It needs `kubectl`, and `crds.yaml` in the cluster"
-msgstr ""
+msgstr "[Оператор](1) работает здесь и создаёт ключ, который объявляет `KmipObject`, в собственном пространстве имён, которое потом удаляется. Нужны `kubectl` и `crds.yaml` в кластере"
 
 #: verifications/README.md
 msgid "`--kube-context` is always needed: the context that happens to be active is never taken. If the cluster has an operator of KMIPKit, nothing is run: two would do the same work."
-msgstr ""
+msgstr "`--kube-context` нужен всегда: контекст, который случайно оказался активным, никогда не используется. Если в кластере есть оператор KMIPKit, ничего не запускается: два делали бы одну и ту же работу."
 
 #: verifications/README.md
 msgid "What is tested in each version"
-msgstr ""
+msgstr "Что проверяется в каждой версии"
 
 #: verifications/README.md
 msgid "Every check runs in every version, written in the forms of that version (a *Name* is a structure in 2.0 and 2.1 and a text in 3.0). What a version does not have is not sent, and is reported as *not in this version*. What is of one version is here:"
-msgstr ""
+msgstr "Каждая проверка выполняется в каждой версии, записанная в её формах (*Name* — это структура в 2.0 и 2.1 и текст в 3.0). То, чего в версии нет, не отправляется, и об этом сообщается как о *not in this version*. То, что относится к одной версии, перечислено здесь:"
 
 #: verifications/README.md
 msgid "What it has of its own"
-msgstr ""
+msgstr "Что у неё своё"
 
 #: verifications/README.md
 msgid "Nothing: it is what the three share. That the server keeps to it when it is spoken to in 2.0: it lists no operation or object type of a later version, and gives no attribute of one. *Link* and *Object Group*, also in 2.1."
-msgstr ""
+msgstr "Ничего: это то, что есть у всех трёх. Что сервер этого придерживается, когда с ним говорят в 2.0: не перечисляет операций и типов объектов из более поздней версии и не отдаёт её атрибутов. *Link* и *Object Group*, в том числе в 2.1."
 
 #: verifications/README.md
 msgid "2.1 adds to 2.0"
-msgstr ""
+msgstr "Что 2.1 добавляет к 2.0"
 
 #: verifications/README.md
 msgid "*Ping*; *Set Constraints* and *Get Constraints*; *Set Defaults*, read back with *Query*; *Query Asynchronous Requests* and *Process*, by themselves and with a request that is really pending; the *Rotate* attributes, and what a *Re-key* does to them in the new key and in the old one."
-msgstr ""
+msgstr "*Ping*; *Set Constraints* и *Get Constraints*; *Set Defaults*, которые затем читаются через *Query*; *Query Asynchronous Requests* и *Process*, сами по себе и с запросом, который действительно ожидает; атрибуты *Rotate* и то, что делает с ними *Re-key* в новом ключе и в старом."
 
 #: verifications/README.md
 msgid "3.0 changes"
-msgstr ""
+msgstr "Что меняет 3.0"
 
 #: verifications/README.md
 msgid "Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*."
-msgstr ""
+msgstr "Связи и группы: отдельный атрибут на каждый тип связи, *Create Group* и *Group Link* вместо *Object Group*. *Unique Identifier* записывается всегда и может быть ссылкой по *Name*."
 
 #: verifications/README.md
 msgid "3.0 adds"
-msgstr ""
+msgstr "Что добавляет 3.0"
 
 #: verifications/README.md
 msgid "*Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*."
-msgstr ""
+msgstr "*Deactivate* с причиной; *Obliterate*; *Create Credential* (пароль, устройство, одноразовый пароль, хешированный пароль, сертификат), *Create User* и *Create Group*; *Encapsulate* и *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, счётчики использования, *NIST Security Category*; постквантовые ключи под собственными именами, в виде seed, и подписи с *Context String*."
 
 #: verifications/README.md
 msgid "The checks of one version are in `rust/src/checks/versions.rs` and its equivalents, but those that are about one operation or attribute among many (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What each KMIP version defines* of the report has the rules that go through the whole protocol."
-msgstr ""
+msgstr "Проверки одной версии находятся в `rust/src/checks/versions.rs` и его аналогах, кроме тех, что относятся к одной операции или атрибуту среди многих (*Ping*, *Rotate Interval*): они вместе с остальными. Правила, которые касаются всего протокола, собраны в таблице отчёта *What each KMIP version defines*."
 
 #: verifications/README.md
 msgid "A summary: checks by outcome, in each configuration."
