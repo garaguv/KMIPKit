@@ -2602,10 +2602,8 @@ msgid "`lopts.message_timeout` does the same for each whole message after it, re
 msgstr "`lopts.message_timeout` fait la même chose pour chaque message entier ensuite, reçu ou envoyé : sauf si on le fixe, 120 secondes, ou `lopts.timeout` s'il est plus long, et aucune limite si celui-ci est désactivé. Au-delà, `serve()` lève `kmipkit::TimeoutError` et la connexion est fermée. L'attente du message suivant n'y est pas comprise : c'est `lopts.timeout`."
 
 #: docs/cpp/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
-msgstr "`incoming.socket()`, à partir de la 1.6.0, est le numéro de son socket (un descripteur de fichier ou, sous Windows, un `SOCKET`), pour le `setsockopt` de ce pour quoi le listener n'a pas de paramètre. Le socket reste à la bibliothèque : on ne le ferme pas, on n'y lit ni n'y écrit, et on ne l'utilise pas après la négociation TLS."
+msgstr "`incoming.socket()`, à partir de la 1.6.0, est le numéro de son socket (un descripteur de fichier ou, sous Windows, un `SOCKET`), pour le `setsockopt` de ce pour quoi le listener n'a pas de paramètre. Le socket reste à la bibliothèque : ne le fermez pas, n'y lisez pas, n'y écrivez pas, et ne l'utilisez pas après la négociation TLS."
 
 #: docs/cpp/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`lopts.handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with `kmipkit::TimeoutError`; if the other end closes the connection before, with `kmipkit::ConnectionError`. After either the connection is of no use: let it go."
