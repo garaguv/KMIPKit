@@ -8011,176 +8011,176 @@ msgstr "Java의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언�
 
 #: bindings/java-agility/README.md
 msgid "It is a package of its own, next to the core's jar ([`bindings/java`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's jar runs on `kmipkit_c`. From 1.1.0 on each jar carries its library for the five platforms of a release (up to 1.0.0 both came as archives of the releases of the two C libraries); the jar is on Maven Central ([how to use it](3))."
-msgstr ""
+msgstr "코어의 jar([`bindings/java`](1)) 옆에 있는 별도의 패키지이며, 암호 민첩성을 사용하지 않는 프로그램에는 필요 없습니다. 코어의 jar가 `kmipkit_c` 위에서 실행되는 것처럼 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](2)) 위에서 실행됩니다. 1.1.0부터 jar마다 릴리스의 다섯 플랫폼용 라이브러리가 들어 있습니다(1.0.0까지는 둘 다 두 C 라이브러리 릴리스의 아카이브로 제공되었습니다). jar는 Maven Central에 있습니다([사용하는 방법](3))."
 
 #: bindings/java-agility/README.md
 msgid "The guide: [Crypto-agility in Java](1). The examples: [`examples/PolicyExample.java`](2) (a policy, keys by recipe), [`examples/PolicyRolloutExample.java`](3) (a stricter policy tried in warn mode, then enforced), [`examples/PolicySignedExample.java`](4) (only signed policies, and no older version), [`examples/PolicyTagExample.java`](5) (which policies a key was made under), [`examples/PolicyAsyncExample.java`](6) (one guard for an asynchronous pool), [`examples/StoreExample.java`](7) (a store of a folder, changed while the program runs), [`examples/PolicyFromKmipExample.java`](8) (a policy kept on the KMS, and replaced), [`examples/CentralExample.java`](9) (a central server, and a program that listens to it), [`examples/PolicyTargetingExample.java`](10) (which policies each program is given), [`examples/PolicyDeprecateExample.java`](11) (a policy deprecated, and restored), [`examples/PolicyCheckExample.java`](12) (whether the KMSs can make the keys of a policy), [`examples/PolicyRotateExample.java`](13) (a key by its name, its rotation and the inventory), [`examples/PolicyMigrateExample.java`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/CertificateExpiryExample.java`](15) (the certificates that expire soon, and their renewal) and [`examples/KmsCbomExample.java`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "가이드: [Java의 암호 민첩성](1). 예제: [`examples/PolicyExample.java`](2)(정책, 레시피로 만드는 키), [`examples/PolicyRolloutExample.java`](3)(경고 모드로 시험한 다음 강제하는 더 엄격한 정책), [`examples/PolicySignedExample.java`](4)(서명된 정책만, 이전 버전은 안 됨), [`examples/PolicyTagExample.java`](5)(키를 어떤 정책에 따라 만들었는지), [`examples/PolicyAsyncExample.java`](6)(비동기 풀을 위한 가드 하나), [`examples/StoreExample.java`](7)(프로그램이 실행되는 동안 바뀌는 폴더의 저장소), [`examples/PolicyFromKmipExample.java`](8)(KMS에 두고 대체하는 정책), [`examples/CentralExample.java`](9)(중앙 서버와, 이를 수신하는 프로그램), [`examples/PolicyTargetingExample.java`](10)(프로그램마다 어떤 정책을 주는지), [`examples/PolicyDeprecateExample.java`](11)(사용 중단 예정으로 표시했다가 되돌린 정책), [`examples/PolicyCheckExample.java`](12)(KMS가 정책의 키를 만들 수 있는지), [`examples/PolicyRotateExample.java`](13)(이름으로 찾는 키, 그 교체와 인벤토리), [`examples/PolicyMigrateExample.java`](14)(길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개), [`examples/CertificateExpiryExample.java`](15)(곧 만료되는 인증서와 그 갱신), [`examples/KmsCbomExample.java`](16)(정책 없이, CBOM으로 된 KMS의 키와 인증서). 테스트는 코어 테스트의 테스트 서버를 상대로 패키지와 예제를 실행하고, 패키지에 있는 것을 가이드가 보여 주는지 확인합니다. 변경: [CHANGELOG.md](17)."
 
 #: bindings/csharp-agility/README.md
 msgid "KmipKit.Agility for C#"
-msgstr ""
+msgstr "C#용 KmipKit.Agility"
 
 #: bindings/csharp-agility/README.md
 msgid "[Crypto-agility](1) in C#: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The NuGet package, the assembly and the namespace are `KmipKit.Agility`."
-msgstr ""
+msgstr "C#의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. NuGet 패키지, 어셈블리, 네임스페이스는 `KmipKit.Agility`입니다."
 
 #: bindings/csharp-agility/README.md
 msgid "It is a package of its own, next to the core's ([`KmipKit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as `KmipKit` runs on `kmipkit_c`; the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file. From 1.1.0 on each package carries its library for the five platforms of a release; up to 1.0.0 both came as archives, one per platform, of the releases of the two C libraries."
-msgstr ""
+msgstr "코어의 패키지([`KmipKit`](1)) 옆에 있는 별도의 패키지이며, 암호 민첩성을 사용하지 않는 프로그램에는 필요 없습니다. `KmipKit`이 `kmipkit_c` 위에서 실행되는 것처럼 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](2)) 위에서 실행됩니다. 환경 변수 `KMIPKIT_AGILITY_LIBRARY`가 그 파일을 지정합니다. 1.1.0부터 패키지마다 릴리스의 다섯 플랫폼용 라이브러리가 들어 있으며, 1.0.0까지는 둘 다 두 C 라이브러리 릴리스의, 플랫폼마다 하나씩 있는 아카이브로 제공되었습니다."
 
 #: bindings/csharp-agility/README.md
 msgid "The guide: [Crypto-agility in C#](1). The examples, in [`examples/`](2): `PolicyExample` (a policy, keys by recipe), `PolicyRolloutExample` (a stricter policy tried in warn mode, then enforced), `PolicySignedExample` (only signed policies, and no older version), `PolicyTagExample` (which policies a key was made under), `PolicyAsyncExample` (one guard for an asynchronous pool), `StoreExample` (a store of a folder, changed while the program runs), `PolicyFromKmipExample` (a policy kept on the KMS, and replaced), `CentralExample` (a central server, and a program that listens to it), `PolicyTargetingExample` (which policies each program is given), `PolicyDeprecateExample` (a policy deprecated, and restored), `PolicyCheckExample` (whether the KMSs can make the keys of a policy), `PolicyRotateExample` (a key by its name, its rotation and the inventory), `PolicyMigrateExample` (a key of another length, its data encrypted again, and two signatures), `CertificateExpiryExample` (the certificates that expire soon, and their renewal) and `KmsCbomExample` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "가이드: [C#의 암호 민첩성](1). [`examples/`](2)의 예제: `PolicyExample`(정책, 레시피로 만드는 키), `PolicyRolloutExample`(경고 모드로 시험한 다음 강제하는 더 엄격한 정책), `PolicySignedExample`(서명된 정책만, 이전 버전은 안 됨), `PolicyTagExample`(키를 어떤 정책에 따라 만들었는지), `PolicyAsyncExample`(비동기 풀을 위한 가드 하나), `StoreExample`(프로그램이 실행되는 동안 바뀌는 폴더의 저장소), `PolicyFromKmipExample`(KMS에 두고 대체하는 정책), `CentralExample`(중앙 서버와, 이를 수신하는 프로그램), `PolicyTargetingExample`(프로그램마다 어떤 정책을 주는지), `PolicyDeprecateExample`(사용 중단 예정으로 표시했다가 되돌린 정책), `PolicyCheckExample`(KMS가 정책의 키를 만들 수 있는지), `PolicyRotateExample`(이름으로 찾는 키, 그 교체와 인벤토리), `PolicyMigrateExample`(길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개), `CertificateExpiryExample`(곧 만료되는 인증서와 그 갱신), `KmsCbomExample`(정책 없이, CBOM으로 된 KMS의 키와 인증서). 테스트는 코어 테스트의 테스트 서버를 상대로 패키지와 예제를 실행하고, 패키지에 있는 것을 가이드가 보여 주는지 확인합니다. 변경: [CHANGELOG.md](3)."
 
 #: bindings/cpp-agility/README.md
 msgid "kmipkit-agility for C++"
-msgstr ""
+msgstr "C++용 kmipkit-agility"
 
 #: bindings/cpp-agility/README.md
 msgid "[Crypto-agility](1) in C++: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). CMake package and pkg-config name `kmipkit-agility-cpp`, target `kmipkit::agility_cpp`, namespace `kmipkit::agility`."
-msgstr ""
+msgstr "C++의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. CMake 패키지와 pkg-config의 이름은 `kmipkit-agility-cpp`, 타깃은 `kmipkit::agility_cpp`, 네임스페이스는 `kmipkit::agility`입니다."
 
 #: bindings/cpp-agility/README.md
 msgid "It is a package of its own, next to the core's binding ([`bindings/cpp`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), as the core's binding runs on `kmipkit_c`. From 1.1.0 on CMake fetches its release archive with `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` when it is not installed, and in a clone the core's too ([how](3))."
-msgstr ""
+msgstr "코어의 바인딩([`bindings/cpp`](1)) 옆에 있는 별도의 패키지이며, 암호 민첩성을 사용하지 않는 프로그램에는 필요 없습니다. 코어의 바인딩이 `kmipkit_c` 위에서 실행되는 것처럼 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](2)) 위에서 실행됩니다. 1.1.0부터, 설치되어 있지 않으면 CMake가 `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON`으로 그 릴리스 아카이브를 가져오고, 복제한 저장소에서는 코어의 것도 가져옵니다([방법](3))."
 
 #: bindings/cpp-agility/README.md
 msgid "The guide: [Crypto-agility in C++](1). The examples: [`examples/policy.cpp`](2) (a policy, keys by recipe), [`examples/policy_rollout.cpp`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.cpp`](4) (only signed policies, and no older version), [`examples/policy_tag.cpp`](5) (which policies a key was made under), [`examples/policy_async.cpp`](6) (one guard for an asynchronous pool), [`examples/store.cpp`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.cpp`](8) (a policy kept on the KMS, and replaced), [`examples/central.cpp`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.cpp`](10) (which policies each program is given), [`examples/policy_deprecate.cpp`](11) (a policy deprecated, and restored), [`examples/policy_check.cpp`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.cpp`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate.cpp`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry.cpp`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.cpp`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "가이드: [C++의 암호 민첩성](1). 예제: [`examples/policy.cpp`](2)(정책, 레시피로 만드는 키), [`examples/policy_rollout.cpp`](3)(경고 모드로 시험한 다음 강제하는 더 엄격한 정책), [`examples/policy_signed.cpp`](4)(서명된 정책만, 이전 버전은 안 됨), [`examples/policy_tag.cpp`](5)(키를 어떤 정책에 따라 만들었는지), [`examples/policy_async.cpp`](6)(비동기 풀을 위한 가드 하나), [`examples/store.cpp`](7)(프로그램이 실행되는 동안 바뀌는 폴더의 저장소), [`examples/policy_from_kmip.cpp`](8)(KMS에 두고 대체하는 정책), [`examples/central.cpp`](9)(중앙 서버와, 이를 수신하는 프로그램), [`examples/policy_targeting.cpp`](10)(프로그램마다 어떤 정책을 주는지), [`examples/policy_deprecate.cpp`](11)(사용 중단 예정으로 표시했다가 되돌린 정책), [`examples/policy_check.cpp`](12)(KMS가 정책의 키를 만들 수 있는지), [`examples/policy_rotate.cpp`](13)(이름으로 찾는 키, 그 교체와 인벤토리), [`examples/policy_migrate.cpp`](14)(길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개), [`examples/certificate_expiry.cpp`](15)(곧 만료되는 인증서와 그 갱신), [`examples/kms_cbom.cpp`](16)(정책 없이, CBOM으로 된 KMS의 키와 인증서). 테스트는 코어 테스트의 테스트 서버를 상대로 패키지와 예제를 실행하고, 패키지에 있는 것을 가이드가 보여 주는지 확인합니다. 변경: [CHANGELOG.md](17)."
 
 #: bindings/cpp-agility/README.md
 msgid "Released as the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`, tagged `cpp-agility-vX.Y.Z` ([how to build it](1)); the commands above are for a clone of the repository."
-msgstr ""
+msgstr "소스 아카이브 `kmipkit-agility-cpp-X.Y.Z.tar.gz`로, `cpp-agility-vX.Y.Z` 태그를 붙여 릴리스합니다([빌드하는 방법](1)). 위의 명령은 저장소의 복제본을 위한 것입니다."
 
 #: bindings/python-agility/README.md
 msgid "kmipkit-agility for Python"
-msgstr ""
+msgstr "Python용 kmipkit-agility"
 
 #: bindings/python-agility/README.md
 msgid "[Crypto-agility](1) in Python: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The distribution `kmipkit-agility`, the module `kmipkit_agility`."
-msgstr ""
+msgstr "Python의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 배포판은 `kmipkit-agility`, 모듈은 `kmipkit_agility`입니다."
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
-msgstr ""
+msgstr "코어의 패키지([`kmipkit`](1)) 옆에 있는 별도의 패키지이며, 암호 민첩성을 사용하지 않는 프로그램에는 필요 없습니다. `kmipkit`이 `kmipkit_c` 위에서 실행되는 것처럼 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](2)) 위에서 `ctypes`를 통해 실행됩니다. Linux, macOS, Windows용 휠에 이 라이브러리가 들어 있습니다:"
 
 #: bindings/python-agility/README.md
 msgid "From a clone of the repository, or with a library of your own, the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file:"
-msgstr ""
+msgstr "저장소의 복제본에서, 또는 자체 라이브러리를 쓸 때는 환경 변수 `KMIPKIT_AGILITY_LIBRARY`가 그 파일을 지정합니다:"
 
 #: bindings/python-agility/README.md
 msgid "Both packages from the same checkout: what is not released yet of this one may use what is not released yet of the other."
-msgstr ""
+msgstr "두 패키지 모두 같은 체크아웃에서 가져옵니다. 이 패키지의 아직 릴리스되지 않은 것이 다른 패키지의 아직 릴리스되지 않은 것을 사용할 수 있습니다."
 
 #: bindings/python-agility/README.md
 msgid "The guide: [Crypto-agility in Python](1). The examples, in [`examples/`](2): `policy.py` (a policy, keys by recipe), `policy_rollout.py` (a stricter policy tried in warn mode, then enforced), `policy_signed.py` (only signed policies, and no older version), `policy_tag.py` (which policies a key was made under), `policy_async.py` (one guard for an asynchronous pool), `store.py` (a store of a folder, changed while the program runs), `policy_from_kmip.py` (a policy kept on the KMS, and replaced), `central.py` (a central server, and a program that listens to it), `policy_targeting.py` (which policies each program is given), `policy_deprecate.py` (a policy deprecated, and restored), `policy_check.py` (whether the KMSs can make the keys of a policy), `policy_rotate.py` (a key by its name, its rotation and the inventory), `policy_migrate.py` (a key of another length, its data encrypted again, and two signatures), `certificate_expiry.py` (the certificates that expire soon, and their renewal) and `kms_cbom.py` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "가이드: [Python의 암호 민첩성](1). [`examples/`](2)의 예제: `policy.py`(정책, 레시피로 만드는 키), `policy_rollout.py`(경고 모드로 시험한 다음 강제하는 더 엄격한 정책), `policy_signed.py`(서명된 정책만, 이전 버전은 안 됨), `policy_tag.py`(키를 어떤 정책에 따라 만들었는지), `policy_async.py`(비동기 풀을 위한 가드 하나), `store.py`(프로그램이 실행되는 동안 바뀌는 폴더의 저장소), `policy_from_kmip.py`(KMS에 두고 대체하는 정책), `central.py`(중앙 서버와, 이를 수신하는 프로그램), `policy_targeting.py`(프로그램마다 어떤 정책을 주는지), `policy_deprecate.py`(사용 중단 예정으로 표시했다가 되돌린 정책), `policy_check.py`(KMS가 정책의 키를 만들 수 있는지), `policy_rotate.py`(이름으로 찾는 키, 그 교체와 인벤토리), `policy_migrate.py`(길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개), `certificate_expiry.py`(곧 만료되는 인증서와 그 갱신), `kms_cbom.py`(정책 없이, CBOM으로 된 KMS의 키와 인증서). 테스트는 코어 테스트의 테스트 서버를 상대로 패키지와 예제를 실행하고, 패키지에 있는 것을 가이드가 보여 주는지 확인합니다. 변경: [CHANGELOG.md](3)."
 
 #: bindings/go-agility/README.md
 msgid "kmipkit-agility for Go"
-msgstr ""
+msgstr "Go용 kmipkit-agility"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr ""
+msgstr "Go의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책. 모듈은 `github.com/garaguv/KMIPKit/bindings/go-agility`, 패키지는 `agility`입니다."
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr ""
+msgstr "코어의 모듈([`bindings/go`](1)) 옆에 있는 별도의 모듈이며, 암호 민첩성을 사용하지 않는 프로그램은 이를 빌드하지도 링크하지도 않습니다. 코어가 `kmipkit_c` 위에서 실행되는 것처럼 암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](2)) 위에서 cgo를 통해 실행됩니다. 둘 다 GitHub의 릴리스에 플랫폼마다 하나씩 있는 아카이브로 제공되며, 1.1.0부터 `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility`로 가져옵니다."
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "가이드: [Go의 암호 민첩성](1). 예제: [`examples/policy`](2)(정책, 레시피로 만드는 키), [`examples/policy_rollout`](3)(경고 모드로 시험한 다음 강제하는 더 엄격한 정책), [`examples/policy_signed`](4)(서명된 정책만, 이전 버전은 안 됨), [`examples/policy_tag`](5)(키를 어떤 정책에 따라 만들었는지), [`examples/policy_async`](6)(비동기 풀을 위한 가드 하나), [`examples/store`](7)(프로그램이 실행되는 동안 바뀌는 폴더의 저장소), [`examples/policy_from_kmip`](8)(KMS에 두고 대체하는 정책), [`examples/central`](9)(중앙 서버와, 이를 수신하는 프로그램), [`examples/policy_targeting`](10)(프로그램마다 어떤 정책을 주는지), [`examples/policy_deprecate`](11)(사용 중단 예정으로 표시했다가 되돌린 정책), [`examples/policy_check`](12)(KMS가 정책의 키를 만들 수 있는지), [`examples/policy_rotate`](13)(이름으로 찾는 키, 그 교체와 인벤토리), [`examples/policy_migrate`](14)(길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개), [`examples/certificate_expiry`](15)(곧 만료되는 인증서와 그 갱신), [`examples/kms_cbom`](16)(정책 없이, CBOM으로 된 KMS의 키와 인증서). 테스트는 코어 테스트의 테스트 서버를 상대로 패키지와 예제를 실행하고, 패키지에 있는 것을 가이드가 보여 주는지 확인합니다. 변경: [CHANGELOG.md](17)."
 
 #: bindings/node-agility/README.md
 msgid "kmipkit-agility for Node.js"
-msgstr ""
+msgstr "Node.js용 kmipkit-agility"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr ""
+msgstr "Node.js와 TypeScript의 [암호 민첩성](1): 프로그램 밖에 두고 클라이언트가 보내는 모든 요청에 적용하는 정책, 레시피대로 만들고 교체하고 이전하고 나열하는 키, 그리고 폴더, KMS, [중앙 서버](2)에서 최신으로 유지하는 정책."
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr ""
+msgstr "코어의 패키지([`kmipkit`](1)) 옆에 있는 별도의 패키지이며, 암호 민첩성을 사용하지 않는 프로그램에는 필요 없습니다:"
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."
-msgstr ""
+msgstr "암호 민첩성의 C 라이브러리 `kmipkit_agility_c`([`crates/kmipkit-agility-ffi`](1)) 위에서 실행되며, 패키지에는 `kmipkit`과 같은 시스템용으로 이 라이브러리가 들어 있습니다. 여기에 접근하는 애드온은 `kmipkit`의 것이므로 두 패키지의 마이너 버전이 같아야 합니다. 다르면 npm이 알려 줍니다."
 
 #: bindings/node-agility/README.md
 msgid "The guide: [Crypto-agility in Node.js](1)."
-msgstr ""
+msgstr "가이드: [Node.js의 암호 민첩성](1)."
 
 #: bindings/node-agility/README.md
 msgid "In [`examples/`](1), which Node.js runs as they are:"
-msgstr ""
+msgstr "Node.js가 그대로 실행하는 [`examples/`](1)에:"
 
 #: bindings/node-agility/README.md
 msgid "A policy, and keys by recipe."
-msgstr ""
+msgstr "정책, 레시피로 만드는 키."
 
 #: bindings/node-agility/README.md
 msgid "A stricter policy tried in warn mode, then enforced."
-msgstr ""
+msgstr "경고 모드로 시험한 다음 강제하는 더 엄격한 정책."
 
 #: bindings/node-agility/README.md
 msgid "Only signed policies, and no older version."
-msgstr ""
+msgstr "서명된 정책만, 이전 버전은 안 됨."
 
 #: bindings/node-agility/README.md
 msgid "Which policies a key was made under."
-msgstr ""
+msgstr "키를 어떤 정책에 따라 만들었는지."
 
 #: bindings/node-agility/README.md
 msgid "One guard for an asynchronous pool."
-msgstr ""
+msgstr "비동기 풀을 위한 가드 하나."
 
 #: bindings/node-agility/README.md
 msgid "A store of a folder, changed while the program runs."
-msgstr ""
+msgstr "프로그램이 실행되는 동안 바뀌는 폴더의 저장소."
 
 #: bindings/node-agility/README.md
 msgid "A policy kept on the KMS, and replaced."
-msgstr ""
+msgstr "KMS에 두고 대체하는 정책."
 
 #: bindings/node-agility/README.md
 msgid "A central server, and a program that listens to it."
-msgstr ""
+msgstr "중앙 서버와, 이를 수신하는 프로그램."
 
 #: bindings/node-agility/README.md
 msgid "Which policies each program is given."
-msgstr ""
+msgstr "프로그램마다 어떤 정책을 주는지."
 
 #: bindings/node-agility/README.md
 msgid "A policy deprecated, and restored."
-msgstr ""
+msgstr "사용 중단 예정으로 표시했다가 되돌린 정책."
 
 #: bindings/node-agility/README.md
 msgid "Whether the KMSs can make the keys of a policy."
-msgstr ""
+msgstr "KMS가 정책의 키를 만들 수 있는지."
 
 #: bindings/node-agility/README.md
 msgid "A key by its name, its rotation and the inventory."
-msgstr ""
+msgstr "이름으로 찾는 키, 그 교체와 인벤토리."
 
 #: bindings/node-agility/README.md
 msgid "A key of another length, its data encrypted again, and two signatures."
-msgstr ""
+msgstr "길이가 다른 키, 다시 암호화한 그 데이터, 서명 두 개."
 
 #: bindings/node-agility/README.md
 msgid "The certificates that expire soon, and their renewal."
-msgstr ""
+msgstr "곧 만료되는 인증서와 그 갱신."
 
 #: bindings/node-agility/README.md
 msgid "The keys and the certificates of the KMS in a CBOM, without policies."
-msgstr ""
+msgstr "정책 없이, CBOM으로 된 KMS의 키와 인증서."
 
 #: bindings/node-agility/README.md
 msgid "In a clone of the repository, with `kmipkit` built first:"
-msgstr ""
+msgstr "저장소의 복제본에서, `kmipkit`을 먼저 빌드한 뒤:"
 
 #: bindings/node-agility/README.md
 msgid "The environment variables `KMIPKIT_LIBRARY` and `KMIPKIT_AGILITY_LIBRARY` name the files of the two C libraries, to use some of your own. The tests run the package and the examples against the test server of the repository. Changes: [CHANGELOG.md](1)."
-msgstr ""
+msgstr "환경 변수 `KMIPKIT_LIBRARY`와 `KMIPKIT_AGILITY_LIBRARY`는 자체 라이브러리를 사용할 수 있도록 두 C 라이브러리의 파일을 지정합니다. 테스트는 저장소의 테스트 서버를 상대로 패키지와 예제를 실행합니다. 변경: [CHANGELOG.md](1)."
