@@ -3,779 +3,779 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/evaluating/README.md
 msgid "Evaluating KMIPKit"
-msgstr ""
+msgstr "评估 KMIPKit"
 
 #: docs/evaluating/README.md
 msgid "For the people who approve a dependency and will never write a line with it. Each reviewer's question is answered here in a few lines, with a link to the evidence: a file, a command you can run, a job of the continuous integration. Where the project has no answer, this page says so."
-msgstr ""
+msgstr "写给审批依赖、但永远不会用它写一行代码的人。每位审阅者的问题都在这里用几行回答，并附有指向依据的链接：一个文件、一条可以运行的命令、持续集成的一个任务。如果项目没有答案，本页会直接说明。"
 
 #: docs/evaluating/README.md
 msgid "Everything here describes the repository as it is at the commit you are reading; nothing is a plan."
-msgstr ""
+msgstr "这里的所有内容描述的都是你正在阅读的提交中仓库的实际状态；没有任何内容是计划。"
 
 #: docs/evaluating/README.md
 msgid "This one"
-msgstr ""
+msgstr "本页"
 
 #: docs/evaluating/README.md
 msgid "Everyone: the answers in short, and the list of what does not exist"
-msgstr ""
+msgstr "所有人：简短的回答，以及不存在的内容列表"
 
 #: docs/evaluating/README.md
 msgid "[Adoption](1)"
-msgstr ""
+msgstr "[采用](1)"
 
 #: docs/evaluating/README.md
 msgid "Tech lead: scope, fit, cost to learn, cost to leave"
-msgstr ""
+msgstr "技术负责人：范围、适用性、学习成本、离开成本"
 
 #: docs/evaluating/README.md
 msgid "Application security: threat model, attack surface, fuzzing, `unsafe`, CI checks"
-msgstr ""
+msgstr "应用安全：威胁模型、攻击面、模糊测试、`unsafe`、CI 检查"
 
 #: docs/evaluating/README.md
 msgid "[Stack](1)"
-msgstr ""
+msgstr "[栈](1)"
 
 #: docs/evaluating/README.md
 msgid "Application security: how much of the caller's stack a call uses, measured"
-msgstr ""
+msgstr "应用安全：一次调用占用调用方多少栈空间，实测结果"
 
 #: docs/evaluating/README.md
 msgid "Application security, architecture: the dependency tree, building and verifying"
-msgstr ""
+msgstr "应用安全、架构：依赖树、构建与验证"
 
 #: docs/evaluating/README.md
 msgid "Compliance: what PCI DSS, NIS2, DORA, ISO 27001 and the ENS ask, what the library gives and what stays with you; the evidence; what the project is under the Cyber Resilience Act"
-msgstr ""
+msgstr "合规：PCI DSS、NIS2、DORA、ISO 27001 和 ENS 的要求，库提供什么，哪些仍由你负责；依据；本项目在《网络韧性法案》（Cyber Resilience Act）中的定位"
 
 #: docs/evaluating/README.md
 msgid "Legal, open-source office: licences, notices, patents, cryptography"
-msgstr ""
+msgstr "法务、开源办公室：许可证、声明、专利、密码学"
 
 #: docs/evaluating/README.md
 msgid "[Governance](1)"
-msgstr ""
+msgstr "[治理](1)"
 
 #: docs/evaluating/README.md
 msgid "Third-party risk: maintainer, releases, stability, support, privacy"
-msgstr ""
+msgstr "第三方风险：维护者、发布版本、稳定性、支持、隐私"
 
 #: docs/evaluating/README.md
 msgid "The answers in short"
-msgstr ""
+msgstr "简短的回答"
 
 #: docs/evaluating/README.md
 msgid "Tech lead: does it fit, is it mature, what does it cost to learn and to leave?"
-msgstr ""
+msgstr "技术负责人：是否适合，是否成熟，学习和离开的成本是多少？"
 
 #: docs/evaluating/README.md
 msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation, TTLV, JSON and XML, over TLS and HTTPS, from Rust, C, Java, C#, C++, Python, Go and Node.js. Not a server, not KMIP 1.x, not a cryptographic library ([scope](1))."
-msgstr ""
+msgstr "**它是什么。** 一个用于 KMIP 2.0、2.1 和 3.0 的 KMIP 客户端：每个操作，TTLV、JSON 和 XML，基于 TLS 和 HTTPS，可用于 Rust、C、Java、C#、C++、Python、Go 和 Node.js。它不是服务器，不支持 KMIP 1.x，也不是密码库（[范围](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
-msgstr ""
+msgstr "**成熟度。** 对照规范及其 609 个 OASIS 测试用例是完整的；在其他各方面都还年轻。版本 1.5.1（第一个稳定版本是 1.0.0）；历史始于 2026-12-07，测试过三台真实的服务器（[互操作](1)）。接口已经稳定：自 1.0.0 起，只有 MAJOR 版本才会使程序不兼容，1.5.0 除外（[稳定性](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**Cost to learn.** One call shape for every operation, a guide per language that starts from a program that runs, a program per task ([adoption](1))."
-msgstr ""
+msgstr "**学习成本。** 每个操作的调用形式都一样，每种语言有一份从可运行的程序开始的指南，每项任务有一个程序（[采用](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Cost to leave.** Low. Keys stay in the server as standard KMIP objects; identifiers are the server's text. Only data sealed with [envelope encryption](1) is in a format of the library's, which is [documented](2). A sketch of an interface of your own that hides it is in [adoption](3)."
-msgstr ""
+msgstr "**离开成本。** 低。密钥作为标准的 KMIP 对象留在服务器中；标识符是服务器的文本。只有用[信封加密](1)密封的数据采用库自己的格式，该格式[有文档说明](2)。[采用](3)中有一个把它隐藏在你自己接口之后的示意。"
 
 #: docs/evaluating/README.md
 msgid "**When not to use it:** [the list](1)."
-msgstr ""
+msgstr "**何时不应使用它：**[列表](1)。"
 
 #: docs/evaluating/README.md
 msgid "Architecture board: is it coherent with our stack, what does it bring in, does it duplicate something?"
-msgstr ""
+msgstr "架构委员会：它与我们的技术栈是否一致，会带来什么，是否与现有内容重复？"
 
 #: docs/evaluating/README.md
 msgid "**One core.** The Rust library is the only implementation. C is the same library behind a generated header; Java, C#, C++, Python, Go and Node.js call that C library with their language's own mechanism. No logic is written twice ([diagram](1), [architecture](2))."
-msgstr ""
+msgstr "**一个核心。** Rust 库是唯一的实现。C 是同一个库加上生成的头文件；Java、C#、C++、Python、Go 和 Node.js 用各自语言的机制调用该 C 库。没有任何逻辑写两遍（[示意图](1)、[架构](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**What it brings in.** OpenSSL: the system's, when built from source and in the Linux archives of a release; built in, in the macOS and Windows archives and in the packages of the other languages ([which and why](1)). In Rust, 15 linked crates (21 with the optional asynchronous client). In Java, C#, C++, Python, Go and Node.js: one native library and no other package ([the tree, justified](2))."
-msgstr ""
+msgstr "**它带来什么。** OpenSSL：从源代码构建时以及在发布版本的 Linux 归档中，使用系统的；在 macOS 和 Windows 归档以及其他语言的包中，则是内置的（[哪些以及原因](1)）。在 Rust 中，链接 15 个 crate（使用可选的异步客户端时为 21 个）。在 Java、C#、C++、Python、Go 和 Node.js 中：一个原生库，没有其他包（[依赖树及理由](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**What it does not bring.** No HTTP library, no logging library (its logs go to the `log` facade, to the logger the program chooses), no serialization framework, no async runtime unless asked for."
-msgstr ""
+msgstr "**它不带来什么。** 没有 HTTP 库，没有日志库（它的日志送往 `log` 门面，即程序所选的日志记录器），没有序列化框架，除非要求，否则也没有异步运行时。"
 
 #: docs/evaluating/README.md
 msgid "**Duplication.** Built from source, it uses the OpenSSL you already have; the [prebuilt files that have it built in](1) carry a copy of their own. In a product that is rustls-only it adds OpenSSL, by a recorded decision ([0008](2))."
-msgstr ""
+msgstr "**重复。** 从源代码构建时，它使用你已有的 OpenSSL；[内置 OpenSSL 的预构建文件](1)则带有自己的副本。在只使用 rustls 的产品中，它会增加 OpenSSL，这是一项有记录的决策（[0008](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**Platforms.** Tested on Linux, macOS and Windows on every change; Rust 1.94+, Java 22+, .NET 8+, C++20, Python 3.10+, Go 1.24+, Node.js 22.13+ ([platforms](1))."
-msgstr ""
+msgstr "**平台。** 每次更改都在 Linux、macOS 和 Windows 上测试；Rust 1.94+、Java 22+、.NET 8+、C++20、Python 3.10+、Go 1.24+、Node.js 22.13+（[平台](1)）。"
 
 #: docs/evaluating/README.md
 msgid "Application security: vulnerability history, supply chain, attack surface, transitive dependencies?"
-msgstr ""
+msgstr "应用安全：漏洞历史、供应链、攻击面、传递依赖？"
 
 #: docs/evaluating/README.md
 msgid "**History.** No vulnerability reported; no audit; the history of the repository is days old, so the absence proves little ([security](1))."
-msgstr ""
+msgstr "**历史。** 没有报告过漏洞；没有经过审计；仓库的历史只有若干天，因此没有报告并不能证明什么（[安全](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Disclosure.** Private reporting through GitHub; one maintainer, no committed response time ([`SECURITY.md`](1))."
-msgstr ""
+msgstr "**披露。** 通过 GitHub 私下报告；一名维护者，不承诺响应时间（[`SECURITY.md`](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Attack surface.** What a peer can make it parse: TTLV, JSON, XML, HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded in size, depth and time ([what is read](1))."
-msgstr ""
+msgstr "**攻击面。** 对端能让它解析的内容：TTLV、JSON、XML、HTTP/1.1 和 KMIP 消息；TLS 本身属于 OpenSSL。启用 feature `profile-files` 时，还有程序加载的 profile 文件和厂商文件。所有这些在大小、深度和时间上都有限制（[读取哪些内容](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Fuzzing.** Twelve fuzzers over all of that, on every change and every night ([`fuzz.yml`](1), [how](2)); the files of crypto-agility, a package apart, are not fuzzed."
-msgstr ""
+msgstr "**模糊测试。** 针对以上全部内容有十二个模糊测试器，在每次更改时以及每晚运行（[`fuzz.yml`](1)、[做法](2)）；密码敏捷性是单独的包，它的文件没有进行模糊测试。"
 
 #: docs/evaluating/README.md
 msgid "**`unsafe`.** Refused by the compiler in the library but in one file (from 1.5.0 on), a few calls that the crate `openssl` does not have: the state of the FIPS module, a nonce that the module makes, a key derivation, and a revocation list given as text. Confined, besides, to the two crates of the C ABI (the library's and that of crypto-agility), where no panic crosses into C and the test program runs under sanitizers, and to the PKCS#11 module ([the boundary](1))."
-msgstr ""
+msgstr "**`unsafe`。** 在库中由编译器拒绝，只有一个文件例外（自 1.5.0 起），即 `openssl` crate 没有的几个调用：FIPS 模块的状态、由模块生成的 nonce、一种密钥派生，以及以文本给出的吊销列表。除此之外，它限定在 C ABI 的两个 crate 中（库的和密码敏捷性的），在那里没有 panic 会穿越到 C，测试程序在 sanitizer 下运行；以及 PKCS#11 模块中（[边界](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Secrets.** Erased from memory when freed, where the library controls it; never in traces or `Debug` output; the limits are listed ([secrets.md](1))."
-msgstr ""
+msgstr "**机密信息。** 在库能控制的地方，释放时从内存中擦除；绝不出现在跟踪或 `Debug` 输出中；各项限制都已列出（[secrets.md](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Supply chain.** crates.io only, lock file committed, `--locked` builds, cargo-deny daily against RustSec, Dependabot weekly, actions pinned by commit, CodeQL, SonarCloud and zizmor. No secret in any workflow that checks a change; the release workflow has those of the registries that need one, each in a GitHub environment: four for Maven Central, and, not set yet, those of the editors' marketplaces and of the Terraform registries; crates.io, PyPI, npm and NuGet take trusted publishing, without a secret ([policy](1), [CI](2))."
-msgstr ""
+msgstr "**供应链。** 只使用 crates.io，锁文件已提交，使用 `--locked` 构建，cargo-deny 每天对照 RustSec 检查，Dependabot 每周运行，action 按提交固定，并使用 CodeQL、SonarCloud 和 zizmor。检查更改的工作流中没有任何机密信息；发布工作流有需要它们的 registry 的机密信息，每个都在单独的 GitHub 环境中：Maven Central 四个，以及编辑器 marketplace 和 Terraform registry 的（尚未设置）；crates.io、PyPI、npm 和 NuGet 使用可信发布，不需要机密信息（[政策](1)、[CI](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**Verifying a build.** Every file of a release has its SHA-256 in the checksums of its package and a build provenance attestation signed by GitHub, which `gh attestation verify` checks, and every release but those of the two editor plugins up to 1.2.0 has an SBOM ([checking a download](1)); or you build the commit you reviewed ([how](2))."
-msgstr ""
+msgstr "**验证构建。** 发布版本的每个文件在其包的校验和文件中都有 SHA-256，并有由 GitHub 签名的构建来源证明（attestation），可用 `gh attestation verify` 检查；除 1.2.0 及之前的两个编辑器插件外，每个发布版本都有 SBOM（[检查下载的文件](1)）；你也可以自己构建所审阅的提交（[做法](2)）。"
 
 #: docs/evaluating/README.md
 msgid "Legal and open-source office: licence, attribution, patents, export?"
-msgstr ""
+msgstr "法务和开源办公室：许可证、署名、专利、出口？"
 
 #: docs/evaluating/README.md
 msgid "**Licence.** Apache-2.0 for everything in the project ([`LICENSE`](1))."
-msgstr ""
+msgstr "**许可证。** 项目中的所有内容都采用 Apache-2.0（[`LICENSE`](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Dependencies.** Those of the library, all available under MIT or Apache-2.0; no copyleft in what is linked; enforced by a job ([the list](1)). The Terraform provider, a program apart, has [modules under MPL-2.0](2)."
-msgstr ""
+msgstr "**依赖。** 库的依赖全部可按 MIT 或 Apache-2.0 使用；链接的内容中没有 copyleft；由一个任务强制检查（[列表](1)）。Terraform provider 是独立的程序，有[采用 MPL-2.0 的模块](2)。"
 
 #: docs/evaluating/README.md
 msgid "**Attribution.** No `NOTICE` file and no copyright headers exist; collect the dependencies' notices with your usual tool ([details](1))."
-msgstr ""
+msgstr "**署名。** 没有 `NOTICE` 文件，也没有版权声明头；请用你惯用的工具收集各依赖的声明（[详情](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Patents.** The Apache-2.0 grant from contributors. KMIP itself is an OASIS standard under OASIS's IPR policy, which the project cannot speak for ([details](1))."
-msgstr ""
+msgstr "**专利。** 贡献者按 Apache-2.0 授予的许可。KMIP 本身是 OASIS 标准，适用 OASIS 的知识产权政策，本项目不能代为表态（[详情](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Export.** It implements no cryptographic algorithm of its own. It uses OpenSSL's, for TLS and, on the program's side, for envelope encryption (AES-256-GCM), hashes, HMAC and the verification of signatures. No classification has been obtained ([the facts](1))."
-msgstr ""
+msgstr "**出口。** 它没有实现自己的任何密码算法。它使用 OpenSSL 的算法，用于 TLS，以及在程序一侧用于信封加密（AES-256-GCM）、哈希、HMAC 和验证签名。没有取得任何分类认定（[事实](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Third-party content.** OASIS test cases and tables extracted from the OASIS specification are in the repository, under OASIS's terms, and are not linked into programs ([what and where](1))."
-msgstr ""
+msgstr "**第三方内容。** 仓库中有 OASIS 的测试用例，以及从 OASIS 规范中提取的表，适用 OASIS 的条款，不会链接到程序中（[内容和位置](1)）。"
 
 #: docs/evaluating/README.md
 msgid "Third-party risk: who maintains it, what support, telemetry, privacy?"
-msgstr ""
+msgstr "第三方风险：由谁维护，有什么支持，遥测和隐私如何？"
 
 #: docs/evaluating/README.md
 msgid "**Maintainer.** One person. No organisation named behind it ([governance](1)). Contributions by pull request, signed off, under a code of conduct ([how changes are made](2))."
-msgstr ""
+msgstr "**维护者。** 一个人。没有公布背后的组织（[治理](1)）。贡献通过拉取请求提交，需要签署，并遵守行为准则（[更改如何进行](2)）。"
 
 #: docs/evaluating/README.md
 msgid "**Continuity.** Apache-2.0, and everything needed to build, test and regenerate the library is in the repository."
-msgstr ""
+msgstr "**连续性。** Apache-2.0，并且构建、测试和重新生成库所需的一切都在仓库中。"
 
 #: docs/evaluating/README.md
 msgid "**Support.** The issue tracker, best effort. No contract, no response times ([support](1))."
-msgstr ""
+msgstr "**支持。** issue 跟踪器，尽力而为。没有合同，没有响应时间（[支持](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Releases.** Seventeen packages, and eight of crypto-agility, each with its own version, changelog and tag, built and published by CI. Ten releases of five of them (Rust, C, Java, Python and Go), from 0.1.0 to 1.5.0, besides fixes; five of the profile probe, and a fix; six of C# and C++ and of the crypto-agility of Java, C#, C++ and Python, from 1.0.0 on, and five of the crypto-agility of Rust, C and Go, which has no 1.4.0; five of the command line, and four of the integrations with frameworks, besides fixes, from 1.1.0 on; three of the plugins of the editors, 1.1.0, 1.2.0 and 1.5.0, and a fix; four, from 1.3.0 to 1.5.1, of Node.js and its crypto-agility and of the PKCS#11 module; two, 1.3.0 and 1.5.0, and a fix of the Terraform provider and the image for Kubernetes. The last is 1.5.1, a fix of all but the plugins of the editors ([releases](1))."
-msgstr ""
+msgstr "**发布版本。** 十七个包，以及八个密码敏捷性的包，每个都有自己的版本、变更日志和 Git 标签，由 CI 构建和发布。其中五个（Rust、C、Java、Python 和 Go）有十个发布版本，从 0.1.0 到 1.5.0，另有修复版本；profile 探测工具五个，外加一个修复版本；C# 和 C++，以及 Java、C#、C++ 和 Python 的密码敏捷性，自 1.0.0 起六个；Rust、C 和 Go 的密码敏捷性五个，没有 1.4.0；命令行五个，与框架的集成四个，均自 1.1.0 起，另有修复版本；编辑器插件三个，1.1.0、1.2.0 和 1.5.0，外加一个修复版本；Node.js 及其密码敏捷性，以及 PKCS#11 模块四个，从 1.3.0 到 1.5.1；Terraform provider 和用于 Kubernetes 的镜像两个，1.3.0 和 1.5.0，外加一个修复版本。最新的是 1.5.1，它是除编辑器插件外所有包的修复版本（[发布版本](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Telemetry.** None. It connects only to the server it is given, and reads and writes only the files it is given ([privacy](1))."
-msgstr ""
+msgstr "**遥测。** 没有。它只连接所给的服务器，只读写所给的文件（[隐私](1)）。"
 
 #: docs/evaluating/README.md
 msgid "**Known to work with.** Three server products, with a report of each in this repository and every difference found; a program to produce the same report for yours ([interop](1))."
-msgstr ""
+msgstr "**已知可以配合使用。** 三种服务器产品，本仓库中各有一份报告以及发现的每个差异；还有一个程序可以为你的服务器生成同样的报告（[互操作](1)）。"
 
 #: docs/evaluating/README.md
 msgid "In one place, so that nobody has to discover it. Each line links to where the current state is described."
-msgstr ""
+msgstr "集中列在一处，以免有人要自己去发现。每一行都有指向当前状态说明的链接。"
 
 #: docs/evaluating/README.md
 msgid "A reviewer will look for"
-msgstr ""
+msgstr "审阅者会查找"
 
 #: docs/evaluating/README.md
 msgid "State today"
-msgstr ""
+msgstr "目前的状态"
 
 #: docs/evaluating/README.md
 msgid "A release, a tag"
-msgstr ""
+msgstr "发布版本、Git 标签"
 
 #: docs/evaluating/README.md
 msgid "1.5.1, of all but the plugins of the editors. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of each of the first fifteen, and 0.1.0, 0.2.0, 0.3.0 and 0.4.0 of five (Rust, C, Java, Python and Go), and 0.1.0 and 0.2.0 of the profile probe; C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. A short history: all of December 2026. [Governance](1)"
-msgstr ""
+msgstr "1.5.1，除编辑器插件外的所有包。在它之前，1.5.0 包括每个包，1.4.0、1.3.0、1.2.0 和 1.1.0 包括其中大多数；更早的有最初十五个包各自的 1.0.0，五个包（Rust、C、Java、Python 和 Go）的 0.1.0、0.2.0、0.3.0 和 0.4.0，以及 profile 探测工具的 0.1.0 和 0.2.0；C#、C++ 和密码敏捷性从 1.0.0 开始；命令行、与框架的集成和编辑器插件从 1.1.0 开始；Node.js、Terraform provider、用于 Kubernetes 的镜像和 PKCS#11 模块从 1.3.0 开始。历史很短：全部在 2026 年 12 月。[治理](1)"
 
 #: docs/evaluating/README.md
 msgid "Packages on crates.io, Maven Central, PyPI, NuGet, npm; a Go module tag"
-msgstr ""
+msgstr "crates.io、Maven Central、PyPI、NuGet、npm 上的包；Go 模块的 Git 标签"
 
 #: docs/evaluating/README.md
 msgid "Published with each release: the crate `kmipkit`, `io.github.kmipkit:kmipkit`, the Python `kmipkit`, the NuGet `KmipKit`, the npm `kmipkit` (from 1.3.0 on, that one by hand), the Go module by its tag; the C library, and the sources of the C++ binding, as archives on their GitHub releases. No system package (deb, rpm, Homebrew). [Releases](1)"
-msgstr ""
+msgstr "随每个发布版本发布：crate `kmipkit`、`io.github.kmipkit:kmipkit`、Python 的 `kmipkit`、NuGet 的 `KmipKit`、npm 的 `kmipkit`（自 1.3.0 起，该版本由人工发布）、通过 Git 标签发布的 Go 模块；C 库以及 C++ 绑定的源代码，以归档形式放在各自的 GitHub 发布页上。没有系统软件包（deb、rpm、Homebrew）。[发布版本](1)"
 
 #: docs/evaluating/README.md
 msgid "Signed artifacts, checksums, an SBOM, SLSA provenance"
-msgstr ""
+msgstr "已签名的制品、校验和、SBOM、SLSA 来源证明"
 
 #: docs/evaluating/README.md
 msgid "Every release has checksums, a build provenance attestation signed by GitHub and an SBOM (the two editor plugins, after 1.2.0); PyPI's files an attestation each; the jars on Maven Central a GPG signature by the project's release key. SLSA Build L2 by the project's own reading. [Supply chain](1)"
-msgstr ""
+msgstr "每个发布版本都有校验和、由 GitHub 签名的构建来源证明，以及 SBOM（两个编辑器插件自 1.2.0 之后才有）；PyPI 的每个文件都有证明；Maven Central 上的 jar 有用项目发布密钥生成的 GPG 签名。按项目自己的理解为 SLSA Build L2。[供应链](1)"
 
 #: docs/evaluating/README.md
 msgid "A second maintainer; an organisation; adopters"
-msgstr ""
+msgstr "第二名维护者；组织；采用者"
 
 #: docs/evaluating/README.md
 msgid "None named. [Governance](1)"
-msgstr ""
+msgstr "没有公布任何一项。[治理](1)"
 
 #: docs/evaluating/README.md
 msgid "Review of every change by a second person"
-msgstr ""
+msgstr "每次更改都由第二个人审阅"
 
 #: docs/evaluating/README.md
 msgid "No. Contributions come as pull requests that the maintainer reviews; the maintainer's own changes come as pull requests too, with the checks passed, and nobody else approves them. [Governance](1)"
-msgstr ""
+msgstr "没有。贡献以拉取请求的形式提交，由维护者审阅；维护者自己的更改同样以拉取请求的形式提交，并且要通过各项检查，但没有其他人批准。[治理](1)"
 
 #: docs/evaluating/README.md
 msgid "Stable or long-term-support branches, backports"
-msgstr ""
+msgstr "稳定分支或长期支持分支、向后移植"
 
 #: docs/evaluating/README.md
 msgid "None. A release can be stabilised on a `release/` branch (a freeze: fixes, documentation and release preparation only) and a published version fixed from its tag on a `hotfix/` branch, both protected; no long-lived line exists. [Branching](1)"
-msgstr ""
+msgstr "没有。一个发布版本可以在 `release/` 分支上稳定（冻结：只允许修复、文档和发布准备），已发布的版本可以从其 Git 标签在 `hotfix/` 分支上修复，两者都受保护；没有长期存在的版本线。[分支](1)"
 
 #: docs/evaluating/README.md
 msgid "A compatibility promise"
-msgstr ""
+msgstr "兼容性承诺"
 
 #: docs/evaluating/README.md
 msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
-msgstr ""
+msgstr "按兼容性执行 SemVer：只有 MAJOR 版本才会使程序不兼容，1.5.0 除外；C 库的 ABI 编号说明二进制文件是否匹配。[稳定性](1)"
 
 #: docs/evaluating/README.md
 msgid "A support contract, response times"
-msgstr ""
+msgstr "支持合同、响应时间"
 
 #: docs/evaluating/README.md
 msgid "None. [Governance](1)"
-msgstr ""
+msgstr "没有。[治理](1)"
 
 #: docs/evaluating/README.md
 msgid "An external security audit, a bug bounty"
-msgstr ""
+msgstr "外部安全审计、漏洞赏金"
 
 #: docs/evaluating/README.md
 msgid "None. [Security](1)"
-msgstr ""
+msgstr "没有。[安全](1)"
 
 #: docs/evaluating/README.md
 msgid "A record of vulnerabilities handled"
-msgstr ""
+msgstr "处理过的漏洞记录"
 
 #: docs/evaluating/README.md
 msgid "None yet to show."
-msgstr ""
+msgstr "目前没有可以展示的。"
 
 #: docs/evaluating/README.md
 msgid "FIPS 140 validation"
-msgstr ""
+msgstr "FIPS 140 验证"
 
 #: docs/evaluating/README.md
 msgid "None: the module is OpenSSL's. Tests with its FIPS provider, on Linux; what is not an approved service. [FIPS 140](1)"
-msgstr ""
+msgstr "没有：模块是 OpenSSL 的。在 Linux 上用其 FIPS provider 进行了测试；哪些不是获批准的服务。[FIPS 140](1)"
 
 #: docs/evaluating/README.md
 msgid "A statement of conformance to a KMIP profile"
-msgstr ""
+msgstr "符合某个 KMIP profile 的声明"
 
 #: docs/evaluating/README.md
 msgid "The project's own, for clients, clause by clause and with the test of each; nobody else has checked it. [The KMIP client profiles](1)"
-msgstr ""
+msgstr "项目自己的声明，针对客户端，逐条说明并附有每条的测试；没有其他人检查过。[KMIP 客户端 profile](1)"
 
 #: docs/evaluating/README.md
 msgid "More than two real servers tested"
-msgstr ""
+msgstr "测试过两台以上的真实服务器"
 
 #: docs/evaluating/README.md
 msgid "Three: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0, a laboratory server of KMIP 3.0 only. [Interop](1)"
-msgstr ""
+msgstr "三台：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9，以及 PQCToday KMIP 服务器 0.17.0，后者是只支持 KMIP 3.0 的实验室服务器。[互操作](1)"
 
 #: docs/evaluating/README.md
 msgid "Tests against XML, or against KMIP 3.0 over JSON or HTTPS, on a real server"
-msgstr ""
+msgstr "在真实的服务器上测试 XML，或基于 JSON 或 HTTPS 的 KMIP 3.0"
 
 #: docs/evaluating/README.md
 msgid "None: KMIP 3.0 met two servers (Utimaco ESKM and PQCToday), over TTLV; no server tested offers XML."
-msgstr ""
+msgstr "没有：KMIP 3.0 在两台服务器（Utimaco ESKM 和 PQCToday）上试过，使用 TTLV；测试过的服务器都不提供 XML。"
 
 #: docs/evaluating/README.md
 msgid "Benchmarks"
-msgstr ""
+msgstr "基准测试"
 
 #: docs/evaluating/README.md
 msgid "On two small machines of AWS (2 processors each): the library's own time, and the transports, profiles, batches, connections and concurrency against a server that answers at once and against Cosmian KMS 5.30.0. Not yet for C nor the Java, C#, C++, Python, Go and Node.js bindings, nor on machines big enough to find the library's own limit with many connections. [Performance](1)"
-msgstr ""
+msgstr "在两台小型 AWS 机器上（各 2 个处理器）：库自身的耗时，以及针对立即响应的服务器和 Cosmian KMS 5.30.0 的传输方式、profile、批处理、连接和并发。还没有针对 C 以及 Java、C#、C++、Python、Go 和 Node.js 绑定的测试，也没有在足够大的机器上找出使用大量连接时库自身的极限。[性能](1)"
 
 #: docs/evaluating/README.md
 msgid "A `NOTICE` file, copyright headers, a contributor licence agreement"
-msgstr ""
+msgstr "`NOTICE` 文件、版权声明头、贡献者许可协议"
 
 #: docs/evaluating/README.md
 msgid "None; contributions are signed off under the DCO instead. [Licensing](1)"
-msgstr ""
+msgstr "没有；贡献改为按 DCO 签署。[许可证](1)"
 
 #: docs/evaluating/README.md
 msgid "An export classification"
-msgstr ""
+msgstr "出口分类认定"
 
 #: docs/evaluating/README.md
 msgid "None obtained. [Licensing](1)"
-msgstr ""
+msgstr "没有取得。[许可证](1)"
 
 #: docs/evaluating/README.md
 msgid "Static analysis of the Java, C, C# and C++ code"
-msgstr ""
+msgstr "对 Java、C、C# 和 C++ 代码的静态分析"
 
 #: docs/evaluating/README.md
 msgid "CodeQL covers Rust and the workflows; SonarCloud covers Rust, Python, Go, TypeScript and the workflows. What SonarCloud does with the C# and the C++ has not been checked. [Security](1)"
-msgstr ""
+msgstr "CodeQL 涵盖 Rust 和工作流；SonarCloud 涵盖 Rust、Python、Go、TypeScript 和工作流。SonarCloud 如何处理 C# 和 C++，尚未检查。[安全](1)"
 
 #: docs/evaluating/README.md
 msgid "Hosted API documentation"
-msgstr ""
+msgstr "托管的 API 文档"
 
 #: docs/evaluating/README.md
 msgid "Rust: docs.rs builds it from the published crate. Go: pkg.go.dev, from the module. Java: the Javadoc is a jar on Maven Central, not a site of the project. C, C#, C++, Python and Node.js: none hosted apart from their guides, which are on [the website](1) with the rest of the documentation; and `cargo doc` in a clone. [API references](2)"
-msgstr ""
+msgstr "Rust：docs.rs 由已发布的 crate 构建。Go：pkg.go.dev，来自模块。Java：Javadoc 是 Maven Central 上的一个 jar，不是项目的网站。C、C#、C++、Python 和 Node.js：除了各自的指南（与其他文档一起在[网站](1)上）之外，没有托管的文档；也可以在克隆的仓库中使用 `cargo doc`。[API 参考](2)"
 
 #: docs/evaluating/README.md
 msgid "Checking it yourself"
-msgstr ""
+msgstr "自己检查"
 
 #: docs/evaluating/README.md
 msgid "In a clone, with Rust and OpenSSL installed. Each command is the evidence for a line above:"
-msgstr ""
+msgstr "在克隆的仓库中，并已安装 Rust 和 OpenSSL。每条命令都是上面某一行的依据："
 
 #: docs/evaluating/README.md
 msgid "To check"
-msgstr ""
+msgstr "要检查的内容"
 
 #: docs/evaluating/README.md
 msgid "What the library links"
-msgstr ""
+msgstr "库链接了什么"
 
 #: docs/evaluating/README.md
 msgid "The licence of each crate"
-msgstr ""
+msgstr "每个 crate 的许可证"
 
 #: docs/evaluating/README.md
 msgid "That the library has `unsafe` in one file only"
-msgstr ""
+msgstr "库只在一个文件中有 `unsafe`"
 
 #: docs/evaluating/README.md
 msgid "`grep -rnw \"unsafe\" crates/kmipkit/src` (`module.rs`, and comments), `unsafe_code = \"deny\"` in `crates/kmipkit/Cargo.toml`, and `cargo xtask check`, which refuses a second file"
-msgstr ""
+msgstr "`grep -rnw \"unsafe\" crates/kmipkit/src`（`module.rs`，以及注释）、`crates/kmipkit/Cargo.toml` 中的 `unsafe_code = \"deny\"`，以及会拒绝第二个文件的 `cargo xtask check`"
 
 #: docs/evaluating/README.md
 msgid "Every use of cryptographic code"
-msgstr ""
+msgstr "密码代码的每处使用"
 
 #: docs/evaluating/README.md
 msgid "`grep -rn \"openssl::\" crates/*/src`; Java and .NET hash the long messages they sign ([licensing](1))"
-msgstr ""
+msgstr "`grep -rn \"openssl::\" crates/*/src`；Java 和 .NET 会对它们签名的长消息计算哈希（[许可证](1)）"
 
 #: docs/evaluating/README.md
 msgid "That nothing is typed by hand that should be generated"
-msgstr ""
+msgstr "没有任何应该生成的内容是手工录入的"
 
 #: docs/evaluating/README.md
 msgid "That it works on your system"
-msgstr ""
+msgstr "它在你的系统上可以工作"
 
 #: docs/evaluating/README.md
 msgid "Who wrote it, and when"
-msgstr ""
+msgstr "由谁编写，以及何时编写"
 
 #: docs/evaluating/README.md
 msgid "What a server of yours does with it"
-msgstr ""
+msgstr "你的某台服务器如何处理它"
 
 #: docs/evaluating/adoption.md
 msgid "Adopting it: scope, fit, and how to leave"
-msgstr ""
+msgstr "采用：范围、适用性，以及如何离开"
 
 #: docs/evaluating/adoption.md
 msgid "For those who decide whether KMIPKit goes into a product: what it covers, when it is the wrong choice, what it costs to learn, how to keep it behind an interface of your own, and what leaving it involves."
-msgstr ""
+msgstr "写给决定是否把 KMIPKit 放入产品的人：它涵盖什么，何时是错误的选择，学习成本是多少，如何把它放在你自己的接口之后，以及离开它涉及什么。"
 
 #: docs/evaluating/adoption.md
 msgid "What it is, and what it is not"
-msgstr ""
+msgstr "它是什么，不是什么"
 
 #: docs/evaluating/adoption.md
 msgid "The scope was decided at the start ([decision 0002](1)); envelope encryption came later ([decision 0043](2)):"
-msgstr ""
+msgstr "范围在一开始就已确定（[决策 0002](1)）；信封加密是后来加入的（[决策 0043](2)）："
 
 #: docs/evaluating/adoption.md
 msgid "In scope"
-msgstr ""
+msgstr "范围之内"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **client**"
-msgstr ""
+msgstr "KMIP **客户端**"
 
 #: docs/evaluating/adoption.md
 msgid "Every client-to-server operation of the specification, and answering every server-to-client one."
-msgstr ""
+msgstr "规范中每个客户端到服务器的操作，以及响应每个服务器到客户端的操作。"
 
 #: docs/evaluating/adoption.md
 msgid "KMIP **2.0, 2.1 and 3.0**"
-msgstr ""
+msgstr "KMIP **2.0、2.1 和 3.0**"
 
 #: docs/evaluating/adoption.md
 msgid "One code base; the version is agreed with the server. 3.0 follows the OASIS draft."
-msgstr ""
+msgstr "同一份代码；版本与服务器协商。3.0 遵循 OASIS 草案。"
 
 #: docs/evaluating/adoption.md
 msgid "**TTLV, JSON and XML**, over **TLS** and **HTTPS**"
-msgstr ""
+msgstr "**TTLV、JSON 和 XML**，基于 **TLS** 和 **HTTPS**"
 
 #: docs/evaluating/adoption.md
 msgid "Every combination."
-msgstr ""
+msgstr "每种组合。"
 
 #: docs/evaluating/adoption.md
 msgid "A **high-level interface**"
-msgstr ""
+msgstr "**高级接口**"
 
 #: docs/evaluating/adoption.md
 msgid "An application does not need to know a tag, TTLV or a batch item. The lower layers are public too, for who needs them."
-msgstr ""
+msgstr "应用不需要知道标签、TTLV 或批处理项。较低的各层也是公开的，供需要它们的人使用。"
 
 #: docs/evaluating/adoption.md
 msgid "**[Envelope encryption](1)**"
-msgstr ""
+msgstr "**[信封加密](1)**"
 
 #: docs/evaluating/adoption.md
 msgid "Data encrypted in the program, with a data key that the KMS protects."
-msgstr ""
+msgstr "在程序中加密的数据，使用由 KMS 保护的数据密钥。"
 
 #: docs/evaluating/adoption.md
 msgid "**Rust, C, Java, C#, C++, Python, Go, Node.js**"
-msgstr ""
+msgstr "**Rust、C、Java、C#、C++、Python、Go、Node.js**"
 
 #: docs/evaluating/adoption.md
 msgid "One implementation, in Rust; the others call it."
-msgstr ""
+msgstr "一个实现，用 Rust 编写；其他语言调用它。"
 
 #: docs/evaluating/adoption.md
 msgid "Out of scope"
-msgstr ""
+msgstr "范围之外"
 
 #: docs/evaluating/adoption.md
 msgid "A KMIP **server**, a proxy, a gateway"
-msgstr ""
+msgstr "KMIP **服务器**、代理、网关"
 
 #: docs/evaluating/adoption.md
 msgid "The repository has a small server for its own tests. It is not a product."
-msgstr ""
+msgstr "仓库中有一个用于自身测试的小型服务器。它不是产品。"
 
 #: docs/evaluating/adoption.md
 msgid "**KMIP 1.x**"
-msgstr ""
+msgstr "**KMIP 1.x**"
 
 #: docs/evaluating/adoption.md
 msgid "Not written, not read. A server that only speaks 1.x cannot be used."
-msgstr ""
+msgstr "不写出，也不读取。只支持 1.x 的服务器无法使用。"
 
 #: docs/evaluating/adoption.md
 msgid "**A cryptographic library**"
-msgstr ""
+msgstr "**密码库**"
 
 #: docs/evaluating/adoption.md
 msgid "*Encrypt*, *Sign* and the rest are requests to the server. It has no cipher of its own: what it does compute in the program (envelope encryption, blind indexes, hashes, the verification of a signature) is OpenSSL's ([the whole list](1))."
-msgstr ""
+msgstr "*Encrypt*、*Sign* 等都是对服务器的请求。它没有自己的密码算法：确实在程序中计算的内容（信封加密、盲索引、哈希、验证签名）都由 OpenSSL 完成（[完整列表](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "**A key store, a cache, a policy engine**"
-msgstr ""
+msgstr "**密钥存储、缓存、策略引擎**"
 
 #: docs/evaluating/adoption.md
 msgid "It keeps no state between calls except connections, and the data keys of an envelope if [the program asks](1). What to do with a key once fetched is the application's. Policies are in a package apart, [crypto-agility](2)."
-msgstr ""
+msgstr "除连接之外，它在两次调用之间不保留任何状态；如果[程序要求](1)，还会保留信封的数据密钥。取得密钥之后怎么处理，由应用决定。策略在单独的包中，即[密码敏捷性](2)。"
 
 #: docs/evaluating/adoption.md
 msgid "**The non-KMIP interfaces of a product**"
-msgstr ""
+msgstr "**产品的非 KMIP 接口**"
 
 #: docs/evaluating/adoption.md
 msgid "A vendor's own REST API is not KMIP. What a vendor adds *inside* KMIP is covered ([vendors.md](1))."
-msgstr ""
+msgstr "厂商自己的 REST API 不是 KMIP。厂商在 KMIP *内部*增加的内容则包括在内（[vendors.md](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "The project states which client profiles of KMIP the library meets, with which TLS settings and which test shows each clause: [the KMIP client profiles](1). The library reads and writes every message of the 609 OASIS test cases, with the exceptions listed one by one in [testing.md](2); all that is evidence, not a certificate: OASIS certifies no product."
-msgstr ""
+msgstr "项目说明了库符合哪些 KMIP 客户端 profile、使用哪些 TLS 设置，以及由哪个测试证明每一条：[KMIP 客户端 profile](1)。库能读取和写出 609 个 OASIS 测试用例的每条消息，例外情况逐一列在 [testing.md](2) 中；所有这些都是依据，而不是证书：OASIS 不认证任何产品。"
 
 #: docs/evaluating/adoption.md
 msgid "When not to use it"
-msgstr ""
+msgstr "何时不应使用它"
 
 #: docs/evaluating/adoption.md
 msgid "**You need something mature and supported today.** 1.0.0 was the first stable release, 1.5.1 is the latest. Its history is short, all of December 2026 (C# and C++ start at 1.0.0), and it has one maintainer ([governance](1), [releases](2)). If your policy needs a supplier, a contract or a stable branch, this is not it yet."
-msgstr ""
+msgstr "**你现在就需要成熟且有支持的产品。** 1.0.0 是第一个稳定版本，1.5.1 是最新版本。它的历史很短，全部在 2026 年 12 月（C# 和 C++ 从 1.0.0 开始），并且只有一名维护者（[治理](1)、[发布版本](2)）。如果你的政策要求有供应商、合同或稳定分支，它目前还不符合。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your server speaks only KMIP 1.x.**"
-msgstr ""
+msgstr "**你的服务器只支持 KMIP 1.x。**"
 
 #: docs/evaluating/adoption.md
 msgid "**You cannot have OpenSSL.** TLS is OpenSSL's, by decision ([0008](1)): the cipher suites the KMIP profiles require are not in rustls. A build with another TLS library does not exist."
-msgstr ""
+msgstr "**你不能使用 OpenSSL。** 根据决策，TLS 由 OpenSSL 完成（[0008](1)）：KMIP profile 要求的密码套件在 rustls 中没有。不存在使用其他 TLS 库的构建。"
 
 #: docs/evaluating/adoption.md
 msgid "**You need a FIPS-validated client stack with papers.** KMIPKit has none: the papers are those of the OpenSSL you run it with, and not every use of it is an approved service. [FIPS 140](1) says what each package can use."
-msgstr ""
+msgstr "**你需要经过 FIPS 验证并带有证明文件的客户端栈。** KMIPKit 没有：证明文件属于你运行它时所用的 OpenSSL，而且对它的使用并非每一种都是获批准的服务。[FIPS 140](1) 说明了每个包可以使用什么。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your key manager is not a KMIP server.** The key services of the large cloud providers have their own protocols and SDKs. KMIP is for servers that implement it: many HSMs and on-premises key managers."
-msgstr ""
+msgstr "**你的密钥管理系统不是 KMIP 服务器。** 大型云提供商的密钥服务有自己的协议和 SDK。KMIP 适用于实现了它的服务器：很多 HSM 和本地部署的密钥管理系统。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your server's vendor gives you a client it supports**, and you use nothing else. The vendor's client will follow that server's quirks first; KMIPKit follows the standard first."
-msgstr ""
+msgstr "**你的服务器厂商提供了它所支持的客户端**，而你不使用其他服务器。厂商的客户端会首先适应该服务器的特殊之处；KMIPKit 则首先遵循标准。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your platform is not among the tested ones** and you cannot test it yourself ([platforms](1))."
-msgstr ""
+msgstr "**你的平台不在测试过的平台之列**，而你又不能自己测试（[平台](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your Java is older than 22**, your .NET older than 8, your C++ compiler without C++20, your Python older than 3.10, your Go older than 1.24 or your Node.js older than 22.13."
-msgstr ""
+msgstr "**你的 Java 早于 22**、.NET 早于 8、C++ 编译器没有 C++20、Python 早于 3.10、Go 早于 1.24，或 Node.js 早于 22.13。"
 
 #: docs/evaluating/adoption.md
 msgid "**You only need to read one key once.** A dependency with a native library is a lot for that; your server's command-line tool may do."
-msgstr ""
+msgstr "**你只需要读取一个密钥一次。** 为此引入一个带原生库的依赖未免太重；你的服务器的命令行工具可能就够了。"
 
 #: docs/evaluating/adoption.md
 msgid "And when it fits: you talk to a KMIP 2.x or 3.0 server, perhaps to more than one product, from one or several of these eight languages; you want the standard's behaviour by default and a written record of where a server departs from it; and you can take a prebuilt library (Linux, macOS and Windows on the processors the release builds for) or build from source."
-msgstr ""
+msgstr "它适合的情况是：你要与 KMIP 2.x 或 3.0 服务器通信，也许不止一种产品，使用这八种语言中的一种或几种；你希望默认采用标准的行为，并有书面记录说明服务器在哪里偏离了标准；并且你可以使用预构建的库（Linux、macOS 和 Windows，发布版本所构建的处理器），或从源代码构建。"
 
 #: docs/evaluating/adoption.md
 msgid "Does it duplicate something you have?"
-msgstr ""
+msgstr "它是否与你已有的内容重复？"
 
 #: docs/evaluating/adoption.md
 msgid "It replaces a KMIP client, not a TLS stack or a cryptographic library:"
-msgstr ""
+msgstr "它取代的是 KMIP 客户端，而不是 TLS 栈或密码库："
 
 #: docs/evaluating/adoption.md
 msgid "If your product already links OpenSSL, KMIPKit built from source uses that same OpenSSL; it does not bring a second TLS implementation. Many files of a release carry a copy of their own ([which](1))."
-msgstr ""
+msgstr "如果你的产品已经链接 OpenSSL，从源代码构建的 KMIPKit 会使用同一个 OpenSSL；它不会带来第二个 TLS 实现。发布版本的很多文件带有自己的副本（[哪些](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "If your product is rustls-only, KMIPKit adds OpenSSL to it. That is the cost of the decision above."
-msgstr ""
+msgstr "如果你的产品只使用 rustls，KMIPKit 会给它增加 OpenSSL。这就是上述决策的代价。"
 
 #: docs/evaluating/adoption.md
 msgid "It brings no HTTP client, no async runtime unless you ask for one (`tokio`, optional), no logging library (its logs go to the `log` facade, which the program's own logger reads) and no serialization framework ([the dependency tree](1))."
-msgstr ""
+msgstr "它不带来 HTTP 客户端；除非你要求（`tokio`，可选），否则不带来异步运行时；不带来日志库（它的日志送往 `log` 门面，由程序自己的日志记录器读取）；也不带来序列化框架（[依赖树](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "In Java, C#, C++, Python, Go and Node.js it adds one native library and no other package."
-msgstr ""
+msgstr "在 Java、C#、C++、Python、Go 和 Node.js 中，它增加一个原生库，没有其他包。"
 
 #: docs/evaluating/adoption.md
 msgid "One core under every language"
-msgstr ""
+msgstr "每种语言之下都是同一个核心"
 
 #: docs/evaluating/adoption.md
 msgid "flowchart TD\n    R[\"Rust program\"] --> K\n    C[\"C program\"] --> F\n    J[\"Java (FFM)\"] --> F\n    CS[\"C# (LibraryImport)\"] --> F\n    CPP[\"C++ (C ABI)\"] --> F\n    P[\"Python (ctypes)\"] --> F\n    G[\"Go (cgo)\"] --> F\n    N[\"Node.js (Node-API)\"] --> F\n    F[\"kmipkit_c: the C ABI<br/>no behaviour of its own\"] --> K\n    K[\"kmipkit: the Rust library\"] --> O[\"OpenSSL: the system's,<br/>or built into kmipkit_c\"]\n    O --> S[(\"KMIP server\")]\n"
-msgstr ""
+msgstr "flowchart TD\n    R[\"Rust 程序\"] --> K\n    C[\"C 程序\"] --> F\n    J[\"Java (FFM)\"] --> F\n    CS[\"C# (LibraryImport)\"] --> F\n    CPP[\"C++ (C ABI)\"] --> F\n    P[\"Python (ctypes)\"] --> F\n    G[\"Go (cgo)\"] --> F\n    N[\"Node.js (Node-API)\"] --> F\n    F[\"kmipkit_c：C ABI<br/>自身没有任何行为\"] --> K\n    K[\"kmipkit：Rust 库\"] --> O[\"OpenSSL：系统的，<br/>或内置在 kmipkit_c 中\"]\n    O --> S[(\"KMIP 服务器\")]\n"
 
 #: docs/evaluating/adoption.md
 msgid "A request written in Go and one written in Rust are encoded, sent and checked by the same code. So a behaviour is fixed once, a difference with a server is found once, and the eight verification programs must give the same report for the same server ([architecture](1), [decision 0020](2)). The cost: every language needs the native library, and through it OpenSSL, on the machine where it runs."
-msgstr ""
+msgstr "用 Go 写的请求和用 Rust 写的请求，由同样的代码编码、发送和检查。因此一种行为只需修正一次，与某台服务器的一个差异只需发现一次，八个验证程序对同一台服务器必须给出相同的报告（[架构](1)、[决策 0020](2)）。代价是：每种语言在运行的机器上都需要原生库，并通过它需要 OpenSSL。"
 
 #: docs/evaluating/adoption.md
 msgid "What it costs to learn"
-msgstr ""
+msgstr "学习它的成本"
 
 #: docs/evaluating/adoption.md
 msgid "**One shape.** Every operation is a call that takes what the operation needs and is sent: in Rust, `client.create_aes_key(256).name(\"k\").send()`. The other languages have a request and a response per operation, with the same names."
-msgstr ""
+msgstr "**一种形式。** 每个操作都是一个调用，它接受该操作所需的内容，然后发送：在 Rust 中是 `client.create_aes_key(256).name(\"k\").send()`。其他语言的每个操作有一个请求和一个响应，名称相同。"
 
 #: docs/evaluating/adoption.md
 msgid "**One page to start** in each language, from a program that runs, and a program per task to copy from (connecting, the life of a key, encrypting, signing, wrapping, certificates, pools, diagnostics): [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "每种语言有**一个入门页面**，从可运行的程序开始，并且每项任务有一个可以复制的程序（连接、密钥的生命周期、加密、签名、包装、证书、连接池、诊断）：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/evaluating/adoption.md
 msgid "**KMIP itself** is the larger part of what there is to learn: what an object's state allows, which attributes a server sets. [What KMIP is](1) and the [glossary](2) are the start; the rest is your server's documentation, and what it really does can be measured ([`verifications/`](3))."
-msgstr ""
+msgstr "需要学习的大部分是 **KMIP 本身**：对象的状态允许什么，哪些属性由服务器设置。从[什么是 KMIP](1) 和[术语表](2)开始；其余见你的服务器的文档，而它的实际行为可以实测（[`verifications/`](3)）。"
 
 #: docs/evaluating/adoption.md
 msgid "**When something fails**, the error has a kind, and usually a hint that says what to check ([diagnostics.md](1))."
-msgstr ""
+msgstr "**出现失败时**，错误有类别，通常还有说明应检查什么的提示（[diagnostics.md](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "Keeping it behind an interface of your own"
-msgstr ""
+msgstr "把它放在你自己的接口之后"
 
 #: docs/evaluating/adoption.md
 msgid "An application usually needs a handful of things from a key manager. Declare those in your own words and let one type be the only place that names KMIPKit:"
-msgstr ""
+msgstr "应用通常只需要密钥管理系统的少数几项功能。请用你自己的语言声明它们，并让一个类型成为唯一提到 KMIPKit 的地方："
 
 #: docs/evaluating/adoption.md
 msgid "What makes this easy with KMIPKit:"
-msgstr ""
+msgstr "KMIPKit 在哪些方面使这一点变得容易："
 
 #: docs/evaluating/adoption.md
 msgid "**Identifiers are text**, the server's own. Nothing of the library is stored with your data, unless you seal it with [envelope encryption](1)."
-msgstr ""
+msgstr "**标识符是文本**，是服务器自己的。库的任何内容都不会与你的数据一起存储，除非你用[信封加密](1)密封它。"
 
 #: docs/evaluating/adoption.md
 msgid "**Keys and data come out as bytes.** (`to_vec()` above makes a copy that is yours to erase; see [secrets.md](1).)"
-msgstr ""
+msgstr "**密钥和数据以字节形式给出。**（上面的 `to_vec()` 会制作一个副本，由你负责擦除；见 [secrets.md](1)。）"
 
 #: docs/evaluating/adoption.md
 msgid "**Errors reduce to a number**: fifteen kinds, the same in every language ([diagnostics.md](1))."
-msgstr ""
+msgstr "**错误可以归结为一个编号**：十五个类别，在每种语言中都相同（[diagnostics.md](1)）。"
 
 #: docs/evaluating/adoption.md
 msgid "**A client is a plain value**, or a pool that lends one. No initialisation call, no background thread unless you use the asynchronous pool from C or a binding, and nothing global but where the logs go and the profiles loaded from files."
-msgstr ""
+msgstr "**客户端就是一个普通的值**，或由连接池借出。没有初始化调用；除非你从 C 或某个绑定使用异步连接池，否则没有后台线程；除了日志送往何处以及从文件加载的 profile 之外，没有任何全局内容。"
 
 #: docs/evaluating/adoption.md
 msgid "The same wrapper in the other languages is a class or a struct around their `Client`; their guides show the calls."
-msgstr ""
+msgstr "在其他语言中，同样的包装层是围绕其 `Client` 的一个类或结构体；各自的指南展示了这些调用。"
 
 #: docs/evaluating/adoption.md
 msgid "A wrapper also gives you the place to test without a server: implement your interface in memory. If you want the real client against a fake server instead, `Client::over(transport, version)` takes any transport, which is how the library's own tests run."
-msgstr ""
+msgstr "包装层还让你有地方可以在没有服务器的情况下进行测试：在内存中实现你的接口。如果想改为让真正的客户端对着模拟服务器运行，`Client::over(transport, version)` 接受任何传输，库自己的测试就是这样运行的。"
 
 #: docs/evaluating/adoption.md
 msgid "What you would have to change, and what you would not:"
-msgstr ""
+msgstr "你必须更改什么，不必更改什么："
 
 #: docs/evaluating/adoption.md
 msgid "**Your keys**"
-msgstr ""
+msgstr "**你的密钥**"
 
 #: docs/evaluating/adoption.md
 msgid "Nothing. They are in the server, as standard KMIP objects with standard attributes. Any other KMIP client, or the server's own tools, reads them. KMIPKit adds no attribute or naming scheme of its own, with two exceptions, if you use them. [Moving keys to another server](1) leaves on each object it makes there an *Alternative Name* that starts with `kmipkit-transfer:`, which can be deleted. And the package of crypto-agility writes on each object made under its policies [which ones they were](2), and finds the keys it rotates [by their names](3): standard attributes both."
-msgstr ""
+msgstr "什么都不用改。它们作为带有标准属性的标准 KMIP 对象存在于服务器中。任何其他 KMIP 客户端，或服务器自己的工具，都能读取它们。KMIPKit 不增加自己的属性或命名方式，但如果你使用以下功能，则有两个例外。[把密钥转移到另一台服务器](1)会在那里创建的每个对象上留下一个以 `kmipkit-transfer:` 开头的 *Alternative Name*，可以将其删除。密码敏捷性的包会在按策略创建的每个对象上写明[是哪些策略](2)，并[按名称](3)查找它要轮换的密钥：两者都是标准属性。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your stored identifiers**"
-msgstr ""
+msgstr "**你存储的标识符**"
 
 #: docs/evaluating/adoption.md
 msgid "Nothing. They are the server's *Unique Identifiers*, as text."
-msgstr ""
+msgstr "什么都不用改。它们是服务器的 *Unique Identifiers*，为文本形式。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your code**"
-msgstr ""
+msgstr "**你的代码**"
 
 #: docs/evaluating/adoption.md
 msgid "The type behind your interface, if you made one; otherwise every place that calls the library. The calls map one to one to KMIP operations, so they translate to any client that has them."
-msgstr ""
+msgstr "如果你做了自己的接口，就是它背后的那个类型；否则就是调用该库的每个地方。各调用与 KMIP 操作一一对应，因此可以转换为任何具有这些操作的客户端。"
 
 #: docs/evaluating/adoption.md
 msgid "**Options you turned on for a server** (`EnumerationNames`, `UnreadableAttributes`, vendor tables)"
-msgstr ""
+msgstr "**你为某台服务器开启的选项**（`EnumerationNames`、`UnreadableAttributes`、厂商的表）"
 
 #: docs/evaluating/adoption.md
 msgid "They compensate for what your server does differently from the standard. Another client will meet the same server: the report of what it does differently ([`docs/interop/`](1), or your own run of the verification) is what you take with you."
-msgstr ""
+msgstr "它们弥补的是你的服务器与标准不同的地方。其他客户端也会遇到同样的服务器：你可以带走的是关于这些不同之处的报告（[`docs/interop/`](1)，或你自己运行验证程序的结果）。"
 
 #: docs/evaluating/adoption.md
 msgid "**Your build**"
-msgstr ""
+msgstr "**你的构建**"
 
 #: docs/evaluating/adoption.md
 msgid "Remove the native library and, if nothing else uses it, OpenSSL."
-msgstr ""
+msgstr "移除原生库；如果没有其他内容使用 OpenSSL，也移除它。"
 
 #: docs/evaluating/adoption.md
 msgid "**Data formats, files, services**"
-msgstr ""
+msgstr "**数据格式、文件、服务**"
 
 #: docs/evaluating/adoption.md
 msgid "None to migrate, unless you used [envelope encryption](1) or [blind indexes](2): that data is in a format of KMIPKit's, [documented](3) and with test vectors, so open it with the library before you leave, or write a reader. The library runs no service. A server profile you made is a YAML file in [an open format](4)."
-msgstr ""
+msgstr "没有需要迁移的内容，除非你使用了[信封加密](1)或[盲索引](2)：这些数据采用 KMIPKit 的格式，它[有文档说明](3)并带有测试向量，因此请在离开之前用库将其解封，或自己编写读取程序。库不运行任何服务。你制作的服务器 profile 是采用[开放格式](4)的 YAML 文件。"
 
 #: docs/evaluating/adoption.md
 msgid "And the other way of leaving, if the project stops: the licence lets you keep the code and change it, and the repository has everything needed to do so ([governance](1))."
-msgstr ""
+msgstr "还有另一种离开的情况，即项目停止时：许可证允许你保留并更改代码，仓库中也有这样做所需的一切（[治理](1)）。"
 
 #: docs/evaluating/licensing.md
 msgid "Licensing"
-msgstr ""
+msgstr "许可证"
 
 #: docs/evaluating/licensing.md
 msgid "What licence KMIPKit has, what licences come with it, what else is in the repository, and the facts about cryptography that an export or compliance review asks for. This page states facts; it is not legal advice."
-msgstr ""
+msgstr "KMIPKit 采用什么许可证，随之而来的有哪些许可证，仓库中还有什么，以及出口或合规审查会问到的关于密码学的事实。本页陈述的是事实，不是法律建议。"
 
 #: docs/evaluating/licensing.md
 msgid "Question"
-msgstr ""
+msgstr "问题"
 
 #: docs/evaluating/licensing.md
 msgid "Licence of KMIPKit"
-msgstr ""
+msgstr "KMIPKit 的许可证"
 
 #: docs/evaluating/licensing.md
 msgid "Apache License 2.0, for all of it: the Rust library, the C ABI, the bindings, the tools. One [`LICENSE`](1) at the root."
-msgstr ""
+msgstr "Apache License 2.0，适用于全部内容：Rust 库、C ABI、各绑定、各工具。根目录下有一个 [`LICENSE`](1)。"
 
 #: docs/evaluating/licensing.md
 msgid "Licences of what the library depends on"
-msgstr ""
+msgstr "库的依赖所采用的许可证"
 
 #: docs/evaluating/licensing.md
 msgid "MIT or Apache-2.0, every one. No copyleft licence (GPL, LGPL, MPL...) in what is linked. The [Terraform provider](1), a program apart, has modules under MPL-2.0."
-msgstr ""
+msgstr "全部为 MIT 或 Apache-2.0。链接的内容中没有 copyleft 许可证（GPL、LGPL、MPL……）。[Terraform provider](1) 是独立的程序，有采用 MPL-2.0 的模块。"
 
 #: docs/evaluating/licensing.md
 msgid "Is there a `NOTICE` file?"
-msgstr ""
+msgstr "是否有 `NOTICE` 文件？"
 
 #: docs/evaluating/licensing.md
 msgid "Patents"
-msgstr ""
+msgstr "专利"
 
 #: docs/evaluating/licensing.md
 msgid "Apache-2.0 carries a patent grant from each contributor (its section 3)."
-msgstr ""
+msgstr "Apache-2.0 包含每位贡献者授予的专利许可（其第 3 节）。"
 
 #: docs/evaluating/licensing.md
 msgid "Does it contain cryptography?"
-msgstr ""
+msgstr "是否含有密码功能？"
 
 #: docs/evaluating/licensing.md
 msgid "No algorithm of its own. TLS and everything cryptographic it does on the client go through OpenSSL: the system's, or, in [many of the files of a release](1), one built in."
-msgstr ""
+msgstr "没有自己的算法。TLS 以及它在客户端进行的一切密码运算都通过 OpenSSL 完成：系统的 OpenSSL，或在[发布版本的很多文件](1)中，是内置的 OpenSSL。"
 
 #: docs/evaluating/licensing.md
 msgid "Third-party material in the repository"
