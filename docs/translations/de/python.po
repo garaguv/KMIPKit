@@ -906,10 +906,8 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "Auch ein `AsyncPool` hat es (`pool.tls_details`, ab 1.4.0): was für seine zuletzt verwendete Verbindung vereinbart wurde, was bekannt ist, sobald der Pool erzeugt ist. Es ist `None` bei einem Pool über einem eigenen Transport des Programms, der seine `tls_details` nicht sagt ([eigene Transporte](1))."
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
-msgstr "`Options.check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist:"
+msgstr "`Options.check_tls` liest die Dateien und gibt alles an OpenSSL, wie es das Verbinden tut, und behält nichts. Es wird nichts gesendet und kein Name aufgelöst, ein Programm kann also bei seinem Start sagen, was an seiner Konfiguration falsch ist. Der Host darf ab 1.6.0 weggelassen werden:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1121,7 +1119,7 @@ msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht s
 
 #: docs/python/connecting.md
 msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
-msgstr ""
+msgstr "Löst `exchange` irgendetwas anderes aus, ist das im Aufruf ein `ConnectionFailure`, und der Transport wird geschlossen. Ein Fehler der Bibliothek einer anderen Art, an der eine Verbindung scheitern kann, behält ab 1.6.0 auch im Aufruf seine Art: `TimeoutFailure`, `TlsError` (der Handshake ist fehlgeschlagen, es wurde also nichts gesendet), `HttpError` und `InvalidResponse`. Ein `TimeoutError`, auch `socket.timeout`, ist ein `TimeoutFailure`."
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1673,19 +1671,19 @@ msgstr "Ob die Spezifikation dieser Version das Tag definiert."
 
 #: docs/python/requests.md
 msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
-msgstr ""
+msgstr "Das Tag mit diesem Namen, dem der Spezifikation (`\"Unique Identifier\"`) oder dem von JSON und XML (`\"UniqueIdentifier\"`), so wie er dort geschrieben ist, oder `None`: für einen aus einer Konfiguration gelesenen Namen. Ab 1.6.0."
 
 #: docs/python/requests.md
 msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
-msgstr ""
+msgstr "Dasselbe für einen Wert: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")` oder `\"SHA_256\"`. Ab 1.6.0."
 
 #: docs/python/requests.md
 msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
-msgstr ""
+msgstr "Die Namen von `tag_name` und `value_name`, wie sie in JSON und XML stehen (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), oder `None`. Eine *PKCS#11 Function* und ein *PKCS#11 Return Code* haben die Namen von PKCS#11. Ab 1.6.0."
 
 #: docs/python/requests.md
 msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
-msgstr ""
+msgstr "Jeder Wert der Enumeration, die zum Tag gehört, oder jedes Bit seiner Maske; keiner, wenn es weder das eine noch das andere hat. Ab 1.6.0."
 
 #: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
@@ -2101,11 +2099,11 @@ msgstr "Eine Verknüpfung mit einem anderen Objekt ist in KMIP 2.0 und 2.1 ein *
 
 #: docs/python/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
-msgstr ""
+msgstr "In KMIP 3.0 darf ein Link statt der Kennung des Objekts dessen *Name* nennen: `Item.link` nimmt auch eine `Id` (`Id.name(\"new-key\")`), und `item.linked_id()` unterscheidet das eine vom anderen. Ab 1.6.0."
 
 #: docs/python/keys.md
 msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.object_type()` sagt anhand des Tags den *Object Type* eines verwalteten Objekts, das als Item gebaut ist (ein *Symmetric Key*, ein *Certificate* …). Ab 1.6.0."
 
 #: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
@@ -2465,11 +2463,11 @@ msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm si
 
 #: docs/python/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
-msgstr ""
+msgstr "Alles, was an der abgelehnten Datei eines Herstellers falsch ist ([Ihr eigener Hersteller](1)), eines nach dem anderen: seine Zeile, seine Spalte, sein Schlüssel und was es ist; bei einem Profil nur das Erste. Ab 1.6.0. Ein Tupel von `LoadProblem`."
 
 #: docs/python/errors.md
 msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "Ein `Sent`: wie die vom Server abgelehnte Anfrage geschrieben war: ihre Operation, die Kodierung, die verwendeten Einstellungen (die des Aufrufs, dann die der Verbindung, dann die ihres Profils) und das Profil. Daran lässt sich sehen, ob eine Einstellung der Grund sein kann. `None`, wenn die Anfrage nicht vom Server abgelehnt oder nicht von der Bibliothek geschrieben wurde. Ab 1.6.0."
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -3037,7 +3035,7 @@ msgstr "`None`: Es wird nichts geprüft"
 
 #: docs/python/settings.md
 msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
-msgstr ""
+msgstr "Eine Liste weiterer solcher Dateien, jede für jede Verbindung neu gelesen: Die Listen aus allen zählen. Ab 1.6.0."
 
 #: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
@@ -3525,7 +3523,7 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` oder `TimeStamp.AT` m
 
 #: docs/python/settings.md
 msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.or_(others)` liefert diese Felder und für das, was sie nicht sagen, die von `others`. Ab 1.6.0."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
@@ -3569,7 +3567,7 @@ msgstr "Nur die Formen, die die KMIP-Profile definieren, werden gelesen."
 
 #: docs/python/settings.md
 msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`client.settings().naming([\"Cosmian KMS\"])` liefert ein solches Objekt, das nach den Einstellungen eines Clients schreibt und liest, wie dieser es tut, mit den Produkten, deren Namen verstanden werden. Ab 1.6.0."
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3905,7 +3903,7 @@ msgstr "Schließt die Clients, die er ausgeliehen hat, jeden nach dem Aufruf, in
 
 #: docs/python/concurrency.md
 msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
-msgstr ""
+msgstr "Dasselbe, ohne zu warten, ab 1.6.0: Die laufenden Aufrufe enden, wie sie es sonst täten, und was der Pool hat, wird danach freigegeben, in einem anderen Thread. Jeder andere Aufruf des Pools und seiner Clients löst `ClosedError` aus."
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
@@ -3936,10 +3934,8 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "Wie es funktioniert: Der Pool hat einen eigenen Thread, von der nativen Bibliothek gestartet, in dem jede laufende Anfrage vorankommt (hundert Anfragen sind ein Thread, nicht hundert). Eine Koroutine übergibt ihre Anfrage diesem Thread und kehrt sofort zur Ereignisschleife zurück; kommt die Antwort an, wird sie im Thread des Pools gelesen, nach Python umgewandelt und der Ereignisschleife übergeben, die auf sie wartet (`loop.call_soon_threadsafe`). Nichts von der Ereignisschleife ist währenddessen blockiert."
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
 msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
-msgstr "Erzeugt den Pool und öffnet seine erste Verbindung (mit dem Vereinbaren der Version) in einem anderen Thread. `AsyncPool(options, size)` tut dasselbe, blockierend."
+msgstr "Erzeugt den Pool und öffnet seine erste Verbindung (mit dem Vereinbaren der Version) in einem anderen Thread. `AsyncPool(options, size)` tut dasselbe, blockierend. Wird der Task abgebrochen, der auf `connect` wartet, endet ab 1.6.0 das Öffnen."
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
@@ -3991,7 +3987,7 @@ msgstr "Schließt die mit `acquire` genommenen Clients, wartet auf jede laufende
 
 #: docs/python/concurrency.md
 msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
-msgstr ""
+msgstr "Schließt ihn, ohne zu warten, in einer Koroutine oder nicht, ab 1.6.0. Die laufenden Anfragen enden, wie sie es sonst täten; die, die auf eine Verbindung warten, lösen `ConfigurationError` aus und werden nicht gesendet; die später gestellten lösen `ClosedError` aus."
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4066,10 +4062,8 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "Ein `ConfigurationError`, den `exchange` auslöst, sagt, dass nichts gesendet wurde: Auch die Anfrage löst einen aus, sein `nothing_was_sent` ist true, und der Transport bleibt für die nächste."
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
 msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `exchange_timeout_ms` seines `Call` beantwortet wird, löst `TimeoutFailure` aus, und die Koroutine wird abgebrochen. Ein Transport, der die Grenze eines Aufrufs weitergibt, definiert `limit_next_exchange(timeout_ms)`, das vor `exchange` in einem Thread des Pools aufgerufen wird."
+msgstr "Ein Austausch, der nicht in der von `exchange_timeout_ms` des Transports angegebenen Zeit (ab 1.6.0; ohne diese Angabe oder bei 0 120 Sekunden; negativ kein Limit) oder im `exchange_timeout_ms` seines `Call` beantwortet wird, löst `TimeoutFailure` aus, und die Koroutine wird abgebrochen. Ein Transport, der die Grenze eines Aufrufs weitergibt, definiert `limit_next_exchange(timeout_ms)`, das vor `exchange` in einem Thread des Pools aufgerufen wird."
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
@@ -4385,7 +4379,7 @@ msgstr "leer: jedes Zertifikat der Zertifizierungsstellen"
 
 #: docs/python/server-requests.md
 msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
-msgstr ""
+msgstr "`crl_file`, `crl_files` (eine Liste), `crl_pem`"
 
 #: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
@@ -4512,8 +4506,8 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming` schlägt fehl wie `accept`, bis auf den Handshake. `close` eines `Incoming`, dessen Handshake nicht gemacht wurde, schließt seine Verbindung."
 
 #: docs/python/server-requests.md
-msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "`incoming.fileno()`, ab 1.6.0, ist die Nummer seines Sockets, für eine Option, für die der Listener keine Einstellung hat: `socket.socket(fileno=os.dup(incoming.fileno()))` hat die Methoden. Der Socket bleibt Eigentum der Bibliothek: Schließen Sie ihn nicht, lesen Sie nicht daraus, schreiben Sie nicht hinein, und verwenden Sie ihn nach dem Handshake nicht mehr."
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -4544,10 +4538,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` beantwortet eine Anfragenachricht (TTLV-Bytes) eines Servers und gibt die Antwortnachricht und die Rolle zurück, die der Client danach hat (`EndpointRole`): für ein Programm, das die Nachrichten auf eigene Weise empfängt. Hier beantwortet es die Nachrichten eines Clients im selben Prozess, wie ein [Transport](1) sie übertragen würde:"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` nimmt auch `time_stamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (`None`: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`; das ändert dieser Aufruf nicht. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `max_message_size` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
+msgstr "`respond` nimmt auch `time_stamp`, den *Time Stamp* der Antwort in Sekunden seit 1970 (`None`: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet. Die Anfrage darf 262 144 Items haben oder, wenn das mehr ist, eines pro 64 Bytes von `max_message_size`. `max_message_items`, ab 1.6.0, setzt diese Zahl. Ab 1.6.0 hat die Antwort höchstens so viele Bytes, wie die *Maximum Response Size* der Anfrage sagt, und höchstens `max_message_size` oder, wenn das mehr ist, 64 KiB: Was nicht hineinpasst, wird mit *Response Too Large* abgelehnt."
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4602,10 +4594,8 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**Was eine Exception ist.** Nur unmögliche Optionen: `InvalidArgument`, bevor etwas gesendet wird, `TypeError` oder `ValueError` bei einem Wert eines anderen Typs. Eine Einstellung, die der Server ablehnt, ein Server, der nicht antwortet, und ein angehaltener Lauf sind Ergebnisse: `result.exit` sagt, wie er endete, und `result.problems`, warum."
 
 #: docs/python/probe.md
-#, fuzzy
-#| msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options` mit `host`, den Feldern für TLS, dem Warten (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` und `credentials`, `https_path` und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jedes andere gesetzte Feld wird abgelehnt, mit seinem Namen."
+msgstr "`Options` mit `host`, den Feldern für TLS, dem Warten (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` und `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, ab 1.6.0, für einen Server, der die Verbindung nach seiner Antwort schließt) und in `versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jedes andere gesetzte Feld wird abgelehnt, mit seinem Namen."
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4805,7 +4795,7 @@ msgstr "Ein Produkt, das die Bibliothek nicht hat, wird in einer Datei beschrieb
 
 #: docs/python/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "Jeder der Fehler ist auch ein Wert, mit seiner Zeile, seiner Spalte, seinem Schlüssel und dem, was falsch ist: `problems` des Fehlers. Und `validate_vendor(text)` prüft den Text einer Datei, ohne sie zu laden, wie es `kmipkit vendor check` tut: Dort wird eine Datei ohne `format` abgelehnt. Beides ab 1.6.0."
 
 #: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4880,10 +4870,8 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "Ein Aufruf hat geendet, nach seinem `FAILED`, wenn er fehlgeschlagen ist: woraus Metriken gemacht werden ([Metriken und Traces](1)). Ab 1.2.0."
 
 #: docs/python/diagnostics.md
-#, fuzzy
-#| msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
 msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
-msgstr "`operation`, `duration_us`, `error_kind`, `result_reason` (ein Text, `Item Not Found`; der eines `KmipError` ist eine Zahl)"
+msgstr "`operation`, `duration_us`, `error_kind`, `result_reason` (ein Text, `Item Not Found`; der eines `KmipError` ist eine Zahl); `nothing_was_sent` (ab 1.6.0), bei einem abgebrochenen Aufruf, ob sicher ist, dass nichts davon gesendet wurde"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."

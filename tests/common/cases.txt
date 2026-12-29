@@ -634,7 +634,7 @@ do Connects, by its address and with the name `kms.example.com`, to a server who
 then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
 
 case settings_in_each_place
-row The settings of [server compatibility]
+row The settings of [server compatibility](configuration.md#server-compatibility)
 server test
 do Says each setting, one by one and in a `Settings`, in each place that takes it: the options of a client, a client that is open, a batch and one call (and, in the languages that have it, the call of one operation made in parts, of the client and of the asynchronous pool). In the encoding of a line that ends in hexadecimal, sends to the server `echo` a Create of an AES key of 256 bits for Encrypt and Decrypt, whose Activation Date is the second 7 of 1970, with a field of its own that is a Certificate Attributes of Cosmian KMS, which the client knows as its server. For the others, starts the server `watch` of the third word, and asks it in JSON for the attributes of the object `fake-1`.
 then The request that arrived has the text of the line, which it does not have without the setting. Of the others, the answer is `taken`, or an error (`refused`), and without the setting it is the other way round; `kept` is an error that has the answer, with `hunter2` in it, and without the setting has none.

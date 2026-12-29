@@ -15,7 +15,7 @@ msgstr "**Il tipo della risposta** ha il nome dell'operazione (`CreateResponse` 
 
 #: docs/rust/operations.md
 msgid "**A field that no method covers** is reached with `.with(|request| request.field = ...)` ([requests](1)). Every shortcut and refinement is in [shortcuts](2)."
-msgstr "**Un campo che nessun metodo copre** si raggiunge con `.with(|request| request.field = ...)` ([richieste](1)). Ogni scorciatoia e ogni affinamento sono in [scorciatoie](2)."
+msgstr "**Un campo che nessun metodo copre** si raggiunge con `.with(|request| request.field = ...)` ([richieste](1)). Ogni scorciatoia e ogni precisazione sono in [scorciatoie](2)."
 
 #: docs/rust/operations.md
 msgid "**Versions.** An operation that the KMIP version of the connection does not have is refused before anything is sent ([versioning.md](1)). An operation that the server does not have is refused by the server."
