@@ -12007,783 +12007,783 @@ msgstr "它不能创建 EC 密钥对（[E6](1)），例如示例中的那个：�
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
-msgstr ""
+msgstr "第二次更改名称会留下前一个名称（[见上文](1)）。"
 
 #: docs/terraform.md
 msgid "Terraform itself has not been tried against a real KMS, only OpenTofu."
-msgstr ""
+msgstr "还没有用 Terraform 本身针对真实的 KMS 试过，只用 OpenTofu 试过。"
 
 #: docs/terraform.md
 msgid "To use a program built here, tell Terraform where it is, in `~/.terraformrc`, and skip `terraform init`:"
-msgstr ""
+msgstr "要使用在这里构建的程序，请在 `~/.terraformrc` 中告诉 Terraform 它在哪里，并跳过 `terraform init`："
 
 #: docs/kubernetes.md
 msgid "Kubernetes"
-msgstr ""
+msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr ""
+msgstr "从 1.3.0 起。Pod 不需要自己的代码就能从 KMS 取得密钥和机密，团队可以把自己的密钥声明为 Kubernetes 对象，适用于任何 KMIP 2.0、2.1 或 3.0 服务器。它是一个镜像 `ghcr.io/garaguv/kmipkit-kubernetes`，有两种用法。可以安装其中一种或两种："
 
 #: docs/kubernetes.md
 msgid "Use it when"
-msgstr ""
+msgstr "适用于"
 
 #: docs/kubernetes.md
 msgid "[The operator](1)"
-msgstr ""
+msgstr "[operator](1)"
 
 #: docs/kubernetes.md
 msgid "Makes the keys you declare be in the KMS, and keeps [Secrets](1) in step with it"
-msgstr ""
+msgstr "确保你声明的密钥存在于 KMS 中，并让 [Secret](1) 与 KMS 保持同步"
 
 #: docs/kubernetes.md
 msgid "The program reads a Secret (environment variables, an Ingress, a chart you do not control), or you want keys declared and reviewed as the rest"
-msgstr ""
+msgstr "程序读取 Secret（环境变量、Ingress、你无法控制的 chart），或你希望密钥像其他内容一样声明和审阅"
 
 #: docs/kubernetes.md
 msgid "[The CSI provider](1)"
-msgstr ""
+msgstr "[CSI provider](1)"
 
 #: docs/kubernetes.md
 msgid "Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](1)"
-msgstr ""
+msgstr "通过 [Secrets Store CSI Driver](1) 把 KMS 的对象挂载为 pod 的文件"
 
 #: docs/kubernetes.md
 msgid "The program reads a file. The value is in no Secret, so not in etcd either"
-msgstr ""
+msgstr "程序读取文件。值不在任何 Secret 中，因此也不在 etcd 中"
 
 #: docs/kubernetes.md
 msgid "A program that uses a key without taking it out of the KMS (to encrypt, to sign) needs neither: it needs [the library](1). Why this is as it is: [decision 0053](2)."
-msgstr ""
+msgstr "如果程序使用密钥而不把它取出 KMS（用于加密、签名），则两者都不需要：它需要的是[库](1)。为什么这样设计：[决策 0053](2)。"
 
 #: docs/kubernetes.md
 msgid "The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and its [changelog](1) says how to go on."
-msgstr ""
+msgstr "这些资源是 `v1alpha1`：在成为 `v1` 之前，MINOR 版本可能会更改它们，其[变更日志](1)会说明如何继续使用。"
 
 #: docs/kubernetes.md
 msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
-msgstr ""
+msgstr "Kubernetes 1.33 或更高版本，Linux 节点（amd64 或 arm64）："
 
 #: docs/kubernetes.md
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr ""
+msgstr "它们是普通文件，可用于 `kubectl`、Kustomize、Argo CD 或 Flux。发布版本中的文件按摘要指定镜像。发布版本的镜像会比其文件稍晚出现在 `ghcr.io` 上；如果拉取时返回 `denied`，请把该发布版本的 `kmipkit-kubernetes-1.5.1-image.tar` 复制到你自己的 registry，并在后两个文件的 `image:` 中指定它。仓库中的文件（[`manifests/`](1)）按版本指定镜像。"
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
-msgstr ""
+msgstr "允许它进入命名空间"
 
 #: docs/kubernetes.md
 msgid "The operator starts without access to any Secret. In each namespace that is to use it, an administrator says so:"
-msgstr ""
+msgstr "operator 启动时不能访问任何 Secret。在每个要使用它的命名空间中，由管理员授权："
 
 #: docs/kubernetes.md
 msgid "Until then the resources of that namespace say `Forbidden`. Never bind `kmipkit-secrets` with a ClusterRoleBinding: it would open every Secret of the cluster. The CSI provider needs nothing of this."
-msgstr ""
+msgstr "在此之前，该命名空间的资源会显示 `Forbidden`。绝不要用 ClusterRoleBinding 绑定 `kmipkit-secrets`：那会开放集群的所有 Secret。CSI provider 不需要这些。"
 
 #: docs/kubernetes.md
 msgid "Connect"
-msgstr ""
+msgstr "连接"
 
 #: docs/kubernetes.md
 msgid "The KMS knows each team by a certificate. Put it in a Secret of the team's namespace, and name it in a `KmipConnection`:"
-msgstr ""
+msgstr "KMS 通过证书识别每个团队。请把证书放在团队命名空间的 Secret 中，并在 `KmipConnection` 中指明它："
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a *Query* with the credential, every `refreshSeconds` (3600) and when the connection changes."
-msgstr ""
+msgstr "`kubectl get kmipconnections` 会说明 KMS 是否响应该客户端：operator 用该凭据连接并发送 *Query*，每隔 `refreshSeconds`（3600）一次，连接更改时也会执行。"
 
 #: docs/kubernetes.md
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 #: docs/kubernetes.md
 msgid "True"
-msgstr ""
+msgstr "True"
 
 #: docs/kubernetes.md
 msgid "The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used"
-msgstr ""
+msgstr "服务器接受了该客户端。如果服务器没有 *Query*，或拒绝该客户端使用它，消息会说明这一点：客户端对每个对象能做什么，只有在使用时才能知道"
 
 #: docs/kubernetes.md
 msgid "False"
-msgstr ""
+msgstr "False"
 
 #: docs/kubernetes.md
 msgid "The server refused the certificate, or the user name, the password or the device of the Secret"
-msgstr ""
+msgstr "服务器拒绝了 Secret 中的证书、用户名、密码或设备"
 
 #: docs/kubernetes.md
 msgid "Something is wrong or missing in the namespace. The message says what"
-msgstr ""
+msgstr "命名空间中有错误或缺少内容。消息会说明是什么"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr ""
+msgstr "服务器或连接失败。消息来自库（[诊断](1)）"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
-msgstr ""
+msgstr "Secret 的键就是 cert-manager 写入的键，因此可以用 `Certificate` 让它持续续期：每次查看 KMS 时都会重新读取该 Secret。"
 
 #: docs/kubernetes.md
 msgid "Key of the Secret"
-msgstr ""
+msgstr "Secret 的键"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr ""
+msgstr "客户端证书及其私钥，PEM 格式，没有口令"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
-msgstr ""
+msgstr "签发服务器证书的 CA。也可以改为写在 `spec.ca` 中。两者必须有一个：镜像本身不信任任何 CA"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr ""
+msgstr "可选，从 1.5.0 起：用来查找服务器证书及其证书链的[吊销列表](1)，PEM 格式。也可以改为写在 `spec.crl` 中。两者都没有时，不检查任何内容"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
-msgstr ""
+msgstr "可选，用于要求它们的服务器"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr ""
+msgstr "可选，从 1.5.0 起：*Device* 凭据的字段，用于通过它识别客户端的服务器。只要有其中一个（只有密码除外），就足以发送该凭据"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
-msgstr ""
+msgstr "新的列表从下一次查看起使用，与新证书一样。"
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr ""
+msgstr "连接的其他设置，每项都使用库的默认值（[配置](1)）：`port`、`transport`（`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`）、`serverName`、`kmipVersion`、`vendors`，以及用于有自己习惯的服务器的 `profile`，例如 `profile: Cosmian KMS 5.30.0`（[profile](2)）。从 1.5.0 起，还有 TLS 的设置，供[必须遵守某个列表](3)的人使用：`minimumTlsVersion`、`maximumTlsVersion`、`cipherList`、`cipherSuites`、`groups` 和 `signatureAlgorithms`。以及以下设置："
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
-msgstr ""
+msgstr "使用 HTTPS 时请求的路径"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting, a read or a write may take"
-msgstr ""
+msgstr "连接、一次读取或一次写入最多可以用多久"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting may take"
-msgstr ""
+msgstr "连接最多可以用多久"
 
 #: docs/kubernetes.md
 msgid "The longest that a request and its whole answer may take"
-msgstr ""
+msgstr "一个请求及其完整响应最多可以用多久"
 
 #: docs/kubernetes.md
 msgid "`per-request` for a server that closes the connection after its answer"
-msgstr ""
+msgstr "`per-request`，用于响应后就关闭连接的服务器"
 
 #: docs/kubernetes.md
 msgid "The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not: to be told which request it was, set `exchangeTimeoutSeconds` to less than 100."
-msgstr ""
+msgstr "operator 除此之外没有其他时间限制。卷则有：kubelet 给两分钟来挂载它。provider 在驱动告诉它的时间用到十分之九时放弃，并在 pod 的事件中显示 `KmipTimeout`。使用默认值时，如果 KMS 不存在或没有任何响应，会在此之前得知；如果它响应非常慢，则不会：要知道是哪个请求，请把 `exchangeTimeoutSeconds` 设为小于 100。"
 
 #: docs/kubernetes.md
 msgid "`kubectl explain kmipconnection.spec` describes each, as for every resource here."
-msgstr ""
+msgstr "`kubectl explain kmipconnection.spec` 会说明每一项，这里的每种资源都是如此。"
 
 #: docs/kubernetes.md
 msgid "A connection serves its own namespace and no other. No resource can name one of another namespace: there is no field for it."
-msgstr ""
+msgstr "一个连接只服务于自己的命名空间。任何资源都无法指明另一个命名空间的连接：没有这样的字段。"
 
 #: docs/kubernetes.md
 msgid "Declare keys"
-msgstr ""
+msgstr "声明密钥"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. In place of `symmetricKey`:"
-msgstr ""
+msgstr "operator 查找具有该名称的对象，如果没有就创建它。可以用以下内容代替 `symmetricKey`："
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
-msgstr ""
+msgstr "一个私钥，名称为 `spec.name`，及其公钥"
 
 #: docs/kubernetes.md
 msgid "[key-pair.yaml](1)"
-msgstr ""
+msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready"
-msgstr ""
+msgstr "你的机密，从 Secret 中读取一次并注册。当资源为 Ready 时，可以删除该 Secret"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
-msgstr ""
+msgstr "[secret-data.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "Algorithms, curves, usages and types have the names of KMIP. The API server refuses any other."
-msgstr ""
+msgstr "算法、曲线、用途和类型使用 KMIP 的名称。API server 会拒绝其他任何名称。"
 
 #: docs/kubernetes.md
 msgid "`activate`, true by default, activates an object that is *Pre-Active*. With `false` it is left as the server made it."
-msgstr ""
+msgstr "`activate` 默认为 true，会激活 *Pre-Active* 的对象。使用 `false` 时，对象保持服务器创建时的状态。"
 
 #: docs/kubernetes.md
 msgid "KMIP lets nobody change a key, so the API server refuses a change of what `spec` says of it. Declare another."
-msgstr ""
+msgstr "KMIP 不允许任何人更改密钥，因此 API server 会拒绝更改 `spec` 中对它的描述。请声明另一个。"
 
 #: docs/kubernetes.md
 msgid "When the resource is deleted"
-msgstr ""
+msgstr "删除资源时"
 
 #: docs/kubernetes.md
 msgid "`Retain`, the default"
-msgstr ""
+msgstr "`Retain`，默认值"
 
 #: docs/kubernetes.md
 msgid "The object stays in the KMS as it is"
-msgstr ""
+msgstr "对象原样留在 KMS 中"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr ""
+msgstr "如果对象是 Active，会将其吊销，然后**永远**销毁：它加密过的内容再也无法打开"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."
-msgstr ""
+msgstr "**`Destroy` 会随资源一起删除密钥**，删除其命名空间时也是如此：它加密过的内容会丢失。请为每个保护数据的密钥保留 `Retain`。"
 
 #: docs/kubernetes.md
 msgid "With `Destroy`, the resource stays until the KMS has destroyed the object. If the KMS is gone for good, set `Retain` and the resource goes, once the attempt that is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed is the object in the status, or, if it was rotated since the last look, the one object that has the name now and is as declared. The ones before it, which lost the name, stay. If the operator never had the object as declared, nothing is destroyed, and nothing holds the resource."
-msgstr ""
+msgstr "使用 `Destroy` 时，在 KMS 销毁该对象之前，资源会一直存在。如果 KMS 已经永远不在了，请设置为 `Retain`，在进行中的尝试结束后资源就会消失：如果 KMS 没有响应，大约需要 30 秒。销毁的是状态中的对象；如果它在上次查看之后已轮换，则是现在具有该名称并且与声明相符的唯一对象。之前失去该名称的那些对象会保留。如果 operator 从未得到与声明相符的对象，就不会销毁任何内容，也没有什么会阻止资源消失。"
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr ""
+msgstr "**在删除命名空间之前，请先删除其中使用 `Destroy` 的资源**，并等待它们消失：`kubectl delete kmipobjects --all --namespace team`。Kubernetes 删除命名空间的内容时没有固定顺序，因此 `KmipConnection`、它的 Secret 和 RoleBinding 通常在 operator 使用它们之前就已消失，而正在删除的命名空间中不能再创建任何内容。这时对象不会销毁，命名空间会一直处于 `Terminating`，直到这些资源都设置为 `Retain`；这样对象会留在 KMS 中，由你在那里销毁。"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
-msgstr ""
+msgstr "`kubectl get kmipobjects` 显示 `Ready` 条件及其原因。operator 每隔 `refreshSeconds`（3600；至少 10）查看一次，在资源或其连接更改时也会查看，出现失败时则更早。要让它立即查看，请更改任意一个注解：`kubectl annotate kmipobject payments look=1`。"
 
 #: docs/kubernetes.md
 msgid "It was made, or it was there"
-msgstr ""
+msgstr "已创建，或原本就存在"
 
 #: docs/kubernetes.md
 msgid "It is as declared again, after a failure"
-msgstr ""
+msgstr "在失败之后，又与声明相符"
 
 #: docs/kubernetes.md
 msgid "The name leads to another object: the status has the new identifier"
-msgstr ""
+msgstr "该名称指向另一个对象：状态中是新的标识符"
 
 #: docs/kubernetes.md
 msgid "The object with that name is not as declared: another algorithm, length, usage. Nothing is changed"
-msgstr ""
+msgstr "具有该名称的对象与声明不符：算法、长度或用途不同。没有更改任何内容"
 
 #: docs/kubernetes.md
 msgid "Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name"
-msgstr ""
+msgstr "有人吊销了它，或它已不存在。不会创建另一个：新密钥打不开第一个加密过的内容。要得到新密钥，请删除资源并重新声明。在此之前，仍具有该名称的内容（已吊销的对象，或密钥对剩下的一半）必须在 KMS 中销毁或去掉名称"
 
 #: docs/kubernetes.md
 msgid "Several objects have that name. Take the name from the others"
-msgstr ""
+msgstr "有多个对象使用该名称。请去掉其他对象的名称"
 
 #: docs/kubernetes.md
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
-msgstr ""
+msgstr "按名称查找没有得到所有对象：KMS 说它有的比给出的多，或它给出了超过 100,000 个。不会创建对象，因为具有该名称的对象可能就在其余的对象之中"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
-msgstr ""
+msgstr "命名空间中缺少内容。消息会说明是什么"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
-msgstr ""
+msgstr "服务器拒绝了客户端的身份：见[连接](1)"
 
 #: docs/kubernetes.md
 msgid "What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
-msgstr ""
+msgstr "对象除了所声明的用途之外还能做什么，列在 `status.extraUsage` 中；这不是错误。"
 
 #: docs/kubernetes.md
 msgid "A Secret kept in step"
-msgstr ""
+msgstr "保持同步的 Secret"
 
 #: docs/kubernetes.md
 msgid "The operator makes the Secret `database` and keeps in it what the KMS has: secret data, or a key the server lets out (its *Extractable* attribute, and permission for this client). The Secret belongs to the resource and goes with it. One that exists already and is not its own is not touched (`SecretNotOurs`)."
-msgstr ""
+msgstr "operator 创建名为 `database` 的 Secret，并让其中的内容与 KMS 保持一致：机密数据，或服务器允许取出的密钥（它的 *Extractable* 属性，以及该客户端的权限）。该 Secret 属于该资源，并随它一起消失。已经存在而不属于它的 Secret 不会改动（`SecretNotOurs`）。"
 
 #: docs/kubernetes.md
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
-msgstr ""
+msgstr "**轮换**：`name` 指向正在使用的对象，因此当名称转移到另一个对象时，Secret 会随之更改：在下一次查看时；如果该命名空间中有 `KmipObject` 声明了该名称并先发现了变化，则立即更改。用 `uniqueIdentifier` 代替 `name` 时，始终是同一个对象。"
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
-msgstr ""
+msgstr "**偏离**：如果有人更改或删除了 Secret，会在下一次查看时恢复，状态会显示 `Restored` 以及时间。"
 
 #: docs/kubernetes.md
 msgid "**If the KMS does not answer**, or the object was revoked, the Secret stays as it was and the status says why."
-msgstr ""
+msgstr "**如果 KMS 没有响应**，或对象已吊销，Secret 保持原样，状态会说明原因。"
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and `NotFound` if no object has the name. The others are those of [a declared key](1)."
-msgstr ""
+msgstr "**显示的内容**：`Synced`、`Restored`，或失败之后的 `AsDeclared`；如果没有对象使用该名称，则为 `NotFound`。其他的与[声明的密钥](1)相同。"
 
 #: docs/kubernetes.md
 msgid "An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key does in that state, not reading it."
-msgstr ""
+msgstr "尚未激活的对象（*Pre-Active*）也会给出：KMIP 在该状态下限制的是密钥的使用，不是读取。"
 
 #: docs/kubernetes.md
 msgid "The bytes are the ones the server gives: a password as it is, a symmetric key as raw bytes, a certificate in DER."
-msgstr ""
+msgstr "字节就是服务器给出的字节：密码原样给出，对称密钥为原始字节，证书为 DER。"
 
 #: docs/kubernetes.md
 msgid "A pod that has the Secret as a volume sees the change in about a minute. One that has it in environment variables sees it when it restarts."
-msgstr ""
+msgstr "以卷的形式使用该 Secret 的 pod，大约一分钟内就能看到更改。通过环境变量使用它的 pod，重启之后才能看到。"
 
 #: docs/kubernetes.md
 msgid "Files in a pod"
-msgstr ""
+msgstr "pod 中的文件"
 
 #: docs/kubernetes.md
 msgid "Install the [driver](1), 1.6 or later, and `csi-provider.yaml`. A `SecretProviderClass` says which objects, and the pod mounts it:"
-msgstr ""
+msgstr "安装[驱动](1)（1.6 或更高版本）和 `csi-provider.yaml`。由 `SecretProviderClass` 说明是哪些对象，由 pod 挂载："
 
 #: docs/kubernetes.md
 msgid "`nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver with each call, so the provider has no permission to read Secrets on any node. As in the operator, an object is given by `name` or by `uniqueIdentifier`. A volume has 64 files at most, and none of them may be the folder of another."
-msgstr ""
+msgstr "`nodePublishSecretRef` 是必需的：kubelet 在每次调用时把该 Secret 交给驱动，因此 provider 在任何节点上都没有读取 Secret 的权限。与 operator 一样，对象用 `name` 或 `uniqueIdentifier` 指定。一个卷最多有 64 个文件，并且其中任何一个都不能是另一个的文件夹。"
 
 #: docs/kubernetes.md
 msgid "The driver's own features work as its documentation says:"
-msgstr ""
+msgstr "驱动自身的功能按其文档所说的方式工作："
 
 #: docs/kubernetes.md
 msgid "[rotation](1) (`enableSecretRotation=true` in its chart): the files change when the name leads to another object. The version of each file, in the `SecretProviderClassPodStatus`, is the Unique Identifier;"
-msgstr ""
+msgstr "[轮换](1)（其 chart 中的 `enableSecretRotation=true`）：当名称指向另一个对象时，文件会更改。`SecretProviderClassPodStatus` 中每个文件的版本就是 Unique Identifier；"
 
 #: docs/kubernetes.md
 msgid "[a Secret besides the files](1) (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod mounts them."
-msgstr ""
+msgstr "[除文件外还有一个 Secret](1)（`syncSecret.enabled=true`，以及类中的 `secretObjects`），在有 pod 挂载它们期间存在。"
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`."
-msgstr ""
+msgstr "无法挂载的 pod 会在事件中说明原因：`kubectl describe pod web`。"
 
 #: docs/kubernetes.md
 msgid "What it may do"
-msgstr ""
+msgstr "它可以做什么"
 
 #: docs/kubernetes.md
 msgid "Verbs"
-msgstr ""
+msgstr "动词"
 
 #: docs/kubernetes.md
 msgid "Operator, the whole cluster"
-msgstr ""
+msgstr "operator，整个集群"
 
 #: docs/kubernetes.md
 msgid "To see what is declared"
-msgstr ""
+msgstr "查看声明了什么"
 
 #: docs/kubernetes.md
 msgid "The connection a resource names"
-msgstr ""
+msgstr "资源所指明的连接"
 
 #: docs/kubernetes.md
 msgid "The `status` of the three"
-msgstr ""
+msgstr "三者的 `status`"
 
 #: docs/kubernetes.md
 msgid "To say what it did"
-msgstr ""
+msgstr "说明它做了什么"
 
 #: docs/kubernetes.md
 msgid "The finalizer of `deletionPolicy: Destroy`. Kubernetes has no narrower verb"
-msgstr ""
+msgstr "`deletionPolicy: Destroy` 的 finalizer。Kubernetes 没有范围更小的动词"
 
 #: docs/kubernetes.md
 msgid "Operator, only the namespaces that [let it in](1)"
-msgstr ""
+msgstr "operator，只在[允许它进入](1)的命名空间中"
 
 #: docs/kubernetes.md
 msgid "That of a connection, the value of a `secretData`, and the one it keeps in step"
-msgstr ""
+msgstr "连接的 Secret、`secretData` 的值，以及它保持同步的 Secret"
 
 #: docs/kubernetes.md
 msgid "The one it keeps in step"
-msgstr ""
+msgstr "它保持同步的 Secret"
 
 #: docs/kubernetes.md
 msgid "CSI provider, the whole cluster"
-msgstr ""
+msgstr "CSI provider，整个集群"
 
 #: docs/kubernetes.md
 msgid "The connection a volume names. There is no secret in it"
-msgstr ""
+msgstr "卷所指明的连接。其中没有机密信息"
 
 #: docs/kubernetes.md
 msgid "It never lists nor watches Secrets, nor deletes them: the garbage collector of Kubernetes does. The operator runs as an ordinary user. The provider runs as root, without any capability, because the directory of the driver's sockets belongs to root. Both have a read-only file system."
-msgstr ""
+msgstr "它从不列出或监视 Secret，也不删除它们：由 Kubernetes 的垃圾回收器删除。operator 以普通用户身份运行。provider 以 root 身份运行，但没有任何 capability，因为驱动的套接字目录属于 root。两者的文件系统都是只读的。"
 
 #: docs/kubernetes.md
 msgid "**Who may write these resources may use what the operator reads.** With `create` on `kmipobjects` and `kmipconnections` of a namespace, somebody can have the operator send a value of any Secret of *that* namespace to a server of theirs. Give those permissions only to who may read its Secrets, as with pods, which can mount them. No role of Kubernetes (`edit`, `admin`) gets them by itself. A connection also makes the operator connect to the host it names: a NetworkPolicy that lets it out only to your KMS closes that."
-msgstr ""
+msgstr "**谁可以写入这些资源，谁就可以使用 operator 能读取的内容。** 在某个命名空间中对 `kmipobjects` 和 `kmipconnections` 有 `create` 权限的人，可以让 operator 把*该*命名空间中任何 Secret 的值发送到他自己的服务器。请只把这些权限给可以读取其 Secret 的人，这与 pod 一样，因为 pod 可以挂载 Secret。Kubernetes 的任何角色（`edit`、`admin`）本身都不带有这些权限。连接还会让 operator 连接到它所指明的主机：用一个只允许它访问你的 KMS 的 NetworkPolicy 可以堵住这一点。"
 
 #: docs/kubernetes.md
 msgid "**Secrets in memory.** The operator keeps none between two looks: it opens a connection, does what is needed, closes it, and erases the keys and values it held. The buffers of the HTTP and gRPC libraries that Kubernetes is spoken with are freed and not erased. No key, value or hash of one is in a status, an event or a log. `KMIPKIT_LOG` ([logs](1)) in the Deployment turns on the library's lines, which have none either."
-msgstr ""
+msgstr "**内存中的机密信息。** operator 在两次查看之间不保留任何机密信息：它打开连接，完成所需的工作，关闭连接，并擦除它持有过的密钥和值。与 Kubernetes 通信所用的 HTTP 和 gRPC 库的缓冲区会释放，但不会擦除。状态、事件和日志中都没有密钥、值或其哈希。Deployment 中的 `KMIPKIT_LOG`（[日志](1)）会开启库的日志行，其中同样没有。"
 
 #: docs/kubernetes.md
 msgid "Check the image"
-msgstr ""
+msgstr "检查镜像"
 
 #: docs/kubernetes.md
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr ""
+msgstr "[发布页](1)有 SBOM，以及以文件形式提供的镜像 `kmipkit-kubernetes-1.5.1-image.tar`，供没有互联网的集群使用。镜像中只有一个完全静态链接的程序（内含 OpenSSL）及其许可证：没有 shell，也没有软件包。OpenSSL 的修复随镜像的新版本提供（[发布版本](2)）。"
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
-msgstr ""
+msgstr "Helm chart、由 KMS 签发的证书、在别处创建的密钥（`secretData` 除外）、由 operator 发起的轮换、供多个命名空间使用的连接、格式转换（DER 转 PEM）、带口令的客户端私钥、指标，以及 operator 的多个副本：它重启期间，已有的 Secret 不会有任何变化。如果你需要其中某一项，请提交 [issue](1)。"
 
 #: docs/kubernetes.md
 msgid "It is a project of its own, with its own `Cargo.lock` ([why](1)), and needs Rust 1.95 and OpenSSL 3. The tests run the operator against a false API server, which refuses what the manifests do not allow, and the provider through its gRPC interface, both with the fake KMIP server of the repository."
-msgstr ""
+msgstr "它是一个独立的项目，有自己的 `Cargo.lock`（[原因](1)），需要 Rust 1.95 和 OpenSSL 3。测试针对一个模拟的 API server 运行 operator，它会拒绝 manifest 不允许的内容；并通过 gRPC 接口运行 provider；两者都使用仓库的模拟 KMIP 服务器。"
 
 #: docs/kubernetes.md
 msgid "One test needs a cluster and is ignored without one: `tests/e2e.rs` applies the manifests and the [examples](1) as they are. The workflow [`kubernetes-build.yml`](2) builds the image as it is released and runs it in a cluster made with kind, with the driver installed."
-msgstr ""
+msgstr "有一个测试需要集群，没有集群时会忽略：`tests/e2e.rs` 原样应用 manifest 和[示例](1)。工作流 [`kubernetes-build.yml`](2) 按发布的方式构建镜像，并在用 kind 创建、已安装驱动的集群中运行。"
 
 #: docs/kubernetes.md
 msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
-msgstr ""
+msgstr "2026-12-24，用发布版本 1.3.0 的文件和 `ghcr.io` 的镜像，在用 kind 创建的 Kubernetes 1.37.0 集群中，使用驱动 1.6.2，针对 Cosmian KMS 5.30.0，在 KMIP 2.1 上试过。试过的内容全部有效，不需要 profile："
 
 #: docs/kubernetes.md
 msgid "the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;"
-msgstr ""
+msgstr "连接，也包括使用 `json-https` 和 `profile: Cosmian KMS 5.30.0`；"
 
 #: docs/kubernetes.md
 msgid "a key, a pair and a `secretData`, and what the operator says when one is changed, revoked, destroyed, rotated, or has its name twice;"
-msgstr ""
+msgstr "一个密钥、一个密钥对和一个 `secretData`，以及其中之一被更改、吊销、销毁、轮换或名称重复时 operator 的说明；"
 
 #: docs/kubernetes.md
 msgid "`Retain` and `Destroy`, also with the KMS stopped;"
-msgstr ""
+msgstr "`Retain` 和 `Destroy`，也包括 KMS 停止时；"
 
 #: docs/kubernetes.md
 msgid "a Secret kept in step, with a password and with an AES key, changed and deleted by hand, and through a rotation;"
-msgstr ""
+msgstr "保持同步的 Secret，内容为密码和 AES 密钥，手工更改和删除，以及经历轮换；"
 
 #: docs/kubernetes.md
 msgid "the files of a pod, by name and by identifier, their rotation (within 40 seconds, with the driver looking every 10), and the driver's Secret besides them;"
-msgstr ""
+msgstr "pod 的文件，按名称和按标识符，它们的轮换（驱动每 10 秒查看一次时，在 40 秒之内），以及除文件外由驱动创建的 Secret；"
 
 #: docs/kubernetes.md
 msgid "the KMS stopped, and one that takes the connection and does not answer: the Secrets and the files stay, the status and the events say why, and all goes on by itself when it is back;"
-msgstr ""
+msgstr "KMS 停止，以及接受连接但不响应的 KMS：Secret 和文件保持不变，状态和事件说明原因，KMS 恢复后一切自行继续；"
 
 #: docs/kubernetes.md
 msgid "the operator without the RoleBinding: `Forbidden`."
-msgstr ""
+msgstr "operator 没有 RoleBinding：`Forbidden`。"
 
 #: docs/kubernetes.md
 msgid "The pod of the example ran with another image than `busybox`. Certificates in a Secret or a file, a `username` and arm64 have not been tried against a real KMS."
-msgstr ""
+msgstr "示例的 pod 使用了 `busybox` 以外的镜像运行。Secret 或文件中的证书、`username` 和 arm64 还没有针对真实的 KMS 试过。"
 
 #: docs/kubernetes.md
 msgid "The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a profile and **without a cluster**: the operator ran as a container, with the permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI provider was called through its socket as the driver does. What the operator says and does in the list above works there, with a KMS that could not be reached in place of a stopped one. (That server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by name and by identifier. But:"
-msgstr ""
+msgstr "同一天，用同一个镜像针对 Utimaco ESKM 8.54.9 试过，使用 KMIP 3.0 和 2.1，不用 profile，并且**没有集群**：operator 作为容器运行，具有 manifest 中的权限，只针对 Kubernetes 1.37.0 的 API server；CSI provider 则像驱动那样通过其套接字来调用。以上列表中 operator 的说明和行为在那里都有效，只是用无法连接的 KMS 代替了停止的 KMS。（该服务器没有基于 HTTPS 的 KMIP，并且一个名称只给一个对象。）provider 能按名称和按标识符给出文件。但是："
 
 #: docs/kubernetes.md
 msgid "**`deletionPolicy: Destroy` needs `kmipVersion: \"2.1\"`** in the `KmipConnection`. Over KMIP 3.0, which is what the two agree on, that server lets nobody deactivate ([E10](1)): the `KmipObject` stays, not Ready, and the message says it. With the version changed, the operator destroys the object by itself."
-msgstr ""
+msgstr "**`deletionPolicy: Destroy` 需要** `KmipConnection` 中有 **`kmipVersion: \"2.1\"`**。两者协商的版本是 KMIP 3.0，而在 3.0 上该服务器不允许任何人停用对象（[E10](1)）：`KmipObject` 会保留，不是 Ready，消息会说明这一点。更改版本后，operator 会自行销毁该对象。"
 
 #: docs/kubernetes.md
 msgid "It makes no EC pairs ([E6](1)); RSA works."
-msgstr ""
+msgstr "它不能创建 EC 密钥对（[E6](1)）；RSA 可以。"
 
 #: docs/kubernetes.md
 msgid "Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret."
-msgstr ""
+msgstr "在该服务器上没有试过：挂载到 pod 中的文件、它们在那里的轮换，以及驱动自己创建的 Secret。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "kmipkit-kubernetes"
-msgstr ""
+msgstr "kmipkit-kubernetes"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "Keys and secrets of any KMIP 2.0, 2.1 or 3.0 server for the pods of a cluster, without code of their own. One image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses:"
-msgstr ""
+msgstr "让集群的 pod 使用任何 KMIP 2.0、2.1 或 3.0 服务器的密钥和机密，不需要自己的代码。一个镜像 `ghcr.io/garaguv/kmipkit-kubernetes`，有两种用法："
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**an operator**: a team declares the keys its KMS must have (`KmipObject`) and the Secrets to keep in step with it (`KmipSyncedSecret`);"
-msgstr ""
+msgstr "**operator**：团队声明其 KMS 必须有的密钥（`KmipObject`），以及要与 KMS 保持同步的 Secret（`KmipSyncedSecret`）；"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**a provider of the [Secrets Store CSI Driver](1)**: a pod mounts objects of the KMS as files, and no Secret has them."
-msgstr ""
+msgstr "**[Secrets Store CSI Driver](1) 的 provider**：pod 把 KMS 的对象挂载为文件，它们不在任何 Secret 中。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "The guide, with how to install it and what it may read: [docs/kubernetes.md](1). Examples to copy: [`examples/`](2). Why it is as it is: [decision 0053](3). The changes: [CHANGELOG.md](4). Licence: Apache-2.0."
-msgstr ""
+msgstr "指南，包括如何安装以及它可以读取什么：[docs/kubernetes.md](1)。可供复制的示例：[`examples/`](2)。为什么这样设计：[决策 0053](3)。变更：[CHANGELOG.md](4)。许可证：Apache-2.0。"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "It is a project of its own, with its own `Cargo.lock`: from a clone,"
-msgstr ""
+msgstr "它是一个独立的项目，有自己的 `Cargo.lock`：在克隆的仓库中，"
 
 #: docs/pkcs11.md
 msgid "PKCS#11"
-msgstr ""
+msgstr "PKCS#11"
 
 #: docs/pkcs11.md
 msgid "From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are in a device. The module of KMIPKit is such a device for them: a library that turns its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing their configuration and not their code. The private and the secret keys never leave the KMS: each signature is a request."
-msgstr ""
+msgstr "从 1.3.0 起。PKCS#11 是程序使用设备中密钥的接口。对这些程序来说，KMIPKit 的模块就是这样一个设备：它是一个把调用转换为 KMIP 的库。OpenSSL、nginx、SSH 或 Java 只需更改配置，不必更改代码，就能使用 KMS 的密钥。私钥和秘密密钥从不离开 KMS：每个签名就是一个请求。"
 
 #: docs/pkcs11.md
 msgid "A program of yours that can call a library does not need this: it needs [the library](1), which has all of KMIP. Why the module is as it is: [decision 0055](2)."
-msgstr ""
+msgstr "如果你自己的程序可以调用库，就不需要它：需要的是[库](1)，它具有 KMIP 的全部功能。该模块为什么这样设计：[决策 0055](2)。"
 
 #: docs/pkcs11.md
 msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS server in Python or Node.js has its key in the KMS with it, on Windows and macOS too."
-msgstr ""
+msgstr "从 1.4.0 起，同一个文件也是 [OpenSSL 的 provider](1)：用 Python 或 Node.js 编写的 TLS 服务器借助它就能把密钥放在 KMS 中，在 Windows 和 macOS 上也可以。"
 
 #: docs/pkcs11.md
 msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr ""
+msgstr "从[发布页 `v1.5.1`](1) 取得你的平台的文件，`kmipkit-pkcs11-1.5.1-<platform>.tar.gz`（Windows 上为 `.zip`）："
 
 #: docs/pkcs11.md
 msgid "The module"
-msgstr ""
+msgstr "模块"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.so`, for glibc 2.34 or later (RHEL 9, Debian 12, Ubuntu 22.04)"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.so`，适用于 glibc 2.34 或更高版本（RHEL 9、Debian 12、Ubuntu 22.04）"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.dylib`, for macOS 11 or later"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.dylib`，适用于 macOS 11 或更高版本"
 
 #: docs/pkcs11.md
 msgid "It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime (`vcruntime140.dll`): if the module does not load, install Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with the OpenSSL of the system, and `--features vendored-openssl` with it inside."
-msgstr ""
+msgstr "它是单个文件，内含 OpenSSL。在 Windows 上还需要 Visual C++ 运行时（`vcruntime140.dll`）：如果模块无法加载，请安装 Microsoft 的 *Visual C++ Redistributable*。文件可以放在任何位置：下文使用 `/usr/local/lib`。在克隆的仓库中，`cargo build --release -p kmipkit-pkcs11` 会用系统的 OpenSSL 构建同样的模块，加上 `--features vendored-openssl` 则内置 OpenSSL。"
 
 #: docs/pkcs11.md
 msgid "With the OpenSSL of the system"
-msgstr ""
+msgstr "使用系统的 OpenSSL"
 
 #: docs/pkcs11.md
 msgid "From 1.5.0 on, for Linux. A system that has to use the [FIPS provider](1) of its OpenSSL takes `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, or `-linux-aarch64-system-openssl.tar.gz`, of the same release. The file inside has the same name and does the same, but it uses the OpenSSL 3 that is installed (`libssl.so.3`, 3.0 or later), with its configuration, its providers and its updates. It needs glibc 2.34 or later. Without `ca` it trusts the authorities of the system."
-msgstr ""
+msgstr "从 1.5.0 起，适用于 Linux。如果系统必须使用其 OpenSSL 的 [FIPS provider](1)，请取用同一发布版本的 `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz` 或 `-linux-aarch64-system-openssl.tar.gz`。其中的文件名称相同、功能相同，但它使用已安装的 OpenSSL 3（`libssl.so.3`，3.0 或更高版本），以及它的配置、provider 和更新。它需要 glibc 2.34 或更高版本。没有 `ca` 时，它信任系统的 CA。"
 
 #: docs/pkcs11.md
 msgid "With OpenSSL inside"
-msgstr ""
+msgstr "内置 OpenSSL"
 
 #: docs/pkcs11.md
 msgid "Take it"
-msgstr ""
+msgstr "何时选用"
 
 #: docs/pkcs11.md
 msgid "Always, but for the next column"
-msgstr ""
+msgstr "始终选用，除非属于下一列的情况"
 
 #: docs/pkcs11.md
 msgid "If the FIPS provider of the system has to be used"
-msgstr ""
+msgstr "必须使用系统的 FIPS provider 时"
 
 #: docs/pkcs11.md
 msgid "FIPS provider"
-msgstr ""
+msgstr "FIPS provider"
 
 #: docs/pkcs11.md
 msgid "Never uses it"
-msgstr ""
+msgstr "从不使用"
 
 #: docs/pkcs11.md
 msgid "Uses it if the system's configuration does"
-msgstr ""
+msgstr "如果系统的配置使用它，则使用"
 
 #: docs/pkcs11.md
 msgid "Updates of OpenSSL"
-msgstr ""
+msgstr "OpenSSL 的更新"
 
 #: docs/pkcs11.md
 msgid "With a release of the module"
-msgstr ""
+msgstr "随模块的发布版本"
 
 #: docs/pkcs11.md
 msgid "With the system's"
-msgstr ""
+msgstr "随系统的更新"
 
 #: docs/pkcs11.md
 msgid "`pkcs11-tool`, SSH, Java and others that load PKCS#11 modules"
-msgstr ""
+msgstr "`pkcs11-tool`、SSH、Java 以及其他加载 PKCS#11 模块的程序"
 
 #: docs/pkcs11.md
 msgid "[`pkcs11-provider`](1) of OpenSSL"
-msgstr ""
+msgstr "OpenSSL 的 [`pkcs11-provider`](1)"
 
 #: docs/pkcs11.md
 msgid "No: the OpenSSL that calls the module is the one it uses, and it would look for the key of the connection in the module. Not tried"
-msgstr ""
+msgstr "不行：调用该模块的 OpenSSL 就是模块所用的 OpenSSL，它会到该模块中查找连接的密钥。没有试过"
 
 #: docs/pkcs11.md
 msgid "[As a provider of OpenSSL](1)"
-msgstr ""
+msgstr "[作为 OpenSSL 的 provider](1)"
 
 #: docs/pkcs11.md
 msgid "Yes, but not with `fips=yes`"
-msgstr ""
+msgstr "可以，但不能与 `fips=yes` 一起使用"
 
 #: docs/pkcs11.md
 msgid "**As a provider of OpenSSL, neither file works with `fips=yes`.** With `default_properties = fips=yes`, OpenSSL takes only what a provider marks so, and the keys of the module are not: the program says that it cannot read the file with the address."
-msgstr ""
+msgstr "**作为 OpenSSL 的 provider 时，两个文件都不能与 `fips=yes` 一起使用。** 使用 `default_properties = fips=yes` 时，OpenSSL 只采用 provider 作了相应标记的内容，而该模块的密钥没有这种标记：程序会说它无法读取含有地址的文件。"
 
 #: docs/pkcs11.md
 msgid "**A program with an OpenSSL of its own may give it to this file**: the Node.js of nodejs.org does. The module then uses that one, and not the FIPS provider of the system."
-msgstr ""
+msgstr "**自带 OpenSSL 的程序可能会让这个文件使用它自带的 OpenSSL**：nodejs.org 的 Node.js 就是这样。这时模块使用的是那一个，而不是系统的 FIPS provider。"
 
 #: docs/pkcs11.md
 msgid "The module says whether the provider is on only in its log, with `KMIPKIT_LOG=info` ([below](1)). [What to check](2) is the configuration that the program sees. If it asks for the provider and there is none, nothing works: the module does not go on without it."
-msgstr ""
+msgstr "该模块只在日志中说明 provider 是否开启，使用 `KMIPKIT_LOG=info`（[见下文](1)）。[需要检查的](2)是程序所看到的配置。如果配置要求该 provider 而它不存在，则什么都无法工作：模块不会在没有它的情况下继续。"
 
 #: docs/pkcs11.md
 msgid "[Decision 0074](1) says why there are two."
-msgstr ""
+msgstr "[决策 0074](1) 说明了为什么有两个文件。"
 
 #: docs/pkcs11.md
 msgid "Configure"
-msgstr ""
+msgstr "配置"
 
 #: docs/pkcs11.md
 msgid "The module reads the [configuration file of the command line](1): `~/.config/kmipkit/config.yaml`, or the one that `KMIP_CONFIG` names."
-msgstr ""
+msgstr "该模块读取[命令行的配置文件](1)：`~/.config/kmipkit/config.yaml`，或 `KMIP_CONFIG` 指定的文件。"
 
 #: docs/pkcs11.md
 msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:"
-msgstr ""
+msgstr "文件中的每个服务器是一个令牌，其标签就是它的名称。`default:` 指定的服务器（没有这一行时，为名为 `default` 的服务器）是第一个槽位，其余的按名称排列。如果 `default:` 指定的服务器不存在，模块不会启动。命令行的每个设置在这里都有效（[该表](1)的第三列）：包括 `profile`、`transport`、`pkcs12` 和时间限制。没有指定时端口为 5696，使用 HTTPS 时也是如此；Cosmian KMS 的 HTTPS 在 9998 端口。另有三个设置只供该模块使用："
 
 #: docs/pkcs11.md
 msgid "The most connections to that server at once. Another thread waits for one"
-msgstr ""
+msgstr "同时连接到该服务器的最大连接数。其他线程等待空闲的连接"
 
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
-msgstr ""
+msgstr "线程等待连接的秒数，从 1.5.0 起。之后其调用返回 `CKR_DEVICE_ERROR`"
 
 #: docs/pkcs11.md
 msgid "It asks each time"
-msgstr ""
+msgstr "每次都询问"
 
 #: docs/pkcs11.md
 msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
-msgstr ""
+msgstr "记住哪些对象具有某个标签的秒数，从 1.6.0 起（[见下文](1)）"
 
 #: docs/pkcs11.md
 msgid "A program waits in its call to the module: with the time limits of the library, 30 seconds to connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long."
-msgstr ""
+msgstr "程序在调用模块时等待：使用库的时间限制，连接为 30 秒（`timeout`），完整的响应为 120 秒（`exchange-timeout`）。如果不能等待这么久，请设置得更短。"
 
 #: docs/pkcs11.md
 msgid "The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`, `pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the [revocation lists](1) (from 1.5.0 on), is read again for each connection, so a new list needs no restart. The user the program runs as **then** has to be able to read it: nginx starts as root and works as another."
-msgstr ""
+msgstr "证书、密钥和机密信息的文件（`password-file`、`key-passphrase-file`、`pkcs12-password-file`、`device-password-file`）只在模块启动时读取一次。`crl-file` 的文件，即[吊销列表](1)（从 1.5.0 起），每次连接时重新读取，因此换用新列表不需要重启。程序**那时**运行所用的用户必须能读取它：nginx 以 root 启动，再以另一个用户工作。"
 
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
-msgstr ""
+msgstr "变量 `KMIP_HOST`、`KMIP_CA` 以及命令行的其他变量在这里不起作用：只有 `KMIP_CONFIG` 有效。没有 `ca` 时，内置 OpenSSL 的文件只信任 `SSL_CERT_FILE` 或 `SSL_CERT_DIR` 指定的 CA，因为内置的 OpenSSL 不知道系统的 CA 在哪里。"
 
 #: docs/pkcs11.md
 msgid "A program that looks its key up each time"
-msgstr ""
+msgstr "每次都查找密钥的程序"
 
 #: docs/pkcs11.md
 msgid "Some programs look for the key by its label before each use, as [AWS's proxy for external key stores](1) does. Each search is a *Locate* to the KMS: half of what is asked of it. With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives what the KMS said. Another module, or another process, remembers its own."
-msgstr ""
+msgstr "有些程序在每次使用之前都按标签查找密钥，[AWS 的外部密钥存储代理](1)就是这样。每次查找都是向 KMS 发送一次 *Locate*：占了向它发送的请求的一半。使用 `remember-labels: 10` 时，模块对每个标签每十秒询问一次，其间给出 KMS 之前所说的内容。另一个模块或另一个进程有自己的记忆。"
 
 #: docs/pkcs11.md
 msgid "That *no* object has a label is not remembered: a key made now is found now. Nor is a search without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels."
-msgstr ""
+msgstr "不会记住*没有*对象具有某个标签：现在创建的密钥，现在就能找到。也不会记住不按标签的查找，即按 `CKA_ID` 或列出所有对象。`C_Logout` 和 `C_Finalize` 会忘记这些标签。"
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr ""
+msgstr "**在这段时间内，程序可能会使用它不应该使用的密钥。** 当名称转给另一个密钥（*Re-key* 会这样做），或密钥已吊销或已销毁时，在这些秒数结束之前，按标签找到的仍是旧密钥，但绝不会更久。如果 KMS 仍允许使用它，那么这期间加密的内容就是用它加密的。因此，如果你把某个密钥的名称转给了另一个密钥，在销毁它之前，请等待超过这段时间，并找出这段时间内用它加密的内容。请只设置几秒。要立即停用一个密钥，请吊销它：KMS 在每次使用时都会检查这一点。"
 
 #: docs/pkcs11.md
 msgid "The PIN"
-msgstr ""
+msgstr "PIN"
 
 #: docs/pkcs11.md
 msgid "When the KMS knows the client by its certificate alone, the token asks for no PIN, and takes any from a program that always sends one."
-msgstr ""
+msgstr "如果 KMS 只通过证书识别客户端，该令牌不要求 PIN；对于总是发送 PIN 的程序，任何 PIN 都接受。"
 
 #: docs/pkcs11.md
 msgid "If the server has `username` and no `password-file`, the token needs a PIN: it is the password of that user, and it is checked with the KMS. Until then the token looks empty. A wrong PIN is `CKR_PIN_INCORRECT` if the KMS answers *Authentication Not Successful*, as KMIP says. One that answers something else gives another error, and the log says what it answered. A `password-file` without `username` is an error. The PIN is never the password of a device: that one is in `device-password-file`."
-msgstr ""
+msgstr "如果服务器有 `username` 而没有 `password-file`，该令牌需要 PIN：它就是该用户的密码，由 KMS 检查。在此之前，令牌看起来是空的。如果 KMS 按 KMIP 的规定返回 *Authentication Not Successful*，错误的 PIN 会得到 `CKR_PIN_INCORRECT`。返回其他内容的 KMS 会得到另一种错误，日志会说明它的响应。有 `password-file` 而没有 `username` 是错误。PIN 绝不是设备的密码：那个密码在 `device-password-file` 中。"
 
 #: docs/pkcs11.md
 msgid "**The PIN protects only what the KMS checks.** Cosmian KMS 5.30.0 knows a client by its certificate and does not look at the password: there, any PIN opens the token, an empty one too. Try a wrong one before you count on it."
-msgstr ""
+msgstr "**PIN 只能保护 KMS 会检查的内容。** Cosmian KMS 5.30.0 通过证书识别客户端，不查看密码：在那里，任何 PIN 都能打开令牌，空的也可以。在依赖它之前，请先试一个错误的 PIN。"
 
 #: docs/pkcs11.md
 msgid "On a token that needs a PIN, `C_Logout` ends the operations and the searches of objects that are on in every session of the token, but for the hashes, which are made in the module. On one without a PIN they go on. PKCS#11 lets a module do either, and tells programs to finish them before."
-msgstr ""
+msgstr "对于需要 PIN 的令牌，`C_Logout` 会结束该令牌所有会话中正在进行的操作和对象查找，哈希除外，因为哈希在模块中计算。对于没有 PIN 的令牌，它们会继续。PKCS#11 允许模块采用其中任何一种做法，并告诉程序要在此之前完成它们。"
 
 #: docs/pkcs11.md
 msgid "In the KMS"
-msgstr ""
+msgstr "在 KMS 中"
 
 #: docs/pkcs11.md
 msgid "In PKCS#11"
-msgstr ""
+msgstr "在 PKCS#11 中"
 
 #: docs/pkcs11.md
 msgid "It must"
-msgstr ""
+msgstr "它必须"
 
 #: docs/pkcs11.md
 msgid "*Private Key*, RSA or EC (P-256, P-384, P-521)"
-msgstr ""
+msgstr "*Private Key*，RSA 或 EC（P-256、P-384、P-521）"
 
 #: docs/pkcs11.md
 msgid "have a *Public Key Link*, as the pairs that a KMS makes have"
-msgstr ""
+msgstr "有 *Public Key Link*，KMS 创建的密钥对都有"
 
 #: docs/pkcs11.md
 msgid "*Public Key* of those"
-msgstr ""
+msgstr "以上密钥的 *Public Key*"
 
 #: docs/pkcs11.md
 msgid "*Symmetric Key*, AES"
-msgstr ""
+msgstr "*Symmetric Key*，AES"
 
 #: docs/pkcs11.md
 msgid "**`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a `pkcs11:` address. An object with several is found by any of them."
-msgstr ""
+msgstr "**`CKA_LABEL`** 是对象的 *Name*。它就是 `pkcs11:` 地址中的 `object=`。有多个名称的对象，用其中任何一个都能找到。"
 
 #: docs/pkcs11.md
 msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
-msgstr ""
+msgstr "**`CKA_ID`** 是私钥的 *Unique Identifier*，用于该私钥、其公钥和其证书，这样程序用一个值就能找到三者。对于 AES 密钥，它是密钥自己的标识符。在 `pkcs11:` 地址中，写成 `id=` 后接该值。"
 
 #: docs/pkcs11.md
 msgid "A key must be *Active* to sign or encrypt. One that is *Deactivated* or *Compromised* only opens what it closed. Others are not shown, but for a public key, which verifies nothing until it is *Active*. If the KMS gives a *State* that cannot be read, the key is as one that is not *Active* yet, and the log says it."
-msgstr ""
+msgstr "密钥必须是 *Active* 才能签名或加密。*Deactivated* 或 *Compromised* 的密钥只能打开它之前加密的内容。其他状态的密钥不会显示，公钥除外，但它在成为 *Active* 之前不能验证任何内容。如果 KMS 给出的 *State* 无法读取，该密钥按尚未 *Active* 处理，日志会说明这一点。"
 
 #: docs/pkcs11.md
 msgid "What a key may do is its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "密钥可以做什么，由它的 *Cryptographic Usage Mask* 决定。"
 
 #: docs/pkcs11.md
 msgid "Make a pair with the [command line](1):"
-msgstr ""
+msgstr "用[命令行](1)创建密钥对："
 
 #: docs/pkcs11.md
 msgid "The private key is called `web`, and the public key `web-public`: in KMIP a name is of one object, and Utimaco ESKM 8.54.9 holds to it."
-msgstr ""
+msgstr "私钥名为 `web`，公钥名为 `web-public`：在 KMIP 中，一个名称只属于一个对象，Utimaco ESKM 8.54.9 严格遵守这一点。"
 
 #: docs/pkcs11.md
 msgid "Of an EC pair (`--algorithm EC`), 256, 384 and 521 bits are P-256, P-384 and P-521. With another tool, name the curve: of the length alone, Cosmian KMS 5.30.0 makes a key of X25519, which the module does not show."
-msgstr ""
+msgstr "对于 EC 密钥对（`--algorithm EC`），256、384 和 521 位就是 P-256、P-384 和 P-521。使用其他工具时，请指明曲线：只给出长度时，Cosmian KMS 5.30.0 会创建 X25519 密钥，该模块不会显示它。"
 
 #: docs/pkcs11.md
 msgid "A program that wants a certificate next to its key, as Java does, needs it in the KMS too. The example [`register.rs`](1) registers a key that you have and its certificate, linked, as `web`, `web-public` and `web-certificate`. For a certificate that is registered without links, the module looks for the private key with the same public key."
-msgstr ""
+msgstr "需要密钥旁边有证书的程序（例如 Java），也需要 KMS 中有该证书。示例 [`register.rs`](1) 注册你已有的密钥及其证书，两者互相链接，名称为 `web`、`web-public` 和 `web-certificate`。对于注册时没有链接的证书，该模块会查找公钥相同的私钥。"
 
 #: docs/pkcs11.md
 msgid "A program that lists every object, as `--list-objects` and Java's `KeyStore` do, makes the module read each one the first time, with up to four requests for each. With thousands of objects, give the client a certificate that sees only its own."
-msgstr ""
+msgstr "列出所有对象的程序，例如 `--list-objects` 和 Java 的 `KeyStore`，会让模块在第一次时读取每个对象，每个最多四个请求。如果有数千个对象，请给客户端一个只能看到自己对象的证书。"
 
 #: docs/pkcs11.md
 msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used. Which of them has a label it asks each time, unless [`remember-labels`](1) says otherwise."
-msgstr ""
+msgstr "该模块不创建、不更改、也不销毁任何内容：有这种要求的程序会得到 `CKR_FUNCTION_NOT_SUPPORTED`。令牌会记住它见过的对象，直到程序结束。之后创建的密钥可以找到。已吊销的密钥在使用时会遭到 KMS 拒绝。哪些对象具有某个标签则每次都会询问，除非 [`remember-labels`](1) 另有设置。"
 
 #: docs/pkcs11.md
 msgid "These are the ones that are [tried](1), as they are written here, with the versions of Debian 13. The module speaks to any other that uses the [functions](2) below, but nobody has checked it."
