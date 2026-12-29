@@ -3111,7 +3111,7 @@ msgstr "Fixent ce que disent les paramètres par-dessus ce qui était fixé ; c
 
 #: docs/java/settings.md
 msgid "These settings, and those of `fallback` for what these do not say."
-msgstr "Ces paramètres, et ceux de `fallback` pour ce que ceux-ci ne disent pas."
+msgstr "Ces paramètres et, pour ce qu'ils ne disent pas, ceux de `fallback`."
 
 #: docs/java/settings.md
 msgid "The connection's, later ([below](1))."
@@ -3131,7 +3131,7 @@ msgstr "null : désactivé"
 
 #: docs/java/settings.md
 msgid "Keeps up to this many bytes of an answer that arrived whole and cannot be read in the exception, for `unreadAnswer()` ([below](1)). 0 keeps nothing. It can hold secrets."
-msgstr "Garde jusqu'à ce nombre d'octets d'une réponse arrivée entière et qui ne peut pas être lue dans l'exception, pour `unreadAnswer()` ([ci-dessous](1)). 0 ne garde rien. Elle peut contenir des secrets."
+msgstr "Garde dans l'exception jusqu'à ce nombre d'octets d'une réponse arrivée entière et qui ne peut pas être lue, pour `unreadAnswer()` ([ci-dessous](1)). 0 ne garde rien. Elle peut contenir des secrets."
 
 #: docs/java/settings.md
 msgid "When an answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP), the exception says where and what was found, and nobody sees the answer: the trace is made of messages that were read, and `sendRaw` fails the same way. `keepUnreadAnswer(bytes)` keeps its start in the exception, where `error.unreadAnswer()` gives it ([exceptions](1)):"
