@@ -3,11 +3,11 @@ msgstr "Language: ru\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/csharp.md
 msgid "KMIPKit for C# (.NET)"
-msgstr ""
+msgstr "KMIPKit для C# (.NET)"
 
 #: docs/csharp.md
 msgid "`KmipKit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It works from any .NET language that calls C# (F#, VB.NET)."
-msgstr ""
+msgstr "`KmipKit` — это клиентская библиотека для [KMIP](1), протокола OASIS, на котором говорят серверы управления ключами (KMS, сервисы перед HSM). Программа с её помощью просит сервер создавать, хранить, выдавать и использовать ключи, сертификаты и секреты, не зная, как записывается протокол. Она работает из любого языка .NET, который вызывает C# (F#, VB.NET)."
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
@@ -15,87 +15,87 @@ msgstr "Каждая операция от клиента к серверу в �
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
-msgstr ""
+msgstr "TTLV, JSON или XML; прямо поверх TLS (порт 5696) или запросами HTTPS. TLS 1.2 и 1.3 — от OpenSSL внутри нативной библиотеки, а не от `SslStream` или `HttpClient`."
 
 #: docs/csharp.md
 msgid "A blocking `Client`, disposed with `using`. A `Pool` for threads. An `AsyncPool` whose methods return `Task<T>` and implements `IAsyncDisposable`."
-msgstr ""
+msgstr "Блокирующий `Client`, который освобождается через `using`. `Pool` для потоков. `AsyncPool`, методы которого возвращают `Task<T>` и который реализует `IAsyncDisposable`."
 
 #: docs/csharp.md
 msgid "The Rust library of this project behind its [C ABI](1), called through source-generated `[LibraryImport(\"kmipkit_c\")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`)."
-msgstr ""
+msgstr "Библиотека Rust этого проекта за её [C ABI](1), вызываемая через P/Invoke `[LibraryImport(\"kmipkit_c\")]`, код которого генерируется, и колбэки `[UnmanagedCallersOnly]`. Без связующего кода на C и с поддержкой NativeAOT (`IsAotCompatible=true`)."
 
 #: docs/csharp.md
 msgid ".NET 8 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1))."
-msgstr ""
+msgstr ".NET 8 (LTS) или новее. Нативная библиотека `kmipkit_c`: начиная с 1.1.0 внутри пакета, для пяти платформ релиза; иначе — архив релиза C или сборка из этого репозитория (Rust 1.94, OpenSSL 3 с заголовочными файлами, компилятор C: [platforms.md](1))."
 
 #: docs/csharp.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Только 64-битные. Тесты выполняются в Linux x86-64, macOS arm64 и Windows x86-64, с .NET 8, при каждом изменении ([где это тестируется](1))."
 
 #: docs/csharp.md
 msgid "Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](1))."
-msgstr ""
+msgstr "Ни одной внешней зависимости NuGet во время выполнения: только BCL из .NET 8. Одна нативная библиотека: та, что в пакете (начиная с 1.1.0), в Linux использует OpenSSL 3 системы, если она есть, а иначе, как и в macOS и Windows, — собственную; собранная из исходного кода линкуется с системной ([какая OpenSSL](1))."
 
 #: docs/csharp.md
 msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](1), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](2), what needs only the public key of those two classes, of a `KmipEd25519` or of a [`JwsKey`](3), and the hash of a long message to sign. An Ed25519 key, for which .NET has no class, is a [`KmipEd25519`](4). A KMIP server."
-msgstr ""
+msgstr "Чистый управляемый C#. Хранилище ключей или провайдер, которым мог бы пользоваться `SslStream`: операции выполняет сервер. Два класса `System.Security.Cryptography`, [`KmipRsa` и `KmipECDsa`](1), используют ключи, которые остаются в KMS. В программе вычисляются [конвертное шифрование и слепой индекс](2), то, для чего нужен только открытый ключ этих двух классов, `KmipEd25519` или [`JwsKey`](3), и хеш длинного подписываемого сообщения. Ключ Ed25519, для которого в .NET нет класса, — это [`KmipEd25519`](4). Сервер KMIP."
 
 #: docs/csharp.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "Версия 1.5.1 (первый стабильный релиз — 1.0.0): в NuGet как `KmipKit`, с тегом `csharp-v1.5.1` и [журналом изменений](1). Для пакета нужна `kmipkit_c` с тем же ABI (`Abi.AbiVersion`, 2), которая выпускается отдельно как `c-v1.5.1` ([релизы](2)). Совместимость программы нарушает только версия MAJOR, за единственным исключением 1.5.0. Пока проверено на трёх реальных серверах ([что проверено](3)). См. [стабильность](4)."
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "Чтобы использовать её из другого языка: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/csharp.md
 msgid "`KmipKit` is on [NuGet](1). Add it to your project, of .NET 8 or later:"
-msgstr ""
+msgstr "`KmipKit` находится в [NuGet](1). Добавьте его в свой проект, с .NET 8 или новее:"
 
 #: docs/csharp.md
 msgid "Or in your `.csproj`:"
-msgstr ""
+msgstr "Или в вашем `.csproj`:"
 
 #: docs/csharp.md
 msgid "From 1.1.0 on the package carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, and `dotnet run` is all it takes. On Linux it uses the system's OpenSSL 3 if it is installed, and a library with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.OpenSslVersion` says which. A library of your own (`KMIPKIT_LIBRARY`, `Kmip.LoadLibrary(path)`, or next to the program) comes first; up to 1.0.0 it was needed, as the package had none ([finding the native library](1))."
-msgstr ""
+msgstr "Начиная с 1.1.0 в пакете есть нативная библиотека `kmipkit_c` для `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` и `win-x64`, и достаточно `dotnet run`. В Linux она использует OpenSSL 3 системы, если она установлена, а если нет — вариант с OpenSSL внутри; в macOS и Windows — собственную. Какая используется, говорит `Kmip.OpenSslVersion`. Ваша собственная библиотека (`KMIPKIT_LIBRARY`, `Kmip.LoadLibrary(path)` или рядом с программой) идёт первой; до 1.0.0 включительно она была обязательна, потому что в пакете её не было ([поиск нативной библиотеки](1))."
 
 #: docs/csharp.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, OpenSSL 3 with its headers, and the .NET 8 SDK installed,"
-msgstr ""
+msgstr "**Из исходного кода**, для другой платформы или невыпущенного commit: когда установлены Rust, OpenSSL 3 с заголовочными файлами и .NET 8 SDK,"
 
 #: docs/csharp.md
 msgid "If the Rust build does not find OpenSSL, see [troubleshooting](1)."
-msgstr ""
+msgstr "Если сборка Rust не находит OpenSSL, см. [устранение неполадок](1)."
 
 #: docs/csharp.md
 msgid "[Installing and running](1) has the rest: NuGet and local packages, [from a release's files](2), [finding the native library](3), NativeAOT compatibility, what to ship, and the systems tested."
-msgstr ""
+msgstr "Остальное — в разделе [установка и запуск](1): NuGet и локальные пакеты, [из файлов релиза](2), [поиск нативной библиотеки](3), поддержка NativeAOT, что поставлять и проверенные системы."
 
 #: docs/csharp.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is what [`examples/Quickstart.cs`](1) does, written here as the `Program.cs` of a new project; the example also takes the server's profile from `KMIP_PROFILE`."
-msgstr ""
+msgstr "Целая программа: подключается, просит сервер создать ключ, читает его и уничтожает. Это то, что делает [`examples/Quickstart.cs`](1), записанное здесь как `Program.cs` нового проекта; пример ещё берёт профиль сервера из `KMIP_PROFILE`."
 
 #: docs/csharp.md
 msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
-msgstr ""
+msgstr "**Серверу, который не во всём следует KMIP**, нужен его профиль: настройки, которые есть в библиотеке для этого продукта и версии, чтобы сама программа оставалась стандартной. Для Cosmian KMS 5.30.0, который пишет некоторые атрибуты и имена по-своему, передайте его через `ClientOptions.WithProfile`:"
 
 #: docs/csharp.md
 msgid "Without a profile, the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.DetectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
-msgstr ""
+msgstr "Без профиля клиент говорит на стандартном KMIP. Для каких продуктов и версий в библиотеке есть профили и что задаёт каждый, сказано в разделе [профиль сервера](1). Если сервер отклоняет то, что исправляет профиль, его называет подсказка ошибки. `client.DetectProfile()` спрашивает сервер, какой это продукт, и называет его профиль, только как подсказку, а профиль, которого в библиотеке нет, загружается из своего файла ([определение и загрузка](2))."
 
 #: docs/csharp.md
 msgid "That one is a missing `KMIP_CA`. A `DllNotFoundException` is the native library not found. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "Здесь не хватает `KMIP_CA`. `DllNotFoundException` значит, что не найдена нативная библиотека. Эти и другие сбои, которые встречаются первыми, — в разделе [устранение неполадок](1)."
 
 #: docs/csharp.md
 msgid "The shortcuts are the Rust client's calls, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a property and fluent `With...` setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr ""
+msgstr "Краткие вызовы — это вызовы клиента Rust, с теми же именами в PascalCase (`create_aes_key` — это `CreateAesKey`), для 24 запросов, которые программы пишут чаще всего ([краткие вызовы](1)). За каждым стоит форма с запросом, которая есть у каждой из шестидесяти с лишним операций: класс запроса на операцию, со свойством и соединяемым в цепочку методом `With...` для каждого поля KMIP, который передают методу этой операции. Краткий вызов выше создаёт именно такой запрос:"
 
 #: docs/csharp.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.Connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It implements `IDisposable`."
-msgstr ""
+msgstr "**`Client`** — это одно соединение с одним сервером. Его создаёт `Client.Connect(options)`; в `ClientOptions` один раз сказано всё о соединении ([все настройки](1)). Он реализует `IDisposable`."
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
@@ -103,11 +103,11 @@ msgstr "**Запрос** — это простой объект: `CreateRequest`
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
-msgstr ""
+msgstr "**Ответ** — это неизменяемый управляемый объект с теми полями, которые спецификация даёт этой операции: `response.UniqueIdentifier`, `response.Object`, `response.Data`. Это копия в памяти .NET: она остаётся действительной и после освобождения клиента."
 
 #: docs/csharp.md
 msgid "**An error** is a `KmipException`: a `KmipServerException` if the server answered and refused, a `KmipLibraryException` if there was no answer to act on. `error.Kind` says which kind it is, and `error.Hint` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**Ошибка** — это `KmipException`: `KmipServerException`, если сервер ответил и отказал, `KmipLibraryException`, если ответа, на который можно опереться, не было. Какого она вида, говорит `error.Kind`, а что может помочь — `error.Hint` ([ошибки](1))."
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
@@ -115,11 +115,11 @@ msgstr "**Числа протокола** (теги, значения переч
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
-msgstr ""
+msgstr "Имена — из спецификации, в PascalCase из C#: *Re-key* — это `client.ReKey(key)` и `client.ReKey(new ReKeyRequest())`, *Unique Identifier* — `UniqueIdentifier`, *Import* — `client.Import(...)`, а *Interface* у *PKCS#11* — `Pkcs11Request.Interface`."
 
 #: docs/csharp.md
 msgid "In the pages of this guide, a fragment that is not a whole method takes these as given: `client` (a connected `Client`), `options` (a `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` and `wrappingKey` (identifiers, as `string`), `data` and `signature` (`byte[]`), `handler` (a `Handler`), `pool` (an `AsyncPool`) and `cancellationToken`, with `using KmipKit;`, `using KmipKit.Spec;` and, besides those a new project has, the namespaces of .NET `System.Buffers.Binary`, `System.Collections.Concurrent` and `System.Security.Cryptography`."
-msgstr ""
+msgstr "На страницах этого руководства фрагмент, который не является целым методом, считает данными: `client` (подключённый `Client`), `options` (`ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` и `wrappingKey` (идентификаторы, `string`), `data` и `signature` (`byte[]`), `handler` (`Handler`), `pool` (`AsyncPool`) и `cancellationToken`, с `using KmipKit;`, `using KmipKit.Spec;` и, кроме тех, что есть в новом проекте, пространствами имён .NET `System.Buffers.Binary`, `System.Collections.Concurrent` и `System.Security.Cryptography`."
 
 #: docs/csharp.md
 msgid "Each starts from a program of [`bindings/csharp/examples/`](1) that runs against any KMIP server."
@@ -127,103 +127,103 @@ msgstr "В основе каждого — программа из [`bindings/cs
 
 #: docs/csharp.md
 msgid "Build it, add the NuGet package, locate `kmipkit_c`"
-msgstr ""
+msgstr "Собрать её, добавить пакет NuGet, найти `kmipkit_c`"
 
 #: docs/csharp.md
 msgid "[Shortcuts: the Rust calls in C#](1)"
-msgstr ""
+msgstr "[Краткие вызовы: вызовы Rust на C#](1)"
 
 #: docs/csharp.md
 msgid "[Keys: a secret for the program's settings](1)"
-msgstr ""
+msgstr "[Ключи: секрет для настроек программы](1)"
 
 #: docs/csharp.md
 msgid "Mark a column of a database with Entity Framework Core, so that it is sealed on write and opened on read (from 1.2.0 on); find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "Пометить столбец базы данных с Entity Framework Core, чтобы он запечатывался при записи и открывался при чтении (начиная с 1.2.0); найти строку по точному значению (начиная с 1.3.0)"
 
 #: docs/csharp.md
 msgid "Give `CertificateRequest`, or what takes an `RSA` or an `ECDsa`, a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Дать `CertificateRequest` или тому, что принимает `RSA` или `ECDsa`, закрытый ключ, который остаётся в KMS (начиная с 1.3.0)"
 
 #: docs/csharp.md
 msgid "Serve TLS with a private key that stays in the KMS, on Windows, macOS and Linux"
-msgstr ""
+msgstr "Обслуживать TLS с закрытым ключом, который остаётся в KMS, в Windows, macOS и Linux"
 
 #: docs/csharp.md
 msgid "[TLS with Bouncy Castle](1)"
-msgstr ""
+msgstr "[TLS с Bouncy Castle](1)"
 
 #: docs/csharp.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused (the package `KmipKit.Agility`)"
-msgstr ""
+msgstr "Менять алгоритмы, не меняя программу: файл политики говорит, как создаётся каждый ключ и что отклоняется (пакет `KmipKit.Agility`)"
 
 #: docs/csharp.md
 msgid "[Crypto-agility in C#](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Криптогибкость на C#](1), [формат политики](2)"
 
 #: docs/csharp.md
 msgid "Use it in ASP.NET Core: `AddKmipKit`, a pool to inject, the envelope, a health check, and the Data Protection key ring sealed with a KMS key (the package `KmipKit.AspNetCore`)"
-msgstr ""
+msgstr "Использовать в ASP.NET Core: `AddKmipKit`, внедряемый пул, конверт, проверка здоровья и набор ключей Data Protection, запечатанный ключом KMS (пакет `KmipKit.AspNetCore`)"
 
 #: docs/csharp.md
 msgid "Send requests without blocking a thread: `Task<T>` and `async`/`await`"
-msgstr ""
+msgstr "Отправлять запросы, не блокируя поток: `Task<T>` и `async`/`await`"
 
 #: docs/csharp.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.Run` and `Probe.Command`"
-msgstr ""
+msgstr "Измерить, что нужно серверу сверх стандарта, и записать его профиль: `Probe.Run` и `Probe.Command`"
 
 #: docs/csharp.md
 msgid "Every setting, how C# spells it, its default"
-msgstr ""
+msgstr "Все настройки, как каждая пишется в C#, значение по умолчанию"
 
 #: docs/csharp.md
 msgid "[csharp/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[csharp/settings.md](1); когда менять каждую: [configuration.md](2)"
 
 #: docs/csharp.md
 msgid "[csharp/operations.md](1)"
-msgstr ""
+msgstr "[csharp/operations.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/shortcuts.md](1); what each fills: [shortcuts.md](2)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1); что подставляет каждый: [shortcuts.md](2)"
 
 #: docs/csharp.md
 msgid "[csharp/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[csharp/errors.md](1), [diagnostics.md](2)"
 
 #: docs/csharp.md
 msgid "Closing, threads, callbacks, native memory, NativeAOT"
-msgstr ""
+msgstr "Закрытие, потоки, колбэки, нативная память, NativeAOT"
 
 #: docs/csharp.md
 msgid "[csharp/safety.md](1)"
-msgstr ""
+msgstr "[csharp/safety.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[csharp/safety.md](1), [secrets.md](2)"
 
 #: docs/csharp.md
 msgid "What is stable, what may change, supported .NET"
-msgstr ""
+msgstr "Что стабильно, что может измениться, поддерживаемые версии .NET"
 
 #: docs/csharp.md
 msgid "[csharp/stability.md](1)"
-msgstr ""
+msgstr "[csharp/stability.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/internals.md](1)"
-msgstr ""
+msgstr "[csharp/internals.md](1)"
 
 #: docs/csharp.md
 msgid "XML documentation bundled in the NuGet package"
-msgstr ""
+msgstr "Документация XML, которая входит в пакет NuGet"
 
 #: docs/csharp.md
 msgid "The NuGet package ships `KmipKit.xml` alongside `KmipKit.dll` (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), so Visual Studio, Rider and VS Code show the full API documentation inline: every operation is a method of `Client` (`IOperations`) and `AsyncPool` (`IAsyncOperations`), every shortcut is on `IShortcuts` and `IAsyncShortcuts`, every request and response is a class in `KmipKit`, every tag, enumeration and mask of the specification is a `uint` constant in `KmipKit.Spec`, and vendor extensions live in `KmipKit.Vendors`."
-msgstr ""
+msgstr "В пакете NuGet рядом с `KmipKit.dll` есть `KmipKit.xml` (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), поэтому Visual Studio, Rider и VS Code показывают всю документацию API прямо в редакторе: каждая операция — это метод `Client` (`IOperations`) и `AsyncPool` (`IAsyncOperations`), каждый краткий вызов — в `IShortcuts` и `IAsyncShortcuts`, каждый запрос и ответ — класс в `KmipKit`, каждый тег, перечисление и маска спецификации — константа `uint` в `KmipKit.Spec`, а расширения производителей находятся в `KmipKit.Vendors`."
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -231,163 +231,163 @@ msgstr "Программа, которой нужна возможность с�
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
-msgstr ""
+msgstr "Часть [руководства по C#](1). Что нужно биндингу, как добавить его в проект .NET, как он находит `kmipkit_c` и как его собирать или поставлять."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the NuGet package carries the C library it runs on, for every platform of a release: add the package and run."
-msgstr ""
+msgstr "Начиная с 1.1.0 в пакете NuGet есть библиотека C, на которой он работает, для каждой платформы релиза: добавьте пакет и запускайте."
 
 #: docs/csharp/install.md
 msgid "`Kmip.LibraryVersion` and `Kmip.OpenSslVersion` say which library and which OpenSSL the program runs with. What is inside the package, and how to use a library of your own instead, is [below](1)."
-msgstr ""
+msgstr "С какой библиотекой и какой OpenSSL работает программа, говорят `Kmip.LibraryVersion` и `Kmip.OpenSslVersion`. Что внутри пакета и как использовать вместо этого собственную библиотеку, сказано [ниже](1)."
 
 #: docs/csharp/install.md
 msgid "The binding is two parts: the managed assembly (`KmipKit.dll`, .NET 8, no other NuGet dependency) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The assembly needs a `kmipkit_c` of the binary interface it was generated for (`Abi.AbiVersion`, checked against `Kmip.AbiVersion`; [the library and the package](1)). Up to 1.0.0 the package had no library: it came from the archive of a C release or a build ([a library of your own](2)). They are released apart, each with its own version."
-msgstr ""
+msgstr "Биндинг состоит из двух частей: управляемой сборки (`KmipKit.dll`, .NET 8, без других зависимостей NuGet) и самой библиотеки на Rust за её C ABI (`libkmipkit_c.so` в Linux, `libkmipkit_c.dylib` в macOS, `kmipkit_c.dll` в Windows), по сборке на систему и процессор. Для управляемой сборки нужна `kmipkit_c` с тем двоичным интерфейсом, для которого она сгенерирована (`Abi.AbiVersion`, сверяется с `Kmip.AbiVersion`; [библиотека и пакет](1)). До 1.0.0 включительно библиотеки в пакете не было: её брали из архива релиза C или из сборки ([собственная библиотека](2)). Выпускаются они отдельно, у каждой — своя версия."
 
 #: docs/csharp/install.md
 msgid ".NET runtime"
-msgstr ""
+msgstr "Среда выполнения .NET"
 
 #: docs/csharp/install.md
 msgid "Targets `net8.0` and uses source-generated `[LibraryImport]` P/Invoke and `NativeLibrary.SetDllImportResolver`."
-msgstr ""
+msgstr "Рассчитан на `net8.0` и использует генерируемый P/Invoke `[LibraryImport]` и `NativeLibrary.SetDllImportResolver`."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the package's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's ([OpenSSL in the prebuilt libraries](2))."
-msgstr ""
+msgstr "Начиная с 1.1.0 устанавливать ничего не нужно: в Linux библиотека из пакета использует OpenSSL 3 системы (`libssl.so.3`), если она есть, а иначе несёт собственную; в macOS и Windows несёт собственную ([какая и почему](1)). Собственной библиотеке, собранной из исходного кода или взятой из архива релиза C для Linux, нужна системная ([OpenSSL в готовых библиотеках](2))."
 
 #: docs/csharp/install.md
 msgid "To build the NuGet package and the native library from source, also:"
-msgstr ""
+msgstr "Чтобы собрать пакет NuGet и нативную библиотеку из исходного кода, нужны ещё:"
 
 #: docs/csharp/install.md
 msgid ".NET SDK"
-msgstr ""
+msgstr ".NET SDK"
 
 #: docs/csharp/install.md
 msgid "8.0 or later"
-msgstr ""
+msgstr "8.0 или новее"
 
 #: docs/csharp/install.md
 msgid "Building, testing and packing `bindings/csharp`."
-msgstr ""
+msgstr "Сборка, тестирование и упаковка `bindings/csharp`."
 
 #: docs/csharp/install.md
 msgid "The Rust build of OpenSSL's bindings needs one. The C# binding itself has no C code."
-msgstr ""
+msgstr "Он нужен для сборки биндингов OpenSSL в Rust. В самом биндинге C# кода на C нет."
 
 #: docs/csharp/install.md
 msgid "TLS is done by OpenSSL inside the native library, not by .NET's `SslStream`, `HttpClient`, or `X509Store` ([Connecting](1))."
-msgstr ""
+msgstr "TLS выполняет OpenSSL внутри нативной библиотеки, а не `SslStream`, `HttpClient` или `X509Store` из .NET ([подключение](1))."
 
 #: docs/csharp/install.md
 msgid "In a .NET project"
-msgstr ""
+msgstr "В проекте .NET"
 
 #: docs/csharp/install.md
 msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.5.1."
-msgstr ""
+msgstr "Идентификатор пакета NuGet — **`KmipKit`**; в NuGet его публикует workflow выпуска вместе с релизом `csharp-vX.Y.Z` ([релизы](1)). Последний — 1.5.1."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
-msgstr ""
+msgstr "Начиная с 1.1.0 библиотека из пакета попадает в результат сборки сама (`runtimes/<rid>/native/` или, при сборке для одного идентификатора среды выполнения, рядом с программой). С 1.0.0 или [собственной библиотекой](1) программе дают `kmipkit_c` из архива релиза C или из сборки."
 
 #: docs/csharp/install.md
 msgid "To use an unreleased commit from a local clone, pack it into a local directory and reference that folder as a NuGet source (that package has no C library inside: the release puts it in with `-p:KmipKitNative=<directory>`, and the program is given the one cargo builds):"
-msgstr ""
+msgstr "Чтобы использовать невыпущенный commit из локального клона, упакуйте его в локальный каталог и укажите эту папку как источник NuGet (в таком пакете библиотеки C нет: её помещает туда выпуск с помощью `-p:KmipKitNative=<directory>`, а программе дают ту, которую собирает cargo):"
 
 #: docs/csharp/install.md
 msgid "[The release of KMIPKit](1) has the NuGet package and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `csharp-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr ""
+msgstr "В [релизе KMIPKit](1) есть пакет NuGet и нативная библиотека, у каждого — своя версия ([что содержит релиз](2)); до 1.3.0 включительно у каждого был собственный релиз, `csharp-vX.Y.Z` и `c-vA.B.C`. Сначала проверьте скачанное по контрольным суммам и аттестациям ([проверка скачанного](3))."
 
 #: docs/csharp/install.md
 msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr ""
+msgstr "**Нативная библиотека.** Начиная с 1.1.0 она есть в пакете, и это нужно только для [собственной библиотеки](1) (и для 1.0.0). Это та, что в том же релизе, или более новая с её ABI. Для `KmipKit` 1.5.1 это `c-v1.5.1`. Распакуйте `kmipkit_c-A.B.C-<platform>.tar.gz` (в Windows — `.zip`) для `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` или `windows-x86_64`:"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
-msgstr ""
+msgstr "Заголовочные файлы, статическая библиотека и `kmipkit.pc` из архива — для программ на C: C# ничего из этого не нужно."
 
 #: docs/csharp/install.md
 msgid "**The `.nupkg`, without NuGet.org.** The release carries `KmipKit.X.Y.Z.nupkg`, which you can install from a local folder or push to an internal NuGet feed."
-msgstr ""
+msgstr "**`.nupkg` без NuGet.org.** В релизе есть `KmipKit.X.Y.Z.nupkg`, который можно установить из локальной папки или отправить во внутренний источник NuGet."
 
 #: docs/csharp/install.md
 msgid "For another platform, a library that links to the system's OpenSSL everywhere, or an unreleased commit:"
-msgstr ""
+msgstr "Для другой платформы, для библиотеки, которая везде линкуется с OpenSSL системы, или для невыпущенного commit:"
 
 #: docs/csharp/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same. `AsyncPool` and `Probe` are in it by default (the features `async` and `probe`). It links to the system's OpenSSL; `--features vendored-openssl` builds OpenSSL from source inside it, which needs Perl (and NASM on Windows)."
-msgstr ""
+msgstr "`--release` — это сборка для развёртывания: она занимает примерно десятую часть сборки debug, которую `cargo build -p kmipkit-ffi` оставляет в `target/debug/` и которая в Linux больше 100 MB. Ведут они себя одинаково. `AsyncPool` и `Probe` по умолчанию в ней есть (feature `async` и `probe`). Она линкуется с OpenSSL системы; `--features vendored-openssl` собирает OpenSSL из исходного кода внутрь неё, и для этого нужен Perl (а в Windows — NASM)."
 
 #: docs/csharp/install.md
 msgid "To run the full test suite against `kmipkit-test-server`:"
-msgstr ""
+msgstr "Чтобы запустить все тесты с `kmipkit-test-server`:"
 
 #: docs/csharp/install.md
 msgid "**F# and VB.NET** call the same assembly: there are no C#-only source generators or reflection hooks required of the caller. Nullable reference types are annotated throughout (`#nullable enable`), and `KmipKit.xml` provides full IntelliSense documentation. Neither F# nor VB.NET is tested by CI."
-msgstr ""
+msgstr "**F# и VB.NET** вызывают ту же сборку: от вызывающего кода не требуется ни генераторов исходного кода, которые есть только в C#, ни рефлексии. Аннотации о null для ссылочных типов есть везде (`#nullable enable`), а `KmipKit.xml` даёт полную документацию для IntelliSense. Ни F#, ни VB.NET CI не тестирует."
 
 #: docs/csharp/install.md
 msgid "The native library is loaded once per process, on the first call that needs it (or explicitly with `Kmip.LoadLibrary(path)`). `Library` installs a `NativeLibrary.SetDllImportResolver` callback for the `KmipKit` assembly and searches in this order:"
-msgstr ""
+msgstr "Нативная библиотека загружается один раз на процесс, при первом вызове, которому она нужна (или явно, через `Kmip.LoadLibrary(path)`). `Library` устанавливает для сборки `KmipKit` колбэк `NativeLibrary.SetDllImportResolver` и ищет в таком порядке:"
 
 #: docs/csharp/install.md
 msgid "The path given to `Kmip.LoadLibrary(path)`"
-msgstr ""
+msgstr "Путь, переданный в `Kmip.LoadLibrary(path)`"
 
 #: docs/csharp/install.md
 msgid "Code that locates the native binary itself before any KMIP call."
-msgstr ""
+msgstr "Код, который сам находит нативный двоичный файл до любого вызова KMIP."
 
 #: docs/csharp/install.md
 msgid "Deployments, containers, and scripts: `KMIPKIT_LIBRARY=/opt/app/lib/libkmipkit_c.so`."
-msgstr ""
+msgstr "Развёртывания, контейнеры и скрипты: `KMIPKIT_LIBRARY=/opt/app/lib/libkmipkit_c.so`."
 
 #: docs/csharp/install.md
 msgid "A native library placed right next to the executable or `KmipKit.dll`."
-msgstr ""
+msgstr "Нативная библиотека, помещённая рядом с исполняемым файлом или `KmipKit.dll`."
 
 #: docs/csharp/install.md
 msgid "Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
-msgstr ""
+msgstr "Стандартное расположение по RID в .NET (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
 
 #: docs/csharp/install.md
 msgid "The system dynamic loader (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
-msgstr ""
+msgstr "Динамический загрузчик системы (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
 
 #: docs/csharp/install.md
 msgid "System-wide installations (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
-msgstr ""
+msgstr "Установка для всей системы (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it"
-msgstr ""
+msgstr "Начиная с 1.1.0 — та, что в самом пакете (`kmipkit_c-system`, `kmipkit_c-bundled`), там, куда её поместила сборка"
 
 #: docs/csharp/install.md
 msgid "Everything else: [the library inside the package](1)."
-msgstr ""
+msgstr "Всё остальное: [библиотека внутри пакета](1)."
 
 #: docs/csharp/install.md
 msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 to 5 wins over the package's, so that one an administrator installed is the one used; if it is of another ABI than the package's, the package's is used instead. Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
-msgstr ""
+msgstr "Строки 1 и 2 называют **файл**, а не его каталог. Если задан `Kmip.LoadLibrary(path)` или `KMIPKIT_LIBRARY`, пробуется только этот файл: если загрузить его нельзя, загрузка сразу завершается `DllNotFoundException`, а не переходит молча к другой копии. Библиотека, найденная в строках 3–5, важнее той, что в пакете, чтобы использовалась та, которую установил администратор; если её ABI отличается от ABI пакета, вместо неё используется та, что в пакете. Вызов `Kmip.LoadLibrary(path)` после того, как библиотека уже загружена, выбрасывает `InvalidOperationException` (вызов `Kmip.LoadLibrary()` с `null` после загрузки ничего не делает)."
 
 #: docs/csharp/install.md
 msgid "The file's own dependencies are resolved by the operating system's loader: OpenSSL 3 must be on the loader's search path unless the library carries OpenSSL inside (the package's on macOS and Windows, its second one on Linux, and the macOS and Windows release archives do). For a build from source on Windows, put OpenSSL's `bin` directory in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in CI)."
-msgstr ""
+msgstr "Зависимости самого файла находит загрузчик операционной системы: OpenSSL 3 должна быть там, где он ищет, если только библиотека не несёт её внутри (так делают те, что в пакете для macOS и Windows, вторая из пакета для Linux и архивы релиза для macOS и Windows). Для сборки из исходного кода в Windows поместите каталог `bin` от OpenSSL в `PATH` (в CI — `C:\\Program Files\\OpenSSL\\bin`)."
 
 #: docs/csharp/install.md
 msgid "When the library cannot be found or loaded, every call that touches native code throws `DllNotFoundException`, listing every candidate path tried ([troubleshooting](1))."
-msgstr ""
+msgstr "Если библиотеку не удалось найти или загрузить, каждый вызов, который доходит до нативного кода, выбрасывает `DllNotFoundException` с перечислением всех проверенных путей ([устранение неполадок](1))."
 
 #: docs/csharp/install.md
 msgid "The library inside the package"
-msgstr ""
+msgstr "Библиотека внутри пакета"
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the package has the C library of the same release of the repository for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, in `runtimes/<rid>/native/`, with OpenSSL's licence (`LICENSE-OpenSSL.txt`). Two on Linux, one elsewhere:"
-msgstr ""
+msgstr "Начиная с 1.1.0 в пакете есть библиотека C того же релиза репозитория для `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` и `win-x64`, в `runtimes/<rid>/native/`, с лицензией OpenSSL (`LICENSE-OpenSSL.txt`). В Linux их две, в остальных — одна:"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
@@ -399,11 +399,11 @@ msgstr "`kmipkit_c-bundled`: со встроенной OpenSSL"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
-msgstr ""
+msgstr "С `KMIPKIT_OPENSSL=system` или `bundled` берётся только указанная; `system` в macOS или Windows — это ошибка, как и любое другое значение ([конфигурация](1)). Какая OpenSSL используется, говорит `Kmip.OpenSslVersion`. До библиотеки `bundled` исправление OpenSSL доходит только с новым релизом пакета ([релизы](2)). Имена отличаются от `kmipkit_c`, чтобы собственную библиотеку с этим именем никогда нельзя было принять за ту, что в пакете."
 
 #: docs/csharp/install.md
 msgid "The package `KmipKit.Agility` does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "Пакет `KmipKit.Agility` делает то же со своей библиотекой и берёт ту же OpenSSL, что и основной ([криптогибкость](1))."
 
 #: docs/csharp/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, put it next to the program, or install it where the system finds libraries (rows 1 to 5 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
