@@ -9,6 +9,7 @@
 mod certificates;
 mod fake;
 mod fips;
+mod servers;
 
 use std::fs;
 use std::io::{Read, Write};
@@ -37,12 +38,11 @@ use openssl::ssl::{
 fn serve(certificates: &Certificates, tls: SslVersion) -> u16 {
     let acceptor = certificates.acceptor(tls).build();
 
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = servers::listen();
     thread::spawn(move || {
         let mut server = FakeServer::new(&[Version::V3_0, Version::V2_1]);
-        for connection in listener.incoming() {
-            if let Ok(mut stream) = acceptor.accept(connection.unwrap()) {
+        for connection in connections {
+            if let Ok(mut stream) = acceptor.accept(connection) {
                 while let Some(request) = read_message(&mut stream) {
                     stream.write_all(&server.handle(&request)).unwrap();
                 }

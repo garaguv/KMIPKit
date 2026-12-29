@@ -12,7 +12,9 @@ use kmipkit_agility::{CentralBuilder, CentralServer, Source, Store, StoreBuilder
 use crate::certificates::{self, Certificates};
 
 /// A server of `folder` on a port of its own, asking every hour and
-/// pinging every 200 ms.
+/// pinging every 200 ms. At `localhost`, as the stores connect: on Windows it is
+/// `::1` first, and a server at `127.0.0.1` alone costs them two seconds for each
+/// connection.
 pub fn builder(certificates: &Certificates, folder: &Path) -> CentralBuilder {
     let listener = ListenerConfig::new()
         .identity_pem(
@@ -21,7 +23,7 @@ pub fn builder(certificates: &Certificates, folder: &Path) -> CentralBuilder {
         )
         .ca_pem(certificates.authority.certificate_pem());
     CentralServer::builder(folder, listener)
-        .address("127.0.0.1:0")
+        .address("localhost:0")
         .every(Duration::from_secs(3600))
         .ping_every(Duration::from_millis(200))
 }
@@ -53,9 +55,7 @@ pub fn store_as(certificates: &Certificates, server: &CentralServer, cn: &str) -
     .reconnect_between(Duration::from_millis(50), Duration::from_millis(200))
 }
 
-/// Waits up to 30 seconds for `ready` to give something: on Windows each
-/// connection to `localhost` spends 2 seconds on `::1`, where these servers
-/// do not listen, before it tries `127.0.0.1`.
+/// Waits up to 30 seconds for `ready` to give something.
 pub fn eventually<T>(what: &str, mut ready: impl FnMut() -> Option<T>) -> T {
     let start = Instant::now();
     loop {

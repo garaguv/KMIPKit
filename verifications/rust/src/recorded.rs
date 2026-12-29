@@ -402,8 +402,8 @@ fn start() -> [servers::Server; 2] {
     let file = |name: &str| work.join(name).display().to_string();
     let cases = folder().join("vendors/kmipkit-test-server");
     let arguments = [
-        // By its address: on Windows `localhost` is `::1` first, where nobody listens, and
-        // each connection that is refused there takes two seconds. The run makes hundreds.
+        // By its address: on Windows `localhost` is `::1` first, and where nobody listens
+        // there each connection takes two seconds. The run makes hundreds.
         ("--host", "127.0.0.1".to_owned()),
         ("--server-name", "localhost".to_owned()),
         ("--tls-port", port(0)),

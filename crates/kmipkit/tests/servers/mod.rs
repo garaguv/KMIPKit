@@ -10,10 +10,10 @@
 
 #![allow(dead_code)]
 
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
@@ -63,6 +63,35 @@ impl Server {
             thread::sleep(std::time::Duration::from_millis(1));
         }
     }
+}
+
+/// A free port of the loopback interface, and the connections made to it, in
+/// the order they come: at `127.0.0.1` and, on a machine with IPv6, at `::1`.
+/// `localhost` is both, a client may try `::1` first, and Windows takes two
+/// seconds to say that nobody listens there, at every connection.
+pub fn listen() -> (u16, mpsc::IntoIter<TcpStream>) {
+    let (port, listeners) = loop {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        match TcpListener::bind(("::1", port)) {
+            Ok(other) => break (port, vec![listener, other]),
+            // Of another program, which `localhost` would reach.
+            Err(error) if error.kind() == ErrorKind::AddrInUse => {}
+            Err(_) => break (port, vec![listener]),
+        }
+    };
+    let (sender, connections) = mpsc::channel();
+    for listener in listeners {
+        let sender = sender.clone();
+        thread::spawn(move || {
+            for connection in listener.incoming().flatten() {
+                if sender.send(connection).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+    (port, connections.into_iter())
 }
 
 /// Starts a server that serves every connection on a thread of its own and
@@ -272,8 +301,7 @@ fn serve_rewriting(
     rewrite: fn(&[u8], Vec<u8>) -> Vec<u8>,
 ) -> Server {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, incoming) = listen();
     let state = Arc::new(Mutex::new(FakeServer::new(&[Version::V2_1])));
     let connections = Arc::new(AtomicUsize::new(0));
     let (shared, counter) = (Arc::clone(&state), Arc::clone(&connections));
@@ -284,10 +312,7 @@ fn serve_rewriting(
     let others = Arc::<Mutex<Option<FakeServer>>>::default();
     let of_others = Arc::clone(&others);
     thread::spawn(move || {
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else {
-                continue;
-            };
+        for connection in incoming {
             // Counted before the handshake: a client that connects only to
             // see that the server is there may be gone before it ends.
             counter.fetch_add(1, Ordering::SeqCst);
@@ -440,13 +465,11 @@ pub fn serve_https_as(
     mut server: FakeServer,
 ) -> (u16, Seen) {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     let seen = Seen::default();
     let log = seen.clone();
     thread::spawn(move || {
-        for (connection, tcp) in listener.incoming().enumerate() {
-            let tcp = tcp.unwrap();
+        for (connection, tcp) in connections.enumerate() {
             // An answer is two writes: not to wait for the first to be seen.
             let _ = tcp.set_nodelay(true);
             let Ok(stream) = acceptor.accept(tcp) else {
@@ -676,12 +699,11 @@ pub fn answer(server: &mut FakeServer, request: &Request) -> Result<Vec<u8>, &'s
 /// where its document does.
 pub fn serve_text(certificates: &Certificates, encoding: Encoding) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut server = FakeServer::new(&[Version::V2_1]);
-        for tcp in listener.incoming() {
-            let Ok(mut stream) = acceptor.accept(tcp.unwrap()) else {
+        for tcp in connections {
+            let Ok(mut stream) = acceptor.accept(tcp) else {
                 continue;
             };
             let mut received = Vec::new();
@@ -722,11 +744,10 @@ fn vendor_to_ttlv(encoding: Encoding, text: &str) -> Option<Vec<u8>> {
 /// of the forms of JSON and XML look at.
 pub fn serve_echo(certificates: &Certificates) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
-        for tcp in listener.incoming() {
-            let Ok(mut stream) = acceptor.accept(tcp.unwrap()) else {
+        for tcp in connections {
+            let Ok(mut stream) = acceptor.accept(tcp) else {
                 continue;
             };
             thread::spawn(move || {
@@ -777,11 +798,9 @@ pub const UNREADABLE_TTLV: &[u8] = &[
 /// What the tests of keeping such an answer in the error send to.
 pub fn serve_unreadable(certificates: &Certificates) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
-        for tcp in listener.incoming() {
-            let Ok(tcp) = tcp else { continue };
+        for tcp in connections {
             let Ok(mut stream) = acceptor.accept(tcp) else {
                 continue;
             };
@@ -840,12 +859,10 @@ pub fn serve_unreadable(certificates: &Certificates) -> u16 {
 /// exchange stops.
 pub fn serve_trickling(certificates: &Certificates, pause: std::time::Duration) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut server = FakeServer::new(&[Version::V2_1]);
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else { continue };
+        for connection in connections {
             let Ok(mut stream) = acceptor.accept(connection) else {
                 continue;
             };
