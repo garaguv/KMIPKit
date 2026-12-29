@@ -2055,7 +2055,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
-msgstr ""
+msgstr "Questi non sono un `KmipError` e non hanno `nothingWasSent`: non si è inviato nulla."
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
@@ -2067,7 +2067,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "Un *Locate* che non trova nulla: `uniqueIdentifiers` è `null` o vuoto."
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
@@ -2791,7 +2791,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
-msgstr ""
+msgstr "Una richiesta si legge quando si aggiunge. Una che la versione di KMIP della connessione non ha, o che non si può scrivere, si rifiuta lì, e il batch mantiene le altre. Un oggetto si può cambiare e aggiungere di nuovo, e un suo `Buffer` si può cancellare subito."
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
