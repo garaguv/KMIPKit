@@ -2211,7 +2211,7 @@ msgstr "Ein Server gibt einen Schlüssel nur dann im Klartext heraus, wenn er *E
 
 #: docs/go/keys.md
 msgid "The wrapping key needs `kmipkit.CryptographicUsageMaskWrapKey`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export`](1) does."
-msgstr ""
+msgstr "Der Wrapping-Schlüssel braucht `kmipkit.CryptographicUsageMaskWrapKey` und muss aktiv sein. Seine eigenen *Cryptographic Parameters* müssen die sein, die die Anfrage nennt, sonst lehnt der Server ab (KMIP 2.1, *Key Wrapping Specification*): Erzeugen Sie ihn mit ihnen, wie es [`wrap_export`](1) tut."
 
 #: docs/go/keys.md
 msgid "`kmipkit.WithKeyFormat(...)` asks for another format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...); `WithKeyWrapType` and `WithKeyCompression` set the other two fields of *Get* that say how a key comes back. *Export* is *Get* with the attributes of the object besides; *Import* is *Register* of what *Export* gave, on the same or another server, keeping the identifier."
@@ -3745,7 +3745,7 @@ msgstr "Wie lange `listener.Accept()` darauf wartet, dass sich ein Server verbin
 
 #: docs/go/settings.md
 msgid "0: `Timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "0: `Timeout`, höchstens aber 30 Sekunden"
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -5367,7 +5367,7 @@ msgstr "Er gehört zu einer Spalte, dient vielen Goroutinen zugleich und fragt d
 
 #: docs/go/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `NewBlindIndexKey`, without a column, makes one that opens for any, as those of 1.5, which `OpenBlindIndex` still reads. `BindBlindIndexKey(envelope, client, sealedKey, column)` seals one of those again for its column, with the same fingerprints, and `OpenBoundBlindIndex` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Ab 1.6.0 lässt sich der versiegelte Schlüssel nur für seine Spalte öffnen. `NewBlindIndexKey`, ohne Spalte, erzeugt einen, der sich für jede öffnen lässt, wie die von 1.5, die `OpenBlindIndex` weiterhin liest. `BindBlindIndexKey(envelope, client, sealedKey, column)` versiegelt einen davon neu für seine Spalte, mit denselben Fingerabdrücken, und `OpenBoundBlindIndex` nimmt keinen anderen: [für eine Spalte oder für jede](1)."
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."

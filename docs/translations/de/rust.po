@@ -580,10 +580,8 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "Jede Operation ist ein Aufruf dieser Form: Eine Methode von `Client` beginnt ihn, weitere Methoden ergänzen ihn, `send()` tauscht ihn aus, und die Antwort ist ein Typ mit den Feldern, die die Spezifikation dieser Operation gibt."
 
 #: crates/kmipkit/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0). Nur eine MAJOR-Version macht ein Programm inkompatibel, außer bei 1.5.0, der einzigen Ausnahme. Releases tragen das Tag `rust-vX.Y.Z`, werden von der CI gebaut und auf crates.io veröffentlicht ([Releases](1)); was jedes ändert, steht im [Changelog](2). Sie wird gegen die Testfälle getestet, die OASIS veröffentlicht, und gegen drei wirkliche Server, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0. Sie hat einen einzigen Maintainer."
+msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0). Nur eine MAJOR-Version macht ein Programm inkompatibel, auch wenn ein MINOR strikter sein darf ([Stabilität](1)). Releases tragen das Tag `rust-vX.Y.Z`, werden von der CI gebaut und auf crates.io veröffentlicht ([Releases](2)); was jedes ändert, steht im [Changelog](3). Sie wird gegen die Testfälle getestet, die OASIS veröffentlicht, und gegen drei wirkliche Server, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0. Sie hat einen einzigen Maintainer."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -678,10 +676,8 @@ msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry
 msgstr "Metriken und Spans jedes Aufrufs über OpenTelemetry (`kmipkit::telemetry`), und das Crate `opentelemetry`."
 
 #: crates/kmipkit/README.md
-#, fuzzy
-#| msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
 msgid "By default it depends on nine crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree`, `log`, the facade its logs are written to, and, on Linux and macOS, `nix`."
-msgstr "Standardmäßig hängt es von acht Crates ab: `openssl`, `openssl-sys` und `foreign-types`, worauf `openssl` aufbaut, `zeroize`, `serde_json`, `serde_core`, `roxmltree` und `log`, die Fassade, an die seine Logs geschrieben werden."
+msgstr "Standardmäßig hängt es von neun Crates ab: `openssl`, `openssl-sys` und `foreign-types`, worauf `openssl` aufbaut, `zeroize`, `serde_json`, `serde_core`, `roxmltree`, `log`, die Fassade, an die seine Logs geschrieben werden, und, unter Linux und macOS, `nix`."
 
 #: crates/kmipkit/README.md
 msgid "[The guide](1)"
@@ -1387,7 +1383,7 @@ msgstr "**Hinaus, verpackt.** Der Server verschlüsselt den Schlüssel mit einem
 
 #: docs/rust/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.rs`](1) does."
-msgstr ""
+msgstr "Der Wrapping-Schlüssel braucht `CryptographicUsageMask::WRAP_KEY` und muss aktiv sein. Seine eigenen *Cryptographic Parameters* müssen die sein, die die Anfrage nennt, sonst lehnt der Server ab (KMIP 2.1, *Key Wrapping Specification*): Erzeugen Sie ihn mit ihnen, wie es [`wrap_export.rs`](1) tut."
 
 #: docs/rust/keys.md
 msgid "**In.** *Register* stores an object the program has:"
@@ -3457,7 +3453,7 @@ msgstr "Ein `BlindIndex` gehört zu einer Spalte, und viele Threads verwenden ih
 
 #: docs/rust/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key`, without a column, makes one that opens for any, as those of 1.5, which `open` still reads. `BlindIndex::bind_key(&envelope, &mut client, &sealed_key, b\"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Ab 1.6.0 lässt sich der versiegelte Schlüssel nur für seine Spalte öffnen. `BlindIndex::new_key`, ohne Spalte, erzeugt einen, der sich für jede öffnen lässt, wie die von 1.5, die `open` weiterhin liest. `BlindIndex::bind_key(&envelope, &mut client, &sealed_key, b\"customers.iban\")` versiegelt einen davon neu für seine Spalte, mit denselben Fingerabdrücken, und `BlindIndex::open_bound` nimmt keinen anderen: [für eine Spalte oder für jede](1)."
 
 #: docs/rust/envelope.md
 msgid "The data was changed, or the context or the KMS key is another (one text for all), or it is not sealed data (with what)."

@@ -13997,7 +13997,7 @@ msgstr "kmipkit-cli: die Kommandozeile `kmipkit`"
 
 #: crates/kmipkit-cli/README.md
 msgid "`kmipkit` manages keys on any KMIP server from a terminal or a script: keys, certificates, secrets and their attributes, from the first day to the last; files encrypted here with envelope encryption, or by the server with its own keys; signatures and tokens; the administration of the server; and the policies of crypto-agility: checked, signed, served, and followed by the keys. Output for people, or `--json`."
-msgstr ""
+msgstr "`kmipkit` verwaltet Schlüssel auf jedem KMIP-Server von einem Terminal oder einem Skript aus: Schlüssel, Zertifikate, Geheimnisse und ihre Attribute, vom ersten Tag bis zum letzten; Dateien, die hier mit Envelope-Verschlüsselung oder vom Server mit dessen eigenen Schlüsseln verschlüsselt werden; Signaturen und Token; die Verwaltung des Servers; und die Richtlinien der Kryptoagilität: geprüft, signiert, ausgeliefert und von den Schlüsseln befolgt. Ausgabe für Menschen oder `--json`."
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."

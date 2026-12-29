@@ -7907,7 +7907,7 @@ msgstr "Zu jeder Verbindung: wer sie geöffnet hat (das Subject seines Zertifika
 
 #: docs/agility/central-server.md
 msgid "Who a program is and why it refused a version are its own words, not the server's. The commands show them with their control characters escaped; a program of yours that shows what `clients()` or `status.json` give does the same."
-msgstr "Wer ein Programm ist und warum es eine Version abgelehnt hat, sind seine eigenen Worte, nicht die des Servers. Die Befehle zeigen sie mit maskierten Steuerzeichen; ein eigenes Programm, das zeigt, was `clients()` oder `status.json` liefern, sollte dasselbe tun."
+msgstr "Wer ein Programm ist und warum es eine Version abgelehnt hat, sind seine eigenen Worte, nicht die des Servers. Die Befehle zeigen sie mit maskierten Steuerzeichen; ein eigenes Programm, das zeigt, was `clients()` oder `status.json` liefern, macht es ebenso."
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."

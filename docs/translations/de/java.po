@@ -1945,7 +1945,7 @@ msgstr "**Heraus, verpackt.** Der Server verschlüsselt den Schlüssel mit einem
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`WrapExport.java`](1) does."
-msgstr ""
+msgstr "Der Wrapping-Schlüssel braucht `CryptographicUsageMask.WRAP_KEY` und muss aktiv sein. Seine eigenen *Cryptographic Parameters* müssen die sein, die die Anfrage nennt, sonst lehnt der Server ab (KMIP 2.1, *Key Wrapping Specification*): Erzeugen Sie ihn mit ihnen, wie es [`WrapExport.java`](1) tut."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
