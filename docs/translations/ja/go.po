@@ -623,7 +623,7 @@ msgstr "Windows"
 
 #: docs/go/install.md
 msgid "it is next to the program, where Windows looks first, or its directory, and OpenSSL's, are in `PATH`"
-msgstr ""
+msgstr "Windows が最初に探す、プログラムの隣にあるか、そのディレクトリと OpenSSL のディレクトリが `PATH` にある"
 
 #: docs/go/install.md
 msgid "To ship the library next to the program, link with an rpath of `$ORIGIN`:"
@@ -1323,7 +1323,7 @@ msgstr "`Receive` が返してよいリクエストの最大の大きさと、�
 
 #: docs/go/connecting.md
 msgid "`MaxMessageItems() int`, beside `Receive`"
-msgstr ""
+msgstr "`Receive` の隣に `MaxMessageItems() int`"
 
 #: docs/go/connecting.md
 msgid "The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on."
@@ -1523,7 +1523,7 @@ msgstr "*Reference* によるオブジェクト。"
 
 #: docs/go/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `ID` of the response, and not its `Text`; if you store the text, store its `Kind` with it."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーは、レスポンスでオブジェクトを *Reference* で示し、ほかのものを受け付けないことがあります。次の呼び出しには、レスポンスの `Text` ではなく `ID` を渡してください。テキストを保存する場合は、その `Kind` も一緒に保存してください。"
 
 #: docs/go/requests.md
 msgid "A form the connection's version does not have is refused before anything is sent. `ID.Kind` says which form an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`, `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at all."
@@ -1658,10 +1658,8 @@ msgid "The first attribute of that name is read, and `false` if the list has non
 msgstr "その名前の最初の属性が読み取られます。リストにないか、KMIP が定めるものとは別の型であれば `false` です。その場合も、アイテムはタグで取得できます。構造体のものは、ポインター（なければ `nil`）と、その `FromItem` のエラーを返します。フィールドが足りないまま追加したものは、リストを受け取るリクエストのエラーになります。KMIP 3.0 のリンク（*Private Key Link*、*Next Link* など）は、それぞれ 3.0 だけにある属性です。*Link* は 2.0 と 2.1 のものです。"
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "An `*Item` is a tag, a type and a value, or a tag and the items inside it. It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`, `Items`), built with the functions named after the types:"
 msgid "An `*Item` is a tag, a type and a value, or a tag and the items inside it. It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`, `Items`), built with the functions named after the types. `Number` has 64 bits, and an *Integer*, an *Enumeration* and an *Interval* 32: one that does not fit is refused when the item is sent, from 1.6.0 on."
-msgstr "`*Item` は、タグ、型、値、またはタグとその中のアイテムです。普通の構造体（`Tag`、`Type`、`Number`、`Bool`、`Text`、`Bytes`、`Items`）で、型の名前の関数で組み立てます。"
+msgstr "`*Item` は、タグ、型、値、またはタグとその中のアイテムです。普通の構造体（`Tag`、`Type`、`Number`、`Bool`、`Text`、`Bytes`、`Items`）で、型の名前の関数で組み立てます。`Number` は 64 ビットで、*Integer*、*Enumeration*、*Interval* は 32 ビットです。収まらないものは、1.6.0 以降、アイテムを送るときに拒否されます。"
 
 #: docs/go/requests.md
 msgid "The items of a structure can be in any order: the library writes them in the order the specification gives them. `Add` appends items to a structure and returns it."
@@ -1736,10 +1734,8 @@ msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Ty
 msgstr "別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Link Type* を持つ *Link*、3.0 ではリンクの種類ごとの属性（*Replacement Object Link* など）です。`kmipkit.LinkTag(linkType, version)` はあるバージョンでのリンクのタグを返し、`kmipkit.LinkAttribute(linkType, id, version)` は属性を作り、`item.Link()` はどちらの形も読み取ります。"
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing, so a path reads in one line:"
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
-msgstr "読み取り: `Child(tag)` は、直接の中にあるそのタグの最初のアイテム、`Children(tag)` はそのすべてで、`Find(tag)` はツリー全体を探します。なければそれぞれ `nil`（または空）で、`nil` のアイテムのメソッドは何も返さないので、経路を 1 行で読み取れます。"
+msgstr "読み取り: `Child(tag)` は、直接の中にあるそのタグの最初のアイテム、`Children(tag)` はそのすべてで、`Find(tag)` はツリー全体を探します。なければそれぞれ `nil`（または空）で、`nil` のアイテムのメソッドは何も返しません。`Equal(other)` は、中にあるすべてのものも含めて、2 つのアイテムが同じかどうかです。*Big Integer* はそのバイト列なので、`01` は `00 01` ではありません（1.6.0 以降）。経路は 1 行で読み取れます。"
 
 #: docs/go/requests.md
 msgid "`AsInteger`, `AsLongInteger`, `AsEnumeration`, `AsBoolean`, `AsText`, `AsBytes`, `AsDateTime`, `AsInterval` return the value and whether the item has that type. `Clone` is a deep copy; `Wipe` overwrites its bytes and those of every item inside with zeros."
@@ -1754,10 +1750,8 @@ msgid "That is what `fmt` prints for an `Item` and an `*Item` with any verb (`%v
 msgstr "`fmt` が `Item` と `*Item` について、どの動詞（`%v`、`%+v`、`%#v`、`%s`、`%x`）でも表示し、`encoding/json` が（文字列として）書くのは、これです。鍵を持つアイテムも、ログに書けます。"
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "**Encoding.** `Encode(item, encoding)` writes an item in TTLV, JSON or XML (`EncodingTTLV`, `EncodingJSON`, `EncodingXML`), as the KMIP profiles define them, and `Decode(encoding, data)` reads one; `EncodeNaming` and `DecodeNaming` take a `*Naming` that says how a vendor's names are written ([vendors](1)). For data the program does not trust, `DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels, and what is beyond one is an error of kind `StatusInvalidArgument`. `Decode` reads TTLV of any size. And `item.DescribeNaming(naming)` is the text of `String()` with what is of the products in `naming.Vendors` by its name instead of its number. Both from 1.4.0 on. In JSON the structure above is:"
 msgid "**Encoding.** `Encode(item, encoding)` writes an item in TTLV, JSON or XML (`EncodingTTLV`, `EncodingJSON`, `EncodingXML`), as the KMIP profiles define them, and `Decode(encoding, data)` reads one; `EncodeNaming` and `DecodeNaming` take a `*Naming` that says how a vendor's names are written ([vendors](1)). For data the program does not trust, `DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels, and what is beyond one is an error of kind `StatusInvalidArgument`. `Decode` reads TTLV of any size. And `item.DescribeNaming(naming)` is the text of `String()` with what is of the products in `naming.Vendors` by its name instead of its number. Both from 1.4.0 on. `DecodeWithin`, from 1.6.0 on, takes the limits in a `DecodeLimits`, which has the most items too (`MaxMessageItems`), counting each structure and each field; 0 is 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more. In JSON the structure above is:"
-msgstr "**エンコード。** `Encode(item, encoding)` は、KMIP のプロファイルが定めるとおりに、TTLV、JSON、XML（`EncodingTTLV`、`EncodingJSON`、`EncodingXML`）でアイテムを書き、`Decode(encoding, data)` は読み取ります。`EncodeNaming` と `DecodeNaming` は、ベンダーの名前をどう書くかを示す `*Naming` を受け取ります（[ベンダー](1)）。プログラムが信頼しないデータには、`DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` が、上限を設けて読み取ります: 3 つのエンコーディングでの最大のバイト数と、ネストの最大の深さ（最大 128）。0 はそれぞれのデフォルトで、16 MiB と 64 階層です。超えたものは、種類 `StatusInvalidArgument` のエラーになります。`Decode` は、任意のサイズの TTLV を読み取ります。また、`item.DescribeNaming(naming)` は、`naming.Vendors` の製品のものを番号ではなく名前で書いた、`String()` のテキストです。どちらも 1.4.0 以降。JSON では、上の構造体は次のようになります。"
+msgstr "**エンコード。** `Encode(item, encoding)` は、KMIP のプロファイルが定めるとおりに、TTLV、JSON、XML（`EncodingTTLV`、`EncodingJSON`、`EncodingXML`）でアイテムを書き、`Decode(encoding, data)` は読み取ります。`EncodeNaming` と `DecodeNaming` は、ベンダーの名前をどう書くかを示す `*Naming` を受け取ります（[ベンダー](1)）。プログラムが信頼しないデータには、`DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` が、上限を設けて読み取ります: 3 つのエンコーディングでの最大のバイト数と、ネストの最大の深さ（最大 128）。0 はそれぞれのデフォルトで、16 MiB と 64 階層です。超えたものは、種類 `StatusInvalidArgument` のエラーになります。`Decode` は、任意のサイズの TTLV を読み取ります。また、`item.DescribeNaming(naming)` は、`naming.Vendors` の製品のものを番号ではなく名前で書いた、`String()` のテキストです。どちらも 1.4.0 以降。1.6.0 以降の `DecodeWithin` は、上限を `DecodeLimits` で受け取ります。これには、構造体とフィールドを 1 つずつ数えたアイテムの最大数（`MaxMessageItems`）もあります。0 は 262,144、または `MaxMessageSize` の 64 バイトごとに 1 つ（そのほうが多い場合）です。JSON では、上の構造体は次のようになります。"
 
 #: docs/go/requests.md
 msgid "`ObjectKeyBytes(object, version)` takes the key material out of a managed object (a *Symmetric Key*, a *Secret Data*, a key in PKCS #8...) that is not wrapped, as a `Secret`, in any format whose material is bytes. On anything else (a certificate, a wrapped key, a transparent format) it fails with `StatusInvalidArgument`, whose message says why and whose hint what to read instead: a certificate's bytes are its `Child(kmipkit.TagCertificateValue)`."
@@ -1932,10 +1926,8 @@ msgid "**Two shortcuts are also methods**, the two whose Rust name is free in Go
 msgstr "**2 つのショートカットはメソッドでもあります**。Rust の名前が Go で空いている 2 つです: `client.CreateAESKey(ctx, length, options...)` と `client.CreateSymmetricKey(ctx, algorithm, length, options...)` は、`NewAESKeyRequest` と `NewSymmetricKeyRequest` を送信し、レスポンスを待ちます。`Client`、`Pool`、`AsyncPool` に両方があります。"
 
 #: docs/go/shortcuts.md
-#, fuzzy
-#| msgid "**`Retire` is a method too**, and has no request: it is not a shortcut of one operation but several requests in a row (*Get Attributes*, *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](1)). `Client`, `Pool` and `AsyncPool` have it: `client.Retire(ctx, kmipkit.TextID(key), reason.Item())`, with `kmipkit.WithState(state)`, a `RetireOption`, for a state the program knows. `AsyncPool.Retire` waits for the answer as the pool's other methods do; the pool sends the requests one after the other on one of its connections. There is no request to give to `Go` or to a `Batch` ([where retire is](2))."
 msgid "**`Retire` is a method too**, and has no request: it is not a shortcut of one operation but several requests in a row (*Get Attributes*, *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](1)). `Client`, `Pool` and `AsyncPool` have it: `client.Retire(ctx, key, reason.Item())`, with `kmipkit.WithState(state)`, a `RetireOption`, for a state the program knows. `AsyncPool.Retire` waits for the answer as the pool's other methods do; the pool sends the requests one after the other on one of its connections. There is no request to give to `Go` or to a `Batch` ([where retire is](2))."
-msgstr "**`Retire` もメソッドで**、リクエストはありません。1 つの操作のショートカットではなく、複数のリクエストを順に送るもの（*Get Attributes*、オブジェクトが Active の場合に *Revoke*、または KMIP 3.0 では理由が危殆化でない限り *Deactivate*、そして *Destroy*）で、Rust の `client.retire(id, reason)` です（[オブジェクトの廃止](1)）。`Client`、`Pool`、`AsyncPool` にあります: `client.Retire(ctx, kmipkit.TextID(key), reason.Item())`。プログラムが知っている状態には、`RetireOption` である `kmipkit.WithState(state)` を指定します。`AsyncPool.Retire` は、プールのほかのメソッドと同じようにレスポンスを待ち、プールは、1 つの接続でリクエストを順に送信します。`Go` や `Batch` に渡すリクエストはありません（[廃止があるところ](2)）。"
+msgstr "**`Retire` もメソッドで**、リクエストはありません。1 つの操作のショートカットではなく、複数のリクエストを順に送るもの（*Get Attributes*、オブジェクトが Active の場合に *Revoke*、または KMIP 3.0 では理由が危殆化でない限り *Deactivate*、そして *Destroy*）で、Rust の `client.retire(id, reason)` です（[オブジェクトの廃止](1)）。`Client`、`Pool`、`AsyncPool` にあります: `client.Retire(ctx, key, reason.Item())`。プログラムが知っている状態には、`RetireOption` である `kmipkit.WithState(state)` を指定します。`AsyncPool.Retire` は、プールのほかのメソッドと同じようにレスポンスを待ち、プールは、1 つの接続でリクエストを順に送信します。`Go` や `Batch` に渡すリクエストはありません（[廃止があるところ](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "So the rule is: a method where Rust's name is free in Go or where there is no single request to build; a `New…Request` constructor everywhere else."
@@ -1999,7 +1991,7 @@ msgstr "get"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithWrapping(specification)`; a nil one is refused when sending"
-msgstr ""
+msgstr "`kmipkit.WithWrapping(specification)`。nil のものは、送るときに拒否される"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithAttributeReference(attribute)`: a `Tag` or an *Attribute Reference* item"
@@ -2015,7 +2007,7 @@ msgstr "revoke"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithReplacing(current)`; a nil one is refused when sending (from 1.6.0 on), as that of `WithWrapping`"
-msgstr ""
+msgstr "`kmipkit.WithReplacing(current)`。nil のものは、`WithWrapping` のものと同じく、送るときに拒否される（1.6.0 以降）"
 
 #: docs/go/shortcuts.md
 msgid "modify attribute"
@@ -2211,7 +2203,7 @@ msgstr "サーバーが平文で鍵を渡すのは、*Extractable* で、かつ 
 
 #: docs/go/keys.md
 msgid "The wrapping key needs `kmipkit.CryptographicUsageMaskWrapKey`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export`](1) does."
-msgstr ""
+msgstr "ラッピング鍵には `kmipkit.CryptographicUsageMaskWrapKey` が必要で、アクティブでなければなりません。鍵自身の *Cryptographic Parameters* は、リクエストが示すものでなければならず、そうでなければサーバーが拒否します（KMIP 2.1、*Key Wrapping Specification*）。[`wrap_export`](1) のように、それを付けて鍵を作ってください。"
 
 #: docs/go/keys.md
 msgid "`kmipkit.WithKeyFormat(...)` asks for another format (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...); `WithKeyWrapType` and `WithKeyCompression` set the other two fields of *Get* that say how a key comes back. *Export* is *Get* with the attributes of the object besides; *Import* is *Register* of what *Export* gave, on the same or another server, keeping the identifier."
@@ -2339,13 +2331,11 @@ msgstr "`StatusPending` の場合の、*Poll* に渡すもの。ほかの場合�
 
 #: docs/go/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`Retire`、`Rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/go/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
-msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `RequestedIdentifier` と `AnsweredIdentifier`（別のオブジェクトについてのレスポンス）、`UnreadableAttributes`（読み取れなかった属性のタグ）、`ServerVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`Waited`（すべての接続が使われていたプールの場合。ミリ秒単位の整数で、1 ミリ秒未満なら 0、ほかの失敗では負の値）、`ItemName` と `KMIPVersion`、または `Product` と `ProductVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`ProductVersions`（別のものを求められたときに、プロファイルが知っているもの）、`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType`、`FoundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`Missing` と `Unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`TTLVProblem`（`TTLVProblem`）、`TTLVOffset` と `TTLVValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`ItemPath`（JSON または XML の文書のどこが誤っているか）、`Problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`Step`（クラウド用の鍵のラップが何をしていたか）、`ProfileFile`、`ProfileLine`、`ProfileColumn`、`ProfileKey`（プロファイルのどこが誤っているか）。`Setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、空または 0 です（`TTLVOffset` は -1）。失敗にどれもなければ nil です。"
+msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `RequestedIdentifier` と `AnsweredIdentifier`（別のオブジェクトについてのレスポンス。ここには全体があり、メッセージにはそれぞれの最初の 128 文字があります）、`UnreadableAttributes`（読み取れなかった属性のタグ）、`ServerVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`Waited`（すべての接続が使われていたプールの場合。ミリ秒単位の整数で、1 ミリ秒未満なら 0、ほかの失敗では負の値）、`ItemName` と `KMIPVersion`、または `Product` と `ProductVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`ProductVersions`（別のものを求められたときに、プロファイルが知っているもの）、`Tag`、`ParentTag`、`ExpectedTag`、`ExpectedType`、`FoundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`Missing` と `Unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`TTLVProblem`（`TTLVProblem`）、`TTLVOffset` と `TTLVValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`ItemPath`（JSON または XML の文書のどこが誤っているか）、`Problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`Step`（クラウド用の鍵のラップが何をしていたか）、`ProfileFile`、`ProfileLine`、`ProfileColumn`、`ProfileKey`（プロファイルのどこが誤っているか）。`Setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、空または 0 です（`TTLVOffset` は -1）。失敗にどれもなければ nil です。"
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -2357,7 +2347,7 @@ msgstr "構造体が MaxDepth より深くネストしています。"
 
 #: docs/go/errors.md
 msgid "The message has more items than MaxMessageItems. From 1.6.0 on."
-msgstr ""
+msgstr "メッセージのアイテムが MaxMessageItems より多くあります。1.6.0 以降。"
 
 #: docs/go/errors.md
 msgid "and what is asked with a method:"
@@ -2381,7 +2371,7 @@ msgstr "`KeepUnreadAnswer` で求めていた場合の、読み取れなかっ�
 
 #: docs/go/errors.md
 msgid "The encoding that answer arrived in, kept or not; `false` for any other error. From 1.6.0 on."
-msgstr ""
+msgstr "そのレスポンスが届いたときのエンコーディング。保持されていても、いなくても同じです。ほかのエラーでは `false` です。1.6.0 以降。"
 
 #: docs/go/errors.md
 msgid "`err.Error()` is the message, the same text Rust's `Display`, Java's `getMessage()`, C#'s `Message` and the `message` of Python and Node.js give (C++'s `what()` adds the hint after it): it starts with where the error comes from, so a log line that has only the error says it. The kind is not in it: a program that logs it writes `failure.Kind` too."
@@ -2452,10 +2442,8 @@ msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS h
 msgstr "可能性あり（`Accept` からの場合、または時間がかかりすぎたのが接続か TLS ハンドシェイクだった場合は、何も送信されていません: `NothingWasSent`）。"
 
 #: docs/go/errors.md
-#, fuzzy
-#| msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `listener.Accept()`: of one server that connected; the listener is still usable, accept again."
-msgstr "TLS ハンドシェイクに失敗しました。一方の証明書をもう一方が受け入れなかったか、共通のバージョンまたは暗号スイートがありません。"
+msgstr "TLS ハンドシェイクに失敗しました。一方の証明書をもう一方が受け入れなかったか、共通のバージョンまたは暗号スイートがありません。`listener.Accept()` からの場合は、接続してきた 1 つのサーバーのものです。リスナーは引き続き使えるので、もう一度受け入れてください。"
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
@@ -3066,10 +3054,8 @@ msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets 
 msgstr "サーバー: 名前、IPv4 アドレス、または角括弧なしの IPv6 アドレス（`::1`、`fe80::1%eth0`）。ポートは独立した設定なので、決して付けません。`kms.example.com:5696`、`[::1]`、および `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 アドレスのゾーンを除く）、空白、制御文字を含むホストは、接続する前に拒否されます（`StatusConfiguration`）。なければ: `KMIPKit: host is required`。"
 
 #: docs/go/settings.md
-#, fuzzy
-#| msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `CRLFile` ([how](1); from 1.6.0 on)."
-msgstr "サーバーの証明書に署名してよい認証局の PEM ファイル。指定すると、それらだけを信頼します。1 つの PEM に、複数を続けて入れられます。"
+msgstr "サーバーの証明書に署名してよい認証局の PEM ファイル。指定すると、それらだけを信頼します。1 つの PEM に、複数を続けて入れられます。その中の失効リストは拒否されます。それは `CRLFile` で渡します（[方法](1)。1.6.0 以降）。"
 
 #: docs/go/settings.md
 msgid "`nil`: none"
@@ -3289,7 +3275,7 @@ msgstr "読み取るレスポンスの最も深いネスト。負の値は拒否
 
 #: docs/go/settings.md
 msgid "The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused."
-msgstr ""
+msgstr "レスポンスに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。負の値は拒否されます。"
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`."
@@ -3729,7 +3715,7 @@ msgstr "なし: 暗号化された鍵は、`Listen` の `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `CRLFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーを受け入れる認証局の PEM ファイル。その中の失効リストは拒否されます。それは `CRLFile` で渡します（[方法](1)。1.6.0 以降）。"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
@@ -3745,7 +3731,7 @@ msgstr "サーバーが接続するのを `listener.Accept()` が待つ時間。
 
 #: docs/go/settings.md
 msgid "0: `Timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "0: `Timeout`、ただし最長 30 秒"
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."
@@ -3769,19 +3755,19 @@ msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイ
 
 #: docs/go/settings.md
 msgid "`\"\"`, `nil`: nothing is checked"
-msgstr ""
+msgstr "`\"\"`、`nil`: 何も確認しない"
 
 #: docs/go/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once. 0 is the default; `math.MaxInt`, no limit. From 1.6.0 on."
-msgstr ""
+msgstr "接続してからハンドシェイクが終わるまでの間にいられるサーバーの、同時の数。0 はデフォルトです。`math.MaxInt` は制限なし。1.6.0 以降。"
 
 #: docs/go/settings.md
 msgid "How many of them may come from one address (one network of 64 bits, in IPv6). 0 is the default; `math.MaxInt`, no limit. From 1.6.0 on."
-msgstr ""
+msgstr "そのうち、1 つのアドレス（IPv6 では 64 ビットの 1 つのネットワーク）から来てよい数。0 はデフォルトです。`math.MaxInt` は制限なし。1.6.0 以降。"
 
 #: docs/go/settings.md
 msgid "The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused."
-msgstr ""
+msgstr "リクエストに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。負の値は拒否されます。"
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
@@ -3888,10 +3874,8 @@ msgid "A batch is sent once"
 msgstr "バッチは 1 回だけ送信される"
 
 #: docs/go/batches.md
-#, fuzzy
-#| msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again."
 msgid "Sending a batch again would repeat every request it has, also those that worked (a second key, a second destruction). So after it is sent, adding to it and sending it again are an error of kind `StatusInvalidRequest`, and another has to be made. If the error of `SendBatch` says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), or is that of a context that had ended, the batch stays as it was, and can be sent again, with the fields it has then: one that was taken back (`batch.ClientCorrelationValue = \"\"`) is not sent."
-msgstr "バッチをもう一度送信すると、成功したものも含めて、中のすべてのリクエストが繰り返されてしまいます（2 つ目の鍵、2 回目の破棄）。そのため、送信した後の追加と再度の送信は、種類 `StatusInvalidRequest` のエラーになり、別のものを作らなければなりません。`SendBatch` のエラーが、何も送信されなかったことを示す場合（`NothingWasSent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、または、終わっていた context のものである場合は、バッチは以前のままで、もう一度送信できます。"
+msgstr "バッチをもう一度送信すると、成功したものも含めて、中のすべてのリクエストが繰り返されてしまいます（2 つ目の鍵、2 回目の破棄）。そのため、送信した後の追加と再度の送信は、種類 `StatusInvalidRequest` のエラーになり、別のものを作らなければなりません。`SendBatch` のエラーが、何も送信されなかったことを示す場合（`NothingWasSent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、または、終わっていた context のものである場合は、バッチは以前のままで、もう一度送信できます。そのときのフィールドの値で送信され、取り消したもの（`batch.ClientCorrelationValue = \"\"`）は送信されません。"
 
 #: docs/go/batches.md
 msgid "A batch with no request fails with `StatusInvalidRequest`, and nothing is sent."
@@ -4202,10 +4186,8 @@ msgid "every request in flight to be answered"
 msgstr "処理中のすべてのリクエストの応答"
 
 #: docs/go/concurrency.md
-#, fuzzy
-#| msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout`"
 msgid "the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds, with its TLS handshake made"
-msgstr "`ListenerOptions.AcceptTimeout`（デフォルトは 5 分）まで、次の接続を。`Listener.Close` が数ミリ秒以内に中断する。その後、`ListenerOptions.HandshakeTimeout` までその TLS ハンドシェイクを"
+msgstr "`ListenerOptions.AcceptTimeout`（デフォルトは 5 分）まで、TLS ハンドシェイクを終えた次の接続を。`Listener.Close` が数ミリ秒以内に中断する"
 
 #: docs/go/concurrency.md
 msgid "the server's requests, until it ends the connection"
@@ -4516,10 +4498,8 @@ msgid "The functions run on the goroutine that called `Serve`, inside that call:
 msgstr "関数は、`Serve` を呼び出した goroutine で、その呼び出しの中で実行されます: [行ってよいこと](1)。"
 
 #: docs/go/server-requests.md
-#, fuzzy
-#| msgid "A listener is a TLS server, made by `kmipkit.Listen` with `*kmipkit.ListenerOptions`. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listen` fails with `StatusConfiguration`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust. `InsecureAcceptAnyone` accepts whoever connects, for tests; `options.VerifiesClients()` says whether a listener with the options asks for that certificate: true unless it is set (from 1.4.0 on)."
 msgid "A listener is a TLS server, made by `kmipkit.Listen` with `*kmipkit.ListenerOptions`. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listen` fails with `StatusConfiguration`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust. `InsecureAcceptAnyone` accepts whoever connects, for tests; `options.VerifiesClients()` says whether a listener with the options asks for that certificate: true unless it is set (from 1.4.0 on)."
-msgstr "リスナーは TLS サーバーで、`*kmipkit.ListenerOptions` を渡して `kmipkit.Listen` で作ります。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を指定しなければなりません。どちらかがなければ、`Listen` は `StatusConfiguration` で失敗します。**入れるのは、その認証局の証明書を持つサーバーだけです**。ここに届くのは、信頼するべき鍵マテリアルです。`InsecureAcceptAnyone` は、テストのために、接続してきた相手を誰でも受け入れます。`options.VerifiesClients()` は、このオプションを使うリスナーがその証明書を求めるかどうかを示します。これを設定していなければ true です（1.4.0 以降）。"
+msgstr "リスナーは TLS サーバーで、`*kmipkit.ListenerOptions` を渡して `kmipkit.Listen` で作ります。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を指定しなければなりません。どちらかがなければ、`Listen` は `StatusConfiguration` で失敗します。その認証局の証明書を持たない相手は受け入れられません。ここに届くのは、信頼して使う鍵マテリアルだからです。`InsecureAcceptAnyone` は、テストのために、接続してきた相手を誰でも受け入れます。`options.VerifiesClients()` は、このオプションを使うリスナーがその証明書を求めるかどうかを示します。これを設定していなければ true です（1.4.0 以降）。"
 
 #: docs/go/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `ServerNames` (from 1.6.0 on), or give an authority that signs nothing else."
@@ -4562,10 +4542,8 @@ msgid "Each goroutine in `Serve` waits in C and holds an OS thread for as long a
 msgstr "`Serve` の中のそれぞれの goroutine は、C の中で待ち、接続が続く間、OS スレッドを占有します（[C でブロックするもの](1)）。接続しているサーバーと同じ数のスレッドになります。"
 
 #: docs/go/server-requests.md
-#, fuzzy
-#| msgid "`Accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`ListenerOptions.HandshakeTimeout`). From 1.4.0 on `Incoming` only waits, and gives an `*Incoming`: its `Peer()` is the address of the server, and its `Handshake()`, in a goroutine of its own, gives the `*Connection`:"
 msgid "`Accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. From 1.4.0 on `Incoming` only waits, and gives an `*Incoming`, for a program that looks at who connected first: its `Peer()` is the address of the server, and its `Handshake()`, in a goroutine of its own, gives the `*Connection`:"
-msgstr "`Accept` は 2 つのことを行います: サーバーが接続するのを待ち、TLS ハンドシェイクを行います。接続して何も送らないサーバーは、ハンドシェイクにかけてよい時間（`ListenerOptions.HandshakeTimeout`）、その呼び出しを占有します。1.4.0 以降の `Incoming` は、待つだけで、`*Incoming` を返します。その `Peer()` はサーバーのアドレスで、専用の goroutine での `Handshake()` が `*Connection` を返します。"
+msgstr "`Accept` は 2 つのことを行います: サーバーが接続するのを待ち、TLS ハンドシェイクを行います。複数のサーバーのハンドシェイクは並行して進みます。接続して何も言わないサーバーが、ほかを待たせることはありません。1.4.0 以降の `Incoming` は、待つだけで、`*Incoming` を返します。誰が接続したかを先に確認するプログラムのためのものです。その `Peer()` はサーバーのアドレスで、専用の goroutine での `Handshake()` が `*Connection` を返します。"
 
 #: docs/go/server-requests.md
 msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `*Incoming` whose handshake was not made closes its connection, and `Closed()` says whether the handshake can no longer be made."
@@ -4584,10 +4562,8 @@ msgid "`listener.Close()`, from any goroutine, stops a loop that accepts: an `Ac
 msgstr "どの goroutine からでも、`listener.Close()` は受け入れているループを止めます。`AcceptTimeout` にかかわらず、待っている `Accept` は数ミリ秒以内に中断され（ライブラリは 10 ms ごとに確認します）、`StatusListenerClosed` で失敗します。以後のすべての `Accept` も同じです。`Close` は、その `Accept` が戻るのを待ち、その後にポートを解放します。以後、`listener.Closed()` は true です。すでに受け入れた接続には影響しません。別の goroutine からの `connection.Close()` は、その `Serve` を終わらせ、それを待ちます。それは、すぐに（または、実行中のハンドラーの関数が戻ったときに）`StatusConnection` で失敗します。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合はすぐに戻り、`Serve` は、その関数が戻ったときに失敗します。どちらの場合も、エラーの `ClosedHere` は true です。接続は失われたのではなく、プログラムが閉じました。C の中で待つ `Accept` と `Serve` は、context では中断されません。方法は `Close` で、いつ閉じるかは context で示せます。"
 
 #: docs/go/server-requests.md
-#, fuzzy
-#| msgid "A handshake under way when the listener is closed is finished first, within `ListenerOptions.HandshakeTimeout` (the `Timeout`, if not set). `Timeout` also bounds how long `Serve` waits for a server's next request (30 seconds unless said otherwise; negative: for ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or `Timeout` if that is longer; no limit if that is off), however its bytes are spread."
 msgid "The servers whose handshake was under way when the listener is closed are closed. `ListenerOptions.Timeout` bounds how long `Serve` waits for a server's next request (30 seconds unless said otherwise; negative: for ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or `Timeout` if that is longer; no limit if that is off), however its bytes are spread."
-msgstr "リスナーが閉じられたときに進行中のハンドシェイクは、`ListenerOptions.HandshakeTimeout`（設定しなければ `Timeout`）以内に、先に終わります。`Timeout` は、`Serve` がサーバーの次のリクエストを待つ時間も制限します（指定しなければ 30 秒。負の値: 無制限）。過ぎると、`Serve` は `StatusTimeout` で失敗します。バイトがどのように分かれて届いても、メッセージ全体が `ListenerOptions.MessageTimeout`（120 秒。`Timeout` のほうが長ければその値で、それが無効なら制限なし）より長くかかる場合も同じです。"
+msgstr "リスナーが閉じられたときにハンドシェイクの途中だったサーバーの接続は、閉じられます。`ListenerOptions.Timeout` は、`Serve` がサーバーの次のリクエストを待つ時間を制限します（指定しなければ 30 秒。負の値: 無制限）。過ぎると、`Serve` は `StatusTimeout` で失敗します。バイトがどのように分かれて届いても、メッセージ全体が `ListenerOptions.MessageTimeout`（120 秒。`Timeout` のほうが長ければその値で、それが無効なら制限なし）より長くかかる場合も同じです。"
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4606,10 +4582,8 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "自分でメッセージを運ぶプログラムのために、`kmipkit.Respond(handler, request)` は、接続には触れずに、TTLV の 1 つのリクエストメッセージを、そのレスポンスメッセージに変えます。"
 
 #: docs/go/server-requests.md
-#, fuzzy
-#| msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmipkit.RespondWith` は `*kmipkit.RespondOptions` も受け取ります: レスポンスの *Time Stamp* である `TimeStamp`（ゼロ: 現在）と、リクエストを読み取る上限である `MaxMessageSize` と `MaxDepth`（0: 16 MiB と 64 階層）。それを超えるリクエストには、*Invalid Message* で応答します。"
+msgstr "`kmipkit.RespondWith` は `*kmipkit.RespondOptions` も受け取ります: レスポンスの *Time Stamp* である `TimeStamp`（ゼロ: 現在）と、リクエストを読み取る上限である `MaxMessageSize` と `MaxDepth`（0: 16 MiB と 64 階層）。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `MaxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、この呼び出しでは変えられません。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `MaxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
@@ -4833,7 +4807,7 @@ msgstr "32 ビットの `int`、`int32`"
 
 #: docs/go/vendors.md
 msgid "Integer. An `Item` whose `Number` does not fit is refused when it is sent (from 1.6.0 on)"
-msgstr ""
+msgstr "Integer。`Number` が収まらない `Item` は、送るときに拒否される（1.6.0 以降）"
 
 #: docs/go/vendors.md
 msgid "`*Item` with the tag `TagAttributeValue`"
@@ -5276,10 +5250,8 @@ msgid "`TransferReport` has `Objects`, `Notes`, `Complete` and `Stopped`, and as
 msgstr "`TransferReport` には `Objects`、`Notes`、`Complete`、`Stopped` と、テキストとして `Text`、`JSON`、識別子の表である `CSV` があります。それぞれの `TransferredObject` には次のものがあります。"
 
 #: docs/go/transfer.md
-#, fuzzy
-#| msgid "A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an empty text looks the same as one with none: `JSON` has `null` for what there is not."
 msgid "A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. So is an identifier with a zero byte, and `Reason` says so. An object whose *Name* is an empty text looks the same as one with none: `JSON` has `null` for what there is not."
-msgstr "ないテキスト（`TargetID`、`Name`、`Reason`、`Stopped`）は空です。*Name* が空のテキストであるオブジェクトは、名前がないものと同じに見えます。`JSON` では、ないものは `null` です。"
+msgstr "ないテキスト（`TargetID`、`Name`、`Reason`、`Stopped`）は空です。ゼロバイトを含む識別子も空で、`Reason` がそのことを示します。*Name* が空のテキストであるオブジェクトは、名前がないものと同じに見えます。`JSON` では、ないものは `null` です。"
 
 #: docs/go/transfer.md
 msgid "Neither client serves another goroutine meanwhile. [The example](1) rehearses and moves a key:"
@@ -5367,7 +5339,7 @@ msgstr "1 つの列のもので、同時に多数の goroutine で使え、KMS �
 
 #: docs/go/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `NewBlindIndexKey`, without a column, makes one that opens for any, as those of 1.5, which `OpenBlindIndex` still reads. `BindBlindIndexKey(envelope, client, sealedKey, column)` seals one of those again for its column, with the same fingerprints, and `OpenBoundBlindIndex` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "1.6.0 以降、シールされた鍵を開けるのは、その列のためだけです。列を指定しない `NewBlindIndexKey` は、1.5 のもののように、どの列のためにも開ける鍵を作り、`OpenBlindIndex` はそれを引き続き読み取ります。`BindBlindIndexKey(envelope, client, sealedKey, column)` は、そのような鍵を、同じフィンガープリントのまま、その列のためにシールし直します。`OpenBoundBlindIndex` は、ほかのものを受け入れません（[1 つの列のもの、またはどの列でも使えるもの](1)）。"
 
 #: docs/go/envelope.md
 msgid "Each waits for the calls running."
@@ -5478,14 +5450,12 @@ msgid "`Fingerprint(index)` of a value gives the argument for the second column,
 msgstr "値の `Fingerprint(index)` は、2 つ目の列とクエリのための引数を返します: 64 桁、または `NULL` では `NULL`。"
 
 #: docs/go/field-encryption.md
-#, fuzzy
-#| msgid "The index is opened once, when the program starts, with a key that is made once (`NewBlindIndexKey`, or [the command line](1)) and kept with the settings of the program:"
 msgid "The index is opened once, when the program starts, with a key that is made once (`NewBlindIndexKeyFor`, or [the command line](1)) and kept with the settings of the program:"
-msgstr "インデックスは、プログラムの起動時に 1 回だけ開きます。1 回だけ作り（`NewBlindIndexKey`、または[コマンドライン](1)）、プログラムの設定とともに保管する鍵を使います。"
+msgstr "インデックスは、プログラムの起動時に 1 回だけ開きます。1 回だけ作り（`NewBlindIndexKeyFor`、または[コマンドライン](1)）、プログラムの設定とともに保管する鍵を使います。"
 
 #: docs/go/field-encryption.md
 msgid "`defer index.Close()` where the program uses it: it erases the key. `OpenBoundBlindIndex`, from 1.6.0 on, takes only a key of that column; `OpenBlindIndex` takes one of any column too, as those of 1.5 ([of one column, or of any](1))."
-msgstr ""
+msgstr "プログラムがそれを使うところに `defer index.Close()` を置きます。鍵を消去します。1.6.0 以降の `OpenBoundBlindIndex` は、その列の鍵だけを受け入れます。`OpenBlindIndex` は、1.5 のもののように、どの列でも使える鍵も受け入れます（[1 つの列のもの、またはどの列でも使えるもの](1)）。"
 
 #: docs/go/field-encryption.md
 msgid "The context of the index is that of the column, without the row: with `customers.iban.42` nothing would be found."
@@ -5784,10 +5754,8 @@ msgid "Everything read from the network is read by the Rust library, not by Go, 
 msgstr "ネットワークから読み取るすべてのものは、Go ではなく Rust ライブラリが読み取ります。上限があり、誤りはエラーになります。"
 
 #: docs/go/safety.md
-#, fuzzy
-#| msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.MaxMessageSize` and `Options.MaxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it, and one with more than 262,144 items before they are kept (`Options.MaxMessageSize`, `Options.MaxDepth` and `Options.MaxMessageItems` change the three; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます（どちらも `Options.MaxMessageSize` と `Options.MaxDepth` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
+msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。262,144 個を超えるアイテムを含むものは、それらを保持する前に拒否されます（3 つとも、`Options.MaxMessageSize`、`Options.MaxDepth`、`Options.MaxMessageItems` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
 
 #: docs/go/safety.md
 msgid "A response that is not valid KMIP is an error of the kind `StatusInvalidResponse`, never skipped over in silence."
@@ -5882,10 +5850,8 @@ msgid "`fmt` of a request or a response (`%v`, `%+v`)"
 msgstr "リクエストまたはレスポンスの `fmt`（`%v`、`%+v`）"
 
 #: docs/go/safety.md
-#, fuzzy
-#| msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`. A text of the server prints as it came: in a log that is written by lines, give it to `slog` or print it with `%q`, which keep it on its line."
-msgstr "すべての `Secret` フィールドは `<redacted>`、すべての `*Item` はその説明、属性もその説明になります。KMIP がシークレットとみなさない普通の `[]byte` フィールド（IV、署名、追加認証データ）は、数値で表示されます: `IVCounterNonce:[1 2]`。"
+msgstr "すべての `Secret` フィールドは `<redacted>`、すべての `*Item` はその説明、属性もその説明になります。KMIP がシークレットとみなさない普通の `[]byte` フィールド（IV、署名、追加認証データ）は、数値で表示されます: `IVCounterNonce:[1 2]`。サーバーのテキストは、届いたとおりに表示されます。行単位で書くログでは、`slog` に渡すか `%q` で表示してください。どちらも 1 行に収めます。"
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
@@ -5900,10 +5866,8 @@ msgid "`fmt` of `Options`, `ListenerOptions`"
 msgstr "`Options`、`ListenerOptions` の `fmt`"
 
 #: docs/go/safety.md
-#, fuzzy
-#| msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`, also of the `Options` inside a `ProbeOptions`; from 1.6.0 on, the `HTTPSPath` without its query, which may hold a token. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr "`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase`、`Password` は `<redacted>` です。ユーザー名、ホスト、ファイルのパスは示されます。`Options` の `json.Marshal` は失敗します（`Trace` が関数だからです）。"
+msgstr "`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase`、`Password` は `<redacted>` です。`ProbeOptions` の中の `Options` でも同じです。1.6.0 以降、`HTTPSPath` は、トークンが入っている可能性のあるクエリを除いて示されます。ユーザー名、ホスト、ファイルのパスは示されます。`Options` の `json.Marshal` は失敗します（`Trace` が関数だからです）。"
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
@@ -5974,10 +5938,8 @@ msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not r
 msgstr "[`bindings/go/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。これは Go 自身の規則でもあります。この後の MAJOR はパスの終わりに `/v2` が付くので、`go get -u` で入ることは決してありません。2 つのリリースの間では、インターフェイスがコミットごとに変わることがあります。タグのないコミットは、何も約束しません。"
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。これは Go 自身の規則でもあります。この後の MAJOR はパスの終わりに `/v2` が付くので、`go get -u` で入ることは決してありません。2 つのリリースの間では、インターフェイスがコミットごとに変わることがあります。タグのないコミットは、何も約束しません。"
 
 #: docs/go/stability.md
 msgid "The package and the native library"
@@ -6032,10 +5994,8 @@ msgid "The package imports the standard library and nothing else; `go.mod` has n
 msgstr "パッケージがインポートするのは標準ライブラリだけで、`go.mod` に `require` はありません。依存関係が加われば、レビューする人に見える `go.mod` の変更になります。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below, and may [be stricter](1)."
-msgstr "モジュールがエクスポートするすべてのものは、MAJOR リリースまでそのままです: 型と関数の名前、リクエストまたはレスポンスのフィールド、関数が返すもの。MINOR リリースは、下の方法で追加します。"
+msgstr "モジュールがエクスポートするすべてのものは、MAJOR リリースまでそのままです: 型と関数の名前、リクエストまたはレスポンスのフィールド、関数が返すもの。MINOR リリースは、下の方法で追加し、[より厳しくなることがあります](1)。"
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
@@ -6198,10 +6158,8 @@ msgid "Algorithms, curves, usages, types and states are written as the KMIP spec
 msgstr "アルゴリズム、曲線、用途、型、状態は、KMIP の仕様の名前で書きます: `AES`、`ML-KEM-768`、`P-256`、`Wrap Key`。誤った名前は `terraform validate` のエラーになり、正しいものの一覧が示されます。ベンダーが独自の値に付けた名前も使えます。"
 
 #: bindings/go-terraform/docs/index.md
-#, fuzzy
-#| msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure`, `require_subject_alt_name`, `disable_tls_session_reuse` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr "説明に環境変数の名前があるものは、そこから取得でき、構成のほうが優先されます。変数は、[コマンドライン `kmipkit`](1) のものと `KMIP_KEY_PASSPHRASE` です。ただし、プロバイダーが読み取らない `KMIP_PASSWORD_FILE`、`KMIP_CONFIG`、`KMIP_SERVER` は除きます。パスワードは `password` または `KMIP_PASSWORD` から取得します。`insecure` と `vendors` に環境変数はありません。Terraform が計画するときに、すべてが分かっていなければなりません。同じ構成で作るサーバーは、先に単独で適用する必要があります。"
+msgstr "説明に環境変数の名前があるものは、そこから取得でき、構成のほうが優先されます。変数は、[コマンドライン `kmipkit`](1) のものと `KMIP_KEY_PASSPHRASE` です。ただし、プロバイダーが読み取らない `KMIP_PASSWORD_FILE`、`KMIP_CONFIG`、`KMIP_SERVER` は除きます。パスワードは `password` または `KMIP_PASSWORD` から取得します。`insecure`、`require_subject_alt_name`、`disable_tls_session_reuse`、`vendors` に環境変数はありません。Terraform が計画するときに、すべてが分かっていなければなりません。同じ構成で作るサーバーは、先に単独で適用する必要があります。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
@@ -6245,7 +6203,7 @@ msgstr "`device_serial_number`（テキスト） Device の認証情報のシリ
 
 #: bindings/go-terraform/docs/index.md
 msgid "`disable_tls_session_reuse` (true or false) Makes a whole TLS handshake for every connection. Default: `false`, a later connection offers the TLS session of an earlier one."
-msgstr ""
+msgstr "`disable_tls_session_reuse`（true または false）すべての接続で完全な TLS ハンドシェイクを行います。デフォルト: `false`。後の接続は、以前の接続の TLS セッションを提示します。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
@@ -6325,7 +6283,7 @@ msgstr "`profile_file`（テキスト） 先に読み込むプロファイルの
 
 #: bindings/go-terraform/docs/index.md
 msgid "`require_subject_alt_name` (true or false) Looks for the name of the server only in the Subject Alternative Name of its certificate. Default: `false`, a certificate with no host name there is taken by its Common Name."
-msgstr ""
+msgstr "`require_subject_alt_name`（true または false）サーバーの名前を、証明書の Subject Alternative Name だけで探します。デフォルト: `false`。そこにホスト名がない証明書は、Common Name で受け入れられます。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."

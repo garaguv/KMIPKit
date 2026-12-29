@@ -2339,7 +2339,7 @@ msgstr "`State`（`Valid`、`Invalid`、`Denied`、`Unknown`）と、最後の 2
 
 #: docs/csharp/agility.md
 msgid "From 1.6.0 on. The old keys whose data is encrypted again, each with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](1))."
-msgstr ""
+msgstr "1.6.0 以降。データを暗号化し直す対象の古い鍵: それぞれに、データが示していなければならないパラメーター、または null を付けます。データの鍵とパラメーターは、そのどれか 1 つのものでなければなりません。ほかのデータは `Refused` になり、復号されません。指定しなければ、サーバーのリンクによる、使用中の鍵とそれが置き換えた鍵、そしてタグのあるデータです（[理由](1)）。"
 
 #: docs/csharp/agility.md
 msgid "Of a migration: there are keys of an earlier one it does not go on with. The property `Unfinished` has the key `Named`, or null; those `Replaced`, **which have the data: do not destroy them**; and the new ones, `Waiting`. The message says what to do."
@@ -3075,7 +3075,7 @@ msgstr "鍵がレシピの `rotate_every` より古い場合に、同じこと�
 
 #: docs/python/agility.md
 msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. `time_limit`, from 1.6.0 on, is how long it may take in all, a `timedelta` ([how long it may take](1)): an hour with None, and with zero; negative, for as long as it takes."
-msgstr ""
+msgstr "クライアントから見えるすべての鍵: `Inventory`。`page_size` は、それぞれの *Locate* の *Maximum Items* です。1.6.0 以降の `time_limit` は、全体にかけてよい時間で、`timedelta` です（[どれだけかかるか](1)）。None では 1 時間で、ゼロでも同じです。負の値では、終わるまでかけます。"
 
 #: docs/python/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`."

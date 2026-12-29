@@ -1759,7 +1759,7 @@ msgstr "**ラップして取り出す** には、同じ *Get* に、ラップす
 
 #: docs/node/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap-export.ts`](1) does."
-msgstr ""
+msgstr "ラッピング鍵には `CryptographicUsageMask.WRAP_KEY` が必要で、アクティブでなければなりません。鍵自身の *Cryptographic Parameters* は、リクエストが示すものでなければならず、そうでなければサーバーが拒否します（KMIP 2.1、*Key Wrapping Specification*）。[`wrap-export.ts`](1) のように、それを付けて鍵を作ってください。"
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
@@ -1997,7 +1997,7 @@ msgstr "`Pending` の場合の、*Poll* に渡すもの。ほかの場合は空"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"

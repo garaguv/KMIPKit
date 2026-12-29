@@ -1309,7 +1309,7 @@ msgstr "参照によるオブジェクト。"
 
 #: docs/java/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text()`; if you store the text, store its `kind()` with it."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーは、レスポンスでオブジェクトを *Reference* で示し、ほかのものを受け付けないことがあります。次の呼び出しには、レスポンスの `text()` ではなく `Id` を渡してください。テキストを保存する場合は、その `kind()` も一緒に保存してください。"
 
 #: docs/java/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of(\"\")`) is sent as it is, and the server says that there is no such object. A form the connection's version does not have is refused before anything is sent. In a response, `id.text()` is the identifier, and `id.toString()` prints it."
@@ -1945,7 +1945,7 @@ msgstr "**取り出す（ラップして）。** サーバーは、返す前に�
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`WrapExport.java`](1) does."
-msgstr ""
+msgstr "ラッピング鍵には `CryptographicUsageMask.WRAP_KEY` が必要で、アクティブでなければなりません。鍵自身の *Cryptographic Parameters* は、リクエストが示すものでなければならず、そうでなければサーバーが拒否します（KMIP 2.1、*Key Wrapping Specification*）。[`WrapExport.java`](1) のように、それを付けて鍵を作ってください。"
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -2117,7 +2117,7 @@ msgstr "種類 `PENDING` の場合の、*Poll* に渡すもの。ほかの場合
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/java/errors.md
 #, fuzzy
@@ -3347,7 +3347,7 @@ msgstr "なし: 暗号化された鍵は、`bind` の `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーを受け入れる認証局の PEM ファイル。その中の失効リストは拒否されます。それは `crlFile` で渡します（[方法](1)。1.6.0 以降）。"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
