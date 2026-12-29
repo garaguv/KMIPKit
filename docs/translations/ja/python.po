@@ -906,10 +906,8 @@ msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was a
 msgstr "`AsyncPool` にもあります（`pool.tls_details`、1.4.0 以降）: 最後に使った接続で合意したもので、プールが作られたときから分かります。`tls_details` を示さない、プログラム独自のトランスポートの上のプールでは `None` です（[独自のトランスポート](1)）。"
 
 #: docs/python/connecting.md
-#, fuzzy
-#| msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration. The host may be left out, from 1.6.0 on:"
-msgstr "`Options.check_tls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。"
+msgstr "`Options.check_tls` は、接続するときと同じようにファイルを読み取り、すべてを OpenSSL に渡し、何も保持しません。何も送信せず、名前の解決も行わないので、プログラムは、起動時に設定の誤りを示せます。1.6.0 以降、ホストは省略できます:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -1121,7 +1119,7 @@ msgstr "何かを書き出す前に、送信できないと分かったトラン
 
 #: docs/python/connecting.md
 msgid "Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the transport is closed. An error of the library of another kind that a connection fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`, `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and `InvalidResponse`. A `TimeoutError`, `socket.timeout` too, is a `TimeoutFailure`."
-msgstr ""
+msgstr "`exchange` がほかのものを送出すると、呼び出しでは `ConnectionFailure` になり、トランスポートは閉じられます。接続が失敗したときの、ライブラリの別の種類のエラーは、1.6.0 以降、呼び出しのエラーにもなります: `TimeoutFailure`、`TlsError`（ハンドシェイクが失敗し、何も送信されなかった）、`HttpError`、`InvalidResponse`。`TimeoutError` は、`socket.timeout` も含めて、`TimeoutFailure` です。"
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
@@ -1673,19 +1671,19 @@ msgstr "そのバージョンの仕様がタグを定義しているかどうか
 
 #: docs/python/requests.md
 msgid "The tag with that name, of the specification (`\"Unique Identifier\"`) or of JSON and XML (`\"UniqueIdentifier\"`), as it is written there, or `None`: for a name read from a configuration. From 1.6.0 on."
-msgstr ""
+msgstr "その名前のタグ、または `None`。仕様の名前（`\"Unique Identifier\"`）、または JSON と XML の名前（`\"UniqueIdentifier\"`）を、そこに書かれているとおりの形で指定します。設定から読み取った名前のためのものです。1.6.0 以降。"
 
 #: docs/python/requests.md
 msgid "The same of a value: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`, or `\"SHA_256\"`. From 1.6.0 on."
-msgstr ""
+msgstr "値について同じもの: `value_from_name(Tag.HASHING_ALGORITHM, \"SHA-256\")`、または `\"SHA_256\"`。1.6.0 以降。"
 
 #: docs/python/requests.md
 msgid "The names of `tag_name` and `value_name` as JSON and XML have them (`\"UniqueIdentifier\"`, `\"SymmetricKey\"`), or `None`. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11. From 1.6.0 on."
-msgstr ""
+msgstr "`tag_name` と `value_name` の名前の、JSON と XML での形（`\"UniqueIdentifier\"`、`\"SymmetricKey\"`）、または `None`。*PKCS#11 Function* と *PKCS#11 Return Code* の名前は PKCS#11 のものです。1.6.0 以降。"
 
 #: docs/python/requests.md
 msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
-msgstr ""
+msgstr "タグが持つ列挙型のすべての値、またはそのマスクのすべてのビット。どちらも持たなければ、何もありません。1.6.0 以降。"
 
 #: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
@@ -2101,11 +2099,11 @@ msgstr "別のオブジェクトへのリンクは、KMIP 2.0 と 2.1 では *Li
 
 #: docs/python/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.link` takes an `Id` too (`Id.name(\"new-key\")`), and `item.linked_id()` tells one from the other. From 1.6.0 on."
-msgstr ""
+msgstr "KMIP 3.0 では、リンクは、識別子の代わりにオブジェクトの *Name* を示すことがあります。`Item.link` は `Id`（`Id.name(\"new-key\")`）も受け取り、`item.linked_id()` で両者を区別できます。1.6.0 以降。"
 
 #: docs/python/keys.md
 msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.object_type()` は、アイテムとして組み立てた管理対象オブジェクト（*Symmetric Key*、*Certificate* など）の *Object Type* を、そのタグから示します。1.6.0 以降。"
 
 #: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
@@ -2465,11 +2463,11 @@ msgstr "プログラムがテキストの中を探さなくて済むように、
 
 #: docs/python/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A tuple of `LoadProblem`."
-msgstr ""
+msgstr "拒否されたベンダーのファイル（[独自のベンダー](1)）の誤りすべてを、1 つずつ示します: 行、列、キー、誤りの内容。プロファイルについては、最初の誤りだけです。1.6.0 以降。`LoadProblem` のタプルです。"
 
 #: docs/python/errors.md
 msgid "A `Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `None` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "`Sent`。サーバーに拒否されたリクエストが、どのように書かれたかを示します: 操作、エンコーディング、有効な設定（呼び出し、次に接続、次にそのプロファイルのもの）、プロファイル。設定が原因かもしれないかどうかが分かります。サーバーが拒否したのではない場合と、ライブラリが書いたリクエストではない場合は `None` です。1.6.0 以降。"
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -3037,7 +3035,7 @@ msgstr "`None`: 何も確認しない"
 
 #: docs/python/settings.md
 msgid "A list of more such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
-msgstr ""
+msgstr "さらに指定する同様のファイルのリスト。それぞれ、接続のたびに読み直します。すべてのファイルのリストが対象になります。1.6.0 以降。"
 
 #: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
@@ -3525,7 +3523,7 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `time_st
 
 #: docs/python/settings.md
 msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.or_(others)` は、これらのフィールドと、これらが指定していないものについては `others` のフィールドを返します。1.6.0 以降。"
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
@@ -3569,7 +3567,7 @@ msgstr "KMIP Profiles が定める形だけを読み取ります。"
 
 #: docs/python/settings.md
 msgid "`client.settings().naming([\"Cosmian KMS\"])` gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`client.settings().naming([\"Cosmian KMS\"])` は、クライアントの設定から、そのクライアントと同じように書き、読み取るものを返します。名前を認識する製品も指定します。1.6.0 以降。"
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
@@ -3905,7 +3903,7 @@ msgstr "貸し出したクライアントを、それぞれ実行中の呼び出
 
 #: docs/python/concurrency.md
 msgid "The same without waiting, from 1.6.0 on: the calls in progress end as they would, and what the pool has is freed then, on another thread. Every other call of the pool and of its clients raises `ClosedError`."
-msgstr ""
+msgstr "待たずに行う、同じもの。1.6.0 以降。進行中の呼び出しは通常どおりに終わり、プールが持つものは、その後で、別のスレッドで解放されます。プールとそのクライアントのほかの呼び出しでは、すべて `ClosedError` が送出されます。"
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
@@ -3936,10 +3934,8 @@ msgid "How it works: the pool has a thread of its own, started by the native lib
 msgstr "仕組み: プールには、ネイティブライブラリが起動する専用のスレッドがあり、処理中のすべてのリクエストがそこで進みます（100 のリクエストは、100 ではなく 1 つのスレッドです）。コルーチンは、リクエストをそのスレッドに渡し、すぐにイベントループに戻ります。レスポンスが届くと、プールのスレッドで読み取られ、Python に変換され、それを await しているイベントループに渡されます（`loop.call_soon_threadsafe`）。その間、イベントループは何もブロックされません。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
 msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking. If the task that awaits `connect` is cancelled, the opening ends, from 1.6.0 on."
-msgstr "別のスレッドでプールを作り、その最初の接続を開きます（バージョンに合意します）。`AsyncPool(options, size)` は、ブロックして同じことを行います。"
+msgstr "別のスレッドでプールを作り、その最初の接続を開きます（バージョンに合意します）。`AsyncPool(options, size)` は、ブロックして同じことを行います。1.6.0 以降、`connect` を await しているタスクが取り消されると、開く処理は終わります。"
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
@@ -3991,7 +3987,7 @@ msgstr "`acquire` で取り出したクライアントを閉じ、処理中の�
 
 #: docs/python/concurrency.md
 msgid "Closes it without waiting, in a coroutine or not, from 1.6.0 on. The requests under way end as they would; those that wait for a connection raise `ConfigurationError` and are not sent; those made later raise `ClosedError`."
-msgstr ""
+msgstr "1.6.0 以降。コルーチンの中でも外でも、待たずに閉じます。進行中のリクエストは、通常どおりに終わります。接続を待っているものでは `ConfigurationError` が送出され、送信されません。後から送るものでは `ClosedError` が送出されます。"
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
@@ -4066,10 +4062,8 @@ msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent:
 msgstr "`exchange` が送出する `ConfigurationError` は、何も送信されなかったことを示します。リクエストもこれを送出し、その `nothing_was_sent` は true で、トランスポートは次のために残ります。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
 msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "120 秒以内、またはその `Call` の `exchange_timeout_ms` 以内に応答のないやり取りでは `TimeoutFailure` が送出され、コルーチンは取り消されます。呼び出しの制限をさらに伝えるトランスポートは、プールのスレッドで `exchange` の前に呼び出される `limit_next_exchange(timeout_ms)` を定義します。"
+msgstr "トランスポートの `exchange_timeout_ms` が示す時間（1.6.0 以降。ないか 0 の場合: 120 秒。負の値: 無制限）以内、またはその `Call` の `exchange_timeout_ms` 以内に応答のないやり取りでは `TimeoutFailure` が送出され、コルーチンは取り消されます。呼び出しの制限をさらに伝えるトランスポートは、プールのスレッドで `exchange` の前に呼び出される `limit_next_exchange(timeout_ms)` を定義します。"
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
@@ -4385,7 +4379,7 @@ msgstr "空: 認証局のどの証明書でも"
 
 #: docs/python/server-requests.md
 msgid "`crl_file`, `crl_files` (a list), `crl_pem`"
-msgstr ""
+msgstr "`crl_file`、`crl_files`（リスト）、`crl_pem`"
 
 #: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
@@ -4512,8 +4506,8 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming` は、ハンドシェイクを除いて、`accept` と同じように失敗します。ハンドシェイクを行わなかった `Incoming` を `close` すると、その接続が閉じられます。"
 
 #: docs/python/server-requests.md
-msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0 以降の `incoming.fileno()` は、そのソケットの番号で、リスナーに設定がないオプションのためのものです。`socket.socket(fileno=os.dup(incoming.fileno()))` に、そのためのメソッドがあります。ソケットは引き続きライブラリのものです。閉じたり、読み書きしたり、ハンドシェイクの後に使ったりしないでください。"
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -4544,10 +4538,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` は、サーバーの 1 つのリクエストメッセージ（TTLV のバイト列）に応答し、レスポンスメッセージと、その後のクライアントの役割（`EndpointRole`）を返します。独自の方法でメッセージを受け取るプログラムのためのものです。ここでは、[トランスポート](1)が運ぶのと同じように、同じプロセスのクライアントのメッセージに応答します。"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more. `max_message_items`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` は、さらに `time_stamp`、つまり 1970 年からの秒数で示すレスポンスの *Time Stamp*（`None`: 現在）と、リクエストを読み取る上限である `max_message_size` と `max_depth`（0: 16 MiB と 64 階層）も受け取ります。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `max_message_size` の 64 バイトごとに 1 個（そのほうが多い場合）までで、この呼び出しでは変えられません。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `max_message_size`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
+msgstr "`respond` は、さらに `time_stamp`、つまり 1970 年からの秒数で示すレスポンスの *Time Stamp*（`None`: 現在）と、リクエストを読み取る上限である `max_message_size` と `max_depth`（0: 16 MiB と 64 階層）も受け取ります。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `max_message_size` の 64 バイトごとに 1 個（そのほうが多い場合）までで、1.6.0 以降は `max_message_items` で指定できます。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `max_message_size`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4602,10 +4594,8 @@ msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` 
 msgstr "**例外になるもの。** 成り立たないオプションだけです: 何かを送信する前の `InvalidArgument`、別の型の値では `TypeError` または `ValueError`。サーバーが拒否する設定、応答しないサーバー、止められた実行は、結果です。`result.exit` がどう終わったかを、`result.problems` がその理由を示します。"
 
 #: docs/python/probe.md
-#, fuzzy
-#| msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Options`。`host`、TLS のフィールド、待ち時間（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` と `credentials`、`https_path`、そして `versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのフィールドを設定すると、その名前を示して拒否されます。"
+msgstr "`Options`。`host`、TLS のフィールド、待ち時間（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` と `credentials`、`https_path`、`connection`（`Connection.PER_REQUEST`。1.6.0 以降。レスポンスの後に接続を閉じるサーバーのためのもの）、そして `versions` に、測定するバージョンを指定します。ほかはすべてプローブが自分で決めます。ほかのフィールドを設定すると、その名前を示して拒否されます。"
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4805,7 +4795,7 @@ msgstr "ライブラリにない製品は、[ライブラリ自身のテーブ�
 
 #: docs/python/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `problems` of the error. And `validate_vendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "それぞれの誤りは、行、列、キー、誤りの内容を持つ値としても得られます: エラーの `problems`。また、`validate_vendor(text)` は、`kmipkit vendor check` と同じように、ファイルのテキストを、読み込まずに検査します。その場合、`format` のないファイルは拒否されます。どちらも 1.6.0 以降です。"
 
 #: docs/python/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `vendor_value(acme, vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4880,10 +4870,8 @@ msgid "A call ended, after its `FAILED` if it failed: what metrics are made of (
 msgstr "呼び出しが終わりました。失敗した場合は `FAILED` の後です。メトリクスのもとになるものです（[メトリクスとトレース](1)）。1.2.0 以降。"
 
 #: docs/python/diagnostics.md
-#, fuzzy
-#| msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
 msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number); `nothing_was_sent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent"
-msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（テキスト。`Item Not Found`。`KmipError` のものは番号）"
+msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（テキスト。`Item Not Found`。`KmipError` のものは番号）。`nothing_was_sent`（1.6.0 以降）は、取り消された呼び出しについて、その何も送信されなかったことが確実かどうか"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
