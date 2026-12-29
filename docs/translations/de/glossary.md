@@ -159,7 +159,7 @@ Leicht zu verwechseln:
 | instant server (of the measurements) | Sofortserver |
 | inventory | Inventar |
 | item (of a message; of a list) | Item; Element, Eintrag |
-| journal | Journal |
+| journal (of a transfer) | Journal |
 | keep, kept | behalten; aufbewahren |
 | key block | Schlüsselblock |
 | key exchange group | Schlüsselaustauschgruppe |
@@ -171,7 +171,7 @@ Leicht zu verwechseln:
 | known gap | bekannte Lücke |
 | language (of programming) | Sprache |
 | lease | Lease |
-| ledger (of the probe) | Journal |
+| ledger (of the probe) | Objektprotokoll; nie „Journal“ (das der Übertragung), nie „Protokoll“ allein (das Netzprotokoll) |
 | library, shared library | Bibliothek, Shared Library |
 | life of a key | Lebenszyklus eines Schlüssels |
 | lifetime | Lebensdauer |
