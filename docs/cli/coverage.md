@@ -120,6 +120,7 @@ that is not in these pages, is an error.
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
 | Finding an item in another by its tag, at any depth | Not for a command line: a function to read an answer in a program; a script has `--json` |
 | An item whose text has a zero character, read and written again in TTLV and JSON | `kmipkit message convert` |
+| An item written as JSON in memory of the program's own, which can erase it | Not for a command line: it is memory of a program |
 | Checking and showing a request without sending it (`validate`, `preview`) | `--dry-run` |
 | The same with a pool for threads, without a connection | `kmipkit message show` |
 
@@ -130,6 +131,7 @@ that is not in these pages, is an error.
 | The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0 | Every command takes them by name; `kmipkit send` takes all of them |
 | A number KMIP does not define, sent and read | `kmipkit send` |
 | A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch | `kmipkit send` |
+| What each operation is made of, for a program that runs: the fields of its request and of its response in each version, and the structures, values and attributes in them | Not for a command line: it is for a program that draws a form or shows a message. `kmipkit send` takes any field |
 | Any attribute, of KMIP or of a vendor, by its tag | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add` |
 | A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted | `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME` |
 | A method of its own for each attribute | `kmipkit attribute set` with the name of each |
@@ -213,6 +215,7 @@ that is not in these pages, is an error.
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | Not for a command line: it is what a listener that lives does by itself |
 | Receiving and answering them one by one; the time and the limits of an answer | `kmipkit listen` |
 | Closing a connection from its own handler, and whether it ended because the program closed it | `kmipkit listen`: Ctrl-C ends it |
+| Answering requests of HTTP that are not of KMIP on a listener | Not for a command line: it is for a server that a program is |
 | Whether a listener was closed | Not for a command line: nobody else can close it |
 | Whether the options of a listener ask whoever connects for a certificate | `kmipkit listen`: it says so when it begins |
 
