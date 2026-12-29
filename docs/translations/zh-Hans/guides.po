@@ -3939,7 +3939,7 @@ msgstr "网络不可靠（增加次数），或者程序有自己的重试机制
 
 #: docs/configuration.md
 msgid "Repeating at once would only find the server still restarting."
-msgstr "立即重复时，服务器很可能仍在重启。"
+msgstr "立即重复只会发现服务器仍在重启。"
 
 #: docs/configuration.md
 msgid "How the wait grows: each is `factor` times the one before. 1 waits the same every time."
@@ -7603,11 +7603,11 @@ msgstr "PQCToday KMIP 0.17.0（KMIP 3.0）"
 
 #: docs/transfer.md
 msgid "*Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it"
-msgstr "*Export* 可以使用。它用 AES 包装的内容总是 TTLV 形式，而不是转移所请求的 *No Encoding*：只能以明文形式。它自己创建的私钥不能离开"
+msgstr "*Export* 可以使用。它用 AES 包装的内容总是 TTLV 形式，而不是转移所请求的 *No Encoding*：因此只能以明文形式转移。它自己创建的私钥不能离开"
 
 #: docs/transfer.md
 msgid "*Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name*"
-msgstr "*Import* 会丢失状态，之后再重建；它把已包装的密钥当作字节就是密钥本身来存储：只能以明文形式。它拒绝按 *Alternative Name* 查找"
+msgstr "*Import* 会丢失状态，之后再重建；它存储已包装的密钥时，把包装后的字节当作密钥本身：因此只能以明文形式转移。它拒绝按 *Alternative Name* 查找"
 
 #: docs/transfer.md
 msgid "For another server, or another version, run [the verifications](1) against a test one: they say what it does of what a transfer needs."
@@ -9155,7 +9155,7 @@ msgstr "载荷：STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr "在套件 1 中。数据按分段大小切分；最后一个分段为 1 字节到分段大小，如果数据为空则为空。套件 1 的读取方还接受在完整分段之后出现空的最后分段，尽管任何密封方都不会这样写：1.x 一直如此，而它能读取的内容会永远能够读取。套件 2 会拒绝它。每个分段用 AES-256-GCM 加密："
+msgstr "在套件 1 中。数据按分段大小切分；最后一个分段为 1 字节到分段大小，如果数据为空则为空。套件 1 的读取方还接受在完整分段之后出现空的最后分段，尽管任何密封方都不会这样写：1.x 的读取方一直接受它，而 1.x 能读取的内容会永远能够读取。套件 2 会拒绝它。每个分段用 AES-256-GCM 加密："
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
@@ -10583,7 +10583,7 @@ msgstr "命令行是否正在使用 OpenSSL 的 FIPS 模块，使用它找到的
 
 #: docs/cli/server.md
 msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
-msgstr "它陈述的是事实，不是证书，而且说的是本程序，不是你的程序：[如何解读](1)。无论答案是什么，退出状态都是 0；脚本应查看 `--json` 的 `in_use`。"
+msgstr "它陈述的是事实，不是认证证书，而且说的是本程序，不是你的程序：[如何解读](1)。无论答案是什么，退出状态都是 0；脚本应查看 `--json` 的 `in_use`。"
 
 #: docs/cli/server.md
 msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
@@ -15511,7 +15511,7 @@ msgstr "有些采购方和审计员会指定一个算法列表：NSA 的 CNSA 2.
 
 #: docs/tls-recipes.md
 msgid "**None of these lists certifies a library, and a connection with these settings is not a certificate.** They say what TLS agrees on. The keys, the certificates, the KMS and the rest of the system are for whoever runs it. For FIPS 140 see [its page](1); for the keys in the KMS, the [policies for standards](2)."
-msgstr "**这些列表都不认证任何库，使用这些设置的连接也不是证书。** 它们说明的是 TLS 协商的内容。密钥、证书、KMS 以及系统的其余部分由运行系统的人负责。关于 FIPS 140，见[其页面](1)；关于 KMS 中的密钥，见[针对各标准的策略](2)。"
+msgstr "**这些列表都不认证任何库，使用这些设置的连接也不等于通过认证。** 它们说明的是 TLS 协商的内容。密钥、证书、KMS 以及系统的其余部分由运行系统的人负责。关于 FIPS 140，见[其页面](1)；关于 KMS 中的密钥，见[针对各标准的策略](2)。"
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
