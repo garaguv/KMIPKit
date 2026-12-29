@@ -3745,7 +3745,7 @@ msgstr "Combien de temps `listener.Accept()` attend qu'un serveur se connecte av
 
 #: docs/go/settings.md
 msgid "0: `Timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "0 : `Timeout`, et 30 secondes au plus"
 
 #: docs/go/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write."

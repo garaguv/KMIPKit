@@ -1997,7 +1997,7 @@ msgstr "D'un `Pending`, ce qu'il faut donner à *Poll* ; vide sinon"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "S'il est certain que le serveur n'a rien reçu. Faux dès qu'un appel qui envoie plusieurs requêtes (`retire`, `rewrap`, un transfert) en a envoyé une, quoi que ce soit qui l'arrête (à partir de la 1.6.0)."
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
