@@ -479,16 +479,20 @@ public class CommonCasesTest
     [Fact]
     public void CommonAgilityVendorOfTheProgram()
     {
-        var connection = new ServerConnection(new ClientOptions("kms.example.com").WithVendor(new Vendor("Acme KMS")));
-        Assert.Throws<AgilityException>(() => Source.Central(connection));
-        string path = Path.Combine(TestServer.Repository, "vendors", "example.yaml");
-        LoadedVendors.Load(path);
-        LoadedVendors.LoadText(File.ReadAllText(path));
-        Source.Central(connection).Dispose();
-        AgilityException refused = Assert.Throws<AgilityException>(
-            () => LoadedVendors.LoadText("product: Acme KMS\n"));
-        Assert.Equal(AgilityStatus.InvalidArgument, refused.Status);
-        Assert.NotEmpty(refused.Message);
+        var vendor = new ServerConnection(new ClientOptions("kms.example.com").WithVendor(new Vendor("Acme KMS")));
+        var profile = new ServerConnection("kms.example.com")
+        {
+            CertificateFile = "client.pem",
+            KeyFile = "client.key",
+            ProfileProduct = "Common KMS",
+            ProfileVersion = "1.0.0",
+        };
+        Assert.Contains("Acme KMS", Assert.Throws<AgilityException>(() => Source.Central(vendor)).Message, StringComparison.Ordinal);
+        Assert.Contains("Common KMS", Assert.Throws<AgilityException>(() => Source.Central(profile)).Message, StringComparison.Ordinal);
+        Kmip.LoadVendor(Path.Combine(TestServer.Repository, "vendors", "example.yaml"));
+        Profile.LoadText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
+        Source.Central(vendor).Dispose();
+        Source.Central(profile).Dispose();
     }
 
     [Fact]

@@ -281,7 +281,10 @@ fn only_the_names_and_the_items_it_was_told() {
     let lab = Lab::new("central-names");
     let folder = folder(&lab);
     for (more, let_in) in [
-        (&["--client-name", "a.example", "--client-name", "client"][..], true),
+        (
+            &["--client-name", "a.example", "--client-name", "client"][..],
+            true,
+        ),
         (&["--client-name", "a.example"][..], false),
         (&["--max-message-items", "2"][..], false),
     ] {

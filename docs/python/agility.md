@@ -70,8 +70,7 @@ then one installed on the system, where the core's is looked for.
 | `Source`, `Connection`, `Store`, `Change` (its `ChangeKind`), `Stored`, `Unavailable` | Policies kept outside the program, kept up to date. |
 | `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `validate`, `deprecate`, `restore`, `check_with_server` | The central server, and its commands. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
-| `load_profile(path)`, `load_profile_text(text)` | Load a [server profile](../profiles/format.md) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
-| `load_vendor(path)`, `load_vendor_text(text)` | Load the [file of a vendor](../../vendors/README.md) into the agility library, for the `vendors` of the `Options` of a store. As with the profiles, one loaded with the core's `load_vendor` is not seen here. From 1.6.0 on. |
+| `load_profile(path)`, `load_profile_text(text)` | Load a [server profile](../profiles/format.md) into the agility library, for `profile` of `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this. |
 | `AgilityError` | What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`. |
 
 Each object that holds something of the library (`Policy`, `Guard`,

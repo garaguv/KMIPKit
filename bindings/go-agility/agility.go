@@ -41,6 +41,7 @@ func init() {
 		panic(problem)
 	}
 	kmipkit.LogsToo(unsafe.Pointer(C.kmip_agility_log_set))
+	kmipkit.LoadedToo(unsafe.Pointer(C.kmip_agility_loaded))
 }
 
 // abiProblem is why a library of ABI found cannot be used, or "" if it can.

@@ -29,7 +29,7 @@ type Connection struct {
 	// Version is the KMIP version; 0: the library's default.
 	Version kmipkit.Version
 	// ProfileProduct and ProfileVersion name the server profile
-	// (docs/profiles.md), built in or loaded with LoadProfileFile; "":
+	// (docs/profiles.md), built in or loaded with kmipkit.LoadProfileFile; "":
 	// none.
 	ProfileProduct string
 	ProfileVersion string
@@ -40,7 +40,7 @@ type Connection struct {
 	// PKCS #12, a user name and a password, and the rest. They may have a Trace
 	// and a RequestHook, from 1.6.0 on: a client is made of them for each
 	// connection. Their Profile and their Vendors are those built in, or loaded
-	// with LoadProfileFile and LoadVendor.
+	// with LoadProfileFile and LoadVendor of the core.
 	Options *kmipkit.Options
 	// Client is a client of the core, connected already, in place of every other
 	// field, for the function that gives each connection (SourceKMIPFunc,
@@ -161,9 +161,8 @@ func (c *Connection) toC(texts *cstrings) (C.kmip_agility_connection, error) {
 
 // LoadProfileFile loads the server profile in the file at path
 // (docs/profiles/format.md) into the agility library, so that a Connection
-// may name it, as the core's kmipkit.LoadProfileFile loads it into the
-// core's: each library has its own profiles, and a program that needs one
-// in both loads it in both. An *Error of StatusInvalidArgument says why
+// may name it. From 1.6.0 on one loaded with the core's kmipkit.LoadProfileFile
+// is here too, and needs no call of this. An *Error of StatusInvalidArgument says why
 // it is refused.
 func LoadProfileFile(path string) error {
 	var texts cstrings
@@ -260,38 +259,6 @@ func SourceKMIP(connection Connection, names []string) (*Source, error) {
 func SourceKMIPFunc(connect func() (Connection, error), names []string) (*Source, error) {
 	return sourceAsking(connect, func(c *C.kmip_agility_connection) (*C.kmip_agility_source, error) {
 		return sourceKMIP(c, names)
-	})
-}
-
-// LoadVendor loads what a vendor's product adds to KMIP from the file at path, a
-// vendor.yaml (vendors/README.md), into the agility library, so that the Vendors of
-// the Options of a Connection may name it, as the core's kmipkit.LoadVendor loads
-// it into the core's: each library has its own, and a program that needs one in both
-// loads it in both. An *Error of StatusInvalidArgument says all that is wrong with
-// it. From 1.6.0 on.
-func LoadVendor(path string) error {
-	var texts cstrings
-	defer texts.free()
-	c := texts.text(path)
-	if texts.err != nil {
-		return texts.err
-	}
-	return call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_vendor_load_file(c, e)
-	})
-}
-
-// LoadVendorText loads it from the text of a vendor.yaml, as LoadVendor does
-// from a file. From 1.6.0 on.
-func LoadVendorText(text string) error {
-	var texts cstrings
-	defer texts.free()
-	c := texts.text(text)
-	if texts.err != nil {
-		return texts.err
-	}
-	return call(func(e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_vendor_load_text(c, e)
 	})
 }
 

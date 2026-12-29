@@ -14,8 +14,8 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"slices"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -438,18 +438,24 @@ func TestCommonAgilityCentralThatLooksAtWhoComes(t *testing.T) {
 }
 
 func TestCommonAgilityVendorOfTheProgram(t *testing.T) {
-	connection := agility.Connection{Options: &kmipkit.Options{
-		Host: "kms.example.com", Vendors: []kmipkit.Vendor{{Product: "Acme KMS"}},
-	}}
-	if _, err := agility.SourceCentral(connection); err == nil {
-		t.Fatal("a product nobody loaded was taken")
+	connections := map[string]agility.Connection{
+		"Acme KMS": {Options: &kmipkit.Options{
+			Host: "kms.example.com", Vendors: []kmipkit.Vendor{{Product: "Acme KMS"}},
+		}},
+		"Common KMS": {
+			Host: "kms.example.com", CertificateFile: "client.pem", KeyFile: "client.key",
+			ProfileProduct: "Common KMS", ProfileVersion: "1.0.0",
+		},
 	}
-	path := "../../vendors/example.yaml"
-	check(t, agility.LoadVendor(path))
-	check(t, agility.LoadVendorText(string(must(os.ReadFile(path)))))
-	check(t, must(agility.SourceCentral(connection)).Close())
-	if err := agility.LoadVendorText("product: Acme KMS\n"); kindOf(err) != agility.StatusInvalidArgument || err.Error() == "" {
-		t.Fatal(err)
+	for product, connection := range connections {
+		if _, err := agility.SourceCentral(connection); err == nil || !strings.Contains(err.Error(), product) {
+			t.Fatalf("%s, which nobody loaded: %v", product, err)
+		}
+	}
+	must(kmipkit.LoadVendor("../../vendors/example.yaml"))
+	check(t, kmipkit.LoadProfileText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n"))
+	for _, connection := range connections {
+		check(t, must(agility.SourceCentral(connection)).Close())
 	}
 }
 

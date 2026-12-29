@@ -101,6 +101,7 @@ public sealed unsafe class ServerConnection(string host)
             throw new InvalidOperationException(
                 "a Client is for one connection, and a store opens several: give a function that makes one each time");
         }
+        AgilityNative.ShareLoaded();
         if (_options is not null)
         {
             ThrowIfMore();

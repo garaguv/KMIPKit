@@ -333,6 +333,7 @@ final class Library {
     // logs on as soon as it is loaded, as KMIPKIT_LOG does.
     static {
         if (LOOKUP != null) {
+            NativeLibraries.inUse = true;
             Logs.fromProperty();
         }
     }

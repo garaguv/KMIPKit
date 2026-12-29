@@ -187,6 +187,7 @@ public final class Connection {
             throw new IllegalStateException(
                 "a Client is for one connection, and a store opens several: give a function that makes one each time");
         }
+        Native.shareLoaded();
         if (options == null) {
             use.accept(toNative(arena));
             return;

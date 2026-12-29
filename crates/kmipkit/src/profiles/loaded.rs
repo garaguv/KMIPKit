@@ -159,9 +159,15 @@ pub fn load_str(text: &str) -> Result<&'static Table, Error> {
 
 /// Loads the profile in the file at `path`, as [`load_str`] does.
 pub fn load_file(path: impl AsRef<Path>) -> Result<&'static Table, Error> {
+    load_file_and_text(path).map(|(table, _)| table)
+}
+
+/// The same, with the text of the file, which is read once: it may be a pipe.
+#[doc(hidden)]
+pub fn load_file_and_text(path: impl AsRef<Path>) -> Result<(&'static Table, String), Error> {
     let path = path.as_ref();
     let text = read(WHAT, path).map_err(Error::Load)?;
-    load(&text, Some(path))
+    Ok((load(&text, Some(path))?, text))
 }
 
 /// The text of the file at `path`, read up to one byte beyond the largest

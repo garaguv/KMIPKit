@@ -169,6 +169,7 @@ def _reached(connection: Reached) -> Iterator[tuple[Any, Called | None]]:
 @contextlib.contextmanager
 def _described(connection: Connection | Options) -> Iterator[Any]:
     """The same of one that is not a function."""
+    _ffi.share_loaded()
     if isinstance(connection, Connection):
         yield byref(connection._c())
         return
@@ -193,31 +194,15 @@ def _described(connection: Connection | Options) -> Iterator[Any]:
 def load_profile(path: str | os.PathLike[str]) -> None:
     """Loads the server profile in the file at `path`
     (docs/profiles/format.md) into the agility library, so that a
-    `Connection` may name it, as the core's `Profile.load` loads it into the
-    core's: each library has its own profiles, and a program that needs one
-    in both loads it in both. `AgilityError` with `INVALID_ARGUMENT` says
-    why it is refused."""
+    `Connection` may name it. From 1.6.0 on one loaded with the core's
+    `Profile.load` is here too, and needs no call of this. `AgilityError`
+    with `INVALID_ARGUMENT` says why it is refused."""
     check(lambda error: lib().kmip_agility_profile_load_file(_c(path), error))
 
 
 def load_profile_text(text: str) -> None:
     """Loads a server profile from its text, as `load_profile` does from a file."""
     check(lambda error: lib().kmip_agility_profile_load_text(_c(text), error))
-
-
-def load_vendor(path: str | os.PathLike[str]) -> None:
-    """Loads what a vendor's product adds to KMIP from the file at `path`, a
-    `vendor.yaml` (vendors/README.md), into the agility library, so that the
-    `vendors` of the `Options` of a store may name it, as `kmipkit.load_vendor`
-    loads it into the core's: each library has its own, and a program that needs
-    one in both loads it in both. `AgilityError` with `INVALID_ARGUMENT` says all
-    that is wrong with it. From 1.6.0 on."""
-    check(lambda error: lib().kmip_agility_vendor_load_file(_c(path), error))
-
-
-def load_vendor_text(text: str) -> None:
-    """Loads it from the text of a `vendor.yaml`, as `load_vendor` does from a file."""
-    check(lambda error: lib().kmip_agility_vendor_load_text(_c(text), error))
 
 
 class Source(Owned):

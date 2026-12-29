@@ -3676,6 +3676,7 @@ export interface Functions {
   kmip_probe_result_transcript(result: Memory): Pointer | null;
   kmip_probe_result_replay_mismatch(result: Memory): Pointer | null;
   kmip_probe_result_free(result: Memory): undefined;
+  kmip_loaded_also(function_: Memory): number;
   kmip_client_relay(client: Memory, relay: Memory, error: Memory): number;
 }
 

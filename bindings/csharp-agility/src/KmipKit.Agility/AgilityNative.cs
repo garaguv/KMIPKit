@@ -47,6 +47,12 @@ internal static unsafe partial class AgilityNative
         };
     }
 
+    /// <summary>
+    /// The profiles and the vendors that the program loaded into the core are in this library too.
+    /// </summary>
+    internal static void ShareLoaded() =>
+        Library.LoadedToo(NativeLibrary.GetExport(Loaded.Value, "kmip_agility_loaded"));
+
     private static nint LoadWithLogs()
     {
         nint loaded = Load();
@@ -393,12 +399,6 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_profile_load_text(nint text, out nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_agility_vendor_load_file(nint path, out nint error);
-
-    [LibraryImport(LibraryName)]
-    internal static partial uint kmip_agility_vendor_load_text(nint text, out nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_connecting_relay(nint connecting, nint relay, out nint error);

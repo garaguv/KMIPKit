@@ -292,7 +292,7 @@ that is not in these pages, is an error.
 | Reading them from a KMS over any connection | `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
 | A store with a client of the program: its trace, its request hook, its credentials, its transport | Not for a command line: it is code of the program; `--trace` shows the requests of any command |
-| A vendor the library does not know, in the options of a store | `--vendor-file` |
+| A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility | `--vendor-file`, `--profile-file` |
 | Refusing or reporting what the policy does not allow; tagging what is made | `--policy`, with `--policy-mode` |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | `kmipkit crypto reencrypt`, with `--old-key` |

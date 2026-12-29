@@ -135,25 +135,27 @@ void common_agility_central_that_looks_at_who_comes() {
 }
 
 void common_agility_vendor_of_the_program() {
-    agility::Connection given{};
-    given.options = ClientOptions{};
-    given.options->host = "kms.example.com";
-    given.options->vendors = {Vendor{"Acme KMS"}};
-    const auto fails = [](const auto& body) {
+    agility::Connection vendor{};
+    vendor.options = ClientOptions{};
+    vendor.options->host = "kms.example.com";
+    vendor.options->vendors = {Vendor{"Acme KMS"}};
+    agility::Connection profile = connection(0);
+    profile.profile_product = "Common KMS";
+    profile.profile_version = "1.0.0";
+    const auto refused_for = [](const agility::Connection& given, const char* product) {
         try {
-            body();
-            KMIP_CHECK(false);
+            (void)Source::central(given);
         } catch (const AgilityError& error) {
-            KMIP_CHECK(error.status() == Status::InvalidArgument);
-            KMIP_CHECK(!std::string(error.what()).empty());
+            return contains(error.what(), product);
         }
+        return false;
     };
-    fails([&] { (void)Source::central(given); });
-    const auto path = std::filesystem::path("vendors") / "example.yaml";
-    LoadedVendors::load(path.string());
-    LoadedVendors::load_text(read(path));
-    (void)Source::central(given);
-    fails([] { LoadedVendors::load_text("product: Acme KMS\n"); });
+    KMIP_CHECK(refused_for(vendor, "Acme KMS"));
+    KMIP_CHECK(refused_for(profile, "Common KMS"));
+    load_vendor((std::filesystem::path("vendors") / "example.yaml").string());
+    Profile::load_text("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
+    (void)Source::central(vendor);
+    (void)Source::central(profile);
 }
 
 void common_agility_log_of_the_program() {

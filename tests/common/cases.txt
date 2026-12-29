@@ -328,9 +328,10 @@ data 30820122300d06092a864886f70d01010105000382010f003082010a0282010100ad280de87
 case transport_that_says_its_error
 row The kind of error of a transport of the program
 server none
-do For each line, sends a request over a transport of the program that fails with the error of the library of the kind of the line and the words `the tunnel is gone`; and then with an asynchronous pool over one.
+do For each line, sends a request over a transport of the program that fails with the error of the library of the kind of the line and the words `the tunnel is gone`; and then with an asynchronous pool over one. Where the line says `platform`, it fails with each of the errors that the language, or its standard library, has for that kind.
 then Both fail with that kind and say the words.
 data timeout
+data timeout platform
 data tls
 data http
 data invalid_response
@@ -1051,10 +1052,10 @@ do Starts a central server that gives a policy to the client `client`, and reads
 then The store has the policy with the first server and with the empty list in memory. With the others it says that its policies cannot be had.
 
 case agility_vendor_of_the_program
-row A vendor the library does not know, in the options of a store
+row A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility
 server none
-do Makes a source of a central server with the options of a client that name the product `Acme KMS`. Loads vendors/example.yaml into crypto-agility from its file and from its text, and makes it again. Then loads the text `product: Acme KMS`. In Rust, where both libraries have one list, loads it once and gives the store such a client.
-then The first is refused, but in Rust, and the second is taken. The last text is refused, and the error says why.
+do Makes a source of a central server with the options of a client that name the product `Acme KMS`, and one of a connection with the profile of `Common KMS` 1.0.0. Loads vendors/example.yaml and the text of that profile into the core, once each, and makes both again. In C, tells the core before what the library of crypto-agility loads with. In Rust, where there is one list, makes only the last ones, with a client.
+then The first two are refused, and the last two are taken.
 
 case agility_log_of_the_program
 row The log of crypto-agility

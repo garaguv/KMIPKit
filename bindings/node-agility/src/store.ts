@@ -8,6 +8,7 @@ import {
   fields,
   Life,
   list,
+  loadedLibrary,
   milliseconds,
   number,
   optionsToC,
@@ -28,7 +29,7 @@ import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
 import { expect, made, madeOff, optional, several } from './held.ts';
-import { lib, off } from './library.ts';
+import { lib, library, off } from './library.ts';
 import { lendItem } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lendSigners, Policy } from './policy.ts';
@@ -47,7 +48,7 @@ export function limit(value: number | null | undefined, what: string): bigint {
 /** Any other connection than a `Connection`: the whole options of a client of the core, with HTTPS,
  * JSON, XML, a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
  * may have a trace and a request hook, from 1.6.0 on: a client is made of them for each connection.
- * Their profile and their vendors are those built in, or loaded with `loadProfile` and `loadVendor`. */
+ * Their profile and their vendors are those built in, or loaded with `Profile.load` and `loadVendor` of the core. */
 export interface OptionsConnection {
   readonly options: Options;
 }
@@ -186,6 +187,8 @@ function connectionToC(connection: Given, arena: Arena): Pointer {
       'a client is for one connection, and a store opens several: give a function that makes one each time',
     );
   }
+  // The profiles and the vendors that the program loaded into the core; if it is not loaded, none.
+  loadedLibrary()?.now.kmip_loaded_also(library().address('kmip_agility_loaded'));
   if (typeof connection === 'object' && connection !== null && 'options' in connection) {
     const { options } = connection;
     fields(connection, new Set(['options']), 'a Connection with options');
@@ -223,9 +226,8 @@ function connectionToC(connection: Given, arena: Arena): Pointer {
 }
 
 /** Loads the server profile in the file at `path` (docs/profiles/format.md) into the agility library,
- * on this thread, so that a `Connection` may name it, as the core's `Profile.load` loads it into the
- * core's: each library has its own profiles, and a program that needs one in both loads it in both.
- * `AgilityError` with `INVALID_ARGUMENT` says why it is refused. */
+ * on this thread, so that a `Connection` may name it. From 1.6.0 on one loaded with the core's
+ * `Profile.load` is here too, and needs no call of this. `AgilityError` with `INVALID_ARGUMENT` says why it is refused. */
 export function loadProfile(path: string): void {
   const given = text(path, 'the path of a profile');
   withArena((arena) => {
@@ -238,26 +240,6 @@ export function loadProfileText(profile: string): void {
   const given = text(profile, 'a profile');
   withArena((arena) => {
     attempt(arena, (error) => lib().kmip_agility_profile_load_text(arena.text(given), error));
-  });
-}
-
-/** Loads what a vendor's product adds to KMIP from the file at `path`, a `vendor.yaml`
- * (vendors/README.md), into the agility library, on this thread, so that the `vendors` of the options
- * of a store may name it, as the core's `loadVendor` loads it into the core's: each library has its
- * own, and a program that needs one in both loads it in both. `AgilityError` with `INVALID_ARGUMENT`
- * says all that is wrong with it. From 1.6.0 on. */
-export function loadVendor(path: string): void {
-  const given = text(path, 'the path of a vendor');
-  withArena((arena) => {
-    attempt(arena, (error) => lib().kmip_agility_vendor_load_file(arena.text(given), error));
-  });
-}
-
-/** Loads it from the text of a `vendor.yaml`, as `loadVendor` does from a file. From 1.6.0 on. */
-export function loadVendorText(vendor: string): void {
-  const given = text(vendor, 'a vendor');
-  withArena((arena) => {
-    attempt(arena, (error) => lib().kmip_agility_vendor_load_text(arena.text(given), error));
   });
 }
 

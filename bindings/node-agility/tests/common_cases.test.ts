@@ -17,6 +17,8 @@ import {
   enableLogging,
   GetAttributesRequest,
   Item,
+  loadVendor,
+  Profile,
   Refused,
   Status,
   Tag,
@@ -37,8 +39,6 @@ import {
   Guard,
   Inventory,
   inventory,
-  loadVendor,
-  loadVendorText,
   inventorySteps,
   Mode,
   Policy,
@@ -463,18 +463,22 @@ test('common_agility_central_that_looks_at_who_comes', async () => {
   }
 });
 
-test('common_agility_vendor_of_the_program', async () => {
-  const given = { options: { host: 'kms.example.com', vendors: ['Acme KMS'] } };
-  assert.throws(() => Source.central(given), /Acme KMS/);
-  const path = join(ROOT, 'vendors/example.yaml');
-  loadVendor(path);
-  loadVendorText(readFileSync(path, 'utf8'));
-  Source.central(given).dispose();
-  const refused = await failed(
-    () => loadVendorText('product: Acme KMS\n'),
-    AgilityStatus.INVALID_ARGUMENT,
+test('common_agility_vendor_of_the_program', () => {
+  const vendor = { options: { host: 'kms.example.com', vendors: ['Acme KMS'] } };
+  const profile = {
+    host: 'kms.example.com',
+    certificateFile: 'client.pem',
+    keyFile: 'client.key',
+    profile: ['Common KMS', '1.0.0'] as const,
+  };
+  assert.throws(() => Source.central(vendor), /Acme KMS/);
+  assert.throws(() => Source.central(profile), /Common KMS/);
+  loadVendor(join(ROOT, 'vendors/example.yaml'));
+  Profile.loadText(
+    'format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n',
   );
-  assert.notEqual(refused.message, '');
+  Source.central(vendor).dispose();
+  Source.central(profile).dispose();
 });
 
 test('common_agility_log_of_the_program', async () => {

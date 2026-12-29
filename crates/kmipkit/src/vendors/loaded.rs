@@ -83,8 +83,15 @@ pub fn load_str(text: &str) -> Result<&'static Vendor, LoadError> {
 
 /// Loads the tables in the file at `path`, as [`load_str`] does.
 pub fn load_file(path: impl AsRef<Path>) -> Result<&'static Vendor, LoadError> {
+    load_file_and_text(path).map(|(vendor, _)| vendor)
+}
+
+/// The same, with the text of the file, which is read once: it may be a pipe.
+#[doc(hidden)]
+pub fn load_file_and_text(path: impl AsRef<Path>) -> Result<(&'static Vendor, String), LoadError> {
     let path = path.as_ref();
-    load(&read(WHAT, path)?, Some(path))
+    let text = read(WHAT, path)?;
+    Ok((load(&text, Some(path))?, text))
 }
 
 /// Checks the `vendor.yaml` in `text` without loading it, as

@@ -116,8 +116,6 @@ export {
   DEFAULT_RECONNECT_MS,
   loadProfile,
   loadProfileText,
-  loadVendor,
-  loadVendorText,
   SHORTEST_INTERVAL_MS,
   Source,
   Store,

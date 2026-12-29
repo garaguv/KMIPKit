@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Any
 
 from kmipkit import Id, _logs
+from kmipkit import _ffi as _core
+from kmipkit import _library as _library_of_the_core
 from kmipkit._library import from_environment, installed, open_library
 from kmipkit.constants import IdKind
 
@@ -361,8 +363,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_agility_steps_free": (None, (_P,)),
     "kmip_agility_profile_load_file": (_S, (c_char_p, _PP)),
     "kmip_agility_profile_load_text": (_S, (c_char_p, _PP)),
-    "kmip_agility_vendor_load_file": (_S, (c_char_p, _PP)),
-    "kmip_agility_vendor_load_text": (_S, (c_char_p, _PP)),
+    "kmip_agility_loaded": (None, (c_uint32, c_char_p)),
     "kmip_agility_connecting_use": (_S, (_P, POINTER(Connection), _PP)),
     "kmip_agility_connecting_relay": (_S, (_P, _P, _PP)),
     "kmip_agility_connecting_fail": (_S, (_P, c_char_p, _PP)),
@@ -480,6 +481,13 @@ def load_library(path: str | os.PathLike[str] | None = None) -> ctypes.CDLL:
         lambda level, function: library.kmip_agility_log_set(level, cast(function, _P), None)
     )
     return library
+
+
+def share_loaded() -> None:
+    """The profiles and the vendors that the program loaded into the core are in
+    this library too. If the core is not loaded, there are none."""
+    if (core := _library_of_the_core.loaded()) is not None:
+        core.kmip_loaded_also(cast(lib().kmip_agility_loaded, _core.kmip_loaded_function))
 
 
 def lib() -> Any:

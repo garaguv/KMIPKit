@@ -68,9 +68,12 @@ void check_abi(std::uint32_t found) {
                  std::to_string(KMIP_AGILITY_ABI_VERSION) +
                  ": install a matching kmipkit_agility_c, or build the program again against its headers");
     }
-    // The first thing the package does with the library: its logs go where the program said.
-    static const bool logged = (kmipkit::detail::logs_too(&kmip_agility_log_set), true);
-    static_cast<void>(logged);
+    // The first thing the package does with the library: its logs go where the program said, and
+    // what the program loads into the core is loaded here too.
+    static const bool joined = (kmipkit::detail::logs_too(&kmip_agility_log_set),
+                                kmip_loaded_also(&kmip_agility_loaded),
+                                true);
+    static_cast<void>(joined);
 }
 
 std::string c_text(std::string_view value) {
@@ -200,16 +203,6 @@ namespace kmipkit::agility {
 void load_profile(std::string_view path) {
     const std::string file = detail::c_text(path);
     detail::call_c([&](auto error) { return kmip_agility_profile_load_file(file.c_str(), error); });
-}
-
-void LoadedVendors::load(std::string_view path) {
-    const std::string file = detail::c_text(path);
-    detail::call_c([&](auto error) { return kmip_agility_vendor_load_file(file.c_str(), error); });
-}
-
-void LoadedVendors::load_text(std::string_view text) {
-    const std::string yaml = detail::c_text(text);
-    detail::call_c([&](auto error) { return kmip_agility_vendor_load_text(yaml.c_str(), error); });
 }
 
 void load_profile_text(std::string_view text) {

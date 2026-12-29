@@ -75,8 +75,9 @@ public sealed class LayoutTest
     }
 
     /// <summary>
-    /// Every function of the header is there; but two that Guard.Policies does not need, and those of the logs: one is
-    /// called by its address, while the library is being loaded, and Kmip.LoggingLevel says the other.
+    /// Every function of the header is there; but two that Guard.Policies does not need, those of the logs (one is
+    /// called by its address, while the library is being loaded, and Kmip.LoggingLevel says the other), and those that
+    /// load a vendor: Kmip.LoadVendor loads it here too, by the address of kmip_agility_loaded.
     /// </summary>
     [Fact]
     public void EveryFunctionIsDeclared()
@@ -86,7 +87,8 @@ public sealed class LayoutTest
         // Declared at the start of a line, and not static inline.
         var header = Regex.Matches(Header, @"^(?!static|typedef)\w[\w ]*[ *](kmip_agility_\w+)\(", RegexOptions.Multiline)
             .Select(one => one.Groups[1].Value)
-            .Except(["kmip_agility_guard_policy_count", "kmip_agility_guard_policy", "kmip_agility_log_set", "kmip_agility_log_level"])
+            .Except(["kmip_agility_guard_policy_count", "kmip_agility_guard_policy", "kmip_agility_log_set", "kmip_agility_log_level",
+                "kmip_agility_loaded", "kmip_agility_vendor_load_file", "kmip_agility_vendor_load_text"])
             .Distinct().Order();
         Assert.Equal(header, declared);
     }

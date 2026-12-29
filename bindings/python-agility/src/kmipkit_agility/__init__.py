@@ -124,8 +124,6 @@ from .store import (
     Unavailable,
     load_profile,
     load_profile_text,
-    load_vendor,
-    load_vendor_text,
 )
 
 __all__ = [
@@ -235,8 +233,6 @@ __all__ = [
     "load_library",
     "load_profile",
     "load_profile_text",
-    "load_vendor",
-    "load_vendor_text",
     "renew_certificate",
     "renew_certificate_async",
     "renew_certificate_steps",

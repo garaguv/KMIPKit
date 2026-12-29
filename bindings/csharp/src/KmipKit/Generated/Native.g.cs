@@ -1321,6 +1321,9 @@ internal static unsafe partial class Native
     internal static partial void kmip_probe_result_free(nint result);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_loaded_also(nint function);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_client_relay(nint client, nint relay, nint error);
 
     internal static readonly string[] Functions =
@@ -1746,6 +1749,7 @@ internal static unsafe partial class Native
         "kmip_probe_result_transcript",
         "kmip_probe_result_replay_mismatch",
         "kmip_probe_result_free",
+        "kmip_loaded_also",
         "kmip_client_relay"
     ];
 

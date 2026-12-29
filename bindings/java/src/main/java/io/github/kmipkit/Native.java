@@ -7578,6 +7578,27 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_LOADED_ALSO =
+        Library.function("kmip_loaded_also", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /**
+     * Gives {@code function} each server profile and each file of a vendor that the program
+     * has loaded into this library, and from now on each that it loads
+     * ({@code kmip_profile_load_file}, {@code kmip_vendor_load_file} and those from a text).
+     * With {@code kmip_agility_loaded}, of the library of crypto-agility, a program loads
+     * a file once for both: {@code kmip_loaded_also(kmip_agility_loaded)}. The function is
+     * called on the thread that loads, and for as long as the program runs. To give it
+     * again changes nothing: it is given all of them once more.
+     * {@code KMIP_STATUS_INVALID_ARGUMENT} if it is null. From 1.6.0 on.
+     */
+    static int kmip_loaded_also(MemorySegment function) {
+        try {
+            return (int) KMIP_LOADED_ALSO.invokeExact(function);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CLIENT_RELAY =
         Library.function("kmip_client_relay", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -7707,6 +7728,13 @@ final class Native {
      */
     static final FunctionDescriptor KMIP_RELAY_GIVE =
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG);
+
+    /**
+     * Receives the text of a file that this library loaded: {@code kind}, a
+     * {@code KMIP_LOADED_*}, and the text, lent for the call.
+     */
+    static final FunctionDescriptor KMIP_LOADED_FUNCTION =
+        FunctionDescriptor.ofVoid(JAVA_INT, ADDRESS);
 
     /**
      * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
@@ -8329,5 +8357,6 @@ final class Native {
         "kmip_probe_result_transcript",
         "kmip_probe_result_replay_mismatch",
         "kmip_probe_result_free",
+        "kmip_loaded_also",
         "kmip_client_relay");
 }

@@ -43,6 +43,8 @@ number KMIP_JSON_DATE_TIMES_HEXADECIMAL 2
 number KMIP_JSON_DATE_TIMES_TEXT 1
 number KMIP_JSON_NUMBERS_HEXADECIMAL 2
 number KMIP_JSON_NUMBERS_NUMBER 1
+number KMIP_LOADED_PROFILE 1
+number KMIP_LOADED_VENDOR 2
 number KMIP_LOG_DEBUG 4
 number KMIP_LOG_ERROR 1
 number KMIP_LOG_INFO 3
@@ -1470,6 +1472,8 @@ struct-sized kmip_load_problem
     size_t column
     const char * key
     const char * message
+function kmip_loaded_also(kmip_loaded_function) -> kmip_status
+function-type kmip_loaded_function(uint32_t, const char *) -> void
 struct-sized kmip_locate_request
     size_t size
     const int32_t * maximum_items

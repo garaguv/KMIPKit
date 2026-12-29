@@ -1070,6 +1070,7 @@ fn constants(spec: &Spec, declarations: &[Declaration]) -> Result<String, String
             || name.starts_with("KMIP_ENVELOPE_")
             // What one C library tells the other: no program sees it.
             || name.starts_with("KMIP_RELAY_")
+            || name.starts_with("KMIP_LOADED_")
         {
             continue;
         }

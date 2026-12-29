@@ -6,9 +6,8 @@ import java.util.Objects;
 
 /**
  * Server profiles (docs/profiles/format.md) loaded into the agility library,
- * for {@link Connection#profile}. Each library has its own: a profile loaded
- * with the core's {@code Profile.load} is not seen here, so a program that
- * needs one in both loads it in both.
+ * for {@link Connection#profile}. From 1.6.0 on a profile loaded with the core's
+ * {@code Profile.load} is here too, and needs no call of this.
  */
 public final class Profiles {
     private Profiles() {}

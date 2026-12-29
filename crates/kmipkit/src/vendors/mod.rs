@@ -70,7 +70,7 @@ mod loaded;
 pub use crate::profiles::LoadError;
 pub use generated::*;
 #[cfg(feature = "profile-files")]
-pub use loaded::{MAX_LOADED, check, load_file, load_str};
+pub use loaded::{MAX_LOADED, check, load_file, load_file_and_text, load_str};
 
 #[cfg(test)]
 mod tests;

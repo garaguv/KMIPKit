@@ -713,4 +713,14 @@ public final class Abi {
      */
     public static final int RELAY_FAILED = 3;
 
+    /**
+     * What a {@code kmip_loaded_function} is given is a server profile.
+     */
+    public static final int LOADED_PROFILE = 1;
+
+    /**
+     * It is the file of a vendor.
+     */
+    public static final int LOADED_VENDOR = 2;
+
 }

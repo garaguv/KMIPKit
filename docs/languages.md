@@ -303,7 +303,7 @@ language have a type as objects.
 | Reading them from a KMS over any connection | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A store with a client of the program: its trace, its request hook, its credentials, its transport [(31)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| A vendor the library does not know, in the options of a store | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Refusing or reporting what the policy does not allow; tagging what is made [(14)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -424,9 +424,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
 - Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`.
 - A transport of the program's own: `transport_that_throws`.
-- How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
 - The kind of error of a transport of the program: `transport_that_says_its_error`.
 - The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`.
+- How a client writes and reads JSON and XML, for an item or a listener: `settings_as_a_naming`.
 - The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`.
@@ -461,7 +461,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Policies in YAML: `agility_name_with_a_zero`, `agility_values_of_a_rule`, `agility_empty_list_of_signers`.
 - A store that remembers the serials of its policies: `agility_serials_of_each_key`.
 - A store with a client of the program: `agility_store_with_a_client_of_the_program`.
-- A vendor the library does not know, in the options of a store: `agility_vendor_of_the_program`.
+- A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`.
 - Refusing or reporting what the policy does not allow: `agility_listener_that_throws`.
 - Keys by recipe and by name: `agility_two_policies_do_not_sign_together`.
 - Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`.
@@ -471,8 +471,8 @@ These hold these rows; what the others say, each language tests in its own way.
 - A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`.
 - The key to verify, decrypt or renew with: `agility_reference_stays_one`.
 - The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`.
-- Whom a central server lets in: `agility_central_that_looks_at_who_comes`.
 - The report of a KMS, the answers of the programs: `agility_reports_as_json`.
+- Whom a central server lets in: `agility_central_that_looks_at_who_comes`.
 - Its status, field by field: `agility_status_that_needs_a_person`.
 - A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`.
 - The defaults of a store and of a central server, by name: `agility_defaults_by_name`.

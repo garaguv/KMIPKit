@@ -650,10 +650,6 @@ final class Native {
         function("kmip_agility_source_central", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CONNECTING_USE =
         function("kmip_agility_connecting_use", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
-    static final MethodHandle VENDOR_LOAD_FILE =
-        function("kmip_agility_vendor_load_file", of(JAVA_INT, ADDRESS, ADDRESS));
-    static final MethodHandle VENDOR_LOAD_TEXT =
-        function("kmip_agility_vendor_load_text", of(JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CONNECTING_RELAY =
         function("kmip_agility_connecting_relay", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
     static final MethodHandle CONNECTING_FAIL =
@@ -727,6 +723,16 @@ final class Native {
     static final MethodHandle CHECK_WITH_SERVER = function(
         "kmip_agility_check_with_server", of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
     static final MethodHandle CENTRAL_FREE = function("kmip_agility_central_free", ofVoid(ADDRESS));
+
+    /**
+     * The profiles and the vendors that the program loaded into the core are in this
+     * library too. If the core is not in use, there are none.
+     */
+    static void shareLoaded() {
+        if (LOOKUP != null) {
+            NativeLibraries.loadedToo(LOOKUP.find("kmip_agility_loaded").orElseThrow());
+        }
+    }
 
     static {
         if (LOOKUP != null) {

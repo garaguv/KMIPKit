@@ -419,6 +419,8 @@ constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or
 writes its own. A Rust program can also describe the product with the types of
 the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded
 ([the versions of the format](../vendors/README.md#the-versions-of-the-format)).
+Loaded once, it also serves the connection of a store of [crypto-agility](agility.md), from 1.6.0 on
+(in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`).
 
 ## What is included
 

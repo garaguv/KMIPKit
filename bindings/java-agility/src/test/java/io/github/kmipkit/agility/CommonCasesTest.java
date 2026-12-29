@@ -23,6 +23,7 @@ import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.Profile;
 import io.github.kmipkit.Receipt;
 import io.github.kmipkit.Transport;
 import io.github.kmipkit.Vendor;
@@ -455,18 +456,19 @@ class CommonCasesTest {
     }
 
     @Test
-    void commonAgilityVendorOfTheProgram() throws IOException {
-        Connection connection = new Connection(new ClientOptions().host("kms.example.com")
+    void commonAgilityVendorOfTheProgram() {
+        Connection vendor = new Connection(new ClientOptions().host("kms.example.com")
             .vendor(Vendor.of("Acme KMS")));
-        assertThrows(AgilityException.class, () -> Source.central(connection));
-        Path path = TestServer.repository().resolve("vendors/example.yaml");
-        Vendors.load(path);
-        Vendors.loadText(Files.readString(path));
-        Source.central(connection).close();
-        AgilityException refused = assertThrows(AgilityException.class,
-            () -> Vendors.loadText("product: Acme KMS\n"));
-        assertEquals(AgilityException.INVALID_ARGUMENT, refused.status());
-        assertTrue(!refused.getMessage().isEmpty());
+        Connection profile = new Connection("kms.example.com").profile("Common KMS", "1.0.0")
+            .identityFiles(Path.of("client.pem"), Path.of("client.key"));
+        assertTrue(assertThrows(AgilityException.class, () -> Source.central(vendor)).getMessage()
+            .contains("Acme KMS"));
+        assertTrue(assertThrows(AgilityException.class, () -> Source.central(profile)).getMessage()
+            .contains("Common KMS"));
+        Kmip.loadVendor(TestServer.repository().resolve("vendors/example.yaml"));
+        Profile.loadText("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n");
+        Source.central(vendor).close();
+        Source.central(profile).close();
     }
 
     @Test

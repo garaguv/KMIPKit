@@ -1099,10 +1099,7 @@ fn the_program_says_what_is_wrong_with_its_options() {
             "not a whole number above 0",
         ),
         (&["--max-message-size", "2M"], "not a whole number above 0"),
-        (
-            &["--max-message-items", "0"],
-            "not a whole number above 0",
-        ),
+        (&["--max-message-items", "0"], "not a whole number above 0"),
         (&["status"], "--state or --folder is required"),
         (&["validate"], "--folder is required"),
         (

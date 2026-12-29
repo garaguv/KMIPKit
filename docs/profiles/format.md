@@ -190,5 +190,8 @@ A loaded profile belongs to the library for as long as the program runs:
 profile twice gives the first; a profile of a product and version the
 library already has is refused unless it says exactly the same (the file of
 a built-in profile, loaded, gives the built-in one); a program loads at
-most 256 profile files. [docs/profiles.md](../profiles.md#loading-a-profile-at-run-time)
+most 256 profile files.
+Loaded once, it also serves the connection of a store of [crypto-agility](../agility.md), from 1.6.0 on
+(in C, after one call of `kmip_loaded_also(kmip_agility_loaded)`).
+[docs/profiles.md](../profiles.md#loading-a-profile-at-run-time)
 says more.

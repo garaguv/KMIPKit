@@ -952,14 +952,29 @@ static void common_agility_vendor_of_the_program(kmip_agility_connection connect
     options.vendors.count = 1;
     kmip_agility_connection whole = KMIP_AGILITY_CONNECTION_INIT;
     whole.options = &options;
+    kmip_agility_connection named = connection;
+    named.profile_product = "Common KMS";
+    named.profile_version = "1.0.0";
     kmip_agility_source *source = NULL;
+    const char *path = getenv("KMIP_TEST_VENDOR");
+    CHECK(kmip_vendor_load_file(path, NULL, NULL) == KMIP_STATUS_OK);
     CHECK(kmip_agility_source_central(&whole, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
-    char *text = contents("KMIP_TEST_VENDOR");
-    CHECK(kmip_agility_vendor_load_file(getenv("KMIP_TEST_VENDOR"), NULL) == KMIP_STATUS_OK);
-    CHECK(kmip_agility_vendor_load_text(text, NULL) == KMIP_STATUS_OK);
-    free(text);
+    CHECK(kmip_loaded_also(NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    /* What was loaded before, and what is loaded after. */
+    CHECK(kmip_loaded_also(kmip_agility_loaded) == KMIP_STATUS_OK);
     CHECK(kmip_agility_source_central(&whole, &source, NULL) == KMIP_STATUS_OK);
     kmip_agility_source_free(source);
+    CHECK(kmip_agility_source_central(&named, &source, NULL) == KMIP_STATUS_CONFIGURATION);
+    CHECK(kmip_profile_load_text("format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n",
+                                 NULL, NULL, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(kmip_agility_source_central(&named, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_source_free(source);
+    /* The functions of this library alone. */
+    char *text = contents("KMIP_TEST_VENDOR");
+    CHECK(kmip_agility_vendor_load_file(path, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_vendor_load_text(text, NULL) == KMIP_STATUS_OK);
+    free(text);
     kmip_agility_error *error = NULL;
     CHECK(kmip_agility_vendor_load_text("product: Acme KMS\n", &error)
           == KMIP_STATUS_INVALID_ARGUMENT);

@@ -82,6 +82,13 @@ func LogsToo(set unsafe.Pointer) {
 	}
 }
 
+// LoadedToo gives another library of KMIPKit the server profiles and the vendors
+// that the program has loaded into this one, and from now on each that it loads:
+// function is its kmip_loaded_function. It is not for programs. From 1.6.0 on.
+func LoadedToo(function unsafe.Pointer) {
+	C.kmip_loaded_also(C.kmip_loaded_function(function))
+}
+
 // EnableLogging turns the library's logs on: each line, from level up, goes
 // to logger, or to slog.Default() (the one at the time of the line) if
 // logger is nil. The line is the message of the record; its attribute

@@ -123,6 +123,23 @@ public final class NativeLibraries {
         client.relay(take);
     }
 
+    /** Whether the library of this jar is in use, and so may have something loaded. */
+    static volatile boolean inUse;
+
+    /**
+     * Gives another library of KMIPKit the server profiles and the vendors that the
+     * program has loaded into this one, and from now on each that it loads.
+     *
+     * @param function its {@code kmip_loaded_function}
+     * @since 1.6.0
+     */
+    public static void loadedToo(MemorySegment function) {
+        if (inUse) {
+            // It refuses only a null.
+            int status = Native.kmip_loaded_also(function);
+        }
+    }
+
     /**
      * The logs of another library of KMIPKit go where those of this one do, now and
      * whenever {@link Kmip#enableLogging} or {@link Kmip#disableLogging} is called.

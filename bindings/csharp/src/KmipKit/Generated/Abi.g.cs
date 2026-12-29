@@ -712,4 +712,14 @@ public static class Abi
     /// </summary>
     public const uint RelayFailed = 3u;
 
+    /// <summary>
+    /// What a <c>kmip_loaded_function</c> is given is a server profile.
+    /// </summary>
+    public const uint LoadedProfile = 1u;
+
+    /// <summary>
+    /// It is the file of a vendor.
+    /// </summary>
+    public const uint LoadedVendor = 2u;
+
 }

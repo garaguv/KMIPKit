@@ -1,9 +1,10 @@
-//! A client of this library, for another library of KMIPKit in the same
-//! program: `kmipkit_agility_c` has a client of its own over it, so that a
-//! store reads its policies with any client of the program, with its trace, its
-//! request hook and its transport.
+//! What this library shares with another of KMIPKit in the same program,
+//! `kmipkit_agility_c`: a client, so that a store reads its policies with any
+//! client of the program, with its trace, its request hook and its transport;
+//! and the profiles and the vendors loaded.
 
-use std::ffi::c_void;
+use std::ffi::{CString, c_char, c_void};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use kmipkit::client::{IdentifierCheck, UnreadableAttributes};
 use kmipkit::{Client, Error};
@@ -61,6 +62,85 @@ pub struct kmip_relay {
     pub close: Option<unsafe extern "C" fn(*mut c_void)>,
     /// What `close` is called with: the client.
     pub close_user: *mut c_void,
+}
+
+/// What a `kmip_loaded_function` is given is a server profile.
+pub const KMIP_LOADED_PROFILE: u32 = 1;
+/// It is the file of a vendor.
+pub const KMIP_LOADED_VENDOR: u32 = 2;
+
+/// Receives the text of a file that this library loaded: `kind`, a
+/// `KMIP_LOADED_*`, and the text, lent for the call.
+pub type kmip_loaded_function = Option<unsafe extern "C" fn(u32, *const c_char)>;
+
+/// What was loaded, once each, and who is given it.
+struct Loaded {
+    /// The kind, the table that the text gave, and the text.
+    texts: Vec<(u32, usize, CString)>,
+    others: Vec<unsafe extern "C" fn(u32, *const c_char)>,
+}
+
+static LOADED: Mutex<Loaded> = Mutex::new(Loaded {
+    texts: Vec::new(),
+    others: Vec::new(),
+});
+
+fn all_loaded() -> MutexGuard<'static, Loaded> {
+    LOADED.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Gives the text of a `table` that was loaded, which lives as long as the
+/// program, to the other libraries. One loaded before is not given again.
+pub(crate) fn also_loaded<T>(kind: u32, table: &'static T, text: &str) {
+    let table = std::ptr::from_ref(table) as usize;
+    let Ok(text) = CString::new(text) else {
+        return;
+    };
+    let others = {
+        let mut loaded = all_loaded();
+        if loaded
+            .texts
+            .iter()
+            .any(|known| (known.0, known.1) == (kind, table))
+        {
+            return;
+        }
+        loaded.texts.push((kind, table, text.clone()));
+        loaded.others.clone()
+    };
+    // Out of the lock: the other library may log, to a function of the program.
+    for other in others {
+        // SAFETY: a function of the caller of `kmip_loaded_also`, for the whole program.
+        unsafe { other(kind, text.as_ptr()) };
+    }
+}
+
+/// Gives `function` each server profile and each file of a vendor that the program
+/// has loaded into this library, and from now on each that it loads
+/// (`kmip_profile_load_file`, `kmip_vendor_load_file` and those from a text).
+/// With `kmip_agility_loaded`, of the library of crypto-agility, a program loads
+/// a file once for both: `kmip_loaded_also(kmip_agility_loaded)`. The function is
+/// called on the thread that loads, and for as long as the program runs. To give it
+/// again changes nothing: it is given all of them once more.
+/// `KMIP_STATUS_INVALID_ARGUMENT` if it is null. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub extern "C" fn kmip_loaded_also(function: kmip_loaded_function) -> kmip_status {
+    guard(std::ptr::null_mut(), || {
+        let function = function.ok_or_else(|| Failure::argument("function is required"))?;
+        let texts: Vec<(u32, CString)> = {
+            let mut loaded = all_loaded();
+            if !(loaded.others.iter()).any(|other| *other as usize == function as usize) {
+                loaded.others.push(function);
+            }
+            let texts = loaded.texts.iter();
+            texts.map(|(kind, _, text)| (*kind, text.clone())).collect()
+        };
+        for (kind, text) in texts {
+            // SAFETY: as in `also_loaded`.
+            unsafe { function(kind, text.as_ptr()) };
+        }
+        Ok(())
+    })
 }
 
 /// The client behind the pointer of a relay, unless it is null.

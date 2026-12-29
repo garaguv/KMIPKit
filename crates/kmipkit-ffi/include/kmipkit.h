@@ -97,7 +97,8 @@
  *   are for one thread at a time. A pool, an asynchronous pool and a
  *   listener can be shared. There is nothing to initialise and nothing to
  *   clean up at the end. Two things are the whole program's: the logs
- *   (kmip_log_set) and the server profiles it loads (kmip_profile_load_file).
+ *   (kmip_log_set), and the server profiles and the vendors it loads
+ *   (kmip_profile_load_file, kmip_vendor_load_file).
  *
  * This file is generated from the Rust source of crates/kmipkit-ffi by
  * `cargo xtask ffi`: it is always what the library exports.
@@ -8279,6 +8280,34 @@ typedef struct kmip_relay {
 #else
 #define KMIP_RELAY_INIT { .size = sizeof(kmip_relay) }
 #endif
+
+/**
+ * What a `kmip_loaded_function` is given is a server profile.
+ */
+#define KMIP_LOADED_PROFILE 1u
+
+/**
+ * It is the file of a vendor.
+ */
+#define KMIP_LOADED_VENDOR 2u
+
+/**
+ * Receives the text of a file that this library loaded: `kind`, a
+ * `KMIP_LOADED_*`, and the text, lent for the call.
+ */
+typedef void (*kmip_loaded_function)(uint32_t, const char *);
+
+/**
+ * Gives `function` each server profile and each file of a vendor that the program
+ * has loaded into this library, and from now on each that it loads
+ * (`kmip_profile_load_file`, `kmip_vendor_load_file` and those from a text).
+ * With `kmip_agility_loaded`, of the library of crypto-agility, a program loads
+ * a file once for both: `kmip_loaded_also(kmip_agility_loaded)`. The function is
+ * called on the thread that loads, and for as long as the program runs. To give it
+ * again changes nothing: it is given all of them once more.
+ * `KMIP_STATUS_INVALID_ARGUMENT` if it is null. From 1.6.0 on.
+ */
+kmip_status kmip_loaded_also(kmip_loaded_function function);
 
 /**
  * Fills `relay`, from `KMIP_RELAY_INIT`, with what another library of KMIPKit

@@ -3107,6 +3107,8 @@ class kmip_relay(Structure):
         ("close_user", c_void_p),
     ]
 
+kmip_loaded_function = CFUNCTYPE(None, c_uint32, c_char_p)
+
 
 # Every function the library exports: what it returns and its parameters.
 FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
@@ -3531,6 +3533,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_probe_result_transcript": (c_char_p, (c_void_p,)),
     "kmip_probe_result_replay_mismatch": (c_char_p, (c_void_p,)),
     "kmip_probe_result_free": (None, (c_void_p,)),
+    "kmip_loaded_also": (c_uint32, (kmip_loaded_function,)),
     "kmip_client_relay": (c_uint32, (c_void_p, POINTER(kmip_relay), POINTER(c_void_p))),
 }
 
@@ -3834,3 +3837,5 @@ KMIP_PROBE_VERDICT_UNCLEAR = 0x4
 KMIP_RELAY_MESSAGE = 0x1
 KMIP_RELAY_CLOSED = 0x2
 KMIP_RELAY_FAILED = 0x3
+KMIP_LOADED_PROFILE = 0x1
+KMIP_LOADED_VENDOR = 0x2

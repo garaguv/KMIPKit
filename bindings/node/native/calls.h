@@ -3689,6 +3689,10 @@ _Static_assert(offsetof(kmip_relay, receive) == 40, "kmip_relay.receive");
 _Static_assert(offsetof(kmip_relay, reply) == 48, "kmip_relay.reply");
 _Static_assert(offsetof(kmip_relay, close) == 56, "kmip_relay.close");
 _Static_assert(offsetof(kmip_relay, close_user) == 64, "kmip_relay.close_user");
+static void call_kmip_loaded_also(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_loaded_function))f)((kmip_loaded_function)a[0].p);
+}
 static void call_kmip_client_relay(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, kmip_relay *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4086,6 +4090,10 @@ static void call_kmip_agility_vendor_load_file(void *f, const value *a, value *r
 static void call_kmip_agility_vendor_load_text(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_agility_loaded(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    ((void (*)(uint32_t, const char *))f)((uint32_t)a[0].u, a[1].p);
 }
 static void call_kmip_agility_source_folder(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -4706,6 +4714,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_probe_result_transcript", call_kmip_probe_result_transcript, "p", 'p'},
     {"kmip_probe_result_replay_mismatch", call_kmip_probe_result_replay_mismatch, "p", 'p'},
     {"kmip_probe_result_free", call_kmip_probe_result_free, "p", 'v'},
+    {"kmip_loaded_also", call_kmip_loaded_also, "p", 'u'},
     {"kmip_client_relay", call_kmip_client_relay, "ppp", 'u'},
     {"kmip_agility_abi_version", call_kmip_agility_abi_version, "", 'u'},
     {"kmip_agility_log_set", call_kmip_agility_log_set, "upp", 'u'},
@@ -4775,6 +4784,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_profile_load_text", call_kmip_agility_profile_load_text, "pp", 'u'},
     {"kmip_agility_vendor_load_file", call_kmip_agility_vendor_load_file, "pp", 'u'},
     {"kmip_agility_vendor_load_text", call_kmip_agility_vendor_load_text, "pp", 'u'},
+    {"kmip_agility_loaded", call_kmip_agility_loaded, "up", 'v'},
     {"kmip_agility_source_folder", call_kmip_agility_source_folder, "ppp", 'u'},
     {"kmip_agility_source_kmip", call_kmip_agility_source_kmip, "ppzpp", 'u'},
     {"kmip_agility_source_central", call_kmip_agility_source_central, "ppp", 'u'},
@@ -4934,21 +4944,25 @@ static void back_kmip_relay_reply(void *user, const uint8_t *a0, size_t a1, kmip
 static void back_kmip_relay_close(void *user) {
     notice(user, 28, "", 0, NULL, NULL);
 }
+static void back_kmip_loaded_function(void *user, const char *a0) {
+    const value given[] = {{.c = a0}};
+    notice(user, 29, "t", 1, given, NULL);
+}
 static void back_kmip_agility_finding_listener(void *user, const kmip_agility_finding *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 16, 32, 0};
     static const struct flat flat = {sizeof(kmip_agility_finding), texts};
-    notice(user, 29, "f", 1, given, &flat);
+    notice(user, 30, "f", 1, given, &flat);
 }
 static void back_kmip_agility_connect_function(void *user, kmip_agility_connecting *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 30, "p", 1, given, 0);
+    ask(user, 31, "p", 1, given, 0);
 }
 static void back_kmip_agility_change_listener(void *user, const kmip_agility_change *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 24, 0};
     static const struct flat flat = {sizeof(kmip_agility_change), texts};
-    notice(user, 31, "f", 1, given, &flat);
+    notice(user, 32, "f", 1, given, &flat);
 }
 
 static const struct {
@@ -4984,6 +4998,7 @@ static const struct {
     {"kmip_relay.receive", (void *)back_kmip_relay_receive},
     {"kmip_relay.reply", (void *)back_kmip_relay_reply},
     {"kmip_relay.close", (void *)back_kmip_relay_close},
+    {"kmip_loaded_function", (void *)back_kmip_loaded_function},
     {"kmip_agility_finding_listener", (void *)back_kmip_agility_finding_listener},
     {"kmip_agility_connect_function", (void *)back_kmip_agility_connect_function},
     {"kmip_agility_change_listener", (void *)back_kmip_agility_change_listener},

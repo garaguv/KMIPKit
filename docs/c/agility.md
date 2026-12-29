@@ -119,6 +119,16 @@ context)`, from 1.6.0 on: the levels, the function and the rules are those of th
 core's `kmip_log_set`, which does not reach them. `kmip_agility_log_level()` is the
 level they are at.
 
+The files of vendors and of server profiles that a program loads into the core serve a store too, once the
+program has joined the two, from 1.6.0 on. The other languages do it alone:
+
+```c
+kmip_loaded_also(kmip_agility_loaded);
+```
+
+`kmip_loaded_function`, the type of that function, and `KMIP_LOADED_PROFILE` and `KMIP_LOADED_VENDOR`, what it is
+told that a text is, are between the two libraries: a program uses none.
+
 ## Making keys by recipe, and a refusal
 
 The program asks for a `payments-dek` and names no algorithm; a DES key is
@@ -885,8 +895,9 @@ puts each new version in force in the guards it gives
 | `kmip_agility_source_kmip(&connection, names, count, &source, &error)` | The policies `names` of a KMIP server, each the *Opaque Object* whose *Name* it is. With no names, the first guard fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` and nothing is read. |
 | `kmip_agility_source_central(&connection, &source, &error)` | A [central server](../agility/central-server.md): every policy it gives this program, and each new version it sends. |
 | `kmip_agility_connection` | How the store connects: `host`, `port`, `ca_file`, `certificate_file` and `key_file` (both required: the store shows a client certificate, mutual TLS), `version`, a profile (`profile_product`, `profile_version`), `timeout_ms` (how long a whole request may take, and each wait to connect; 0: 30 seconds). Or, from 1.3.0 on and in place of all of these, `options` (the `kmip_options` of the core), with their `credentials` in TTLV. The store opens a connection of its own: the program's clients belong to the core's library. Starts as `KMIP_AGILITY_CONNECTION_INIT`. |
-| `kmip_agility_profile_load_file(path, &error)`, `kmip_agility_profile_load_text(text, &error)` | Loads a [server profile](../profiles/format.md) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both. |
-| `kmip_agility_vendor_load_file(path, &error)`, `kmip_agility_vendor_load_text(text, &error)` | Loads the [file of a vendor](../../vendors/README.md) into this library, for the `vendors` of `options`. As with the profiles, one loaded with the core's `kmip_vendor_load_file` is not seen here. From 1.6.0 on. |
+| `kmip_agility_profile_load_file(path, &error)`, `kmip_agility_profile_load_text(text, &error)` | Loads a [server profile](../profiles/format.md) into this library, for `profile_product`. Each library has its own: `kmip_agility_loaded` is how a program loads one for both. |
+| `kmip_agility_vendor_load_file(path, &error)`, `kmip_agility_vendor_load_text(text, &error)` | Loads the [file of a vendor](../../vendors/README.md) into this library, for the `vendors` of `options`. From 1.6.0 on. |
+| `kmip_agility_loaded` | What the program gives to the core once, `kmip_loaded_also(kmip_agility_loaded)`, so that each profile and each file of a vendor that it loads there, before or after, is loaded here too. From 1.6.0 on. |
 | `kmip_agility_store_new(source, &options, &store, &error)` | A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`). |
 | `kmip_agility_store_guard(store, mode, &guard, &error)` | A guard of every policy of the store, kept up to date. The first reads every policy, and fails with `KMIP_AGILITY_STATUS_UNAVAILABLE` if one cannot be had, `KMIP_AGILITY_STATUS_INVALID_POLICY` if one cannot be put in force. |
 | `kmip_agility_store_refresh(store, &changes, &error)` | Reads the source again; `kmip_agility_changes_count` and `kmip_agility_changes_at` say what changed. |

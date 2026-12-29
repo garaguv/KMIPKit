@@ -45,8 +45,7 @@ a commit that is not released, build it from the repository, as the
 | `certificates`, `renewCertificate` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). |
 | `inventory`, `Inventory` | The keys a client sees, [without policies](#what-is-in-the-kms-without-policies) (from 1.4.0 on) or [against those of a guard](#keys-by-name-rotation-and-the-inventory). |
 | `CentralServer`, `ClientReport`, `Delivery`, `DeliveryAnswer`, `CentralOptions`, `validate`, `deprecate`, `restore`, `checkWithServer` | [The central server](#a-central-server), and its commands. |
-| `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here. |
-| `loadVendor(path)`, `loadVendorText(text)` | Load the [file of a vendor](../../vendors/README.md) for the `vendors` of the options of a store. As with the profiles, one loaded with the core's `loadVendor` is not seen here. From 1.6.0 on. |
+| `loadProfile(path)`, `loadProfileText(text)` | Load a [server profile](../profiles/format.md) for the `profile` of a `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this. |
 | `AgilityError`, `AgilityStatus` | What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core. |
 
 Of the statuses, `CONFIGURATION` is a setting that cannot be used,

@@ -122,6 +122,19 @@ internal static class Library
         }
     }
 
+    /// <summary>
+    /// Gives another library of KMIPKit, by its <c>kmip_loaded_function</c>, the server profiles and the vendors that the
+    /// program has loaded into this one, and from now on each that it loads.
+    /// </summary>
+    internal static void LoadedToo(nint function)
+    {
+        // If this one is not in use, there are none.
+        if (Volatile.Read(ref _handle) != 0)
+        {
+            _ = Native.kmip_loaded_also(function);
+        }
+    }
+
     internal static void EnsureLoaded()
     {
         if (Volatile.Read(ref _handle) != 0)

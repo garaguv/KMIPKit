@@ -29,12 +29,18 @@ use kmipkit::protocol::message::{
 };
 use kmipkit::protocol::objects::{Certificate, KeyBlock, ManagedObject, SecretData};
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DerivationParameters, DestroyRequest, DestroyResponse, DiscoverVersionsRequest, EncryptRequest, EncryptResponse, GetRequest, GetResponse, NotifyRequest, Payload, PutRequest, QueryRequest, RegisterRequest,
+    AttributeReference, CreateRequest, DerivationParameters, DestroyRequest, DestroyResponse,
+    DiscoverVersionsRequest, EncryptRequest, EncryptResponse, GetRequest, GetResponse,
+    NotifyRequest, Payload, PutRequest, QueryRequest, RegisterRequest,
 };
 use kmipkit::protocol::{self, Item};
 use kmipkit::s2c::{self, Handler, Refusal};
 use kmipkit::spec::{
-    AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType, BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType, Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod, Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
+    AdjustmentType, AlternativeNameType, AsynchronousIndicator, AttestationType,
+    BatchErrorContinuationOption, CertificateType, CryptographicAlgorithm, CryptographicUsageMask,
+    DerivationMethod, Enumeration, HashingAlgorithm, InteropFunction, LinkType, ObjectType,
+    Operation, QueryFunction, ResultStatus, RevocationReasonCode, SecretDataType, SplitKeyMethod,
+    Tag, value_from_name, value_in_version, value_name, value_wire_name, values_of,
 };
 use kmipkit::tape::{self, TapeFormat};
 use kmipkit::transport::tls::TlsDetails;

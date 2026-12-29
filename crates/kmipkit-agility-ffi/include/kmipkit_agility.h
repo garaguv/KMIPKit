@@ -2897,7 +2897,7 @@ kmip_status kmip_agility_connecting_fail(
  * Loads the server profile in the file `path` (docs/profiles/format.md) into
  * this library, as kmip_profile_load_file loads it into the core's: from
  * then on a kmip_agility_connection may name it. Each library has its own
- * profiles; a program that loads one for both calls both functions. Fails
+ * profiles: kmip_agility_loaded is how a program loads one for both. Fails
  * with KMIP_STATUS_INVALID_ARGUMENT, and why, as kmip_profile_load_file.
  */
 kmip_status kmip_agility_profile_load_file(const char *path, kmip_agility_error **error);
@@ -2909,14 +2909,26 @@ kmip_status kmip_agility_profile_load_text(const char *text, kmip_agility_error 
  * Loads what a vendor's product adds to KMIP from the file `path`, a vendor.yaml
  * (vendors/README.md), into this library, as kmip_vendor_load_file loads it into
  * the core's: from then on the `vendors` of the options of a
- * kmip_agility_connection may name it. A program that loads one for both calls
- * both functions. Fails with KMIP_STATUS_INVALID_ARGUMENT, and all that is wrong,
- * as kmip_vendor_load_file. From 1.6.0 on.
+ * kmip_agility_connection may name it. kmip_agility_loaded is how a program
+ * loads one for both. Fails with KMIP_STATUS_INVALID_ARGUMENT, and all that is
+ * wrong, as kmip_vendor_load_file. From 1.6.0 on.
  */
 kmip_status kmip_agility_vendor_load_file(const char *path, kmip_agility_error **error);
 
 /** Loads it from the text of a vendor.yaml. From 1.6.0 on. */
 kmip_status kmip_agility_vendor_load_text(const char *text, kmip_agility_error **error);
+
+/**
+ * Loads the text of a server profile or of the file of a vendor, as `kind`, a
+ * KMIP_LOADED_*, says. A program gives it to the core once,
+ *
+ *     kmip_loaded_also(kmip_agility_loaded);
+ *
+ * and what it has loaded there, before or after, is loaded here too. One that
+ * this library refuses, as it has another of the same product, is said in its
+ * logs. From 1.6.0 on.
+ */
+void kmip_agility_loaded(uint32_t kind, const char *text);
 
 /** What a store reads its policies from. */
 typedef struct kmip_agility_source kmip_agility_source;

@@ -336,6 +336,7 @@ export interface Functions {
   kmip_agility_profile_load_text(text: Memory, error: Memory): number;
   kmip_agility_vendor_load_file(path: Memory, error: Memory): number;
   kmip_agility_vendor_load_text(text: Memory, error: Memory): number;
+  kmip_agility_loaded(kind: number, text: Memory): undefined;
   kmip_agility_source_folder(path: Memory, out: Memory, error: Memory): number;
   kmip_agility_source_kmip(connection: Memory, names: Memory, count: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_source_central(connection: Memory, out: Memory, error: Memory): number;

@@ -25,6 +25,7 @@ from kmipkit import (
     Item,
     KmipError,
     Options,
+    Profile,
     Refuse,
     Refused,
     RequestHook,
@@ -407,16 +408,22 @@ def test_common_agility_central_that_looks_at_who_comes(tmp_path: Path, server: 
 
 
 def test_common_agility_vendor_of_the_program() -> None:
-    given = Options(host="kms.example.com", vendors=["Acme KMS"])
-    with pytest.raises(AgilityError, match="Acme KMS"):
-        Source.central(given)
-    path = Path(__file__).parents[3] / "vendors" / "example.yaml"
-    agility.load_vendor(path)
-    agility.load_vendor_text(path.read_text("utf-8"))
-    Source.central(given).close()
-    with pytest.raises(AgilityError) as refused:
-        agility.load_vendor_text("product: Acme KMS\n")
-    assert refused.value.status == agility.INVALID_ARGUMENT and str(refused.value)
+    vendor = Options(host="kms.example.com", vendors=["Acme KMS"])
+    profile = agility.Connection(
+        "kms.example.com",
+        certificate_file="client.pem",
+        key_file="client.key",
+        profile=("Common KMS", "1.0.0"),
+    )
+    for given, said in ((vendor, "Acme KMS"), (profile, "Common KMS")):
+        with pytest.raises(AgilityError, match=said):
+            Source.central(given)
+    kmipkit.load_vendor(Path(__file__).parents[3] / "vendors" / "example.yaml")
+    Profile.load_text(
+        "format: 1\nproduct: Common KMS\nversions: [1.0.0]\nsource: by hand\nsettings: []\n"
+    )
+    Source.central(vendor).close()
+    Source.central(profile).close()
 
 
 def test_common_agility_log_of_the_program(

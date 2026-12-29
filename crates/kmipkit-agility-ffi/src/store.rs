@@ -534,9 +534,8 @@ fn loaded(
 }
 
 /// Loads the server profile in the file `path`, as the core's
-/// `kmip_profile_load_file` does, for this library: the two libraries have
-/// each their own profiles, and a connection of a store finds only those
-/// built in and those loaded here.
+/// `kmip_profile_load_file` does, for this library: a connection of a store
+/// finds only those built in and those loaded here, or by `kmip_agility_loaded`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_agility_profile_load_file(
     path: *const c_char,
@@ -594,6 +593,33 @@ pub unsafe extern "C" fn kmip_agility_vendor_load_text(
             .map(|_| ())
             .map_err(|why| Failure::argument(why.to_string()))
     })
+}
+
+/// Loads the text of a server profile or of the file of a vendor, as `kind`, a
+/// `KMIP_LOADED_*` of the core, says: what the core's `kmip_loaded_also` is
+/// given, so that a program loads a file once for the two libraries. One that
+/// is refused is said in the log.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_agility_loaded(kind: u32, text: *const c_char) {
+    guard_void(|| {
+        // SAFETY: the header's contract for `text`.
+        let Ok(text) = (unsafe { str_at(text, "text") }) else {
+            return;
+        };
+        let refused = match kind {
+            1 => kmipkit::profiles::load_str(text)
+                .err()
+                .map(|why| why.to_string()),
+            2 => kmipkit::vendors::load_str(text)
+                .err()
+                .map(|why| why.to_string()),
+            // Of a newer core.
+            _ => None,
+        };
+        if let Some(why) = refused {
+            log::warn!(target: crate::NAME, "not loaded here, as it was into kmipkit_c: {why}");
+        }
+    });
 }
 
 fn give_source(source: Source, asked: Option<Asked>, out: *mut *mut kmip_agility_source) {

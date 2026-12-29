@@ -2893,6 +2893,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_load_problem.key", "LoadProblem.Key"},
 	{"kmip_load_problem.line", "LoadProblem.Line"},
 	{"kmip_load_problem.message", "LoadProblem.Message"},
+	{"kmip_loaded_also", "LoadedToo"},
 	{"kmip_locate", "Client.Locate"},
 	{"kmip_locate_request", "LocateRequest"},
 	{"kmip_locate_request.attributes", "LocateRequest.Attributes"},

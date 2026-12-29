@@ -29,6 +29,7 @@ use kmipkit::{Client, Secret, Version};
 
 use crate::item::{self, kmip_item, kmip_naming};
 use crate::memory::{self, kmip_bytes, kmip_list};
+use crate::relay::{KMIP_LOADED_PROFILE, KMIP_LOADED_VENDOR, also_loaded};
 use crate::status::{
     Failure, guard, guard_pointer, guard_value, guard_void, kmip_error, kmip_status,
 };
@@ -1902,13 +1903,6 @@ pub unsafe extern "C" fn kmip_profile_identifies(
     })
 }
 
-/// A profile file loaded, or the reason it was refused.
-fn loaded(
-    result: Result<&'static profiles::Table, profiles::Error>,
-) -> Result<&'static profiles::Table, Failure> {
-    Ok(result?)
-}
-
 /// The version a profile is loaded at, read before anything is loaded: an
 /// argument that is wrong (a version that is not UTF-8, or one without a
 /// place for the profile) loads nothing.
@@ -1980,7 +1974,8 @@ pub unsafe extern "C" fn kmip_profile_load_file(
             unsafe { memory::text(path) }?.ok_or_else(|| Failure::argument("path is required"))?;
         // SAFETY: C text of the caller (kmipkit.h).
         let version = unsafe { version_to_load(version, profile) }?;
-        let table = loaded(profiles::load_file(path))?;
+        let (table, text) = profiles::load_file_and_text(path)?;
+        also_loaded(KMIP_LOADED_PROFILE, table, &text);
         // SAFETY: the caller's promise (kmipkit.h).
         unsafe { loaded_at(table, version, profile) }
     })
@@ -2001,7 +1996,8 @@ pub unsafe extern "C" fn kmip_profile_load_text(
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
         // SAFETY: C text of the caller (kmipkit.h).
         let version = unsafe { version_to_load(version, profile) }?;
-        let table = loaded(profiles::load_str(&text))?;
+        let table = profiles::load_str(&text)?;
+        also_loaded(KMIP_LOADED_PROFILE, table, &text);
         // SAFETY: the caller's promise (kmipkit.h).
         unsafe { loaded_at(table, version, profile) }
     })
@@ -3459,8 +3455,10 @@ pub unsafe extern "C" fn kmip_vendor_load_file(
         // SAFETY: C text of the caller (kmipkit.h).
         let path =
             unsafe { memory::text(path) }?.ok_or_else(|| Failure::argument("path is required"))?;
+        let (vendor, text) = vendors::load_file_and_text(path).map_err(profiles::Error::Load)?;
+        also_loaded(KMIP_LOADED_VENDOR, vendor, &text);
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { vendor_loaded(vendors::load_file(path), product) }
+        unsafe { vendor_loaded(vendor, product) }
     })
 }
 
@@ -3476,8 +3474,10 @@ pub unsafe extern "C" fn kmip_vendor_load_text(
         // SAFETY: C text of the caller (kmipkit.h).
         let text =
             unsafe { memory::text(text) }?.ok_or_else(|| Failure::argument("text is required"))?;
+        let vendor = vendors::load_str(&text).map_err(profiles::Error::Load)?;
+        also_loaded(KMIP_LOADED_VENDOR, vendor, &text);
         // SAFETY: the caller's promise (kmipkit.h).
-        unsafe { vendor_loaded(vendors::load_str(&text), product) }
+        unsafe { vendor_loaded(vendor, product) }
     })
 }
 
@@ -3505,10 +3505,9 @@ pub unsafe extern "C" fn kmip_vendor_validate(
 /// # Safety
 /// `product` is null or a place to write a pointer.
 unsafe fn vendor_loaded(
-    vendor: Result<&'static Vendor, vendors::LoadError>,
+    vendor: &'static Vendor,
     product: *mut *const c_char,
 ) -> Result<(), Failure> {
-    let vendor = vendor.map_err(profiles::Error::Load)?;
     if !product.is_null() {
         // SAFETY: the caller's promise.
         unsafe { product.write(memory::static_text(vendor.product)) };

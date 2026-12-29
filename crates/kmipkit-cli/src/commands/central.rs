@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 
 use super::policy::{SIGN_WITH, files, read, signing_key, text_of};
 use super::{DRY_RUN, YES, positive};
-use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
+use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::trusted;
 use crate::{Done, FINDINGS, Failure, OK, items, one_line, say, server};
 
@@ -86,7 +86,7 @@ const MAX_MESSAGE_SIZE: Flag = flag(
     "BYTES",
     "The largest answer to policy server check that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most.",
 );
-const CLIENT_NAME: Flag = flag(
+const CLIENT_NAME: Flag = many(
     "client-name",
     "NAME",
     "A name (a host or an address) that the certificate of a program has to be for, or it is not let in; given several times, one of them. Default: any certificate of --ca.",
