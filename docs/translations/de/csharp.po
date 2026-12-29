@@ -959,15 +959,15 @@ msgstr "Eine synchrone Anfrage blockiert in nativem Code und lässt sich unterwe
 
 #: docs/csharp/connecting.md
 msgid "`Client` implements `IDisposable`: open it with `using`. Disposing sends a clean TLS close_notify alert ([connections.md](1)) and frees the native handle. See [safety](2) for what `Dispose()` waits for and how finalizers act as a safety net."
-msgstr ""
+msgstr "`Client` implementiert `IDisposable`: Öffnen Sie ihn mit `using`. Das Freigeben sendet einen sauberen TLS-Alert close_notify ([connections.md](1)) und gibt das native Handle frei. Unter [Sicherheit](2) steht, worauf `Dispose()` wartet und wie Finalizer als Sicherheitsnetz dienen."
 
 #: docs/csharp/connecting.md
 msgid "`Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, or a custom transport), implement `ITransport` — one `Exchange(byte[])` method taking a request and returning the response, both in TTLV unless it says another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:"
-msgstr ""
+msgstr "`Client.Connect` deckt TLS und HTTPS ab. Für alles andere (einen Tunnel, einen Testersatz oder einen eigenen Transport) implementieren Sie `ITransport`, eine Methode `Exchange(byte[])`, die eine Anfrage nimmt und die Antwort zurückgibt, beide in TTLV, wenn er keine andere Kodierung nennt, dazu ein optionales `Dispose()`, und übergeben ihn `Client.Over`:"
 
 #: docs/csharp/connecting.md
 msgid "Passing `null` for `version` negotiates with *Discover Versions*. An exception thrown by `Exchange` (or returning `null`) fails the call with `KmipLibraryException`, closes the transport immediately via `Dispose()`, and marks the client closed for further calls (`ErrorKind.Connection`). The request `byte[]` passed to `Exchange` is wiped with `CryptographicOperations.ZeroMemory` as soon as `Exchange` returns or throws, because it may contain key material: copy anything that must outlive the call ([secrets](1))."
-msgstr ""
+msgstr "`null` als `version` vereinbart sie mit *Discover Versions*. Eine von `Exchange` geworfene Exception (oder die Rückgabe von `null`) lässt den Aufruf mit `KmipLibraryException` fehlschlagen, schließt den Transport sofort über `Dispose()` und markiert den Client für weitere Aufrufe als geschlossen (`ErrorKind.Connection`). Das `Exchange` übergebene `byte[]` der Anfrage wird mit `CryptographicOperations.ZeroMemory` gelöscht, sobald `Exchange` zurückkehrt oder wirft, weil es Schlüsselmaterial enthalten kann: Kopieren Sie, was den Aufruf überleben muss ([Geheimnisse](1))."
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
@@ -975,11 +975,11 @@ msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht s
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
-msgstr ""
+msgstr "Ein mit `Client.Over` erzeugter Client kann sich nicht von selbst neu verbinden und nichts wiederholen. `Exchange` läuft synchron im aufrufenden Thread, innerhalb des nativen Aufrufs ([was ein solcher Callback tun darf](1))."
 
 #: docs/csharp/connecting.md
 msgid "The rest is optional: members of `ITransport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "Der Rest ist optional: Member von `ITransport` mit einer Voreinstellung. Ab 1.4.0."
 
 #: docs/csharp/connecting.md
 msgid "`Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1027,147 +1027,147 @@ msgstr "Für einen `AsyncPool` gibt es `IAsyncTransport`, dessen `ExchangeAsync`
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1). Wie die Begriffe von KMIP in C# aussehen: Felder von Operationen, Attribute von Objekten und beliebige KMIP-Strukturen."
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr ""
+msgstr "Diese Seite behandelt die Anfrageform: eine Anfrageklasse je Operation, mit einer Property und einem verkettbaren `With...`-Setter je Feld, der Methode der Operation an `Client` oder `AsyncPool` übergeben. Die [Kurzformen](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) bauen dieselben Anfrageobjekte für die 22 Operationen, die Programme am häufigsten schreiben. Verwenden Sie die Anfrageform:"
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "für eine Operation, die keine Kurzform hat (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll* …);"
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
-msgstr ""
+msgstr "um ein Feld zu setzen, das keine Kurzform abdeckt, wenn `.With(req => ...)` an einer Kurzform nicht einfacher ist;"
 
 #: docs/csharp/requests.md
 msgid "writing generic code over any operation with `client.Send(request)`;"
-msgstr ""
+msgstr "um generischen Code über jede Operation zu schreiben, mit `client.Send(request)`;"
 
 #: docs/csharp/requests.md
 msgid "building a request in one place and sending it in another, or reusing it."
-msgstr ""
+msgstr "um eine Anfrage an einer Stelle zu bauen und an einer anderen zu senden oder sie wiederzuverwenden."
 
 #: docs/csharp/requests.md
 msgid "[`bindings/csharp/examples/Diagnostics.cs`](1) is written in the request form."
-msgstr ""
+msgstr "[`bindings/csharp/examples/Diagnostics.cs`](1) ist in der Anfrageform geschrieben."
 
 #: docs/csharp/requests.md
 msgid "One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...)."
-msgstr ""
+msgstr "Eine Methode je Operation (`IOperations`; an `AsyncPool` `IAsyncOperations` mit `CreateAsync`, `GetAsync` …)."
 
 #: docs/csharp/requests.md
 msgid "A shortcut building a request as Rust does ([shortcuts](1)); `.Request` exposes the underlying request."
-msgstr ""
+msgstr "Eine Kurzform, die eine Anfrage baut, wie Rust es tut ([Kurzformen](1)); `.Request` gibt Zugriff auf die Anfrage darunter."
 
 #: docs/csharp/requests.md
 msgid "The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation."
-msgstr ""
+msgstr "Die Anfrageklasse (`Request<TResponse>`) und die unveränderliche Antwortklasse (`Response`) jeder Operation."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`)."
-msgstr ""
+msgstr "Sendet jede `Request<TResponse>` und gibt `TResponse` zurück (`SendAsync` an `AsyncPool`)."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](1))."
-msgstr ""
+msgstr "Sendet jede `Request` und gibt das dekodierte Payload der Antwort roh als `Item` zurück ([unten](1))."
 
 #: docs/csharp/requests.md
 msgid "A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name."
-msgstr ""
+msgstr "Ein *Unique Identifier*: Text des Servers, Platzhalter oder Index eines Batches oder in KMIP 3.0 Referenz oder Name."
 
 #: docs/csharp/requests.md
 msgid "Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index."
-msgstr ""
+msgstr "Daten für kryptografische Operationen: ein rohes `byte[]`, ein Verweis auf eine Ausgabe des Batches oder ein Index des Batches."
 
 #: docs/csharp/requests.md
 msgid "The attributes of an object: an ordered list of `Item`s."
-msgstr ""
+msgstr "Die Attribute eines Objekts: eine geordnete Liste von `Item`s."
 
 #: docs/csharp/requests.md
 msgid "Any KMIP TTLV item (scalar or structure)."
-msgstr ""
+msgstr "Jedes TTLV-Item von KMIP (Einzelwert oder Struktur)."
 
 #: docs/csharp/requests.md
 msgid "Every tag, enumeration and mask of the specification as `uint` constants."
-msgstr ""
+msgstr "Jedes Tag, jede Aufzählung und jede Maske der Spezifikation, als `uint`-Konstanten."
 
 #: docs/csharp/requests.md
 msgid "Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies."
-msgstr ""
+msgstr "Das Laden der Bibliothek, Logs, Namen von Tags und Werten, das Nachschlagen von Herstellern, das Entnehmen von Schlüsseln, Antworten ohne Zustand."
 
 #: docs/csharp/requests.md
 msgid "`client.Create(request)` and `client.Send(request)` do the same thing. `Send` also accepts a [`Call`](1) and works generically over `Request<TResponse>`."
-msgstr ""
+msgstr "`client.Create(request)` und `client.Send(request)` tun dasselbe. `Send` nimmt auch einen [`Call`](1) und arbeitet generisch über `Request<TResponse>`."
 
 #: docs/csharp/requests.md
 msgid "Every request class inherits from `Request<TResponse>` (which inherits from `Request`) and exposes both get/set properties and chainable `With...` methods in PascalCase. Every response class inherits from `Response` and exposes read-only properties, value equality (`IEquatable<T>`), and non-mutating `With...` copy methods (useful when customizing `QueryResponse` in a `Handler`)."
-msgstr ""
+msgstr "Jede Anfrageklasse erbt von `Request<TResponse>` (die von `Request` erbt) und hat sowohl les- und schreibbare Propertys als auch verkettbare `With...`-Methoden in PascalCase. Jede Antwortklasse erbt von `Response` und hat nur lesbare Propertys, Wertgleichheit (`IEquatable<T>`) und `With...`-Methoden, die kopieren, ohne zu ändern (nützlich, um `QueryResponse` in einem `Handler` anzupassen)."
 
 #: docs/csharp/requests.md
 msgid "In a request (property / `With...`)"
-msgstr ""
+msgstr "In einer Anfrage (Property / `With...`)"
 
 #: docs/csharp/requests.md
 msgid "In a response (property)"
-msgstr ""
+msgstr "In einer Antwort (Property)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (implicit conversion from `string`)"
-msgstr ""
+msgstr "`Id?` (implizite Umwandlung aus `string`)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (`id.Text` is the text)"
-msgstr ""
+msgstr "`Id?` (`id.Text` ist der Text)"
 
 #: docs/csharp/requests.md
 msgid "An enumeration or bitmask"
-msgstr ""
+msgstr "Eine Aufzählung oder Bitmaske"
 
 #: docs/csharp/requests.md
 msgid "`uint` (constants in `KmipKit.Spec`); `0` if absent"
-msgstr ""
+msgstr "`uint` (Konstanten in `KmipKit.Spec`); `0`, wenn es fehlt"
 
 #: docs/csharp/requests.md
 msgid "`uint`; `0` if absent"
-msgstr ""
+msgstr "`uint`; `0`, wenn es fehlt"
 
 #: docs/csharp/requests.md
 msgid "An optional integer, long, or boolean"
-msgstr ""
+msgstr "Ein optionaler Integer, Long oder Boolean"
 
 #: docs/csharp/requests.md
 msgid "`int?`, `long?`, `bool?`; `null` if absent"
-msgstr ""
+msgstr "`int?`, `long?`, `bool?`; `null`, wenn es fehlt"
 
 #: docs/csharp/requests.md
 msgid "`OperationData?` (implicit conversion from `byte[]`)"
-msgstr ""
+msgstr "`OperationData?` (implizite Umwandlung aus `byte[]`)"
 
 #: docs/csharp/requests.md
 msgid "A structure (*Cryptographic Parameters*...), managed object"
-msgstr ""
+msgstr "Eine Struktur (*Cryptographic Parameters* …), ein verwaltetes Objekt"
 
 #: docs/csharp/requests.md
 msgid "Repeated fields"
-msgstr ""
+msgstr "Wiederholte Felder"
 
 #: docs/csharp/requests.md
 msgid "`IReadOnlyList<T>?` (a server that sends none gives an empty list; `null` only for an optional list it left out)"
-msgstr ""
+msgstr "`IReadOnlyList<T>?` (ein Server, der keine sendet, ergibt eine leere Liste; `null` nur bei einer optionalen Liste, die er weggelassen hat)"
 
 #: docs/csharp/requests.md
 msgid "Requests are plain mutable C# objects: you can build one once and send it multiple times or modify it between calls. Responses are completely managed copies: nothing inside a response points to native memory, and it remains valid after the client is disposed."
-msgstr ""
+msgstr "Anfragen sind einfache veränderliche C#-Objekte: Sie können eine einmal bauen und mehrmals senden oder zwischen Aufrufen ändern. Antworten sind vollständig verwaltete Kopien: Nichts in einer Antwort zeigt in nativen Speicher, und sie bleibt gültig, nachdem der Client freigegeben ist."
 
 #: docs/csharp/requests.md
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr ""
+msgstr "Aufzählungen und Masken sind `uint`-Konstanten und keine `enum`s von C#, damit Werte, die das Binding noch nicht kennt (Herstellererweiterungen oder neuere KMIP-Ausgaben), unverändert durchgehen. `Kmip.ValueName(Tag.State, value)` gibt den Namen eines Werts in der Spezifikation zurück, `Kmip.TagName(tag)` den eines Tags, und `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` schreibt die Bits einer Maske, durch `\" | \"` verbunden."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
-msgstr ""
+msgstr "Eine Kennung ist normalerweise ein vom Server vergebener Text (`Id.Of(\"...\")`, oder ein einfacher `string` durch implizite Umwandlung). Wo KMIP andere Formen unterstützt, hat `Id` statische Factorys:"
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
@@ -1175,7 +1175,7 @@ msgstr "`\"7c2e...\"` oder `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
-msgstr ""
+msgstr "Das Objekt mit dieser vom Server vergebenen Kennung (`IdKind.Text`)."
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
@@ -1183,71 +1183,71 @@ msgstr "`Id.Placeholder()` oder `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
-msgstr ""
+msgstr "Der *ID Placeholder*: das vom vorhergehenden Batch-Element erzeugte Objekt ([Batches](1))."
 
 #: docs/csharp/requests.md
 msgid "The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`)."
-msgstr ""
+msgstr "Die n-te Kennung in einem Batch, ab 0 gezählt; eine negative Zahl zählt rückwärts (`IdKind.Index`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Reference (`IdKind.Reference`)."
-msgstr ""
+msgstr "Eine Reference von KMIP 3.0 (`IdKind.Reference`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
-msgstr ""
+msgstr "Eine Name Reference von KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "Eine fehlende Kennung (`null`) wird von den Kurzformen abgelehnt: Sie wird nie als der Platzhalter genommen, der mit `Id.Placeholder()` gesagt wird. Ein leerer Text (`\"\"`) wird gesendet, wie er ist, und der Server sagt, dass es kein solches Objekt gibt. Eine Form, die die vereinbarte KMIP-Version nicht unterstützt, wird lokal abgelehnt, bevor etwas gesendet wird. In einer Antwort gibt `id.Text` die Kennung als String zurück, und `id.ToString()` formatiert sie. Ein Byte mit dem Wert 0 in einem Text einer Antwort wird als U+FFFD geliefert; ein `Item` enthält den Text ganz."
 
 #: docs/csharp/requests.md
 msgid "A null inside a list of texts or of bytes is a `KmipException` of kind `InvalidArgument`, and nothing is sent."
-msgstr ""
+msgstr "Ein null in einer Liste von Texten oder von Bytes ist eine `KmipException` der Art `InvalidArgument`, und nichts wird gesendet."
 
 #: docs/csharp/requests.md
 msgid "Inherited from `Response`:"
-msgstr ""
+msgstr "Von `Response` geerbt:"
 
 #: docs/csharp/requests.md
 msgid "A copy of the raw response message in the connection's encoding; `null` in the other two ([diagnostics](1))."
-msgstr ""
+msgstr "Eine Kopie der rohen Antwortnachricht in der Kodierung der Verbindung; `null` in den anderen beiden ([Diagnose](1))."
 
 #: docs/csharp/requests.md
 msgid "Vendor extension items returned alongside standard fields ([vendor extensions](1))."
-msgstr ""
+msgstr "Items von Herstellererweiterungen, die neben den Standardfeldern zurückkamen ([Herstellererweiterungen](1))."
 
 #: docs/csharp/requests.md
 msgid "Attributes kept unread when `UnreadableAttributes.Keep` is active ([interop.md](1))."
-msgstr ""
+msgstr "Attribute, ungelesen behalten, wenn `UnreadableAttributes.Keep` gilt ([interop.md](1))."
 
 #: docs/csharp/requests.md
 msgid "Everything a server stores about an object besides its raw bytes is an attribute: name, state, algorithm, length, usage mask, dates, links. `Attributes` implements `IEnumerable<Item>` and provides fluent `Add...` methods:"
-msgstr ""
+msgstr "Alles, was ein Server über ein Objekt außer dessen rohen Bytes speichert, ist ein Attribut: Name, Zustand, Algorithmus, Länge, Verwendungsmaske, Daten und Zeiten, Verknüpfungen. `Attributes` implementiert `IEnumerable<Item>` und hat verkettbare `Add...`-Methoden:"
 
 #: docs/csharp/requests.md
 msgid "Scalar attributes of the corresponding KMIP type (`AddDateTime` accepts Unix seconds `long` or `DateTimeOffset`)."
-msgstr ""
+msgstr "Einzelwert-Attribute des entsprechenden KMIP-Typs (`AddDateTime` nimmt Unix-Sekunden als `long` oder ein `DateTimeOffset`)."
 
 #: docs/csharp/requests.md
 msgid "The *Name* attribute (defaults to `NameType.UninterpretedTextString`)."
-msgstr ""
+msgstr "Das Attribut *Name* (standardmäßig mit `NameType.UninterpretedTextString`)."
 
 #: docs/csharp/requests.md
 msgid "Structured attributes (*Link*, *Digest*...) or vendor attributes built as an `Item`."
-msgstr ""
+msgstr "Strukturierte Attribute (*Link*, *Digest* …) oder Herstellerattribute, als `Item` gebaut."
 
 #: docs/csharp/requests.md
 msgid "Any `Item`, sent verbatim without client-side attribute validation."
-msgstr ""
+msgstr "Jedes `Item`, unverändert gesendet, ohne Prüfung des Attributs auf der Seite des Clients."
 
 #: docs/csharp/requests.md
 msgid "Attributes are validated against the negotiated KMIP version when the request is sent or validated, not when added; a mismatch throws `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` bypasses that check for non-standard server attributes."
-msgstr ""
+msgstr "Attribute werden gegen die vereinbarte KMIP-Version geprüft, wenn die Anfrage gesendet oder geprüft wird, nicht wenn sie hinzugefügt werden; passt etwas nicht, wirft es `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` umgeht diese Prüfung für Attribute eines Servers, die nicht dem Standard entsprechen."
 
 #: docs/csharp/requests.md
 msgid "Responses return the same `Attributes` class: inspect it with `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See [Keys](1) for reading and modifying attributes on the server."
-msgstr ""
+msgstr "Antworten geben dieselbe Klasse `Attributes` zurück: Sehen Sie sie mit `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()` oder `foreach` an. Unter [Schlüssel](1) steht, wie Attribute auf dem Server gelesen und geändert werden."
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1255,87 +1255,87 @@ msgstr "Gelesen wird das erste Attribut dieses Namens, und `null` kommt, wenn di
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
-msgstr ""
+msgstr "Ein `Item` ist ein unveränderlicher KMIP-Wert mit Tag (Einzelwert oder Struktur von Kind-Items), der zwischen Aufrufen keinen nativen Speicher hält:"
 
 #: docs/csharp/requests.md
 msgid "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (recursive), `At(index)`, `Count`"
-msgstr ""
+msgstr "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (rekursiv), `At(index)`, `Count`"
 
 #: docs/csharp/requests.md
 msgid "`Item.DateTime` (`long` seconds or `DateTimeOffset`), `Item.DateTimeExtended` (`long` microseconds)"
-msgstr ""
+msgstr "`Item.DateTime` (`long`-Sekunden oder `DateTimeOffset`), `Item.DateTimeExtended` (`long`-Mikrosekunden)"
 
 #: docs/csharp/requests.md
 msgid "`Item.Interval` (`uint` seconds)"
-msgstr ""
+msgstr "`Item.Interval` (`uint`-Sekunden)"
 
 #: docs/csharp/requests.md
 msgid "`BytesValue` (`byte[]?`, cloned copy)"
-msgstr ""
+msgstr "`BytesValue` (`byte[]?`, geklonte Kopie)"
 
 #: docs/csharp/requests.md
 msgid "Structure children may be added in any order; the library serializes them in specification order."
-msgstr ""
+msgstr "Die Kinder einer Struktur dürfen in beliebiger Reihenfolge hinzugefügt werden; die Bibliothek schreibt sie in der Reihenfolge der Spezifikation."
 
 #: docs/csharp/requests.md
 msgid "`Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively."
-msgstr ""
+msgstr "`Equals` und `GetHashCode` vergleichen `Tag`, `Type` und Wert rekursiv."
 
 #: docs/csharp/requests.md
 msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, never revealing secret bytes ([secrets](1)). `Describe(naming)` writes what is of the products of a `Naming` by its name instead of its number. From 1.4.0 on."
-msgstr ""
+msgstr "`ToString()` und `Describe()` zeigen die Längen von Bytes und verbergen Passwörter; geheime Bytes geben sie nie preis ([Geheimnisse](1)). `Describe(naming)` schreibt, was zu den Produkten eines `Naming` gehört, mit seinem Namen statt seiner Nummer. Ab 1.4.0."
 
 #: docs/csharp/requests.md
 msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.Decode(encoding, bytes)` liest TTLV beliebiger Größe und JSON und XML bis 16 MiB, bis zu 64 Ebenen tief verschachtelt. Für Bytes, denen das Programm nicht vertraut, liest `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` innerhalb von Grenzen: die meisten Bytes, in den drei Kodierungen, und die tiefste Verschachtelung (höchstens 128); 0 ist jeweils der Standardwert, 16 MiB und 64 Ebenen. Was über eine hinausgeht, ist `ErrorKind.InvalidArgument`. Ab 1.4.0."
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
-msgstr ""
+msgstr "In einer von Hand gebauten Struktur bauen Sie Kennungen mit `client.UniqueIdentifier(tag, text)` (oder `Item.UniqueIdentifier(tag, text, version)`), damit das Item in KMIP 2.x `TextString` und in KMIP 3.0 `Identifier` verwendet."
 
 #: docs/csharp/requests.md
 msgid "`client.KeyBytes(managedObject)` (or `managedObject.KeyBytes(version)`) extracts raw key bytes from an unwrapped managed object ([keys](1))."
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)` (oder `managedObject.KeyBytes(version)`) entnimmt einem nicht verpackten verwalteten Objekt die rohen Schlüsselbytes ([Schlüssel](1))."
 
 #: docs/csharp/requests.md
 msgid "Common KMIP structures have typed builders so you do not have to assemble raw tags by hand:"
-msgstr ""
+msgstr "Häufige KMIP-Strukturen haben typisierte Builder, damit Sie keine rohen Tags von Hand zusammensetzen müssen:"
 
 #: docs/csharp/requests.md
 msgid "In C#"
-msgstr ""
+msgstr "In C#"
 
 #: docs/csharp/requests.md
 msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
-msgstr ""
+msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: Propertys und `With...`-Setter für alle Felder, auch die von KMIP 3.0."
 
 #: docs/csharp/requests.md
 msgid "`Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`)"
-msgstr ""
+msgstr "`Structures.Name(value)` (für `AddAttribute`/`SetAttribute`; in `Attributes` verwenden Sie `AddName`)"
 
 #: docs/csharp/requests.md
 msgid "*Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
-msgstr ""
+msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` ist standardmäßig `0`)"
 
 #: docs/csharp/requests.md
 msgid "*Key Block* and managed objects for *Register*"
-msgstr ""
+msgstr "*Key Block* und verwaltete Objekte für *Register*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](1))"
-msgstr ""
+msgstr "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([Schlüssel](1))"
 
 #: docs/csharp/requests.md
 msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one"
-msgstr ""
+msgstr "`item.ProtocolVersionValue()` liest eine `ProtocolVersion(Major, Minor)` aus *Discover Versions*, und ihr `ToItem()` erzeugt eine"
 
 #: docs/csharp/requests.md
 msgid "Cosmian KMS *Certificate Attributes*"
-msgstr ""
+msgstr "*Certificate Attributes* von Cosmian KMS"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1343,11 +1343,11 @@ msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([Hersteller](1))"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."
-msgstr ""
+msgstr "Jeder Builder gibt ein gewöhnliches `Item` zurück, das sich ansehen, mit `.With(...)` erweitern oder überall übergeben lässt, wo ein `Item` genommen wird."
 
 #: docs/csharp/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `KmipKit.Types`, with the same fields as properties: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `ToItem()` makes the item that a request, a list of attributes or another item takes, and `Of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "Ab 1.4.0 ist jede Struktur von KMIP, die die Rust-API als Typ hat, eine Klasse von `KmipKit.Types`, mit denselben Feldern als Propertys: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` und die übrigen. `ToItem()` erzeugt das Item, das eine Anfrage, eine Attributliste oder ein anderes Item nimmt, und `Of(item)` liest das einer Antwort. Eine in einer anderen wird angegeben, wie sie ist, ohne Item dazwischen:"
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
@@ -1371,47 +1371,47 @@ msgstr "**Geheimnisse werden nicht gezeigt.** `ToString()` sagt, wie viele Bytes
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
-msgstr ""
+msgstr "`Equals` vergleicht die Propertys. Bytes und Listen werden behalten, wie sie angegeben sind, nicht kopiert."
 
 #: docs/csharp/requests.md
 msgid "**`using KmipKit.Types;`** goes only where they are used: some have a name of .NET too (`CertificateRequest` of `X509Certificates`)."
-msgstr ""
+msgstr "**`using KmipKit.Types;`** steht nur dort, wo sie verwendet werden: Einige haben auch einen Namen von .NET (`CertificateRequest` von `X509Certificates`)."
 
 #: docs/csharp/requests.md
 msgid "C# has no member with the name of its class, so the only list of `Operations`, `ObjectTypes`, `Constraints` and `Rights` is called `Values`."
-msgstr ""
+msgstr "C# kennt keinen Member mit dem Namen seiner Klasse, die einzige Liste von `Operations`, `ObjectTypes`, `Constraints` und `Rights` heißt also `Values`."
 
 #: docs/csharp/requests.md
 msgid "`Call` carries per-request options alongside a request in `client.Send(request, call)` or `pool.SendAsync(request, call)`:"
-msgstr ""
+msgstr "`Call` trägt Optionen je Anfrage neben einer Anfrage in `client.Send(request, call)` oder `pool.SendAsync(request, call)`:"
 
 #: docs/csharp/requests.md
 msgid "Shortcuts accept a `Call` via `.WithCall(call)`, and expose `.WithAsynchronous(...)` and `.WithExtensionField(...)` directly ([shortcuts](1)). See [settings](2) and [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "Kurzformen nehmen einen `Call` über `.WithCall(call)` und haben `.WithAsynchronous(...)` und `.WithExtensionField(...)` direkt ([Kurzformen](1)). Siehe [Einstellungen](2) und [Batches und asynchrone Operationen](3)."
 
 #: docs/csharp/requests.md
 msgid "A `Call` also overrides wire formatting and response handling for that single request, taking precedence over `ClientOptions` and any server profile ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts a text of yours in the request header, for the server's logs ([settings](2))."
-msgstr ""
+msgstr "Ein `Call` ersetzt auch die Schreibweise und die Behandlung der Antwort für diese eine Anfrage und hat Vorrang vor `ClientOptions` und jedem Serverprofil ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, oder alle Einstellungen auf einmal über `WithSettings(Settings)`. `WithClientCorrelationValue` setzt einen eigenen Text in den Header der Anfrage, für die Logs des Servers ([Einstellungen](2))."
 
 #: docs/csharp/requests.md
 msgid "The same `Call` can be passed to `client.ValidateRequest(request, call)` and `client.PreviewRequest(request, call)`:"
-msgstr ""
+msgstr "Derselbe `Call` lässt sich `client.ValidateRequest(request, call)` und `client.PreviewRequest(request, call)` übergeben:"
 
 #: docs/csharp/requests.md
 msgid "A `Call` cannot change connection-level properties: TLS, transport, encoding, or KMIP version."
-msgstr ""
+msgstr "Ein `Call` kann nicht ändern, was zur Verbindung gehört: TLS, Transport, Kodierung oder KMIP-Version."
 
 #: docs/csharp/requests.md
 msgid "`client.SendRaw(request)` (or `SendRaw(request, call)`) sends the request and returns the decoded Response Payload as a raw `Item` without mapping it into a typed response class. Use it when a server replies with a non-standard payload that causes `Send` to fail with `ErrorKind.InvalidResponse`. Nothing is moved to `UnreadAttributes` even if `UnreadableAttributes.Keep` is set ([profiles](1)):"
-msgstr ""
+msgstr "`client.SendRaw(request)` (oder `SendRaw(request, call)`) sendet die Anfrage und gibt das dekodierte Payload der Antwort als rohes `Item` zurück, ohne es auf eine typisierte Antwortklasse abzubilden. Verwenden Sie es, wenn ein Server mit einem nicht standardgemäßen Payload antwortet, das `Send` mit `ErrorKind.InvalidResponse` fehlschlagen lässt. Nichts wird nach `UnreadAttributes` verschoben, auch wenn `UnreadableAttributes.Keep` gesetzt ist ([Profile](1)):"
 
 #: docs/csharp/requests.md
 msgid "`AsyncPool.SendRawAsync(request, call, cancellationToken)` does the same asynchronously:"
-msgstr ""
+msgstr "`AsyncPool.SendRawAsync(request, call, cancellationToken)` tut dasselbe asynchron:"
 
 #: docs/csharp/requests.md
 msgid "If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw bytes in `ex.UnreadAnswer` ([exceptions](1))."
-msgstr ""
+msgstr "Lässt sich die Antwort überhaupt nicht als KMIP dekodieren (beschädigtes TTLV oder JSON/XML, das kein KMIP ist), schlägt auch `SendRaw` fehl; schalten Sie `KeepUnreadAnswer` ein, um die rohen Bytes in `ex.UnreadAnswer` anzusehen ([Exceptions](1))."
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
@@ -1423,71 +1423,71 @@ msgstr "**Die Zugangsdaten des Clients werden nicht hinzugefügt**: Die Nachrich
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
-msgstr ""
+msgstr "Alle Bezeichner folgen dem PascalCase von C#, abgeleitet aus der KMIP-Spezifikation:"
 
 #: docs/csharp/requests.md
 msgid "*Import*, and *PKCS#11* *Interface*"
-msgstr ""
+msgstr "*Import* und *Interface* von *PKCS#11*"
 
 #: docs/csharp/requests.md
 msgid "No KMIP protocol number is typed by hand anywhere: all constants are generated from `spec/` ([how it is made](1))."
-msgstr ""
+msgstr "Nirgends wird eine Nummer des KMIP-Protokolls von Hand geschrieben: Alle Konstanten werden aus `spec/` generiert ([wie es gemacht ist](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcuts: the Rust calls in C#"
-msgstr ""
+msgstr "Kurzformen: die Rust-Aufrufe in C#"
 
 #: docs/csharp/shortcuts.md
 msgid "Part of the [C# guide](1). The Rust client starts a request with a method taking what the operation always needs, and adds optional fields with chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C# PascalCase ([decision 0028](2)):"
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1). Der Rust-Client beginnt eine Anfrage mit einer Methode, die nimmt, was die Operation immer braucht, und fügt optionale Felder mit verketteten Methoden hinzu. `Client` und `AsyncPool` haben dieselben 24 Kurzformen im PascalCase von C# ([Entscheidung 0028](2)):"
 
 #: docs/csharp/shortcuts.md
 msgid "That builds the exact same `CreateRequest` as the request form:"
-msgstr ""
+msgstr "Das baut genau denselben `CreateRequest` wie die Anfrageform:"
 
 #: docs/csharp/shortcuts.md
 msgid "What is sent on the wire is identical, byte for byte. What each shortcut fills in besides its arguments is the same in every language and is listed in [shortcuts.md](1)."
-msgstr ""
+msgstr "Was übertragen wird, ist Byte für Byte dasselbe. Was jede Kurzform außer ihren Argumenten ergänzt, ist in jeder Sprache dasselbe und in [shortcuts.md](1) aufgeführt."
 
 #: docs/csharp/shortcuts.md
 msgid "The [request form](1) remains available for every operation and field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "Die [Anfrageform](1) bleibt für jede Operation und jedes Feld verfügbar, das keine Kurzform abdeckt ([unten](2))."
 
 #: docs/csharp/shortcuts.md
 msgid "**A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool` (from `IAsyncShortcuts`), overloaded alongside the request-form method on `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A `Pool` lends `Client` instances, which inherit all shortcuts."
-msgstr ""
+msgstr "**Ein Anfang** ist eine Methode an `Client` (aus `IShortcuts`) und an `AsyncPool` (aus `IAsyncShortcuts`), überladen neben der Methode der Anfrageform an `Client` (`client.Get(key)` neben `client.Get(new GetRequest()...)`). Ein `Pool` leiht `Client`-Instanzen aus, die alle Kurzformen erben."
 
 #: docs/csharp/shortcuts.md
 msgid "**It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`... (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>` for the rest). Its `With...` methods mutate the underlying request and return the builder so they chain. Nothing is sent until `.Send()`."
-msgstr ""
+msgstr "**Er gibt einen verkettbaren Builder zurück**: `CreateCall<TResult>`, `GetCall<TResult>` … (eine Klasse je Operation mit eigenen Ergänzungen; `OperationCall<TRequest, TResult>` für die übrigen). Seine `With...`-Methoden ändern die Anfrage darunter und geben den Builder zurück, lassen sich also verketten. Bis `.Send()` wird nichts gesendet."
 
 #: docs/csharp/shortcuts.md
 msgid "**What `Send()` returns** is `TResult`: the response directly from `Client` (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool` (`CreateCall<Task<CreateResponse>>`)."
-msgstr ""
+msgstr "**Was `Send()` zurückgibt**, ist `TResult`: bei `Client` direkt die Antwort (`CreateCall<CreateResponse>`) oder bei `AsyncPool` `Task<TResponse>` (`CreateCall<Task<CreateResponse>>`)."
 
 #: docs/csharp/shortcuts.md
 msgid "**Arguments** match the request form: identifiers accept `string` or `Id`; data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](1), `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for `WithParameters`)."
-msgstr ""
+msgstr "**Argumente** sind wie in der Anfrageform: Kennungen nehmen `string` oder `Id`; Daten sind `byte[]` oder, ab 1.3.0, `OperationData` (in einem [Batch](1) `OperationData.OutputOf(...)`, was eine frühere Anfrage erzeugt hat); Algorithmen, Masken und Tags sind `uint`-Konstanten aus `KmipKit.Spec`; Strukturen sind `Item` (oder `CryptographicParameters` bei `WithParameters`)."
 
 #: docs/csharp/shortcuts.md
 msgid "A shortcut can be sent more than once, or modified between sends. Like a request, it is meant for one thread at a time."
-msgstr ""
+msgstr "Eine Kurzform lässt sich mehr als einmal senden oder zwischen Sendungen ändern. Wie eine Anfrage ist sie jeweils nur für einen Thread gedacht."
 
 #: docs/csharp/shortcuts.md
 msgid "All 24 starts from [the Rust shortcuts](1), taking Rust's arguments in Rust's order. Passing `null` throws `ArgumentNullException` before anything is sent."
-msgstr ""
+msgstr "Alle 24 Anfänge [der Rust-Kurzformen](1), mit den Argumenten von Rust in der Reihenfolge von Rust. `null` zu übergeben wirft `ArgumentNullException`, bevor etwas gesendet wird."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns from `Client`"
-msgstr ""
+msgstr "Gibt bei `Client` zurück"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`)"
-msgstr ""
+msgstr "`client.Register(managedObject)` (ein `Item`, z. B. `Structures.SymmetricKey(...)`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Get(id)` (`string` or `Id`)"
-msgstr ""
+msgstr "`client.Get(id)` (`string` oder `Id`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
@@ -1495,27 +1495,27 @@ msgstr "`client.DeleteAttribute(id, attributeTag)` oder `client.DeleteAttribute(
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
-msgstr ""
+msgstr "`Register` leitet den *Object Type* aus dem Item des verwalteten Objekts ab und lehnt Items, die keine verwalteten Objekte sind, vor dem Senden mit `KmipLibraryException` (`ErrorKind.InvalidArgument`) ab. `DeleteAttribute` und `GetAttributesCall.WithAttribute` nehmen jede dieser Formen:"
 
 #: docs/csharp/shortcuts.md
 msgid "**a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;"
-msgstr ""
+msgstr "**ein Tag** (`uint` aus `KmipKit.Spec.Tag` oder ein Tag eines Herstellers wie `Cosmian.Tag.CertificateAttributes`), in eine *Attribute Reference* umgewandelt;"
 
 #: docs/csharp/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: the pair of its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**der Name eines Herstellerattributs**, ein `VendorAttributeName`: das Paar aus seinem Hersteller und seinem Namen ([Hersteller](1));"
 
 #: docs/csharp/shortcuts.md
 msgid "**an *Attribute Reference* `Item`**, sent as given."
-msgstr ""
+msgstr "**ein `Item` *Attribute Reference***, gesendet, wie es angegeben ist."
 
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr ""
+msgstr "Operationen ohne Kurzform (*Query*, *Export*, *Import*, *Derive Key* …) verwenden die Anfrageform (`client.Query(new QueryRequest()...)`), aufgeführt unter [Operationen](1)."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
-msgstr ""
+msgstr "`.WithName(text)` (*Name* als *Uninterpreted Text String*)"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1539,139 +1539,139 @@ msgstr "`.WithParameters(item)` oder `.WithParameters(CryptographicParameters)`"
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
-msgstr ""
+msgstr "Ergänzte Attribute werden hinter denen angehängt, die der beginnende Aufruf ausgefüllt hat, in der Reihenfolge der Aufrufe."
 
 #: docs/csharp/shortcuts.md
 msgid "Inherited from `Shortcut<TRequest, TResult, TSelf>`:"
-msgstr ""
+msgstr "Von `Shortcut<TRequest, TResult, TSelf>` geerbt:"
 
 #: docs/csharp/shortcuts.md
 msgid "Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](1))."
-msgstr ""
+msgstr "Sendet die Anfrage mit ihrem `Call` und gibt die Antwort zurück (oder `Task<TResponse>` an `AsyncPool`, wo `.Send(cancellationToken)` [ein Token nimmt, das sie abbricht](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "The underlying request object, to pass to a [batch](1), send later, or inspect."
-msgstr ""
+msgstr "Das Anfrageobjekt darunter, um es einem [Batch](1) zu übergeben, später zu senden oder anzusehen."
 
 #: docs/csharp/shortcuts.md
 msgid "Mutates any field of `.Request` ([below](1))."
-msgstr ""
+msgstr "Ändert ein beliebiges Feld von `.Request` ([unten](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "per-call settings"
-msgstr ""
+msgstr "Einstellungen je Aufruf"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets the [`Call`](1) for this send."
-msgstr ""
+msgstr "Setzt den [`Call`](1) für dieses Senden."
 
 #: docs/csharp/shortcuts.md
 msgid "Sets *Asynchronous Indicator* on the shortcut's `Call`."
-msgstr ""
+msgstr "Setzt den *Asynchronous Indicator* am `Call` der Kurzform."
 
 #: docs/csharp/shortcuts.md
 msgid "Appends a vendor extension field on the shortcut's `Call`."
-msgstr ""
+msgstr "Hängt am `Call` der Kurzform ein Feld einer Herstellererweiterung an."
 
 #: docs/csharp/shortcuts.md
 msgid "Validates the request locally without sending it."
-msgstr ""
+msgstr "Prüft die Anfrage lokal, ohne sie zu senden."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns the redacted preview text without sending it."
-msgstr ""
+msgstr "Gibt den Text der Vorschau ohne Geheimnisse zurück, ohne sie zu senden."
 
 #: docs/csharp/shortcuts.md
 msgid "The same starts on `AsyncPool` return the same builder types, with `Send()` returning `Task<TResponse>`:"
-msgstr ""
+msgstr "Dieselben Anfänge an `AsyncPool` geben dieselben Buildertypen zurück, wobei `Send()` `Task<TResponse>` zurückgibt:"
 
 #: docs/csharp/shortcuts.md
 msgid "Failures fault the returned `Task` with `KmipException` (`await` unwraps it directly; `.Wait()`/`.Result` wraps it in `AggregateException`, which `KmipException.From(ex)` unwraps). `.Validate()` and `.Preview()` validate and preview against the pool's negotiated version and settings ([concurrency](1))."
-msgstr ""
+msgstr "Fehler lassen den zurückgegebenen `Task` mit `KmipException` fehlschlagen (`await` packt sie direkt aus; `.Wait()`/`.Result` verpackt sie in eine `AggregateException`, die `KmipException.From(ex)` auspackt). `.Validate()` und `.Preview()` prüfen und zeigen die Vorschau mit der vereinbarten Version und den Einstellungen des Pools ([Nebenläufigkeit](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`Batch.Add` accepts any `Request<TResponse>`; pass `.Request` from a shortcut:"
-msgstr ""
+msgstr "`Batch.Add` nimmt jede `Request<TResponse>`; übergeben Sie `.Request` einer Kurzform:"
 
 #: docs/csharp/shortcuts.md
 msgid "Per-call options set via `.WithCall(...)`, `.WithAsynchronous(...)`, or `.WithExtensionField(...)` are not part of `.Request`; configure batch-level settings on the `Batch` itself ([batches](1))."
-msgstr ""
+msgstr "Optionen je Aufruf, die über `.WithCall(...)`, `.WithAsynchronous(...)` oder `.WithExtensionField(...)` gesetzt sind, sind nicht Teil von `.Request`; setzen Sie Einstellungen für den Batch am `Batch` selbst ([Batches](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "These forward to `client.ValidateRequest(call.Request, ...)` and `client.PreviewRequest(call.Request, ...)` ([diagnostics](1))."
-msgstr ""
+msgstr "Diese leiten an `client.ValidateRequest(call.Request, ...)` und `client.PreviewRequest(call.Request, ...)` weiter ([Diagnose](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(call)` attaches a [`Call`](1) to override connection or profile settings for that single request. `.WithAsynchronous(indicator)` and `.WithExtensionField(item)` mutate that `Call`, creating one if none was attached:"
-msgstr ""
+msgstr "`.WithCall(call)` hängt einen [`Call`](1) an, um Einstellungen der Verbindung oder des Profils für diese eine Anfrage zu ersetzen. `.WithAsynchronous(indicator)` und `.WithExtensionField(item)` ändern diesen `Call` und erzeugen einen, wenn keiner angehängt war:"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(null)` clears any previously attached `Call`."
-msgstr ""
+msgstr "`.WithCall(null)` entfernt einen vorher angehängten `Call`."
 
 #: docs/csharp/shortcuts.md
 msgid "Three options, from shortest to most general:"
-msgstr ""
+msgstr "Drei Möglichkeiten, von der kürzesten zur allgemeinsten:"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any object attribute**: `.WithAttribute(item)`."
-msgstr ""
+msgstr "**Jedes Attribut eines Objekts**: `.WithAttribute(item)`."
 
 #: docs/csharp/shortcuts.md
 msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`."
-msgstr ""
+msgstr "**Jedes Feld der Anfrage**: `.With(req => req.WithStorageStatusMask(...))`."
 
 #: docs/csharp/shortcuts.md
 msgid "**An operation without a shortcut**: use the request form directly."
-msgstr ""
+msgstr "**Eine Operation ohne Kurzform**: Verwenden Sie direkt die Anfrageform."
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
-msgstr ""
+msgstr "Rolle"
 
 #: docs/csharp/shortcuts.md
 msgid "Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts."
-msgstr ""
+msgstr "Interfaces, die `Client` und `AsyncPool` implementieren und die alle 24 Anfänge deklarieren."
 
 #: docs/csharp/shortcuts.md
 msgid "Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
-msgstr ""
+msgstr "Gemeinsame Basis: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithName` and `WithAttribute`."
-msgstr ""
+msgstr "Fügt `WithName` und `WithAttribute` hinzu."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
-msgstr ""
+msgstr "Fügt `WithParameters`, `FirstPart`, `NextPart`, `LastPart` hinzu."
 
 #: docs/csharp/shortcuts.md
 msgid "Operation-specific shortcut builders."
-msgstr ""
+msgstr "Builder der Kurzformen je Operation."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "Builder der Kurzform für Operationen ohne weitere Ergänzungen: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP operation, but a `RetireCall<DestroyResponse>` that sends up to three separate messages (*Get Attributes* for *State*, *Revoke* — or *Deactivate* in KMIP 3.0 for non-compromise reasons — if Active, then *Destroy*) and returns the `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the state is already known."
-msgstr ""
+msgstr "`client.Retire(id, reason)` ist `client.retire` von Rust: keine einzelne KMIP-Operation, sondern ein `RetireCall<DestroyResponse>`, der bis zu drei getrennte Nachrichten sendet (*Get Attributes* für den *State*, *Revoke*, oder in KMIP 3.0 *Deactivate*, wenn der Grund keine Kompromittierung ist, falls das Objekt Active ist, dann *Destroy*) und die `DestroyResponse` zurückgibt. `.WithState(State.Deactivated)` überspringt *Get Attributes*, wenn der Zustand schon bekannt ist."
 
 #: docs/csharp/shortcuts.md
 msgid "`AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and runs the sequence asynchronously on one pooled connection. Because retire is multi-message, it has no `.Request` for a batch ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool.Retire(id, reason)` gibt `RetireCall<Task<DestroyResponse>>` zurück und führt die Folge asynchron auf einer Verbindung des Pools aus. Da retire aus mehreren Nachrichten besteht, hat es keine `.Request` für einen Batch ([wo retire ist](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks every shortcut start and refinement on both `Client` and `AsyncPool` against the echo server and test server of `kmipkit-test-server`, verifying wire parity with the request form, batches, previews, and retire flows."
-msgstr ""
+msgstr "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` prüft jeden Anfang und jede Ergänzung an `Client` und an `AsyncPool` gegen den Echo-Server und den Testserver von `kmipkit-test-server`: dass dasselbe übertragen wird wie bei der Anfrageform, Batches, Vorschauen und die Abläufe von retire."
 
 #: docs/csharp/keys.md
 msgid "Part of the [C# guide](1). The programs named here are in [`bindings/csharp/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1). Die hier genannten Programme sind in [`bindings/csharp/examples/`](2), wo steht, wie sie auszuführen sind."
 
 #: docs/csharp/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from C#. Requests start with the [shortcuts](2), named as the Rust client's calls; operations that have none use the [request form](3)."
-msgstr ""
+msgstr "Ein Schlüssel auf einem KMIP-Server ist ein *Objekt* mit einer vom Server gewählten Kennung, einer Menge von *Attributen* (sein Name, Algorithmus, seine Länge, wofür er verwendet werden darf) und einem *Zustand*. [kmip.md](1) erklärt das Modell; diese Seite ist, wie aus C# damit gearbeitet wird. Die Anfragen beginnen mit den [Kurzformen](2), benannt wie die Aufrufe des Rust-Clients; die Operationen, die keine haben, verwenden die [Anfrageform](3)."
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
