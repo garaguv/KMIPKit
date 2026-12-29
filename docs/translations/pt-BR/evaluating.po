@@ -6647,196 +6647,196 @@ msgstr "O registro: outros certificados, e os dispositivos"
 
 #: docs/evaluating/audits.md
 msgid "5, certificates renewed in time"
-msgstr ""
+msgstr "5, certificados renovados a tempo"
 
 #: docs/evaluating/audits.md
 msgid "[A warning before the end, and the renewal](1)"
-msgstr ""
+msgstr "[Um aviso antes do fim, e a renovação](1)"
 
 #: docs/evaluating/audits.md
 msgid "Running it, and installing the new one"
-msgstr ""
+msgstr "Executá-la, e instalar o novo"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001"
-msgstr ""
+msgstr "ISO/IEC 27001"
 
 #: docs/evaluating/audits.md
 msgid "It certifies the management system of an organisation. Its controls are explained in ISO/IEC 27002:2022. The texts were not read, so there is no line by line here: for control 8.24, use of cryptography, compare it yourself with the two tables above, which are about the same matters. What a reviewer usually wants to see:"
-msgstr ""
+msgstr "Certifica o sistema de gestão de uma organização. Seus controles são explicados na ISO/IEC 27002:2022. Os textos não foram lidos, portanto não há aqui uma tabela linha a linha: para o controle 8.24, uso de criptografia, compare-o você mesmo com as duas tabelas acima, que tratam dos mesmos assuntos. O que um revisor normalmente quer ver:"
 
 #: docs/evaluating/audits.md
 msgid "5.19 to 5.21, suppliers and what they supply"
-msgstr ""
+msgstr "5.19 a 5.21, os fornecedores e o que eles fornecem"
 
 #: docs/evaluating/audits.md
 msgid "The assessment of the supplier"
-msgstr ""
+msgstr "A avaliação do fornecedor"
 
 #: docs/evaluating/audits.md
 msgid "8.24, rules on the use of cryptography, applied"
-msgstr ""
+msgstr "8.24, regras sobre o uso de criptografia, aplicadas"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1), and the [ready ones for some standards](2)"
-msgstr ""
+msgstr "[Políticas](1), e as [já prontas para algumas normas](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your rules"
-msgstr ""
+msgstr "Suas regras"
 
 #: docs/evaluating/audits.md
 msgid "8.24, the life of the keys"
-msgstr ""
+msgstr "8.24, a vida das chaves"
 
 #: docs/evaluating/audits.md
 msgid "The [inventory](1): each key, its state, its policy, whether it is due"
-msgstr ""
+msgstr "O [inventário](1): cada chave, seu estado, sua política, se já é hora de rotacioná-la"
 
 #: docs/evaluating/audits.md
 msgid "The rest of the keys, outside the KMS"
-msgstr ""
+msgstr "O resto das chaves, fora do KMS"
 
 #: docs/evaluating/audits.md
 msgid "ENS (Spain): Real Decreto 311/2022, annex II"
-msgstr ""
+msgstr "ENS (Espanha): Real Decreto 311/2022, anexo II"
 
 #: docs/evaluating/audits.md
 msgid "op.exp.10, protection of cryptographic keys"
-msgstr ""
+msgstr "op.exp.10, proteção das chaves criptográficas"
 
 #: docs/evaluating/audits.md
 msgid "The [ENS pack](1); keys that stay in the KMS"
-msgstr ""
+msgstr "O [pacote do ENS](1); chaves que ficam no KMS"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, and the procedures of the life of the keys"
-msgstr ""
+msgstr "O KMS, e os procedimentos da vida das chaves"
 
 #: docs/evaluating/audits.md
 msgid "mp.com.2, mp.com.3, protected communications"
-msgstr ""
+msgstr "mp.com.2, mp.com.3, comunicações protegidas"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS; [suites, groups and signatures can be set](1), and [revocation lists given](2)"
-msgstr ""
+msgstr "TLS mútuo; [podem-se definir os conjuntos, os grupos e as assinaturas](1), e [dar listas de revogação](2)"
 
 #: docs/evaluating/audits.md
 msgid "The algorithms that CCN-STIC 807 authorises for your category: read the guide"
-msgstr ""
+msgstr "Os algoritmos que a CCN-STIC 807 autoriza para sua categoria: leia o guia"
 
 #: docs/evaluating/audits.md
 msgid "mp.si.2, encrypted media"
-msgstr ""
+msgstr "mp.si.2, mídias criptografadas"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1) of files"
-msgstr ""
+msgstr "[Criptografia de envelope](1) de arquivos"
 
 #: docs/evaluating/audits.md
 msgid "Which media; the category"
-msgstr ""
+msgstr "Quais mídias; a categoria"
 
 #: docs/evaluating/audits.md
 msgid "[Signing with a key of the KMS](1)"
-msgstr ""
+msgstr "[Assinar com uma chave do KMS](1)"
 
 #: docs/evaluating/audits.md
 msgid "The certificate, the format, and whether the signature has to be qualified"
-msgstr ""
+msgstr "O certificado, o formato, e se a assinatura tem que ser qualificada"
 
 #: docs/evaluating/audits.md
 msgid "op.pl.5, certified components (categories MEDIA and ALTA)"
-msgstr ""
+msgstr "op.pl.5, componentes certificados (categorias MEDIA e ALTA)"
 
 #: docs/evaluating/audits.md
 msgid "**Nothing**: KMIPKit is not in the CPSTIC catalogue and has no certification"
-msgstr ""
+msgstr "**Nada**: o KMIPKit não está no catálogo CPSTIC e não tem nenhuma certificação"
 
 #: docs/evaluating/audits.md
 msgid "Whether your system needs one here, and which"
-msgstr ""
+msgstr "Se seu sistema precisa aqui de um, e qual"
 
 #: docs/evaluating/audits.md
 msgid "The Cyber Resilience Act"
-msgstr ""
+msgstr "O Cyber Resilience Act"
 
 #: docs/evaluating/audits.md
 msgid "This is not legal advice. Have a lawyer confirm what matters to you."
-msgstr ""
+msgstr "Isto não é aconselhamento jurídico. Que um advogado confirme o que importa para você."
 
 #: docs/evaluating/audits.md
 msgid "What the Commission's pages and its guidance say, read on 2026-12-26 (the numbers are paragraphs of the guidance):"
-msgstr ""
+msgstr "O que dizem as páginas da Comissão e suas orientações, lidas em 2026-12-26 (os números são parágrafos das orientações):"
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr ""
+msgstr "Os fabricantes de produtos com elementos digitais comunicam as vulnerabilidades exploradas e os incidentes graves desde 11 de setembro de 2026; os administradores de software de código aberto, a partir de 11 de dezembro de 2027 ([comunicação](1))."
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr ""
+msgstr "O software livre e de código aberto está coberto quando é disponibilizado no mercado, em uma atividade comercial; um que quem o faz não monetiza não é considerado comercial (42, 43). Um administrador é uma pessoa jurídica (70, 71; [código aberto](1))."
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
-msgstr ""
+msgstr "Cobrar pelo software torna quem o faz seu fabricante (51), e também as doações que funcionam como um preço (62). As simples doações não (61)."
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr ""
+msgstr "Um fabricante que põe software livre em seu produto responde por esse produto, e deve a devida diligência sobre o componente (88, sobre o artigo 13(5))."
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr ""
+msgstr "**O que este projeto entende de si mesmo**, como é hoje: não é fabricante nem administrador segundo o regulamento, e portanto não dá nenhuma declaração de conformidade nem marcação CE. Os motivos:"
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."
-msgstr ""
+msgstr "Software sob a Apache License 2.0, publicado por uma pessoa física, sem custo ([governança](1), [licenças](2))."
 
 #: docs/evaluating/audits.md
 msgid "With no support contract, paid version or company behind it ([support](1))."
-msgstr ""
+msgstr "Sem nenhum contrato de suporte, versão paga nem empresa por trás ([suporte](1))."
 
 #: docs/evaluating/audits.md
 msgid "Nobody outside the project has confirmed that reading. It would have to be looked at again if the project charged for anything, or if a company or a foundation took it over."
-msgstr ""
+msgstr "Ninguém de fora do projeto confirmou essa leitura. Seria preciso revê-la se o projeto cobrasse por algo, ou se uma empresa ou uma fundação o assumisse."
 
 #: docs/evaluating/audits.md
 msgid "If you put it in a product of yours, the due diligence is yours. These are what your own file may ask for:"
-msgstr ""
+msgstr "Se você o põe em um produto seu, a devida diligência é sua. Isto é o que seu próprio dossiê pode pedir:"
 
 #: docs/evaluating/audits.md
 msgid "Asked"
-msgstr ""
+msgstr "O que se pede"
 
 #: docs/evaluating/audits.md
 msgid "The components"
-msgstr ""
+msgstr "Os componentes"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release, in CycloneDX"
-msgstr ""
+msgstr "O [SBOM](1) de cada release, em CycloneDX"
 
 #: docs/evaluating/audits.md
 msgid "Where the files come from"
-msgstr ""
+msgstr "De onde vêm os arquivos"
 
 #: docs/evaluating/audits.md
 msgid "Checksums and a provenance attestation of each ([how to check](1))"
-msgstr ""
+msgstr "Somas de verificação e um atestado de proveniência de cada um ([como verificar](1))"
 
 #: docs/evaluating/audits.md
 msgid "How a vulnerability is reported, and which versions get fixes"
-msgstr ""
+msgstr "Como se comunica uma vulnerabilidade, e quais versões recebem correções"
 
 #: docs/evaluating/audits.md
 msgid "[`SECURITY.md`](1). It promises no time of answer"
-msgstr ""
+msgstr "[`SECURITY.md`](1). Não promete nenhum prazo de resposta"
 
 #: docs/evaluating/audits.md
 msgid "What is known to be missing"
-msgstr ""
+msgstr "O que se sabe que falta"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr ""
+msgstr "[Lacunas conhecidas](1)"
