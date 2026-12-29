@@ -631,7 +631,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`_common.ts`](1) contiene ciò che condividono (leggere quelle variabili, riportare un errore, creare una chiave, rimuovere un oggetto); non è un esempio."
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
@@ -1087,7 +1087,7 @@ msgstr "`maxMessageSize` e `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Un trasporto su uno stream legge i primi 8 byte della risposta, chiede a `messageLength(header)` quanto è lungo il messaggio intero, e legge il resto. Dà un errore se ciò che è arrivato non è l'inizio di un messaggio KMIP, o se il messaggio è più grande del limite che gli si dà (16 MiB senza uno). Dalla 1.4.0."
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."

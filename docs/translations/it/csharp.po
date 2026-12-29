@@ -1019,7 +1019,7 @@ msgstr "La richiesta più grande che `Receive` può dare, e il suo annidamento p
 
 #: docs/csharp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Un trasporto su uno stream legge i primi 8 byte della risposta, chiede a `Kmip.MessageLength(header)` quanto è lungo il messaggio intero, e legge il resto. Dà un errore se ciò che è arrivato non è l'inizio di un messaggio KMIP, o se il messaggio è più grande del limite che gli si dà (16 MiB senza uno). Dalla 1.4.0."
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
@@ -5429,7 +5429,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`SealStream` and `OpenStream`."
-msgstr ""
+msgstr "`SealStream` e `OpenStream`."
 
 #: docs/csharp/safety.md
 msgid "Safety guarantees on every upcall:"

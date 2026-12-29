@@ -479,7 +479,7 @@ msgstr ""
 
 #: bindings/cpp/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.hpp`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
-msgstr ""
+msgstr "Un'impostazione di un programma che viene dal KMS, letta una volta quando si avvia: [`config_secret.hpp`](1) ha la funzione da copiare ([la guida](2)). Dalla 1.5.0"
 
 #: bindings/cpp/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is and which profile there is for it, which the program only prints"
@@ -755,7 +755,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Un trasporto su uno stream legge i primi 8 byte della risposta, chiede a `kmipkit::message_length(header)` quanto è lungo il messaggio intero, e legge il resto. Dà un errore se ciò che è arrivato non è l'inizio di un messaggio KMIP, o se il messaggio è più grande del limite che gli si dà (16 MiB senza uno). Dalla 1.4.0."
 
 #: docs/cpp/connecting.md
 msgid "For an `AsyncPool` there is `kmipkit::AsyncTransport`, which does not block a thread, with the same `encoding()` and `tls_details()`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
@@ -1907,7 +1907,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
-msgstr ""
+msgstr "O `PerRequest`: una connessione aperta e chiusa per ogni richiesta."
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"
