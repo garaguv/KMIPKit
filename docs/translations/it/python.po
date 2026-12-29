@@ -2691,7 +2691,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `ConfigurationError`: nothing was sent."
-msgstr ""
+msgstr "L'host è soltanto un nome o un indirizzo. Se contiene una porta, o è un indirizzo IPv6 tra parentesi quadre, si rifiuta prima di cercare qualsiasi cosa, con `ConfigurationError`: non si è inviato nulla."
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -3439,7 +3439,7 @@ msgstr "*Maximum Response Size*: il massimo di byte di TTLV che può ricevere il
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, o `TimeStamp.AT` con `time_stamp_at`."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."

@@ -3031,7 +3031,7 @@ msgstr "*Maximum Response Size*: il massimo di byte di TTLV che può ricevere il
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, o `TimeStamp.At` con `TimeStampAt`."
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
