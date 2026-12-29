@@ -3,227 +3,227 @@ msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/c-abi.md
 msgid "KMIPKit for C"
-msgstr ""
+msgstr "KMIPKit pour C"
 
 #: docs/c-abi.md
 msgid "`kmipkit_c` is a C library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A C or C++ program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It is the Rust library of this repository behind a C header, and the door every other language takes: the Java, C#, C++, Python, Go and Node.js bindings are built on it."
-msgstr ""
+msgstr "`kmipkit_c` est une bibliothèque C pour [KMIP](1), le protocole de l'OASIS que parlent les serveurs de gestion de clés (KMS, frontaux de HSM). Un programme en C ou en C++ l'utilise pour faire créer, stocker, remettre et utiliser par un serveur des clés, des certificats et des secrets, sans savoir comment s'écrit le protocole. C'est la bibliothèque Rust de ce dépôt derrière un header C, et la porte que prend tout autre langage : les bindings de Java, C#, C++, Python, Go et Node.js sont construits sur elle."
 
 #: docs/c-abi.md
 msgid "Every client-to-server operation of those versions is a function ([the list](1)); the five server-to-client ones are answered ([guide](2))."
-msgstr ""
+msgstr "Chaque opération du client vers le serveur de ces versions est une fonction ([la liste](1)) ; aux cinq du serveur vers le client, on répond ([guide](2))."
 
 #: docs/c-abi.md
 msgid "A function per operation, a request structure in and a response structure out, a status back. Blocking; a pool for threads; an asynchronous pool that calls a function of yours with each answer."
-msgstr ""
+msgstr "Une fonction par opération, une structure de requête en entrée et une structure de réponse en sortie, un statut en retour. Bloquant ; un pool pour les threads ; un pool asynchrone qui appelle une fonction à vous avec chaque réponse."
 
 #: docs/c-abi.md
 msgid "**Your program needs**"
-msgstr ""
+msgstr "**Votre programme a besoin**"
 
 #: docs/c-abi.md
 msgid "A C99 compiler for the header (the examples are C11), or C++11. The library, from the archive of a release or built from this repository, and the system's OpenSSL 3 (`libssl`, `libcrypto`) at run time; the macOS and Windows archives of a release have OpenSSL built in ([which OpenSSL](1)). No Rust."
-msgstr ""
+msgstr "D'un compilateur C99 pour le header (les exemples sont en C11), ou C++11. De la bibliothèque, prise dans l'archive d'une version publiée ou compilée à partir de ce dépôt, et de l'OpenSSL 3 du système (`libssl`, `libcrypto`) à l'exécution ; les archives de macOS et de Windows d'une version publiée ont OpenSSL intégré ([quel OpenSSL](1)). Pas de Rust."
 
 #: docs/c-abi.md
 msgid "**Building the library needs**"
-msgstr ""
+msgstr "**Compiler la bibliothèque a besoin**"
 
 #: docs/c-abi.md
 msgid "Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](1))."
-msgstr ""
+msgstr "De rien, avec l'archive d'une version publiée. À partir des sources : de Rust 1.94 ou ultérieur, d'OpenSSL 3.0 ou ultérieur avec ses headers, d'un compilateur C ([compiler](1))."
 
 #: docs/c-abi.md
 msgid "Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](1))."
-msgstr ""
+msgstr "Linux, macOS et Windows : la CI compile la bibliothèque et les exemples sur les trois ; les tests en C s'exécutent sous Linux et macOS ([où elle est testée](1))."
 
 #: docs/c-abi.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1) and its blind index, the check of a signature) is OpenSSL's. For C++ there is a [binding](2) over it; C++ can include the C header too."
-msgstr ""
+msgstr "Un serveur ou un proxy KMIP, un magasin de clés, ou une bibliothèque de cryptographie : c'est le serveur qui crée et utilise ses clés, et ce qui est calculé dans le programme (TLS, le [chiffrement d'enveloppe](1) et son index aveugle, la vérification d'une signature) est fait par OpenSSL. Pour C++, il y a un [binding](2) par-dessus ; C++ peut aussi inclure le header C."
 
 #: docs/c-abi.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](1) ([releases](2)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far ([what was tested](4))."
-msgstr ""
+msgstr "Version 1.5.1 (la première version stable a été la 1.0.0), ABI 2, et 1 avant la 1.5.0 (`KMIP_ABI_VERSION`). Les versions publiées ont le tag `c-vX.Y.Z` et portent des bibliothèques précompilées pour Linux, macOS et Windows sur GitHub ; aucun paquet de système ni aucun gestionnaire de paquets C ne l'a. Chaque version a sa section du [changelog](1) ([versions publiées](2)) ; le numéro de l'ABI ne change que quand un programme compilé avec un header plus ancien ne pourrait plus utiliser la bibliothèque ([stabilité](3)). Testée jusqu'ici avec trois vrais serveurs ([ce qui a été testé](4))."
 
 #: docs/c-abi.md
 msgid "Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
-msgstr ""
+msgstr "L'utiliser depuis Rust, Java, C#, C++, Python, Go ou Node.js : [rust.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/c-abi.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers, the shared and the static library and, except on Windows, `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs on](2)). No Rust is needed. On Linux x86-64:"
-msgstr ""
+msgstr "La release GitHub [`v1.5.1`](1) a une archive précompilée par plateforme : `kmipkit_c-1.5.1-<platform>.tar.gz` pour `linux-x86_64`, `linux-aarch64`, `macos-arm64` et `macos-x86_64`, et `kmipkit_c-1.5.1-windows-x86_64.zip`. Chacune contient les trois headers, la bibliothèque partagée et la statique et, sauf sous Windows, `lib/pkgconfig/kmipkit.pc` ([ce qu'elle contient, et les systèmes où elle s'exécute](2)). Rust n'est pas nécessaire. Sous Linux x86-64 :"
 
 #: docs/c-abi.md
 msgid "A program is then built with what pkg-config says. The archive's `kmipkit.pc` finds the rest from where it is unpacked and adds no rpath, so the command names the directory the program finds the library in when it runs ([from a release archive](1)):"
-msgstr ""
+msgstr "Un programme se compile ensuite avec ce que dit pkg-config. Le `kmipkit.pc` de l'archive trouve le reste à partir de l'endroit où elle est décompressée et n'ajoute pas de rpath : la commande nomme donc le répertoire où le programme trouve la bibliothèque à l'exécution ([depuis l'archive d'une version publiée](1)) :"
 
 #: docs/c-abi.md
 msgid "The Linux archives use the system's OpenSSL 3 (`libssl.so.3`), which must be installed; the macOS and Windows ones have OpenSSL built in ([which OpenSSL](1)). How to check a download, with its checksums and GitHub's attestation: [checking a download](2)."
-msgstr ""
+msgstr "Les archives de Linux utilisent l'OpenSSL 3 du système (`libssl.so.3`), qui doit être installé ; celles de macOS et de Windows ont OpenSSL intégré ([quel OpenSSL](1)). Comment vérifier un téléchargement, avec ses sommes de contrôle et l'attestation de GitHub : [vérifier un téléchargement](2)."
 
 #: docs/c-abi.md
 msgid "To build the library yourself (another platform, what is on `main` and not released yet, or a library that links the system's OpenSSL on macOS): on Linux and macOS, with Rust, OpenSSL's headers and a C compiler installed,"
-msgstr ""
+msgstr "Pour compiler vous-même la bibliothèque (une autre plateforme, ce qui est sur `main` et pas encore publié, ou une bibliothèque qui lie l'OpenSSL du système sous macOS) : sous Linux et macOS, avec Rust, les headers d'OpenSSL et un compilateur C installés,"
 
 #: docs/c-abi.md
 msgid "builds the library for release and installs the three headers, the shared library, the static one and `kmipkit.pc` under `$HOME/.local`. A program is built as above, with `PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig` and `-Wl,-rpath,$HOME/.local/lib`."
-msgstr ""
+msgstr "compile la bibliothèque en mode release et installe les trois headers, la bibliothèque partagée, la statique et `kmipkit.pc` sous `$HOME/.local`. Un programme se compile comme ci-dessus, avec `PKG_CONFIG_PATH=$HOME/.local/lib/pkgconfig` et `-Wl,-rpath,$HOME/.local/lib`."
 
 #: docs/c-abi.md
 msgid "On Debian and Ubuntu what the build needs is `sudo apt install build-essential pkg-config libssl-dev`, and Rust from <https://rustup.rs>. Windows, static linking, a build without the asynchronous pool and the variables of `make`: [building, installing and linking](1)."
-msgstr ""
+msgstr "Sous Debian et Ubuntu, ce dont a besoin la compilation est `sudo apt install build-essential pkg-config libssl-dev`, et Rust depuis <https://rustup.rs>. Windows, l'édition de liens statique, une compilation sans le pool asynchrone et les variables de `make` : [compiler, installer et lier](1)."
 
 #: docs/c-abi.md
 msgid "A release is identified by its version (`kmip_library_version()`); a build from source by its commit: note which one your clone is at (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "Une version publiée s'identifie par sa version (`kmip_library_version()`) ; une compilation à partir des sources, par son commit : notez celui auquel est votre clone (`git rev-parse HEAD`)."
 
 #: docs/c-abi.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.c`](1), and it uses nothing else of the examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "Un programme complet : se connecter, faire créer une clé par le serveur, la relire, la détruire. C'est [`examples/quickstart.c`](1), et il n'utilise rien d'autre des exemples : il peut donc être copié comme le premier fichier d'un nouveau projet."
 
 #: docs/c-abi.md
 msgid "Build it and run it against your server (`$KMIPKIT/lib` is where the library is: the unpacked archive's, or `$HOME/.local/lib` after `make install`):"
-msgstr ""
+msgstr "Compilez-le et exécutez-le avec votre serveur (`$KMIPKIT/lib` est l'endroit où est la bibliothèque : celui de l'archive décompressée, ou `$HOME/.local/lib` après `make install`) :"
 
 #: docs/c-abi.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and a few operations more, keeping its objects in memory ([which](1)). It is not in a release: run it from a clone of the repository, with Rust and OpenSSL's headers:"
-msgstr ""
+msgstr "Le dépôt a celui qu'utilisent ses tests. Il répond à *Create*, *Get*, *Destroy* et *Discover Versions*, ce dont ce programme a besoin, et à quelques opérations de plus, et garde ses objets en mémoire ([lesquelles](1)). Il n'est pas dans une version publiée : exécutez-le depuis un clone du dépôt, avec Rust et les headers d'OpenSSL :"
 
 #: docs/c-abi.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check: with `KMIP_CA` left out, the server's certificate is not trusted and the hint names `ca_file` ([what that looks like](1)). The failures met first are in [troubleshooting](2)."
-msgstr ""
+msgstr "**Quand il échoue**, le programme affiche l'erreur et, quand la bibliothèque peut le savoir, une indication de ce qu'il faut vérifier : sans `KMIP_CA`, le certificat du serveur n'est pas de confiance et l'indication nomme `ca_file` ([à quoi cela ressemble](1)). Les premiers échecs que l'on rencontre sont dans [dépannage](2)."
 
 #: docs/c-abi.md
 msgid "**A client** (`kmip_client`) is one connection to one server, made by `kmip_connect` from a `kmip_options` that says everything about it, once ([every option](1))."
-msgstr ""
+msgstr "**Un client** (`kmip_client`) est une connexion à un serveur, construit par `kmip_connect` à partir de `kmip_options` qui disent tout d'elle, une seule fois ([toutes les options](1))."
 
 #: docs/c-abi.md
 msgid "**A request** is a structure the program fills. It starts from its `_INIT` macro, which sets its size; zero or null in a field means \"not given\". The library only reads it during the call."
-msgstr ""
+msgstr "**Une requête** est une structure que remplit le programme. Elle part de sa macro `_INIT`, qui fixe sa taille ; zéro ou null dans un champ veut dire « non donné ». La bibliothèque ne fait que la lire pendant l'appel."
 
 #: docs/c-abi.md
 msgid "**A response** is a structure the library fills, with the fields the specification gives that operation. It starts from its `_INIT` macro too, which sets its size: the library writes only the fields that fit in it. It owns everything its fields point to, until `kmip_response_free` ([memory](1))."
-msgstr ""
+msgstr "**Une réponse** est une structure que remplit la bibliothèque, avec les champs que la spécification donne à cette opération. Elle part aussi de sa macro `_INIT`, qui fixe sa taille : la bibliothèque n'écrit que les champs qui y tiennent. Elle possède tout ce vers quoi pointent ses champs, jusqu'à `kmip_response_free` ([mémoire](1))."
 
 #: docs/c-abi.md
 msgid "**A status** says whether it worked and, if not, which of eighteen kinds of failure it was; the `kmip_error` says the rest, with a hint of what to check ([errors](1))."
-msgstr ""
+msgstr "**Un statut** dit si cela a fonctionné et, sinon, lequel des dix-huit types d'échec c'était ; la `kmip_error` dit le reste, avec une indication de ce qu'il faut vérifier ([erreurs](1))."
 
 #: docs/c-abi.md
 msgid "**A shortcut** of the Rust client that fills more than its arguments has a function that fills the request: `kmip_create_request_set_aes_key(&create, attributes, 256, &error)` is Rust's `client.create_aes_key(256)`; the others are the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "**Un raccourci** du client Rust qui remplit plus que ses arguments a une fonction qui remplit la requête : `kmip_create_request_set_aes_key(&create, attributes, 256, &error)` est le `client.create_aes_key(256)` de Rust ; les autres sont les champs de la requête ([raccourcis](1))."
 
 #: docs/c-abi.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is a `kmip_item`: a tag and a value, or a structure of items, built and read with `kmip_item_*`. Tags, enumeration values and mask bits are the `KMIP_*` constants of the specification ([how KMIP looks in C](1))."
-msgstr ""
+msgstr "**Une structure de KMIP** qui n'est pas un simple champ (*Cryptographic Parameters*, une clé, un certificat) est un `kmip_item` : un tag et une valeur, ou une structure d'items, construit et lu avec `kmip_item_*`. Les tags, les valeurs d'énumération et les bits de masque sont les constantes `KMIP_*` de la spécification ([à quoi ressemble KMIP en C](1))."
 
 #: docs/c-abi.md
 msgid "The handles, which a structure cannot replace:"
-msgstr ""
+msgstr "Les handles, qu'une structure ne peut pas remplacer :"
 
 #: docs/c-abi.md
 msgid "Handle"
-msgstr ""
+msgstr "Handle"
 
 #: docs/c-abi.md
 msgid "Freed with"
-msgstr ""
+msgstr "Se libère avec"
 
 #: docs/c-abi.md
 msgid "A connection to a server."
-msgstr ""
+msgstr "Une connexion à un serveur."
 
 #: docs/c-abi.md
 msgid "Connections shared by several threads."
-msgstr ""
+msgstr "Des connexions que partagent plusieurs threads."
 
 #: docs/c-abi.md
 msgid "Connections for requests that do not block."
-msgstr ""
+msgstr "Des connexions pour des requêtes qui ne bloquent pas."
 
 #: docs/c-abi.md
 msgid "Several operations in one message, and their results."
-msgstr ""
+msgstr "Plusieurs opérations dans un seul message, et leurs résultats."
 
 #: docs/c-abi.md
 msgid "Where servers connect to, and one that did."
-msgstr ""
+msgstr "Où se connectent les serveurs, et un serveur qui l'a fait."
 
 #: docs/c-abi.md
 msgid "[Envelope encryption](1): the KMS key it seals with and its settings, and what moving files to another key did."
-msgstr ""
+msgstr "[Le chiffrement d'enveloppe](1) : la clé du KMS avec laquelle il scelle et ses paramètres, et ce qu'a fait le passage de fichiers à une autre clé."
 
 #: docs/c-abi.md
 msgid "The fingerprints of one encrypted column ([blind index](1))."
-msgstr ""
+msgstr "Les empreintes d'une colonne chiffrée ([index aveugle](1))."
 
 #: docs/c-abi.md
 msgid "The public key of a pair that signs tokens ([JWT](1))."
-msgstr ""
+msgstr "La clé publique d'une paire qui signe des jetons ([JWT](1))."
 
 #: docs/c-abi.md
 msgid "A private key of the KMS that signs, and its public key ([platform keys](1))."
-msgstr ""
+msgstr "Une clé privée du KMS qui signe, et sa clé publique ([clés de la plateforme](1))."
 
 #: docs/c-abi.md
 msgid "What [moving keys to another server](1) did."
-msgstr ""
+msgstr "Ce qu'a fait le [transfert de clés à un autre serveur](1)."
 
 #: docs/c-abi.md
 msgid "What a server says it is, and the profiles there are for it."
-msgstr ""
+msgstr "Ce qu'un serveur dit être, et les profils qu'il y a pour lui."
 
 #: docs/c-abi.md
 msgid "What stops a [probe](1), and what it found."
-msgstr ""
+msgstr "Ce qui arrête une [sonde](1), et ce qu'elle a trouvé."
 
 #: docs/c-abi.md
 msgid "The details of a failure."
-msgstr ""
+msgstr "Les détails d'un échec."
 
 #: docs/c-abi.md
 msgid "The header states the rules at its top and documents every function, structure and field: it is the reference. It is generated from the Rust source, so it is always what the library exports."
-msgstr ""
+msgstr "Le header énonce les règles à son début et documente chaque fonction, chaque structure et chaque champ : c'est la référence. Il est généré à partir des sources Rust : il est donc toujours ce qu'exporte la bibliothèque."
 
 #: docs/c-abi.md
 msgid "Each starts from a program of [`crates/kmipkit-ffi/examples/`](1) that runs against any KMIP server; they are the Rust examples, written in C."
-msgstr ""
+msgstr "Chacun part d'un programme de [`crates/kmipkit-ffi/examples/`](1) qui s'exécute avec n'importe quel serveur KMIP ; ce sont les exemples de Rust, écrits en C."
 
 #: docs/c-abi.md
 msgid "Some C pages have other names than the same pages of the other languages: [options](1) is their *settings*, [pools](2) their *concurrency*, [messages](3) their *requests*, [building](4) their *install*, and their *internals* is [how it is made](5) and [how it is tested](6) below. [Memory](7) and [for binding authors](8) are C's alone."
-msgstr ""
+msgstr "Certaines pages de C ont d'autres noms que les mêmes pages des autres langages : [options](1) est leur *paramètres*, [pools](2) leur *concurrence*, [messages](3) leur *requêtes*, [compiler](4) leur *installation*, et leur *fonctionnement interne* est [comment elle est faite](5) et [comment elle est testée](6) ci-dessous. [Mémoire](7) et [pour les auteurs de bindings](8) n'existent qu'en C."
 
 #: docs/c-abi.md
 msgid "Build the library, install it, link to it: pkg-config, static, Windows, macOS, C++"
-msgstr ""
+msgstr "Compiler la bibliothèque, l'installer, la lier : pkg-config, statique, Windows, macOS, C++"
 
 #: docs/c-abi.md
 msgid "Write a request and read a response: fields, lists, identifiers, attributes, items, constants"
-msgstr ""
+msgstr "Écrire une requête et lire une réponse : champs, listes, identifiants, attributs, items, constantes"
 
 #: docs/c-abi.md
 msgid "Write in C what a Rust program writes with `create_aes_key(256).name(\"k\")`: every shortcut of the Rust client and its C"
-msgstr ""
+msgstr "Écrire en C ce qu'un programme en Rust écrit avec `create_aes_key(256).name(\"k\")` : tous les raccourcis du client Rust et leur C"
 
 #: docs/c-abi.md
 msgid "Send requests without waiting, answered through a function"
-msgstr ""
+msgstr "Envoyer des requêtes sans attendre, avec la réponse par une fonction"
 
 #: docs/c-abi.md
 msgid "[Pools: the asynchronous pool](1)"
-msgstr ""
+msgstr "[Pools : le pool asynchrone](1)"
 
 #: docs/c-abi.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; the listener"
-msgstr ""
+msgstr "Recevoir ce qu'envoie un serveur : *Put*, *Notify*, *Query* ; le listener"
 
 #: docs/c-abi.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection and of a call; list the profiles and why each sets what it sets; ask the server which profile it needs; load a profile from a file; change the settings of a client already connected"
-msgstr ""
+msgstr "Parler à un serveur qui ne lit que certaines formes : son profil, les paramètres d'une connexion et d'un appel ; lister les profils et pourquoi chacun fixe ce qu'il fixe ; demander au serveur de quel profil il a besoin ; charger un profil depuis un fichier ; changer les paramètres d'un client déjà connecté"
 
 #: docs/c-abi.md
 msgid "[A server's profile](1), [every option: how the library behaves with a server](2), [loading a profile, detecting the server's](3); for every language, [profiles.md](4)"
-msgstr ""
+msgstr "[Le profil d'un serveur](1), [toutes les options : comment se comporte la bibliothèque avec un serveur](2), [charger un profil, détecter celui du serveur](3) ; pour tous les langages, [profiles.md](4)"
 
 #: docs/c-abi.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit_agility_c` on)"
@@ -235,559 +235,559 @@ msgstr "Savoir quelles clés et quels certificats sont dans le KMS, sans aucune 
 
 #: docs/c-abi.md
 msgid "Keep the cryptography in a policy file: make keys by recipe, refuse what the policy forbids; keep the policies in a folder, a KMIP server or a central server, up to date while the program runs; run the central server; ask whether a KMS can make the keys of a policy; find a key by its name, rotate it, and list the keys against the policy; move a key and its data to another algorithm; sign with two keys"
-msgstr ""
+msgstr "Garder la cryptographie dans un fichier de politique : créer des clés par recette, refuser ce qu'interdit la politique ; garder les politiques dans un dossier, un serveur KMIP ou un serveur central, à jour pendant que le programme s'exécute ; exécuter le serveur central ; demander si un KMS peut créer les clés d'une politique ; trouver une clé par son nom, en faire la rotation, et lister les clés comparées à la politique ; faire passer une clé et ses données à un autre algorithme ; signer avec deux clés"
 
 #: docs/c-abi.md
 msgid "Write a binding for another language over this ABI"
-msgstr ""
+msgstr "Écrire un binding pour un autre langage sur cette ABI"
 
 #: docs/c-abi.md
 msgid "Every option, its default, and where it is explained"
-msgstr ""
+msgstr "Toutes les options, leur valeur par défaut, et où chacune est expliquée"
 
 #: docs/c-abi.md
 msgid "[c/options.md](1); what each decides, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[c/options.md](1) ; ce que décide chacune, dans tous les langages : [configuration.md](2)"
 
 #: docs/c-abi.md
 msgid "Every status, what causes it, what to do"
-msgstr ""
+msgstr "Tous les statuts, ce qui cause chacun, que faire"
 
 #: docs/c-abi.md
 msgid "[c/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[c/errors.md](1) ; les types, dans tous les langages : [diagnostics.md](2)"
 
 #: docs/c-abi.md
 msgid "Who frees what, and when"
-msgstr ""
+msgstr "Qui libère quoi, et quand"
 
 #: docs/c-abi.md
 msgid "[c/memory.md](1)"
-msgstr ""
+msgstr "[c/memory.md](1)"
 
 #: docs/c-abi.md
 msgid "Threads, callbacks and their lifetimes, blocking, closing, secrets"
-msgstr ""
+msgstr "Les threads, les callbacks et leurs durées de vie, le blocage, la fermeture, les secrets"
 
 #: docs/c-abi.md
 msgid "[c/safety.md](1)"
-msgstr ""
+msgstr "[c/safety.md](1)"
 
 #: docs/c-abi.md
 msgid "[c/operations.md](1)"
-msgstr ""
+msgstr "[c/operations.md](1)"
 
 #: docs/c-abi.md
 msgid "What is stable, what may change"
-msgstr ""
+msgstr "Ce qui est stable, ce qui peut changer"
 
 #: docs/c-abi.md
 msgid "[c/stability.md](1)"
-msgstr ""
+msgstr "[c/stability.md](1)"
 
 #: docs/c-abi.md
 msgid "Every function, structure, field and constant"
-msgstr ""
+msgstr "Chaque fonction, structure, champ et constante"
 
 #: docs/c-abi.md
 msgid "The headers, below"
-msgstr ""
+msgstr "Les headers, ci-dessous"
 
 #: docs/c-abi.md
 msgid "The headers are in [`crates/kmipkit-ffi/include`](1): `kmipkit.h` (the functions and the structures that are not of an operation), `kmipkit_operations.h` (the request and response of every operation, with the documentation of every field) and `kmipkit_constants.h` (every tag, enumeration value and mask bit of KMIP, and those of the vendors the library knows). A program includes only `kmipkit.h`. There is no rendered copy of them anywhere: they are plain text, made to be read and searched."
-msgstr ""
+msgstr "Les headers sont dans [`crates/kmipkit-ffi/include`](1) : `kmipkit.h` (les fonctions et les structures qui ne sont pas d'une opération), `kmipkit_operations.h` (la requête et la réponse de chaque opération, avec la documentation de chaque champ) et `kmipkit_constants.h` (chaque tag, valeur d'énumération et bit de masque de KMIP, et ceux des fournisseurs que connaît la bibliothèque). Un programme n'inclut que `kmipkit.h`. Il n'y en a nulle part de copie mise en page : c'est du texte simple, fait pour être lu et parcouru par une recherche."
 
 #: docs/c-abi.md
 msgid "`crates/kmipkit-ffi` adds no behaviour: each function converts what C gives into the types of the Rust library, calls it and converts the answer back ([decision 0019](1)). It and `crates/kmipkit-agility-ffi`, the same for crypto-agility, are with the [PKCS#11 module](2) the only crates of the workspace that allow `unsafe`, but for one file of the library ([where it is](3))."
-msgstr ""
+msgstr "`crates/kmipkit-ffi` n'ajoute aucun comportement : chaque fonction convertit ce que donne C en types de la bibliothèque Rust, l'appelle et reconvertit la réponse ([décision 0019](1)). Elle et `crates/kmipkit-agility-ffi`, la même chose pour la crypto-agilité, sont avec le [module PKCS#11](2) les seules crates du workspace qui permettent `unsafe`, à l'exception d'un fichier de la bibliothèque ([où il est](3))."
 
 #: docs/c-abi.md
 msgid "Statuses, the error object, and the guard that turns a failure or a panic into a status."
-msgstr ""
+msgstr "Les statuts, l'objet d'erreur, et la garde qui fait d'un échec ou d'un panic un statut."
 
 #: docs/c-abi.md
 msgid "The plain C types, how what C gives is read, and the owner of what a response points to."
-msgstr ""
+msgstr "Les types simples de C, comment est lu ce que donne C, et le propriétaire de ce vers quoi pointe une réponse."
 
 #: docs/c-abi.md
 msgid "`kmip_item` and `kmip_attributes`."
-msgstr ""
+msgstr "`kmip_item` et `kmip_attributes`."
 
 #: docs/c-abi.md
 msgid "One function per kind of field, in each direction."
-msgstr ""
+msgstr "Une fonction par sorte de champ, dans chaque sens."
 
 #: docs/c-abi.md
 msgid "*Generated.* The C structure of every request and response and its conversion to and from the Rust payload."
-msgstr ""
+msgstr "*Généré.* La structure C de chaque requête et de chaque réponse et sa conversion vers la charge utile de Rust et depuis elle."
 
 #: docs/c-abi.md
 msgid "Sending: alone, in a batch, without waiting."
-msgstr ""
+msgstr "Envoyer : seul, dans un lot, sans attendre."
 
 #: docs/c-abi.md
 msgid "Connections, pools, a transport of the caller; listeners and handlers."
-msgstr ""
+msgstr "Les connexions, les pools, un transport de l'appelant ; les listeners et les handlers."
 
 #: docs/c-abi.md
 msgid "The shortcuts that fill more than their arguments; the structures from named fields."
-msgstr ""
+msgstr "Les raccourcis qui remplissent plus que leurs arguments ; les structures à partir de champs nommés."
 
 #: docs/c-abi.md
 msgid "`kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it."
-msgstr ""
+msgstr "`kmip_type_to_item`, `kmip_type_from_item` et `kmip_type_free` ; les types de Rust dont C n'a pas la forme (un bloc de clé, des informations d'identification), comme des structures qui l'ont."
 
 #: docs/c-abi.md
 msgid "A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with."
-msgstr ""
+msgstr "Une valeur de chaque type, et les octets que Rust écrit pour elle : ce à quoi les tests de chaque binding comparent les leurs."
 
 #: docs/c-abi.md
 msgid "Envelope encryption and the blind index."
-msgstr ""
+msgstr "Le chiffrement d'enveloppe et l'index aveugle."
 
 #: docs/c-abi.md
 msgid "A private key of the KMS that signs for other libraries; tokens."
-msgstr ""
+msgstr "Une clé privée du KMS qui signe pour d'autres bibliothèques ; les jetons."
 
 #: docs/c-abi.md
 msgid "A key wrapped for a cloud; moving keys to another server."
-msgstr ""
+msgstr "Une clé enveloppée pour un cloud ; le transfert de clés à un autre serveur."
 
 #: docs/c-abi.md
 msgid "The attributes of the keys of tapes."
-msgstr ""
+msgstr "Les attributs des clés des bandes."
 
 #: docs/c-abi.md
 msgid "Which profile a server needs; the profile probe."
-msgstr ""
+msgstr "De quel profil a besoin un serveur ; la sonde de profils."
 
 #: docs/c-abi.md
 msgid "The logger behind `kmip_log_set` and `KMIPKIT_LOG`."
-msgstr ""
+msgstr "Le logger derrière `kmip_log_set` et `KMIPKIT_LOG`."
 
 #: docs/c-abi.md
 msgid "The stack of the caller's thread, made ready on Windows ([decision 0034](1))."
-msgstr ""
+msgstr "La pile du thread de l'appelant, préparée sous Windows ([décision 0034](1))."
 
 #: docs/c-abi.md
 msgid "*Generated.*"
-msgstr ""
+msgstr "*Généré.*"
 
 #: docs/c-abi.md
 msgid "*Generated.* The interface the headers describe, as a list, and the ABI number: what `cargo xtask ffi --since <old abi.txt>` compares to find a break ([the ABI](1))."
-msgstr ""
+msgstr "*Généré.* L'interface que décrivent les headers, comme une liste, et le numéro de l'ABI : ce que compare `cargo xtask ffi --since <old abi.txt>` pour trouver une rupture ([l'ABI](1))."
 
 #: docs/c-abi.md
 msgid "`make install` and `make dist` ([building](1))."
-msgstr ""
+msgstr "`make install` et `make dist` ([compiler](1))."
 
 #: docs/c-abi.md
 msgid "What changed in the C library, release by release."
-msgstr ""
+msgstr "Ce qui a changé dans la bibliothèque C, version par version."
 
 #: docs/c-abi.md
 msgid "`cargo xtask ffi` generates the three headers, `generated.rs` and `abi.txt`:"
-msgstr ""
+msgstr "`cargo xtask ffi` génère les trois headers, `generated.rs` et `abi.txt` :"
 
 #: docs/c-abi.md
 msgid "the structures of the operations, from the declarations of the payloads in `crates/kmipkit/src/protocol/operations` (name, type and documentation of each field);"
-msgstr ""
+msgstr "les structures des opérations, à partir des déclarations des charges utiles de `crates/kmipkit/src/protocol/operations` (nom, type et documentation de chaque champ) ;"
 
 #: docs/c-abi.md
 msgid "those of KMIP itself (`kmip_usage_limits`), from the Rust types that `TYPES` in `crates/xtask/src/ffi.rs` lists ([decision 0065](1)). The generators of the bindings take them from there too;"
-msgstr ""
+msgstr "celles de KMIP lui-même (`kmip_usage_limits`), à partir des types Rust que liste `TYPES` dans `crates/xtask/src/ffi.rs` ([décision 0065](1)). Les générateurs des bindings les y prennent aussi ;"
 
 #: docs/c-abi.md
 msgid "`kmipkit.h`, from the `extern \"C\"` functions, `repr(C)` structures and `KMIP_*` constants of the crate, with their documentation comments;"
-msgstr ""
+msgstr "`kmipkit.h`, à partir des fonctions `extern \"C\"`, des structures `repr(C)` et des constantes `KMIP_*` de la crate, avec leurs commentaires de documentation ;"
 
 #: docs/c-abi.md
 msgid "`kmipkit_constants.h`, from the tables of `spec/` and `vendors/` ([codegen.md](1))."
-msgstr ""
+msgstr "`kmipkit_constants.h`, à partir des tableaux de `spec/` et de `vendors/` ([codegen.md](1))."
 
 #: docs/c-abi.md
 msgid "So adding an operation to the library adds it to the ABI ([adding-an-operation.md](1)), and adding a function to the ABI is writing it in Rust with its documentation. The text of the headers is changed in those comments, or in `crates/xtask/src/ffi.rs` for the top of the two generated headers, never in the headers. `cargo xtask ffi --check` fails in CI if the generated files are not the ones committed."
-msgstr ""
+msgstr "Ajouter une opération à la bibliothèque l'ajoute donc à l'ABI ([adding-an-operation.md](1)), et ajouter une fonction à l'ABI, c'est l'écrire en Rust avec sa documentation. Le texte des headers se change dans ces commentaires, ou dans `crates/xtask/src/ffi.rs` pour le début des deux headers générés, jamais dans les headers. `cargo xtask ffi --check` échoue dans la CI si les fichiers générés ne sont pas ceux du commit."
 
 #: docs/c-abi.md
 msgid "The generator reads Rust as `rustfmt` leaves it and knows only the types the ABI uses. A field of a type it has no C form for stops it with an error that says so: the place to teach it is `crossing` in `crates/xtask/src/ffi.rs` and a function in `src/convert.rs`."
-msgstr ""
+msgstr "Le générateur lit le Rust tel que le laisse `rustfmt` et ne connaît que les types qu'utilise l'ABI. Un champ d'un type dont il n'a pas la forme en C l'arrête avec une erreur qui le dit : l'endroit où le lui apprendre est `crossing` dans `crates/xtask/src/ffi.rs` et une fonction dans `src/convert.rs`."
 
 #: docs/c-abi.md
 msgid "`cargo test -p kmipkit-ffi` (on Linux and macOS, with a C compiler: `cc`, or the one `CC` names) does all of this:"
-msgstr ""
+msgstr "`cargo test -p kmipkit-ffi` (sous Linux et macOS, avec un compilateur C : `cc`, ou celui que nomme `CC`) fait tout ceci :"
 
 #: docs/c-abi.md
 msgid "`tests/c/abi.c`, compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror` and the address and undefined-behaviour sanitizers, runs against the fake server of the Rust tests on the loopback interface: connections and their errors, operations, batches, a pool from several threads, the trace, a transport of the caller, a listener with its handler, and the asynchronous pool, in KMIP 2.1 over TLS and in KMIP 3.0 in JSON over HTTPS; the structures from named fields and the shortcuts, each compared with the same request written field by field, and a round trip of the shortcuts over TLS. A leak fails it (on Linux, where the sanitizer sees them), and so does an object left on the server."
-msgstr ""
+msgstr "`tests/c/abi.c`, compilé avec `-std=c11 -Wall -Wextra -Wpedantic -Werror` et les sanitizers d'adresses et de comportement indéfini, s'exécute avec le serveur factice des tests de Rust sur l'interface de bouclage : les connexions et leurs erreurs, les opérations, les lots, un pool depuis plusieurs threads, la trace, un transport de l'appelant, un listener avec son handler, et le pool asynchrone, en KMIP 2.1 sur TLS et en KMIP 3.0 en JSON sur HTTPS ; les structures à partir de champs nommés et les raccourcis, chacun comparé à la même requête écrite champ par champ, et un aller-retour des raccourcis sur TLS. Une fuite le fait échouer (sous Linux, où le sanitizer les voit), et un objet laissé sur le serveur aussi."
 
 #: docs/c-abi.md
 msgid "Every ```` ```c ```` block of this guide, of `docs/c/` and of the READMEs of the crate, its examples and `verifications/c` compiles against the header with every warning an error."
-msgstr ""
+msgstr "Chaque bloc ```` ```c ```` de ce guide, de `docs/c/` et des README de la crate, de ses exemples et de `verifications/c` se compile avec le header, chaque avertissement étant une erreur."
 
 #: docs/c-abi.md
 msgid "A block after `<!-- c-example: path -->` is that file, or with `#name` the part of it between `/* [name] */` and `/* [/name] */`, to the letter. The files are the examples and `tests/c/guide.c`."
-msgstr ""
+msgstr "Un bloc après `<!-- c-example: path -->` est ce fichier ou, avec `#name`, la partie qui est entre `/* [name] */` et `/* [/name] */`, à la lettre. Les fichiers sont les exemples et `tests/c/guide.c`."
 
 #: docs/c-abi.md
 msgid "`tests/c/guide.c` runs under the sanitizers, and so do `quickstart`, `batch`, `profiles` (with the HTTPS server as its second server) and `listener` (which is sent a *Put* and a *Notify* by the library's own client); a ```` ```text ```` block after `<!-- c-output: name -->` is what they printed."
-msgstr ""
+msgstr "`tests/c/guide.c` s'exécute sous les sanitizers, et `quickstart`, `batch`, `profiles` (avec le serveur HTTPS comme deuxième serveur) et `listener` (à qui le client de la bibliothèque elle-même envoie un *Put* et un *Notify*) aussi ; un bloc ```` ```text ```` après `<!-- c-output: name -->` est ce qu'ils ont affiché."
 
 #: docs/c-abi.md
 msgid "Every function, type, constant, field and operation of the header is named somewhere in this guide."
-msgstr ""
+msgstr "Chaque fonction, type, constante, champ et opération du header est nommé quelque part dans ce guide."
 
 #: docs/c-abi.md
 msgid "`tests/c/logs.c` runs with `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` set, and sets `kmip_log_set`, which wins; no line has a secret."
-msgstr ""
+msgstr "`tests/c/logs.c` s'exécute avec `KMIPKIT_LOG` et `KMIPKIT_LOG_FILE` définies, et appelle `kmip_log_set`, qui l'emporte ; aucune ligne n'a de secret."
 
 #: docs/c-abi.md
 msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened."
-msgstr ""
+msgstr "`kmip_log_set` ne se bloque jamais : elle attend les fonctions qu'elle remplace et non celle qu'elle fixe, est appelée depuis l'intérieur de la fonction par deux threads à la fois, et un panic dans une ligne ne laisse rien derrière lui. Les contextes ne sont utilisés que tant que le dit le header. Ce que dit le programme en premier est tout ce qu'il y a : le fichier de l'environnement n'est pas ouvert."
 
 #: docs/c-abi.md
 msgid "The probe ([testing](1)): `tests/c/probe.c` and the examples `probe` and `kmipkit_probe`, with the sanitizers, against a server that departs from KMIP. Each scenario gives what every language gives; whatever ends the run (its end, a stop from another thread, Ctrl-C, SIGTERM, `kill -9` and then `--cleanup`), the server is as it was."
-msgstr ""
+msgstr "La sonde ([tests](1)) : `tests/c/probe.c` et les exemples `probe` et `kmipkit_probe`, avec les sanitizers, avec un serveur qui s'écarte de KMIP. Chaque scénario donne ce que donne chaque langage ; quoi qui termine l'exécution (sa fin, un arrêt depuis un autre thread, Ctrl-C, SIGTERM, `kill -9` puis `--cleanup`), le serveur est comme il était."
 
 #: docs/c-abi.md
 msgid "How much stack each call uses: none may take more than three quarters of what the library makes ready on Windows ([the measures](1)). It runs on Windows too."
-msgstr ""
+msgstr "Combien de pile utilise chaque appel : aucun ne peut prendre plus des trois quarts de ce que prépare la bibliothèque sous Windows ([les mesures](1)). Il s'exécute sous Windows aussi."
 
 #: docs/c-abi.md
 msgid "The header compiles as C++11 and C++17 with every warning an error (if there is a C++ compiler: `c++`, or `CXX`)."
-msgstr ""
+msgstr "Le header se compile en C++11 et en C++17 avec chaque avertissement comme erreur (s'il y a un compilateur C++ : `c++`, ou `CXX`)."
 
 #: docs/c-abi.md
 msgid "With `KMIP_NO_ASYNC`, the header declares nothing of the asynchronous pool; with `KMIP_NO_PROBE`, nothing of the probe."
-msgstr ""
+msgstr "Avec `KMIP_NO_ASYNC`, le header ne déclare rien du pool asynchrone ; avec `KMIP_NO_PROBE`, rien de la sonde."
 
 #: docs/c-abi.md
 msgid "`hints_name_what_the_header_has` (in `src/status.rs`)"
-msgstr ""
+msgstr "`hints_name_what_the_header_has` (dans `src/status.rs`)"
 
 #: docs/c-abi.md
 msgid "Every hint of the library, as C gives it, names what the header has and nothing of Rust, and is the line of [`tests/hints.txt`](1) the bindings translate ([hints](2))."
-msgstr ""
+msgstr "Chaque indication de la bibliothèque, telle que la donne C, nomme ce qu'a le header et rien de Rust, et est la ligne de [`tests/hints.txt`](1) que traduisent les bindings ([indications](2))."
 
 #: docs/c-abi.md
 msgid "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` writes the programs and their output into the documents instead of failing when they differ."
-msgstr ""
+msgstr "`KMIPKIT_WRITE_DOCS=1 cargo test -p kmipkit-ffi` écrit les programmes et leur sortie dans les documents au lieu d'échouer quand ils diffèrent."
 
 #: docs/c-abi.md
 msgid "CI also builds the examples with `make` and CMake on Linux, macOS and Windows, installs the library and builds a program with pkg-config, and builds the library and a program without the asynchronous pool and the probe ([`ci.yml`](1)). Against a real server, the examples and [`verifications/c`](2) do what their Rust counterparts do ([interop.md](3))."
-msgstr ""
+msgstr "La CI compile aussi les exemples avec `make` et CMake sous Linux, macOS et Windows, installe la bibliothèque et compile un programme avec pkg-config, et compile la bibliothèque et un programme sans le pool asynchrone ni la sonde ([`ci.yml`](1)). Avec un vrai serveur, les exemples et [`verifications/c`](2) font ce que font leurs équivalents en Rust ([interop.md](3))."
 
 #: docs/c-abi.md
 msgid "A program that wants to be able to change library keeps KMIPKit behind a few functions of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the header works against that. The identifiers are text, keys and data come out as bytes, and there is no global state to unwind. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Un programme qui veut pouvoir changer de bibliothèque garde KMIPKit derrière quelques fonctions à lui (`encrypt`, `decrypt`, `new_key`...) : rien dans le header ne s'y oppose. Les identifiants sont du texte, les clés et les données sortent comme des octets, et il n'y a pas d'état global à défaire. Ce qui reste de l'autre côté, dans le serveur (les clés, leurs noms et leurs attributs), appartient à KMIP, pas à cette bibliothèque : n'importe quel autre client KMIP le lit."
 
 #: docs/c/building.md
 msgid "Building, installing and linking"
-msgstr ""
+msgstr "Compiler, installer et lier"
 
 #: docs/c/building.md
 msgid "Part of the [C guide](1). Each release of the C library (`c-vX.Y.Z`, the latest `c-v1.5.1`) carries a prebuilt archive per platform with what `make dist` makes: unpacked, it needs no build ([from a release archive](2)). This page is also how to build the library from a clone of the repository, with cargo, and how a C program links to either. No system package (deb, rpm, Homebrew) and no C package manager has it ([releases](3))."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). Chaque version publiée de la bibliothèque C (`c-vX.Y.Z`, la dernière `c-v1.5.1`) porte une archive précompilée par plateforme avec ce que fait `make dist` : décompressée, elle ne demande aucune compilation ([depuis l'archive d'une version publiée](2)). Cette page dit aussi comment compiler la bibliothèque à partir d'un clone du dépôt, avec cargo, et comment un programme en C se lie à l'une ou à l'autre. Aucun paquet de système (deb, rpm, Homebrew) ni aucun gestionnaire de paquets C ne l'a ([versions publiées](3))."
 
 #: docs/c/building.md
 msgid "1.94 or later, with cargo"
-msgstr ""
+msgstr "1.94 ou ultérieur, avec cargo"
 
 #: docs/c/building.md
 msgid "Building the library. Not needed with a release archive, nor afterwards: a program that uses the library needs no Rust."
-msgstr ""
+msgstr "Pour compiler la bibliothèque. Pas nécessaire avec l'archive d'une version publiée, ni ensuite : un programme qui utilise la bibliothèque n'a pas besoin de Rust."
 
 #: docs/c/building.md
 msgid "3.0 or later, with its headers"
-msgstr ""
+msgstr "3.0 ou ultérieur, avec ses headers"
 
 #: docs/c/building.md
 msgid "TLS. The library links to the system's OpenSSL, unless it is built with OpenSSL inside ([below](1)). The macOS and Windows archives of a release carry it; the Linux ones use the system's ([why](2))."
-msgstr ""
+msgstr "TLS. La bibliothèque se lie à l'OpenSSL du système, sauf si elle est compilée avec OpenSSL à l'intérieur ([ci-dessous](1)). Les archives de macOS et de Windows d'une version publiée le portent ; celles de Linux utilisent celui du système ([pourquoi](2))."
 
 #: docs/c/building.md
 msgid "`cc`, `gcc`, `clang` or MSVC"
-msgstr ""
+msgstr "`cc`, `gcc`, `clang` ou MSVC"
 
 #: docs/c/building.md
 msgid "Your program, and the build of the `openssl-sys` crate."
-msgstr ""
+msgstr "Votre programme, et la compilation de la crate `openssl-sys`."
 
 #: docs/c/building.md
 msgid "On Linux and macOS"
-msgstr ""
+msgstr "Sous Linux et macOS"
 
 #: docs/c/building.md
 msgid "The build finds OpenSSL with it; your program can find KMIPKit with it."
-msgstr ""
+msgstr "La compilation trouve OpenSSL avec lui ; votre programme peut trouver KMIPKit avec lui."
 
 #: docs/c/building.md
 msgid "make, or CMake 3.21 or later"
-msgstr ""
+msgstr "make, ou CMake 3.21 ou ultérieur"
 
 #: docs/c/building.md
 msgid "`make install`, and building the examples."
-msgstr ""
+msgstr "`make install`, et compiler les exemples."
 
 #: docs/c/building.md
 msgid "On Debian and Ubuntu:"
-msgstr ""
+msgstr "Sous Debian et Ubuntu :"
 
 #: docs/c/building.md
 msgid "plus Rust from <https://rustup.rs>. What each system needs, and which systems the continuous integration builds on, is in [platforms.md](1)."
-msgstr ""
+msgstr "plus Rust depuis <https://rustup.rs>. Ce dont a besoin chaque système, et sur quels systèmes compile l'intégration continue, est dans [platforms.md](1)."
 
 #: docs/c/building.md
 msgid "The header is plain C99. The repository's own C is compiled as C11 with `-Wall -Wextra -Wpedantic -Werror`, and a test includes the header from C++11 and C++17 with the same warnings ([C++](1))."
-msgstr ""
+msgstr "Le header est du C99 simple. Le C du dépôt lui-même est compilé en C11 avec `-Wall -Wextra -Wpedantic -Werror`, et un test inclut le header depuis C++11 et C++17 avec les mêmes avertissements ([C++](1))."
 
 #: docs/c/building.md
 msgid "The files"
-msgstr ""
+msgstr "Les fichiers"
 
 #: docs/c/building.md
 msgid "Shared library"
-msgstr ""
+msgstr "Bibliothèque partagée"
 
 #: docs/c/building.md
 msgid "`target\\release\\kmipkit_c.dll`, with its import library `kmipkit_c.dll.lib`"
-msgstr ""
+msgstr "`target\\release\\kmipkit_c.dll`, avec sa bibliothèque d'importation `kmipkit_c.dll.lib`"
 
 #: docs/c/building.md
 msgid "Static library"
-msgstr ""
+msgstr "Bibliothèque statique"
 
 #: docs/c/building.md
 msgid "Headers"
-msgstr ""
+msgstr "Headers"
 
 #: docs/c/building.md
 msgid "`crates/kmipkit-ffi/include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h` from the same directory"
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/kmipkit.h`, qui inclut `kmipkit_operations.h` et `kmipkit_constants.h` du même répertoire"
 
 #: docs/c/building.md
 msgid "A program includes only `kmipkit.h`. Without `--release` the same files are in `target/debug`, larger and slower; the examples and the tests use those."
-msgstr ""
+msgstr "Un programme n'inclut que `kmipkit.h`. Sans `--release`, les mêmes fichiers sont dans `target/debug`, plus gros et plus lents ; ce sont ceux qu'utilisent les exemples et les tests."
 
 #: docs/c/building.md
 msgid "Installed, with pkg-config"
-msgstr ""
+msgstr "Installée, avec pkg-config"
 
 #: docs/c/building.md
 msgid "The `Makefile` of [`crates/kmipkit-ffi`](1) builds the library for release and installs it where C programs look. On Linux and macOS:"
-msgstr ""
+msgstr "Le `Makefile` de [`crates/kmipkit-ffi`](1) compile la bibliothèque en mode release et l'installe là où regardent les programmes en C. Sous Linux et macOS :"
 
 #: docs/c/building.md
 msgid "It installs:"
-msgstr ""
+msgstr "Il installe :"
 
 #: docs/c/building.md
 msgid "The headers."
-msgstr ""
+msgstr "Les headers."
 
 #: docs/c/building.md
 msgid "The optional [adapter for OpenTelemetry](1), with its source. From 1.4.0 on."
-msgstr ""
+msgstr "L'[adaptateur pour OpenTelemetry](1), facultatif, avec ses sources. À partir de la 1.4.0."
 
 #: docs/c/building.md
 msgid "The shared library, named for its ABI (`KMIP_ABI_VERSION`, `2`), not its version. It is also its soname: what programs look for when they run. On macOS, `libkmipkit_c.2.dylib`, whose install name is `$(LIBDIR)/libkmipkit_c.2.dylib`."
-msgstr ""
+msgstr "La bibliothèque partagée, qui porte le nom de son ABI (`KMIP_ABI_VERSION`, `2`), pas de sa version. C'est aussi son soname : ce que cherchent les programmes à l'exécution. Sous macOS, `libkmipkit_c.2.dylib`, dont le nom d'installation est `$(LIBDIR)/libkmipkit_c.2.dylib`."
 
 #: docs/c/building.md
 msgid "A link to it, which the linker looks for. On macOS, `libkmipkit_c.dylib`."
-msgstr ""
+msgstr "Un lien vers elle, que cherche l'éditeur de liens. Sous macOS, `libkmipkit_c.dylib`."
 
 #: docs/c/building.md
 msgid "The static library."
-msgstr ""
+msgstr "La bibliothèque statique."
 
 #: docs/c/building.md
 msgid "What pkg-config reads."
-msgstr ""
+msgstr "Ce que lit pkg-config."
 
 #: docs/c/building.md
 msgid "Variable of `make`"
-msgstr ""
+msgstr "Variable de `make`"
 
 #: docs/c/building.md
 msgid "Where to install."
-msgstr ""
+msgstr "Où installer."
 
 #: docs/c/building.md
 msgid "The two directories, when they are not those."
-msgstr ""
+msgstr "Les deux répertoires, quand ce ne sont pas ceux-là."
 
 #: docs/c/building.md
 msgid "Put before the others, for who builds a package."
-msgstr ""
+msgstr "Mis devant les autres, pour qui construit un paquet."
 
 #: docs/c/building.md
 msgid "The optional parts: without one of them, the library is built [without the asynchronous pool or the probe](1); `FEATURES=\"async probe vendored-openssl\"` builds [OpenSSL into the library](2)."
-msgstr ""
+msgstr "Les parties facultatives : sans l'une d'elles, la bibliothèque est compilée [sans le pool asynchrone ou sans la sonde](1) ; `FEATURES=\"async probe vendored-openssl\"` compile [OpenSSL dans la bibliothèque](2)."
 
 #: docs/c/building.md
 msgid "The two programs."
-msgstr ""
+msgstr "Les deux programmes."
 
 #: docs/c/building.md
 msgid "`target` of the repository"
-msgstr ""
+msgstr "`target` du dépôt"
 
 #: docs/c/building.md
 msgid "Where cargo builds."
-msgstr ""
+msgstr "Où compile cargo."
 
 #: docs/c/building.md
 msgid "A target of Rust to build for, another than the machine's (`x86_64-apple-darwin` on an arm64 Mac)."
-msgstr ""
+msgstr "Une cible de Rust pour laquelle compiler, autre que celle de la machine (`x86_64-apple-darwin` sur un Mac arm64)."
 
 #: docs/c/building.md
 msgid "For `make dist` only: the directory it fills ([below](1))."
-msgstr ""
+msgstr "Pour `make dist` seulement : le répertoire qu'il remplit ([ci-dessous](1))."
 
 #: docs/c/building.md
 msgid "`make -C crates/kmipkit-ffi uninstall` with the same variables removes what was installed."
-msgstr ""
+msgstr "`make -C crates/kmipkit-ffi uninstall` avec les mêmes variables supprime ce qui a été installé."
 
 #: docs/c/building.md
 msgid "`make install` runs the build first. To install into a directory that needs `sudo`, build as yourself and install without building again:"
-msgstr ""
+msgstr "`make install` exécute d'abord la compilation. Pour installer dans un répertoire qui demande `sudo`, compilez avec votre propre utilisateur et installez sans recompiler :"
 
 #: docs/c/building.md
 msgid "(`CARGO=true` makes the build step do nothing, so cargo does not run as root.)"
-msgstr ""
+msgstr "(`CARGO=true` fait que l'étape de compilation ne fasse rien, pour que cargo ne s'exécute pas en tant que root.)"
 
 #: docs/c/building.md
 msgid "A program is then built with what pkg-config says:"
-msgstr ""
+msgstr "Un programme se compile ensuite avec ce que dit pkg-config :"
 
 #: docs/c/building.md
 msgid "`pkg-config --cflags --libs kmipkit` gives `-I<prefix>/include -L<prefix>/lib -lkmipkit_c`."
-msgstr ""
+msgstr "`pkg-config --cflags --libs kmipkit` donne `-I<prefix>/include -L<prefix>/lib -lkmipkit_c`."
 
 #: docs/c/building.md
 msgid "Two releases of one ABI install the same file and replace each other; a program built for another ABI keeps finding its own ([the ABI](1)). `make uninstall` removes what `make install` put there."
-msgstr ""
+msgstr "Deux versions d'une même ABI installent le même fichier et se remplacent ; un programme compilé pour une autre ABI continue de trouver la sienne ([l'ABI](1)). `make uninstall` supprime ce que `make install` y a mis."
 
 #: docs/c/building.md
 msgid "A relocatable tree: make dist"
-msgstr ""
+msgstr "Une arborescence déplaçable : make dist"
 
 #: docs/c/building.md
 msgid "installs the same files under `DISTDIR`, as a tree that can be moved or unpacked anywhere: its `kmipkit.pc` finds the rest from where it is (pkg-config's `${pcfiledir}`), and on macOS the library's install name is `@rpath/libkmipkit_c.2.dylib`, so a program finds it through its rpath. It is what the archive of a release holds."
-msgstr ""
+msgstr "installe les mêmes fichiers sous `DISTDIR`, comme une arborescence qui peut être déplacée ou décompressée n'importe où : son `kmipkit.pc` trouve le reste à partir de l'endroit où il est (le `${pcfiledir}` de pkg-config) et, sous macOS, le nom d'installation de la bibliothèque est `@rpath/libkmipkit_c.2.dylib` : un programme la trouve donc par son rpath. C'est ce que contient l'archive d'une version publiée."
 
 #: docs/c/building.md
 msgid "The archive of a release is that tree, with `LICENSE`, the `CHANGELOG.md` and a `README.txt` beside it ([what it holds](1)). They are the files of [the GitHub release](2), `https://github.com/garaguv/KMIPKit/releases/latest` (up to 1.3.0, `releases/tag/c-vX.Y.Z`), one per platform:"
-msgstr ""
+msgstr "L'archive d'une version publiée est cette arborescence, avec la `LICENSE`, le `CHANGELOG.md` et un `README.txt` à côté ([ce qu'elle contient](1)). Ce sont les fichiers de [la release GitHub](2), `https://github.com/garaguv/KMIPKit/releases/latest` (jusqu'à la 1.3.0, `releases/tag/c-vX.Y.Z`), un par plateforme :"
 
 #: docs/c/building.md
 msgid "Archive"
-msgstr ""
+msgstr "Archive"
 
 #: docs/c/building.md
 msgid "The system's OpenSSL 3 (`libssl.so.3`), which must be installed"
-msgstr ""
+msgstr "L'OpenSSL 3 du système (`libssl.so.3`), qui doit être installé"
 
 #: docs/c/building.md
 msgid "Built into the library"
-msgstr ""
+msgstr "Intégré à la bibliothèque"
 
 #: docs/c/building.md
 msgid "`kmipkit_c-X.Y.Z-windows-x86_64.zip`: `bin/kmipkit_c.dll`, `lib/kmipkit_c.dll.lib`, `lib/kmipkit_c.lib`, no `kmipkit.pc` ([Windows](1))"
-msgstr ""
+msgstr "`kmipkit_c-X.Y.Z-windows-x86_64.zip` : `bin/kmipkit_c.dll`, `lib/kmipkit_c.dll.lib`, `lib/kmipkit_c.lib`, sans `kmipkit.pc` ([Windows](1))"
 
 #: docs/c/building.md
 msgid "The systems each runs on are in [releases](1); why the OpenSSL differs, in [OpenSSL in the prebuilt libraries](2). Unpack it anywhere and point pkg-config at it:"
-msgstr ""
+msgstr "Les systèmes où s'exécute chacune sont dans [versions publiées](1) ; pourquoi l'OpenSSL diffère, dans [OpenSSL dans les bibliothèques précompilées](2). Décompressez-la n'importe où et indiquez-la à pkg-config :"
 
 #: docs/c/building.md
 msgid "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` fetches the same two files; `gh attestation verify` says which workflow run built the archive ([checking a download](1))."
-msgstr ""
+msgstr "`gh release download v1.5.1 --repo garaguv/KMIPKit --pattern 'kmipkit_c-1.5.1-linux-x86_64.tar.gz' --pattern SHA256SUMS-c-1.5.1` récupère les deux mêmes fichiers ; `gh attestation verify` dit quelle exécution du workflow a construit l'archive ([vérifier un téléchargement](1))."
 
 #: docs/c/building.md
 msgid "Its `kmipkit.pc` gives where the headers and the library are, not where the program finds the library when it runs: pkg-config files do not carry an rpath, so `--libs` adds none. Without `-Wl,-rpath,<archive>/lib` the program links and then stops when it starts, as below; any fix of the next section works, with `<archive>/lib` as the directory. A program that is shipped carries the library with it (next to it, with `-Wl,-rpath,'$ORIGIN'` on Linux or `@executable_path` on macOS) or installs it where the system's loader looks."
-msgstr ""
+msgstr "Son `kmipkit.pc` donne l'endroit où sont les headers et la bibliothèque, pas celui où le programme trouve la bibliothèque à l'exécution : les fichiers de pkg-config ne portent pas de rpath, et `--libs` n'en ajoute donc aucun. Sans `-Wl,-rpath,<archive>/lib`, l'édition de liens du programme réussit, puis il s'arrête à son démarrage, comme ci-dessous ; n'importe laquelle des solutions de la section suivante fonctionne, avec `<archive>/lib` comme répertoire. Un programme qui se distribue emporte la bibliothèque avec lui (à côté de lui, avec `-Wl,-rpath,'$ORIGIN'` sous Linux ou `@executable_path` sous macOS) ou l'installe là où regarde le chargeur du système."
 
 #: docs/c/building.md
 msgid "Finding the shared library when the program runs"
-msgstr ""
+msgstr "Trouver la bibliothèque partagée à l'exécution du programme"
 
 #: docs/c/building.md
 msgid "Linking is not enough: when it starts, the program looks for `libkmipkit_c.so.2`, the library of the ABI it was built for. If the prefix is not where the system's loader looks, the program stops with"
-msgstr ""
+msgstr "L'édition de liens ne suffit pas : à son démarrage, le programme cherche `libkmipkit_c.so.2`, la bibliothèque de l'ABI pour laquelle il a été compilé. Si le préfixe n'est pas là où regarde le chargeur du système, le programme s'arrête avec"
 
 #: docs/c/building.md
 msgid "Any of these fixes it:"
-msgstr ""
+msgstr "N'importe laquelle de ces solutions le corrige :"
 
 #: docs/c/building.md
 msgid "The prefix is a system one (`/usr/local`)"
-msgstr ""
+msgstr "Le préfixe est un préfixe du système (`/usr/local`)"
 
 #: docs/c/building.md
 msgid "`sudo ldconfig` once after installing (Linux)."
-msgstr ""
+msgstr "`sudo ldconfig` une fois après l'installation (Linux)."
 
 #: docs/c/building.md
 msgid "Write the directory into the program"
-msgstr ""
+msgstr "Écrire le répertoire dans le programme"
 
 #: docs/c/building.md
 msgid "Add `-Wl,-rpath,$HOME/.local/lib` to the command that links it."
-msgstr ""
+msgstr "Ajoutez `-Wl,-rpath,$HOME/.local/lib` à la commande qui fait l'édition de liens."
 
 #: docs/c/building.md
 msgid "Say it when running"
-msgstr ""
+msgstr "Le dire à l'exécution"
 
 #: docs/c/building.md
 msgid "`LD_LIBRARY_PATH=$HOME/.local/lib ./program` (on macOS, `DYLD_LIBRARY_PATH`)."
-msgstr ""
+msgstr "`LD_LIBRARY_PATH=$HOME/.local/lib ./program` (sous macOS, `DYLD_LIBRARY_PATH`)."
 
 #: docs/c/building.md
 msgid "The static library puts KMIPKit inside your program. OpenSSL and the system's libraries are still linked the usual way. `pkg-config --static` lists them, but it does not choose the static library for you: with both `libkmipkit_c.so` and `libkmipkit_c.a` in the directory, `-lkmipkit_c` takes the shared one. Name the archive:"
-msgstr ""
+msgstr "La bibliothèque statique met KMIPKit dans votre programme. OpenSSL et les bibliothèques du système sont toujours liés de la façon habituelle. `pkg-config --static` les liste, mais ne choisit pas la bibliothèque statique pour vous : avec `libkmipkit_c.so` et `libkmipkit_c.a` dans le répertoire, `-lkmipkit_c` prend la partagée. Nommez l'archive :"
 
 #: docs/c/building.md
 msgid "Those are the libraries of Linux (`Libs.private` in `kmipkit.pc`). On macOS the file says `-lssl -lcrypto -framework Security -framework CoreFoundation`."
-msgstr ""
+msgstr "Celles-ci sont les bibliothèques de Linux (`Libs.private` dans `kmipkit.pc`). Sous macOS, le fichier dit `-lssl -lcrypto -framework Security -framework CoreFoundation`."
 
 #: docs/c/building.md
 msgid "Shared"
-msgstr ""
+msgstr "Partagée"
 
 #: docs/c/building.md
 msgid "Static"
-msgstr ""
+msgstr "Statique"
 
 #: docs/c/building.md
 msgid "The program needs the library at run time"
-msgstr ""
+msgstr "Le programme a besoin de la bibliothèque à l'exécution"
 
 #: docs/c/building.md
 msgid "A fix in KMIPKit reaches the program by"
-msgstr ""
+msgstr "Une correction de KMIPKit arrive au programme par"
 
 #: docs/c/building.md
 msgid "Installing the new library"
-msgstr ""
+msgstr "L'installation de la nouvelle bibliothèque"
 
 #: docs/c/building.md
 msgid "Linking the program again"
-msgstr ""
+msgstr "Une nouvelle édition de liens du programme"
 
 #: docs/c/building.md
 msgid "Built by the continuous integration"
-msgstr ""
+msgstr "Compilée par l'intégration continue"
 
 #: docs/c/building.md
 msgid "Yes. A test links a program with it and runs it on Linux; on macOS and Windows no test links it"
-msgstr ""
+msgstr "Oui. Un test lie un programme avec elle et l'exécute sous Linux ; sous macOS et Windows, aucun test ne la lie"
 
 #: docs/c/building.md
 msgid "Either way OpenSSL is the system's shared library, unless the library was built with it inside ([below](1)): the static library then needs only the system's own libraries (`Libs.private` in `kmipkit.pc` then has no `-lssl -lcrypto`)."
-msgstr ""
+msgstr "Dans les deux cas, OpenSSL est la bibliothèque partagée du système, sauf si la bibliothèque a été compilée avec lui à l'intérieur ([ci-dessous](1)) : la bibliothèque statique n'a alors besoin que des bibliothèques du système lui-même (`Libs.private` dans `kmipkit.pc` n'a alors pas de `-lssl -lcrypto`)."
 
 #: docs/c/building.md
 msgid "From the repository, without installing"
@@ -971,7 +971,7 @@ msgstr ""
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`target/debug` of the repository"
-msgstr ""
+msgstr "`target/debug` du dépôt"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Directory with `kmipkit.h`."
