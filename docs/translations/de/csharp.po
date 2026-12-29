@@ -3451,11 +3451,11 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.Send(request)` und `pool.Send(request, call)` senden eine einzelne Anfrage, ohne einen Client zu nehmen: Der Pool nimmt einen dafür und hat ihn am Ende zurück. Für mehrere Anfragen nacheinander oder für die kurzen Aufrufe (`client.Encrypt(...)`) nehmen Sie einen Client. Ab 1.5.0."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.ValidateRequest(request)` and `pool.PreviewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.ValidateRequest(request)` und `pool.PreviewRequest(request)` prüfen und zeigen eine Anfrage ohne einen Client des Pools: Sie brauchen keine Verbindung und senden nichts. Die Anfrage wird für die KMIP-Version geprüft, die die erste Verbindung vereinbart hat; bevor es eine gibt, für die neueste der von den Optionen erlaubten. Ab 1.4.0 ([Diagnose](1))."
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
-msgstr ""
+msgstr "**Er ist eine Verbindung weniger für die anderen**, bis er geschlossen wird. Sind alle in Verwendung, wartet `GetAsync` auf eine, so lange, wie `WithPoolWait` sagt."
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Was die Optionen gesagt haben, lässt sich ändern, während der Pool verwendet wird, mit den Methoden eines verbundenen Clients: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` und `SetRequestHook` ([was jede tut](1)). Um etwa ein Ticket zu erneuern:"
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
@@ -3555,7 +3555,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
-msgstr ""
+msgstr "`AsyncPool.Over(transport, version)` ist [`Client.Over`](1) für einen `AsyncPool`. Der Transport ist ein `IAsyncTransport`: `ExchangeAsync` beginnt, die Nachricht zu senden, und gibt die `Task<byte[]>` der Antwort zurück."
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Ohne Version (null) fragt `AsyncPool.Over` die Gegenseite und wartet auf die Antwort: Sie darf den Thread nicht brauchen, der den Aufruf gemacht hat."
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "Ein Anfrage-Hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) eines `Client` oder `Pool`"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
@@ -3747,7 +3747,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen (ab 1.5.0), setzen Sie `OnMessageExtensions` des `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, der Liste ihrer Erweiterungen (jede eine `MessageExtension`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder null für keine. Versteht es eine kritische nicht, wirft es `KmipRefusal` mit `ResultReason.UnknownMessageExtension`, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"

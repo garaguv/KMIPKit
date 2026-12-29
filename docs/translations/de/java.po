@@ -3619,79 +3619,79 @@ msgstr "Programm: [`PoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
-msgstr ""
+msgstr "`Pool.open(options, size)` ergibt bis zu `size` Verbindungen, geöffnet, wenn sie zum ersten Mal gebraucht werden, und dem Thread ausgeliehen, der fragt:"
 
 #: docs/java/concurrency.md
 msgid "`pool.get()` waits for a connection; `pool.tryGet()` returns an empty `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it, `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it waits for as long as it takes."
-msgstr ""
+msgstr "`pool.get()` wartet auf eine Verbindung; `pool.tryGet()` gibt stattdessen ein leeres `Optional` zurück. `ClientOptions.poolWait` begrenzt das Warten: Danach wirft `get` eine `KmipException` der Art `POOL_TIMEOUT`. Standardmäßig wartet es so lange, wie es dauert."
 
 #: docs/java/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(request)` und `pool.send(request, call)` senden eine einzelne Anfrage, ohne einen Client zu nehmen: Der Pool nimmt einen dafür und hat ihn am Ende zurück. Für mehrere Anfragen nacheinander oder für die kurzen Aufrufe (`client.encrypt(...)`) nehmen Sie einen Client. Ab 1.5.0."
 
 #: docs/java/concurrency.md
 msgid "`pool.validateRequest(request)` and `pool.previewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validateRequest(request)` und `pool.previewRequest(request)` prüfen und zeigen eine Anfrage ohne einen Client des Pools: Sie brauchen keine Verbindung und senden nichts. Die Anfrage wird für die KMIP-Version geprüft, die die erste Verbindung vereinbart hat; bevor es eine gibt, für die neueste der von den Optionen erlaubten. Ab 1.4.0 ([Diagnose](1))."
 
 #: docs/java/concurrency.md
 msgid "A client of a pool is a `Client` like any other. Closing it gives the connection back; it does not close the connection."
-msgstr ""
+msgstr "Ein Client eines Pools ist ein `Client` wie jeder andere. Ihn zu schließen gibt die Verbindung zurück; es schließt die Verbindung nicht."
 
 #: docs/java/concurrency.md
 msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) lasts until it is given back: the next borrower has the pool's settings. The pool itself has no settings to change once opened: its threads share them, and a request that needs others says so with a `Call`. An `AsyncPool` [can be changed](1)."
-msgstr ""
+msgstr "Was an einem ausgeliehenen Client geändert wird (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`), gilt, bis er zurückgegeben wird: Wer ihn als Nächstes ausleiht, hat die Einstellungen des Pools. Am Pool selbst ist nach dem Öffnen keine Einstellung zu ändern: Seine Threads teilen sie, und eine Anfrage, die andere braucht, sagt es mit einem `Call`. Ein `AsyncPool` [lässt sich ändern](1)."
 
 #: docs/java/concurrency.md
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr ""
+msgstr "`pool.size()` ist, wie viele Verbindungen er höchstens haben darf; `pool.idle()`, wie viele offen und nicht in Verwendung sind; `pool.inUse()` (ab 1.2.0), wie viele ausgeliehen sind. An einem geschlossenen Pool werfen die drei `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
-msgstr ""
+msgstr "Den Pool zu schließen schließt zuerst die Clients, die er ausgeliehen hat, und wartet dabei auf eine Anfrage, die einer davon gerade macht. Einen danach zu verwenden wirft `IllegalStateException`, und ebenso ein `pool.get()`, das in einem anderen Thread wartet, wenn der Pool geschlossen wird."
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
-msgstr ""
+msgstr "Wie viele Verbindungen: so viele, wie Anfragen zugleich laufen sollen. Mehr Threads als Verbindungen sind bei Plattformthreads in Ordnung; die anderen warten in `pool.get()`."
 
 #: docs/java/concurrency.md
 msgid "Virtual threads"
-msgstr ""
+msgstr "Virtuelle Threads"
 
 #: docs/java/concurrency.md
 msgid "A call into the native library **pins** the virtual thread to its carrier thread for as long as the call lasts: the JVM cannot unmount a thread that is inside native code. A request to the server is such a call, and so is the wait inside `pool.get()`. Two consequences:"
-msgstr ""
+msgstr "Ein Aufruf in die native Bibliothek **bindet** den virtuellen Thread an seinen Trägerthread, solange der Aufruf dauert: Die JVM kann einen Thread nicht aushängen, der in nativem Code ist. Eine Anfrage an den Server ist ein solcher Aufruf, und ebenso das Warten in `pool.get()`. Zwei Folgen:"
 
 #: docs/java/concurrency.md
 msgid "**A virtual thread in a request holds a carrier thread** until the server answers. With the default scheduler there are as many carriers as processors, so at most that many requests are in flight from virtual threads, whatever the size of the pool."
-msgstr ""
+msgstr "**Ein virtueller Thread in einer Anfrage hält einen Trägerthread**, bis der Server antwortet. Beim Standard-Scheduler gibt es so viele Träger wie Prozessoren, aus virtuellen Threads laufen also höchstens so viele Anfragen, wie groß der Pool auch ist."
 
 #: docs/java/concurrency.md
 msgid "**Many virtual threads waiting in `pool.get()` can stop the program.** Each waiter pins a carrier. When every carrier is pinned by a waiter, the threads that hold the connections cannot be scheduled to give them back, and nothing moves again."
-msgstr ""
+msgstr "**Viele virtuelle Threads, die in `pool.get()` warten, können das Programm anhalten.** Jeder wartende bindet einen Träger. Ist jeder Träger durch einen wartenden gebunden, können die Threads, die die Verbindungen halten, nicht mehr eingeplant werden, um sie zurückzugeben, und nichts bewegt sich mehr."
 
 #: docs/java/concurrency.md
 msgid "The second was reproduced on this project's machine (Java 25, 20 processors) with 2000 virtual threads, each doing `try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on timing: three of six runs stopped for good, the others finished. With 20 threads it never stopped. With `poolWait` set to two seconds no run stopped for good, but in four of five some threads (20 to 139 of the 2000) failed with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the standstill, it does not remove the cause."
-msgstr ""
+msgstr "Das zweite wurde auf dem Rechner dieses Projekts nachgestellt (Java 25, 20 Prozessoren), mit 2000 virtuellen Threads, von denen jeder `try (Client client = pool.get()) { ... }` über einem `Pool` von 4 ausführte. Es hängt vom Zeitverlauf ab: Drei von sechs Läufen blieben endgültig stehen, die anderen wurden fertig. Mit 20 Threads blieb es nie stehen. Mit `poolWait` auf zwei Sekunden blieb kein Lauf endgültig stehen, aber in vier von fünf schlugen einige Threads (20 bis 139 der 2000) mit `POOL_TIMEOUT` fehl, während Verbindungen unbenutzt blieben: Der Timeout löst den Stillstand auf, beseitigt aber nicht die Ursache."
 
 #: docs/java/concurrency.md
 msgid "So, from virtual threads, do not wait in `pool.get()`. Either of these two was run five times with the same 2000 threads and finished every time:"
-msgstr ""
+msgstr "Warten Sie aus virtuellen Threads also nicht in `pool.get()`. Jeder dieser beiden Wege wurde fünfmal mit denselben 2000 Threads ausgeführt und wurde jedes Mal fertig:"
 
 #: docs/java/concurrency.md
 msgid "**Use the asynchronous pool, and wait on its future.** Waiting on a `CompletableFuture` is Java's own wait: the virtual thread unmounts, and no carrier is held."
-msgstr ""
+msgstr "**Verwenden Sie den asynchronen Pool, und warten Sie auf sein Future.** Auf ein `CompletableFuture` zu warten ist das eigene Warten von Java: Der virtuelle Thread wird ausgehängt, und kein Träger wird gehalten."
 
 #: docs/java/concurrency.md
 msgid "**Or keep the `Pool` and wait in Java before asking it.** A `Semaphore` with as many permits as the pool has connections makes the wait a Java wait; `pool.get()` then returns at once. The request itself still pins a carrier while it lasts."
-msgstr ""
+msgstr "**Oder behalten Sie den `Pool`, und warten Sie in Java, bevor Sie ihn fragen.** Ein `Semaphore` mit so vielen Genehmigungen, wie der Pool Verbindungen hat, macht aus dem Warten ein Warten von Java; `pool.get()` kehrt dann sofort zurück. Die Anfrage selbst bindet weiterhin einen Träger, solange sie dauert."
 
 #: docs/java/concurrency.md
 msgid "Which to choose, measured with 1000 virtual threads against the test server, 8 connections ([decision 0048](1)): the `Semaphore` and `Pool` gave about twice the requests per second of the `AsyncPool`, but each request held a carrier, and with 4 carriers other virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1 ms. Take the `AsyncPool` when the virtual threads do other work, or the server is slow; the `Pool` when they only call the server."
-msgstr ""
+msgstr "Was zu wählen ist, gemessen mit 1000 virtuellen Threads gegen den Testserver, 8 Verbindungen ([Entscheidung 0048](1)): `Semaphore` und `Pool` ergaben etwa doppelt so viele Anfragen pro Sekunde wie der `AsyncPool`, aber jede Anfrage hielt einen Träger, und bei 4 Trägern warteten andere virtuelle Threads bis zu 26 ms auf einen; mit dem `AsyncPool` unter 1 ms. Nehmen Sie den `AsyncPool`, wenn die virtuellen Threads andere Arbeit tun oder der Server langsam ist; den `Pool`, wenn sie nur den Server aufrufen."
 
 #: docs/java/concurrency.md
 msgid "Neither pattern is part of the project's automated tests. Holding the carrier in native calls is how the JVM works in every version that has virtual threads so far. Flight Recorder does **not** report it: a thread that waits in native code never tries to park, so there is no `jdk.VirtualThreadPinned` event. `jcmd <pid> Thread.dump_to_file` lists the virtual threads and where each one is."
-msgstr ""
+msgstr "Keines der beiden Muster ist Teil der automatisierten Tests des Projekts. Dass der Träger in nativen Aufrufen gehalten wird, ist, wie die JVM bisher in jeder Version mit virtuellen Threads arbeitet. Flight Recorder meldet es **nicht**: Ein Thread, der in nativem Code wartet, versucht nie zu parken, es gibt also kein Ereignis `jdk.VirtualThreadPinned`. `jcmd <pid> Thread.dump_to_file` listet die virtuellen Threads auf und wo jeder ist."
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
@@ -3699,71 +3699,71 @@ msgstr "Programm: [`AsyncPoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."
-msgstr ""
+msgstr "Ein `AsyncPool` sendet eine Anfrage und kehrt sofort mit einem `CompletableFuture` ihrer Antwort zurück. Alle laufenden Anfragen schreiten in einem einzigen Thread voran, der der Bibliothek gehört: Tausend Anfragen sind ein Thread, nicht tausend. Er hat jede Operation, die `Client` hat, mit denselben Namen (das Interface `AsyncOperations`), und dieselben [Kurzformen](1) (das Interface `AsyncShortcuts`), deren `send()` das Future zurückgibt; auch `pool.retire(id, reason).send()` ([außer Betrieb nehmen](2)) und `pool.detectProfile()`, das Future von `Client.detectProfile()` ([das Profil eines Servers](3))."
 
 #: docs/java/concurrency.md
 msgid "**Opening connects.** `AsyncPool.open` opens the first connection, to agree on the KMIP version: a server that cannot be reached fails here, with a `KmipException`. (`Pool.open` opens nothing until the first `get`.)"
-msgstr ""
+msgstr "**Das Öffnen verbindet.** `AsyncPool.open` öffnet die erste Verbindung, um die KMIP-Version zu vereinbaren: Ein Server, der sich nicht erreichen lässt, schlägt hier mit einer `KmipException` fehl. (`Pool.open` öffnet bis zum ersten `get` nichts.)"
 
 #: docs/java/concurrency.md
 msgid "**The options are the same** as for a `Client`, and mean the same. `size` is the most connections, and so the most requests on the wire at once; the rest wait their turn inside the library, without a thread each."
-msgstr ""
+msgstr "**Die Optionen sind dieselben** wie bei einem `Client` und bedeuten dasselbe. `size` ist, wie viele Verbindungen es höchstens gibt, und damit, wie viele Anfragen höchstens zugleich übertragen werden; die übrigen warten in der Bibliothek, bis sie an der Reihe sind, ohne je einen Thread."
 
 #: docs/java/concurrency.md
 msgid "**Failures arrive in the future.** A refusal of the server completes the future exceptionally with a `KmipException`, and so does a request the library refuses to send (one the connection's KMIP version does not have): the method itself does not throw. `join()` throws the failure wrapped in a `CompletionException`, `get()` in an `ExecutionException`: `getCause()` is the `KmipException`. On a pool that is closed, the future has failed already, with an `IllegalStateException`."
-msgstr ""
+msgstr "**Fehler kommen im Future an.** Eine Ablehnung des Servers schließt das Future mit einer `KmipException` ab, und ebenso eine Anfrage, die die Bibliothek nicht senden will (eine, die die KMIP-Version der Verbindung nicht hat): Die Methode selbst wirft nicht. `join()` wirft den Fehler verpackt in eine `CompletionException`, `get()` in eine `ExecutionException`: `getCause()` ist die `KmipException`. An einem geschlossenen Pool ist das Future schon fehlgeschlagen, mit einer `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "**Where the future completes.** The response is read on the library's thread and the future is completed on an `Executor`: by default `ForkJoinPool.commonPool()`, or the one given to `AsyncPool.open(options, size, executor)`. So what is chained to a future (`thenApply`, `thenCompose`) runs on that executor and cannot hold up the other answers. `Runnable::run` as the executor completes futures on the library's own thread: what is chained must then never block. If the executor throws instead of taking a completion (it is full, or shut down), the common pool completes that future."
-msgstr ""
+msgstr "**Wo das Future abgeschlossen wird.** Die Antwort wird im Thread der Bibliothek gelesen, und das Future wird auf einem `Executor` abgeschlossen: standardmäßig `ForkJoinPool.commonPool()` oder der, der `AsyncPool.open(options, size, executor)` gegeben wurde. Was an ein Future gehängt ist (`thenApply`, `thenCompose`), läuft also auf diesem Executor und kann die anderen Antworten nicht aufhalten. `Runnable::run` als Executor schließt Futures im eigenen Thread der Bibliothek ab: Was angehängt ist, darf dann nie blockieren. Wirft der Executor, statt einen Abschluss anzunehmen (er ist voll oder beendet), schließt der gemeinsame Pool dieses Future ab."
 
 #: docs/java/concurrency.md
 msgid "**Cancelling a future cancels its request.** After `future.cancel(true)` one that was waiting for a connection is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). The `CancellationException` is Java's own and does not say whether the request had left, because `cancel` answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on) gives a future that says it soon after: `false` is that the server received nothing. Cancel the future that the pool returned: `thenApply` and its like give another, whose `cancel` does not reach the request, and `orTimeout` stops the waiting, not the request."
-msgstr ""
+msgstr "**Ein Future abzubrechen bricht seine Anfrage ab.** Nach `future.cancel(true)` wird eine, die auf eine Verbindung wartete, nicht gesendet; die Verbindung einer schon gesendeten wird geschlossen, und die nächste Anfrage öffnet eine andere. Eine Verbindung, auf der nichts läuft, bleibt offen. **Der Server kann es trotzdem getan haben**: Dort wird nichts rückgängig gemacht. Um es herauszufinden, suchen Sie mit *Locate*, was sie erzeugt hat, über den Namen, den es bekam, oder lesen Sie den Zustand dessen, was sie geändert hat, bevor Sie sie noch einmal senden ([wurde etwas gesendet](1)). Die `CancellationException` ist die eigene von Java und sagt nicht, ob die Anfrage schon hinausgegangen war, weil `cancel` antwortet, bevor die Bibliothek es weiß. `AsyncPool.wasSent(future)` (ab 1.5.0) liefert ein Future, das es bald danach sagt: `false` heißt, dass der Server nichts empfangen hat. Brechen Sie das Future ab, das der Pool zurückgegeben hat: `thenApply` und Ähnliche liefern ein anderes, dessen `cancel` die Anfrage nicht erreicht, und `orTimeout` beendet das Warten, nicht die Anfrage."
 
 #: docs/java/concurrency.md
 msgid "**A call's settings.** `pool.send(request, call)` sends one request with a `Call`, as `client.send` does; the pool's own settings [can be changed](1) too."
-msgstr ""
+msgstr "**Die Einstellungen eines Aufrufs.** `pool.send(request, call)` sendet eine Anfrage mit einem `Call`, wie `client.send` es tut; auch die eigenen Einstellungen des Pools [lassen sich ändern](1)."
 
 #: docs/java/concurrency.md
 msgid "**A response the library will not read.** `pool.sendRaw(request)` (or `sendRaw(request, call)`) completes with the payload as the server sent it ([requests](1))."
-msgstr ""
+msgstr "**Eine Antwort, die die Bibliothek nicht lesen will.** `pool.sendRaw(request)` (oder `sendRaw(request, call)`) wird mit dem Payload abgeschlossen, wie der Server es gesendet hat ([Anfragen](1))."
 
 #: docs/java/concurrency.md
 msgid "**Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a `CompletableFuture<BatchResults>` ([batches](1))."
-msgstr ""
+msgstr "**Batches.** `pool.batch()` erzeugt einen Batch, dessen `sendAsync()` ein `CompletableFuture<BatchResults>` liefert ([Batches](1))."
 
 #: docs/java/concurrency.md
 msgid "**Counters.** `pool.inFlight()` is how many requests have not been answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`."
-msgstr ""
+msgstr "**Zähler.** `pool.inFlight()` ist, wie viele Anfragen noch nicht beantwortet sind; `pool.size()`, `pool.idle()` und `pool.inUse()` sind wie bei `Pool`."
 
 #: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**Das Schließen wartet** auf jede Antwort und beendet dann den Thread der Bibliothek. Die mit [`pool.get()`](1) genommenen Clients werden geschlossen. Von dem Moment an, in dem das Schließen beginnt, schlägt eine über den Pool gesendete Anfrage (auch aus dem, was an seine Futures gehängt ist) mit `IllegalStateException` fehl, statt zu warten. Ihn im Thread der Bibliothek zu schließen (in einer mit `Runnable::run` angehängten Funktion, einem Trace, einem Anfrage-Hook oder einem Transport dieses oder eines anderen `AsyncPool`) oder in dem Anfrage-Hook, den sein eigenes `validateRequest` oder `previewRequest` befragt, wirft `IllegalStateException`, da es auf sich selbst warten würde. Jede andere Funktion, etwa ein Trace eines `Client`, darf ihn schließen."
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "Jede Anfrage nimmt die Verbindung, die gerade frei ist. Für mehrere, die über dieselbe gehen müssen, etwa eine Session, die der Server an ihre Verbindung bindet, liefert `pool.get()` einen `AsyncClient`. Schließen Sie ihn, um die Verbindung zurückzugeben. Ab 1.5.0."
 
 #: docs/java/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `poolWait` says."
-msgstr ""
+msgstr "**Er ist eine Verbindung weniger für die anderen**, bis er geschlossen wird. Sind alle in Verwendung, wartet `get` auf eine, so lange, wie `poolWait` sagt."
 
 #: docs/java/concurrency.md
 msgid "**Cancelling the future of `get`** never loses a connection: a client that was on its way goes back by itself. `orTimeout` does not cancel, but a client that arrives after it goes back too."
-msgstr ""
+msgstr "**Das Future von `get` abzubrechen** verliert nie eine Verbindung: Ein Client, der unterwegs war, geht von selbst zurück. `orTimeout` bricht nicht ab, aber auch ein Client, der danach ankommt, geht zurück."
 
 #: docs/java/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the library's thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr ""
+msgstr "**Ihn zu schließen wartet nicht** und darf im Thread der Bibliothek geschehen: Seine laufenden Anfragen enden zuerst. Ein Client, der verloren geht, ohne geschlossen zu werden, geht zurück, wenn die Garbage Collection ihn findet, was nie geschehen kann."
 
 #: docs/java/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` and `setRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Was die Optionen gesagt haben, lässt sich ändern, während der Pool verwendet wird, mit den Methoden eines verbundenen Clients: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` und `setRequestHook` ([was jede tut](1)). Um etwa ein Ticket zu erneuern:"
 
 #: docs/java/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a future completed there) included."
-msgstr ""
+msgstr "Sie senden nichts und warten nicht, was auch immer gerade läuft. Jeder Thread darf sie aufrufen, auch der eigene der Bibliothek (ein Trace, ein dort abgeschlossenes Future)."
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -3771,87 +3771,87 @@ msgstr "Der alte Trace kann von den Anfragen, die vor der Rückkehr von `setTrac
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: `exchange` starts sending the message and returns the `CompletionStage` of the answer."
-msgstr ""
+msgstr "`AsyncPool.over(transport, version)` ist [`Client.over`](1) für einen `AsyncPool`. Der Transport ist ein `AsyncTransport`: `exchange` beginnt, die Nachricht zu senden, und gibt die `CompletionStage` der Antwort zurück."
 
 #: docs/java/concurrency.md
 msgid "The pool has one connection: `exchange` is called for one request at a time, on the library's thread, and must not block. The stage may be completed at once or later, on any thread."
-msgstr ""
+msgstr "Der Pool hat eine Verbindung: `exchange` wird für eine Anfrage nach der anderen aufgerufen, im Thread der Bibliothek, und darf nicht blockieren. Die Stage darf sofort oder später abgeschlossen werden, in jedem Thread."
 
 #: docs/java/concurrency.md
 msgid "What `exchange` throws, or what the stage fails with, fails the request with the kind `CONNECTION` and its message; so does an answer of null."
-msgstr ""
+msgstr "Was `exchange` wirft oder womit die Stage fehlschlägt, lässt die Anfrage mit der Art `CONNECTION` und seiner Meldung fehlschlagen; ebenso eine Antwort, die null ist."
 
 #: docs/java/concurrency.md
 msgid "If that failure is a `KmipException` of the kind `CONFIGURATION`, it says that nothing was sent: the request fails with that kind, `nothingWasSent()` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "Ist dieser Fehler eine `KmipException` der Art `CONFIGURATION`, sagt sie, dass nichts gesendet wurde: Die Anfrage schlägt mit dieser Art fehl, `nothingWasSent()` ist true, und der Transport bleibt für die nächste."
 
 #: docs/java/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchangeTimeout` of its `Call`, fails with the kind `TIMEOUT`. An answer that comes later is dropped. A transport that passes the limit of a call on implements `limitNextExchange(timeout)`, which is called before `exchange`."
-msgstr ""
+msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `exchangeTimeout` seines `Call` beantwortet wird, schlägt mit der Art `TIMEOUT` fehl. Eine Antwort, die später kommt, wird verworfen. Ein Transport, der die Grenze eines Aufrufs weitergibt, implementiert `limitNextExchange(timeout)`, das vor `exchange` aufgerufen wird."
 
 #: docs/java/concurrency.md
 msgid "The array `exchange` is given is filled with zeros when the stage ends, or when the transport is closed."
-msgstr ""
+msgstr "Das Array, das `exchange` bekommt, wird mit Nullen gefüllt, wenn die Stage endet oder wenn der Transport geschlossen wird."
 
 #: docs/java/concurrency.md
 msgid "`close()` is called once: when an exchange fails, runs out of time or is cancelled, before the future of its request completes, or when the pool is closed."
-msgstr ""
+msgstr "`close()` wird einmal aufgerufen: wenn ein Austausch fehlschlägt, seine Zeit abläuft oder er abgebrochen wird, bevor das Future seiner Anfrage abgeschlossen wird, oder wenn der Pool geschlossen wird."
 
 #: docs/java/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with the kind `CONNECTION` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Der Pool kann den Transport nicht wieder öffnen: Nach einem Fehler schlägt jede Anfrage mit der Art `CONNECTION` fehl, ohne etwas zu senden. Erzeugen Sie einen neuen Pool über einem neuen Transport."
 
 #: docs/java/concurrency.md
 msgid "Without a version (null), `AsyncPool.over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Ohne Version (null) fragt `AsyncPool.over` die Gegenseite und wartet auf die Antwort: Sie darf den Thread nicht brauchen, der den Aufruf gemacht hat."
 
 #: docs/java/concurrency.md
 msgid "Failures and other libraries"
-msgstr ""
+msgstr "Fehler und andere Bibliotheken"
 
 #: docs/java/concurrency.md
 msgid "**Unwrapping a failure.** What fails in a future is a `KmipException`, but the method that waits for the future throws it wrapped: `join()` in a `CompletionException` (unchecked), `get()` in an `ExecutionException` (checked). The `KmipException`, with its kind, its hint and what the server said, is the cause. `KmipException.from(failure)` gives it, as an `Optional`, whichever of the two wraps it (and however many times), or the failure itself if it is not wrapped; it is empty for any other failure (an `IllegalStateException` of a closed pool, say):"
-msgstr ""
+msgstr "**Einen Fehler auspacken.** Was in einem Future fehlschlägt, ist eine `KmipException`, aber die Methode, die auf das Future wartet, wirft sie verpackt: `join()` in eine `CompletionException` (unchecked), `get()` in eine `ExecutionException` (checked). Die `KmipException`, mit ihrer Art, ihrem Hinweis und dem, was der Server gesagt hat, ist die Ursache. `KmipException.from(failure)` liefert sie, als `Optional`, welche der beiden sie auch verpackt (und wie oft auch immer), oder den Fehler selbst, wenn er nicht verpackt ist; bei jedem anderen Fehler ist es leer (etwa bei einer `IllegalStateException` eines geschlossenen Pools):"
 
 #: docs/java/concurrency.md
 msgid "With `get()`, catch `ExecutionException` (and `InterruptedException`) and unwrap it the same way. Inside a chain, `exceptionally` and `handle` receive the failure wrapped in a `CompletionException` when it comes through a stage before them, and unwrapped when it does not: `KmipException.from` takes both."
-msgstr ""
+msgstr "Bei `get()` fangen Sie `ExecutionException` (und `InterruptedException`) und packen sie ebenso aus. In einer Kette bekommen `exceptionally` und `handle` den Fehler verpackt in eine `CompletionException`, wenn er über eine Stage davor kommt, und unverpackt, wenn nicht: `KmipException.from` nimmt beides."
 
 #: docs/java/concurrency.md
 msgid "`getCause()` and `instanceof` do the same by hand. `AsyncPoolExample.java` unwraps in its `main`."
-msgstr ""
+msgstr "`getCause()` und `instanceof` tun dasselbe von Hand. `AsyncPoolExample.java` packt in seinem `main` aus."
 
 #: docs/java/concurrency.md
 msgid "The library's thread is a daemon thread it starts itself; it is not a thread of any Java executor, and it does not keep the JVM alive."
-msgstr ""
+msgstr "Der Thread der Bibliothek ist ein Daemon-Thread, den sie selbst startet; er gehört zu keinem Executor von Java und hält die JVM nicht am Leben."
 
 #: docs/java/concurrency.md
 msgid "**From a reactive library.** A `CompletableFuture` is what `Mono.fromFuture`, Kotlin's `await()` and Scala's `FutureConverters` take. None of those is tested by this project."
-msgstr ""
+msgstr "**Aus einer reaktiven Bibliothek.** Ein `CompletableFuture` ist, was `Mono.fromFuture`, `await()` von Kotlin und `FutureConverters` von Scala nehmen. Nichts davon wird von diesem Projekt getestet."
 
 #: docs/java/concurrency.md
 msgid "A trace (`ClientOptions.trace`, `client.setTrace`) of a `Client`"
-msgstr ""
+msgstr "Ein Trace (`ClientOptions.trace`, `client.setTrace`) eines `Client`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called the client."
-msgstr ""
+msgstr "Dem Thread, der den Client aufgerufen hat."
 
 #: docs/java/concurrency.md
 msgid "The library's thread: it must be quick and must not block."
-msgstr ""
+msgstr "Dem Thread der Bibliothek: Er muss schnell sein und darf nicht blockieren."
 
 #: docs/java/concurrency.md
 msgid "A request hook (`ClientOptions.requestHook`, `client.setRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "Ein Anfrage-Hook (`ClientOptions.requestHook`, `client.setRequestHook`) eines `Client` oder `Pool`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called the client, before the request is sent."
-msgstr ""
+msgstr "Dem Thread, der den Client aufgerufen hat, bevor die Anfrage gesendet wird."
 
 #: docs/java/concurrency.md
 msgid "The library's thread: it must be quick and must not block. In `validateRequest` and `previewRequest`, the thread that calls them."
-msgstr ""
+msgstr "Dem Thread der Bibliothek: Er muss schnell sein und darf nicht blockieren. Bei `validateRequest` und `previewRequest` dem Thread, der sie aufruft."
 
 #: docs/java/concurrency.md
 msgid "A `Transport`"
@@ -3859,55 +3859,55 @@ msgstr "Ein `Transport`"
 
 #: docs/java/concurrency.md
 msgid "An `AsyncTransport`"
-msgstr ""
+msgstr "Ein `AsyncTransport`"
 
 #: docs/java/concurrency.md
 msgid "The library's thread; its `close` too, or the thread that closes the pool. Neither may block."
-msgstr ""
+msgstr "Dem Thread der Bibliothek; auch sein `close`, oder dem Thread, der den Pool schließt. Keines von beiden darf blockieren."
 
 #: docs/java/concurrency.md
 msgid "The functions of a `Handler`"
-msgstr ""
+msgstr "Die Funktionen eines `Handler`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called `serve` (or `Kmip.respond`)."
-msgstr ""
+msgstr "Dem Thread, der `serve` (oder `Kmip.respond`) aufgerufen hat."
 
 #: docs/java/concurrency.md
 msgid "The thread that measures, `kmipkit-probe`."
-msgstr ""
+msgstr "Dem Thread, der misst, `kmipkit-probe`."
 
 #: docs/java/concurrency.md
 msgid "The `System.Logger` of the library's logs"
-msgstr ""
+msgstr "Der `System.Logger` der Logs der Bibliothek"
 
 #: docs/java/concurrency.md
 msgid "The thread that writes the line: the caller's, or one of the library's."
-msgstr ""
+msgstr "Dem Thread, der die Zeile schreibt: dem des Aufrufers oder einem der Bibliothek."
 
 #: docs/java/concurrency.md
 msgid "The streams of `Envelope.sealStream` and `openStream`"
-msgstr ""
+msgstr "Die Streams von `Envelope.sealStream` und `openStream`"
 
 #: docs/java/concurrency.md
 msgid "The thread that called it."
-msgstr ""
+msgstr "Dem Thread, der es aufgerufen hat."
 
 #: docs/java/concurrency.md
 msgid "What is chained to a future of an `AsyncPool`"
-msgstr ""
+msgstr "Was an ein Future eines `AsyncPool` gehängt ist"
 
 #: docs/java/concurrency.md
 msgid "The pool's executor."
-msgstr ""
+msgstr "Dem Executor des Pools."
 
 #: docs/java/concurrency.md
 msgid "What these functions may and may not do is in [safety](1)."
-msgstr ""
+msgstr "Was diese Funktionen tun dürfen und was nicht, steht unter [Sicherheit](1)."
 
 #: docs/java/server-requests.md
 msgid "Part of the [Java guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). KMIP hat fünf *Server-zu-Client-Operationen*, bei denen der Server die Anfrage sendet und der Client antwortet:"
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
@@ -3923,59 +3923,59 @@ msgstr "Die Bibliothek; `Handler.onQuery`, um mehr zu sagen."
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen (ab 1.5.0), setzen Sie `onMessageExtensions` des `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, der Liste ihrer Erweiterungen (jede eine `MessageExtension`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder null für keine. Versteht es eine kritische nicht, wirft es `KmipRefusal` mit `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/java/server-requests.md
 msgid "A `Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.serve`), or message by message (`Kmip.respond`)."
-msgstr ""
+msgstr "Ein `Handler` sagt, was damit zu tun ist. Er bedient an einer von drei Stellen: Verbindungen, die ein Server zu einem `Listener` öffnet, die eigene Verbindung des Clients (`client.serve`) oder Nachricht für Nachricht (`Kmip.respond`)."
 
 #: docs/java/server-requests.md
 msgid "Program: [`ListenerExample.java`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
-msgstr ""
+msgstr "Programm: [`ListenerExample.java`](1). Es braucht ein Zertifikat zum Vorlegen und die Zertifizierungsstelle, die die Server signiert hat, die es akzeptiert:"
 
 #: docs/java/server-requests.md
 msgid "With a server that connects, pushes a key and then says an attribute of it changed, it prints:"
-msgstr ""
+msgstr "Mit einem Server, der sich verbindet, einen Schlüssel schickt und dann sagt, dass sich eines seiner Attribute geändert hat, gibt es aus:"
 
 #: docs/java/server-requests.md
 msgid "The program gives the handler one function per request it wants to answer:"
-msgstr ""
+msgstr "Das Programm gibt dem Handler eine Funktion je Anfrage, die es beantworten will:"
 
 #: docs/java/server-requests.md
 msgid "`connection.serve(handler)` reads each request, calls the handler, writes the response and returns when the server closes the connection. `accept()` waits for the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise, and then throws a `KmipException` of kind `TIMEOUT`, whose hint says \"accept again\": nothing is wrong and the listener is still usable, so a loop that serves goes on. With `Duration.ZERO` it does not wait: it takes a server that has already connected, or throws `TIMEOUT` at once. A server that is not accepted is the kind `TLS` ([below](1)), and a listener closed by another thread is `LISTENER_CLOSED`, the end of the loop ([stopping](2))."
-msgstr ""
+msgstr "`connection.serve(handler)` liest jede Anfrage, ruft den Handler auf, schreibt die Antwort und kehrt zurück, wenn der Server die Verbindung schließt. `accept()` wartet den Timeout für das Annehmen ab, 5 Minuten, wenn `ListenerOptions.acceptTimeout` nichts anderes sagt, und wirft dann eine `KmipException` der Art `TIMEOUT`, deren Hinweis „accept again“ sagt: Nichts ist falsch, und der Listener ist weiterhin verwendbar, eine Schleife, die bedient, macht also weiter. Mit `Duration.ZERO` wartet es nicht: Es nimmt einen Server, der sich schon verbunden hat, oder wirft sofort `TIMEOUT`. Ein nicht akzeptierter Server ist die Art `TLS` ([unten](1)), und ein von einem anderen Thread geschlossener Listener ist `LISTENER_CLOSED`, das Ende der Schleife ([beenden](2))."
 
 #: docs/java/server-requests.md
 msgid "returns"
-msgstr ""
+msgstr "kehrt zurück"
 
 #: docs/java/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (`io.github.kmipkit.spec.ResultReason`) and message."
-msgstr ""
+msgstr "*Operation Failed* mit diesem *Result Reason* (`io.github.kmipkit.spec.ResultReason`) und dieser Meldung."
 
 #: docs/java/server-requests.md
 msgid "throws anything else"
-msgstr ""
+msgstr "wirft etwas anderes"
 
 #: docs/java/server-requests.md
 msgid "*Operation Failed*, *General Failure*, with the fixed message \"the client failed to handle the request\"."
-msgstr ""
+msgstr "*Operation Failed*, *General Failure*, mit der festen Meldung „the client failed to handle the request“."
 
 #: docs/java/server-requests.md
 msgid "was not set"
-msgstr ""
+msgstr "wurde nicht gesetzt"
 
 #: docs/java/server-requests.md
 msgid "What a function throws by accident may say what the server should not know (a path, a stack trace), so it is not sent: it is logged, with its stack trace, at `ERROR` on the `System.Logger` named `io.github.kmipkit` (`a handler failed; the request is refused`), and the connection goes on. The fixed message and the log are the same in Python and Go; C# writes the line to `System.Diagnostics.Trace`, and C++ to the library's logs, if they are on."
-msgstr ""
+msgstr "Was eine Funktion versehentlich wirft, kann etwas sagen, was der Server nicht wissen soll (einen Pfad, einen Stacktrace), es wird also nicht gesendet: Es wird mit seinem Stacktrace auf `ERROR` am `System.Logger` namens `io.github.kmipkit` geloggt (`a handler failed; the request is refused`), und die Verbindung läuft weiter. Die feste Meldung und das Log sind in Python und Go dieselben; C# schreibt die Zeile an `System.Diagnostics.Trace` und C++ in die Logs der Bibliothek, wenn sie eingeschaltet sind."
 
 #: docs/java/server-requests.md
 msgid "The request a function receives (`PutRequest`, `NotifyRequest`) is a copy in Java; it stays valid after the function returns. An object that arrives in a *Put* is key material, now in Java's memory ([secrets](1)). `Kmip.objectKeyBytes(object, version)` or `object.find(Tag.KEY_MATERIAL)` reads its bytes."
-msgstr ""
+msgstr "Die Anfrage, die eine Funktion erhält (`PutRequest`, `NotifyRequest`), ist eine Kopie in Java; sie bleibt gültig, nachdem die Funktion zurückgekehrt ist. Ein Objekt, das in einem *Put* ankommt, ist Schlüsselmaterial, jetzt im Speicher von Java ([Geheimnisse](1)). `Kmip.objectKeyBytes(object, version)` oder `object.find(Tag.KEY_MATERIAL)` liest seine Bytes."
 
 #: docs/java/server-requests.md
 msgid "`onMessage`, if set, is told the KMIP version (`KmipVersion`) of each message the server sends, before the other functions are called for its requests: a *Put* or a *Notify* is written in that version, which `Kmip.objectKeyBytes` needs. It answers nothing; what it throws is logged, and the serving goes on."
-msgstr ""
+msgstr "`onMessage` wird, wenn gesetzt, die KMIP-Version (`KmipVersion`) jeder Nachricht mitgeteilt, die der Server sendet, bevor die anderen Funktionen für ihre Anfragen aufgerufen werden: Ein *Put* oder ein *Notify* ist in dieser Version geschrieben, die `Kmip.objectKeyBytes` braucht. Es antwortet nichts; was es wirft, wird geloggt, und das Bedienen läuft weiter."
 
 #: docs/java/server-requests.md
 msgid "The functions run on the thread that called `serve`, inside that call: [what they may do](1)."
