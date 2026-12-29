@@ -5571,615 +5571,615 @@ msgstr "`Cargo.lock` est dans le dépôt et la CI compile avec `--locked`. Le ba
 
 #: docs/evaluating/supply-chain.md
 msgid "Who watches for vulnerabilities in them?"
-msgstr ""
+msgstr "Qui surveille leurs vulnérabilités ?"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](2), every day."
-msgstr ""
+msgstr "`cargo-deny`, à chaque changement et chaque jour, avec la base d'avis de RustSec. Dependabot propose des mises à jour chaque semaine ([ci-dessous](1)). Que l'OpenSSL à l'intérieur des paquets soit pris en charge et soit le plus récent de sa ligne, à partir de la 1.5.1, c'est [`openssl.yml`](2) qui le surveille, chaque jour."
 
 #: docs/evaluating/supply-chain.md
 msgid "Are there prebuilt binaries?"
-msgstr ""
+msgstr "Y a-t-il des binaires précompilés ?"
 
 #: docs/evaluating/supply-chain.md
 msgid "Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](1)). Or you build from source ([below](2))."
-msgstr ""
+msgstr "Oui, à partir de la 0.1.0 : la bibliothèque C pour cinq plateformes, les paquets des autres langages qui la portent, et les programmes. Chaque version a des sommes de contrôle, une attestation de provenance de chaque fichier et un SBOM (les deux extensions d'éditeurs, après la 1.2.0) ([versions publiées](1)). Ou bien vous compilez à partir des sources ([ci-dessous](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency tree"
-msgstr ""
+msgstr "L'arbre des dépendances"
 
 #: docs/evaluating/supply-chain.md
 msgid "The eight that were chosen"
-msgstr ""
+msgstr "Les huit qui ont été choisies"
 
 #: docs/evaluating/supply-chain.md
 msgid "What KMIPKit uses it for"
-msgstr ""
+msgstr "Ce pour quoi KMIPKit l'utilise"
 
 #: docs/evaluating/supply-chain.md
 msgid "Why this one"
-msgstr ""
+msgstr "Pourquoi celle-ci"
 
 #: docs/evaluating/supply-chain.md
 msgid "What it pulls in"
-msgstr ""
+msgstr "Ce qu'elle apporte avec elle"
 
 #: docs/evaluating/supply-chain.md
 msgid "The library's own logs ([diagnostics](1)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](2))."
-msgstr ""
+msgstr "Les logs de la bibliothèque elle-même ([diagnostic](1)) : les lignes qu'elle écrit, qu'un programme envoie où il veut avec le logger de son choix. KMIPKit n'installe jamais de logger ; la bibliothèque C installe le sien, auquel accèdent les autres langages ([décision 0032](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
-msgstr ""
+msgstr "La façade du projet Rust, que lisent la plupart des bibliothèques de logs de Rust (`env_logger`, `tracing` avec `tracing-log`...). Une ligne désactivée coûte une comparaison et rien n'est mis en forme. MIT OR Apache-2.0, pas d'`unsafe` au-delà de son logger global, et aucune dépendance à elle."
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
-msgstr ""
+msgstr "TLS ; lire des certificats, des clés et des archives PKCS#12 ; comparer des secrets en temps constant ; et ce qui est calculé dans le programme : le chiffrement d'enveloppe, les index aveugles, les hachages, la vérification de signatures ([la liste complète](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](1)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](2))."
-msgstr ""
+msgstr "Les profils KMIP exigent des suites de chiffrement TLS 1.2 que rustls n'implémente pas ([décision 0008](1)). C'est l'interface de Rust vers OpenSSL : celui du système, ou un OpenSSL intégré dans la bibliothèque ([code natif](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`."
-msgstr ""
+msgstr "`openssl-sys` (les déclarations C), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc` ; et `openssl-macros`, une macro procédurale, avec `proc-macro2`, `quote`, `syn` et `unicode-ident`."
 
 #: docs/evaluating/supply-chain.md
 msgid "[`openssl-sys`](1) and [`foreign-types`](2) (named from 1.5.0 on)"
-msgstr ""
+msgstr "[`openssl-sys`](1) et [`foreign-types`](2) (nommées à partir de la 1.5.0)"
 
 #: docs/evaluating/supply-chain.md
 msgid "The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](1) of the envelope needs, and the one that adds a revocation list from memory, in one file ([security](2))."
-msgstr ""
+msgstr "Les deux fonctions d'OpenSSL que la crate `openssl` n'offre pas et dont la [suite 2](1) de l'enveloppe a besoin, et celle qui ajoute une liste de révocation depuis la mémoire, dans un seul fichier ([sécurité](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl` is made on both and already brought them: no crate is added."
-msgstr ""
+msgstr "`openssl` est construite sur les deux et les apportait déjà : aucune crate n'est ajoutée."
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing more than `openssl`."
-msgstr ""
+msgstr "Rien de plus qu'`openssl`."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the XML encoding."
-msgstr ""
+msgstr "Lire l'encodage XML."
 
 #: docs/evaluating/supply-chain.md
 msgid "Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code."
-msgstr ""
+msgstr "En lecture seule, petite, et elle refuse les DTD et ne va jamais chercher d'entités externes. Le XML est écrit par le code de KMIPKit elle-même."
 
 #: docs/evaluating/supply-chain.md
 msgid "The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between."
-msgstr ""
+msgstr "Les traits par lesquels `serde_json` remet ce qu'elle lit, une valeur à la fois : les items d'un message sont construits à mesure que leur JSON est lu, sans arbre entre les deux."
 
 #: docs/evaluating/supply-chain.md
 msgid "It is what `serde_json` is written with, so it brings nothing new."
-msgstr ""
+msgstr "C'est ce avec quoi `serde_json` est écrite : elle n'apporte donc rien de nouveau."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the JSON encoding."
-msgstr ""
+msgstr "Lire l'encodage JSON."
 
 #: docs/evaluating/supply-chain.md
 msgid "The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code."
-msgstr ""
+msgstr "L'analyseur JSON que la plupart des programmes Rust ont déjà. Le JSON est écrit par le code de KMIPKit elle-même."
 
 #: docs/evaluating/supply-chain.md
 msgid "Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](1))."
-msgstr ""
+msgstr "Écraser les clés, les mots de passe et les textes en clair en mémoire avant qu'elle soit libérée ([secrets.md](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "Small, and what RustCrypto and rustls use ([decision 0011](1))."
-msgstr ""
+msgstr "Petite, et c'est ce qu'utilisent RustCrypto et rustls ([décision 0011](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "There is no HTTP library: the HTTPS transport is a few hundred lines of KMIPKit's own, because KMIP needs one `POST` ([decision 0010](1)). There is no logging library, serialization framework or error-handling crate in this tree: `log` is the interface a logging library implements, not one. The feature `profile-files`, which the native library of the other languages turns on, brings one: `thiserror`, which the YAML parser uses for its own error type ([below](2))."
-msgstr ""
+msgstr "Il n'y a pas de bibliothèque HTTP : le transport HTTPS est fait de quelques centaines de lignes propres à KMIPKit, parce que KMIP a besoin d'un seul `POST` ([décision 0010](1)). Il n'y a dans cet arbre ni bibliothèque de logs, ni framework de sérialisation, ni crate de gestion d'erreurs : `log` est l'interface qu'implémente une bibliothèque de logs, pas une bibliothèque de logs. La feature `profile-files`, qu'active la bibliothèque native des autres langages, en apporte une : `thiserror`, que l'analyseur YAML utilise pour son propre type d'erreur ([ci-dessous](2))."
 
 #: docs/evaluating/supply-chain.md
 msgid "What ends in your program, and what only runs when compiling"
-msgstr ""
+msgstr "Ce qui finit dans votre programme, et ce qui ne s'exécute qu'à la compilation"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
-msgstr ""
+msgstr "Sur les 20, cinq n'existent que pendant que le compilateur s'exécute (`openssl-macros` et les quatre crates avec lesquelles elle est écrite). Elles génèrent du code et ne font pas partie du binaire. En les écartant :"
 
 #: docs/evaluating/supply-chain.md
 msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
-msgstr ""
+msgstr "liste les 15 qui sont liées : `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 
 #: docs/evaluating/supply-chain.md
 msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
-msgstr ""
+msgstr "La compilation lance aussi le script de compilation d'`openssl-sys`, qui trouve l'OpenSSL du système. Il utilise cinq crates de plus qui ne sont jamais liées : `cc`, `find-msvc-tools`, `pkg-config`, `shlex` et `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` les montre)."
 
 #: docs/evaluating/supply-chain.md
 msgid "With the asynchronous client"
-msgstr ""
+msgstr "Avec le client asynchrone"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
-msgstr ""
+msgstr "La feature `tokio` est désactivée par défaut. Activée, elle ajoute `tokio` (avec seulement ses parties `net`, `time`, `io-util` et `sync`) et `tokio-openssl`, qui apportent `bytes`, `mio`, `pin-project-lite` et `socket2` : 26 crates sous Linux. Sous Windows, `tokio` apporte aussi la crate `windows-sys` de Microsoft."
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
-msgstr ""
+msgstr "Avec les fichiers de profils"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already."
-msgstr ""
+msgstr "La feature `profile-files` est désactivée par défaut. Activée, elle permet à un programme de charger à l'exécution des profils de serveur depuis des fichiers YAML ([format](1), [décision 0031](2)), et les tables d'un fournisseur ([format](3)), et ajoute l'analyseur YAML et ce qu'il apporte : 4 crates, en plus de celles que la macro d'`openssl` a déjà."
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
-msgstr ""
+msgstr "Lire un fichier de profil comme un flux d'événements YAML, sur lequel le chargeur de KMIPKit refuse les ancres, les alias, les tags, les clés données deux fois et les imbrications profondes avant de lire une valeur."
 
 #: docs/evaluating/supply-chain.md
 msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85."
-msgstr ""
+msgstr "En Rust pur, YAML 1.2, maintenue, et avec une API d'événements qui permet au chargeur d'être strict ; `serde_yaml` est archivée et `serde_yml` a un avis de sécurité. Elle n'a pas de code `unsafe` et demande Rust 1.85."
 
 #: docs/evaluating/supply-chain.md
 msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`."
-msgstr ""
+msgstr "`arraydeque` (un tampon circulaire de taille fixe, pour lire en avance ; elle a du code `unsafe`, dans ce tampon, sur de la mémoire pas encore écrite), et `thiserror` avec sa macro procédurale `thiserror-impl`."
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 4, one only runs in the compiler (`thiserror-impl`); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
-msgstr ""
+msgstr "Sur les 4, une ne s'exécute que dans le compilateur (`thiserror-impl`) ; `arraydeque`, `saphyr-parser` et `thiserror` sont liées. Les profils intégrés sont générés dans la bibliothèque à partir des mêmes fichiers par `cargo xtask codegen`, avec le même module, et n'ont besoin d'aucune d'elles."
 
 #: docs/evaluating/supply-chain.md
 msgid "With OpenTelemetry"
-msgstr ""
+msgstr "Avec OpenTelemetry"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 6 crates, of which `thiserror` and its macro are those of profile files."
-msgstr ""
+msgstr "La feature `opentelemetry` est désactivée par défaut. Activée, elle ajoute l'API OpenTelemetry pour Rust, pour les métriques et les spans de [`kmipkit::telemetry`](1), et ce qu'elle apporte : 6 crates, dont `thiserror` et sa macro sont celles des fichiers de profils."
 
 #: docs/evaluating/supply-chain.md
 msgid "Making a measure and a span of each call, through the providers the program installed."
-msgstr ""
+msgstr "Faire une mesure et un span de chaque appel, par les providers que le programme a installés."
 
 #: docs/evaluating/supply-chain.md
 msgid "The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter."
-msgstr ""
+msgstr "L'API du projet lui-même pour Rust, celle avec laquelle fonctionne tout exportateur OpenTelemetry pour Rust ; seulement ses parties `metrics` et `trace`. C'est le programme qui choisit le SDK et l'exportateur."
 
 #: docs/evaluating/supply-chain.md
 msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`."
-msgstr ""
+msgstr "`futures-core`, `futures-sink`, `pin-project-lite`, et `thiserror` avec `thiserror-impl`."
 
 #: docs/evaluating/supply-chain.md
 msgid "The native library of the other languages"
-msgstr ""
+msgstr "La bibliothèque native des autres langages"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr ""
+msgstr "`kmipkit-ffi` (la bibliothèque `kmipkit_c`) dépend de `kmipkit` avec le client asynchrone et les fichiers de profils, et de `tokio` et `zeroize`, qui sont déjà là, et de `log`, qui y est aussi : 30 crates, les 26 du client asynchrone et les 4 des fichiers de profils. Elle dépend aussi de `kmipkit-probe`, la [sonde de profil](1), qui est de ce dépôt et qui, sous Linux et macOS, apporte une crate de plus : `nix`, avec seulement sa partie `user`, pour savoir à qui est le processus avant de lire le registre d'une exécution ; ce dont `nix` a besoin est déjà là. Cela fait 31. Le traitement des signaux n'est que dans le programme de la sonde. L'arbre de Linux, qui est aussi celui de macOS (`--target` le donne sur n'importe quel système) :"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
-msgstr ""
+msgstr "Compilée sans sa feature `async` (`cargo build -p kmipkit-ffi --no-default-features`), ce sont les 20 du premier arbre et les 4 des fichiers de profils."
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr ""
+msgstr "Compilée avec sa feature `vendored-openssl`, comme le sont les archives macOS et Windows d'une version publiée, chaque wheel Python et [d'autres fichiers](1) ([pourquoi](2)), une crate de plus entre : `openssl-src` (400.0.3+4.0.4 dans `Cargo.lock`), qui porte les sources d'OpenSSL 4.0.4 ([pourquoi celui-ci](3)). Son code ne s'exécute qu'à la compilation, mais ce qu'elle compile, OpenSSL, est lié dans la bibliothèque : dans ces fichiers, OpenSSL fait partie de ce que livre KMIPKit."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
-msgstr ""
+msgstr "Ce qui est dans `Cargo.lock` et pas dans la bibliothèque"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
-msgstr ""
+msgstr "`Cargo.lock` liste 150 paquets : les 12 de ce workspace et 138 de crates.io. Plus que les arbres ci-dessus, parce qu'il contient aussi :"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
-msgstr ""
+msgstr "**les outils du dépôt**, `crates/xtask` : `zip`, `sha2` et ce qu'elles apportent, pour lire les documents d'OASIS et générer du code, et `pulldown-cmark` avec `unicase`, pour lire les pages de la documentation qui sont [traduites](1). Leur sortie est dans le dépôt : compiler la bibliothèque ne les lance donc jamais, et la bibliothèque n'a pas de script de compilation à elle ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
-msgstr ""
+msgstr "**ce que seul le programme `kmipkit-probe` utilise** (`crates/kmipkit-probe`, avec sa feature `command`) : `signal-hook` et ce qu'elle apporte (`signal-hook-registry`, `errno`), pour que Ctrl-C termine une exécution en passant par son nettoyage ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
-msgstr ""
+msgstr "**rien de nouveau pour la ligne de commande `kmipkit`** (`crates/kmipkit-cli`) : elle utilise `nix`, déjà là pour la sonde, avec sa feature `term` (pour demander un mot de passe sans écho) ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only tests and the benchmark (`crates/kmipkit-bench`) use**: `tokio`'s runtime and macros, and the OpenTelemetry SDK (`opentelemetry_sdk`, with `futures`, `rand` and what they bring), whose exporters in memory the tests and the example of the telemetry read, and `josekit` with what it brings, which verifies the tokens of the tests and of the example of [signing tokens](1), and `rustls` with *ring*, for the example of a [TLS server whose key is in the KMS](2);"
-msgstr ""
+msgstr "**ce que seuls les tests et le banc de mesure (`crates/kmipkit-bench`) utilisent** : le runtime et les macros de `tokio`, et le SDK d'OpenTelemetry (`opentelemetry_sdk`, avec `futures`, `rand` et ce qu'elles apportent), dont les tests et l'exemple de la télémétrie lisent les exportateurs en mémoire, et `josekit` avec ce qu'elle apporte, qui vérifie les jetons des tests et de l'exemple de [signature de jetons](1), et `rustls` avec *ring*, pour l'exemple d'un [serveur TLS dont la clé est dans le KMS](2) ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-oasis-player`): it uses `roxmltree`, which the library already lists, to find the messages of a case;"
-msgstr ""
+msgstr "**rien de nouveau pour le lecteur des cas de test d'OASIS** (`crates/kmipkit-oasis-player`) : il utilise `roxmltree`, que la bibliothèque liste déjà, pour trouver les messages d'un cas ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
-msgstr ""
+msgstr "**la crate de crypto-agilité**, `crates/kmipkit-agility`, et sa bibliothèque C, `crates/kmipkit-agility-ffi` : rien à elles. Elles ont besoin de `log` et de `saphyr-parser`, que la bibliothèque liste déjà (`saphyr-parser` derrière la feature `profile-files` de la bibliothèque), et un programme qui ne les utilise pas ne reçoit ni l'une ni l'autre ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the [PKCS#11 module](1) and its tests use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;"
-msgstr ""
+msgstr "**ce que seuls le [module PKCS#11](1) et ses tests utilisent** : `cryptoki-sys`, `cryptoki`, `libloading` et `secrecy` ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only other systems use**: `windows-sys`, `wasi`;"
-msgstr ""
+msgstr "**ce que seuls d'autres systèmes utilisent** : `windows-sys`, `wasi` ;"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the build with OpenSSL inside uses**: `openssl-src` ([above](1))."
-msgstr ""
+msgstr "**ce que seule la compilation avec OpenSSL intégré utilise** : `openssl-src` ([ci-dessus](1))."
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
-msgstr ""
+msgstr "Aucune d'elles, sauf `openssl-src`, n'est une dépendance d'un programme qui utilise KMIPKit, et celle-là seulement par une bibliothèque compilée avec OpenSSL intégré. Les fuzzers sont un projet séparé avec leur propre `fuzz/Cargo.lock`, et [ce qui s'exécute dans Kubernetes](1) aussi."
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
-msgstr ""
+msgstr "Ce qu'ajoute chaque binding"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing outside the standard library of its language, at run time. This is a rule of the project ([decision 0020](1)), and each manifest shows it:"
-msgstr ""
+msgstr "Rien en dehors de la bibliothèque standard de son langage, à l'exécution. C'est une règle du projet ([décision 0020](1)), et chaque manifeste le montre :"
 
 #: docs/evaluating/supply-chain.md
 msgid "Run-time dependencies"
-msgstr ""
+msgstr "Dépendances à l'exécution"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where to look"
-msgstr ""
+msgstr "Où regarder"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only to build or test"
-msgstr ""
+msgstr "Seulement pour compiler ou tester"
 
 #: docs/evaluating/supply-chain.md
 msgid "`java.lang.foreign` (Java 22), no JNI"
-msgstr ""
+msgstr "`java.lang.foreign` (Java 22), sans JNI"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/java/pom.xml`](1): `opentelemetry-api`, which is `<optional>` (a program that wants [telemetry](2) brings it), and five of scope `test`"
-msgstr ""
+msgstr "[`bindings/java/pom.xml`](1) : `opentelemetry-api`, qui est `<optional>` (un programme qui veut la [télémétrie](2) l'apporte), et cinq de portée `test`"
 
 #: docs/evaluating/supply-chain.md
 msgid "Maven and its standard plugins; JUnit, OpenTelemetry's SDK for tests, jose4j, Nimbus JOSE + JWT and Bouncy Castle"
-msgstr ""
+msgstr "Maven et ses plugins standard ; JUnit, le SDK d'OpenTelemetry pour les tests, jose4j, Nimbus JOSE + JWT et Bouncy Castle"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[LibraryImport]` P/Invoke (.NET 8)"
-msgstr ""
+msgstr "P/Invoke avec `[LibraryImport]` (.NET 8)"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1): no `<PackageReference>`"
-msgstr ""
+msgstr "[`bindings/csharp/src/KmipKit/KmipKit.csproj`](1) : aucune `<PackageReference>`"
 
 #: docs/evaluating/supply-chain.md
 msgid ".NET 8 SDK; xUnit in [`KmipKit.Tests.csproj`](1)"
-msgstr ""
+msgstr "SDK .NET 8 ; xUnit dans [`KmipKit.Tests.csproj`](1)"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/cpp/CMakeLists.txt`](1): only C++20 STL and `kmipkit_c`"
-msgstr ""
+msgstr "[`bindings/cpp/CMakeLists.txt`](1) : seulement la STL de C++20 et `kmipkit_c`"
 
 #: docs/evaluating/supply-chain.md
 msgid "CMake 3.21+ and a C++20 compiler"
-msgstr ""
+msgstr "CMake 3.21+ et un compilateur C++20"
 
 #: docs/evaluating/supply-chain.md
 msgid "`hatchling` to build a wheel; `pytest`, `ruff`, `mypy`: exact versions with their SHA-256 in [`requirements-build.txt`](1) and [`requirements-dev.txt`](2)"
-msgstr ""
+msgstr "`hatchling` pour construire une wheel ; `pytest`, `ruff`, `mypy` : des versions exactes avec leur SHA-256 dans [`requirements-build.txt`](1) et [`requirements-dev.txt`](2)"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`bindings/go/go.mod`](1): no `require`, and no `go.sum`"
-msgstr ""
+msgstr "[`bindings/go/go.mod`](1) : aucun `require`, et pas de `go.sum`"
 
 #: docs/evaluating/supply-chain.md
 msgid "A C compiler, as all cgo needs"
-msgstr ""
+msgstr "Un compilateur C, comme tout ce qui utilise cgo"
 
 #: docs/evaluating/supply-chain.md
 msgid "An addon of the repository in C, through Node-API"
-msgstr ""
+msgstr "Un addon du dépôt en C, par Node-API"
 
 #: docs/evaluating/supply-chain.md
 msgid "None. `@opentelemetry/api` is an optional peer dependency; `kmipkit-agility` has `kmipkit` as its only one."
-msgstr ""
+msgstr "Aucune. `@opentelemetry/api` est une peer dependency facultative ; `kmipkit-agility` a `kmipkit` comme seule dépendance."
 
 #: docs/evaluating/supply-chain.md
 msgid "From the repository, a C compiler and what [`package-lock.json`](1) pins with its SHA-512: TypeScript, ESLint, Prettier, the headers of Node-API"
-msgstr ""
+msgstr "À partir du dépôt, un compilateur C et ce que [`package-lock.json`](1) épingle avec son SHA-512 : TypeScript, ESLint, Prettier, les headers de Node-API"
 
 #: docs/evaluating/supply-chain.md
 msgid "For Go, `go list -m all` in `bindings/go` prints one line, the module itself."
-msgstr ""
+msgstr "Pour Go, `go list -m all` dans `bindings/go` affiche une seule ligne, le module lui-même."
 
 #: docs/evaluating/supply-chain.md
 msgid "What every binding does need is the native library, `kmipkit_c`, at run time. Built from source ([below](1)), it links the system's OpenSSL. The C archives of a release for macOS and Windows, and every Python wheel, carry OpenSSL built into it instead ([releases](2)). The jars and the NuGet packages, from 1.1.0 on, and the npm packages carry `kmipkit_c` (and crypto-agility's `kmipkit_agility_c`) themselves, built by the same jobs from the same commit: on Linux both, the one linked to the system's OpenSSL tried first; on macOS and Windows the one with OpenSSL inside. Their releases have the SBOMs of both builds. Go and C++ fetch the archive of a C release, checked against its checksums, by a command and an option of CMake that are off until used."
-msgstr ""
+msgstr "Ce dont chaque binding a bien besoin est la bibliothèque native, `kmipkit_c`, à l'exécution. Compilée à partir des sources ([ci-dessous](1)), elle se lie à l'OpenSSL du système. Les archives C d'une version publiée pour macOS et Windows, et chaque wheel Python, portent à la place un OpenSSL intégré ([versions publiées](2)). Les jars et les paquets NuGet, à partir de la 1.1.0, et les paquets npm portent eux-mêmes `kmipkit_c` (et `kmipkit_agility_c`, celle de la crypto-agilité), compilées par les mêmes tâches à partir du même commit : sous Linux les deux, celle liée à l'OpenSSL du système étant essayée d'abord ; sous macOS et Windows, celle qui intègre OpenSSL. Leurs versions ont les SBOM des deux compilations. Go et C++ récupèrent l'archive d'une version de C, vérifiée avec ses sommes de contrôle, par une commande et par une option de CMake qui sont désactivées tant qu'on ne les utilise pas."
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, built from source and in the Linux archives of a release"
-msgstr ""
+msgstr "OpenSSL, dans une compilation à partir des sources et dans les archives Linux d'une version publiée"
 
 #: docs/evaluating/supply-chain.md
 msgid "Linked dynamically: `ldd target/debug/libkmipkit_c.so` shows `libssl.so.3` and `libcrypto.so.3` of the system. Its patches are your system's, not KMIPKit's to ship."
-msgstr ""
+msgstr "Lié dynamiquement : `ldd target/debug/libkmipkit_c.so` montre `libssl.so.3` et `libcrypto.so.3` du système. C'est à votre système de livrer ses correctifs, pas à KMIPKit."
 
 #: docs/evaluating/supply-chain.md
 msgid "OpenSSL, in the macOS and Windows archives of a release (the C libraries, the probe, the command line), in every Python wheel, in the jars and NuGet packages (from 1.1.0 on) and the npm packages where the system has none, in the Terraform provider, in the image for Kubernetes and in the PKCS#11 module"
-msgstr ""
+msgstr "OpenSSL, dans les archives macOS et Windows d'une version publiée (les bibliothèques C, la sonde, la ligne de commande), dans chaque wheel Python, dans les jars et les paquets NuGet (à partir de la 1.1.0) et les paquets npm là où le système n'en a pas, dans le provider Terraform, dans l'image pour Kubernetes et dans le module PKCS#11"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built into the library: the feature `vendored-openssl` of `kmipkit-ffi` turns on the `vendored` option of the `openssl` crate, which compiles the OpenSSL of `openssl-src` (4.0.4 in `Cargo.lock`). Its patches are KMIPKit's to ship, as a new release, and [every day](1) a workflow asks whether there is a newer one ([what is supported](2)); the SBOM of those files is the `-vendored-openssl` one. Its licence text, `LICENSE-OpenSSL.txt`, is in each package that carries it (in the archives of the C libraries, the probe and the command line, from 1.5.1 on). Which one a program runs with: `kmip_openssl_version()` and its counterparts."
-msgstr ""
+msgstr "Intégré dans la bibliothèque : la feature `vendored-openssl` de `kmipkit-ffi` active l'option `vendored` de la crate `openssl`, qui compile l'OpenSSL d'`openssl-src` (4.0.4 dans `Cargo.lock`). C'est à KMIPKit de livrer ses correctifs, dans une nouvelle version publiée, et [chaque jour](1) un workflow demande s'il y en a un plus récent ([ce qui est pris en charge](2)) ; le SBOM de ces fichiers est celui qui porte `-vendored-openssl`. Le texte de sa licence, `LICENSE-OpenSSL.txt`, est dans chaque paquet qui le porte (dans les archives des bibliothèques C, de la sonde et de la ligne de commande, à partir de la 1.5.1). Avec lequel un programme s'exécute : `kmip_openssl_version()` et ses équivalents."
 
 #: docs/evaluating/supply-chain.md
 msgid "C in this repository"
-msgstr ""
+msgstr "Du C dans ce dépôt"
 
 #: docs/evaluating/supply-chain.md
 msgid "No C is compiled into the library. The C here is examples, tests and the verification program; the Go binding has some C glue that cgo compiles (`bindings/go/shim.c`), the npm package has a small addon in C, compiled for each platform (`bindings/node/native`), and the C++ binding is a static library of C++ that a program compiles and links (`bindings/cpp`)."
-msgstr ""
+msgstr "Aucun C n'est compilé dans la bibliothèque. Le C qui est ici, ce sont des exemples, des tests et le programme de vérification ; le binding Go a un peu de C de liaison que cgo compile (`bindings/go/shim.c`), le paquet npm a un petit addon en C, compilé pour chaque plateforme (`bindings/node/native`), et le binding C++ est une bibliothèque statique en C++ qu'un programme compile et lie (`bindings/cpp`)."
 
 #: docs/evaluating/supply-chain.md
 msgid "The headers"
-msgstr ""
+msgstr "Les headers"
 
 #: docs/evaluating/supply-chain.md
 msgid "`crates/kmipkit-ffi/include/*.h` are generated from the Rust source, and CI fails if they are not what it generates (`cargo xtask ffi --check`)."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/include/*.h` sont générés à partir des sources Rust, et la CI échoue s'ils ne sont pas ce qu'elles génèrent (`cargo xtask ffi --check`)."
 
 #: docs/evaluating/supply-chain.md
 msgid "The policy, and who enforces it"
-msgstr ""
+msgstr "La politique, et qui l'impose"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`deny.toml`](1) says what a dependency must be, and [`dependencies.yml`](2) runs [cargo-deny](3) with it on every push, every pull request and every day:"
-msgstr ""
+msgstr "[`deny.toml`](1) dit ce que doit être une dépendance, et [`dependencies.yml`](2) lance [cargo-deny](3) avec lui à chaque push, à chaque pull request et chaque jour :"
 
 #: docs/evaluating/supply-chain.md
 msgid "No known vulnerability, no unmaintained crate"
-msgstr ""
+msgstr "Aucune vulnérabilité connue, aucune crate sans maintenance"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[advisories]`, with an empty list of exceptions"
-msgstr ""
+msgstr "`[advisories]`, avec une liste d'exceptions vide"
 
 #: docs/evaluating/supply-chain.md
 msgid "Only licences that keep the library Apache-2.0"
-msgstr ""
+msgstr "Seulement des licences qui gardent la bibliothèque sous Apache-2.0"
 
 #: docs/evaluating/supply-chain.md
 msgid "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, and [nine exceptions](1), each for one crate, none of them in the library"
-msgstr ""
+msgstr "`[licenses] allow = [\"Apache-2.0\", \"MIT\", \"Unicode-3.0\", \"Zlib\"]`, et [neuf exceptions](1), chacune pour une seule crate, aucune d'elles dans la bibliothèque"
 
 #: docs/evaluating/supply-chain.md
 msgid "Crates from crates.io and nowhere else"
-msgstr ""
+msgstr "Des crates de crates.io et de nulle part ailleurs"
 
 #: docs/evaluating/supply-chain.md
 msgid "No `*` version"
-msgstr ""
+msgstr "Aucune version `*`"
 
 #: docs/evaluating/supply-chain.md
 msgid "Two versions of one crate"
-msgstr ""
+msgstr "Deux versions d'une même crate"
 
 #: docs/evaluating/supply-chain.md
 msgid "A warning, not an error"
-msgstr ""
+msgstr "Un avertissement, pas une erreur"
 
 #: docs/evaluating/supply-chain.md
 msgid "It checks the workspace with every feature, and the fuzzers and what runs in Kubernetes apart. With cargo-deny installed, `cargo deny check` runs the same locally."
-msgstr ""
+msgstr "Il vérifie le workspace avec toutes les features, et à part les fuzzers et ce qui s'exécute dans Kubernetes. Avec cargo-deny installé, `cargo deny check` lance la même chose en local."
 
 #: docs/evaluating/supply-chain.md
 msgid "The workflows themselves follow rules too: every action is named by its commit, not by a tag that can move; jobs have the least permissions they need; cargo always runs with `--locked` ([security](1)). No workflow that checks a change uses a secret. The release workflow has eight jobs that publish, each in a GitHub environment of its own, and a secret is given only to a job of its environment. All but `marketplaces`, which has no secret today, wait for the maintainer's approval and take only `main`, `release/*` and `hotfix/*`. That protection is a setting of each environment, not of a file ([environments and secrets](2)):"
-msgstr ""
+msgstr "Les workflows eux-mêmes suivent des règles aussi : chaque action est désignée par son commit, pas par un tag qui peut bouger ; les tâches ont le minimum de permissions dont elles ont besoin ; cargo s'exécute toujours avec `--locked` ([sécurité](1)). Aucun workflow qui vérifie un changement n'utilise de secret. Le workflow de publication a huit tâches qui publient, chacune dans son propre environnement GitHub, et un secret n'est donné qu'à une tâche de son environnement. Toutes sauf `marketplaces`, qui n'a aucun secret aujourd'hui, attendent l'approbation du mainteneur et n'acceptent que `main`, `release/*` et `hotfix/*`. Cette protection est un réglage de chaque environnement, pas d'un fichier ([environnements et secrets](2)) :"
 
 #: docs/evaluating/supply-chain.md
 msgid "Environment"
-msgstr ""
+msgstr "Environnement"
 
 #: docs/evaluating/supply-chain.md
 msgid "Secrets the job reads"
-msgstr ""
+msgstr "Secrets que lit la tâche"
 
 #: docs/evaluating/supply-chain.md
 msgid "Set today"
-msgstr ""
+msgstr "Définis aujourd'hui"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: crates.io's trusted publishing. Only for the first publish of a new crate, `CARGO_REGISTRY_TOKEN`"
-msgstr ""
+msgstr "Aucun : la publication de confiance de crates.io. Seulement pour la première publication d'une nouvelle crate, `CARGO_REGISTRY_TOKEN`"
 
 #: docs/evaluating/supply-chain.md
 msgid "[To be deleted](1)"
-msgstr ""
+msgstr "[À supprimer](1)"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: PyPI's trusted publishing"
-msgstr ""
+msgstr "Aucun : la publication de confiance de PyPI"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: npm's trusted publishing; 1.3.0 was published by hand"
-msgstr ""
+msgstr "Aucun : la publication de confiance de npm ; la 1.3.0 a été publiée à la main"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: NuGet's trusted publishing"
-msgstr ""
+msgstr "Aucun : la publication de confiance de NuGet"
 
 #: docs/evaluating/supply-chain.md
 msgid "No: nothing is published there"
-msgstr ""
+msgstr "Non : rien n'y est publié"
 
 #: docs/evaluating/supply-chain.md
 msgid "None: the token of the job"
-msgstr ""
+msgstr "Aucun : le jeton de la tâche"
 
 #: docs/evaluating/supply-chain.md
 msgid "What builds a release is pinned too: the Rust toolchain by its version (`RUST_TOOLCHAIN` in `release.yml`, not \"stable\"); uv by its version; cargo-cyclonedx, which writes the SBOMs of the crates, the C libraries and the programs, by its version and `--locked`; the CycloneDX Maven plugin, which writes those of the jars (from 1.2.0 on), by its version; `wheel` and `auditwheel`, which tag the wheels and check the Linux ones, and what they need, by version and SHA-256 (in `release.yml`, raised by hand); the AlmaLinux 9 image the Linux libraries are built in, by its digest; hatchling and what it needs by version and SHA-256 (`requirements-build.txt`, checked with `--require-hashes`); and, in the Linux container, rustup's installer, `rustup-init`, by version and SHA-256. CI installs the Python test tools, the battery's `cryptography` and that build backend the same way, as wheels only: from `requirements-dev.txt`, `verifications/python/requirements.txt` and `requirements-build.txt` ([Python CI](1)). The packages of Node.js are built with TypeScript 7, a native program, by the version and the SHA-512 of their `package-lock.json`, installed with `npm ci --ignore-scripts`; nothing of npm is in them."
-msgstr ""
+msgstr "Ce qui construit une version publiée est épinglé aussi : la chaîne d'outils Rust par sa version (`RUST_TOOLCHAIN` dans `release.yml`, pas « stable ») ; uv par sa version ; cargo-cyclonedx, qui écrit les SBOM des crates, des bibliothèques C et des programmes, par sa version et `--locked` ; le plugin Maven de CycloneDX, qui écrit ceux des jars (à partir de la 1.2.0), par sa version ; `wheel` et `auditwheel`, qui étiquettent les wheels et vérifient celles de Linux, et ce dont elles ont besoin, par version et SHA-256 (dans `release.yml`, relevées à la main) ; l'image AlmaLinux 9 dans laquelle sont compilées les bibliothèques Linux, par son digest ; hatchling et ce dont il a besoin par version et SHA-256 (`requirements-build.txt`, vérifié avec `--require-hashes`) ; et, dans le conteneur Linux, l'installateur de rustup, `rustup-init`, par version et SHA-256. La CI installe de la même façon les outils de test Python, le `cryptography` de la batterie de tests et ce backend de construction, seulement comme wheels : à partir de `requirements-dev.txt`, `verifications/python/requirements.txt` et `requirements-build.txt` ([CI de Python](1)). Les paquets de Node.js sont compilés avec TypeScript 7, un programme natif, par la version et le SHA-512 de leur `package-lock.json`, installé avec `npm ci --ignore-scripts` ; rien de npm n'est dedans."
 
 #: docs/evaluating/supply-chain.md
 msgid "Not pinned in `release.yml`: the packages `dnf` installs in the Linux container (`gcc`, `perl`, `openssl-devel`...), whatever AlmaLinux 9 has that day; Java, by its major version (25) only; the .NET SDK, by its version 8.0 only; the Maven of the runner image (the plugins are pinned in the pom); the Perl of the Windows runner, which builds the vendored OpenSSL; and the Go of the job that asks proxy.golang.org for the module (`stable`), which builds nothing."
-msgstr ""
+msgstr "Ce qui n'est pas épinglé dans `release.yml` : les paquets que `dnf` installe dans le conteneur Linux (`gcc`, `perl`, `openssl-devel`...), ce qu'AlmaLinux 9 a ce jour-là ; Java, seulement par sa version majeure (25) ; le SDK .NET, seulement par sa version 8.0 ; le Maven de l'image de la machine (les plugins sont épinglés dans le pom) ; le Perl de la machine Windows, qui compile l'OpenSSL intégré ; et le Go de la tâche qui demande le module à proxy.golang.org (`stable`), qui ne compile rien."
 
 #: docs/evaluating/supply-chain.md
 msgid "The website of the documentation ([`docs.yml`](1)) is built with mdBook by its version and `--locked`, and draws its diagrams with Mermaid, a file downloaded by its version and checked against its SHA-256; both are in `crates/xtask/src/site.rs` ([the website](2)). They make the site only: nothing of either is in a package."
-msgstr ""
+msgstr "Le site web de la documentation ([`docs.yml`](1)) est construit avec mdBook par sa version et `--locked`, et dessine ses schémas avec Mermaid, un fichier téléchargé par sa version et vérifié avec son SHA-256 ; les deux sont dans `crates/xtask/src/site.rs` ([le site web](2)). Ils ne servent qu'au site : rien d'eux n'est dans un paquet."
 
 #: docs/evaluating/supply-chain.md
 msgid "Three packages beside the bindings have dependencies that these do not. The Go module of [OpenTelemetry](1) needs those of OpenTelemetry (`bindings/go/otel/go.mod`); the [Spring Boot starter](2), Spring Boot (`bindings/java-spring-boot/pom.xml`); and `KmipKit.AspNetCore`, the framework of ASP.NET Core. A program that does not use them gets none of it."
-msgstr ""
+msgstr "Trois paquets à côté des bindings ont des dépendances que ceux-ci n'ont pas. Le module Go d'[OpenTelemetry](1) a besoin de celles d'OpenTelemetry (`bindings/go/otel/go.mod`) ; le [starter Spring Boot](2), de Spring Boot (`bindings/java-spring-boot/pom.xml`) ; et `KmipKit.AspNetCore`, du framework d'ASP.NET Core. Un programme qui ne les utilise pas n'en reçoit rien."
 
 #: docs/evaluating/supply-chain.md
 msgid "The [Terraform provider](1) has dependencies too: HashiCorp's `terraform-plugin-framework` and `terraform-plugin-go`, which bring gRPC, protobuf and some twenty modules more (`bindings/go-terraform/go.mod`, each checked against its hash in `go.sum`). They are in its program, which its SBOM lists, and in no other package; most of HashiCorp's are [under MPL-2.0](2). The workflow that tests it takes Terraform and OpenTofu with the actions of HashiCorp and OpenTofu, pinned as the rest."
-msgstr ""
+msgstr "Le [provider Terraform](1) a des dépendances aussi : les `terraform-plugin-framework` et `terraform-plugin-go` de HashiCorp, qui apportent gRPC, protobuf et une vingtaine de modules de plus (`bindings/go-terraform/go.mod`, chacun vérifié avec son hash dans `go.sum`). Elles sont dans son programme, dont le SBOM les liste, et dans aucun autre paquet ; la plupart de celles de HashiCorp sont [sous MPL-2.0](2). Le workflow qui le teste prend Terraform et OpenTofu avec les actions de HashiCorp et d'OpenTofu, épinglées comme les autres."
 
 #: docs/evaluating/supply-chain.md
 msgid "What runs in Kubernetes"
-msgstr ""
+msgstr "Ce qui s'exécute dans Kubernetes"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [operator and the CSI provider](1) speak to Kubernetes with `kube`, `k8s-openapi` and `tonic`, which bring some two hundred crates (HTTP, gRPC, a runtime of asynchronous tasks). They are a project apart, with its own `crates/kmipkit-kubernetes/Cargo.lock`, so that none of them is a dependency of the library or in any other package. [cargo-deny](2) checks them as the rest. The policy has three exceptions for them: two crates with parts under BSD-3-Clause (`encoding_rs`, `matchit`), whose text goes in the image, and one that only builds (`ar_archive_writer`). The image starts from nothing (`FROM scratch`), and is packed by a BuildKit named by its digest. The Secrets Store CSI Driver it is tested with is taken by its version from the project's Helm repository, and is in no package."
-msgstr ""
+msgstr "L'[opérateur et le provider CSI](1) parlent à Kubernetes avec `kube`, `k8s-openapi` et `tonic`, qui apportent quelque deux cents crates (HTTP, gRPC, un runtime de tâches asynchrones). C'est un projet à part, avec son propre `crates/kmipkit-kubernetes/Cargo.lock`, pour qu'aucune d'elles ne soit une dépendance de la bibliothèque ni dans un autre paquet. [cargo-deny](2) les vérifie comme les autres. La politique a trois exceptions pour elles : deux crates avec des parties sous BSD-3-Clause (`encoding_rs`, `matchit`), dont le texte va dans l'image, et une qui ne sert qu'à compiler (`ar_archive_writer`). L'image part de rien (`FROM scratch`), et est assemblée par un BuildKit désigné par son digest. Le Secrets Store CSI Driver avec lequel elle est testée est pris par sa version dans le dépôt Helm du projet, et n'est dans aucun paquet."
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in the PKCS#11 module"
-msgstr ""
+msgstr "Ce qu'il y a dans le module PKCS#11"
 
 #: docs/evaluating/supply-chain.md
 msgid "The [module](1) has the library, OpenSSL (but for the archives `-system-openssl`, which link the system's) and one crate more, `cryptoki-sys`: the types and numbers of PKCS#11, generated from its headers, with `libloading` (ISC, an exception of the policy), which the module does not use and the linker leaves out. Its tests use `cryptoki`, a client of PKCS#11 modules by the same authors (the project Parallaxsecond). They are in the workspace's `Cargo.lock` and in no other package. The workflow that tries it takes `pkcs11-tool`, nginx, SSH, Java and the provider of OpenSSL from the packages of Debian, in an image named by its digest, and on macOS and Windows the Python and the Node.js that the actions `setup-python` and `setup-node` install. It also compiles OpenSSL's FIPS provider, from the archive of its release, named by its hash, to try the module with it. That provider is in no package."
-msgstr ""
+msgstr "Le [module](1) contient la bibliothèque, OpenSSL (sauf dans les archives `-system-openssl`, qui se lient à celui du système) et une crate de plus, `cryptoki-sys` : les types et les nombres de PKCS#11, générés à partir de ses headers, avec `libloading` (ISC, une exception de la politique), que le module n'utilise pas et que l'éditeur de liens écarte. Ses tests utilisent `cryptoki`, un client de modules PKCS#11 des mêmes auteurs (le projet Parallaxsecond). Elles sont dans le `Cargo.lock` du workspace et dans aucun autre paquet. Le workflow qui l'essaie prend `pkcs11-tool`, nginx, SSH, Java et le provider d'OpenSSL dans les paquets de Debian, dans une image désignée par son digest, et sous macOS et Windows le Python et le Node.js qu'installent les actions `setup-python` et `setup-node`. Il compile aussi le provider FIPS d'OpenSSL, à partir de l'archive de sa version publiée, désignée par son hash, pour essayer le module avec lui. Ce provider n'est dans aucun paquet."
 
 #: docs/evaluating/supply-chain.md
 msgid "Automated updates"
-msgstr ""
+msgstr "Mises à jour automatisées"
 
 #: docs/evaluating/supply-chain.md
 msgid "[Dependabot](1) proposes the updates, one pull request a week per ecosystem: the Rust workspace, the fuzzers and what runs in Kubernetes (cargo), the actions of the workflows, Maven (the Java packages, the example of the Spring Boot starter and the battery), NuGet (the tests of `KmipKit`, of `KmipKit.Agility` and of `KmipKit.AspNetCore`), pip (the Python binding's `requirements-*.txt` and `pyproject.toml`, and its battery's), the Go module, that of OpenTelemetry and the example of tokens, the Terraform provider's modules, npm (the two packages of Node.js and their battery, and the extension for VS Code) and Gradle (the plugin for JetBrains IDEs). A new version waits seven days before it is proposed. Each pull request runs every check of a change, and nothing merges it automatically. Dependabot's alerts and security updates, which come as soon as an advisory is published, are on in the repository's settings ([branching](2)). The Rust toolchain of the release workflow is not a dependency Dependabot sees: it is raised by hand, and so are mdBook and Mermaid, which build the website."
-msgstr ""
+msgstr "[Dependabot](1) propose les mises à jour, une pull request par semaine et par écosystème : le workspace Rust, les fuzzers et ce qui s'exécute dans Kubernetes (cargo), les actions des workflows, Maven (les paquets Java, l'exemple du starter Spring Boot et la batterie de tests), NuGet (les tests de `KmipKit`, de `KmipKit.Agility` et de `KmipKit.AspNetCore`), pip (les `requirements-*.txt` et le `pyproject.toml` du binding Python, et ceux de sa batterie de tests), le module Go, celui d'OpenTelemetry et l'exemple des jetons, les modules du provider Terraform, npm (les deux paquets de Node.js et leur batterie de tests, et l'extension pour VS Code) et Gradle (le plugin pour les IDE de JetBrains). Une nouvelle version attend sept jours avant d'être proposée. Chaque pull request lance tous les contrôles d'un changement, et rien ne la fusionne automatiquement. Les alertes et les mises à jour de sécurité de Dependabot, qui arrivent dès qu'un avis est publié, sont activées dans les réglages du dépôt ([branches](2)). La chaîne d'outils Rust du workflow de publication n'est pas une dépendance que Dependabot voit : elle est relevée à la main, de même que mdBook et Mermaid, qui construisent le site web."
 
 #: docs/evaluating/supply-chain.md
 msgid "Building from source and checking what you built"
-msgstr ""
+msgstr "Compiler à partir des sources et vérifier ce que vous avez compilé"
 
 #: docs/evaluating/supply-chain.md
 msgid "A release's files are checked as [releases.md](1) says. The other way to know what you run is to build it from the source you reviewed:"
-msgstr ""
+msgstr "Les fichiers d'une version publiée se vérifient comme le dit [releases.md](1). L'autre façon de savoir ce que vous exécutez est de le compiler à partir des sources que vous avez révisées :"
 
 #: docs/evaluating/supply-chain.md
 msgid "Record that commit (or check out the tag of a release, such as `c-v1.5.1`): it is the version you reviewed. Then, with the dependencies exactly as locked:"
-msgstr ""
+msgstr "Notez ce commit (ou faites un checkout du tag d'une version, comme `c-v1.5.1`) : c'est la version que vous avez révisée. Ensuite, avec les dépendances exactement telles que verrouillées :"
 
 #: docs/evaluating/supply-chain.md
 msgid "leaves `libkmipkit_c.so` (or `.dylib`, or `kmipkit_c.dll`) and `libkmipkit_c.a` in `target/release/`. A Rust program needs no such step: it depends on the crate (from crates.io, whose `.crate` file is the one of the release `v1.5.1`; or as a `git` dependency, the commit in its `Cargo.lock`; or on a clone by path), and cargo builds it with the program."
-msgstr ""
+msgstr "laisse `libkmipkit_c.so` (ou `.dylib`, ou `kmipkit_c.dll`) et `libkmipkit_c.a` dans `target/release/`. Un programme Rust n'a pas besoin de cette étape : il dépend de la crate (de crates.io, dont le fichier `.crate` est celui de la version `v1.5.1` ; ou comme dépendance `git`, le commit étant dans son `Cargo.lock` ; ou d'un clone par son chemin), et cargo la compile avec le programme."
 
 #: docs/evaluating/supply-chain.md
 msgid "What you can check on that tree:"
-msgstr ""
+msgstr "Ce que vous pouvez vérifier sur cet arbre :"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tests pass on your system"
-msgstr ""
+msgstr "Que les tests réussissent sur votre système"
 
 #: docs/evaluating/supply-chain.md
 msgid "The generated code is what the tables generate"
-msgstr ""
+msgstr "Que le code généré est ce que génèrent les tableaux"
 
 #: docs/evaluating/supply-chain.md
 msgid "The C headers are what the Rust source generates"
-msgstr ""
+msgstr "Que les headers C sont ce que génèrent les sources Rust"
 
 #: docs/evaluating/supply-chain.md
 msgid "No protocol number is typed by hand, and the other rules of the repository"
-msgstr ""
+msgstr "Qu'aucun nombre du protocole n'est écrit à la main, et les autres règles du dépôt"
 
 #: docs/evaluating/supply-chain.md
 msgid "The tables come from the OASIS documents"
-msgstr ""
+msgstr "Que les tableaux viennent des documents d'OASIS"
 
 #: docs/evaluating/supply-chain.md
 msgid "`spec/sources.csv` has the SHA-256 of each specification file they were extracted from ([codegen.md](1))"
-msgstr ""
+msgstr "`spec/sources.csv` a le SHA-256 de chaque fichier de la spécification dont ils ont été extraits ([codegen.md](1))"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency policy holds"
-msgstr ""
+msgstr "Que la politique de dépendances est respectée"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo deny check` (needs cargo-deny)"
-msgstr ""
+msgstr "`cargo deny check` (il faut cargo-deny)"
 
 #: docs/evaluating/supply-chain.md
 msgid "The licence of every crate"
-msgstr ""
+msgstr "La licence de chaque crate"
 
 #: docs/evaluating/supply-chain.md
 msgid "To review or mirror the dependencies offline, `cargo vendor --locked` copies the source of every crate of `Cargo.lock` into `vendor/`."
-msgstr ""
+msgstr "Pour réviser les dépendances hors ligne ou en faire un miroir, `cargo vendor --locked` copie les sources de chaque crate de `Cargo.lock` dans `vendor/`."
 
 #: docs/evaluating/supply-chain.md
 msgid "SLSA"
-msgstr ""
+msgstr "SLSA"
 
 #: docs/evaluating/supply-chain.md
 msgid "[SLSA](1) grades how a file can be traced to what built it. By this project's own reading of version 1.2, which nobody else has checked, **the files of its GitHub releases reach Build L2**:"
-msgstr ""
+msgstr "[SLSA](1) classe la façon dont un fichier peut être rattaché à ce qui l'a construit. Selon la lecture que ce projet fait lui-même de la version 1.2, que personne d'autre n'a vérifiée, **les fichiers de ses releases GitHub atteignent Build L2** :"
 
 #: docs/evaluating/supply-chain.md
 msgid "Build L2 asks"
-msgstr ""
+msgstr "Ce que demande Build L2"
 
 #: docs/evaluating/supply-chain.md
 msgid "The build runs on a hosted platform"
-msgstr ""
+msgstr "La construction s'exécute sur une plateforme hébergée"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub's runners, by [`release.yml`](1); nothing is built by hand"
-msgstr ""
+msgstr "Les machines de GitHub, par [`release.yml`](1) ; rien n'est construit à la main"
 
 #: docs/evaluating/supply-chain.md
 msgid "The platform makes the provenance and signs it"
-msgstr ""
+msgstr "La plateforme produit la provenance et la signe"
 
 #: docs/evaluating/supply-chain.md
 msgid "`actions/attest-build-provenance`, for each file of a release and for the image for Kubernetes"
-msgstr ""
+msgstr "`actions/attest-build-provenance`, pour chaque fichier d'une version publiée et pour l'image pour Kubernetes"
 
 #: docs/evaluating/supply-chain.md
 msgid "Whoever receives the file can check it"
-msgstr ""
+msgstr "Quiconque reçoit le fichier peut le vérifier"
 
 #: docs/evaluating/supply-chain.md
 msgid "`gh attestation verify` ([how](1))"
-msgstr ""
+msgstr "`gh attestation verify` ([comment](1))"
 
 #: docs/evaluating/supply-chain.md
 msgid "GitHub [says the same](1) of its attestations: Build L2, and L3 when the build is in a reusable workflow of its own, which it is not here."
-msgstr ""
+msgstr "GitHub [dit la même chose](1) de ses attestations : Build L2, et L3 quand la construction est dans un workflow réutilisable à part, ce qui n'est pas le cas ici."
 
 #: docs/evaluating/supply-chain.md
 msgid "What that leaves out:"
-msgstr ""
+msgstr "Ce que cela laisse de côté :"
 
 #: docs/evaluating/supply-chain.md
 msgid "**npm.** `kmipkit` and `kmipkit-agility` 1.3.0 were [published by hand](1), so npm shows no provenance for them. The `.tgz` is the file of the GitHub release, whose attestation says how it was built: download it from there, or check the one npm gives with `gh attestation verify`."
-msgstr ""
+msgstr "**npm.** `kmipkit` et `kmipkit-agility` 1.3.0 ont été [publiés à la main](1) : npm ne montre donc aucune provenance pour eux. Le `.tgz` est le fichier de la release GitHub, dont l'attestation dit comment il a été construit : téléchargez-le de là, ou vérifiez celui que donne npm avec `gh attestation verify`."
 
 #: docs/evaluating/supply-chain.md
 msgid "**The Go module**, which is source that Go takes from the tag: there is no file to attest."
-msgstr ""
+msgstr "**Le module Go**, qui est du code source que Go prend du tag : il n'y a pas de fichier à attester."
 
 #: docs/evaluating/supply-chain.md
 msgid "**OpenSSF's Scorecard** looks for signature files next to those of the release and does not see GitHub's attestations. Putting the attestation's own file in each release is the next step; it is not done, because it can only be tried by publishing."
-msgstr ""
+msgstr "**Le Scorecard de l'OpenSSF** cherche des fichiers de signature à côté de ceux de la version publiée et ne voit pas les attestations de GitHub. Mettre le fichier de l'attestation elle-même dans chaque version est la prochaine étape ; ce n'est pas fait, parce que cela ne peut s'essayer qu'en publiant."
 
 #: docs/evaluating/supply-chain.md
 msgid "**A long release history.** Every release so far is of December 2026. The release workflow ([`release.yml`](1)) attaches to every release checksums, a CycloneDX SBOM (to those of the two editor plugins, after 1.2.0) and a build provenance attestation of each file, signed by GitHub (`gh attestation verify` checks it; [which SLSA level](2) that is). No third party rebuilds the files."
-msgstr ""
+msgstr "**Un long historique de versions.** Toutes les versions publiées jusqu'ici sont de décembre 2026. Le workflow de publication ([`release.yml`](1)) joint à chaque version des sommes de contrôle, un SBOM CycloneDX (à celles des deux extensions d'éditeurs, après la 1.2.0) et une attestation de provenance de chaque fichier, signée par GitHub (`gh attestation verify` la vérifie ; [à quel niveau SLSA](2) cela correspond). Aucun tiers ne reconstruit les fichiers."
 
 #: docs/evaluating/supply-chain.md
 msgid "**Signatures of our own, except for Maven Central.** The provenance attestations are GitHub's. The only key of the project is the GPG release key ([`docs/release-signing-key.asc`](1)), which signs the files published to Maven Central, as Central requires ([fingerprint and how to check](2)); nothing else is signed with it. The Terraform Registry will need [a second one](3), for the checksums of the provider; it is not made yet. Commits are not signed as a rule (`git log --format=%G?` shows it)."
-msgstr ""
+msgstr "**Des signatures à nous, sauf pour Maven Central.** Les attestations de provenance sont celles de GitHub. La seule clé du projet est la clé GPG de publication ([`docs/release-signing-key.asc`](1)), qui signe les fichiers publiés sur Maven Central, comme Central l'exige ([empreinte et comment vérifier](2)) ; rien d'autre n'est signé avec elle. Le registre de Terraform aura besoin d'[une deuxième](3), pour les sommes de contrôle du provider ; elle n'est pas encore créée. Les commits ne sont pas signés en règle générale (`git log --format=%G?` le montre)."
 
 #: docs/evaluating/supply-chain.md
 msgid "**Reproducible-build verification**, except for the crate and the jars. The registry jobs build the crate and the jars again from the tagged commit and stop if they differ from the release's (the crate: the same archive, or the same files in it); `cargo package` gives the same archive after the sources' timestamps change, and so does the jar build ([checked once, by hand](1)). Nobody has checked it for the C libraries or the wheels."
