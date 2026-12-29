@@ -1767,903 +1767,903 @@ msgstr "Dies gibt einem Schlüssel einen zweiten Namen."
 
 #: docs/rust/operations/add-attribute.md
 msgid "The key keeps its first name: *Name* may have several values."
-msgstr ""
+msgstr "Der Schlüssel behält seinen ersten Namen: *Name* kann mehrere Werte haben."
 
 #: docs/rust/operations/add-attribute.md
 msgid "A vendor attribute keeps a value of your own with the key. It has the identification of who defines it, a name and a value. This adds one and reads it back."
-msgstr ""
+msgstr "Ein Herstellerattribut bewahrt einen eigenen Wert zusammen mit dem Schlüssel auf. Es hat die Identifikation dessen, der es definiert, einen Namen und einen Wert. Dies fügt eines hinzu und liest es wieder."
 
 #: docs/rust/operations/add-attribute.md
 msgid "Use the same identification in all your programs, for example the name of your company. Do not put secrets in an attribute."
-msgstr ""
+msgstr "Verwenden Sie in allen Ihren Programmen dieselbe Identifikation, zum Beispiel den Namen Ihrer Firma. Legen Sie keine Geheimnisse in einem Attribut ab."
 
 #: docs/rust/operations/add-attribute.md
 msgid "*Unique Identifier* of the object to add the attribute to. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dem das Attribut hinzugefügt werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**Required.** *New Attribute*: the attribute to add."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: das Attribut, das hinzugefügt werden soll."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**The object already has it**: use *Set Attribute* or *Modify Attribute*."
-msgstr ""
+msgstr "**Das Objekt hat es schon**: Verwenden Sie *Set Attribute* oder *Modify Attribute*."
 
 #: docs/rust/operations/add-attribute.md
 msgid "**The attribute is read-only**: the server sets it (dates, *State*, *Digest*...)."
-msgstr ""
+msgstr "**Das Attribut ist schreibgeschützt**: Der Server setzt es (Daten, *State*, *Digest* …)."
 
 #: docs/rust/operations/add-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Set Attribute](1), [Modify Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/set-attribute.md
 msgid "Set Attribute (Rust)"
-msgstr ""
+msgstr "Set Attribute (Rust)"
 
 #: docs/rust/operations/set-attribute.md
 msgid "If the object does not have the attribute, it is added; if it has it, it is replaced. It is the simplest way for an attribute with a single value."
-msgstr ""
+msgstr "Hat das Objekt das Attribut nicht, wird es hinzugefügt; hat es das Attribut, wird es ersetzt. Bei einem Attribut mit einem einzigen Wert ist das der einfachste Weg."
 
 #: docs/rust/operations/set-attribute.md
 msgid "This sets who to ask about a key. It replaces the value if there is one, and adds it if there is none."
-msgstr ""
+msgstr "Dies setzt, an wen man sich wegen eines Schlüssels wendet. Es ersetzt den Wert, wenn es einen gibt, und fügt ihn hinzu, wenn es keinen gibt."
 
 #: docs/rust/operations/set-attribute.md
 msgid "This makes a key stop protecting data in one year, whoever uses it. The server deactivates the key when its *Deactivation Date* arrives."
-msgstr ""
+msgstr "Dies bewirkt, dass ein Schlüssel in einem Jahr keine Daten mehr schützt, wer ihn auch verwendet. Der Server deaktiviert den Schlüssel, wenn sein *Deactivation Date* erreicht ist."
 
 #: docs/rust/operations/set-attribute.md
 msgid "The key must be *Pre-Active* or *Active*. After the date it can still decrypt."
-msgstr ""
+msgstr "Der Schlüssel muss *Pre-Active* oder *Active* sein. Nach dem Datum kann er noch entschlüsseln."
 
 #: docs/rust/operations/set-attribute.md
 msgid "*Unique Identifier* of the object to set the attribute of. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, dessen Attribut gesetzt werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**Required.** *New Attribute*: the attribute and its new value."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: das Attribut und sein neuer Wert."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**The attribute has several values**: the server cannot know which to replace. Use *Modify Attribute* with the current one."
-msgstr ""
+msgstr "**Das Attribut hat mehrere Werte**: Der Server kann nicht wissen, welcher zu ersetzen ist. Verwenden Sie *Modify Attribute* mit dem aktuellen."
 
 #: docs/rust/operations/set-attribute.md
 msgid "**The attribute is read-only**: the server sets it."
-msgstr ""
+msgstr "**Das Attribut ist schreibgeschützt**: Der Server setzt es."
 
 #: docs/rust/operations/set-attribute.md
 msgid "[Add Attribute](1), [Modify Attribute](2), [Adjust Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Add Attribute](1), [Modify Attribute](2), [Adjust Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "Modify Attribute (Rust)"
-msgstr ""
+msgstr "Modify Attribute (Rust)"
 
 #: docs/rust/operations/modify-attribute.md
 msgid "The request has the new value and, if the attribute has several, the current one, which says which of them is changed."
-msgstr ""
+msgstr "Die Anfrage enthält den neuen Wert und, wenn das Attribut mehrere hat, den aktuellen, der sagt, welcher davon geändert wird."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "This changes the *Contact Information* of a key, which has only one value."
-msgstr ""
+msgstr "Dies ändert die *Contact Information* eines Schlüssels, die nur einen Wert hat."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "The attribute has to exist. [Set Attribute](1) also works when it does not."
-msgstr ""
+msgstr "Das Attribut muss vorhanden sein. [Set Attribute](1) funktioniert auch, wenn es das nicht ist."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "When an attribute has several values, the request also says which one to change. This renames a key that has more than one name; the others do not change."
-msgstr ""
+msgstr "Hat ein Attribut mehrere Werte, sagt die Anfrage auch, welcher zu ändern ist. Dies benennt einen Schlüssel um, der mehr als einen Namen hat; die anderen ändern sich nicht."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "*Unique Identifier* of the object to modify. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das geändert werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "*Current Attribute*: the value to replace, needed when the attribute has several."
-msgstr ""
+msgstr "*Current Attribute*: der Wert, der ersetzt werden soll; nötig, wenn das Attribut mehrere hat."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**Required.** *New Attribute*: the new value."
-msgstr ""
+msgstr "**Erforderlich.** *New Attribute*: der neue Wert."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**The object does not have the attribute**: use *Add Attribute* or *Set Attribute*."
-msgstr ""
+msgstr "**Das Objekt hat das Attribut nicht**: Verwenden Sie *Add Attribute* oder *Set Attribute*."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**It has several values and none was named**: give the current one."
-msgstr ""
+msgstr "**Es hat mehrere Werte, und keiner wurde genannt**: Geben Sie den aktuellen an."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "**The current value does not match**: it has to be written exactly as the server has it. Read it first."
-msgstr ""
+msgstr "**Der aktuelle Wert stimmt nicht überein**: Er muss genau so geschrieben werden, wie der Server ihn hat. Lesen Sie ihn vorher."
 
 #: docs/rust/operations/modify-attribute.md
 msgid "[Set Attribute](1), [Add Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
-msgstr ""
+msgstr "[Set Attribute](1), [Add Attribute](2), [Delete Attribute](3), [Get Attributes](4)."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "Delete Attribute (Rust)"
-msgstr ""
+msgstr "Delete Attribute (Rust)"
 
 #: docs/rust/operations/delete-attribute.md
 msgid "An attribute is named by its value, which removes that value alone, or by its reference, which removes it whole."
-msgstr ""
+msgstr "Ein Attribut wird mit seinem Wert genannt, was nur diesen Wert entfernt, oder mit seiner Referenz, was es ganz entfernt."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "This removes the *Comment* of a key."
-msgstr ""
+msgstr "Dies entfernt den *Comment* eines Schlüssels."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "This removes one name of a key that has several. The request has the value to remove, in *Current Attribute*, instead of a reference to the attribute."
-msgstr ""
+msgstr "Dies entfernt einen Namen eines Schlüssels, der mehrere hat. Die Anfrage enthält den Wert, der entfernt werden soll, in *Current Attribute* statt einer Referenz auf das Attribut."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Unique Identifier* of the object to delete the attribute from. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, aus dem das Attribut gelöscht werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Current Attribute*: the attribute and value to delete."
-msgstr ""
+msgstr "*Current Attribute*: das Attribut und der Wert, die gelöscht werden sollen."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values."
-msgstr ""
+msgstr "*Attribute Reference*: das Attribut, das gelöscht werden soll, mit allen seinen Werten."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "**The object does not have it**: it is an error, not a success."
-msgstr ""
+msgstr "**Das Objekt hat es nicht**: Das ist ein Fehler, kein Erfolg."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "**Every object needs it**: what KMIP requires of an object (its *State*, its *Object Type*...) is not removed."
-msgstr ""
+msgstr "**Jedes Objekt braucht es**: Was KMIP von einem Objekt verlangt (seinen *State*, seinen *Object Type* …), wird nicht entfernt."
 
 #: docs/rust/operations/delete-attribute.md
 msgid "[Add Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
-msgstr ""
+msgstr "[Add Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "Adjust Attribute (Rust)"
-msgstr ""
+msgstr "Adjust Attribute (Rust)"
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that count on the same object do not overwrite each other, as they would reading and then setting. Numbers, intervals and dates are incremented and decremented; a number or a Boolean is negated. One the object does not have counts as zero, or false."
-msgstr ""
+msgstr "Der Server rechnet, zwei Programme, die auf demselben Objekt zählen, überschreiben sich also nicht gegenseitig, wie sie es beim Lesen und anschließenden Setzen täten. Zahlen, Intervalle und Daten werden erhöht und verringert; eine Zahl oder ein Boolean wird negiert. Eines, das das Objekt nicht hat, zählt als 0 oder als false."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "This makes the *Protection Period* of a key one day longer. The server does the sum, so two programs that do it at the same time both count."
-msgstr ""
+msgstr "Dies verlängert die *Protection Period* eines Schlüssels um einen Tag. Der Server rechnet, zwei Programme, die es gleichzeitig tun, zählen also beide."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "Without `.by(...)` the change is of 1."
-msgstr ""
+msgstr "Ohne `.by(...)` ändert sich der Wert um 1."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The answer does not have the new value. This makes the *Protection Period* 30 days shorter, reads the result, and warns when little is left."
-msgstr ""
+msgstr "Die Antwort enthält den neuen Wert nicht. Dies verkürzt die *Protection Period* um 30 Tage, liest das Ergebnis und warnt, wenn wenig übrig ist."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "The type of the amount is that of the attribute: `Interval`, `Integer` or `LongInteger`. A Boolean attribute takes `AdjustmentType::Negate` and no amount."
-msgstr ""
+msgstr "Der Typ des Betrags ist der des Attributs: `Interval`, `Integer` oder `LongInteger`. Ein Boolean-Attribut nimmt `AdjustmentType::Negate` und keinen Betrag."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "*Unique Identifier* of the object to adjust. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das angepasst werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust."
-msgstr ""
+msgstr "**Erforderlich.** *Attribute Reference*: das Attribut, das angepasst werden soll."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**Required.** *Adjustment Type*: what to do to the value."
-msgstr ""
+msgstr "**Erforderlich.** *Adjustment Type*: was mit dem Wert geschehen soll."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent)."
-msgstr ""
+msgstr "*Adjustment Value*: um wie viel (fehlt er, um eins)."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**The attribute has several values**: the server refuses."
-msgstr ""
+msgstr "**Das Attribut hat mehrere Werte**: Der Server lehnt ab."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**The attribute is not a number, an interval, a date or a Boolean**, or is read-only."
-msgstr ""
+msgstr "**Das Attribut ist weder Zahl noch Intervall, Datum oder Boolean**, oder es ist schreibgeschützt."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refused it."
-msgstr ""
+msgstr "**Keiner der getesteten Server hat es ausgeführt**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 haben es abgelehnt."
 
 #: docs/rust/operations/adjust-attribute.md
 msgid "[Set Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
-msgstr ""
+msgstr "[Set Attribute](1), [Modify Attribute](2), [Get Attributes](3)."
 
 #: docs/rust/operations/encrypt.md
 msgid "Encrypt (Rust)"
-msgstr ""
+msgstr "Encrypt (Rust)"
 
 #: docs/rust/operations/encrypt.md
 msgid "The program sends the data and gets the ciphertext. How it is encrypted (the mode, the padding, whether the server makes the IV) is in the *Cryptographic Parameters* of the request or, if it has none, in those of the key."
-msgstr ""
+msgstr "Das Programm sendet die Daten und bekommt das Chiffrat. Wie verschlüsselt wird (der Modus, das Padding, ob der Server den IV erzeugt), steht in den *Cryptographic Parameters* der Anfrage oder, wenn sie keine hat, in denen des Schlüssels."
 
 #: docs/rust/operations/encrypt.md
 msgid "What has to be kept with the ciphertext is what *Decrypt* will need: the IV and, with GCM or another authenticated mode, the tag."
-msgstr ""
+msgstr "Mit dem Chiffrat muss aufbewahrt werden, was *Decrypt* brauchen wird: der IV und, mit GCM oder einem anderen authentifizierten Modus, das Tag."
 
 #: docs/rust/operations/encrypt.md
 msgid "This encrypts with AES in GCM mode. The server chooses the IV."
-msgstr ""
+msgstr "Dies verschlüsselt mit AES im GCM-Modus. Der Server wählt den IV."
 
 #: docs/rust/operations/encrypt.md
 msgid "A large file is sent in parts. The first request starts the operation, each answer has a *Correlation Value* for the next request, and the last request ends it."
-msgstr ""
+msgstr "Eine große Datei wird in Teilen gesendet. Die erste Anfrage beginnt die Operation, jede Antwort enthält einen *Correlation Value* für die nächste Anfrage, und die letzte Anfrage beendet sie."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Unique Identifier* of the key. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Schlüssels. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used."
-msgstr ""
+msgstr "*Cryptographic Parameters* (Modus, Padding, Hash-Algorithmus …); fehlen sie, werden die des Schlüssels verwendet."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Data* to encrypt."
-msgstr ""
+msgstr "*Data*, die verschlüsselt werden sollen."
 
 #: docs/rust/operations/encrypt.md
 msgid "*IV/Counter/Nonce*, if the mode needs one and the server is not asked to generate it."
-msgstr ""
+msgstr "*IV/Counter/Nonce*, wenn der Modus einen Wert dafür braucht und der Server ihn nicht erzeugen soll."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Correlation Value*: continues the multi-part operation that returned this value."
-msgstr ""
+msgstr "*Correlation Value*: setzt die mehrteilige Operation fort, die diesen Wert zurückgegeben hat."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Init Indicator*: this is the first request of a multi-part operation."
-msgstr ""
+msgstr "*Init Indicator*: Dies ist die erste Anfrage einer mehrteiligen Operation."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Final Indicator*: this is the last request of a multi-part operation."
-msgstr ""
+msgstr "*Final Indicator*: Dies ist die letzte Anfrage einer mehrteiligen Operation."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Authenticated Encryption Additional Data*: authenticated but not encrypted (AEAD modes)."
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*: authentifiziert, aber nicht verschlüsselt (AEAD-Modi)."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Unique Identifier* of the key used. Absent if the request asked for an ephemeral result."
-msgstr ""
+msgstr "*Unique Identifier* des verwendeten Schlüssels. Fehlt, wenn die Anfrage ein flüchtiges Ergebnis verlangt hat."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Data*: the ciphertext."
-msgstr ""
+msgstr "*Data*: das Chiffrat."
 
 #: docs/rust/operations/encrypt.md
 msgid "*IV/Counter/Nonce* the server generated, if it was asked to."
-msgstr ""
+msgstr "*IV/Counter/Nonce*, die der Server erzeugt hat, wenn es verlangt war."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Correlation Value*: to give in the next request of a multi-part operation."
-msgstr ""
+msgstr "*Correlation Value*: in der nächsten Anfrage einer mehrteiligen Operation anzugeben."
 
 #: docs/rust/operations/encrypt.md
 msgid "*Authenticated Encryption Tag*, needed to decrypt (AEAD modes)."
-msgstr ""
+msgstr "*Authenticated Encryption Tag*, zum Entschlüsseln nötig (AEAD-Modi)."
 
 #: docs/rust/operations/encrypt.md
 msgid "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *Encrypt*."
-msgstr ""
+msgstr "**Der Schlüssel ist nicht Active**, oder seine *Cryptographic Usage Mask* enthält *Encrypt* nicht."
 
 #: docs/rust/operations/encrypt.md
 msgid "**The IV or the tag was not kept**: without them the data cannot be decrypted."
-msgstr ""
+msgstr "**Der IV oder das Tag wurde nicht aufbewahrt**: Ohne sie lassen sich die Daten nicht entschlüsseln."
 
 #: docs/rust/operations/encrypt.md
 msgid "**An IV used twice** with the same key breaks GCM and CTR. Let the server make it (*Random IV*)."
-msgstr ""
+msgstr "**Ein zweimal verwendeter IV** mit demselben Schlüssel bricht GCM und CTR. Lassen Sie ihn den Server erzeugen (*Random IV*)."
 
 #: docs/rust/operations/encrypt.md
 msgid "**The data is too large for one message**: send it in parts, or encrypt it with a key of its own and only that key here."
-msgstr ""
+msgstr "**Die Daten sind zu groß für eine Nachricht**: Senden Sie sie in Teilen, oder verschlüsseln Sie sie mit einem eigenen Schlüssel und nur diesen Schlüssel hier."
 
 #: docs/rust/operations/encrypt.md
 msgid "**The *Usage Limits* of the key are spent**: the server refuses."
-msgstr ""
+msgstr "**Die *Usage Limits* des Schlüssels sind aufgebraucht**: Der Server lehnt ab."
 
 #: docs/rust/operations/encrypt.md
 msgid "[Decrypt](1), [Create](2), [Activate](3), [MAC](4)."
-msgstr ""
+msgstr "[Decrypt](1), [Create](2), [Activate](3), [MAC](4)."
 
 #: docs/rust/operations/decrypt.md
 msgid "Decrypt (Rust)"
-msgstr ""
+msgstr "Decrypt (Rust)"
 
 #: docs/rust/operations/decrypt.md
 msgid "It takes the ciphertext and what *Encrypt* gave with it: the same *Cryptographic Parameters*, the IV and, with an authenticated mode, the tag and the additional data."
-msgstr ""
+msgstr "Es nimmt das Chiffrat und das, was *Encrypt* dazu geliefert hat: dieselben *Cryptographic Parameters*, den IV und, mit einem authentifizierten Modus, das Tag und die zusätzlichen Daten."
 
 #: docs/rust/operations/decrypt.md
 msgid "This decrypts what the basic example of [Encrypt](1) produced."
-msgstr ""
+msgstr "Dies entschlüsselt, was das einfache Beispiel von [Encrypt](1) erzeugt hat."
 
 #: docs/rust/operations/decrypt.md
 msgid "`plaintext` is erased from memory when it is dropped."
-msgstr ""
+msgstr "`plaintext` wird aus dem Speicher gelöscht, wenn es freigegeben wird."
 
 #: docs/rust/operations/decrypt.md
 msgid "The additional data is not encrypted, but the tag protects it: here, the customer that the data belongs to. If the data, the tag or the customer is not the one used to encrypt, the server returns an error and no data."
-msgstr ""
+msgstr "Die zusätzlichen Daten werden nicht verschlüsselt, aber das Tag schützt sie: hier den Kunden, zu dem die Daten gehören. Sind die Daten, das Tag oder der Kunde nicht die, mit denen verschlüsselt wurde, gibt der Server einen Fehler zurück und keine Daten."
 
 #: docs/rust/operations/decrypt.md
 msgid "A wrong tag is often *Cryptographic Failure*, but servers differ in the *Result Reason*. Treat every refusal as data that you cannot use."
-msgstr ""
+msgstr "Ein falsches Tag ist oft *Cryptographic Failure*, aber die Server unterscheiden sich im *Result Reason*. Behandeln Sie jede Ablehnung als Daten, die Sie nicht verwenden können."
 
 #: docs/rust/operations/decrypt.md
 msgid "*Data* to decrypt."
-msgstr ""
+msgstr "*Data*, die entschlüsselt werden sollen."
 
 #: docs/rust/operations/decrypt.md
 msgid "*IV/Counter/Nonce* used to encrypt."
-msgstr ""
+msgstr "*IV/Counter/Nonce*, die beim Verschlüsseln verwendet wurden."
 
 #: docs/rust/operations/decrypt.md
 msgid "*Authenticated Encryption Additional Data* given when encrypting (AEAD modes)."
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*, die beim Verschlüsseln angegeben wurden (AEAD-Modi)."
 
 #: docs/rust/operations/decrypt.md
 msgid "*Authenticated Encryption Tag* returned when encrypting (AEAD modes)."
-msgstr ""
+msgstr "*Authenticated Encryption Tag*, das beim Verschlüsseln zurückgegeben wurde (AEAD-Modi)."
 
 #: docs/rust/operations/decrypt.md
 msgid "*Data*: the plaintext."
-msgstr ""
+msgstr "*Data*: der Klartext."
 
 #: docs/rust/operations/decrypt.md
 msgid "**The parameters are not those it was encrypted with**: with an authenticated mode the server refuses; with another, the result may be nonsense without an error."
-msgstr ""
+msgstr "**Die Parameter sind nicht die, mit denen verschlüsselt wurde**: Mit einem authentifizierten Modus lehnt der Server ab; mit einem anderen kann das Ergebnis Unsinn sein, ohne einen Fehler."
 
 #: docs/rust/operations/decrypt.md
 msgid "**The *Cryptographic Usage Mask* does not have *Decrypt***."
-msgstr ""
+msgstr "**Die *Cryptographic Usage Mask* enthält *Decrypt* nicht**."
 
 #: docs/rust/operations/decrypt.md
 msgid "**The key was replaced by *Re-key***: the data is still under the old one."
-msgstr ""
+msgstr "**Der Schlüssel wurde durch *Re-key* ersetzt**: Die Daten liegen noch unter dem alten."
 
 #: docs/rust/operations/decrypt.md
 msgid "[Encrypt](1), [Get](2), [Re-key](3)."
-msgstr ""
+msgstr "[Encrypt](1), [Get](2), [Re-key](3)."
 
 #: docs/rust/operations/sign.md
 msgid "Sign (Rust)"
-msgstr ""
+msgstr "Sign (Rust)"
 
 #: docs/rust/operations/sign.md
 msgid "The program sends the data, or its digest, and gets the signature. The algorithm is in the *Cryptographic Parameters*: the *Digital Signature Algorithm*, or the padding and the hash."
-msgstr ""
+msgstr "Das Programm sendet die Daten oder ihren Hash und bekommt die Signatur. Der Algorithmus steht in den *Cryptographic Parameters*: der *Digital Signature Algorithm*, oder das Padding und der Hash."
 
 #: docs/rust/operations/sign.md
 msgid "This signs data with an elliptic curve key, ECDSA with SHA-256. The server computes the digest."
-msgstr ""
+msgstr "Dies signiert Daten mit einem Schlüssel auf einer elliptischen Kurve, ECDSA mit SHA-256. Der Server berechnet den Hash."
 
 #: docs/rust/operations/sign.md
 msgid "For a large file, the program computes the digest and sends only that, in *Digested Data*. This signs it with RSA-PSS. The digest is computed with the `openssl` crate."
-msgstr ""
+msgstr "Bei einer großen Datei berechnet das Programm den Hash und sendet nur diesen, in *Digested Data*. Dies signiert ihn mit RSA-PSS. Der Hash wird mit dem Crate `openssl` berechnet."
 
 #: docs/rust/operations/sign.md
 msgid "The *Hashing Algorithm* must be the one that made the digest."
-msgstr ""
+msgstr "Der *Hashing Algorithm* muss der sein, mit dem der Hash berechnet wurde."
 
 #: docs/rust/operations/sign.md
 msgid "*Data* to sign."
-msgstr ""
+msgstr "*Data*, die signiert werden sollen."
 
 #: docs/rust/operations/sign.md
 msgid "*Digested Data*: the digest of the data, instead of the data."
-msgstr ""
+msgstr "*Digested Data*: der Hash der Daten, statt der Daten."
 
 #: docs/rust/operations/sign.md
 msgid "*Signature Data*: the signature."
-msgstr ""
+msgstr "*Signature Data*: die Signatur."
 
 #: docs/rust/operations/sign.md
 msgid "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *Sign*."
-msgstr ""
+msgstr "**Der Schlüssel ist nicht Active**, oder seine *Cryptographic Usage Mask* enthält *Sign* nicht."
 
 #: docs/rust/operations/sign.md
 msgid "**Data and digest are different fields**: a digest given as data is hashed again, and the signature is valid for something else."
-msgstr ""
+msgstr "**Daten und Hash sind verschiedene Felder**: Ein als Daten angegebener Hash wird noch einmal gehasht, und die Signatur gilt für etwas anderes."
 
 #: docs/rust/operations/sign.md
 msgid "**PSS with only its padding and its hash**: KMIP then has SHA-1 for the mask and a salt of 64 bytes, and most programs expect the hash of the data and a salt as long as its digest. Say the *Mask Generator*, the *Mask Generator Hashing Algorithm* and the *Salt Length* too."
-msgstr ""
+msgstr "**PSS nur mit seinem Padding und seinem Hash**: KMIP sieht dann SHA-1 für die Maske und ein Salt von 64 Bytes vor, und die meisten Programme erwarten den Hash der Daten und ein Salt, das so lang ist wie dessen Ergebnis. Geben Sie auch den *Mask Generator*, den *Mask Generator Hashing Algorithm* und die *Salt Length* an."
 
 #: docs/rust/operations/sign.md
 msgid "**The verifier uses other parameters**: PSS and PKCS#1 v1.5 do not verify each other. Say which one in the request."
-msgstr ""
+msgstr "**Wer verifiziert, verwendet andere Parameter**: PSS und PKCS#1 v1.5 verifizieren einander nicht. Sagen Sie in der Anfrage, welches von beiden."
 
 #: docs/rust/operations/sign.md
 msgid "[Signature Verify](1), [Create Key Pair](2), [Hash](3), [Certify](4)."
-msgstr ""
+msgstr "[Signature Verify](1), [Create Key Pair](2), [Hash](3), [Certify](4)."
 
 #: docs/rust/operations/signature-verify.md
 msgid "Signature Verify (Rust)"
-msgstr ""
+msgstr "Signature Verify (Rust)"
 
 #: docs/rust/operations/signature-verify.md
 msgid "The answer has a *Validity Indicator*: valid, invalid or unknown. That is the result. The operation succeeds also when the signature is not valid."
-msgstr ""
+msgstr "Die Antwort enthält einen *Validity Indicator*: gültig, ungültig oder unbekannt. Das ist das Ergebnis. Die Operation gelingt auch, wenn die Signatur nicht gültig ist."
 
 #: docs/rust/operations/signature-verify.md
 msgid "This checks a signature. A signature that does not match is not an error: the answer says it in the *Validity Indicator*."
-msgstr ""
+msgstr "Dies prüft eine Signatur. Eine Signatur, die nicht passt, ist kein Fehler: Die Antwort sagt es im *Validity Indicator*."
 
 #: docs/rust/operations/signature-verify.md
 msgid "This verifies an RSA-PSS signature of a digest that the program computed, as in the advanced example of [Sign](1). It treats separately a signature that is wrong, one that the server cannot judge, and a request that failed."
-msgstr ""
+msgstr "Dies verifiziert eine RSA-PSS-Signatur eines Hashs, den das Programm berechnet hat, wie im fortgeschrittenen Beispiel von [Sign](1). Es behandelt getrennt eine Signatur, die falsch ist, eine, die der Server nicht beurteilen kann, und eine Anfrage, die fehlgeschlagen ist."
 
 #: docs/rust/operations/signature-verify.md
 msgid "*Data* that was signed."
-msgstr ""
+msgstr "*Data*, die signiert wurden."
 
 #: docs/rust/operations/signature-verify.md
 msgid "*Signature Data*: the signature to verify."
-msgstr ""
+msgstr "*Signature Data*: die Signatur, die verifiziert werden soll."
 
 #: docs/rust/operations/signature-verify.md
 msgid "*Validity Indicator*: valid, invalid or unknown."
-msgstr ""
+msgstr "*Validity Indicator*: gültig, ungültig oder unbekannt."
 
 #: docs/rust/operations/signature-verify.md
 msgid "*Data* recovered from the signature, for signature schemes with recovery."
-msgstr ""
+msgstr "*Data*, die aus der Signatur wiederhergestellt wurden, bei Signaturverfahren mit Wiederherstellung."
 
 #: docs/rust/operations/signature-verify.md
 msgid "**Looking only at whether the call failed**: an invalid signature is a successful answer that says *Invalid*."
-msgstr ""
+msgstr "**Nur darauf achten, ob der Aufruf fehlschlug**: Eine ungültige Signatur ist eine erfolgreiche Antwort, die *Invalid* sagt."
 
 #: docs/rust/operations/signature-verify.md
 msgid "**The parameters are not those it was signed with**: the answer is *Invalid*, with nothing that says why."
-msgstr ""
+msgstr "**Die Parameter sind nicht die, mit denen signiert wurde**: Die Antwort ist *Invalid*, ohne etwas, das sagt, warum."
 
 #: docs/rust/operations/signature-verify.md
 msgid "**The key given is the private one**: it is verified with the public key."
-msgstr ""
+msgstr "**Der angegebene Schlüssel ist der private**: Verifiziert wird mit dem öffentlichen Schlüssel."
 
 #: docs/rust/operations/signature-verify.md
 msgid "[Sign](1), [Create Key Pair](2), [Validate](3)."
-msgstr ""
+msgstr "[Sign](1), [Create Key Pair](2), [Validate](3)."
 
 #: docs/rust/operations/mac.md
 msgid "MAC (Rust)"
-msgstr ""
+msgstr "MAC (Rust)"
 
 #: docs/rust/operations/mac.md
 msgid "It proves that who made the code had the key, and that the data has not changed. The algorithm (HMAC-SHA256...) is in the *Cryptographic Parameters* or is that of the key."
-msgstr ""
+msgstr "Es beweist, dass den Schlüssel hatte, wer den Code erzeugt hat, und dass sich die Daten nicht geändert haben. Der Algorithmus (HMAC-SHA256 …) steht in den *Cryptographic Parameters* oder ist der des Schlüssels."
 
 #: docs/rust/operations/mac.md
 msgid "This makes a code that shows whether a message was changed, with HMAC-SHA256. Only someone with the key can make it."
-msgstr ""
+msgstr "Dies erzeugt mit HMAC-SHA256 einen Code, der zeigt, ob eine Nachricht geändert wurde. Nur wer den Schlüssel hat, kann ihn erzeugen."
 
 #: docs/rust/operations/mac.md
 msgid "For data that arrives little by little, each part goes in a request of its own. Only the last answer has the code."
-msgstr ""
+msgstr "Bei Daten, die nach und nach ankommen, geht jeder Teil in einer eigenen Anfrage. Nur die letzte Antwort enthält den Code."
 
 #: docs/rust/operations/mac.md
 msgid "*Data* to authenticate."
-msgstr ""
+msgstr "*Data*, die authentifiziert werden sollen."
 
 #: docs/rust/operations/mac.md
 msgid "*MAC Data*: the code."
-msgstr ""
+msgstr "*MAC Data*: der Code."
 
 #: docs/rust/operations/mac.md
 msgid "**The key is not Active**, or its *Cryptographic Usage Mask* does not have *MAC Generate*."
-msgstr ""
+msgstr "**Der Schlüssel ist nicht Active**, oder seine *Cryptographic Usage Mask* enthält *MAC Generate* nicht."
 
 #: docs/rust/operations/mac.md
 msgid "**No algorithm**: neither the request nor the key says which one."
-msgstr ""
+msgstr "**Kein Algorithmus**: Weder die Anfrage noch der Schlüssel sagt, welcher."
 
 #: docs/rust/operations/mac.md
 msgid "[MAC Verify](1), [Hash](2), [Sign](3)."
-msgstr ""
+msgstr "[MAC Verify](1), [Hash](2), [Sign](3)."
 
 #: docs/rust/operations/mac-verify.md
 msgid "MAC Verify (Rust)"
-msgstr ""
+msgstr "MAC Verify (Rust)"
 
 #: docs/rust/operations/mac-verify.md
 msgid "As *Signature Verify*, the answer has a *Validity Indicator* that says whether the code is valid, and the operation succeeds in both cases."
-msgstr ""
+msgstr "Wie bei *Signature Verify* enthält die Antwort einen *Validity Indicator*, der sagt, ob der Code gültig ist, und die Operation gelingt in beiden Fällen."
 
 #: docs/rust/operations/mac-verify.md
 msgid "This checks the code of a message. A code that does not match is not an error: read the *Validity Indicator*."
-msgstr ""
+msgstr "Dies prüft den Code einer Nachricht. Ein Code, der nicht passt, ist kein Fehler: Lesen Sie den *Validity Indicator*."
 
 #: docs/rust/operations/mac-verify.md
 msgid "A service receives tokens made of some data and a code of 32 bytes. This function accepts a token only when the server says that it is valid. Anything else, also an error, refuses it."
-msgstr ""
+msgstr "Ein Dienst bekommt Token, die aus einigen Daten und einem Code von 32 Bytes bestehen. Diese Funktion akzeptiert ein Token nur, wenn der Server sagt, dass es gültig ist. Alles andere, auch ein Fehler, lehnt es ab."
 
 #: docs/rust/operations/mac-verify.md
 msgid "*Data* that was authenticated."
-msgstr ""
+msgstr "*Data*, die authentifiziert wurden."
 
 #: docs/rust/operations/mac-verify.md
 msgid "*MAC Data*: the code to verify."
-msgstr ""
+msgstr "*MAC Data*: der Code, der verifiziert werden soll."
 
 #: docs/rust/operations/mac-verify.md
 msgid "**Looking only at whether the call failed**: an invalid code is a successful answer that says *Invalid*."
-msgstr ""
+msgstr "**Nur darauf achten, ob der Aufruf fehlschlug**: Ein ungültiger Code ist eine erfolgreiche Antwort, die *Invalid* sagt."
 
 #: docs/rust/operations/mac-verify.md
 msgid "**The key's *Cryptographic Usage Mask* does not have *MAC Verify***."
-msgstr ""
+msgstr "**Die *Cryptographic Usage Mask* des Schlüssels enthält *MAC Verify* nicht**."
 
 #: docs/rust/operations/mac-verify.md
 msgid "[MAC](1), [Signature Verify](2)."
-msgstr ""
+msgstr "[MAC](1), [Signature Verify](2)."
 
 #: docs/rust/operations/hash.md
 msgid "Hash (Rust)"
-msgstr ""
+msgstr "Hash (Rust)"
 
 #: docs/rust/operations/hash.md
 msgid "It needs no key: the request has the data and the *Hashing Algorithm*, in the *Cryptographic Parameters*. The same digest can be computed in the program; this is for when it has to be made by the server's cryptographic module."
-msgstr ""
+msgstr "Es braucht keinen Schlüssel: Die Anfrage enthält die Daten und den *Hashing Algorithm*, in den *Cryptographic Parameters*. Derselbe Hash lässt sich im Programm berechnen; dies ist für den Fall da, dass ihn das Kryptomodul des Servers berechnen muss."
 
 #: docs/rust/operations/hash.md
 msgid "This computes the SHA-256 of some data. It uses no key."
-msgstr ""
+msgstr "Dies berechnet den SHA-256 einiger Daten. Es verwendet keinen Schlüssel."
 
 #: docs/rust/operations/hash.md
 msgid "This computes the digest of a file in parts, for a file that does not fit in one message. Use it when a rule asks that the server, and not the program, does the cryptography."
-msgstr ""
+msgstr "Dies berechnet den Hash einer Datei in Teilen, für eine Datei, die nicht in eine Nachricht passt. Verwenden Sie es, wenn eine Vorschrift verlangt, dass der Server und nicht das Programm die Kryptografie ausführt."
 
 #: docs/rust/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm."
-msgstr ""
+msgstr "**Erforderlich.** *Cryptographic Parameters*: der Hash-Algorithmus."
 
 #: docs/rust/operations/hash.md
 msgid "*Data* to hash."
-msgstr ""
+msgstr "*Data*, die gehasht werden sollen."
 
 #: docs/rust/operations/hash.md
 msgid "*Data*: the digest."
-msgstr ""
+msgstr "*Data*: der Hash."
 
 #: docs/rust/operations/hash.md
 msgid "**The algorithm is missing**: here it is required."
-msgstr ""
+msgstr "**Der Algorithmus fehlt**: Hier ist er erforderlich."
 
 #: docs/rust/operations/hash.md
 msgid "**The data crosses the network** to be hashed: for much data, hash it in the program."
-msgstr ""
+msgstr "**Die Daten gehen über das Netz**, um gehasht zu werden: Bei vielen Daten hashen Sie sie im Programm."
 
 #: docs/rust/operations/hash.md
 msgid "[Sign](1), [MAC](2)."
-msgstr ""
+msgstr "[Sign](1), [MAC](2)."
 
 #: docs/rust/operations/encapsulate.md
 msgid "Encapsulate (Rust)"
-msgstr ""
+msgstr "Encapsulate (Rust)"
 
 #: docs/rust/operations/encapsulate.md
 msgid "The key agreement of ML-KEM and other key encapsulation mechanisms. With a public key, the server makes a shared secret and an *encapsulation* of it. The encapsulation is sent to the holder of the private key, who recovers the same secret with *Decapsulate*."
-msgstr ""
+msgstr "Die Schlüsselvereinbarung von ML-KEM und anderen Verfahren zur Schlüsselkapselung. Mit einem öffentlichen Schlüssel erzeugt der Server ein gemeinsames Geheimnis und eine *Kapselung* davon. Die Kapselung wird an den Inhaber des privaten Schlüssels gesendet, der mit *Decapsulate* dasselbe Geheimnis wiederherstellt."
 
 #: docs/rust/operations/encapsulate.md
 msgid "It is new in KMIP 3.0."
-msgstr ""
+msgstr "Es ist neu in KMIP 3.0."
 
 #: docs/rust/operations/encapsulate.md
 msgid "This makes a secret with the ML-KEM public key of another party. The secret stays on the server, and the data is sent to the other party, which gets the same secret from it."
-msgstr ""
+msgstr "Dies erzeugt ein Geheimnis mit dem öffentlichen ML-KEM-Schlüssel einer anderen Partei. Das Geheimnis bleibt auf dem Server, und die Daten werden an die andere Partei gesendet, die daraus dasselbe Geheimnis erhält."
 
 #: docs/rust/operations/encapsulate.md
 msgid "This is the whole exchange between two parties, each with its own server. Each gets the same secret, and they confirm it with a code of a known text, without showing the secret."
-msgstr ""
+msgstr "Dies ist der ganze Austausch zwischen zwei Parteien, jede mit ihrem eigenen Server. Jede erhält dasselbe Geheimnis, und sie bestätigen es mit einem Code über einen bekannten Text, ohne das Geheimnis zu zeigen."
 
 #: docs/rust/operations/encapsulate.md
 msgid "The confirmation is needed: ML-KEM gives a different secret, and no error, when the data was changed on its way."
-msgstr ""
+msgstr "Die Bestätigung ist nötig: ML-KEM liefert ein anderes Geheimnis und keinen Fehler, wenn die Daten unterwegs geändert wurden."
 
 #: docs/rust/operations/encapsulate.md
 msgid "**Required.** *Unique Identifier* of the public key to encapsulate for."
-msgstr ""
+msgstr "**Erforderlich.** *Unique Identifier* des öffentlichen Schlüssels, für den gekapselt werden soll."
 
 #: docs/rust/operations/encapsulate.md
 msgid "*Attributes* of the new secret."
-msgstr ""
+msgstr "*Attributes* des neuen Geheimnisses."
 
 #: docs/rust/operations/encapsulate.md
 msgid "*Unique Identifier* of the new secret data."
-msgstr ""
+msgstr "*Unique Identifier* der neuen geheimen Daten."
 
 #: docs/rust/operations/encapsulate.md
 msgid "*Data*: the encapsulated secret, to send to the peer."
-msgstr ""
+msgstr "*Data*: das gekapselte Geheimnis, das an die Gegenstelle gesendet wird."
 
 #: docs/rust/operations/encapsulate.md
 msgid "**The key is not one for encapsulation**: ML-KEM keys are. With RSA, the server has to support RSASVE."
-msgstr ""
+msgstr "**Der Schlüssel ist keiner zum Kapseln**: ML-KEM-Schlüssel sind es. Mit RSA muss der Server RSASVE unterstützen."
 
 #: docs/rust/operations/encapsulate.md
 msgid "**The secret is not the encapsulation**: the first one is kept, the second one is sent."
-msgstr ""
+msgstr "**Das Geheimnis ist nicht die Kapselung**: Das Erste wird behalten, das Zweite wird gesendet."
 
 #: docs/rust/operations/encapsulate.md
 msgid "[Decapsulate](1), [Create Key Pair](2), [Derive Key](3)."
-msgstr ""
+msgstr "[Decapsulate](1), [Create Key Pair](2), [Derive Key](3)."
 
 #: docs/rust/operations/decapsulate.md
 msgid "Decapsulate (Rust)"
-msgstr ""
+msgstr "Decapsulate (Rust)"
 
 #: docs/rust/operations/decapsulate.md
 msgid "With the private key and what *Encapsulate* gave to send, the server recovers the shared secret and keeps it as an object, whose identifier it answers with. It is new in KMIP 3.0."
-msgstr ""
+msgstr "Mit dem privaten Schlüssel und dem, was *Encapsulate* zum Senden geliefert hat, stellt der Server das gemeinsame Geheimnis wieder her und bewahrt es als Objekt auf, mit dessen Kennung er antwortet. Es ist neu in KMIP 3.0."
 
 #: docs/rust/operations/decapsulate.md
 msgid "This gets the secret from the data that the other party sent. The secret stays on the server, and the answer has its identifier."
-msgstr ""
+msgstr "Dies gewinnt das Geheimnis aus den Daten, die die andere Partei gesendet hat. Das Geheimnis bleibt auf dem Server, und die Antwort enthält seine Kennung."
 
 #: docs/rust/operations/decapsulate.md
 msgid "The secret is usually not used as it is: an AES key is derived from it. The request gives the secret what it needs for that, the use *Derive Key* and an *Activation Date*, and then HKDF makes the AES key."
-msgstr ""
+msgstr "Das Geheimnis wird meist nicht so verwendet, wie es ist: Aus ihm wird ein AES-Schlüssel abgeleitet. Die Anfrage gibt dem Geheimnis, was es dafür braucht, die Verwendung *Derive Key* und ein *Activation Date*, und dann erzeugt HKDF den AES-Schlüssel."
 
 #: docs/rust/operations/decapsulate.md
 msgid "The other party derives its key in the same way, with the same text in the *Derivation Data*. HKDF uses SHA-256 when the request does not say another hash."
-msgstr ""
+msgstr "Die andere Partei leitet ihren Schlüssel auf dieselbe Weise ab, mit demselben Text in *Derivation Data*. HKDF verwendet SHA-256, wenn die Anfrage keinen anderen Hash nennt."
 
 #: docs/rust/operations/decapsulate.md
 msgid "**Required.** *Unique Identifier* of the private key."
-msgstr ""
+msgstr "**Erforderlich.** *Unique Identifier* des privaten Schlüssels."
 
 #: docs/rust/operations/decapsulate.md
 msgid "**Required.** *Data*: the encapsulated secret received from the peer."
-msgstr ""
+msgstr "**Erforderlich.** *Data*: das gekapselte Geheimnis, das von der Gegenstelle kam."
 
 #: docs/rust/operations/decapsulate.md
 msgid "**An encapsulation for another key may give no error**: ML-KEM answers with a secret that is not the same. Confirm it with the other end, with a *MAC* for example."
-msgstr ""
+msgstr "**Eine Kapselung für einen anderen Schlüssel ergibt möglicherweise keinen Fehler**: ML-KEM antwortet mit einem Geheimnis, das nicht dasselbe ist. Bestätigen Sie es mit der Gegenseite, zum Beispiel mit einem *MAC*."
 
 #: docs/rust/operations/decapsulate.md
 msgid "[Encapsulate](1), [Create Key Pair](2), [Derive Key](3)."
-msgstr ""
+msgstr "[Encapsulate](1), [Create Key Pair](2), [Derive Key](3)."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "RNG Retrieve (Rust)"
-msgstr ""
+msgstr "RNG Retrieve (Rust)"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "Random data from the server's generator. To make a key, use *Create*: it does not leave the server."
-msgstr ""
+msgstr "Zufallsdaten aus dem Generator des Servers. Um einen Schlüssel zu erzeugen, verwenden Sie *Create*: Er verlässt den Server nicht."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "This asks the server for 32 random bytes."
-msgstr ""
+msgstr "Dies fragt den Server nach 32 Zufallsbytes."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "The bytes are erased from memory when `random` is dropped."
-msgstr ""
+msgstr "Die Bytes werden aus dem Speicher gelöscht, wenn `random` freigegeben wird."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "A server may limit how many bytes it gives in one answer. This asks for 1 MB in blocks, and goes on with what is missing if an answer is shorter."
-msgstr ""
+msgstr "Ein Server kann begrenzen, wie viele Bytes er in einer Antwort gibt. Dies verlangt 1 MB in Blöcken und macht mit dem Fehlenden weiter, wenn eine Antwort kürzer ist."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "**Required.** *Data Length*: how many bytes."
-msgstr ""
+msgstr "**Erforderlich.** *Data Length*: wie viele Bytes."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "*Data*: the random bytes."
-msgstr ""
+msgstr "*Data*: die Zufallsbytes."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "**The length is in bytes**, not in bits."
-msgstr ""
+msgstr "**Die Länge ist in Bytes**, nicht in Bits."
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "[RNG Seed](1), [Create](2)."
-msgstr ""
+msgstr "[RNG Seed](1), [Create](2)."
 
 #: docs/rust/operations/rng-seed.md
 msgid "RNG Seed (Rust)"
-msgstr ""
+msgstr "RNG Seed (Rust)"
 
 #: docs/rust/operations/rng-seed.md
 msgid "The answer says how many bytes were used. A server may ignore the seed and answer zero, which is not an error."
-msgstr ""
+msgstr "Die Antwort sagt, wie viele Bytes verwendet wurden. Ein Server darf den Seed ignorieren und 0 antworten, was kein Fehler ist."
 
 #: docs/rust/operations/rng-seed.md
 msgid "This gives random bytes to the generator of the server. The answer says how many the server used, which may be none."
-msgstr ""
+msgstr "Dies gibt dem Generator des Servers Zufallsbytes. Die Antwort sagt, wie viele der Server verwendet hat; das kann auch keines sein."
 
 #: docs/rust/operations/rng-seed.md
 msgid "The seed comes here from the `openssl` crate."
-msgstr ""
+msgstr "Der Seed kommt hier aus dem Crate `openssl`."
 
 #: docs/rust/operations/rng-seed.md
 msgid "This adds the bytes of a hardware generator before asking for random bytes. A server that uses none of them, or that does not accept seeds, still has a generator of its own, so the program goes on."
-msgstr ""
+msgstr "Dies fügt die Bytes eines Hardwaregenerators hinzu, bevor es Zufallsbytes verlangt. Ein Server, der keines davon verwendet oder keinen Seed akzeptiert, hat trotzdem einen eigenen Generator, das Programm macht also weiter."
 
 #: docs/rust/operations/rng-seed.md
 msgid "**Required.** *Data*: the seed material."
-msgstr ""
+msgstr "**Erforderlich.** *Data*: das Seed-Material."
 
 #: docs/rust/operations/rng-seed.md
 msgid "*Data Length*: how many bytes of it the server used."
-msgstr ""
+msgstr "*Data Length*: wie viele Bytes davon der Server verwendet hat."
 
 #: docs/rust/operations/rng-seed.md
 msgid "**Zero bytes used**: the server does not take seeds from clients."
-msgstr ""
+msgstr "**Es wurden 0 Bytes verwendet**: Der Server nimmt keinen Seed von Clients an."
 
 #: docs/rust/operations/rng-seed.md
 msgid "[RNG Retrieve](1)."
-msgstr ""
+msgstr "[RNG Retrieve](1)."
 
 #: docs/rust/operations/certify.md
 msgid "Certify (Rust)"
-msgstr ""
+msgstr "Certify (Rust)"
 
 #: docs/rust/operations/certify.md
 msgid "The server signs a certificate and stores it; who signs is the server's to say. The request names a public key of the server or brings a certificate request (PKCS#10) made elsewhere. The certificate is then read with *Get*."
-msgstr ""
+msgstr "Der Server signiert ein Zertifikat und speichert es; wer signiert, bestimmt der Server. Die Anfrage nennt einen öffentlichen Schlüssel des Servers oder bringt eine anderswo erzeugte Zertifikatsanfrage (PKCS#10) mit. Das Zertifikat wird danach mit *Get* gelesen."
 
 #: docs/rust/operations/certify.md
 msgid "This asks for a certificate for a public key of the server, with the subject in the attributes, and reads it."
-msgstr ""
+msgstr "Dies verlangt ein Zertifikat für einen öffentlichen Schlüssel des Servers, mit dem Subject in den Attributen, und liest es."
 
 #: docs/rust/operations/certify.md
 msgid "When the key pair was made outside the server, send a certificate request (PKCS#10). The private key never leaves its place. This also asks for the dates between which the certificate may be used."
-msgstr ""
+msgstr "Wurde das Schlüsselpaar außerhalb des Servers erzeugt, senden Sie eine Zertifikatsanfrage (PKCS#10). Der private Schlüssel verlässt seinen Ort nie. Dies verlangt auch die Daten, zwischen denen das Zertifikat verwendet werden darf."
 
 #: docs/rust/operations/certify.md
 msgid "The subject comes from the certificate request. The server may shorten the dates, or use its own: read them in the certificate."
-msgstr ""
+msgstr "Das Subject kommt aus der Zertifikatsanfrage. Der Server kann den Zeitraum verkürzen oder seinen eigenen verwenden: Lesen Sie ihn im Zertifikat."
 
 #: docs/rust/operations/certify.md
 msgid "*Unique Identifier* of the public key or of the certificate request object to certify. If absent, the ID Placeholder is used."
-msgstr ""
+msgstr "*Unique Identifier* des öffentlichen Schlüssels oder des Zertifikatsanfrage-Objekts, das zertifiziert werden soll. Fehlt er, wird der ID Placeholder verwendet."
 
 #: docs/rust/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request."
-msgstr ""
+msgstr "*Certificate Request Type*, wenn die Anfrage eine Zertifikatsanfrage enthält."
 
 #: docs/rust/operations/certify.md
 msgid "*Certificate Request Value*: the certificate request."
-msgstr ""
+msgstr "*Certificate Request Value*: die Zertifikatsanfrage."
 
 #: docs/rust/operations/certify.md
 msgid "*Attributes* for the new certificate."
-msgstr ""
+msgstr "*Attributes* für das neue Zertifikat."
 
 #: docs/rust/operations/certify.md
 msgid "*Unique Identifier* of the new certificate."
-msgstr ""
+msgstr "*Unique Identifier* des neuen Zertifikats."
 
 #: docs/rust/operations/certify.md
 msgid "**No authority is configured** in the server, or this client may not use it."
-msgstr ""
+msgstr "**Auf dem Server ist keine Zertifizierungsstelle konfiguriert**, oder dieser Client darf sie nicht verwenden."
 
 #: docs/rust/operations/certify.md
 msgid "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
-msgstr ""
+msgstr "**Das Subject fehlt**: Ohne Zertifikatsanfrage steht es in den Attributen. Cosmian KMS 5.30.0 liest es nur aus einer eigenen Struktur."
 
 #: docs/rust/operations/certify.md
 msgid "**The request and the attributes disagree**: the certificate request wins."
-msgstr ""
+msgstr "**Die Anfrage und die Attribute widersprechen sich**: Die Zertifikatsanfrage hat Vorrang."
 
 #: docs/rust/operations/certify.md
 msgid "[Re-certify](1), [Get](2), [Validate](3), [Create Key Pair](4)."
-msgstr ""
+msgstr "[Re-certify](1), [Get](2), [Validate](3), [Create Key Pair](4)."
 
 #: docs/rust/operations/re-certify.md
 msgid "Re-certify (Rust)"
-msgstr ""
+msgstr "Re-certify (Rust)"
 
 #: docs/rust/operations/re-certify.md
 msgid "The server issues a new certificate for the key of an existing one, with its name, and links each to the other. The old one stays until it is revoked or expires."
-msgstr ""
+msgstr "Der Server stellt für den Schlüssel eines vorhandenen Zertifikats ein neues aus, mit dessen Namen, und verknüpft beide miteinander. Das alte bleibt, bis es widerrufen wird oder abläuft."
 
 #: docs/rust/operations/re-certify.md
 msgid "This makes a new certificate for the same key, with the same subject."
-msgstr ""
+msgstr "Dies erzeugt ein neues Zertifikat für denselben Schlüssel, mit demselben Subject."
 
 #: docs/rust/operations/re-certify.md
 msgid "Here the new certificate becomes active one day after it is made, so that there is time to install it. Then, from any old certificate, this follows the links until the one that has no replacement: that is the newest."
-msgstr ""
+msgstr "Hier wird das neue Zertifikat einen Tag nach dem Erzeugen aktiv, damit Zeit ist, es zu installieren. Dann folgt dies, von einem beliebigen alten Zertifikat aus, den Verknüpfungen bis zu dem, das keinen Ersatz hat: Das ist das neueste."
 
 #: docs/rust/operations/re-certify.md
 msgid "*Unique Identifier* of the certificate to renew. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Zertifikats, das erneuert werden soll. `None`, nur in KMIP 2.x, bedeutet den ID Placeholder."
 
 #: docs/rust/operations/re-certify.md
 msgid "*Certificate Request Unique Identifier* of a certificate request object."
-msgstr ""
+msgstr "*Certificate Request Unique Identifier* eines Zertifikatsanfrage-Objekts."
 
 #: docs/rust/operations/re-certify.md
 msgid "*Offset*: seconds between the *Initial Date* and the *Activation Date* of the new certificate."
-msgstr ""
+msgstr "*Offset*: Sekunden zwischen dem *Initial Date* und dem *Activation Date* des neuen Zertifikats."
 
 #: docs/rust/operations/re-certify.md
 msgid "**The dates are those of the old one**: without an *Offset* they are copied, and the new certificate may be born expired."
-msgstr ""
+msgstr "**Die Daten sind die des alten**: Ohne *Offset* werden sie kopiert, und das neue Zertifikat kann schon bei seiner Ausstellung abgelaufen sein."
 
 #: docs/rust/operations/re-certify.md
 msgid "**Only once for each certificate**: the next time, the one to renew is the new one."
-msgstr ""
+msgstr "**Nur einmal für jedes Zertifikat**: Beim nächsten Mal ist das neue das, das erneuert wird."
 
 #: docs/rust/operations/re-certify.md
 msgid "**A new key needs *Certify***: this keeps the key."
-msgstr ""
+msgstr "**Ein neuer Schlüssel braucht *Certify***: Dies behält den Schlüssel."
 
 #: docs/rust/operations/re-certify.md
 msgid "[Certify](1), [Validate](2), [Re-key Key Pair](3)."
-msgstr ""
+msgstr "[Certify](1), [Validate](2), [Re-key Key Pair](3)."
 
 #: docs/rust/operations/validate.md
 msgid "Validate (Rust)"
-msgstr ""
+msgstr "Validate (Rust)"
 
 #: docs/rust/operations/validate.md
 msgid "The request has certificates, or identifiers of those the server holds, and perhaps a date. The answer has a *Validity Indicator*: valid, invalid or unknown."
-msgstr ""
+msgstr "Die Anfrage enthält Zertifikate oder Kennungen derer, die der Server hat, und vielleicht ein Datum. Die Antwort enthält einen *Validity Indicator*: gültig, ungültig oder unbekannt."
 
 #: docs/rust/operations/validate.md
 msgid "This asks whether a certificate of the server is valid now."
-msgstr ""
+msgstr "Dies fragt, ob ein Zertifikat des Servers jetzt gültig ist."
 
 #: docs/rust/operations/validate.md
 msgid "The certificates may also be bytes that the program has, such as the chain that another service presented. This asks whether the chain will still be valid in 30 days."
-msgstr ""
+msgstr "Die Zertifikate können auch Bytes sein, die das Programm hat, etwa die Kette, die ein anderer Dienst vorgelegt hat. Dies fragt, ob die Kette in 30 Tagen noch gültig sein wird."
 
 #: docs/rust/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value."
-msgstr ""
+msgstr "*Certificate*: Zertifikate der Kette, als Wert angegeben."
 
 #: docs/rust/operations/validate.md
 msgid "*Unique Identifier* of certificates of the chain the server holds."
-msgstr ""
+msgstr "*Unique Identifier* von Zertifikaten der Kette, die der Server hat."
 
 #: docs/rust/operations/validate.md
 msgid "*Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Validity Date*: der Zeitpunkt, zu dem die Kette gültig sein muss (fehlt er, jetzt), in Sekunden seit der Unix-Epoche."
 
 #: docs/rust/operations/validate.md
 msgid "**Looking only at whether the call failed**: a chain that is not valid is a successful answer that says *Invalid*."
-msgstr ""
+msgstr "**Nur darauf achten, ob der Aufruf fehlschlug**: Eine Kette, die nicht gültig ist, ist eine erfolgreiche Antwort, die *Invalid* sagt."
 
 #: docs/rust/operations/validate.md
 msgid "**The chain is incomplete**: the server answers *Invalid* or *Unknown* if it does not have the authority."
-msgstr ""
+msgstr "**Die Kette ist unvollständig**: Der Server antwortet *Invalid* oder *Unknown*, wenn er die Zertifizierungsstelle nicht hat."
 
 #: docs/rust/operations/validate.md
 msgid "[Certify](1), [Signature Verify](2)."
-msgstr ""
+msgstr "[Certify](1), [Signature Verify](2)."
 
 #: docs/rust/operations/re-provision.md
 msgid "Re-Provision (Rust)"
-msgstr ""
+msgstr "Re-Provision (Rust)"
 
 #: docs/rust/operations/re-provision.md
 msgid "The client asks, over a connection made with its current certificate, for the one it will use from now on. It sends a certificate request to be signed, or a certificate it already has, or nothing: then the server makes the key too, and its private key is read with *Get*."
-msgstr ""
+msgstr "Der Client verlangt über eine Verbindung, die mit seinem aktuellen Zertifikat aufgebaut wurde, das Zertifikat, das er von da an verwenden wird. Er sendet eine Zertifikatsanfrage, die signiert werden soll, oder ein Zertifikat, das er schon hat, oder nichts: Dann erzeugt der Server auch den Schlüssel, und dessen privater Schlüssel wird mit *Get* gelesen."
 
 #: docs/rust/operations/re-provision.md
 msgid "**The old certificate stops working**, for every program that uses it: the new one, with its key, has to be stored before closing the connection."
-msgstr ""
+msgstr "**Das alte Zertifikat funktioniert nicht mehr**, für jedes Programm, das es verwendet: Das neue muss mit seinem Schlüssel gespeichert sein, bevor die Verbindung geschlossen wird."
 
 #: docs/rust/operations/re-provision.md
 msgid "This sends a certificate request, made with a new key of the client, and gets the identifier of the certificate that the client will use from now on."
-msgstr ""
+msgstr "Dies sendet eine Zertifikatsanfrage, erzeugt mit einem neuen Schlüssel des Clients, und erhält die Kennung des Zertifikats, das der Client von da an verwenden wird."
 
 #: docs/rust/operations/re-provision.md
 msgid "The old certificate stops working after the operation, so the new one must be saved before the connection is closed. This stores it and connects again with it."
@@ -4415,7 +4415,7 @@ msgstr ""
 
 #: docs/c/operations/set-attribute.md
 msgid "Set Attribute (C)"
-msgstr ""
+msgstr "Set Attribute (C)"
 
 #: docs/c/operations/set-attribute.md
 msgid "Says whom to ask about a key, whether it had a *Contact Information* before or not."
@@ -4435,7 +4435,7 @@ msgstr ""
 
 #: docs/c/operations/modify-attribute.md
 msgid "Modify Attribute (C)"
-msgstr ""
+msgstr "Modify Attribute (C)"
 
 #: docs/c/operations/modify-attribute.md
 msgid "Changes an attribute that the object has, and that has a single value. Only the new value is needed."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/c/operations/delete-attribute.md
 msgid "Delete Attribute (C)"
-msgstr ""
+msgstr "Delete Attribute (C)"
 
 #: docs/c/operations/delete-attribute.md
 msgid "Removes the *Contact Information* of a key, named by its reference. For an attribute with several values, this removes all of them."
@@ -4487,7 +4487,7 @@ msgstr ""
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adjust Attribute (C)"
-msgstr ""
+msgstr "Adjust Attribute (C)"
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adds 30 days to the *Protection Period* of a key. The amount has the type of the attribute, here an interval in seconds."
@@ -4515,7 +4515,7 @@ msgstr ""
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypt (C)"
-msgstr ""
+msgstr "Encrypt (C)"
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV (*Random IV*), and the program keeps three things: the ciphertext, the IV and the tag. None of them is secret."
@@ -4539,7 +4539,7 @@ msgstr ""
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypt (C)"
-msgstr ""
+msgstr "Decrypt (C)"
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypts what the basic example of [Encrypt](1) gave: the ciphertext, with the same mode, the IV and the tag."
@@ -4555,7 +4555,7 @@ msgstr ""
 
 #: docs/c/operations/sign.md
 msgid "Sign (C)"
-msgstr ""
+msgstr "Sign (C)"
 
 #: docs/c/operations/sign.md
 msgid "Signs a document with an RSA key: PKCS#1 v1.5 with SHA-256. The server computes the digest."
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/c/operations/signature-verify.md
 msgid "Signature Verify (C)"
-msgstr ""
+msgstr "Signature Verify (C)"
 
 #: docs/c/operations/signature-verify.md
 msgid "Verifies the signature of the basic example of [Sign](1), with the public key. The call succeeds also for a signature that is not valid: the answer is in the *Validity Indicator*."
@@ -4591,7 +4591,7 @@ msgstr ""
 
 #: docs/c/operations/mac.md
 msgid "MAC (C)"
-msgstr ""
+msgstr "MAC (C)"
 
 #: docs/c/operations/mac.md
 msgid "Makes an HMAC-SHA256 of a message with a key of the server."
@@ -4603,7 +4603,7 @@ msgstr ""
 
 #: docs/c/operations/mac-verify.md
 msgid "MAC Verify (C)"
-msgstr ""
+msgstr "MAC Verify (C)"
 
 #: docs/c/operations/mac-verify.md
 msgid "Checks the code of a message, made as in the basic example of [MAC](1). The call succeeds also for a wrong code: the answer is in the *Validity Indicator*."
@@ -4615,7 +4615,7 @@ msgstr ""
 
 #: docs/c/operations/hash.md
 msgid "Hash (C)"
-msgstr ""
+msgstr "Hash (C)"
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of some data. There is no key: the algorithm goes in the *Cryptographic Parameters*."
@@ -4631,7 +4631,7 @@ msgstr ""
 
 #: docs/c/operations/encapsulate.md
 msgid "Encapsulate (C)"
-msgstr ""
+msgstr "Encapsulate (C)"
 
 #: docs/c/operations/encapsulate.md
 msgid "Makes a shared secret for the holder of an ML-KEM private key. The secret stays in the server, under the identifier of the answer; the *Data* of the answer is what is sent."
@@ -4643,7 +4643,7 @@ msgstr ""
 
 #: docs/c/operations/decapsulate.md
 msgid "Decapsulate (C)"
-msgstr ""
+msgstr "Decapsulate (C)"
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret that the other end encapsulated. The secret stays in the server: the answer has its identifier."
@@ -4655,7 +4655,7 @@ msgstr ""
 
 #: docs/c/operations/rng-retrieve.md
 msgid "RNG Retrieve (C)"
-msgstr ""
+msgstr "RNG Retrieve (C)"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Asks for 32 random bytes."
@@ -4667,7 +4667,7 @@ msgstr ""
 
 #: docs/c/operations/rng-seed.md
 msgid "RNG Seed (C)"
-msgstr ""
+msgstr "RNG Seed (C)"
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives the server's generator some bytes to mix in, and prints how many it used."
@@ -4679,7 +4679,7 @@ msgstr ""
 
 #: docs/c/operations/certify.md
 msgid "Certify (C)"
-msgstr ""
+msgstr "Certify (C)"
 
 #: docs/c/operations/certify.md
 msgid "Asks for an X.509 certificate for a public key of the server, and reads it. The subject goes in the attributes."
@@ -4695,7 +4695,7 @@ msgstr ""
 
 #: docs/c/operations/re-certify.md
 msgid "Re-certify (C)"
-msgstr ""
+msgstr "Re-certify (C)"
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate. `id` is the one that is about to expire."
@@ -4711,7 +4711,7 @@ msgstr ""
 
 #: docs/c/operations/validate.md
 msgid "Validate (C)"
-msgstr ""
+msgstr "Validate (C)"
 
 #: docs/c/operations/validate.md
 msgid "Asks whether a certificate of the server is valid today. `id` is its identifier."
@@ -4731,7 +4731,7 @@ msgstr ""
 
 #: docs/c/operations/re-provision.md
 msgid "Re-Provision (C)"
-msgstr ""
+msgstr "Re-Provision (C)"
 
 #: docs/c/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request made with a new key."
@@ -5875,7 +5875,7 @@ msgstr ""
 
 #: docs/java/operations/set-attribute.md
 msgid "Set Attribute (Java)"
-msgstr ""
+msgstr "Set Attribute (Java)"
 
 #: docs/java/operations/set-attribute.md
 msgid "Says who to call about a key. It does not matter whether the key had a contact before."
@@ -5891,7 +5891,7 @@ msgstr ""
 
 #: docs/java/operations/modify-attribute.md
 msgid "Modify Attribute (Java)"
-msgstr ""
+msgstr "Modify Attribute (Java)"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes the contact of a key that has one. If it has none, the server refuses it: [Set Attribute](1) works in both cases."
@@ -5907,7 +5907,7 @@ msgstr ""
 
 #: docs/java/operations/delete-attribute.md
 msgid "Delete Attribute (Java)"
-msgstr ""
+msgstr "Delete Attribute (Java)"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes the contact of a key. The tag says which attribute; if it had several values, all of them go."
@@ -5923,7 +5923,7 @@ msgstr ""
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adjust Attribute (Java)"
-msgstr ""
+msgstr "Adjust Attribute (Java)"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adds one day to the *Protection Period* of a key, without reading it first."
@@ -5951,7 +5951,7 @@ msgstr ""
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypt (Java)"
-msgstr ""
+msgstr "Encrypt (Java)"
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypts with AES in GCM mode. The server makes the IV, and the answer has the three things needed to decrypt. Store them together; none of them is secret."
@@ -5971,7 +5971,7 @@ msgstr ""
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypt (Java)"
-msgstr ""
+msgstr "Decrypt (Java)"
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypts what the [basic example of Encrypt](1) gave: the ciphertext, the IV and the tag."
@@ -5987,7 +5987,7 @@ msgstr ""
 
 #: docs/java/operations/sign.md
 msgid "Sign (Java)"
-msgstr ""
+msgstr "Sign (Java)"
 
 #: docs/java/operations/sign.md
 msgid "Signs with an RSA key, SHA-256 and the padding of PKCS#1 v1.5. The server computes the digest of the data."
@@ -5999,7 +5999,7 @@ msgstr ""
 
 #: docs/java/operations/signature-verify.md
 msgid "Signature Verify (Java)"
-msgstr ""
+msgstr "Signature Verify (Java)"
 
 #: docs/java/operations/signature-verify.md
 msgid "Checks a signature made as in the [basic example of Sign](1), with the same parameters."
@@ -6019,7 +6019,7 @@ msgstr ""
 
 #: docs/java/operations/mac.md
 msgid "MAC (Java)"
-msgstr ""
+msgstr "MAC (Java)"
 
 #: docs/java/operations/mac.md
 msgid "Computes an HMAC with SHA-256 over the data. Whoever may use the key can check that the data did not change."
@@ -6035,7 +6035,7 @@ msgstr ""
 
 #: docs/java/operations/mac-verify.md
 msgid "MAC Verify (Java)"
-msgstr ""
+msgstr "MAC Verify (Java)"
 
 #: docs/java/operations/mac-verify.md
 msgid "Checks a code made as in the [basic example of MAC](1). Here `code` is what came with the data."
@@ -6047,7 +6047,7 @@ msgstr ""
 
 #: docs/java/operations/hash.md
 msgid "Hash (Java)"
-msgstr ""
+msgstr "Hash (Java)"
 
 #: docs/java/operations/hash.md
 msgid "The SHA-256 of some data, computed by the server. The algorithm goes in the *Cryptographic Parameters*; there is no key."
@@ -6063,7 +6063,7 @@ msgstr ""
 
 #: docs/java/operations/encapsulate.md
 msgid "Encapsulate (Java)"
-msgstr ""
+msgstr "Encapsulate (Java)"
 
 #: docs/java/operations/encapsulate.md
 msgid "Makes a secret for the holder of an ML-KEM private key. The answer has two things: the identifier of the secret, which stays in the server, and the data to send."
@@ -6079,7 +6079,7 @@ msgstr ""
 
 #: docs/java/operations/decapsulate.md
 msgid "Decapsulate (Java)"
-msgstr ""
+msgstr "Decapsulate (Java)"
 
 #: docs/java/operations/decapsulate.md
 msgid "Recovers the secret from the data that came from the other side. The secret stays in the server: the answer has its identifier."
@@ -6095,7 +6095,7 @@ msgstr ""
 
 #: docs/java/operations/rng-retrieve.md
 msgid "RNG Retrieve (Java)"
-msgstr ""
+msgstr "RNG Retrieve (Java)"
 
 #: docs/java/operations/rng-retrieve.md
 msgid "32 random bytes from the generator of the server, for example for a salt."
@@ -6107,7 +6107,7 @@ msgstr ""
 
 #: docs/java/operations/rng-seed.md
 msgid "RNG Seed (Java)"
-msgstr ""
+msgstr "RNG Seed (Java)"
 
 #: docs/java/operations/rng-seed.md
 msgid "Gives the generator of the server some bytes from a source of this machine, and reads how many it used."
@@ -6119,7 +6119,7 @@ msgstr ""
 
 #: docs/java/operations/certify.md
 msgid "Certify (Java)"
-msgstr ""
+msgstr "Certify (Java)"
 
 #: docs/java/operations/certify.md
 msgid "A certificate for a public key of the server. The attributes say the type of the certificate and its subject."
@@ -6139,7 +6139,7 @@ msgstr ""
 
 #: docs/java/operations/re-certify.md
 msgid "Re-certify (Java)"
-msgstr ""
+msgstr "Re-certify (Java)"
 
 #: docs/java/operations/re-certify.md
 msgid "Renews a certificate for the same public key. The answer has the identifier of the new one."
@@ -6151,7 +6151,7 @@ msgstr ""
 
 #: docs/java/operations/validate.md
 msgid "Validate (Java)"
-msgstr ""
+msgstr "Validate (Java)"
 
 #: docs/java/operations/validate.md
 msgid "Checks a certificate the server has, with its chain."
@@ -6171,7 +6171,7 @@ msgstr ""
 
 #: docs/java/operations/re-provision.md
 msgid "Re-Provision (Java)"
-msgstr ""
+msgstr "Re-Provision (Java)"
 
 #: docs/java/operations/re-provision.md
 msgid "Asks for the certificate this client will use from now on. The program makes a new key and a certificate request (PKCS#10) with other tools, and sends the request."
@@ -6963,11 +6963,11 @@ msgstr "Add Attribute (C#)"
 
 #: docs/csharp/operations/set-attribute.md
 msgid "Set Attribute (C#)"
-msgstr ""
+msgstr "Set Attribute (C#)"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "Modify Attribute (C#)"
-msgstr ""
+msgstr "Modify Attribute (C#)"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "`Structures.Name` writes the name in the form of the version of the connection."
@@ -6975,7 +6975,7 @@ msgstr ""
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "Delete Attribute (C#)"
-msgstr ""
+msgstr "Delete Attribute (C#)"
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.AttributeReference`."
@@ -6983,7 +6983,7 @@ msgstr ""
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C#)"
-msgstr ""
+msgstr "Adjust Attribute (C#)"
 
 #: docs/csharp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.AttributeReference`."
@@ -6995,7 +6995,7 @@ msgstr ""
 
 #: docs/csharp/operations/encrypt.md
 msgid "Encrypt (C#)"
-msgstr ""
+msgstr "Encrypt (C#)"
 
 #: docs/csharp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CryptographicParameters`."
@@ -7003,7 +7003,7 @@ msgstr ""
 
 #: docs/csharp/operations/decrypt.md
 msgid "Decrypt (C#)"
-msgstr ""
+msgstr "Decrypt (C#)"
 
 #: docs/csharp/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.WithAdditionalData(...)` there too."
@@ -7011,23 +7011,23 @@ msgstr ""
 
 #: docs/csharp/operations/sign.md
 msgid "Sign (C#)"
-msgstr ""
+msgstr "Sign (C#)"
 
 #: docs/csharp/operations/signature-verify.md
 msgid "Signature Verify (C#)"
-msgstr ""
+msgstr "Signature Verify (C#)"
 
 #: docs/csharp/operations/mac.md
 msgid "MAC (C#)"
-msgstr ""
+msgstr "MAC (C#)"
 
 #: docs/csharp/operations/mac-verify.md
 msgid "MAC Verify (C#)"
-msgstr ""
+msgstr "MAC Verify (C#)"
 
 #: docs/csharp/operations/hash.md
 msgid "Hash (C#)"
-msgstr ""
+msgstr "Hash (C#)"
 
 #: docs/csharp/operations/hash.md
 msgid "The digest of a file, sent in parts. Useful when the digest has to come from the server, for example because its cryptographic module is certified. If not, `System.Security.Cryptography.SHA256` does it without sending the file."
@@ -7039,31 +7039,31 @@ msgstr ""
 
 #: docs/csharp/operations/encapsulate.md
 msgid "Encapsulate (C#)"
-msgstr ""
+msgstr "Encapsulate (C#)"
 
 #: docs/csharp/operations/decapsulate.md
 msgid "Decapsulate (C#)"
-msgstr ""
+msgstr "Decapsulate (C#)"
 
 #: docs/csharp/operations/rng-retrieve.md
 msgid "RNG Retrieve (C#)"
-msgstr ""
+msgstr "RNG Retrieve (C#)"
 
 #: docs/csharp/operations/rng-seed.md
 msgid "RNG Seed (C#)"
-msgstr ""
+msgstr "RNG Seed (C#)"
 
 #: docs/csharp/operations/certify.md
 msgid "Certify (C#)"
-msgstr ""
+msgstr "Certify (C#)"
 
 #: docs/csharp/operations/re-certify.md
 msgid "Re-certify (C#)"
-msgstr ""
+msgstr "Re-certify (C#)"
 
 #: docs/csharp/operations/validate.md
 msgid "Validate (C#)"
-msgstr ""
+msgstr "Validate (C#)"
 
 #: docs/csharp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.Certificate`."
@@ -7071,7 +7071,7 @@ msgstr ""
 
 #: docs/csharp/operations/re-provision.md
 msgid "Re-Provision (C#)"
-msgstr ""
+msgstr "Re-Provision (C#)"
 
 #: docs/csharp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CertificateRequest`."
@@ -7747,7 +7747,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set Attribute (C++)"
-msgstr ""
+msgstr "Set Attribute (C++)"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set a single-valued attribute on an object using the shortcut:"
@@ -7759,7 +7759,7 @@ msgstr ""
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Modify Attribute (C++)"
-msgstr ""
+msgstr "Modify Attribute (C++)"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace a comment attribute value using the shortcut:"
@@ -7771,7 +7771,7 @@ msgstr ""
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Delete Attribute (C++)"
-msgstr ""
+msgstr "Delete Attribute (C++)"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove an attribute from an object by tag using the shortcut:"
@@ -7787,7 +7787,7 @@ msgstr ""
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Adjust Attribute (C++)"
-msgstr ""
+msgstr "Adjust Attribute (C++)"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make the *Protection Period* of a key one day longer, without reading it first:"
@@ -7811,7 +7811,7 @@ msgstr ""
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt (C++)"
-msgstr ""
+msgstr "Encrypt (C++)"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:"
@@ -7827,7 +7827,7 @@ msgstr ""
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt (C++)"
-msgstr ""
+msgstr "Decrypt (C++)"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt ciphertext with AES-GCM using the shortcut:"
@@ -7839,7 +7839,7 @@ msgstr ""
 
 #: docs/cpp/operations/sign.md
 msgid "Sign (C++)"
-msgstr ""
+msgstr "Sign (C++)"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign data with a private key using SHA-256 via the shortcut:"
@@ -7851,7 +7851,7 @@ msgstr ""
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Signature Verify (C++)"
-msgstr ""
+msgstr "Signature Verify (C++)"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Verify a signature against a public key using the shortcut:"
@@ -7863,7 +7863,7 @@ msgstr ""
 
 #: docs/cpp/operations/mac.md
 msgid "MAC (C++)"
-msgstr ""
+msgstr "MAC (C++)"
 
 #: docs/cpp/operations/mac.md
 msgid "Compute a message authentication code on the server using the shortcut:"
@@ -7875,7 +7875,7 @@ msgstr ""
 
 #: docs/cpp/operations/mac-verify.md
 msgid "MAC Verify (C++)"
-msgstr ""
+msgstr "MAC Verify (C++)"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "Verify an HMAC tag on the server using the shortcut:"
@@ -7887,7 +7887,7 @@ msgstr ""
 
 #: docs/cpp/operations/hash.md
 msgid "Hash (C++)"
-msgstr ""
+msgstr "Hash (C++)"
 
 #: docs/cpp/operations/hash.md
 msgid "Compute a SHA-256 digest on the server:"
@@ -7903,7 +7903,7 @@ msgstr ""
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate (C++)"
-msgstr ""
+msgstr "Encapsulate (C++)"
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate a fresh shared secret for a KEM public key on a KMIP 3.0 server:"
@@ -7915,7 +7915,7 @@ msgstr ""
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate (C++)"
-msgstr ""
+msgstr "Decapsulate (C++)"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate a shared secret using a KEM private key on a KMIP 3.0 server:"
@@ -7927,7 +7927,7 @@ msgstr ""
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "RNG Retrieve (C++)"
-msgstr ""
+msgstr "RNG Retrieve (C++)"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "Request 32 cryptographically random bytes from the server's RNG:"
@@ -7939,7 +7939,7 @@ msgstr ""
 
 #: docs/cpp/operations/rng-seed.md
 msgid "RNG Seed (C++)"
-msgstr ""
+msgstr "RNG Seed (C++)"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "Contribute 32 bytes of external entropy to the server's random number generator:"
@@ -7951,7 +7951,7 @@ msgstr ""
 
 #: docs/cpp/operations/certify.md
 msgid "Certify (C++)"
-msgstr ""
+msgstr "Certify (C++)"
 
 #: docs/cpp/operations/certify.md
 msgid "Issue an X.509 certificate for a public key from a PKCS#10 CSR using the shortcut:"
@@ -7967,7 +7967,7 @@ msgstr ""
 
 #: docs/cpp/operations/re-certify.md
 msgid "Re-certify (C++)"
-msgstr ""
+msgstr "Re-certify (C++)"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Renew an existing certificate with a new PKCS#10 CSR:"
@@ -7979,7 +7979,7 @@ msgstr ""
 
 #: docs/cpp/operations/validate.md
 msgid "Validate (C++)"
-msgstr ""
+msgstr "Validate (C++)"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate a certificate stored on the server by its unique identifier:"
@@ -7995,7 +7995,7 @@ msgstr ""
 
 #: docs/cpp/operations/re-provision.md
 msgid "Re-Provision (C++)"
-msgstr ""
+msgstr "Re-Provision (C++)"
 
 #: docs/cpp/operations/re-provision.md
 msgid "Replace this client's authenticating certificate using a PKCS#10 CSR:"
@@ -8963,7 +8963,7 @@ msgstr ""
 
 #: docs/python/operations/set-attribute.md
 msgid "Set Attribute (Python)"
-msgstr ""
+msgstr "Set Attribute (Python)"
 
 #: docs/python/operations/set-attribute.md
 msgid "Writes who to ask about a key. It does not matter whether the attribute had a value before."
@@ -8979,7 +8979,7 @@ msgstr ""
 
 #: docs/python/operations/modify-attribute.md
 msgid "Modify Attribute (Python)"
-msgstr ""
+msgstr "Modify Attribute (Python)"
 
 #: docs/python/operations/modify-attribute.md
 msgid "Changes the contact of a key, which has one value."
@@ -8999,7 +8999,7 @@ msgstr ""
 
 #: docs/python/operations/delete-attribute.md
 msgid "Delete Attribute (Python)"
-msgstr ""
+msgstr "Delete Attribute (Python)"
 
 #: docs/python/operations/delete-attribute.md
 msgid "Removes the contact of a key. The attribute is named by its tag."
@@ -9015,7 +9015,7 @@ msgstr ""
 
 #: docs/python/operations/adjust-attribute.md
 msgid "Adjust Attribute (Python)"
-msgstr ""
+msgstr "Adjust Attribute (Python)"
 
 #: docs/python/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustment_value` it adds one."
@@ -9031,7 +9031,7 @@ msgstr ""
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypt (Python)"
-msgstr ""
+msgstr "Encrypt (Python)"
 
 #: docs/python/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV, and the answer has the three things to keep."
@@ -9047,7 +9047,7 @@ msgstr ""
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypt (Python)"
-msgstr ""
+msgstr "Decrypt (Python)"
 
 #: docs/python/operations/decrypt.md
 msgid "Decrypts what *Encrypt* returned ([its basic example](1)), with the same parameters."
@@ -9063,7 +9063,7 @@ msgstr ""
 
 #: docs/python/operations/sign.md
 msgid "Sign (Python)"
-msgstr ""
+msgstr "Sign (Python)"
 
 #: docs/python/operations/sign.md
 msgid "Signs some data with an RSA private key and SHA-256. The server computes the digest."
@@ -9083,7 +9083,7 @@ msgstr ""
 
 #: docs/python/operations/signature-verify.md
 msgid "Signature Verify (Python)"
-msgstr ""
+msgstr "Signature Verify (Python)"
 
 #: docs/python/operations/signature-verify.md
 msgid "Checks a signature made with the basic example of [*Sign*](1). The answer to read is the *Validity Indicator*: a wrong signature is not an error."
@@ -9095,7 +9095,7 @@ msgstr ""
 
 #: docs/python/operations/mac.md
 msgid "MAC (Python)"
-msgstr ""
+msgstr "MAC (Python)"
 
 #: docs/python/operations/mac.md
 msgid "Computes an HMAC with SHA-256."
@@ -9115,7 +9115,7 @@ msgstr ""
 
 #: docs/python/operations/mac-verify.md
 msgid "MAC Verify (Python)"
-msgstr ""
+msgstr "MAC Verify (Python)"
 
 #: docs/python/operations/mac-verify.md
 msgid "Checks a code made with [*MAC*](1). A wrong code is not an error: it is in the *Validity Indicator*."
@@ -9131,7 +9131,7 @@ msgstr ""
 
 #: docs/python/operations/hash.md
 msgid "Hash (Python)"
-msgstr ""
+msgstr "Hash (Python)"
 
 #: docs/python/operations/hash.md
 msgid "Computes a SHA-256 digest on the server."
@@ -9143,7 +9143,7 @@ msgstr ""
 
 #: docs/python/operations/encapsulate.md
 msgid "Encapsulate (Python)"
-msgstr ""
+msgstr "Encapsulate (Python)"
 
 #: docs/python/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `public_key` is the public key of the other side, registered on this server."
@@ -9163,7 +9163,7 @@ msgstr ""
 
 #: docs/python/operations/decapsulate.md
 msgid "Decapsulate (Python)"
-msgstr ""
+msgstr "Decapsulate (Python)"
 
 #: docs/python/operations/decapsulate.md
 msgid "Recovers the secret that the other side made with [*Encapsulate*](1). `data` is the message it sent."
@@ -9179,7 +9179,7 @@ msgstr ""
 
 #: docs/python/operations/rng-retrieve.md
 msgid "RNG Retrieve (Python)"
-msgstr ""
+msgstr "RNG Retrieve (Python)"
 
 #: docs/python/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks, because a server has a limit for one answer. A server may also return fewer than it was asked for."
@@ -9187,7 +9187,7 @@ msgstr ""
 
 #: docs/python/operations/rng-seed.md
 msgid "RNG Seed (Python)"
-msgstr ""
+msgstr "RNG Seed (Python)"
 
 #: docs/python/operations/rng-seed.md
 msgid "Gives the server random bytes to mix into its generator, and reads how many it used."
@@ -9203,7 +9203,7 @@ msgstr ""
 
 #: docs/python/operations/certify.md
 msgid "Certify (Python)"
-msgstr ""
+msgstr "Certify (Python)"
 
 #: docs/python/operations/certify.md
 msgid "Asks for a certificate for a public key of the server, and reads it. The subject goes in the attributes."
@@ -9219,7 +9219,7 @@ msgstr ""
 
 #: docs/python/operations/re-certify.md
 msgid "Re-certify (Python)"
-msgstr ""
+msgstr "Re-certify (Python)"
 
 #: docs/python/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificate_id` is the identifier of the one that is going to expire."
@@ -9239,7 +9239,7 @@ msgstr ""
 
 #: docs/python/operations/validate.md
 msgid "Validate (Python)"
-msgstr ""
+msgstr "Validate (Python)"
 
 #: docs/python/operations/validate.md
 msgid "Asks whether a certificate of the server is valid now."
@@ -9251,7 +9251,7 @@ msgstr ""
 
 #: docs/python/operations/re-provision.md
 msgid "Re-Provision (Python)"
-msgstr ""
+msgstr "Re-Provision (Python)"
 
 #: docs/python/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificate_request`, in DER)."
@@ -10167,7 +10167,7 @@ msgstr ""
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
-msgstr ""
+msgstr "Set Attribute (Go)"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
@@ -10179,7 +10179,7 @@ msgstr ""
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
-msgstr ""
+msgstr "Modify Attribute (Go)"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
@@ -10195,7 +10195,7 @@ msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
-msgstr ""
+msgstr "Delete Attribute (Go)"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
@@ -10211,7 +10211,7 @@ msgstr ""
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Adjust Attribute (Go)"
-msgstr ""
+msgstr "Adjust Attribute (Go)"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
@@ -10239,7 +10239,7 @@ msgstr ""
 
 #: docs/go/operations/encrypt.md
 msgid "Encrypt (Go)"
-msgstr ""
+msgstr "Encrypt (Go)"
 
 #: docs/go/operations/encrypt.md
 msgid "AES-GCM with an IV made by the server. The three things the answer brings are kept together."
@@ -10259,7 +10259,7 @@ msgstr ""
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypt (Go)"
-msgstr ""
+msgstr "Decrypt (Go)"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypts what [Encrypt](1) gave: the ciphertext, its IV and its tag, with the same parameters."
@@ -10275,7 +10275,7 @@ msgstr ""
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
-msgstr ""
+msgstr "Sign (Go)"
 
 #: docs/go/operations/sign.md
 msgid "Signs data with an RSA key. The server computes the SHA-256."
@@ -10287,7 +10287,7 @@ msgstr ""
 
 #: docs/go/operations/signature-verify.md
 msgid "Signature Verify (Go)"
-msgstr ""
+msgstr "Signature Verify (Go)"
 
 #: docs/go/operations/signature-verify.md
 msgid "Verifies a signature with the public key. The result is the *Validity Indicator*, not the absence of an error."
@@ -10299,7 +10299,7 @@ msgstr ""
 
 #: docs/go/operations/mac.md
 msgid "MAC (Go)"
-msgstr ""
+msgstr "MAC (Go)"
 
 #: docs/go/operations/mac.md
 msgid "An HMAC-SHA256 of some data."
@@ -10315,7 +10315,7 @@ msgstr ""
 
 #: docs/go/operations/mac-verify.md
 msgid "MAC Verify (Go)"
-msgstr ""
+msgstr "MAC Verify (Go)"
 
 #: docs/go/operations/mac-verify.md
 msgid "Checks a code. The result is the *Validity Indicator*, not the absence of an error."
@@ -10327,7 +10327,7 @@ msgstr ""
 
 #: docs/go/operations/hash.md
 msgid "Hash (Go)"
-msgstr ""
+msgstr "Hash (Go)"
 
 #: docs/go/operations/hash.md
 msgid "The SHA-256 of some data."
@@ -10343,7 +10343,7 @@ msgstr ""
 
 #: docs/go/operations/encapsulate.md
 msgid "Encapsulate (Go)"
-msgstr ""
+msgstr "Encapsulate (Go)"
 
 #: docs/go/operations/encapsulate.md
 msgid "With an ML-KEM public key. The server keeps the shared secret, and the program sends the encapsulation to the holder of the private key."
@@ -10355,7 +10355,7 @@ msgstr ""
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
-msgstr ""
+msgstr "Decapsulate (Go)"
 
 #: docs/go/operations/decapsulate.md
 msgid "Recovers the secret from what the other end sent."
@@ -10371,7 +10371,7 @@ msgstr ""
 
 #: docs/go/operations/rng-retrieve.md
 msgid "RNG Retrieve (Go)"
-msgstr ""
+msgstr "RNG Retrieve (Go)"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "More bytes than a server gives at once, asked for in blocks. The server may return fewer than the request says, so the loop counts what arrived."
@@ -10379,7 +10379,7 @@ msgstr ""
 
 #: docs/go/operations/rng-seed.md
 msgid "RNG Seed (Go)"
-msgstr ""
+msgstr "RNG Seed (Go)"
 
 #: docs/go/operations/rng-seed.md
 msgid "Gives the server random data of the program's own, and reads how much it used."
@@ -10391,7 +10391,7 @@ msgstr ""
 
 #: docs/go/operations/certify.md
 msgid "Certify (Go)"
-msgstr ""
+msgstr "Certify (Go)"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a public key of the server. The subject goes in the attributes. The certificate is then read, in DER."
@@ -10403,7 +10403,7 @@ msgstr ""
 
 #: docs/go/operations/re-certify.md
 msgid "Re-certify (Go)"
-msgstr ""
+msgstr "Re-certify (Go)"
 
 #: docs/go/operations/re-certify.md
 msgid "Renews a certificate. The key is the same."
@@ -10415,7 +10415,7 @@ msgstr ""
 
 #: docs/go/operations/validate.md
 msgid "Validate (Go)"
-msgstr ""
+msgstr "Validate (Go)"
 
 #: docs/go/operations/validate.md
 msgid "Checks a certificate the server has, as of now. The result is the *Validity Indicator*, not the absence of an error."
@@ -10431,7 +10431,7 @@ msgstr ""
 
 #: docs/go/operations/re-provision.md
 msgid "Re-Provision (Go)"
-msgstr ""
+msgstr "Re-Provision (Go)"
 
 #: docs/go/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request (PKCS#10, in DER) for a key the program made."
@@ -11119,11 +11119,11 @@ msgstr "Add Attribute (Node.js)"
 
 #: docs/node/operations/set-attribute.md
 msgid "Set Attribute (Node.js)"
-msgstr ""
+msgstr "Set Attribute (Node.js)"
 
 #: docs/node/operations/modify-attribute.md
 msgid "Modify Attribute (Node.js)"
-msgstr ""
+msgstr "Modify Attribute (Node.js)"
 
 #: docs/node/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `false`."
@@ -11131,7 +11131,7 @@ msgstr ""
 
 #: docs/node/operations/delete-attribute.md
 msgid "Delete Attribute (Node.js)"
-msgstr ""
+msgstr "Delete Attribute (Node.js)"
 
 #: docs/node/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
@@ -11143,7 +11143,7 @@ msgstr ""
 
 #: docs/node/operations/adjust-attribute.md
 msgid "Adjust Attribute (Node.js)"
-msgstr ""
+msgstr "Adjust Attribute (Node.js)"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustmentValue` it adds one."
@@ -11151,11 +11151,11 @@ msgstr ""
 
 #: docs/node/operations/encrypt.md
 msgid "Encrypt (Node.js)"
-msgstr ""
+msgstr "Encrypt (Node.js)"
 
 #: docs/node/operations/decrypt.md
 msgid "Decrypt (Node.js)"
-msgstr ""
+msgstr "Decrypt (Node.js)"
 
 #: docs/node/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
@@ -11163,23 +11163,23 @@ msgstr ""
 
 #: docs/node/operations/sign.md
 msgid "Sign (Node.js)"
-msgstr ""
+msgstr "Sign (Node.js)"
 
 #: docs/node/operations/signature-verify.md
 msgid "Signature Verify (Node.js)"
-msgstr ""
+msgstr "Signature Verify (Node.js)"
 
 #: docs/node/operations/mac.md
 msgid "MAC (Node.js)"
-msgstr ""
+msgstr "MAC (Node.js)"
 
 #: docs/node/operations/mac-verify.md
 msgid "MAC Verify (Node.js)"
-msgstr ""
+msgstr "MAC Verify (Node.js)"
 
 #: docs/node/operations/hash.md
 msgid "Hash (Node.js)"
-msgstr ""
+msgstr "Hash (Node.js)"
 
 #: docs/node/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `createHash` of `node:crypto` does the same without sending the file."
@@ -11187,7 +11187,7 @@ msgstr ""
 
 #: docs/node/operations/encapsulate.md
 msgid "Encapsulate (Node.js)"
-msgstr ""
+msgstr "Encapsulate (Node.js)"
 
 #: docs/node/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `publicKey` is the public key of the other side, registered on this server."
@@ -11195,11 +11195,11 @@ msgstr ""
 
 #: docs/node/operations/decapsulate.md
 msgid "Decapsulate (Node.js)"
-msgstr ""
+msgstr "Decapsulate (Node.js)"
 
 #: docs/node/operations/rng-retrieve.md
 msgid "RNG Retrieve (Node.js)"
-msgstr ""
+msgstr "RNG Retrieve (Node.js)"
 
 #: docs/node/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks: a server may have a limit for one answer, and may return fewer than it was asked for."
@@ -11207,11 +11207,11 @@ msgstr ""
 
 #: docs/node/operations/rng-seed.md
 msgid "RNG Seed (Node.js)"
-msgstr ""
+msgstr "RNG Seed (Node.js)"
 
 #: docs/node/operations/certify.md
 msgid "Certify (Node.js)"
-msgstr ""
+msgstr "Certify (Node.js)"
 
 #: docs/node/operations/certify.md
 msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
@@ -11219,7 +11219,7 @@ msgstr ""
 
 #: docs/node/operations/re-certify.md
 msgid "Re-certify (Node.js)"
-msgstr ""
+msgstr "Re-certify (Node.js)"
 
 #: docs/node/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificateId` is the identifier of the one that is going to expire."
@@ -11227,11 +11227,11 @@ msgstr ""
 
 #: docs/node/operations/validate.md
 msgid "Validate (Node.js)"
-msgstr ""
+msgstr "Validate (Node.js)"
 
 #: docs/node/operations/re-provision.md
 msgid "Re-Provision (Node.js)"
-msgstr ""
+msgstr "Re-Provision (Node.js)"
 
 #: docs/node/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificateRequest`, in DER)."
