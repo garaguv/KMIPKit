@@ -2047,7 +2047,7 @@ msgstr "*Maximum Response Size* : le plus grand nombre d'octets de TTLV que le 
 
 #: docs/cpp/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp* : `TimeStamp::Omitted`, `TimeStamp::Now`, ou `TimeStamp::At` avec `time_stamp_at`."
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."

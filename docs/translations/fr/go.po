@@ -3627,7 +3627,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size* : le plus grand nombre d'octets de TTLV que le programme peut recevoir. Un serveur qui répondrait avec plus refuse à la place (`ResultReasonResponseTooLarge`). Il n'est jamais pris de `Options.MaxMessageSize`, qui est ce que lit la bibliothèque. 0 veut dire non donné."
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un serveur exécute les requêtes dans l'ordre où elles ont été ajoutées. `Batch.AnyOrder` lui laisse choisir l'ordre (la *Batch Order Option*, false), quand aucune ne nomme l'objet d'une autre. KMIP 2.0 et 2.1 seulement : la 3.0 n'a pas ce champ, et envoyer le lot est une `StatusInvalidRequest`, sans rien envoyer. À partir de la 1.4.0."
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Chaque réponse doit alors dire de quelle requête elle est (l'*Unique Batch Item ID*). Si l'une d'elles, parmi plusieurs, ne le fait pas, l'envoi du lot donne une `StatusInvalidResponse`, avec `IdentifierCheckOff` aussi : l'ordre des réponses ne dit rien ici."
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"

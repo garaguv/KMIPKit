@@ -4659,7 +4659,7 @@ msgstr "`.retry`. Un pointeur vers une `kmip_retry`, lue pendant l'appel."
 
 #: docs/c/options.md
 msgid "0: never. With another field given, connecting refuses the retry, `KMIP_STATUS_INVALID_ARGUMENT`"
-msgstr ""
+msgstr "0 : jamais. Si un autre champ est donné, la connexion refuse la nouvelle tentative, `KMIP_STATUS_INVALID_ARGUMENT`"
 
 #: docs/c/options.md
 msgid "0: the default, 2"
@@ -4983,107 +4983,107 @@ msgstr "Un fichier est refusé avec `KMIP_STATUS_INVALID_ARGUMENT`, et un messag
 
 #: docs/c/options.md
 msgid "Function of `kmip_detected`"
-msgstr ""
+msgstr "Fonction de `kmip_detected`"
 
 #: docs/c/options.md
 msgid "What the server said, or null: its *Vendor Identification* and the fields of its *Server Information*."
-msgstr ""
+msgstr "Ce qu'a dit le serveur, ou null : sa *Vendor Identification* et les champs de sa *Server Information*."
 
 #: docs/c/options.md
 msgid "Its version, when its *Server Version* is `major.minor.patch`."
-msgstr ""
+msgstr "Sa version, quand sa *Server Version* est `major.minor.patch`."
 
 #: docs/c/options.md
 msgid "The product, as a profile names it, when a profile identifies the server; null when none does."
-msgstr ""
+msgstr "Le produit, comme le nomme un profil, quand un profil identifie le serveur ; null quand aucun ne le fait."
 
 #: docs/c/options.md
 msgid "The profiles prepared for that product at that version, loaded ones first: the first is the one to use."
-msgstr ""
+msgstr "Les profils préparés pour ce produit dans cette version, ceux qui ont été chargés d'abord : le premier est celui à utiliser."
 
 #: docs/c/options.md
 msgid "When there is none for that version, the profile of the nearest older one: not a profile for this server, only what the program may decide to try."
-msgstr ""
+msgstr "Quand il n'y en a pas pour cette version, le profil de la version antérieure la plus proche : ce n'est pas un profil pour ce serveur, seulement ce que le programme peut décider d'essayer."
 
 #: docs/c/options.md
 msgid "The texts live as long as the `kmip_detected`; the profiles, as long as the program."
-msgstr ""
+msgstr "Les textes vivent aussi longtemps que le `kmip_detected` ; les profils, aussi longtemps que le programme."
 
 #: docs/c/options.md
 msgid "Null: nothing"
-msgstr ""
+msgstr "Null : rien"
 
 #: docs/c/options.md
 msgid "`.trace`: a `kmip_trace_function` ([diagnostics](1)). Also `kmip_client_set_trace` and `kmip_async_pool_set_trace`."
-msgstr ""
+msgstr "`.trace` : une `kmip_trace_function` ([diagnostic](1)). Aussi `kmip_client_set_trace` et `kmip_async_pool_set_trace`."
 
 #: docs/c/options.md
 msgid "What that function is given as its first argument. It must stay valid as long as the client or the pool."
-msgstr ""
+msgstr "Ce que cette fonction reçoit comme premier argument. Il doit rester valide aussi longtemps que le client ou le pool."
 
 #: docs/c/options.md
 msgid "A `kmip_request_hook` asked about every request before it leaves: send it, refuse it (`KMIP_STATUS_REFUSED`) or send it with fields added ([checking requests](1)). Also `kmip_client_set_request_hook` and `kmip_async_pool_set_request_hook`."
-msgstr ""
+msgstr "Un `kmip_request_hook` interrogé sur chaque requête avant son départ : l'envoyer, la refuser (`KMIP_STATUS_REFUSED`) ou l'envoyer avec des champs ajoutés ([vérifier les requêtes](1)). Aussi `kmip_client_set_request_hook` et `kmip_async_pool_set_request_hook`."
 
 #: docs/c/options.md
 msgid "The start of an answer that cannot be read, kept in the error for `kmip_error_unread_answer` ([above](1)). Never in a trace."
-msgstr ""
+msgstr "Le début d'une réponse qui ne peut pas être lue, gardé dans l'erreur pour `kmip_error_unread_answer` ([ci-dessus](1)). Jamais dans une trace."
 
 #: docs/c/options.md
 msgid "A product: `kmip_vendor`"
-msgstr ""
+msgstr "Un produit : `kmip_vendor`"
 
 #: docs/c/options.md
 msgid "`KMIP_VENDOR_INIT` sets it"
-msgstr ""
+msgstr "`KMIP_VENDOR_INIT` la fixe"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_vendor)`. In a list, every element has it, the same: the library steps through the array by it."
-msgstr ""
+msgstr "`sizeof(kmip_vendor)`. Dans une liste, chaque élément l'a, la même : c'est avec elle que la bibliothèque avance dans le tableau."
 
 #: docs/c/options.md
 msgid "The product, by full name or first word."
-msgstr ""
+msgstr "Le produit, par son nom complet ou son premier mot."
 
 #: docs/c/options.md
 msgid "`false`: any version"
-msgstr ""
+msgstr "`false` : n'importe quelle version"
 
 #: docs/c/options.md
 msgid "The version of the product."
-msgstr ""
+msgstr "La version du produit."
 
 #: docs/c/options.md
 msgid "One request: `kmip_call`"
-msgstr ""
+msgstr "Une seule requête : `kmip_call`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_send_with` and the functions like it; null is the same as `KMIP_CALL_INIT` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "Se donne à `kmip_send_with` et aux fonctions semblables ; null est la même chose que `KMIP_CALL_INIT` ([plus que les champs d'une requête](1))."
 
 #: docs/c/options.md
 msgid "0: nothing is said"
-msgstr ""
+msgstr "0 : rien n'est dit"
 
 #: docs/c/options.md
 msgid "The *Asynchronous Indicator*: a `KMIP_ASYNCHRONOUS_INDICATOR_*` ([batches](1))."
-msgstr ""
+msgstr "L'*Asynchronous Indicator* : un `KMIP_ASYNCHRONOUS_INDICATOR_*` ([lots](1))."
 
 #: docs/c/options.md
 msgid "Fields of a vendor after those of the request ([vendors](1))."
-msgstr ""
+msgstr "Des champs d'un fournisseur après ceux de la requête ([fournisseurs](1))."
 
 #: docs/c/options.md
 msgid "Enumeration values sent as given, unchecked ([vendors](1))."
-msgstr ""
+msgstr "Des valeurs d'énumération envoyées telles quelles, sans vérification ([fournisseurs](1))."
 
 #: docs/c/options.md
 msgid "The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's."
-msgstr ""
+msgstr "Les paramètres de `kmip_options` de mêmes noms, avec les mêmes constantes, pour cette seule requête : ils passent avant ceux de la connexion et de son profil."
 
 #: docs/c/options.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "Le temps maximal que peut prendre l'échange de cette requête, en millisecondes, à la place de `kmip_options.exchange_timeout_ms` ; négatif : aucune limite. Quand il est passé, l'appel échoue avec `KMIP_STATUS_TIMEOUT` et la connexion est fermée ; le serveur peut encore faire ce qui a été demandé. Un transport propre au programme (`kmip_client_over`) ne le limite qu'avec `limit_next_exchange` : sans elle, l'appel échoue avant tout envoi."
 
 #: docs/c/options.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `kmip_batch_set_message_extensions` gives them to one request. From 1.5.0 on."
@@ -5091,223 +5091,223 @@ msgstr "Ce qu'un fournisseur permet à un client de dire d'une requête en plus 
 
 #: docs/c/options.md
 msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for the requests added after. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
-msgstr ""
+msgstr "Un lot a ses paramètres comme des fonctions : `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, et `kmip_batch_set_call`, qui prend l'`asynchronous` et les paramètres d'un `kmip_call` (et ses `exchange_timeout_ms` et `client_correlation_value`) pour le message du lot, et son `values_as_given`, à partir de la 1.5.0, pour les requêtes ajoutées ensuite. Ses `extensions` doivent être vides : elles appartiennent à chaque requête, et `kmip_batch_set_extensions` les donne à l'une d'elles ([lots](1))."
 
 #: docs/c/options.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`header_fields` of `kmip_options`), for a call (`header_fields` of `kmip_call`) or for a batch (the `kmip_call` of `kmip_batch_set_call`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La bibliothèque écrit dans le *Request Header* ce que c'est à elle de savoir : la version, les informations d'identification, le nombre de requêtes. Ces champs-ci, seul le programme peut les dire, pour une connexion (`header_fields` de `kmip_options`), pour un appel (`header_fields` de `kmip_call`) ou pour un lot (le `kmip_call` de `kmip_batch_set_call`) ; c'est le plus proche qui en dit un qui est écouté, champ par champ. À partir de la 1.4.0."
 
 #: docs/c/options.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never taken from `max_message_size`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size* : le plus grand nombre d'octets de TTLV que le programme peut recevoir. Un serveur qui répondrait avec plus refuse à la place (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). Il n'est jamais pris de `max_message_size`, qui est ce que lit la bibliothèque. 0 veut dire non donné."
 
 #: docs/c/options.md
 msgid "*Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, or `KMIP_TIME_STAMP_AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp* : `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, ou `KMIP_TIME_STAMP_AT` avec `time_stamp_at`."
 
 #: docs/c/options.md
 msgid "Names in JSON and XML: `kmip_naming`"
-msgstr ""
+msgstr "Les noms en JSON et en XML : `kmip_naming`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_item_encode_naming` and `kmip_item_decode_naming`; null is the names of the specification only ([vendors](1))."
-msgstr ""
+msgstr "Se donne à `kmip_item_encode_naming` et à `kmip_item_decode_naming` ; null est les noms de la spécification seulement ([fournisseurs](1))."
 
 #: docs/c/options.md
 msgid "The products whose names are understood when reading: a list of texts."
-msgstr ""
+msgstr "Les produits dont les noms sont compris à la lecture : une liste de textes."
 
 #: docs/c/options.md
 msgid "`false`: hexadecimal"
-msgstr ""
+msgstr "`false` : hexadécimal"
 
 #: docs/c/options.md
 msgid "Whether their items are written by name."
-msgstr ""
+msgstr "Si leurs items sont écrits par leur nom."
 
 #: docs/c/options.md
 msgid "`false`: by name"
-msgstr ""
+msgstr "`false` : par leur nom"
 
 #: docs/c/options.md
 msgid "Whether the enumeration values of KMIP are written as numbers."
-msgstr ""
+msgstr "Si les valeurs d'énumération de KMIP sont écrites comme des nombres."
 
 #: docs/c/options.md
 msgid "Whether the tags of KMIP are written as numbers."
-msgstr ""
+msgstr "Si les tags de KMIP sont écrits comme des nombres."
 
 #: docs/c/options.md
 msgid "`false`: the names of the bits"
-msgstr ""
+msgstr "`false` : les noms des bits"
 
 #: docs/c/options.md
 msgid "Whether masks are written as numbers."
-msgstr ""
+msgstr "Si les masques sont écrits comme des nombres."
 
 #: docs/c/options.md
 msgid "`false`: JSON numbers"
-msgstr ""
+msgstr "`false` : des nombres JSON"
 
 #: docs/c/options.md
 msgid "JSON only: whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "JSON uniquement : si les valeurs Integer, Long Integer, Interval, Date-Time Extended et Boolean sont des chaînes hexadécimales."
 
 #: docs/c/options.md
 msgid "`false`: text"
-msgstr ""
+msgstr "`false` : du texte"
 
 #: docs/c/options.md
 msgid "JSON only: whether Date-Time values are hexadecimal."
-msgstr ""
+msgstr "JSON uniquement : si les valeurs Date-Time sont en hexadécimal."
 
 #: docs/c/options.md
 msgid "Whether structures are written with their type."
-msgstr ""
+msgstr "Si les structures sont écrites avec leur type."
 
 #: docs/c/options.md
 msgid "XML only: whether the root element is in KMIP's namespace."
-msgstr ""
+msgstr "XML uniquement : si l'élément racine est dans l'espace de noms de KMIP."
 
 #: docs/c/options.md
 msgid "`false`: lenient"
-msgstr ""
+msgstr "`false` : tolérant"
 
 #: docs/c/options.md
 msgid "Whether only the forms of the Profiles are read ([profiles.md](1))."
-msgstr ""
+msgstr "Si seules les formes des Profiles sont lues ([profiles.md](1))."
 
 #: docs/c/options.md
 msgid "A listener: `kmip_listener_options`"
-msgstr ""
+msgstr "Un listener : `kmip_listener_options`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_listener_bind` ([what the listener accepts](1))."
-msgstr ""
+msgstr "Se donne à `kmip_listener_bind` ([ce qu'accepte le listener](1))."
 
 #: docs/c/options.md
 msgid "null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION`"
-msgstr ""
+msgstr "null : une clé PEM chiffrée est `KMIP_STATUS_CONFIGURATION`"
 
 #: docs/c/options.md
 msgid "`ca_file`, `ca_files` (a list of more files), `ca_pem`"
-msgstr ""
+msgstr "`ca_file`, `ca_files` (une liste d'autres fichiers), `ca_pem`"
 
 #: docs/c/options.md
 msgid "`false`; `/kmip`. A path turns `https` on by itself"
-msgstr ""
+msgstr "`false` ; `/kmip`. Un chemin active `https` de lui-même"
 
 #: docs/c/options.md
 msgid "0: `kmip_listener_accept` waits 5 minutes, then returns `KMIP_STATUS_TIMEOUT` (accept again); `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected; another negative: for as long as it takes. `kmip_listener_close` interrupts it either way"
-msgstr ""
+msgstr "0 : `kmip_listener_accept` attend 5 minutes, puis renvoie `KMIP_STATUS_TIMEOUT` (acceptez de nouveau) ; `KMIP_NO_WAIT` (à partir de la 1.5.0) : elle n'attend pas, et prend un serveur qui s'est déjà connecté ; un autre nombre négatif : aussi longtemps qu'il le faut. Dans tous les cas, `kmip_listener_close` l'interrompt"
 
 #: docs/c/options.md
 msgid "0: the whole TLS handshake with a server may take `timeout_ms`; negative: no bound beyond `timeout_ms` for each read and write"
-msgstr ""
+msgstr "0 : la négociation TLS entière avec un serveur peut prendre `timeout_ms` ; négatif : aucune borne au-delà de `timeout_ms` pour chaque lecture et chaque écriture"
 
 #: docs/c/options.md
 msgid "0: a whole message may take 120 seconds on a connection, from its first byte to its last, or `timeout_ms` if that is longer or for ever; negative: no bound beyond `timeout_ms` for each read and write"
-msgstr ""
+msgstr "0 : un message entier peut prendre 120 secondes sur une connexion, de son premier octet à son dernier, ou `timeout_ms` s'il est plus long ou sans fin ; négatif : aucune borne au-delà de `timeout_ms` pour chaque lecture et chaque écriture"
 
 #: docs/c/options.md
 msgid "0: TLS 1.2. `KMIP_TLS_1_3`: whoever offers only TLS 1.2 fails the handshake"
-msgstr ""
+msgstr "0 : TLS 1.2. `KMIP_TLS_1_3` : celui qui ne propose que TLS 1.2 échoue à la négociation"
 
 #: docs/c/options.md
 msgid "null: the TLS 1.2 list of Mozilla's \"intermediate\" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3"
-msgstr ""
+msgstr "null : la liste de TLS 1.2 de la configuration « intermediate » de Mozilla pour les serveurs, et `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` pour TLS 1.3"
 
 #: docs/c/options.md
 msgid "false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](1)). From 1.5.0 on"
-msgstr ""
+msgstr "false : à une requête sur HTTPS dont le JSON ou le XML ne peut pas être lu, on répond `400 Bad Request`, et le programme n'en sait rien. True : il en est prévenu, et c'est lui qui répond ([un message à la fois](1)). À partir de la 1.5.0"
 
 #: docs/c/options.md
 msgid "16 MiB, 64 levels; the depth is at most 128"
-msgstr ""
+msgstr "16 MiB, 64 niveaux ; la profondeur est au plus 128"
 
 #: docs/c/options.md
 msgid "null: the forms of the standard, KMIP's names only. A `kmip_naming`: how the answers are written, how the requests are read"
-msgstr ""
+msgstr "null : les formes du standard, les noms de KMIP seulement. Un `kmip_naming` : comment s'écrivent les réponses, comment se lisent les requêtes"
 
 #: docs/c/options.md
 msgid "The structures of functions"
-msgstr ""
+msgstr "Les structures de fonctions"
 
 #: docs/c/options.md
 msgid "Three structures hold functions of the program instead of settings, and a fourth, `kmip_event`, is what a trace function is given. Each starts with its `size`, as every other structure does: a transport and a handler start from `KMIP_TRANSPORT_INIT` (`KMIP_ASYNC_TRANSPORT_INIT`) and `KMIP_HANDLER_INIT`, and the functions are set after; the library makes and lends `kmip_event`, with its `size` set."
-msgstr ""
+msgstr "Trois structures contiennent des fonctions du programme au lieu de paramètres, et une quatrième, `kmip_event`, est ce que reçoit une fonction de trace. Chacune commence par sa `size`, comme toute autre structure : un transport et un handler partent de `KMIP_TRANSPORT_INIT` (`KMIP_ASYNC_TRANSPORT_INIT`) et de `KMIP_HANDLER_INIT`, et les fonctions se fixent ensuite ; la bibliothèque crée et prête `kmip_event`, avec sa `size` fixée."
 
 #: docs/c/options.md
 msgid "[A transport of your own](1)"
-msgstr ""
+msgstr "[Un transport à vous](1)"
 
 #: docs/c/options.md
 msgid "[The handler](1)"
-msgstr ""
+msgstr "[Le handler](1)"
 
 #: docs/c/options.md
 msgid "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` and, from 1.2.0 on, `operation`, `duration_us`, `error_kind`, `result_reason` (what [metrics](1) need): filled by the library, read by a trace function"
-msgstr ""
+msgstr "`size`, `kind`, `text`, `message`, `elapsed_us`, `host`, `port`, `attempt`, `attempts`, `error`, `hint` et, à partir de la 1.2.0, `operation`, `duration_us`, `error_kind`, `result_reason` (ce dont ont besoin les [métriques](1)) : remplis par la bibliothèque, lus par une fonction de trace"
 
 #: docs/c/options.md
 msgid "[Tracing every exchange](1)"
-msgstr ""
+msgstr "[Tracer chaque échange](1)"
 
 #: docs/c/options.md
 msgid "Envelopes and transfers"
-msgstr ""
+msgstr "Enveloppes et transferts"
 
 #: docs/c/options.md
 msgid "The settings of an envelope are functions, `kmip_envelope_set_*` and `kmip_envelope_accept`: [each with its default](1). Those of a transfer to another server are `kmip_transfer_options`, from `KMIP_TRANSFER_OPTIONS_INIT`: [its fields and their defaults](2)."
-msgstr ""
+msgstr "Les paramètres d'une enveloppe sont des fonctions, `kmip_envelope_set_*` et `kmip_envelope_accept` : [chacun avec sa valeur par défaut](1). Ceux d'un transfert à un autre serveur sont `kmip_transfer_options`, à partir de `KMIP_TRANSFER_OPTIONS_INIT` : [ses champs et leurs valeurs par défaut](2)."
 
 #: docs/c/options.md
 msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`, is what a run of the probe is asked: [its fields and their defaults](1)."
-msgstr ""
+msgstr "`kmip_probe_options`, à partir de `KMIP_PROBE_OPTIONS_INIT`, est ce que l'on demande à une exécution de la sonde : [ses champs et leurs valeurs par défaut](1)."
 
 #: docs/c/options.md
 msgid "The same things as in every language ([what is not a setting](1)). One more is the header's:"
-msgstr ""
+msgstr "Les mêmes choses que dans tous les langages ([ce qui n'est pas un paramètre](1)). Une de plus est propre au header :"
 
 #: docs/c/options.md
 msgid "**The thread of an asynchronous pool.** There is one, and the library starts it; its name, priority and affinity are not settings."
-msgstr ""
+msgstr "**Le thread d'un pool asynchrone.** Il y en a un seul, et c'est la bibliothèque qui le démarre ; son nom, sa priorité et son affinité ne sont pas des paramètres."
 
 #: docs/c/batches.md
 msgid "Part of the [C guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). Deux choses qui se disent du message plutôt que d'une requête : plusieurs requêtes dans un seul message, et un serveur qui répond plus tard."
 
 #: docs/c/batches.md
 msgid "Program: [`batch.c`](1). Against the test server of the repository ([how to start it](2)):"
-msgstr ""
+msgstr "Programme : [`batch.c`](1). Avec le serveur de test du dépôt ([comment le démarrer](2)) :"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_add_<operation>`** takes the request structure of the operation, copies it, and gives a receipt: a number to ask for that request's result with. It fails for what it cannot read (a structure without its `_INIT`, a required field that is missing: `KMIP_STATUS_INVALID_ARGUMENT`), and for a request that the KMIP version of the connection does not have or that cannot be written (`KMIP_STATUS_INVALID_REQUEST`). The batch then keeps the others."
-msgstr ""
+msgstr "**`kmip_batch_add_<operation>`** prend la structure de requête de l'opération, la copie, et donne un reçu : un nombre avec lequel demander le résultat de cette requête. Elle échoue pour ce qu'elle ne peut pas lire (une structure sans son `_INIT`, un champ obligatoire qui manque : `KMIP_STATUS_INVALID_ARGUMENT`), et pour une requête que n'a pas la version de KMIP de la connexion ou qui ne peut pas être écrite (`KMIP_STATUS_INVALID_REQUEST`). Le lot garde alors les autres."
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`kmip_batch_send`** envoie le lot, une seule fois : ensuite, il ne prend plus de requêtes et n'est pas envoyé de nouveau (`KMIP_STATUS_INVALID_REQUEST`) ; libérez-le et construisez-en un autre. Si l'erreur dit que rien n'a été envoyé (`kmip_error_nothing_was_sent` : un lot sans requête, un hook de requêtes qui a refusé, un serveur qui ne peut pas être atteint), le lot reste comme il était, et peut être envoyé de nouveau."
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_get_<operation>`** fills the response structure of the operation from the results. The receipt must be one of that operation: another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure."
-msgstr ""
+msgstr "**`kmip_batch_get_<operation>`** remplit la structure de réponse de l'opération à partir des résultats. Le reçu doit être celui de cette opération : un autre est `KMIP_STATUS_INVALID_ARGUMENT`, pas une mauvaise structure."
 
 #: docs/c/batches.md
 msgid "**A receipt is of its batch.** Another batch and its results refuse it, with `KMIP_STATUS_INVALID_ARGUMENT`. It is a number to give back, and nothing else: not the index of an array."
-msgstr ""
+msgstr "**Un reçu est de son lot.** Un autre lot et ses résultats le refusent, avec `KMIP_STATUS_INVALID_ARGUMENT`. C'est un nombre à rendre, et rien d'autre : pas l'index d'un tableau."
 
 #: docs/c/batches.md
 msgid "**`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is the *ID Placeholder*: the object of the last request of the batch that had one ([identifiers](1)). The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`KMIP_ID_PLACEHOLDER`** avec `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` est l'*ID Placeholder* : l'objet de la dernière requête du lot qui en avait un ([identifiants](1)). C'est le serveur qui le garde ; le client ne voit jamais l'identifiant entre les deux."
 
 #: docs/c/batches.md
 msgid "**The batch borrows its client.** The client must outlive the batch, and is not used for anything else until the batch is sent or freed. It is freed with `kmip_batch_free`, sent or not ([memory](1))."
-msgstr ""
+msgstr "**Le lot emprunte son client.** Le client doit survivre au lot, et n'est utilisé pour rien d'autre jusqu'à ce que le lot soit envoyé ou libéré. Le lot se libère avec `kmip_batch_free`, envoyé ou non ([mémoire](1))."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_add` and `kmip_batch_get` are the two functions behind the typed ones: they take the operation as a number ([for a binding](1))."
-msgstr ""
+msgstr "`kmip_batch_add` et `kmip_batch_get` sont les deux fonctions derrière les fonctions typées : elles prennent l'opération comme un nombre ([pour un binding](1))."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
@@ -5319,63 +5319,63 @@ msgstr "`kmip_batch_get_<operation>` renvoie"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
-msgstr ""
+msgstr "Le serveur l'a exécutée : la réponse est remplie."
 
 #: docs/c/batches.md
 msgid "The server refused or failed this request: the error has its *Result Reason*."
-msgstr ""
+msgstr "Le serveur a refusé cette requête ou a échoué : l'erreur a sa *Result Reason*."
 
 #: docs/c/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared): `identifier_check` of the `kmip_call` given with `kmip_batch_set_call` ([options](1))."
-msgstr ""
+msgstr "La réponse à la requête n'est pas valide, ou porte sur un autre objet que celui qu'elle nommait (pour une requête par le placeholder, sur un objet avec lequel il n'a été répondu à aucune requête antérieure du lot ; une requête qui continue une opération en plusieurs parties, par son *Correlation Value*, n'est pas comparée) : `identifier_check` du `kmip_call` donné avec `kmip_batch_set_call` ([options](1))."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_payload(results, receipt, &payload, &error)` gives the payload of the answer as the server sent it, an item with every field it has, also when the typed function cannot read it. Free it with `kmip_item_free`."
-msgstr ""
+msgstr "`kmip_batch_get_payload(results, receipt, &payload, &error)` donne la charge utile de la réponse telle que le serveur l'a envoyée, un item avec tous les champs qu'elle a, même quand la fonction typée ne peut pas la lire. Libérez-la avec `kmip_item_free`."
 
 #: docs/c/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch, before sending it:"
-msgstr ""
+msgstr "Ce que fait le serveur du reste d'un lot quand une requête échoue se dit sur le lot, avant de l'envoyer :"
 
 #: docs/c/batches.md
 msgid "Stops at the first failure. What happens when nothing is said."
-msgstr ""
+msgstr "S'arrête au premier échec. Ce qui se passe quand rien n'est dit."
 
 #: docs/c/batches.md
 msgid "Goes on with the next request."
-msgstr ""
+msgstr "Passe à la requête suivante."
 
 #: docs/c/batches.md
 msgid "Undoes the requests already performed, where it can."
-msgstr ""
+msgstr "Défait les requêtes déjà exécutées, là où il le peut."
 
 #: docs/c/batches.md
 msgid "The second half of `batch.c` is this: it destroys a key and then asks for it, with *Continue*, and prints the two outcomes shown at the top."
-msgstr ""
+msgstr "La seconde moitié de `batch.c` est ceci : elle détruit une clé puis la demande, avec *Continue*, et affiche les deux résultats montrés en haut."
 
 #: docs/c/batches.md
 msgid "**Retries.** After a lost connection a batch is sent again only if every request in it only reads, or is of an operation in the `also` of the `kmip_retry` ([connections.md](1))."
-msgstr ""
+msgstr "**Nouvelles tentatives.** Après une connexion perdue, un lot n'est envoyé de nouveau que si chacune de ses requêtes ne fait que lire, ou est d'une opération qui est dans l'`also` de la `kmip_retry` ([connections.md](1))."
 
 #: docs/c/batches.md
 msgid "**Vendor fields.** A `kmip_call` belongs to one call of `kmip_send_with`. In a batch, `kmip_batch_set_extensions(batch, receipt, items, count, &error)` gives them to one request, after its own fields, and to no other. The items are copied. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Champs de fournisseur.** Un `kmip_call` appartient à un seul appel de `kmip_send_with`. Dans un lot, `kmip_batch_set_extensions(batch, receipt, items, count, &error)` les donne à une requête, après ses propres champs, et à aucune autre. Les items sont copiés. Appelée de nouveau, elle ajoute. À partir de la 1.4.0 ([fournisseurs](1))."
 
 #: docs/c/batches.md
 msgid "**Settings.** A batch is one message, written and read in one form. `kmip_batch_set_call(batch, &call, &error)` gives it the settings of a `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) and its `asynchronous`, before those of the connection and its profile ([options](1)). Its `values_as_given`, from 1.5.0 on, is for the requests added after. Its `extensions` must be empty."
-msgstr ""
+msgstr "**Paramètres.** Un lot est un seul message, écrit et lu dans une seule forme. `kmip_batch_set_call(batch, &call, &error)` lui donne les paramètres d'un `kmip_call` (`mask_names`, `unreadable_attributes`, `identifier_check`...) et son `asynchronous`, avant ceux de la connexion et de son profil ([options](1)). Son `values_as_given`, à partir de la 1.5.0, est pour les requêtes ajoutées ensuite. Ses `extensions` doivent être vides."
 
 #: docs/c/batches.md
 msgid "**How many.** `kmip_batch_results_count` says how many requests the batch had."
-msgstr ""
+msgstr "**Combien.** `kmip_batch_results_count` dit combien de requêtes avait le lot."
 
 #: docs/c/batches.md
 msgid "**The raw message.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)` is the response message as it arrived (null `.data` if it arrived in another encoding), readable even when no request succeeded. It belongs to the results, and holds every secret of the answer."
-msgstr ""
+msgstr "**Le message brut.** `kmip_batch_results_raw(results, KMIP_ENCODING_TTLV)` est le message de réponse tel qu'il est arrivé (`.data` null s'il est arrivé dans un autre encodage), lisible même quand aucune requête n'a réussi. Il appartient aux résultats, et contient tous les secrets de la réponse."
 
 #: docs/c/batches.md
 msgid "**The output of one request as the data of the next**: [cryptography](1)."
-msgstr ""
+msgstr "**Le résultat d'une requête comme données de la suivante** : [cryptographie](1)."
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
@@ -5387,247 +5387,247 @@ msgstr "Une requête d'un lot peut demander au serveur de garder ses *Data* au l
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
-msgstr ""
+msgstr "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marque une requête déjà ajoutée. KMIP 2.0 et 2.1 l'écrivent comme le Boolean true, KMIP 3.0 comme l'énumération *Ephemeral* *Data* ; les deux veulent dire « le résultat Data de l'opération n'est pas renvoyé ». La réponse à cette requête a un `data` null."
 
 #: docs/c/batches.md
 msgid "**`KMIP_DATA_OUTPUT_OF`** with a value of the *Data* enumeration (`KMIP_DATA_DECRYPT`, `KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...) is the output of the last request of that operation earlier in the batch; `KMIP_DATA_INDEX` names one by its place."
-msgstr ""
+msgstr "**`KMIP_DATA_OUTPUT_OF`** avec une valeur de l'énumération *Data* (`KMIP_DATA_DECRYPT`, `KMIP_DATA_ENCRYPT`, `KMIP_DATA_HASH`...) est le résultat de la dernière requête de cette opération plus tôt dans le lot ; `KMIP_DATA_INDEX` en nomme un par sa place."
 
 #: docs/c/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their response to an ephemeral request fails. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**Les opérations dont la réponse doit avoir *Data*** (*RNG Retrieve*, *Encapsulate*) ne peuvent pas être lues sans : leur réponse à une requête éphémère échoue. Utilisez-le avec celles dont une autre requête prend le résultat."
 
 #: docs/c/batches.md
 msgid "Without waiting"
-msgstr ""
+msgstr "Sans attendre"
 
 #: docs/c/batches.md
 msgid "A batch made with `kmip_async_batch_new` is filled the same way and sent through an [asynchronous pool](1) with `kmip_async_batch_send`. Its results are lent to a `kmip_batch_completion` function:"
-msgstr ""
+msgstr "Un lot fait avec `kmip_async_batch_new` se remplit de la même façon et s'envoie par un [pool asynchrone](1) avec `kmip_async_batch_send`. Ses résultats sont prêtés à une fonction `kmip_batch_completion` :"
 
 #: docs/c/batches.md
 msgid "A server performs the requests in the order they were added in. `kmip_batch_set_any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `KMIP_STATUS_INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un serveur exécute les requêtes dans l'ordre où elles ont été ajoutées. `kmip_batch_set_any_order` lui laisse choisir l'ordre (la *Batch Order Option*, false), quand aucune ne nomme l'objet d'une autre. KMIP 2.0 et 2.1 seulement : la 3.0 n'a pas ce champ, et envoyer le lot est une `KMIP_STATUS_INVALID_REQUEST`, sans rien envoyer. À partir de la 1.4.0."
 
 #: docs/c/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `KMIP_STATUS_INVALID_RESPONSE`, with `KMIP_IDENTIFIER_CHECK_OFF` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Chaque réponse doit alors dire de quelle requête elle est (l'*Unique Batch Item ID*). Si l'une d'elles, parmi plusieurs, ne le fait pas, l'envoi du lot donne une `KMIP_STATUS_INVALID_RESPONSE`, avec `KMIP_IDENTIFIER_CHECK_OFF` aussi : l'ordre des réponses ne dit rien ici."
 
 #: docs/c/batches.md
 msgid "A server may take a request and perform it later. KMIP calls these *asynchronous operations*; they have nothing to do with the asynchronous pool, and any client has them. The server does so only when the request lets it, with an *Asynchronous Indicator* in a `kmip_call` ([more than the fields of a request](1)):"
-msgstr ""
+msgstr "Un serveur peut prendre une requête et l'exécuter plus tard. KMIP appelle cela des *opérations asynchrones* ; elles n'ont rien à voir avec le pool asynchrone, et tout client les a. Le serveur ne le fait que quand la requête le lui permet, avec un *Asynchronous Indicator* dans un `kmip_call` ([plus que les champs d'une requête](1)) :"
 
 #: docs/c/batches.md
 msgid "0 (not said), or `KMIP_ASYNCHRONOUS_INDICATOR_PROHIBITED`"
-msgstr ""
+msgstr "0 (non dit), ou `KMIP_ASYNCHRONOUS_INDICATOR_PROHIBITED`"
 
 #: docs/c/batches.md
 msgid "Must answer now."
-msgstr ""
+msgstr "Doit répondre maintenant."
 
 #: docs/c/batches.md
 msgid "May answer *Operation Pending*: the call returns `KMIP_STATUS_PENDING`, and the error has the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "Peut répondre *Operation Pending* : l'appel renvoie `KMIP_STATUS_PENDING`, et l'erreur a l'*Asynchronous Correlation Value*."
 
 #: docs/c/batches.md
 msgid "Must perform it asynchronously."
-msgstr ""
+msgstr "Doit l'exécuter de façon asynchrone."
 
 #: docs/c/batches.md
 msgid "For an operation, `KMIP_STATUS_PENDING` is the one status other than `KMIP_STATUS_OK` that is not a failure. The response structure is not filled, so there is nothing in it to free."
-msgstr ""
+msgstr "Pour une opération, `KMIP_STATUS_PENDING` est le seul statut autre que `KMIP_STATUS_OK` qui n'est pas un échec. La structure de réponse n'est pas remplie : il n'y a donc rien à y libérer."
 
 #: docs/c/batches.md
 msgid "The server chooses the length of the correlation value. A program that stores it, to ask after a restart, stores all of its bytes: with a part of them the result is lost."
-msgstr ""
+msgstr "C'est le serveur qui choisit la longueur de la valeur de corrélation. Un programme qui la stocke, pour demander après un redémarrage, en stocke tous les octets : avec une partie d'entre eux, le résultat est perdu."
 
 #: docs/c/batches.md
 msgid "With the correlation value: `kmip_poll` asks for the result, `kmip_cancel` asks the server to stop and, from KMIP 2.1, `kmip_process` asks it to start without waiting and `kmip_query_asynchronous_requests` lists what is pending."
-msgstr ""
+msgstr "Avec la valeur de corrélation : `kmip_poll` demande le résultat, `kmip_cancel` demande au serveur de s'arrêter et, à partir de KMIP 2.1, `kmip_process` lui demande de commencer sans attendre et `kmip_query_asynchronous_requests` liste ce qui est en attente."
 
 #: docs/c/batches.md
 msgid "`kmip_poll_response` has the fields of the answer as items (`fields`). `kmip_<operation>_from_poll` reads them, in the version of the connection (`kmip_client_version`), as the response structure of the operation polled, which is freed as always, with `kmip_response_free`. For an operation known only when the program runs, `kmip_from_poll` takes its number."
-msgstr ""
+msgstr "`kmip_poll_response` a les champs de la réponse comme des items (`fields`). `kmip_<operation>_from_poll` les lit, dans la version de la connexion (`kmip_client_version`), comme la structure de réponse de l'opération demandée, qui se libère comme toujours, avec `kmip_response_free`. Pour une opération connue seulement à l'exécution du programme, `kmip_from_poll` prend son numéro."
 
 #: docs/c/batches.md
 msgid "For a whole batch the indicator is said on the batch, with `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)`; each `kmip_batch_get_<operation>` may then return `KMIP_STATUS_PENDING`. `kmip_batch_set_call` takes the same indicator, and the settings of the message (`mask_names`...), from a `kmip_call` ([options](1))."
-msgstr ""
+msgstr "Pour un lot entier, l'indicateur se dit sur le lot, avec `kmip_batch_set_asynchronous(batch, KMIP_ASYNCHRONOUS_INDICATOR_OPTIONAL, &error)` ; chaque `kmip_batch_get_<operation>` peut alors renvoyer `KMIP_STATUS_PENDING`. `kmip_batch_set_call` prend le même indicateur, et les paramètres du message (`mask_names`...), d'un `kmip_call` ([options](1))."
 
 #: docs/c/batches.md
 msgid "Of the [servers tested](1), the PQCToday KMIP server 0.17.0 answers *Operation Pending*; the [verification program in C](2) asks for it. The tests of the Rust library play such a server for the Rust client, and those of the C ABI check the pending status and `kmip_<operation>_from_poll`, each on its own. The loop with *Poll* is compiled and not run."
-msgstr ""
+msgstr "Des [serveurs testés](1), le serveur KMIP PQCToday 0.17.0 répond *Operation Pending* ; le [programme de vérification en C](2) le demande. Les tests de la bibliothèque Rust jouent un tel serveur pour le client Rust, et ceux de l'ABI C vérifient le statut en attente et `kmip_<operation>_from_poll`, chacun à part. La boucle avec *Poll* est compilée et n'est pas exécutée."
 
 #: docs/c/pools.md
 msgid "Several requests at once: pools"
-msgstr ""
+msgstr "Plusieurs requêtes à la fois : les pools"
 
 #: docs/c/pools.md
 msgid "Part of the [C guide](1). A client is one connection, and one connection carries one request at a time. A program that talks to the server from several places at once shares a pool of connections. There are two:"
-msgstr ""
+msgstr "Fait partie du [guide de C](1). Un client est une connexion, et une connexion porte une requête à la fois. Un programme qui parle au serveur depuis plusieurs endroits à la fois partage un pool de connexions. Il y en a deux :"
 
 #: docs/c/pools.md
 msgid "Blocks the thread that sends it until the answer arrives."
-msgstr ""
+msgstr "Bloque le thread qui l'envoie jusqu'à l'arrivée de la réponse."
 
 #: docs/c/pools.md
 msgid "Returns at once; the answer is given to a function of yours."
-msgstr ""
+msgstr "Se termine immédiatement ; la réponse est donnée à une fonction à vous."
 
 #: docs/c/pools.md
 msgid "Yours: one per request in flight."
-msgstr ""
+msgstr "Les vôtres : un par requête en cours."
 
 #: docs/c/pools.md
 msgid "One, of the library, for every request in flight."
-msgstr ""
+msgstr "Un seul, de la bibliothèque, pour toutes les requêtes en cours."
 
 #: docs/c/pools.md
 msgid "The same as for one client: `kmip_<operation>`, `kmip_retire`."
-msgstr ""
+msgstr "Les mêmes que pour un seul client : `kmip_<operation>`, `kmip_retire`."
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>`, `kmip_async_retire` ([retiring](1))."
-msgstr ""
+msgstr "`kmip_async_<operation>`, `kmip_async_retire` ([mettre hors service](1))."
 
 #: docs/c/pools.md
 msgid "Nothing more."
-msgstr ""
+msgstr "Rien de plus."
 
 #: docs/c/pools.md
 msgid "The feature `async` of the library, which is on unless it was built without ([building](1))."
-msgstr ""
+msgstr "La feature `async` de la bibliothèque, activée sauf si elle a été compilée sans ([compiler](1))."
 
 #: docs/c/pools.md
 msgid "What both do when a connection is lost, and what is sent again, is the same as for one client: [connections.md](1)."
-msgstr ""
+msgstr "Ce que font les deux quand une connexion est perdue, et ce qui est renvoyé, est pareil que pour un seul client : [connections.md](1)."
 
 #: docs/c/pools.md
 msgid "`kmip_pool_new` makes a pool of at most so many connections, from the same `kmip_options` as `kmip_connect`. Nothing is opened yet: connections are made when first needed."
-msgstr ""
+msgstr "`kmip_pool_new` construit un pool d'au plus tant de connexions, à partir des mêmes `kmip_options` que `kmip_connect`. Rien n'est encore ouvert : les connexions se font au premier besoin."
 
 #: docs/c/pools.md
 msgid "Each thread takes a client, uses it for one unit of work and gives it back:"
-msgstr ""
+msgstr "Chaque thread prend un client, l'utilise pour une unité de travail et le rend :"
 
 #: docs/c/pools.md
 msgid "Takes a connection, waiting for one if all are in use. With `pool_wait_ms` set in the options, it waits at most that long and then fails with `KMIP_STATUS_POOL_TIMEOUT`."
-msgstr ""
+msgstr "Prend une connexion, et en attend une si toutes sont occupées. Avec `pool_wait_ms` fixé dans les options, elle attend au plus ce temps-là puis échoue avec `KMIP_STATUS_POOL_TIMEOUT`."
 
 #: docs/c/pools.md
 msgid "The same without waiting: if every connection is in use it succeeds and `client` receives null."
-msgstr ""
+msgstr "La même chose sans attendre : si toutes les connexions sont occupées, elle réussit et `client` reçoit null."
 
 #: docs/c/pools.md
 msgid "Gives a client of a pool back to it, still connected."
-msgstr ""
+msgstr "Rend au pool un de ses clients, encore connecté."
 
 #: docs/c/pools.md
 msgid "Sends one request without taking a client, as `kmip_send_with`: the pool takes one for it, waiting as `kmip_pool_get`, and has it back at the end, also after an error. For several requests one after another, take a client. From 1.5.0 on."
-msgstr ""
+msgstr "Envoie une requête sans prendre de client, comme `kmip_send_with` : le pool en prend un pour elle, en attendant comme `kmip_pool_get`, et le récupère à la fin, même après une erreur. Pour plusieurs requêtes l'une après l'autre, prenez un client. À partir de la 1.5.0."
 
 #: docs/c/pools.md
 msgid "How many connections the pool may have."
-msgstr ""
+msgstr "Combien de connexions peut avoir le pool."
 
 #: docs/c/pools.md
 msgid "How many are open and not in use."
-msgstr ""
+msgstr "Combien sont ouvertes et inutilisées."
 
 #: docs/c/pools.md
 msgid "How many it has lent and not had back. From 1.2.0 on."
-msgstr ""
+msgstr "Combien il en a prêté qui ne lui ont pas été rendues. À partir de la 1.2.0."
 
 #: docs/c/pools.md
 msgid "Check and describe a request as a client of the pool would send it ([diagnostics](1)), without a connection: none is opened or waited for. The version of KMIP is the one the first connection agreed on; before it, the newest of `versions`. From 1.4.0 on."
-msgstr ""
+msgstr "Vérifient et décrivent une requête comme l'enverrait un client du pool ([diagnostic](1)), sans connexion : aucune n'est ouverte ni attendue. La version de KMIP est celle dont a convenu la première connexion ; avant elle, la plus récente de `versions`. À partir de la 1.4.0."
 
 #: docs/c/pools.md
 msgid "Closes the pool and the clients it lent, each after the call it is in, from any thread. From then on `kmip_pool_get`, one that waits too, and every call of those clients fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. The clients, and then the pool, are still to be freed. From 1.5.0 on."
-msgstr ""
+msgstr "Ferme le pool et les clients qu'il a prêtés, chacun après l'appel dans lequel il est, depuis n'importe quel thread. À partir de là, `kmip_pool_get`, même celle qui attend, et tout appel de ces clients échouent avec `KMIP_STATUS_CONFIGURATION`, et rien n'est envoyé. Les clients, puis le pool, restent à libérer. À partir de la 1.5.0."
 
 #: docs/c/pools.md
 msgid "Closes the pool, as `kmip_pool_close` does, and frees it: no other call may be using the pool. A client it lent may be freed before or after; until then its calls fail with `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "Ferme le pool, comme le fait `kmip_pool_close`, et le libère : aucun autre appel ne peut être en train d'utiliser le pool. Un client qu'il a prêté peut être libéré avant ou après ; jusque-là, ses appels échouent avec `KMIP_STATUS_CONFIGURATION`."
 
 #: docs/c/pools.md
 msgid "The pool itself can be used by every thread at once. A client taken from it is, like any client, for one thread at a time."
-msgstr ""
+msgstr "Le pool lui-même peut être utilisé par tous les threads à la fois. Un client pris dans le pool est, comme tout client, pour un seul thread à la fois."
 
 #: docs/c/pools.md
 msgid "A client whose connection fails is not thrown away: it connects again by itself when next used."
-msgstr ""
+msgstr "Un client dont la connexion échoue n'est pas jeté : il se reconnecte de lui-même à sa prochaine utilisation."
 
 #: docs/c/pools.md
 msgid "What was changed on a lent client (a trace, a credential, a vendor, its settings) ends when it goes back: the pool lends every connection as it made it."
-msgstr ""
+msgstr "Ce qui a été changé sur un client prêté (une trace, des informations d'identification, un fournisseur, ses paramètres) finit à son retour : le pool prête chaque connexion telle qu'il l'a construite."
 
 #: docs/c/pools.md
 msgid "[`pool.c`](1) is a complete program: eight threads encrypt through three connections."
-msgstr ""
+msgstr "[`pool.c`](1) est un programme complet : huit threads chiffrent par trois connexions."
 
 #: docs/c/pools.md
 msgid "Without waiting: the asynchronous pool"
-msgstr ""
+msgstr "Sans attendre : le pool asynchrone"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` returns as soon as the request is read. The answer is given to a *completion function* of yours, on a thread the pool owns, where all the requests in flight advance: a hundred requests are one thread, not a hundred."
-msgstr ""
+msgstr "`kmip_async_<operation>` se termine dès que la requête est lue. La réponse est donnée à une *fonction de complétion* à vous, dans un thread du pool, où avancent toutes les requêtes en cours : cent requêtes sont un thread, pas cent."
 
 #: docs/c/pools.md
 msgid "The completion functions, and what they share with the rest of the program:"
-msgstr ""
+msgstr "Les fonctions de complétion, et ce qu'elles partagent avec le reste du programme :"
 
 #: docs/c/pools.md
 msgid "And the program that sends twenty requests and waits for them all:"
-msgstr ""
+msgstr "Et le programme qui envoie vingt requêtes et les attend toutes :"
 
 #: docs/c/pools.md
 msgid "A completion function has this shape, whatever the operation (`kmip_completion`):"
-msgstr ""
+msgstr "Une fonction de complétion a cette forme, quelle que soit l'opération (`kmip_completion`) :"
 
 #: docs/c/pools.md
 msgid "The pointer given with the request. It must stay valid until the function has been called."
-msgstr ""
+msgstr "Le pointeur donné avec la requête. Il doit rester valide jusqu'à ce que la fonction ait été appelée."
 
 #: docs/c/pools.md
 msgid "How it went: what the blocking function would have returned."
-msgstr ""
+msgstr "Comment cela s'est passé : ce qu'aurait renvoyé la fonction bloquante."
 
 #: docs/c/pools.md
 msgid "If it went well, the response structure of the operation: cast it to `const kmip_<operation>_response *` (its `size`, set by the library, says which fields it has). For `kmip_async_send_raw` and `kmip_async_send_operation`, the payload: a `const kmip_item *`; for `kmip_async_exchange`, the answer: a `const kmip_bytes *`; for `kmip_async_detect_profile`, a `const kmip_detected *`. Otherwise null."
-msgstr ""
+msgstr "Si cela s'est bien passé, la structure de réponse de l'opération : convertissez-la en `const kmip_<operation>_response *` (sa `size`, fixée par la bibliothèque, dit quels champs elle a). Pour `kmip_async_send_raw` et `kmip_async_send_operation`, la charge utile : un `const kmip_item *` ; pour `kmip_async_exchange`, la réponse : un `const kmip_bytes *` ; pour `kmip_async_detect_profile`, un `const kmip_detected *`. Sinon null."
 
 #: docs/c/pools.md
 msgid "If it did not, the details. Otherwise null."
-msgstr ""
+msgstr "Sinon, les détails. Null si cela s'est bien passé."
 
 #: docs/c/pools.md
 msgid "The rules a completion function lives by:"
-msgstr ""
+msgstr "Les règles que suit une fonction de complétion :"
 
 #: docs/c/pools.md
 msgid "It is called exactly once for each request that was accepted"
-msgstr ""
+msgstr "Elle est appelée exactement une fois pour chaque requête acceptée"
 
 #: docs/c/pools.md
 msgid "If `kmip_async_<operation>` itself fails (a request the library cannot read), the function is never called for it, and the error is returned the usual way. If the library loses a request it accepted (a defect: it panicked), the function is still called, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "Si c'est `kmip_async_<operation>` elle-même qui échoue (une requête que la bibliothèque ne peut pas lire), la fonction n'est jamais appelée pour elle, et l'erreur est renvoyée de la façon habituelle. Si la bibliothèque perd une requête qu'elle a acceptée (un défaut : elle a paniqué), la fonction est appelée quand même, avec `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/pools.md
 msgid "It runs on the pool's thread, not on yours"
-msgstr ""
+msgstr "Elle s'exécute dans le thread du pool, pas dans le vôtre"
 
 #: docs/c/pools.md
 msgid "What it shares with the rest of the program needs a lock, as `count` above has."
-msgstr ""
+msgstr "Ce qu'elle partage avec le reste du programme a besoin d'un verrou, comme l'a `count` ci-dessus."
 
 #: docs/c/pools.md
 msgid "`response` and `error` are lent"
-msgstr ""
+msgstr "`response` et `error` sont prêtés"
 
 #: docs/c/pools.md
 msgid "They live only during the call. Copy what is kept (`kmip_error_clone` for the error) and free nothing ([memory](1))."
-msgstr ""
+msgstr "Ils ne vivent que pendant l'appel. Copiez ce que vous gardez (`kmip_error_clone` pour l'erreur) et ne libérez rien ([mémoire](1))."
 
 #: docs/c/pools.md
 msgid "It may send more requests"
