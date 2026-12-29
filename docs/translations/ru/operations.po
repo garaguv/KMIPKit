@@ -5243,15 +5243,15 @@ msgstr "Discover Versions от сервера (C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
-msgstr ""
+msgstr "Писать ничего не нужно: для этой операции в `kmip_handler` нет функции. На неё отвечает любая программа, которая слушает."
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Learns which version the server chose. After *Discover Versions* the server sends its messages in one of the versions, and `on_message` is told the version of every message, before the function that answers it. Use it to know when no server needs an old version any more."
-msgstr ""
+msgstr "Узнаёт, какую версию выбрал сервер. После *Discover Versions* сервер отправляет сообщения в одной из этих версий, и `on_message` узнаёт версию каждого сообщения раньше функции, которая на него отвечает. Используйте это, чтобы понять, когда старая версия больше не нужна ни одному серверу."
 
 #: docs/c/operations/server/discover-versions.md
 msgid "*Discover Versions* itself is a message too, in a version that the server chose before it knew yours: what counts is the last one."
-msgstr ""
+msgstr "Сам *Discover Versions* — тоже сообщение, в версии, которую сервер выбрал, ещё не зная вашей: учитывается последняя."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
@@ -5259,131 +5259,131 @@ msgstr "Set Endpoint Role от сервера (C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
-msgstr ""
+msgstr "Отвечает серверу на собственном соединении клиента, пока сервер не вернёт роль. На эту операцию отвечает библиотека, и `kmip_client_serve` возвращается: следующий запрос — за клиентом."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Handles the two endings. When the server gives the role back, the client does its own work and offers its turn again. When the server closes, there is no connection left, so a new one is opened."
-msgstr ""
+msgstr "Обрабатывает оба окончания. Когда сервер возвращает роль, клиент выполняет собственную работу и снова предлагает свою очередь. Когда сервер закрывает соединение, его больше нет, и открывается новое."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "With `connect_retry` in the options, `kmip_connect` waits for a server that is restarting ([connecting](1))."
-msgstr ""
+msgstr "С `connect_retry` в параметрах `kmip_connect` ждёт сервер, который перезапускается ([подключение](1))."
 
 #: docs/java/operations.md
 msgid "Part of the [Java guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Часть [руководства по Java](1). В KMIP есть операция для всего, о чём клиент просит сервер. Здесь у каждой есть страница, с базовым и расширенным примерами, её полями и тем, что может пойти не так."
 
 #: docs/java/operations.md
 msgid "Every operation is a method of `Client` that takes its request and returns its response: *Create* is `client.create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.send()`:"
-msgstr ""
+msgstr "Каждая операция — это метод `Client`, который принимает её запрос и возвращает её ответ: *Create* — это `client.create(new CreateRequest()...)`, который возвращает `CreateResponse`. У самых частых есть ещё и [краткий вызов](1), который заполняет запрос и заканчивается на `.send()`:"
 
 #: docs/java/operations.md
 msgid "Both throw a `KmipException` if it does not go well ([errors](1)). `AsyncPool` has the same methods, each returning a `CompletableFuture` of the same response ([the asynchronous pool](2))."
-msgstr ""
+msgstr "Оба бросают `KmipException`, если что-то пошло не так ([ошибки](1)). У `AsyncPool` те же методы, и каждый возвращает `CompletableFuture` с тем же ответом ([асинхронный пул](2))."
 
 #: docs/java/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipException` whose `isNotInVersion()` is true ([versioning.md](1)). One that the server does not have is refused by the server (kind `SERVER`, reason *Operation Not Supported*)."
-msgstr ""
+msgstr "В таблицах *KMIP* — это версии, в которых есть операция. Операция, которой нет в версии соединения, отклоняется до отправки чего бы то ни было, с `KmipException`, у которого `isNotInVersion()` возвращает true ([versioning.md](1)). Операцию, которой нет у сервера, отклоняет сервер (вид `SERVER`, причина *Operation Not Supported*)."
 
 #: docs/java/operations.md
 msgid "One line for each operation, in the request form, with the fields it usually needs. The comment names the operation and, in parentheses, the KMIP versions that have it when they are not all three."
-msgstr ""
+msgstr "По одной строке на каждую операцию, в форме с запросом, с полями, которые ей обычно нужны. В комментарии названа операция, а в скобках — версии KMIP, в которых она есть, если не во всех трёх."
 
 #: docs/java/operations.md
 msgid "This page is complete by construction: a test of the binding (`GuideTest`) fails if a method of `Operations`, the interface of these methods, is missing from it, and compiles every block of it and of the page of each operation."
-msgstr ""
+msgstr "Полноту этой страницы гарантирует её устройство: тест биндинга (`GuideTest`) завершается ошибкой, если на ней нет какого-либо метода `Operations`, интерфейса этих методов, и компилирует каждый блок кода отсюда и со страницы каждой операции."
 
 #: docs/java/operations.md
 msgid "The setters of a request are the fields of the specification. The compiler does not see a required field that was left out; the library does, before sending: `client.create(new CreateRequest())` throws a `KmipException` of the kind `INVALID_ARGUMENT` that says `objectType: is required`, the name of the setter that was not called."
-msgstr ""
+msgstr "Методы, задающие поля запроса, — это поля из спецификации. Пропущенного обязательного поля компилятор не видит, а библиотека видит, до отправки: `client.create(new CreateRequest())` бросает `KmipException` вида `INVALID_ARGUMENT`, где сказано `objectType: is required`, то есть имя метода, который не вызвали."
 
 #: docs/java/operations.md
 msgid "In the fragments, `key`, `privateKey`, `publicKey` and `certificate` are identifiers (`String`), `data` and `signature` are `byte[]`, and `client` is a connected `Client`, as in the [rest of the guide](1)."
-msgstr ""
+msgstr "Во фрагментах `key`, `privateKey`, `publicKey` и `certificate` — это идентификаторы (`String`), `data` и `signature` — это `byte[]`, а `client` — подключённый `Client`, как и в [остальном руководстве](1)."
 
 #: docs/java/operations.md
 msgid "Objects and certificates"
-msgstr ""
+msgstr "Объекты и сертификаты"
 
 #: docs/java/operations.md
 msgid "Guides: [keys, certificates and attributes](1); [importing and exporting keys](2) for *Register*, *Export* and *Import*."
-msgstr ""
+msgstr "Руководства: [ключи, сертификаты и атрибуты](1); [импорт и экспорт ключей](2) для *Register*, *Export* и *Import*."
 
 #: docs/java/operations.md
 msgid "Guide: [attributes](1)."
-msgstr ""
+msgstr "Руководство: [атрибуты](1)."
 
 #: docs/java/operations.md
 msgid "Encryption, signatures, random bytes"
-msgstr ""
+msgstr "Шифрование, подписи, случайные байты"
 
 #: docs/java/operations.md
 msgid "Guide: [cryptography on the server](1)."
-msgstr ""
+msgstr "Руководство: [криптография на сервере](1)."
 
 #: docs/java/operations.md
 msgid "The server, sessions and pending requests"
-msgstr ""
+msgstr "Сервер, сеансы и ожидающие запросы"
 
 #: docs/java/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2), [another credential](3) for the ticket of *Login*. `client.serve(handler)` sends *Set Endpoint Role* itself ([answering the server](4))."
-msgstr ""
+msgstr "Руководства: [что поддерживает сервер](1), [асинхронные операции](2), [другие учётные данные](3) для тикета из *Login*. `client.serve(handler)` сам отправляет *Set Endpoint Role* ([ответы серверу](4))."
 
 #: docs/java/operations.md
 msgid "Put and Notify"
-msgstr ""
+msgstr "Put и Notify"
 
 #: docs/java/operations.md
 msgid "*Put* and *Notify* go from the server to the client. A program receives them with a `Handler` ([answering the server](1)). The two methods exist for a program that plays the server's part, as the tests of the binding and of a listener do:"
-msgstr ""
+msgstr "*Put* и *Notify* идут от сервера к клиенту. Программа принимает их через `Handler` ([ответы серверу](1)). Эти два метода существуют для программы, которая играет роль сервера, как это делают тесты биндинга и слушателя:"
 
 #: docs/java/operations.md
 msgid "Not methods of `Operations`"
-msgstr ""
+msgstr "Не методы `Operations`"
 
 #: docs/java/operations.md
 msgid "A request started from what it always needs, as in Rust"
-msgstr ""
+msgstr "Запрос, который начинается с того, что ему всегда нужно, как в Rust"
 
 #: docs/java/operations.md
 msgid "`client.createAesKey(256)`, `client.get(key)`... and `.send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.createAesKey(256)`, `client.get(key)`... и `.send()` ([краткие вызовы](1))"
 
 #: docs/java/operations.md
 msgid "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke*, если он Active (в KMIP 3.0 — *Deactivate*, если он не скомпрометирован), *Destroy*, каждая в отдельном сообщении ([краткие вызовы](1))"
 
 #: docs/java/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
-msgstr ""
+msgstr "Любой запрос вместе с `Call` (*Asynchronous Indicator*, поля производителя, настройки этого запроса)"
 
 #: docs/java/operations.md
 msgid "`client.send(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.send(request, call)` ([вызов](1))"
 
 #: docs/java/operations.md
 msgid "A response the library does not read into a record"
-msgstr ""
+msgstr "Ответ, который библиотека не читает в record"
 
 #: docs/java/operations.md
 msgid "`client.sendRaw(request)` or `sendRaw(request, call)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendRaw(request)` или `sendRaw(request, call)`, то же у `AsyncPool` ([запросы](1))"
 
 #: docs/java/operations.md
 msgid "A payload you write yourself, for an operation of KMIP or of a vendor"
-msgstr ""
+msgstr "Полезная нагрузка, которую вы пишете сами, для операции KMIP или производителя"
 
 #: docs/java/operations.md
 msgid "`client.sendOperation(number, fields)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`, то же у `AsyncPool` ([запросы](1))"
 
 #: docs/java/operations.md
 msgid "A whole message already encoded"
-msgstr ""
+msgstr "Целое, уже закодированное сообщение"
 
 #: docs/java/operations.md
 msgid "`client.exchange(message)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`, то же у `AsyncPool` ([запросы](1))"
 
 #: docs/java/operations.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](1))"
@@ -5391,19 +5391,19 @@ msgstr "`client.validateRequest(request)`, `client.previewRequest(request)` ([д
 
 #: docs/java/operations.md
 msgid "The key of a managed object as bytes"
-msgstr ""
+msgstr "Ключ управляемого объекта в виде байтов"
 
 #: docs/java/operations.md
 msgid "`client.keyBytes(object)` ([keys](1))"
-msgstr ""
+msgstr "`client.keyBytes(object)` ([ключи](1))"
 
 #: docs/java/operations.md
 msgid "An identifier inside an item, typed for the connection's version"
-msgstr ""
+msgstr "Идентификатор внутри элемента, с типом для версии соединения"
 
 #: docs/java/operations.md
 msgid "`client.uniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.uniqueIdentifier(tag, text)` ([items](1))"
 
 #: docs/java/operations/create.md
 msgid "Create (Java)"
@@ -5411,23 +5411,23 @@ msgstr "Create (Java)"
 
 #: docs/java/operations/create.md
 msgid "Part of the [Java guide](1): [every operation](2)."
-msgstr ""
+msgstr "Часть [руководства по Java](1): [все операции](2)."
 
 #: docs/java/operations/create.md
 msgid "An AES-256 key with a name, for encrypting and decrypting. The server makes it and answers with its identifier."
-msgstr ""
+msgstr "Ключ AES-256 с именем, для шифрования и расшифрования. Сервер создаёт его и отвечает его идентификатором."
 
 #: docs/java/operations/create.md
 msgid "The key is *Pre-Active*: it cannot be used until the program [activates](1) it."
-msgstr ""
+msgstr "Ключ — *Pre-Active*: им нельзя пользоваться, пока программа его не [активирует](1)."
 
 #: docs/java/operations/create.md
 msgid "A key that can be used at once and that never leaves the server. Its *Activation Date* is now, so it needs no *Activate*, and *Extractable* is false, so the server refuses every *Get* of the key. This is the full request, with each attribute written by hand."
-msgstr ""
+msgstr "Ключ, который можно использовать сразу и который никогда не покидает сервер. Его *Activation Date* — текущее время, поэтому *Activate* не нужен, а *Extractable* равен false, поэтому сервер отклоняет любой *Get* этого ключа. Это полный запрос, где каждый атрибут написан вручную."
 
 #: docs/java/operations/create.md
 msgid "With *Sensitive* true and *Extractable* true, the key can leave the server only [wrapped with another key](1). If the clock of the server is behind the program's, the key is *Pre-Active* until that date."
-msgstr ""
+msgstr "С *Sensitive* true и *Extractable* true ключ может покинуть сервер только [обёрнутым другим ключом](1). Если часы сервера отстают от часов программы, до этой даты ключ остаётся *Pre-Active*."
 
 #: docs/java/operations/create-key-pair.md
 msgid "Create Key Pair (Java)"
@@ -5435,11 +5435,11 @@ msgstr "Create Key Pair (Java)"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits to sign with: the private key signs and the public key verifies. The answer has an identifier for each key."
-msgstr ""
+msgstr "Пара RSA на 3072 бит для подписи: закрытый ключ подписывает, а открытый проверяет. В ответе есть идентификатор каждого ключа."
 
 #: docs/java/operations/create-key-pair.md
 msgid "An elliptic curve pair, which makes shorter signatures than RSA. The curve goes in the *Cryptographic Domain Parameters*. Each key has a name of its own, so that a program can find the one it needs with [Locate](1)."
-msgstr ""
+msgstr "Пара на эллиптической кривой, у которой подписи короче, чем у RSA. Кривая указывается в *Cryptographic Domain Parameters*. У каждого ключа есть собственное имя, чтобы программа могла найти нужный с помощью [Locate](1)."
 
 #: docs/java/operations/register.md
 msgid "Register (Java)"
@@ -5447,19 +5447,19 @@ msgstr "Register (Java)"
 
 #: docs/java/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `register` reads the type of the object from the object."
-msgstr ""
+msgstr "Сохраняет ключ AES-256, который у программы уже есть, в `material`. Тип объекта `register` читает из самого объекта."
 
 #: docs/java/operations/register.md
 msgid "The program still has its copy of the key. Fill the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "У программы остаётся её копия ключа. Когда она больше не нужна, заполните массив нулями ([секреты](1))."
 
 #: docs/java/operations/register.md
 msgid "A certificate and its private key, read from two DER files: what a program does to move the identity of a service from the disk to the server. The key is in PKCS#8, not encrypted."
-msgstr ""
+msgstr "Сертификат и его закрытый ключ, прочитанные из двух файлов DER: так программа переносит ключ и сертификат сервиса с диска на сервер. Ключ — в PKCS#8, не зашифрован."
 
 #: docs/java/operations/register.md
 msgid "The algorithm and the length given with the key must be those of the key in the file."
-msgstr ""
+msgstr "Алгоритм и длина, указанные вместе с ключом, должны совпадать с теми, что у ключа в файле."
 
 #: docs/java/operations/import.md
 msgid "Import (Java)"
@@ -5467,15 +5467,15 @@ msgstr "Import (Java)"
 
 #: docs/java/operations/import.md
 msgid "Copies a key from one server to another. *Export* gives the object with all its attributes, and *Import* stores it in the other server with the same identifier."
-msgstr ""
+msgstr "Копирует ключ с одного сервера на другой. *Export* отдаёт объект со всеми атрибутами, а *Import* сохраняет его на другом сервере с тем же идентификатором."
 
 #: docs/java/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1). The method ends with `_` because `import` is a word of Java."
-msgstr ""
+msgstr "Ключ проходит через программу в открытом виде. Чтобы этого избежать, запросите его [обёрнутым](1). Метод заканчивается на `_`, потому что `import` — слово языка Java."
 
 #: docs/java/operations/import.md
 msgid "A copy that is made again, for example each night. The first time the object is new. After that the server refuses it, and the program decides whether the object it has now takes the place of the old one."
-msgstr ""
+msgstr "Копия, которая делается снова и снова, например каждую ночь. В первый раз объект новый. После этого сервер его отклоняет, и программа решает, займёт ли имеющийся у неё объект место старого."
 
 #: docs/java/operations/derive-key.md
 msgid "Derive Key (Java)"
@@ -5483,19 +5483,19 @@ msgstr "Derive Key (Java)"
 
 #: docs/java/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is stored first as a *Secret Data* that may be used to derive."
-msgstr ""
+msgstr "Ключ AES-256 из пароля, с PBKDF2. Сначала пароль сохраняется как *Secret Data*, из которого можно вырабатывать ключи."
 
 #: docs/java/operations/derive-key.md
 msgid "The salt is random, 16 bytes or more, and different for each password. It is not secret: store it, because the same key needs the same salt."
-msgstr ""
+msgstr "Соль случайная, 16 байт или больше, и для каждого пароля своя. Она не секретна: сохраните её, потому что для того же ключа нужна та же соль."
 
 #: docs/java/operations/derive-key.md
 msgid "One key for each customer from one master key, with HKDF. Nothing has to be stored for each customer: the same master key and the same customer always give the same key. The *Derivation Data* is what makes each key different."
-msgstr ""
+msgstr "По одному ключу на каждого заказчика из одного главного ключа, с HKDF. Для каждого заказчика ничего хранить не нужно: тот же главный ключ и тот же заказчик всегда дают тот же ключ. Разными ключи делает *Derivation Data*."
 
 #: docs/java/operations/derive-key.md
 msgid "The master key needs *Derive Key* in its *Cryptographic Usage Mask* and must be active. The other keys cannot be used to find it."
-msgstr ""
+msgstr "У главного ключа в *Cryptographic Usage Mask* должен быть *Derive Key*, и он должен быть активен. Найти его по остальным ключам нельзя."
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
@@ -5507,15 +5507,15 @@ msgstr "Create Split Key (Java)"
 
 #: docs/java/operations/create-split-key.md
 msgid "A new AES-256 key in three parts. With the method XOR all the parts are needed to have the key again, so the threshold is three too."
-msgstr ""
+msgstr "Новый ключ AES-256 из трёх частей. С методом XOR, чтобы снова получить ключ, нужны все части, поэтому и порог равен трём."
 
 #: docs/java/operations/create-split-key.md
 msgid "Splits a key the server already has so that any two of three people can rebuild it: one part may be lost, and one person alone can do nothing. This needs a method of polynomials; XOR always needs every part."
-msgstr ""
+msgstr "Разделяет ключ, который уже есть на сервере, так, чтобы его могли восстановить любые двое из трёх человек: одну часть можно потерять, а в одиночку никто ничего не сделает. Для этого нужен полиномиальный метод; для XOR всегда нужны все части."
 
 #: docs/java/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. [Destroy](1) it if only the parts must remain."
-msgstr ""
+msgstr "Разделённый ключ по-прежнему целиком находится на сервере. Если должны остаться только части, [уничтожьте](1) его."
 
 #: docs/java/operations/join-split-key.md
 msgid "Join Split Key (Java)"
@@ -5523,15 +5523,15 @@ msgstr "Join Split Key (Java)"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes the AES key again from its three parts. The server stores the result as a new object."
-msgstr ""
+msgstr "Снова собирает ключ AES из трёх его частей. Результат сервер сохраняет как новый объект."
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes a secret again, for example the password of an emergency account, from enough of its parts. The result has a name, and the parts are destroyed because the secret is whole again."
-msgstr ""
+msgstr "Снова собирает секрет, например пароль аварийной учётной записи, из достаточного числа частей. У результата есть имя, а части уничтожаются, потому что секрет снова целый."
 
 #: docs/java/operations/join-split-key.md
 msgid "Give all the parts there are, not only the ones that were joined, if none of them must remain."
-msgstr ""
+msgstr "Если не должна остаться ни одна часть, укажите все, какие есть, а не только объединённые."
 
 #: docs/java/operations/get.md
 msgid "Get (Java)"
@@ -5539,19 +5539,19 @@ msgstr "Get (Java)"
 
 #: docs/java/operations/get.md
 msgid "Reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "Читает симметричный ключ и берёт его байты."
 
 #: docs/java/operations/get.md
 msgid "The key is now in the memory of the program. If it is only for encrypting or signing, the server can [do it](1) and the key never leaves it."
-msgstr ""
+msgstr "Теперь ключ находится в памяти программы. Если он нужен только для шифрования или подписи, это может [сделать](1) сервер, и ключ никогда его не покинет."
 
 #: docs/java/operations/get.md
 msgid "Reads a key wrapped (encrypted) with another key of the server, so that it is never in the clear outside: to store it next to the data it protects, or to give it to a device that has the wrapping key. The wrapping is AES Key Wrap (RFC 3394)."
-msgstr ""
+msgstr "Читает ключ, обёрнутый (зашифрованный) другим ключом сервера, чтобы снаружи он никогда не был в открытом виде: чтобы хранить его рядом с данными, которые он защищает, или передать устройству, у которого есть обёртывающий ключ. Обёртывание — AES Key Wrap (RFC 3394)."
 
 #: docs/java/operations/get.md
 msgid "The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "Обёртывающий ключ должен быть активен, с *Wrap Key* в *Cryptographic Usage Mask*."
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
@@ -5563,19 +5563,19 @@ msgstr "Export (Java)"
 
 #: docs/java/operations/export.md
 msgid "Reads an object with all its attributes and prints some of them."
-msgstr ""
+msgstr "Читает объект со всеми атрибутами и печатает некоторые из них."
 
 #: docs/java/operations/export.md
 msgid "`exported.object()` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "Сам ключ находится в `exported.object()`, как в [Get](1)."
 
 #: docs/java/operations/export.md
 msgid "Exports a key wrapped, ready for another server that has the same wrapping key with the same identifier. The program that carries it never sees the key."
-msgstr ""
+msgstr "Экспортирует ключ обёрнутым, готовым для другого сервера, у которого есть тот же обёртывающий ключ с тем же идентификатором. Программа, которая его передаёт, никогда не видит ключа."
 
 #: docs/java/operations/export.md
 msgid "Without *Key Wrap Type* in the *Import*, the target stores the key wrapped, as it arrived."
-msgstr ""
+msgstr "Если в *Import* нет *Key Wrap Type*, приёмник хранит ключ обёрнутым, каким он пришёл."
 
 #: docs/java/operations/locate.md
 msgid "Locate (Java)"
@@ -5583,15 +5583,15 @@ msgstr "Locate (Java)"
 
 #: docs/java/operations/locate.md
 msgid "Finds the objects with a name. The answer has their identifiers, not the objects."
-msgstr ""
+msgstr "Находит объекты с этим именем. В ответе есть их идентификаторы, а не сами объекты."
 
 #: docs/java/operations/locate.md
 msgid "Every active AES key created between two dates, fifty at a time, for example to list the keys of last year that are still in use. An object matches only if it has all the attributes given. The same date attribute given twice is a range."
-msgstr ""
+msgstr "Все активные ключи AES, созданные между двумя датами, по пятьдесят за раз, например чтобы перечислить прошлогодние ключи, которые ещё используются. Объект подходит, только если у него есть все указанные атрибуты. Один и тот же атрибут с датой, указанный дважды, — это диапазон."
 
 #: docs/java/operations/locate.md
 msgid "The loop ends with an empty page, not with a short one, because a server may return fewer than it was asked for. If keys change state while the loop runs, the pages move and it may miss one."
-msgstr ""
+msgstr "Цикл заканчивается на пустой странице, а не на короткой, потому что сервер может вернуть меньше, чем просили. Если во время цикла ключи меняют состояние, страницы сдвигаются, и какой-то ключ может быть пропущен."
 
 #: docs/java/operations/check.md
 msgid "Check (Java)"
@@ -5599,15 +5599,15 @@ msgstr "Check (Java)"
 
 #: docs/java/operations/check.md
 msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
-msgstr ""
+msgstr "Спрашивает, можно ли шифровать этим ключом. Ответ повторяет значение из запроса, только если из-за него и сказано «нет». Сервер может вместо этого отказать, и тогда вызов бросает `KmipServerException` (*Incompatible Cryptographic Usage Mask*): так делают Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 и PQCToday KMIP 0.17.0."
 
 #: docs/java/operations/check.md
 msgid "Finds a key by its name, checks that it may wrap, and reads it, all in one message. Each request acts on the object of the one before, the *ID Placeholder*. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "Находит ключ по имени, проверяет, что им можно обёртывать, и читает его, всё одним сообщением. Каждый запрос действует на объект предыдущего, *ID Placeholder*. Батч останавливается на первой ошибке, поэтому ключ, который использовать нельзя, не возвращается: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 и PQCToday KMIP 0.17.0 отклоняют *Check*. Для запрещённого использования в KMIP есть и другой ответ: успех с запрещёнными значениями и без идентификатора, после которого у *Get* нет объекта для чтения: прежде чем использовать ключ, посмотрите на ответ на *Check*."
 
 #: docs/java/operations/check.md
 msgid "`results.get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.get(...)` бросает ошибку этого запроса, если он завершился ошибкой ([батчи](1))."
 
 #: docs/java/operations/activate.md
 msgid "Activate (Java)"
@@ -5615,19 +5615,19 @@ msgstr "Activate (Java)"
 
 #: docs/java/operations/activate.md
 msgid "Activates a key. From then on it can be used."
-msgstr ""
+msgstr "Активирует ключ. С этого момента им можно пользоваться."
 
 #: docs/java/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `send` throws."
-msgstr ""
+msgstr "В ответе есть только идентификатор. Читать *State* не нужно: если сервер не может активировать ключ, `send` бросает исключение."
 
 #: docs/java/operations/activate.md
 msgid "Creates a key and activates it in one message. This saves an exchange with the server, and *Undo* asks it not to leave a key nobody can use if the second step fails."
-msgstr ""
+msgstr "Создаёт ключ и активирует его одним сообщением. Это экономит один обмен с сервером, а *Undo* просит не оставлять ключ, которым никто не сможет пользоваться, если второй шаг завершится ошибкой."
 
 #: docs/java/operations/activate.md
 msgid "A key can also be created with an *Activation Date* ([Create](1)), without *Activate*. A key pair is two objects, and each one is [activated apart](2)."
-msgstr ""
+msgstr "Ключ можно создать и с *Activation Date* ([Create](1)), без *Activate*. Пара ключей — это два объекта, и каждый [активируется отдельно](2)."
 
 #: docs/java/operations/revoke.md
 msgid "Revoke (Java)"
@@ -5635,19 +5635,19 @@ msgstr "Revoke (Java)"
 
 #: docs/java/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, with the reason and a message for whoever looks at it later."
-msgstr ""
+msgstr "Выводит из использования ключ, который больше не нужен, с причиной и сообщением для того, кто посмотрит на него позже."
 
 #: docs/java/operations/revoke.md
 msgid "In KMIP 2.x the key is now *Deactivated*. In KMIP 3.0 *Revoke* always makes it *Compromised*: for a key that is only no longer needed, use [Deactivate](1)."
-msgstr ""
+msgstr "В KMIP 2.x ключ теперь *Deactivated*. В KMIP 3.0 *Revoke* всегда делает его *Compromised*: для ключа, который просто больше не нужен, используйте [Deactivate](1)."
 
 #: docs/java/operations/revoke.md
 msgid "Somebody may have copied the key. The reason is *Key Compromise*, and the *Compromise Occurrence Date* says since when: what was protected before that date can still be trusted."
-msgstr ""
+msgstr "Кто-то мог скопировать ключ. Причина — *Key Compromise*, а *Compromise Occurrence Date* говорит, с какого времени: тому, что защищено до этой даты, ещё можно доверять."
 
 #: docs/java/operations/revoke.md
 msgid "The server does not replace the key: make a new one with [Create](1) or [Re-key](2), and encrypt the data again."
-msgstr ""
+msgstr "Сервер ключ не заменяет: создайте новый через [Create](1) или [Re-key](2) и зашифруйте данные заново."
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
@@ -5659,11 +5659,11 @@ msgstr "Deactivate (Java)"
 
 #: docs/java/operations/deactivate.md
 msgid "Ends the use of a key. It may still decrypt and verify what it protected before, if the server allows it."
-msgstr ""
+msgstr "Прекращает использование ключа. Он может по-прежнему расшифровывать и проверять то, что защитил раньше, если это разрешает сервер."
 
 #: docs/java/operations/deactivate.md
 msgid "Says why the key is out of use, for whoever reads its attributes later, and checks that it is."
-msgstr ""
+msgstr "Говорит, почему ключ выведен из использования, для того, кто позже прочитает его атрибуты, и проверяет, что это так."
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
@@ -5675,27 +5675,27 @@ msgstr "Destroy (Java)"
 
 #: docs/java/operations/destroy.md
 msgid "Destroys a key that is already *Deactivated*. What it encrypted can never be read again."
-msgstr ""
+msgstr "Уничтожает ключ, который уже *Deactivated*. То, что им зашифровано, больше никогда нельзя будет прочитать."
 
 #: docs/java/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `retire` does it."
-msgstr ""
+msgstr "Выводит ключ из использования и уничтожает его, в каком бы состоянии он ни был. Ключ *Active* уничтожить нельзя, поэтому программе, которая наводит порядок, пришлось бы сначала читать состояние; это делает `retire`."
 
 #: docs/java/operations/destroy.md
 msgid "`retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`retire` — это не операция KMIP. Он отправляет до трёх операций, каждую в отдельном сообщении:"
 
 #: docs/java/operations/destroy.md
 msgid "[Get Attributes](1), to read the *State*."
-msgstr ""
+msgstr "[Get Attributes](1), чтобы прочитать *State*."
 
 #: docs/java/operations/destroy.md
 msgid "Only if the key is *Active*: [Revoke](1) with the reason, or, in KMIP 3.0 and when the reason is not a compromise, [Deactivate](2)."
-msgstr ""
+msgstr "Только если ключ *Active*: [Revoke](1) с причиной или, в KMIP 3.0 и когда причина — не компрометация, [Deactivate](2)."
 
 #: docs/java/operations/destroy.md
 msgid "*Destroy*."
-msgstr ""
+msgstr "*Destroy*."
 
 #: docs/java/operations/obliterate.md
 msgid "Obliterate (Java)"
@@ -5703,15 +5703,15 @@ msgstr "Obliterate (Java)"
 
 #: docs/java/operations/obliterate.md
 msgid "Removes an object and all its attributes from the server."
-msgstr ""
+msgstr "Убирает с сервера объект и все его атрибуты."
 
 #: docs/java/operations/obliterate.md
 msgid "The answer has no fields: if there is no exception, it is done."
-msgstr ""
+msgstr "Полей в ответе нет: если нет исключения, всё сделано."
 
 #: docs/java/operations/obliterate.md
 msgid "Destroys a key, removes what was left of it, and checks that the server does not know it any more. For data that must leave no trace, the attributes included."
-msgstr ""
+msgstr "Уничтожает ключ, убирает то, что от него осталось, и проверяет, что сервер его больше не знает. Для данных, от которых не должно остаться никаких следов, включая атрибуты."
 
 #: docs/java/operations/archive.md
 msgid "Archive (Java)"
@@ -5719,19 +5719,19 @@ msgstr "Archive (Java)"
 
 #: docs/java/operations/archive.md
 msgid "Tells the server that a key will not be used for a long time, so it may move it to slower storage."
-msgstr ""
+msgstr "Сообщает серверу, что ключ долго не будет использоваться, поэтому его можно переместить в более медленное хранилище."
 
 #: docs/java/operations/archive.md
 msgid "To use it again, [recover](1) it first."
-msgstr ""
+msgstr "Чтобы использовать его снова, сначала [верните](1) его."
 
 #: docs/java/operations/archive.md
 msgid "Finds what is in the archive. *Locate* does not return archived objects unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "Находит то, что есть в архиве. *Locate* не возвращает архивированные объекты, если их не запросить через *Storage Status Mask*."
 
 #: docs/java/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "Чтобы искать в обоих местах, укажите `StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE`. Чтобы прочитать или использовать один из них, сначала [верните](1) его: KMIP требует этого перед любой другой операцией с архивированным объектом."
 
 #: docs/java/operations/recover.md
 msgid "Recover (Java)"
@@ -5739,15 +5739,15 @@ msgstr "Recover (Java)"
 
 #: docs/java/operations/recover.md
 msgid "Brings a key back from the archive, and reads it."
-msgstr ""
+msgstr "Возвращает ключ из архива и читает его."
 
 #: docs/java/operations/recover.md
 msgid "An archive may take minutes. Instead of waiting with the connection busy, the program lets the server answer later and asks from time to time."
-msgstr ""
+msgstr "Архиву могут понадобиться минуты. Вместо того чтобы ждать, занимая соединение, программа разрешает серверу ответить позже и время от времени спрашивает."
 
 #: docs/java/operations/recover.md
 msgid "For a server that only answers when it has finished, give the call a longer limit of its own, `new Call().exchangeTimeout(...)`. Each read still waits the `timeout` of the options at most ([settings](1)): that one is said for the connection, not for one request."
-msgstr ""
+msgstr "Серверу, который отвечает, только когда закончил, дайте для этого вызова собственное, большее ограничение: `new Call().exchangeTimeout(...)`. Каждое чтение всё равно ждёт не дольше `timeout` из параметров ([настройки](1)): он задаётся для соединения, а не для отдельного запроса."
 
 #: docs/java/operations/re-key.md
 msgid "Re-key (Java)"
@@ -5755,19 +5755,19 @@ msgstr "Re-key (Java)"
 
 #: docs/java/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes. The old one is still there, to decrypt what it encrypted."
-msgstr ""
+msgstr "Заменяет ключ новым с теми же атрибутами. Старый по-прежнему на месте, чтобы расшифровывать то, что им зашифровано."
 
 #: docs/java/operations/re-key.md
 msgid "The name goes to the new key: a program that finds the key by its name uses the new one from now on."
-msgstr ""
+msgstr "Имя переходит к новому ключу: программа, которая находит ключ по имени, с этого момента использует новый."
 
 #: docs/java/operations/re-key.md
 msgid "Prepares today the key of tomorrow. The *Offset* is how many seconds pass before the new key becomes active, which gives every program time to know it. The second method goes from an old key to the one that replaced it, with the link the server leaves."
-msgstr ""
+msgstr "Готовит сегодня завтрашний ключ. *Offset* — это сколько секунд пройдёт, прежде чем новый ключ станет активным; за это время о нём успевает узнать каждая программа. Второй метод переходит от старого ключа к тому, который его заменил, по связи, которую оставляет сервер."
 
 #: docs/java/operations/re-key.md
 msgid "The name moves to the new key at once, not when it becomes active. Until then, a program that looks for the key by its name has to ask for the one whose *State* is *Active* and, if there is none, follow with the old key. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "Имя переходит к новому ключу сразу, а не когда он становится активным. До этого программа, которая ищет ключ по имени, должна запрашивать тот, чьё *State* — *Active*, а если такого нет — продолжать со старым. Некоторые серверы оставляют старый ключ после Re-key в состоянии Deactivated, даже с *Offset* (так делает Cosmian KMS 5.30.0): с ними, пока *Offset* не пройдёт, ни один ключ не Active."
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Java)"
@@ -5775,15 +5775,15 @@ msgstr "Re-key Key Pair (Java)"
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Replaces a pair, given its private key. The answer has the identifiers of both new keys."
-msgstr ""
+msgstr "Заменяет пару, если указать её закрытый ключ. В ответе есть идентификаторы обоих новых ключей."
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "Goes from a pair of RSA keys to a longer one, and asks for a certificate for the new public key. The attributes in the request are the ones that change; the others are those of the old pair."
-msgstr ""
+msgstr "Переходит от пары ключей RSA к более длинной и запрашивает сертификат для нового открытого ключа. Атрибуты в запросе — те, что меняются; остальные берутся у старой пары."
 
 #: docs/java/operations/re-key-key-pair.md
 msgid "A server may refuse to change the length. Then create a new pair with [Create Key Pair](1)."
-msgstr ""
+msgstr "Сервер может отказаться изменить длину. Тогда создайте новую пару через [Create Key Pair](1)."
 
 #: docs/java/operations/obtain-lease.md
 msgid "Obtain Lease (Java)"
@@ -5791,15 +5791,15 @@ msgstr "Obtain Lease (Java)"
 
 #: docs/java/operations/obtain-lease.md
 msgid "Asks for how long the program may use its copy of a key, and when the key last changed."
-msgstr ""
+msgstr "Спрашивает, как долго программа может использовать свою копию ключа и когда ключ изменялся в последний раз."
 
 #: docs/java/operations/obtain-lease.md
 msgid "A copy of a key in memory that follows the rules of the server. While the lease lasts the copy is used as it is. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "Копия ключа в памяти, которая следует правилам сервера. Пока действует аренда, копия используется как есть. Когда аренда заканчивается, программа запрашивает новую и читает ключ снова, только если он изменился."
 
 #: docs/java/operations/obtain-lease.md
 msgid "If *Obtain Lease* fails, `bytes` throws: without a lease the copy must not be used."
-msgstr ""
+msgstr "Если *Obtain Lease* завершается ошибкой, `bytes` бросает исключение: без аренды использовать копию нельзя."
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Java)"
@@ -5807,19 +5807,19 @@ msgstr "Get Usage Allocation (Java)"
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of what a key may still protect. The unit, bytes or objects, is in the *Usage Limits* of the key."
-msgstr ""
+msgstr "Резервирует 1000 единиц из того, что ключ ещё может защитить. Единица, байты или объекты, указана в *Usage Limits* ключа."
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "The answer has only the identifier. If the server has less left, it refuses the request and reserves nothing."
-msgstr ""
+msgstr "В ответе есть только идентификатор. Если у сервера осталось меньше, он отклоняет запрос и ничего не резервирует."
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "A key for at most 10000 messages, reserved in blocks of 1000. The program encrypts on its own, so it asks the server once for each block and not once for each message. When the limit is spent, it needs another key."
-msgstr ""
+msgstr "Ключ не более чем на 10000 сообщений, которые резервируются блоками по 1000. Программа шифрует сама, поэтому обращается к серверу один раз на блок, а не на каждое сообщение. Когда предел исчерпан, ей нужен другой ключ."
 
 #: docs/java/operations/get-usage-allocation.md
 msgid "What was reserved and not used is lost: the server counts it as used."
-msgstr ""
+msgstr "То, что зарезервировано и не использовано, теряется: сервер считает это использованным."
 
 #: docs/java/operations/get-attributes.md
 msgid "Get Attributes (Java)"
@@ -5827,15 +5827,15 @@ msgstr "Get Attributes (Java)"
 
 #: docs/java/operations/get-attributes.md
 msgid "Some attributes, by their tags. An attribute the object does not have is not in the answer."
-msgstr ""
+msgstr "Несколько атрибутов, по их тегам. Атрибута, которого у объекта нет, нет и в ответе."
 
 #: docs/java/operations/get-attributes.md
 msgid "All the attributes, to see what the server knows of an object, and then one that is not of KMIP but of a product or of the program. That one has no tag: it is asked for with its *Vendor Identification* and its name."
-msgstr ""
+msgstr "Все атрибуты, чтобы увидеть, что сервер знает об объекте, а затем один, который принадлежит не KMIP, а продукту или программе. Тега у него нет: он запрашивается по *Vendor Identification* и имени."
 
 #: docs/java/operations/get-attributes.md
 msgid "`describe()` gives the name of the attribute and its value, with the dates and the enumerations as text. [Add Attribute](1) shows how to give an object such an attribute."
-msgstr ""
+msgstr "`describe()` даёт имя атрибута и его значение, с датами и перечислениями в виде текста. Как дать объекту такой атрибут, показано в [Add Attribute](1)."
 
 #: docs/java/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5847,11 +5847,11 @@ msgstr "Get Attribute List (Java)"
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Prints which attributes an object has, without their values."
-msgstr ""
+msgstr "Печатает, какие атрибуты есть у объекта, без их значений."
 
 #: docs/java/operations/get-attribute-list.md
 msgid "Gives a key somebody to call, only if it has nobody. Reading the list first avoids replacing a contact that another person wrote."
-msgstr ""
+msgstr "Указывает для ключа, к кому обращаться, только если это не указано. Благодаря тому, что сначала читается список, контакт, который написал другой человек, не заменяется."
 
 #: docs/java/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5863,15 +5863,15 @@ msgstr "Add Attribute (Java)"
 
 #: docs/java/operations/add-attribute.md
 msgid "A second name for a key. The first one stays, and *Locate* finds the key by either."
-msgstr ""
+msgstr "Второе имя для ключа. Первое остаётся, и *Locate* находит ключ по любому из них."
 
 #: docs/java/operations/add-attribute.md
 msgid "An attribute that KMIP does not define, for something only your programs know: here, who pays for the key. It has a *Vendor Identification* that says whose it is, a name and a value. `x` is the one KMIP leaves for attributes of the client."
-msgstr ""
+msgstr "Атрибут, которого KMIP не определяет, для того, что знают только ваши программы: здесь это — кто платит за ключ. У него есть *Vendor Identification*, который говорит, чей он, имя и значение. `x` — то, что KMIP оставляет для атрибутов клиента."
 
 #: docs/java/operations/add-attribute.md
 msgid "To read it, ask for it by its vendor and its name ([Get Attributes](1))."
-msgstr ""
+msgstr "Чтобы прочитать его, запросите его по производителю и имени ([Get Attributes](1))."
 
 #: docs/java/operations/set-attribute.md
 msgid "Set Attribute (Java)"
@@ -5879,15 +5879,15 @@ msgstr "Set Attribute (Java)"
 
 #: docs/java/operations/set-attribute.md
 msgid "Says who to call about a key. It does not matter whether the key had a contact before."
-msgstr ""
+msgstr "Говорит, к кому обращаться по поводу ключа. Был ли у ключа контакт раньше, неважно."
 
 #: docs/java/operations/set-attribute.md
 msgid "Makes a key stop working in a year, so that nobody has to remember it. The server deactivates the key by itself on its *Deactivation Date*."
-msgstr ""
+msgstr "Делает так, что через год ключ перестанет работать, чтобы об этом никому не нужно было помнить. В его *Deactivation Date* сервер сам деактивирует ключ."
 
 #: docs/java/operations/set-attribute.md
 msgid "This can be changed only while the key is *Pre-Active* or *Active*."
-msgstr ""
+msgstr "Изменить это можно, только пока ключ *Pre-Active* или *Active*."
 
 #: docs/java/operations/modify-attribute.md
 msgid "Modify Attribute (Java)"
@@ -5895,15 +5895,15 @@ msgstr "Modify Attribute (Java)"
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes the contact of a key that has one. If it has none, the server refuses it: [Set Attribute](1) works in both cases."
-msgstr ""
+msgstr "Меняет контакт у ключа, у которого он есть. Если его нет, сервер отказывает: [Set Attribute](1) работает в обоих случаях."
 
 #: docs/java/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The request says which one with its current value, and the others stay as they are. It is also a way to rename only if nobody did it before."
-msgstr ""
+msgstr "Меняет одно имя ключа, у которого их несколько. Какое именно, запрос говорит текущим значением, а остальные остаются как есть. Это и способ переименовать, только если этого ещё никто не сделал."
 
 #: docs/java/operations/modify-attribute.md
 msgid "`Structures.name` writes the name in the form of the version of the connection."
-msgstr ""
+msgstr "`Structures.name` записывает имя в форме, принятой в версии соединения."
 
 #: docs/java/operations/delete-attribute.md
 msgid "Delete Attribute (Java)"
@@ -5911,11 +5911,11 @@ msgstr "Delete Attribute (Java)"
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes the contact of a key. The tag says which attribute; if it had several values, all of them go."
-msgstr ""
+msgstr "Удаляет контакт ключа. Какой это атрибут, говорит тег; если значений было несколько, исчезают все."
 
 #: docs/java/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The request gives the value that goes as the *Current Attribute*."
-msgstr ""
+msgstr "Удаляет одно имя ключа и оставляет остальные. Удаляемое значение указывается в запросе как *Current Attribute*."
 
 #: docs/java/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5927,19 +5927,19 @@ msgstr "Adjust Attribute (Java)"
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Adds one day to the *Protection Period* of a key, without reading it first."
-msgstr ""
+msgstr "Добавляет один день к *Protection Period* ключа, не читая его сначала."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute, here an interval."
-msgstr ""
+msgstr "Тип *Adjustment Value* — тот же, что у атрибута, здесь это интервал."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "Closes a key that could be read: *Negate* changes *Extractable* from true to false. The answer has no value, so the program reads what it is now."
-msgstr ""
+msgstr "Закрывает ключ, который можно было прочитать: *Negate* меняет *Extractable* с true на false. Значения в ответе нет, поэтому программа читает, каким оно стало."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "When the value wanted is known, as here, [Set Attribute](1) does it without the risk of changing it twice."
-msgstr ""
+msgstr "Когда нужное значение известно, как здесь, [Set Attribute](1) делает это без риска изменить его дважды."
 
 #: docs/java/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -5955,15 +5955,15 @@ msgstr "Encrypt (Java)"
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypts with AES in GCM mode. The server makes the IV, and the answer has the three things needed to decrypt. Store them together; none of them is secret."
-msgstr ""
+msgstr "Шифрует с AES в режиме GCM. IV создаёт сервер, а в ответе есть три вещи, нужные для расшифрования. Храните их вместе; ни одна из них не секретна."
 
 #: docs/java/operations/encrypt.md
 msgid "Encrypts a file that is too large for one message. Each part goes in a request of its own. The answer to the first one has a *Correlation Value* that joins the others to it."
-msgstr ""
+msgstr "Шифрует файл, который слишком велик для одного сообщения. Каждая часть идёт в отдельном запросе. В ответе на первый есть *Correlation Value*, которое связывает с ним остальные."
 
 #: docs/java/operations/encrypt.md
 msgid "Not every server takes data in parts. If it fails halfway, throw away what was written: without the IV and the tag it cannot be decrypted. Another way for large data is to encrypt it in the program with a key made for it, and store that key [wrapped](1)."
-msgstr ""
+msgstr "Не каждый сервер принимает данные частями. Если на полпути произошла ошибка, выбросьте записанное: без IV и тега расшифровать его нельзя. Другой способ для большого объёма данных — зашифровать их в программе ключом, созданным для них, и хранить этот ключ [обёрнутым](1)."
 
 #: docs/java/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
@@ -5975,15 +5975,15 @@ msgstr "Decrypt (Java)"
 
 #: docs/java/operations/decrypt.md
 msgid "Decrypts what the [basic example of Encrypt](1) gave: the ciphertext, the IV and the tag."
-msgstr ""
+msgstr "Расшифровывает то, что дал [базовый пример Encrypt](1): шифртекст, IV и тег."
 
 #: docs/java/operations/decrypt.md
 msgid "Data that belongs to somebody: the number of the customer was given as additional data when encrypting, so the ciphertext of one customer cannot be passed as that of another. If the ciphertext, the tag or the customer is not the right one, the server refuses, and there is no plaintext at all."
-msgstr ""
+msgstr "Данные, которые кому-то принадлежат: номер заказчика был указан при шифровании как дополнительные данные, поэтому шифртекст одного заказчика нельзя выдать за шифртекст другого. Если шифртекст, тег или заказчик не тот, сервер отказывает, и никакого открытого текста нет."
 
 #: docs/java/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.additionalData(...)` there too."
-msgstr ""
+msgstr "KMIP не говорит, какой из *Result Reason*, предусмотренных для *Decrypt*, получает неверный тег (*Cryptographic Failure* — один из них). Прежде чем на это полагаться, посмотрите, что возвращает ваш сервер. Чтобы зашифровать с дополнительными данными, используйте `.additionalData(...)` и там."
 
 #: docs/java/operations/sign.md
 msgid "Sign (Java)"
@@ -5991,11 +5991,11 @@ msgstr "Sign (Java)"
 
 #: docs/java/operations/sign.md
 msgid "Signs with an RSA key, SHA-256 and the padding of PKCS#1 v1.5. The server computes the digest of the data."
-msgstr ""
+msgstr "Подписывает ключом RSA, с SHA-256 и дополнением PKCS#1 v1.5. Хеш данных вычисляет сервер."
 
 #: docs/java/operations/sign.md
 msgid "Signs a large file without sending it: the program computes the digest and the server signs it, with RSA-PSS. The *Digested Data* goes in place of the data, and the parameters say how it was made."
-msgstr ""
+msgstr "Подписывает большой файл, не отправляя его: программа вычисляет хеш, а сервер подписывает его, с RSA-PSS. Вместо данных идут *Digested Data*, а как они получены, говорят параметры."
 
 #: docs/java/operations/signature-verify.md
 msgid "Signature Verify (Java)"
@@ -6003,19 +6003,19 @@ msgstr "Signature Verify (Java)"
 
 #: docs/java/operations/signature-verify.md
 msgid "Checks a signature made as in the [basic example of Sign](1), with the same parameters."
-msgstr ""
+msgstr "Проверяет подпись, созданную как в [базовом примере Sign](1), с теми же параметрами."
 
 #: docs/java/operations/signature-verify.md
 msgid "A signature that does not match is not an exception: always read the *Validity Indicator*."
-msgstr ""
+msgstr "Подпись, которая не сходится, — не исключение: всегда читайте *Validity Indicator*."
 
 #: docs/java/operations/signature-verify.md
 msgid "Checks the RSA-PSS signature of a large file from its digest, and tells apart the three ways it can end: the signature is bad, the server cannot say, or the request failed."
-msgstr ""
+msgstr "Проверяет подпись RSA-PSS большого файла по его хешу и различает три возможных исхода: подпись неверна, сервер не может сказать или запрос завершился ошибкой."
 
 #: docs/java/operations/signature-verify.md
 msgid "Only `good` means that the file may be trusted."
-msgstr ""
+msgstr "Доверять файлу можно, только если `good`."
 
 #: docs/java/operations/mac.md
 msgid "MAC (Java)"
@@ -6023,15 +6023,15 @@ msgstr "MAC (Java)"
 
 #: docs/java/operations/mac.md
 msgid "Computes an HMAC with SHA-256 over the data. Whoever may use the key can check that the data did not change."
-msgstr ""
+msgstr "Вычисляет HMAC с SHA-256 от данных. Проверить, что данные не изменились, может любой, кому разрешено использовать ключ."
 
 #: docs/java/operations/mac.md
 msgid "The key needs *MAC Generate* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "Ключу нужен *MAC Generate* в *Cryptographic Usage Mask*."
 
 #: docs/java/operations/mac.md
 msgid "The same for data that arrives little by little, as a stream from the network. The program never has it all in memory, and the code is in the answer to the last part."
-msgstr ""
+msgstr "То же для данных, которые поступают постепенно, как поток данных из сети. Целиком их в памяти программы никогда нет, а код находится в ответе на последнюю часть."
 
 #: docs/java/operations/mac-verify.md
 msgid "MAC Verify (Java)"
@@ -6039,11 +6039,11 @@ msgstr "MAC Verify (Java)"
 
 #: docs/java/operations/mac-verify.md
 msgid "Checks a code made as in the [basic example of MAC](1). Here `code` is what came with the data."
-msgstr ""
+msgstr "Проверяет код, созданный как в [базовом примере MAC](1). Здесь `code` — это то, что пришло вместе с данными."
 
 #: docs/java/operations/mac-verify.md
 msgid "A token that another service gives to the users: the data and its code, in Base64url and with a point between them. The program accepts the data only if the server says that the code is valid. In every other case, an error of the server included, it does not."
-msgstr ""
+msgstr "Токен, который пользователям выдаёт другой сервис: данные и их код, в Base64url, через точку. Программа принимает данные, только если сервер говорит, что код действителен. Во всех остальных случаях, включая ошибку сервера, — не принимает."
 
 #: docs/java/operations/hash.md
 msgid "Hash (Java)"
@@ -6051,11 +6051,11 @@ msgstr "Hash (Java)"
 
 #: docs/java/operations/hash.md
 msgid "The SHA-256 of some data, computed by the server. The algorithm goes in the *Cryptographic Parameters*; there is no key."
-msgstr ""
+msgstr "SHA-256 от данных, вычисленный сервером. Алгоритм указывается в *Cryptographic Parameters*; ключа нет."
 
 #: docs/java/operations/hash.md
 msgid "The digest of a file, sent in parts. Useful when the digest has to come from the server, for example because its cryptographic module is certified. If not, `java.security.MessageDigest` does it without sending the file."
-msgstr ""
+msgstr "Хеш файла, отправленного по частям. Полезно, когда хеш должен быть получен от сервера, например потому что сертифицирован его криптографический модуль. Если нет, `java.security.MessageDigest` вычислит его без отправки файла."
 
 #: docs/java/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CRYPTOGRAPHIC_PARAMETERS`."
@@ -6067,15 +6067,15 @@ msgstr "Encapsulate (Java)"
 
 #: docs/java/operations/encapsulate.md
 msgid "Makes a secret for the holder of an ML-KEM private key. The answer has two things: the identifier of the secret, which stays in the server, and the data to send."
-msgstr ""
+msgstr "Создаёт секрет для владельца закрытого ключа ML-KEM. В ответе две вещи: идентификатор секрета, который остаётся на сервере, и данные для отправки."
 
 #: docs/java/operations/encapsulate.md
 msgid "Two parties, each with its own server, agree on a secret. Ana encapsulates with the public key of Luis and sends him the data. Both then compute a MAC over the same text with a key derived from the secret: if the codes are equal, they have the same secret."
-msgstr ""
+msgstr "Две стороны, у каждой из которых свой сервер, договариваются о секрете. Ana инкапсулирует с открытым ключом Luis и отправляет ему данные. Затем оба вычисляют MAC от одного и того же текста ключом, выработанным из секрета: если коды равны, секрет у них один и тот же."
 
 #: docs/java/operations/encapsulate.md
 msgid "In a real program each side runs in its own place, and what travels is the encapsulated data and one of the codes."
-msgstr ""
+msgstr "В настоящей программе каждая сторона работает у себя, а передаются инкапсулированные данные и один из кодов."
 
 #: docs/java/operations/decapsulate.md
 msgid "Decapsulate (Java)"
@@ -6083,15 +6083,15 @@ msgstr "Decapsulate (Java)"
 
 #: docs/java/operations/decapsulate.md
 msgid "Recovers the secret from the data that came from the other side. The secret stays in the server: the answer has its identifier."
-msgstr ""
+msgstr "Восстанавливает секрет из данных, которые пришли от другой стороны. Секрет остаётся на сервере: в ответе есть его идентификатор."
 
 #: docs/java/operations/decapsulate.md
 msgid "Decrypts a message that came with the encapsulated data: recovers the secret, derives an AES key from it and uses it. The attributes of the request say that the secret may be used to derive keys."
-msgstr ""
+msgstr "Расшифровывает сообщение, которое пришло вместе с инкапсулированными данными: восстанавливает секрет, вырабатывает из него ключ AES и использует его. Атрибуты в запросе говорят, что из секрета можно вырабатывать ключи."
 
 #: docs/java/operations/decapsulate.md
 msgid "With ML-KEM, data for another key is not refused: it gives a different secret, and it is the decryption that fails."
-msgstr ""
+msgstr "С ML-KEM данные для другого ключа не отклоняются: они дают другой секрет, а ошибкой завершается уже расшифрование."
 
 #: docs/java/operations/rng-retrieve.md
 msgid "RNG Retrieve (Java)"
@@ -6099,11 +6099,11 @@ msgstr "RNG Retrieve (Java)"
 
 #: docs/java/operations/rng-retrieve.md
 msgid "32 random bytes from the generator of the server, for example for a salt."
-msgstr ""
+msgstr "32 случайных байта от генератора сервера, например для соли."
 
 #: docs/java/operations/rng-retrieve.md
 msgid "Many random bytes, asked for in blocks: a server has a limit for each request and may return fewer than it was asked for."
-msgstr ""
+msgstr "Много случайных байт, которые запрашиваются блоками: у сервера есть предел на запрос, и он может вернуть меньше, чем просили."
 
 #: docs/java/operations/rng-seed.md
 msgid "RNG Seed (Java)"
@@ -6111,11 +6111,11 @@ msgstr "RNG Seed (Java)"
 
 #: docs/java/operations/rng-seed.md
 msgid "Gives the generator of the server some bytes from a source of this machine, and reads how many it used."
-msgstr ""
+msgstr "Передаёт генератору сервера байты из источника на этой машине и читает, сколько из них он использовал."
 
 #: docs/java/operations/rng-seed.md
 msgid "Mixes in the bytes of a hardware generator before asking for random bytes, where a rule of the organization asks for it. A server may use only part of the seed, or none, and that is not an error: its own generator is enough."
-msgstr ""
+msgstr "Подмешивает байты аппаратного генератора, прежде чем запросить случайные байты, когда этого требует правило организации. Сервер может использовать только часть начального значения или ничего, и это не ошибка: достаточно его собственного генератора."
 
 #: docs/java/operations/certify.md
 msgid "Certify (Java)"
@@ -6123,19 +6123,19 @@ msgstr "Certify (Java)"
 
 #: docs/java/operations/certify.md
 msgid "A certificate for a public key of the server. The attributes say the type of the certificate and its subject."
-msgstr ""
+msgstr "Сертификат для открытого ключа сервера. Тип сертификата и его субъект указаны в атрибутах."
 
 #: docs/java/operations/certify.md
 msgid "Servers differ in how they read the subject and in which authority signs. Some need attributes of their own ([vendors](1))."
-msgstr ""
+msgstr "Серверы по-разному читают субъект и по-разному выбирают, какой центр сертификации подписывает. Некоторым нужны собственные атрибуты ([производители](1))."
 
 #: docs/java/operations/certify.md
 msgid "A certificate from a request (PKCS#10) made in another machine, whose private key never leaves it. The link says which key of the server signs. What the request says, such as its subject, wins over the attributes."
-msgstr ""
+msgstr "Сертификат по запросу (PKCS#10), созданному на другой машине, которую закрытый ключ никогда не покидает. Каким ключом сервера подписывать, говорит связь. То, что сказано в запросе, например субъект, важнее атрибутов."
 
 #: docs/java/operations/certify.md
 msgid "KMIP leaves to the server which authority signs when the request does not say it."
-msgstr ""
+msgstr "Если в запросе не сказано, какой центр сертификации подписывает, KMIP оставляет это на усмотрение сервера."
 
 #: docs/java/operations/re-certify.md
 msgid "Re-certify (Java)"
@@ -6143,11 +6143,11 @@ msgstr "Re-certify (Java)"
 
 #: docs/java/operations/re-certify.md
 msgid "Renews a certificate for the same public key. The answer has the identifier of the new one."
-msgstr ""
+msgstr "Продлевает сертификат для того же открытого ключа. В ответе есть идентификатор нового."
 
 #: docs/java/operations/re-certify.md
 msgid "Renews a certificate some days before it ends, so that the new one starts to be valid later: the *Offset* says how many seconds after now. Then, from any old certificate, the links lead to the one in use."
-msgstr ""
+msgstr "Продлевает сертификат за несколько дней до окончания срока, так, чтобы новый начал действовать позже: через сколько секунд, говорит *Offset*. Затем от любого старого сертификата связи ведут к тому, который используется."
 
 #: docs/java/operations/validate.md
 msgid "Validate (Java)"
@@ -6155,15 +6155,15 @@ msgstr "Validate (Java)"
 
 #: docs/java/operations/validate.md
 msgid "Checks a certificate the server has, with its chain."
-msgstr ""
+msgstr "Проверяет сертификат, который есть на сервере, вместе с его цепочкой."
 
 #: docs/java/operations/validate.md
 msgid "A bad certificate is not an exception: always read the *Validity Indicator*."
-msgstr ""
+msgstr "Плохой сертификат — не исключение: всегда читайте *Validity Indicator*."
 
 #: docs/java/operations/validate.md
 msgid "Checks a chain that came from outside, for example with a signed document. What matters is whether it was valid the day of the signature, not today. The certificates go in the request; the server does not store them."
-msgstr ""
+msgstr "Проверяет цепочку, которая пришла извне, например с подписанным документом. Важно, была ли она действительна в день подписи, а не сегодня. Сертификаты передаются в запросе; сервер их не сохраняет."
 
 #: docs/java/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag.CERTIFICATE`."
@@ -6175,19 +6175,19 @@ msgstr "Re-Provision (Java)"
 
 #: docs/java/operations/re-provision.md
 msgid "Asks for the certificate this client will use from now on. The program makes a new key and a certificate request (PKCS#10) with other tools, and sends the request."
-msgstr ""
+msgstr "Запрашивает сертификат, которым этот клиент будет пользоваться дальше. Новый ключ и запрос на сертификат (PKCS#10) программа создаёт другими средствами и отправляет запрос."
 
 #: docs/java/operations/re-provision.md
 msgid "KMIP makes the old certificate invalid once the server has answered. Read the new one, with [Get](1), over this same connection before closing it. If the server refuses that too, somebody else has to read it."
-msgstr ""
+msgstr "По KMIP старый сертификат становится недействительным, как только сервер ответил. Прочитайте новый через [Get](1) по этому же соединению, прежде чем закрыть его. Если сервер отклоняет и это, прочитать его должен кто-то другой."
 
 #: docs/java/operations/re-provision.md
 msgid "Changes the certificate of the program without stopping it. The new one is read and stored over the connection that is open, and the program connects with it before it lets go of that connection: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "Меняет сертификат программы, не останавливая её. Новый читается и сохраняется по открытому соединению, и программа подключается с ним, прежде чем отпустить это соединение: старый сертификат перестаёт работать, как только сервер ответил, поэтому, пока не заработал новый, это соединение — единственный путь обратно."
 
 #: docs/java/operations/re-provision.md
 msgid "`options` are those of the current connection: the server and its authority are the same."
-msgstr ""
+msgstr "`options` — параметры текущего соединения: сервер и его центр сертификации те же."
 
 #: docs/java/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag.CERTIFICATE_REQUEST`."
@@ -6203,15 +6203,15 @@ msgstr "Discover Versions (Java)"
 
 #: docs/java/operations/discover-versions.md
 msgid "Prints the KMIP versions the server speaks, the one it prefers first."
-msgstr ""
+msgstr "Печатает версии KMIP, которые поддерживает сервер, предпочитаемая — первая."
 
 #: docs/java/operations/discover-versions.md
 msgid "A program that was tested with two versions only, and prefers one of them. It gives the server its list; the answer has the ones both speak."
-msgstr ""
+msgstr "Программа, которую проверяли только с двумя версиями и которая предпочитает одну из них. Она передаёт серверу свой список; в ответе — те, которые поддерживают оба."
 
 #: docs/java/operations/discover-versions.md
 msgid "The library agrees on a version by itself when it connects, but by the server's order: the first of the server's list that the options allow. To limit the versions of a connection, give them to the options: `options.versions(KmipVersion.V2_1, KmipVersion.V2_0)`; their order does not count. To have the one the program prefers, give that one alone: `options.versions(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "При подключении библиотека сама договаривается о версии, но по порядку сервера: берётся первая из его списка, которую допускают параметры. Чтобы ограничить версии соединения, укажите их в параметрах: `options.versions(KmipVersion.V2_1, KmipVersion.V2_0)`; их порядок не учитывается. Чтобы получить ту, которую предпочитает программа, укажите только её: `options.versions(KmipVersion.V2_1)`."
 
 #: docs/java/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.PROTOCOL_VERSION`."
@@ -6227,7 +6227,7 @@ msgstr "Query (Java)"
 
 #: docs/java/operations/query.md
 msgid "What the server is and which operations it has."
-msgstr ""
+msgstr "Что это за сервер и какие операции у него есть."
 
 #: docs/java/operations/query.md
 msgid "Before it starts, a program asks whether the server has all it needs, and says what is missing. It is better than an error in the middle of the work."
@@ -6731,11 +6731,11 @@ msgstr ""
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
-msgstr ""
+msgstr "Не методы `IOperations`"
 
 #: docs/csharp/operations.md
 msgid "`client.CreateAesKey(256)`, `client.Get(key)`... and `.Send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.CreateAesKey(256)`, `client.Get(key)`... и `.Send()` ([краткие вызовы](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Batch()` ([batches](1))"
@@ -6779,11 +6779,11 @@ msgstr "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([д
 
 #: docs/csharp/operations.md
 msgid "`client.KeyBytes(managedObject)` ([keys](1))"
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)` ([ключи](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.UniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.UniqueIdentifier(tag, text)` ([items](1))"
 
 #: docs/csharp/operations/create.md
 msgid "Create (C#)"
@@ -6803,7 +6803,7 @@ msgstr "Register (C#)"
 
 #: docs/csharp/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `Register` reads the type of the object from the object."
-msgstr ""
+msgstr "Сохраняет ключ AES-256, который у программы уже есть, в `material`. Тип объекта `Register` читает из самого объекта."
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
@@ -6847,7 +6847,7 @@ msgstr "Export (C#)"
 
 #: docs/csharp/operations/export.md
 msgid "`exported.Object` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "Сам ключ находится в `exported.Object`, как в [Get](1)."
 
 #: docs/csharp/operations/locate.md
 msgid "Locate (C#)"
@@ -6859,7 +6859,7 @@ msgstr "Check (C#)"
 
 #: docs/csharp/operations/check.md
 msgid "`results.Get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.Get(...)` бросает ошибку этого запроса, если он завершился ошибкой ([батчи](1))."
 
 #: docs/csharp/operations/activate.md
 msgid "Activate (C#)"
@@ -6867,7 +6867,7 @@ msgstr "Activate (C#)"
 
 #: docs/csharp/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `Send` throws."
-msgstr ""
+msgstr "В ответе есть только идентификатор. Читать *State* не нужно: если сервер не может активировать ключ, `Send` бросает исключение."
 
 #: docs/csharp/operations/revoke.md
 msgid "Revoke (C#)"
@@ -6891,11 +6891,11 @@ msgstr "Destroy (C#)"
 
 #: docs/csharp/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `Retire` does it."
-msgstr ""
+msgstr "Выводит ключ из использования и уничтожает его, в каком бы состоянии он ни был. Ключ *Active* уничтожить нельзя, поэтому программе, которая наводит порядок, пришлось бы сначала читать состояние; это делает `Retire`."
 
 #: docs/csharp/operations/destroy.md
 msgid "`Retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`Retire` — это не операция KMIP. Он отправляет до трёх операций, каждую в отдельном сообщении:"
 
 #: docs/csharp/operations/obliterate.md
 msgid "Obliterate (C#)"
@@ -6907,7 +6907,7 @@ msgstr "Archive (C#)"
 
 #: docs/csharp/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "Чтобы искать в обоих местах, укажите `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage`. Чтобы прочитать или использовать один из них, сначала [верните](1) его: KMIP требует этого перед любой другой операцией с архивированным объектом."
 
 #: docs/csharp/operations/recover.md
 msgid "Recover (C#)"
@@ -6915,7 +6915,7 @@ msgstr "Recover (C#)"
 
 #: docs/csharp/operations/recover.md
 msgid "For a server that only answers when it has finished, give the call a longer limit of its own, `new Call().WithExchangeTimeout(...)`. Each read still waits the `Timeout` of the options at most ([settings](1)): that one is said for the connection, not for one request."
-msgstr ""
+msgstr "Серверу, который отвечает, только когда закончил, дайте для этого вызова собственное, большее ограничение: `new Call().WithExchangeTimeout(...)`. Каждое чтение всё равно ждёт не дольше `Timeout` из параметров ([настройки](1)): он задаётся для соединения, а не для отдельного запроса."
 
 #: docs/csharp/operations/re-key.md
 msgid "Re-key (C#)"
@@ -6931,7 +6931,7 @@ msgstr "Obtain Lease (C#)"
 
 #: docs/csharp/operations/obtain-lease.md
 msgid "If *Obtain Lease* fails, `Bytes` throws: without a lease the copy must not be used."
-msgstr ""
+msgstr "Если *Obtain Lease* завершается ошибкой, `Bytes` бросает исключение: без аренды использовать копию нельзя."
 
 #: docs/csharp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C#)"
@@ -6943,7 +6943,7 @@ msgstr "Get Attributes (C#)"
 
 #: docs/csharp/operations/get-attributes.md
 msgid "`Describe()` gives the name of the attribute and its value, with the dates and the enumerations as text. [Add Attribute](1) shows how to give an object such an attribute."
-msgstr ""
+msgstr "`Describe()` даёт имя атрибута и его значение, с датами и перечислениями в виде текста. Как дать объекту такой атрибут, показано в [Add Attribute](1)."
 
 #: docs/csharp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag.AttributeReference`."
@@ -6971,7 +6971,7 @@ msgstr "Modify Attribute (C#)"
 
 #: docs/csharp/operations/modify-attribute.md
 msgid "`Structures.Name` writes the name in the form of the version of the connection."
-msgstr ""
+msgstr "`Structures.Name` записывает имя в форме, принятой в версии соединения."
 
 #: docs/csharp/operations/delete-attribute.md
 msgid "Delete Attribute (C#)"
@@ -7007,7 +7007,7 @@ msgstr "Decrypt (C#)"
 
 #: docs/csharp/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.WithAdditionalData(...)` there too."
-msgstr ""
+msgstr "KMIP не говорит, какой из *Result Reason*, предусмотренных для *Decrypt*, получает неверный тег (*Cryptographic Failure* — один из них). Прежде чем на это полагаться, посмотрите, что возвращает ваш сервер. Чтобы зашифровать с дополнительными данными, используйте `.WithAdditionalData(...)` и там."
 
 #: docs/csharp/operations/sign.md
 msgid "Sign (C#)"
@@ -7031,7 +7031,7 @@ msgstr "Hash (C#)"
 
 #: docs/csharp/operations/hash.md
 msgid "The digest of a file, sent in parts. Useful when the digest has to come from the server, for example because its cryptographic module is certified. If not, `System.Security.Cryptography.SHA256` does it without sending the file."
-msgstr ""
+msgstr "Хеш файла, отправленного по частям. Полезно, когда хеш должен быть получен от сервера, например потому что сертифицирован его криптографический модуль. Если нет, `System.Security.Cryptography.SHA256` вычислит его без отправки файла."
 
 #: docs/csharp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag.CryptographicParameters`."
@@ -7087,7 +7087,7 @@ msgstr "Discover Versions (C#)"
 
 #: docs/csharp/operations/discover-versions.md
 msgid "The library agrees on a version by itself when it connects, but by the server's order: the first of the server's list that the options allow. To limit the versions of a connection, give them to the options: `options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`; their order does not count. To have the one the program prefers, give that one alone: `options.WithVersions(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "При подключении библиотека сама договаривается о версии, но по порядку сервера: берётся первая из его списка, которую допускают параметры. Чтобы ограничить версии соединения, укажите их в параметрах: `options.WithVersions(KmipVersion.V2_1, KmipVersion.V2_0)`; их порядок не учитывается. Чтобы получить ту, которую предпочитает программа, укажите только её: `options.WithVersions(KmipVersion.V2_1)`."
 
 #: docs/csharp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag.ProtocolVersion`."
@@ -8499,7 +8499,7 @@ msgstr "`client.send_batch(batch)` ([батчи](1))"
 
 #: docs/python/operations.md
 msgid "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke*, если он Active (в KMIP 3.0 — *Deactivate*, если он не скомпрометирован), *Destroy*, каждая в отдельном сообщении ([краткие вызовы](1))"
 
 #: docs/python/operations.md
 msgid "A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
@@ -9775,11 +9775,11 @@ msgstr "`client.ValidateRequest(request, options)`, `client.PreviewRequest(reque
 
 #: docs/go/operations.md
 msgid "`kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](1))"
-msgstr ""
+msgstr "`kmipkit.ObjectKeyBytes(object, client.Version())` ([ключи](1))"
 
 #: docs/go/operations.md
 msgid "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](1))"
-msgstr ""
+msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](1))"
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
@@ -10943,7 +10943,7 @@ msgstr "`client.sendBatch(batch)` ([батчи](1))"
 
 #: docs/node/operations.md
 msgid "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke*, если он Active (в KMIP 3.0 — *Deactivate*, если он не скомпрометирован), *Destroy*, каждая в отдельном сообщении ([краткие вызовы](1))"
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"

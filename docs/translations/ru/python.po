@@ -1879,7 +1879,7 @@ msgstr ""
 
 #: docs/python/shortcuts.md
 msgid "`key_wrapping_specification=` ([keys](1))"
-msgstr ""
+msgstr "`key_wrapping_specification=` ([ключи](1))"
 
 #: docs/python/shortcuts.md
 msgid "`attribute_references=[Tag.STATE, Tag.NAME]`: tags, or *Attribute Reference* items"
