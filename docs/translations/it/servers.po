@@ -2879,207 +2879,207 @@ msgstr "L'esecuzione non si è potuta fare (nulla dice quale prodotto è, non ri
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "[La guida](1) ha ogni opzione, di cosa ha bisogno l'account, come si misura ogni impostazione e come leggere il rapporto. Il crate è anche una libreria, `kmipkit_probe::run`: [la sonda da Rust](2), con un programma intero, [`examples/probe.rs`](3)."
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "Il crate richiede Rust 1.94 o successivo e OpenSSL con i suoi header, come `kmipkit`; con la feature `vendored-openssl` compila un OpenSSL al suo interno. I programmi delle [release](1) non hanno bisogno di Rust."
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "Sotto la Apache License 2.0."
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "Interoperabilità: server reali"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "Un server KMIP implementa la parte dello standard di cui ha bisogno, e non sempre come dice lo standard. Questa pagina parla dell'incontro con quelli reali:"
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[Prima lo standard, flessibile su richiesta](1): cosa fa la libreria quando un server non è rigoroso."
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[Test rapidi contro un server reale](1): sei test della libreria, e un altro del suo client asincrono; un minuto."
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[Verificare un server per intero](1): circa 620 controlli e un rapporto."
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[Server testati](1): le annotazioni. Finora tre: Cosmian KMS 5.31.0 (prima come 5.30.0), Utimaco ESKM 8.54.9 (prima come 8.50.0) e il server KMIP PQCToday 0.17.0."
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[Contrassegnare il codice scritto per un server](1): la nota `INTEROP`."
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "Prima lo standard, flessibile su richiesta"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
-msgstr ""
+msgstr "La libreria fa ciò che dice KMIP, e solo quello, a meno che non le si dica altrimenti. Ciò di cui un server ha bisogno oltre a questo è un'impostazione, mai una modifica del valore predefinito, e le impostazioni di cui ha bisogno un server noto si tengono insieme nel suo **profilo** ([profiles.md](1)):"
 
 #: docs/interop.md
 msgid "A program that talks to several servers gives each connection its server's profile and never asks which server it talks to. What the connection or a call says explicitly comes before the profile, and the profile before the standard ([decision 0022](1))."
-msgstr ""
+msgstr "Un programma che parla con più server dà a ogni connessione il profilo del suo server e non chiede mai con quale server parla. Ciò che la connessione o una chiamata dice esplicitamente viene prima del profilo, e il profilo prima dello standard ([decisione 0022](1))."
 
 #: docs/interop.md
 msgid "Which profile a server needs can be asked of it: `client.detect_profile()` sends *Query* and names the product and its profile, without applying anything. A server the library has no profile for gets one as a file, loaded at run time (`Profile::from_file`, with the feature `profile-files`; the C library and the bindings always have it), in the [format of the built-in ones](1) ([decision 0031](2); [profiles.md](3))."
-msgstr ""
+msgstr "Di quale profilo ha bisogno un server si può chiedere al server stesso: `client.detect_profile()` invia *Query* e indica il prodotto e il suo profilo, senza applicare nulla. Un server per cui la libreria non ha un profilo ne riceve uno come file, caricato a runtime (`Profile::from_file`, con la feature `profile-files`; la libreria C e i binding l'hanno sempre), nel [formato di quelli integrati](1) ([decisione 0031](2); [profiles.md](3))."
 
 #: docs/interop.md
 msgid "The settings that change what is written or read, each also on a call (`client.get(id).mask_names(MaskNames::Number)`) and on a batch:"
-msgstr ""
+msgstr "Le impostazioni che cambiano ciò che si scrive o si legge, ognuna anche su una chiamata (`client.get(id).mask_names(MaskNames::Number)`) e su un batch:"
 
 #: docs/interop.md
 msgid "Setting (`Client::builder`, a call, a batch)"
-msgstr ""
+msgstr "Impostazione (`Client::builder`, una chiamata, un batch)"
 
 #: docs/interop.md
 msgid "Default: the standard"
-msgstr ""
+msgstr "Predefinito: lo standard"
 
 #: docs/interop.md
 msgid "The alternative"
-msgstr ""
+msgstr "L'alternativa"
 
 #: docs/interop.md
 msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr ""
+msgstr "`ByName`: `\"SHA_256\"`, la forma degli esempi e dei casi di test di KMIP."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
-msgstr ""
+msgstr "`Hexadecimal`: `\"0x00000006\"`, l'altra forma definita dai Profiles (2.1 §5.4.1.6.7, §5.5.1.6.7)."
 
 #: docs/interop.md
 msgid "A server that does not read every name in JSON or XML."
-msgstr ""
+msgstr "Un server che non legge ogni nome in JSON o XML."
 
 #: docs/interop.md
 msgid "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), the form of every mask of KMIP's test cases."
-msgstr ""
+msgstr "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), la forma di ogni maschera dei casi di test di KMIP."
 
 #: docs/interop.md
 msgid "`Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4)."
-msgstr ""
+msgstr "`Number`: `12`, l'altra forma definita dai Profiles (2.1 §5.4.1.6.4, §5.5.1.6.4)."
 
 #: docs/interop.md
 msgid "A server that reads masks only as numbers."
-msgstr ""
+msgstr "Un server che legge le maschere solo come numeri."
 
 #: docs/interop.md
 msgid "`Fail`: a response with an attribute that is not as KMIP defines it is not read."
-msgstr ""
+msgstr "`Fail`: una risposta con un attributo che non è come lo definisce KMIP non si legge."
 
 #: docs/interop.md
 msgid "`Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field."
-msgstr ""
+msgstr "`Keep`: la risposta si legge senza quegli attributi, che restano, così come sono arrivati, nel suo campo `unread_attributes`."
 
 #: docs/interop.md
 msgid "A server whose attributes are not all as KMIP defines them."
-msgstr ""
+msgstr "Un server i cui attributi non sono tutti come li definisce KMIP."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: a vendor's items have no name in KMIP."
-msgstr ""
+msgstr "`Hexadecimal`: gli item di un produttore non hanno un nome in KMIP."
 
 #: docs/interop.md
 msgid "`ByName`: the names of the declared vendors ([vendors.md](1))."
-msgstr ""
+msgstr "`ByName`: i nomi dei produttori dichiarati ([vendors.md](1))."
 
 #: docs/interop.md
 msgid "A product that only reads its own items by name."
-msgstr ""
+msgstr "Un prodotto che legge i propri item solo per nome."
 
 #: docs/interop.md
 msgid "The forms of KMIP's examples."
-msgstr ""
+msgstr "Le forme degli esempi di KMIP."
 
 #: docs/interop.md
 msgid "The other forms the Profiles define."
-msgstr ""
+msgstr "Le altre forme definite dai Profiles."
 
 #: docs/interop.md
 msgid "A server that reads only those ([profiles.md](1))."
-msgstr ""
+msgstr "Un server che legge solo quelle ([profiles.md](1))."
 
 #: docs/interop.md
 msgid "`Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number."
-msgstr ""
+msgstr "`Lenient`: legge anche un nome diverso da quello di KMIP solo nei trattini bassi o nelle maiuscole e minuscole, e un numero esadecimale corto."
 
 #: docs/interop.md
 msgid "`Strict`: only the forms the Profiles define."
-msgstr ""
+msgstr "`Strict`: solo le forme definite dai Profiles."
 
 #: docs/interop.md
 msgid "A test of a server's conformance."
-msgstr ""
+msgstr "Un test della conformità di un server."
 
 #: docs/interop.md
 msgid "`.negotiation(Negotiation::...)`, the connection only"
-msgstr ""
+msgstr "`.negotiation(Negotiation::...)`, solo la connessione"
 
 #: docs/interop.md
 msgid "`UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version."
-msgstr ""
+msgstr "`UnreadableIsRefusal`: una risposta illeggibile a *Discover Versions* è un rifiuto di quella versione."
 
 #: docs/interop.md
 msgid "`OnlyRefusals`: it ends the agreement with its error."
-msgstr ""
+msgstr "`OnlyRefusals`: termina la negoziazione con il suo errore."
 
 #: docs/interop.md
 msgid "To see that error."
-msgstr ""
+msgstr "Vedere quell'errore."
 
 #: docs/interop.md
 msgid "Reading always accepts every form the Profiles define, whatever the settings say."
-msgstr ""
+msgstr "La lettura accetta sempre ogni forma definita dai Profiles, qualunque cosa dicano le impostazioni."
 
 #: docs/interop.md
 msgid "Quick tests against a real server"
-msgstr ""
+msgstr "Test rapidi contro un server reale"
 
 #: docs/interop.md
 msgid "`crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server. The tests are ignored by default (the checks of a change have no server); they run when asked for, with the server described in environment variables:"
-msgstr ""
+msgstr "`crates/kmipkit/tests/interop.rs` esegue il client contro un server KMIP reale. I test si ignorano di default (i controlli di una modifica non hanno un server); si eseguono quando si chiedono, con il server descritto in variabili d'ambiente:"
 
 #: docs/interop.md
 msgid "Variable (`KMIPKIT_INTEROP_...`)"
-msgstr ""
+msgstr "Variabile (`KMIPKIT_INTEROP_...`)"
 
 #: docs/interop.md
 msgid "Host name or address of the server. Required."
-msgstr ""
+msgstr "Nome di host o indirizzo del server. Obbligatoria."
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr ""
+msgstr "Un archivio PKCS#12 con il certificato e la chiave del client, al posto di `CERT` e `KEY`."
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
-msgstr ""
+msgstr "Il nome nel certificato del server, quando non è `HOST`."
 
 #: docs/interop.md
 msgid "`1`, `true`, `yes` or `on`: accept any server certificate."
-msgstr ""
+msgstr "`1`, `true`, `yes` o `on`: accettare qualsiasi certificato del server."
 
 #: docs/interop.md
 msgid "TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "Suite di cifratura di TLS 1.2, nel formato di OpenSSL."
 
 #: docs/interop.md
 msgid "OpenSSL's defaults"
-msgstr ""
+msgstr "Quelle predefinite di OpenSSL"
 
 #: docs/interop.md
 msgid "Use HTTPS, with this path (`/kmip`)."
-msgstr ""
+msgstr "Usare HTTPS, con questo percorso (`/kmip`)."
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
@@ -3087,1479 +3087,1479 @@ msgstr "`ttlv`, `json` o `xml`."
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
-msgstr ""
+msgstr "negoziata con *Discover Versions*"
 
 #: docs/interop.md
 msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr ""
+msgstr "`cosmian`: dice al client che il server è Cosmian KMS 5.30.0 ([vendors.md](1)) ed esegue il test delle sue estensioni."
 
 #: docs/interop.md
 msgid "no vendor"
-msgstr ""
+msgstr "nessun produttore"
 
 #: docs/interop.md
 msgid "`hexadecimal` or `names`: how vendor items are written in JSON and XML."
-msgstr ""
+msgstr "`hexadecimal` o `names`: come si scrivono in JSON e XML gli item dei produttori."
 
 #: docs/interop.md
 msgid "`names` or `hexadecimal`: how KMIP's enumeration values are written in JSON and XML (`EnumerationNames`)."
-msgstr ""
+msgstr "`names` o `hexadecimal`: come si scrivono in JSON e XML i valori di enumerazione di KMIP (`EnumerationNames`)."
 
 #: docs/interop.md
 msgid "`persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`)."
-msgstr ""
+msgstr "`persistent` o `per-request`: se la connessione resta aperta tra una richiesta e l'altra o se ne apre e chiude una per ciascuna (`Connection`)."
 
 #: docs/interop.md
 msgid "`fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`)."
-msgstr ""
+msgstr "`fail` o `keep`: cosa fare con un attributo di una risposta che non è come lo definisce KMIP (`UnreadableAttributes`)."
 
 #: docs/interop.md
 msgid "`names` or `numbers`: how masks are written in JSON and XML (`MaskNames`)."
-msgstr ""
+msgstr "`names` o `numbers`: come si scrivono in JSON e XML le maschere (`MaskNames`)."
 
 #: docs/interop.md
 msgid "A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](1)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets."
-msgstr ""
+msgstr "Un profilo del server, il prodotto e la sua versione: `Cosmian KMS 5.30.0` ([profiles.md](1)). Una variabile qui sopra viene prima di esso, a meno che non dica il proprio valore predefinito: quello non annulla ciò che imposta il profilo."
 
 #: docs/interop.md
 msgid "What the tests do"
-msgstr ""
+msgstr "Cosa fanno i test"
 
 #: docs/interop.md
 msgid "Discover Versions, Query; prints the answers. Run it first."
-msgstr ""
+msgstr "Discover Versions, Query; stampa le risposte. Eseguilo per primo."
 
 #: docs/interop.md
 msgid "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
-msgstr ""
+msgstr "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Register, Get, Destroy."
-msgstr ""
+msgstr "Register, Get, Destroy."
 
 #: docs/interop.md
 msgid "Create, Activate and Get in one message, the last two on the ID Placeholder."
-msgstr ""
+msgstr "Create, Activate e Get in un solo messaggio, gli ultimi due sull'ID Placeholder."
 
 #: docs/interop.md
 msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
-msgstr ""
+msgstr "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr ""
+msgstr "Solo con `VENDOR=cosmian`: Create Key Pair, Activate, Certify con il soggetto nella struttura propria di Cosmian, Get; Create Key Pair (Ed25519), Get Attributes, la cui curva è un valore di Cosmian. In JSON richiede `EXTENSION_NAMES=names` (vedi sotto)."
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
-msgstr ""
+msgstr "Solo con `--features tokio`: il client asincrono e il suo pool. Create, Get, Locate, Activate; Get Attributes e Get Attribute List in un solo messaggio; Encrypt e Decrypt (AES-GCM) da sei task su tre connessioni; Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Each test creates the objects it uses, with names starting with `kmipkit-interop-`, and destroys them at the end. A test that fails halfway may leave its object behind."
-msgstr ""
+msgstr "Ogni test crea gli oggetti che usa, con nomi che cominciano con `kmipkit-interop-`, e alla fine li distrugge. Un test che dà un errore a metà può lasciare il suo oggetto."
 
 #: docs/interop.md
 msgid "Verifying a server completely"
-msgstr ""
+msgstr "Verificare un server per intero"
 
 #: docs/interop.md
 msgid "The tests above are a quick look. The complete verification is a project of its own, [`verifications/`](1), so that the same checks run against any KMIP server and return the same document."
-msgstr ""
+msgstr "I test qui sopra sono un'occhiata rapida. La verifica completa è un progetto a sé, [`verifications/`](1), perché gli stessi controlli si eseguano contro qualsiasi server KMIP e restituiscano lo stesso documento."
 
 #: docs/interop.md
 msgid "Run it against a test server, never against the one with your keys. It creates, revokes and destroys objects."
-msgstr ""
+msgstr "Eseguila contro un server di test, mai contro quello con le tue chiavi. Crea, revoca e distrugge oggetti."
 
 #: docs/interop.md
 msgid "**Constraints or defaults that the server has of its own change the results**: it may refuse or fill in what a check sends, so a failure may be theirs. The program asks for them before the first check, and warns on the screen and at the top of the report."
-msgstr ""
+msgstr "**I vincoli o i valori predefiniti propri che ha il server cambiano i risultati**: può rifiutare o completare ciò che invia un controllo, quindi un errore può venire da essi. Il programma li chiede prima del primo controllo, e avvisa sullo schermo e all'inizio del rapporto."
 
 #: docs/interop.md
 msgid "**`--server-settings` changes them for every client** while some checks run. They are put back after each check, but not if the run is stopped (Ctrl-C). Without the option they are not touched."
-msgstr ""
+msgstr "**`--server-settings` li cambia per ogni client** mentre si eseguono alcuni controlli. Si ripristinano dopo ogni controllo, ma non se l'esecuzione viene fermata (Ctrl-C). Senza l'opzione non si toccano."
 
 #: docs/interop.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with *Get Constraints*, and *Query* with *Query Defaults Information*."
-msgstr ""
+msgstr "Se alla fine non sono quelli di prima, il programma dice quali c'erano, e termina con 1. Non mostra un valore che può dire qualcosa di qualcuno: annota prima i tuoi, con *Get Constraints*, e *Query* con *Query Defaults Information*."
 
 #: docs/interop.md
 msgid "It tries everything KMIP defines (operations, messages, object types, key formats, algorithms, attributes: some 620 checks) in every KMIP version the server offers and over every transport asked for, and writes `<server>-results.md`: table by table, what the server does, and for every check that did not pass, what was sent and what came back. `cargo xtask server-pages --report <server>-results.md` copies it into the page of the server in `docs/interop/`."
-msgstr ""
+msgstr "Prova tutto ciò che definisce KMIP (operazioni, messaggi, tipi di oggetto, formati di chiave, algoritmi, attributi: circa 620 controlli) in ogni versione di KMIP che offre il server e su ogni trasporto richiesto, e scrive `<server>-results.md`: tabella per tabella, cosa fa il server, e per ogni controllo che non è passato, cosa si è inviato e cosa è tornato. `cargo xtask server-pages --report <server>-results.md` lo copia nella pagina del server in `docs/interop/`."
 
 #: docs/interop.md
 msgid "Every check is tried two ways: first **the standard way** (the library as it is by default, strictly what KMIP says), and, only if that does not pass, **the flexible way** (with `EnumerationNames::Hexadecimal`, `MaskNames::Number` and `UnreadableAttributes::Keep` of [the section above](1), and the vendor's names when it is given). A check that passes either way counts as compatible, and the report says which; it fails only if both ways fail, and then the report shows the flexible way's outcome, the furthest the check got, with the standard way's failure as a note."
-msgstr ""
+msgstr "Ogni controllo si prova in due modi: prima **il modo standard** (la libreria com'è di default, rigorosamente ciò che dice KMIP), e, solo se quello non passa, **il modo flessibile** (con `EnumerationNames::Hexadecimal`, `MaskNames::Number` e `UnreadableAttributes::Keep` della [sezione qui sopra](1), e i nomi del produttore quando si indica). Un controllo che passa in uno dei due modi conta come compatibile, e il rapporto dice quale; non passa solo se non riescono entrambi i modi, e allora il rapporto mostra l'esito di quello flessibile, il punto più lontano a cui è arrivato il controllo, con l'errore del modo standard come nota."
 
 #: docs/interop.md
 msgid "The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each language's library, with the same options and the same report: [`verifications/`](1) has them all, and `cargo xtask verify` with the same options runs the eight and compares them; with `--published`, on the packages that the registries serve."
-msgstr ""
+msgstr "La stessa verifica esiste in C, Java, C#, C++, Python, Go e Node.js, scritta con la libreria di ogni linguaggio, con le stesse opzioni e lo stesso rapporto: [`verifications/`](1) le ha tutte, e `cargo xtask verify` con le stesse opzioni esegue le otto e le confronta; con `--published`, sui pacchetti che distribuiscono i registri."
 
 #: docs/interop.md
 msgid "With `--profile FILE`, it takes the flexible way from a profile instead ([how](1)). The whole way with a server nobody has tried is in [adding-a-server.md](2)."
-msgstr ""
+msgstr "Con `--profile FILE`, prende invece il modo flessibile da un profilo ([come](1)). L'intero percorso con un server che nessuno ha provato è in [adding-a-server.md](2)."
 
 #: docs/interop.md
 msgid "To find out which settings a server needs, and not everything it does, use [`kmipkit-probe`](1): it measures each setting, writes the server's profile, and destroys the few objects it makes. It is the same from every language, so one run is enough for all."
-msgstr ""
+msgstr "Per scoprire di quali impostazioni ha bisogno un server, e non tutto ciò che fa, usa [`kmipkit-probe`](1): misura ogni impostazione, scrive il profilo del server, e distrugge i pochi oggetti che crea. È la stessa da ogni linguaggio, quindi basta una sola esecuzione per tutti."
 
 #: docs/interop.md
 msgid "Servers tested"
-msgstr ""
+msgstr "Server testati"
 
 #: docs/interop.md
 msgid "When a server is tested, a row is added here with the date, the server and its version, the KMIP version negotiated, the transports and encodings tried, and what failed. A difference between a server and the specification is recorded as a row first; whether and where the code accommodates it is decided afterwards."
-msgstr ""
+msgstr "Quando si testa un server, si aggiunge qui una riga con la data, il server e la sua versione, la versione di KMIP negoziata, i trasporti e le codifiche provati, e cosa non è riuscito. Una differenza tra un server e la specifica si annota prima come riga; se e dove il codice vi si adatta si decide dopo."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 (Docker, non FIPS, TLS reciproco)"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
-msgstr ""
+msgstr "2.1 (negoziata), 2.0"
 
 #: docs/interop.md
 msgid "TTLV over TLS, port 5696"
-msgstr ""
+msgstr "TTLV su TLS, porta 5696"
 
 #: docs/interop.md
 msgid "All four tests pass."
-msgstr ""
+msgstr "Passano tutti e quattro i test."
 
 #: docs/interop.md
 msgid "TTLV over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "TTLV su HTTPS, porta 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "JSON su HTTPS, porta 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "XML over HTTPS; JSON over TLS"
-msgstr ""
+msgstr "XML su HTTPS; JSON su TLS"
 
 #: docs/interop.md
 msgid "Not offered by the server (HTTP 422; connection closed)."
-msgstr ""
+msgstr "Il server non li offre (HTTP 422; connessione chiusa)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, le sue estensioni (`VENDOR=cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
-msgstr ""
+msgstr "TTLV su TLS e su HTTPS"
 
 #: docs/interop.md
 msgid "`cosmian_takes_and_gives_its_own_items` passes."
-msgstr ""
+msgstr "`cosmian_takes_and_gives_its_own_items` passa."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, le sue estensioni"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "JSON su HTTPS, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "Passes: the server takes its structure by name and its curve name is read."
-msgstr ""
+msgstr "Passa: il server accetta la sua struttura per nome e il nome della sua curva si legge."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, vendor items in hexadecimal"
-msgstr ""
+msgstr "JSON su HTTPS, item del produttore in esadecimale"
 
 #: docs/interop.md
 msgid "*Certify* refused (\"the subject name is not found in the attributes\"): the server does not read its own tag written `0x540001`."
-msgstr ""
+msgstr "*Certify* rifiutato (\"the subject name is not found in the attributes\"): il server non legge il suo stesso tag scritto `0x540001`."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "JSON su HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "All six tests pass, the batch with the ID Placeholder included."
-msgstr ""
+msgstr "Passano tutti e sei i test, compreso il batch con l'ID Placeholder."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
-msgstr ""
+msgstr "TTLV su TLS; TTLV e JSON su HTTPS (JSON con `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
 
 #: docs/interop.md
 msgid "All six tests pass."
-msgstr ""
+msgstr "Passano tutti e sei i test."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, il client asincrono (`--features tokio`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
-msgstr ""
+msgstr "TTLV su TLS (anche con `CONNECTION=per-request`); TTLV e JSON su HTTPS (JSON con le opzioni flessibili)"
 
 #: docs/interop.md
 msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batch, and six tasks encrypting over a pool of three connections."
-msgstr ""
+msgstr "`the_asynchronous_client_does_the_same` passa: il ciclo di vita di una chiave, un batch, e sei task che cifrano su un pool di tre connessioni."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, misurato con `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
-msgstr ""
+msgstr "TTLV su TLS; TTLV e JSON su HTTPS"
 
 #: docs/interop.md
 msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five other settings: four work as the standard says, and `xml_namespace` cannot be measured without XML. [What was left on the server](1): the records of the six objects, *Destroyed*."
-msgstr ""
+msgstr "Le stesse sei impostazioni di `profiles/cosmian-kms/profile.yaml`. Le altre cinque: quattro funzionano come dice lo standard, e `xml_namespace` non si può misurare senza XML. [Cosa è rimasto nel server](1): le tracce dei sei oggetti, *Destroyed*."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa in Rust, C, Java, Python e Go, con la tabella *Crypto-agility* e TLS 1.3 con `X25519MLKEM768`"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr ""
+msgstr "Passano 2521 controlli su 3588 (1756 nel modo standard), gli stessi nei cinque linguaggi. TLS 1.3 con solo `X25519MLKEM768` funziona; cifrare di nuovo in un solo batch con *Ephemeral* no (D27), né *Rotate Automatic* com'è distribuito (D28), e *Register* non lascia nessuna *Last Change Date* (D29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa nei cinque linguaggi, con i controlli del contrassegno di `kmipkit-agility`"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr ""
+msgstr "Passano 2545 controlli su 3618 (1772 nel modo standard), gli stessi nei cinque linguaggi. Una *Application Specific Information* la conservano *Create*, *Create Key Pair* (entrambe le chiavi), *Register* e *Re-key*, con 1024 caratteri di dati; due in una sola richiesta si rifiutano (D30). [Cosa significa per il contrassegno](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la rotazione e l'inventario di `kmipkit-agility` (esempio `policy_rotate`)"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
-msgstr ""
+msgstr "Funziona per una chiave simmetrica e per una coppia RSA. La vecchia chiave si disattiva subito, anche con un *Offset*, il che non lascia nessuna chiave *Active* finché questo non passa. Dopo un *Re-key* il *Rotate Interval* arriva come Long Integer (D7): la rotazione e l'inventario leggono il resto con `UnreadableAttributes::Keep` nelle proprie chiamate, e prendono quell'attributo per sconosciuto."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la migrazione, la nuova cifratura e le due firme di `kmipkit-agility` (esempio `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr ""
+msgstr "Funziona: da AES-128 a AES-256, i collegamenti scritti dal client, il nome spostato con *Delete Attribute* e *Modify Attribute*, e firme RSA ed Ed25519. I dati si cifrano di nuovo solo passando per il client (D27). Un oggetto il cui unico nome è stato eliminato dice un *Name* senza nulla dentro, che si prende per nessuno; due chiavi possono avere lo stesso nome."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa nei sette linguaggi, con i controlli delle policy (*Policy: ...*), fatti con il pacchetto di agilità crittografica di ognuno"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr ""
+msgstr "Passano 2635 controlli su 3714 (1834 nel modo standard), gli stessi nei sette linguaggi. Le chiavi per ricetta, le regole, il contrassegno, l'inventario, la rotazione, la migrazione e le due firme funzionano; cifrare di nuovo dentro il server no (D27), e attraverso il programma sì."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa nei sette linguaggi, con controlli più rigorosi"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
-msgstr ""
+msgstr "Passano 2635 controlli su 3714 (1828 nel modo standard), gli stessi nei sette linguaggi. I sei che sono cambiati passano in JSON solo nel modo flessibile: i controlli del ticket di *Login* ora creano con esso una chiave. Su HTTPS il server chiude la connessione dopo un *Validate* che risponde Invalid ([D31](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0 (appliance virtuale, TLS reciproco), misurato con `kmipkit-probe` 0.1.0"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1, 2.0"
-msgstr ""
+msgstr "3.0 (negoziata), 2.1, 2.0"
 
 #: docs/interop.md
 msgid "One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*."
-msgstr ""
+msgstr "Serve una sola impostazione, in 2.0 e 2.1: `unreadable_attributes: keep` (il server invia *Object Class*, un attributo di 3.0). Resta la traccia del suo unico oggetto, *Destroyed*."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0, la verifica completa in Rust, C, Java, Python e Go"
 
 #: docs/interop.md
 msgid "339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`)."
-msgstr ""
+msgstr "Passano 339, 360 e 358 controlli su 575, gli stessi nei cinque linguaggi. Il server non offre KMIP su HTTPS, JSON o XML. Il rapporto è nella storia del repository (commit `afc069d`)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9 (la stessa appliance, aggiornata), misurato con `kmipkit-probe` 0.1.0"
 
 #: docs/interop.md
 msgid "The same one setting, now the built-in profile `utimaco_eskm`."
-msgstr ""
+msgstr "La stessa unica impostazione, che ora è il profilo integrato `utimaco_eskm`."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, la verifica completa nei cinque linguaggi, confrontata con ciò che documenta la sua guida"
 
 #: docs/interop.md
 msgid "367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check."
-msgstr ""
+msgstr "Passano 367, 389 e 384 controlli su 582, gli stessi nei cinque linguaggi; 184 delle 206 cose che documenta la guida passano con ogni controllo."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, la verifica completa in Rust, C, Java, C#, C++, Python e Go, con la tabella *Crypto-agility*"
 
 #: docs/interop.md
 msgid "396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "Passano 396, 418 e 411 controlli su 615, gli stessi nei sette linguaggi. [Rapporto e analisi](1)."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Server KMIP PQCToday 0.17.0, la verifica completa in Rust, C, Java, C#, C++, Python e Go, con la tabella *Crypto-agility*"
 
 #: docs/interop.md
 msgid "TTLV over TLS 1.3, port 5696, a connection for each request"
-msgstr ""
+msgstr "TTLV su TLS 1.3, porta 5696, una connessione per ogni richiesta"
 
 #: docs/interop.md
 msgid "296 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "Passano 296 controlli su 615, gli stessi nei sette linguaggi. [Rapporto e analisi](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa nei sette linguaggi, con i controlli della cifratura envelope (*Envelope: ...*), e le novità della 1.2.0"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
-msgstr ""
+msgstr "Passano 2659 controlli su 3738 (1844 nel modo standard), gli stessi nei sette linguaggi; sono cambiate solo le quattro nuove righe. `kmipkit rewrap-all`, l'inventario nei suoi quattro formati, le metriche e le tracce, le colonne cifrate e le 98 esecuzioni di esempi di agilità crittografica e di envelope funzionano."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the same"
-msgstr ""
+msgstr "Server KMIP PQCToday 0.17.0, lo stesso"
 
 #: docs/interop.md
 msgid "300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](1))."
-msgstr ""
+msgstr "Passano 300 controlli su 619, gli stessi nei sette linguaggi; sono cambiate solo le quattro nuove righe. Funziona lo stesso, e gli esempi post-quantistici; ma non sostituire una policy conservata nel KMS ([P36](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, la verifica completa nei sette linguaggi, con i controlli della cifratura envelope, e le novità della 1.2.0"
 
 #: docs/interop.md
 msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](1)) nor the Ed25519 that the second signature of the other seven needs."
-msgstr ""
+msgstr "Passano 400, 422 e 415 controlli su 619, gli stessi nei sette linguaggi; sono cambiate solo le quattro nuove righe. `kmipkit rewrap-all`, l'inventario nei suoi quattro formati, l'envelope, le metriche e le tracce, le colonne cifrate, e 84 delle 91 esecuzioni di esempi di agilità crittografica funzionano; il server non ha né gli algoritmi post-quantistici ([E11](1)) né l'Ed25519 di cui ha bisogno la seconda firma delle altre sette."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa in Rust e Python, con i dieci controlli della 1.3.0 (JWS, chiavi per un cloud, certificati, trasferimento di chiavi), e le novità della 1.3.0"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
-msgstr ""
+msgstr "Passano 2713 controlli su 3798 (1880 nel modo standard), gli stessi in entrambi; nulla di ciò che c'era prima è cambiato. Dei nuovi non passa solo *Certificates: one issued again* ([D32](1)). Il [trasferimento di chiavi](2), le [chiavi per un cloud](3), [JWT](4), le [chiavi delle piattaforme](5), i segreti come impostazioni, l'envelope, il blind index e il [modulo PKCS#11](6) funzionano; le chiavi Ed448 non lasciano il server."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, la verifica completa in Rust e Python, con gli stessi dieci controlli, e le novità della 1.3.0"
 
 #: docs/interop.md
 msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](1)), one of a digest with PKCS#1 v1.5 ([E5](2)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](3), [JWT](4) and [platform keys](5) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](6) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](7) work."
-msgstr ""
+msgstr "Passano 405, 427 e 420 controlli su 629, gli stessi in entrambi; nulla di ciò che c'era prima è cambiato. Dei nuovi ne passano cinque e cinque no: una firma con RSASSA-PSS ([E29](1)), una di un digest con PKCS#1 v1.5 ([E5](2)), una coppia EC creata lì (E6), Ed25519, e una chiave con wrapping per un cloud (E4). Il [trasferimento di chiavi](3), [JWT](4) e le [chiavi delle piattaforme](5) con RSA PKCS#1 v1.5 e chiavi EC registrate, i [certificati](6) e il loro rinnovo, i segreti come impostazioni, l'envelope, il blind index e il [modulo PKCS#11](7) funzionano."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, i file pubblicati della 1.3.0 per Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) e PKCS#11 (un token con un PIN; `pkcs11-tool`, OpenSSL e nginx)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
-msgstr ""
+msgstr "TTLV su TLS; i primi due anche JSON su HTTPS, con il profilo"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr ""
+msgstr "[Terraform](1) e [Kubernetes](2) funzionano, anche quando il KMS si ferma a metà, e così [i programmi](3). Il server accetta [qualsiasi PIN](4)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, i file pubblicati della 1.3.0 per Terraform (OpenTofu 1.13.13), Kubernetes (l'operatore e il provider CSI senza un cluster) e PKCS#11 (`pkcs11-tool`, OpenSSL e nginx)"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1"
-msgstr ""
+msgstr "3.0 (negoziata), 2.1"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([E10](3)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](4)). [TLS](5) works with an EC key, not with RSA (E29)."
-msgstr ""
+msgstr "[Terraform](1) e [Kubernetes](2) funzionano, ma distruggere richiede KMIP 2.1 ([E10](3)) e non ci sono coppie EC (E6). Una seconda modifica di un nome lascia quello vecchio ([E30](4)). [TLS](5) funziona con una chiave EC, non con RSA (E29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, la verifica completa negli otto linguaggi, con il controllo della risposta più lunga che accetta un client (*Maximum Response Size*)"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
-msgstr ""
+msgstr "Passano 2719 controlli su 3804 (1886 nel modo standard), gli stessi negli otto linguaggi; nulla di ciò che c'era prima è cambiato."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0, la verifica completa negli otto linguaggi, con le suite di KMIPKit 1.5.0"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
-msgstr ""
+msgstr "Passano 2583 controlli su 3336 della suite `kmip` (1770 nel modo standard), e 135 su 141 di ciò che aggiunge a KMIP. Rust l'ha fatta tutta, e gli otto hanno detto lo stesso di KMIP 2.1 in TTLV su TLS. [Cosa è cambiato dalla 5.30.0, e le altre suite](1)."
 
 #: docs/interop.md
 msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](1)."
-msgstr ""
+msgstr "Passano 319 controlli su 614 della suite `kmip`, gli stessi negli otto linguaggi. [Cosa è cambiato, e le altre suite](1)."
 
 #: docs/interop.md
 msgid "No other server has been tested."
-msgstr ""
+msgstr "Non si è testato nessun altro server."
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
-msgstr ""
+msgstr "Il server supporta KMIP da 1.0 a 2.1, non 3.0. Cosa fa in modo diverso dalla specifica, e cosa fa la libreria al riguardo, è nella tabella qui sotto."
 
 #: docs/interop.md
 msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr ""
+msgstr "Le differenze si sono segnalate a Cosmian (<https://github.com/Cosmian/kms/issues/1674>), che ne ha accettato la maggior parte come difetti del server e non ha chiesto nulla al client: [cosa ha risposto Cosmian](1) ha la issue che segue ciascuna. La 5.31.0, eseguita il 2026-12-27, ha le prime correzioni: un *Asynchronous Indicator* Mandatory si rifiuta, *Rotate Name* si legge come lo scrive KMIP 2.1, e una chiave pubblica si dà in X.509. Nessuna è di questa tabella: ogni riga è com'era, e la 5.31.0 ha bisogno delle stesse impostazioni, quelle del profilo della 5.30.0. Quando una release non ha più bisogno di un'impostazione, la sua riga in `profiles/cosmian-kms/profile.yaml` riceve un `until`. Due differenze di questa tabella non sono in quella segnalazione: le maschere come numeri in JSON, e la risposta a KMIP 3.0."
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr ""
+msgstr "Ogni impostazione qui sotto è nel profilo `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, la riga con il nome dell'impostazione), con la sua data, la modifica, il motivo, lo standard e il test: una connessione con il profilo non ha bisogno di nient'altro perché si legga. **Non rimedia a ciò che il server fa male e a cui risponde con *Success***: le prime tre righe."
 
 #: docs/interop.md
 msgid "Difference"
-msgstr ""
+msgstr "Differenza"
 
 #: docs/interop.md
 msgid "Handling"
-msgstr ""
+msgstr "Come si tratta"
 
 #: docs/interop.md
 msgid "Profile row"
-msgstr ""
+msgstr "Riga del profilo"
 
 #: docs/interop.md
 msgid "*Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](1))."
-msgstr ""
+msgstr "*Sign* con RSA e *Padding Method* PKCS#1 v1.5 dà una firma di un altro schema, RSASSA-PSS, e dice *Success* ([D10](1))."
 
 #: docs/interop.md
 msgid "Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](1) does, and checks what comes back."
-msgstr ""
+msgstr "Non si rileva in un *Sign* del programma: indica lo schema con il *Digital Signature Algorithm*. [JWS](1) lo fa, e controlla ciò che torna."
 
 #: docs/interop.md
 msgid "*Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](1))."
-msgstr ""
+msgstr "*Sign* con ECDSA P-384 o P-521 ignora l'*Hashing Algorithm* e firma su SHA-256, e dice *Success* ([D11](1))."
 
 #: docs/interop.md
 msgid "The same: the hash is honoured in the *Digital Signature Algorithm*."
-msgstr ""
+msgstr "Lo stesso: l'hash si rispetta nel *Digital Signature Algorithm*."
 
 #: docs/interop.md
 msgid "*Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](1))."
-msgstr ""
+msgstr "*Locate* ignora gli attributi che non indicizza, e dà oggetti che non li hanno ([D12](1))."
 
 #: docs/interop.md
 msgid "Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes."
-msgstr ""
+msgstr "Non si rileva. Prima di revocare o distruggere ciò che dà, cerca per *Name*, *Object Group*, *Link*, *Application Specific Information* o *State*, che filtrano davvero, o leggi gli attributi di ogni oggetto."
 
 #: docs/interop.md
 msgid "A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name."
-msgstr ""
+msgstr "A una richiesta in KMIP 3.0 risponde con un messaggio che nell'header dice 3.0 ma ha il formato di 2.x (*Batch Count*); in JSON, con un nome di *Result Reason* sconosciuto."
 
 #: docs/interop.md
 msgid "`Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried."
-msgstr ""
+msgstr "`Negotiation::UnreadableIsRefusal`, il valore predefinito: una risposta che il client non può leggere è un rifiuto di quella versione, e si prova la successiva."
 
 #: docs/interop.md
 msgid "In JSON, mask values written as bit names (`\"Encrypt\\|Decrypt\"`) are rejected; numbers are required."
-msgstr ""
+msgstr "In JSON, i valori delle maschere scritti come nomi di bit (`\"Encrypt\\|Decrypt\"`) si rifiutano; servono numeri."
 
 #: docs/interop.md
 msgid "**Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both."
-msgstr ""
+msgstr "**Impostazione:** `MaskNames::Number` scrive le maschere come numeri, l'altra forma definita dai Profiles. Il valore predefinito scrive nomi, la forma dei casi di test di KMIP. La lettura accetta entrambe."
 
 #: docs/interop.md
 msgid "In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`)."
-msgstr ""
+msgstr "In JSON, i nomi delle enumerazioni non seguono la normalizzazione dei Profiles: `Invalid_Message`, `SHA256` (normalizzati: `InvalidMessage`, `SHA_256`)."
 
 #: docs/interop.md
 msgid "`TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name."
-msgstr ""
+msgstr "`TextReading::Lenient`, il valore predefinito: i decodificatori XML e JSON accettano un nome diverso da quello di un solo valore soltanto nei trattini bassi o nelle maiuscole e minuscole. I codificatori scrivono il nome normalizzato."
 
 #: docs/interop.md
 msgid "In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](1))."
-msgstr ""
+msgstr "In JSON, dodici tag delle sue risposte non sono nella normalizzazione dei Profiles: `CertificateSubjectCn` (normalizzato: `CertificateSubjectCN`), e così `OU`, `ST`, `UID`, `DC` e `DNQualifier`, del soggetto e dell'emittente. Li ha ogni *Get Attributes* di un certificato ([D35](1))."
 
 #: docs/interop.md
 msgid "The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV."
-msgstr ""
+msgstr "La stessa impostazione: dalla 1.5.0 legge anche i nomi dei tag, in maiuscole o minuscole. Prima, si rifiutava la risposta intera: usa TTLV."
 
 #: docs/interop.md
 msgid "In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](1). It reads the numbers."
-msgstr ""
+msgstr "In JSON, il server rifiuta ogni nome di enumerazione normalizzato che ha un trattino basso (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepanza D1 del [rapporto completo](1). Legge i numeri."
 
 #: docs/interop.md
 msgid "**Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too."
-msgstr ""
+msgstr "**Impostazione:** `EnumerationNames::Hexadecimal` scrive ogni valore di enumerazione come il suo numero in esadecimale, che pure è definito dai Profiles."
 
 #: docs/interop.md
 msgid "*Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`)."
-msgstr ""
+msgstr "*Certify* legge il soggetto solo da una struttura con un tag proprio (`540001`, *Certificate Attributes*); in JSON, solo quando quel tag è scritto per nome, non in esadecimale come dicono i Profiles. Le sue risposte JSON indicano per nome i propri valori di enumerazione (`CURVEED25519`)."
 
 #: docs/interop.md
 msgid "Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](2)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them."
-msgstr ""
+msgstr "Non è un adattamento del codice standard: gli item sono in `vendors/cosmian/`, e si usano attraverso `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` costruisce la struttura con ogni campo che richiede il server ([per nome](2)), in ogni binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` legge i nomi (lo dichiara il profilo) e `.extension_names(ExtensionNames::ByName)` li scrive."
 
 #: docs/interop.md
 msgid "*Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`."
-msgstr ""
+msgstr "*Certify* di una chiave pubblica, in una richiesta che non indica nessuna autorità, dà un certificato autofirmato: il suo emittente è il suo soggetto, e la sua firma si verifica con la sua stessa chiave pubblica. Non è una differenza dallo standard: KMIP lascia al server quale autorità firma in quel caso. Misurato il 2026-12-25 su KMIP 2.1, TTLV su TLS, con `bindings/python/examples/certificate.py`."
 
 #: docs/interop.md
 msgid "Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*."
-msgstr ""
+msgstr "Nulla. Gli esempi di certificati di Rust, C, Java, Python, Go e Node.js creano quella chiave privata con *Certificate Sign*."
 
 #: docs/interop.md
 msgid "none needed"
-msgstr ""
+msgstr "non ne serve nessuna"
 
 #: docs/interop.md
 msgid "The TLS port keeps the connection open after a response."
-msgstr ""
+msgstr "La porta TLS tiene aperta la connessione dopo una risposta."
 
 #: docs/interop.md
 msgid "Nothing: the client reuses it."
-msgstr ""
+msgstr "Nulla: il client la riutilizza."
 
 #: docs/interop.md
 msgid "In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier (\"object not found for identifier IDPlaceholder\"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only)."
-msgstr ""
+msgstr "In JSON, uno *Unique Identifier* scritto come l'Enumeration `IDPlaceholder` si prende per il testo di un identificatore (\"object not found for identifier IDPlaceholder\"). In TTLV la stessa richiesta funziona, e in JSON funziona omettere l'identificatore (valido solo in KMIP 2.x)."
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr ""
+msgstr "La stessa impostazione: con `EnumerationNames::Hexadecimal` il placeholder viaggia come `\"0x00000001\"` e il server lo accetta. Di default `a_batch_creates_activates_and_reads_a_key` non riesce in JSON per questo motivo (discrepanza D2)."
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr ""
+msgstr "Attributi che non sono come li definisce KMIP nella risposta a un normale *Get Attributes* o *Export*: *Short Unique Identifier* come Text String, *Rotate Interval* e altri come Long Integer, attributi di KMIP 2.1 in una risposta 2.0 (D6, D7, D9)."
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
-msgstr ""
+msgstr "**Impostazione:** `UnreadableAttributes::Keep` legge la risposta senza di essi e li conserva in `unread_attributes`. Di default la risposta dà un errore."
 
 #: docs/interop.md
 msgid "An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`)."
-msgstr ""
+msgstr "Una chiave pubblica Ed25519 si dà come *Transparent EC Public Key* con una *Recommended Curve* propria (`80000001`)."
 
 #: docs/interop.md
 msgid "None needed by the caller: [signing for other libraries](1) and [JWS](2) read the key by its *Cryptographic Algorithm* and its size."
-msgstr ""
+msgstr "A chi chiama non serve nulla: la [firma per altre librerie](1) e [JWS](2) leggono la chiave con il suo *Cryptographic Algorithm* e la sua dimensione."
 
 #: docs/interop.md
 msgid "*Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included."
-msgstr ""
+msgstr "*Get* di una chiave simmetrica con wrapping si rifiuta se indica un *Key Format Type*, *Raw* compreso."
 
 #: docs/interop.md
 msgid "None needed by the caller: [taking a key to a cloud](1) names none for them, checks the one that comes, and names PKCS#8 for private keys."
-msgstr ""
+msgstr "A chi chiama non serve nulla: [portare una chiave in un cloud](1) non ne indica nessuno per esse, controlla quello che arriva, e indica PKCS#8 per le chiavi private."
 
 #: docs/interop.md
 msgid "The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](1))."
-msgstr ""
+msgstr "Il *Digest* delle chiavi AES e RSA che crea, e delle chiavi che conserva con wrapping, non è quello del *Key Material* ([D33](1))."
 
 #: docs/interop.md
 msgid "Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](1))."
-msgstr ""
+msgstr "Il trasferimento di chiavi a un altro server prende per la stessa una chiave di cui si è controllato l'uso, qualunque cosa dica il suo *Digest*, e con *Import* una chiave di wrapping con un altro *Digest* è una nota ([transfer.md](1))."
 
 #: docs/interop.md
 msgid "An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](1))."
-msgstr ""
+msgstr "Di una chiave EC o ECDSA che si registra o si importa dice che è di ECDH ([D34](1))."
 
 #: docs/interop.md
 msgid "None: the key signs all the same. A pair that is [moved to it](1) is told as `differs`."
-msgstr ""
+msgstr "Nulla: la chiave firma lo stesso. Una coppia che [vi si trasferisce](1) si riporta come `differs`."
 
 #: docs/interop.md
 msgid "A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](1))."
-msgstr ""
+msgstr "Una chiave con wrapping con AES-GCM ha il suo IV all'interno, e quello di *Key Wrapping Data* non si legge ([D36](1))."
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr ""
+msgstr "Nulla: i byte si danno come arrivano. Chi annulla il wrapping prende l'IV dai primi 12, o usa AES Key Wrap with Padding."
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
-msgstr ""
+msgstr "Quando il server rifiuta una richiesta per uno di questi motivi, il suggerimento dell'errore ([diagnostica](1)) indica l'impostazione e il profilo; una richiesta rifiutata come malformata in JSON o XML su una connessione senza un profilo, e ogni suggerimento che nomina i profili, dicono anche di rilevare quello del server (`client.detect_profile()`). Il profilo riconosce il server dalla *Vendor Identification* `cosmian` e dal *Server Name* `Cosmian KMS` della sua risposta a *Query*, e la versione dalla sua *Server Version* (`5.30.0`; misurato in TTLV e JSON il 2026-12-10)."
 
 #: docs/interop.md
 msgid "The quick tests do not exercise key pairs, signatures, MAC, certificates, attribute changes, *Export*/*Import*, *Re-key* or split keys against this server; the complete verification does."
-msgstr ""
+msgstr "I test rapidi non provano contro questo server le coppie di chiavi, le firme, i MAC, i certificati, le modifiche di attributi, *Export*/*Import*, *Re-key* o le chiavi divise; la verifica completa sì."
 
 #: docs/interop.md
 msgid "The complete verification"
-msgstr ""
+msgstr "La verifica completa"
 
 #: docs/interop.md
 msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr ""
+msgstr "Ogni server verificato ha una pagina in `docs/interop/`, per Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
 
 #: docs/interop.md
 msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr ""
+msgstr "le tabelle di ciò che si è misurato, accanto a ciò che afferma la documentazione di Cosmian (`verifications/claims/cosmian-kms-5.30.0.claims`), con un commento in ogni riga che non passa: di chi è, e la differenza che lo spiega. Generate, tranne l'analisi."
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
-msgstr ""
+msgstr "[le differenze](1): ognuna, la prova, cosa dice lo standard e di chi è."
 
 #: docs/interop.md
 msgid "[what to change, and where](1): what the library could change for this server, and what to report instead."
-msgstr ""
+msgstr "[cosa cambiare, e dove](1): cosa potrebbe cambiare la libreria per questo server, e cosa segnalare invece."
 
 #: docs/interop.md
 msgid "[every check](1): what was sent and what came back. Generated."
-msgstr ""
+msgstr "[ogni controllo](1): cosa si è inviato e cosa è tornato. Generato."
 
 #: docs/interop.md
 msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr ""
+msgstr "Per generare di nuovo le prime (cinque minuti; 628 controlli della suite `kmip` e 25 di `vendor` in ognuna di sei configurazioni), con il server in un container ([`verifications/cosmian`](1)); il workflow `interop.yml` fa lo stesso ogni notte, negli otto linguaggi, e dà un errore se il riepilogo non è quello pubblicato:"
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
-msgstr ""
+msgstr "Il secondo comando copia le tabelle e i controlli nella pagina, e il terzo ne prende ciò che il server può creare."
 
 #: docs/interop.md
 msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Cosmian KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr ""
+msgstr "La stessa verifica in C, [`verifications/c`](1), è come si controlla l'ABI C contro un server reale: `kmipkit-verify-c` (compilato con `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) accetta le stesse opzioni e scrive lo stesso rapporto. Contro Cosmian KMS 5.30.0 entrambi hanno dato gli stessi numeri in ognuna delle sei configurazioni (di 3714 controlli, 1834 sono passati nel modo standard e altri 801 solo nel modo flessibile; con i controlli più rigorosi del 2026-12-16, 1828 e 807; con quelli della cifratura envelope, 1844 e 815 su 3738; con quelli della 1.3.0, eseguiti in Rust e Python, 1880 e 833 su 3798; con quello della risposta più lunga, negli otto linguaggi, 1886 e 833 su 3804: in JSON la libreria scrive di default le maschere per nome, che questo server rifiuta, e il suo profilo scrive numeri); i rapporti sono uguali riga per riga, tranne nel modo in cui alcune note stampano un valore."
 
 #: docs/interop.md
 msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Cosmian KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr ""
+msgstr "I binding si controllano allo stesso modo: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) e [`verifications/node`](6) sono la stessa batteria scritta con ogni binding, con le stesse opzioni e lo stesso rapporto. I primi rapporti della tabella qui sopra si sono fatti prima che C# e C++ avessero la loro, e nessuno ha quella di Node.js, che `interop.yml` confronta ogni notte con le altre. Contro Cosmian KMS 5.30.0, quelle di Java, Python e Go danno il rapporto di Rust e C nelle sei configurazioni, e il testo del rapporto di C, note comprese, tranne i valori che il server crea di nuovo a ogni esecuzione (date, byte casuali)."
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
-msgstr ""
+msgstr "Cosa fa in modo diverso è nella [sua pagina](1), e ciò che fa la libreria al riguardo è una sola impostazione, nel [suo profilo](2), e questo:"
 
 #: docs/interop.md
 msgid "What the server does"
-msgstr ""
+msgstr "Cosa fa il server"
 
 #: docs/interop.md
 msgid "What KMIPKit does"
-msgstr ""
+msgstr "Cosa fa KMIPKit"
 
 #: docs/interop.md
 msgid "How to turn it on"
-msgstr ""
+msgstr "Come attivarlo"
 
 #: docs/interop.md
 msgid "*Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](1))."
-msgstr ""
+msgstr "*Sign* con il *Digital Signature Algorithm* RSASSA-PSS si rifiuta, `NOT_SUPPORTED` ([E29](1))."
 
 #: docs/interop.md
 msgid "PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](1), [platform keys](2) and the [PKCS#11 module](3)."
-msgstr ""
+msgstr "PSS si chiede solo con le sue parti (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), che è come lo ha KMIP: [JWS](1), [chiavi delle piattaforme](2) e il [modulo PKCS#11](3)."
 
 #: docs/interop.md
 msgid "Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](1))."
-msgstr ""
+msgstr "Su KMIP 3.0, *Deactivate* si nega a ogni utente; lo stesso utente può fare *Revoke* e *Destroy*, anche su 3.0: lì un *Revoke* il cui motivo non è una compromissione lascia la chiave *Deactivated*. `retire`, Terraform e l'operatore inviano *Deactivate* su 3.0, e non riescono ([E10](1))."
 
 #: docs/interop.md
 msgid "The errors of the [Terraform provider](1) and of the [operator](2) name the setting to try. Neither changes the version by itself."
-msgstr ""
+msgstr "Gli errori del [provider di Terraform](1) e dell'[operatore](2) indicano l'impostazione da provare. Nessuno dei due cambia la versione da sé."
 
 #: docs/interop.md
 msgid "Marking code written for a server"
-msgstr ""
+msgstr "Contrassegnare il codice scritto per un server"
 
 #: docs/interop.md
 msgid "Code that exists only because a particular server (or device) behaves differently from the specification carries a note **at the place where it does so**, in this form:"
-msgstr ""
+msgstr "Il codice che esiste solo perché un particolare server (o dispositivo) si comporta in modo diverso dalla specifica porta una nota **nel punto in cui lo fa**, in questa forma:"
 
 #: docs/interop.md
 msgid "Content"
-msgstr ""
+msgstr "Contenuto"
 
 #: docs/interop.md
 msgid "When the difference was observed, `YYYY-MM-DD`."
-msgstr ""
+msgstr "Quando si è osservata la differenza, `YYYY-MM-DD`."
 
 #: docs/interop.md
 msgid "Product and exact version. Several lines if several servers need the same change."
-msgstr ""
+msgstr "Prodotto e versione esatta. Più righe se più server hanno bisogno della stessa modifica."
 
 #: docs/interop.md
 msgid "The behaviour added, and what stays as the specification says."
-msgstr ""
+msgstr "Il comportamento aggiunto, e cosa resta come dice la specifica."
 
 #: docs/interop.md
 msgid "What the server sent or refused. Facts, not guesses about why."
-msgstr ""
+msgstr "Cosa ha inviato o rifiutato il server. Fatti, non supposizioni sul perché."
 
 #: docs/interop.md
 msgid "The rule the server departs from, with document and section, so that a reader can check it."
-msgstr ""
+msgstr "La regola da cui si allontana il server, con documento e sezione, perché un lettore possa controllarla."
 
 #: docs/interop.md
 msgid "A test that runs without the server and reproduces what it does."
-msgstr ""
+msgstr "Un test che si esegue senza il server e riproduce ciò che fa."
 
 #: docs/interop.md
 msgid "Where what the code does for a server is a setting, the note is in the server's profile instead ([profiles.md](1)): a row of `profiles/<product>/profile.yaml` has the same fields (`date`, `change`, `reason`, `standard`, and `evidence` for `Tested`; the server is the profile's product and the row's versions; [the format](2)). The code that applies the setting keeps a short note that points to it:"
-msgstr ""
+msgstr "Dove ciò che fa il codice per un server è un'impostazione, la nota è invece nel profilo del server ([profiles.md](1)): una riga di `profiles/<product>/profile.yaml` ha gli stessi campi (`date`, `change`, `reason`, `standard`, ed `evidence` per `Tested`; il server è il prodotto del profilo e le versioni della riga; [il formato](2)). Il codice che applica l'impostazione conserva una breve nota che vi rimanda:"
 
 #: docs/interop.md
 msgid "Rules:"
-msgstr ""
+msgstr "Regole:"
 
 #: docs/interop.md
 msgid "The word `INTEROP` alone on the first line, so that `grep -rn \"INTEROP\" crates/` lists every accommodation in the code."
-msgstr ""
+msgstr "La parola `INTEROP` da sola nella prima riga, perché `grep -rn \"INTEROP\" crates/` elenchi ogni adattamento nel codice."
 
 #: docs/interop.md
 msgid "Every note has a row in the table of its server ([Servers tested](1)), and every row that says the library does something has a note, or a row in the server's profile."
-msgstr ""
+msgstr "Ogni nota ha una riga nella tabella del suo server ([Server testati](1)), e ogni riga che dice che la libreria fa qualcosa ha una nota, o una riga nel profilo del server."
 
 #: docs/interop.md
 msgid "An accommodation must not change what is sent to servers that follow the specification in a way they could reject. If it would, it becomes an option instead of the default."
-msgstr ""
+msgstr "Un adattamento non deve cambiare ciò che si invia ai server che seguono la specifica in un modo che potrebbero rifiutare. Se lo facesse, diventa un'opzione invece del comportamento predefinito."
 
 #: docs/interop.md
 msgid "When a server version stops needing a change, the note says so (a second `Date` line; in a profile, the row's `until`); the code is removed when no supported version needs it."
-msgstr ""
+msgstr "Quando una versione del server smette di aver bisogno di una modifica, la nota lo dice (una seconda riga `Date`; in un profilo, l'`until` della riga); il codice si rimuove quando non ne ha bisogno nessuna versione supportata."
 
 #: docs/client-profiles.md
 msgid "The KMIP client profiles"
-msgstr ""
+msgstr "I profili client di KMIP"
 
 #: docs/client-profiles.md
 msgid "*KMIP Profiles* says what a conforming client is: a list of client profiles, each with its clauses, in its chapter 6 (*Conformance*). This page goes through that chapter for KMIP 2.0, 2.1 and 3.0 and says, clause by clause, what the library does and which test shows it."
-msgstr ""
+msgstr "*KMIP Profiles* dice cos'è un client conforme: un elenco di profili client, ognuno con le sue clausole, nel suo capitolo 6 (*Conformance*). Questa pagina percorre quel capitolo per KMIP 2.0, 2.1 e 3.0 e dice, clausola per clausola, cosa fa la libreria e quale test lo mostra."
 
 #: docs/client-profiles.md
 msgid "**It is the statement of this project, not a certificate.** Nobody but the project has checked it, and OASIS certifies no product. Only what a test shows is claimed. The clauses are quoted by the numbers they have in the three documents, which are the same unless a row says otherwise."
-msgstr ""
+msgstr "**È la dichiarazione di questo progetto, non un certificato.** Non l'ha controllata nessuno tranne il progetto, e OASIS non certifica nessun prodotto. Si dichiara solo ciò che mostra un test. Le clausole si citano con i numeri che hanno nei tre documenti, che sono gli stessi a meno che una riga non dica altrimenti."
 
 #: docs/client-profiles.md
 msgid "The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft too. A later one may change what is claimed for 3.0. [The table of the documents](1) has the rest."
-msgstr ""
+msgstr "I documenti sono i *KMIP Profiles* 2.0 e 2.1, che sono OASIS Standard, e i *KMIP Profiles* 3.0, **che non sono uno standard**: sono il Committee Specification Draft 02, del 21 maggio 2026. Anche la specifica di KMIP 3.0 è una bozza. Una successiva può cambiare ciò che si dichiara per 3.0. [La tabella dei documenti](1) ha il resto."
 
 #: docs/client-profiles.md
 msgid "What is claimed"
-msgstr ""
+msgstr "Cosa si dichiara"
 
 #: docs/client-profiles.md
 msgid "With the [TLS settings below](1). **With the default settings the library claims no profile**: it offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "Con le [impostazioni di TLS qui sotto](1). **Con le impostazioni predefinite la libreria non dichiara nessun profilo**: offre suite di cifratura che i profili non elencano."
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases that pass"
-msgstr ""
+msgstr "Casi di test obbligatori che passano"
 
 #: docs/client-profiles.md
 msgid "Shown by"
-msgstr ""
+msgstr "Lo mostra"
 
 #: docs/client-profiles.md
 msgid "yes, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "sì, [con gli attributi dei nastri](1)"
 
 #: docs/client-profiles.md
 msgid "yes, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "sì, con OpenSSL 3.5 o successivo"
 
 #: docs/client-profiles.md
 msgid "[in part](1)"
-msgstr ""
+msgstr "[in parte](1)"
 
 #: docs/client-profiles.md
 msgid "*Yes* is a claim: the clauses of the profile are met, and **all** its mandatory test cases pass. *In part* is none: [what is missing](1). The table of the [README](2) is made of this one by `cargo xtask client-profiles`, which counts the cases."
-msgstr ""
+msgstr "*Sì* è una dichiarazione: le clausole del profilo si rispettano, e passano **tutti** i suoi casi di test obbligatori. *In parte* non lo è: [cosa manca](1). La tabella del [README](2) la ricava da questa `cargo xtask client-profiles`, che conta i casi."
 
 #: docs/client-profiles.md
 msgid "The tests are of the Rust library. The other seven languages use that same library through its C interface, with the same settings."
-msgstr ""
+msgstr "I test sono della libreria Rust. Gli altri sette linguaggi usano quella stessa libreria attraverso la sua interfaccia C, con le stesse impostazioni."
 
 #: docs/client-profiles.md
 msgid "A program that uses the library can break a clause that the library keeps: by other TLS settings, or by what it stores. The claim is of the library."
-msgstr ""
+msgstr "Un programma che usa la libreria può violare una clausola che la libreria rispetta: con altre impostazioni di TLS, o con ciò che salva. La dichiarazione è della libreria."
 
 #: docs/client-profiles.md
 msgid "**Tape Library Client is claimed only for a program that gives the key of each tape [the attributes that the library makes for it](1)** when it creates the key, and looks for the key by the ones to locate it. The library cannot do it alone: only the program knows its tapes."
-msgstr ""
+msgstr "**Tape Library Client si dichiara solo per un programma che dà alla chiave di ogni nastro [gli attributi che la libreria crea per esso](1)** quando crea la chiave, e cerca la chiave con quelli che servono a trovarla. La libreria non può farlo da sola: i suoi nastri li conosce solo il programma."
 
 #: docs/client-profiles.md
 msgid "The TLS settings"
-msgstr ""
+msgstr "Le impostazioni di TLS"
 
 #: docs/client-profiles.md
 msgid "Each client profile asks for an *Authentication Suite*: the versions of TLS, the cipher suites and who proves who they are. The settings that exist are enough; there is no preset."
-msgstr ""
+msgstr "Ogni profilo client chiede una *Authentication Suite*: le versioni di TLS, le suite di cifratura e chi prova chi è. Le impostazioni che esistono bastano; non c'è un insieme già pronto."
 
 #: docs/client-profiles.md
 msgid "**Basic (3.1) and HTTPS (3.2), with TLS 1.3 only.** The simplest, and the one that also works with a strict FIPS provider ([FIPS 140](1)):"
-msgstr ""
+msgstr "**Basic (3.1) e HTTPS (3.2), solo con TLS 1.3.** La più semplice, e quella che funziona anche con un provider FIPS rigoroso ([FIPS 140](1)):"
 
 #: docs/client-profiles.md
 msgid "Oldest TLS"
-msgstr ""
+msgstr "TLS minimo"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3"
-msgstr ""
+msgstr "TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Client certificate"
-msgstr ""
+msgstr "Certificato del client"
 
 #: docs/client-profiles.md
 msgid "yours"
-msgstr ""
+msgstr "il tuo"
 
 #: docs/client-profiles.md
 msgid "**The same with TLS 1.2 too**, for a server without TLS 1.3. If a client offers TLS 1.2, two suites with RSA key transport are mandatory. They have no forward secrecy, and they need a server with an RSA certificate:"
-msgstr ""
+msgstr "**Lo stesso anche con TLS 1.2**, per un server senza TLS 1.3. Se un client offre TLS 1.2, sono obbligatorie due suite con trasporto della chiave RSA. Non hanno forward secrecy, e hanno bisogno di un server con un certificato RSA:"
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, the default"
-msgstr ""
+msgstr "TLS 1.2, il valore predefinito"
 
 #: docs/client-profiles.md
 msgid "Cipher suites of TLS 1.2"
-msgstr ""
+msgstr "Suite di cifratura di TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "The profiles allow other suites of TLS 1.2 beside those two. `ECDHE` with RSA certificates and `AES-GCM`, which most servers prefer, is not one of them."
-msgstr ""
+msgstr "I profili ammettono altre suite di TLS 1.2 accanto a quelle due. `ECDHE` con certificati RSA e `AES-GCM`, che la maggior parte dei server preferisce, non è una di esse."
 
 #: docs/client-profiles.md
 msgid "**Quantum Safe (3.3), of KMIP 3.0 only.** It needs OpenSSL 3.5 or later, and meets the Basic suite too:"
-msgstr ""
+msgstr "**Quantum Safe (3.3), solo di KMIP 3.0.** Richiede OpenSSL 3.5 o successivo, e rispetta anche la suite Basic:"
 
 #: docs/client-profiles.md
 msgid "In Rust:"
-msgstr ""
+msgstr "In Rust:"
 
 #: docs/client-profiles.md
 msgid "With [OpenSSL's FIPS provider](1), which has no ChaCha20, give only the first suite: one that OpenSSL does not have is refused."
-msgstr ""
+msgstr "Con il [provider FIPS di OpenSSL](1), che non ha ChaCha20, indica solo la prima suite: una che OpenSSL non ha si rifiuta."
 
 #: docs/client-profiles.md
 msgid "Their names in each language"
-msgstr ""
+msgstr "I loro nomi in ogni linguaggio"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.3"
-msgstr ""
+msgstr "Suite di TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Suites of TLS 1.2"
-msgstr ""
+msgstr "Suite di TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "Groups"
-msgstr ""
+msgstr "Gruppi"
 
 #: docs/client-profiles.md
 msgid "After connecting, the TLS details of the client say the version, the suite and the group that were agreed on."
-msgstr ""
+msgstr "Dopo la connessione, i dettagli TLS del client dicono la versione, la suite e il gruppo che si sono concordati."
 
 #: docs/client-profiles.md
 msgid "The authentication suites"
-msgstr ""
+msgstr "Le suite di autenticazione"
 
 #: docs/client-profiles.md
 msgid "Clause"
-msgstr ""
+msgstr "Clausola"
 
 #: docs/client-profiles.md
 msgid "What it asks of a client"
-msgstr ""
+msgstr "Cosa chiede a un client"
 
 #: docs/client-profiles.md
 msgid "SHOULD support TLS 1.3, MAY support TLS 1.2"
-msgstr ""
+msgstr "SHOULD supportare TLS 1.3, MAY supportare TLS 1.2"
 
 #: docs/client-profiles.md
 msgid "Both."
-msgstr ""
+msgstr "Entrambi."
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support TLS 1.1, TLS 1.0 or SSL"
-msgstr ""
+msgstr "SHALL NOT supportare TLS 1.1, TLS 1.0 o SSL"
 
 #: docs/client-profiles.md
 msgid "No setting allows them."
-msgstr ""
+msgstr "Nessuna impostazione li permette."
 
 #: docs/client-profiles.md
 msgid "TLS 1.3: at least one of its two suites"
-msgstr ""
+msgstr "TLS 1.3: almeno una delle sue due suite"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above. With the FIPS provider, only AES-256-GCM."
-msgstr ""
+msgstr "Entrambe, con le impostazioni qui sopra. Con il provider FIPS, solo AES-256-GCM."
 
 #: docs/client-profiles.md
 msgid "TLS 1.2, if supported: the two suites with RSA"
-msgstr ""
+msgstr "TLS 1.2, se supportato: le due suite con RSA"
 
 #: docs/client-profiles.md
 msgid "Both, with the settings above."
-msgstr ""
+msgstr "Entrambe, con le impostazioni qui sopra."
 
 #: docs/client-profiles.md
 msgid "SHALL NOT support any other suite"
-msgstr ""
+msgstr "SHALL NOT supportare nessun'altra suite"
 
 #: docs/client-profiles.md
 msgid "**Only with the settings above.** The test reads the first message of the handshake. By default the client offers others, such as `TLS_AES_128_GCM_SHA256`."
-msgstr ""
+msgstr "**Solo con le impostazioni qui sopra.** Il test legge il primo messaggio dell'handshake. Di default il client ne offre altre, come `TLS_AES_128_GCM_SHA256`."
 
 #: docs/client-profiles.md
 msgid "The client proves who it is with its certificate. In KMIP 3.0, a client of a server that asks for no certificate SHALL send credentials"
-msgstr ""
+msgstr "Il client prova chi è con il suo certificato. In KMIP 3.0, un client di un server che non chiede nessun certificato SHALL inviare delle credenziali"
 
 #: docs/client-profiles.md
 msgid "It presents the certificate it is given, and sends the credentials it is given with every request. To give them is for the program."
-msgstr ""
+msgstr "Presenta il certificato che gli si dà, e invia con ogni richiesta le credenziali che gli si danno. Darle spetta al programma."
 
 #: docs/client-profiles.md
 msgid "3.2.1 to 3.2.3"
-msgstr ""
+msgstr "Da 3.2.1 a 3.2.3"
 
 #: docs/client-profiles.md
 msgid "HTTPS: as 3.1.1 to 3.1.3"
-msgstr ""
+msgstr "HTTPS: come da 3.1.1 a 3.1.3"
 
 #: docs/client-profiles.md
 msgid "The same TLS and the same settings."
-msgstr ""
+msgstr "Lo stesso TLS e le stesse impostazioni."
 
 #: docs/client-profiles.md
 msgid "HTTPS: the port can be configured"
-msgstr ""
+msgstr "HTTPS: la porta si può configurare"
 
 #: docs/client-profiles.md
 msgid "It is a setting."
-msgstr ""
+msgstr "È un'impostazione."
 
 #: docs/client-profiles.md
 msgid "3.3.1, KMIP 3.0"
-msgstr ""
+msgstr "3.3.1, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3, and nothing older"
-msgstr ""
+msgstr "TLS 1.3, e nulla di più vecchio"
 
 #: docs/client-profiles.md
 msgid "With the settings above."
-msgstr ""
+msgstr "Con le impostazioni qui sopra."
 
 #: docs/client-profiles.md
 msgid "3.3.2, KMIP 3.0"
-msgstr ""
+msgstr "3.3.2, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the two suites, and no other"
-msgstr ""
+msgstr "Almeno una delle due suite, e nessun'altra"
 
 #: docs/client-profiles.md
 msgid "3.3.3, KMIP 3.0"
-msgstr ""
+msgstr "3.3.3, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "At least one of the three hybrid groups, and no other"
-msgstr ""
+msgstr "Almeno uno dei tre gruppi ibridi, e nessun altro"
 
 #: docs/client-profiles.md
 msgid "With the settings above: the three are offered. The test agrees on `X25519MLKEM768`."
-msgstr ""
+msgstr "Con le impostazioni qui sopra: si offrono tutti e tre. Il test concorda `X25519MLKEM768`."
 
 #: docs/client-profiles.md
 msgid "3.3.4, KMIP 3.0"
-msgstr ""
+msgstr "3.3.4, KMIP 3.0"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3"
-msgstr ""
+msgstr "Come 3.1.3"
 
 #: docs/client-profiles.md
 msgid "As 3.1.3."
-msgstr ""
+msgstr "Come 3.1.3."
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1.3"
-msgstr ""
+msgstr "i test di 3.1.3"
 
 #: docs/client-profiles.md
 msgid "Clause 6.1, *Baseline Client Basic Profile Conformance*:"
-msgstr ""
+msgstr "Clausola 6.1, *Baseline Client Basic Profile Conformance*:"
 
 #: docs/client-profiles.md
 msgid "What it asks"
-msgstr ""
+msgstr "Cosa chiede"
 
 #: docs/client-profiles.md
 msgid "Support the KMIP specification"
-msgstr ""
+msgstr "Supportare la specifica KMIP"
 
 #: docs/client-profiles.md
 msgid "Its chapter on conformance asks a client to meet one client profile: this one."
-msgstr ""
+msgstr "Il suo capitolo sulla conformità chiede a un client di rispettare un profilo client: questo."
 
 #: docs/client-profiles.md
 msgid "the rows below"
-msgstr ""
+msgstr "le righe qui sotto"
 
 #: docs/client-profiles.md
 msgid "The Basic Authentication Suite"
-msgstr ""
+msgstr "La Basic Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "[Above](1)."
-msgstr ""
+msgstr "[Qui sopra](1)."
 
 #: docs/client-profiles.md
 msgid "the tests of 3.1"
-msgstr ""
+msgstr "i test di 3.1"
 
 #: docs/client-profiles.md
 msgid "The conditions of 5.1.1"
-msgstr ""
+msgstr "Le condizioni di 5.1.1"
 
 #: docs/client-profiles.md
 msgid "The next table."
-msgstr ""
+msgstr "La tabella successiva."
 
 #: docs/client-profiles.md
 msgid "the next table"
-msgstr ""
+msgstr "la tabella successiva"
 
 #: docs/client-profiles.md
 msgid "One or more of the mandatory test cases"
-msgstr ""
+msgstr "Uno o più dei casi di test obbligatori"
 
 #: docs/client-profiles.md
 msgid "All of them: `BL-M-*`, 13 in KMIP 2.0 and in 2.1, and 21 in 3.0."
-msgstr ""
+msgstr "Tutti: `BL-M-*`, 13 in KMIP 2.0 e in 2.1, e 21 in 3.0."
 
 #: docs/client-profiles.md
 msgid "Section 5.1.1, *Baseline Client*:"
-msgstr ""
+msgstr "Sezione 5.1.1, *Baseline Client*:"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of the specification"
-msgstr ""
+msgstr "La clausola di conformità della specifica"
 
 #: docs/client-profiles.md
 msgid "as 10:1"
-msgstr ""
+msgstr "come 10:1"
 
 #: docs/client-profiles.md
 msgid "The attributes *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
-msgstr ""
+msgstr "Gli attributi *Activation Date*, *Deactivation Date*, *Digest*, *Initial Date*, *Last Change Date*, *Object Type*, *State*, *Unique Identifier*"
 
 #: docs/client-profiles.md
 msgid "[`oasis_attributes`](1): the test cases of each version have the eight"
-msgstr ""
+msgstr "[`oasis_attributes`](1): i casi di test di ogni versione hanno tutti e otto"
 
 #: docs/client-profiles.md
 msgid "*Get*, *Get Attributes*, *Locate*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*, *Locate*"
 
 #: docs/client-profiles.md
 msgid "*Asynchronous Indicator*"
-msgstr ""
+msgstr "*Asynchronous Indicator*"
 
 #: docs/client-profiles.md
 msgid "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; in 2.x *Batch Count*"
-msgstr ""
+msgstr "*Batch Item*, *Operation*, *Protocol Version*, *Result Status*, *Result Reason*; in 2.x *Batch Count*"
 
 #: docs/client-profiles.md
 msgid "*Batch Error Continuation Option*"
-msgstr ""
+msgstr "*Batch Error Continuation Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
-msgstr ""
+msgstr "[`a_failed_request_stops_the_batch_unless_told_to_continue`](1), [`aes_xts`](2) (*Undo*)"
 
 #: docs/client-profiles.md
 msgid "17:5, KMIP 2.x"
-msgstr ""
+msgstr "17:5, KMIP 2.x"
 
 #: docs/client-profiles.md
 msgid "*Batch Order Option*"
-msgstr ""
+msgstr "*Batch Order Option*"
 
 #: docs/client-profiles.md
 msgid "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false is written, and true, which is what its absence means, is left out"
-msgstr ""
+msgstr "[`a_batch_in_any_order_says_so_where_kmip_can`](1): false si scrive, e true, che è ciò che significa la sua assenza, si omette"
 
 #: docs/client-profiles.md
 msgid "*Unique Batch Item ID*"
-msgstr ""
+msgstr "*Unique Batch Item ID*"
 
 #: docs/client-profiles.md
 msgid "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
-msgstr ""
+msgstr "*Maximum Response Size*, *Server Correlation Value*, *Time Stamp*"
 
 #: docs/client-profiles.md
 msgid "*Message Extension*"
-msgstr ""
+msgstr "*Message Extension*"
 
 #: docs/client-profiles.md
 msgid "*Authentication*"
-msgstr ""
+msgstr "*Authentication*"
 
 #: docs/client-profiles.md
 msgid "*Transport*"
-msgstr ""
+msgstr "*Transport*"
 
 #: docs/client-profiles.md
 msgid "*TTLV*"
-msgstr ""
+msgstr "*TTLV*"
 
 #: docs/client-profiles.md
 msgid "MAY support more"
-msgstr ""
+msgstr "MAY supportare altro"
 
 #: docs/client-profiles.md
 msgid "nothing to show"
-msgstr ""
+msgstr "nulla da mostrare"
 
 #: docs/client-profiles.md
 msgid "HTTPS, XML and JSON"
-msgstr ""
+msgstr "HTTPS, XML e JSON"
 
 #: docs/client-profiles.md
 msgid "HTTPS Client: the specification and the Baseline Client"
-msgstr ""
+msgstr "HTTPS Client: la specifica e il Baseline Client"
 
 #: docs/client-profiles.md
 msgid "the tests of the Baseline Client"
-msgstr ""
+msgstr "i test del Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The HTTPS Authentication Suite"
-msgstr ""
+msgstr "La HTTPS Authentication Suite"
 
 #: docs/client-profiles.md
 msgid "the tests of 3.2"
-msgstr ""
+msgstr "i test di 3.2"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.0 or HTTP/1.1 over TLS, with `POST`"
-msgstr ""
+msgstr "HTTP/1.0 o HTTP/1.1 su TLS, con `POST`"
 
 #: docs/client-profiles.md
 msgid "HTTP/1.1 with `POST`."
-msgstr ""
+msgstr "HTTP/1.1 con `POST`."
 
 #: docs/client-profiles.md
 msgid "[`create_get_destroy_over_https_in_every_encoding`](1): its server refuses anything else"
-msgstr ""
+msgstr "[`create_get_destroy_over_https_in_every_encoding`](1): il suo server rifiuta qualsiasi altra cosa"
 
 #: docs/client-profiles.md
 msgid "The path `/kmip`, and one the user can configure"
-msgstr ""
+msgstr "Il percorso `/kmip`, e uno che l'utente possa configurare"
 
 #: docs/client-profiles.md
 msgid "`/kmip` by default, and a setting."
-msgstr ""
+msgstr "`/kmip` di default, e un'impostazione."
 
 #: docs/client-profiles.md
 msgid "25:5 to 25:7"
-msgstr ""
+msgstr "Da 25:5 a 25:7"
 
 #: docs/client-profiles.md
 msgid "The *Content-Type* of TTLV, XML and JSON"
-msgstr ""
+msgstr "Il *Content-Type* di TTLV, XML e JSON"
 
 #: docs/client-profiles.md
 msgid "The three."
-msgstr ""
+msgstr "Tutti e tre."
 
 #: docs/client-profiles.md
 msgid "25:8 to 25:10"
-msgstr ""
+msgstr "Da 25:8 a 25:10"
 
 #: docs/client-profiles.md
 msgid "*Content-Length*, *Cache-Control: no-cache*, the message in the body"
-msgstr ""
+msgstr "*Content-Length*, *Cache-Control: no-cache*, il messaggio nel corpo"
 
 #: docs/client-profiles.md
 msgid "25, last"
-msgstr ""
+msgstr "25, l'ultima"
 
 #: docs/client-profiles.md
 msgid "A client that answers requests of the server behaves as an HTTPS server"
-msgstr ""
+msgstr "Un client che risponde a richieste del server si comporta come un server HTTPS"
 
 #: docs/client-profiles.md
 msgid "The listener for them can speak HTTPS."
-msgstr ""
+msgstr "Il listener per esse può parlare HTTPS."
 
 #: docs/client-profiles.md
 msgid "**All** the mandatory test cases"
-msgstr ""
+msgstr "**Tutti** i casi di test obbligatori"
 
 #: docs/client-profiles.md
 msgid "`MSGENC-HTTPS-M-1`, the only one."
-msgstr ""
+msgstr "`MSGENC-HTTPS-M-1`, l'unico."
 
 #: docs/client-profiles.md
 msgid "XML Client: the specification, the Basic Authentication Suite and the Baseline Client"
-msgstr ""
+msgstr "XML Client: la specifica, la Basic Authentication Suite e il Baseline Client"
 
 #: docs/client-profiles.md
 msgid "The XML encoding of 5.4.1"
-msgstr ""
+msgstr "La codifica XML di 5.4.1"
 
 #: docs/client-profiles.md
 msgid "It reads and writes the messages of the 609 test cases, with [the deviations listed](1)."
-msgstr ""
+msgstr "Legge e scrive i messaggi dei 609 casi di test, con [le deviazioni elencate](1)."
 
 #: docs/client-profiles.md
 msgid "`MSGENC-XML-M-1`, the only one, in XML, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-XML-M-1`, l'unico, in XML, su HTTPS e direttamente su TLS."
 
 #: docs/client-profiles.md
 msgid "JSON Client: as the XML Client"
-msgstr ""
+msgstr "JSON Client: come l'XML Client"
 
 #: docs/client-profiles.md
 msgid "The JSON encoding of 5.5.1"
-msgstr ""
+msgstr "La codifica JSON di 5.5.1"
 
 #: docs/client-profiles.md
 msgid "The same messages go to JSON and back without a change."
-msgstr ""
+msgstr "Gli stessi messaggi vanno in JSON e tornano senza una modifica."
 
 #: docs/client-profiles.md
 msgid "`MSGENC-JSON-M-1`, the only one, in JSON, over HTTPS and straight over TLS."
-msgstr ""
+msgstr "`MSGENC-JSON-M-1`, l'unico, in JSON, su HTTPS e direttamente su TLS."
 
 #: docs/client-profiles.md
 msgid "The other profiles"
-msgstr ""
+msgstr "Gli altri profili"
 
 #: docs/client-profiles.md
 msgid "The conformance clause of each has the same five points: the specification, the Basic Authentication Suite, the conditions of the profile, one or more of its mandatory test cases, and the Baseline Client. The first, the second and the fifth are [above](1). The conditions of the profile are to be a Baseline Client and what the table says. The library does **all** the mandatory test cases of each, in the three versions."
-msgstr ""
+msgstr "La clausola di conformità di ognuno ha gli stessi cinque punti: la specifica, la Basic Authentication Suite, le condizioni del profilo, uno o più dei suoi casi di test obbligatori, e il Baseline Client. Il primo, il secondo e il quinto sono [qui sopra](1). Le condizioni del profilo sono essere un Baseline Client e ciò che dice la tabella. La libreria fa **tutti** i casi di test obbligatori di ognuno, nelle tre versioni."
 
 #: docs/client-profiles.md
 msgid "Conditions of its own"
-msgstr ""
+msgstr "Condizioni proprie"
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases"
-msgstr ""
+msgstr "Casi di test obbligatori"
 
 #: docs/client-profiles.md
 msgid "Symmetric Key Lifecycle (107)"
-msgstr ""
+msgstr "Symmetric Key Lifecycle (107)"
 
 #: docs/client-profiles.md
 msgid "none (111)"
-msgstr ""
+msgstr "nessuna (111)"
 
 #: docs/client-profiles.md
 msgid "Basic Symmetric Key Foundry (81)"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry (81)"
 
 #: docs/client-profiles.md
 msgid "none (71)"
-msgstr ""
+msgstr "nessuna (71)"
 
 #: docs/client-profiles.md
 msgid "Intermediate Symmetric Key Foundry (82)"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry (82)"
 
 #: docs/client-profiles.md
 msgid "none (73)"
-msgstr ""
+msgstr "nessuna (73)"
 
 #: docs/client-profiles.md
 msgid "Advanced Symmetric Key Foundry (83)"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry (83)"
 
 #: docs/client-profiles.md
 msgid "none (74)"
-msgstr ""
+msgstr "nessuna (74)"
 
 #: docs/client-profiles.md
 msgid "Asymmetric Key Lifecycle (40)"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle (40)"
 
 #: docs/client-profiles.md
 msgid "none (35)"
-msgstr ""
+msgstr "nessuna (35)"
 
 #: docs/client-profiles.md
 msgid "Basic Cryptographic (47)"
-msgstr ""
+msgstr "Basic Cryptographic (47)"
 
 #: docs/client-profiles.md
 msgid "*Encrypt* or *Decrypt* (41:2): both"
-msgstr ""
+msgstr "*Encrypt* o *Decrypt* (41:2): entrambe"
 
 #: docs/client-profiles.md
 msgid "Advanced Cryptographic (48)"
-msgstr ""
+msgstr "Advanced Cryptographic (48)"
 
 #: docs/client-profiles.md
 msgid "One of nine operations (42:2): the cases use *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* and *Signature Verify*"
-msgstr ""
+msgstr "Una di nove operazioni (42:2): i casi usano *Encrypt*, *Decrypt*, *Hash*, *MAC*, *MAC Verify*, *Sign* e *Signature Verify*"
 
 #: docs/client-profiles.md
 msgid "RNG Cryptographic (54)"
-msgstr ""
+msgstr "RNG Cryptographic (54)"
 
 #: docs/client-profiles.md
 msgid "*RNG Retrieve* or *RNG Seed* (43:2): the case uses the first"
-msgstr ""
+msgstr "*RNG Retrieve* o *RNG Seed* (43:2): il caso usa la prima"
 
 #: docs/client-profiles.md
 msgid "Opaque Managed Object Store (58)"
-msgstr ""
+msgstr "Opaque Managed Object Store (58)"
 
 #: docs/client-profiles.md
 msgid "none (53)"
-msgstr ""
+msgstr "nessuna (53)"
 
 #: docs/client-profiles.md
 msgid "Storage Array with Self-Encrypting Drives (68)"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives (68)"
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says (60:2): the library adds none by itself"
-msgstr ""
+msgstr "SHOULD NOT ripetere in un attributo di un produttore ciò che dice uno standard (60:2): la libreria da sé non ne aggiunge nessuno"
 
 #: docs/client-profiles.md
 msgid "Tape Library (103)"
-msgstr ""
+msgstr "Tape Library (103)"
 
 #: docs/client-profiles.md
 msgid "[Below](1): what the key of each tape has (85)"
-msgstr ""
+msgstr "[Qui sotto](1): cosa ha la chiave di ogni nastro (85)"
 
 #: docs/client-profiles.md
 msgid "AES XTS (135)"
-msgstr ""
+msgstr "AES XTS (135)"
 
 #: docs/client-profiles.md
 msgid "none (128)"
-msgstr ""
+msgstr "nessuna (128)"
 
 #: docs/client-profiles.md
 msgid "Quantum Safe (149)"
-msgstr ""
+msgstr "Quantum Safe (149)"
 
 #: docs/client-profiles.md
 msgid "TLS 1.3 (138:2). In KMIP 3.0 the Quantum Safe Authentication Suite takes the place of the Basic one (149:2)"
-msgstr ""
+msgstr "TLS 1.3 (138:2). In KMIP 3.0 la Quantum Safe Authentication Suite prende il posto di quella Basic (149:2)"
 
 #: docs/client-profiles.md
 msgid "Its clause of conformance, 103, has the five points and two more: the conditions of 5.12.2 (103:4) and those of 5.12.3 (103:5), beside those of 5.12.4 (103:3). What they ask that a Baseline Client does not do:"
-msgstr ""
+msgstr "La sua clausola di conformità, la 103, ha i cinque punti e altri due: le condizioni di 5.12.2 (103:4) e quelle di 5.12.3 (103:5), accanto a quelle di 5.12.4 (103:3). Cosa chiedono che un Baseline Client non fa:"
 
 #: docs/client-profiles.md
 msgid "The attribute *Alternative Name*, with the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "L'attributo *Alternative Name*, con il tipo *Uninterpreted Text String*"
 
 #: docs/client-profiles.md
 msgid "It has both."
-msgstr ""
+msgstr "Li ha entrambi."
 
 #: docs/client-profiles.md
 msgid "The barcode of the tape in an *Alternative Name*, from the first use of the key to encrypt, normally when it is created"
-msgstr ""
+msgstr "Il codice a barre del nastro in un *Alternative Name*, dal primo uso della chiave per cifrare, di norma quando si crea"
 
 #: docs/client-profiles.md
 msgid "It makes the attribute, **which the program adds to the *Create* or the *Register***: [the keys of tapes](1)."
-msgstr ""
+msgstr "Crea l'attributo, **che il programma aggiunge al *Create* o al *Register***: [le chiavi dei nastri](1)."
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): it is the one of the *Create* of `TL-M-2`"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): è quello del *Create* di `TL-M-2`"
 
 #: docs/client-profiles.md
 msgid "SHALL NOT locate the key by the *Alternative Name*"
-msgstr ""
+msgstr "SHALL NOT cercare la chiave con l'*Alternative Name*"
 
 #: docs/client-profiles.md
 msgid "The attributes to locate a key do not have it."
-msgstr ""
+msgstr "Gli attributi per trovare una chiave non lo hanno."
 
 #: docs/client-profiles.md
 msgid "[`tape_library_attributes`](1): they are the ones of the *Locate* of `TL-M-3`, but for its *Object Type*"
-msgstr ""
+msgstr "[`tape_library_attributes`](1): sono quelli del *Locate* di `TL-M-3`, tranne il suo *Object Type*"
 
 #: docs/client-profiles.md
 msgid "SHOULD support *Application Specific Information* with the *Application Data* made from the KAD of the tape"
-msgstr ""
+msgstr "SHOULD supportare *Application Specific Information* con gli *Application Data* ricavati dal KAD del nastro"
 
 #: docs/client-profiles.md
 msgid "It makes it, with the algorithm, the five namespaces and the limits of the profile."
-msgstr ""
+msgstr "La crea, con l'algoritmo, i cinque namespace e i limiti del profilo."
 
 #: docs/client-profiles.md
 msgid "Each identifier is unique in its namespace"
-msgstr ""
+msgstr "Ogni identificatore è unico nel suo namespace"
 
 #: docs/client-profiles.md
 msgid "**For the program**, which chooses the KAD."
-msgstr ""
+msgstr "**Per il programma**, che sceglie il KAD."
 
 #: docs/client-profiles.md
 msgid "SHOULD NOT repeat in an attribute of a vendor what a standard one says; MAY have `x-Barcode`"
-msgstr ""
+msgstr "SHOULD NOT ripetere in un attributo di un produttore ciò che dice uno standard; MAY avere `x-Barcode`"
 
 #: docs/client-profiles.md
 msgid "It adds none."
-msgstr ""
+msgstr "Non ne aggiunge nessuno."
 
 #: docs/client-profiles.md
 msgid "The last two tests are [common tests](1): the other seven languages have the same, with the same data."
-msgstr ""
+msgstr "Gli ultimi due test sono [test comuni](1): gli altri sette linguaggi hanno gli stessi, con gli stessi dati."
 
 #: docs/client-profiles.md
 msgid "What is not claimed"
-msgstr ""
+msgstr "Cosa non si dichiara"
 
 #: docs/client-profiles.md
 msgid "**PKCS#11 Client.** It asks that the parameters of each function be encoded as its section *PKCS#11 Encoding* (5.18.1) says. The library carries those bytes, but the program makes them: the claim is the program's to make. The client does its only case, `PKCS11-M-1` ([`pkcs11`](1))."
-msgstr ""
+msgstr "**PKCS#11 Client.** Chiede che i parametri di ogni funzione si codifichino come dice la sua sezione *PKCS#11 Encoding* (5.18.1). La libreria trasporta quei byte, ma li crea il programma: la dichiarazione spetta al programma. Il client fa il suo unico caso, `PKCS11-M-1` ([`pkcs11`](1))."
 
 #: docs/client-profiles.md
 msgid "**Any server profile.** The library is a client."
-msgstr ""
+msgstr "**Qualsiasi profilo server.** La libreria è un client."
 
 #: docs/client-profiles.md
 msgid "**The optional test cases** (`SKLC-O-1`, `AKLC-O-1`): no clause asks a client for them."
-msgstr ""
+msgstr "**I casi di test opzionali** (`SKLC-O-1`, `AKLC-O-1`): nessuna clausola li chiede a un client."
 
 #: docs/client-profiles.md
 msgid "**That a server passes.** The tests use a double that answers what the case says. What real servers do with the cases is in [the OASIS case player](1)."
-msgstr ""
+msgstr "**Che un server passi.** I test usano un sostituto che risponde ciò che dice il caso. Cosa fanno i server reali con i casi è nel [riproduttore dei casi di OASIS](1)."
 
 #: docs/client-profiles.md
 msgid "**Anything about FIPS 140.** The Foundry profiles have it in their name; it is about the algorithms of the keys, not about a validated module ([FIPS 140](1))."
-msgstr ""
+msgstr "**Nulla su FIPS 140.** I profili Foundry lo hanno nel nome; riguarda gli algoritmi delle chiavi, non un modulo validato ([FIPS 140](1))."
 
 #: docs/client-profiles.md
 msgid "How a client says its profiles"
-msgstr ""
+msgstr "Come un client dice i suoi profili"
 
 #: docs/client-profiles.md
 msgid "The standard has one place: the answer to a *Query* that **the server** sends to the client, with the function *Query Profiles*. The client answers with *Profile Information*, once for each profile. *Profile Name* has a value for each client profile, such as *Baseline Client*."
-msgstr ""
+msgstr "Lo standard ha un solo posto: la risposta a una *Query* che **il server** invia al client, con la funzione *Query Profiles*. Il client risponde con *Profile Information*, una volta per ogni profilo. *Profile Name* ha un valore per ogni profilo client, come *Baseline Client*."
 
 #: docs/client-profiles.md
 msgid "A client has no place to say it in a request of its own: the *Profile Information* that a client receives says the profiles of the server."
-msgstr ""
+msgstr "Un client non ha un posto per dirlo in una propria richiesta: la *Profile Information* che riceve un client dice i profili del server."
 
 #: docs/client-profiles.md
 msgid "By itself the library says none, because it depends on the settings and on the program. A program says them in its answer to that *Query*, in the eight languages: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). In Rust, shown by [`a_client_says_its_profiles_when_the_server_asks`](9):"
-msgstr ""
+msgstr "Da sé la libreria non ne dice nessuno, perché dipende dalle impostazioni e dal programma. Un programma li dice nella sua risposta a quella *Query*, negli otto linguaggi: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) e [Node.js](8). In Rust, lo mostra [`a_client_says_its_profiles_when_the_server_asks`](9):"
 
 #: docs/client-profiles.md
 msgid "`crates/kmipkit-oasis-player/tests/client_profiles.rs` takes each request of each mandatory case, reads it into the typed request of its operation and sends it with the client, over TLS with the settings above. The message the client writes must be the one of the case. Two things may differ: the value of *Unique Batch Item ID*, which section 4.1.2 leaves to the client, and a *Batch Order Option* of true, which the client leaves out. The other end answers what the case says, and the client must read that answer."
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player/tests/client_profiles.rs` prende ogni richiesta di ogni caso obbligatorio, la legge nella richiesta tipizzata della sua operazione e la invia con il client, su TLS con le impostazioni qui sopra. Il messaggio che scrive il client deve essere quello del caso. Possono essere diverse due cose: il valore di *Unique Batch Item ID*, che la sezione 4.1.2 lascia al client, e una *Batch Order Option* true, che il client omette. L'altra estremità risponde ciò che dice il caso, e il client deve leggere quella risposta."
 
 #: docs/client-profiles.md
 msgid "`cargo xtask check` fails if this page names a test or a test case that does not exist, or if the table of the README is not the one of this page."
