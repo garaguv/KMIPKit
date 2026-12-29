@@ -2283,315 +2283,315 @@ msgstr "Si le fichier existe au chemin configuré mais que `NativeLibrary.TryLoa
 
 #: docs/csharp/troubleshooting.md
 msgid "How to check / fix"
-msgstr ""
+msgstr "Comment le vérifier ou le corriger"
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing OpenSSL 3 on Linux"
-msgstr ""
+msgstr "OpenSSL 3 qui manque sous Linux"
 
 #: docs/csharp/troubleshooting.md
 msgid "Run `ldd libkmipkit_c.so` and check for `libssl.so.3 => not found`. Install OpenSSL 3 (`libssl3`)."
-msgstr ""
+msgstr "Exécutez `ldd libkmipkit_c.so` et cherchez `libssl.so.3 => not found`. Installez OpenSSL 3 (`libssl3`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing OpenSSL DLLs on Windows (source build)"
-msgstr ""
+msgstr "Les DLL d'OpenSSL qui manquent sous Windows (compilation à partir des sources)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Add OpenSSL's `bin` directory (`C:\\Program Files\\OpenSSL\\bin`) to `PATH`, or use the Windows C release archive which bundles OpenSSL inside `kmipkit_c.dll`."
-msgstr ""
+msgstr "Ajoutez le répertoire `bin` d'OpenSSL (`C:\\Program Files\\OpenSSL\\bin`) au `PATH`, ou utilisez l'archive Windows d'une version publiée de C, qui intègre OpenSSL dans `kmipkit_c.dll`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Architecture mismatch (e.g. `x64` library on `arm64` .NET)"
-msgstr ""
+msgstr "Une architecture qui ne correspond pas (par exemple, une bibliothèque `x64` sur un .NET `arm64`)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Check `file libkmipkit_c.so` against `dotnet --info`."
-msgstr ""
+msgstr "Comparez `file libkmipkit_c.so` à `dotnet --info`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Older glibc on Linux"
-msgstr ""
+msgstr "Une glibc plus ancienne sous Linux"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ldd libkmipkit_c.so` shows missing `GLIBC_2.34`. Linux release archives require glibc 2.34+; on older distributions build `kmipkit-ffi` from source on the target OS."
-msgstr ""
+msgstr "`ldd libkmipkit_c.so` montre qu'il manque `GLIBC_2.34`. Les archives Linux d'une version publiée exigent glibc 2.34 ou plus récente ; sur des distributions plus anciennes, compilez `kmipkit-ffi` à partir des sources sur le système visé."
 
 #: docs/csharp/troubleshooting.md
 msgid "The loaded `kmipkit_c` binary has a different `kmip_abi_version()` than `Abi.AbiVersion` compiled into `KmipKit.dll`. Use a C release archive of the matching ABI (or rebuild both from the same commit)."
-msgstr ""
+msgstr "Le binaire `kmipkit_c` chargé a un autre `kmip_abi_version()` que l'`Abi.AbiVersion` compilé dans `KmipKit.dll`. Utilisez l'archive d'une version publiée de C de l'ABI correspondante (ou recompilez les deux à partir du même commit)."
 
 #: docs/csharp/troubleshooting.md
 msgid "`not a KMIPKit C library this C# binding can use: it has no kmip_abi_version` means that the file is another library, or a `kmipkit_c` from before it had an ABI number: check the path given in `KMIPKIT_LIBRARY` or to `Kmip.LoadLibrary`."
-msgstr ""
+msgstr "`not a KMIPKit C library this C# binding can use: it has no kmip_abi_version` veut dire que le fichier est une autre bibliothèque, ou une `kmipkit_c` d'avant qu'elle ait un numéro d'ABI : vérifiez le chemin donné dans `KMIPKIT_LIBRARY` ou à `Kmip.LoadLibrary`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing optional feature (`async` or `probe`)"
-msgstr ""
+msgstr "Une feature facultative qui manque (`async` ou `probe`)"
 
 #: docs/csharp/troubleshooting.md
 msgid "`AsyncPool` requires `kmipkit_c` built with feature `async`, and `Probe` requires feature `probe`. All official C release archives include both; when building from source, run `cargo build -p kmipkit-ffi --release`. Check availability at run time via `Kmip.HasAsync` and `Kmip.HasProbe`."
-msgstr ""
+msgstr "`AsyncPool` a besoin d'une `kmipkit_c` compilée avec la feature `async`, et `Probe` de la feature `probe`. Toutes les archives officielles d'une version publiée de C contiennent les deux ; pour compiler à partir des sources, exécutez `cargo build -p kmipkit-ffi --release`. Vérifiez leur présence à l'exécution avec `Kmip.HasAsync` et `Kmip.HasProbe`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Private KMIP servers typically use an internal CA. Pass it via `WithCaFile(\"ca.pem\")` or `WithCaPem(bytes)`. Remember that TLS uses OpenSSL, not .NET's `X509Store` ([why](1)). Inspect the server's chain with:"
-msgstr ""
+msgstr "Les serveurs KMIP privés utilisent d'habitude une autorité interne. Passez-la avec `WithCaFile(\"ca.pem\")` ou `WithCaPem(bytes)`. N'oubliez pas que TLS utilise OpenSSL, pas le `X509Store` de .NET ([pourquoi](1)). Examinez la chaîne du serveur avec :"
 
 #: docs/csharp/troubleshooting.md
 msgid "When connecting by IP address or through a tunnel, OpenSSL reports `IP address mismatch` or `hostname mismatch`. Set `WithServerName(\"kms.example.com\")` to the hostname on the server's certificate."
-msgstr ""
+msgstr "Quand on se connecte par une adresse IP ou à travers un tunnel, OpenSSL signale `IP address mismatch` ou `hostname mismatch`. Donnez à `WithServerName(\"kms.example.com\")` le nom d'hôte du certificat du serveur."
 
 #: docs/csharp/troubleshooting.md
 msgid "Most KMIP servers require mutual TLS. If the server closes the connection on the first request or sends `alert certificate required` / `alert unknown ca`, pass your client identity via `WithCertificateFile`/`WithKeyFile`, `WithCertificatePem`/`WithKeyPem`, or `WithPkcs12`. Note that with TLS 1.3, client-certificate rejection arrives after the handshake and reports as `ErrorKind.Connection` rather than `ErrorKind.Tls`."
-msgstr ""
+msgstr "La plupart des serveurs KMIP exigent TLS mutuel. Si le serveur ferme la connexion à la première requête ou envoie `alert certificate required` / `alert unknown ca`, passez l'identité de votre client avec `WithCertificateFile`/`WithKeyFile`, `WithCertificatePem`/`WithKeyPem` ou `WithPkcs12`. Notez qu'avec TLS 1.3, le refus du certificat client arrive après la négociation et est signalé comme `ErrorKind.Connection` et non comme `ErrorKind.Tls`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Missing files, DER-encoded keys where PEM is expected, mismatched cert/key pairs, or encrypted PEM keys without `WithKeyPassphrase(...)` all throw `KmipLibraryException` with `ErrorKind.Configuration` during `Client.Connect`. Convert DER keys with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "Des fichiers absents, des clés en DER là où du PEM est attendu, un certificat et une clé qui ne vont pas ensemble, ou des clés PEM chiffrées sans `WithKeyPassphrase(...)` lèvent tous une `KmipLibraryException` avec `ErrorKind.Configuration` pendant `Client.Connect`. Convertissez les clés DER avec `openssl pkey -inform DER -in key.der -out key.pem`."
 
 #: docs/csharp/troubleshooting.md
 msgid "`ClientOptions.Host` must be a hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`) with no port and no brackets. Pass the port separately via `WithPort(5696)`."
-msgstr ""
+msgstr "`ClientOptions.Host` doit être un nom d'hôte, une adresse IPv4 ou une adresse IPv6 nue (`::1`, `fe80::1%eth0`), sans port ni crochets. Passez le port à part avec `WithPort(5696)`."
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.Connection` (`connection refused` or DNS failure) means nothing is listening on that host/port; `NothingWasSent` is `true`. A silently dropping firewall hits `ConnectTimeout` (`ErrorKind.Timeout`). .NET proxy settings do not apply to native connections."
-msgstr ""
+msgstr "`ErrorKind.Connection` (`connection refused` ou un échec DNS) veut dire que rien n'écoute sur cet hôte et ce port ; `NothingWasSent` est `true`. Un pare-feu qui abandonne les paquets en silence fait dépasser `ConnectTimeout` (`ErrorKind.Timeout`). Les paramètres de proxy de .NET ne s'appliquent pas aux connexions natives."
 
 #: docs/csharp/troubleshooting.md
 msgid "Client configuration"
-msgstr ""
+msgstr "Configuration du client"
 
 #: docs/csharp/troubleshooting.md
 msgid "Server port expects"
-msgstr ""
+msgstr "Le port du serveur attend"
 
 #: docs/csharp/troubleshooting.md
 msgid "Raw TLS (default)"
-msgstr ""
+msgstr "TLS direct (par défaut)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Hangs until `ErrorKind.Timeout`. Set `.WithHttps(true)`."
-msgstr ""
+msgstr "Reste bloqué jusqu'à `ErrorKind.Timeout`. Fixez `.WithHttps(true)`."
 
 #: docs/csharp/troubleshooting.md
 msgid "HTTPS (`.WithHttps(true)`)"
-msgstr ""
+msgstr "HTTPS (`.WithHttps(true)`)"
 
 #: docs/csharp/troubleshooting.md
 msgid "Raw TLS"
-msgstr ""
+msgstr "TLS direct"
 
 #: docs/csharp/troubleshooting.md
 msgid "Server closes connection (`ErrorKind.Connection`)."
-msgstr ""
+msgstr "Le serveur ferme la connexion (`ErrorKind.Connection`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "TTLV only"
-msgstr ""
+msgstr "TTLV uniquement"
 
 #: docs/csharp/troubleshooting.md
 msgid "Wrong `HttpsPath`"
-msgstr ""
+msgstr "Mauvais `HttpsPath`"
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.Http` (`404 Not Found`). Set `.WithHttpsPath(...)`."
-msgstr ""
+msgstr "`ErrorKind.Http` (`404 Not Found`). Fixez `.WithHttpsPath(...)`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Using a KMIP 3.0 operation (such as `Deactivate` or `Obliterate`) on a KMIP 2.1 connection throws `KmipLibraryException` with `ErrorKind.InvalidRequest` and `IsNotInVersion == true` before sending. Check `client.Version` when supporting multiple KMIP versions:"
-msgstr ""
+msgstr "Utiliser une opération de KMIP 3.0 (comme `Deactivate` ou `Obliterate`) sur une connexion KMIP 2.1 lève une `KmipLibraryException` avec `ErrorKind.InvalidRequest` et `IsNotInVersion == true` avant l'envoi. Regardez `client.Version` pour prendre en charge plusieurs versions de KMIP :"
 
 #: docs/csharp/troubleshooting.md
 msgid "If `Client.Connect` throws `ErrorKind.NoCommonVersion`, the server speaks only KMIP 1.x (unsupported) or none of the versions listed in `ClientOptions.Versions`. If a server does not implement *Discover Versions*, pin a single version with `.WithVersion(KmipVersion.V2_1)`."
-msgstr ""
+msgstr "Si `Client.Connect` lève `ErrorKind.NoCommonVersion`, le serveur ne parle que KMIP 1.x (non pris en charge) ou aucune des versions listées dans `ClientOptions.Versions`. Si un serveur n'implémente pas *Discover Versions*, fixez une seule version avec `.WithVersion(KmipVersion.V2_1)`."
 
 #: docs/csharp/troubleshooting.md
 msgid "`KmipServerException` (`ErrorKind.Server`) carries `ResultReason` (`KmipKit.Spec.ResultReason`) and `ResultMessage`. See [Rust troubleshooting](1) for the meaning of common KMIP reasons and [errors](2) for handling them in C#."
-msgstr ""
+msgstr "Une `KmipServerException` (`ErrorKind.Server`) porte `ResultReason` (`KmipKit.Spec.ResultReason`) et `ResultMessage`. Voyez le [dépannage de Rust](1) pour le sens des raisons courantes de KMIP et [erreurs](2) pour les traiter en C#."
 
 #: docs/csharp/troubleshooting.md
 msgid "Enable tracing (`WithTrace`) or native debug logs (`KMIPKIT_LOG=debug`)."
-msgstr ""
+msgstr "Activez la trace (`WithTrace`) ou les logs natifs de débogage (`KMIPKIT_LOG=debug`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "For malformed attributes, set `.WithUnreadableAttributes(UnreadableAttributes.Keep)` and inspect `response.UnreadAttributes`."
-msgstr ""
+msgstr "Pour des attributs mal formés, fixez `.WithUnreadableAttributes(UnreadableAttributes.Keep)` et examinez `response.UnreadAttributes`."
 
 #: docs/csharp/troubleshooting.md
 msgid "For non-standard JSON/XML names, attach the server's profile via `WithProfile(Profile.Find(...))` or run `client.DetectProfile()` / `Probe.Run`."
-msgstr ""
+msgstr "Pour des noms JSON ou XML non standard, donnez le profil du serveur avec `WithProfile(Profile.Find(...))` ou exécutez `client.DetectProfile()` / `Probe.Run`."
 
 #: docs/csharp/troubleshooting.md
 msgid "To inspect the raw unreadable bytes while diagnosing, set `WithKeepUnreadAnswer(4096)` and read `error.UnreadAnswer?.Text()`, then call `error.UnreadAnswer?.Erase()`. It can hold keys and passwords: do not write it to a log."
-msgstr ""
+msgstr "Pour examiner les octets bruts illisibles pendant le diagnostic, fixez `WithKeepUnreadAnswer(4096)` et lisez `error.UnreadAnswer?.Text()`, puis appelez `error.UnreadAnswer?.Erase()`. Ils peuvent contenir des clés et des mots de passe : ne les écrivez pas dans un log."
 
 #: docs/csharp/troubleshooting.md
 msgid "Over TTLV, use `client.SendRaw(request)` to view the payload as raw `Item`s."
-msgstr ""
+msgstr "Sur TTLV, utilisez `client.SendRaw(request)` pour voir la charge utile comme des `Item` bruts."
 
 #: docs/csharp/troubleshooting.md
 msgid "If a server echoes a different Unique Identifier than requested, `KmipKit` refuses the response with `ErrorKind.InvalidResponse` ([decision 0029](1)). If a server deliberately normalizes identifier formatting (e.g. case or prefix), disable the check with `.WithIdentifierCheck(IdentifierCheck.Off)` on `ClientOptions`, `Call`, or `Batch`."
-msgstr ""
+msgstr "Si un serveur renvoie un autre Unique Identifier que celui demandé, `KmipKit` refuse la réponse avec `ErrorKind.InvalidResponse` ([décision 0029](1)). Si un serveur normalise à dessein l'écriture des identifiants (par exemple les majuscules ou un préfixe), désactivez la vérification avec `.WithIdentifierCheck(IdentifierCheck.Off)` sur `ClientOptions`, `Call` ou `Batch`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Some JSON/XML servers accept only numeric bitmasks or hexadecimal enumerations. Apply the server's profile (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), load a custom profile (`Profile.FromFile`), measure the server with [`Probe.Run`](1), or set `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` directly ([settings](2))."
-msgstr ""
+msgstr "Certains serveurs JSON ou XML n'acceptent que des masques numériques ou des énumérations en hexadécimal. Appliquez le profil du serveur (`WithProfile(Profile.Find(\"Cosmian KMS\", \"5.30.0\"))`), chargez un profil à vous (`Profile.FromFile`), mesurez le serveur avec [`Probe.Run`](1), ou fixez directement `.WithMaskNames(MaskNames.Number)` / `.WithEnumerationNames(EnumerationNames.Hexadecimal)` ([paramètres](2))."
 
 #: docs/csharp/troubleshooting.md
 msgid "`Profile.Find` refuses unknown product versions with `ErrorKind.InvalidArgument` and lists the versions it knows. Either pass a known version explicitly, configure individual settings on `ClientOptions`, or create and load a YAML profile file ([loading a profile](1))."
-msgstr ""
+msgstr "`Profile.Find` refuse les versions inconnues d'un produit avec `ErrorKind.InvalidArgument` et liste les versions qu'elle connaît. Passez explicitement une version connue, configurez des paramètres un par un sur `ClientOptions`, ou créez et chargez un fichier YAML de profil ([charger un profil](1))."
 
 #: docs/csharp/troubleshooting.md
 msgid "`ErrorKind.PoolTimeout` means all `Pool` connections stayed borrowed past `ClientOptions.PoolWait`. Ensure every `pool.Get()` is inside a `using` block and never held across unrelated I/O, increase pool size, or switch to `AsyncPool` for `async`/`await` workloads."
-msgstr ""
+msgstr "`ErrorKind.PoolTimeout` veut dire que toutes les connexions du `Pool` sont restées empruntées au-delà de `ClientOptions.PoolWait`. Assurez-vous que chaque `pool.Get()` est dans un bloc `using` et n'est jamais gardé pendant des E/S sans rapport, augmentez la taille du pool, ou passez à `AsyncPool` pour du travail avec `async`/`await`."
 
 #: docs/csharp/troubleshooting.md
 msgid "Re-entry and pool-thread disposal"
-msgstr ""
+msgstr "Rentrer dans un objet et libérer depuis le thread du pool"
 
 #: docs/csharp/troubleshooting.md
 msgid "Calling a method on or disposing a `Client`, `Batch`, or `Connection` from inside its own callback (`Trace`, `RequestHook`, `ITransport`, `Handler`) throws `InvalidOperationException` (guarded by `HandleLock`). So does disposing a `Pool` from a callback of a client it lent."
-msgstr ""
+msgstr "Appeler une méthode d'un `Client`, d'un `Batch` ou d'une `Connection`, ou le libérer, depuis son propre callback (`Trace`, `RequestHook`, `ITransport`, `Handler`) lève `InvalidOperationException` (c'est `HandleLock` qui le garde). Libérer un `Pool` depuis un callback d'un client qu'il a prêté aussi."
 
 #: docs/csharp/troubleshooting.md
 msgid "Calling `AsyncPool.Dispose()` or `DisposeAsync()` from the trace, the request hook or the transport of an `AsyncPool`, which run on the native pool thread, or from a `LogSink`, which may, throws `InvalidOperationException` to prevent self-deadlock. Use `await using` (`DisposeAsync()`) from regular application code."
-msgstr ""
+msgstr "Appeler `AsyncPool.Dispose()` ou `DisposeAsync()` depuis la trace, le hook de requêtes ou le transport d'un `AsyncPool`, qui s'exécutent sur le thread natif du pool, ou depuis un `LogSink`, qui peut le faire, lève `InvalidOperationException` pour éviter qu'il s'attende lui-même. Utilisez `await using` (`DisposeAsync()`) depuis le code ordinaire de l'application."
 
 #: docs/csharp/troubleshooting.md
 msgid "Globalization invariant mode"
-msgstr ""
+msgstr "Le mode invariant de globalisation"
 
 #: docs/csharp/troubleshooting.md
 msgid "With `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, as minimal container images set it, `KmipKit` works the same: it asks for no culture, and where it writes or reads numbers, versions and dates as text (`Profile`, `ProbeOptions.Date`) it uses `CultureInfo.InvariantCulture`, so it does not need the ICU libraries. No job of CI runs in that mode. An Alpine image is another matter: the package has no library for musl ([what to ship](1))."
-msgstr ""
+msgstr "Avec `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, comme le fixent les images de conteneur minimales, `KmipKit` fonctionne pareil : il ne demande aucune culture, et là où il écrit ou lit des nombres, des versions et des dates comme du texte (`Profile`, `ProbeOptions.Date`), il utilise `CultureInfo.InvariantCulture` : il n'a donc pas besoin des bibliothèques ICU. Aucun job de la CI ne s'exécute dans ce mode. Une image Alpine est autre chose : le paquet n'a pas de bibliothèque pour musl ([ce qu'il faut distribuer](1))."
 
 #: docs/csharp/troubleshooting.md
 msgid "When opening an issue on GitHub, include:"
-msgstr ""
+msgstr "Quand vous ouvrez une issue sur GitHub, donnez :"
 
 #: docs/csharp/troubleshooting.md
 msgid "`KmipKit` package version, `Kmip.LibraryVersion`, `Kmip.LibraryPath` (from 1.3.0 on), `Kmip.AbiVersion`, and the commit SHA if built from source."
-msgstr ""
+msgstr "La version du paquet `KmipKit`, `Kmip.LibraryVersion`, `Kmip.LibraryPath` (à partir de la 1.3.0), `Kmip.AbiVersion`, et le SHA du commit s'il est compilé à partir des sources."
 
 #: docs/csharp/troubleshooting.md
 msgid "`dotnet --info`, OS/architecture, and the OpenSSL the library runs with (`Kmip.OpenSslVersion`)."
-msgstr ""
+msgstr "`dotnet --info`, le système et l'architecture, et l'OpenSSL avec lequel s'exécute la bibliothèque (`Kmip.OpenSslVersion`)."
 
 #: docs/csharp/troubleshooting.md
 msgid "Server product/version and `client.Version`."
-msgstr ""
+msgstr "Le produit et la version du serveur, et `client.Version`."
 
 #: docs/csharp/troubleshooting.md
 msgid "`error.ToString()`, `error.Hint`, `error.Detail`, and stack trace."
-msgstr ""
+msgstr "`error.ToString()`, `error.Hint`, `error.Detail` et la trace de pile."
 
 #: docs/csharp/troubleshooting.md
 msgid "A redacted trace (`WithTrace`) or `client.PreviewRequest(request)` output (review for hostnames/identifiers before posting)."
-msgstr ""
+msgstr "Une trace sans secrets (`WithTrace`) ou ce que donne `client.PreviewRequest(request)` (cherchez-y des noms d'hôte et des identifiants avant de le publier)."
 
 #: docs/csharp/troubleshooting.md
 msgid "Report security issues privately following [SECURITY.md](1)."
-msgstr ""
+msgstr "Signalez les problèmes de sécurité en privé en suivant [SECURITY.md](1)."
 
 #: docs/csharp/settings.md
 msgid "Part of the [C# guide](1). Every property and fluent setter of `ClientOptions`, `ListenerOptions`, `Call`, `Batch`, `Settings` and `Naming`, with its default. The semantics and defaults match every other language: [configuration.md](2) explains when to change each; this page shows how C# spells them."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Toutes les propriétés et tous les setters enchaînables de `ClientOptions`, `ListenerOptions`, `Call`, `Batch`, `Settings` et `Naming`, avec leur valeur par défaut. Leur sens et leurs valeurs par défaut sont les mêmes que dans tous les autres langages : [configuration.md](2) explique quand changer chacun ; cette page montre comment les écrit C#."
 
 #: docs/csharp/settings.md
 msgid "A program setting only `Host` and certificates gets: port 5696, TTLV straight over TLS 1.2+, the KMIP version the server prefers of those both speak, a persistent reconnecting connection, 30 s read/write timeout, 120 s exchange timeout, and one automatic retry of read-only requests."
-msgstr ""
+msgstr "Un programme qui ne fixe que `Host` et les certificats a : le port 5696, TTLV directement sur TLS 1.2 ou ultérieur, la version de KMIP que préfère le serveur parmi celles que parlent les deux, une connexion persistante qui se rouvre, un délai de 30 s par lecture et par écriture, un délai de 120 s par échange, et une seule nouvelle tentative automatique des requêtes qui ne font que lire."
 
 #: docs/csharp/settings.md
 msgid "Every `With...` method returns the instance for chaining; one that takes a `bool` can be called without it, which is `true` (not `WithKeepPayloads` of a `Batch`). Most settings are also a property of the same name (`Host`, `Port`, `Timeout`, etc.). Those of a `Batch` are not, nor the `ExchangeTimeout` and the `KeepUnreadAnswer` of a `Call`. Anywhere else `KeepUnreadAnswer` is read-only, as are the lists (`Versions`, `Vendors`, `Extensions`): their methods set them. Options are read when `Client.Connect`, `Pool.Open`, or `AsyncPool.Open` is called."
-msgstr ""
+msgstr "Chaque méthode `With...` renvoie l'instance pour s'enchaîner ; celle qui prend un `bool` peut être appelée sans lui, ce qui veut dire `true` (sauf le `WithKeepPayloads` d'un `Batch`). La plupart des paramètres sont aussi une propriété du même nom (`Host`, `Port`, `Timeout`, etc.). Ceux d'un `Batch` ne le sont pas, ni l'`ExchangeTimeout` et le `KeepUnreadAnswer` d'un `Call`. Partout ailleurs, `KeepUnreadAnswer` est en lecture seule, comme les listes (`Versions`, `Vendors`, `Extensions`) : ce sont leurs méthodes qui les fixent. Les options sont lues à l'appel de `Client.Connect`, `Pool.Open` ou `AsyncPool.Open`."
 
 #: docs/csharp/settings.md
 msgid "Hostname, IPv4 address, or bare IPv6 address (`::1`, `fe80::1%eth0`). Never include a port or brackets; invalid hosts fail with `ErrorKind.Configuration`."
-msgstr ""
+msgstr "Nom d'hôte, adresse IPv4 ou adresse IPv6 nue (`::1`, `fe80::1%eth0`). N'y mettez jamais de port ni de crochets ; un hôte invalide échoue avec `ErrorKind.Configuration`."
 
 #: docs/csharp/settings.md
 msgid "Server TCP port (`1..65535`; out-of-range throws `ArgumentOutOfRangeException`)."
-msgstr ""
+msgstr "Port TCP du serveur (`1..65535` ; hors de ces limites, il lève `ArgumentOutOfRangeException`)."
 
 #: docs/csharp/settings.md
 msgid "OpenSSL system CAs"
-msgstr ""
+msgstr "les autorités du système selon OpenSSL"
 
 #: docs/csharp/settings.md
 msgid "Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another."
-msgstr ""
+msgstr "Chemin d'un fichier PEM de certificats d'autorités de confiance. S'il est fixé, il remplace les autorités du système. Plusieurs vont dans un seul PEM, l'une après l'autre."
 
 #: docs/csharp/settings.md
 msgid "Trusted CA certificates in PEM format in memory."
-msgstr ""
+msgstr "Certificats d'autorités de confiance en PEM, en mémoire."
 
 #: docs/csharp/settings.md
 msgid "Paths to client certificate chain and private key PEM files."
-msgstr ""
+msgstr "Chemins des fichiers PEM de la chaîne de certificats du client et de sa clé privée."
 
 #: docs/csharp/settings.md
 msgid "Client certificate chain and private key PEM bytes in memory."
-msgstr ""
+msgstr "Octets PEM de la chaîne de certificats du client et de sa clé privée, en mémoire."
 
 #: docs/csharp/settings.md
 msgid "Client certificate and key as a PKCS#12 archive and password (`null` if unprotected)."
-msgstr ""
+msgstr "Certificat et clé du client comme une archive PKCS#12 et son mot de passe (`null` si elle n'est pas protégée)."
 
 #: docs/csharp/settings.md
 msgid "Passphrase for an encrypted PEM private key; without it, an encrypted key fails with `ErrorKind.Configuration`."
-msgstr ""
+msgstr "Phrase secrète d'une clé privée PEM chiffrée ; sans elle, une clé chiffrée échoue avec `ErrorKind.Configuration`."
 
 #: docs/csharp/settings.md
 msgid "`Host` (IPv6 without zone)"
-msgstr ""
+msgstr "`Host` (IPv6 sans zone)"
 
 #: docs/csharp/settings.md
 msgid "TLS SNI and certificate hostname when different from `Host`."
-msgstr ""
+msgstr "Le SNI de TLS et le nom d'hôte du certificat quand ils diffèrent de `Host`."
 
 #: docs/csharp/settings.md
 msgid "Disables server certificate verification. For tests only."
-msgstr ""
+msgstr "Désactive la vérification du certificat du serveur. Pour des tests uniquement."
 
 #: docs/csharp/settings.md
 msgid "KMIP *Username and Password* credential sent with every request."
-msgstr ""
+msgstr "Des informations d'identification KMIP *Username and Password* envoyées avec chaque requête."
 
 #: docs/csharp/settings.md
 msgid "See [Connecting](1) for usage examples."
-msgstr ""
+msgstr "Voyez [Se connecter](1) pour des exemples d'utilisation."
 
 #: docs/csharp/settings.md
 msgid "How long each read and each write on the socket may take, and the whole TLS handshake; TCP connect too, unless `ConnectTimeout` is set."
-msgstr ""
+msgstr "Combien de temps peuvent prendre chaque lecture et chaque écriture sur le socket, et toute la négociation TLS ; aussi la connexion TCP, sauf si `ConnectTimeout` est fixé."
 
 #: docs/csharp/settings.md
 msgid "TCP connect timeout per resolved address."
-msgstr ""
+msgstr "Délai de connexion TCP pour chaque adresse résolue."
 
 #: docs/csharp/settings.md
 msgid "Total deadline for one full request+response exchange (writing request and reading entire response). Can also be overridden per call via `Call.WithExchangeTimeout` or `Batch.WithExchangeTimeout`."
-msgstr ""
+msgstr "Temps total d'un échange complet (écrire la requête et lire toute la réponse). Peut aussi être changé par appel avec `Call.WithExchangeTimeout` ou `Batch.WithExchangeTimeout`."
 
 #: docs/csharp/settings.md
 msgid "infinite"
-msgstr ""
+msgstr "infini"
 
 #: docs/csharp/settings.md
 msgid "Maximum wait in `Pool.Get()` before throwing `ErrorKind.PoolTimeout`."
-msgstr ""
+msgstr "L'attente maximale dans `Pool.Get()` avant de lever `ErrorKind.PoolTimeout`."
 
 #: docs/csharp/settings.md
 msgid "How `TimeSpan?` values are interpreted:"
-msgstr ""
+msgstr "Comment s'interprètent les valeurs `TimeSpan?` :"
 
 #: docs/csharp/settings.md
 msgid "Library default."
-msgstr ""
+msgstr "Valeur par défaut de la bibliothèque."
 
 #: docs/csharp/settings.md
 msgid "Library default (wait forever)."
-msgstr ""
+msgstr "Valeur par défaut de la bibliothèque (attendre pour toujours)."
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
@@ -2599,171 +2599,171 @@ msgstr "Négative (`TimeSpan.FromSeconds(-1)`)"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
-msgstr ""
+msgstr "Attendre pour toujours (aucune borne)."
 
 #: docs/csharp/settings.md
 msgid "Wait forever."
-msgstr ""
+msgstr "Attendre pour toujours."
 
 #: docs/csharp/settings.md
 msgid "Refused with `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "Refusé avec `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "Positive < 1 ms"
-msgstr ""
+msgstr "Positif < 1 ms"
 
 #: docs/csharp/settings.md
 msgid "Rounded up to 1 ms."
-msgstr ""
+msgstr "Arrondi à 1 ms."
 
 #: docs/csharp/settings.md
 msgid "once, immediately, read-only operations"
-msgstr ""
+msgstr "une seule fois, immédiatement, les opérations qui ne font que lire"
 
 #: docs/csharp/settings.md
 msgid "Retry policy when a connected client loses its connection."
-msgstr ""
+msgstr "La politique des nouvelles tentatives quand un client connecté perd sa connexion."
 
 #: docs/csharp/settings.md
 msgid "`null` (single attempt)"
-msgstr ""
+msgstr "`null` (une seule tentative)"
 
 #: docs/csharp/settings.md
 msgid "Retry policy while establishing the initial connection ([connections.md](1)). `Also` is ignored here."
-msgstr ""
+msgstr "La politique des nouvelles tentatives pendant l'ouverture de la première connexion ([connections.md](1)). `Also` y est ignoré."
 
 #: docs/csharp/settings.md
 msgid "`null`: none"
-msgstr ""
+msgstr "`null` : aucune"
 
 #: docs/csharp/settings.md
 msgid "`Retry` builders and methods:"
-msgstr ""
+msgstr "Constructeurs et méthodes de `Retry` :"
 
 #: docs/csharp/settings.md
 msgid "`0` attempts"
-msgstr ""
+msgstr "`0` tentative"
 
 #: docs/csharp/settings.md
 msgid "No retries. Anything else said of it is refused when connecting."
-msgstr ""
+msgstr "Aucune nouvelle tentative. Tout ce qu'on en dirait d'autre est refusé à la connexion."
 
 #: docs/csharp/settings.md
 msgid "`0` ms delay"
-msgstr ""
+msgstr "`0` ms d'attente"
 
 #: docs/csharp/settings.md
 msgid "Retry up to `attempts` times immediately."
-msgstr ""
+msgstr "Retenter jusqu'à `attempts` fois, immédiatement."
 
 #: docs/csharp/settings.md
 msgid "Retry up to `attempts` times starting with `delay`."
-msgstr ""
+msgstr "Retenter jusqu'à `attempts` fois, en commençant avec `delay`."
 
 #: docs/csharp/settings.md
 msgid "`0` ms"
-msgstr ""
+msgstr "`0` ms"
 
 #: docs/csharp/settings.md
 msgid "Initial wait before the first retry, in whole milliseconds: less than one, but not zero, is one. A negative one throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "L'attente initiale avant la première nouvelle tentative, en millisecondes entières : moins d'une, mais pas zéro, en vaut une. Une attente négative lève `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "Exponential backoff factor (`1` = fixed delay). Zero throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "Le facteur de croissance de l'attente (`1` = attente fixe). Zéro lève `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "Cap on backoff delay. Zero is no wait; a negative one throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "La limite de l'attente. Zéro veut dire aucune attente ; une limite négative lève `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "Additional `KmipKit.Spec.Operation` codes allowed to be retried beyond read-only operations."
-msgstr ""
+msgstr "D'autres codes de `KmipKit.Spec.Operation` que l'on permet de retenter en plus des opérations qui ne font que lire."
 
 #: docs/csharp/settings.md
 msgid "Reuse the connection across requests (`Persistent`) or open/close per request (`PerRequest`)."
-msgstr ""
+msgstr "Réutiliser la connexion d'une requête à l'autre (`Persistent`) ou l'ouvrir et la fermer pour chacune (`PerRequest`)."
 
 #: docs/csharp/settings.md
 msgid "`false` (raw TLS)"
-msgstr ""
+msgstr "`false` (TLS direct)"
 
 #: docs/csharp/settings.md
 msgid "Send KMIP messages in HTTPS `POST` requests."
-msgstr ""
+msgstr "Envoyer les messages KMIP dans des requêtes HTTPS `POST`."
 
 #: docs/csharp/settings.md
 msgid "Request path. It turns `Https` on by itself."
-msgstr ""
+msgstr "Le chemin des requêtes. Il active `Https` de lui-même."
 
 #: docs/csharp/settings.md
 msgid "Wire encoding: `Encoding.Ttlv`, `Encoding.Json`, or `Encoding.Xml`."
-msgstr ""
+msgstr "L'encodage des messages : `Encoding.Ttlv`, `Encoding.Json` ou `Encoding.Xml`."
 
 #: docs/csharp/settings.md
 msgid "Pool capacity is passed as the `size` argument to `Pool.Open(options, size)` and `AsyncPool.Open(options, size)`."
-msgstr ""
+msgstr "La capacité d'un pool se passe comme l'argument `size` de `Pool.Open(options, size)` et d'`AsyncPool.Open(options, size)`."
 
 #: docs/csharp/settings.md
 msgid "Allowed KMIP versions (empty negotiates the one the server prefers)."
-msgstr ""
+msgstr "Les versions de KMIP permises (vide, on convient de celle que préfère le serveur)."
 
 #: docs/csharp/settings.md
 msgid "`null`: one of `Versions` is agreed on"
-msgstr ""
+msgstr "`null` : on convient d'une de `Versions`"
 
 #: docs/csharp/settings.md
 msgid "The KMIP version to speak, without *Discover Versions*; `Versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "La version de KMIP à parler, sans *Discover Versions* ; `Versions` n'a alors aucun effet. À partir de la 1.5.0."
 
 #: docs/csharp/settings.md
 msgid "16 MiB (`0` = default)"
-msgstr ""
+msgstr "16 MiB (`0` = valeur par défaut)"
 
 #: docs/csharp/settings.md
 msgid "Maximum accepted response size in bytes."
-msgstr ""
+msgstr "La taille maximale d'une réponse acceptée, en octets."
 
 #: docs/csharp/settings.md
 msgid "64 (`0` = default)"
-msgstr ""
+msgstr "64 (`0` = valeur par défaut)"
 
 #: docs/csharp/settings.md
 msgid "Maximum nesting depth (capped at 128 to prevent stack overflow)."
-msgstr ""
+msgstr "La profondeur maximale d'imbrication (limitée à 128 pour éviter un débordement de pile)."
 
 #: docs/csharp/settings.md
 msgid "Oldest TLS version accepted (`Tls1_2` or `Tls1_3`)."
-msgstr ""
+msgstr "La version de TLS la plus ancienne acceptée (`Tls1_2` ou `Tls1_3`)."
 
 #: docs/csharp/settings.md
 msgid "newest OpenSSL supports"
-msgstr ""
+msgstr "la plus récente que prend en charge OpenSSL"
 
 #: docs/csharp/settings.md
 msgid "Newest TLS version offered."
-msgstr ""
+msgstr "La version de TLS la plus récente proposée."
 
 #: docs/csharp/settings.md
 msgid "OpenSSL default"
-msgstr ""
+msgstr "celle d'OpenSSL"
 
 #: docs/csharp/settings.md
 msgid "OpenSSL TLS 1.2 cipher list."
-msgstr ""
+msgstr "La liste de suites de chiffrement TLS 1.2 d'OpenSSL."
 
 #: docs/csharp/settings.md
 msgid "OpenSSL TLS 1.3 cipher suites."
-msgstr ""
+msgstr "Les suites de chiffrement TLS 1.3 d'OpenSSL."
 
 #: docs/csharp/settings.md
 msgid "Key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.TlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Les groupes d'échange de clés à proposer, au format d'OpenSSL (`\"X25519MLKEM768:x25519\"`) ; `client.TlsDetails()` dit lequel a été convenu ([TLS post-quantique](1))."
 
 #: docs/csharp/settings.md
 msgid "Nothing is checked"
-msgstr ""
+msgstr "Rien n'est vérifié"
 
 #: docs/csharp/settings.md
 msgid "The same lists, in memory. With `CrlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -2771,255 +2771,255 @@ msgstr "Les mêmes listes, en mémoire. Avec `CrlFile` aussi, les listes des deu
 
 #: docs/csharp/settings.md
 msgid "Where servers diverge from strict KMIP, the default is strict standard behavior ([interop.md](1)). Precedence order: **`Call` / `Batch` > `ClientOptions` > `Profile` > standard defaults** ([profiles.md](2)):"
-msgstr ""
+msgstr "Là où les serveurs s'écartent du KMIP strict, la valeur par défaut est le comportement strict du standard ([interop.md](1)). Ordre de priorité : **`Call` / `Batch` > `ClientOptions` > `Profile` > valeurs par défaut du standard** ([profiles.md](2)) :"
 
 #: docs/csharp/settings.md
 msgid "`Profile` member"
-msgstr ""
+msgstr "Membre de `Profile`"
 
 #: docs/csharp/settings.md
 msgid "All built-in and runtime-loaded profiles."
-msgstr ""
+msgstr "Tous les profils intégrés et chargés à l'exécution."
 
 #: docs/csharp/settings.md
 msgid "Look up by display name (`\"Cosmian KMS\"`) or snake_case name (`\"cosmian_kms\"`) and exact `major.minor.patch` version."
-msgstr ""
+msgstr "Cherche par le nom affiché (`\"Cosmian KMS\"`) ou le nom en snake_case (`\"cosmian_kms\"`) et la version exacte `major.minor.patch`."
 
 #: docs/csharp/settings.md
 msgid "Profile metadata."
-msgstr ""
+msgstr "Les métadonnées du profil."
 
 #: docs/csharp/settings.md
 msgid "`ProfileIdentifies?` describing how the server identifies itself in *Query*."
-msgstr ""
+msgstr "`ProfileIdentifies?` qui décrit comment s'identifie le serveur dans *Query*."
 
 #: docs/csharp/settings.md
 msgid "Associated `Vendor` (versioned when applicable), or `null`."
-msgstr ""
+msgstr "Le `Vendor` associé (avec sa version quand elle s'applique), ou `null`."
 
 #: docs/csharp/settings.md
 msgid "Combined `Settings` declared by this profile."
-msgstr ""
+msgstr "L'ensemble des `Settings` que déclare ce profil."
 
 #: docs/csharp/settings.md
 msgid "`Negotiation?` specified by this profile, or `null`."
-msgstr ""
+msgstr "La `Negotiation?` qu'indique ce profil, ou `null`."
 
 #: docs/csharp/settings.md
 msgid "`null` (standard)"
-msgstr ""
+msgstr "`null` (standard)"
 
 #: docs/csharp/settings.md
 msgid "Applies all compatibility settings and vendor table for a known product and version."
-msgstr ""
+msgstr "Applique tous les paramètres de compatibilité et la table de fournisseur d'un produit et d'une version connus."
 
 #: docs/csharp/settings.md
 msgid "JSON/XML tag format: `ByName` or `Hexadecimal`."
-msgstr ""
+msgstr "Forme des tags en JSON et en XML : `ByName` ou `Hexadecimal`."
 
 #: docs/csharp/settings.md
 msgid "JSON/XML enumeration format: `ByName` or `Hexadecimal`."
-msgstr ""
+msgstr "Forme des énumérations en JSON et en XML : `ByName` ou `Hexadecimal`."
 
 #: docs/csharp/settings.md
 msgid "JSON/XML bitmask format: `ByName` (`\"Encrypt\\|Decrypt\"`) or `Number` (`12`)."
-msgstr ""
+msgstr "Forme des masques en JSON et en XML : `ByName` (`\"Encrypt\\|Decrypt\"`) ou `Number` (`12`)."
 
 #: docs/csharp/settings.md
 msgid "JSON/XML vendor item format: `Hexadecimal` or `ByName`."
-msgstr ""
+msgstr "Forme des items de fournisseur en JSON et en XML : `Hexadecimal` ou `ByName`."
 
 #: docs/csharp/settings.md
 msgid "JSON integer/boolean format: `Number` or `Hexadecimal`."
-msgstr ""
+msgstr "Forme des entiers et des booléens en JSON : `Number` ou `Hexadecimal`."
 
 #: docs/csharp/settings.md
 msgid "JSON Date-Time format: ISO-8601 `Text` or `Hexadecimal`."
-msgstr ""
+msgstr "Forme des Date-Time en JSON : `Text` ISO 8601 ou `Hexadecimal`."
 
 #: docs/csharp/settings.md
 msgid "Whether JSON/XML structures carry an explicit type (`Written` or `Omitted`)."
-msgstr ""
+msgstr "Si les structures en JSON et en XML portent un type explicite (`Written` ou `Omitted`)."
 
 #: docs/csharp/settings.md
 msgid "Whether XML messages carry `urn:oasis:tc:kmip:xmlns` (`Written` or `Omitted`)."
-msgstr ""
+msgstr "Si les messages XML portent `urn:oasis:tc:kmip:xmlns` (`Written` ou `Omitted`)."
 
 #: docs/csharp/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `Strict` reads only the Profiles' forms."
-msgstr ""
+msgstr "Si une réponse en JSON ou en XML peut aussi utiliser un nom qui ne diffère de celui de KMIP que par des tirets bas ou par les majuscules et minuscules, ou un nombre hexadécimal court ; `Strict` ne lit que les formes des Profiles."
 
 #: docs/csharp/settings.md
 msgid "On malformed response attributes: `Fail` or `Keep` (placed in `Response.UnreadAttributes`)."
-msgstr ""
+msgstr "Pour des attributs mal formés dans une réponse : `Fail` ou `Keep` (mis dans `Response.UnreadAttributes`)."
 
 #: docs/csharp/settings.md
 msgid "Verify single-object responses echo the requested Unique Identifier (`Match` or `Off`; [decision 0029](1))."
-msgstr ""
+msgstr "Vérifier que les réponses sur un seul objet renvoient l'Unique Identifier demandé (`Match` ou `Off` ; [décision 0029](1))."
 
 #: docs/csharp/settings.md
 msgid "During *Discover Versions*, treat unreadable answers as version refusal (`UnreadableIsRefusal`) or fail immediately (`OnlyRefusals`). Connection-only."
-msgstr ""
+msgstr "Pendant *Discover Versions*, traiter les réponses illisibles comme un refus de la version (`UnreadableIsRefusal`) ou échouer immédiatement (`OnlyRefusals`). De la connexion seulement."
 
 #: docs/csharp/settings.md
 msgid "none (or profile's)"
-msgstr ""
+msgstr "aucun (ou celui du profil)"
 
 #: docs/csharp/settings.md
 msgid "Register a vendor extension product ([vendor extensions](1))."
-msgstr ""
+msgstr "Déclare un produit avec des extensions de fournisseur ([extensions de fournisseur](1))."
 
 #: docs/csharp/settings.md
 msgid "Applies all non-null fields from a `Settings` instance."
-msgstr ""
+msgstr "Applique tous les champs non null d'une instance de `Settings`."
 
 #: docs/csharp/settings.md
 msgid "The settings of how JSON and XML are written and read have no effect over TTLV. `UnreadableAttributes`, `IdentifierCheck`, `KeepUnreadAnswer`, `Negotiation` and `Vendors` have it in every encoding."
-msgstr ""
+msgstr "Les paramètres de l'écriture et de la lecture de JSON et de XML n'ont aucun effet sur TTLV. `UnreadableAttributes`, `IdentifierCheck`, `KeepUnreadAnswer`, `Negotiation` et `Vendors` en ont un dans tous les encodages."
 
 #: docs/csharp/settings.md
 msgid "`Settings` bundles the twelve settings shared by `ClientOptions`, `Call`, `Batch`, and `Client.SetSettings` (`TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, and `KeepUnreadAnswer`). Use `settings.Or(fallback)` to merge defaults:"
-msgstr ""
+msgstr "`Settings` réunit les douze paramètres que partagent `ClientOptions`, `Call`, `Batch` et `Client.SetSettings` (`TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck` et `KeepUnreadAnswer`). Utilisez `settings.Or(fallback)` pour y ajouter des valeurs par défaut :"
 
 #: docs/csharp/settings.md
 msgid "Callback invoked for every request, response, reconnection, retry, and failure ([diagnostics](1))."
-msgstr ""
+msgstr "Le callback appelé pour chaque requête, réponse, reconnexion, nouvelle tentative et échec ([diagnostic](1))."
 
 #: docs/csharp/settings.md
 msgid "Function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "Une fonction interrogée sur chaque requête avant son envoi : l'envoyer, la refuser, ou l'envoyer avec des champs en plus ([vérifier les requêtes](1))."
 
 #: docs/csharp/settings.md
 msgid "`null` (off)"
-msgstr ""
+msgstr "`null` (désactivé)"
 
 #: docs/csharp/settings.md
 msgid "Maximum bytes kept of an unreadable response in `KmipException.UnreadAnswer` ([below](1)). `0` disables over a connection default; negative throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "Le plus grand nombre d'octets gardés d'une réponse illisible dans `KmipException.UnreadAnswer` ([ci-dessous](1)). `0` le désactive malgré ce que dit la connexion ; négatif lève `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "When a server answer arrives whole but cannot be decoded as KMIP, `WithKeepUnreadAnswer(bytes)` retains up to `bytes` (capped at `UnreadAnswer.Max`, 1 MiB) inside `KmipLibraryException.UnreadAnswer`:"
-msgstr ""
+msgstr "Quand la réponse d'un serveur arrive entière mais ne peut pas être décodée comme du KMIP, `WithKeepUnreadAnswer(bytes)` en garde jusqu'à `bytes` (au plus `UnreadAnswer.Max`, 1 MiB) dans `KmipLibraryException.UnreadAnswer` :"
 
 #: docs/csharp/settings.md
 msgid "Effect"
-msgstr ""
+msgstr "Effet"
 
 #: docs/csharp/settings.md
 msgid "Inherit next level (off at connection level)."
-msgstr ""
+msgstr "Hérite du niveau suivant (désactivé au niveau de la connexion)."
 
 #: docs/csharp/settings.md
 msgid "Explicitly disable (useful on `Call` or `Batch` to override a connection setting)."
-msgstr ""
+msgstr "Le désactive explicitement (utile sur `Call` ou `Batch` pour passer avant un paramètre de la connexion)."
 
 #: docs/csharp/settings.md
 msgid "Positive `int`"
-msgstr ""
+msgstr "`int` positif"
 
 #: docs/csharp/settings.md
 msgid "Keep up to that many bytes (capped at 1 MiB)."
-msgstr ""
+msgstr "Garde jusqu'à ce nombre d'octets (au plus 1 MiB)."
 
 #: docs/csharp/settings.md
 msgid "Negative `int`"
-msgstr ""
+msgstr "`int` négatif"
 
 #: docs/csharp/settings.md
 msgid "Throws `ArgumentOutOfRangeException`."
-msgstr ""
+msgstr "Lève `ArgumentOutOfRangeException`."
 
 #: docs/csharp/settings.md
 msgid "Off by default and never enabled by any profile because an unreadable answer may contain keys or passwords. Call `error.UnreadAnswer?.Erase()` after inspection ([secrets](1))."
-msgstr ""
+msgstr "Désactivé par défaut et jamais activé par aucun profil, parce qu'une réponse illisible peut contenir des clés ou des mots de passe. Appelez `error.UnreadAnswer?.Erase()` après l'avoir examinée ([secrets](1))."
 
 #: docs/csharp/settings.md
 msgid "After `Client.Connect`, these methods update the connection for subsequent calls (on a `Pool`-lent `Client`, changes revert when the client is disposed):"
-msgstr ""
+msgstr "Après `Client.Connect`, ces méthodes changent la connexion pour les appels suivants (sur un `Client` que prête un `Pool`, les changements sont défaits à la libération du client) :"
 
 #: docs/csharp/settings.md
 msgid "`Client` method"
-msgstr ""
+msgstr "Méthode de `Client`"
 
 #: docs/csharp/settings.md
 msgid "Overrides compatibility settings from now on; unset fields stay unchanged."
-msgstr ""
+msgstr "Passe avant les paramètres de compatibilité à partir de ce moment ; les champs non fixés restent sans changement."
 
 #: docs/csharp/settings.md
 msgid "Returns the effective `Settings` currently in force."
-msgstr ""
+msgstr "Renvoie les `Settings` réellement en vigueur."
 
 #: docs/csharp/settings.md
 msgid "Appends a KMIP Credential sent on subsequent requests."
-msgstr ""
+msgstr "Ajoute des informations d'identification KMIP envoyées avec les requêtes suivantes."
 
 #: docs/csharp/settings.md
 msgid "Removes all matching credentials; returns `true` if any were removed."
-msgstr ""
+msgstr "Supprime toutes les informations d'identification qui correspondent ; renvoie `true` si certaines ont été supprimées."
 
 #: docs/csharp/settings.md
 msgid "Enables a vendor extension product on this connection."
-msgstr ""
+msgstr "Active les extensions d'un produit d'un fournisseur sur cette connexion."
 
 #: docs/csharp/settings.md
 msgid "Shorthand for updating `UnreadableAttributes`."
-msgstr ""
+msgstr "Raccourci pour changer `UnreadableAttributes`."
 
 #: docs/csharp/settings.md
 msgid "Installs, replaces, or clears (`null`) the trace callback."
-msgstr ""
+msgstr "Met, remplace ou enlève (`null`) le callback de trace."
 
 #: docs/csharp/settings.md
 msgid "Installs, replaces, or clears (`null`) the request hook ([checking requests](1))."
-msgstr ""
+msgstr "Met, remplace ou enlève (`null`) le hook de requêtes ([vérifier les requêtes](1))."
 
 #: docs/csharp/settings.md
 msgid "`Pool` settings are fixed at creation; override per request using a `Call`. An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](1))."
-msgstr ""
+msgstr "Les paramètres d'un `Pool` sont fixés à sa création ; changez-les par requête avec un `Call`. Un `AsyncPool` a les méthodes de ce tableau ; elles n'attendent pas, et le changent pour tous les threads ([changer le pool](1))."
 
 #: docs/csharp/settings.md
 msgid "`Call` holds per-request overrides for `client.Send(request, call)`, `client.SendRaw(request, call)`, `client.ValidateRequest(request, call)`, `client.PreviewRequest(request, call)`, and the corresponding `AsyncPool` methods:"
-msgstr ""
+msgstr "`Call` contient ce qui change pour une seule requête dans `client.Send(request, call)`, `client.SendRaw(request, call)`, `client.ValidateRequest(request, call)`, `client.PreviewRequest(request, call)` et les méthodes correspondantes d'`AsyncPool` :"
 
 #: docs/csharp/settings.md
 msgid "*Asynchronous Indicator* (`KmipKit.Spec.AsynchronousIndicator`)."
-msgstr ""
+msgstr "*Asynchronous Indicator* (`KmipKit.Spec.AsynchronousIndicator`)."
 
 #: docs/csharp/settings.md
 msgid "Appends a vendor extension field to the request payload."
-msgstr ""
+msgstr "Ajoute un champ d'extension de fournisseur à la charge utile de la requête."
 
 #: docs/csharp/settings.md
 msgid "Sends enumeration values without version-table validation."
-msgstr ""
+msgstr "Envoie les valeurs d'énumération sans les valider avec la table de la version."
 
 #: docs/csharp/settings.md
 msgid "`null` (inherit)"
-msgstr ""
+msgstr "`null` (hérité)"
 
 #: docs/csharp/settings.md
 msgid "Same meaning as on `ClientOptions`, scoped to this call."
-msgstr ""
+msgstr "Même sens que sur `ClientOptions`, pour cet appel seulement."
 
 #: docs/csharp/settings.md
 msgid "Per-call exchange deadline (`TimeSpan.Zero` refused; negative disables bound). Over a transport of the program's own, `Client.Over` refuses it before anything is sent, unless the transport has `LimitNextExchange`; `AsyncPool.Over` applies it."
-msgstr ""
+msgstr "Le délai de l'échange de cet appel (`TimeSpan.Zero` est refusé ; négatif enlève la borne). Sur un transport du programme lui-même, `Client.Over` le refuse avant tout envoi, sauf si le transport a `LimitNextExchange` ; `AsyncPool.Over` l'applique."
 
 #: docs/csharp/settings.md
 msgid "`null`: none is sent"
-msgstr ""
+msgstr "`null` : rien n'est envoyé"
 
 #: docs/csharp/settings.md
 msgid "`null`: the connection's"
-msgstr ""
+msgstr "`null` : ceux de la connexion"
 
 #: docs/csharp/settings.md
 msgid "Applies all non-null fields from `Settings`."
-msgstr ""
+msgstr "Applique tous les champs non null de `Settings`."
 
 #: docs/csharp/settings.md
 msgid "`Batch` exposes the same override methods (`WithOnError`, `WithAsynchronous`, `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), applied to the entire batch message ([batches](1)). Here `WithKeepUnreadAnswer` takes an `int`, not null, and `WithClientCorrelationValue(null)` throws `ArgumentNullException`. `WithValuesAsGiven()`, from 1.5.0 on, is for the requests added after. `Extensions(receipt, items)` gives fields of a vendor to one of its requests. `WithKeepPayloads(bool)`, off by default, says whether `BatchResults.Payload` gives the payload of every answer, from 1.5.0 on ([each item has its own outcome](2))."
-msgstr ""
+msgstr "`Batch` a les mêmes méthodes (`WithOnError`, `WithAsynchronous`, `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, `WithClientCorrelationValue`, `WithHeaderFields`, `WithSettings`), appliquées au message entier du lot ([lots](1)). Ici, `WithKeepUnreadAnswer` prend un `int`, pas null, et `WithClientCorrelationValue(null)` lève `ArgumentNullException`. `WithValuesAsGiven()`, à partir de la 1.5.0, est pour les requêtes ajoutées ensuite. `Extensions(receipt, items)` donne des champs d'un fournisseur à une de ses requêtes. `WithKeepPayloads(bool)`, désactivé par défaut, dit si `BatchResults.Payload` donne la charge utile de chaque réponse, à partir de la 1.5.0 ([chaque item a son propre résultat](2))."
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -3035,55 +3035,55 @@ msgstr "*Time Stamp* : `TimeStamp.Omitted`, `TimeStamp.Now`, ou `TimeStamp.At` 
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
-msgstr ""
+msgstr "Le constructeur de `ListenerOptions` prend l'adresse d'écoute (`\"0.0.0.0:5696\"` ou `\"127.0.0.1:0\"`) :"
 
 #: docs/csharp/settings.md
 msgid "required (one form)"
-msgstr ""
+msgstr "obligatoire (une des formes)"
 
 #: docs/csharp/settings.md
 msgid "Listener certificate and private key PEM files."
-msgstr ""
+msgstr "Fichiers PEM du certificat et de la clé privée du listener."
 
 #: docs/csharp/settings.md
 msgid "Same, in memory."
-msgstr ""
+msgstr "De même, en mémoire."
 
 #: docs/csharp/settings.md
 msgid "Same, as PKCS#12."
-msgstr ""
+msgstr "De même, comme PKCS#12."
 
 #: docs/csharp/settings.md
 msgid "Passphrase for an encrypted PEM private key."
-msgstr ""
+msgstr "Phrase secrète d'une clé privée PEM chiffrée."
 
 #: docs/csharp/settings.md
 msgid "Trusted CA certificates for verifying connecting servers."
-msgstr ""
+msgstr "Certificats d'autorités de confiance pour vérifier les serveurs qui se connectent."
 
 #: docs/csharp/settings.md
 msgid "Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Accepter n'importe quel pair sans vérifier de certificat client. Pour des tests uniquement. `options.VerifiesClients` dit si un listener avec ces options demande ce certificat : vrai sauf si ceci est fixé (à partir de la 1.4.0)."
 
 #: docs/csharp/settings.md
 msgid "Wire encoding over raw TLS."
-msgstr ""
+msgstr "L'encodage des messages sur TLS direct."
 
 #: docs/csharp/settings.md
 msgid "raw TLS"
-msgstr ""
+msgstr "TLS direct"
 
 #: docs/csharp/settings.md
 msgid "Accept HTTPS `POST` requests (default path `\"/kmip\"`). A path turns `Https` on by itself."
-msgstr ""
+msgstr "Accepter des requêtes HTTPS `POST` (chemin par défaut `\"/kmip\"`). Un chemin active `Https` de lui-même."
 
 #: docs/csharp/settings.md
 msgid "Read/write timeout on accepted connections (`TimeSpan.Zero` refused)."
-msgstr ""
+msgstr "Délai de chaque lecture et de chaque écriture sur les connexions acceptées (`TimeSpan.Zero` est refusé)."
 
 #: docs/csharp/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused."
-msgstr ""
+msgstr "Combien de temps peut durer toute la négociation TLS avec un serveur qui s'est connecté, quelle que soit la répartition de ses lectures et écritures : au-delà, la négociation échoue et la connexion est fermée, pour que celui qui envoie un octet de temps en temps ne puisse pas la retenir. Négatif : aucune limite en dehors du `Timeout` de chaque lecture et écriture ; `TimeSpan.Zero` est refusé."
 
 #: docs/csharp/settings.md
 msgid "120 seconds, or `Timeout` if that is longer; none if that is off"
@@ -3091,7 +3091,7 @@ msgstr "120 secondes, ou `Timeout` s'il est plus long ; aucun si celui-ci est 
 
 #: docs/csharp/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `ErrorKind.Timeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused. From 1.2.0 on."
-msgstr ""
+msgstr "Combien de temps peut prendre un message entier sur une connexion, de son premier octet à son dernier, quelle que soit la façon dont ses octets s'étalent : ce qui est reçu (sur HTTPS, la requête entière) et la réponse envoyée. Au-delà, `Serve` échoue avec `ErrorKind.Timeout` et la connexion est fermée, pour que celui qui envoie un octet de temps en temps ne puisse pas la retenir. L'attente du message suivant n'y est pas comprise : c'est `Timeout`. Négatif : aucune borne au-delà du `Timeout` de chaque lecture et de chaque écriture ; `TimeSpan.Zero` est refusé. À partir de la 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
@@ -3103,71 +3103,71 @@ msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacu
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."
-msgstr ""
+msgstr "Délai d'attente de `Listener.Accept()`. `TimeSpan.Zero` n'attend pas : il prend un serveur qui s'est déjà connecté. Négatif attend pour toujours."
 
 #: docs/csharp/settings.md
 msgid "Largest accepted request."
-msgstr ""
+msgstr "La plus grande requête acceptée."
 
 #: docs/csharp/settings.md
 msgid "64 (max 128)"
-msgstr ""
+msgstr "64 (au plus 128)"
 
 #: docs/csharp/settings.md
 msgid "Maximum structure nesting depth."
-msgstr ""
+msgstr "La profondeur maximale d'imbrication des structures."
 
 #: docs/csharp/settings.md
 msgid "standard"
-msgstr ""
+msgstr "standard"
 
 #: docs/csharp/settings.md
 msgid "JSON/XML formatting and vendor names."
-msgstr ""
+msgstr "L'écriture de JSON et de XML et les noms de fournisseur."
 
 #: docs/csharp/settings.md
 msgid "`Naming` configures JSON/XML serialization for `ListenerOptions.WithNaming`, `item.Encode(encoding, naming)`, and `Item.Decode(encoding, bytes, naming)`:"
-msgstr ""
+msgstr "`Naming` configure l'écriture de JSON et de XML pour `ListenerOptions.WithNaming`, `item.Encode(encoding, naming)` et `Item.Decode(encoding, bytes, naming)` :"
 
 #: docs/csharp/settings.md
 msgid "Add a vendor product name (`Cosmian.Product`) understood during decoding."
-msgstr ""
+msgstr "Ajoute le nom d'un produit d'un fournisseur (`Cosmian.Product`), compris au décodage."
 
 #: docs/csharp/settings.md
 msgid "Write vendor items by name instead of hex."
-msgstr ""
+msgstr "Écrit les items de fournisseur par leur nom au lieu de les écrire en hexadécimal."
 
 #: docs/csharp/settings.md
 msgid "Write KMIP enumerations in hex."
-msgstr ""
+msgstr "Écrit les énumérations de KMIP en hexadécimal."
 
 #: docs/csharp/settings.md
 msgid "Write KMIP tags in hex."
-msgstr ""
+msgstr "Écrit les tags de KMIP en hexadécimal."
 
 #: docs/csharp/settings.md
 msgid "Write bitmasks as integers."
-msgstr ""
+msgstr "Écrit les masques comme des entiers."
 
 #: docs/csharp/settings.md
 msgid "JSON: write integers/booleans as hex strings."
-msgstr ""
+msgstr "JSON : écrit les entiers et les booléens comme des chaînes hexadécimales."
 
 #: docs/csharp/settings.md
 msgid "JSON: write Date-Times as hex strings."
-msgstr ""
+msgstr "JSON : écrit les Date-Time comme des chaînes hexadécimales."
 
 #: docs/csharp/settings.md
 msgid "Include explicit `Structure` type."
-msgstr ""
+msgstr "Écrit le type `Structure` explicitement."
 
 #: docs/csharp/settings.md
 msgid "XML: emit KMIP namespace."
-msgstr ""
+msgstr "XML : écrit l'espace de noms de KMIP."
 
 #: docs/csharp/settings.md
 msgid "Enforce strict JSON/XML reading."
-msgstr ""
+msgstr "Impose une lecture stricte de JSON et de XML."
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
@@ -3175,11 +3175,11 @@ msgstr "Ce que montre `ToString()`"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
-msgstr ""
+msgstr "`ClientOptions.ToString()` et `ListenerOptions.ToString()` affichent les paramètres qui ne sont pas secrets et cachent les champs sensibles comme `<set>` :"
 
 #: docs/csharp/batches.md
 msgid "Part of the [C# guide](1). Two KMIP concepts whose names differ from common .NET terminology: a *batch* is multiple KMIP requests sent in a single message, and an *asynchronous operation* is a request the server chooses to execute later (polled via *Poll*). Neither is about .NET threads or `Task<T>`; those are covered in [threads, pools and tasks](2)."
-msgstr ""
+msgstr "Fait partie du [guide de C#](1). Deux notions de KMIP dont les noms veulent dire autre chose dans la terminologie courante de .NET : un *batch* (un lot) est plusieurs requêtes KMIP envoyées dans un seul message, et une *asynchronous operation* (une opération asynchrone) est une requête que le serveur choisit d'exécuter plus tard (dont on demande le résultat avec *Poll*). Ni l'un ni l'autre ne concerne les threads de .NET ou `Task<T>` ; ceux-ci sont dans [threads, pools et tâches](2)."
 
 #: docs/csharp/batches.md
 msgid "Program: [`BatchExample.cs`](1)."
