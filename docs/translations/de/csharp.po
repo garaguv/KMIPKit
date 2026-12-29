@@ -1986,10 +1986,8 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "`byte[]`-Kopie des *Asynchronous Correlation Value* bei `ErrorKind.Pending`; sonst leer."
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "`true`, wenn sicher ist, dass die Anfrage den Server nie erreicht hat. False, sobald ein Aufruf, der mehrere Anfragen sendet (`Retire`, `Rewrap`, eine Übertragung), eine gesendet hat, was auch immer ihn anhält (ab 1.6.0)."
+msgstr "`true`, wenn sicher ist, dass die Anfrage den Server nie erreicht hat. False, sobald ein Aufruf, der mehrere Anfragen sendet (`Retire`, `Rewrap`, eine Übertragung, eine Aufgabe der [Kryptoagilität](1)), eine gesendet hat, was auch immer ihn anhält (ab 1.6.0)."
 
 #: docs/csharp/errors.md
 msgid "`true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -5676,10 +5674,8 @@ msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release 
 msgstr "Mit dem Tag `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) ist das neueste). Der Release-Workflow baut `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), hängt es an das GitHub-Release an und veröffentlicht es auf NuGet ([Releases](2))."
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/csharp/CHANGELOG.md`](1): im Format von Keep a Changelog, mit nicht veröffentlichter Arbeit unter *Unreleased*."
+msgstr "[`bindings/csharp/CHANGELOG.md`](1): im Format von Keep a Changelog, mit nicht veröffentlichter Arbeit unter *Unreleased* und in [`docs/changes`](2)."
 
 #: docs/csharp/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
