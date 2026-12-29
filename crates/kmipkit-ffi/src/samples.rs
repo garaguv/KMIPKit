@@ -4,7 +4,7 @@
 //! with its fields as `tests/types.txt` lists them; and of every request
 //! and response, as `tests/operations.txt` does.
 
-#![allow(clippy::useless_conversion)]
+#![allow(clippy::useless_conversion, clippy::unnecessary_lazy_evaluations)]
 
 use kmipkit::Secret;
 use kmipkit::Version;
@@ -2655,11 +2655,7 @@ pub(crate) fn attributes() -> Vec<(&'static str, Attribute)> {
 #[allow(unused_variables)]
 fn activate_request(version: Version, given: Given<'_>) -> operations::ActivateRequest {
     operations::ActivateRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -2679,11 +2675,7 @@ fn activate_response(version: Version, given: Given<'_>) -> operations::Activate
 #[allow(unused_variables)]
 fn add_attribute_request(version: Version, given: Given<'_>) -> operations::AddAttributeRequest {
     operations::AddAttributeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         new_attribute: Attribute::CryptographicLength(2),
     }
 }
@@ -2707,18 +2699,10 @@ fn adjust_attribute_request(
     given: Given<'_>,
 ) -> operations::AdjustAttributeRequest {
     operations::AdjustAttributeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         attribute_reference: AttributeReference::from(("x.vendor", "attribute-reference-2")),
         adjustment_type: Enumerated::from_value(1),
-        adjustment_value: if given("adjustment_value") {
-            Some(AdjustmentValue::Integer(4))
-        } else {
-            Default::default()
-        },
+        adjustment_value: given("adjustment_value").then(|| AdjustmentValue::Integer(4)),
     }
 }
 
@@ -2741,11 +2725,7 @@ fn adjust_attribute_response(
 #[allow(unused_variables)]
 fn archive_request(version: Version, given: Given<'_>) -> operations::ArchiveRequest {
     operations::ArchiveRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -2786,37 +2766,23 @@ fn cancel_response(version: Version, given: Given<'_>) -> operations::CancelResp
 #[allow(unused_variables)]
 fn certify_request(version: Version, given: Given<'_>) -> operations::CertifyRequest {
     operations::CertifyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        certificate_request_type: if given("certificate_request_type") {
-            Some(Enumerated::from_value(3))
-        } else {
-            Default::default()
-        },
-        certificate_request_value: if given("certificate_request_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
-        attributes: if given("attributes") {
-            Some(vec![
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        certificate_request_type: given("certificate_request_type")
+            .then(|| Enumerated::from_value(3)),
+        certificate_request_value: given("certificate_request_value")
+            .then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(4),
                 Attribute::Name("attributes-4".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(5),
                 spec::ProtectionStorageMask::from_bits(6),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -2836,52 +2802,22 @@ fn certify_response(version: Version, given: Given<'_>) -> operations::CertifyRe
 #[allow(unused_variables)]
 fn check_request(version: Version, given: Given<'_>) -> operations::CheckRequest {
     operations::CheckRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        usage_limits_count: if given("usage_limits_count") {
-            Some(5000000002)
-        } else {
-            Default::default()
-        },
-        cryptographic_usage_mask: if given("cryptographic_usage_mask") {
-            Some(spec::CryptographicUsageMask::from_bits(3))
-        } else {
-            Default::default()
-        },
-        lease_time: if given("lease_time") {
-            Some(4)
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        usage_limits_count: given("usage_limits_count").then(|| 5000000002),
+        cryptographic_usage_mask: given("cryptographic_usage_mask")
+            .then(|| spec::CryptographicUsageMask::from_bits(3)),
+        lease_time: given("lease_time").then(|| 4),
     }
 }
 
 #[allow(unused_variables)]
 fn check_response(version: Version, given: Given<'_>) -> operations::CheckResponse {
     operations::CheckResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        usage_limits_count: if given("usage_limits_count") {
-            Some(5000000002)
-        } else {
-            Default::default()
-        },
-        cryptographic_usage_mask: if given("cryptographic_usage_mask") {
-            Some(spec::CryptographicUsageMask::from_bits(3))
-        } else {
-            Default::default()
-        },
-        lease_time: if given("lease_time") {
-            Some(4)
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        usage_limits_count: given("usage_limits_count").then(|| 5000000002),
+        cryptographic_usage_mask: given("cryptographic_usage_mask")
+            .then(|| spec::CryptographicUsageMask::from_bits(3)),
+        lease_time: given("lease_time").then(|| 4),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -2903,14 +2839,12 @@ fn create_request(version: Version, given: Given<'_>) -> operations::CreateReque
         } else {
             Default::default()
         },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(3),
                 spec::ProtectionStorageMask::from_bits(4),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -2993,60 +2927,44 @@ fn create_group_response(version: Version, given: Given<'_>) -> operations::Crea
 #[allow(unused_variables)]
 fn create_key_pair_request(version: Version, given: Given<'_>) -> operations::CreateKeyPairRequest {
     operations::CreateKeyPairRequest {
-        common_attributes: if given("common_attributes") {
-            Some(vec![
+        common_attributes: given("common_attributes").then(|| {
+            vec![
                 Attribute::CryptographicAlgorithm(Enumerated::from_value(4)),
                 Attribute::CryptographicLength(2048),
                 Attribute::Name("common".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        private_key_attributes: if given("private_key_attributes") {
-            Some(vec![
+            ]
+        }),
+        private_key_attributes: given("private_key_attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(2),
                 Attribute::Name("private-key-attributes-2".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        public_key_attributes: if given("public_key_attributes") {
-            Some(vec![
+            ]
+        }),
+        public_key_attributes: given("public_key_attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(3),
                 Attribute::Name("public-key-attributes-3".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        common_protection_storage_masks: if given("common_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        common_protection_storage_masks: given("common_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(4),
                 spec::ProtectionStorageMask::from_bits(5),
-            ])
-        } else {
-            Default::default()
-        },
-        private_protection_storage_masks: if given("private_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        private_protection_storage_masks: given("private_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(5),
                 spec::ProtectionStorageMask::from_bits(6),
-            ])
-        } else {
-            Default::default()
-        },
-        public_protection_storage_masks: if given("public_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        public_protection_storage_masks: given("public_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(6),
                 spec::ProtectionStorageMask::from_bits(7),
-            ])
-        } else {
-            Default::default()
-        },
-        seed: if given("seed") {
-            Some(Secret::from(vec![113, 114, 115, 116, 117, 118, 119, 120]))
-        } else {
-            Default::default()
-        },
+            ]
+        }),
+        seed: given("seed").then(|| Secret::from(vec![113, 114, 115, 116, 117, 118, 119, 120])),
     }
 }
 
@@ -3074,19 +2992,12 @@ fn create_split_key_request(
 ) -> operations::CreateSplitKeyRequest {
     operations::CreateSplitKeyRequest {
         object_type: Enumerated::from_value(5),
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         split_key_parts: 3,
         split_key_threshold: 4,
         split_key_method: Enumerated::from_value(2),
-        prime_field_size: if given("prime_field_size") {
-            Some(vec![97, 98, 99, 100, 101, 102, 103, 104])
-        } else {
-            Default::default()
-        },
+        prime_field_size: given("prime_field_size")
+            .then(|| vec![97, 98, 99, 100, 101, 102, 103, 104]),
         attributes: if given("attributes") {
             vec![
                 Attribute::CryptographicLength(7),
@@ -3095,14 +3006,12 @@ fn create_split_key_request(
         } else {
             Default::default()
         },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(8),
                 spec::ProtectionStorageMask::from_bits(9),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -3160,23 +3069,17 @@ fn create_user_response(version: Version, given: Given<'_>) -> operations::Creat
 fn deactivate_request(version: Version, given: Given<'_>) -> operations::DeactivateRequest {
     operations::DeactivateRequest {
         unique_identifier: Identifier::from("a-key"),
-        deactivation_reason: if given("deactivation_reason") {
-            Some(fit(
+        deactivation_reason: given("deactivation_reason").then(|| {
+            fit(
                 version,
                 Tag::DeactivationReason,
                 [
                     || deactivation_reason_full().try_into().unwrap(),
                     || deactivation_reason_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        deactivation_date: if given("deactivation_date") {
-            Some(5000000003)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        deactivation_date: given("deactivation_date").then(|| 5000000003),
     }
 }
 
@@ -3197,27 +3100,23 @@ fn deactivate_response(version: Version, given: Given<'_>) -> operations::Deacti
 fn decapsulate_request(version: Version, given: Given<'_>) -> operations::DecapsulateRequest {
     operations::DecapsulateRequest {
         unique_identifier: Identifier::from("a-key"),
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
         data: Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]),
-        attributes: if given("attributes") {
-            Some(vec![
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(4),
                 Attribute::Name("attributes-4".into()),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -3237,83 +3136,36 @@ fn decapsulate_response(version: Version, given: Given<'_>) -> operations::Decap
 #[allow(unused_variables)]
 fn decrypt_request(version: Version, given: Given<'_>) -> operations::DecryptRequest {
     operations::DecryptRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        iv_counter_nonce: if given("iv_counter_nonce") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
-        authenticated_encryption_additional_data: if given(
-            "authenticated_encryption_additional_data",
-        ) {
-            Some(vec![1, 2, 3, 4, 5, 6, 7, 8])
-        } else {
-            Default::default()
-        },
-        authenticated_encryption_tag: if given("authenticated_encryption_tag") {
-            Some(vec![17, 18, 19, 20, 21, 22, 23, 24])
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        init_indicator: given("init_indicator").then(|| true),
+        final_indicator: given("final_indicator").then(|| false),
+        authenticated_encryption_additional_data: given("authenticated_encryption_additional_data")
+            .then(|| vec![1, 2, 3, 4, 5, 6, 7, 8]),
+        authenticated_encryption_tag: given("authenticated_encryption_tag")
+            .then(|| vec![17, 18, 19, 20, 21, 22, 23, 24]),
     }
 }
 
 #[allow(unused_variables)]
 fn decrypt_response(version: Version, given: Given<'_>) -> operations::DecryptResponse {
     operations::DecryptResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        data: given("data").then(|| Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -3329,28 +3181,18 @@ fn delegated_login_request(
     given: Given<'_>,
 ) -> operations::DelegatedLoginRequest {
     operations::DelegatedLoginRequest {
-        lease_time: if given("lease_time") {
-            Some(LeaseTime::Interval(1))
-        } else {
-            Default::default()
-        },
-        request_count: if given("request_count") {
-            Some(2)
-        } else {
-            Default::default()
-        },
-        usage_limits: if given("usage_limits") {
-            Some(fit(
+        lease_time: given("lease_time").then(|| LeaseTime::Interval(1)),
+        request_count: given("request_count").then(|| 2),
+        usage_limits: given("usage_limits").then(|| {
+            fit(
                 version,
                 Tag::UsageLimits,
                 [
                     || usage_limits_full().try_into().unwrap(),
                     || usage_limits_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
         rights: fit(
             version,
             Tag::Rights,
@@ -3391,21 +3233,10 @@ fn delete_attribute_request(
     given: Given<'_>,
 ) -> operations::DeleteAttributeRequest {
     operations::DeleteAttributeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        current_attribute: if given("current_attribute") {
-            Some(Attribute::CryptographicLength(2))
-        } else {
-            Default::default()
-        },
-        attribute_reference: if given("attribute_reference") {
-            Some(AttributeReference::from(Tag::CryptographicLength))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        current_attribute: given("current_attribute").then(|| Attribute::CryptographicLength(2)),
+        attribute_reference: given("attribute_reference")
+            .then(|| AttributeReference::from(Tag::CryptographicLength)),
     }
 }
 
@@ -3470,11 +3301,7 @@ fn derive_key_response(version: Version, given: Given<'_>) -> operations::Derive
 #[allow(unused_variables)]
 fn destroy_request(version: Version, given: Given<'_>) -> operations::DestroyRequest {
     operations::DestroyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -3563,26 +3390,22 @@ fn discover_versions_response(
 fn encapsulate_request(version: Version, given: Given<'_>) -> operations::EncapsulateRequest {
     operations::EncapsulateRequest {
         unique_identifier: Identifier::from("a-key"),
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        attributes: if given("attributes") {
-            Some(vec![
+            )
+        }),
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(3),
                 Attribute::Name("attributes-3".into()),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -3603,88 +3426,37 @@ fn encapsulate_response(version: Version, given: Given<'_>) -> operations::Encap
 #[allow(unused_variables)]
 fn encrypt_request(version: Version, given: Given<'_>) -> operations::EncryptRequest {
     operations::EncryptRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        iv_counter_nonce: if given("iv_counter_nonce") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
-        authenticated_encryption_additional_data: if given(
-            "authenticated_encryption_additional_data",
-        ) {
-            Some(vec![1, 2, 3, 4, 5, 6, 7, 8])
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        init_indicator: given("init_indicator").then(|| true),
+        final_indicator: given("final_indicator").then(|| false),
+        authenticated_encryption_additional_data: given("authenticated_encryption_additional_data")
+            .then(|| vec![1, 2, 3, 4, 5, 6, 7, 8]),
     }
 }
 
 #[allow(unused_variables)]
 fn encrypt_response(version: Version, given: Given<'_>) -> operations::EncryptResponse {
     operations::EncryptResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]))
-        } else {
-            Default::default()
-        },
-        iv_counter_nonce: if given("iv_counter_nonce") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        authenticated_encryption_tag: if given("authenticated_encryption_tag") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        data: given("data").then(|| Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
+        iv_counter_nonce: given("iv_counter_nonce").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
+        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        authenticated_encryption_tag: given("authenticated_encryption_tag")
+            .then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -3697,38 +3469,20 @@ fn encrypt_response(version: Version, given: Given<'_>) -> operations::EncryptRe
 #[allow(unused_variables)]
 fn export_request(version: Version, given: Given<'_>) -> operations::ExportRequest {
     operations::ExportRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        key_format_type: if given("key_format_type") {
-            Some(Enumerated::from_value(3))
-        } else {
-            Default::default()
-        },
-        key_wrap_type: if given("key_wrap_type") {
-            Some(Enumerated::from_value(2))
-        } else {
-            Default::default()
-        },
-        key_compression_type: if given("key_compression_type") {
-            Some(Enumerated::from_value(1))
-        } else {
-            Default::default()
-        },
-        key_wrapping_specification: if given("key_wrapping_specification") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        key_format_type: given("key_format_type").then(|| Enumerated::from_value(3)),
+        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(2)),
+        key_compression_type: given("key_compression_type").then(|| Enumerated::from_value(1)),
+        key_wrapping_specification: given("key_wrapping_specification").then(|| {
+            fit(
                 version,
                 Tag::KeyWrappingSpecification,
                 [
                     || key_wrapping_specification_full().try_into().unwrap(),
                     || key_wrapping_specification_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -3758,38 +3512,20 @@ fn export_response(version: Version, given: Given<'_>) -> operations::ExportResp
 #[allow(unused_variables)]
 fn get_request(version: Version, given: Given<'_>) -> operations::GetRequest {
     operations::GetRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        key_format_type: if given("key_format_type") {
-            Some(Enumerated::from_value(3))
-        } else {
-            Default::default()
-        },
-        key_wrap_type: if given("key_wrap_type") {
-            Some(Enumerated::from_value(2))
-        } else {
-            Default::default()
-        },
-        key_compression_type: if given("key_compression_type") {
-            Some(Enumerated::from_value(1))
-        } else {
-            Default::default()
-        },
-        key_wrapping_specification: if given("key_wrapping_specification") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        key_format_type: given("key_format_type").then(|| Enumerated::from_value(3)),
+        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(2)),
+        key_compression_type: given("key_compression_type").then(|| Enumerated::from_value(1)),
+        key_wrapping_specification: given("key_wrapping_specification").then(|| {
+            fit(
                 version,
                 Tag::KeyWrappingSpecification,
                 [
                     || key_wrapping_specification_full().try_into().unwrap(),
                     || key_wrapping_specification_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -3814,11 +3550,7 @@ fn get_attribute_list_request(
     given: Given<'_>,
 ) -> operations::GetAttributeListRequest {
     operations::GetAttributeListRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -3849,11 +3581,7 @@ fn get_attribute_list_response(
 #[allow(unused_variables)]
 fn get_attributes_request(version: Version, given: Given<'_>) -> operations::GetAttributesRequest {
     operations::GetAttributesRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         attribute_references: if given("attribute_references") {
             vec![
                 AttributeReference::from(("x.vendor", "attribute-references-2")),
@@ -3903,18 +3631,16 @@ fn get_constraints_response(
     given: Given<'_>,
 ) -> operations::GetConstraintsResponse {
     operations::GetConstraintsResponse {
-        constraints: if given("constraints") {
-            Some(fit(
+        constraints: given("constraints").then(|| {
+            fit(
                 version,
                 Tag::Constraints,
                 [
                     || constraints_full().try_into().unwrap(),
                     || constraints_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -3930,11 +3656,7 @@ fn get_usage_allocation_request(
     given: Given<'_>,
 ) -> operations::GetUsageAllocationRequest {
     operations::GetUsageAllocationRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         usage_limits_count: 5000000002,
     }
 }
@@ -3966,44 +3688,19 @@ fn hash_request(version: Version, given: Given<'_>) -> operations::HashRequest {
                 crate::operation_samples::cryptographic_parameters_of_2,
             ],
         ),
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                33, 34, 35, 36, 37, 38, 39, 40,
-            ])))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]))),
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
+        init_indicator: given("init_indicator").then(|| true),
+        final_indicator: given("final_indicator").then(|| false),
     }
 }
 
 #[allow(unused_variables)]
 fn hash_response(version: Version, given: Given<'_>) -> operations::HashResponse {
     operations::HashResponse {
-        data: if given("data") {
-            Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![33, 34, 35, 36, 37, 38, 39, 40])
-        } else {
-            Default::default()
-        },
+        data: given("data").then(|| Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
+        correlation_value: given("correlation_value").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -4018,16 +3715,8 @@ fn import_request(version: Version, given: Given<'_>) -> operations::ImportReque
     operations::ImportRequest {
         unique_identifier: Identifier::from("a-key"),
         object_type: Enumerated::from_value(2),
-        replace_existing: if given("replace_existing") {
-            Some(false)
-        } else {
-            Default::default()
-        },
-        key_wrap_type: if given("key_wrap_type") {
-            Some(Enumerated::from_value(1))
-        } else {
-            Default::default()
-        },
+        replace_existing: given("replace_existing").then(|| false),
+        key_wrap_type: given("key_wrap_type").then(|| Enumerated::from_value(1)),
         attributes: if given("attributes") {
             vec![
                 Attribute::CryptographicLength(5),
@@ -4085,27 +3774,19 @@ fn join_split_key_request(version: Version, given: Given<'_>) -> operations::Joi
         } else {
             Default::default()
         },
-        secret_data_type: if given("secret_data_type") {
-            Some(Enumerated::from_value(2))
-        } else {
-            Default::default()
-        },
-        attributes: if given("attributes") {
-            Some(vec![
+        secret_data_type: given("secret_data_type").then(|| Enumerated::from_value(2)),
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(4),
                 Attribute::Name("attributes-4".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(5),
                 spec::ProtectionStorageMask::from_bits(6),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -4125,31 +3806,12 @@ fn join_split_key_response(version: Version, given: Given<'_>) -> operations::Jo
 #[allow(unused_variables)]
 fn locate_request(version: Version, given: Given<'_>) -> operations::LocateRequest {
     operations::LocateRequest {
-        maximum_items: if given("maximum_items") {
-            Some(1)
-        } else {
-            Default::default()
-        },
-        offset_items: if given("offset_items") {
-            Some(2)
-        } else {
-            Default::default()
-        },
-        storage_status_mask: if given("storage_status_mask") {
-            Some(spec::StorageStatusMask::from_bits(3))
-        } else {
-            Default::default()
-        },
-        object_group_member: if given("object_group_member") {
-            Some(Enumerated::from_value(1))
-        } else {
-            Default::default()
-        },
-        object_class_mask: if given("object_class_mask") {
-            Some(spec::ObjectClassMask::from_bits(5))
-        } else {
-            Default::default()
-        },
+        maximum_items: given("maximum_items").then(|| 1),
+        offset_items: given("offset_items").then(|| 2),
+        storage_status_mask: given("storage_status_mask")
+            .then(|| spec::StorageStatusMask::from_bits(3)),
+        object_group_member: given("object_group_member").then(|| Enumerated::from_value(1)),
+        object_class_mask: given("object_class_mask").then(|| spec::ObjectClassMask::from_bits(5)),
         attributes: if given("attributes") {
             vec![
                 Attribute::CryptographicLength(6),
@@ -4164,11 +3826,7 @@ fn locate_request(version: Version, given: Given<'_>) -> operations::LocateReque
 #[allow(unused_variables)]
 fn locate_response(version: Version, given: Given<'_>) -> operations::LocateResponse {
     operations::LocateResponse {
-        located_items: if given("located_items") {
-            Some(1)
-        } else {
-            Default::default()
-        },
+        located_items: given("located_items").then(|| 1),
         unique_identifiers: if given("unique_identifiers") {
             vec![
                 Identifier::from("unique-identifiers-2"),
@@ -4208,28 +3866,18 @@ fn log_response(version: Version, given: Given<'_>) -> operations::LogResponse {
 #[allow(unused_variables)]
 fn login_request(version: Version, given: Given<'_>) -> operations::LoginRequest {
     operations::LoginRequest {
-        lease_time: if given("lease_time") {
-            Some(LeaseTime::Interval(1))
-        } else {
-            Default::default()
-        },
-        request_count: if given("request_count") {
-            Some(2)
-        } else {
-            Default::default()
-        },
-        usage_limits: if given("usage_limits") {
-            Some(fit(
+        lease_time: given("lease_time").then(|| LeaseTime::Interval(1)),
+        request_count: given("request_count").then(|| 2),
+        usage_limits: given("usage_limits").then(|| {
+            fit(
                 version,
                 Tag::UsageLimits,
                 [
                     || usage_limits_full().try_into().unwrap(),
                     || usage_limits_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -4282,66 +3930,31 @@ fn logout_response(version: Version, given: Given<'_>) -> operations::LogoutResp
 #[allow(unused_variables)]
 fn mac_request(version: Version, given: Given<'_>) -> operations::MacRequest {
     operations::MacRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        init_indicator: given("init_indicator").then(|| false),
+        final_indicator: given("final_indicator").then(|| true),
     }
 }
 
 #[allow(unused_variables)]
 fn mac_response(version: Version, given: Given<'_>) -> operations::MacResponse {
     operations::MacResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        mac_data: if given("mac_data") {
-            Some(vec![33, 34, 35, 36, 37, 38, 39, 40])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        mac_data: given("mac_data").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -4354,71 +3967,32 @@ fn mac_response(version: Version, given: Given<'_>) -> operations::MacResponse {
 #[allow(unused_variables)]
 fn mac_verify_request(version: Version, given: Given<'_>) -> operations::MacVerifyRequest {
     operations::MacVerifyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        mac_data: if given("mac_data") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        mac_data: given("mac_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        init_indicator: given("init_indicator").then(|| true),
+        final_indicator: given("final_indicator").then(|| false),
     }
 }
 
 #[allow(unused_variables)]
 fn mac_verify_response(version: Version, given: Given<'_>) -> operations::MacVerifyResponse {
     operations::MacVerifyResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        validity_indicator: if given("validity_indicator") {
-            Some(Enumerated::from_value(3))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        validity_indicator: given("validity_indicator").then(|| Enumerated::from_value(3)),
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -4434,16 +4008,8 @@ fn modify_attribute_request(
     given: Given<'_>,
 ) -> operations::ModifyAttributeRequest {
     operations::ModifyAttributeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        current_attribute: if given("current_attribute") {
-            Some(Attribute::CryptographicLength(2))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        current_attribute: given("current_attribute").then(|| Attribute::CryptographicLength(2)),
         new_attribute: Attribute::CryptographicLength(3),
     }
 }
@@ -4468,14 +4034,12 @@ fn modify_attribute_response(
 fn notify_request(version: Version, given: Given<'_>) -> operations::NotifyRequest {
     operations::NotifyRequest {
         unique_identifier: Identifier::from("a-key"),
-        attributes: if given("attributes") {
-            Some(vec![
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(2),
                 Attribute::Name("attributes-2".into()),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
         deleted_attributes: if given("deleted_attributes") {
             vec![
                 AttributeReference::from(Tag::CryptographicLength),
@@ -4521,11 +4085,7 @@ fn obliterate_response(version: Version, given: Given<'_>) -> operations::Oblite
 #[allow(unused_variables)]
 fn obtain_lease_request(version: Version, given: Given<'_>) -> operations::ObtainLeaseRequest {
     operations::ObtainLeaseRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -4564,44 +4124,22 @@ fn ping_response(version: Version, given: Given<'_>) -> operations::PingResponse
 #[allow(unused_variables)]
 fn pkcs11_request(version: Version, given: Given<'_>) -> operations::Pkcs11Request {
     operations::Pkcs11Request {
-        interface: if given("interface") {
-            Some("interface é 1".to_string())
-        } else {
-            Default::default()
-        },
+        interface: given("interface").then(|| "interface é 1".to_string()),
         function: 2,
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
-        input_parameters: if given("input_parameters") {
-            Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]))
-        } else {
-            Default::default()
-        },
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
+        input_parameters: given("input_parameters")
+            .then(|| Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
     }
 }
 
 #[allow(unused_variables)]
 fn pkcs11_response(version: Version, given: Given<'_>) -> operations::Pkcs11Response {
     operations::Pkcs11Response {
-        interface: if given("interface") {
-            Some("interface é 1".to_string())
-        } else {
-            Default::default()
-        },
+        interface: given("interface").then(|| "interface é 1".to_string()),
         function: 2,
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
-        output_parameters: if given("output_parameters") {
-            Some(Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72]))
-        } else {
-            Default::default()
-        },
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
+        output_parameters: given("output_parameters")
+            .then(|| Secret::from(vec![65, 66, 67, 68, 69, 70, 71, 72])),
         return_code: 5,
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
@@ -4646,11 +4184,8 @@ fn process_request(version: Version, given: Given<'_>) -> operations::ProcessReq
 #[allow(unused_variables)]
 fn process_response(version: Version, given: Given<'_>) -> operations::ProcessResponse {
     operations::ProcessResponse {
-        asynchronous_correlation_value: if given("asynchronous_correlation_value") {
-            Some(vec![17, 18, 19, 20, 21, 22, 23, 24])
-        } else {
-            Default::default()
-        },
+        asynchronous_correlation_value: given("asynchronous_correlation_value")
+            .then(|| vec![17, 18, 19, 20, 21, 22, 23, 24]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -4665,20 +4200,15 @@ fn put_request(version: Version, given: Given<'_>) -> operations::PutRequest {
     operations::PutRequest {
         unique_identifier: Identifier::from("a-key"),
         put_function: Enumerated::from_value(1),
-        replaced_unique_identifier: if given("replaced_unique_identifier") {
-            Some(Identifier::from("replaced-unique-identifier-3"))
-        } else {
-            Default::default()
-        },
+        replaced_unique_identifier: given("replaced_unique_identifier")
+            .then(|| Identifier::from("replaced-unique-identifier-3")),
         object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        attributes: if given("attributes") {
-            Some(vec![
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(5),
                 Attribute::Name("attributes-5".into()),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -4702,18 +4232,16 @@ fn query_request(version: Version, given: Given<'_>) -> operations::QueryRequest
         } else {
             Default::default()
         },
-        object_groups: if given("object_groups") {
-            Some(fit(
+        object_groups: given("object_groups").then(|| {
+            fit(
                 version,
                 Tag::ObjectGroups,
                 [
                     || object_groups_full().try_into().unwrap(),
                     || object_groups_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -4730,23 +4258,18 @@ fn query_response(version: Version, given: Given<'_>) -> operations::QueryRespon
         } else {
             Default::default()
         },
-        vendor_identification: if given("vendor_identification") {
-            Some("vendor_identification é 3".to_string())
-        } else {
-            Default::default()
-        },
-        server_information: if given("server_information") {
-            Some(fit(
+        vendor_identification: given("vendor_identification")
+            .then(|| "vendor_identification é 3".to_string()),
+        server_information: given("server_information").then(|| {
+            fit(
                 version,
                 Tag::ServerInformation,
                 [
                     || server_information_full().try_into().unwrap(),
                     || server_information_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
         application_namespaces: if given("application_namespaces") {
             vec![
                 "application_namespaces é 5".to_string(),
@@ -4875,38 +4398,32 @@ fn query_response(version: Version, given: Given<'_>) -> operations::QueryRespon
         } else {
             Default::default()
         },
-        defaults_information: if given("defaults_information") {
-            Some(fit(
+        defaults_information: given("defaults_information").then(|| {
+            fit(
                 version,
                 Tag::DefaultsInformation,
                 [
                     || defaults_information_full().try_into().unwrap(),
                     || defaults_information_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+            )
+        }),
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(14),
                 spec::ProtectionStorageMask::from_bits(15),
-            ])
-        } else {
-            Default::default()
-        },
-        credential_information: if given("credential_information") {
-            Some(fit(
+            ]
+        }),
+        credential_information: given("credential_information").then(|| {
+            fit(
                 version,
                 Tag::CredentialInformation,
                 [
                     || credential_information_full().try_into().unwrap(),
                     || credential_information_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -4922,8 +4439,8 @@ fn query_asynchronous_requests_request(
     given: Given<'_>,
 ) -> operations::QueryAsynchronousRequestsRequest {
     operations::QueryAsynchronousRequestsRequest {
-        asynchronous_correlation_values: if given("asynchronous_correlation_values") {
-            Some(fit(
+        asynchronous_correlation_values: given("asynchronous_correlation_values").then(|| {
+            fit(
                 version,
                 Tag::AsynchronousCorrelationValues,
                 [
@@ -4934,22 +4451,18 @@ fn query_asynchronous_requests_request(
                             .unwrap()
                     },
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        operations: if given("operations") {
-            Some(fit(
+            )
+        }),
+        operations: given("operations").then(|| {
+            fit(
                 version,
                 Tag::Operations,
                 [
                     || operations_full().try_into().unwrap(),
                     || operations_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -4993,47 +4506,26 @@ fn query_asynchronous_requests_response(
 #[allow(unused_variables)]
 fn re_certify_request(version: Version, given: Given<'_>) -> operations::ReCertifyRequest {
     operations::ReCertifyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        certificate_request_unique_identifier: if given("certificate_request_unique_identifier") {
-            Some(Identifier::from("certificate-request-unique-identifier-2"))
-        } else {
-            Default::default()
-        },
-        certificate_request_type: if given("certificate_request_type") {
-            Some(Enumerated::from_value(1))
-        } else {
-            Default::default()
-        },
-        certificate_request_value: if given("certificate_request_value") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        offset: if given("offset") {
-            Some(5)
-        } else {
-            Default::default()
-        },
-        attributes: if given("attributes") {
-            Some(vec![
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        certificate_request_unique_identifier: given("certificate_request_unique_identifier")
+            .then(|| Identifier::from("certificate-request-unique-identifier-2")),
+        certificate_request_type: given("certificate_request_type")
+            .then(|| Enumerated::from_value(1)),
+        certificate_request_value: given("certificate_request_value")
+            .then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        offset: given("offset").then(|| 5),
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(6),
                 Attribute::Name("attributes-6".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(7),
                 spec::ProtectionStorageMask::from_bits(8),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -5053,32 +4545,20 @@ fn re_certify_response(version: Version, given: Given<'_>) -> operations::ReCert
 #[allow(unused_variables)]
 fn re_key_request(version: Version, given: Given<'_>) -> operations::ReKeyRequest {
     operations::ReKeyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        offset: if given("offset") {
-            Some(2)
-        } else {
-            Default::default()
-        },
-        attributes: if given("attributes") {
-            Some(vec![
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        offset: given("offset").then(|| 2),
+        attributes: given("attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(3),
                 Attribute::Name("attributes-3".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(4),
                 spec::ProtectionStorageMask::from_bits(5),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -5098,64 +4578,45 @@ fn re_key_response(version: Version, given: Given<'_>) -> operations::ReKeyRespo
 #[allow(unused_variables)]
 fn re_key_key_pair_request(version: Version, given: Given<'_>) -> operations::ReKeyKeyPairRequest {
     operations::ReKeyKeyPairRequest {
-        private_key_unique_identifier: if given("private_key_unique_identifier") {
-            Some(Identifier::from("private-key-unique-identifier-1"))
-        } else {
-            Default::default()
-        },
-        offset: if given("offset") {
-            Some(2)
-        } else {
-            Default::default()
-        },
-        common_attributes: if given("common_attributes") {
-            Some(vec![
+        private_key_unique_identifier: given("private_key_unique_identifier")
+            .then(|| Identifier::from("private-key-unique-identifier-1")),
+        offset: given("offset").then(|| 2),
+        common_attributes: given("common_attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(3),
                 Attribute::Name("common-attributes-3".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        private_key_attributes: if given("private_key_attributes") {
-            Some(vec![
+            ]
+        }),
+        private_key_attributes: given("private_key_attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(4),
                 Attribute::Name("private-key-attributes-4".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        public_key_attributes: if given("public_key_attributes") {
-            Some(vec![
+            ]
+        }),
+        public_key_attributes: given("public_key_attributes").then(|| {
+            vec![
                 Attribute::CryptographicLength(5),
                 Attribute::Name("public-key-attributes-5".into()),
-            ])
-        } else {
-            Default::default()
-        },
-        common_protection_storage_masks: if given("common_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        common_protection_storage_masks: given("common_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(6),
                 spec::ProtectionStorageMask::from_bits(7),
-            ])
-        } else {
-            Default::default()
-        },
-        private_protection_storage_masks: if given("private_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        private_protection_storage_masks: given("private_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(7),
                 spec::ProtectionStorageMask::from_bits(8),
-            ])
-        } else {
-            Default::default()
-        },
-        public_protection_storage_masks: if given("public_protection_storage_masks") {
-            Some(vec![
+            ]
+        }),
+        public_protection_storage_masks: given("public_protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(8),
                 spec::ProtectionStorageMask::from_bits(9),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -5179,41 +4640,33 @@ fn re_key_key_pair_response(
 #[allow(unused_variables)]
 fn re_provision_request(version: Version, given: Given<'_>) -> operations::ReProvisionRequest {
     operations::ReProvisionRequest {
-        certificate_request: if given("certificate_request") {
-            Some(fit(
+        certificate_request: given("certificate_request").then(|| {
+            fit(
                 version,
                 Tag::CertificateRequest,
                 [
                     || certificate_request_full().try_into().unwrap(),
                     || certificate_request_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        certificate: if given("certificate") {
-            Some(fit(
+            )
+        }),
+        certificate: given("certificate").then(|| {
+            fit(
                 version,
                 Tag::Certificate,
                 [
                     || certificate_full().try_into().unwrap(),
                     || certificate_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
 #[allow(unused_variables)]
 fn re_provision_response(version: Version, given: Given<'_>) -> operations::ReProvisionResponse {
     operations::ReProvisionResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -5226,11 +4679,7 @@ fn re_provision_response(version: Version, given: Given<'_>) -> operations::RePr
 #[allow(unused_variables)]
 fn recover_request(version: Version, given: Given<'_>) -> operations::RecoverRequest {
     operations::RecoverRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
     }
 }
 
@@ -5260,14 +4709,12 @@ fn register_request(version: Version, given: Given<'_>) -> operations::RegisterR
             Default::default()
         },
         object: ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap()),
-        protection_storage_masks: if given("protection_storage_masks") {
-            Some(vec![
+        protection_storage_masks: given("protection_storage_masks").then(|| {
+            vec![
                 spec::ProtectionStorageMask::from_bits(4),
                 spec::ProtectionStorageMask::from_bits(5),
-            ])
-        } else {
-            Default::default()
-        },
+            ]
+        }),
     }
 }
 
@@ -5287,28 +4734,18 @@ fn register_response(version: Version, given: Given<'_>) -> operations::Register
 #[allow(unused_variables)]
 fn revoke_request(version: Version, given: Given<'_>) -> operations::RevokeRequest {
     operations::RevokeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        revocation_reason: if given("revocation_reason") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        revocation_reason: given("revocation_reason").then(|| {
+            fit(
                 version,
                 Tag::RevocationReason,
                 [
                     || revocation_reason_full().try_into().unwrap(),
                     || revocation_reason_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        compromise_occurrence_date: if given("compromise_occurrence_date") {
-            Some(5000000003)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        compromise_occurrence_date: given("compromise_occurrence_date").then(|| 5000000003),
     }
 }
 
@@ -5366,11 +4803,7 @@ fn rng_seed_response(version: Version, given: Given<'_>) -> operations::RngSeedR
 #[allow(unused_variables)]
 fn set_attribute_request(version: Version, given: Given<'_>) -> operations::SetAttributeRequest {
     operations::SetAttributeRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
         new_attribute: Attribute::CryptographicLength(2),
     }
 }
@@ -5394,18 +4827,16 @@ fn set_constraints_request(
     given: Given<'_>,
 ) -> operations::SetConstraintsRequest {
     operations::SetConstraintsRequest {
-        constraints: if given("constraints") {
-            Some(fit(
+        constraints: given("constraints").then(|| {
+            fit(
                 version,
                 Tag::Constraints,
                 [
                     || constraints_full().try_into().unwrap(),
                     || constraints_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -5427,18 +4858,16 @@ fn set_constraints_response(
 #[allow(unused_variables)]
 fn set_defaults_request(version: Version, given: Given<'_>) -> operations::SetDefaultsRequest {
     operations::SetDefaultsRequest {
-        defaults_information: if given("defaults_information") {
-            Some(fit(
+        defaults_information: given("defaults_information").then(|| {
+            fit(
                 version,
                 Tag::DefaultsInformation,
                 [
                     || defaults_information_full().try_into().unwrap(),
                     || defaults_information_minimal().try_into().unwrap(),
                 ],
-            ))
-        } else {
-            Default::default()
-        },
+            )
+        }),
     }
 }
 
@@ -5483,71 +4912,32 @@ fn set_endpoint_role_response(
 #[allow(unused_variables)]
 fn sign_request(version: Version, given: Given<'_>) -> operations::SignRequest {
     operations::SignRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        digested_data: if given("digested_data") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        digested_data: given("digested_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        correlation_value: given("correlation_value").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        init_indicator: given("init_indicator").then(|| true),
+        final_indicator: given("final_indicator").then(|| false),
     }
 }
 
 #[allow(unused_variables)]
 fn sign_response(version: Version, given: Given<'_>) -> operations::SignResponse {
     operations::SignResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        signature_data: if given("signature_data") {
-            Some(vec![33, 34, 35, 36, 37, 38, 39, 40])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![49, 50, 51, 52, 53, 54, 55, 56])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        signature_data: given("signature_data").then(|| vec![33, 34, 35, 36, 37, 38, 39, 40]),
+        correlation_value: given("correlation_value").then(|| vec![49, 50, 51, 52, 53, 54, 55, 56]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -5563,55 +4953,25 @@ fn signature_verify_request(
     given: Given<'_>,
 ) -> operations::SignatureVerifyRequest {
     operations::SignatureVerifyRequest {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        cryptographic_parameters: if given("cryptographic_parameters") {
-            Some(fit(
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        cryptographic_parameters: given("cryptographic_parameters").then(|| {
+            fit(
                 version,
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
                     crate::operation_samples::cryptographic_parameters_of_2,
                 ],
-            ))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Data::Bytes(Secret::from(vec![
-                49, 50, 51, 52, 53, 54, 55, 56,
-            ])))
-        } else {
-            Default::default()
-        },
-        digested_data: if given("digested_data") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
-        signature_data: if given("signature_data") {
-            Some(vec![81, 82, 83, 84, 85, 86, 87, 88])
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![97, 98, 99, 100, 101, 102, 103, 104])
-        } else {
-            Default::default()
-        },
-        init_indicator: if given("init_indicator") {
-            Some(false)
-        } else {
-            Default::default()
-        },
-        final_indicator: if given("final_indicator") {
-            Some(true)
-        } else {
-            Default::default()
-        },
+            )
+        }),
+        data: given("data")
+            .then(|| Data::Bytes(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))),
+        digested_data: given("digested_data").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
+        signature_data: given("signature_data").then(|| vec![81, 82, 83, 84, 85, 86, 87, 88]),
+        correlation_value: given("correlation_value")
+            .then(|| vec![97, 98, 99, 100, 101, 102, 103, 104]),
+        init_indicator: given("init_indicator").then(|| false),
+        final_indicator: given("final_indicator").then(|| true),
     }
 }
 
@@ -5621,26 +4981,10 @@ fn signature_verify_response(
     given: Given<'_>,
 ) -> operations::SignatureVerifyResponse {
     operations::SignatureVerifyResponse {
-        unique_identifier: if given("unique_identifier") {
-            Some(Identifier::from("a-key"))
-        } else {
-            Default::default()
-        },
-        validity_indicator: if given("validity_indicator") {
-            Some(Enumerated::from_value(3))
-        } else {
-            Default::default()
-        },
-        data: if given("data") {
-            Some(Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56]))
-        } else {
-            Default::default()
-        },
-        correlation_value: if given("correlation_value") {
-            Some(vec![65, 66, 67, 68, 69, 70, 71, 72])
-        } else {
-            Default::default()
-        },
+        unique_identifier: given("unique_identifier").then(|| Identifier::from("a-key")),
+        validity_indicator: given("validity_indicator").then(|| Enumerated::from_value(3)),
+        data: given("data").then(|| Secret::from(vec![49, 50, 51, 52, 53, 54, 55, 56])),
+        correlation_value: given("correlation_value").then(|| vec![65, 66, 67, 68, 69, 70, 71, 72]),
         raw_ttlv: Default::default(),
         raw_json: Default::default(),
         raw_xml: Default::default(),
@@ -5683,11 +5027,7 @@ fn validate_request(version: Version, given: Given<'_>) -> operations::ValidateR
         } else {
             Default::default()
         },
-        validity_date: if given("validity_date") {
-            Some(5000000003)
-        } else {
-            Default::default()
-        },
+        validity_date: given("validity_date").then(|| 5000000003),
     }
 }
 

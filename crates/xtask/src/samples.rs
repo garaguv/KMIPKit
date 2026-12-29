@@ -318,7 +318,7 @@ pub fn rust(
          //! A value of every structure of `types.rs`, built as a program does,\n\
          //! with its fields as `tests/types.txt` lists them; and of every request\n\
          //! and response, as `tests/operations.txt` does.\n\n\
-         #![allow(clippy::useless_conversion)]\n\n\
+         #![allow(clippy::useless_conversion, clippy::unnecessary_lazy_evaluations)]\n\n\
          use kmipkit::Secret;\n\
          use kmipkit::protocol::attributes::Attribute;\n\
          use kmipkit::protocol::objects::ManagedObject;\n\
@@ -630,13 +630,15 @@ fn payload_sample(
         let value = payload_value(spec, types, name, field, index + 1)?;
         let optional = field.rust_type.starts_with("Option<")
             || field.rust_type.starts_with("Vec<") && field.rust_type != "Vec<u8>";
-        let _ = match optional {
-            true => writeln!(
+        let some = value.rust.strip_prefix("Some(");
+        let _ = match some.and_then(|rust| rust.strip_suffix(')')) {
+            Some(rust) => writeln!(fields, "{0}: given({0:?}).then(|| {rust}),", field.name),
+            None if optional => writeln!(
                 fields,
                 "{0}: if given({0:?}) {{ {1} }} else {{ Default::default() }},",
                 field.name, value.rust
             ),
-            false => writeln!(fields, "{}: {},", field.name, value.rust),
+            None => writeln!(fields, "{}: {},", field.name, value.rust),
         };
         let tag = match (&field.tag, value.kind) {
             (Some(tag), _) => format!("Some(Tag::{tag})"),
