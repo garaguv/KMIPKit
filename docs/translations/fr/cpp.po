@@ -2715,7 +2715,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmipkit::load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un produit que la bibliothèque n'a pas se décrit dans un fichier, un `vendor.yaml` dans [le format des tables de la bibliothèque elle-même](1), que `kmipkit::load_vendor` lit pour le reste du programme (`load_vendor_text`, son texte). À partir de là, la bibliothèque prend le nom du produit partout où elle en prend un :"
 
 #: docs/cpp/vendors.md
 #, fuzzy

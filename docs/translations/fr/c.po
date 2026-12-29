@@ -5855,7 +5855,7 @@ msgstr "Une réponse qui arrive tard"
 
 #: docs/c/pools.md
 msgid "If the call ran out of time or was cancelled, or the pool was freed, the answer is ignored and the reply is freed. A late reply must still be given, or it leaks."
-msgstr ""
+msgstr "Si le temps de l'appel s'est écoulé, s'il a été annulé ou si le pool a été libéré, la réponse est ignorée et libérée. Même tardive, elle doit être rendue, sinon elle fuit."
 
 #: docs/c/pools.md
 msgid "An answer that never comes"
@@ -6171,23 +6171,23 @@ msgstr "Par défaut, la bibliothèque répond à *Query* avec les cinq opératio
 
 #: docs/c/server-requests.md
 msgid "This is the one function where memory goes the other way: what it puts in the response is read by the library **after** the function returns. It must stay valid until the request has been answered, that is, until the next function of the handler is called or the serving call returns. Text and arrays that live as long as the program, as here, are the simple way. The fields the library filled belong to the library: replace their pointers, do not free them."
-msgstr ""
+msgstr "C'est la seule fonction où la mémoire va dans l'autre sens : ce qu'elle met dans la réponse est lu par la bibliothèque **après** la fin de la fonction. Cela doit rester valide jusqu'à ce qu'il ait été répondu à la requête, c'est-à-dire jusqu'à l'appel de la fonction suivante du handler ou jusqu'à la fin de l'appel qui sert. Des textes et des tableaux qui vivent aussi longtemps que le programme, comme ici, sont la façon simple. Les champs qu'a remplis la bibliothèque appartiennent à la bibliothèque : remplacez leurs pointeurs, ne les libérez pas."
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond` turns one request message of a server into its response, without touching a connection: for a program that receives the bytes some other way."
-msgstr ""
+msgstr "`kmip_respond` transforme un message de requête d'un serveur en sa réponse, sans toucher à une connexion : pour un programme qui reçoit les octets d'une autre façon."
 
 #: docs/c/server-requests.md
 msgid "A request the library cannot read is still answered: the reply is then a KMIP error response for the server, and the call succeeds."
-msgstr ""
+msgstr "À une requête que la bibliothèque ne peut pas lire, il est quand même répondu : la réponse est alors une réponse d'erreur KMIP pour le serveur, et l'appel réussit."
 
 #: docs/c/server-requests.md
 msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`kmip_respond_with` prend aussi le *Time Stamp* de la réponse, en secondes depuis 1970 (null : maintenant), et la plus grande taille et l'imbrication la plus profonde de la requête (0 : 16 MiB et 64 niveaux). À une requête qui les dépasse, il est répondu *Invalid Message*."
 
 #: docs/c/server-requests.md
 msgid "On a connection of a listener, `kmip_connection_receive` and `kmip_connection_reply` do what `kmip_connection_serve` does, one message at a time: for a program that does something between two of them. The `data` of the request is null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Sur une connexion d'un listener, `kmip_connection_receive` et `kmip_connection_reply` font ce que fait `kmip_connection_serve`, un message à la fois : pour un programme qui fait quelque chose entre deux d'entre eux. Le `data` de la requête est null quand le serveur a fermé la connexion. Les temps et les limites sont ceux du listener."
 
 #: docs/c/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `kmip_connection_encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6195,63 +6195,63 @@ msgstr "En HTTPS, chaque requête choisit son encodage : `kmip_connection_encod
 
 #: docs/c/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `hand_over_unreadable` in the options, `kmip_connection_receive` returns `KMIP_STATUS_INVALID_RESPONSE`, as it does without HTTPS, and the connection goes on: answer with `kmip_connection_reply`, and receive again. `kmip_connection_serve` ends with that error, unanswered; after `kmip_connection_reply` it can be called again. The answer to give is that of `kmip_respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "À une requête sur HTTPS dont le JSON ou le XML ne peut pas être lu, il est répondu `400 Bad Request`, et le programme n'en sait rien. Avec `hand_over_unreadable` dans les options, `kmip_connection_receive` renvoie `KMIP_STATUS_INVALID_RESPONSE`, comme elle le fait sans HTTPS, et la connexion continue : répondez avec `kmip_connection_reply`, et recevez de nouveau. `kmip_connection_serve` finit avec cette erreur, sans avoir répondu ; après `kmip_connection_reply`, elle peut être rappelée. La réponse à donner est celle de `kmip_respond` à ce qui n'est pas du KMIP, *Invalid Message*."
 
 #: docs/c/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `kmip_connection_receive` and `kmip_connection_serve` fail with `KMIP_STATUS_HTTP`, and the connection is over: the next `kmip_connection_receive` gives a null `data`."
-msgstr ""
+msgstr "À une requête dont l'en-tête HTTP ne peut pas être lu, il est répondu `400 Bad Request`, et à celle qui dépasse la plus grande taille, `413 Content Too Large`. Ensuite, `kmip_connection_receive` et `kmip_connection_serve` échouent avec `KMIP_STATUS_HTTP`, et la connexion est finie : le `kmip_connection_receive` suivant donne un `data` null."
 
 #: docs/c/server-requests.md
 msgid "These are from 1.5.0 on."
-msgstr ""
+msgstr "Tout cela est à partir de la 1.5.0."
 
 #: docs/c/server-requests.md
 msgid "**Blocking only.** The asynchronous pool does not answer the server's requests; a listener runs on a thread of the program."
-msgstr ""
+msgstr "**Bloquant seulement.** Le pool asynchrone ne répond pas aux requêtes du serveur ; un listener s'exécute dans un thread du programme."
 
 #: docs/c/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS on the loopback interface. `cargo test -p kmipkit-ffi` runs `listener.c` that way, and compares what it prints with this page."
-msgstr ""
+msgstr "**Testé sans vrai serveur.** Aucun serveur qui envoie ces requêtes n'était disponible : les tests jouent le rôle du serveur avec le client de la bibliothèque elle-même, sur du vrai TLS, par l'interface de bouclage. `cargo test -p kmipkit-ffi` exécute ainsi `listener.c`, et compare ce qu'il affiche à cette page."
 
 #: docs/c/probe.md
 msgid "The probe from C"
-msgstr ""
+msgstr "La sonde depuis C"
 
 #: docs/c/probe.md
 msgid "Part of the [C guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how a C program uses it."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). La sonde mesure ce dont un serveur KMIP a besoin au-delà du standard et l'écrit comme un [profil](2), sans rien laisser d'elle sur le serveur qui puisse être utilisé. [Le guide de la sonde](3) dit comment elle mesure, ce qu'elle laisse, ce dont a besoin son compte et comment se lit son rapport ; cette page dit comment l'utilise un programme en C."
 
 #: docs/c/probe.md
 msgid "[`kmip_probe_run`](1), to measure from the program's own code;"
-msgstr ""
+msgstr "[`kmip_probe_run`](1), pour mesurer depuis le code du programme lui-même."
 
 #: docs/c/probe.md
 msgid "[`kmip_probe_command`](1), the whole command `kmipkit-probe`, to give it to people."
-msgstr ""
+msgstr "[`kmip_probe_command`](1), la commande `kmipkit-probe` entière, pour la donner à des personnes."
 
 #: docs/c/probe.md
 msgid "Both are in a library built with its feature `probe`, which is on by default ([building](1)). A program for a library without it defines `KMIP_NO_PROBE`."
-msgstr ""
+msgstr "Les deux sont dans une bibliothèque compilée avec sa feature `probe`, activée par défaut ([compiler](1)). Un programme pour une bibliothèque sans elle définit `KMIP_NO_PROBE`."
 
 #: docs/c/probe.md
 msgid "[`probe.c`](1) is a whole program. The steps:"
-msgstr ""
+msgstr "[`probe.c`](1) est un programme complet. Les étapes :"
 
 #: docs/c/probe.md
 msgid "It opens its own connections, so it takes options and not a `kmip_client`, and lasts from some seconds to minutes. Other threads can use the library meanwhile. The probe works in a thread of the library's own, with a stack of its own, while the thread that called waits: a caller with a small stack cannot cut it."
-msgstr ""
+msgstr "Elle ouvre ses propres connexions : elle prend donc des options et non un `kmip_client`, et dure de quelques secondes à quelques minutes. Les autres threads peuvent utiliser la bibliothèque pendant ce temps. La sonde travaille dans un thread propre à la bibliothèque, avec sa propre pile, pendant que le thread qui a appelé attend : un appelant avec une petite pile ne peut pas la couper."
 
 #: docs/c/probe.md
 msgid "**What is an error.** Options that cannot be (`KMIP_STATUS_INVALID_ARGUMENT`), and a system that gives no thread (`KMIP_STATUS_INTERNAL`): both before anything is sent. A setting the server refuses, a server that does not answer and a run that was stopped are results: `kmip_probe_result_exit` says how it ended and `kmip_probe_result_problem_at` why."
-msgstr ""
+msgstr "**Ce qui est une erreur.** Des options impossibles (`KMIP_STATUS_INVALID_ARGUMENT`), et un système qui ne donne pas de thread (`KMIP_STATUS_INTERNAL`) : les deux avant tout envoi. Un paramètre que refuse le serveur, un serveur qui ne répond pas et une exécution arrêtée sont des résultats : `kmip_probe_result_exit` dit comment elle a fini et `kmip_probe_result_problem_at` pourquoi."
 
 #: docs/c/probe.md
 msgid "`kmip_probe_options`, from `KMIP_PROBE_OPTIONS_INIT`:"
-msgstr ""
+msgstr "`kmip_probe_options`, à partir de `KMIP_PROBE_OPTIONS_INIT` :"
 
 #: docs/c/probe.md
 msgid "A `kmip_options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "Des `kmip_options` avec `host`, les champs de TLS, les attentes (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` et `credentials`, `https_path`, et dans `versions` les versions à mesurer. La sonde décide elle-même de tout le reste : tout autre champ fixé est refusé, par son nom."
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -6263,23 +6263,23 @@ msgstr "Ce que dit le serveur. [S'il ne le dit pas](1), l'exécution ne mesure r
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
-msgstr ""
+msgstr "Garder chaque échange, sans informations d'identification ni matériel de clé, pour `kmip_probe_result_transcript`."
 
 #: docs/c/probe.md
 msgid "A function (`kmip_probe_progress`) told each request before it is sent: its number and what it asks. It is called by the thread that called `kmip_probe_run`, and the request waits until it returns."
-msgstr ""
+msgstr "Une fonction (`kmip_probe_progress`) à qui est annoncée chaque requête avant son envoi : son numéro et ce qu'elle demande. Elle est appelée par le thread qui a appelé `kmip_probe_run`, et la requête attend sa fin."
 
 #: docs/c/probe.md
 msgid "A `kmip_probe_stop` ([below](1))."
-msgstr ""
+msgstr "Un `kmip_probe_stop` ([ci-dessous](1))."
 
 #: docs/c/probe.md
 msgid "The result"
-msgstr ""
+msgstr "Le résultat"
 
 #: docs/c/probe.md
 msgid "Everything a `kmip_probe_result` gives lives until `kmip_probe_result_free`. A text that is not there is null."
-msgstr ""
+msgstr "Tout ce que donne un `kmip_probe_result` vit jusqu'à `kmip_probe_result_free`. Un texte absent est null."
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
@@ -6287,7 +6287,7 @@ msgstr "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) ou `KMIP_PROBE_
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
-msgstr ""
+msgstr "Si on lui a [dit de s'arrêter](1), pendant qu'elle mesurait ou nettoyait."
 
 #: docs/c/probe.md
 msgid "Why it did not end with `KMIP_PROBE_EXIT_DONE`."
@@ -6311,11 +6311,11 @@ msgstr "Un `kmip_probe_lost` là où elle ne peut pas savoir si un objet est pr�
 
 #: docs/c/probe.md
 msgid "The profile, as text: for a file, or for `kmip_profile_load_text`. Null if it could not be written."
-msgstr ""
+msgstr "Le profil, comme du texte : pour un fichier, ou pour `kmip_profile_load_text`. Null s'il n'a pas pu être écrit."
 
 #: docs/c/probe.md
 msgid "`kmip_probe_finding` has the `setting` by its name in a profile, the `outcome`, and with it:"
-msgstr ""
+msgstr "`kmip_probe_finding` a le `setting` par son nom dans un profil, l'`outcome`, et avec lui :"
 
 #: docs/c/probe.md
 msgid "`text` is the outcome in words, `evidence` the numbers of the requests that show it in the report, and `details` what happened on each transport and version."
@@ -6323,27 +6323,27 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`kmip_probe_observation` is [something else it looked at](1): the `subject` by its name in KMIP (`Query Extension Map`), the `transport` and the `version` (`KMIP_VERSION_*`) it was seen in, what was seen in `text`, the requests that show it in `evidence`, and the `verdict`:"
-msgstr ""
+msgstr "`kmip_probe_observation` est [autre chose qu'elle a regardé](1) : le `subject` par son nom dans KMIP (`Query Extension Map`), le `transport` et la `version` (`KMIP_VERSION_*`) où elle l'a vu, ce qui a été vu dans `text`, les requêtes qui le montrent dans `evidence`, et le `verdict` :"
 
 #: docs/c/probe.md
 msgid "`kmip_probe_object` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
-msgstr ""
+msgstr "`kmip_probe_object` a l'`unique_identifier`, le `name` et le `kind` de l'objet, ce qu'a répondu le serveur à *Destroy* (`destroyed`), et ce qu'il en reste (`remains`), en mots dans `remains_text` :"
 
 #: docs/c/probe.md
 msgid "Whatever ends the run, its cleanup runs before the function returns: the end of the measure, a failure, or a stop, at any moment ([the rule](1)). To stop it, give it a `kmip_probe_stop` and call `kmip_probe_stop_now` from another thread or from a signal handler (it only writes a flag):"
-msgstr ""
+msgstr "Quoi qui termine l'exécution, son nettoyage s'exécute avant la fin de la fonction : la fin de la mesure, un échec, ou un arrêt, à n'importe quel moment ([la règle](1)). Pour l'arrêter, donnez-lui un `kmip_probe_stop` et appelez `kmip_probe_stop_now` depuis un autre thread ou depuis un gestionnaire de signal (elle ne fait qu'écrire un drapeau) :"
 
 #: docs/c/probe.md
 msgid "The connection or the request under way is waited for (at most `exchange_timeout_ms`), the cleanup runs, and `kmip_probe_result_stopped` says it: the result has `KMIP_PROBE_EXIT_FAILED`, no profile, and the settings that were not reached as `KMIP_PROBE_OUTCOME_NOT_PROBED`. Told to stop before it starts, a run sends nothing."
-msgstr ""
+msgstr "La connexion ou la requête en cours est attendue (au plus `exchange_timeout_ms`), le nettoyage s'exécute, et `kmip_probe_result_stopped` le dit : le résultat a `KMIP_PROBE_EXIT_FAILED`, pas de profil, et les paramètres qui n'ont pas été atteints comme `KMIP_PROBE_OUTCOME_NOT_PROBED`. Une exécution à qui on dit de s'arrêter avant son début n'envoie rien."
 
 #: docs/c/probe.md
 msgid "A program that ends (`exit`, the return of `main`) while another thread is in `kmip_probe_run` cuts the run. Stop it and wait for that thread first."
-msgstr ""
+msgstr "Un programme qui finit (`exit`, la fin de `main`) pendant qu'un autre thread est dans `kmip_probe_run` coupe l'exécution. Arrêtez-la et attendez d'abord ce thread."
 
 #: docs/c/probe.md
 msgid "The library catches no signal. **A program that does not catch them dies of a Ctrl-C in the middle of a run**, and the objects of the run stay on the server until they are cleaned up."
-msgstr ""
+msgstr "La bibliothèque n'intercepte aucun signal. **Un programme qui ne les intercepte pas meurt d'un Ctrl-C au milieu d'une exécution**, et les objets de l'exécution restent sur le serveur jusqu'à ce qu'ils soient nettoyés."
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
@@ -6351,7 +6351,7 @@ msgstr "Avec `ledger`, l'exécution écrit dans ce fichier le nom de chaque obje
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
-msgstr ""
+msgstr "`result` a les objets, ce qu'il en reste et un rapport. Le serveur, les ports, `https_path`, `server_name` et `transports` doivent être ceux de l'exécution. Des autres options, la fonction ne lit que `ledger`, `run` et `read_only`, et elle refuse un `read_only` fixé : un nettoyage détruit des objets. Il peut être répété, et rien ne l'arrête. Ce dont le serveur ne prouve pas que cela vient de l'exécution [n'est pas touché](1), et est dans `kmip_probe_result_lost_at`."
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
@@ -6359,159 +6359,159 @@ msgstr "**Sans registre**, un processus tué ne laisse rien qui dise ce qu'il av
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "Le registre est le seul fichier qu'écrit une exécution (`kmip_probe_command` écrit les fichiers que nomment ses options), accessible à son seul propriétaire. L'exécution a besoin d'un chemin où il n'y a pas encore de fichier : si elle ne peut pas créer le fichier, elle ne mesure rien et finit avec `KMIP_PROBE_EXIT_FAILED`. Une fois qu'il ne reste rien, le fichier peut être supprimé ; la bibliothèque ne le fait pas."
 
 #: docs/c/probe.md
 msgid "[`kmipkit_probe.c`](1) is the command `kmipkit-probe` in C. `kmip_probe_command` reads the [options](2) from the list it is given and from the variables `KMIPKIT_PROBE_*`, prints, writes the files and gives the exit code; the program adds the signals:"
-msgstr ""
+msgstr "[`kmipkit_probe.c`](1) est la commande `kmipkit-probe` en C. `kmip_probe_command` lit les [options](2) dans la liste qu'on lui donne et dans les variables `KMIPKIT_PROBE_*`, affiche, écrit les fichiers et donne le code de sortie ; le programme ajoute les signaux :"
 
 #: docs/c/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "Donnez les mots de passe dans l'environnement (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), où les autres utilisateurs ne les voient pas."
 
 #: docs/c/vendors.md
 msgid "Part of the [C guide](1). KMIP lets a vendor add tags and enumeration values of its own. How the library treats them, and why, is in [vendors.md](2); this page is how each thing there is written in C."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). KMIP laisse un fournisseur ajouter des tags et des valeurs d'énumération à lui. Comment la bibliothèque les traite, et pourquoi, est dans [vendors.md](2) ; cette page dit comment s'écrit en C chaque chose qui y est."
 
 #: docs/c/vendors.md
 msgid "A program that uses only what KMIP defines needs nothing of this page."
-msgstr ""
+msgstr "Un programme qui n'utilise que ce que définit KMIP n'a besoin de rien de cette page."
 
 #: docs/c/vendors.md
 msgid "What the header has for a vendor"
-msgstr ""
+msgstr "Ce qu'a le header pour un fournisseur"
 
 #: docs/c/vendors.md
 msgid "A vendor's tags and values are numbers like the standard ones, in the ranges KMIP leaves to vendors:"
-msgstr ""
+msgstr "Les tags et les valeurs d'un fournisseur sont des nombres comme ceux du standard, dans les plages que KMIP laisse aux fournisseurs :"
 
 #: docs/c/vendors.md
 msgid "Constant"
-msgstr ""
+msgstr "Constante"
 
 #: docs/c/vendors.md
 msgid "The range of tags of vendors: `0x540000` to `0x54FFFF`."
-msgstr ""
+msgstr "La plage des tags de fournisseurs : de `0x540000` à `0x54FFFF`."
 
 #: docs/c/vendors.md
 msgid "The first enumeration value of vendors: `0x80000000`."
-msgstr ""
+msgstr "La première valeur d'énumération des fournisseurs : `0x80000000`."
 
 #: docs/c/vendors.md
 msgid "A tag a product adds: `KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`."
-msgstr ""
+msgstr "Un tag qu'ajoute un produit : `KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`."
 
 #: docs/c/vendors.md
 msgid "A value a product adds to an enumeration of KMIP: `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`."
-msgstr ""
+msgstr "Une valeur qu'ajoute un produit à une énumération de KMIP : `KMIP_COSMIAN_BLOCK_CIPHER_MODE_GCM_SIV`."
 
 #: docs/c/vendors.md
 msgid "The constants are generated from the same tables as the Rust ones (`vendors/` in the repository). One product is included, Cosmian KMS ([what is included](1))."
-msgstr ""
+msgstr "Les constantes sont générées à partir des mêmes tables que celles de Rust (`vendors/` dans le dépôt). Un seul produit est inclus, Cosmian KMS ([ce qui est inclus](1))."
 
 #: docs/c/vendors.md
 msgid "The same numbers can be looked up by name when the program runs, for a product chosen then:"
-msgstr ""
+msgstr "Les mêmes nombres peuvent se chercher par leur nom à l'exécution du programme, pour un produit choisi alors :"
 
 #: docs/c/vendors.md
 msgid "The products the library has the extensions of, by full name."
-msgstr ""
+msgstr "Les produits dont la bibliothèque a les extensions, par leur nom complet."
 
 #: docs/c/vendors.md
 msgid "The full name of a product from its name or its first word: `\"Cosmian KMS\"` for `\"cosmian\"`. Null if the library knows none called so."
-msgstr ""
+msgstr "Le nom complet d'un produit à partir de son nom ou de son premier mot : `\"Cosmian KMS\"` pour `\"cosmian\"`. Null si la bibliothèque n'en connaît aucun de ce nom."
 
 #: docs/c/vendors.md
 msgid "The number of a tag from the name the vendor writes it with in JSON and XML: `kmip_vendor_tag(\"Cosmian KMS\", \"CertificateAttributes\")`. 0 if not known."
-msgstr ""
+msgstr "Le numéro d'un tag à partir du nom avec lequel l'écrit le fournisseur en JSON et en XML : `kmip_vendor_tag(\"Cosmian KMS\", \"CertificateAttributes\")`. 0 s'il n'est pas connu."
 
 #: docs/c/vendors.md
 msgid "The number of a value the vendor adds to the enumeration of the standard tag `tag`. 0 if not known."
-msgstr ""
+msgstr "Le nombre d'une valeur qu'ajoute le fournisseur à l'énumération du tag standard `tag`. 0 si elle n'est pas connue."
 
 #: docs/c/vendors.md
 msgid "Every tag the product adds, each a `kmip_vendor_entry`: its number, names and type, and the versions of the product that have it. From 1.4.0 on."
-msgstr ""
+msgstr "Tous les tags qu'ajoute le produit, chacun une `kmip_vendor_entry` : son numéro, ses noms et son type, et les versions du produit qui l'ont. À partir de la 1.4.0."
 
 #: docs/c/vendors.md
 msgid "The same for every value it adds to an enumeration, with the name of the enumeration and its tags. From 1.4.0 on."
-msgstr ""
+msgstr "La même chose pour chaque valeur qu'il ajoute à une énumération, avec le nom de l'énumération et ses tags. À partir de la 1.4.0."
 
 #: docs/c/vendors.md
 msgid "A `kmip_vendor_entry` is lent by the library, for as long as the program runs:"
-msgstr ""
+msgstr "Une `kmip_vendor_entry` est prêtée par la bibliothèque, aussi longtemps que s'exécute le programme :"
 
 #: docs/c/vendors.md
 msgid "The number of the tag, or of the value."
-msgstr ""
+msgstr "Le numéro du tag, ou de la valeur."
 
 #: docs/c/vendors.md
 msgid "The type of a tag's value (`KMIP_ITEM_TYPE_*`); 0 for an enumeration value."
-msgstr ""
+msgstr "Le type de la valeur d'un tag (`KMIP_ITEM_TYPE_*`) ; 0 pour une valeur d'énumération."
 
 #: docs/c/vendors.md
 msgid "A name for people, and the one the product uses in JSON and XML (null if it is always written in hexadecimal)."
-msgstr ""
+msgstr "Un nom pour des personnes, et celui qu'utilise le produit en JSON et en XML (null s'il s'écrit toujours en hexadécimal)."
 
 #: docs/c/vendors.md
 msgid "For a value: the name of its enumeration, and the standard tags that hold it."
-msgstr ""
+msgstr "Pour une valeur : le nom de son énumération, et les tags standard qui la contiennent."
 
 #: docs/c/vendors.md
 msgid "The first version of the product known to have it, whether it was introduced there or that is only the oldest version checked, and the last version that has it (null while it is still there)."
-msgstr ""
+msgstr "La première version du produit dont on sait qu'elle l'a, si elle y a été introduite ou si ce n'est que la plus ancienne version vérifiée, et la dernière version qui l'a (null tant qu'elle y est encore)."
 
 #: docs/c/vendors.md
 msgid "A vendor's item goes where the standard one would."
-msgstr ""
+msgstr "L'item d'un fournisseur va là où irait celui du standard."
 
 #: docs/c/vendors.md
 msgid "A vendor's value is always sent as the number given: the library does not check it against the KMIP version."
-msgstr ""
+msgstr "La valeur d'un fournisseur est toujours envoyée comme le nombre donné : la bibliothèque ne la vérifie pas avec la version de KMIP."
 
 #: docs/c/vendors.md
 msgid "`extensions` belongs to one call of `kmip_send_with` (or `kmip_async_send_with`). `kmip_batch_set_extensions` gives fields to one request of a batch."
-msgstr ""
+msgstr "`extensions` appartient à un seul appel de `kmip_send_with` (ou de `kmip_async_send_with`). `kmip_batch_set_extensions` donne des champs à une requête d'un lot."
 
 #: docs/c/vendors.md
 msgid "An attribute with a tag of the vendor is asked for and deleted by that tag, as a standard one is: `kmip_item_attribute_reference(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES)`."
-msgstr ""
+msgstr "Un attribut avec un tag du fournisseur se demande et se supprime par ce tag, comme un attribut standard : `kmip_item_attribute_reference(KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES)`."
 
 #: docs/c/vendors.md
 msgid "[`certificate.c`](1) sends a vendor's attribute this way when it is told the server is that product."
-msgstr ""
+msgstr "[`certificate.c`](1) envoie ainsi l'attribut d'un fournisseur quand on lui dit que le serveur est ce produit."
 
 #: docs/c/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). Four functions of the header take the two texts:"
-msgstr ""
+msgstr "Un *Vendor Attribute* n'a pas de tag à lui : il est nommé par sa *Vendor Identification* et son *Attribute Name*, comparés tous deux exactement ([vendors.md](1)). Quatre fonctions du header prennent les deux textes :"
 
 #: docs/c/vendors.md
 msgid "The value is an item of any type whose tag is `KMIP_TAG_ATTRIBUTE_VALUE`; the attribute becomes its owner. The value that is read belongs to the list, and is null if the attribute is not there. A list of attributes takes one with `kmip_attributes_add_vendor_attribute`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "La valeur est un item de n'importe quel type dont le tag est `KMIP_TAG_ATTRIBUTE_VALUE` ; l'attribut en devient le propriétaire. La valeur lue appartient à la liste, et est null si l'attribut n'y est pas. Une liste d'attributs en prend un avec `kmip_attributes_add_vendor_attribute`. Les noms de Cosmian KMS sont des constantes, chacune avec son fournisseur ([la liste](1)). Un certificat valide un an :"
 
 #: docs/c/vendors.md
 msgid "A server that was given another vendor takes that text instead of `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
-msgstr ""
+msgstr "Un serveur à qui on a donné un autre fournisseur prend ce texte à la place de `KMIP_COSMIAN_VENDOR_IDENTIFICATION`."
 
 #: docs/c/vendors.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own *Certificate Attributes* structure (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), and refuses it unless it has all 24 fields (*Certificate Subject CN* to *Certificate Issuer DN Qualifier*, the attributes of KMIP 2.1 §4.6), the empty ones too ([the server's discrepancies](1)). `kmip_item_cosmian_certificate_attributes` makes it from named fields: a field left null is written empty. It goes into the list of attributes with `kmip_attributes_add_item`, as any attribute (Rust's `.attribute(subject)`); `kmip_attributes_add_raw` would also send it, unchecked, and is not needed. When the server refuses the standard subject attributes (\"Certify from Subject: the subject name is not found in the attributes\"), the error's hint names this function. [`certificate.c`](2) sends this structure when `KMIP_PROFILE` names Cosmian KMS, and the standard attributes otherwise."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 ne lit le sujet de *Certify* que dans sa propre structure *Certificate Attributes* (`KMIP_COSMIAN_TAG_CERTIFICATE_ATTRIBUTES`), et la refuse sauf si elle a les 24 champs (de *Certificate Subject CN* à *Certificate Issuer DN Qualifier*, les attributs de KMIP 2.1 §4.6), y compris les vides ([les divergences du serveur](1)). `kmip_item_cosmian_certificate_attributes` la fait à partir de champs nommés : un champ laissé null est écrit vide. Elle va dans la liste d'attributs avec `kmip_attributes_add_item`, comme n'importe quel attribut (le `.attribute(subject)` de Rust) ; `kmip_attributes_add_raw` l'enverrait aussi, sans vérification, et n'est pas nécessaire. Quand le serveur refuse les attributs standard du sujet (« Certify from Subject: the subject name is not found in the attributes »), l'indication de l'erreur nomme cette fonction. [`certificate.c`](2) envoie cette structure quand `KMIP_PROFILE` nomme Cosmian KMS, et les attributs standard sinon."
 
 #: docs/c/vendors.md
 msgid "The fields are those of the Rust type [`kmipkit::vendors::cosmian::CertificateAttributes`](1), by the same names: `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, and the same twelve for the issuer: `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
-msgstr ""
+msgstr "Les champs sont ceux du type Rust [`kmipkit::vendors::cosmian::CertificateAttributes`](1), par les mêmes noms : `subject_cn`, `subject_o`, `subject_ou`, `subject_email`, `subject_c`, `subject_st`, `subject_l`, `subject_uid`, `subject_serial_number`, `subject_title`, `subject_dc`, `subject_dn_qualifier`, et les douze mêmes pour l'émetteur : `issuer_cn`, `issuer_o`, `issuer_ou`, `issuer_email`, `issuer_c`, `issuer_st`, `issuer_l`, `issuer_uid`, `issuer_serial_number`, `issuer_title`, `issuer_dc`, `issuer_dn_qualifier`."
 
 #: docs/c/vendors.md
 msgid "Nothing is interpreted until the program asks: a response arrives with a tag `0x540001` and the library cannot know whose it is."
-msgstr ""
+msgstr "Rien n'est interprété avant que le programme le demande : une réponse arrive avec un tag `0x540001` et la bibliothèque ne peut pas savoir à qui il est."
 
 #: docs/c/vendors.md
 msgid "A vendor's value of a standard enumeration arrives as its number in the field: compare it with the `KMIP_<VENDOR>_...` constant. `kmip_value_name` and `kmip_tag_name` answer null for it, because they name only what the standard defines."
-msgstr ""
+msgstr "La valeur d'un fournisseur dans une énumération standard arrive comme son nombre dans le champ : comparez-la à la constante `KMIP_<VENDOR>_...`. `kmip_value_name` et `kmip_tag_name` répondent null pour elle, parce qu'elles ne nomment que ce que définit le standard."
 
 #: docs/c/vendors.md
 msgid "It is optional, and never changes what a request means ([the version of the product](1))."
-msgstr ""
+msgstr "C'est facultatif, et cela ne change jamais ce que veut dire une requête ([la version du produit](1))."
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_vendor`"
@@ -6519,23 +6519,23 @@ msgstr "Champ de `kmip_vendor`"
 
 #: docs/c/vendors.md
 msgid "`sizeof(kmip_vendor)`, as `KMIP_VENDOR_INIT` sets it; in a list, the same in every element (the library steps through the array by it). 0 is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "`sizeof(kmip_vendor)`, comme la fixe `KMIP_VENDOR_INIT` ; dans une liste, la même dans chaque élément (c'est avec elle que la bibliothèque avance dans le tableau). 0 est `KMIP_STATUS_INVALID_ARGUMENT`."
 
 #: docs/c/vendors.md
 msgid "The product, by its full name or its first word. A name the library does not know is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "Le produit, par son nom complet ou son premier mot. Un nom que la bibliothèque ne connaît pas est `KMIP_STATUS_INVALID_ARGUMENT`."
 
 #: docs/c/vendors.md
 msgid "Whether the three numbers below are given. `false`: any version of the product."
-msgstr ""
+msgstr "Si les trois nombres ci-dessous sont donnés. `false` : n'importe quelle version du produit."
 
 #: docs/c/vendors.md
 msgid "`kmip_client_add_vendor` says the same of a client that is already connected. With a version, a request that uses something of that vendor which the version does not have fails with `KMIP_STATUS_INVALID_REQUEST`, before anything is sent. It also gives the names the product uses in JSON and XML: from then on every exchange reads them, and writes them with `extension_names` by name, as with a vendor of `kmip_options` from the start ([below](1))."
-msgstr ""
+msgstr "`kmip_client_add_vendor` dit la même chose d'un client déjà connecté. Avec une version, une requête qui utilise quelque chose de ce fournisseur que la version n'a pas échoue avec `KMIP_STATUS_INVALID_REQUEST`, avant tout envoi. Elle donne aussi les noms qu'utilise le produit en JSON et en XML : à partir de là, chaque échange les lit, et les écrit avec `extension_names` par nom, comme avec un fournisseur donné dès le début dans `kmip_options` ([ci-dessous](1))."
 
 #: docs/c/vendors.md
 msgid "In JSON and XML a vendor's item is written in hexadecimal unless told otherwise, which is what the KMIP profiles say ([why, and what is read](1))."
-msgstr ""
+msgstr "En JSON et en XML, l'item d'un fournisseur s'écrit en hexadécimal sauf indication contraire, ce que disent les profils KMIP ([pourquoi, et ce qui est lu](1))."
 
 #: docs/c/vendors.md
 msgid "Field of `kmip_options`"
@@ -6543,77 +6543,75 @@ msgstr "Champ de `kmip_options`"
 
 #: docs/c/vendors.md
 msgid "The products whose own names are read, besides those of KMIP."
-msgstr ""
+msgstr "Les produits dont les propres noms sont lus, en plus de ceux de KMIP."
 
 #: docs/c/vendors.md
 msgid "`KMIP_EXTENSION_NAMES_BY_NAME` writes the items of the declared products by their names."
-msgstr ""
+msgstr "`KMIP_EXTENSION_NAMES_BY_NAME` écrit par leur nom les items des produits déclarés."
 
 #: docs/c/vendors.md
 msgid "`KMIP_ENUMERATION_NAMES_HEXADECIMAL` writes the enumeration values of KMIP itself as numbers, for a server that does not read every name."
-msgstr ""
+msgstr "`KMIP_ENUMERATION_NAMES_HEXADECIMAL` écrit comme des nombres les valeurs d'énumération de KMIP lui-même, pour un serveur qui ne lit pas tous les noms."
 
 #: docs/c/vendors.md
 msgid "For an item written or read outside a connection, `kmip_item_encode_naming` and `kmip_item_decode_naming` take the same three things in a `kmip_naming`:"
-msgstr ""
+msgstr "Pour un item écrit ou lu hors d'une connexion, `kmip_item_encode_naming` et `kmip_item_decode_naming` prennent les trois mêmes choses dans un `kmip_naming` :"
 
 #: docs/c/vendors.md
 msgid "The first line has the vendor's name; the second, from `kmip_item_encode` or with `vendor_names` left `false`, has the tag in hexadecimal. `hexadecimal_enumerations` is the third field: the values of KMIP's own enumerations as numbers (`\"value\":\"0x00000002\"` instead of `\"value\":\"Active\"`). The others choose the other forms the Profiles allow for KMIP's own items (`mask_numbers`, `hexadecimal_tags`...: [options](1)). TTLV has no names, so none of this applies to it."
-msgstr ""
+msgstr "La première ligne a le nom du fournisseur ; la seconde, de `kmip_item_encode` ou avec `vendor_names` laissé à `false`, a le tag en hexadécimal. `hexadecimal_enumerations` est le troisième champ : les valeurs des énumérations de KMIP lui-même comme des nombres (`\"value\":\"0x00000002\"` au lieu de `\"value\":\"Active\"`). Les autres choisissent les autres formes que permettent les Profiles pour les items de KMIP lui-même (`mask_numbers`, `hexadecimal_tags`... : [options](1)). TTLV n'a pas de noms : rien de cela ne s'y applique donc."
 
 #: docs/c/vendors.md
 msgid "A server profile (`profile_product` and `profile_version` of `kmip_options`) may declare its product, as `vendors` would: the profile of Cosmian KMS 5.30.0 does, and writes its items by name ([profiles.md](1))."
-msgstr ""
+msgstr "Un profil de serveur (`profile_product` et `profile_version` de `kmip_options`) peut déclarer son produit, comme le ferait `vendors` : le profil de Cosmian KMS 5.30.0 le fait, et écrit ses items par leur nom ([profiles.md](1))."
 
 #: docs/c/vendors.md
 msgid "What a server accepts and KMIP does not say"
-msgstr ""
+msgstr "Ce qu'un serveur accepte et que KMIP ne dit pas"
 
 #: docs/c/vendors.md
 msgid "The library sends what KMIP says, and checks a request against the version of the connection before sending it ([standard first](1)). Three things let a program step outside that, each only where it is asked for:"
-msgstr ""
+msgstr "La bibliothèque envoie ce que dit KMIP, et vérifie une requête avec la version de la connexion avant de l'envoyer ([le standard d'abord](1)). Trois choses permettent à un programme d'en sortir, chacune seulement là où il le demande :"
 
 #: docs/c/vendors.md
 msgid "Sends enumeration values as the numbers given, without checking that the KMIP version of the connection defines them. Everything else is checked as always."
-msgstr ""
+msgstr "Envoie les valeurs d'énumération comme les nombres donnés, sans vérifier que la version de KMIP de la connexion les définit. Tout le reste est vérifié comme toujours."
 
 #: docs/c/vendors.md
 msgid "A value of KMIP 3.0 on a 2.1 connection to a server that accepts it. Never needed for a vendor's value. In a batch, from 1.5.0 on, with `kmip_batch_set_call`."
-msgstr ""
+msgstr "Une valeur de KMIP 3.0 sur une connexion en 2.1 à un serveur qui l'accepte. Jamais nécessaire pour la valeur d'un fournisseur. Dans un lot, à partir de la 1.5.0, avec `kmip_batch_set_call`."
 
 #: docs/c/vendors.md
 msgid "Adds an attribute that is sent as it is: its type, and whether the version has it, are not checked. The list takes the item."
-msgstr ""
+msgstr "Ajoute un attribut envoyé tel quel : son type, et si la version l'a, ne sont pas vérifiés. La liste prend possession de l'item."
 
 #: docs/c/vendors.md
 msgid "An attribute written as another version writes it; testing a server."
-msgstr ""
+msgstr "Un attribut écrit comme l'écrit une autre version ; tester un serveur."
 
 #: docs/c/vendors.md
 msgid "Sends a request and gives the payload of the response as the server wrote it, unread (the second through an asynchronous pool, to its completion)."
-msgstr ""
+msgstr "Envoie une requête et donne la charge utile de la réponse comme l'a écrite le serveur, sans la lire (la seconde par un pool asynchrone, à sa fonction de complétion)."
 
 #: docs/c/vendors.md
 msgid "Seeing what a server that does not follow KMIP answered ([diagnostics](1))."
-msgstr ""
+msgstr "Voir ce qu'a répondu un serveur qui ne suit pas KMIP ([diagnostic](1))."
 
 #: docs/c/vendors.md
 msgid "On a KMIP 2.1 connection, without `values_as_given`, that request is refused before it is sent:"
-msgstr ""
+msgstr "Sur une connexion en KMIP 2.1, sans `values_as_given`, cette requête est refusée avant l'envoi :"
 
 #: docs/c/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmip_vendor_load_file` reads for the rest of the program (`kmip_vendor_load_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un produit que la bibliothèque n'a pas se décrit dans un fichier, un `vendor.yaml` dans [le format des tables de la bibliothèque elle-même](1), que `kmip_vendor_load_file` lit pour le reste du programme (`kmip_vendor_load_text`, son texte). À partir de là, la bibliothèque prend le nom du produit partout où elle en prend un :"
 
 #: docs/c/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `KMIP_STATUS_INVALID_ARGUMENT`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format, ou qui dit autre chose que les tables que la bibliothèque a de ce produit, est refusé avec la raison, et la ligne de ce qui n'est pas dans le format : `InvalidArgument`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](1)). À partir de la 1.5.0. Pour avoir les constantes du produit dans la bibliothèque, pour tout le monde : [ajouter un fournisseur](2)."
+msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérification de la version du produit sont alors ceux de n'importe quel autre produit. Charger de nouveau le même fichier ne change rien. Un fichier qui n'est pas dans le format est refusé avec tout ce qui est faux, chaque chose avec sa ligne et ce qu'elle doit être, dans le texte d'une seule erreur (`kmipkit vendor check` dit la même chose [avant qu'un programme le fasse](1)) ; celui qui dit autre chose que les tables que la bibliothèque a de ce produit est refusé aussi : `KMIP_STATUS_INVALID_ARGUMENT`. Les attributs de fournisseur du fichier sont vérifiés et ne sont pas conservés : ils n'ont pas besoin de table ([par fournisseur et par nom](2)). À partir de la 1.5.0 ; un fichier de cette époque, sans `format`, est toujours chargé."
 
 #: docs/c/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Une énumération propre au produit porte le nom de son tag, et ses valeurs se demandent avec ce tag, comme celles de KMIP avec le tag de KMIP : `kmip_vendor_value(acme, kmip_vendor_tag(acme, \"RackColor\"), \"DarkRed\")`. À partir de la 1.6.0."
 
 #: docs/c/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `kmip_send_operation` (or `kmip_async_send_operation`). What comes back is the *Response Payload* as the server sent it:"
@@ -6621,71 +6619,71 @@ msgstr "Une opération que KMIP ne définit pas, dont le numéro va de `0x800000
 
 #: docs/c/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `kmip_batch_add_operation`, whose answer `kmip_batch_get_payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([messages](1))."
-msgstr ""
+msgstr "C'est un appel comme un autre : la version, les informations d'identification et l'en-tête de la connexion, ses erreurs et sa trace. La bibliothèque ne peut pas savoir ce que fait l'opération : la requête n'est donc renvoyée que si rien n'en avait été envoyé. Dans un lot, c'est `kmip_batch_add_operation`, dont `kmip_batch_get_payload` donne la réponse. À partir de la 1.4.0. Les trois prennent aussi le numéro d'une opération de KMIP, pour une charge utile propre au programme ([messages](1))."
 
 #: docs/c/vendors.md
 msgid "The extensions of the answer that are not critical come in `message_extensions` of the response, each an item that `kmip_message_extension_from_item` reads, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `kmip_batch_set_message_extensions` gives them to one request. `kmip_send_raw` and `kmip_send_operation` send them and give only the payload of the answer. From 1.5.0 on."
-msgstr ""
+msgstr "Les extensions de la réponse qui ne sont pas critiques arrivent dans `message_extensions` de la réponse, chacune un item que lit `kmip_message_extension_from_item`, pour que le programme les regarde. La bibliothèque n'en connaît aucune : une réponse qui en a une critique est donc une erreur, comme le dit KMIP. Dans un lot, `kmip_batch_set_message_extensions` les donne à une seule requête. `kmip_send_raw` et `kmip_send_operation` les envoient et ne donnent que la charge utile de la réponse. À partir de la 1.5.0."
 
 #: docs/c/vendors.md
 msgid "They are those of the library ([limits](1)), and one more that is the header's:"
-msgstr ""
+msgstr "Ce sont celles de la bibliothèque ([limites](1)), et une de plus propre au header :"
 
 #: docs/c/vendors.md
 msgid "**No typed readers.** Rust has a method per tag of a vendor; in C a vendor's item is read like any other item, by its tag."
-msgstr ""
+msgstr "**Pas de lecteurs typés.** Rust a une méthode par tag d'un fournisseur ; en C, l'item d'un fournisseur se lit comme n'importe quel autre item, par son tag."
 
 #: docs/c/diagnostics.md
 msgid "Diagnostics: seeing what happens"
-msgstr ""
+msgstr "Diagnostic : voir ce qui se passe"
 
 #: docs/c/diagnostics.md
 msgid "Part of the [C guide](1). The tools are the same in every language and are explained once in [diagnostics.md](2); this page is how each is used from C."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). Les outils sont les mêmes dans tous les langages et sont expliqués une seule fois dans [diagnostics.md](2) ; cette page dit comment s'utilise chacun depuis C."
 
 #: docs/c/diagnostics.md
 msgid "What sort of failure it is"
-msgstr ""
+msgstr "De quelle sorte d'échec il s'agit"
 
 #: docs/c/diagnostics.md
 msgid "The status ([errors](1))"
-msgstr ""
+msgstr "Le statut ([erreurs](1))"
 
 #: docs/c/diagnostics.md
 msgid "`kmip_error_hint` ([errors](1))"
-msgstr ""
+msgstr "`kmip_error_hint` ([erreurs](1))"
 
 #: docs/c/diagnostics.md
 msgid "Whether a request is valid, and what would be sent, without a server answering"
-msgstr ""
+msgstr "Si une requête est valide, et ce qui serait envoyé, sans qu'un serveur réponde"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that the library does not read"
-msgstr ""
+msgstr "Ce qu'a répondu un serveur et que la bibliothèque ne lit pas"
 
 #: docs/c/diagnostics.md
 msgid "What a server answered that cannot be read at all (not TTLV, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "Ce qu'a répondu un serveur et qui ne peut pas du tout être lu (pas du TTLV, du JSON ou du XML qui n'est pas du KMIP)"
 
 #: docs/c/diagnostics.md
 msgid "What a number of KMIP means"
-msgstr ""
+msgstr "Ce que veut dire un nombre de KMIP"
 
 #: docs/c/diagnostics.md
 msgid "[`kmip_value_name` and the like](1)"
-msgstr ""
+msgstr "[`kmip_value_name` et les semblables](1)"
 
 #: docs/c/diagnostics.md
 msgid "What the library itself did: connections, pools, profiles, each request in short"
-msgstr ""
+msgstr "Ce qu'a fait la bibliothèque elle-même : connexions, pools, profils, chaque requête en bref"
 
 #: docs/c/diagnostics.md
 msgid "[Its logs](1): `kmip_log_set`, or `KMIPKIT_LOG` without touching the program"
-msgstr ""
+msgstr "[Ses logs](1) : `kmip_log_set`, ou `KMIPKIT_LOG` sans toucher au programme"
 
 #: docs/c/diagnostics.md
 msgid "The errors met first when starting, with what each looks like and its cure, are in [troubleshooting](1). [`diagnostics.c`](2) uses these tools against a server."
-msgstr ""
+msgstr "Les premières erreurs que l'on rencontre en commençant, avec l'aspect de chacune et son remède, sont dans [dépannage](1). [`diagnostics.c`](2) utilise ces outils avec un serveur."
 
 #: docs/c/diagnostics.md
 msgid "Both take what `kmip_send_with` takes: the client, the number of the operation, the request and a `kmip_call` or null."

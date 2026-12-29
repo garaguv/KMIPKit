@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` est [autre chose qu'elle a regardé](1) : le `Subjec
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` a l'`UniqueIdentifier`, le `Name` et le `Kind` de l'objet, ce qu'a répondu le serveur à *Destroy* (`Destroyed`), et ce qu'il en reste (`Remains`), en mots dans `RemainsText` :"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
@@ -4751,7 +4751,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un produit que la bibliothèque n'a pas se décrit dans un fichier, un `vendor.yaml` dans [le format des tables de la bibliothèque elle-même](1), que `LoadVendor` lit pour le reste du programme (`ParseVendor`, son texte). À partir de là, la bibliothèque prend le nom du produit partout où elle en prend un :"
 
 #: docs/go/vendors.md
 #, fuzzy
