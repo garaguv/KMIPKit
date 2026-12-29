@@ -1747,30 +1747,16 @@ static inline kmip_status kmip_agility_result_(
 }
 
 /**
- * Sends the requests of `step`, in one message if there are several, and
- * gives the library their answers. `why` is the error of the first that
- * failed.
+ * Sends the request of `step` or, if `way` has a batch, adds to it those of all,
+ * whose receipts go to `receipts`.
  */
-static inline kmip_status kmip_agility_exchange_(
-    kmip_client *client,
-    kmip_agility_steps *steps,
+static inline kmip_status kmip_agility_ask_(
+    kmip_agility_way_ *way,
     const kmip_agility_step *step,
+    size_t *receipts,
     kmip_error **why)
 {
-    size_t count = 0;
-    for (const kmip_agility_step *at = step; at != NULL; at = at->next) {
-        count++;
-    }
-    const bool together = count > 1 || step->ephemeral;
-    kmip_agility_way_ way = {client, NULL, 0, NULL};
-    size_t *const receipts = (size_t *)malloc(count * sizeof(size_t));
-    if (together) {
-        way.batch = kmip_batch_new(client);
-    }
     kmip_status status = KMIP_STATUS_OK;
-    if (receipts == NULL || (together && way.batch == NULL)) {
-        status = KMIP_STATUS_INTERNAL;
-    }
     size_t index = 0;
     for (const kmip_agility_step *at = step; at != NULL && status == KMIP_STATUS_OK;
          at = at->next) {
@@ -1781,11 +1767,48 @@ static inline kmip_status kmip_agility_exchange_(
             status = kmip_item_decode(KMIP_ENCODING_TTLV, at->fields, at->fields_len, &fields, why);
         }
         if (status == KMIP_STATUS_OK) {
-            status = kmip_agility_send_(&way, at, items, fields, why);
+            status = kmip_agility_send_(way, at, items, fields, why);
         }
-        receipts[index++] = way.receipt;
+        receipts[index++] = way->receipt;
         kmip_item_free(fields);
         kmip_item_free(items);
+    }
+    return status;
+}
+
+/** How many requests `step` has. */
+static inline size_t kmip_agility_count_(const kmip_agility_step *step)
+{
+    size_t count = 0;
+    for (; step != NULL; step = step->next) {
+        count++;
+    }
+    return count;
+}
+
+/**
+ * Sends the requests of `step`, in one message if there are several, and
+ * gives the library their answers. `why` is the error of the first that
+ * failed.
+ */
+static inline kmip_status kmip_agility_exchange_(
+    kmip_client *client,
+    kmip_agility_steps *steps,
+    const kmip_agility_step *step,
+    kmip_error **why)
+{
+    const size_t count = kmip_agility_count_(step);
+    const bool together = count > 1 || step->ephemeral;
+    kmip_agility_way_ way = {client, NULL, 0, NULL};
+    size_t *const receipts = (size_t *)malloc(count * sizeof(size_t));
+    if (together) {
+        way.batch = kmip_batch_new(client);
+    }
+    kmip_status status = KMIP_STATUS_OK;
+    if (receipts == NULL || (together && way.batch == NULL)) {
+        status = KMIP_STATUS_INTERNAL;
+    } else {
+        status = kmip_agility_ask_(&way, step, receipts, why);
     }
     kmip_batch_results *results = NULL;
     if (status == KMIP_STATUS_OK && together) {
@@ -1796,7 +1819,7 @@ static inline kmip_status kmip_agility_exchange_(
         /* One failure is the answer of all. */
         status = kmip_agility_answer_(steps, status, way.payload, why);
     } else {
-        index = 0;
+        size_t index = 0;
         for (const kmip_agility_step *at = step; at != NULL; at = at->next) {
             kmip_item *payload = NULL;
             kmip_error *its = NULL;
@@ -2152,6 +2175,311 @@ static inline kmip_status kmip_agility_renew_certificate(
         renewal, kmip_client_version(client), &steps, agility_error);
     return kmip_agility_finish_(client, status, steps, renewed, agility_error, error);
 }
+
+/* ---- the same tasks over an asynchronous pool (from 1.6.0 on) ---- */
+
+/* Not for a kmipkit_c built without its feature `async`. */
+#ifndef KMIP_NO_ASYNC
+
+/**
+ * Called once when a task over a pool ended, with the `user` of its
+ * kmip_agility_async: what kmip_agility_run would have returned, given in
+ * `done`, and set in one of the two errors (null: that one was not set). `error`
+ * is null too if `stopped` ended the task between two requests, which is
+ * KMIP_STATUS_CANCELLED. All of them live only during the call: to keep `done`,
+ * copy the structure and leave a KMIP_AGILITY_STEP_INIT in its place.
+ */
+typedef void (*kmip_agility_completion)(void *user, kmip_status status, kmip_agility_step *done,
+                                        const kmip_agility_error *agility_error,
+                                        const kmip_error *error);
+
+/**
+ * A task over a pool. The program gives the memory, zeroed, and sets the first
+ * three fields; it leaves it where it is, and does not touch it, until
+ * `completion` is called, which may free it.
+ */
+typedef struct kmip_agility_async {
+    /** Required. */
+    kmip_agility_completion completion;
+    /** What `completion` and `stopped` are called with. */
+    void *user;
+    /**
+     * Whether the program wants the task to stop; null: never. It is asked before
+     * each request, on the thread that sends it. A task that makes nothing ends
+     * there. One that makes a key or a certificate sends no more, and ends well if
+     * the server made it, with what was left to do in its `problems`.
+     */
+    bool (*stopped)(void *user);
+
+    /** The task's own, from here on. */
+    const kmip_async_pool *pool;
+    kmip_agility_steps *steps;
+    kmip_agility_step step;
+    size_t *receipts;
+    kmip_status sending;
+    kmip_error *why;
+    /** Whether it makes an object. */
+    bool makes;
+    /** Whether the server may have a request of the task. */
+    bool sent;
+    bool cancelled;
+} kmip_agility_async;
+
+/** Gives the program what the task gave, which is over. */
+static inline void kmip_agility_ended_(
+    kmip_agility_async *task,
+    kmip_status status,
+    kmip_agility_error *agility_error)
+{
+    kmip_agility_steps_free(task->steps);
+    kmip_error *why = task->why;
+    kmip_agility_step done = task->step;
+    if (status == KMIP_AGILITY_STATUS_SENDING || (status != KMIP_STATUS_OK && task->cancelled)) {
+        status = task->cancelled ? KMIP_STATUS_CANCELLED : task->sending;
+        kmip_agility_error_free(agility_error);
+        agility_error = NULL;
+    } else {
+        kmip_error_free(why);
+        why = NULL;
+    }
+    /* It may free `task`. */
+    task->completion(task->user, status, &done, agility_error, why);
+    kmip_agility_step_free(&done);
+    kmip_agility_error_free(agility_error);
+    kmip_error_free(why);
+}
+
+/** Tells the library why there is no answer: `lost` if it is to ask for no more than it has to. */
+static inline void kmip_agility_refused_(
+    kmip_agility_async *task, kmip_status status, kmip_error *why, bool lost)
+{
+    task->sending = status;
+    task->why = why;
+    if (!kmip_error_nothing_was_sent(why)) {
+        task->sent = true;
+    } else if (task->sent) {
+        kmip_error_set_later_request(why);
+    }
+    kmip_agility_steps_answer(
+        task->steps, NULL, 0, why != NULL ? kmip_error_message(why) : "the task was cancelled",
+        lost || kmip_error_is_connection_failure(why));
+}
+
+static inline void kmip_agility_go_on_(kmip_agility_async *task);
+
+/** The answers of the requests of a step, on the thread of the pool. */
+static inline void kmip_agility_answered_(
+    void *user, kmip_status status, const kmip_batch_results *results, const kmip_error *error)
+{
+    kmip_agility_async *const task = (kmip_agility_async *)user;
+    if (status != KMIP_STATUS_OK) {
+        /* The program may have cancelled it (kmip_async_pool_cancel). */
+        task->cancelled = task->cancelled || status == KMIP_STATUS_CANCELLED;
+        kmip_agility_refused_(task, status, kmip_error_clone(error), task->cancelled);
+    } else {
+        task->sent = true;
+        size_t index = 0;
+        for (const kmip_agility_step *at = &task->step; at != NULL; at = at->next) {
+            kmip_item *payload = NULL;
+            kmip_error *its = NULL;
+            kmip_status got =
+                kmip_batch_get_payload(results, task->receipts[index++], &payload, &its);
+            got = kmip_agility_answer_(task->steps, got, payload, &its);
+            if (got != KMIP_STATUS_OK && task->why == NULL) {
+                task->sending = got;
+                task->why = its;
+            } else {
+                kmip_error_free(its);
+            }
+        }
+    }
+    free(task->receipts);
+    task->receipts = NULL;
+    kmip_agility_go_on_(task);
+}
+
+/** Sends the requests of the step to the pool. If it fails, no answer comes. */
+static inline kmip_status kmip_agility_post_(kmip_agility_async *task, kmip_error **why)
+{
+    kmip_agility_way_ way = {NULL, kmip_async_batch_new(task->pool), 0, NULL};
+    task->receipts = (size_t *)malloc(kmip_agility_count_(&task->step) * sizeof(size_t));
+    kmip_status status = KMIP_STATUS_INTERNAL;
+    if (way.batch != NULL && task->receipts != NULL) {
+        status = kmip_agility_ask_(&way, &task->step, task->receipts, why);
+    }
+    if (status == KMIP_STATUS_OK) {
+        /* From here on the task is of the thread of the pool, unless it fails. */
+        status = kmip_async_batch_send(task->pool, way.batch, kmip_agility_answered_, task, why);
+    }
+    kmip_batch_free(way.batch);
+    return status;
+}
+
+/** Goes on until an answer has to come, or the end. */
+static inline void kmip_agility_go_on_(kmip_agility_async *task)
+{
+    for (;;) {
+        kmip_agility_error *agility_error = NULL;
+        kmip_agility_step_free(&task->step);
+        if (task->cancelled && !task->makes) {
+            kmip_agility_ended_(task, KMIP_STATUS_CANCELLED, NULL);
+            return;
+        }
+        const kmip_status status =
+            kmip_agility_steps_next(task->steps, &task->step, &agility_error);
+        if (status != KMIP_STATUS_OK || task->step.operation == 0) {
+            kmip_agility_ended_(task, status, agility_error);
+            return;
+        }
+        if (!task->cancelled && task->stopped != NULL && task->stopped(task->user)) {
+            task->cancelled = true;
+            if (!task->makes) {
+                kmip_error_free(task->why);
+                task->why = NULL;
+                continue;
+            }
+        }
+        if (task->cancelled) {
+            /* What ended the last request stays: it is the error of the task. */
+            kmip_agility_steps_answer(task->steps, NULL, 0, "the task was cancelled", true);
+            continue;
+        }
+        kmip_error_free(task->why);
+        task->why = NULL;
+        kmip_error *why = NULL;
+        const kmip_status posted = kmip_agility_post_(task, &why);
+        if (posted == KMIP_STATUS_OK) {
+            return;
+        }
+        free(task->receipts);
+        task->receipts = NULL;
+        kmip_agility_refused_(task, posted, why, false);
+    }
+}
+
+/** Goes on with `steps`, which a _start function began with `status`: the rest of the functions below. */
+static inline kmip_status kmip_agility_begun_(
+    const kmip_async_pool *pool,
+    kmip_status status,
+    kmip_agility_steps *steps,
+    bool makes,
+    kmip_agility_async *async)
+{
+    if (status != KMIP_STATUS_OK) {
+        return status;
+    }
+    const kmip_agility_step none = KMIP_AGILITY_STEP_INIT;
+    async->pool = pool;
+    async->steps = steps;
+    async->step = none;
+    async->receipts = NULL;
+    async->sending = KMIP_STATUS_OK;
+    async->why = NULL;
+    async->makes = makes;
+    async->sent = false;
+    async->cancelled = false;
+    kmip_agility_go_on_(async);
+    return KMIP_STATUS_OK;
+}
+
+/** Whether a task can begin. */
+static inline bool kmip_agility_given_(
+    const kmip_async_pool *pool, const kmip_agility_async *async)
+{
+    return pool != NULL && async != NULL && async->completion != NULL;
+}
+
+/**
+ * kmip_agility_run over the connections of `pool`, without waiting: every task
+ * of a kmip_agility_task, whose memory may be freed when this returns. With
+ * KMIP_STATUS_OK the completion of `async` is called once: on the thread of the
+ * pool or, if the task ends without an answer to wait for, before this returns.
+ * With any other status it is never called: KMIP_STATUS_INVALID_ARGUMENT without
+ * a pool or a completion, or why the task did not begin, in `agility_error`.
+ *
+ * `guard` may be freed before the task ends, unless it is the user of the hook of
+ * the pool. The user of each request, in a trace, is `async`. To stop the task,
+ * let its `stopped` say so; if it makes nothing, `kmip_async_pool_cancel(pool,
+ * async)` ends the request under way too. In one that makes a key or a
+ * certificate that would lose its answer, and with it which one was made: wait for
+ * it. kmip_async_pool_free waits for the request under way, and the task then ends.
+ */
+static inline kmip_status kmip_agility_run_async(
+    const kmip_async_pool *pool,
+    const kmip_agility_guard *guard,
+    const kmip_agility_task *task,
+    kmip_agility_async *async,
+    kmip_agility_error **agility_error)
+{
+    if (!kmip_agility_given_(pool, async) || task == NULL) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_guard_start(
+        guard, task, kmip_async_pool_version(pool), &steps, agility_error);
+    const bool makes = task->kind == KMIP_AGILITY_TASK_ROTATE ||
+                       task->kind == KMIP_AGILITY_TASK_ROTATE_IF_DUE ||
+                       task->kind == KMIP_AGILITY_TASK_MIGRATE;
+    return kmip_agility_begun_(pool, status, steps, makes, async);
+}
+
+/**
+ * kmip_agility_inventory_with over `pool`, as kmip_agility_run_async: the `json`
+ * of `done` is the inventory. With a null `guard`, without policies.
+ */
+static inline kmip_status kmip_agility_inventory_async(
+    const kmip_async_pool *pool,
+    const kmip_agility_guard *guard,
+    const kmip_agility_inventory_options *options,
+    kmip_agility_async *async,
+    kmip_agility_error **agility_error)
+{
+    if (!kmip_agility_given_(pool, async)) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_inventory_start_with(
+        guard, options, kmip_async_pool_version(pool), &steps, agility_error);
+    return kmip_agility_begun_(pool, status, steps, false, async);
+}
+
+/**
+ * kmip_agility_certificates_with over `pool`, as kmip_agility_run_async: the
+ * `json` of `done` has them.
+ */
+static inline kmip_status kmip_agility_certificates_async(
+    const kmip_async_pool *pool,
+    uint64_t within_seconds,
+    const kmip_agility_inventory_options *options,
+    kmip_agility_async *async,
+    kmip_agility_error **agility_error)
+{
+    if (!kmip_agility_given_(pool, async)) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_certificates_start_with(
+        within_seconds, options, kmip_async_pool_version(pool), &steps, agility_error);
+    return kmip_agility_begun_(pool, status, steps, false, async);
+}
+
+/** kmip_agility_renew_certificate over `pool`, as kmip_agility_run_async. */
+static inline kmip_status kmip_agility_renew_certificate_async(
+    const kmip_async_pool *pool,
+    const kmip_agility_renewal *renewal,
+    kmip_agility_async *async,
+    kmip_agility_error **agility_error)
+{
+    if (!kmip_agility_given_(pool, async)) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_renewal_start(
+        renewal, kmip_async_pool_version(pool), &steps, agility_error);
+    return kmip_agility_begun_(pool, status, steps, true, async);
+}
+
+#endif /* KMIP_NO_ASYNC */
 
 /** kmip_agility_inventory_export: CSV, a header and a row for each key. */
 #define KMIP_AGILITY_EXPORT_CSV 1u

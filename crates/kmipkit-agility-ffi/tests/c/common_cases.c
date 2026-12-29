@@ -150,6 +150,40 @@ static void common_agility_inventory_as_it_is_now(struct connected on)
     kmip_agility_created_free(&key);
 }
 
+static int by_byte(const void *one, const void *other)
+{
+    return *(const char *)one - *(const char *)other;
+}
+
+/* C gives the JSON alone. The order of its keys says nothing, so that what is
+ * compared is which characters it has: a value of its own has others. */
+static void written_as_json(const row *row)
+{
+    char yaml[FIELD], expected[FIELD];
+    uint8_t payload[FIELD];
+    unhex(row->field[1], (uint8_t *)yaml);
+    const size_t len = unhex(row->field[2], payload);
+    const size_t length = unhex(row->field[3], (uint8_t *)expected);
+    kmip_agility_policy *asked = policy(yaml);
+    char *json = NULL;
+    CHECK(kmip_agility_policy_report(
+              asked, strcmp(row->field[0], "2.1") == 0 ? KMIP_VERSION_2_1 : KMIP_VERSION_3_0,
+              payload, len, &json, NULL) == KMIP_STATUS_OK);
+    CHECK(json != NULL && strlen(json) == length);
+    if (json != NULL && strlen(json) == length) {
+        qsort(json, length, 1, by_byte);
+        qsort(expected, length, 1, by_byte);
+        CHECK(memcmp(json, expected, length) == 0);
+    }
+    kmip_agility_string_free(json);
+    kmip_agility_policy_free(asked);
+}
+
+static void common_agility_reports_as_json(void)
+{
+    rows("agility_reports_as_json", written_as_json);
+}
+
 static void needs_a_person(const row *row)
 {
     char json[FIELD];
@@ -421,62 +455,42 @@ static void common_agility_inventory_ends_in_time(void)
     disconnect(on);
 }
 
-/* In C the program sends the steps itself, over its pool or a client: one
- * that cancels gives no answer to those that are left, and says so. */
-static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected on)
-{
-    kmip_agility_created old = make(on, "dek", "c-common-stop");
-    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
-    task.kind = KMIP_AGILITY_TASK_ROTATE;
-    task.recipe = "dek";
-    task.name = "c-common-stop";
-    kmip_agility_steps *rotation = NULL;
-    CHECK(kmip_agility_guard_start(on.guard, &task, kmip_client_version(on.client), &rotation, NULL)
-          == KMIP_STATUS_OK);
-    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
-    bool cancelled = false;
-    kmip_status status = kmip_agility_steps_next(rotation, &step, NULL);
-    while (status == KMIP_STATUS_OK && step.operation != 0) {
-        if (cancelled) {
-            kmip_agility_steps_answer(rotation, NULL, 0, "cancelled by the program", false);
-        } else {
-            cancelled = step.operation == KMIP_OPERATION_RE_KEY;
-            kmip_error *error = NULL;
-            CHECK(kmip_agility_exchange_(on.client, rotation, &step, &error) == KMIP_STATUS_OK);
-            kmip_error_free(error);
-        }
-        kmip_agility_step_free(&step);
-        status = kmip_agility_steps_next(rotation, &step, NULL);
-    }
-    CHECK(cancelled && status == KMIP_STATUS_OK && step.problems > 0);
-    CHECK(step.unique_identifier.text != NULL &&
-          strcmp(step.unique_identifier.text, old.unique_identifier.text) != 0);
-    CHECK(step.json != NULL && strstr(step.json, "cancelled by the program") != NULL);
-    kmip_agility_step_free(&step);
-    kmip_agility_steps_free(rotation);
-    kmip_agility_created_free(&old);
-}
-
-/* What the pool called the function of a request with. */
-struct answered {
-    size_t receipt;
+/* How a task over the pool ended. */
+struct ended {
     kmip_status status;
-    kmip_item *payload;
-    kmip_error *error;
-    _Atomic bool done;
+    kmip_agility_step done;
+    kmip_status agility_status, sending;
+    bool nothing_was_sent;
+    _Atomic bool stop, over;
+    /* Stops once the Re-key was sent: how many requests go before it. */
+    int before;
 };
 
-static void on_answer(void *user, kmip_status status, const kmip_batch_results *results,
-                      const kmip_error *error)
+static void on_end(void *user, kmip_status status, kmip_agility_step *done,
+                   const kmip_agility_error *agility_error, const kmip_error *error)
 {
-    struct answered *to = user;
+    struct ended *to = user;
+    const kmip_agility_step none = KMIP_AGILITY_STEP_INIT;
     to->status = status;
-    if (status == KMIP_STATUS_OK) {
-        to->status = kmip_batch_get_payload(results, to->receipt, &to->payload, &to->error);
-    } else {
-        to->error = kmip_error_clone(error);
+    to->done = *done;
+    *done = none; /* it is kept */
+    to->agility_status = agility_error != NULL ? kmip_agility_error_status(agility_error) : KMIP_STATUS_OK;
+    to->sending = error != NULL ? kmip_error_status(error) : KMIP_STATUS_OK;
+    to->nothing_was_sent = kmip_error_nothing_was_sent(error);
+    to->over = true;
+}
+
+static bool to_stop(void *user)
+{
+    return ((struct ended *)user)->stop;
+}
+
+/* Waits for the end of a task that began with `status`. */
+static void wait_for(kmip_status status, const struct ended *to)
+{
+    CHECK(status == KMIP_STATUS_OK);
+    while (status == KMIP_STATUS_OK && !to->over) {
     }
-    to->done = true;
 }
 
 /* A transport that never answers: it keeps what it was asked. */
@@ -486,85 +500,141 @@ static void keep(void *user, const uint8_t *request, size_t len, kmip_async_repl
     *(kmip_async_reply *_Atomic *)user = reply;
 }
 
-/* Goes on with `steps` to its end, each request over the pool, as a program does
- * that cannot wait in a call; `step` is the last. With `kept`, cancels the first
- * once the transport has it. Gives the status of the end, and in `sent` how many
- * there were. */
-static kmip_status over_the_pool(const kmip_async_pool *pool, kmip_agility_steps *steps,
-                                 kmip_async_reply *_Atomic *kept, kmip_agility_step *step, int *sent)
+static kmip_async_pool *pool_of_the_server(const char *port)
 {
-    kmip_status status = kmip_agility_steps_next(steps, step, NULL);
-    for (*sent = 0; status == KMIP_STATUS_OK && step->operation != 0; ++*sent) {
-        CHECK(step->next == NULL);
-        kmip_item *items = NULL, *fields = NULL;
-        CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, step->items, step->items_len, &items, NULL)
-              == KMIP_STATUS_OK);
-        CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, step->fields, step->fields_len, &fields, NULL)
-              == KMIP_STATUS_OK);
-        kmip_agility_way_ way = {NULL, kmip_async_batch_new(pool), 0, NULL};
-        CHECK(kmip_agility_send_(&way, step, items, fields, NULL) == KMIP_STATUS_OK);
-        kmip_item_free(fields);
-        kmip_item_free(items);
-        struct answered to = {.receipt = way.receipt};
-        CHECK(kmip_async_batch_send(pool, way.batch, on_answer, &to, NULL) == KMIP_STATUS_OK);
-        kmip_batch_free(way.batch);
-        while (kept != NULL && *kept == NULL) {
-        }
-        CHECK(kmip_async_pool_cancel(kept != NULL ? pool : NULL, &to) == (kept != NULL));
-        while (!to.done) {
-        }
-        CHECK(to.status == (kept != NULL ? KMIP_STATUS_CANCELLED : KMIP_STATUS_OK));
-        kmip_agility_answer_(steps, to.status, to.payload, &to.error);
-        kmip_error_free(to.error);
-        kmip_agility_step_free(step);
-        status = kmip_agility_steps_next(steps, step, NULL);
-    }
-    return status;
-}
-
-/* Of no case, as in the others one call does it: an inventory and a rotation
- * over the asynchronous pool say the same as with the client. */
-static void tasks_over_the_asynchronous_pool(struct connected on)
-{
-    kmip_agility_created old = make(on, "dek", "c-common-pool");
     kmip_options options = KMIP_OPTIONS_INIT;
     options.host = "localhost";
-    options.port = (uint16_t)atoi(getenv("KMIP_TEST_PORT"));
+    options.port = (uint16_t)atoi(getenv(port));
     options.version = KMIP_VERSION_2_1;
     options.ca_file = getenv("KMIP_TEST_CA");
     options.certificate_file = getenv("KMIP_TEST_CERT");
     options.key_file = getenv("KMIP_TEST_KEY");
     kmip_async_pool *pool = NULL;
     CHECK(kmip_async_pool_new(&options, 1, &pool, NULL) == KMIP_STATUS_OK);
+    return pool;
+}
 
-    kmip_agility_steps *steps = NULL;
-    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
-    int sent = 0;
+/* Of no case, as in the others the suites of the pool do it: an inventory, the
+ * certificates, a rotation and a renewal over the asynchronous pool say the same as
+ * with the client. */
+static void tasks_over_the_asynchronous_pool(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-pool");
+    kmip_async_pool *pool = pool_of_the_server("KMIP_TEST_PORT");
+
+    struct ended to = {0};
+    kmip_agility_async async = {.completion = on_end, .user = &to, .stopped = to_stop};
     char *json = NULL;
     CHECK(kmip_agility_inventory_without_policies(on.client, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
-    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
-    CHECK(over_the_pool(pool, steps, NULL, &step, &sent) == KMIP_STATUS_OK);
-    CHECK(sent > 1 && step.json != NULL && json != NULL && strcmp(step.json, json) == 0);
+    wait_for(kmip_agility_inventory_async(pool, NULL, NULL, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK && to.done.json != NULL && json != NULL &&
+          strcmp(to.done.json, json) == 0);
     kmip_agility_string_free(json);
-    kmip_agility_step_free(&step);
-    kmip_agility_steps_free(steps);
+    json = NULL;
+    kmip_agility_step_free(&to.done);
 
+    to.over = false;
+    CHECK(kmip_agility_certificates(on.client, 0, 0, &json, NULL, NULL) == KMIP_STATUS_OK);
+    wait_for(kmip_agility_certificates_async(pool, 0, NULL, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK && to.done.json != NULL && json != NULL &&
+          strcmp(to.done.json, json) == 0);
+    kmip_agility_string_free(json);
+    kmip_agility_step_free(&to.done);
+
+    to.over = false;
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_ROTATE;
     task.recipe = "dek";
     task.name = "c-common-pool";
-    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
-    CHECK(over_the_pool(pool, steps, NULL, &step, &sent) == KMIP_STATUS_OK);
-    CHECK(sent > 1 && step.problems == 0 && step.unique_identifier.text != NULL &&
-          strcmp(step.unique_identifier.text, old.unique_identifier.text) != 0);
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK && to.done.problems == 0 && to.done.unique_identifier.text != NULL &&
+          strcmp(to.done.unique_identifier.text, old.unique_identifier.text) != 0);
     kmip_agility_step found = KMIP_AGILITY_STEP_INIT;
     CHECK(kmip_agility_key(on.client, on.guard, "c-common-pool", &found, NULL, NULL) == KMIP_STATUS_OK);
-    CHECK(strcmp(found.unique_identifier.text, step.unique_identifier.text) == 0);
+    CHECK(strcmp(found.unique_identifier.text, to.done.unique_identifier.text) == 0);
     kmip_agility_step_free(&found);
-    kmip_agility_step_free(&step);
-    kmip_agility_steps_free(steps);
+    kmip_agility_step_free(&to.done);
+
+    /* What the library refuses, and what the server does. */
+    to.over = false;
+    task.kind = KMIP_AGILITY_TASK_KEY;
+    task.name = "c-common-not-there";
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    CHECK(to.status == KMIP_AGILITY_STATUS_NOT_FOUND && to.agility_status == to.status &&
+          to.sending == KMIP_STATUS_OK);
+    kmip_agility_step_free(&to.done);
+    to.over = false;
+    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+    renewal.certificate.text = "not-there";
+    kmip_error *error = NULL;
+    kmip_agility_error *agility_error = NULL;
+    kmip_agility_step renewed = KMIP_AGILITY_STEP_INIT;
+    const kmip_status with_the_client =
+        kmip_agility_renew_certificate(on.client, &renewal, &renewed, &agility_error, &error);
+    kmip_agility_step_free(&renewed);
+    wait_for(kmip_agility_renew_certificate_async(pool, &renewal, &async, NULL), &to);
+    CHECK(to.status == with_the_client && to.status != KMIP_STATUS_OK);
+    CHECK((to.agility_status == KMIP_STATUS_OK) == (agility_error == NULL));
+    CHECK((to.sending == KMIP_STATUS_OK) == (error == NULL));
+    kmip_error_free(error);
+    kmip_agility_error_free(agility_error);
+
+    /* Mistakes: nothing is called. */
+    to.over = false;
+    CHECK(kmip_agility_run_async(NULL, on.guard, &task, &async, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_run_async(pool, on.guard, NULL, &async, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_agility_async mute = {0};
+    CHECK(kmip_agility_run_async(pool, on.guard, &task, &mute, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    task.name = NULL;
+    CHECK(kmip_agility_run_async(pool, on.guard, &task, &async, &agility_error) != KMIP_STATUS_OK);
+    kmip_agility_error_free(agility_error);
+    CHECK(!to.over);
     kmip_agility_created_free(&old);
     kmip_async_pool_free(pool);
+}
+
+/* Stops as soon as there is a request after the Re-key. */
+static bool after_the_re_key(void *user)
+{
+    return --((struct ended *)user)->before < 0;
+}
+
+static void common_agility_cancelled_rotation_keeps_the_new_key(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-stop");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = "c-common-stop";
+    /* How many requests there are until the Re-key, which is one. */
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
+    struct ended to = {0};
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    while (step.operation != 0 && step.operation != KMIP_OPERATION_RE_KEY && to.before < 10) {
+        kmip_error *error = NULL;
+        CHECK(kmip_agility_exchange_(on.client, steps, &step, &error) == KMIP_STATUS_OK);
+        kmip_error_free(error);
+        kmip_agility_step_free(&step);
+        CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+        to.before++;
+    }
+    CHECK(step.operation == KMIP_OPERATION_RE_KEY);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_free(steps);
+
+    to.before++;
+    kmip_async_pool *pool = pool_of_the_server("KMIP_TEST_PORT");
+    kmip_agility_async async = {.completion = on_end, .user = &to, .stopped = after_the_re_key};
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK && to.done.problems > 0);
+    CHECK(to.done.unique_identifier.text != NULL &&
+          strcmp(to.done.unique_identifier.text, old.unique_identifier.text) != 0);
+    CHECK(to.done.json != NULL && strstr(to.done.json, "the task was cancelled") != NULL);
+    kmip_agility_step_free(&to.done);
+    kmip_async_pool_free(pool);
+    kmip_agility_created_free(&old);
 }
 
 static void common_agility_cancelled_check_ends_its_request(void)
@@ -575,16 +645,25 @@ static void common_agility_cancelled_check_ends_its_request(void)
     transport.exchange = keep;
     kmip_async_pool *pool = NULL;
     CHECK(kmip_async_pool_over(&transport, KMIP_VERSION_2_1, &pool, NULL) == KMIP_STATUS_OK);
-    kmip_agility_steps *steps = NULL;
-    kmip_agility_step step = KMIP_AGILITY_STEP_INIT;
-    int sent = 0;
-    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
-    CHECK(over_the_pool(pool, steps, &kept, &step, &sent) == KMIP_AGILITY_STATUS_SENDING);
-    CHECK(sent == 1);
-    kmip_agility_step_free(&step);
-    kmip_agility_steps_free(steps);
+    struct ended to = {0};
+    kmip_agility_async async = {.completion = on_end, .user = &to, .stopped = to_stop};
+    const kmip_status began = kmip_agility_inventory_async(pool, NULL, NULL, &async, NULL);
+    CHECK(began == KMIP_STATUS_OK);
+    while (began == KMIP_STATUS_OK && kept == NULL) {
+    }
+    CHECK(kmip_async_pool_cancel(pool, &async) == 1);
+    wait_for(began, &to);
+    CHECK(to.status == KMIP_STATUS_CANCELLED && to.sending == KMIP_STATUS_CANCELLED &&
+          !to.nothing_was_sent && to.done.json == NULL);
+    /* Stopped before its first request, nothing is sent. */
+    kmip_async_reply *const first = kept;
+    kept = NULL;
+    to.over = false;
+    to.stop = true;
+    wait_for(kmip_agility_inventory_async(pool, NULL, NULL, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_CANCELLED && to.sending == KMIP_STATUS_OK && kept == NULL);
     kmip_async_pool_free(pool);
-    kmip_async_reply_fail(kept, "too late");
+    kmip_async_reply_fail(first, "too late");
 }
 
 /* An array of signers with none in it is refused; null asks for no signature. */
@@ -815,6 +894,22 @@ static void common_agility_old_keys_of_a_reencryption(struct connected on)
     another_key = other.unique_identifier;
     with_gcm = parameters;
     rows("agility_old_keys_of_a_reencryption", encrypted_again);
+
+    /* Over the pool too, where the two requests go in one message. */
+    kmip_async_pool *pool = pool_of_the_server("KMIP_TEST_PORT");
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_REENCRYPT;
+    task.recipe = "dek";
+    task.name = "c-common-old-keys";
+    task.encrypted = &kept;
+    task.cryptographic_parameters = kept.cryptographic_parameters;
+    struct ended to = {0};
+    kmip_agility_async async = {.completion = on_end, .user = &to};
+    wait_for(kmip_agility_run_async(pool, on.guard, &task, &async, NULL), &to);
+    CHECK(to.status == KMIP_STATUS_OK && to.done.encrypted != NULL &&
+          to.done.encrypted->data.len == 6);
+    kmip_agility_step_free(&to.done);
+    kmip_async_pool_free(pool);
     put_in_force(on.guard, DEK);
     kmip_response_free(&response);
     kmip_item_free(parameters);
@@ -836,6 +931,7 @@ int main(void)
     common_agility_cancelled_check_ends_its_request();
     common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
+    common_agility_reports_as_json();
     common_agility_name_with_a_zero();
     common_agility_values_of_a_rule();
     common_agility_interval_of_a_recipe();

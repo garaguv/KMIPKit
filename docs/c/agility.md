@@ -379,9 +379,12 @@ both keys are in the inventory: yes
 the CBOM is CycloneDX 1.6: yes
 ```
 
-These functions, and those of the next section, use one client, and wait.
-With an asynchronous pool, or a client of your own, drive the procedure
-yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start`
+These functions, and those of the next section, use one client, and wait. Over an
+asynchronous pool, one call does each without waiting
+([with an asynchronous pool](#with-an-asynchronous-pool)).
+
+To send the requests your own way (a client of your own, a queue, one now and the
+next tomorrow), drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start`
 begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a
 `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and
 `kmip_agility_steps_answer` takes its answer, or why there is none, until the
@@ -395,9 +398,8 @@ request with no answer ends it: `kmip_agility_steps_next` fails with
 `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others
 before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on).
 
-To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give
-its error to the steps as any other failure: with no new key, the procedure ends there; with
-one, go on until the last step, whose result has its identifier.
+To cancel the procedure, give the steps a failure in place of the next answer: with no new key,
+the procedure ends there; with one, go on until the last step, whose result has its identifier.
 
 ## Certificates that expire, and their renewal
 
@@ -1851,9 +1853,71 @@ if (status == KMIP_STATUS_REFUSED) {
 }
 ```
 
+The tasks (a rotation, the inventory, the certificates and the rest) have one call each, from 1.6.0
+on. It returns at once, and a function of the program is told how the task ended:
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/policy_async.c#rotated -->
+```c
+/* The end of the rotation, on the thread of the pool: the new key, or why there is none. */
+static void on_rotated(void *user, kmip_status status, kmip_agility_step *done,
+                       const kmip_agility_error *agility_error, const kmip_error *error)
+{
+    if (agility_error != NULL) {
+        fprintf(stderr, "%s\n", kmip_agility_error_message(agility_error));
+    }
+    if (done->problems != 0) {
+        fprintf(stderr, "the new key has problems: %s\n", done->json);
+    }
+    arrived(user, status, done->unique_identifier, error);
+}
+```
+
+<!-- c-example: crates/kmipkit-agility-ffi/examples/policy_async.c#rotate -->
+```c
+/* The key gets new material, and the new one its name: several
+ * requests, and none of them has this thread waiting. */
+kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+task.kind = KMIP_AGILITY_TASK_ROTATE;
+task.recipe = "payments-dek";
+task.name = name;
+/* It stays where it is until on_rotated is called. */
+kmip_agility_async rotation = {.completion = on_rotated, .user = answer};
+kmip_agility_error *problem = NULL;
+status = kmip_agility_run_async(pool, guard, &task, &rotation, &problem);
+if (problem != NULL) {
+    agility_failed(problem);
+}
+status = wait_for(answer, status, &newer, error);
+```
+
+| Function | What it does |
+|---|---|
+| `kmip_agility_run_async(pool, guard, &task, &async, &agility_error)` | Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL` |
+| `kmip_agility_inventory_async(pool, guard, &options, &async, &agility_error)` | `kmip_agility_inventory_with`; with a null `guard`, without policies |
+| `kmip_agility_certificates_async(pool, within_seconds, &options, &async, &agility_error)` | `kmip_agility_certificates_with` |
+| `kmip_agility_renew_certificate_async(pool, &renewal, &async, &agility_error)` | `kmip_agility_renew_certificate` |
+
+`async` is a `kmip_agility_async`, zeroed, with these three fields set. The program keeps it where
+it is until its `completion` is called, once: on the thread of the pool, or before the function
+returns if the task ended without an answer to wait for. If the function does not return
+`KMIP_STATUS_OK`, it is never called.
+
+| Field | |
+|---|---|
+| `completion` | Required. It gets the status, the last step, and the error of the library or of the request. They live only during the call: to keep the step, copy the structure and leave a `KMIP_AGILITY_STEP_INIT` in its place |
+| `user` | What both functions are called with |
+| `stopped` | Null, or a function that says whether the task has to stop. It is asked before each request |
+
+A task that is stopped sends nothing more. If it makes nothing it ends with `KMIP_STATUS_CANCELLED`, and
+`kmip_async_pool_cancel(pool, &async)` ends the request under way too. **Do not cancel the requests of a
+rotation, a migration or a renewal**: the answer that is lost may be the one that names the new key. Say
+so with `stopped`, and wait: with a new key made, the task ends well, with its identifier and with what
+was left to do in its `problems`.
+
 What it prints against the fake server of the tests:
 
 ```text
 made fake-1 as the recipe payments-dek says
 refused: KMIPKit: the request was refused before it was sent: policy "payments", rule "no-des": Cryptographic Algorithm DES is denied: broken algorithms are not used for new keys
+the name leads to another key: yes
 ```
