@@ -3967,7 +3967,7 @@ msgstr "설정하지 않음"
 
 #: docs/java/server-requests.md
 msgid "What a function throws by accident may say what the server should not know (a path, a stack trace), so it is not sent: it is logged, with its stack trace, at `ERROR` on the `System.Logger` named `io.github.kmipkit` (`a handler failed; the request is refused`), and the connection goes on. The fixed message and the log are the same in Python and Go; C# writes the line to `System.Diagnostics.Trace`, and C++ to the library's logs, if they are on."
-msgstr "함수가 실수로 던진 것은 서버가 알아서는 안 되는 것(경로, 스택 트레이스)을 말할 수 있으므로 보내지 않습니다. 이름이 `io.github.kmipkit`인 `System.Logger`에 `ERROR`로 스택 트레이스와 함께 로그에 남기며(`a handler failed; the request is refused`), 연결은 계속됩니다. 고정된 메시지와 로그는 Python과 Go에서 같습니다. C#은 줄을 `System.Diagnostics.Trace`에, C++는 라이브러리의 로그가 켜져 있으면 거기에 씁니다."
+msgstr "함수가 실수로 던진 것은 서버가 알지 않는 것이 좋은 것(경로, 스택 트레이스)을 말할 수 있으므로 보내지 않습니다. 이름이 `io.github.kmipkit`인 `System.Logger`에 `ERROR`로 스택 트레이스와 함께 로그에 남기며(`a handler failed; the request is refused`), 연결은 계속됩니다. 고정된 메시지와 로그는 Python과 Go에서 같습니다. C#은 줄을 `System.Diagnostics.Trace`에, C++는 라이브러리의 로그가 켜져 있으면 거기에 씁니다."
 
 #: docs/java/server-requests.md
 msgid "The request a function receives (`PutRequest`, `NotifyRequest`) is a copy in Java; it stays valid after the function returns. An object that arrives in a *Put* is key material, now in Java's memory ([secrets](1)). `Kmip.objectKeyBytes(object, version)` or `object.find(Tag.KEY_MATERIAL)` reads its bytes."
@@ -4795,7 +4795,7 @@ msgstr "`sealFile`과 `openFile`은 경로 두 개를 받습니다. 대상은 �
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr "`rewrap`은 같은 봉인된 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `rewrapFile`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
+msgstr "`rewrap`은 같은 봉인한 데이터를 다른 KMS 키용으로 만듭니다. KMS가 이전 키로 데이터 키를 복호화하고 새 키로 암호화합니다. 키 부분만 바뀌며, 데이터는 복호화하지 않고 복사하고, 컨텍스트는 필요하지 않습니다. `rewrapFile`은 파일에 같은 일을 합니다(대상이 원본과 같아도 됩니다). 이전 키는 봉투가 받아들이는 키여야 합니다."
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
