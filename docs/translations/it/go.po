@@ -3015,7 +3015,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: none"
-msgstr ""
+msgstr "`nil`: nessuno"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
@@ -3335,7 +3335,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`Profile` method"
-msgstr ""
+msgstr "Metodo di `Profile`"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
@@ -3563,7 +3563,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
-msgstr ""
+msgstr "`nil`: quello della connessione"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Il pool non può aprire di nuovo il trasporto: dopo un errore ogni richiesta dà l'errore `StatusConnection` senza inviare nulla. Crea un nuovo pool su un nuovo trasporto."
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
@@ -4383,11 +4383,11 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
-msgstr ""
+msgstr "restituisce `nil`"
 
 #: docs/go/server-requests.md
 msgid "returns `&kmipkit.Refusal{Reason: ..., Message: ...}`"
-msgstr ""
+msgstr "restituisce `&kmipkit.Refusal{Reason: ..., Message: ...}`"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message."
