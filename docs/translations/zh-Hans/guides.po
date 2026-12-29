@@ -8415,383 +8415,383 @@ msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接�
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
-msgstr ""
+msgstr "Rust（[`envelope.rs`](1)）："
 
 #: docs/envelope.md
 msgid "C ([`envelope.c`](1)):"
-msgstr ""
+msgstr "C（[`envelope.c`](1)）："
 
 #: docs/envelope.md
 msgid "Java ([`EnvelopeExample.java`](1)):"
-msgstr ""
+msgstr "Java（[`EnvelopeExample.java`](1)）："
 
 #: docs/envelope.md
 msgid "C# ([`EnvelopeExample.cs`](1)):"
-msgstr ""
+msgstr "C#（[`EnvelopeExample.cs`](1)）："
 
 #: docs/envelope.md
 msgid "C++ ([`envelope.cpp`](1)):"
-msgstr ""
+msgstr "C++（[`envelope.cpp`](1)）："
 
 #: docs/envelope.md
 msgid "Python ([`envelope.py`](1)):"
-msgstr ""
+msgstr "Python（[`envelope.py`](1)）："
 
 #: docs/envelope.md
 msgid "Go ([`envelope`](1)):"
-msgstr ""
+msgstr "Go（[`envelope`](1)）："
 
 #: docs/envelope.md
 msgid "Node.js ([`envelope.ts`](1)):"
-msgstr ""
+msgstr "Node.js（[`envelope.ts`](1)）："
 
 #: docs/envelope.md
 msgid "Every language goes through the C library: the cryptography is written once, in Rust. Each language's page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "每种语言都通过 C 库实现：密码学部分只写了一次，用 Rust。各语言的页面：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/envelope.md
 msgid "It is **synchronous only**, in every language but Node.js, where every call gives a promise: the asynchronous clients have no envelope in this version. With a pool, take a client from it for each call; one envelope serves many threads at once."
-msgstr ""
+msgstr "它在每种语言中都**只有同步形式**，Node.js 除外，它的每次调用都返回 promise：在此版本中，异步客户端没有信封。使用连接池时，每次调用从中取一个客户端；一个信封可以同时供多个线程使用。"
 
 #: docs/envelope.md
 msgid "Fields of a database"
-msgstr ""
+msgstr "数据库的字段"
 
 #: docs/envelope.md
 msgid "Seal each value with a context that names where it lives, and store the sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of up to 64 KiB takes one segment: the sealed bytes are the value plus 16 bytes of tag (28 bytes with [suite 2](1)), plus a header of 179 bytes when the key's identifier is a UUID (76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length)."
-msgstr ""
+msgstr "密封每个值时，使用能指明它所在位置的上下文，并存储密封后的字节（`BYTEA`、`VARBINARY`，或文本列中的 base64）。不超过 64 KiB 的值占一个分段：密封后的字节是该值加上 16 字节的标签（[套件 2](1) 为 28 字节），再加上一个头部；密钥的标识符是 UUID 时，头部为 179 字节（76 字节固定；然后是方法，以及密钥的标识符、IV、标签和由 KMS 加密的数据密钥，每项都带有长度）。"
 
 #: docs/envelope.md
 msgid "**The context**: the table, the column and the row's own key (`users.iban.42`). A value copied to another row does not open there. Do not put in it what changes (a version, a date): the same context is needed to open."
-msgstr ""
+msgstr "**上下文**：表、列，以及该行自己的键（`users.iban.42`）。复制到另一行的值在那里无法解封。不要把会变化的内容（版本、日期）放进去：解封时需要相同的上下文。"
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
-msgstr ""
+msgstr "**每个值一次 KMS 调用**，密封和解封都是如此。要一次处理很多值，[重复使用和缓存](1)可以减少调用，但有代价。"
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr ""
+msgstr "只标记一次某列，就由 JPA、Entity Framework Core、SQLAlchemy 或 `database/sql` 负责密封和解封：[加密列](1)（从 1.2.0 起）。要按某列的精确值查找行：[盲索引](2)（从 1.3.0 起），以及它会泄露什么。"
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
-msgstr ""
+msgstr "`seal_file` 和 `open_file`（按各语言的写法）接受两个路径，并以流的方式处理：无论文件多大，占用的内存都是两个分段。"
 
 #: docs/envelope.md
 msgid "The target is written to a new file beside it, with a random name, and renamed to the target only at the end: it is whole or untouched."
-msgstr ""
+msgstr "目标先写入它旁边的一个名称随机的新文件，只在最后才重命名为目标：目标要么完整，要么未被改动。"
 
 #: docs/envelope.md
 msgid "Opening writes that new file with permissions for its owner only (on Unix; on Windows it gets those of its directory) and renames it only once the last segment is verified. A failure removes it and leaves the target as it was: no plaintext is left behind."
-msgstr ""
+msgstr "解封时，写入的新文件只有其所有者有权限（在 Unix 上；在 Windows 上沿用所在目录的权限），并且只在最后一个分段验证通过之后才重命名。如果失败，会删除该文件，目标保持原样：不会留下任何明文。"
 
 #: docs/envelope.md
 msgid "One failure comes after the rename. On Unix the folder is then written to the disk, so that a power cut does not undo the rename. If that fails, the call fails and its error says that the target **was replaced** and is whole: what is not known is whether it outlasts a power cut. Sealing, opening or rewrapping again is safe."
-msgstr ""
+msgstr "有一种失败发生在重命名之后。在 Unix 上，随后会把文件夹写入磁盘，以免断电使重命名失效。如果这一步失败，调用会失败，其错误会说明目标**已经替换**并且是完整的：不确定的是它能否在断电后保留下来。再次密封、解封或重新包装是安全的。"
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr ""
+msgstr "Windows 不会替换其他程序正在打开的文件：从 1.3.0 起会尝试一秒钟，之后调用失败。"
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
-msgstr ""
+msgstr "密封时写入的新文件也只有其所有者有权限：原本其他人可以读取的目标，之后只属于其所有者（如果某个组必须读取密封文件，请再次执行 `chmod`）。"
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr ""
+msgstr "从 1.2.0 起，重新包装会保留目标原有的权限、所有者和组（在 Unix 上）。只有 root 才能把文件交给另一个用户，其他用户只能把文件交给自己所在的组：如果文件的所有者无法保留，或者组对文件有任何权限而组无法保留，文件会**保持原样**，调用失败（在 `rewrap_files` 中，该文件列在失败的文件中），并说明应该以哪个用户运行。否则，原来使用该文件的人就再也无法打开它。访问控制列表和扩展属性不会保留。如果目标是链接，替换的是它所指向的文件；指向不存在内容的链接会报错。原本不存在的目标只属于其所有者。"
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "流（`seal_stream`、`open_stream`）用于不是文件的数据：套接字、上传。**解封流时，会在验证末尾之前就写出数据**：每个分段在写出之前都经过认证，但如果数据恰好在分段边界处截断，只有到最后才会发现。失败时，请丢弃它写出的全部内容。"
 
 #: docs/envelope.md
 msgid "The KMS key can be replaced by a new one without stopping the programs that use it and without decrypting any data:"
-msgstr ""
+msgstr "可以用新的 KMS 密钥替换旧的，而不必停止使用它的程序，也不必解密任何数据："
 
 #: docs/envelope.md
 msgid "Make the new KMS key: `kmipkit key rotate OLD` ([command line](1)), *Re-key* from a program, or `rotate` of [crypto-agility](2), which does it by name. The old key stays in the KMS."
-msgstr ""
+msgstr "创建新的 KMS 密钥：`kmipkit key rotate OLD`（[命令行](1)）、在程序中使用 *Re-key*，或使用[密码敏捷性](2)的 `rotate`，它按名称轮换。旧密钥留在 KMS 中。"
 
 #: docs/envelope.md
 msgid "Make the envelope with the new key and `accept` the old one, and deploy the programs: what they seal uses the new key, and they open what either key sealed."
-msgstr ""
+msgstr "用新密钥创建信封，并 `accept` 旧密钥，然后部署程序：它们密封时使用新密钥，并能解封用两者中任何一个密封的内容。"
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr ""
+msgstr "在方便的时候重新包装已存储的数据。`rewrap(client, sealed, new_key)` 请求 KMS 用旧密钥解密数据密钥，再用新密钥加密。只有密钥部分会改变：数据只是复制，不会解密，也不需要上下文。`rewrap_file` 处理一个文件，需要时可以原地进行。`rewrap_files(client, files)`（从 1.2.0 起）处理多个文件，见下一部分。"
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
-msgstr ""
+msgstr "证明没有遗漏：把所有内容再重新包装一次。这一次必须找不到任何需要处理的内容。它每次都会读取每个文件的头部，因此结果反映的是文件当前的状态。如果它处理了某个文件，说明仍有程序用旧密钥密封：找出该程序，并重复这一步。"
 
 #: docs/envelope.md
 msgid "Revoke the old key in the KMS (`kmipkit key revoke OLD --reason superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets it decrypt but never encrypt, so nothing new is sealed with it. From a program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes the key *Compromised* whatever the reason is (`kmipkit key revoke` does it for you)."
-msgstr ""
+msgstr "在 KMS 中吊销旧密钥（`kmipkit key revoke OLD --reason superseded`），并停止接受它。它会成为 *Deactivated*：KMIP 允许它解密，但绝不允许加密，因此不会再有新内容用它密封。在程序中，使用 KMIP 3.0 时请发送 *Deactivate* 而不是 *Revoke*，后者在 3.0 中无论原因是什么都会使密钥成为 *Compromised*（`kmipkit key revoke` 会替你处理）。"
 
 #: docs/envelope.md
 msgid "**Before you destroy the old key, repeat step 4**, over every place that holds sealed data: what was put back from a backup since then is under the old key again. Backups themselves are not rewrapped: keep the key while you may need one. What it sealed never opens again once it is destroyed."
-msgstr ""
+msgstr "**在销毁旧密钥之前，请重复第 4 步**，覆盖存放密封数据的每个地方：在那之后从备份恢复的内容，又是用旧密钥保护的。备份本身不会重新包装：只要还可能需要某个备份，就要保留该密钥。密钥一旦销毁，它密封的内容就再也无法解封。"
 
 #: docs/envelope.md
 msgid "The command line does steps 3 and 4 for files: [the whole rotation](1), command by command."
-msgstr ""
+msgstr "命令行可以对文件执行第 3 步和第 4 步：[完整的轮换](1)，逐条命令说明。"
 
 #: docs/envelope.md
 msgid "`info(sealed)` and `info_file(path)` say which KMS key a piece of sealed data names, and its sizes, without the KMS: to find what is left to rewrap."
-msgstr ""
+msgstr "`info(sealed)` 和 `info_file(path)` 不需要 KMS，就能说明一份密封数据指明的是哪个 KMS 密钥，以及它的各项大小：用来找出还有哪些需要重新包装。"
 
 #: docs/envelope.md
 msgid "`rewrap_files` takes a list of sealed files:"
-msgstr ""
+msgstr "`rewrap_files` 接受密封文件的列表："
 
 #: docs/envelope.md
 msgid "The header of each file is read. A file that names the envelope's key is left alone and counted as already done; any other is rewrapped in place (to a new file beside it, renamed over it at the end), so its key must be one the envelope accepts. Nothing but the file itself says that it is done: files put back from a backup, a second rotation and paths relative to another folder are all seen as they are."
-msgstr ""
+msgstr "读取每个文件的头部。如果文件指明的是信封的密钥，就不改动它，并计为已完成；其他文件会原地重新包装（先写入旁边的新文件，最后重命名覆盖），因此其密钥必须是信封接受的密钥。是否已完成，只以文件本身为准：从备份恢复的文件、第二次轮换，以及相对于另一个文件夹的路径，都按其实际状态处理。"
 
 #: docs/envelope.md
 msgid "If the run stops (the program killed, the machine restarted), run it again: each file is whole, under the old key or the new one, and those already moved cost one small read. On Unix the rename is written to the disk before the file is counted."
-msgstr ""
+msgstr "如果运行中断（程序被终止、机器重启），再运行一次即可：每个文件都是完整的，使用旧密钥或新密钥，已处理过的文件只需要一次很小的读取。在 Unix 上，重命名写入磁盘之后才会计入该文件。"
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
-msgstr ""
+msgstr "程序在写入时被终止，会留下那个新文件，它是隐藏的，可能只写了一半：`.NAME.kmipkit-....tmp`。遍历文件夹来生成列表的程序应该跳过这些文件，`kmipkit rewrap-all` 就是这样做的；没有运行在进行时，请删除它们。"
 
 #: docs/envelope.md
 msgid "A file that fails (not sealed data, under a key the envelope does not accept, refused by the KMS) is put in the report with its error and left as it was, unless its error says that it was replaced ([Files](1)); the other files still move."
-msgstr ""
+msgstr "失败的文件（不是密封数据、使用信封不接受的密钥、遭到 KMS 拒绝）会连同错误写入报告，并保持原样，除非其错误说明它已经替换（[文件](1)）；其他文件仍会处理。"
 
 #: docs/envelope.md
 msgid "The report says how many files were rewrapped and how many were already done, and lists each failure. Run again until it lists none and rewraps none."
-msgstr ""
+msgstr "报告说明重新包装了多少个文件、有多少个已经完成，并列出每个失败。请重复运行，直到报告不再列出失败，也没有重新包装任何文件。"
 
 #: docs/envelope.md
 msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr ""
+msgstr "列表中的链接会跟随：处理的是它所指向的文件。有多个硬链接的文件不再共享：请给出它的每个名称，每个名称都会得到自己的、使用新密钥的副本。"
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
-msgstr ""
+msgstr "在处理多个文件的调用中，同一路径给出两次，只处理并计数一次。"
 
 #: docs/envelope.md
 msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
-msgstr ""
+msgstr "不要在程序重新密封某个文件的同时重新包装它：以最后完成的为准，而那可能是旧内容。"
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
-msgstr ""
+msgstr "每种语言都相同：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。在终端中，`kmipkit rewrap-all` 会遍历文件夹（[cli.md](9)）。"
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr ""
+msgstr "命令行 [`kmipkit`](1)（从 1.1.0 起）用同样的格式密封、解封、重新包装和查看文件："
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
-msgstr ""
+msgstr "用哪些密钥解封"
 
 #: docs/envelope.md
 msgid "The identifier of the KMS key is written in the sealed data, and anyone who can write the data can change it. So an envelope opens only with its own key and those added with `accept`: data that names another fails before anything is sent (kind `Configuration`). `accept_any_key` opens with whatever key the data names, among those the client may use: for a program that only ever talks to a KMS whose keys are all for this."
-msgstr ""
+msgstr "KMS 密钥的标识符写在密封数据中，任何能写入数据的人都能更改它。因此信封只用自己的密钥和用 `accept` 添加的密钥来解封：如果数据指明的是其他密钥，会在发送任何内容之前失败（类别 `Configuration`）。`accept_any_key` 会用数据指明的任何密钥来解封，只要客户端可以使用它：适用于只与一个 KMS 通信、并且其中所有密钥都用于此目的的程序。"
 
 #: docs/envelope.md
 msgid "Reusing a data key and caching opened ones"
-msgstr ""
+msgstr "重复使用数据密钥，以及缓存已解开的数据密钥"
 
 #: docs/envelope.md
 msgid "By default every message has a data key of its own, and sealing or opening it is one call to the KMS. A busy program can keep data keys in memory, for a time, and call the KMS once for many messages. Two settings, both off by default:"
-msgstr ""
+msgstr "默认情况下，每条消息都有自己的数据密钥，密封或解封它就是一次 KMS 调用。繁忙的程序可以把数据密钥在内存中保留一段时间，为很多条消息只调用一次 KMS。有两个设置，默认都关闭："
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr ""
+msgstr "`reuse_data_key(messages, time)`：密封时，一个数据密钥最多用于 `messages` 条消息，最长 `time`，最多 1 GiB 数据（可用 `reuse_data_key_bytes(bytes)` 更改，从 1.3.0 起）。先达到其中任何一项，下一条消息就使用新的数据密钥。它节省 *Encrypt*。"
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
-msgstr ""
+msgstr "`cache_data_keys(entries, time)`：解封时，最多保留 `entries` 个由 KMS 解开的数据密钥，每个最长 `time`。它节省 *Decrypt*，适用于用重复使用的数据密钥密封的值，或反复解封的值。"
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr ""
+msgstr "**保留数据密钥期间，不会询问 KMS。** 如果 KMS 密钥已吊销、销毁或轮换，或程序的权限已收回，使用这些设置的信封**会继续密封和解封，直到 `time` 过去**。`time` 就是这个窗口：请选择你能接受的最长时间。要立即关闭它，请在每个程序中调用 `clear_data_keys()`（从 1.3.0 起），或重启这些程序。"
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
-msgstr ""
+msgstr "消息数、条目数和时间都没有默认值：由程序指定。稳妥的起点是 1000 条消息、100 个条目，两者的时间都用 5 分钟。"
 
 #: docs/envelope.md
 msgid "Limit"
-msgstr ""
+msgstr "限制"
 
 #: docs/envelope.md
 msgid "Not beyond"
-msgstr ""
+msgstr "不能超过"
 
 #: docs/envelope.md
 msgid "Messages of a reused data key"
-msgstr ""
+msgstr "一个重复使用的数据密钥的消息数"
 
 #: docs/envelope.md
 msgid "2^32; more counts as 2^32"
-msgstr ""
+msgstr "2^32；更大的值按 2^32 计"
 
 #: docs/envelope.md
 msgid "[The arithmetic](1)."
-msgstr ""
+msgstr "[计算依据](1)。"
 
 #: docs/envelope.md
 msgid "Bytes of a reused data key"
-msgstr ""
+msgstr "一个重复使用的数据密钥的字节数"
 
 #: docs/envelope.md
 msgid "1 TiB; more counts as 1 TiB"
-msgstr ""
+msgstr "1 TiB；更大的值按 1 TiB 计"
 
 #: docs/envelope.md
 msgid "A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed."
-msgstr ""
+msgstr "泄漏的数据密钥能打开它密封的一切：1 GiB 限定了这个范围，而每 GiB 一次调用几乎察觉不到。"
 
 #: docs/envelope.md
 msgid "Time of a reused or an opened data key"
-msgstr ""
+msgstr "重复使用的或已解开的数据密钥的时间"
 
 #: docs/envelope.md
 msgid "It is the window above."
-msgstr ""
+msgstr "就是上面所说的窗口。"
 
 #: docs/envelope.md
 msgid "Opened data keys"
-msgstr ""
+msgstr "已解开的数据密钥"
 
 #: docs/envelope.md
 msgid "Memory: about 250 bytes each. When full, the oldest goes."
-msgstr ""
+msgstr "内存：每个约 250 字节。满了以后，最旧的会移除。"
 
 #: docs/envelope.md
 msgid "Zero for any of them turns its setting off."
-msgstr ""
+msgstr "其中任何一项为零，都会关闭对应的设置。"
 
 #: docs/envelope.md
 msgid "What it costs in safety, and what stays as it was:"
-msgstr ""
+msgstr "在安全方面的代价，以及哪些保持不变："
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr ""
+msgstr "**泄漏的数据密钥能打开它密封的每一条消息**，而不是只有一条。在保留期间，它一直在程序的内存中。"
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
-msgstr ""
+msgstr "**KMS 看到的调用更少**：它的日志不再显示每条消息，它也无法拒绝其中某一条。客户端的[策略或请求钩子](1)同样不能，因为它们检查的是调用。"
 
 #: docs/envelope.md
 msgid "**The cache is the envelope's, not the client's.** A data key opened with one client's credentials opens for every client the envelope is used with. If your clients have different rights, or talk to different servers, give each its own envelope."
-msgstr ""
+msgstr "**缓存属于信封，而不属于客户端。** 用一个客户端的凭据解开的数据密钥，可供使用该信封的所有客户端解封。如果你的客户端权限不同，或与不同的服务器通信，请为每个客户端使用单独的信封。"
 
 #: docs/envelope.md
 msgid "Each message still has an encryption key of its own, derived with a fresh random salt, and its context is checked every time: values that share a data key do not open in each other's place."
-msgstr ""
+msgstr "每条消息仍有自己的加密密钥，由新的随机盐值派生，并且每次都会检查其上下文：共用一个数据密钥的值，不能互相顶替解封。"
 
 #: docs/envelope.md
 msgid "The format does not change: what is sealed with these settings opens without them, and, in suite 1, with 1.1.0 and 1.2.0."
-msgstr ""
+msgstr "格式不变：用这些设置密封的内容，不用这些设置也能解封；使用套件 1 时，1.1.0 和 1.2.0 也能解封。"
 
 #: docs/envelope.md
 msgid "Details that matter sometimes:"
-msgstr ""
+msgstr "某些情况下需要注意的细节："
 
 #: docs/envelope.md
 msgid "**Bytes.** What `seal` and `seal_file` are given counts before it is sealed, so it never passes the limit: a message that does not fit gets a new data key. The size of a stream is known only at its end and counts then. Until then nothing else uses its data key, so only that one stream can pass the limit, and streams sealed at the same moment ask the KMS for a data key each (one *Encrypt*). A file that grows while it is sealed is sealed again as a stream."
-msgstr ""
+msgstr "**字节数。** 传给 `seal` 和 `seal_file` 的内容在密封之前就计入，因此绝不会超过限制：放不下的消息会使用新的数据密钥。流的大小只有在结束时才知道，到那时才计入。在此之前，它的数据密钥不会用于其他内容，因此只有这一个流可能超过限制；同时密封的多个流，会各自向 KMS 请求一个数据密钥（一次 *Encrypt*）。在密封过程中变大的文件，会作为流重新密封。"
 
 #: docs/envelope.md
 msgid "**Threads** share the kept keys. When a data key runs out, those sealing at that moment ask for one each, and one is kept."
-msgstr ""
+msgstr "**线程**共用保留的密钥。一个数据密钥用完时，那一刻正在密封的线程各自请求一个，其中一个会保留下来。"
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr ""
+msgstr "**进程。** 用 `fork` 创建的进程，无论父进程有什么，开始时都没有数据密钥（从 1.3.0 起），因此每项限制都针对单个进程。请在没有其他线程使用信封时调用 `fork`，并让子进程使用自己的客户端。"
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
-msgstr ""
+msgstr "**擦除。** 数据密钥在放开时会在内存中被覆写：被替换、被挤出、被清除，或信封被释放时。超过限制的数据密钥，会在下一次使用该信封密封或解封时放开：如果程序在一段时间内两者都不做，又不得继续持有它，就调用 `clear_data_keys()`。"
 
 #: docs/envelope.md
 msgid "**Sleep.** On Linux and macOS the time does not run while the machine is suspended."
-msgstr ""
+msgstr "**休眠。** 在 Linux 和 macOS 上，机器挂起期间不计时。"
 
 #: docs/envelope.md
 msgid "**Rewrapping** always asks the KMS. Values that shared a data key each get a key part of their own, so opening them afterwards is one *Decrypt* for each, the first time."
-msgstr ""
+msgstr "**重新包装**总是询问 KMS。原来共用一个数据密钥的各个值，会各自得到自己的密钥部分，因此之后第一次解封时，每个值都需要一次 *Decrypt*。"
 
 #: docs/envelope.md
 msgid "How much it saves is in [performance.md](1); how many calls a program makes, in the [metrics](2) of *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "能节省多少见 [performance.md](1)；程序发出了多少次调用，见 *Encrypt* 和 *Decrypt* 的[指标](2)。"
 
 #: docs/envelope.md
 msgid "The two suites"
-msgstr ""
+msgstr "两种套件"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr ""
+msgstr "从 1.5.0 起，密封数据可以有两种写法。两者都用 AES-256-GCM 加密，每种语言都能读取两者，不需要任何设置：数据本身会说明是哪一种。"
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
-msgstr ""
+msgstr "套件 1，默认"
 
 #: docs/envelope.md
 msgid "Suite 2"
-msgstr ""
+msgstr "套件 2"
 
 #: docs/envelope.md
 msgid "The nonce of each segment"
-msgstr ""
+msgstr "每个分段的 nonce"
 
 #: docs/envelope.md
 msgid "Made by KMIPKit: a prefix derived from the data key, and the number of the segment"
-msgstr ""
+msgstr "由 KMIPKit 生成：由数据密钥派生的前缀，加上分段的编号"
 
 #: docs/envelope.md
 msgid "Made inside the cryptographic module of OpenSSL, at random, and written with the segment"
-msgstr ""
+msgstr "在 OpenSSL 的密码模块内部随机生成，并与分段一起写入"
 
 #: docs/envelope.md
 msgid "Two equal nonces in one message"
-msgstr ""
+msgstr "一条消息中出现两个相同的 nonce"
 
 #: docs/envelope.md
 msgid "Cannot happen"
-msgstr ""
+msgstr "不可能发生"
 
 #: docs/envelope.md
 msgid "Can happen, by chance: less than 2^-49 for a message of 1 TiB"
-msgstr ""
+msgstr "可能偶然发生：对于 1 TiB 的消息，概率小于 2^-49"
 
 #: docs/envelope.md
 msgid "1.1.0 and later"
-msgstr ""
+msgstr "1.1.0 及更高版本"
 
 #: docs/envelope.md
 msgid "1.5.0 and later"
-msgstr ""
+msgstr "1.5.0 及更高版本"
 
 #: docs/envelope.md
 msgid "Each segment adds"
-msgstr ""
+msgstr "每个分段增加"
 
 #: docs/envelope.md
 msgid "16 bytes"
-msgstr ""
+msgstr "16 字节"
 
 #: docs/envelope.md
 msgid "28 bytes"
-msgstr ""
+msgstr "28 字节"
 
 #: docs/envelope.md
 msgid "**When to choose suite 2.** When you have to work with a validated module (FIPS 140), whose rules want the module to make the nonce of AES-GCM: [what was measured](1). For anything else, stay with suite 1. Suite 2 is not safer: it is for who needs that approval."
-msgstr ""
+msgstr "**何时选择套件 2。** 当你必须使用经过验证的模块（FIPS 140），而其规则要求由模块生成 AES-GCM 的 nonce 时：[实测内容](1)。其他任何情况，请继续使用套件 1。套件 2 并不更安全：它是为需要这种批准的人准备的。"
 
 #: docs/envelope.md
 msgid "**How to choose it.** One setting of the envelope, which decides what it seals from then on:"
-msgstr ""
+msgstr "**如何选择。** 信封的一个设置，决定从那时起密封的内容使用哪一种："
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
@@ -8799,83 +8799,83 @@ msgstr "`new Envelope(key, { suite: 2 })`，或 `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
-msgstr ""
+msgstr "其他数字会在密封时遭到拒绝，类别为 `Configuration`；在两个框架中，则在创建信封时就会遭到拒绝。"
 
 #: docs/envelope.md
 msgid "**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2. It fails before asking the KMS, with the kind `Integrity` and this message:"
-msgstr ""
+msgstr "**先更新所有读取方。** 使用 KMIPKit 1.1.0 到 1.4.0 的程序无法解封套件 2。它会在询问 KMS 之前失败，类别为 `Integrity`，消息如下："
 
 #: docs/envelope.md
 msgid "So update every program that reads, then set the suite in those that write."
-msgstr ""
+msgstr "因此，请先更新每个读取数据的程序，再在写入数据的程序中设置套件。"
 
 #: docs/envelope.md
 msgid "**To move data from one suite to the other**, open it and seal it again. A [rewrap](1) changes the KMS key and leaves the data in the suite it has, whatever the setting says."
-msgstr ""
+msgstr "**要把数据从一种套件转为另一种**，请将其解封后重新密封。[重新包装](1)只更换 KMS 密钥，无论如何设置，数据都保持原有的套件。"
 
 #: docs/envelope.md
 msgid "**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them. If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and `the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1 goes on working."
-msgstr ""
+msgstr "**OpenSSL。** 套件 2 需要它具备两项能力：自己生成 nonce，以及密钥派生 KBKDF。从 3.0 起的每个 OpenSSL 都有这两项，除非构建时去掉了它们。如果正在使用的 OpenSSL 没有，密封和解封套件 2 都会失败，类别为 `Configuration`，消息为 `the OpenSSL in use cannot do the envelope's suite 2`。这时不会改用其他方式密封任何内容，套件 1 则继续可用。"
 
 #: docs/envelope.md
 msgid "**The limits.** Three keys take part, and each has its own:"
-msgstr ""
+msgstr "**限制。** 共涉及三个密钥，每个都有自己的限制："
 
 #: docs/envelope.md
 msgid "What it encrypts"
-msgstr ""
+msgstr "它加密的内容"
 
 #: docs/envelope.md
 msgid "The key of the message"
-msgstr ""
+msgstr "消息的密钥"
 
 #: docs/envelope.md
 msgid "Its segments. Each message has another."
-msgstr ""
+msgstr "消息的分段。每条消息的密钥都不同。"
 
 #: docs/envelope.md
 msgid "2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged."
-msgstr ""
+msgstr "2^32 个分段。对于 n 个分段，两个 nonce 相同的概率小于 n² / 2^97：分段为 64 KiB 时，1 GiB 为 2^-69，1 TiB 为 2^-49。分段越大，概率越小。如果出现两个相同的 nonce，会暴露两个分段之间的差异，并使它们可以被伪造。"
 
 #: docs/envelope.md
 msgid "The data key"
-msgstr ""
+msgstr "数据密钥"
 
 #: docs/envelope.md
 msgid "Nothing: the others are derived from it"
-msgstr ""
+msgstr "不加密任何内容：其他密钥由它派生"
 
 #: docs/envelope.md
 msgid "Those of [reuse](1), as in suite 1."
-msgstr ""
+msgstr "[重复使用](1)的限制，与套件 1 相同。"
 
 #: docs/envelope.md
 msgid "The KMS key"
-msgstr ""
+msgstr "KMS 密钥"
 
 #: docs/envelope.md
 msgid "The data keys, one for each message without reuse and one for each rewrap"
-msgstr ""
+msgstr "数据密钥：不重复使用时每条消息一个，每次重新包装一个"
 
 #: docs/envelope.md
 msgid "2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before."
-msgstr ""
+msgstr "所有使用它的程序合计 2^32 个，与套件 1 相同。KMIPKit 无法统计：请在达到之前更换 KMS 密钥。"
 
 #: docs/envelope.md
 msgid "Byte by byte: [the format](1). Why it is so: [decision 0071](2)."
-msgstr ""
+msgstr "逐字节说明：[格式](1)。为什么这样设计：[决策 0071](2)。"
 
 #: docs/envelope.md
 msgid "The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts"
-msgstr ""
+msgstr "数据被更改、截断、重新排序或延长；上下文不同；KMS 密钥是信封接受的另一个密钥"
 
 #: docs/envelope.md
 msgid "One text for all, which does not say which: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
-msgstr ""
+msgstr "所有情况用同一段文字，不说明是哪一种：“the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with”（密封数据无法解封：数据被更改，或上下文、密钥不是密封时所用的）。"
 
 #: docs/envelope.md
 msgid "The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed"
-msgstr ""
+msgstr "头部中由 KMS 解开的部分（已包装的数据密钥、其 IV 或标签）被更改"
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
@@ -8883,463 +8883,463 @@ msgstr "`Integrity`，或 `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr ""
+msgstr "当 KMS 返回 *Cryptographic Failure* 时（Cosmian KMS 就是这样），为 `Integrity`，文字相同；如果 KMS 以其他原因拒绝，则给出它自己的原因，与任何调用一样。"
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
-msgstr ""
+msgstr "不是密封数据：魔数不同，版本、套件、标志或包装方法未知，长度越界，头部被截断"
 
 #: docs/envelope.md
 msgid "\"this is not sealed data KMIPKit can open: ...\" with what."
-msgstr ""
+msgstr "“this is not sealed data KMIPKit can open: ...”（这不是 KMIPKit 能解封的密封数据：……），并说明具体内容。"
 
 #: docs/envelope.md
 msgid "A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written"
-msgstr ""
+msgstr "信封不接受的 KMS 密钥；分段大小越界；密封时指定了未知的套件；无法读取或写入的文件或流"
 
 #: docs/envelope.md
 msgid "What, and which."
-msgstr ""
+msgstr "是什么，以及是哪一个。"
 
 #: docs/envelope.md
 msgid "The OpenSSL in use lacks what suite 2 needs"
-msgstr ""
+msgstr "正在使用的 OpenSSL 缺少套件 2 所需的能力"
 
 #: docs/envelope.md
 msgid "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" with its reason."
-msgstr ""
+msgstr "“the OpenSSL in use cannot do the envelope's suite 2: ...”（正在使用的 OpenSSL 无法支持信封的套件 2：……），并给出它的原因。"
 
 #: docs/envelope.md
 msgid "The KMS refused (a key that is not *Active*, not allowed to *Encrypt*)"
-msgstr ""
+msgstr "KMS 拒绝（密钥不是 *Active*，或不允许 *Encrypt*）"
 
 #: docs/envelope.md
 msgid "The server's reason, as for any call."
-msgstr ""
+msgstr "服务器的原因，与任何调用一样。"
 
 #: docs/envelope.md
 msgid "The request hook or a policy refused the *Encrypt* or *Decrypt*"
-msgstr ""
+msgstr "请求钩子或策略拒绝了 *Encrypt* 或 *Decrypt*"
 
 #: docs/envelope.md
 msgid "The reason."
-msgstr ""
+msgstr "原因。"
 
 #: docs/envelope.md
 msgid "What does not open must not be used. `Integrity` from data that should open is worth an alert: data at rest was changed, or the program mixed contexts."
-msgstr ""
+msgstr "无法解封的内容不得使用。本应能够解封的数据得到 `Integrity`，值得发出告警：静态数据被更改，或程序混淆了上下文。"
 
 #: docs/envelope.md
 msgid "With crypto-agility policies"
-msgstr ""
+msgstr "与密码敏捷性策略一起使用"
 
 #: docs/envelope.md
 msgid "Sealing and opening are calls of the client like any other, so the [request hook and the policies](1) apply to them. What a policy must allow for an envelope to work:"
-msgstr ""
+msgstr "密封和解封与其他操作一样，都是客户端的调用，因此[请求钩子和策略](1)对它们同样适用。要让信封工作，策略必须允许："
 
 #: docs/envelope.md
 msgid "*Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated Encryption Additional Data*."
-msgstr ""
+msgstr "对 KMS 密钥执行 *Encrypt* 和 *Decrypt*，*Cryptographic Algorithm* 为 AES，*Block Cipher Mode* 为 GCM，*Tag Length* 为 16，*IV Length* 为 96，由客户端选择的 12 字节 *IV/Counter/Nonce*，以及 *Authenticated Encryption Additional Data*。"
 
 #: docs/envelope.md
 msgid "No rule that fills *Random IV* in those requests: the envelope gives its own IV."
-msgstr ""
+msgstr "不得有在这些请求中填写 *Random IV* 的规则：信封会给出自己的 IV。"
 
 #: docs/envelope.md
 msgid "The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt] (the KMS checks it)."
-msgstr ""
+msgstr "KMS 密钥的配方中，*Cryptographic Usage Mask* 为 [Encrypt, Decrypt]（由 KMS 检查）。"
 
 #: docs/envelope.md
 msgid "A policy that refuses AES-GCM refuses envelopes; one that only reports (Warn) lets them through and says so. The data's own encryption, here in the program, is AES-256-GCM whatever the policy says: [the suite](1) is the envelope's setting, and a policy neither sees it nor changes it."
-msgstr ""
+msgstr "拒绝 AES-GCM 的策略会拒绝信封；只报告的策略（Warn）则放行并说明。数据本身的加密在程序本地进行，无论策略怎么说都是 AES-256-GCM：[套件](1)是信封的设置，策略既看不到它，也不会改变它。"
 
 #: docs/envelope.md
 msgid "Servers"
-msgstr ""
+msgstr "各服务器"
 
 #: docs/envelope.md
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr ""
+msgstr "数据密钥通过使用 AES-GCM 和附加认证数据的 *Encrypt* 来包装，IV 由客户端选择，并带有 KMIP 2.1 §4.16 规定的与 GCM 配合使用的 *Tag Length* 和 *IV Length*。Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 拒绝没有 IV 的附加认证数据，Cosmian KMS 5.30.0 两种都接受（[互操作报告](1)）。没有提供 AES Key Wrap：实测过的服务器都不需要它。要检查某台服务器，请针对它运行各语言的示例。"
 
 #: docs/envelope.md
 msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr ""
+msgstr "已在 Cosmian KMS 5.30.0（KMIP 2.1）、Utimaco ESKM 8.54.9（2.1 和 3.0）和 PQCToday KMIP 0.17.0（3.0）上试过密封、解封，以及对不同上下文的拒绝。在这三台上还试过重新包装到另一个密钥，包括单个信封和多个文件。"
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
-msgstr ""
+msgstr "格式为版本 1，有[两种套件](1)：1（AES-256-GCM、HKDF-SHA-256）和 2（AES-256-GCM、使用 HMAC-SHA-256 的 KBKDF）。今天密封的数据以后仍能解封。"
 
 #: docs/envelope.md
 msgid "A message has at most 2^32 segments: 256 TiB with 64 KiB segments."
-msgstr ""
+msgstr "一条消息最多有 2^32 个分段：使用 64 KiB 的分段时为 256 TiB。"
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr ""
+msgstr "一个 KMS 密钥最多应该保护 2^32 个数据密钥（不重复使用时每条消息一个）：它的 IV 是随机的，而这就是 NIST SP 800-38D 对随机 IV 规定的上限。请在达到之前更换新的 KMS 密钥。"
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."
-msgstr ""
+msgstr "分段大小为 16 字节到 16 MiB。KMS 密钥的标识符最长 1024 字节。"
 
 #: docs/envelope.md
 msgid "Synchronous only, except in Node.js."
-msgstr ""
+msgstr "只有同步形式，Node.js 除外。"
 
 #: docs/envelope.md
 msgid "The opened bytes are erased where the language lets the library do it (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to erase ([secrets.md](1))."
-msgstr ""
+msgstr "在语言允许库这样做的地方，解封得到的字节会被擦除（Rust 的 `Secret`、C 的 `kmip_buffer`）；程序自己制作的副本由程序负责擦除（[secrets.md](1)）。"
 
 #: docs/envelope.md
 msgid "The threat model is in [what it protects against](1)."
-msgstr ""
+msgstr "威胁模型见[它能防范什么](1)。"
 
 #: docs/envelope/format.md
 msgid "The format of sealed data"
-msgstr ""
+msgstr "密封数据的格式"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr ""
+msgstr "[信封加密](1)写出的内容，逐字节说明，版本 1。所有数字都是大端序。代码在 [`crates/kmipkit/src/envelope.rs`](2)；为什么这样设计，见[决策 0043](3)。有两种套件：本页描述套件 1，并在[套件 2](4) 中说明它的不同之处。"
 
 #: docs/envelope/format.md
 msgid "The fixed part"
-msgstr ""
+msgstr "固定部分"
 
 #: docs/envelope/format.md
 msgid "Magic"
-msgstr ""
+msgstr "魔数"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
-msgstr ""
+msgstr "1. 其他值会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr ""
+msgstr "1：载荷使用 AES-256-GCM，用 HKDF-SHA-256 派生其密钥。2，从 1.5.0 起：AES-256-GCM，nonce 由模块生成，使用 KBKDF（[见下文](1)）。其他值会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "Flags"
-msgstr ""
+msgstr "标志"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
-msgstr ""
+msgstr "0. 任何位被置位都会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "Segment size"
-msgstr ""
+msgstr "分段大小"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr ""
+msgstr "每个分段的数据字节数，16 到 16 777 216（16 MiB）；默认 65 536。"
 
 #: docs/envelope/format.md
 msgid "Salt"
-msgstr ""
+msgstr "盐值"
 
 #: docs/envelope/format.md
 msgid "32 random bytes from OpenSSL, new for every message."
-msgstr ""
+msgstr "来自 OpenSSL 的 32 个随机字节，每条消息都是新的。"
 
 #: docs/envelope/format.md
 msgid "Key commitment"
-msgstr ""
+msgstr "密钥承诺"
 
 #: docs/envelope/format.md
 msgid "32 bytes derived from the data key ([below](1))."
-msgstr ""
+msgstr "由数据密钥派生的 32 字节（[见下文](1)）。"
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
-msgstr ""
+msgstr "前 12 个字节（从魔数到分段大小）是**绑定部分**：KMS 加密数据密钥时的附加认证数据。"
 
 #: docs/envelope/format.md
 msgid "The key part"
-msgstr ""
+msgstr "密钥部分"
 
 #: docs/envelope/format.md
 msgid "Size"
-msgstr ""
+msgstr "大小"
 
 #: docs/envelope/format.md
 msgid "1: the data key encrypted by the KMS with *Encrypt*, AES-GCM. Another is refused."
-msgstr ""
+msgstr "1：由 KMS 用 *Encrypt* 和 AES-GCM 加密的数据密钥。其他值会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "Identifier length, identifier"
-msgstr ""
+msgstr "标识符长度、标识符"
 
 #: docs/envelope/format.md
 msgid "2, then that many"
-msgstr ""
+msgstr "2，然后是相应长度的字节"
 
 #: docs/envelope/format.md
 msgid "The *Unique Identifier* of the KMS key, 1 to 1024 bytes, UTF-8, without a zero byte."
-msgstr ""
+msgstr "KMS 密钥的 *Unique Identifier*，1 到 1024 字节，UTF-8，不含零字节。"
 
 #: docs/envelope/format.md
 msgid "IV length, IV"
-msgstr ""
+msgstr "IV 长度、IV"
 
 #: docs/envelope/format.md
 msgid "1, then that many"
-msgstr ""
+msgstr "1，然后是相应长度的字节"
 
 #: docs/envelope/format.md
 msgid "1 to 64 bytes: the *IV/Counter/Nonce* of the KMS's *Encrypt* (12 bytes, chosen by the client)."
-msgstr ""
+msgstr "1 到 64 字节：KMS 的 *Encrypt* 所用的 *IV/Counter/Nonce*（12 字节，由客户端选择）。"
 
 #: docs/envelope/format.md
 msgid "Tag length, tag"
-msgstr ""
+msgstr "标签长度、标签"
 
 #: docs/envelope/format.md
 msgid "1, then 16"
-msgstr ""
+msgstr "1，然后是 16"
 
 #: docs/envelope/format.md
 msgid "Always 16 bytes: its *Authenticated Encryption Tag*, whole. A shorter one is refused: a KMS may accept it, and it is easier to guess."
-msgstr ""
+msgstr "始终是 16 字节：完整的 *Authenticated Encryption Tag*。更短的会遭到拒绝：KMS 可能会接受它，而它更容易猜中。"
 
 #: docs/envelope/format.md
 msgid "Wrapped key length, wrapped key"
-msgstr ""
+msgstr "已包装密钥的长度、已包装的密钥"
 
 #: docs/envelope/format.md
 msgid "1 to 1024 bytes: the data key as the KMS encrypted it (32 bytes with GCM)."
-msgstr ""
+msgstr "1 到 1024 字节：由 KMS 加密后的数据密钥（使用 GCM 时为 32 字节）。"
 
 #: docs/envelope/format.md
 msgid "A length of zero or beyond its bound, and data that ends inside the header, are refused before the KMS is asked anything. A rewrap writes a new key part and leaves the fixed part and the payload as they are."
-msgstr ""
+msgstr "长度为零或越界，以及在头部内部就结束的数据，都会在向 KMS 请求任何内容之前遭到拒绝。重新包装会写入新的密钥部分，固定部分和载荷保持不变。"
 
 #: docs/envelope/format.md
 msgid "The data key is wrapped by *Encrypt* with the KMS key, *Cryptographic Parameters* {AES, GCM}, the IV, and the bound part as *Authenticated Encryption Additional Data*; it is unwrapped by *Decrypt* with the same. The bound part and not the whole fixed part, so that a data key reused for several messages ([envelope.md](1)) needs one *Encrypt* only: the salt and the commitment differ from message to message. What ties the key part to its message is the commitment."
-msgstr ""
+msgstr "数据密钥通过 *Encrypt* 用 KMS 密钥包装，使用 *Cryptographic Parameters* {AES, GCM}、IV，并把绑定部分作为 *Authenticated Encryption Additional Data*；解包时用同样的内容执行 *Decrypt*。使用绑定部分而不是整个固定部分，是为了让多条消息重复使用的数据密钥（[envelope.md](1)）只需要一次 *Encrypt*：每条消息的盐值和承诺都不同。把密钥部分与其消息联系起来的是承诺。"
 
 #: docs/envelope/format.md
 msgid "Keys"
-msgstr ""
+msgstr "密钥"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data key is 32 random bytes from OpenSSL. Three values are derived from it with HKDF-SHA-256 (RFC 5869), the salt of the fixed part as salt, and as *info* the ASCII text"
-msgstr ""
+msgstr "在套件 1 中。数据密钥是来自 OpenSSL 的 32 个随机字节。用 HKDF-SHA-256（RFC 5869）由它派生三个值，以固定部分的盐值作为盐，并以下列 ASCII 文本作为 *info*"
 
 #: docs/envelope/format.md
 msgid "Label"
-msgstr ""
+msgstr "标签"
 
 #: docs/envelope/format.md
 msgid "Length"
-msgstr ""
+msgstr "长度"
 
 #: docs/envelope/format.md
 msgid "The AES-256-GCM key of the segments."
-msgstr ""
+msgstr "各分段的 AES-256-GCM 密钥。"
 
 #: docs/envelope/format.md
 msgid "Written in the fixed part."
-msgstr ""
+msgstr "写在固定部分中。"
 
 #: docs/envelope/format.md
 msgid "The first 7 bytes of every nonce."
-msgstr ""
+msgstr "每个 nonce 的前 7 个字节。"
 
 #: docs/envelope/format.md
 msgid "Opening derives the commitment from the data key the KMS gave back and compares it with the fixed part's in constant time, before anything is decrypted: a key part taken from other data, or a data key that is not this data's, fails there. The commitment also makes the payload open with one data key only, which AES-GCM alone does not promise."
-msgstr ""
+msgstr "解封时，在解密任何内容之前，先由 KMS 返回的数据密钥派生承诺，并在恒定时间内与固定部分中的承诺比较：取自其他数据的密钥部分，或不属于该数据的数据密钥，都会在此失败。承诺还使载荷只能用一个数据密钥解开，这是 AES-GCM 本身不能保证的。"
 
 #: docs/envelope/format.md
 msgid "The payload: STREAM"
-msgstr ""
+msgstr "载荷：STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr ""
+msgstr "在套件 1 中。数据按分段大小切分；最后一个分段为 1 字节到分段大小，如果数据为空则为空。套件 1 的读取方还接受在完整分段之后出现空的最后分段，尽管任何密封方都不会这样写：1.x 一直如此，而它能读取的内容会永远能够读取。套件 2 会拒绝它。每个分段用 AES-256-GCM 加密："
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
-msgstr ""
+msgstr "**密钥**：载荷密钥；"
 
 #: docs/envelope/format.md
 msgid "**nonce** (12 bytes): the nonce prefix (7), the number of the segment counting from 0 (4, big-endian), and 1 for the last segment or 0 for any other (1);"
-msgstr ""
+msgstr "**nonce**（12 字节）：nonce 前缀（7），从 0 开始的分段编号（4，大端序），以及最后一个分段为 1、其他分段为 0 的标记（1）；"
 
 #: docs/envelope/format.md
 msgid "**additional data**: the fixed part (76 bytes) followed by the SHA-256 of the context (32 bytes). The context itself is not stored;"
-msgstr ""
+msgstr "**附加认证数据**：固定部分（76 字节），后接上下文的 SHA-256（32 字节）。上下文本身不会存储；"
 
 #: docs/envelope/format.md
 msgid "**written**: the ciphertext, then its 16-byte tag."
-msgstr ""
+msgstr "**写出的内容**：密文，然后是其 16 字节的标签。"
 
 #: docs/envelope/format.md
 msgid "So every segment but the last is `segment size + 16` bytes, and the last from 16 to that. What this refuses, and how:"
-msgstr ""
+msgstr "因此，除最后一个分段外，每个分段都是 `segment size + 16` 字节，最后一个为 16 到该值。它会拒绝哪些更改，以及如何拒绝："
 
 #: docs/envelope/format.md
 msgid "Change"
-msgstr ""
+msgstr "更改"
 
 #: docs/envelope/format.md
 msgid "Why it fails"
-msgstr ""
+msgstr "失败的原因"
 
 #: docs/envelope/format.md
 msgid "A bit of the payload, of the salt or of the commitment"
-msgstr ""
+msgstr "载荷、盐值或承诺中的一位"
 
 #: docs/envelope/format.md
 msgid "Its tag, or the commitment."
-msgstr ""
+msgstr "它的标签，或承诺。"
 
 #: docs/envelope/format.md
 msgid "A bit of the bound part"
-msgstr ""
+msgstr "绑定部分中的一位"
 
 #: docs/envelope/format.md
 msgid "The KMS's tag (its additional data), or the format."
-msgstr ""
+msgstr "KMS 的标签（绑定部分是其附加认证数据），或格式。"
 
 #: docs/envelope/format.md
 msgid "The context"
-msgstr ""
+msgstr "上下文"
 
 #: docs/envelope/format.md
 msgid "The SHA-256 of the context is in every segment's additional data."
-msgstr ""
+msgstr "每个分段的附加认证数据中都有上下文的 SHA-256。"
 
 #: docs/envelope/format.md
 msgid "Data cut at a segment's edge"
-msgstr ""
+msgstr "数据恰好在分段边界处截断"
 
 #: docs/envelope/format.md
 msgid "The segment that is now last was sealed as not last."
-msgstr ""
+msgstr "现在位于最后的分段，在密封时不是最后一个。"
 
 #: docs/envelope/format.md
 msgid "A segment lost, repeated or moved"
-msgstr ""
+msgstr "丢失、重复或移动的分段"
 
 #: docs/envelope/format.md
 msgid "Its number is in its nonce."
-msgstr ""
+msgstr "它的编号在它的 nonce 中。"
 
 #: docs/envelope/format.md
 msgid "Bytes added after the end"
-msgstr ""
+msgstr "在末尾之后增加的字节"
 
 #: docs/envelope/format.md
 msgid "They become part of the last segment, whose tag fails."
-msgstr ""
+msgstr "它们会成为最后一个分段的一部分，其标签验证失败。"
 
 #: docs/envelope/format.md
 msgid "No segment at all"
-msgstr ""
+msgstr "完全没有分段"
 
 #: docs/envelope/format.md
 msgid "Every message has at least one, the last."
-msgstr ""
+msgstr "每条消息至少有一个分段，即最后一个。"
 
 #: docs/envelope/format.md
 msgid "Another key part (another message's, another key)"
-msgstr ""
+msgstr "另一个密钥部分（另一条消息的、另一个密钥的）"
 
 #: docs/envelope/format.md
 msgid "The commitment; or the envelope does not accept the key."
-msgstr ""
+msgstr "承诺；或信封不接受该密钥。"
 
 #: docs/envelope/format.md
 msgid "A message has at most 2^32 segments."
-msgstr ""
+msgstr "一条消息最多有 2^32 个分段。"
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr ""
+msgstr "从 1.5.0 起。固定部分和密钥部分与上面相同，套件字节为 2。密钥和载荷则不同。"
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
-msgstr ""
+msgstr "**密钥。** 用 KBKDF（NIST SP 800-108）由数据密钥派生两个 32 字节的值，采用计数器模式和 HMAC-SHA-256，32 位的计数器放在其余内容之前，长度放在末尾。一个块就足够，因此每个值是"
 
 #: docs/envelope/format.md
 msgid "**label**: the ASCII text `KMIPKit envelope payload key`, for the AES-256-GCM key of the segments, or `KMIPKit envelope key commitment`, for the commitment of the fixed part;"
-msgstr ""
+msgstr "**label**：ASCII 文本 `KMIPKit envelope payload key`，用于各分段的 AES-256-GCM 密钥；或 `KMIPKit envelope key commitment`，用于固定部分的承诺；"
 
 #: docs/envelope/format.md
 msgid "**context**: the first 44 bytes of the fixed part, from the magic to the salt."
-msgstr ""
+msgstr "**context**：固定部分的前 44 个字节，从魔数到盐值。"
 
 #: docs/envelope/format.md
 msgid "The commitment is compared in constant time before any segment is decrypted. There is no nonce prefix."
-msgstr ""
+msgstr "在解密任何分段之前，先在恒定时间内比较承诺。没有 nonce 前缀。"
 
 #: docs/envelope/format.md
 msgid "**Payload.** Each segment is written as"
-msgstr ""
+msgstr "**载荷。** 每个分段写成"
 
 #: docs/envelope/format.md
 msgid "**nonce**: 96 random bits that OpenSSL makes inside its provider when it encrypts, and that the writer reads back. The writer never gives one;"
-msgstr ""
+msgstr "**nonce**：96 个随机位，由 OpenSSL 在加密时于其 provider 内部生成，再由写入方读回。写入方绝不自行提供 nonce；"
 
 #: docs/envelope/format.md
 msgid "**additional data**, 113 bytes:"
-msgstr ""
+msgstr "**附加认证数据**，113 字节："
 
 #: docs/envelope/format.md
 msgid "SHA-256 of the context"
-msgstr ""
+msgstr "上下文的 SHA-256"
 
 #: docs/envelope/format.md
 msgid "The number of the segment, from 0"
-msgstr ""
+msgstr "分段的编号，从 0 开始"
 
 #: docs/envelope/format.md
 msgid "1 for the last segment, 0 for any other"
-msgstr ""
+msgstr "最后一个分段为 1，其他分段为 0"
 
 #: docs/envelope/format.md
 msgid "**How the data is cut**, with S the segment size. There is one way only:"
-msgstr ""
+msgstr "**数据如何切分**，S 为分段大小。只有一种方式："
 
 #: docs/envelope/format.md
 msgid "no data is one segment of 0 bytes;"
-msgstr ""
+msgstr "没有数据时，是一个 0 字节的分段；"
 
 #: docs/envelope/format.md
 msgid "otherwise every segment but the last has exactly S bytes, and the last has 1 to S. Data that is a multiple of S ends in a full segment, not in an empty one;"
-msgstr ""
+msgstr "否则，除最后一个外，每个分段恰好是 S 字节，最后一个为 1 到 S 字节。长度为 S 的倍数的数据，以一个完整的分段结束，而不是空分段；"
 
 #: docs/envelope/format.md
 msgid "at most 2^32 segments."
-msgstr ""
+msgstr "最多 2^32 个分段。"
 
 #: docs/envelope/format.md
 msgid "Bytes of data, S = 16"
-msgstr ""
+msgstr "数据的字节数，S = 16"
 
 #: docs/envelope/format.md
 msgid "Segments"
-msgstr ""
+msgstr "分段"
 
 #: docs/envelope/format.md
 msgid "Bytes of the payload"
-msgstr ""
+msgstr "载荷的字节数"
 
 #: docs/envelope/format.md
 msgid "**Reading.** The end mark and the number are not written: the reader counts, and finds which segment is the last."
-msgstr ""
+msgstr "**读取。** 结束标记和编号都不写出：由读取方计数，并判断哪个分段是最后一个。"
 
 #: docs/envelope/format.md
 msgid "It gathers S + 28 bytes, or less if the data ends there. A short read is not the end; an error of reading is an error, not the end."
-msgstr ""
+msgstr "它收集 S + 28 个字节，如果数据到此结束则更少。一次读取得到的字节偏少不代表结束；读取错误就是错误，也不代表结束。"
 
 #: docs/envelope/format.md
 msgid "It reads the next one before it decrypts this one. If there is none, this is the last."
-msgstr ""
+msgstr "它在解密当前分段之前先读取下一个。如果没有下一个，当前就是最后一个。"
 
 #: docs/envelope/format.md
 msgid "The end of what it is given is the end of the sealed data."
-msgstr ""
+msgstr "提供给它的内容的末尾，就是密封数据的末尾。"
 
 #: docs/envelope/format.md
 msgid "A segment of less than 28 bytes, and an empty last segment that is not the only one, are refused, the second even if its tag is right."
