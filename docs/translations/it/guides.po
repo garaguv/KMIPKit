@@ -13383,7 +13383,7 @@ msgstr "Le [liste di revoca](1) di `--ca`: un programma il cui certificato è in
 
 #: docs/cli/central.md
 msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Given several times, one of them is enough. Default: any certificate of `--ca` is let in, and `clients.yaml` says what it gets"
-msgstr "Un nome, un host o un indirizzo, per cui deve essere il certificato di un programma, tra i suoi *Subject Alternative Names*: un altro non si lascia entrare. Indicato più volte, basta uno di essi. Di default: si lascia entrare qualsiasi certificato di `--ca`, e `clients.yaml` dice cosa riceve"
+msgstr "Un nome, un host o un indirizzo, che il certificato di un programma deve avere tra i suoi *Subject Alternative Names*: un altro non si lascia entrare. Indicato più volte, basta uno di essi. Di default: si lascia entrare qualsiasi certificato di `--ca`, e `clients.yaml` dice cosa riceve"
 
 #: docs/cli/central.md
 msgid "The longest wait for a read, a write or the next request of a program. Default here: 10"

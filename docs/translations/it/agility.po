@@ -7979,7 +7979,7 @@ msgstr "Le liste di revoca (CRL) di quelle autorità, in PEM: un programma il cu
 
 #: docs/agility/central-server.md
 msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on"
-msgstr "Un nome, un host o un indirizzo, per cui deve essere il certificato di un programma, tra i suoi *Subject Alternative Names*: un altro non si lascia entrare. Si può indicare più di una volta, e basta uno di essi. Dalla 1.6.0"
+msgstr "Un nome, un host o un indirizzo, che il certificato di un programma deve avere tra i suoi *Subject Alternative Names*: un altro non si lascia entrare. Si può indicare più di una volta, e basta uno di essi. Dalla 1.6.0"
 
 #: docs/agility/central-server.md
 msgid "any certificate of `--ca` is let in"
