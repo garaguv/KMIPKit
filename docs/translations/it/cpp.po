@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "I gruppi per lo scambio di chiavi da offrire, nel formato di OpenSSL (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` dice quale si è concordato ([TLS post-quantistico](1))."
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "Il TLS più vecchio accettato da chi si connette. Con `TlsVersion::Tls1_3`, uno che offre solo TLS 1.2 non riesce nell'handshake (`TlsError` da `accept()`). Dalla 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** è il payload di una risposta che non si è potuta leggere, come un item con ogni campo che ha inviato il server, e della risposta a una richiesta di `add_operation` ([un payload che scrivi tu](1)). L'errore di una richiesta che il server ha rifiutato si lancia. Per una risposta che si è letta è una `InvalidArgumentError`, a meno che non si sia detto al batch `keep_payloads(true)` prima di inviarlo, dalla 1.5.0: allora ogni risposta ha il suo payload, e si conserva due volte."
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Ogni richiesta di un batch risponde con il suo output. Una richiesta può chiedere al server di tenere invece i suoi *Data* (*Ephemeral*), e una richiesta successiva li indica con `OperationData::output_of(...)`. Così i dati passano a una nuova chiave, o a un nuovo algoritmo, senza che il testo in chiaro arrivi mai al programma:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
-msgstr ""
+msgstr "**È una connessione in meno per gli altri** finché non si chiude. Se sono tutte in uso, `get` ne aspetta una, per il tempo che dice `ClientOptions::pool_wait`."
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."

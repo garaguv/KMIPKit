@@ -2983,7 +2983,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
-msgstr ""
+msgstr "Il server, la sua versione, e la versione di KMIP della connessione (`client.Version()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
@@ -2999,7 +2999,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
-msgstr ""
+msgstr "Per `INTERNAL` (`the library panicked: this is a defect, report it`), la richiesta che l'ha causato, come la stampa `client.PreviewRequest(request, nil)`."
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
@@ -3039,7 +3039,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
-msgstr ""
+msgstr "nessuna: una chiave cifrata è `StatusConfiguration` quando ci si connette"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
@@ -3087,7 +3087,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
-msgstr ""
+msgstr "Negativa (`-1`)"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
@@ -3235,11 +3235,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "Il TLS più recente offerto: `TLS12` per vedere se un server accetta TLS 1.2."
 
 #: docs/go/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "I gruppi per lo scambio di chiavi da offrire, nel formato di OpenSSL (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` dice quale si è concordato ([TLS post-quantistico](1))."
 
 #: docs/go/settings.md
 msgid "The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -3259,31 +3259,31 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
-msgstr ""
+msgstr "In JSON e XML, se i valori di enumerazione si scrivono per nome o in esadecimale (`EnumerationNamesHexadecimal`). Si leggono sempre entrambi."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`MaskNamesNumber`: `12`). Both are always read."
-msgstr ""
+msgstr "In JSON e XML, se una maschera si scrive con i nomi dei suoi bit (`\"Encrypt\\|Decrypt\"`) o come il suo numero (`MaskNamesNumber`: `12`). Si leggono sempre entrambi."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`TagNamesHexadecimal`: `\"0x420001\"`)."
-msgstr ""
+msgstr "In JSON e XML, se i tag di KMIP si scrivono per nome o in esadecimale (`TagNamesHexadecimal`: `\"0x420001\"`)."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "In JSON, se i valori Integer, Long Integer, Interval, Date-Time Extended e Boolean sono numeri JSON o stringhe esadecimali (`JSONNumbersHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "In JSON, se i valori Date-Time sono testo ISO 8601 o esadecimale (`JSONDateTimesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "In JSON e XML, se una struttura dice il suo tipo (`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "In XML, se il messaggio è in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
@@ -3303,7 +3303,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "In JSON e XML, se gli item di un produttore si scrivono in esadecimale o con i nomi del prodotto (`ExtensionNamesByName`)."
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."
@@ -3623,7 +3623,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La libreria scrive nel *Request Header* ciò che sa essa stessa: la versione, le credenziali, il numero di richieste. Questi campi può dirli solo il programma, per una connessione (`Options.HeaderFields`), per una chiamata (`CallOptions.HeaderFields`) o per un batch (`Batch.HeaderFields`); vale quello più vicino che ne dice uno, campo per campo. Dalla 1.4.0."
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
@@ -3663,7 +3663,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
-msgstr ""
+msgstr "nessuna: una chiave cifrata è `StatusConfiguration` da `Listen`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
@@ -3691,11 +3691,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Il TLS più vecchio accettato da chi si connette. Con `kmipkit.TLS13`, uno che offre solo TLS 1.2 non riesce nell'handshake (`StatusTLS` da `Accept`). Dalla 1.2.0."
 
 #: docs/go/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Le suite di cifratura di TLS 1.2 accettate e quelle di TLS 1.3, ognuna nella sintassi di OpenSSL: due impostazioni, come in `Options`. Chi non ne condivide nessuna non riesce nell'handshake; un elenco che OpenSSL non accetta è `StatusConfiguration` da `Listen`. KMIP Profiles 2.1 (3.1.2) richiede `\"AES256-SHA256:AES128-SHA256\"` di TLS 1.2, che il valore predefinito lascia fuori. Dalla 1.2.0."
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
@@ -3835,7 +3835,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
-msgstr ""
+msgstr "La sua risposta non è valida, o riguarda un oggetto diverso da quello indicato dalla richiesta (per una richiesta con il placeholder, un oggetto con cui non si è risposto a nessuna richiesta precedente del batch; una richiesta che continua un'operazione in più parti, con il suo *Correlation Value*, non si confronta; [decisione 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` non confronta."
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**I campi dei produttori** si danno a una sola richiesta: `batch.Extensions(receipt, []*kmipkit.Item{item})` li invia dopo i campi di quella richiesta, e di nessun'altra. Chiamato di nuovo, aggiunge. Dalla 1.4.0 ([produttori](1))."
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
@@ -3887,7 +3887,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Ogni richiesta di un batch risponde con il suo output. Una richiesta può chiedere al server di tenere invece i suoi *Data* (*Ephemeral*), e una richiesta successiva li indica con `kmipkit.DataOutputOf(...)`. Così i dati passano a una nuova chiave, o a un nuovo algoritmo, senza che il testo in chiaro arrivi mai al programma:"
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
@@ -4235,7 +4235,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `Acquire` waits for one, as long as `Options.PoolWait` says."
-msgstr ""
+msgstr "**È una connessione in meno per gli altri** finché non si chiude. Se sono tutte in uso, `Acquire` ne aspetta una, per il tempo che dice `Options.PoolWait`."
 
 #: docs/go/concurrency.md
 msgid "**A context that ends** while `Acquire` waits loses no connection: a client that was already on its way goes back by itself."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
-msgstr ""
+msgstr "Un `*kmipkit.Handler` dice cosa farne. Serve in uno di tre posti: le connessioni che un server apre verso un `Listener`, la connessione del client stesso (`client.Serve`), o messaggio per messaggio (`kmipkit.Respond`)."
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
@@ -4495,7 +4495,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "For a program that carries the messages itself, `kmipkit.Respond(handler, request)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "Per un programma che trasporta da sé i messaggi, `kmipkit.Respond(handler, request)` trasforma un messaggio di richiesta, in TTLV, nel suo messaggio di risposta, senza toccare una connessione:"
 
 #: docs/go/server-requests.md
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
@@ -4551,7 +4551,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
-msgstr ""
+msgstr "Apre connessioni proprie, quindi prende delle opzioni e non un `Client`, e dura da alcuni secondi a minuti. [`examples/probe`](1) è un programma intero."
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
