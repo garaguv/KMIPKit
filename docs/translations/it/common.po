@@ -6946,10 +6946,8 @@ msgid "`client.Exchange` sends a whole request message that the program encoded,
 msgstr "`client.Exchange` invia un intero messaggio di richiesta codificato dal programma, in TTLV, attraverso la connessione del client, e restituisce la risposta in TTLV: per inviare di nuovo un messaggio conservato, o per vedere cosa fa un server con uno non valido. Dalla 1.5.0."
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `NothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta: lo dice `NothingWasSent` (dalla 1.6.0)."
+msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta. Per una chiave, un envelope, un cloud o un trasferimento, `NothingWasSent` è false, in qualunque momento sia arrivato l'errore (dalla 1.6.0)."
 
 #: docs/csharp/errors.md
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."

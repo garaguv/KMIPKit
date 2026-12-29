@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "Java puro. Un `KeyStore`, o un provider di ogni `Cipher`: le operazioni sono del server. L'unico provider della JCA, [`KmipProvider`](1), firma, e decifra RSA con OAEP, con chiavi che restano nel KMS. Ciò che si calcola nel programma è la [cifratura envelope e il blind index](2), e l'hash di un messaggio lungo da firmare. Un server KMIP."
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0): su Maven Central come `io.github.kmipkit:kmipkit:1.5.1`, con il tag `java-v1.5.1`, con un [changelog](1). Il jar ha bisogno di una `kmipkit_c` dello stesso ABI, pubblicata a parte come `c-v1.5.1` ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Testata finora contro tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
+msgstr "Versione 1.6.0 (la prima release stabile è stata la 1.0.0): su Maven Central come `io.github.kmipkit:kmipkit:1.6.0`, con il tag `java-v1.6.0`, con un [changelog](1). Il jar ha bisogno di una `kmipkit_c` dello stesso ABI, pubblicata a parte come `c-v1.6.0` ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Testata finora contro tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -56,10 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "Il jar di Maven Central, che dalla 1.1.0 contiene la libreria nativa per Linux (x86-64, arm64), macOS (arm64, x86-64) e Windows (x86-64). Maven:"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, con `repositories { mavenCentral() }` ([entrambi, con i flag della JVM](1))."
+msgstr "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, con `repositories { mavenCentral() }` ([entrambi, con i flag della JVM](1))."
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -222,10 +218,8 @@ msgid "The Javadoc, below"
 msgstr "Il Javadoc, qui sotto"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Il Javadoc è il riferimento in cui cercare: ogni operazione è un metodo di `Client` (l'interfaccia `Operations`), e anche ogni scorciatoia (l'interfaccia `Shortcuts`, le classi che restituisce), ogni richiesta e risposta una classe di `io.github.kmipkit`, ogni tag, enumerazione e maschera della specifica una costante di `io.github.kmipkit.spec`. Si pubblica con il jar, come `kmipkit-1.5.1-javadoc.jar` su Maven Central (e nella release di GitHub `java-v1.5.1`), che un IDE associa da sé, come fa con il jar dei sorgenti. Il progetto non ospita nessun sito web del Javadoc. Per leggerlo in un browser, compilalo da un clone e apri `bindings/java/target/reports/apidocs/index.html`:"
+msgstr "Il Javadoc è il riferimento in cui cercare: ogni operazione è un metodo di `Client` (l'interfaccia `Operations`), e anche ogni scorciatoia (l'interfaccia `Shortcuts`, le classi che restituisce), ogni richiesta e risposta una classe di `io.github.kmipkit`, ogni tag, enumerazione e maschera della specifica una costante di `io.github.kmipkit.spec`. Si pubblica con il jar, come `kmipkit-1.6.0-javadoc.jar` su Maven Central (e nella release di GitHub `java-v1.6.0`), che un IDE associa da sé, come fa con il jar dei sorgenti. Il progetto non ospita nessun sito web del Javadoc. Per leggerlo in un browser, compilalo da un clone e apri `bindings/java/target/reports/apidocs/index.html`:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -244,10 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` e `Kmip.openSslVersion()` dicono con quale libreria e quale OpenSSL funziona il programma. Cosa c'è dentro il jar, e come usare invece una tua libreria, è [qui sotto](1)."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
-msgstr "Il binding sono due parti: le classi Java (nessuna dipendenza tranne il modulo `java.base`; solo [`Telemetry`](1) ne ha bisogno di una, che aggiunge il programma) e la libreria stessa, in Rust, dietro il suo ABI C (`libkmipkit_c.so` su Linux, `libkmipkit_c.dylib` su macOS, `kmipkit_c.dll` su Windows), una build per ogni sistema e processore. Il jar ha bisogno di una libreria dell'interfaccia binaria per cui è stato generato (il suo ABI, `Kmip.abiVersion()`; [la libreria e il jar](2)). Fino alla 1.0.0 il jar non aveva nessuna libreria: veniva dall'archivio di una release di C o da una compilazione, e alla JVM si diceva dov'era ([una tua libreria](3)). Il jar ha il tag `java-vX.Y.Z`, la libreria C `c-vX.Y.Z`, ognuno con la propria versione; l'ultimo jar è l'1.5.1, l'ultima libreria C la 1.5.1, dell'ABI 2."
+msgstr "Il binding sono due parti: le classi Java (nessuna dipendenza tranne il modulo `java.base`; solo [`Telemetry`](1) ne ha bisogno di una, che aggiunge il programma) e la libreria stessa, in Rust, dietro il suo ABI C (`libkmipkit_c.so` su Linux, `libkmipkit_c.dylib` su macOS, `kmipkit_c.dll` su Windows), una build per ogni sistema e processore. Il jar ha bisogno di una libreria dell'interfaccia binaria per cui è stato generato (il suo ABI, `Kmip.abiVersion()`; [la libreria e il jar](2)). Fino alla 1.0.0 il jar non aveva nessuna libreria: veniva dall'archivio di una release di C o da una compilazione, e alla JVM si diceva dov'era ([una tua libreria](3)). Il jar ha il tag `java-vX.Y.Z`, la libreria C `c-vX.Y.Z`, ognuno con la propria versione; l'ultimo jar è la 1.6.0, l'ultima libreria C la 1.6.0, dell'ABI 2."
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -350,10 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` è la build da distribuire: circa un decimo della dimensione della build di debug che `cargo build -p kmipkit-ffi` lascia in `target/debug/`, che su Linux supera i 100 MB. Entrambe si comportano allo stesso modo."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
-msgstr "`mvn install` compila le classi, crea tre jar in `bindings/java/target/` e li copia nel repository Maven locale (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
+msgstr "`mvn install` compila le classi, crea tre jar in `bindings/java/target/` e li copia nel repository Maven locale (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -444,10 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`, `jvmArgs`: [qui sopra](1)."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
 msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "Anche il manifest di `kmipkit-1.5.1.jar` ha `Enable-Native-Access: ALL-UNNAMED`, ma Java legge quell'attributo solo dal jar dato a `java -jar`: serve al comando del jar ([la sonda](1)), e per una libreria nel class path non cambia nulla."
+msgstr "Anche il manifest di `kmipkit-1.6.0.jar` ha `Enable-Native-Access: ALL-UNNAMED`, ma Java legge quell'attributo solo dal jar dato a `java -jar`: serve al comando del jar ([la sonda](1)), e per una libreria nel class path non cambia nulla."
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -546,10 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "Il jar si genera per una sola interfaccia binaria della libreria C, il suo ABI (`Abi.ABI_VERSION`, oggi `2`). Quando si carica la libreria, il jar le chiede il suo ABI (`kmip_abi_version()`) e ne rifiuta una di un altro, a meno che la proprietà di sistema `kmipkit.library.checkAbi` non sia `false` ([risoluzione dei problemi](1)). `Kmip.abiVersion()` dà l'ABI della libreria caricata, `Kmip.libraryVersion()` la sua versione, e `Kmip.libraryPath()` (dalla 1.3.0) il suo file ([diagnostica](2)), a titolo informativo."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "Un jar e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il jar, o una più recente ([release](1)). Il jar di `java-v1.5.1` e la libreria di `c-v1.5.1` sono una coppia simile, e così un jar e una libreria compilati dallo stesso commit."
+msgstr "Un jar e una libreria funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il jar, o una più recente ([release](1)). Il jar di `java-v1.6.0` e la libreria di `c-v1.6.0` sono una coppia simile, e così un jar e una libreria compilati dallo stesso commit."
 
 #: docs/java/install.md
 msgid "The module path"
@@ -804,10 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**La guida è [`docs/java.md`](1)**: di cosa ha bisogno, una prima richiesta in cinque minuti, una pagina per ogni attività, ogni impostazione, ogni eccezione, i thread, la risoluzione dei problemi. Gli esempi, un programma per ogni attività, sono in [`examples`](2)."
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
-msgstr "Il jar è su Maven Central come `io.github.kmipkit:kmipkit:1.5.1` (pubblicato come `java-v1.5.1`: [release](1)):"
+msgstr "Il jar è su Maven Central come `io.github.kmipkit:kmipkit:1.6.0` (pubblicato come `java-v1.6.0`: [release](1)):"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -858,10 +842,8 @@ msgid "One program per task."
 msgstr "Un programma per ogni attività."
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
 msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "Licenza: Apache-2.0. Versione 1.5.1 (la prima release stabile è stata la 1.0.0) ([stabilità](1), [changelog](2)). Il jar ha bisogno di una libreria nativa dell'ABI per cui è stato generato (`Abi.ABI_VERSION`, 2), e ne rifiuta una di un altro quando la carica."
+msgstr "Licenza: Apache-2.0. Versione 1.6.0 (la prima release stabile è stata la 1.0.0) ([stabilità](1), [changelog](2)). Il jar ha bisogno di una libreria nativa dell'ABI per cui è stato generato (`Abi.ABI_VERSION`, 2), e ne rifiuta una di un altro quando la carica."
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -2188,10 +2170,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "Un'impostazione non si può usare: un file che non si può leggere, un certificato o una chiave che non è PEM, un elenco di suite di cifratura che OpenSSL rifiuta, un host che non è soltanto un nome o un indirizzo (`kms.example.com:5696`)."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
-msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta: lo dice `nothingWasSent()` (dalla 1.6.0)."
+msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta. Per una chiave, un envelope, un cloud o un trasferimento, `nothingWasSent()` è false, in qualunque momento sia arrivato l'errore (dalla 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3710,10 +3690,8 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "Ciò che si cambia in un client prestato (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) dura finché non si restituisce: chi lo prende dopo ha le impostazioni del pool. Il pool stesso non ha impostazioni da cambiare una volta aperto: le condividono i suoi thread, e una richiesta che ne ha bisogno di altre lo dice con una `Call`. Un `AsyncPool` [si può cambiare](1)."
 
 #: docs/java/concurrency.md
-#, fuzzy
-#| msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` è il massimo di connessioni che può avere; `pool.idle()` quante sono aperte e non in uso; `pool.inUse()` (dalla 1.2.0) quante sono prestate. In un pool chiuso i tre lanciano `IllegalStateException`."
+msgstr "`pool.size()` è il massimo di connessioni che può avere; `pool.idle()` quante non ne sta usando nessuno, chiuse e da riaprire o no; `pool.inUse()` (dalla 1.2.0) quante sono prestate. In un pool chiuso i tre lanciano `IllegalStateException`."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
@@ -5836,16 +5814,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "Parte della [guida di Java](1). Su cosa si può contare oggi, cosa può cambiare, e come conviverci. Le release, le versioni e le promesse del progetto che valgono per ogni linguaggio sono in [release](2) e [governance](3); questa pagina è cosa significano per un programma Java."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
 msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`1.5.1` in `bindings/java/pom.xml`, quella del jar stesso: la libreria C ha la propria versione ([release](1))."
+msgstr "`1.6.0` in `bindings/java/pom.xml`, quella del jar stesso: la libreria C ha la propria versione ([release](1))."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1, con il tag `java-v1.5.1`. Il workflow di release compila ognuna, con il jar, i suoi sorgenti, il suo Javadoc e il pom, e pubblica quei file su Maven Central, firmati, come `io.github.kmipkit:kmipkit:X.Y.Z` ([release](1)). Il Javadoc è il `-javadoc.jar` pubblicato con esso; il progetto non ospita nessun sito web del Javadoc."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.6.0, con il tag `java-v1.6.0`. Il workflow di release compila ognuna, con il jar, i suoi sorgenti, il suo Javadoc e il pom, e pubblica quei file su Maven Central, firmati, come `io.github.kmipkit:kmipkit:X.Y.Z` ([release](1)). Il Javadoc è il `-javadoc.jar` pubblicato con esso; il progetto non ospita nessun sito web del Javadoc."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5864,10 +5838,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "Due file, pubblicati a parte. Il jar si genera per un solo ABI della libreria C (`Abi.ABI_VERSION`, `2`) e rifiuta una libreria di un altro quando la carica (lo disattiva `-Dkmipkit.library.checkAbi=false`). Funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il jar o una più recente ([la libreria e il jar](1))."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "Un jar compilato da un clone dice la versione del suo `pom.xml`, che resta quella dell'ultima release finché non si prepara la successiva: anche una build di `main` dopo la 1.5.1 dice `1.5.1`. Una build simile si distingue dalla release per il commit da cui è stata compilata:"
+msgstr "Un jar compilato da un clone dice la versione del suo `pom.xml`, che resta quella dell'ultima release finché non si prepara la successiva: anche una build di `main` dopo la 1.6.0 dice `1.6.0`. Una build simile si distingue dalla release per il commit da cui è stata compilata:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."
