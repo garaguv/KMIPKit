@@ -6231,11 +6231,11 @@ msgstr "Что это за сервер и какие операции у нег
 
 #: docs/java/operations/query.md
 msgid "Before it starts, a program asks whether the server has all it needs, and says what is missing. It is better than an error in the middle of the work."
-msgstr ""
+msgstr "Прежде чем начать работу, программа спрашивает, есть ли у сервера всё, что ей нужно, и говорит, чего не хватает. Это лучше, чем ошибка посреди работы."
 
 #: docs/java/operations/query.md
 msgid "Some servers do not say their profiles, or not all of them: a missing profile is a reason to look, not always a reason to stop."
-msgstr ""
+msgstr "Некоторые серверы не сообщают свои профили или сообщают не все: отсутствие профиля — повод посмотреть внимательнее, но не всегда повод остановиться."
 
 #: docs/java/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag.OBJECT_GROUPS`."
@@ -6279,15 +6279,15 @@ msgstr "Ping (Java)"
 
 #: docs/java/operations/ping.md
 msgid "The answer has no fields. If the server does not answer, `ping` throws."
-msgstr ""
+msgstr "Полей в ответе нет. Если сервер не отвечает, `ping` бросает исключение."
 
 #: docs/java/operations/ping.md
 msgid "The health check of a service. It must end soon, so the call has a time limit of its own, on the program's connection. It tells apart a server that cannot be reached from one that answers with an error."
-msgstr ""
+msgstr "Проверка состояния сервиса. Она должна заканчиваться быстро, поэтому у вызова собственное ограничение времени, на соединении программы. Она отличает недоступный сервер от того, который отвечает ошибкой."
 
 #: docs/java/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the options (`connectTimeout`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "Ограничение охватывает отправку запроса и чтение ответа. Для повторного открытия потерянного соединения действуют ограничения из параметров (`connectTimeout`). Клиент поверх собственного транспорта программы (`Client.over`) ограничивает отдельный обмен, только если у транспорта есть `limitNextExchange`: без неё вызов завершается ошибкой до отправки чего бы то ни было."
 
 #: docs/java/operations/log.md
 msgid "Log (Java)"
@@ -6295,15 +6295,15 @@ msgstr "Log (Java)"
 
 #: docs/java/operations/log.md
 msgid "Writes a message in the log of the server, next to what the server writes there by itself."
-msgstr ""
+msgstr "Записывает сообщение в лог сервера, рядом с тем, что сервер пишет туда сам."
 
 #: docs/java/operations/log.md
 msgid "The answer has no fields."
-msgstr ""
+msgstr "Полей в ответе нет."
 
 #: docs/java/operations/log.md
 msgid "Messages of a job, with an identifier that the job also writes in its own log, so that the two logs can be read together. The log is a help: if the server does not have this operation, the job goes on."
-msgstr ""
+msgstr "Сообщения задания, с идентификатором, который задание пишет и в собственный лог, чтобы оба лога можно было читать вместе. Лог — это помощь: если у сервера нет этой операции, задание продолжается."
 
 #: docs/java/operations/login.md
 msgid "Login (Java)"
@@ -6311,19 +6311,19 @@ msgstr "Login (Java)"
 
 #: docs/java/operations/login.md
 msgid "Gets a ticket and adds it to the client, which sends it with every request from then on."
-msgstr ""
+msgstr "Получает тикет и добавляет его клиенту, который с этого момента отправляет его с каждым запросом."
 
 #: docs/java/operations/login.md
 msgid "The server has to know who asks for the ticket: by the certificate of the connection or by a [user name and password](1)."
-msgstr ""
+msgstr "Сервер должен знать, кто запрашивает тикет: по сертификату соединения или по [имени пользователя и паролю](1)."
 
 #: docs/java/operations/login.md
 msgid "A ticket for one short task: it lasts ten minutes and serves for twenty requests, so it is worth little if somebody copies it. The task runs on another client, and the ticket ends with the task, whatever happens."
-msgstr ""
+msgstr "Тикет для одной короткой задачи: он действует десять минут и годится на двадцать запросов, поэтому, если его скопируют, толку от него мало. Задача выполняется на другом клиенте, и тикет заканчивается вместе с ней, что бы ни случилось."
 
 #: docs/java/operations/login.md
 msgid "`worker` stops sending the ticket before it ends: the client can be used again. *Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "`worker` перестаёт отправлять тикет до его завершения: клиентом можно пользоваться снова. *Logout* отправляет тот клиент, который выполнил вход, поэтому на него не тратится запрос тикета."
 
 #: docs/java/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag.LEASE_TIME`."
@@ -6343,19 +6343,19 @@ msgstr "Delegated Login (Java)"
 
 #: docs/java/operations/delegated-login.md
 msgid "A ticket for another program, which may only encrypt, and only with one key."
-msgstr ""
+msgstr "Тикет для другой программы, которой разрешено только шифровать и только одним ключом."
 
 #: docs/java/operations/delegated-login.md
 msgid "What a *Right* does not say is not limited: without *Objects*, the ticket would serve for every key."
-msgstr ""
+msgstr "То, чего *Right* не говорит, не ограничено: без *Objects* тикет годился бы для любого ключа."
 
 #: docs/java/operations/delegated-login.md
 msgid "A ticket for a partner, for one hour: it may encrypt a hundred times with one key, and verify with another as much as it wants. The partner uses the ticket from its own client."
-msgstr ""
+msgstr "Тикет для партнёра, на один час: он может сто раз зашифровать одним ключом и сколько угодно проверять другим. Партнёр использует тикет из собственного клиента."
 
 #: docs/java/operations/delegated-login.md
 msgid "The ticket travels as bytes: `ticket.encode(Encoding.TTLV)` writes it and `Item.decode(Encoding.TTLV, bytes)` reads it. Whoever has it can use it, so send it as carefully as a password."
-msgstr ""
+msgstr "Тикет передаётся в виде байтов: записывает его `ticket.encode(Encoding.TTLV)`, а читает `Item.decode(Encoding.TTLV, bytes)`. Им может воспользоваться любой, у кого он есть, поэтому отправляйте его так же осторожно, как пароль."
 
 #: docs/java/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.RIGHTS`."
@@ -6367,15 +6367,15 @@ msgstr "Logout (Java)"
 
 #: docs/java/operations/logout.md
 msgid "Ends a ticket. From then on the server refuses it."
-msgstr ""
+msgstr "Завершает тикет. С этого момента сервер его отклоняет."
 
 #: docs/java/operations/logout.md
 msgid "A ticket that ends with the block that uses it, also when the block fails. A ticket that ended before by itself is not an error here."
-msgstr ""
+msgstr "Тикет, который заканчивается вместе с блоком, где используется, даже если в блоке произошла ошибка. Если тикет закончился раньше сам, здесь это не ошибка."
 
 #: docs/java/operations/logout.md
 msgid "`work` gives the ticket to the clients that need it ([Login](1))."
-msgstr ""
+msgstr "`work` передаёт тикет клиентам, которым он нужен ([Login](1))."
 
 #: docs/java/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag.TICKET`."
@@ -6387,15 +6387,15 @@ msgstr "Set Endpoint Role (Java)"
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
-msgstr ""
+msgstr "Позволяет серверу отправлять свои запросы по соединению, которое открыл этот клиент. `serve` меняется ролями и отвечает через `handler`, пока сервер не вернёт роль или не закроет соединение."
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "How to write a `Handler` is in [answering the server](1)."
-msgstr ""
+msgstr "Как написать `Handler`, сказано на странице [ответы серверу](1)."
 
 #: docs/java/operations/set-endpoint-role.md
 msgid "The same by hand, for a program that carries the messages itself, through a tunnel for example ([custom transports](1)). `client` was made with `Client.over` and that tunnel. After the exchange, the program reads what the server sends, and `Kmip.respond` makes each answer."
-msgstr ""
+msgstr "То же вручную, для программы, которая сама передаёт сообщения, например через туннель ([собственные транспорты](1)). `client` создан через `Client.over` с этим туннелем. После обмена ролями программа читает то, что отправляет сервер, а каждый ответ создаёт `Kmip.respond`."
 
 #: docs/java/operations/get-constraints.md
 msgid "Get Constraints (Java)"
@@ -6403,15 +6403,15 @@ msgstr "Get Constraints (Java)"
 
 #: docs/java/operations/get-constraints.md
 msgid "Prints the limits of the server."
-msgstr ""
+msgstr "Печатает ограничения сервера."
 
 #: docs/java/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or empty if it has none."
-msgstr ""
+msgstr "Проверяет ключ, прежде чем создать его. Тогда программа может сама сказать, что не так, а не только то, что сервер отклонил запрос. Возвращается проблема, которая есть у ключа AES такой длины, или пустое значение, если проблемы нет."
 
 #: docs/java/operations/get-constraints.md
 msgid "KMIP does not say whether the length of a constraint is the minimum or the only one allowed. This reads it as the minimum: see what your server does."
-msgstr ""
+msgstr "KMIP не говорит, наименьшая ли длина указана в ограничении или единственная допустимая. Здесь она читается как наименьшая: посмотрите, что делает ваш сервер."
 
 #: docs/java/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.CONSTRAINTS`."
@@ -6423,19 +6423,19 @@ msgstr "Set Constraints (Java)"
 
 #: docs/java/operations/set-constraints.md
 msgid "From now on AES keys have 256 bits."
-msgstr ""
+msgstr "С этого момента ключи AES — на 256 бит."
 
 #: docs/java/operations/set-constraints.md
 msgid "This removes every other constraint the server had."
-msgstr ""
+msgstr "Это удаляет все остальные ограничения, которые были у сервера."
 
 #: docs/java/operations/set-constraints.md
 msgid "Changes one constraint and keeps the others. The program reads them all, puts the new one in the place of the old one for the same objects, and writes them all back."
-msgstr ""
+msgstr "Меняет одно ограничение и сохраняет остальные. Программа читает все, ставит новое на место старого для тех же объектов и записывает все обратно."
 
 #: docs/java/operations/set-constraints.md
 msgid "If two programs do this at the same time, the changes of one of them are lost."
-msgstr ""
+msgstr "Если две программы делают это одновременно, изменения одной из них теряются."
 
 #: docs/java/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`."
@@ -6447,15 +6447,15 @@ msgstr "Set Defaults (Java)"
 
 #: docs/java/operations/set-defaults.md
 msgid "An AES key whose request does not give a length has 256 bits from now on."
-msgstr ""
+msgstr "С этого момента ключ AES, в запросе которого не указана длина, — это ключ на 256 бит."
 
 #: docs/java/operations/set-defaults.md
 msgid "This removes every other default the server had."
-msgstr ""
+msgstr "Это удаляет все остальные значения по умолчанию, которые были у сервера."
 
 #: docs/java/operations/set-defaults.md
 msgid "Adds a default for private keys and keeps the ones there are. [Query](1) returns the current ones, and the request has them all."
-msgstr ""
+msgstr "Добавляет значение по умолчанию для закрытых ключей и сохраняет имеющиеся. Текущие возвращает [Query](1), а в запросе указываются все."
 
 #: docs/java/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`."
@@ -6467,15 +6467,15 @@ msgstr "PKCS#11 (Java)"
 
 #: docs/java/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11. Functions are numbered by their place in the list of PKCS#11, from 1: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "Вызывает `C_Initialize`, первую функцию PKCS#11. Функции нумеруются по месту в списке PKCS#11, начиная с 1: они все есть в `Pkcs11Function`."
 
 #: docs/java/operations/pkcs11.md
 msgid "A function that fails is not an exception: read the *Return Code*."
-msgstr ""
+msgstr "Функция, завершившаяся ошибкой, — не исключение: читайте *Return Code*."
 
 #: docs/java/operations/pkcs11.md
 msgid "Three calls in a row: start, ask who made the module, and end. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "Три вызова подряд: начать, спросить, кто сделал модуль, и закончить. Каждый отправляет *Correlation Value*, которое сервер дал последним: по нему сервер знает, что они связаны. В конце модуль завершается, даже если вызов посередине не удался."
 
 #: docs/java/operations/interop.md
 msgid "Interop (Java)"
@@ -6483,15 +6483,15 @@ msgstr "Interop (Java)"
 
 #: docs/java/operations/interop.md
 msgid "Tells the server under test that a test case begins, and that it ends."
-msgstr ""
+msgstr "Сообщает тестируемому серверу, что тест начинается и что он закончился."
 
 #: docs/java/operations/interop.md
 msgid "Runs a list of test cases. Before each one the server goes back to a known state, and the end is said also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "Выполняет список тестов. Перед каждым сервер возвращается в известное состояние, а об окончании сообщается и тогда, когда тест не прошёл, чтобы одна неудача не испортила следующий."
 
 #: docs/java/operations/interop.md
 msgid "*Reset* may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset* может удалить то, что есть на сервере. Никогда не отправляйте его серверу, который используется для чего-либо, кроме тестов."
 
 #: docs/java/operations/poll.md
 msgid "Poll (Java)"
@@ -6499,23 +6499,23 @@ msgstr "Poll (Java)"
 
 #: docs/java/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `PENDING`, and it is not a failure."
-msgstr ""
+msgstr "Асинхронно создаёт ключ и спрашивает результат, пока он не появится. *Operation Pending* — это исключение вида `PENDING`, и это не сбой."
 
 #: docs/java/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields()` has the same, as items."
-msgstr ""
+msgstr "`fromPoll`, который есть у каждого ответа, читает ответ как ответ той операции, о которой спрашивали. В `done.fields()` то же самое, в виде элементов."
 
 #: docs/java/operations/poll.md
 msgid "Waits for a result, but not for ever. The pause grows up to a limit, so that the server is not asked too often. When the time is over, the program cancels the request, and takes the result if it came in the meantime."
-msgstr ""
+msgstr "Ждёт результата, но не вечно. Пауза растёт до предела, чтобы не спрашивать сервер слишком часто. Когда время истекло, программа отменяет запрос, а если результат тем временем пришёл, берёт его."
 
 #: docs/java/operations/poll.md
 msgid "[Cancel](1) shows what each result means."
-msgstr ""
+msgstr "Что означает каждый результат, показано в [Cancel](1)."
 
 #: docs/java/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version()`, or `pool.version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
-msgstr ""
+msgstr "В ответе на *Poll* не сказано, в какой версии он записан, поэтому это указывает программа: версию соединения, `client.version()`, или `pool.version()` асинхронного пула. Поля производителя, которые с ним пришли, находятся в ответе (`extensions`)."
 
 #: docs/java/operations/cancel.md
 msgid "Cancel (Java)"
@@ -6523,15 +6523,15 @@ msgstr "Cancel (Java)"
 
 #: docs/java/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `PENDING` exception."
-msgstr ""
+msgstr "Просит сервер остановить запрос, который он ещё не закончил. `correlation` — это *Asynchronous Correlation Value*, которое программа получила с исключением `PENDING`."
 
 #: docs/java/operations/cancel.md
 msgid "Cancels the creation of a key and leaves nothing behind. If the server had already made the key, the program looks for it by the name it gave it and destroys it."
-msgstr ""
+msgstr "Отменяет создание ключа и ничего после себя не оставляет. Если сервер уже создал ключ, программа ищет его по имени, которое ему дала, и уничтожает."
 
 #: docs/java/operations/cancel.md
 msgid "This needs a name that no other key has."
-msgstr ""
+msgstr "Для этого нужно имя, которого нет ни у одного другого ключа."
 
 #: docs/java/operations/process.md
 msgid "Process (Java)"
@@ -6539,19 +6539,19 @@ msgstr "Process (Java)"
 
 #: docs/java/operations/process.md
 msgid "Asks the server to finish a request now, and then asks for the result. After *Process*, the server does not answer *Operation Pending* to the next *Poll*."
-msgstr ""
+msgstr "Просит сервер завершить запрос сейчас, а затем запрашивает результат. После *Process* на следующий *Poll* сервер не отвечает *Operation Pending*."
 
 #: docs/java/operations/process.md
 msgid "The fields are those of the answer to the request that was pending."
-msgstr ""
+msgstr "Поля — те же, что в ответе на запрос, который ожидал выполнения."
 
 #: docs/java/operations/process.md
 msgid "Finishes all that is pending before the program stops, so that nothing is left without its result. The server says what is pending with [Query Asynchronous Requests](1)."
-msgstr ""
+msgstr "Завершает всё, что ожидает выполнения, прежде чем программа остановится, чтобы ничто не осталось без результата. Что именно ожидает, сервер говорит через [Query Asynchronous Requests](1)."
 
 #: docs/java/operations/process.md
 msgid "The list may have requests of other programs that use the same identity."
-msgstr ""
+msgstr "В списке могут быть запросы других программ, которые подключаются под тем же именем."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Java)"
@@ -6559,11 +6559,11 @@ msgstr "Query Asynchronous Requests (Java)"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Lists the requests that are not finished, or whose result nobody has asked for."
-msgstr ""
+msgstr "Перечисляет запросы, которые не закончены или результат которых никто не запросил."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "A program that starts again finds the creations it was waiting for. The request asks for *Create* only, and the answer has for each one its correlation value, which is what [Poll](1) needs, and its stage. The ones that are finished go to `ready`, to be polled now; the method returns the others."
-msgstr ""
+msgstr "Программа, запущенная заново, находит операции создания, которых ждала. Запрашивается только *Create*, а в ответе для каждого есть корреляционное значение, которое нужно для [Poll](1), и его стадия. Законченные попадают в `ready`, чтобы запросить их сейчас; остальные метод возвращает."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
@@ -6583,15 +6583,15 @@ msgstr "Create User (Java)"
 
 #: docs/java/operations/create-user.md
 msgid "A user with a name and a credential. `credential` is the identifier [Create Credential](1) gave."
-msgstr ""
+msgstr "Пользователь с именем и учётными данными. `credential` — идентификатор, который дал [Create Credential](1)."
 
 #: docs/java/operations/create-user.md
 msgid "Everything a new person needs, in order: the credential, the group and the user with links to both. If a step fails, what was made before is removed, so there is never a credential without its user."
-msgstr ""
+msgstr "Всё, что нужно новому человеку, по порядку: учётные данные, группа и пользователь со связями на них. Если какой-то шаг не удался, созданное раньше убирается, поэтому учётных данных без пользователя никогда не остаётся."
 
 #: docs/java/operations/create-user.md
 msgid "The password comes from the person or from a secret store, never from the code."
-msgstr ""
+msgstr "Пароль берётся у человека или из хранилища секретов, но никогда — из кода."
 
 #: docs/java/operations/create-group.md
 msgid "Create Group (Java)"
@@ -6599,15 +6599,15 @@ msgstr "Create Group (Java)"
 
 #: docs/java/operations/create-group.md
 msgid "A group with a name."
-msgstr ""
+msgstr "Группа с именем."
 
 #: docs/java/operations/create-group.md
 msgid "Puts a key that exists in the group, and lists what the group has. The group does not know its members: each object has a *Group Link* to the group, and *Locate* finds the objects that have it."
-msgstr ""
+msgstr "Помещает в группу существующий ключ и перечисляет, что в ней есть. Группа не знает своих членов: у каждого объекта есть *Group Link* на неё, а объекты, у которых он есть, находит *Locate*."
 
 #: docs/java/operations/create-group.md
 msgid "An object may be in several groups: each *Group Link* is one more value."
-msgstr ""
+msgstr "Объект может быть в нескольких группах: каждый *Group Link* — это ещё одно значение."
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
@@ -6615,19 +6615,19 @@ msgstr "Create Credential (Java)"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
-msgstr ""
+msgstr "Пароль, который программа читает из окружения, а не из кода."
 
 #: docs/java/operations/create-credential.md
 msgid "It serves for nothing until a user [has a link to it](1)."
-msgstr ""
+msgstr "Он ни для чего не годится, пока пользователь [не связан с ним](1)."
 
 #: docs/java/operations/create-credential.md
 msgid "A user who authenticates with a certificate, or with the codes of a device that changes them every 30 seconds (TOTP). The seed of the device comes in a file from its maker, and the server needs it to check the codes."
-msgstr ""
+msgstr "Пользователь, который аутентифицируется сертификатом или кодами устройства, которые меняются каждые 30 секунд (TOTP). Начальное значение устройства приходит в файле от его производителя, и оно нужно серверу, чтобы проверять коды."
 
 #: docs/java/operations/create-credential.md
 msgid "TOTP devices use HMAC with SHA-1 unless their maker says another. The credential of a certificate is the *Certificate* itself."
-msgstr ""
+msgstr "Устройства TOTP используют HMAC с SHA-1, если их производитель не говорит иного. Учётные данные для сертификата — это сам *Certificate*."
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
@@ -6635,15 +6635,15 @@ msgstr "Put от сервера (Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "Обработчик, который хранит ключи, отправленные сервером, в отображении (map) программы. Когда функция возвращается, серверу сообщается, что объект у клиента; писать что-либо в ответ не нужно."
 
 #: docs/java/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.serve`](2). Its functions may run in several threads: use a map made for that, such as `ConcurrentHashMap`."
-msgstr ""
+msgstr "Передайте обработчик [слушателю](1) или [`client.serve`](2). Его функции могут выполняться в нескольких потоках: используйте отображение, рассчитанное на это, например `ConcurrentHashMap`."
 
 #: docs/java/operations/server/put.md
 msgid "A handler that accepts symmetric keys only, knows when one takes the place of another, and stores each key before it answers. If the store fails, the server is told so and can send the key again."
-msgstr ""
+msgstr "Обработчик, который принимает только симметричные ключи, знает, когда один занимает место другого, и сохраняет каждый ключ, прежде чем ответить. Если сохранить не удалось, серверу об этом сообщается, и он может отправить ключ снова."
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
@@ -6651,19 +6651,19 @@ msgstr "Notify от сервера (Java)"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
-msgstr ""
+msgstr "Обработчик, который печатает, что изменилось в объекте и что удалено."
 
 #: docs/java/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.serve`](2)."
-msgstr ""
+msgstr "`printing` передаётся [слушателю](1) или [`client.serve`](2)."
 
 #: docs/java/operations/server/notify.md
 msgid "A program that keeps copies of its keys. When the server says that a key changed, the handler only forgets the copy. The next time the key is needed, the program reads it again."
-msgstr ""
+msgstr "Программа, которая хранит копии своих ключей. Когда сервер говорит, что ключ изменился, обработчик только забывает копию. Когда ключ понадобится в следующий раз, программа прочитает его снова."
 
 #: docs/java/operations/server/notify.md
 msgid "The handler does not call the server: the connection it runs on is busy with the notification. A notification may be lost while nobody listens, so a copy should also have an end ([Obtain Lease](1))."
-msgstr ""
+msgstr "К серверу обработчик не обращается: соединение, на котором он выполняется, занято уведомлением. Пока никто не слушает, уведомление может потеряться, поэтому у копии должен быть и срок ([Obtain Lease](1))."
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -6675,15 +6675,15 @@ msgstr "Query от сервера (Java)"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "Писать ничего не нужно. Обработчик без `onQuery` отвечает операциями, которые библиотека принимает от сервера, и типами объектов этой версии KMIP."
 
 #: docs/java/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `onQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "Клиент говорит, кто он, и сообщает только то, что делает: этот принимает новые ключи, но *Notify* ему ни к чему. `onQuery` получает ответ библиотеки и возвращает тот, который нужно отправить."
 
 #: docs/java/operations/server/query.md
 msgid "Each `with...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "Каждый метод `with...` возвращает копию ответа с одним изменённым полем."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
@@ -6691,15 +6691,15 @@ msgstr "Discover Versions от сервера (Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
-msgstr ""
+msgstr "Писать ничего не нужно. Отвечает любой обработчик, даже тот, у которого не задана ни одна функция."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.over` sends the request to a function, and the function gives it to the handler."
-msgstr ""
+msgstr "Показывает, что отвечает библиотека, без сервера: его роль играет программа. Это полезно в тесте. `Client.over` отправляет запрос в функцию, а функция передаёт его обработчику."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; it is also the second argument of `onQuery`."
-msgstr ""
+msgstr "Версию, которую сервер использует в каждом сообщении, узнаёт [`onMessage`](1), раньше функций для его запросов; она же — второй аргумент `onQuery`."
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
@@ -6707,27 +6707,27 @@ msgstr "Set Endpoint Role от сервера (Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "Сервер отвечает на запросы клиента, затем они меняются ролями, а в конце сервер возвращает роль. Тогда `serve` возвращается, и тот же клиент снова отправляет запросы."
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "A program that serves all day. Giving the role back and closing the connection are two different endings: after the first the client is still connected, and after the second the program makes a new one."
-msgstr ""
+msgstr "Программа, которая обслуживает запросы весь день. Вернуть роль и закрыть соединение — это два разных окончания: после первого клиент по-прежнему подключён, а после второго программа создаёт нового."
 
 #: docs/csharp/operations.md
 msgid "Part of the [C# guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Часть [руководства по C#](1). В KMIP есть операция для всего, о чём клиент просит сервер. Здесь у каждой есть страница, с базовым и расширенным примерами, её полями и тем, что может пойти не так."
 
 #: docs/csharp/operations.md
 msgid "Every operation is a method of `Client` (`IOperations`) that takes its request and returns its response: *Create* is `client.Create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.Send()`:"
-msgstr ""
+msgstr "Каждая операция — это метод `Client` (`IOperations`), который принимает её запрос и возвращает её ответ: *Create* — это `client.Create(new CreateRequest()...)`, который возвращает `CreateResponse`. У самых частых есть ещё и [краткий вызов](1), который заполняет запрос и заканчивается на `.Send()`:"
 
 #: docs/csharp/operations.md
 msgid "Both throw a `KmipException` if something goes wrong ([errors](1)). `AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`, such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as well as the 24 shortcuts (`IAsyncShortcuts`) whose `.Send()` returns `Task<TResponse>` ([the asynchronous pool](2))."
-msgstr ""
+msgstr "Оба бросают `KmipException`, если что-то пошло не так ([ошибки](1)). У `AsyncPool` те же методы (`IAsyncOperations`, с суффиксом `Async`, например `CreateAsync`, `QueryAsync`), каждый из которых возвращает `Task<TResponse>`, а также 24 кратких вызова (`IAsyncShortcuts`), у которых `.Send()` возвращает `Task<TResponse>` ([асинхронный пул](2))."
 
 #: docs/csharp/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipLibraryException` whose `IsNotInVersion` is `true` ([versioning.md](1)). One that the server does not have is refused by the server (`KmipServerException`, kind `ErrorKind.Server`, reason `ResultReason.OperationNotSupported`)."
-msgstr ""
+msgstr "В таблицах *KMIP* — это версии, в которых есть операция. Операция, которой нет в версии соединения, отклоняется до отправки чего бы то ни было, с `KmipLibraryException`, у которого `IsNotInVersion` равно `true` ([versioning.md](1)). Операцию, которой нет у сервера, отклоняет сервер (`KmipServerException`, вид `ErrorKind.Server`, причина `ResultReason.OperationNotSupported`)."
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
@@ -6743,35 +6743,35 @@ msgstr "`client.Batch()` ([батчи](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke*, если он Active (в KMIP 3.0 — *Deactivate*, если он не скомпрометирован), *Destroy*, каждая в отдельном сообщении ([краткие вызовы](1))"
 
 #: docs/csharp/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, per-request settings)"
-msgstr ""
+msgstr "Любой запрос вместе с `Call` (*Asynchronous Indicator*, поля производителя, настройки отдельного запроса)"
 
 #: docs/csharp/operations.md
 msgid "`client.Send(request, call)` / `pool.SendAsync(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.Send(request, call)` / `pool.SendAsync(request, call)` ([вызов](1))"
 
 #: docs/csharp/operations.md
 msgid "A response the library does not decode into a typed response"
-msgstr ""
+msgstr "Ответ, который библиотека не декодирует в типизированный"
 
 #: docs/csharp/operations.md
 msgid "`client.SendRaw(request)` or `SendRaw(request, call)`, and `pool.SendRawAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(request)` или `SendRaw(request, call)`, а также `pool.SendRawAsync(...)` ([запросы](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([запросы](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Exchange(message)`, `pool.ExchangeAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(message)`, `pool.ExchangeAsync(...)` ([запросы](1))"
 
 #: docs/csharp/operations.md
 msgid "A check or preview without sending"
-msgstr ""
+msgstr "Проверка или просмотр без отправки"
 
 #: docs/csharp/operations.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([diagnostics](1))"
@@ -6791,7 +6791,7 @@ msgstr "Create (C#)"
 
 #: docs/csharp/operations/create.md
 msgid "Part of the [C# guide](1): [every operation](2)."
-msgstr ""
+msgstr "Часть [руководства по C#](1): [все операции](2)."
 
 #: docs/csharp/operations/create-key-pair.md
 msgid "Create Key Pair (C#)"
@@ -6807,7 +6807,7 @@ msgstr "Сохраняет ключ AES-256, который у программ�
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "У программы остаётся её копия ключа. Когда она больше не нужна, затрите массив нулями ([секреты](1))."
 
 #: docs/csharp/operations/import.md
 msgid "Import (C#)"
@@ -6815,7 +6815,7 @@ msgstr "Import (C#)"
 
 #: docs/csharp/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1)."
-msgstr ""
+msgstr "Ключ проходит через программу в открытом виде. Чтобы этого избежать, запросите его [обёрнутым](1)."
 
 #: docs/csharp/operations/derive-key.md
 msgid "Derive Key (C#)"
@@ -7143,11 +7143,11 @@ msgstr "Ping (C#)"
 
 #: docs/csharp/operations/ping.md
 msgid "The answer has no fields. If the server does not answer, `Ping` throws."
-msgstr ""
+msgstr "Полей в ответе нет. Если сервер не отвечает, `Ping` бросает исключение."
 
 #: docs/csharp/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the options (`ConnectTimeout`). A client over a transport of the program's own (`Client.Over`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "Ограничение охватывает отправку запроса и чтение ответа. Для повторного открытия потерянного соединения действуют ограничения из параметров (`ConnectTimeout`). Клиент поверх собственного транспорта программы (`Client.Over`) ограничивает отдельный обмен, только если у транспорта есть `LimitNextExchange`: без неё вызов завершается ошибкой до отправки чего бы то ни было."
 
 #: docs/csharp/operations/log.md
 msgid "Log (C#)"
@@ -7175,7 +7175,7 @@ msgstr "Delegated Login (C#)"
 
 #: docs/csharp/operations/delegated-login.md
 msgid "The ticket travels as bytes: `ticket.Encode(Encoding.Ttlv)` writes it and `Item.Decode(Encoding.Ttlv, bytes)` reads it. Whoever has it can use it, so send it as carefully as a password."
-msgstr ""
+msgstr "Тикет передаётся в виде байтов: записывает его `ticket.Encode(Encoding.Ttlv)`, а читает `Item.Decode(Encoding.Ttlv, bytes)`. Им может воспользоваться любой, у кого он есть, поэтому отправляйте его так же осторожно, как пароль."
 
 #: docs/csharp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag.Rights`."
@@ -7195,11 +7195,11 @@ msgstr "Set Endpoint Role (C#)"
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection this client opened. `Serve` exchanges the roles and answers with the `handler` until the server gives the role back or closes."
-msgstr ""
+msgstr "Позволяет серверу отправлять свои запросы по соединению, которое открыл этот клиент. `Serve` меняется ролями и отвечает через `handler`, пока сервер не вернёт роль или не закроет соединение."
 
 #: docs/csharp/operations/set-endpoint-role.md
 msgid "The same by hand, for a program that carries the messages itself, through a tunnel for example ([custom transports](1)). `client` was made with `Client.Over` and that tunnel. After the exchange, the program reads what the server sends, and `Kmip.Respond` makes each answer."
-msgstr ""
+msgstr "То же вручную, для программы, которая сама передаёт сообщения, например через туннель ([собственные транспорты](1)). `client` создан через `Client.Over` с этим туннелем. После обмена ролями программа читает то, что отправляет сервер, а каждый ответ создаёт `Kmip.Respond`."
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Get Constraints (C#)"
@@ -7207,7 +7207,7 @@ msgstr "Get Constraints (C#)"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or null if it has none."
-msgstr ""
+msgstr "Проверяет ключ, прежде чем создать его. Тогда программа может сама сказать, что не так, а не только то, что сервер отклонил запрос. Возвращается проблема, которая есть у ключа AES такой длины, или null, если проблемы нет."
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
@@ -7243,15 +7243,15 @@ msgstr "Poll (C#)"
 
 #: docs/csharp/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `ErrorKind.Pending`, and it is not a failure."
-msgstr ""
+msgstr "Асинхронно создаёт ключ и спрашивает результат, пока он не появится. *Operation Pending* — это исключение вида `ErrorKind.Pending`, и это не сбой."
 
 #: docs/csharp/operations/poll.md
 msgid "`FromPoll`, which every response has, reads the answer as that of the operation polled. `done.Fields` has the same, as items."
-msgstr ""
+msgstr "`FromPoll`, который есть у каждого ответа, читает ответ как ответ той операции, о которой спрашивали. В `done.Fields` то же самое, в виде элементов."
 
 #: docs/csharp/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version`, or `pool.Version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
-msgstr ""
+msgstr "В ответе на *Poll* не сказано, в какой версии он записан, поэтому это указывает программа: версию соединения, `client.Version`, или `pool.Version` асинхронного пула. Поля производителя, которые с ним пришли, находятся в ответе (`Extensions`)."
 
 #: docs/csharp/operations/cancel.md
 msgid "Cancel (C#)"
@@ -7259,7 +7259,7 @@ msgstr "Cancel (C#)"
 
 #: docs/csharp/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `ErrorKind.Pending` exception."
-msgstr ""
+msgstr "Просит сервер остановить запрос, который он ещё не закончил. `correlation` — это *Asynchronous Correlation Value*, которое программа получила с исключением `ErrorKind.Pending`."
 
 #: docs/csharp/operations/process.md
 msgid "Process (C#)"
@@ -7299,11 +7299,11 @@ msgstr "Put от сервера (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "Обработчик, который хранит ключи, отправленные сервером, в словаре программы. Когда колбэк возвращается, серверу сообщается, что объект у клиента; писать что-либо в ответ не нужно."
 
 #: docs/csharp/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.Serve`](2). Its callbacks may run on several threads: use a thread-safe collection such as `ConcurrentDictionary`."
-msgstr ""
+msgstr "Передайте обработчик [слушателю](1) или [`client.Serve`](2). Его колбэки могут выполняться в нескольких потоках: используйте потокобезопасную коллекцию, например `ConcurrentDictionary`."
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
@@ -7311,7 +7311,7 @@ msgstr "Notify от сервера (C#)"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
-msgstr ""
+msgstr "`printing` передаётся [слушателю](1) или [`client.Serve`](2)."
 
 #: docs/csharp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`."
@@ -7323,15 +7323,15 @@ msgstr "Query от сервера (C#)"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "Писать ничего не нужно. Обработчик без `OnQuery` отвечает операциями, которые библиотека принимает от сервера, и типами объектов этой версии KMIP."
 
 #: docs/csharp/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `OnQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "Клиент говорит, кто он, и сообщает только то, что делает: этот принимает новые ключи, но *Notify* ему ни к чему. `OnQuery` получает ответ библиотеки и возвращает тот, который нужно отправить."
 
 #: docs/csharp/operations/server/query.md
 msgid "Each `With...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "Каждый метод `With...` возвращает копию ответа с одним изменённым полем."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
@@ -7339,15 +7339,15 @@ msgstr "Discover Versions от сервера (C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
-msgstr ""
+msgstr "Писать ничего не нужно. Отвечает любой обработчик, даже тот, у которого не задан ни один колбэк."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.Over` sends each request through an `ITransport`, and the transport passes it to the handler."
-msgstr ""
+msgstr "Показывает, что отвечает библиотека, без сервера: его роль играет программа. Это полезно в тесте. `Client.Over` отправляет каждый запрос через `ITransport`, а транспорт передаёт его обработчику."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "The version the server uses in its messages is passed to `OnMessage` (for every message) and as the second argument of `OnQuery`."
-msgstr ""
+msgstr "Версия, которую сервер использует в своих сообщениях, передаётся в `OnMessage` (для каждого сообщения) и вторым аргументом в `OnQuery`."
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
@@ -7355,43 +7355,43 @@ msgstr "Set Endpoint Role от сервера (C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "Сервер отвечает на запросы клиента, затем они меняются ролями, а в конце сервер возвращает роль. Тогда `Serve` возвращается, и тот же клиент снова отправляет запросы."
 
 #: docs/cpp/operations.md
 msgid "Part of the [C++ guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Часть [руководства по C++](1). В KMIP есть операция для всего, о чём клиент просит сервер. Здесь у каждой есть страница, с базовым и расширенным примерами, её полями и тем, что может пойти не так."
 
 #: docs/cpp/operations.md
 msgid "Every operation is a method of `kmipkit::Client` that takes its request struct and returns its response struct: *Create* is `client.create(req)`, which returns a `CreateResponse`. The ones programs use most also have a [shortcut](1) ending in `.send()`:"
-msgstr ""
+msgstr "Каждая операция — это метод `kmipkit::Client`, который принимает структуру её запроса и возвращает структуру её ответа: *Create* — это `client.create(req)`, который возвращает `CreateResponse`. У самых частых есть ещё и [краткий вызов](1), который заканчивается на `.send()`:"
 
 #: docs/cpp/operations.md
 msgid "Both throw `kmipkit::Error` on failure ([errors](1)). `AsyncPool` has the same methods, each returning `std::future<Response>` ([concurrency](2))."
-msgstr ""
+msgstr "При ошибке оба бросают `kmipkit::Error` ([ошибки](1)). У `AsyncPool` те же методы, и каждый возвращает `std::future<Response>` ([параллельная работа](2))."
 
 #: docs/cpp/operations.md
 msgid "In the tables, *KMIP* lists the protocol versions that define the operation. An operation not present in the negotiated version throws `InvalidRequestError` with `is_not_in_version() == true` before anything is sent ([versioning.md](1)). An operation the server does not implement throws `ServerError` with reason *Operation Not Supported*."
-msgstr ""
+msgstr "В таблицах в столбце *KMIP* перечислены версии протокола, которые определяют операцию. Операция, которой нет в согласованной версии, бросает `InvalidRequestError` с `is_not_in_version() == true` до отправки чего бы то ни было ([versioning.md](1)). Операция, которую сервер не реализует, бросает `ServerError` с причиной *Operation Not Supported*."
 
 #: docs/cpp/operations.md
 msgid "Two calls take what the program wrote itself: `client.send_operation(number, fields)`, [a payload](1) for an operation of KMIP or of a vendor, and `client.exchange(message)`, [a whole message already encoded](2)."
-msgstr ""
+msgstr "Два вызова принимают то, что написала сама программа: `client.send_operation(number, fields)` — [полезную нагрузку](1) для операции KMIP или производителя, а `client.exchange(message)` — [целое, уже закодированное сообщение](2)."
 
 #: docs/cpp/operations.md
 msgid "Notes on naming"
-msgstr ""
+msgstr "Об именах"
 
 #: docs/cpp/operations.md
 msgid "Three KMIP operation names cannot be the name of a method in C++, or are better not: `register` and `export` are keywords, and `import` has a meaning of its own since C++20. They are named:"
-msgstr ""
+msgstr "Имена трёх операций KMIP в C++ не могут быть именами методов, или лучше их так не использовать: `register` и `export` — ключевые слова, а у `import` начиная с C++20 есть собственный смысл. Они называются так:"
 
 #: docs/cpp/operations.md
 msgid "On `Client` and `AsyncPool`"
-msgstr ""
+msgstr "У `Client` и `AsyncPool`"
 
 #: docs/cpp/operations.md
 msgid "On `Batch`"
-msgstr ""
+msgstr "У `Batch`"
 
 #: docs/cpp/operations/create.md
 msgid "Create (C++)"
@@ -7399,15 +7399,15 @@ msgstr "Create (C++)"
 
 #: docs/cpp/operations/create.md
 msgid "Part of the [C++ guide](1): [every operation](2)."
-msgstr ""
+msgstr "Часть [руководства по C++](1): [все операции](2)."
 
 #: docs/cpp/operations/create.md
 msgid "Create a 256-bit AES symmetric key using the shortcut:"
-msgstr ""
+msgstr "Создание симметричного ключа AES на 256 бит кратким вызовом:"
 
 #: docs/cpp/operations/create.md
 msgid "Create an AES-256 key via `CreateRequest` with explicit protection storage masks and non-extractable flag:"
-msgstr ""
+msgstr "Создание ключа AES-256 через `CreateRequest`, с явными масками защиты хранения и запретом на извлечение:"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Create Key Pair (C++)"
@@ -7415,11 +7415,11 @@ msgstr "Create Key Pair (C++)"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its own: in KMIP a name is of one object only."
-msgstr ""
+msgstr "Создание пары ключей RSA-2048 кратким вызовом. У каждого ключа собственное имя: в KMIP имя принадлежит только одному объекту."
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an ECDSA P-256 key pair with distinct private and public attributes using `CreateKeyPairRequest`:"
-msgstr ""
+msgstr "Создание пары ключей ECDSA P-256 с разными атрибутами закрытого и открытого ключей через `CreateKeyPairRequest`:"
 
 #: docs/cpp/operations/register.md
 msgid "Register (C++)"
@@ -7427,11 +7427,11 @@ msgstr "Register (C++)"
 
 #: docs/cpp/operations/register.md
 msgid "Register an existing 256-bit AES key using the shortcut (the method is `register_object`: `register` is a keyword of C++):"
-msgstr ""
+msgstr "Регистрация имеющегося ключа AES на 256 бит кратким вызовом (метод называется `register_object`: `register` — ключевое слово C++):"
 
 #: docs/cpp/operations/register.md
 msgid "Register an X.509 certificate with `RegisterRequest` and explicit protection storage masks:"
-msgstr ""
+msgstr "Регистрация сертификата X.509 через `RegisterRequest`, с явными масками защиты хранения:"
 
 #: docs/cpp/operations/import.md
 msgid "Import (C++)"
@@ -7439,15 +7439,15 @@ msgstr "Import (C++)"
 
 #: docs/cpp/operations/import.md
 msgid "Import an exported object with its identifier and attributes (the method is `import_object`: `import` has a meaning of its own in C++):"
-msgstr ""
+msgstr "Импорт экспортированного объекта с его идентификатором и атрибутами (метод называется `import_object`: у `import` в C++ есть собственный смысл):"
 
 #: docs/cpp/operations/import.md
 msgid "Copy an object from one server to another, with a client of each. If the other has an object with that identifier, the call fails: with `replace_existing = true` it would be replaced, and lost."
-msgstr ""
+msgstr "Копирование объекта с одного сервера на другой, со своим клиентом для каждого. Если на другом есть объект с этим идентификатором, вызов завершается ошибкой: с `replace_existing = true` он был бы заменён и потерян."
 
 #: docs/cpp/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: если ключ обёрнут, сохраняет ли его сервер как есть или сначала развёртывает. Значения `KeyWrapType`."
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive Key (C++)"
@@ -7455,11 +7455,11 @@ msgstr "Derive Key (C++)"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have the usage *Derive Key*:"
-msgstr ""
+msgstr "Выработка ключа AES на 256 бит с PBKDF2 из ключа или секрета, который есть на сервере и у которого должно быть использование *Derive Key*:"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a key with HMAC-SHA256 specifying cryptographic parameters and usage mask on the derived key:"
-msgstr ""
+msgstr "Выработка ключа с HMAC-SHA256, с криптографическими параметрами и маской использования производного ключа:"
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
@@ -7471,11 +7471,11 @@ msgstr "Create Split Key (C++)"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Generate a 256-bit AES key split into 5 shares with a threshold of 3:"
-msgstr ""
+msgstr "Создание ключа AES на 256 бит, разделённого на 5 долей с порогом 3:"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Split an existing key into 3 shares (threshold 2) with explicit storage protection masks. With XOR, every share is needed; a threshold below the number of shares needs polynomial sharing:"
-msgstr ""
+msgstr "Разделение имеющегося ключа на 3 доли (порог 2) с явными масками защиты хранения. С XOR нужны все доли; для порога меньше числа долей нужно полиномиальное разделение:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Join Split Key (C++)"
@@ -7483,15 +7483,15 @@ msgstr "Join Split Key (C++)"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a symmetric key from threshold shares stored on the server:"
-msgstr ""
+msgstr "Восстановление симметричного ключа из достаточного числа долей, которые хранятся на сервере:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a split key with new attributes and hardware protection masks:"
-msgstr ""
+msgstr "Восстановление разделённого ключа с новыми атрибутами и масками аппаратной защиты:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`."
-msgstr ""
+msgstr "*Secret Data Type*, если части образуют секретные данные. Значения `SecretDataType`."
 
 #: docs/cpp/operations/get.md
 msgid "Get (C++)"
@@ -7499,23 +7499,23 @@ msgstr "Get (C++)"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve an object from the server using the shortcut:"
-msgstr ""
+msgstr "Получение объекта с сервера кратким вызовом:"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve a private key in PKCS#8, wrapped under a Key Encryption Key, using `GetRequest`:"
-msgstr ""
+msgstr "Получение закрытого ключа в PKCS#8, обёрнутого ключом шифрования ключей, через `GetRequest`:"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`."
-msgstr ""
+msgstr "*Key Format Type*: формат, в котором вернуть ключ. Значения `KeyFormatType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: вернуть обёрнутый ключ таким, каким он зарегистрирован, или развёрнутым. Значения `KeyWrapType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`."
-msgstr ""
+msgstr "*Key Compression Type*, для открытых ключей на эллиптических кривых. Значения `KeyCompressionType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
@@ -7527,11 +7527,11 @@ msgstr "Export (C++)"
 
 #: docs/cpp/operations/export.md
 msgid "Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):"
-msgstr ""
+msgstr "Экспорт объекта вместе со всеми его атрибутами (метод называется `export_object`: `export` — ключевое слово C++):"
 
 #: docs/cpp/operations/export.md
 msgid "Export a key wrapped under a Key Encryption Key (KEK) so key material never travels in the clear:"
-msgstr ""
+msgstr "Экспорт ключа, обёрнутого ключом шифрования ключей (KEK), чтобы ключевой материал никогда не передавался в открытом виде:"
 
 #: docs/cpp/operations/locate.md
 msgid "Locate (C++)"
@@ -7539,15 +7539,15 @@ msgstr "Locate (C++)"
 
 #: docs/cpp/operations/locate.md
 msgid "Find objects by name using the shortcut:"
-msgstr ""
+msgstr "Поиск объектов по имени кратким вызовом:"
 
 #: docs/cpp/operations/locate.md
 msgid "Paginate through all online active AES-256 keys using `LocateRequest`:"
-msgstr ""
+msgstr "Постраничный перебор всех доступных активных ключей AES-256 через `LocateRequest`:"
 
 #: docs/cpp/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`."
-msgstr ""
+msgstr "*Object Group Member*: какие члены группы объектов вернуть. KMIP 2.x. Значения `ObjectGroupMember`."
 
 #: docs/cpp/operations/check.md
 msgid "Check (C++)"
@@ -7555,11 +7555,11 @@ msgstr "Check (C++)"
 
 #: docs/cpp/operations/check.md
 msgid "Check whether a key permits encryption and decryption without performing an operation:"
-msgstr ""
+msgstr "Проверка, разрешает ли ключ шифрование и расшифрование, без выполнения самой операции:"
 
 #: docs/cpp/operations/check.md
 msgid "Verify usage mask, remaining usage count, and lease time together, and inspect which constraints failed:"
-msgstr ""
+msgstr "Проверка маски использования, остатка использований и времени аренды вместе и просмотр того, какие ограничения не соблюдены:"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate (C++)"
@@ -7567,11 +7567,11 @@ msgstr "Activate (C++)"
 
 #: docs/cpp/operations/activate.md
 msgid "Move a newly created key from Pre-Active to Active using the shortcut:"
-msgstr ""
+msgstr "Перевод нового ключа из Pre-Active в Active кратким вызовом:"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate a key in the same round trip as *Create* by chaining it inside a `Batch` with the ID placeholder:"
-msgstr ""
+msgstr "Активация ключа за тот же обмен с сервером, что и *Create*, в одном `Batch`, с помощью *ID Placeholder*:"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke (C++)"
@@ -7579,11 +7579,11 @@ msgstr "Revoke (C++)"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke an active key with *Cessation of Operation* using the shortcut:"
-msgstr ""
+msgstr "Отзыв активного ключа с причиной *Cessation of Operation* кратким вызовом:"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke a compromised key with an explicit compromise occurrence timestamp via `RevokeRequest`:"
-msgstr ""
+msgstr "Отзыв скомпрометированного ключа с явным временем компрометации через `RevokeRequest`:"
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
@@ -7595,11 +7595,11 @@ msgstr "Deactivate (C++)"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key on a KMIP 3.0 server without marking it compromised:"
-msgstr ""
+msgstr "Деактивация ключа на сервере KMIP 3.0 без пометки, что он скомпрометирован:"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key with an explicit reason and effective timestamp:"
-msgstr ""
+msgstr "Деактивация ключа с явными причиной и временем:"
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
@@ -7611,11 +7611,11 @@ msgstr "Destroy (C++)"
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy the key material of a key that is *Pre-Active* or *Deactivated* using the shortcut:"
-msgstr ""
+msgstr "Уничтожение ключевого материала ключа, который *Pre-Active* или *Deactivated*, кратким вызовом:"
 
 #: docs/cpp/operations/destroy.md
 msgid "Safely retire an object regardless of its current state (revokes if active, or deactivates in KMIP 3.0 when the reason is not a compromise, then destroys):"
-msgstr ""
+msgstr "Безопасный вывод объекта из эксплуатации, в каком бы состоянии он ни был (отзывает, если он активен, а в KMIP 3.0, когда причина — не компрометация, деактивирует, затем уничтожает):"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Obliterate (C++)"
@@ -7623,11 +7623,11 @@ msgstr "Obliterate (C++)"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Permanently remove a destroyed object and all of its metadata on a KMIP 3.0 server:"
-msgstr ""
+msgstr "Окончательное удаление уничтоженного объекта и всех его метаданных на сервере KMIP 3.0:"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Destroy a key and then obliterate its record. On a connection whose KMIP version has no *Obliterate* (2.0 and 2.1) nothing is sent, and the destroyed object stays:"
-msgstr ""
+msgstr "Уничтожение ключа, а затем удаление записи о нём. На соединении с версией KMIP, в которой нет *Obliterate* (2.0 и 2.1), ничего не отправляется, и уничтоженный объект остаётся:"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive (C++)"
@@ -7635,11 +7635,11 @@ msgstr "Archive (C++)"
 
 #: docs/cpp/operations/archive.md
 msgid "Tell the server that it may archive an object. When, and where to, the server decides:"
-msgstr ""
+msgstr "Сообщение серверу, что объект можно архивировать. Когда и куда, решает сервер:"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive an object asynchronously and inspect whether the server queued it:"
-msgstr ""
+msgstr "Асинхронное архивирование объекта и проверка, поставил ли его сервер в очередь:"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover (C++)"
@@ -7647,11 +7647,11 @@ msgstr "Recover (C++)"
 
 #: docs/cpp/operations/recover.md
 msgid "Bring an archived object back to on-line storage:"
-msgstr ""
+msgstr "Возврат архивированного объекта в оперативное хранилище:"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover an archived object asynchronously and poll if the restore is deferred:"
-msgstr ""
+msgstr "Асинхронный возврат архивированного объекта с опросом, если восстановление отложено:"
 
 #: docs/cpp/operations/re-key.md
 msgid "Re-key (C++)"
@@ -7659,11 +7659,11 @@ msgstr "Re-key (C++)"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key using the shortcut:"
-msgstr ""
+msgstr "Ротация симметричного ключа кратким вызовом:"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key with a 1-hour activation offset and one more name using `ReKeyRequest`. The new key takes the names of the old one, which is left without them (KMIP 2.1 §6.1.46):"
-msgstr ""
+msgstr "Ротация симметричного ключа с задержкой активации на 1 час и ещё одним именем через `ReKeyRequest`. Новый ключ получает имена старого, а тот остаётся без них (KMIP 2.1 §6.1.46):"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C++)"
@@ -7671,11 +7671,11 @@ msgstr "Re-key Key Pair (C++)"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair using the shortcut:"
-msgstr ""
+msgstr "Ротация пары асимметричных ключей кратким вызовом:"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair with a delayed activation offset and one more name for each key. The new keys take the names of the old ones, which are left without them (KMIP 2.1 §6.1.47):"
-msgstr ""
+msgstr "Ротация пары асимметричных ключей с задержкой активации и ещё одним именем для каждого ключа. Новые ключи получают имена старых, а те остаются без них (KMIP 2.1 §6.1.47):"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Obtain Lease (C++)"
@@ -7683,11 +7683,11 @@ msgstr "Obtain Lease (C++)"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Ask the server how long a locally cached copy of a key may be used:"
-msgstr ""
+msgstr "Запрос к серверу, как долго можно использовать локально сохранённую копию ключа:"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Combine *Obtain Lease* and *Get* in a single `Batch` to fetch a key together with its lease window:"
-msgstr ""
+msgstr "*Obtain Lease* и *Get* в одном `Batch`, чтобы получить ключ вместе со сроком его аренды:"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C++)"
@@ -7695,11 +7695,11 @@ msgstr "Get Usage Allocation (C++)"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
-msgstr ""
+msgstr "Резервирование 1,000 единиц *Usage Limits* ключа: байтов или объектов, как говорит его *Usage Limits Unit*:"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Check whether the requested allocation is available before claiming it:"
-msgstr ""
+msgstr "Проверка, доступно ли запрашиваемое количество, прежде чем его резервировать:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Get Attributes (C++)"
@@ -7707,11 +7707,11 @@ msgstr "Get Attributes (C++)"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Read all attributes of an object using the shortcut:"
-msgstr ""
+msgstr "Чтение всех атрибутов объекта кратким вызовом:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Request only specific attributes (*State* and *Cryptographic Length*) and preserve any unreadable server attributes:"
-msgstr ""
+msgstr "Запрос только нужных атрибутов (*State* и *Cryptographic Length*) с сохранением тех, которые не удалось прочитать:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
@@ -7723,11 +7723,11 @@ msgstr "Get Attribute List (C++)"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "List which attribute references exist on an object without fetching their values:"
-msgstr ""
+msgstr "Список ссылок на атрибуты, которые есть у объекта, без получения их значений:"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Use the attribute list returned by *Get Attribute List* to fetch a filtered subset with *Get Attributes*:"
-msgstr ""
+msgstr "Получение отобранных атрибутов через *Get Attributes* по списку, который вернул *Get Attribute List*:"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
@@ -7739,11 +7739,11 @@ msgstr "Add Attribute (C++)"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a comment attribute to an existing object with the shortcut:"
-msgstr ""
+msgstr "Добавление атрибута с комментарием к имеющемуся объекту кратким вызовом:"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a *Link* attribute connecting two objects using `AddAttributeRequest` and `Structures::link`:"
-msgstr ""
+msgstr "Добавление атрибута *Link*, который соединяет два объекта, через `AddAttributeRequest` и `Structures::link`:"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set Attribute (C++)"
@@ -7751,11 +7751,11 @@ msgstr "Set Attribute (C++)"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set a single-valued attribute on an object using the shortcut:"
-msgstr ""
+msgstr "Задание атрибута объекта с одним значением кратким вызовом:"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Say with `SetAttributeRequest` that the server may no longer give the key out (*Extractable*):"
-msgstr ""
+msgstr "Запрет серверу дальше выдавать ключ (*Extractable*) через `SetAttributeRequest`:"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Modify Attribute (C++)"
@@ -7763,11 +7763,11 @@ msgstr "Modify Attribute (C++)"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace a comment attribute value using the shortcut:"
-msgstr ""
+msgstr "Замена значения атрибута с комментарием кратким вызовом:"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace one value with another by supplying both `current_attribute` and `new_attribute`, which an attribute with several values needs:"
-msgstr ""
+msgstr "Замена одного значения другим с указанием и `current_attribute`, и `new_attribute`, что нужно для атрибута с несколькими значениями:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Delete Attribute (C++)"
@@ -7775,11 +7775,11 @@ msgstr "Delete Attribute (C++)"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove an attribute from an object by tag using the shortcut:"
-msgstr ""
+msgstr "Удаление атрибута объекта по тегу кратким вызовом:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove one value of an attribute, the one given in `current_attribute` of `DeleteAttributeRequest`, which an attribute with several values needs:"
-msgstr ""
+msgstr "Удаление одного значения атрибута, указанного в `current_attribute` запроса `DeleteAttributeRequest`, что нужно для атрибута с несколькими значениями:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
@@ -7791,15 +7791,15 @@ msgstr "Adjust Attribute (C++)"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make the *Protection Period* of a key one day longer, without reading it first:"
-msgstr ""
+msgstr "Удлинение *Protection Period* ключа на один день без предварительного чтения:"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make it 30 days shorter, with an option of the call, and read what is left, which the answer does not have:"
-msgstr ""
+msgstr "Сокращение на 30 дней, с параметром вызова, и чтение остатка, которого в ответе нет:"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "The type of the amount is that of the attribute: `Item::interval`, `Item::integer` or `Item::long_integer`. Without it the change is of 1. A Boolean attribute takes `AdjustmentType::Negate` and no amount."
-msgstr ""
+msgstr "Тип количества — тот же, что у атрибута: `Item::interval`, `Item::integer` или `Item::long_integer`. Если его нет, изменение равно 1. Логический атрибут принимает `AdjustmentType::Negate` без количества."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
@@ -7815,11 +7815,11 @@ msgstr "Encrypt (C++)"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:"
-msgstr ""
+msgstr "Шифрование открытого текста с AES-GCM кратким вызовом. IV создаёт сервер:"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt with AES-GCM, additional authenticated data, and a random server-generated IV via `EncryptRequest`:"
-msgstr ""
+msgstr "Шифрование с AES-GCM, дополнительными аутентифицируемыми данными и случайным IV, созданным сервером, через `EncryptRequest`:"
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
@@ -8519,11 +8519,11 @@ msgstr "`client.send_raw(request)`, `await pool.send_raw(request)` ([диагн�
 
 #: docs/python/operations.md
 msgid "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([запросы](1))"
 
 #: docs/python/operations.md
 msgid "`client.exchange(message)`, `await pool.exchange(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`, `await pool.exchange(...)` ([запросы](1))"
 
 #: docs/python/operations.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)` ([diagnostics](1))"
@@ -9495,7 +9495,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "`from_poll`, который есть у каждого ответа, читает ответ как ответ той операции, о которой спрашивали. В `done.fields` то же самое, в виде элементов."
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
@@ -9507,7 +9507,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
-msgstr ""
+msgstr "В ответе на *Poll* не сказано, в какой версии он записан, поэтому это указывает программа: версию соединения, `client.version`, или `pool.version` асинхронного пула. Поля производителя, которые с ним пришли, находятся в ответе (`extensions`)."
 
 #: docs/python/operations/cancel.md
 msgid "Cancel (Python)"
@@ -10731,7 +10731,7 @@ msgstr ""
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
-msgstr ""
+msgstr "В ответе на *Poll* не сказано, в какой версии он записан, поэтому это указывает программа: версию соединения, `client.Version()`, или `pool.Version()` асинхронного пула. Поля производителя, которые с ним пришли, находятся в ответе (`Extensions`)."
 
 #: docs/go/operations/cancel.md
 msgid "Cancel (Go)"
@@ -11335,7 +11335,7 @@ msgstr "Poll (Node.js)"
 
 #: docs/node/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "`fromPoll`, который есть у каждого ответа, читает ответ как ответ той операции, о которой спрашивали. В `done.fields` то же самое, в виде элементов."
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
