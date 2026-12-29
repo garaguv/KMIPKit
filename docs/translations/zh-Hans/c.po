@@ -7371,631 +7371,631 @@ msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想�
 
 #: docs/c/request-hook.md
 msgid "A request hook is a `kmip_request_hook`:"
-msgstr ""
+msgstr "请求钩子是一个 `kmip_request_hook`："
 
 #: docs/c/request-hook.md
 msgid "`message` is the request message in TTLV, `len` bytes long, without the credentials of its header; `kmip_item_decode` reads it into a tree. `verdict` is what the hook says. Left alone, the message is sent as it is. Both live only during the call."
-msgstr ""
+msgstr "`message` 是采用 TTLV 的请求消息，长度为 `len` 字节，不含其头部的凭据；`kmip_item_decode` 把它读取为树。`verdict` 是钩子所作的结论。如果不作改动，消息按原样发送。两者只在该次调用期间存在。"
 
 #: docs/c/request-hook.md
 msgid "`kmip_verdict_refuse` refuses the request, with a reason. This hook refuses every *Destroy*:"
-msgstr ""
+msgstr "`kmip_verdict_refuse` 拒绝请求，并给出原因。这个钩子拒绝每个 *Destroy*："
 
 #: docs/c/request-hook.md
 msgid "The call fails with `KMIP_STATUS_REFUSED`, and nothing is sent:"
-msgstr ""
+msgstr "调用以 `KMIP_STATUS_REFUSED` 失败，不发送任何内容："
 
 #: docs/c/request-hook.md
 msgid "`kmip_verdict_fill` sends another message in its place: the same one with fields added, as TTLV. The bytes are read before it returns, so a buffer can be freed right after. To add a field to the tree that `kmip_item_decode` gave, `kmip_item_at_mut` and `kmip_item_find_mut` find its structures as items that can be changed, and `kmip_item_add` adds to them. An item they give lasts until a structure that holds it is changed: adding to a structure may move the items in it, so find an item again after adding beside it. This hook puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`kmip_verdict_fill` 发送另一条消息来代替它：即加上字段的同一条消息，采用 TTLV。字节在它返回之前读取，因此之后可以立即释放缓冲区。要在 `kmip_item_decode` 所给的树中加入字段，用 `kmip_item_at_mut` 和 `kmip_item_find_mut` 以可更改条目的形式找到其各结构，并用 `kmip_item_add` 向它们加入内容。它们给出的条目持续到包含该条目的结构发生更改为止：向结构加入内容可能会移动其中的条目，因此在条目旁边加入内容之后，请再次查找该条目。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/c/request-hook.md
 msgid "A message that changes or takes away what the program wrote fails the call with `KMIP_STATUS_REFUSED` ([the rules](1)). Bytes that are not a KMIP request message, or a null message, make `kmip_verdict_fill` fail with `KMIP_STATUS_INVALID_ARGUMENT`, and the request is then refused, not sent as it was. The same for `kmip_verdict_refuse` with a null reason or one that is not UTF-8: the request is refused all the same, with a reason of the library's."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用以 `KMIP_STATUS_REFUSED` 失败（[规则](1)）。如果字节不是 KMIP 请求消息，或消息为空指针，`kmip_verdict_fill` 会以 `KMIP_STATUS_INVALID_ARGUMENT` 失败，这时会拒绝该请求，而不是按原样发送。对于原因为空指针或不是 UTF-8 的 `kmip_verdict_refuse` 也是如此：仍会拒绝请求，使用库自己的原因。"
 
 #: docs/c/request-hook.md
 msgid "Where the client is made, in its options; every client of a pool made with them, and an asynchronous client or pool, asks it too:"
-msgstr ""
+msgstr "在创建客户端的地方，放在其选项中；用这些选项创建的连接池的每个客户端，以及异步客户端或连接池，也会询问它："
 
 #: docs/c/request-hook.md
 msgid "`request_hook_user` is given back to the hook as `user`, and must stay valid as long as the client or the pool. On a client that exists, `kmip_client_set_request_hook(client, hook, user, &error)` sets another from its next request, and a null `hook` stops asking. `kmip_async_pool_set_request_hook(pool, hook, user, &error)` does it on an asynchronous pool, from any thread and while requests run; it says when the old hook and its `user` can be freed ([changing the pool](1)). It is how a pool over a transport, made without options, gets a hook."
-msgstr ""
+msgstr "`request_hook_user` 作为 `user` 交还给钩子，必须在客户端或连接池存在期间一直有效。对于已存在的客户端，`kmip_client_set_request_hook(client, hook, user, &error)` 从其下一个请求起设置另一个钩子，为空指针的 `hook` 则停止询问。对于异步连接池使用 `kmip_async_pool_set_request_hook(pool, hook, user, &error)`，可以从任何线程、在请求进行期间调用；它会说明何时可以释放旧的钩子及其 `user`（[更改连接池](1)）。没有选项而基于传输创建的连接池，就是这样得到钩子的。"
 
 #: docs/c/request-hook.md
 msgid "A client with the hook above previews the group it adds (`kmip_request_preview`), and the trace shows it in the message sent."
-msgstr ""
+msgstr "具有上述钩子的客户端会在预览中显示它所加入的组（`kmip_request_preview`），跟踪则在所发送的消息中显示它。"
 
 #: docs/c/request-hook.md
 msgid "The rules in C"
-msgstr ""
+msgstr "C 中的规则"
 
 #: docs/c/request-hook.md
 msgid "**`kmip_verdict_refuse` and `kmip_verdict_fill` are for the verdict of the call**, during the call. The last of them called is what the hook says."
-msgstr ""
+msgstr "**`kmip_verdict_refuse` 和 `kmip_verdict_fill` 用于该次调用的结论**，在该次调用期间使用。以其中最后调用的那个作为钩子的结论。"
 
 #: docs/c/request-hook.md
 msgid "**The hook is called by several threads at once** when it is given to a pool: what `user` points to is protected if the hook writes to it."
-msgstr ""
+msgstr "交给连接池时，**钩子会同时由多个线程调用**：如果钩子写入 `user` 所指向的内容，则要对其加以保护。"
 
 #: docs/c/request-hook.md
 msgid "**It never unwinds**: a C function cannot throw into the library."
-msgstr ""
+msgstr "**它绝不进行栈展开**：C 函数不能向库中抛出异常。"
 
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
-msgstr ""
+msgstr "[C 指南](1)的一部分。自 1.1.0 起。"
 
 #: docs/c/envelope.md
 msgid "With envelope encryption the program seals the data itself, with a key of its own that it uses once, and the KMS encrypts only that key with one of its keys. This page is how to do it in C. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](1); the bytes, in [the format](2)."
-msgstr ""
+msgstr "使用信封加密时，程序自行密封数据，使用自己的、只用一次的密钥，KMS 只用它的一个密钥加密该密钥。本页说明在 C 中如何做。它是什么，何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](1)；各字节见[格式](2)。"
 
 #: docs/c/envelope.md
 msgid "It is synchronous only. The example is [`examples/envelope.c`](1)."
-msgstr ""
+msgstr "它只有同步方式。示例为 [`examples/envelope.c`](1)。"
 
 #: docs/c/envelope.md
 msgid "Makes an envelope for a KMS key, named by its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "为一个 KMS 密钥创建信封，该密钥由其 *Unique Identifier* 指明：即 *Active* 且可以 *Encrypt* 和 *Decrypt* 的 AES 密钥。"
 
 #: docs/c/envelope.md
 msgid "Seals bytes, with one *Encrypt* of the client."
-msgstr ""
+msgstr "密封字节，使用客户端的一次 *Encrypt*。"
 
 #: docs/c/envelope.md
 msgid "Opens them, with one *Decrypt* of the client."
-msgstr ""
+msgstr "解封字节，使用客户端的一次 *Decrypt*。"
 
 #: docs/c/envelope.md
 msgid "Sealing binds the data to a *context*: bytes of yours that say where the data belongs. The context is not stored, and the same bytes are needed to open."
-msgstr ""
+msgstr "密封会把数据与*上下文*绑定：即你自己的、说明数据属于何处的字节。上下文不会存储，解封时需要同样的字节。"
 
 #: docs/c/envelope.md
 msgid "Sealing and opening fill a `kmip_buffer`. The opened data is erased when `kmip_buffer_free` frees it."
-msgstr ""
+msgstr "密封和解封会填写一个 `kmip_buffer`。已解封的数据在 `kmip_buffer_free` 释放它时擦除。"
 
 #: docs/c/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `kmip_pool_get` gives them ([pools](1)). Set it up before it is shared: its settings must not change while another thread uses it."
-msgstr ""
+msgstr "一个信封可以由多个线程同时使用，各使用自己的客户端：由 `kmip_pool_get` 给出（[连接池](1)）。请在共用之前完成其设置：在另一个线程使用它期间，不得更改其设置。"
 
 #: docs/c/envelope.md
 msgid "The data was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong."
-msgstr ""
+msgstr "数据已更改，或上下文或 KMS 密钥不是密封时所用的，这些情况使用同一条消息，不说明是哪一种；或者它不是已密封的数据，消息会说明哪里有误。"
 
 #: docs/c/envelope.md
 msgid "The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written."
-msgstr ""
+msgstr "数据是用信封所不接受的 KMS 密钥密封的：会在发送任何内容之前失败。还包括超出界限的段大小，以及无法读取或写入的文件或流。"
 
 #: docs/c/envelope.md
 msgid "From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](1))."
-msgstr ""
+msgstr "来自客户端的 *Encrypt* 或 *Decrypt*：服务器、连接、请求钩子（[每个状态](1)）。"
 
 #: docs/c/envelope.md
 msgid "Seal the value before it is bound to the statement, and open it after it is read. Put the table and the column in the context, so that a value copied to another column does not open there."
-msgstr ""
+msgstr "请在把值绑定到语句之前将其密封，并在读取之后将其解封。请把表和列放入上下文，这样复制到另一列的值在那里无法解封。"
 
 #: docs/c/envelope.md
 msgid "The sealed bytes go to a binary column (`BYTEA`, `BLOB`), and a missing value is `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
-msgstr ""
+msgstr "已密封的字节放入二进制列（`BYTEA`、`BLOB`），缺失的值为 `NULL`。关于已密封的列需要了解什么（大小、无法搜索、轮换），见[适用于每种语言的页面](1)。"
 
 #: docs/c/envelope.md
 msgid "**Once**, by hand or when the column is made, make the key of the fingerprints and store it, sealed, with the settings of every program that uses the column. **Do not make another**: it gives other fingerprints, and the rows already written are not found any more."
-msgstr ""
+msgstr "**只做一次**，手工进行或在创建该列时进行：创建指纹的密钥，并将其以密封形式与使用该列的每个程序的设置存放在一起。**不要创建另一个**：它会给出不同的指纹，已写入的行就再也找不到了。"
 
 #: docs/c/envelope.md
 msgid "**When the program starts**, read those bytes and open them, once for each column: it is one *Decrypt*."
-msgstr ""
+msgstr "**程序启动时**，读取这些字节并将其解封，每列一次：即一次 *Decrypt*。"
 
 #: docs/c/envelope.md
 msgid "An index is of one column, and many threads use it at once. It does not ask the KMS again. A missing value is `NULL` in both columns, and the program sees to it: a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprint. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "一个索引属于一列，多个线程可以同时使用它。它不会再次询问 KMS。缺失的值在两列中都为 `NULL`，由程序负责处理：为 `NULL` 且长度为 0 的 `value` 是空文本，它有指纹。要将其加入已有数据的列，或更换其密钥：[步骤](1)。"
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."
-msgstr ""
+msgstr "每个都是接受信封的函数。请在线程之间共用该信封之前调用它们。"
 
 #: docs/c/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息（最多 2^32）和 `time_ms` 毫秒。其中任何一个为零都会将其关闭。"
 
 #: docs/c/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留 `time_ms` 毫秒。其中任何一个为零都会将其关闭。"
 
 #: docs/c/envelope.md
 msgid "A `time_ms` of a program that counts in something smaller has to be rounded up: 0 is off. The numbers of the table are constants: `KMIP_ENVELOPE_SEGMENT_SIZE`, `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`, `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the KMS key it seals with, a `kmip_id` lent by the envelope. All are from 1.4.0 on."
-msgstr ""
+msgstr "如果程序以更小的单位计时，`time_ms` 必须向上取整：0 表示关闭。表中的数字为常量：`KMIP_ENVELOPE_SEGMENT_SIZE`、`KMIP_ENVELOPE_MIN_SEGMENT_SIZE`、`KMIP_ENVELOPE_MAX_SEGMENT_SIZE`、`KMIP_ENVELOPE_REUSE_BYTES`、`KMIP_ENVELOPE_MAX_REUSE_MESSAGES` 和 `KMIP_ENVELOPE_MAX_REUSE_BYTES`。`kmip_envelope_key(envelope)` 是它用来密封的 KMS 密钥的标识符，即由信封借出的 `kmip_id`。这些都自 1.4.0 起提供。"
 
 #: docs/c/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `kmip_envelope_clear_data_keys` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike the settings, any thread may call it. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**在重复使用或缓存数据密钥期间，已吊销的 KMS 密钥会继续起作用**，直到所给的时间过去。`kmip_envelope_clear_data_keys`（自 1.3.0 起）会擦除所保留的数据密钥，使下一次调用询问 KMS。与各设置不同，任何线程都可以调用它。这些设置的其他代价以及如何选择数字，见 [envelope.md](1)。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_stream` and `kmip_envelope_open_stream` work a segment at a time. They read through a function of yours, a `kmip_read_function`, and write through another, a `kmip_write_function`. Each is given a context pointer of yours. It returns 0, or any other number to fail the call (`KMIP_STATUS_CONFIGURATION`). The one that writes takes all the bytes it is given or fails: it cannot say that it took a part, so one that writes to a socket or a pipe goes round until it has written them all."
-msgstr ""
+msgstr "`kmip_envelope_seal_stream` 和 `kmip_envelope_open_stream` 一次处理一段。它们通过你的一个函数 `kmip_read_function` 读取，并通过另一个函数 `kmip_write_function` 写入。每个都会得到你的一个上下文指针。它返回 0，或返回其他任何数字以使调用失败（`KMIP_STATUS_CONFIGURATION`）。进行写入的函数要么接受所给的全部字节，要么失败：它不能说明只接受了一部分，因此写入套接字或管道的函数要循环，直到全部写入。"
 
 #: docs/c/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `kmip_envelope_open_stream` fails, discard everything it wrote."
-msgstr ""
+msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都会经过认证，但被截短的数据只有在结尾才能发现：当 `kmip_envelope_open_stream` 失败时，请丢弃它所写出的一切。"
 
 #: docs/c/envelope.md
 msgid "`KMIP_STATUS_OK` says that your function took the bytes. A `FILE` may still hold the last of them: check that `fclose(out)` returns 0 before you trust the file."
-msgstr ""
+msgstr "`KMIP_STATUS_OK` 表示你的函数接受了这些字节。`FILE` 中可能仍留有最后的字节：请在信任该文件之前检查 `fclose(out)` 是否返回 0。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths: the source and the target. The target is written whole or not at all: the bytes go to a new file beside it, renamed only at the end. When opening, only its owner can read that new file (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`kmip_envelope_seal_file` 和 `kmip_envelope_open_file` 接受两个路径：源和目标。目标要么完整写入，要么完全不写入：字节写到其旁边的新文件中，只在最后才重命名。解封时，只有其所有者可以读取该新文件（在 Unix 上），失败会移除它，并使目标保持原样。有一种失败发生得更晚（在 Unix 上）：无法写入磁盘的重命名。其错误说明目标已被替换（[更多](1)）。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap` gives the same sealed data for another KMS key. The KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`kmip_envelope_rewrap` 给出适用于另一个 KMS 密钥的同一份已密封数据。KMS 用旧密钥解密数据密钥，并用新密钥加密它。只有密钥部分会改变：数据只是复制，不会解密，也不需要上下文。旧密钥必须是信封所接受的。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_file` does it for a file. The target may be the source."
-msgstr ""
+msgstr "`kmip_envelope_rewrap_file` 对文件做这件事。目标可以就是源。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place:"
-msgstr ""
+msgstr "`kmip_envelope_rewrap_files`（自 1.2.0 起）就地把多个已密封的文件改为使用信封自己的密钥："
 
 #: docs/c/envelope.md
 msgid "A file already under that key is left alone. The others must be under a key the envelope accepts."
-msgstr ""
+msgstr "已使用该密钥的文件保持不变。其他文件必须使用信封所接受的密钥。"
 
 #: docs/c/envelope.md
 msgid "The header of each file is read, every time. So after a stop you run it again and it goes on where it was."
-msgstr ""
+msgstr "每次都会读取每个文件的头部。因此在停止之后，再次运行即可从停止的地方继续。"
 
 #: docs/c/envelope.md
 msgid "A file that fails is in the report with its error, and the other files still move. The error is lent with the report: never free it."
-msgstr ""
+msgstr "失败的文件连同其错误列在报告中，其他文件仍会更改。该错误随报告借出：绝不要释放它。"
 
 #: docs/c/envelope.md
 msgid "What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "文件保留什么，以及在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_info` (bytes) and `kmip_envelope_info_file` (a path) read the header without the KMS. They give a `kmip_sealed_info`, freed with `kmip_sealed_info_free`: the KMS key the data names (`key`), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmip_envelope_info`（字节）和 `kmip_envelope_info_file`（路径）读取头部，不需要 KMS。它们给出 `kmip_sealed_info`，用 `kmip_sealed_info_free` 释放：数据所指明的 KMS 密钥（`key`）、`segment_size`、`header_size`、`sealed_size` 和 `plaintext_size`。在解封数据之前，其中的任何内容都未经认证。"
 
 #: docs/c/safety.md
 msgid "What is safe: threads, callbacks, closing, secrets"
-msgstr ""
+msgstr "什么是安全的：线程、回调、关闭、机密信息"
 
 #: docs/c/safety.md
 msgid "Part of the [C guide](1). What a program may rely on, and what it may not. The compiler checks none of this in C: these are the rules of the header, and the tests of the library keep them ([how it is tested](2))."
-msgstr ""
+msgstr "[C 指南](1)的一部分。程序可以依赖什么、不可以依赖什么。在 C 中，编译器不检查其中任何一项：这些是头文件的规则，由库的测试加以保证（[如何测试](2)）。"
 
 #: docs/c/safety.md
 msgid "One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it."
-msgstr ""
+msgstr "一个连接，一次一个请求：**一次一个线程**。可以先由一个线程使用，之后由另一个使用；不得同时由两个线程使用。库不会对它加锁。"
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time."
-msgstr ""
+msgstr "可以共用。任何线程都可以在任何时候调用 `kmip_pool_get`、`kmip_pool_try_get`、`kmip_pool_size`、`kmip_pool_idle` 和 `kmip_pool_in_use`。它借出的客户端是 `kmip_client`：一次由一个线程使用。"
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may give it requests, and [change it](1)."
-msgstr ""
+msgstr "可以共用。任何线程都可以向它给出请求，并[更改它](1)。"
 
 #: docs/c/safety.md
 msgid "Given back once, from any thread."
-msgstr ""
+msgstr "交还一次，从任何线程。"
 
 #: docs/c/safety.md
 msgid "Shared: several threads may wait in `kmip_listener_accept`."
-msgstr ""
+msgstr "可以共用：多个线程可以在 `kmip_listener_accept` 中等待。"
 
 #: docs/c/safety.md
 msgid "One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on)."
-msgstr ""
+msgstr "一次一个线程，但任何线程都可以调用 `kmip_connection_close`、`kmip_connection_peer` 和 `kmip_connection_peer_certificate`，在另一个线程处于 `kmip_connection_serve` 中时也是如此（后两个自 1.3.0 起）。"
 
 #: docs/c/safety.md
 msgid "Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`."
-msgstr ""
+msgstr "可以共用，每个线程使用自己的客户端，在完成其设置之后：在另一个线程使用它期间不得更改设置。任何线程都可以调用 `kmip_envelope_clear_data_keys`。"
 
 #: docs/c/safety.md
 msgid "Shared: they do not change. Each thread signs with its own client."
-msgstr ""
+msgstr "可以共用：它们不会改变。每个线程使用自己的客户端签名。"
 
 #: docs/c/safety.md
 msgid "The two clients of `kmip_transfer`"
-msgstr ""
+msgstr "`kmip_transfer` 的两个客户端"
 
 #: docs/c/safety.md
 msgid "One thread at a time, as any client: no other thread uses them until it returns."
-msgstr ""
+msgstr "与任何客户端一样，一次一个线程：在它返回之前，其他线程都不使用它们。"
 
 #: docs/c/safety.md
 msgid "One thread at a time. A batch uses its client: while one thread uses the batch, no other uses that client."
-msgstr ""
+msgstr "一次一个线程。批处理使用其客户端：在一个线程使用批处理期间，其他线程都不使用该客户端。"
 
 #: docs/c/safety.md
 msgid "One thread at a time while they are being changed. They are plain data with no lock: several threads may read one that nobody changes."
-msgstr ""
+msgstr "在更改期间，一次一个线程。它们是没有锁的普通数据：没有线程更改时，多个线程可以读取同一个。"
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_error`, a `kmip_buffer`"
-msgstr ""
+msgstr "响应、`kmip_error`、`kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "Plain data that depends on nothing else: it can be handed to another thread, and freed there."
-msgstr ""
+msgstr "不依赖其他任何内容的普通数据：可以交给另一个线程，并在那里释放。"
 
 #: docs/c/safety.md
 msgid "The functions without an object (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
-msgstr ""
+msgstr "不涉及对象的函数（`kmip_value_name`、`kmip_item_text`、`kmip_vendor_tag`……）"
 
 #: docs/c/safety.md
 msgid "From any thread."
-msgstr ""
+msgstr "从任何线程。"
 
 #: docs/c/safety.md
 msgid "To use the server from several threads, use a pool, not one client and a mutex: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([pools](1))."
-msgstr ""
+msgstr "要从多个线程使用服务器，请使用连接池，而不是一个客户端和一个互斥锁：连接池会打开多个连接，等待服务器的线程不会耽误其他线程（[连接池](1)）。"
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "在第一次调用之前不需要初始化，在最后一次调用之后也不需要清理：OpenSSL 会自行初始化，每个异步连接池会启动和停止自己的一个线程。同一程序中都使用该库的两个部分共用两项内容：日志（`kmip_log_set`）和已加载的服务器 profile（`kmip_profile_load_file`）。"
 
 #: docs/c/safety.md
 msgid "The library does not change what the program does with signals. A server that goes away while a request is in flight is `KMIP_STATUS_CONNECTION`, not a `SIGPIPE` (checked on Linux)."
-msgstr ""
+msgstr "库不改变程序处理信号的方式。服务器在请求进行期间消失时为 `KMIP_STATUS_CONNECTION`，而不是 `SIGPIPE`（已在 Linux 上检查）。"
 
 #: docs/c/safety.md
 msgid "Callbacks, and how long they must live"
-msgstr ""
+msgstr "回调，以及它们必须存在多久"
 
 #: docs/c/safety.md
 msgid "Nine kinds of function of the program are called by the library. For each of them: the function, and the `user` pointer given with it, must stay valid for as long as the table says; what the function is called with is lent, and lives only during the call ([what is lent](1))."
-msgstr ""
+msgstr "库会调用程序的九种函数。对于其中每一种：函数以及与它一起给出的 `user` 指针，必须在表中所说的期间一直有效；调用函数时传入的内容是借出的，只在该次调用期间存在（[借出的内容](1)）。"
 
 #: docs/c/safety.md
 msgid "Called on"
-msgstr ""
+msgstr "在哪里调用"
 
 #: docs/c/safety.md
 msgid "Must stay valid until"
-msgstr ""
+msgstr "必须一直有效，直到"
 
 #: docs/c/safety.md
 msgid "A trace (`kmip_trace_function`)"
-msgstr ""
+msgstr "跟踪（`kmip_trace_function`）"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread."
-msgstr ""
+msgstr "发出请求的线程；使用连接池时为它的任何线程，可能同时有多个；使用异步连接池时为连接池的线程。"
 
 #: docs/c/safety.md
 msgid "The client or the pool is freed. For a client of a pool changed with `kmip_client_set_trace`: until `kmip_client_free` returns. For one replaced with `kmip_async_pool_set_trace`: until every request sent before that has completed ([changing the pool](1))."
-msgstr ""
+msgstr "释放客户端或连接池。对于用 `kmip_client_set_trace` 更改过的连接池客户端：直到 `kmip_client_free` 返回。对于用 `kmip_async_pool_set_trace` 替换掉的：直到在此之前发送的每个请求都已完成（[更改连接池](1)）。"
 
 #: docs/c/safety.md
 msgid "A request hook (`kmip_request_hook`)"
-msgstr ""
+msgstr "请求钩子（`kmip_request_hook`）"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request, before anything is sent; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread, and the one that calls `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "发出请求的线程，在发送任何内容之前；使用连接池时为它的任何线程，可能同时有多个；使用异步连接池时为连接池的线程，以及调用 `kmip_async_request_validate` 或 `kmip_async_request_preview` 的线程。"
 
 #: docs/c/safety.md
 msgid "As a trace; one replaced on an asynchronous pool, also until those two calls in progress have returned."
-msgstr ""
+msgstr "与跟踪相同；对于在异步连接池上替换掉的，还要直到正在进行的这两种调用已返回。"
 
 #: docs/c/safety.md
 msgid "A completion (`kmip_completion`, `kmip_batch_completion`)"
-msgstr ""
+msgstr "完成函数（`kmip_completion`、`kmip_batch_completion`）"
 
 #: docs/c/safety.md
 msgid "`kmip_async_send`, `kmip_async_batch_send` and the functions like them"
-msgstr ""
+msgstr "`kmip_async_send`、`kmip_async_batch_send` 以及类似的函数"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool, once per request."
-msgstr ""
+msgstr "异步连接池的线程，每个请求一次。"
 
 #: docs/c/safety.md
 msgid "It has been called, or the call that was given it failed."
-msgstr ""
+msgstr "已调用过它，或得到它的那次调用已失败。"
 
 #: docs/c/safety.md
 msgid "A transport (`kmip_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "传输（`kmip_transport`：`exchange`、`close`）"
 
 #: docs/c/safety.md
 msgid "The thread that uses the client."
-msgstr ""
+msgstr "使用客户端的线程。"
 
 #: docs/c/safety.md
 msgid "`close` has been called: it is the last call."
-msgstr ""
+msgstr "已调用过 `close`：它是最后一次调用。"
 
 #: docs/c/safety.md
 msgid "An asynchronous transport (`kmip_async_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "异步传输（`kmip_async_transport`：`exchange`、`close`）"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool."
-msgstr ""
+msgstr "异步连接池的线程；`close` 也可能在释放或创建连接池的线程上。"
 
 #: docs/c/safety.md
 msgid "A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
-msgstr ""
+msgstr "处理程序（`kmip_handler`：`on_put`、`on_notify`、`on_query`、`on_message`、`on_message_extensions`）"
 
 #: docs/c/safety.md
 msgid "The thread that is inside that function."
-msgstr ""
+msgstr "处于该函数内部的线程。"
 
 #: docs/c/safety.md
 msgid "That function returns. The structure itself is read only during the call."
-msgstr ""
+msgstr "该函数返回。结构本身只在该次调用期间读取。"
 
 #: docs/c/safety.md
 msgid "A log function (`kmip_log_function`)"
-msgstr ""
+msgstr "日志函数（`kmip_log_function`）"
 
 #: docs/c/safety.md
 msgid "Any thread, perhaps several at once."
-msgstr ""
+msgstr "任何线程，可能同时有多个。"
 
 #: docs/c/safety.md
 msgid "A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](1))."
-msgstr ""
+msgstr "之后从该函数外部调用的 `kmip_log_set` 返回：它会等待正在进行的调用（[库的日志](1)）。"
 
 #: docs/c/safety.md
 msgid "The progress of a probe (`kmip_probe_progress`)"
-msgstr ""
+msgstr "探测工具的进度函数（`kmip_probe_progress`）"
 
 #: docs/c/safety.md
 msgid "The thread that called `kmip_probe_run`, before each request of the measuring."
-msgstr ""
+msgstr "调用 `kmip_probe_run` 的线程，在实测的每个请求之前。"
 
 #: docs/c/safety.md
 msgid "`kmip_probe_run` returns ([the probe](1))."
-msgstr ""
+msgstr "`kmip_probe_run` 返回（[探测工具](1)）。"
 
 #: docs/c/safety.md
 msgid "The functions of a stream (`kmip_read_function`, `kmip_write_function`)"
-msgstr ""
+msgstr "流的函数（`kmip_read_function`、`kmip_write_function`）"
 
 #: docs/c/safety.md
 msgid "That function returns ([streams](1))."
-msgstr ""
+msgstr "该函数返回（[流](1)）。"
 
 #: docs/c/safety.md
 msgid "What every one of them must respect:"
-msgstr ""
+msgstr "每个函数都必须遵守："
 
 #: docs/c/safety.md
 msgid "**Do not free the object that is calling.** A completion function must not call `kmip_async_pool_free`, nor may a trace function, a request hook or a transport of that pool; a trace function must not free its client."
-msgstr ""
+msgstr "**不要释放正在进行调用的对象。** 完成函数不得调用 `kmip_async_pool_free`，该连接池的跟踪函数、请求钩子或传输也不得调用；跟踪函数不得释放其客户端。"
 
 #: docs/c/safety.md
 msgid "**Do not use the client that is calling.** A trace function, a request hook or a transport is called in the middle of a request of that client."
-msgstr ""
+msgstr "**不要使用正在进行调用的客户端。** 跟踪函数、请求钩子或传输是在该客户端的请求中途调用的。"
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
-msgstr ""
+msgstr "**不要穿过库进行栈展开。** 离开回调的 C++ 异常或 `longjmp` 会穿过 Rust 的栈帧：这是未定义行为。请在回调内部捕获。"
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr ""
+msgstr "请**尽快从完成函数返回**，异步传输的 `exchange` 也是如此。异步连接池只有一个线程：函数在其上运行期间，不会交付其他任何响应。允许在完成函数内部向连接池给出另一个请求，一个请求接着另一个请求就是这样进行的（[连接池](1)）。"
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
-msgstr ""
+msgstr "每个与服务器通信的函数都会阻塞其线程，直到响应到达或等待结束：`kmip_connect`、每个 `kmip_<operation>`、`kmip_send`、`kmip_batch_send`，以及连接池忙时的 `kmip_pool_get`。每次读取和每次写入最多等待 `timeout_ms`（除非另行指定，否则为 30 秒），因此一次调用所用的时间可能超过一个超时：连接、写入和读取是分开的等待，而重试会重新开始。`exchange_timeout_ms` 限制一次完整的交互，即写入请求并读取其全部响应：默认为 120 秒；负数表示除每次读取和写入的 `timeout_ms` 之外没有限制。要限制整个调用，请保留它，使用尝试次数为零的 `kmip_retry`，并同时设置 `connect_timeout_ms`：重新打开丢失的连接发生在交互之前，不包括在 `exchange_timeout_ms` 之内（[超时](1)）。"
 
 #: docs/c/safety.md
 msgid "Two functions wait without limit unless told otherwise: `kmip_pool_get` (until `pool_wait_ms`, which is forever by default) and `kmip_async_pool_free` (until every request given has been answered). `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`; negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free` from another thread interrupts it within a few milliseconds ([stopping](1)). `kmip_connection_serve` waits `timeout_ms` for each message and `message_timeout_ms` for the whole of one, and so does `kmip_connection_receive`; `kmip_connection_close` from another thread, or from a function of the handler, ends it."
-msgstr ""
+msgstr "除非另行指定，有两个函数会没有限制地等待：`kmip_pool_get`（直到 `pool_wait_ms`，默认为一直等待）和 `kmip_async_pool_free`（直到所给的每个请求都已得到响应）。`kmip_listener_accept` 默认等待 5 分钟（`accept_timeout_ms`；负数为一直等待，`KMIP_NO_WAIT` 为完全不等待），从另一个线程调用 `kmip_listener_close` 或 `kmip_listener_free` 会在几毫秒之内中断它（[停止](1)）。`kmip_connection_serve` 对每条消息等待 `timeout_ms`，对一条消息的整体等待 `message_timeout_ms`，`kmip_connection_receive` 也是如此；从另一个线程或从处理程序的函数中调用 `kmip_connection_close` 会结束它。"
 
 #: docs/c/safety.md
 msgid "A request in flight of a `kmip_async_pool` can be cancelled ([how](1)); one of a `kmip_client`, lent by a `kmip_pool` or not, cannot."
-msgstr ""
+msgstr "`kmip_async_pool` 的进行中的请求可以取消（[做法](1)）；`kmip_client` 的请求，无论该客户端是否由 `kmip_pool` 借出，都不能取消。"
 
 #: docs/c/safety.md
 msgid "Freed"
-msgstr ""
+msgstr "释放的对象"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_connect`"
-msgstr ""
+msgstr "来自 `kmip_connect` 的 `kmip_client`"
 
 #: docs/c/safety.md
 msgid "The connection is closed."
-msgstr ""
+msgstr "关闭连接。"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from a pool"
-msgstr ""
+msgstr "来自连接池的 `kmip_client`"
 
 #: docs/c/safety.md
 msgid "It goes back to the pool, with what was changed on it undone. The connection stays open."
-msgstr ""
+msgstr "它归还给连接池，并撤销对它所做的更改。连接保持打开。"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_client_over`"
-msgstr ""
+msgstr "来自 `kmip_client_over` 的 `kmip_client`"
 
 #: docs/c/safety.md
 msgid "The transport's `close` is called."
-msgstr ""
+msgstr "调用传输的 `close`。"
 
 #: docs/c/safety.md
 msgid "A `kmip_async_pool` from `kmip_async_pool_over`"
-msgstr ""
+msgstr "来自 `kmip_async_pool_over` 的 `kmip_async_pool`"
 
 #: docs/c/safety.md
 msgid "As any `kmip_async_pool`; the transport's `close` is called, unless it was."
-msgstr ""
+msgstr "与任何 `kmip_async_pool` 相同；还会调用传输的 `close`，除非已经调用过。"
 
 #: docs/c/safety.md
 msgid "Its connections are closed, and the clients it lent: each is still to be freed, before or after."
-msgstr ""
+msgstr "关闭它的连接以及它所借出的客户端：每个客户端仍需要释放，在此之前或之后均可。"
 
 #: docs/c/safety.md
 msgid "It waits until every request has been answered and its function has returned, then closes the connections and stops its thread."
-msgstr ""
+msgstr "它等待每个请求都得到响应并且其函数已返回，然后关闭各连接并停止其线程。"
 
 #: docs/c/safety.md
 msgid "It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on."
-msgstr ""
+msgstr "它停止监听。使用它而处于 `kmip_listener_accept` 内部的线程会被中断（`KMIP_STATUS_LISTENER_CLOSED`），释放会等待该调用返回；释放之后任何线程都不得再开始一次。它所接受的连接是独立的，会继续存在。"
 
 #: docs/c/safety.md
 msgid "Nothing is sent. A batch is sent through its client, so the client is freed after the last use of the batch."
-msgstr ""
+msgstr "不发送任何内容。批处理通过其客户端发送，因此要在最后一次使用批处理之后才释放客户端。"
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_buffer`"
-msgstr ""
+msgstr "响应、`kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "The bytes are overwritten with zeros, then freed ([below](1))."
-msgstr ""
+msgstr "用零覆盖字节，然后释放（[见下文](1)）。"
 
 #: docs/c/safety.md
 msgid "The order that is always right is the reverse of the order things were made in. A program that ends without freeing anything closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "始终正确的顺序是与创建顺序相反的顺序。没有释放任何内容就结束的程序，会像任何进程一样关闭其套接字；服务器会看到连接结束。"
 
 #: docs/c/safety.md
 msgid "Everything read from the network is bounded, and what is wrong with it becomes a status:"
-msgstr ""
+msgstr "从网络读取的一切都有限制，其中的错误会成为状态："
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr ""
+msgstr "大于 `max_message_size`（16 MiB）或嵌套深于 `max_depth`（64 级）的响应，会在为其预留内存之前遭到拒绝。无论 `max_depth` 如何指定，都不接受超过 128 的深度，这样消息就无法使读取它的栈溢出。调用库的线程应有 320 KB 的空闲栈空间（[每次调用使用多少](1)）；在 Windows 上由各函数提交这些空间。"
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "不是有效 KMIP 的响应为 `KMIP_STATUS_INVALID_RESPONSE`，绝不会悄悄跳过。"
 
 #: docs/c/safety.md
 msgid "The server's certificate is verified, and its name, unless the program sets `insecure_skip_verification`."
-msgstr ""
+msgstr "会验证服务器的证书及其名称，除非程序设置了 `insecure_skip_verification`。"
 
 #: docs/c/safety.md
 msgid "The parsers are the Rust library's, and are fuzzed ([what is read from the network](1))."
-msgstr ""
+msgstr "各解析器就是 Rust 库的解析器，并经过模糊测试（[从网络读取的内容](1)）。"
 
 #: docs/c/safety.md
 msgid "What a program can make the library do"
-msgstr ""
+msgstr "程序可能使库做什么"
 
 #: docs/c/safety.md
 msgid "The library checks what it can of what it is given: a null pointer where one is required, a structure whose `size` is not set, text that is not UTF-8 and a number that names nothing are `KMIP_STATUS_INVALID_ARGUMENT`, not a crash. A function that sends checks all of them, the places for its answer too, before anything is sent: such a refusal never leaves a request half done on the server."
-msgstr ""
+msgstr "库会检查所得到的内容中能够检查的部分：在需要指针的地方给出的空指针、没有设置 `size` 的结构、不是 UTF-8 的文本，以及不对应任何内容的编号，都是 `KMIP_STATUS_INVALID_ARGUMENT`，而不是崩溃。进行发送的函数会在发送任何内容之前检查全部这些内容，包括存放响应的位置：这样的拒绝绝不会在服务器上留下只完成一半的请求。"
 
 #: docs/c/safety.md
 msgid "A panic inside the library (a defect) never reaches the program: every function of the header runs inside a guard that catches it, and returns what that function returns when it has nothing to work on."
-msgstr ""
+msgstr "库内部的 panic（缺陷）绝不会到达程序：头文件的每个函数都在捕获它的守卫内部运行，并返回该函数在没有可处理内容时所返回的内容。"
 
 #: docs/c/safety.md
 msgid "The function returns"
-msgstr ""
+msgstr "函数返回"
 
 #: docs/c/safety.md
 msgid "After a panic"
-msgstr ""
+msgstr "panic 之后"
 
 #: docs/c/safety.md
 msgid "`KMIP_STATUS_INTERNAL`, with an error object (if `error` is not null) whose message says that the library panicked."
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL`，并带有错误对象（如果 `error` 不为空指针），其消息说明库发生了 panic。"
 
 #: docs/c/safety.md
 msgid "A pointer (a handle, a text, an item)"
-msgstr ""
+msgstr "指针（句柄、文本、条目）"
 
 #: docs/c/safety.md
 msgid "A number, a `bool`, a `kmip_bytes`"
-msgstr ""
+msgstr "数字、`bool`、`kmip_bytes`"
 
 #: docs/c/safety.md
 msgid "0, `false`, no bytes."
-msgstr ""
+msgstr "0、`false`、没有字节。"
 
 #: docs/c/safety.md
 msgid "Nothing (a `_free`, `kmip_reply_set`...)"
-msgstr ""
+msgstr "没有返回值（`_free`、`kmip_reply_set`……）"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr ""
+msgstr "它会返回。尚未完成的内容不会完成：`_free` 会使其对象的其余部分保持未释放，绝不会释放两次。"
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
-msgstr ""
+msgstr "交给异步连接池的请求"
 
 #: docs/c/safety.md
 msgid "Its completion function is called with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "以 `KMIP_STATUS_INTERNAL` 调用其完成函数。"
 
 #: docs/c/safety.md
 msgid "The panic's own message goes to standard error, as Rust prints it. The object the function was working on may be left half changed: free it and make it again."
-msgstr ""
+msgstr "panic 自己的消息按 Rust 的输出方式写到标准错误。函数所处理的对象可能处于只更改了一半的状态：请释放它并重新创建。"
 
 #: docs/c/safety.md
 msgid "It cannot check the rest, and this is where a C program can break it:"
-msgstr ""
+msgstr "其余部分无法检查，C 程序可能在这些地方使库出错："
 
 #: docs/c/safety.md
 msgid "A pointer that is not null and does not point to what the function expects, or a `len` or `count` larger than what is there."
-msgstr ""
+msgstr "不为空指针而又没有指向函数所期望内容的指针，或大于实际内容的 `len` 或 `count`。"
 
 #: docs/c/safety.md
 msgid "An object used after it was freed, or freed twice."
-msgstr ""
+msgstr "释放之后使用或释放两次的对象。"
 
 #: docs/c/safety.md
 msgid "A handle or a request structure used by two threads at once."
-msgstr ""
+msgstr "同时由两个线程使用的句柄或请求结构。"
 
 #: docs/c/safety.md
 msgid "A `response` argument that is not the response structure of that operation. `kmip_send` and the functions like it take `void *`, and trust the operation number; the functions named after the operation are checked by the compiler."
-msgstr ""
+msgstr "不是该操作的响应结构的 `response` 参数。`kmip_send` 以及类似的函数接受 `void *`，并信任操作编号；以操作命名的函数由编译器检查。"
 
 #: docs/c/safety.md
 msgid "[Memory](1) says which tools find these."
-msgstr ""
+msgstr "[内存](1)说明哪些工具可以发现这些问题。"
 
 #: docs/c/safety.md
 msgid "The full account, with what is not erased, is [secrets.md](1). What a C program should know:"
-msgstr ""
+msgstr "完整的说明，包括不擦除的内容，见 [secrets.md](1)。C 程序应该了解的内容："
 
 #: docs/c/safety.md
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr ""
+msgstr "**在内存中。** 对于密钥材料、密码以及密码运算的数据，库会在释放含有它们的响应或 `kmip_buffer` 时，用零覆盖自己所分配的内存。它不会擦除 `kmip_string_free` 所释放的内容。程序自己持有的内容（用来填写请求的缓冲区、字段的副本）由程序负责擦除；库会复制所给的内容，并擦除自己的副本。"
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "**在文本中。** 跟踪事件、`kmip_request_preview` 和 `kmip_item_describe` 以大小显示每个 Byte String 和 Big Integer，并隐藏密码。名称和标识符会显示。文本保持在自己的一行中：换行或其他控制字符以转义形式书写（`\\n`），这样文本就无法冒充另一个条目。"
 
 #: docs/c/safety.md
 msgid "**Complete, on purpose.** `raw_ttlv`, `raw_json` and `raw_xml` of a response, and what `kmip_item_encode` writes, have everything in them. So do `kmip_error_unread_answer` and `kmip_error_unread_answer_text`, when the program asked for an answer that cannot be read to be kept (`keep_unread_answer`, off by default): they are erased when the error is freed, and never in `kmip_error_message`, the hint, the detail, a trace or the library's logs, which show messages as a trace does ([diagnostics](1))."
-msgstr ""
+msgstr "**有意保持完整。** 响应的 `raw_ttlv`、`raw_json` 和 `raw_xml`，以及 `kmip_item_encode` 所写的内容，都含有其中的一切。当程序要求保留无法读取的响应时（`keep_unread_answer`，默认关闭），`kmip_error_unread_answer` 和 `kmip_error_unread_answer_text` 也是如此：它们在释放错误时擦除，并且绝不出现在 `kmip_error_message`、提示、详细信息、跟踪或库的日志中，日志显示消息的方式与跟踪相同（[诊断](1)）。"
 
 #: docs/c/stability.md
 msgid "Stability of the C ABI"
-msgstr ""
+msgstr "C ABI 的稳定性"
 
 #: docs/c/stability.md
 msgid "Part of the [C guide](1). What can be relied on today, what can change, and how the header was written to grow. The project's releases and the promises that hold for every language are in [governance](2)."
-msgstr ""
+msgstr "[C 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及头文件如何为日后的扩充而编写。项目的发布版本以及适用于每种语言的承诺见[治理](2)。"
 
 #: docs/c/stability.md
 msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr ""
+msgstr "`1.5.1`：`kmip_library_version()`，以及 `kmipkit.pc` 中的 `Version`。它有自己的版本线，以 `c-vX.Y.Z` 发布（[发布版本](1)）。"
 
 #: docs/c/stability.md
 msgid "ABI"
-msgstr ""
+msgstr "ABI"
 
 #: docs/c/stability.md
 msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library."
-msgstr ""
+msgstr "自 1.5.0 起为 `2`，之前为 `1`：头文件 `kmipkit.h` 中的 `KMIP_ABI_VERSION`，库中的 `kmip_abi_version()`。"
 
 #: docs/c/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，[`v1.5.1`](1)。1.5.0 和 1.5.1 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
@@ -8003,83 +8003,83 @@ msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1)：每个发布版本一个部分�
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "下文的 ABI 编号，以及语义化版本：自 1.0.0 起，只有 MAJOR 版本会破坏程序，无论是在其 API（名称、函数所做的事）还是 ABI 上（[版本号说明什么](1)）。弃用的内容会在移除之前的一个 MINOR 版本中说明。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。"
 
 #: docs/c/stability.md
 msgid "The ABI number"
-msgstr ""
+msgstr "ABI 编号"
 
 #: docs/c/stability.md
 msgid "`KMIP_ABI_VERSION` is the version of the binary interface the header describes, and `kmip_abi_version()` that of the library that runs. They are integers, and **the number changes only when a program compiled against the older header could misbehave with the newer library**: a function removed or with another signature, a structure changed other than by a field added at the end of one that starts with `size` (every structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmipkit.h` changed. Adding a function, a status, a constant or such a field keeps it. The rule in full is in [releases](1), and the reasons in [decision 0021](2)."
-msgstr ""
+msgstr "`KMIP_ABI_VERSION` 是头文件所描述的二进制接口的版本，`kmip_abi_version()` 是正在运行的库的版本。它们是整数，并且**只有当针对较旧头文件编译的程序在较新的库上可能行为异常时，该编号才会改变**：移除了函数或更改了其签名；更改了结构，而不是在以 `size` 开头的结构末尾增加字段（凡是传递其指针的结构都以它开头，`kmip_sealed_info` 除外）；更改了 `kmipkit.h` 的某个数字。增加函数、状态、常量或这样的字段会保持该编号。完整的规则见[发布版本](1)，原因见[决策 0021](2)。"
 
 #: docs/c/stability.md
 msgid "A program can check it before anything else:"
-msgstr ""
+msgstr "程序可以在其他一切之前检查它："
 
 #: docs/c/stability.md
 msgid "A program of ABI *N* runs with a library of ABI *N* that is the release its header came from or newer. On a 32-bit system, which the library is not released for, only with the library of the same release ([why](1)). An older library of the same ABI may lack a function the program calls (the loader refuses to start it) or not know a field it sets ([what it does then](2))."
-msgstr ""
+msgstr "ABI 为 *N* 的程序可以与 ABI 为 *N* 的库一起运行，该库是其头文件所来自的发布版本或更新的版本。在没有为其发布该库的 32 位系统上，只能与同一发布版本的库一起运行（[原因](1)）。同一 ABI 的较旧的库可能缺少程序所调用的函数（加载器会拒绝启动该程序），或不认识它所设置的字段（[这时它会做什么](2)）。"
 
 #: docs/c/stability.md
 msgid "The installed shared library is named for the ABI: `make install` puts the library in `libkmipkit_c.so.2`, which is also its soname, with `libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A program linked against it asks the system's loader for `libkmipkit_c.so.2`, so it never gets a library of another ABI; two releases of one ABI replace each other."
-msgstr ""
+msgstr "所安装的共享库以 ABI 命名：`make install` 把库放在 `libkmipkit_c.so.2` 中，这也是它的 soname，并以 `libkmipkit_c.so` 作为指向它的链接（在 macOS 上为 `libkmipkit_c.2.dylib`）。链接到它的程序向系统的加载器请求 `libkmipkit_c.so.2`，因此绝不会得到另一个 ABI 的库；同一 ABI 的两个发布版本会相互替换。"
 
 #: docs/c/stability.md
 msgid "What holds the number: `cargo xtask ffi` writes the interface as a list to `crates/kmipkit-ffi/abi.txt` (CI fails if it is not current, so every change of the ABI shows in review), and the release of the C library fails if that list breaks the one of the last release under the same number (`cargo xtask ffi --since`). The Java, C#, C++, Python, Go and Node.js bindings refuse a library of another ABI ([configuration](1))."
-msgstr ""
+msgstr "编号由什么保证：`cargo xtask ffi` 把接口以列表形式写到 `crates/kmipkit-ffi/abi.txt`（如果它不是最新的，CI 会失败，因此 ABI 的每次更改都会在审查中显现）；如果该列表在同一编号下破坏了上一个发布版本的列表，C 库的发布会失败（`cargo xtask ffi --since`）。Java、C#、C++、Python、Go 和 Node.js 绑定会拒绝另一个 ABI 的库（[配置](1)）。"
 
 #: docs/c/stability.md
 msgid "The numbers of the statuses 1 to 15"
-msgstr ""
+msgstr "状态 1 到 15 的编号"
 
 #: docs/c/stability.md
 msgid "They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "它们是库的错误类别的编号：绝不更改，绝不再次使用；新的类别使用下一个编号（[决策 0018](1)）。由一个测试保证该列表。"
 
 #: docs/c/stability.md
 msgid "Which status comes from where (`kmip_status_origin`)"
-msgstr ""
+msgstr "哪个状态来自哪里（`kmip_status_origin`）"
 
 #: docs/c/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason."
-msgstr ""
+msgstr "与各编号一样是接口的一部分（[决策 0032](1)）。消息、提示、详细信息或日志行的措辞则不是：它们会在各版本之间改变。请依据状态和结果原因作出决定。"
 
 #: docs/c/stability.md
 msgid "The numbers and names of the constants of `kmipkit_constants.h`"
-msgstr ""
+msgstr "`kmipkit_constants.h` 中各常量的数字和名称"
 
 #: docs/c/stability.md
 msgid "They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](1)). They change only if the specification does."
-msgstr ""
+msgstr "它们属于 KMIP：由规范的表生成，并按规范的名称命名（[codegen.md](1)）。只有规范改变时它们才会改变。"
 
 #: docs/c/stability.md
 msgid "The header and the library agree"
-msgstr ""
+msgstr "头文件与库一致"
 
 #: docs/c/stability.md
 msgid "Both are generated from the same Rust source by `cargo xtask ffi`, and CI fails if the committed headers are not what it generates."
-msgstr ""
+msgstr "两者都由 `cargo xtask ffi` 根据同一份 Rust 源代码生成；如果已提交的头文件与它所生成的不同，CI 会失败。"
 
 #: docs/c/stability.md
 msgid "The header is valid C99 and C++11"
-msgstr ""
+msgstr "头文件是有效的 C99 和 C++11"
 
 #: docs/c/stability.md
 msgid "The tests compile it as C11, C++11 and C++17, with every warning an error. As C99 it was compiled by hand (`-std=c99 -Wpedantic`); no test does it."
-msgstr ""
+msgstr "测试把它作为 C11、C++11 和 C++17 编译，并把每个警告当作错误。作为 C99 则是手工编译的（`-std=c99 -Wpedantic`）；没有测试这样做。"
 
 #: docs/c/stability.md
 msgid "What holds from the first release"
-msgstr ""
+msgstr "自第一个发布版本起保持不变的内容"
 
 #: docs/c/stability.md
 msgid "What [decision 0019](1) planned, kept by the ABI number: within one ABI,"
-msgstr ""
+msgstr "[决策 0019](1) 所计划的内容，由 ABI 编号加以保证：在同一 ABI 之内，"
 
 #: docs/c/stability.md
 msgid "the numbers of the statuses and of the constants never change;"
-msgstr ""
+msgstr "各状态和各常量的数字绝不改变；"
 
 #: docs/c/stability.md
 msgid "a function keeps its name and its signature;"
