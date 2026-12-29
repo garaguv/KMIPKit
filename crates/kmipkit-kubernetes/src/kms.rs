@@ -595,8 +595,9 @@ fn locate(
 
 /// The identifiers of every page. `page` is given how many came in the pages
 /// before, and gives the next one and, if the server says it, how many there are
-/// in all. Not all of them is an error: a second object would be made in place of
-/// the one that is missing.
+/// in all. Not all of them is an error, and so is not to know it: a second object
+/// would be made in place of the one that is missing, or one taken for the only
+/// one with its name.
 fn every_page(
     mut page: impl FnMut(usize) -> Result<(Vec<Identifier>, Option<i32>), Failure>,
 ) -> Result<Vec<Identifier>, Failure> {
@@ -630,16 +631,20 @@ fn every_page(
             return Ok(all.into_values().collect());
         }
         // The last page is the one that brings nothing new: an empty one, or the
-        // first one again, of a server that does not look at Offset Items. Such a
-        // server gave them all at once, unless it says that it has more.
+        // first one again, of a server that does not look at Offset Items: then
+        // only the number of them says whether there are more.
         if all.len() == before {
-            return match total {
-                Some(total) if !is_empty || received < total => Err(Failure::new(
-                    "Incomplete",
-                    format!("the KMS says it has {total} objects, and gives {before}"),
-                )),
-                _ => Ok(all.into_values().collect()),
+            let why = match total {
+                Some(total) if !is_empty || received < total => {
+                    format!("the KMS says it has {total} objects, and gives {before}")
+                }
+                None if !is_empty => format!(
+                    "the KMS may have more objects than the {before} it gives: asked for the next ones, \
+                     it gave the same again"
+                ),
+                _ => return Ok(all.into_values().collect()),
             };
+            return Err(Failure::new("Incomplete", why));
         }
     }
 }
@@ -1245,9 +1250,11 @@ mod tests {
         for located in [Some(4), None, Some(-1)] {
             assert_eq!(paged(&ids, 2, located, true), all, "{located:?}");
         }
-        // One that does not look at Offset Items may give them all at once.
-        assert_eq!(paged(&ids, 9, None, false), all);
+        // One that does not look at Offset Items may give them all at once, and
+        // has to say how many there are.
+        assert_eq!(paged(&ids, 9, Some(4), false), all);
         let incomplete = Err("Incomplete".to_string());
+        assert_eq!(paged(&ids, 9, None, false), incomplete);
         assert_eq!(paged(&ids, 2, Some(4), false), incomplete);
         assert_eq!(paged(&ids, 2, Some(5), true), incomplete);
         // Said only with the first page.
