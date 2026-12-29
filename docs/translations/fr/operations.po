@@ -10675,7 +10675,7 @@ msgstr "Fait de 256 bits la longueur de chaque clé symétrique demandée sans 
 
 #: docs/go/operations/set-defaults.md
 msgid "Changes the defaults of one object type and keeps those of the others. *Query* reads them, and all of them are written back."
-msgstr ""
+msgstr "Change les valeurs par défaut d'un type d'objet et garde celles des autres. *Query* les lit, et elles sont toutes réécrites."
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
@@ -10687,15 +10687,15 @@ msgstr "PKCS#11 (Go)"
 
 #: docs/go/operations/pkcs11.md
 msgid "Calls `C_Initialize` and looks at its return code."
-msgstr ""
+msgstr "Appelle `C_Initialize` et regarde son code de retour."
 
 #: docs/go/operations/pkcs11.md
 msgid "The number of a function is its place in the function list of PKCS#11, counted from 1: the `PKCS11Function` constants have them all."
-msgstr ""
+msgstr "Le numéro d'une fonction est sa place dans la liste des fonctions de PKCS#11, comptée à partir de 1 : les constantes `PKCS11Function` les ont toutes."
 
 #: docs/go/operations/pkcs11.md
 msgid "Several calls in a row: each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when a call in between fails."
-msgstr ""
+msgstr "Plusieurs appels de suite : chacun envoie la dernière *Correlation Value* que le serveur a donnée, et c'est ainsi que le serveur sait qu'ils vont ensemble. Le module est finalisé à la fin, même quand un appel entre les deux échoue."
 
 #: docs/go/operations/interop.md
 msgid "Interop (Go)"
@@ -10703,11 +10703,11 @@ msgstr "Interop (Go)"
 
 #: docs/go/operations/interop.md
 msgid "Tells a test server where a test case begins and ends."
-msgstr ""
+msgstr "Indique à un serveur de test où commence et où finit un cas de test."
 
 #: docs/go/operations/interop.md
 msgid "A runner for a list of cases. Each one starts from an empty server, and is ended also when it fails, so that a case does not spoil the next."
-msgstr ""
+msgstr "Un petit programme pour exécuter une liste de cas. Chacun part d'un serveur vide, et est terminé aussi quand il échoue, pour qu'un cas ne gâche pas le suivant."
 
 #: docs/go/operations/poll.md
 msgid "Poll (Go)"
@@ -10715,19 +10715,19 @@ msgstr "Poll (Go)"
 
 #: docs/go/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks every second whether it is done."
-msgstr ""
+msgstr "Demande une paire de clés sans l'attendre, puis demande chaque seconde si c'est fait."
 
 #: docs/go/operations/poll.md
 msgid "`Into` (from 1.4.0 on) reads the answer as the response of the operation polled, whichever it is. `answer.Fields` has the same, as items."
-msgstr ""
+msgstr "`Into` (à partir de la 1.4.0) lit la réponse comme celle de l'opération interrogée, quelle qu'elle soit. `answer.Fields` a la même chose, sous forme d'items."
 
 #: docs/go/operations/poll.md
 msgid "A request that has two minutes to finish. The program asks less and less often, and when the time is over it cancels the request, so that the server does not go on with work nobody waits for."
-msgstr ""
+msgstr "Une requête qui a deux minutes pour finir. Le programme demande de moins en moins souvent, et une fois le temps écoulé il annule la requête, pour que le serveur ne continue pas un travail que personne n'attend."
 
 #: docs/go/operations/poll.md
 msgid "If the cancellation says *Completed*, the key was made after all: [Cancel](1) shows what to do then."
-msgstr ""
+msgstr "Si l'annulation dit *Completed*, la clé a finalement été créée : [Cancel](1) montre que faire alors."
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
@@ -10739,19 +10739,19 @@ msgstr "Cancel (Go)"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
-msgstr ""
+msgstr "Annule une requête en attente, et lit si elle l'a été."
 
 #: docs/go/operations/cancel.md
 msgid "`correlation` is the `CorrelationValue` of the error of kind `StatusPending` ([Poll](1))."
-msgstr ""
+msgstr "`correlation` est la `CorrelationValue` de l'erreur du type `StatusPending` ([Poll](1))."
 
 #: docs/go/operations/cancel.md
 msgid "Cancels the creation of a named key and leaves nothing behind. Each of the five results asks for something different, and when it was too late the key is looked for and destroyed."
-msgstr ""
+msgstr "Annule la création d'une clé qui a un nom et ne laisse rien derrière. Chacun des cinq résultats demande quelque chose de différent, et quand il était trop tard, la clé est cherchée et détruite."
 
 #: docs/go/operations/cancel.md
 msgid "The name has to be one that only this key has."
-msgstr ""
+msgstr "Le nom doit être un nom que seule cette clé a."
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
@@ -10759,11 +10759,11 @@ msgstr "Process (Go)"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
-msgstr ""
+msgstr "Demande au serveur de faire maintenant une requête en attente, puis récupère son résultat."
 
 #: docs/go/operations/process.md
 msgid "Before a program stops, it finishes everything it left pending, also from earlier runs. *Query Asynchronous Requests* says what there is. One that fails does not stop the others."
-msgstr ""
+msgstr "Avant de s'arrêter, un programme termine tout ce qu'il a laissé en attente, y compris lors d'exécutions précédentes. *Query Asynchronous Requests* dit ce qu'il y a. Celle qui échoue n'arrête pas les autres."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
@@ -10771,15 +10771,15 @@ msgstr "Query Asynchronous Requests (Go)"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
-msgstr ""
+msgstr "Liste les requêtes de ce client que le serveur garde."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "After a restart, the program has the correlation values it wrote to disk, and asks for those alone. It learns which can be collected with *Poll*, which are still being done, and which the server no longer knows."
-msgstr ""
+msgstr "Après un redémarrage, le programme a les valeurs de corrélation qu'il a écrites sur disque, et ne demande que celles-là. Il apprend lesquelles peuvent être récupérées avec *Poll*, lesquelles sont encore en cours, et lesquelles le serveur ne connaît plus."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "To ask by operation instead, fill `Operations` with a `kmipkit.Structure(kmipkit.TagOperations, ...)` of *Operation* items."
-msgstr ""
+msgstr "Pour demander plutôt par opération, remplissez `Operations` avec un `kmipkit.Structure(kmipkit.TagOperations, ...)` d'items *Operation*."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
@@ -10799,15 +10799,15 @@ msgstr "Create User (Go)"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
-msgstr ""
+msgstr "Un utilisateur avec un nom, lié à des informations d'identification qui sont déjà sur le serveur."
 
 #: docs/go/operations/create-user.md
 msgid "A new person in a team: the credential first, then the user linked to it and to the group. If the user cannot be made, the credential is destroyed: one without an owner must not stay in the server."
-msgstr ""
+msgstr "Une nouvelle personne dans une équipe : les informations d'identification d'abord, puis l'utilisateur lié à elles et au groupe. Si l'utilisateur ne peut pas être créé, les informations d'identification sont détruites : sans propriétaire, elles ne doivent pas rester sur le serveur."
 
 #: docs/go/operations/create-user.md
 msgid "`password` comes from who is enrolled or from a generator, never from the source of the program."
-msgstr ""
+msgstr "`password` vient de la personne inscrite ou d'un générateur, jamais du code source du programme."
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
@@ -10815,7 +10815,7 @@ msgstr "Create Group (Go)"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
-msgstr ""
+msgstr "Met une clé existante dans un groupe, et liste les membres. Un groupe n'en a pas de liste : chaque membre a un *Group Link* vers lui, et *Locate* les trouve par ce lien."
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
@@ -10823,11 +10823,11 @@ msgstr "Create Credential (Go)"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
-msgstr ""
+msgstr "Un mot de passe, que le programme prend dans son environnement."
 
 #: docs/go/operations/create-credential.md
 msgid "A certificate as the credential of a service, so that there is no password to keep. The certificate is the one the service shows in its TLS connections. Its end is also the end of the credential."
-msgstr ""
+msgstr "Un certificat comme informations d'identification d'un service, pour qu'il n'y ait pas de mot de passe à garder. Le certificat est celui que le service présente dans ses connexions TLS. Sa fin est aussi celle des informations d'identification."
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
@@ -10835,15 +10835,15 @@ msgstr "Put, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
-msgstr ""
+msgstr "Un handler qui stocke l'objet puis répond. Renvoyer `nil` dit au serveur que le client l'a."
 
 #: docs/go/operations/server/put.md
 msgid "A store of keys that takes nothing else, and that respects the *Put Function*: an object that replaces another takes its place. Nothing is answered before the key is stored."
-msgstr ""
+msgstr "Un magasin de clés qui n'accepte rien d'autre, et qui respecte la *Put Function* : un objet qui en remplace un autre prend sa place. Rien n'est répondu avant que la clé soit stockée."
 
 #: docs/go/operations/server/put.md
 msgid "It is used with `&kmipkit.Handler{OnPut: store.onPut}`. A program that has to keep the keys after it stops writes them to disk, encrypted, before the `return nil`."
-msgstr ""
+msgstr "Il s'utilise avec `&kmipkit.Handler{OnPut: store.onPut}`. Un programme qui doit garder les clés après son arrêt les écrit sur disque, chiffrées, avant le `return nil`."
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
@@ -10851,15 +10851,15 @@ msgstr "Notify, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
-msgstr ""
+msgstr "Un handler qui affiche ce qui a changé."
 
 #: docs/go/operations/server/notify.md
 msgid "Keeps a cache of keys up to date. The handler only drops the copy: it runs while the server waits for the answer, and the client it runs on cannot send a request meanwhile. The key is read again when it is next needed, with another client."
-msgstr ""
+msgstr "Tient à jour un cache de clés. Le handler ne fait qu'abandonner la copie : il s'exécute pendant que le serveur attend la réponse, et le client sur lequel il s'exécute ne peut pas envoyer de requête pendant ce temps. La clé est relue la prochaine fois qu'elle est nécessaire, avec un autre client."
 
 #: docs/go/operations/server/notify.md
 msgid "A notification may be lost while nobody listens: after connecting again, empty the cache."
-msgstr ""
+msgstr "Une notification peut se perdre pendant que personne n'écoute : après une nouvelle connexion, videz le cache."
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
@@ -10871,11 +10871,11 @@ msgstr "Query, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
-msgstr ""
+msgstr "Il n'y a rien à écrire : un `Handler` vide donne la réponse de la bibliothèque."
 
 #: docs/go/operations/server/query.md
 msgid "Says who this client is, so that an administrator can tell one from another, and leaves *Notify* out of the operations, since the program has no use for it. The function gets the library's answer and changes it."
-msgstr ""
+msgstr "Dit qui est ce client, pour qu'un administrateur puisse les distinguer, et retire *Notify* des opérations, puisque le programme n'en a pas l'usage. La fonction reçoit la réponse de la bibliothèque et la modifie."
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
@@ -10883,11 +10883,11 @@ msgstr "Discover Versions, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
-msgstr ""
+msgstr "Il n'y a rien à écrire : quoi que contienne le `Handler`, la bibliothèque répond d'elle-même à cette opération."
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Shows the answer without a server, for a test: `kmipkit.Respond` gives what a handler would answer to a message, and a client over it plays the server that asks."
-msgstr ""
+msgstr "Montre la réponse sans serveur, pour un test : `kmipkit.Respond` donne ce qu'un handler répondrait à un message, et un client placé au-dessus joue le serveur qui demande."
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
@@ -10895,47 +10895,47 @@ msgstr "Set Endpoint Role, envoyé par le serveur (Go)"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
-msgstr ""
+msgstr "Sert sur la connexion du client lui-même, et continue comme client quand le serveur rend les rôles."
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "A program that has to go on as a client however the server ends its turn. If the roles came back, it uses the same connection; if the server closed it, it opens another. In both cases the caller gets a client that can send."
-msgstr ""
+msgstr "Un programme qui doit continuer comme client quelle que soit la façon dont le serveur finit son tour. Si les rôles sont revenus, il utilise la même connexion ; si le serveur l'a fermée, il en ouvre une autre. Dans les deux cas, l'appelant reçoit un client qui peut envoyer."
 
 #: docs/node/operations.md
 msgid "Part of the [Node.js guide](1). Each of the 66 operations of KMIP 2.0, 2.1 and 3.0 is a method of `Client`. It takes the fields of the request, sends it, and gives a promise of the response:"
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Chacune des 66 opérations de KMIP 2.0, 2.1 et 3.0 est une méthode de `Client`. Elle prend les champs de la requête, l'envoie, et donne une promesse de la réponse :"
 
 #: docs/node/operations.md
 msgid "**A method of `Client`**, with the name of the operation in camel case (`reKey`, `getAttributes`). Besides the fields of the request it takes `call` ([`Call`](1))."
-msgstr ""
+msgstr "**Une méthode de `Client`**, avec le nom de l'opération en camel case (`reKey`, `getAttributes`). En plus des champs de la requête, elle prend `call` ([`Call`](1))."
 
 #: docs/node/operations.md
 msgid "**The same method of `AsyncPool`**: `await pool.get(...)` ([pools](1))."
-msgstr ""
+msgstr "**La même méthode d'`AsyncPool`** : `await pool.get(...)` ([pools](1))."
 
 #: docs/node/operations.md
 msgid "**A request class and a response class** (`CreateRequest` and `CreateResponse` for *Create*), whose declarations say what each field is. `client.send(request)` sends a request built beforehand ([requests](1))."
-msgstr ""
+msgstr "**Une classe de requête et une classe de réponse** (`CreateRequest` et `CreateResponse` pour *Create*), dont les déclarations disent ce qu'est chaque champ. `client.send(request)` envoie une requête construite à l'avance ([requêtes](1))."
 
 #: docs/node/operations.md
 msgid "**A function that gives the request without sending it**, for the 24 methods of the shortcuts ([below](1)): named after the method with `Request` (`getRequest(key)`), with the same arguments. For the others, the request class is that."
-msgstr ""
+msgstr "**Une fonction qui donne la requête sans l'envoyer**, pour les 24 méthodes des raccourcis ([plus bas](1)) : elle porte le nom de la méthode suivi de `Request` (`getRequest(key)`), avec les mêmes arguments. Pour les autres, c'est la classe de requête qui joue ce rôle."
 
 #: docs/node/operations.md
 msgid "Most methods take one object with the fields of the request. These 22, the ones used most, take the first ones before it ([shortcuts](1)):"
-msgstr ""
+msgstr "La plupart des méthodes prennent un objet avec les champs de la requête. Ces 22, les plus utilisées, prennent les premiers avant lui ([raccourcis](1)) :"
 
 #: docs/node/operations.md
 msgid "*Create* has two more methods: `createSymmetricKey(algorithm, length)` and `createAesKey(length)`. These two, `create`, `createKeyPair`, `register`, `reKey`, `certify` and `locate` take `name`; the ones that create or register take `usage` too ([what they fill](1))."
-msgstr ""
+msgstr "*Create* a deux méthodes de plus : `createSymmetricKey(algorithm, length)` et `createAesKey(length)`. Ces deux-là, `create`, `createKeyPair`, `register`, `reKey`, `certify` et `locate` prennent `name` ; celles qui créent ou enregistrent prennent aussi `usage` ([ce qu'ils remplissent](1))."
 
 #: docs/node/operations.md
 msgid "Every other field may be left out, or be `null` or `undefined`: they are the same. What KMIP requires is checked by the library before the request is sent, in the version of the connection. A field the request does not have is a `TypeError`, not ignored."
-msgstr ""
+msgstr "Tout autre champ peut être omis, ou valoir `null` ou `undefined` : c'est la même chose. Ce que KMIP exige est vérifié par la bibliothèque avant l'envoi de la requête, dans la version de la connexion. Un champ que la requête n'a pas est une `TypeError`, il n'est pas ignoré."
 
 #: docs/node/operations.md
 msgid "**An operation that the server does not have** is refused by the server: none of the servers tested has all of them. *[Query](1)* with `QueryFunction.QUERY_OPERATIONS` asks it, and the [verification battery](2) tries them."
-msgstr ""
+msgstr "**Une opération que le serveur n'a pas** est refusée par le serveur : aucun des serveurs testés ne les a toutes. *[Query](1)* avec `QueryFunction.QUERY_OPERATIONS` le lui demande, et la [batterie de tests de vérification](2) les essaie."
 
 #: docs/node/operations.md
 msgid "`client.sendBatch(batch)` ([batches](1))"
@@ -10955,11 +10955,11 @@ msgstr "`client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostic](1))"
 
 #: docs/node/operations.md
 msgid "`client.sendOperation(number, fields)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`, aussi sur un `AsyncPool` ([requêtes](1))"
 
 #: docs/node/operations.md
 msgid "`client.exchange(message)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`, aussi sur un `AsyncPool` ([requêtes](1))"
 
 #: docs/node/operations/create.md
 msgid "Create (Node.js)"
@@ -10967,7 +10967,7 @@ msgstr "Create (Node.js)"
 
 #: docs/node/operations/create.md
 msgid "Part of the [Node.js guide](1): [every operation](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1) : [toutes les opérations](2)."
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
@@ -10991,7 +10991,7 @@ msgstr "Register (Node.js)"
 
 #: docs/node/operations/register.md
 msgid "The length (3072) is the one of the key in the file. The other objects are built in the same way: the [table of the guide](1) says with which function."
-msgstr ""
+msgstr "La longueur (3072) est celle de la clé dans le fichier. Les autres objets se construisent de la même façon : le [tableau du guide](1) dit avec quelle fonction."
 
 #: docs/node/operations/import.md
 msgid "Import (Node.js)"
@@ -10999,7 +10999,7 @@ msgstr "Import (Node.js)"
 
 #: docs/node/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients."
-msgstr ""
+msgstr "Copie un objet d'un serveur à un autre, avec son identifiant et ses attributs. `source` et `target` sont deux clients connectés."
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
@@ -11011,7 +11011,7 @@ msgstr "Derive Key (Node.js)"
 
 #: docs/node/operations/derive-key.md
 msgid "Make the salt once, with `randomBytes(16)` of `node:crypto`, and keep it. It is not a secret, but without it the same key cannot be derived again."
-msgstr ""
+msgstr "Créez le sel une fois, avec `randomBytes(16)` de `node:crypto`, et gardez-le. Ce n'est pas un secret, mais sans lui la même clé ne peut pas être dérivée de nouveau."
 
 #: docs/node/operations/create-split-key.md
 msgid "Create Split Key (Node.js)"
@@ -11043,11 +11043,11 @@ msgstr "Check (Node.js)"
 
 #: docs/node/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "Ce pour quoi *Check* a été fait : trouver une clé par son nom, la vérifier et la lire, en un seul message. Chaque requête travaille sur l'objet de la précédente (`Id.placeholder()`). Si la vérification échoue, la clé n'est pas envoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent le *Check*. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/node/operations/check.md
 msgid "The last line throws an error if the server did not return the key: `NotPerformed`, if it stopped before it."
-msgstr ""
+msgstr "La dernière ligne lève une erreur si le serveur n'a pas renvoyé la clé : `NotPerformed`, s'il s'est arrêté avant elle."
 
 #: docs/node/operations/activate.md
 msgid "Activate (Node.js)"
@@ -11067,7 +11067,7 @@ msgstr "Destroy (Node.js)"
 
 #: docs/node/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, it is the third argument, which saves the first message: `client.retire(identifier, reason, State.ACTIVE)`."
-msgstr ""
+msgstr "Il envoie jusqu'à trois messages. Si l'un échoue, ce qui a été fait avant reste fait, et un nouvel appel reprend à partir de là. Si le programme connaît l'état, c'est le troisième argument, qui économise le premier message : `client.retire(identifier, reason, State.ACTIVE)`."
 
 #: docs/node/operations/obliterate.md
 msgid "Obliterate (Node.js)"
@@ -11159,7 +11159,7 @@ msgstr "Decrypt (Node.js)"
 
 #: docs/node/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr ""
+msgstr "KMIP ne dit pas quelle *Result Reason* reçoit un tag incorrect, parmi celles qu'il donne à *Decrypt* (*Cryptographic Failure* en est une, et celle que Cosmian KMS 5.30.0 donne pour d'autres données additionnelles). Regardez laquelle donne votre serveur avant de vous y fier : avec une autre, `decryptRow` lève une erreur. Quelle que soit la raison, une erreur signifie qu'il n'y a pas de données : n'en utilisez jamais une partie."
 
 #: docs/node/operations/sign.md
 msgid "Sign (Node.js)"
@@ -11183,7 +11183,7 @@ msgstr "Hash (Node.js)"
 
 #: docs/node/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `createHash` of `node:crypto` does the same without sending the file."
-msgstr ""
+msgstr "Calcule le hash d'un fichier en plusieurs parties. C'est pour un programme qui doit utiliser la cryptographie du serveur (un module certifié, par exemple) ; sinon, `createHash` de `node:crypto` fait la même chose sans envoyer le fichier."
 
 #: docs/node/operations/encapsulate.md
 msgid "Encapsulate (Node.js)"
@@ -11203,7 +11203,7 @@ msgstr "RNG Retrieve (Node.js)"
 
 #: docs/node/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks: a server may have a limit for one answer, and may return fewer than it was asked for."
-msgstr ""
+msgstr "Demande beaucoup d'octets, par blocs : un serveur peut avoir une limite pour une réponse, et peut en renvoyer moins que demandé."
 
 #: docs/node/operations/rng-seed.md
 msgid "RNG Seed (Node.js)"
@@ -11215,7 +11215,7 @@ msgstr "Certify (Node.js)"
 
 #: docs/node/operations/certify.md
 msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "C'est au serveur de dire qui signe : Cosmian KMS 5.30.0 veut que l'émetteur soit nommé dans un *Link* vers sa clé privée, comme ici, et Utimaco ESKM 8.54.9 signe avec une autorité à lui. Lisez le certificat après l'avoir émis, et regardez la documentation du serveur ([fournisseurs](1))."
 
 #: docs/node/operations/re-certify.md
 msgid "Re-certify (Node.js)"
@@ -11251,7 +11251,7 @@ msgstr "Ping (Node.js)"
 
 #: docs/node/operations/ping.md
 msgid "If it does not answer, the call rejects."
-msgstr ""
+msgstr "S'il ne répond pas, la promesse de l'appel est rejetée."
 
 #: docs/node/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connectTimeoutMs`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
@@ -11271,7 +11271,7 @@ msgstr "Obtient un ticket et l'utilise, à la place de l'utilisateur et du mot d
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
-msgstr ""
+msgstr "Une session qui finit d'elle-même : le ticket vaut pour dix minutes et cent requêtes, et il est fermé quand `body` finit, quoi qu'il se passe à l'intérieur."
 
 #: docs/node/operations/delegated-login.md
 msgid "Delegated Login (Node.js)"
@@ -11291,11 +11291,11 @@ msgstr "`client.setEndpointRole(...)` n'envoie que la requête. Utilisez `serve`
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "Un programme qui reçoit les changements du serveur pendant que son autre client continue de travailler. Il distingue un serveur qui ne peut pas le faire des deux façons dont le service se termine."
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` rejects with `ConfigurationError`."
-msgstr ""
+msgstr "Il faut une connexion sur TLS qui reste ouverte : sur HTTPS, la promesse de `serve` est rejetée avec `ConfigurationError`."
 
 #: docs/node/operations/get-constraints.md
 msgid "Get Constraints (Node.js)"
@@ -11319,11 +11319,11 @@ msgstr "PKCS#11 (Node.js)"
 
 #: docs/node/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `returnCode`; it is not an error of the call."
-msgstr ""
+msgstr "Une erreur de PKCS#11 est dans `returnCode` ; ce n'est pas une erreur de l'appel."
 
 #: docs/node/operations/pkcs11.md
 msgid "A whole session: initialize, ask who made the module, and finalize. The server gives a *Correlation Value* in its first answer, and each call has to send back the last one it gave."
-msgstr ""
+msgstr "Une session entière : initialiser, demander qui a fait le module, et finaliser. Le serveur donne une *Correlation Value* dans sa première réponse, et chaque appel doit renvoyer la dernière qu'il a donnée."
 
 #: docs/node/operations/interop.md
 msgid "Interop (Node.js)"
@@ -11339,7 +11339,7 @@ msgstr "`fromPoll`, que chaque réponse a, lit la réponse comme celle de l'opé
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "Si l'opération a échoué, la promesse de *Poll* est rejetée avec sa `ServerError`. Le serveur peut finir avant de lire le *Cancel* : [Cancel](1) dit que faire alors."
 
 #: docs/node/operations/cancel.md
 msgid "Cancel (Node.js)"
@@ -11387,7 +11387,7 @@ msgstr "Un handler qui stocke l'objet que le serveur envoie. La fin d'`onPut` l'
 
 #: docs/node/operations/server/put.md
 msgid "If the disk fails, throwing is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "Si le disque échoue, lever une exception suffit : le serveur reçoit un *General Failure*, sans le texte de l'erreur, et peut renvoyer la clé."
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
@@ -11403,7 +11403,7 @@ msgstr "Il n'y a rien à écrire : un handler sans `onQuery` répond déjà à 
 
 #: docs/node/operations/server/query.md
 msgid "Change only what the server asked for: `operations` stays `null` if it did not ask for them, and the `if` leaves out the server information if it did not ask for that."
-msgstr ""
+msgstr "Ne changez que ce que le serveur a demandé : `operations` reste à `null` s'il ne les a pas demandées, et le `if` omet les informations du serveur s'il ne les a pas demandées."
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
@@ -11411,7 +11411,7 @@ msgstr "Discover Versions, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
-msgstr ""
+msgstr "Un handler ne reçoit pas quelles versions ont été demandées. La version que le serveur utilise dans chaque message est indiquée à [`onMessage`](1), avant les fonctions de ses requêtes ; `onQuery` la reçoit aussi."
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
@@ -11419,8 +11419,8 @@ msgstr "Set Endpoint Role, envoyé par le serveur (Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
-msgstr ""
+msgstr "Sert sur la connexion du client jusqu'à ce que le serveur rende le rôle, puis continue comme client. La promesse de `serve` est résolue quand cela arrive."
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: it may not repeat what it could not send."
-msgstr ""
+msgstr "Après une nouvelle connexion, demandez au serveur ce qui a pu changer entre-temps : il peut ne pas répéter ce qu'il n'a pas pu envoyer."
