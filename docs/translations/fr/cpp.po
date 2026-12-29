@@ -2563,7 +2563,7 @@ msgstr ""
 
 #: docs/cpp/probe.md
 msgid "Field of `ProbeOptions`"
-msgstr ""
+msgstr "Champ de `ProbeOptions`"
 
 #: docs/cpp/probe.md
 msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure."
@@ -2801,7 +2801,7 @@ msgstr ""
 
 #: docs/cpp/diagnostics.md
 msgid "Field of `TraceEvent`"
-msgstr ""
+msgstr "Champ de `TraceEvent`"
 
 #: docs/cpp/diagnostics.md
 msgid "In which `EventKind`"
