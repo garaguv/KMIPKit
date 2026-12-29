@@ -263,7 +263,7 @@ A `Handler` is subclassed with the methods of the operations to answer:
 | `key_passphrase` | `None`: an encrypted key is a `ConfigurationError` of `Listener` | The passphrase of the PEM private key, if it is encrypted. |
 | `ca_file`, `ca_files` (a list) or `ca_pem` | required, unless `insecure_accept_anyone` | The authorities whose servers are accepted: what connects must present a certificate they signed. A revocation list in them is refused by `Listener`: nobody would look at it. |
 | `server_names` (a list) | empty: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. From 1.6.0 on. |
-| `crl_file`, `crl_files` (a list), `crl_pem` | `None`: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on. |
+| `crl_file`, `crl_files` (a list), `crl_pem` | `None`: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on. |
 | `max_handshakes`, `max_handshakes_per_address` | `0`: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). From 1.6.0 on. |
 | `insecure_accept_anyone` | `False` | Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding.TTLV` | The encoding the servers speak. |
@@ -435,8 +435,8 @@ def serve_next(listener: Listener, handler: Handler) -> None:
 `incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option
 that the listener has no setting for:
 `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket
-stays the library's: it is not closed, read nor written, nor used after the
-handshake.
+stays the library's: do not close it, read from it or write to it,
+nor use it after the handshake.
 
 ### Behind a balancer
 
