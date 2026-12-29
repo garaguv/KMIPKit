@@ -3182,10 +3182,8 @@ msgid "`listener.close()` ends the `accept` that waits, and releases the port. T
 msgstr "`listener.close()` beendet das wartende `accept` und gibt den Port frei. Die vorher angenommenen Verbindungen laufen weiter: `connection.close()` beendet jede. Ihr `serve` schlägt mit einem `ConnectionFailure` fehl, dessen `closedHere` true ist: Das Programm hat die Verbindung geschlossen, sie ging nicht verloren. Eine Funktion des Handlers darf es für ihre eigene Verbindung aufrufen: Es wartet nicht, und `serve` schlägt fehl, wenn diese Funktion geendet hat. `listener.closed` und `connection.closed` sagen, ob `close` aufgerufen wurde."
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
-msgstr "`incoming.socket`, ab 1.6.0, ist die Nummer seines Sockets (ein Dateideskriptor oder, unter Windows, ein `SOCKET`), für eine Option, für die der Listener keine Einstellung hat. Sie ist für ein natives Modul gedacht: Node.js setzt keine Option eines Sockets, den es nicht selbst geöffnet hat. Der Socket bleibt Eigentum der Bibliothek: Er wird nicht geschlossen, weder gelesen noch beschrieben und nach dem Handshake nicht mehr verwendet."
+msgstr "`incoming.socket`, ab 1.6.0, ist die Nummer seines Sockets (ein Dateideskriptor oder, unter Windows, ein `SOCKET`), für eine Option, für die der Listener keine Einstellung hat. Sie ist für ein natives Modul gedacht: Node.js setzt keine Option eines Sockets, den es nicht selbst geöffnet hat. Der Socket bleibt Eigentum der Bibliothek: Schließen Sie ihn nicht, lesen Sie nicht daraus, schreiben Sie nicht hinein, und verwenden Sie ihn nach dem Handshake nicht mehr."
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3300,10 +3298,8 @@ msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
 msgstr "`crlFile`, `crlFiles` (eine Liste), `crlPem`"
 
 #: docs/node/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
-msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Jede Liste aus allen zählt. Ab 1.6.0"
+msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Die Listen aus allen dreien zählen. Ab 1.6.0"
 
 #: docs/node/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"
