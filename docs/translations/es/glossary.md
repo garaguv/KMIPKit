@@ -267,6 +267,9 @@ Lo que hubo que corregir más veces al comparar con el inglés:
 | whole handshake (of TLS) | negociación entera |
 | serials of a policy, the highest | números de serie, el más alto |
 | wrong usage | uso incorrecto |
+| a request at a time (a task) | petición a petición |
+| to let in (a client, a certificate) | dejar entrar |
+| to end (an opening) | terminar |
 
 Los del Reglamento (UE) 2024/2847, como los dice su texto oficial en español:
 
