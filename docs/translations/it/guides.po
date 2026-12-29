@@ -10983,1579 +10983,1579 @@ msgstr "Invia ciò che chiede il file, in JSON, XML o TTLV: quale sia lo dice il
 
 #: docs/cli/send.md
 msgid "The file is"
-msgstr ""
+msgstr "Il file è"
 
 #: docs/cli/send.md
 msgid "What is sent"
-msgstr ""
+msgstr "Cosa si invia"
 
 #: docs/cli/send.md
 msgid "A *Request Payload*, with `--operation NAME`"
-msgstr ""
+msgstr "Un *Request Payload*, con `--operation NAME`"
 
 #: docs/cli/send.md
 msgid "That operation, with those fields"
-msgstr ""
+msgstr "Quell'operazione, con quei campi"
 
 #: docs/cli/send.md
 msgid "A *Batch Item*"
-msgstr ""
+msgstr "Un *Batch Item*"
 
 #: docs/cli/send.md
 msgid "The operation it says"
-msgstr ""
+msgstr "L'operazione che dice"
 
 #: docs/cli/send.md
 msgid "A *Request Message* without *Request Header*"
-msgstr ""
+msgstr "Un *Request Message* senza *Request Header*"
 
 #: docs/cli/send.md
 msgid "All its operations, in one message (a batch)"
-msgstr ""
+msgstr "Tutte le sue operazioni, in un solo messaggio (un batch)"
 
 #: docs/cli/send.md
 msgid "A *Request Message* with its *Request Header*"
-msgstr ""
+msgstr "Un *Request Message* con il suo *Request Header*"
 
 #: docs/cli/send.md
 msgid "The message as it is: not even the user of the connection is added"
-msgstr ""
+msgstr "Il messaggio così com'è: non si aggiunge nemmeno l'utente della connessione"
 
 #: docs/cli/send.md
 msgid "In the first three the connection writes the header, with its version of KMIP and its credentials."
-msgstr ""
+msgstr "Nei primi tre l'header lo scrive la connessione, con la sua versione di KMIP e le sue credenziali."
 
 #: docs/cli/send.md
 msgid "An operation of KMIP by its name, one of a vendor by its name (with `--vendor`), or any by its number: `0x80000001`"
-msgstr ""
+msgstr "Un'operazione di KMIP per nome, una di un produttore per nome (con `--vendor`), o una qualsiasi per numero: `0x80000001`"
 
 #: docs/cli/send.md
 msgid "What the server does with the rest of a batch when one fails. The default of KMIP is `stop`"
-msgstr ""
+msgstr "Cosa fa il server con il resto di un batch quando una non riesce. Il valore predefinito di KMIP è `stop`"
 
 #: docs/cli/send.md
 msgid "The server may answer later, or has to. The answer is then a correlation value: ask for the result with *Poll*, sent the same way"
-msgstr ""
+msgstr "Il server può rispondere più tardi, o deve farlo. La risposta è allora un valore di correlazione: chiedi il risultato con *Poll*, inviato allo stesso modo"
 
 #: docs/cli/send.md
 msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
-msgstr ""
+msgstr "La codifica di ciò che scrivono `--out` e `--show`. Di default: quella del file"
 
 #: docs/cli/send.md
 msgid "Writes the answer whole to a new file that only its owner can read"
-msgstr ""
+msgstr "Scrive la risposta intera in un nuovo file che può leggere solo il suo proprietario"
 
 #: docs/cli/send.md
 msgid "Prints it whole on the terminal; TTLV in hexadecimal"
-msgstr ""
+msgstr "La stampa intera sul terminale; il TTLV in esadecimale"
 
 #: docs/cli/send.md
 msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they are told as `(32 bytes, hidden)` unless you ask for the whole answer with `--out` or `--show`. What these write of a *Request Payload* is the *Response Payload*, and of the rest, the *Response Message*."
-msgstr ""
+msgstr "La risposta di un *Get*, un *Decrypt* o un *Export* contiene una chiave o dei dati: si indicano come `(32 bytes, hidden)`, a meno che non chiedi la risposta intera con `--out` o `--show`. Ciò che questi scrivono di un *Request Payload* è il *Response Payload*, e del resto, il *Response Message*."
 
 #: docs/cli/send.md
 msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
-msgstr ""
+msgstr "Se si rifiuta l'unica operazione richiesta, è un errore, come in qualsiasi comando. Di più d'una, ognuna dice il proprio risultato, e il codice di uscita è 1 se una non è riuscita."
 
 #: docs/cli/send.md
 msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
-msgstr ""
+msgstr "**Ciò che indica un oggetto ha un altro tipo in KMIP 3.0**: `Identifier` al posto di `TextString`, per lo *Unique Identifier* e i collegamenti. Il file si invia con i tipi che scrivi, e un server rifiuta quello sbagliato (`kmipkit info` dice la versione della connessione)."
 
 #: docs/cli/send.md
 msgid "The names are those of the [KMIP Profiles](1) for JSON and XML: `UniqueIdentifier`, `CryptographicAlgorithm`. To see how a request is written, look at one that works: `--trace` on any command, or `--dry-run`."
-msgstr ""
+msgstr "I nomi sono quelli dei [KMIP Profiles](1) per JSON e XML: `UniqueIdentifier`, `CryptographicAlgorithm`. Per vedere come si scrive una richiesta, guardane una che funziona: `--trace` in qualsiasi comando, o `--dry-run`."
 
 #: docs/cli/send.md
 msgid "What asks"
-msgstr ""
+msgstr "Cosa chiede conferma"
 
 #: docs/cli/send.md
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
-msgstr ""
+msgstr "`send` chiede conferma prima di qualsiasi cosa tranne ciò che si limita a leggere, usa una chiave o crea un nuovo oggetto. Quindi la chiede per un *Destroy*, e per ogni operazione di un produttore, perché qui nessuno sa cosa fa. Senza un terminale ha bisogno di `--yes`. `--dry-run` mostra il messaggio, qualunque sia, e non invia nulla."
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
-msgstr ""
+msgstr "**Invia ciò che scrivi.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* e *Re-Provision* cambiano il server o la connessione per tutti quelli che li usano, e *Re-Provision* può lasciare inutilizzabile la tua stessa credenziale. Provalo prima con `--dry-run`."
 
 #: docs/cli/send.md
 msgid "A file that is no message at all is sent too, after a yes: it is for who tests what a server does with it."
-msgstr ""
+msgstr "Si invia anche un file che non è affatto un messaggio, dopo un sì: è per chi prova cosa ne fa un server."
 
 #: docs/cli/send.md
 msgid "A message, or any item of KMIP, as text for a person: from a file in JSON, XML or TTLV, without its secrets and without a server. With `--vendor` it says what is of a vendor by its name."
-msgstr ""
+msgstr "Un messaggio, o qualsiasi item di KMIP, come testo per una persona: da un file in JSON, XML o TTLV, senza i suoi segreti e senza un server. Con `--vendor` indica per nome ciò che è di un produttore."
 
 #: docs/cli/send.md
 msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new file that only its owner can read (`--out FILE`), or to the terminal with `--show`, as it may have keys."
-msgstr ""
+msgstr "Lo stesso item in un'altra codifica, `--as json`, `xml` o `ttlv`: in un nuovo file che può leggere solo il suo proprietario (`--out FILE`), o sul terminale con `--show`, perché può contenere delle chiavi."
 
 #: docs/cli/send.md
 msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
-msgstr ""
+msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null dove non c'è"
 
 #: docs/cli/send.md
 msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null dove non c'è"
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr ""
+msgstr "Cosa fa la libreria, e con quale comando"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
-msgstr ""
+msgstr "La libreria fa più di quanto dica qualsiasi pagina dei comandi. Questo è tutto: ogni riga è una di [ciò che ha ogni linguaggio](1), con le stesse parole, e dice il comando o l'opzione di [`kmipkit`](2) che lo fa da un terminale, o perché non c'è."
 
 #: docs/cli/coverage.md
 msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
-msgstr ""
+msgstr "Dove nessun comando ha un nome per qualcosa di KMIP, lo invia [`kmipkit send`](1): qualsiasi operazione, di KMIP o di un produttore, con qualsiasi campo."
 
 #: docs/cli/coverage.md
 msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
-msgstr ""
+msgstr "*In arrivo* è ciò che non ha ancora un comando proprio; prima c'è ciò che lo fa oggi, se qualcosa lo fa."
 
 #: docs/cli/coverage.md
 msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
-msgstr ""
+msgstr "`cargo xtask check` legge entrambe le pagine: una riga che è solo in una delle due, o che indica un comando che non è in queste pagine, è un errore."
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`. To come: `kmipkit secret create`"
-msgstr ""
+msgstr "`kmipkit key create`. In arrivo: `kmipkit secret create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
-msgstr ""
+msgstr "`kmipkit key import`. In arrivo: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key derive`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key derive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
-msgstr ""
+msgstr "`kmipkit certificate renew`. In arrivo: `kmipkit certificate issue`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key check`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key check`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
-msgstr ""
+msgstr "`kmipkit key export`. In arrivo: `kmipkit certificate show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit key show`. In arrivo: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute list`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute modify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key lease`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key lease`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key allocate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key allocate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key archive`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key archive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key recover`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key recover`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit certificate validate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit info`, and all of it with `--all`"
-msgstr ""
+msgstr "`kmipkit info`, e tutto con `--all`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async cancel`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit async cancel`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async poll`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit listen` lo riceve; `kmipkit send` lo invia"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto encrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto decrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto mac`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto mac-verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto random`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto random`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto seed`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto hash`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit split-key create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key join`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit split-key join`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object restore`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit object restore`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object backup`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit object backup`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server log`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit server log`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session login`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit session login`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session logout`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit session logout`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session delegate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit session delegate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute adjust`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit defaults set`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit defaults set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints set`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit constraints set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints get`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit constraints get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async process`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit async process`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server ping`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit server ping`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit group create`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit group create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key obliterate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit user create`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit user create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
-msgstr ""
+msgstr "`kmipkit key revoke` su KMIP 3.0, per qualsiasi motivo tranne una compromissione"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto encapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit crypto decapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, and the commands of the table above"
-msgstr ""
+msgstr "`kmipkit send`, e i comandi della tabella qui sopra"
 
 #: docs/cli/coverage.md
 msgid "A request sent by the blocking pool itself, without taking a client"
-msgstr ""
+msgstr "Una richiesta inviata dal pool bloccante stesso, senza prendere un client"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the command does one thing over one connection, and has no pool"
-msgstr ""
+msgstr "Non è per una riga di comando: il comando fa una sola cosa su una sola connessione, e non ha un pool"
 
 #: docs/cli/coverage.md
 msgid "Each common request from the few values it needs, without writing its items by hand"
-msgstr ""
+msgstr "Ogni richiesta comune dai pochi valori di cui ha bisogno, senza scriverne gli item a mano"
 
 #: docs/cli/coverage.md
 msgid "The commands of the table above"
-msgstr ""
+msgstr "I comandi della tabella qui sopra"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
-msgstr ""
+msgstr "`kmipkit send` con un *Request Message* che ne ha più d'una, e `--on-error`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: each answer has its status and its reason"
-msgstr ""
+msgstr "`kmipkit send`: ogni risposta ha il suo stato e il suo motivo"
 
 #: docs/cli/coverage.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt"
-msgstr ""
+msgstr "Il payload di una risposta di un batch che non si è potuta leggere, tramite la sua ricevuta"
 
 #: docs/cli/coverage.md
 msgid "The same, of an answer that was read"
-msgstr ""
+msgstr "Lo stesso, di una risposta che si è letta"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` con `--show` o `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: there is one batch, that of the file"
-msgstr ""
+msgstr "Non è per una riga di comando: c'è un solo batch, quello del file"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: it is refused, and nothing is sent"
-msgstr ""
+msgstr "`kmipkit send`: si rifiuta, e non si invia nulla"
 
 #: docs/cli/coverage.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
-msgstr ""
+msgstr "Un identificatore che è un testo vuoto si invia, e non è mai l'*ID Placeholder*"
 
 #: docs/cli/coverage.md
 msgid "An optional text that is given and empty is sent empty"
-msgstr ""
+msgstr "Un testo opzionale indicato e vuoto si invia vuoto"
 
 #: docs/cli/coverage.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
-msgstr ""
+msgstr "Una *Maximum Response Size* di zero, che nessuna risposta ha, non si invia mai"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
-msgstr ""
+msgstr "Non è per una riga di comando: l'header della connessione non ne ha, e uno che è in un file si invia così com'è"
 
 #: docs/cli/coverage.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer"
-msgstr ""
+msgstr "Un limite di tempo di zero per una chiamata non invia mai una richiesta che non ha tempo per la sua risposta"
 
 #: docs/cli/coverage.md
 msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
-msgstr ""
+msgstr "`--timeout`, `--exchange-timeout`: uno zero si rifiuta"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--operation`"
-msgstr ""
+msgstr "`kmipkit send` con `--operation`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has its header"
-msgstr ""
+msgstr "`kmipkit send` con un *Request Message* che ha il suo header"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send` con `--asynchronous`. In arrivo: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` con `--as` e `--show` o `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
-msgstr ""
+msgstr "Non è per una riga di comando: ciò che legge è un tuo file o la risposta del server, con i limiti della libreria"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
-msgstr ""
+msgstr "Non è per una riga di comando: una funzione per leggere una risposta in un programma; uno script ha `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
-msgstr ""
+msgstr "Ogni comando li accetta per nome; `kmipkit send` li accetta tutti"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` con `VENDOR:NAME`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute set` con il nome di ognuno"
 
 #: docs/cli/coverage.md
 msgid "Any object or structure, as items"
-msgstr ""
+msgstr "Qualsiasi oggetto o struttura, come item"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
-msgstr ""
+msgstr "`kmipkit key create`, `kmipkit key import`. In arrivo: `kmipkit certificate import`, `kmipkit secret import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit opaque import`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit opaque import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit split-key create`, `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit key revoke`, `kmipkit send`. In arrivo: `kmipkit attribute set`, `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute get`, `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key export` con `--wrapped-with`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute set` con l'item in un file"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
-msgstr ""
+msgstr "`kmipkit key import`, `kmipkit key export` per i byte di una chiave simmetrica; `kmipkit send`. In arrivo: `kmipkit key import`, `kmipkit key export` con `--key-format`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit key export` con `--wrapped-with`; `kmipkit send` per una trasparente"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit send`. In arrivo: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`"
-msgstr ""
+msgstr "In arrivo: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the credentials are of the connection, and a command has one"
-msgstr ""
+msgstr "Non è per una riga di comando: le credenziali sono della connessione, e un comando ne ha una"
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like. To come: `--credential-file`"
-msgstr ""
+msgstr "`--device-serial-number` e simili. In arrivo: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`; `kmipkit credential create`"
-msgstr ""
+msgstr "In arrivo: `--credential-file`; `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
-msgstr ""
+msgstr "`--ca`, un file con tutti"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr ""
+msgstr "Controllare le impostazioni di TLS senza connettersi, e quale è sbagliata (le parole)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check`, che dopo si connette. In arrivo: `kmipkit config check` con `--offline`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr ""
+msgstr "Non è per una riga di comando: un comando fa una chiamata alla volta; i pool e i future sono per un programma che ne fa molte"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
-msgstr ""
+msgstr "In arrivo: `--retry`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
-msgstr ""
+msgstr "Non è per una riga di comando: è la memoria di un programma che va contenuta; un comando usa i limiti della libreria"
 
 #: docs/cli/coverage.md
 msgid "Closing a pool closes the clients it lent, each after its call"
-msgstr ""
+msgstr "Chiudere un pool chiude i client che ha prestato, ognuno dopo la sua chiamata"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
-msgstr ""
+msgstr "I tentativi di un nuovo tentativo, senza un'attesa tra l'uno e l'altro"
 
 #: docs/cli/coverage.md
 msgid "Cancelling a request that is under way"
-msgstr ""
+msgstr "Annullare una richiesta in corso"
 
 #: docs/cli/coverage.md
 msgid "Ctrl-C ends any command; what the server did is not undone"
-msgstr ""
+msgstr "Ctrl-C termina qualsiasi comando; ciò che ha fatto il server non si annulla"
 
 #: docs/cli/coverage.md
 msgid "What was cancelled says whether it had been sent"
-msgstr ""
+msgstr "Ciò che è stato annullato dice se era stato inviato"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program"
-msgstr ""
+msgstr "Non è per una riga di comando: è codice del programma"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr ""
+msgstr "Le impostazioni di compatibilità con i server, per una connessione, un batch o una chiamata"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
-msgstr ""
+msgstr "`--profile`. In arrivo: `--setting`"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
-msgstr ""
+msgstr "`--profile`, `--profile-file`; `kmipkit info` trova quale è adatto. In arrivo: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
 
 #: docs/cli/coverage.md
 msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
-msgstr ""
+msgstr "`--vendor`. In arrivo: `kmipkit vendor list`, `kmipkit vendor show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
-msgstr ""
+msgstr "`kmipkit send`, `kmipkit message show` con `--vendor` o `--vendor-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit vendor list`"
-msgstr ""
+msgstr "In arrivo: `kmipkit vendor list`"
 
 #: docs/cli/coverage.md
 msgid "Measuring what a server needs (probe)"
-msgstr ""
+msgstr "Misurare di cosa ha bisogno un server (sonda)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
-msgstr ""
+msgstr "`kmipkit-probe`, un [programma a sé](1). In arrivo: `kmipkit probe`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it needs a connection that lives, whose roles change"
-msgstr ""
+msgstr "Non è per una riga di comando: ha bisogno di una connessione che duri, i cui ruoli cambiano"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`"
-msgstr ""
+msgstr "In arrivo: `kmipkit listen`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that has many connections and their threads"
-msgstr ""
+msgstr "Non è per una riga di comando: è per un programma che ha molte connessioni e i loro thread"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
-msgstr ""
+msgstr "Non è per una riga di comando: è per un server dietro un bilanciatore, che resta in esecuzione"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
-msgstr ""
+msgstr "Non è per una riga di comando: è ciò che fa da sé un listener che resta in esecuzione"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: Ctrl-C ends it"
-msgstr ""
+msgstr "In arrivo: `kmipkit listen`: lo termina Ctrl-C"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: nobody else can close it"
-msgstr ""
+msgstr "Non è per una riga di comando: nessun altro può chiuderlo"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: it says so when it begins"
-msgstr ""
+msgstr "In arrivo: `kmipkit listen`: lo dice quando comincia"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr ""
+msgstr "Ogni comando: il suo tipo, il suo messaggio con il motivo del server, e un suggerimento; anche con `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
-msgstr ""
+msgstr "Ogni comando, nel suo messaggio"
 
 #: docs/cli/coverage.md
 msgid "A cancelled call told from one that ran out of time"
-msgstr ""
+msgstr "Una chiamata annullata distinta da una a cui è scaduto il tempo"
 
 #: docs/cli/coverage.md
 msgid "A hook that sees, fills or refuses each request"
-msgstr ""
+msgstr "Un hook che vede, riempie o rifiuta ogni richiesta"
 
 #: docs/cli/coverage.md
 msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
-msgstr ""
+msgstr "`--policy`, che è uno, e `--dry-run`; quello di un programma è suo codice"
 
 #: docs/cli/coverage.md
 msgid "Whether OpenSSL's FIPS module is in use, and which"
-msgstr ""
+msgstr "Se è in uso il modulo FIPS di OpenSSL, e quale"
 
 #: docs/cli/coverage.md
 msgid "A log, and an event for each call and each wait"
-msgstr ""
+msgstr "Un log, e un evento per ogni chiamata e ogni attesa"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that lives and has telemetry"
-msgstr ""
+msgstr "Non è per una riga di comando: è per un programma che resta in esecuzione e ha una telemetria"
 
 #: docs/cli/coverage.md
 msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept"
-msgstr ""
+msgstr "Cifratura envelope: valori, file, stream, cambio della chiave, chiavi dati riutilizzate e conservate"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit encrypt` with `--suite 2`"
-msgstr ""
+msgstr "`kmipkit encrypt` con `--suite 2`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
-msgstr ""
+msgstr "In arrivo: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit jwt sign`, `kmipkit jwt jwks`"
-msgstr ""
+msgstr "In arrivo: `kmipkit jwt sign`, `kmipkit jwt jwks`"
 
 #: docs/cli/coverage.md
 msgid "Every command: an identifier of the server is a text"
-msgstr ""
+msgstr "Ogni comando: un identificatore del server è un testo"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit tape attributes`"
-msgstr ""
+msgstr "In arrivo: `kmipkit tape attributes`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
-msgstr ""
+msgstr "In arrivo: `kmipkit key retire`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
-msgstr ""
+msgstr "Non è per una riga di comando: è un oggetto di un programma. Il [modulo PKCS#11](1) la dà ai programmi altrui"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program"
-msgstr ""
+msgstr "Non è per una riga di comando: è un oggetto di un programma"
 
 #: docs/cli/coverage.md
 msgid "The same for signing: Ed25519"
-msgstr ""
+msgstr "La stessa per firmare: Ed25519"
 
 #: docs/cli/coverage.md
 msgid "A TLS server whose key stays in the KMS, on Linux"
-msgstr ""
+msgstr "Un server TLS la cui chiave resta nel KMS, su Linux"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is a server of yours: the [PKCS#11 module](1) gives it the key"
-msgstr ""
+msgstr "Non è per una riga di comando: è un tuo server: il [modulo PKCS#11](1) gli dà la chiave"
 
 #: docs/cli/coverage.md
 msgid "The same, on Windows and macOS"
-msgstr ""
+msgstr "Lo stesso, su Windows e macOS"
 
 #: docs/cli/coverage.md
 msgid "`--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
-msgstr ""
+msgstr "`--policy`; `kmipkit policy validate`. In arrivo: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy fetch`"
-msgstr ""
+msgstr "In arrivo: `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; a command connects once"
-msgstr ""
+msgstr "Non è per una riga di comando: è codice del programma; un comando si connette una volta"
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
-msgstr ""
+msgstr "Rifiutare o segnalare ciò che la policy non permette; contrassegnare ciò che si crea"
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
-msgstr ""
+msgstr "`--policy`. In arrivo: `--policy-mode`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
-msgstr ""
+msgstr "`kmipkit key create` con `--recipe`; `kmipkit policy rotate`. In arrivo: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
-msgstr ""
+msgstr "Il CSV e il CBOM di un inventario che il programma ha filtrato o modificato"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a script filters the JSON or the CSV itself"
-msgstr ""
+msgstr "Non è per una riga di comando: uno script filtra da sé il JSON o il CSV"
 
 #: docs/cli/coverage.md
 msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
-msgstr ""
+msgstr "Queste attività, compresi i certificati e la riga successiva, sul pool asincrono, senza un thread che aspetti"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
-msgstr ""
+msgstr "Un'attività annullata dopo che il server ha creato la chiave dice quale"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
-msgstr ""
+msgstr "`kmipkit policy rotate`. In arrivo: `kmipkit policy migrate`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command ends its store when it ends"
-msgstr ""
+msgstr "Non è per una riga di comando: un comando termina il suo archivio quando finisce"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew` with `--public-key`"
-msgstr ""
+msgstr "`kmipkit certificate renew` con `--public-key`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
-msgstr ""
+msgstr "`kmipkit-agility-server`, un [programma a sé](1). In arrivo: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy server`"
-msgstr ""
+msgstr "In arrivo: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "Its status, field by field, and whether something in it needs a person"
-msgstr ""
+msgstr "Il suo stato, campo per campo, e se qualcosa in esso richiede una persona"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server` with `status`"
-msgstr ""
+msgstr "`kmipkit-agility-server`, un [programma a sé](1). In arrivo: `kmipkit policy server` con `status`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies"
-msgstr ""
+msgstr "In arrivo: `kmipkit policy sign` con `--digest`; il resto è per un programma che crea policy"
 
 #: docs/cli/coverage.md
 msgid "These pages have an example of each command; those are programs"
-msgstr ""
+msgstr "Queste pagine hanno un esempio di ogni comando; quelli sono programmi"
 
 #: crates/kmipkit-cli/README.md
 msgid "kmipkit-cli: the command line `kmipkit`"
-msgstr ""
+msgstr "kmipkit-cli: la riga di comando `kmipkit`"
 
 #: crates/kmipkit-cli/README.md
 msgid "`kmipkit` manages keys on any KMIP server from a terminal or a script: create, list, show, activate, revoke, destroy, rotate, export and import keys; encrypt and decrypt files with envelope encryption; validate policies of crypto-agility, check them against the server, list the keys that break them and rotate the keys that are due. Output for people, or `--json`."
-msgstr ""
+msgstr "`kmipkit` gestisce le chiavi di qualsiasi server KMIP da un terminale o da uno script: crea, elenca, mostra, attiva, revoca, distrugge, ruota, esporta e importa chiavi; cifra e decifra file con la cifratura envelope; valida policy di agilità crittografica, le controlla rispetto al server, elenca le chiavi che le violano e ruota quelle per cui è ora. Output per le persone, o `--json`."
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."
-msgstr ""
+msgstr "I programmi per Linux, macOS e Windows sono nella [release di GitHub](1). La guida, con ogni comando, il file di configurazione, le forme JSON e il codice di uscita: [docs/cli.md](2)."
 
 #: docs/terraform.md
 msgid "Terraform"
-msgstr ""
+msgstr "Terraform"
 
 #: docs/terraform.md
 msgid "From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or OpenTofu, 1.11.1 or later. It is a program of its own ([`bindings/go-terraform`](1)) written over the [Go package](2), with the C library and OpenSSL inside. Why it is as it is: [decision 0050](3)."
-msgstr ""
+msgstr "Dalla 1.3.0. Il provider `kmipkit/kmip` gestisce le chiavi di un KMS come infrastruttura, su qualsiasi server KMIP 2.0, 2.1 o 3.0, con Terraform o OpenTofu, 1.11.1 o successivo. È un programma a sé ([`bindings/go-terraform`](1)) scritto sul [pacchetto Go](2), con la libreria C e OpenSSL inclusi. Perché è così com'è: [decisione 0050](3)."
 
 #: docs/terraform.md
 msgid "**`terraform destroy` destroys the keys on the server, for ever**, and so does a change that replaces one: what they encrypted can never be opened again. Put `prevent_destroy` on every key that protects data ([destroying](1))."
-msgstr ""
+msgstr "**`terraform destroy` distrugge le chiavi sul server, per sempre**, e lo fa anche una modifica che ne sostituisce una: ciò che hanno cifrato non si può mai più aprire. Metti `prevent_destroy` su ogni chiave che protegge dei dati ([distruzione](1))."
 
 #: docs/terraform.md
 msgid "The page"
-msgstr ""
+msgstr "La pagina"
 
 #: docs/terraform.md
 msgid "A symmetric key the server makes"
-msgstr ""
+msgstr "Una chiave simmetrica che crea il server"
 
 #: docs/terraform.md
 msgid "[symmetric_key.md](1)"
-msgstr ""
+msgstr "[symmetric_key.md](1)"
 
 #: docs/terraform.md
 msgid "A private key and its public key"
-msgstr ""
+msgstr "Una chiave privata e la sua chiave pubblica"
 
 #: docs/terraform.md
 msgid "[key_pair.md](1)"
-msgstr ""
+msgstr "[key_pair.md](1)"
 
 #: docs/terraform.md
 msgid "A secret of yours, such as a password"
-msgstr ""
+msgstr "Un tuo segreto, come una password"
 
 #: docs/terraform.md
 msgid "[secret_data.md](1)"
-msgstr ""
+msgstr "[secret_data.md](1)"
 
 #: docs/terraform.md
 msgid "data `kmip_object`"
-msgstr ""
+msgstr "data `kmip_object`"
 
 #: docs/terraform.md
 msgid "An object found by its name or its identifier"
-msgstr ""
+msgstr "Un oggetto trovato per il suo nome o il suo identificatore"
 
 #: docs/terraform.md
 msgid "[object.md](1)"
-msgstr ""
+msgstr "[object.md](1)"
 
 #: docs/terraform.md
 msgid "The settings of the provider are in [index.md](1). These pages are written for the registry too."
-msgstr ""
+msgstr "Le impostazioni del provider sono in [index.md](1). Queste pagine sono scritte anche per il registro."
 
 #: docs/terraform.md
 msgid "**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu: take it from its [GitHub release](1). The configuration is the same, and once it is there `terraform init` downloads it by itself:"
-msgstr ""
+msgstr "**Il provider non è ancora nel Terraform Registry**, né in quello di OpenTofu: prendilo dalla sua [release di GitHub](1). La configurazione è la stessa, e quando ci sarà lo scaricherà da sé `terraform init`:"
 
 #: docs/terraform.md
 msgid "Without the registry"
-msgstr ""
+msgstr "Senza il registro"
 
 #: docs/terraform.md
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr ""
+msgstr "Finché non c'è, o su una macchina senza Internet, metti lo zip della tua piattaforma, dalla [release di GitHub `v1.5.1`](1), in una delle directory in cui guarda Terraform, con questo percorso e senza estrarlo:"
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
-msgstr ""
+msgstr "(Su Windows, `%APPDATA%\\terraform.d\\plugins`; per OpenTofu, `registry.opentofu.org` al posto di `registry.terraform.io`.) Come controllare un download: [releases.md](1)."
 
 #: docs/terraform.md
 msgid "Any Linux, Alpine too (the image `hashicorp/terraform`): it is linked to musl, whole"
-msgstr ""
+msgstr "Qualsiasi Linux, anche Alpine (l'immagine `hashicorp/terraform`): è collegato a musl, per intero"
 
 #: docs/terraform.md
 msgid "macOS 13 or newer"
-msgstr ""
+msgstr "macOS 13 o più recente"
 
 #: docs/terraform.md
 msgid "Use it"
-msgstr ""
+msgstr "Usarlo"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr ""
+msgstr "Le impostazioni hanno le variabili d'ambiente della [riga di comando](1) (`KMIP_HOST`, `KMIP_CA`, ...; non `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` né `KMIP_SERVER`), quindi una pipeline può darle senza scriverle; solo `insecure` e `vendors` non ne hanno. Le variabili dei limiti di tempo sono in secondi. I certificati possono essere il testo PEM stesso, che è come li dà un altro provider. Un server con abitudini proprie si indica come nel resto di KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profili](2)), o solo i suoi nomi, `vendors = [\"Cosmian KMS 5.30.0\"]`."
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
-msgstr ""
+msgstr "`activate = true`, il valore predefinito, lascia l'oggetto *Active*, pronto all'uso. Con `false` resta come lo crea il server, *Pre-Active* secondo KMIP, per chi lo attiva in un altro modo."
 
 #: docs/terraform.md
 msgid "The names, the custom attributes and the activation change in place. KMIP lets nobody change the algorithm, the length, the curve, the usage or the value of an object: changing one **replaces** the object, with a warning."
-msgstr ""
+msgstr "I nomi, gli attributi personalizzati e l'attivazione cambiano sul posto. KMIP non permette a nessuno di cambiare l'algoritmo, la lunghezza, la curva, l'uso o il valore di un oggetto: cambiarne uno **sostituisce** l'oggetto, con un avviso."
 
 #: docs/terraform.md
 msgid "**Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may keep the old one too. After the first change of the `name` of an object it is right; from the second on, the object has the new name and the one before ([E30](1)). Terraform says nothing: the name wanted is there. The old one still finds the object, and no other object can have it."
-msgstr ""
+msgstr "**Due nomi su Utimaco ESKM 8.54.9.** Quel server risponde che ha cambiato un nome e può conservare anche quello vecchio. Dopo la prima modifica del `name` di un oggetto è corretto; dalla seconda in poi, l'oggetto ha il nuovo nome e quello precedente ([E30](1)). Terraform non dice nulla: il nome voluto c'è. Quello vecchio trova ancora l'oggetto, e nessun altro oggetto può averlo."
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr ""
+msgstr "Dalla 1.5.0 il provider ha le impostazioni di TLS per chi ha [un elenco da seguire](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` e `signature_algorithms`; e `crl_file`, le [liste di revoca](2) del certificato del server, che si leggono per ogni connessione. Sempre dalla 1.5.0: un archivio PKCS#12 (`pkcs12`), `https_path`, i limiti di tempo `connect_timeout` ed `exchange_timeout`, `connection = \"per-request\"` per un server che chiude la connessione dopo la sua risposta, e la credenziale *Device* (`device_serial_number` e il resto). Un'impostazione di TLS sbagliata si dice prima di connettersi, con il suo nome; una del certificato o della chiave, quando si connette. [Tutte](3)."
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
-msgstr ""
+msgstr "Un attributo personalizzato `team` è l'attributo `team` del produttore `x`, quello che KMIP riserva a quelli che crea un client; `acme:team` è quello del produttore `acme`. Il provider modifica e rimuove solo quelli che la configurazione ha, o aveva."
 
 #: docs/terraform.md
 msgid "What changes outside Terraform"
-msgstr ""
+msgstr "Cosa cambia fuori da Terraform"
 
 #: docs/terraform.md
 msgid "`terraform plan` asks the server for each object. What somebody changed shows as a change to put back; an object that was destroyed, or is not there, leaves the state, and the plan makes another. An object revoked outside, *Deactivated* or *Compromised*, is said with a warning and not replaced, since what it protects may still have to be opened: `terraform apply -replace=ADDRESS` replaces it. If the server gives a *State* that cannot be read, `state` is null and a warning says it: the object may have been revoked."
-msgstr ""
+msgstr "`terraform plan` chiede al server ogni oggetto. Ciò che qualcuno ha cambiato appare come una modifica da ripristinare; un oggetto distrutto, o che non c'è, esce dallo stato, e il piano ne crea un altro. Un oggetto revocato fuori, *Deactivated* o *Compromised*, si segnala con un avviso e non si sostituisce, dato che ciò che protegge può doversi ancora aprire: lo sostituisce `terraform apply -replace=ADDRESS`. Se il server dà uno *State* che non si può leggere, `state` è null e lo dice un avviso: l'oggetto può essere stato revocato."
 
 #: docs/terraform.md
 msgid "What a server does not say stays as it was: the usage, if it leaves it out, and the type of a secret, which KMIP has no attribute for."
-msgstr ""
+msgstr "Ciò che un server non dice resta com'era: l'uso, se lo omette, e il tipo di un segreto, per il quale KMIP non ha un attributo."
 
 #: docs/terraform.md
 msgid "Adopt keys that exist"
-msgstr ""
+msgstr "Adottare chiavi che esistono"
 
 #: docs/terraform.md
 msgid "By name, if only one object of that type has it, or by Unique Identifier:"
-msgstr ""
+msgstr "Per nome, se ce l'ha un solo oggetto di quel tipo, o per Unique Identifier:"
 
 #: docs/terraform.md
 msgid "Or with an `import` block, which shows the plan first:"
-msgstr ""
+msgstr "Oppure con un blocco `import`, che mostra prima il piano:"
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
-msgstr ""
+msgstr "Se un apply non riesce perché la risposta del server non è arrivata (un timeout, una connessione caduta), il server può aver creato l'oggetto, e lo stato non lo contiene. Lo dice l'errore. Cercane il nome sul server prima di eseguire di nuovo apply, che creerebbe un secondo oggetto con lo stesso nome, e importalo se c'è."
 
 #: docs/terraform.md
 msgid "Look at the plan of an import before applying it: if the configuration says another algorithm, length or usage than the key has, the plan is to **replace the key**. Write in the configuration what the key is. `prevent_destroy` stops it too."
-msgstr ""
+msgstr "Guarda il piano di un'importazione prima di applicarlo: se la configurazione dice un algoritmo, una lunghezza o un uso diversi da quelli che ha la chiave, il piano è di **sostituire la chiave**. Scrivi nella configurazione com'è la chiave. Lo ferma anche `prevent_destroy`."
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr ""
+msgstr "Distruggere una risorsa, o sostituirla, revoca l'oggetto se è *Active* (Deactivate in KMIP 3.0) e lo distrugge sul server. KMIP non ha modo di tornare indietro. Un server può negarlo su KMIP 3.0 e permetterlo su 2.1, come fa Utimaco ESKM 8.54.9: l'oggetto e lo stato restano com'erano, e con `kmip_version = \"2.1\"` nel provider si distrugge. Il piano avvisa con l'identificatore di ogni oggetto, e ci sono tre modi per non farlo:"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
-msgstr ""
+msgstr "Terraform rifiuta l'intero piano."
 
 #: docs/terraform.md
 msgid "Every key that protects data"
-msgstr ""
+msgstr "Ogni chiave che protegge dei dati"
 
 #: docs/terraform.md
 msgid "Terraform forgets the object, which stays on the server as it is. Apply it **before** the destroy: what counts is the state."
-msgstr ""
+msgstr "Terraform dimentica l'oggetto, che resta sul server com'è. Applicalo **prima** del destroy: ciò che conta è lo stato."
 
 #: docs/terraform.md
 msgid "Environments that go and whose keys stay"
-msgstr ""
+msgstr "Ambienti che spariscono e le cui chiavi restano"
 
 #: docs/terraform.md
 msgid "A `removed` block with `destroy = false`, or `terraform state rm`"
-msgstr ""
+msgstr "Un blocco `removed` con `destroy = false`, o `terraform state rm`"
 
 #: docs/terraform.md
 msgid "Takes one resource out of the state."
-msgstr ""
+msgstr "Toglie una risorsa dallo stato."
 
 #: docs/terraform.md
 msgid "Once, to hand a key over"
-msgstr ""
+msgstr "Una volta, per cedere una chiave"
 
 #: docs/terraform.md
 msgid "To move to a new key while what the old one encrypted is still read, do not change the resource: write a second one, and take the first away when nothing needs it. The [envelope](1) and [crypto-agility](2) are for that move."
-msgstr ""
+msgstr "Per passare a una nuova chiave mentre si legge ancora ciò che ha cifrato quella vecchia, non modificare la risorsa: scrivine una seconda, e togli la prima quando non ne ha bisogno più nulla. L'[envelope](1) e l'[agilità crittografica](2) sono per quel passaggio."
 
 #: docs/terraform.md
 msgid "No key is ever in the state, in a plan or in a log: the provider never asks for one. The state has identifiers, names, states and attributes."
-msgstr ""
+msgstr "Nessuna chiave è mai nello stato, in un piano o in un log: il provider non ne chiede mai una. Lo stato contiene identificatori, nomi, stati e attributi."
 
 #: docs/terraform.md
 msgid "The value of a `kmip_secret_data` comes from you, and is a *write-only* argument (`value_wo`): Terraform gives it to the provider and writes it nowhere. So Terraform cannot see that it changed: raise `value_wo_version` with it. Give it from an ephemeral variable or an ephemeral resource, not written in the file."
-msgstr ""
+msgstr "Il valore di un `kmip_secret_data` viene da te, ed è un argomento di sola scrittura (`value_wo`): Terraform lo dà al provider e non lo scrive da nessuna parte. Quindi Terraform non può vedere che è cambiato: aumenta con esso `value_wo_version`. Dallo da una variabile effimera o da una risorsa effimera, non scritto nel file."
 
 #: docs/terraform.md
 msgid "What it does not have"
-msgstr ""
+msgstr "Cosa non ha"
 
 #: docs/terraform.md
 msgid "Certificates, the registration of keys made elsewhere, an activation date, custom attributes that are not text and the public key as an output. The [command line](1) and the library do them."
-msgstr ""
+msgstr "I certificati, la registrazione di chiavi create altrove, una data di attivazione, attributi personalizzati che non sono testo e la chiave pubblica come output. Li hanno la [riga di comando](1) e la libreria."
 
 #: docs/terraform.md
 msgid "Build and test it"
-msgstr ""
+msgstr "Compilarlo e provarlo"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "I test eseguono il provider attraverso il protocollo di Terraform contro il server simulato del repository, senza Terraform. Uno, `TestAcceptance`, esegue `terraform` o `tofu` stesso con gli [esempi](1) così come sono, e si salta se nel `PATH` non c'è nessuno dei due; il workflow [`terraform.yml`](2) lo esegue con il più vecchio e il più recente di entrambi, e con il programma di ogni piattaforma così come si pubblica."
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "Il 2026-12-24 il file pubblicato della 1.3.0 per `linux_amd64` si è provato con OpenTofu 1.13.13 contro Cosmian KMS 5.30.0, su KMIP 2.1, installato dallo zip come [qui sopra](1). Ciò che questa pagina dice del suo uso lì funziona, senza un profilo: gli esempi, con altri nomi; un secondo piano senza nulla da fare; le modifiche sul posto e le sostituzioni; le importazioni; ciò che è stato revocato, distrutto o rinominato fuori; i tre modi per non distruggere; e coppie RSA, P-256, P-384, P-521 ed Ed25519. Con il KMS fermato nel mezzo di un apply, ciò che si era creato era nello stato, e l'apply successivo ha creato il resto e nulla due volte (se ciò che si perde è la risposta del server, [guarda prima](2)). Due cose da sapere di quel server:"
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "Su `json-https` ha bisogno di `profile = \"Cosmian KMS 5.30.0\"`."
 
 #: docs/terraform.md
 msgid "ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak."
-msgstr ""
+msgstr "Non si possono creare ML-DSA e ML-KEM: sono di KMIP 3.0, che non parla."
 
 #: docs/terraform.md
 msgid "The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the middle of an apply, but for this:"
-msgstr ""
+msgstr "Lo stesso giorno si è provato contro Utimaco ESKM 8.54.9, su KMIP 3.0, che è ciò che i due negoziano, e su 2.1, senza un profilo. Funziona lo stesso (non offre KMIP su HTTPS), e anche una connessione interrotta nel mezzo di un apply, tranne questo:"
 
 #: docs/terraform.md
 msgid "Over KMIP 3.0 no *Active* object can be destroyed nor replaced ([E10](1)). Give the provider `kmip_version = \"2.1\"`, with which everything else here was tried too."
-msgstr ""
+msgstr "Su KMIP 3.0 non si può distruggere né sostituire nessun oggetto *Active* ([E10](1)). Dai al provider `kmip_version = \"2.1\"`, con cui si è provato anche tutto il resto che c'è qui."
 
 #: docs/terraform.md
 msgid "It makes no EC pairs ([E6](1)), such as that of the example: only RSA was made."
-msgstr ""
+msgstr "Non crea coppie EC ([E6](1)), come quella dell'esempio: si è creata solo RSA."
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
-msgstr ""
+msgstr "Una seconda modifica di un nome lascia quello precedente ([qui sopra](1))."
 
 #: docs/terraform.md
 msgid "Terraform itself has not been tried against a real KMS, only OpenTofu."
-msgstr ""
+msgstr "Terraform stesso non si è provato contro un KMS reale, solo OpenTofu."
 
 #: docs/terraform.md
 msgid "To use a program built here, tell Terraform where it is, in `~/.terraformrc`, and skip `terraform init`:"
-msgstr ""
+msgstr "Per usare un programma compilato qui, di' a Terraform dov'è, in `~/.terraformrc`, e salta `terraform init`:"
 
 #: docs/kubernetes.md
 msgid "Kubernetes"
-msgstr ""
+msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr ""
+msgstr "Dalla 1.3.0. I pod ricevono chiavi e segreti da un KMS senza codice proprio, e un team dichiara le sue chiavi come oggetti di Kubernetes, su qualsiasi server KMIP 2.0, 2.1 o 3.0. È una sola immagine, `ghcr.io/garaguv/kmipkit-kubernetes`, con due usi. Installane uno o entrambi:"
 
 #: docs/kubernetes.md
 msgid "Use it when"
-msgstr ""
+msgstr "Usalo quando"
 
 #: docs/kubernetes.md
 msgid "[The operator](1)"
-msgstr ""
+msgstr "[L'operatore](1)"
 
 #: docs/kubernetes.md
 msgid "Makes the keys you declare be in the KMS, and keeps [Secrets](1) in step with it"
-msgstr ""
+msgstr "Fa in modo che le chiavi che dichiari siano nel KMS, e mantiene dei [Secret](1) sincronizzati con esso"
 
 #: docs/kubernetes.md
 msgid "The program reads a Secret (environment variables, an Ingress, a chart you do not control), or you want keys declared and reviewed as the rest"
-msgstr ""
+msgstr "Il programma legge un Secret (variabili d'ambiente, un Ingress, un chart che non controlli), o vuoi che le chiavi si dichiarino e si rivedano come il resto"
 
 #: docs/kubernetes.md
 msgid "[The CSI provider](1)"
-msgstr ""
+msgstr "[Il provider CSI](1)"
 
 #: docs/kubernetes.md
 msgid "Mounts objects of the KMS as files of a pod, through the [Secrets Store CSI Driver](1)"
-msgstr ""
+msgstr "Monta oggetti del KMS come file di un pod, attraverso il [Secrets Store CSI Driver](1)"
 
 #: docs/kubernetes.md
 msgid "The program reads a file. The value is in no Secret, so not in etcd either"
-msgstr ""
+msgstr "Il programma legge un file. Il valore non è in nessun Secret, quindi nemmeno in etcd"
 
 #: docs/kubernetes.md
 msgid "A program that uses a key without taking it out of the KMS (to encrypt, to sign) needs neither: it needs [the library](1). Why this is as it is: [decision 0053](2)."
-msgstr ""
+msgstr "Un programma che usa una chiave senza farla uscire dal KMS (per cifrare, per firmare) non ha bisogno di nessuno dei due: ha bisogno della [libreria](1). Perché è così com'è: [decisione 0053](2)."
 
 #: docs/kubernetes.md
 msgid "The resources are `v1alpha1`: until they are `v1`, a MINOR may change them, and its [changelog](1) says how to go on."
-msgstr ""
+msgstr "Le risorse sono `v1alpha1`: finché non sono `v1`, una MINOR può modificarle, e il suo [changelog](1) dice come proseguire."
 
 #: docs/kubernetes.md
 msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
-msgstr ""
+msgstr "Kubernetes 1.33 o successivo, su nodi Linux (amd64 o arm64):"
 
 #: docs/kubernetes.md
 msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
-msgstr ""
+msgstr "Sono semplici file, per `kubectl`, Kustomize, Argo CD o Flux. Quelli di una release indicano l'immagine per il suo digest. L'immagine di una release è su `ghcr.io` poco dopo i suoi file; finché scaricarla risponde `denied`, copia `kmipkit-kubernetes-1.5.1-image.tar` della release in un tuo registro, e indicala lì nell'`image:` degli ultimi due. Quelli del repository ([`manifests/`](1)) la indicano per la sua versione."
 
 #: docs/kubernetes.md
 msgid "Let it into a namespace"
-msgstr ""
+msgstr "Farlo entrare in un namespace"
 
 #: docs/kubernetes.md
 msgid "The operator starts without access to any Secret. In each namespace that is to use it, an administrator says so:"
-msgstr ""
+msgstr "L'operatore comincia senza accesso a nessun Secret. In ogni namespace che deve usarlo, lo dice un amministratore:"
 
 #: docs/kubernetes.md
 msgid "Until then the resources of that namespace say `Forbidden`. Never bind `kmipkit-secrets` with a ClusterRoleBinding: it would open every Secret of the cluster. The CSI provider needs nothing of this."
-msgstr ""
+msgstr "Fino ad allora le risorse di quel namespace dicono `Forbidden`. Non associare mai `kmipkit-secrets` con un ClusterRoleBinding: aprirebbe ogni Secret del cluster. Il provider CSI non ha bisogno di nulla di tutto questo."
 
 #: docs/kubernetes.md
 msgid "Connect"
-msgstr ""
+msgstr "Connettersi"
 
 #: docs/kubernetes.md
 msgid "The KMS knows each team by a certificate. Put it in a Secret of the team's namespace, and name it in a `KmipConnection`:"
-msgstr ""
+msgstr "Il KMS riconosce ogni team da un certificato. Mettilo in un Secret del namespace del team, e indicalo in un `KmipConnection`:"
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipconnections` says whether the KMS answers this client: the operator connects and sends a *Query* with the credential, every `refreshSeconds` (3600) and when the connection changes."
-msgstr ""
+msgstr "`kubectl get kmipconnections` dice se il KMS risponde a questo client: l'operatore si connette e invia un *Query* con la credenziale, ogni `refreshSeconds` (3600) e quando cambia la connessione."
 
 #: docs/kubernetes.md
 msgid "Ready"
-msgstr ""
+msgstr "Ready"
 
 #: docs/kubernetes.md
 msgid "True"
-msgstr ""
+msgstr "True"
 
 #: docs/kubernetes.md
 msgid "The server took the client. If it does not have *Query*, or denies it to this client, the message says so: what the client may do with each object is seen only when it is used"
-msgstr ""
+msgstr "Il server ha accettato il client. Se non ha *Query*, o lo nega a questo client, lo dice il messaggio: ciò che il client può fare con ogni oggetto si vede solo quando lo si usa"
 
 #: docs/kubernetes.md
 msgid "False"
-msgstr ""
+msgstr "False"
 
 #: docs/kubernetes.md
 msgid "The server refused the certificate, or the user name, the password or the device of the Secret"
-msgstr ""
+msgstr "Il server ha rifiutato il certificato, o il nome utente, la password o il dispositivo del Secret"
 
 #: docs/kubernetes.md
 msgid "Something is wrong or missing in the namespace. The message says what"
-msgstr ""
+msgstr "Qualcosa è sbagliato o manca nel namespace. Il messaggio dice cosa"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr ""
+msgstr "Il server o la connessione ha dato un errore. Il messaggio è quello della libreria ([diagnosi](1))"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
-msgstr ""
+msgstr "Le chiavi del Secret sono quelle che scrive cert-manager, quindi un `Certificate` può tenerlo rinnovato: ogni controllo del KMS rilegge il Secret."
 
 #: docs/kubernetes.md
 msgid "Key of the Secret"
-msgstr ""
+msgstr "Chiave del Secret"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr ""
+msgstr "Il certificato del client e la sua chiave privata, in PEM, senza una passphrase"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
-msgstr ""
+msgstr "L'autorità che ha firmato il certificato del server. Può contenerla invece `spec.ca`. Una delle due è necessaria: l'immagine da sé non considera attendibile nessuna autorità"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr ""
+msgstr "Opzionale, dalla 1.5.0: le [liste di revoca](1) in cui si cercano il certificato del server e la sua catena, in PEM. Può contenerle invece `spec.crl`. Senza nessuna delle due, non si controlla nulla"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
-msgstr ""
+msgstr "Opzionale, per un server che li chiede"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr ""
+msgstr "Opzionale, dalla 1.5.0: i campi della credenziale *Device*, per un server che riconosce così i suoi client. Per inviarla ne basta uno, tranne la sola password"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
-msgstr ""
+msgstr "Una nuova lista si usa dal controllo successivo, come un nuovo certificato."
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr ""
+msgstr "Il resto di una connessione, ogni cosa con il valore predefinito della libreria ([configurazione](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, e `profile` per un server con abitudini proprie, come in `profile: Cosmian KMS 5.30.0` ([profili](2)). Dalla 1.5.0, quelle di TLS per chi ha [un elenco da seguire](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` e `signatureAlgorithms`. E queste:"
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
-msgstr ""
+msgstr "Il percorso delle richieste su HTTPS"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting, a read or a write may take"
-msgstr ""
+msgstr "Quanto possono durare al massimo la connessione, una lettura o una scrittura"
 
 #: docs/kubernetes.md
 msgid "The longest that connecting may take"
-msgstr ""
+msgstr "Quanto può durare al massimo la connessione"
 
 #: docs/kubernetes.md
 msgid "The longest that a request and its whole answer may take"
-msgstr ""
+msgstr "Quanto possono durare al massimo una richiesta e la sua intera risposta"
 
 #: docs/kubernetes.md
 msgid "`per-request` for a server that closes the connection after its answer"
-msgstr ""
+msgstr "`per-request` per un server che chiude la connessione dopo la sua risposta"
 
 #: docs/kubernetes.md
 msgid "The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not: to be told which request it was, set `exchangeTimeoutSeconds` to less than 100."
-msgstr ""
+msgstr "L'operatore non ha altri limiti di tempo oltre a quelli. Un volume sì: il kubelet dà due minuti per montarlo. Il provider rinuncia ai nove decimi del tempo che gli dice il driver, con `KmipTimeout` negli eventi del pod. Con i valori predefiniti, un KMS che non c'è o non dice nulla si scopre prima; uno che risponde molto lentamente no: per sapere quale richiesta era, imposta `exchangeTimeoutSeconds` a meno di 100."
 
 #: docs/kubernetes.md
 msgid "`kubectl explain kmipconnection.spec` describes each, as for every resource here."
-msgstr ""
+msgstr "`kubectl explain kmipconnection.spec` descrive ognuna, come per ogni risorsa qui."
 
 #: docs/kubernetes.md
 msgid "A connection serves its own namespace and no other. No resource can name one of another namespace: there is no field for it."
-msgstr ""
+msgstr "Una connessione serve il proprio namespace e nessun altro. Nessuna risorsa può indicarne una di un altro namespace: non c'è un campo per farlo."
 
 #: docs/kubernetes.md
 msgid "Declare keys"
-msgstr ""
+msgstr "Dichiarare chiavi"
 
 #: docs/kubernetes.md
 msgid "The operator looks for an object with that name and makes it if there is none. In place of `symmetricKey`:"
-msgstr ""
+msgstr "L'operatore cerca un oggetto con quel nome e lo crea se non ce n'è nessuno. Al posto di `symmetricKey`:"
 
 #: docs/kubernetes.md
 msgid "A private key, with the name `spec.name`, and its public key"
-msgstr ""
+msgstr "Una chiave privata, con il nome `spec.name`, e la sua chiave pubblica"
 
 #: docs/kubernetes.md
 msgid "[key-pair.yaml](1)"
-msgstr ""
+msgstr "[key-pair.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready"
-msgstr ""
+msgstr "Un tuo segreto, letto una volta da un Secret e registrato. Quel Secret si può eliminare quando la risorsa è Ready"
 
 #: docs/kubernetes.md
 msgid "[secret-data.yaml](1)"
-msgstr ""
+msgstr "[secret-data.yaml](1)"
 
 #: docs/kubernetes.md
 msgid "Algorithms, curves, usages and types have the names of KMIP. The API server refuses any other."
-msgstr ""
+msgstr "Gli algoritmi, le curve, gli usi e i tipi hanno i nomi di KMIP. L'API server ne rifiuta qualsiasi altro."
 
 #: docs/kubernetes.md
 msgid "`activate`, true by default, activates an object that is *Pre-Active*. With `false` it is left as the server made it."
-msgstr ""
+msgstr "`activate`, true di default, attiva un oggetto che è *Pre-Active*. Con `false` si lascia come l'ha creato il server."
 
 #: docs/kubernetes.md
 msgid "KMIP lets nobody change a key, so the API server refuses a change of what `spec` says of it. Declare another."
-msgstr ""
+msgstr "KMIP non permette a nessuno di cambiare una chiave, quindi l'API server rifiuta una modifica di ciò che ne dice `spec`. Dichiarane un'altra."
 
 #: docs/kubernetes.md
 msgid "When the resource is deleted"
-msgstr ""
+msgstr "Quando si elimina la risorsa"
 
 #: docs/kubernetes.md
 msgid "`Retain`, the default"
-msgstr ""
+msgstr "`Retain`, il valore predefinito"
 
 #: docs/kubernetes.md
 msgid "The object stays in the KMS as it is"
-msgstr ""
+msgstr "L'oggetto resta nel KMS com'è"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr ""
+msgstr "L'oggetto si revoca se è Active e si distrugge, **per sempre**: ciò che ha cifrato non si può mai più aprire"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."
-msgstr ""
+msgstr "**`Destroy` elimina la chiave insieme alla risorsa**, e insieme al suo namespace: ciò che ha cifrato è perso. Lascia `Retain` per ogni chiave che protegge dei dati."
 
 #: docs/kubernetes.md
 msgid "With `Destroy`, the resource stays until the KMS has destroyed the object. If the KMS is gone for good, set `Retain` and the resource goes, once the attempt that is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed is the object in the status, or, if it was rotated since the last look, the one object that has the name now and is as declared. The ones before it, which lost the name, stay. If the operator never had the object as declared, nothing is destroyed, and nothing holds the resource."
-msgstr ""
+msgstr "Con `Destroy`, la risorsa resta finché il KMS non ha distrutto l'oggetto. Se il KMS è sparito per sempre, imposta `Retain` e la risorsa se ne va, quando finisce il tentativo in corso: circa 30 secondi, se il KMS non risponde. Ciò che si distrugge è l'oggetto nello stato o, se è stato ruotato dopo l'ultimo controllo, l'unico oggetto che ora ha il nome ed è come dichiarato. Quelli precedenti, che hanno perso il nome, restano. Se l'operatore non ha mai avuto l'oggetto come dichiarato, non si distrugge nulla, e nulla trattiene la risorsa."
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr ""
+msgstr "**Prima di eliminare un namespace, elimina le sue risorse con `Destroy`**, e aspetta che se ne vadano: `kubectl delete kmipobjects --all --namespace team`. Kubernetes elimina il contenuto di un namespace senza nessun ordine, quindi il `KmipConnection`, il suo Secret e il RoleBinding di solito sono spariti prima che l'operatore li abbia usati, e in un namespace che si sta eliminando non si può creare di nuovo nulla. L'oggetto allora non si distrugge, e il namespace resta in `Terminating` finché ognuna di quelle risorse non si imposta a `Retain`, che lascia l'oggetto nel KMS perché lo distrugga tu lì."
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
-msgstr ""
+msgstr "`kubectl get kmipobjects` mostra la condizione `Ready` e il suo motivo. L'operatore controlla ogni `refreshSeconds` (3600; almeno 10), quando cambia la risorsa o la sua connessione, e, quando qualcosa non riesce, prima. Per farlo controllare ora, cambia un'annotazione qualsiasi: `kubectl annotate kmipobject payments look=1`."
 
 #: docs/kubernetes.md
 msgid "It was made, or it was there"
-msgstr ""
+msgstr "È stato creato, o c'era già"
 
 #: docs/kubernetes.md
 msgid "It is as declared again, after a failure"
-msgstr ""
+msgstr "È di nuovo come dichiarato, dopo un errore"
 
 #: docs/kubernetes.md
 msgid "The name leads to another object: the status has the new identifier"
-msgstr ""
+msgstr "Il nome porta a un altro oggetto: lo stato ha il nuovo identificatore"
 
 #: docs/kubernetes.md
 msgid "The object with that name is not as declared: another algorithm, length, usage. Nothing is changed"
-msgstr ""
+msgstr "L'oggetto con quel nome non è come dichiarato: un altro algoritmo, un'altra lunghezza, un altro uso. Non si cambia nulla"
 
 #: docs/kubernetes.md
 msgid "Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name"
-msgstr ""
+msgstr "Qualcuno l'ha revocato, o non c'è più. Non se ne crea un altro: non aprirebbe ciò che ha cifrato il primo. Per averne uno nuovo, elimina la risorsa e dichiarala di nuovo. Prima, ciò che ha ancora il nome (l'oggetto revocato, o la metà di una coppia che resta) si deve distruggere nel KMS o deve perdere il nome"
 
 #: docs/kubernetes.md
 msgid "Several objects have that name. Take the name from the others"
-msgstr ""
+msgstr "Più oggetti hanno quel nome. Togli il nome agli altri"
 
 #: docs/kubernetes.md
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others"
-msgstr ""
+msgstr "La ricerca del nome non ha dato tutti gli oggetti: il KMS dice che ne ha più di quanti ne dà, o ne dà più di 100,000. Non si crea nessun oggetto, dato che quello con quel nome può essere tra gli altri"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what"
-msgstr ""
+msgstr "Manca qualcosa nel namespace. Il messaggio dice cosa"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
-msgstr ""
+msgstr "Il server ha rifiutato chi è il client: vedi [la connessione](1)"
 
 #: docs/kubernetes.md
 msgid "What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
-msgstr ""
+msgstr "Ciò che l'oggetto può fare oltre a quanto dichiarato è in `status.extraUsage`; non è un errore."
 
 #: docs/kubernetes.md
 msgid "A Secret kept in step"
-msgstr ""
+msgstr "Un Secret mantenuto sincronizzato"
 
 #: docs/kubernetes.md
 msgid "The operator makes the Secret `database` and keeps in it what the KMS has: secret data, or a key the server lets out (its *Extractable* attribute, and permission for this client). The Secret belongs to the resource and goes with it. One that exists already and is not its own is not touched (`SecretNotOurs`)."
-msgstr ""
+msgstr "L'operatore crea il Secret `database` e vi conserva ciò che ha il KMS: un secret data, o una chiave che il server lascia uscire (il suo attributo *Extractable*, e il permesso per questo client). Il Secret appartiene alla risorsa e se ne va con essa. Uno che esiste già e non è suo non si tocca (`SecretNotOurs`)."
 
 #: docs/kubernetes.md
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
-msgstr ""
+msgstr "**Rotazione**: `name` porta all'oggetto in uso, quindi il Secret cambia quando il nome passa a un altro oggetto: al controllo successivo, o subito se un `KmipObject` del namespace dichiara quel nome e l'ha visto prima. `uniqueIdentifier`, al posto di `name`, è sempre lo stesso oggetto."
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
-msgstr ""
+msgstr "**Deriva**: un Secret che qualcuno ha modificato o eliminato si ripristina al controllo successivo, e lo stato dice `Restored` e quando."
 
 #: docs/kubernetes.md
 msgid "**If the KMS does not answer**, or the object was revoked, the Secret stays as it was and the status says why."
-msgstr ""
+msgstr "**Se il KMS non risponde**, o l'oggetto è stato revocato, il Secret resta com'era e lo stato dice perché."
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and `NotFound` if no object has the name. The others are those of [a declared key](1)."
-msgstr ""
+msgstr "**Cosa dice**: `Synced`, `Restored`, o `AsDeclared` dopo un errore; e `NotFound` se nessun oggetto ha il nome. Gli altri sono quelli di [una chiave dichiarata](1)."
 
 #: docs/kubernetes.md
 msgid "An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key does in that state, not reading it."
-msgstr ""
+msgstr "Un oggetto che non è ancora attivo (*Pre-Active*) si dà: KMIP limita ciò che una chiave fa in quello stato, non la sua lettura."
 
 #: docs/kubernetes.md
 msgid "The bytes are the ones the server gives: a password as it is, a symmetric key as raw bytes, a certificate in DER."
-msgstr ""
+msgstr "I byte sono quelli che dà il server: una password così com'è, una chiave simmetrica come byte grezzi, un certificato in DER."
 
 #: docs/kubernetes.md
 msgid "A pod that has the Secret as a volume sees the change in about a minute. One that has it in environment variables sees it when it restarts."
-msgstr ""
+msgstr "Un pod che ha il Secret come volume vede la modifica in circa un minuto. Uno che ce l'ha nelle variabili d'ambiente la vede quando si riavvia."
 
 #: docs/kubernetes.md
 msgid "Files in a pod"
-msgstr ""
+msgstr "File in un pod"
 
 #: docs/kubernetes.md
 msgid "Install the [driver](1), 1.6 or later, and `csi-provider.yaml`. A `SecretProviderClass` says which objects, and the pod mounts it:"
-msgstr ""
+msgstr "Installa il [driver](1), 1.6 o successivo, e `csi-provider.yaml`. Un `SecretProviderClass` dice quali oggetti, e il pod lo monta:"
 
 #: docs/kubernetes.md
 msgid "`nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver with each call, so the provider has no permission to read Secrets on any node. As in the operator, an object is given by `name` or by `uniqueIdentifier`. A volume has 64 files at most, and none of them may be the folder of another."
-msgstr ""
+msgstr "`nodePublishSecretRef` è necessario: il kubelet dà quel Secret al driver a ogni chiamata, quindi il provider non ha il permesso di leggere i Secret in nessun nodo. Come nell'operatore, un oggetto si indica con `name` o con `uniqueIdentifier`. Un volume ha al massimo 64 file, e nessuno di essi può essere la cartella di un altro."
 
 #: docs/kubernetes.md
 msgid "The driver's own features work as its documentation says:"
-msgstr ""
+msgstr "Le funzionalità proprie del driver funzionano come dice la sua documentazione:"
 
 #: docs/kubernetes.md
 msgid "[rotation](1) (`enableSecretRotation=true` in its chart): the files change when the name leads to another object. The version of each file, in the `SecretProviderClassPodStatus`, is the Unique Identifier;"
-msgstr ""
+msgstr "[la rotazione](1) (`enableSecretRotation=true` nel suo chart): i file cambiano quando il nome porta a un altro oggetto. La versione di ogni file, nel `SecretProviderClassPodStatus`, è lo Unique Identifier;"
 
 #: docs/kubernetes.md
 msgid "[a Secret besides the files](1) (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod mounts them."
-msgstr ""
+msgstr "[un Secret oltre ai file](1) (`syncSecret.enabled=true`, e `secretObjects` nella classe), finché un pod li monta."
 
 #: docs/kubernetes.md
 msgid "A pod that cannot mount says why in its events: `kubectl describe pod web`."
-msgstr ""
+msgstr "Un pod che non può montare dice perché nei suoi eventi: `kubectl describe pod web`."
 
 #: docs/kubernetes.md
 msgid "What it may do"
-msgstr ""
+msgstr "Cosa può fare"
 
 #: docs/kubernetes.md
 msgid "Verbs"
-msgstr ""
+msgstr "Verbi"
 
 #: docs/kubernetes.md
 msgid "Operator, the whole cluster"
-msgstr ""
+msgstr "Operatore, tutto il cluster"
 
 #: docs/kubernetes.md
 msgid "To see what is declared"
-msgstr ""
+msgstr "Per vedere cosa è dichiarato"
 
 #: docs/kubernetes.md
 msgid "The connection a resource names"
-msgstr ""
+msgstr "La connessione che indica una risorsa"
 
 #: docs/kubernetes.md
 msgid "The `status` of the three"
-msgstr ""
+msgstr "Lo `status` dei tre"
 
 #: docs/kubernetes.md
 msgid "To say what it did"
-msgstr ""
+msgstr "Per dire cosa ha fatto"
 
 #: docs/kubernetes.md
 msgid "The finalizer of `deletionPolicy: Destroy`. Kubernetes has no narrower verb"
-msgstr ""
+msgstr "Il finalizer di `deletionPolicy: Destroy`. Kubernetes non ha un verbo più ristretto"
 
 #: docs/kubernetes.md
 msgid "Operator, only the namespaces that [let it in](1)"
-msgstr ""
+msgstr "Operatore, solo i namespace che lo [fanno entrare](1)"
 
 #: docs/kubernetes.md
 msgid "That of a connection, the value of a `secretData`, and the one it keeps in step"
-msgstr ""
+msgstr "Quello di una connessione, il valore di un `secretData`, e quello che mantiene sincronizzato"
 
 #: docs/kubernetes.md
 msgid "The one it keeps in step"
-msgstr ""
+msgstr "Quello che mantiene sincronizzato"
 
 #: docs/kubernetes.md
 msgid "CSI provider, the whole cluster"
-msgstr ""
+msgstr "Provider CSI, tutto il cluster"
 
 #: docs/kubernetes.md
 msgid "The connection a volume names. There is no secret in it"
-msgstr ""
+msgstr "La connessione che indica un volume. Non contiene nessun segreto"
 
 #: docs/kubernetes.md
 msgid "It never lists nor watches Secrets, nor deletes them: the garbage collector of Kubernetes does. The operator runs as an ordinary user. The provider runs as root, without any capability, because the directory of the driver's sockets belongs to root. Both have a read-only file system."
-msgstr ""
+msgstr "Non elenca né osserva mai i Secret, né li elimina: lo fa il garbage collector di Kubernetes. L'operatore si esegue come un utente ordinario. Il provider si esegue come root, senza nessuna capability, perché la directory dei socket del driver appartiene a root. Entrambi hanno un file system di sola lettura."
 
 #: docs/kubernetes.md
 msgid "**Who may write these resources may use what the operator reads.** With `create` on `kmipobjects` and `kmipconnections` of a namespace, somebody can have the operator send a value of any Secret of *that* namespace to a server of theirs. Give those permissions only to who may read its Secrets, as with pods, which can mount them. No role of Kubernetes (`edit`, `admin`) gets them by itself. A connection also makes the operator connect to the host it names: a NetworkPolicy that lets it out only to your KMS closes that."
-msgstr ""
+msgstr "**Chi può scrivere queste risorse può usare ciò che legge l'operatore.** Con `create` su `kmipobjects` e `kmipconnections` di un namespace, qualcuno può far inviare all'operatore un valore di qualsiasi Secret di *quel* namespace a un proprio server. Dai quei permessi solo a chi può leggere i suoi Secret, come con i pod, che possono montarli. Nessun ruolo di Kubernetes (`edit`, `admin`) li riceve da sé. Una connessione fa anche connettere l'operatore all'host che indica: lo impedisce una NetworkPolicy che lo lasci uscire solo verso il tuo KMS."
 
 #: docs/kubernetes.md
 msgid "**Secrets in memory.** The operator keeps none between two looks: it opens a connection, does what is needed, closes it, and erases the keys and values it held. The buffers of the HTTP and gRPC libraries that Kubernetes is spoken with are freed and not erased. No key, value or hash of one is in a status, an event or a log. `KMIPKIT_LOG` ([logs](1)) in the Deployment turns on the library's lines, which have none either."
-msgstr ""
+msgstr "**Segreti in memoria.** L'operatore non ne conserva nessuno tra due controlli: apre una connessione, fa ciò che serve, la chiude, e cancella le chiavi e i valori che aveva. I buffer delle librerie HTTP e gRPC con cui si parla con Kubernetes si liberano e non si cancellano. Nessuna chiave, nessun valore e nessun loro hash è in uno stato, in un evento o in un log. `KMIPKIT_LOG` ([log](1)) nel Deployment attiva le righe della libreria, che non ne contengono nemmeno loro."
 
 #: docs/kubernetes.md
 msgid "Check the image"
-msgstr ""
+msgstr "Controllare l'immagine"
 
 #: docs/kubernetes.md
 msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
-msgstr ""
+msgstr "La [release](1) contiene l'SBOM e l'immagine come file, `kmipkit-kubernetes-1.5.1-image.tar`, per un cluster senza Internet. L'immagine contiene un solo programma, collegato per intero, con OpenSSL incluso, e le sue licenze: nessuna shell e nessun pacchetto. Una correzione di OpenSSL arriva con una nuova versione dell'immagine ([release](2))."
 
 #: docs/kubernetes.md
 msgid "A Helm chart, certificates issued by the KMS, keys made elsewhere (other than `secretData`), rotation started by the operator, a connection for several namespaces, conversion of formats (DER to PEM), a private key of the client with a passphrase, metrics, and more than one replica of the operator: while it restarts, nothing changes in the Secrets that are there. If you need one, open an [issue](1)."
-msgstr ""
+msgstr "Un chart Helm, certificati emessi dal KMS, chiavi create altrove (tranne `secretData`), la rotazione avviata dall'operatore, una connessione per più namespace, la conversione di formati (da DER a PEM), una chiave privata del client con una passphrase, metriche, e più di una replica dell'operatore: mentre si riavvia, nei Secret che ci sono non cambia nulla. Se te ne serve uno, apri una [issue](1)."
 
 #: docs/kubernetes.md
 msgid "It is a project of its own, with its own `Cargo.lock` ([why](1)), and needs Rust 1.95 and OpenSSL 3. The tests run the operator against a false API server, which refuses what the manifests do not allow, and the provider through its gRPC interface, both with the fake KMIP server of the repository."
-msgstr ""
+msgstr "È un progetto a sé, con il proprio `Cargo.lock` ([perché](1)), e richiede Rust 1.95 e OpenSSL 3. I test eseguono l'operatore contro un API server simulato, che rifiuta ciò che i manifest non permettono, e il provider attraverso la sua interfaccia gRPC, entrambi con il server KMIP simulato del repository."
 
 #: docs/kubernetes.md
 msgid "One test needs a cluster and is ignored without one: `tests/e2e.rs` applies the manifests and the [examples](1) as they are. The workflow [`kubernetes-build.yml`](2) builds the image as it is released and runs it in a cluster made with kind, with the driver installed."
-msgstr ""
+msgstr "Un test ha bisogno di un cluster e senza si ignora: `tests/e2e.rs` applica i manifest e gli [esempi](1) così come sono. Il workflow [`kubernetes-build.yml`](2) compila l'immagine così come si pubblica e la esegue in un cluster creato con kind, con il driver installato."
 
 #: docs/kubernetes.md
 msgid "On 2026-12-24 the files of the release 1.3.0, with the image from `ghcr.io`, were tried in a cluster of Kubernetes 1.37.0 made with kind, with the driver 1.6.2, against Cosmian KMS 5.30.0, over KMIP 2.1. All that was tried works, without a profile:"
-msgstr ""
+msgstr "Il 2026-12-24 i file della release 1.3.0, con l'immagine di `ghcr.io`, si sono provati in un cluster di Kubernetes 1.37.0 creato con kind, con il driver 1.6.2, contro Cosmian KMS 5.30.0, su KMIP 2.1. Tutto ciò che si è provato funziona, senza un profilo:"
 
 #: docs/kubernetes.md
 msgid "the connection, and also over `json-https` with `profile: Cosmian KMS 5.30.0`;"
-msgstr ""
+msgstr "la connessione, e anche su `json-https` con `profile: Cosmian KMS 5.30.0`;"
 
 #: docs/kubernetes.md
 msgid "a key, a pair and a `secretData`, and what the operator says when one is changed, revoked, destroyed, rotated, or has its name twice;"
-msgstr ""
+msgstr "una chiave, una coppia e un `secretData`, e cosa dice l'operatore quando uno si modifica, si revoca, si distrugge, si ruota, o ha il suo nome due volte;"
 
 #: docs/kubernetes.md
 msgid "`Retain` and `Destroy`, also with the KMS stopped;"
-msgstr ""
+msgstr "`Retain` e `Destroy`, anche con il KMS fermo;"
 
 #: docs/kubernetes.md
 msgid "a Secret kept in step, with a password and with an AES key, changed and deleted by hand, and through a rotation;"
-msgstr ""
+msgstr "un Secret mantenuto sincronizzato, con una password e con una chiave AES, modificato ed eliminato a mano, e attraverso una rotazione;"
 
 #: docs/kubernetes.md
 msgid "the files of a pod, by name and by identifier, their rotation (within 40 seconds, with the driver looking every 10), and the driver's Secret besides them;"
-msgstr ""
+msgstr "i file di un pod, per nome e per identificatore, la loro rotazione (entro 40 secondi, con il driver che controlla ogni 10), e il Secret del driver oltre a essi;"
 
 #: docs/kubernetes.md
 msgid "the KMS stopped, and one that takes the connection and does not answer: the Secrets and the files stay, the status and the events say why, and all goes on by itself when it is back;"
-msgstr ""
+msgstr "il KMS fermo, e uno che accetta la connessione e non risponde: i Secret e i file restano, lo stato e gli eventi dicono perché, e tutto prosegue da sé quando torna;"
 
 #: docs/kubernetes.md
 msgid "the operator without the RoleBinding: `Forbidden`."
-msgstr ""
+msgstr "l'operatore senza il RoleBinding: `Forbidden`."
 
 #: docs/kubernetes.md
 msgid "The pod of the example ran with another image than `busybox`. Certificates in a Secret or a file, a `username` and arm64 have not been tried against a real KMS."
-msgstr ""
+msgstr "Il pod dell'esempio si è eseguito con un'immagine diversa da `busybox`. I certificati in un Secret o in un file, un `username` e arm64 non si sono provati contro un KMS reale."
 
 #: docs/kubernetes.md
 msgid "The same day the same image was tried against Utimaco ESKM 8.54.9, over KMIP 3.0 and 2.1, without a profile and **without a cluster**: the operator ran as a container, with the permissions of the manifests, against the API server of Kubernetes 1.37.0 alone, and the CSI provider was called through its socket as the driver does. What the operator says and does in the list above works there, with a KMS that could not be reached in place of a stopped one. (That server has no KMIP over HTTPS, and gives a name to one object only.) The provider gives the files by name and by identifier. But:"
-msgstr ""
+msgstr "Lo stesso giorno la stessa immagine si è provata contro Utimaco ESKM 8.54.9, su KMIP 3.0 e 2.1, senza un profilo e **senza un cluster**: l'operatore si è eseguito come un container, con i permessi dei manifest, contro il solo API server di Kubernetes 1.37.0, e il provider CSI si è chiamato attraverso il suo socket come fa il driver. Ciò che l'operatore dice e fa nell'elenco qui sopra lì funziona, con un KMS che non si poteva raggiungere al posto di uno fermo. (Quel server non ha KMIP su HTTPS, e dà un nome a un solo oggetto.) Il provider dà i file per nome e per identificatore. Ma:"
 
 #: docs/kubernetes.md
 msgid "**`deletionPolicy: Destroy` needs `kmipVersion: \"2.1\"`** in the `KmipConnection`. Over KMIP 3.0, which is what the two agree on, that server lets nobody deactivate ([E10](1)): the `KmipObject` stays, not Ready, and the message says it. With the version changed, the operator destroys the object by itself."
-msgstr ""
+msgstr "**`deletionPolicy: Destroy` ha bisogno di `kmipVersion: \"2.1\"`** nel `KmipConnection`. Su KMIP 3.0, che è ciò che i due negoziano, quel server non permette a nessuno di disattivare ([E10](1)): il `KmipObject` resta, non Ready, e lo dice il messaggio. Cambiata la versione, l'operatore distrugge l'oggetto da sé."
 
 #: docs/kubernetes.md
 msgid "It makes no EC pairs ([E6](1)); RSA works."
-msgstr ""
+msgstr "Non crea coppie EC ([E6](1)); RSA funziona."
 
 #: docs/kubernetes.md
 msgid "Not tried with that server: the files mounted in a pod, their rotation there, and the driver's own Secret."
-msgstr ""
+msgstr "Non provati con quel server: i file montati in un pod, la loro rotazione lì, e il Secret del driver stesso."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "kmipkit-kubernetes"
-msgstr ""
+msgstr "kmipkit-kubernetes"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "Keys and secrets of any KMIP 2.0, 2.1 or 3.0 server for the pods of a cluster, without code of their own. One image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses:"
-msgstr ""
+msgstr "Chiavi e segreti di qualsiasi server KMIP 2.0, 2.1 o 3.0 per i pod di un cluster, senza codice proprio. Una sola immagine, `ghcr.io/garaguv/kmipkit-kubernetes`, con due usi:"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**an operator**: a team declares the keys its KMS must have (`KmipObject`) and the Secrets to keep in step with it (`KmipSyncedSecret`);"
-msgstr ""
+msgstr "**un operatore**: un team dichiara le chiavi che deve avere il suo KMS (`KmipObject`) e i Secret da mantenere sincronizzati con esso (`KmipSyncedSecret`);"
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "**a provider of the [Secrets Store CSI Driver](1)**: a pod mounts objects of the KMS as files, and no Secret has them."
-msgstr ""
+msgstr "**un provider del [Secrets Store CSI Driver](1)**: un pod monta oggetti del KMS come file, e nessun Secret li contiene."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "The guide, with how to install it and what it may read: [docs/kubernetes.md](1). Examples to copy: [`examples/`](2). Why it is as it is: [decision 0053](3). The changes: [CHANGELOG.md](4). Licence: Apache-2.0."
-msgstr ""
+msgstr "La guida, con come si installa e cosa può leggere: [docs/kubernetes.md](1). Esempi da copiare: [`examples/`](2). Perché è così com'è: [decisione 0053](3). Le modifiche: [CHANGELOG.md](4). Licenza: Apache-2.0."
 
 #: crates/kmipkit-kubernetes/README.md
 msgid "It is a project of its own, with its own `Cargo.lock`: from a clone,"
-msgstr ""
+msgstr "È un progetto a sé, con il proprio `Cargo.lock`: da un clone,"
 
 #: docs/pkcs11.md
 msgid "PKCS#11"
-msgstr ""
+msgstr "PKCS#11"
 
 #: docs/pkcs11.md
 msgid "From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are in a device. The module of KMIPKit is such a device for them: a library that turns its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing their configuration and not their code. The private and the secret keys never leave the KMS: each signature is a request."
-msgstr ""
+msgstr "Dalla 1.3.0. PKCS#11 è l'interfaccia attraverso cui i programmi usano le chiavi che sono in un dispositivo. Il modulo di KMIPKit è per loro un dispositivo di questo tipo: una libreria che trasforma le loro chiamate in KMIP. OpenSSL, nginx, SSH o Java usano una chiave del KMS cambiando la loro configurazione e non il loro codice. Le chiavi private e quelle segrete non lasciano mai il KMS: ogni firma è una richiesta."
 
 #: docs/pkcs11.md
 msgid "A program of yours that can call a library does not need this: it needs [the library](1), which has all of KMIP. Why the module is as it is: [decision 0055](2)."
-msgstr ""
+msgstr "Un tuo programma che può chiamare una libreria non ha bisogno di questo: ha bisogno della [libreria](1), che ha tutto KMIP. Perché il modulo è così com'è: [decisione 0055](2)."
 
 #: docs/pkcs11.md
 msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS server in Python or Node.js has its key in the KMS with it, on Windows and macOS too."
-msgstr ""
+msgstr "Lo stesso file è anche un [provider di OpenSSL](1), dalla 1.4.0: con esso un server TLS in Python o Node.js ha la sua chiave nel KMS, anche su Windows e macOS."
 
 #: docs/pkcs11.md
 msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
-msgstr ""
+msgstr "Prendi il file della tua piattaforma dalla [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` su Windows):"
 
 #: docs/pkcs11.md
 msgid "The module"
-msgstr ""
+msgstr "Il modulo"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.so`, for glibc 2.34 or later (RHEL 9, Debian 12, Ubuntu 22.04)"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.so`, per glibc 2.34 o successiva (RHEL 9, Debian 12, Ubuntu 22.04)"
 
 #: docs/pkcs11.md
 msgid "`libkmipkit_pkcs11.dylib`, for macOS 11 or later"
-msgstr ""
+msgstr "`libkmipkit_pkcs11.dylib`, per macOS 11 o successivo"
 
 #: docs/pkcs11.md
 msgid "It is one file, with OpenSSL inside. On Windows it also needs the Visual C++ runtime (`vcruntime140.dll`): if the module does not load, install Microsoft's *Visual C++ Redistributable*. Put the file anywhere: `/usr/local/lib` in what follows. From a clone, `cargo build --release -p kmipkit-pkcs11` makes the same with the OpenSSL of the system, and `--features vendored-openssl` with it inside."
-msgstr ""
+msgstr "È un solo file, con OpenSSL incluso. Su Windows ha bisogno anche del runtime di Visual C++ (`vcruntime140.dll`): se il modulo non si carica, installa il *Visual C++ Redistributable* di Microsoft. Metti il file dove vuoi: in ciò che segue, `/usr/local/lib`. Da un clone, `cargo build --release -p kmipkit-pkcs11` crea lo stesso con l'OpenSSL del sistema, e `--features vendored-openssl` con OpenSSL incluso."
 
 #: docs/pkcs11.md
 msgid "With the OpenSSL of the system"

@@ -5611,7 +5611,7 @@ msgstr ""
 
 #: docs/verifying-your-server.md
 msgid "`kmip`, the default"
-msgstr ""
+msgstr "`kmip`, il valore predefinito"
 
 #: docs/verifying-your-server.md
 msgid "Whether it is ready for post-quantum keys"
