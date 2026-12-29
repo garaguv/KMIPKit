@@ -3835,7 +3835,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
-msgstr ""
+msgstr "La réponse à celle-ci n'est pas valide, ou porte sur un autre objet que celui qu'a nommé la requête (pour une requête par le placeholder, sur un objet avec lequel il n'a été répondu à aucune requête antérieure du lot ; une requête qui continue une opération en plusieurs parties, par son *Correlation Value*, n'est pas comparée ; [décision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` ne compare pas."
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Les champs de fournisseur** se donnent à une seule requête : `batch.Extensions(receipt, []*kmipkit.Item{item})` les envoie après les champs de cette requête, et d'aucune autre. Appelé de nouveau, il ajoute. À partir de la 1.4.0 ([fournisseurs](1))."
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
@@ -3887,7 +3887,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Chaque requête d'un lot répond avec son résultat. Une requête peut demander au serveur de garder à la place ses *Data* (*Ephemeral*), et une requête ultérieure les nomme avec `kmipkit.DataOutputOf(...)`. Des données passent ainsi à une nouvelle clé, ou à un nouvel algorithme, sans que le texte en clair atteigne jamais le programme :"
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
@@ -4235,7 +4235,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `Acquire` waits for one, as long as `Options.PoolWait` says."
-msgstr ""
+msgstr "**C'est une connexion de moins pour les autres** jusqu'à sa fermeture. Si toutes sont occupées, `Acquire` en attend une, aussi longtemps que le dit `Options.PoolWait`."
 
 #: docs/go/concurrency.md
 msgid "**A context that ends** while `Acquire` waits loses no connection: a client that was already on its way goes back by itself."

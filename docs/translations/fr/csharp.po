@@ -3171,7 +3171,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "What `ToString()` shows"
-msgstr ""
+msgstr "Ce que montre `ToString()`"
 
 #: docs/csharp/settings.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` print non-secret settings and redact sensitive fields as `<set>`:"
@@ -3211,7 +3211,7 @@ msgstr "Programme : [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Chaque requête d'un lot répond avec son résultat. Une requête peut demander au serveur de garder à la place ses *Data* (*Ephemeral*), et une requête ultérieure les nomme avec `OperationData.OutputOf(...)`. Des données passent ainsi à une nouvelle clé, ou à un nouvel algorithme, sans que le texte en clair atteigne jamais le programme :"
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
@@ -3267,7 +3267,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** est la charge utile d'une réponse qui n'a pas pu être lue, comme un item avec tous les champs qu'a envoyés le serveur, et celle de la réponse à une requête d'`AddOperation` ([une charge utile que vous écrivez vous-même](1)). L'erreur d'une requête qu'a refusée le serveur est levée. Pour une réponse qui a été lue, c'est une `ArgumentException`, sauf si on a dit `WithKeepPayloads(true)` au lot avant de l'envoyer, à partir de la 1.5.0 : chaque réponse a alors sa charge utile, et est gardée deux fois."
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
@@ -3291,7 +3291,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Les champs de fournisseur** se donnent à une seule requête : `batch.Extensions(receipt, [item])` les envoie après les champs de cette requête, et d'aucune autre. Appelé de nouveau, il ajoute. À partir de la 1.4.0 ([fournisseurs](1))."
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."
@@ -3451,11 +3451,11 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.Send(request)` et `pool.Send(request, call)` envoient une requête sans prendre de client : le pool en prend un pour elle et le récupère à la fin. Pour plusieurs requêtes l'une après l'autre, ou pour les appels courts (`client.Encrypt(...)`), prenez un client. À partir de la 1.5.0."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.ValidateRequest(request)` and `pool.PreviewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.ValidateRequest(request)` et `pool.PreviewRequest(request)` vérifient et montrent une requête sans client du pool : ils n'ont besoin d'aucune connexion, et n'envoient rien. La requête est vérifiée pour la version de KMIP dont a convenu la première connexion ; avant qu'il y en ait une, pour la plus récente de celles que permettent les options. À partir de la 1.4.0 ([diagnostic](1))."
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
@@ -3535,7 +3535,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `GetAsync` waits for one, as long as `WithPoolWait` says."
-msgstr ""
+msgstr "**C'est une connexion de moins pour les autres** jusqu'à sa fermeture. Si toutes sont occupées, `GetAsync` en attend une, aussi longtemps que le dit `WithPoolWait`."
 
 #: docs/csharp/concurrency.md
 msgid "**A token that is cancelled** ends the waiting and never loses a connection: if the client was already on its way, the task gives it, to be disposed of as any other. `Task.WaitAsync` does not cancel: a client that arrives later goes back when the garbage collector finds it."
@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Ce qu'ont dit les options peut être changé pendant que le pool est utilisé, avec les méthodes d'un client connecté : `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` et `SetRequestHook` ([ce que fait chacune](1)). Pour renouveler un ticket, par exemple :"
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
@@ -3555,7 +3555,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
-msgstr ""
+msgstr "`AsyncPool.Over(transport, version)` est [`Client.Over`](1) pour un `AsyncPool`. Le transport est un `IAsyncTransport` : `ExchangeAsync` commence à envoyer le message et renvoie le `Task<byte[]>` de la réponse."
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "Sans version (null), `AsyncPool.Over` la demande à l'autre extrémité et attend la réponse : celle-ci ne doit pas avoir besoin du thread qui a fait l'appel."
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
