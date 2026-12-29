@@ -6055,7 +6055,7 @@ msgstr "多个线程：连接池"
 
 #: docs/java/concurrency.md
 msgid "A client whose connection fails is not thrown away: it reconnects by itself when next used."
-msgstr "连接失败的客户端不必丢弃：下次使用时它会自行重新连接。"
+msgstr "连接失败的客户端不会作废：下次使用时它会自行重新连接。"
 
 #: docs/java/concurrency.md
 msgid "Without blocking: the asynchronous pool"

@@ -10723,7 +10723,7 @@ msgstr "`Into`（自 1.4.0 起）把响应作为所查询操作的响应来读�
 
 #: docs/go/operations/poll.md
 msgid "A request that has two minutes to finish. The program asks less and less often, and when the time is over it cancels the request, so that the server does not go on with work nobody waits for."
-msgstr "一个必须在两分钟内完成的请求。程序询问的间隔越来越长，时间到了之后取消请求，这样服务器就不会继续做没有人等待的工作。"
+msgstr "一个有两分钟时间来完成的请求。程序询问的间隔越来越长，时间到了之后取消请求，这样服务器就不会继续做没有人等待的工作。"
 
 #: docs/go/operations/poll.md
 msgid "If the cancellation says *Completed*, the key was made after all: [Cancel](1) shows what to do then."

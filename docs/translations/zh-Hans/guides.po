@@ -5543,7 +5543,7 @@ msgstr "提示是给编写或运行程序的人的建议：它不是错误消息
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr "验证请求会执行所有不需要服务器的检查，并且不发送任何内容：请求可以用连接的 KMIP 版本来书写（每个字段、属性和枚举值都存在于该版本中），没有使用所声明的产品不具备的厂商内容，并且能放进一条消息。发送时会进行同样的检查，所以从来不是必须先验证：它用于测试，以及在接触到真正重要的服务器之前就得到结论。"
+msgstr "验证请求会执行所有不需要服务器的检查，并且不发送任何内容：请求可以用连接的 KMIP 版本来书写（每个字段、属性和枚举值都存在于该版本中），没有使用所声明的产品不具备的厂商内容，并且能放进一条消息。发送时会进行同样的检查，所以从来不必先验证：它用于测试，以及在接触到真正重要的服务器之前就得到结论。"
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
