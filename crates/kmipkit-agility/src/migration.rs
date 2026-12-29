@@ -655,7 +655,9 @@ impl Guard {
         recipe: &str,
         name: &str,
     ) -> Result<Option<Rotated>, KeyError> {
-        now(self.migrated(&mut AnyClient::Sync(client), recipe, name))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.migrated(client, recipe, name));
+        client.ended(ended)
     }
 
     /// [`migrate`](Guard::migrate), with the asynchronous client. A future
@@ -670,8 +672,9 @@ impl Guard {
         recipe: &str,
         name: &str,
     ) -> Result<Option<Rotated>, KeyError> {
-        self.migrated(&mut AnyClient::Async(client), recipe, name)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.migrated(client, recipe, name).await;
+        client.ended(ended)
     }
 
     pub(crate) async fn migrated(

@@ -7,12 +7,12 @@ mod keys;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use keys::{At, active, connected, fake, over, sent};
+use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::EncryptRequest;
 use kmipkit::spec::{BlockCipherMode, Operation};
-use kmipkit::{Client, Error, ErrorKind, Version};
+use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
     ReencryptOptions, RenewOptions, SignWith, SigningKey, Source, Status, Store, TrustedKey,
@@ -312,10 +312,7 @@ fn common_agility_old_keys_of_a_reencryption() {
         let again = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         match row[3] {
             "done" => assert!(again.unwrap().is_some(), "{row:?}"),
-            _ => assert!(
-                matches!(again, Err(KeyError::Client(Error::Refused(_)))),
-                "{row:?}: {again:?}"
-            ),
+            _ => assert!(is_refused(&again, ""), "{row:?}: {again:?}"),
         }
     }
 }

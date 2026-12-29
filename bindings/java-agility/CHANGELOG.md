@@ -91,6 +91,9 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a task (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
 - The working directory is not searched for the library: the entries of `java.library.path` that
   are not whole paths are left out.
 - The error of an identifier of a kind that a task does not take says the kind, and not the text

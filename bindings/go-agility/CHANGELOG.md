@@ -81,6 +81,9 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a task (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
 - A `Connection` with `Options` prints them with their secrets as `<redacted>` for every verb
   of `fmt`.
 - The error for an identifier that is neither a text nor a *Reference* writes it quoted, with

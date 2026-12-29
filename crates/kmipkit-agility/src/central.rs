@@ -2585,7 +2585,10 @@ impl Status {
         let value: serde_json::Value = serde_json::from_str(text).map_err(|_| wrong())?;
         let text_of = |value: &serde_json::Value| value.as_str().map(ToString::to_string);
         let mut status = Status {
-            written: value["written"].as_i64(),
+            written: match &value["written"] {
+                serde_json::Value::Null => None,
+                written => Some(written.as_i64().ok_or_else(wrong)?),
+            },
             ..Status::default()
         };
         for policy in value["policies"].as_array().ok_or_else(wrong)? {

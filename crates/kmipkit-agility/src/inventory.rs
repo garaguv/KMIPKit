@@ -268,7 +268,8 @@ pub(crate) fn keep<'a>(
     Err(Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into())
 }
 
-/// The time limit of a list, which begins when this is made.
+/// The time limit of a list, which begins when this is made: the client looks at
+/// it before each request ([`AnyClient::send`]).
 pub(crate) struct Within {
     limit: Duration,
     /// `None`: later than can be said.
@@ -291,12 +292,11 @@ impl Within {
 
 /// Every object of `kinds` the client can see, by type, and whether that is
 /// all. An error if there are more than [`MOST`] of a type, more text than
-/// [`keep`] takes, or more pages than there is time for.
+/// [`keep`] takes, or more pages than the client has [time](Within) for.
 pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
     kinds: &[ObjectType],
     options: InventoryOptions,
-    within: &Within,
 ) -> Result<(Vec<(ObjectType, Identifier)>, bool), Failed> {
     let page_size = i32::try_from(or_default(options.page_size, PAGE_SIZE)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
@@ -309,13 +309,6 @@ pub(crate) async fn locate(
         // The most the server has said there are.
         let mut total = None;
         loop {
-            if let Some(why) = within.over() {
-                let reason = format!("the server does not end its list: {why}");
-                let tag = Tag::UniqueIdentifier.into();
-                return Err(
-                    Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into(),
-                );
-            }
             let page = client
                 .send(&LocateRequest {
                     maximum_items: Some(page_size),
@@ -1484,7 +1477,8 @@ impl Guard {
         client: &mut Client,
         options: InventoryOptions,
     ) -> Result<Inventory, Error> {
-        now(self.inventory_of(&mut AnyClient::Sync(client), options))
+        let client = &mut AnyClient::of(client);
+        now(self.inventory_of(client, options)).map_err(|why| client.later(why))
     }
 
     /// [`inventory`](Guard::inventory), with the asynchronous client.
@@ -1494,8 +1488,9 @@ impl Guard {
         client: &mut kmipkit::aio::Client,
         options: InventoryOptions,
     ) -> Result<Inventory, Error> {
-        self.inventory_of(&mut AnyClient::Async(client), options)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let found = self.inventory_of(client, options).await;
+        found.map_err(|why| client.later(why))
     }
 
     pub(crate) async fn inventory_of(
@@ -1525,8 +1520,8 @@ impl Guard {
 /// If the client has the hook of a [`Guard`], its requests pass it as any
 /// other.
 pub fn inventory(client: &mut Client, options: InventoryOptions) -> Result<Inventory, Error> {
-    let client = &mut AnyClient::Sync(client);
-    Ok(now(keys_of(client, None, options))?)
+    let client = &mut AnyClient::of(client);
+    now(keys_of(client, None, options)).map_err(|why| client.later(why))
 }
 
 /// [`inventory`], with the asynchronous client.
@@ -1535,8 +1530,9 @@ pub async fn inventory_async(
     client: &mut kmipkit::aio::Client,
     options: InventoryOptions,
 ) -> Result<Inventory, Error> {
-    let client = &mut AnyClient::Async(client);
-    Ok(keys_of(client, None, options).await?)
+    let client = &mut AnyClient::of_async(client);
+    let found = keys_of(client, None, options).await;
+    found.map_err(|why| client.later(why))
 }
 
 /// The keys of the server; `against`: the policies they are compared with.
@@ -1549,16 +1545,15 @@ pub(crate) async fn keys_of(
         || WITHOUT_POLICIES.into_iter().map(Into::into).collect(),
         Against::wanted,
     );
-    let within = Within::of(options);
-    let (found, complete) = locate(client, &KINDS, options, &within).await?;
+    client.within = Some(Within::of(options));
+    let (found, complete) = locate(client, &KINDS, options).await?;
     let mut keys = Vec::new();
     let mut kept = 0;
-    // Why nothing more is asked for. Of a lost connection, the client has
-    // tried again by itself: asking for each key left would wait for the same
-    // failure each time.
+    // Why nothing more is asked for: the time is over, or the connection was
+    // lost. Of that, the client has tried again by itself: asking for each key
+    // left would wait for the same failure each time.
     let mut lost: Option<String> = None;
     for (kind, id) in found {
-        lost = lost.or_else(|| within.over());
         let read = match &lost {
             Some(error) => Err(error.clone()),
             None => client

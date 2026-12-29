@@ -149,6 +149,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a command (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
 - A text of the server or of a file (an identifier, a name, an error, what is wrong in a policy) stays on its
   line in the output of every command and in the question of `kmipkit policy rotate`: a line break in it
   is shown as `\n`. Some commands did it already.

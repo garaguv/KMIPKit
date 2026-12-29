@@ -6,7 +6,7 @@ mod keys;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use keys::{Answers, At, Lost, active, connected, names, over, sent, set, turns};
+use keys::{Answers, At, Lost, active, connected, is_refused, names, over, sent, set, turns};
 use kmipkit::client::UnreadableAttributes;
 use kmipkit::protocol::attributes::{
     Attribute, CryptographicParameters, Link, Name, RevocationReason,
@@ -17,7 +17,7 @@ use kmipkit::spec::{
     LinkType, MaskGenerator, Operation, PaddingMethod, RevocationReasonCode, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version};
+use kmipkit::{Client, Version};
 use kmipkit_agility::{
     Guard, KeyError, KeySignature, Mode, Policy, SignWith, SignatureCheck, Source, Store,
     VerifyOptions,
@@ -459,7 +459,7 @@ fn a_post_quantum_key_without_a_length_signs_and_counts() {
     // Two of them may still be one key.
     let twice = [SignWith::new("ml", "ml"), SignWith::new("ml", "ml-2")];
     let refused = guard.sign_dual(&mut client, &twice, DATA);
-    assert!(matches!(refused, Err(KeyError::Client(Error::Refused(_)))));
+    assert!(is_refused(&refused, ""));
     // A rule on the length is not passed by a key that does not say it.
     guard.set_policy(later(
         "field: Cryptographic Length\n    allow: {at_least: 128}",
@@ -880,10 +880,7 @@ fn it_does_not_sign_what_would_not_count() {
             assert_eq!(found.unwrap(), [Valid, Valid]);
             continue;
         }
-        assert!(
-            matches!(&signed, Err(KeyError::Client(Error::Refused(why))) if why.contains("\"use\"")),
-            "{signed:?}"
-        );
+        assert!(is_refused(&signed, "\"use\""), "{signed:?}");
         assert!(!sent(&shared).contains(&Operation::Sign));
         for mode in [Mode::Warn, Mode::Off] {
             guard.set_mode(mode);
@@ -906,10 +903,10 @@ fn two_keys_that_may_be_one_do_not_sign() {
     let ed = ("ed", "other");
     for other in [ed, ("ec", "ec"), ("dek", "dek")] {
         let refused = sign(ed, other);
-        assert!(matches!(refused, Err(KeyError::Client(Error::Refused(_)))));
+        assert!(is_refused(&refused, ""));
     }
     let refused = sign(("ecdsa", "ecdsa"), ("ec", "ec"));
-    assert!(matches!(refused, Err(KeyError::Client(Error::Refused(_)))));
+    assert!(is_refused(&refused, ""));
     assert!(matches!(
         sign(ed, ("rsa", "ec")),
         Err(KeyError::NotAsRecipe(_))

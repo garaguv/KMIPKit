@@ -83,6 +83,9 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a task (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
 - A central server started in a worker (`node:worker_threads`) ends with it, whatever other calls of
   the worker are in progress: a `Listener.accept` without a limit kept it.
 - The copy of the credentials that a connection of a store makes is wiped when the call ends.

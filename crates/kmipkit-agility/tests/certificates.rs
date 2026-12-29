@@ -7,7 +7,7 @@ mod keys;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use keys::fake::{Shared, authority};
-use keys::{names, sent, turns};
+use keys::{is_refused, names, sent, turns};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link, Name, RevocationReason};
 use kmipkit::protocol::objects::{Certificate, ManagedObject};
@@ -17,7 +17,7 @@ use kmipkit::spec::{
     RevocationReasonCode, State, Tag,
 };
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version};
+use kmipkit::{Client, Version};
 use kmipkit_agility::{
     CertificateInventory, InventoryCertificate, InventoryOptions, KeyError, RenewOptions, Renewed,
     RotationProblemKind, certificates, inventory, renew_certificate,
@@ -125,6 +125,30 @@ fn it_says_which_expire_and_what_it_could_not_read() {
             Some(true)
         );
     }
+}
+
+#[test]
+fn the_time_is_looked_at_before_each_request_of_a_certificate() {
+    let (mut client, shared) = connected(Version::V2_1);
+    shared.0.lock().unwrap().received.clear();
+    // The attributes of the first take all of it: its value is not asked for.
+    shared.0.lock().unwrap().attributes_take = Duration::from_secs(1);
+    let options = InventoryOptions::default().time_limit(Duration::from_millis(500));
+    let found = certificates(&mut client, Duration::ZERO, options).unwrap();
+    let asked = sent(&shared);
+    let times = |wanted| asked.iter().filter(|it| **it == wanted).count();
+    assert_eq!(
+        (times(Operation::GetAttributes), times(Operation::Get)),
+        (1, 0)
+    );
+    let over = "the time limit of 500ms is over";
+    assert_eq!(found.certificates.len(), 3);
+    assert!(
+        found
+            .certificates
+            .iter()
+            .all(|one| one.error.as_deref() == Some(over))
+    );
 }
 
 #[test]
@@ -311,9 +335,8 @@ fn a_certificate_for_something_else_does_not_take_the_name() {
     // KMIP cannot ask for the host names: nothing is sent.
     let public = new_pair(&mut client);
     let options = RenewOptions::default().public_key(public);
-    let why = renew_certificate(&mut client, &old, &options).unwrap_err();
-    assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
-    assert!(why.to_string().contains("Subject Alternative Names"));
+    let why = renew_certificate(&mut client, &old, &options);
+    assert!(is_refused(&why, "Subject Alternative Names"), "{why:?}");
 }
 
 #[test]
@@ -1170,9 +1193,8 @@ fn only_a_certificate_is_gone_on_with() {
         &public,
         link(LinkType::CertificateLink, &unknown),
     );
-    let why = renew_certificate(&mut client, &old, &options).unwrap_err();
-    assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
-    assert!(why.to_string().contains("Certificate Link"), "{why}");
+    let why = renew_certificate(&mut client, &old, &options);
+    assert!(is_refused(&why, "Certificate Link"), "{why:?}");
 }
 
 /// One that ends before the *Offset* passes would never be of use.
@@ -1577,9 +1599,8 @@ fn a_key_that_is_compromised_gets_no_other_certificate() {
                     true => RenewOptions::default(),
                     false => RenewOptions::default().public_key(public),
                 };
-                let why = renew_certificate(&mut client, &old, &options).unwrap_err();
-                assert!(matches!(why, KeyError::Client(Error::Refused(_))), "{why}");
-                assert!(why.to_string().contains("is Compromised"), "{why}");
+                let why = renew_certificate(&mut client, &old, &options);
+                assert!(is_refused(&why, "is Compromised"), "{why:?}");
                 let issues = [Operation::Certify, Operation::ReCertify];
                 assert!(!sent(&shared).iter().any(|it| issues.contains(it)));
             }
