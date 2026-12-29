@@ -2383,7 +2383,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
-msgstr ""
+msgstr "`Encoding.TTLV`、`Encoding.JSON` 或 `Encoding.XML`"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
@@ -3371,7 +3371,7 @@ msgstr ""
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
-msgstr ""
+msgstr "`ProbeExit.DONE`、`ProbeExit.FAILED` 或 `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"

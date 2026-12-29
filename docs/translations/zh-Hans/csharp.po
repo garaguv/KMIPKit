@@ -4139,7 +4139,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
-msgstr ""
+msgstr "首先加载的 [profile 文件](1)；然后用 `Profile` 指定它。"
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."

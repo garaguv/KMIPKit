@@ -10919,1091 +10919,1091 @@ msgstr "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
-msgstr ""
+msgstr "`{\"policies\": [...]}`：每个策略是该 crate 的 `KmsReport::to_json` 的报告，并带有 `\"policy\"`"
 
 #: docs/cli/policy.md
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
-msgstr ""
+msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`；轮换后带有 `problems` 的密钥，退出状态仍为 **0**：请在使用新密钥之前查看它们"
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
-msgstr ""
+msgstr "使用服务器中机密的程序"
 
 #: docs/cli/run.md
 msgid "A program runs with secrets of the KMS in its environment ([Secrets in a program's configuration](1))."
-msgstr ""
+msgstr "程序运行时，其环境中带有 KMS 的机密（[程序配置中的机密](1)）。"
 
 #: docs/cli/run.md
 msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` 运行一个程序，其环境中带有 KMS 的机密（从 1.3.0 起）。值为 `kmip@name=NAME` 或 `kmip@ID` 的变量，会得到该对象的值；环境的其余部分原样传递。"
 
 #: docs/cli/run.md
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr ""
+msgstr "它把 *Secret Data*、*Opaque Object* 或证书作为文本读取（[接受什么](1)）。如果有一个无法读取，程序不会运行，退出状态为 1。之后，在 Linux 和 macOS 上，`kmipkit` *变成*该程序：同一个进程，使用其信号和退出状态。在 Windows 上，它等待该程序，并以其状态结束。如果没有变量指定机密，程序照常运行，不询问 KMS。请写上 `--`：没有它，程序的选项会被当作 `kmipkit` 的选项。"
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
-msgstr ""
+msgstr "**环境变量会暴露什么。** 程序运行期间，同一用户和 root 都能读取它（`/proc/PID/environ`、`ps e`）；程序启动的每个进程都会继承它；很多工具会输出它：错误页面、崩溃报告、脚本中的 `env`。在程序重启之前，它不会改变。最好让程序[自己](1)读取机密，或从只有它能读取的文件中读取（`kmipkit key export ID --out FILE`，用于 *Secret Data* 或密钥；不能用于 *Opaque Object* 或证书）；本命令用于你无法更改、并且只接受变量的程序。`KMIP_...` 变量也会传给程序：对于连接的密码，请使用 `--password-file`。"
 
 #: docs/cli/run.md
 msgid "None: the output is the program's"
-msgstr ""
+msgstr "没有：输出就是程序的输出"
 
 #: docs/cli/vendor.md
 msgid "The names of a vendor"
-msgstr ""
+msgstr "厂商的名称"
 
 #: docs/cli/vendor.md
 msgid "A product may add to KMIP tags, values and attributes of its own ([Vendor extensions](1)). The library knows those of some; the file of another is given with [`--vendor-file`](2)."
-msgstr ""
+msgstr "产品可以为 KMIP 增加自己的标签、值和属性（[厂商扩展](1)）。库认识其中一些厂商的；其他厂商的文件用 [`--vendor-file`](2) 给出。"
 
 #: docs/cli/vendor.md
 msgid "From 1.6.0 on. Checks the file with what a vendor's product adds to KMIP ([its format](1)), without a server: for who makes a KMS and [adds it to KMIPKit](2), or loads it in a program. It says all that is wrong at once, each with its line and an example of the right thing. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "从 1.6.0 起。检查一个文件，其中写有某厂商的产品为 KMIP 增加的内容（[其格式](1)），不需要服务器：供制作 KMS 并[将其加入 KMIPKit](2) 或在程序中加载它的人使用。它一次指出所有错误，每个都给出所在行和一个正确写法的示例。有问题时退出状态为 3。"
 
 #: docs/cli/vendor.md
 msgid "As [`policy validate`](1), of one file"
-msgstr ""
+msgstr "与 [`policy validate`](1) 相同，针对一个文件"
 
 #: docs/cli/send.md
 msgid "Any operation of KMIP, and the messages themselves"
-msgstr ""
+msgstr "KMIP 的任何操作，以及消息本身"
 
 #: docs/cli/send.md
 msgid "From 1.6.0 on. `kmipkit send` is the door to all of KMIP: what no other command does, or not with the field you need, is written in a file and sent. `kmipkit message` reads and converts such files, and the answers, without a server."
-msgstr ""
+msgstr "从 1.6.0 起。`kmipkit send` 是通向整个 KMIP 的入口：其他命令不能做的事，或不带你所需字段的事，都可以写在文件中发送。`kmipkit message` 读取和转换这样的文件以及响应，不需要服务器。"
 
 #: docs/cli/send.md
 msgid "Look first in [the commands](1): one of its own checks what you give it, says what it did and needs no file."
-msgstr ""
+msgstr "请先查看[各命令](1)：专用的命令会检查你给出的内容，说明它做了什么，并且不需要文件。"
 
 #: docs/cli/send.md
 msgid "Sends what the file asks for, in JSON, XML or TTLV: its first byte says which. `-` is the standard input. What the file has says how it is sent:"
-msgstr ""
+msgstr "发送文件所请求的内容，格式为 JSON、XML 或 TTLV：由文件的第一个字节判断是哪一种。`-` 是标准输入。文件的内容决定如何发送："
 
 #: docs/cli/send.md
 msgid "The file is"
-msgstr ""
+msgstr "文件是"
 
 #: docs/cli/send.md
 msgid "What is sent"
-msgstr ""
+msgstr "发送的内容"
 
 #: docs/cli/send.md
 msgid "A *Request Payload*, with `--operation NAME`"
-msgstr ""
+msgstr "*Request Payload*，带 `--operation NAME`"
 
 #: docs/cli/send.md
 msgid "That operation, with those fields"
-msgstr ""
+msgstr "该操作，带有这些字段"
 
 #: docs/cli/send.md
 msgid "A *Batch Item*"
-msgstr ""
+msgstr "*Batch Item*"
 
 #: docs/cli/send.md
 msgid "The operation it says"
-msgstr ""
+msgstr "其中指明的操作"
 
 #: docs/cli/send.md
 msgid "A *Request Message* without *Request Header*"
-msgstr ""
+msgstr "没有 *Request Header* 的 *Request Message*"
 
 #: docs/cli/send.md
 msgid "All its operations, in one message (a batch)"
-msgstr ""
+msgstr "其中的所有操作，在一条消息中（批处理）"
 
 #: docs/cli/send.md
 msgid "A *Request Message* with its *Request Header*"
-msgstr ""
+msgstr "带有 *Request Header* 的 *Request Message*"
 
 #: docs/cli/send.md
 msgid "The message as it is: not even the user of the connection is added"
-msgstr ""
+msgstr "消息原样发送：连连接的用户也不会加上"
 
 #: docs/cli/send.md
 msgid "In the first three the connection writes the header, with its version of KMIP and its credentials."
-msgstr ""
+msgstr "在前三种情况下，消息头由连接写出，使用其 KMIP 版本和凭据。"
 
 #: docs/cli/send.md
 msgid "An operation of KMIP by its name, one of a vendor by its name (with `--vendor`), or any by its number: `0x80000001`"
-msgstr ""
+msgstr "按名称指定 KMIP 的操作，按名称指定厂商的操作（使用 `--vendor`），或按编号指定任何操作：`0x80000001`"
 
 #: docs/cli/send.md
 msgid "What the server does with the rest of a batch when one fails. The default of KMIP is `stop`"
-msgstr ""
+msgstr "批处理中有一个失败时，服务器如何处理其余的。KMIP 的默认值是 `stop`"
 
 #: docs/cli/send.md
 msgid "The server may answer later, or has to. The answer is then a correlation value: ask for the result with *Poll*, sent the same way"
-msgstr ""
+msgstr "服务器可以稍后响应，或必须如此。这时响应是一个关联值：用同样的方式发送 *Poll* 来请求结果"
 
 #: docs/cli/send.md
 msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
-msgstr ""
+msgstr "`--out` 和 `--show` 所写内容的编码。默认：与文件相同"
 
 #: docs/cli/send.md
 msgid "Writes the answer whole to a new file that only its owner can read"
-msgstr ""
+msgstr "把完整的响应写入一个只有所有者可读的新文件"
 
 #: docs/cli/send.md
 msgid "Prints it whole on the terminal; TTLV in hexadecimal"
-msgstr ""
+msgstr "在终端上完整输出；TTLV 用十六进制"
 
 #: docs/cli/send.md
 msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they are told as `(32 bytes, hidden)` unless you ask for the whole answer with `--out` or `--show`. What these write of a *Request Payload* is the *Response Payload*, and of the rest, the *Response Message*."
-msgstr ""
+msgstr "*Get*、*Decrypt* 或 *Export* 的响应含有密钥或数据：除非用 `--out` 或 `--show` 要求完整的响应，否则它们显示为 `(32 bytes, hidden)`。对于 *Request Payload*，这两个选项写出的是 *Response Payload*；对于其他情况，是 *Response Message*。"
 
 #: docs/cli/send.md
 msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
-msgstr ""
+msgstr "如果只请求了一个操作而它遭到拒绝，就是一个错误，与任何命令一样。如果有多个，每个都说明自己的结果，有一个失败时退出状态为 1。"
 
 #: docs/cli/send.md
 msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
-msgstr ""
+msgstr "**在 KMIP 3.0 中，指定对象的字段使用另一种类型**：*Unique Identifier* 和链接使用 `Identifier`，而不是 `TextString`。文件按你所写的类型发送，类型错误时服务器会拒绝（`kmipkit info` 会说明连接的版本）。"
 
 #: docs/cli/send.md
 msgid "The names are those of the [KMIP Profiles](1) for JSON and XML: `UniqueIdentifier`, `CryptographicAlgorithm`. To see how a request is written, look at one that works: `--trace` on any command, or `--dry-run`."
-msgstr ""
+msgstr "名称采用 [KMIP Profiles](1) 为 JSON 和 XML 规定的名称：`UniqueIdentifier`、`CryptographicAlgorithm`。要了解请求如何书写，请查看一个能正常工作的请求：在任何命令上使用 `--trace` 或 `--dry-run`。"
 
 #: docs/cli/send.md
 msgid "What asks"
-msgstr ""
+msgstr "哪些会询问"
 
 #: docs/cli/send.md
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
-msgstr ""
+msgstr "除了只读取、使用密钥或创建新对象的操作外，`send` 都会先询问。因此它会对 *Destroy* 询问，也会对厂商的每个操作询问，因为这里没有人知道它会做什么。没有终端时需要 `--yes`。`--dry-run` 显示消息，无论是什么消息，并且不发送任何内容。"
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
-msgstr ""
+msgstr "**它发送的就是你所写的内容。** *Set Defaults*、*Set Constraints*、*Set Endpoint Role* 和 *Re-Provision* 会为所有使用者改变服务器或连接，而 *Re-Provision* 可能会使你自己的凭据失效。请先用 `--dry-run` 试一试。"
 
 #: docs/cli/send.md
 msgid "A file that is no message at all is sent too, after a yes: it is for who tests what a server does with it."
-msgstr ""
+msgstr "完全不是消息的文件，在确认之后也会发送：这是为测试服务器如何处理它的人准备的。"
 
 #: docs/cli/send.md
 msgid "A message, or any item of KMIP, as text for a person: from a file in JSON, XML or TTLV, without its secrets and without a server. With `--vendor` it says what is of a vendor by its name."
-msgstr ""
+msgstr "把一条消息或 KMIP 的任何条目显示为供人阅读的文本：来自 JSON、XML 或 TTLV 文件，不含其中的机密信息，也不需要服务器。使用 `--vendor` 时，按名称显示属于厂商的内容。"
 
 #: docs/cli/send.md
 msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new file that only its owner can read (`--out FILE`), or to the terminal with `--show`, as it may have keys."
-msgstr ""
+msgstr "把同一个条目转换为另一种编码，`--as json`、`xml` 或 `ttlv`：写入只有所有者可读的新文件（`--out FILE`），或用 `--show` 输出到终端，因为其中可能含有密钥。"
 
 #: docs/cli/send.md
 msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
-msgstr ""
+msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`；没有时为 null"
 
 #: docs/cli/send.md
 msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`；没有时为 null"
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr ""
+msgstr "库能做什么，以及用哪个命令"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
-msgstr ""
+msgstr "库能做的事比任何命令页面所说的都多。这里是全部内容：每一行对应[每种语言所具有的](1)其中一行，使用相同的文字，并说明在终端中由 [`kmipkit`](2) 的哪个命令或选项来完成，或者为什么没有。"
 
 #: docs/cli/coverage.md
 msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
-msgstr ""
+msgstr "如果没有命令对应 KMIP 的某项内容，可以用 [`kmipkit send`](1) 发送：KMIP 或厂商的任何操作，带有任何字段。"
 
 #: docs/cli/coverage.md
 msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
-msgstr ""
+msgstr "*计划提供*表示还没有专用的命令；如果目前有办法完成，则写在它前面。"
 
 #: docs/cli/coverage.md
 msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
-msgstr ""
+msgstr "`cargo xtask check` 会读取这两个页面：只出现在其中一个页面的行，或指明了这些页面中没有的命令的行，都是错误。"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`. To come: `kmipkit secret create`"
-msgstr ""
+msgstr "`kmipkit key create`。计划提供：`kmipkit secret create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
-msgstr ""
+msgstr "`kmipkit key import`。计划提供：`kmipkit secret import`、`kmipkit opaque import`、`kmipkit certificate import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key derive`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key derive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
-msgstr ""
+msgstr "`kmipkit certificate renew`。计划提供：`kmipkit certificate issue`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key check`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key check`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
-msgstr ""
+msgstr "`kmipkit key export`。计划提供：`kmipkit certificate show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit key show`。计划提供：`kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute list`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute modify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key lease`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key lease`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key allocate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key allocate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key archive`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key archive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key recover`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key recover`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit certificate validate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit info`, and all of it with `--all`"
-msgstr ""
+msgstr "`kmipkit info`，加上 `--all` 显示全部内容"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async cancel`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit async cancel`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async poll`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：由 `kmipkit listen` 接收，由 `kmipkit send` 发送"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto encrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto decrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto mac`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto mac-verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto random`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto random`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto seed`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto hash`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit split-key create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key join`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit split-key join`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object restore`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit object restore`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object backup`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit object backup`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server log`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit server log`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session login`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit session login`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session logout`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit session logout`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session delegate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit session delegate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute adjust`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit defaults set`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit defaults set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints set`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit constraints set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints get`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit constraints get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async process`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit async process`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server ping`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit server ping`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit group create`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit group create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit key obliterate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit user create`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit user create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
-msgstr ""
+msgstr "在 KMIP 3.0 上使用 `kmipkit key revoke`，原因不是泄露时"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto encapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit crypto decapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, and the commands of the table above"
-msgstr ""
+msgstr "`kmipkit send`，以及上表的命令"
 
 #: docs/cli/coverage.md
 msgid "A request sent by the blocking pool itself, without taking a client"
-msgstr ""
+msgstr "由阻塞式连接池自己发送的请求，不必取出客户端"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the command does one thing over one connection, and has no pool"
-msgstr ""
+msgstr "不适用于命令行：命令通过一个连接做一件事，没有连接池"
 
 #: docs/cli/coverage.md
 msgid "Each common request from the few values it needs, without writing its items by hand"
-msgstr ""
+msgstr "每个常用请求只需给出它所需的少数几个值，不必手工书写其条目"
 
 #: docs/cli/coverage.md
 msgid "The commands of the table above"
-msgstr ""
+msgstr "上表的命令"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
-msgstr ""
+msgstr "含有多个操作的 *Request Message* 使用 `kmipkit send`，以及 `--on-error`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: each answer has its status and its reason"
-msgstr ""
+msgstr "`kmipkit send`：每个响应都有自己的状态和原因"
 
 #: docs/cli/coverage.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt"
-msgstr ""
+msgstr "批处理中某个无法读取的响应的载荷，通过其回执取得"
 
 #: docs/cli/coverage.md
 msgid "The same, of an answer that was read"
-msgstr ""
+msgstr "同上，用于能够读取的响应"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--show` or `--out`"
-msgstr ""
+msgstr "带 `--show` 或 `--out` 的 `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: there is one batch, that of the file"
-msgstr ""
+msgstr "不适用于命令行：只有一个批处理，即文件中的那个"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: it is refused, and nothing is sent"
-msgstr ""
+msgstr "`kmipkit send`：会遭到拒绝，不发送任何内容"
 
 #: docs/cli/coverage.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
-msgstr ""
+msgstr "空文本形式的标识符会发送出去，绝不会当作 *ID Placeholder*"
 
 #: docs/cli/coverage.md
 msgid "An optional text that is given and empty is sent empty"
-msgstr ""
+msgstr "给出但为空的可选文本，按空文本发送"
 
 #: docs/cli/coverage.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
-msgstr ""
+msgstr "值为零的 *Maximum Response Size* 是任何响应都无法满足的，绝不会发送"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
-msgstr ""
+msgstr "不适用于命令行：连接的消息头中没有它，文件中的则按原样发送"
 
 #: docs/cli/coverage.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer"
-msgstr ""
+msgstr "单次调用的时间限制为零时，绝不会发送一个没有时间等待响应的请求"
 
 #: docs/cli/coverage.md
 msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
-msgstr ""
+msgstr "`--timeout`、`--exchange-timeout`：零会遭到拒绝"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--operation`"
-msgstr ""
+msgstr "带 `--operation` 的 `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has its header"
-msgstr ""
+msgstr "带有消息头的 *Request Message* 使用 `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
-msgstr ""
+msgstr "带 `--asynchronous` 的 `kmipkit send`。计划提供：`kmipkit async poll`、`kmipkit async cancel`、`kmipkit async process`、`kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
-msgstr ""
+msgstr "带 `--as` 以及 `--show` 或 `--out` 的 `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
-msgstr ""
+msgstr "不适用于命令行：它读取的是你的文件或服务器的响应，使用库的限制"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
-msgstr ""
+msgstr "不适用于命令行：这是在程序中读取响应的函数；脚本有 `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
-msgstr ""
+msgstr "每个命令都按名称接受它们；`kmipkit send` 接受全部"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute get`、`kmipkit attribute set`、`kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute get`、`kmipkit attribute set`、`kmipkit attribute delete`，使用 `VENDOR:NAME`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：使用各属性名称的 `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "Any object or structure, as items"
-msgstr ""
+msgstr "任何对象或结构，以条目的形式"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
-msgstr ""
+msgstr "`kmipkit key create`、`kmipkit key import`。计划提供：`kmipkit certificate import`、`kmipkit secret import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit opaque import`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit opaque import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit split-key create`、`kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit key revoke`、`kmipkit send`。计划提供：`kmipkit attribute set`、`kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute get`、`kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：带 `--wrapped-with` 的 `kmipkit key export`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：从文件读取条目的 `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
-msgstr ""
+msgstr "`kmipkit key import`、`kmipkit key export` 用于对称密钥的字节；`kmipkit send`。计划提供：带 `--key-format` 的 `kmipkit key import`、`kmipkit key export`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：带 `--wrapped-with` 的 `kmipkit key export`；透明格式的密钥用 `kmipkit send`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit send`。计划提供：`kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`"
-msgstr ""
+msgstr "计划提供：`--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the credentials are of the connection, and a command has one"
-msgstr ""
+msgstr "不适用于命令行：凭据属于连接，而一个命令只有一个连接"
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like. To come: `--credential-file`"
-msgstr ""
+msgstr "`--device-serial-number` 等。计划提供：`--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`; `kmipkit credential create`"
-msgstr ""
+msgstr "计划提供：`--credential-file`；`kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
-msgstr ""
+msgstr "`--ca`，一个包含全部证书的文件"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr ""
+msgstr "不连接就检查 TLS 设置，并说明哪一项有误（以文字说明）"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check`，它在检查之后会连接。计划提供：带 `--offline` 的 `kmipkit config check`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr ""
+msgstr "不适用于命令行：一个命令一次只发出一个调用；连接池和 future 适用于发出很多调用的程序"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
-msgstr ""
+msgstr "计划提供：`--retry`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
-msgstr ""
+msgstr "不适用于命令行：需要限制的是程序的内存；命令使用库的限制"
 
 #: docs/cli/coverage.md
 msgid "Closing a pool closes the clients it lent, each after its call"
-msgstr ""
+msgstr "关闭连接池会关闭它借出的客户端，每个都在其调用结束之后"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
-msgstr ""
+msgstr "重试的次数，各次之间不等待"
 
 #: docs/cli/coverage.md
 msgid "Cancelling a request that is under way"
-msgstr ""
+msgstr "取消正在进行的请求"
 
 #: docs/cli/coverage.md
 msgid "Ctrl-C ends any command; what the server did is not undone"
-msgstr ""
+msgstr "Ctrl-C 结束任何命令；服务器已经执行的内容不会撤销"
 
 #: docs/cli/coverage.md
 msgid "What was cancelled says whether it had been sent"
-msgstr ""
+msgstr "已取消的调用会说明它是否已经发送"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program"
-msgstr ""
+msgstr "不适用于命令行：它是程序的代码"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr ""
+msgstr "服务器兼容性的设置，针对连接、批处理或单次调用"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
-msgstr ""
+msgstr "`--profile`。计划提供：`--setting`"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
-msgstr ""
+msgstr "`--profile`、`--profile-file`；`kmipkit info` 会找出适合的 profile。计划提供：`kmipkit profile list`、`kmipkit profile show`、`kmipkit profile check`"
 
 #: docs/cli/coverage.md
 msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
-msgstr ""
+msgstr "`--vendor`。计划提供：`kmipkit vendor list`、`kmipkit vendor show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
-msgstr ""
+msgstr "`kmipkit send`、`kmipkit message show`，带 `--vendor` 或 `--vendor-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit vendor list`"
-msgstr ""
+msgstr "计划提供：`kmipkit vendor list`"
 
 #: docs/cli/coverage.md
 msgid "Measuring what a server needs (probe)"
-msgstr ""
+msgstr "实测服务器需要什么（探测工具）"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
-msgstr ""
+msgstr "`kmipkit-probe`，一个[独立的程序](1)。计划提供：`kmipkit probe`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it needs a connection that lives, whose roles change"
-msgstr ""
+msgstr "不适用于命令行：它需要一个持续存在、角色会改变的连接"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`"
-msgstr ""
+msgstr "计划提供：`kmipkit listen`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that has many connections and their threads"
-msgstr ""
+msgstr "不适用于命令行：它适用于有很多连接及其线程的程序"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
-msgstr ""
+msgstr "不适用于命令行：它适用于在负载均衡器之后持续运行的服务器"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
-msgstr ""
+msgstr "不适用于命令行：这是持续运行的监听器自行完成的事情"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: Ctrl-C ends it"
-msgstr ""
+msgstr "计划提供：`kmipkit listen`：用 Ctrl-C 结束"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: nobody else can close it"
-msgstr ""
+msgstr "不适用于命令行：没有其他人能关闭它"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: it says so when it begins"
-msgstr ""
+msgstr "计划提供：`kmipkit listen`：开始时会说明这一点"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr ""
+msgstr "每个命令：类别、含有服务器原因的消息，以及提示；使用 `--json` 时也有"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
-msgstr ""
+msgstr "每个命令，在其消息中"
 
 #: docs/cli/coverage.md
 msgid "A cancelled call told from one that ran out of time"
-msgstr ""
+msgstr "能区分已取消的调用与超时的调用"
 
 #: docs/cli/coverage.md
 msgid "A hook that sees, fills or refuses each request"
-msgstr ""
+msgstr "能查看、填写或拒绝每个请求的钩子"
 
 #: docs/cli/coverage.md
 msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
-msgstr ""
+msgstr "`--policy`，它就是一个钩子，以及 `--dry-run`；程序自己的钩子是程序的代码"
 
 #: docs/cli/coverage.md
 msgid "Whether OpenSSL's FIPS module is in use, and which"
-msgstr ""
+msgstr "是否正在使用 OpenSSL 的 FIPS 模块，以及是哪一个"
 
 #: docs/cli/coverage.md
 msgid "A log, and an event for each call and each wait"
-msgstr ""
+msgstr "日志，以及每次调用和每次等待的事件"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that lives and has telemetry"
-msgstr ""
+msgstr "不适用于命令行：它适用于持续运行并有遥测的程序"
 
 #: docs/cli/coverage.md
 msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept"
-msgstr ""
+msgstr "信封加密：值、文件、流、更换密钥、重复使用和保留数据密钥"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit encrypt` with `--suite 2`"
-msgstr ""
+msgstr "带 `--suite 2` 的 `kmipkit encrypt`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
-msgstr ""
+msgstr "计划提供：`kmipkit blind-index create-key`、`kmipkit blind-index fingerprint`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit jwt sign`, `kmipkit jwt jwks`"
-msgstr ""
+msgstr "计划提供：`kmipkit jwt sign`、`kmipkit jwt jwks`"
 
 #: docs/cli/coverage.md
 msgid "Every command: an identifier of the server is a text"
-msgstr ""
+msgstr "每个命令：服务器的标识符是一段文本"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit tape attributes`"
-msgstr ""
+msgstr "计划提供：`kmipkit tape attributes`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
-msgstr ""
+msgstr "计划提供：`kmipkit key retire`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
-msgstr ""
+msgstr "不适用于命令行：它是程序中的对象。[PKCS#11 模块](1)把它提供给其他程序"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program"
-msgstr ""
+msgstr "不适用于命令行：它是程序中的对象"
 
 #: docs/cli/coverage.md
 msgid "The same for signing: Ed25519"
-msgstr ""
+msgstr "同上，用于签名：Ed25519"
 
 #: docs/cli/coverage.md
 msgid "A TLS server whose key stays in the KMS, on Linux"
-msgstr ""
+msgstr "密钥留在 KMS 中的 TLS 服务器，在 Linux 上"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is a server of yours: the [PKCS#11 module](1) gives it the key"
-msgstr ""
+msgstr "不适用于命令行：它是你自己的服务器：由 [PKCS#11 模块](1)为它提供密钥"
 
 #: docs/cli/coverage.md
 msgid "The same, on Windows and macOS"
-msgstr ""
+msgstr "同上，在 Windows 和 macOS 上"
 
 #: docs/cli/coverage.md
 msgid "`--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
-msgstr ""
+msgstr "`--policy`；`kmipkit policy validate`。计划提供：`kmipkit policy sign`、`kmipkit policy verify`、`kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy fetch`"
-msgstr ""
+msgstr "计划提供：`kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; a command connects once"
-msgstr ""
+msgstr "不适用于命令行：它是程序的代码；命令只连接一次"
 
 #: docs/cli/coverage.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made"
-msgstr ""
+msgstr "拒绝或报告策略不允许的内容；为创建的内容加上标记"
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
-msgstr ""
+msgstr "`--policy`。计划提供：`--policy-mode`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
-msgstr ""
+msgstr "带 `--recipe` 的 `kmipkit key create`；`kmipkit policy rotate`。计划提供：`kmipkit policy migrate`、`kmipkit crypto reencrypt`、`kmipkit policy sign-dual`、`kmipkit policy verify-dual`"
 
 #: docs/cli/coverage.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
-msgstr ""
+msgstr "程序筛选或更改过的清单的 CSV 和 CBOM"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a script filters the JSON or the CSV itself"
-msgstr ""
+msgstr "不适用于命令行：由脚本自行筛选 JSON 或 CSV"
 
 #: docs/cli/coverage.md
 msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
-msgstr ""
+msgstr "通过异步连接池执行这些任务，包括证书和下一行，没有线程等待"
 
 #: docs/cli/coverage.md
 msgid "A task that is cancelled once the server made the key says which"
-msgstr ""
+msgstr "在服务器已创建密钥之后取消的任务，会说明是哪个密钥"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
-msgstr ""
+msgstr "`kmipkit policy rotate`。计划提供：`kmipkit policy migrate`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command ends its store when it ends"
-msgstr ""
+msgstr "不适用于命令行：命令结束时，它的存储也随之结束"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew` with `--public-key`"
-msgstr ""
+msgstr "带 `--public-key` 的 `kmipkit certificate renew`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
-msgstr ""
+msgstr "`kmipkit-agility-server`，一个[独立的程序](1)。计划提供：`kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy server`"
-msgstr ""
+msgstr "计划提供：`kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "Its status, field by field, and whether something in it needs a person"
-msgstr ""
+msgstr "它的状态，逐个字段给出，以及其中是否有需要人工处理的内容"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server` with `status`"
-msgstr ""
+msgstr "`kmipkit-agility-server`，一个[独立的程序](1)。计划提供：带 `status` 的 `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies"
-msgstr ""
+msgstr "计划提供：带 `--digest` 的 `kmipkit policy sign`；其余的适用于生成策略的程序"
 
 #: docs/cli/coverage.md
 msgid "These pages have an example of each command; those are programs"
-msgstr ""
+msgstr "这些页面有每个命令的示例；那些则是程序"
 
 #: crates/kmipkit-cli/README.md
 msgid "kmipkit-cli: the command line `kmipkit`"
-msgstr ""
+msgstr "kmipkit-cli：命令行 `kmipkit`"
 
 #: crates/kmipkit-cli/README.md
 msgid "`kmipkit` manages keys on any KMIP server from a terminal or a script: create, list, show, activate, revoke, destroy, rotate, export and import keys; encrypt and decrypt files with envelope encryption; validate policies of crypto-agility, check them against the server, list the keys that break them and rotate the keys that are due. Output for people, or `--json`."
-msgstr ""
+msgstr "`kmipkit` 可以从终端或脚本管理任何 KMIP 服务器上的密钥：创建、列出、显示、激活、吊销、销毁、轮换、导出和导入密钥；用信封加密来加密和解密文件；验证密码敏捷性的策略，针对服务器检查策略，列出违反策略的密钥，并轮换到期的密钥。输出供人阅读，或使用 `--json`。"
 
 #: crates/kmipkit-cli/README.md
 msgid "Programs for Linux, macOS and Windows are in the [GitHub release](1). The guide, with every command, the configuration file, the JSON shapes and the exit status: [docs/cli.md](2)."
-msgstr ""
+msgstr "适用于 Linux、macOS 和 Windows 的程序在 [GitHub 发布页](1)。指南包括每个命令、配置文件、JSON 结构和退出状态：[docs/cli.md](2)。"
 
 #: docs/terraform.md
 msgid "Terraform"
-msgstr ""
+msgstr "Terraform"
 
 #: docs/terraform.md
 msgid "From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or OpenTofu, 1.11.1 or later. It is a program of its own ([`bindings/go-terraform`](1)) written over the [Go package](2), with the C library and OpenSSL inside. Why it is as it is: [decision 0050](3)."
-msgstr ""
+msgstr "从 1.3.0 起。provider `kmipkit/kmip` 把 KMS 的密钥作为基础设施来管理，适用于任何 KMIP 2.0、2.1 或 3.0 服务器，使用 Terraform 或 OpenTofu 1.11.1 或更高版本。它是一个独立的程序（[`bindings/go-terraform`](1)），基于 [Go 包](2)编写，内含 C 库和 OpenSSL。为什么这样设计：[决策 0050](3)。"
 
 #: docs/terraform.md
 msgid "**`terraform destroy` destroys the keys on the server, for ever**, and so does a change that replaces one: what they encrypted can never be opened again. Put `prevent_destroy` on every key that protects data ([destroying](1))."
-msgstr ""
+msgstr "**`terraform destroy` 会永远销毁服务器上的密钥**，会替换密钥的更改也是如此：它们加密过的内容再也无法打开。请为每个保护数据的密钥设置 `prevent_destroy`（[销毁](1)）。"
 
 #: docs/terraform.md
 msgid "The page"
-msgstr ""
+msgstr "页面"
 
 #: docs/terraform.md
 msgid "A symmetric key the server makes"
-msgstr ""
+msgstr "由服务器创建的对称密钥"
 
 #: docs/terraform.md
 msgid "[symmetric_key.md](1)"
-msgstr ""
+msgstr "[symmetric_key.md](1)"
 
 #: docs/terraform.md
 msgid "A private key and its public key"
-msgstr ""
+msgstr "一个私钥及其公钥"
 
 #: docs/terraform.md
 msgid "[key_pair.md](1)"
-msgstr ""
+msgstr "[key_pair.md](1)"
 
 #: docs/terraform.md
 msgid "A secret of yours, such as a password"
-msgstr ""
+msgstr "你的机密，例如密码"
 
 #: docs/terraform.md
 msgid "[secret_data.md](1)"
-msgstr ""
+msgstr "[secret_data.md](1)"
 
 #: docs/terraform.md
 msgid "data `kmip_object`"
-msgstr ""
+msgstr "data `kmip_object`"
 
 #: docs/terraform.md
 msgid "An object found by its name or its identifier"
-msgstr ""
+msgstr "按名称或标识符找到的对象"
 
 #: docs/terraform.md
 msgid "[object.md](1)"
-msgstr ""
+msgstr "[object.md](1)"
 
 #: docs/terraform.md
 msgid "The settings of the provider are in [index.md](1). These pages are written for the registry too."
-msgstr ""
+msgstr "provider 的设置见 [index.md](1)。这些页面也是为 registry 编写的。"
 
 #: docs/terraform.md
 msgid "**The provider is not in the Terraform Registry yet**, nor in that of OpenTofu: take it from its [GitHub release](1). The configuration is the same, and once it is there `terraform init` downloads it by itself:"
-msgstr ""
+msgstr "**该 provider 还不在 Terraform Registry 中**，也不在 OpenTofu 的 registry 中：请从它的 [GitHub 发布页](1)获取。配置是相同的；等它进入 registry 之后，`terraform init` 会自行下载："
 
 #: docs/terraform.md
 msgid "Without the registry"
-msgstr ""
+msgstr "不使用 registry"
 
 #: docs/terraform.md
 msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
-msgstr ""
+msgstr "在它进入 registry 之前，或在没有互联网的机器上，请从 [GitHub 发布页 `v1.5.1`](1) 取得你的平台的 zip，不要解压，按以下路径放到 Terraform 查找的某个目录中："
 
 #: docs/terraform.md
 msgid "(On Windows, `%APPDATA%\\terraform.d\\plugins`; for OpenTofu, `registry.opentofu.org` in place of `registry.terraform.io`.) How to check a download: [releases.md](1)."
-msgstr ""
+msgstr "（在 Windows 上为 `%APPDATA%\\terraform.d\\plugins`；对于 OpenTofu，用 `registry.opentofu.org` 代替 `registry.terraform.io`。）如何检查下载的文件：[releases.md](1)。"
 
 #: docs/terraform.md
 msgid "Any Linux, Alpine too (the image `hashicorp/terraform`): it is linked to musl, whole"
-msgstr ""
+msgstr "任何 Linux，包括 Alpine（镜像 `hashicorp/terraform`）：它完全静态链接到 musl"
 
 #: docs/terraform.md
 msgid "macOS 13 or newer"
-msgstr ""
+msgstr "macOS 13 或更新版本"
 
 #: docs/terraform.md
 msgid "Use it"
-msgstr ""
+msgstr "使用"
 
 #: docs/terraform.md
 msgid "The settings have the environment variables of the [command line](1) (`KMIP_HOST`, `KMIP_CA`, ...; not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`), so a pipeline can give them without writing them; only `insecure` and `vendors` have none. The variables of the time limits are in seconds. The certificates can be the PEM text itself, which is how another provider gives them. A server with habits of its own is told as in the rest of KMIPKit: `profile = \"Cosmian KMS 5.30.0\"` ([profiles](2)), or only its names, `vendors = [\"Cosmian KMS 5.30.0\"]`."
-msgstr ""
+msgstr "各设置都有[命令行](1)的环境变量（`KMIP_HOST`、`KMIP_CA`……；不包括 `KMIP_PASSWORD_FILE`、`KMIP_CONFIG` 和 `KMIP_SERVER`），因此流水线可以提供它们而不必写出；只有 `insecure` 和 `vendors` 没有。时间限制的变量以秒为单位。证书可以直接是 PEM 文本，其他 provider 就是这样给出证书的。对于有自己习惯的服务器，指定方式与 KMIPKit 的其他部分相同：`profile = \"Cosmian KMS 5.30.0\"`（[profile](2)），或只指定其名称，`vendors = [\"Cosmian KMS 5.30.0\"]`。"
 
 #: docs/terraform.md
 msgid "`activate = true`, the default, leaves the object *Active*, ready to use. With `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates it another way."
-msgstr ""
+msgstr "`activate = true` 是默认值，使对象成为 *Active*，可以直接使用。使用 `false` 时，它保持服务器创建时的状态，按 KMIP 为 *Pre-Active*，供以其他方式激活它的人使用。"
 
 #: docs/terraform.md
 msgid "The names, the custom attributes and the activation change in place. KMIP lets nobody change the algorithm, the length, the curve, the usage or the value of an object: changing one **replaces** the object, with a warning."
-msgstr ""
+msgstr "名称、自定义属性和激活可以原地更改。KMIP 不允许任何人更改对象的算法、长度、曲线、用途或值：更改其中一项会**替换**该对象，并给出警告。"
 
 #: docs/terraform.md
 msgid "**Two names on Utimaco ESKM 8.54.9.** That server answers that it changed a name and may keep the old one too. After the first change of the `name` of an object it is right; from the second on, the object has the new name and the one before ([E30](1)). Terraform says nothing: the name wanted is there. The old one still finds the object, and no other object can have it."
-msgstr ""
+msgstr "**在 Utimaco ESKM 8.54.9 上会有两个名称。** 该服务器响应说已更改名称，但可能同时保留旧名称。第一次更改对象的 `name` 之后是正确的；从第二次起，对象会同时有新名称和前一个名称（[E30](1)）。Terraform 不会有任何提示：所要的名称已经存在。用旧名称仍能找到该对象，并且其他对象不能使用它。"
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr ""
+msgstr "从 1.5.0 起，provider 具有 TLS 的设置，供[必须遵守某个列表](1)的人使用：`minimum_tls_version`、`maximum_tls_version`、`cipher_list`、`cipher_suites`、`groups` 和 `signature_algorithms`；以及 `crl_file`，即用于服务器证书的[吊销列表](2)，每次连接时读取。同样从 1.5.0 起：PKCS#12 归档（`pkcs12`）、`https_path`、时间限制 `connect_timeout` 和 `exchange_timeout`、用于响应后就关闭连接的服务器的 `connection = \"per-request\"`，以及 *Device* 凭据（`device_serial_number` 等）。错误的 TLS 设置会在连接之前按名称指出；证书或密钥的错误则在连接时指出。[全部设置](3)。"
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
-msgstr ""
+msgstr "自定义属性 `team` 是厂商 `x` 的属性 `team`，KMIP 把这个厂商名称保留给客户端创建的属性；`acme:team` 是厂商 `acme` 的属性。provider 只更改和删除配置中有的或曾经有的属性。"
 
 #: docs/terraform.md
 msgid "What changes outside Terraform"
-msgstr ""
+msgstr "在 Terraform 之外发生的更改"
 
 #: docs/terraform.md
 msgid "`terraform plan` asks the server for each object. What somebody changed shows as a change to put back; an object that was destroyed, or is not there, leaves the state, and the plan makes another. An object revoked outside, *Deactivated* or *Compromised*, is said with a warning and not replaced, since what it protects may still have to be opened: `terraform apply -replace=ADDRESS` replaces it. If the server gives a *State* that cannot be read, `state` is null and a warning says it: the object may have been revoked."
-msgstr ""
+msgstr "`terraform plan` 会向服务器询问每个对象。他人更改的内容会显示为需要改回的更改；已销毁或不存在的对象会离开状态，计划会创建另一个。在外部吊销的对象，即 *Deactivated* 或 *Compromised*，会给出警告但不替换，因为它保护的内容可能仍需打开：`terraform apply -replace=ADDRESS` 可以替换它。如果服务器给出的 *State* 无法读取，`state` 为 null，并有警告说明：该对象可能已吊销。"
 
 #: docs/terraform.md
 msgid "What a server does not say stays as it was: the usage, if it leaves it out, and the type of a secret, which KMIP has no attribute for."
-msgstr ""
+msgstr "服务器没有说明的内容保持原样：没有给出的用途，以及机密的类型（KMIP 没有表示它的属性）。"
 
 #: docs/terraform.md
 msgid "Adopt keys that exist"
-msgstr ""
+msgstr "纳入已存在的密钥"
 
 #: docs/terraform.md
 msgid "By name, if only one object of that type has it, or by Unique Identifier:"
-msgstr ""
+msgstr "如果该类型只有一个对象使用某名称，可以按名称；也可以按 Unique Identifier："
 
 #: docs/terraform.md
 msgid "Or with an `import` block, which shows the plan first:"
-msgstr ""
+msgstr "或使用 `import` 块，它会先显示计划："
 
 #: docs/terraform.md
 msgid "If an apply fails because the answer of the server did not arrive (a timeout, a connection that dropped), the server may have made the object, and the state does not have it. The error says so. Look for its name on the server before applying again, which would make a second object with the same name, and import it if it is there."
-msgstr ""
+msgstr "如果因为没有收到服务器的响应（超时、连接断开）而使 apply 失败，服务器可能已经创建了对象，而状态中没有它。错误会说明这一点。请在再次 apply 之前，先在服务器上查找它的名称，否则会创建第二个同名对象；如果已经存在，请将其导入。"
 
 #: docs/terraform.md
 msgid "Look at the plan of an import before applying it: if the configuration says another algorithm, length or usage than the key has, the plan is to **replace the key**. Write in the configuration what the key is. `prevent_destroy` stops it too."
-msgstr ""
+msgstr "在 apply 之前，请查看导入的计划：如果配置中的算法、长度或用途与密钥的不同，计划就是**替换该密钥**。请在配置中写上密钥的实际情况。`prevent_destroy` 也能阻止替换。"
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr ""
+msgstr "销毁或替换一个资源时，如果对象是 *Active*，会将其吊销（在 KMIP 3.0 中为 Deactivate），并在服务器上销毁它。KMIP 没有恢复的办法。服务器可能在 KMIP 3.0 上拒绝而在 2.1 上允许，Utimaco ESKM 8.54.9 就是这样：对象和状态保持原样，在 provider 中设置 `kmip_version = \"2.1\"` 后就能销毁。计划会给出警告，并带有每个对象的标识符；有三种办法可以避免销毁："
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
-msgstr ""
+msgstr "Terraform 拒绝整个计划。"
 
 #: docs/terraform.md
 msgid "Every key that protects data"
-msgstr ""
+msgstr "每个保护数据的密钥"
 
 #: docs/terraform.md
 msgid "Terraform forgets the object, which stays on the server as it is. Apply it **before** the destroy: what counts is the state."
-msgstr ""
+msgstr "Terraform 不再管理该对象，对象原样留在服务器上。请在 destroy **之前**应用它：以状态中的内容为准。"
 
 #: docs/terraform.md
 msgid "Environments that go and whose keys stay"
-msgstr ""
+msgstr "会消失但其密钥要保留的环境"
 
 #: docs/terraform.md
 msgid "A `removed` block with `destroy = false`, or `terraform state rm`"
-msgstr ""
+msgstr "带 `destroy = false` 的 `removed` 块，或 `terraform state rm`"
 
 #: docs/terraform.md
 msgid "Takes one resource out of the state."
-msgstr ""
+msgstr "从状态中取出一个资源。"
 
 #: docs/terraform.md
 msgid "Once, to hand a key over"
-msgstr ""
+msgstr "一次性地移交某个密钥"
 
 #: docs/terraform.md
 msgid "To move to a new key while what the old one encrypted is still read, do not change the resource: write a second one, and take the first away when nothing needs it. The [envelope](1) and [crypto-agility](2) are for that move."
-msgstr ""
+msgstr "如果要换用新密钥，同时仍需读取旧密钥加密的内容，请不要更改该资源：另写一个资源，等到不再有任何内容需要第一个时再去掉它。[信封](1)和[密码敏捷性](2)就是为这种转换准备的。"
 
 #: docs/terraform.md
 msgid "No key is ever in the state, in a plan or in a log: the provider never asks for one. The state has identifiers, names, states and attributes."
-msgstr ""
+msgstr "状态、计划和日志中绝不会有任何密钥：provider 从不请求密钥。状态中有标识符、名称、对象状态和属性。"
 
 #: docs/terraform.md
 msgid "The value of a `kmip_secret_data` comes from you, and is a *write-only* argument (`value_wo`): Terraform gives it to the provider and writes it nowhere. So Terraform cannot see that it changed: raise `value_wo_version` with it. Give it from an ephemeral variable or an ephemeral resource, not written in the file."
-msgstr ""
+msgstr "`kmip_secret_data` 的值由你提供，是一个 *write-only* 参数（`value_wo`）：Terraform 把它交给 provider，不会写到任何地方。因此 Terraform 看不出它已改变：请同时增大 `value_wo_version`。请从临时（ephemeral）变量或临时资源提供它，不要写在文件中。"
 
 #: docs/terraform.md
 msgid "What it does not have"
-msgstr ""
+msgstr "没有提供的功能"
 
 #: docs/terraform.md
 msgid "Certificates, the registration of keys made elsewhere, an activation date, custom attributes that are not text and the public key as an output. The [command line](1) and the library do them."
-msgstr ""
+msgstr "证书、注册在别处创建的密钥、激活日期、不是文本的自定义属性，以及作为输出的公钥。这些可以用[命令行](1)和库来完成。"
 
 #: docs/terraform.md
 msgid "Build and test it"
-msgstr ""
+msgstr "构建和测试"
 
 #: docs/terraform.md
 msgid "The tests run the provider through Terraform's protocol against the fake server of the repository, without Terraform. One, `TestAcceptance`, runs `terraform` or `tofu` itself with the [examples](1) as they are, and is skipped if neither is in `PATH`; the workflow [`terraform.yml`](2) runs it with the oldest and the newest of both, and with the program of each platform as it is released."
-msgstr ""
+msgstr "测试通过 Terraform 的协议，针对仓库的模拟服务器运行 provider，不需要 Terraform。其中 `TestAcceptance` 会用原样的[示例](1)运行真正的 `terraform` 或 `tofu`，如果 `PATH` 中两者都没有则跳过；工作流 [`terraform.yml`](2) 用两者最旧和最新的版本运行它，并使用各平台实际发布的程序。"
 
 #: docs/terraform.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux_amd64` was tried with OpenTofu 1.13.13 against Cosmian KMS 5.30.0, over KMIP 2.1, installed from the zip as [above](1). What this page says of its use works there, without a profile: the examples, with other names; a second plan with nothing to do; the changes in place and the replacements; the imports; what was revoked, destroyed or renamed outside; the three ways not to destroy; and pairs of RSA, P-256, P-384, P-521 and Ed25519. With the KMS stopped in the middle of an apply, what had been made was in the state, and the next apply made the rest and nothing twice (if the answer of the server is what is lost, [look first](2)). Two things to know of that server:"
-msgstr ""
+msgstr "2026-12-24，用 OpenTofu 1.13.13 针对 Cosmian KMS 5.30.0，在 KMIP 2.1 上试过 1.3.0 发布的 `linux_amd64` 文件，按[上文](1)从 zip 安装。本页关于使用的内容在那里都有效，不需要 profile：示例（使用其他名称）；没有任何更改的第二次计划；原地更改和替换；导入；在外部吊销、销毁或重命名的对象；避免销毁的三种办法；以及 RSA、P-256、P-384、P-521 和 Ed25519 的密钥对。在 apply 中途停止 KMS 时，已创建的内容在状态中，下一次 apply 会创建其余内容，没有任何内容创建两次（如果丢失的是服务器的响应，请[先查看](2)）。关于该服务器，有两点需要知道："
 
 #: docs/terraform.md
 msgid "Over `json-https` it needs `profile = \"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "使用 `json-https` 时，需要 `profile = \"Cosmian KMS 5.30.0\"`。"
 
 #: docs/terraform.md
 msgid "ML-DSA and ML-KEM cannot be made: they are of KMIP 3.0, which it does not speak."
-msgstr ""
+msgstr "不能创建 ML-DSA 和 ML-KEM：它们属于 KMIP 3.0，而它不支持 3.0。"
 
 #: docs/terraform.md
 msgid "The same day it was tried against Utimaco ESKM 8.54.9, over KMIP 3.0, which is what the two agree on, and over 2.1, without a profile. The same works (it offers no KMIP over HTTPS), and also a connection cut in the middle of an apply, but for this:"
-msgstr ""
+msgstr "同一天还针对 Utimaco ESKM 8.54.9 试过，使用 KMIP 3.0（两者协商的版本）和 2.1，不用 profile。同样的内容都有效（它不提供基于 HTTPS 的 KMIP），在 apply 中途切断连接也是如此，但有以下例外："
 
 #: docs/terraform.md
 msgid "Over KMIP 3.0 no *Active* object can be destroyed nor replaced ([E10](1)). Give the provider `kmip_version = \"2.1\"`, with which everything else here was tried too."
-msgstr ""
+msgstr "在 KMIP 3.0 上，不能销毁或替换任何 *Active* 对象（[E10](1)）。请为 provider 设置 `kmip_version = \"2.1\"`，这里的其他所有内容也都用它试过。"
 
 #: docs/terraform.md
 msgid "It makes no EC pairs ([E6](1)), such as that of the example: only RSA was made."
-msgstr ""
+msgstr "它不能创建 EC 密钥对（[E6](1)），例如示例中的那个：只创建了 RSA 密钥对。"
 
 #: docs/terraform.md
 msgid "A second change of a name leaves the one before ([above](1))."
