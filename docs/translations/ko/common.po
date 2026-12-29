@@ -4902,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: 아무것도 확인하지 않음"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
-msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 이 모두에 있는 모든 목록이 적용됩니다. 1.6.0부터"
+msgstr "연결하는 쪽의 인증서와 그 체인을 찾아볼 폐기 목록. 셋 모두에 있는 목록이 적용됩니다. 1.6.0부터."
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5268,10 +5266,8 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "요청은 단축 호출로 시작해서, 세부를 지정하고, 보냅니다:"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
-msgstr "요청 형식은 단축 호출이 없는 작업(*Query*, *Export*, *Derive Key*...), 단축 호출이 다루지 않는 필드, 모든 작업의 요청을 처리하는 코드에 사용합니다([요청](1))."
+msgstr "요청 형식은 단축 호출이 다루지 않는 필드와, 모든 작업의 요청을 처리하는 코드에 사용합니다([요청](1))."
 
 #: docs/java.md
 msgid "[Installing and running](1)"
