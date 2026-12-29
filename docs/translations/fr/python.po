@@ -939,7 +939,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "Un programme qui ne sait pas à quel serveur il parle peut le lui demander. `client.detect_profile()` envoie un seul *Query* (*Query Server Information*) et donne un `DetectedProfile` : ce que le serveur dit être, et le profil qu'il y a pour lui, intégré ou [chargé](1) ([profiles.md](2)). **Ce n'est qu'une suggestion** : la connexion continue exactement comme elle était, aucun paramètre ne change, et aucune connexion ne le demande jamais d'elle-même. C'est le programme qui décide s'il se reconnecte avec le profil :"
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "**Un profil chargé appartient à la bibliothèque** aussi longtemps que s'exécute le programme : `Profile.find`, `Profile.all()` (après ceux qui sont intégrés), `detect_profile()` et les indications des erreurs le voient comme elles voient ceux qui sont intégrés. Il n'est jamais libéré ni changé, et peut être utilisé depuis n'importe quel thread."
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**Un profil ne fixe que les paramètres de [compatibilité avec les serveurs](1)** : jamais TLS, les informations d'identification, l'hôte, le port, `identifier_check` ni `keep_unread_answer`."
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."
@@ -1495,7 +1495,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Les informations d'identification pour l'en-tête d'une requête** sont `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` ou, en KMIP 3.0 seulement, `CredentialPassword` et `CredentialCertificate` : leur item va dans `Options.credentials` ou dans `client.add_credential`. Les informations d'identification que KMIP 3.0 stocke comme des objets sont `PasswordCredential`, `DeviceCredential`, `OtpCredential` et `HashedPasswordCredential`."
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."

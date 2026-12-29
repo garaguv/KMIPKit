@@ -731,11 +731,11 @@ msgstr "`Encoding::Json` ou `Encoding::Xml` : `exchange` reçoit ce texte, et c
 
 #: docs/cpp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tls_details()`. Asked each time that is."
-msgstr ""
+msgstr "Ce dont a convenu TLS pour la connexion qu'a ouverte le transport, pour `client.tls_details()`. Demandé à chaque appel de celle-ci."
 
 #: docs/cpp/connecting.md
 msgid "Called before `exchange` for a call with `CallOptions::exchange_timeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true."
-msgstr ""
+msgstr "Appelée avant `exchange` pour un appel avec `CallOptions::exchange_timeout`, avec ce que peut prendre cet échange (négatif : aucune limite). C'est le transport qui la respecte, puisque la bibliothèque ne peut pas interrompre `exchange`, et elle renvoie true."
 
 #: docs/cpp/connecting.md
 msgid "Such a call throws a `ConfigurationError`, nothing sent"
@@ -751,7 +751,7 @@ msgstr ""
 
 #: docs/cpp/connecting.md
 msgid "`max_message_size()` and `max_depth()`, of `Responder`"
-msgstr ""
+msgstr "`max_message_size()` et `max_depth()`, de `Responder`"
 
 #: docs/cpp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::message_length(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -931,7 +931,7 @@ msgstr ""
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**Les informations d'identification pour l'en-tête d'une requête** sont `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` ou, en KMIP 3.0 seulement, `CredentialPassword` et `CredentialCertificate` : leur item va dans `ClientOptions::credentials` ou dans `client.add_credential`. Les informations d'identification que KMIP 3.0 stocke comme des objets sont `PasswordCredential`, `DeviceCredential`, `OtpCredential` et `HashedPasswordCredential`."
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
