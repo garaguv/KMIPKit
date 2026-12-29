@@ -23,7 +23,7 @@ msgstr "모두: 짧은 답과, 없는 것의 목록"
 
 #: docs/evaluating/README.md
 msgid "[Adoption](1)"
-msgstr "[Adoption](1)"
+msgstr "[도입](1)"
 
 #: docs/evaluating/README.md
 msgid "Tech lead: scope, fit, cost to learn, cost to leave"
@@ -35,7 +35,7 @@ msgstr "애플리케이션 보안: 위협 모델, 공격 표면, 퍼징, `unsafe
 
 #: docs/evaluating/README.md
 msgid "[Stack](1)"
-msgstr "[Stack](1)"
+msgstr "[스택](1)"
 
 #: docs/evaluating/README.md
 msgid "Application security: how much of the caller's stack a call uses, measured"
@@ -55,7 +55,7 @@ msgstr "법무, 오픈 소스 담당 부서: 라이선스, 고지, 특허, 암�
 
 #: docs/evaluating/README.md
 msgid "[Governance](1)"
-msgstr "[Governance](1)"
+msgstr "[거버넌스](1)"
 
 #: docs/evaluating/README.md
 msgid "Third-party risk: maintainer, releases, stability, support, privacy"

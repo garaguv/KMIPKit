@@ -299,7 +299,7 @@ msgstr "PyPI에서 패키지 설치하기"
 
 #: docs/python/install.md
 msgid "[From PyPI](1)"
-msgstr "[From PyPI](1)"
+msgstr "[PyPI에서](1)"
 
 #: docs/python/install.md
 msgid "Build the native library"
@@ -339,7 +339,7 @@ msgstr "패키지 안에 라이브러리를 넣어 배포하기"
 
 #: docs/python/install.md
 msgid "[Wheels](1)"
-msgstr "[Wheels](1)"
+msgstr "[휠](1)"
 
 #: docs/python/install.md
 msgid "Install a wheel file you have"
@@ -807,7 +807,7 @@ msgstr "[서버의 프로필 감지하기](1), [파일에서 프로필 불러오
 
 #: docs/python/connecting.md
 msgid "[User names, passwords and other credentials](1)"
-msgstr "[사용자 이름, 비밀번호와 다른 자격 증명](1)"
+msgstr "[사용자 이름, 비밀번호, 기타 자격 증명](1)"
 
 #: docs/python/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust."
@@ -2143,7 +2143,7 @@ msgstr "요청 하나에 너무 큰 데이터"
 
 #: docs/python/cryptography.md
 msgid "[Data in several parts](1)"
-msgstr "[여러 파트로 된 데이터](1)"
+msgstr "[여러 부분으로 나눈 데이터](1)"
 
 #: docs/python/cryptography.md
 msgid "Give what one operation made to the next"
@@ -2223,7 +2223,7 @@ msgstr "힌트가 누구의 이름을 쓰는지"
 
 #: docs/python/errors.md
 msgid "[Hints, and the names in them](1)"
-msgstr "[힌트와 그 안의 이름](1)"
+msgstr "[힌트와 힌트에 나오는 이름](1)"
 
 #: docs/python/errors.md
 msgid "What the program's own mistakes raise"
@@ -2563,15 +2563,15 @@ msgstr "패키지를 처음 사용할 때 `OSError`, `... has ABI ...`"
 
 #: docs/python/troubleshooting.md
 msgid "[The library is not found](1)"
-msgstr "[라이브러리를 찾지 못함](1)"
+msgstr "[라이브러리를 찾을 수 없음](1)"
 
 #: docs/python/troubleshooting.md
 msgid "[The server's certificate is not trusted](1)"
-msgstr "[서버의 인증서를 신뢰하지 않음](1)"
+msgstr "[서버의 인증서를 신뢰할 수 없음](1)"
 
 #: docs/python/troubleshooting.md
 msgid "[The name in the certificate is not the host](1)"
-msgstr "[인증서의 이름이 호스트가 아님](1)"
+msgstr "[인증서의 이름이 호스트와 다름](1)"
 
 #: docs/python/troubleshooting.md
 msgid "`TlsError` or `ConnectionFailure`: `certificate required`"
@@ -2587,7 +2587,7 @@ msgstr "[인증서나 키를 읽을 수 없음](1)"
 
 #: docs/python/troubleshooting.md
 msgid "[Nothing answers, or the connection is closed](1)"
-msgstr "[아무것도 응답하지 않거나 연결이 닫힘](1)"
+msgstr "[응답이 없거나 연결이 닫힘](1)"
 
 #: docs/python/troubleshooting.md
 msgid "`KMIP server: ... refused`: `Operation Not Supported`, `Item Not Found`, another *Result Reason*"
@@ -2611,7 +2611,7 @@ msgstr "[멈춘 호출](1)"
 
 #: docs/python/troubleshooting.md
 msgid "[Still not working](1)"
-msgstr "[여전히 동작하지 않음](1)"
+msgstr "[그래도 동작하지 않을 때](1)"
 
 #: docs/python/troubleshooting.md
 msgid "The native library is built by cargo ([building the library](1)) and links to the system's OpenSSL, which it needs with its headers; without them the build stops in the crate `openssl-sys` with `Could not find directory of OpenSSL installation`. The cure for each system is in the [Rust troubleshooting](2), since it is the same build. A wheel of a release has the library, with OpenSSL inside it, and needs no build ([wheels](3))."
@@ -3647,7 +3647,7 @@ msgstr "요청이 기다리는 동안 다른 스레드가 실행되는지"
 
 #: docs/python/concurrency.md
 msgid "[The GIL](1)"
-msgstr "[The GIL](1)"
+msgstr "[GIL](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether a call can be stopped, by Ctrl+C or otherwise"
@@ -3687,7 +3687,7 @@ msgstr "같은 연결로 여러 요청을 보내는 방법"
 
 #: docs/python/concurrency.md
 msgid "[Keeping one connection](1)"
-msgstr "[연결 하나 유지하기](1)"
+msgstr "[연결 하나를 계속 사용하기](1)"
 
 #: docs/python/concurrency.md
 msgid "How to change an `AsyncPool` in use: a new ticket, its settings, its trace"
@@ -3703,7 +3703,7 @@ msgstr "TLS가 아닌 것 위에서 메시지를 전달하는 방법"
 
 #: docs/python/concurrency.md
 msgid "[The asynchronous pool over a transport of your own](1)"
-msgstr "[자체 전송 계층 위의 비동기 풀](1)"
+msgstr "[자체 전송 계층을 사용하는 비동기 풀](1)"
 
 #: docs/python/concurrency.md
 msgid "What a cancelled coroutine does to its request"
@@ -3711,7 +3711,7 @@ msgstr "취소된 코루틴이 요청에 미치는 영향"
 
 #: docs/python/concurrency.md
 msgid "[Cancelling](1)"
-msgstr "[Cancelling](1)"
+msgstr "[취소](1)"
 
 #: docs/python/concurrency.md
 msgid "What happens to an `AsyncPool` that is not closed"
@@ -5103,7 +5103,7 @@ msgstr "연 데이터 키를 최대 `entries`개, 각각 `seconds` 동안 보관
 
 #: docs/python/envelope.md
 msgid "A negative number or time is a `ValueError`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `str`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "음수나 음의 시간은 `ValueError`입니다. 표의 숫자는 상수입니다: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`, `MAX_SEGMENT_SIZE`(세그먼트의 기본 크기와 양 끝), `REUSE_BYTES`, `MAX_REUSE_MESSAGES`, `MAX_REUSE_BYTES`. `envelope.key`는 봉인에 쓰는 KMS 키의 식별자이며 보통 `str`입니다. `Id`로 주었으면 준 그대로입니다. 모두 1.4.0부터 있습니다."
 
 #: docs/python/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running, and a function that one of them calls (a stream, a trace, a request hook) may call it (from 1.4.0 on). What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -5243,7 +5243,7 @@ msgstr "연결이 언제 끝나는지, 닫기가 무엇을 기다리는지"
 
 #: docs/python/safety.md
 msgid "[Closing](1)"
-msgstr "[Closing](1)"
+msgstr "[연결 닫기](1)"
 
 #: docs/python/safety.md
 msgid "What runs in native code, and what can crash the process"
@@ -5259,7 +5259,7 @@ msgstr "C로 넘어가기 전에 거부하는 것"
 
 #: docs/python/safety.md
 msgid "[Values](1)"
-msgstr "[Values](1)"
+msgstr "[값](1)"
 
 #: docs/python/safety.md
 msgid "What a server can make the library do"
@@ -5267,7 +5267,7 @@ msgstr "서버가 라이브러리에 무엇을 하게 할 수 있는지"
 
 #: docs/python/safety.md
 msgid "[What a faulty or malicious server can do](1)"
-msgstr "[결함이 있거나 악의적인 서버가 할 수 있는 것](1)"
+msgstr "[결함이 있거나 악의적인 서버가 할 수 있는 일](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
@@ -5275,7 +5275,7 @@ msgstr "무엇을 지우는지, `repr`이 무엇을 보여 주는지, 로그나 
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"
-msgstr "[Secrets](1)"
+msgstr "[시크릿](1)"
 
 #: docs/python/safety.md
 msgid "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection` hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a `BlindIndex`: the keys they keep, which `close()` erases. Each is a context manager and has `close()`:"
@@ -5331,7 +5331,7 @@ msgstr "숫자"
 
 #: docs/python/safety.md
 msgid "an `int` (an `IntEnum` is one) within the range of its C type"
-msgstr ""
+msgstr "그 C 타입의 범위 안에 있는 `int`(`IntEnum`도 해당함)"
 
 #: docs/python/safety.md
 msgid "a `bool`, a `float`, out of range"
@@ -5671,20 +5671,20 @@ msgstr "패키지를 자체 인터페이스 뒤에 두는 프로그램은 바꿀
 
 #: docs/python/stability.md
 msgid "Python versions"
-msgstr ""
+msgstr "Python 버전"
 
 #: docs/python/stability.md
 msgid "Python 3.10 and later, as `requires-python` says; CI tests the oldest and the newest, 3.10 and 3.15 ([install](1)). There is no policy yet for when a version stops being supported. The free-threaded build is not tested."
-msgstr ""
+msgstr "`requires-python`이 말하는 대로 Python 3.10 이상입니다. CI는 가장 오래된 것과 최신인 3.10과 3.15를 테스트합니다([설치](1)). 버전의 지원을 언제 끝내는지에 대한 정책은 아직 없습니다. 자유 스레드 빌드는 테스트하지 않습니다."
 
 #: docs/python/stability.md
 msgid "A wheel for a system other than the five of the release (Linux on musl, a glibc older than 2.34, Windows on arm64): there pip takes the sdist, and the library is built from source ([from PyPI](1))."
-msgstr ""
+msgstr "릴리스의 다섯 시스템이 아닌 시스템(musl의 Linux, 2.34보다 오래된 glibc, arm64의 Windows)용 휠: 거기서 pip은 sdist를 사용하며, 라이브러리는 소스에서 빌드합니다([PyPI에서](1))."
 
 #: docs/python/stability.md
 msgid "A list of what changed between two commits other than the commit log; the changelog lists what changes between releases."
-msgstr ""
+msgstr "커밋 로그 외에, 두 커밋 사이에 바뀐 것의 목록. 변경 이력은 릴리스 사이에 바뀐 것을 나열합니다."
 
 #: docs/python/stability.md
 msgid "A pure-Python implementation, or one that does not need the native library."
-msgstr ""
+msgstr "순수한 Python 구현, 또는 네이티브 라이브러리가 필요 없는 구현."

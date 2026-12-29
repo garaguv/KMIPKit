@@ -263,7 +263,7 @@ msgstr "릴리스의 `.crate` 파일 사용하기"
 
 #: docs/rust/install.md
 msgid "[From a release's files](1)"
-msgstr "[릴리스의 파일에서](1)"
+msgstr "[릴리스 파일에서](1)"
 
 #: docs/rust/install.md
 msgid "Use the asynchronous client"
