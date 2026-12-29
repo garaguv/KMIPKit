@@ -13543,587 +13543,587 @@ msgstr "Auf einem Laptop, mit anderer Arbeit darauf, und mit dem Proxy, dem KMIP
 
 #: docs/aws-external-key-store.md
 msgid "With the test server of this repository, which only answers"
-msgstr ""
+msgstr "Mit dem Testserver dieses Repositorys, der nur antwortet"
 
 #: docs/aws-external-key-store.md
 msgid "One at a time, a hundred: typical, slowest"
-msgstr ""
+msgstr "Einer nach dem anderen, hundert: typisch, langsamster"
 
 #: docs/aws-external-key-store.md
 msgid "1.3 ms, 1.7 ms"
-msgstr ""
+msgstr "1.3 ms, 1.7 ms"
 
 #: docs/aws-external-key-store.md
 msgid "1.6 ms, 2.0 ms"
-msgstr ""
+msgstr "1.6 ms, 2.0 ms"
 
 #: docs/aws-external-key-store.md
 msgid "20 clients at once, for four seconds"
-msgstr ""
+msgstr "20 Clients gleichzeitig, vier Sekunden lang"
 
 #: docs/aws-external-key-store.md
 msgid "4344 a second"
-msgstr ""
+msgstr "4344 pro Sekunde"
 
 #: docs/aws-external-key-store.md
 msgid "6551 a second"
-msgstr ""
+msgstr "6551 pro Sekunde"
 
 #: docs/aws-external-key-store.md
 msgid "So the proxy and the module are not the limit: they went beyond the 1800 requests a second that AWS recommends."
-msgstr ""
+msgstr "Der Proxy und das Modul sind also nicht die Grenze: Sie lagen über den 1800 Anfragen pro Sekunde, die AWS empfiehlt."
 
 #: docs/aws-external-key-store.md
 msgid "**The KMIP server is.** Two others, on that same laptop and with the settings they come with, took about 20 ms for one request, and 35 at worst: far from the 250 ms of AWS. With 20 clients they gave some hundreds a second, and some answer was over the 250 ms."
-msgstr ""
+msgstr "**Der KMIP-Server ist es.** Zwei andere, auf demselben Laptop und mit den Einstellungen, mit denen sie ausgeliefert werden, brauchten etwa 20 ms für eine Anfrage und schlimmstenfalls 35: weit entfernt von den 250 ms von AWS. Mit 20 Clients schafften sie einige Hundert pro Sekunde, und manche Antwort lag über den 250 ms."
 
 #: docs/aws-external-key-store.md
 msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*."
-msgstr ""
+msgstr "Jede Anfrage von AWS sind zwei von KMIP: ein *Locate*, um den Schlüssel über seinen Namen zu finden, und ein *Encrypt* oder *Decrypt*. Sagt der Server nicht, wie viele Objekte er gefunden hat (*Located Items*), kommt ein weiteres *Locate* hinzu. Ein Verschlüsseln, das AWS geprüft haben will, wie die der 20 Clients, hat ein weiteres *Decrypt*."
 
 #: docs/aws-external-key-store.md
 msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
-msgstr ""
+msgstr "Mit `remember-labels: 5` ist dieses *Locate* fast verschwunden: eines in einem Lauf von 3641 KMIP-Anfragen, während es ohne die Einstellung 2009 von 4696 waren. Mit dem Testserver hinter einer Verzögerung von 8 ms je Antwort sank ein einzelnes Verschlüsseln von 21 ms auf 10, und 20 entschlüsselnde Clients stiegen von 998 pro Sekunde auf 1948. Ohne die Verzögerung ist der Unterschied klein: Dieser Server beantwortet ein *Locate* sofort. Die 49 Tests von AWS bestehen auch damit."
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
-msgstr ""
+msgstr "Messen Sie Ihren eigenen, bevor Sie sich darauf verlassen, vor allem, wenn viele Dienste einen Schlüssel verwenden."
 
 #: docs/aws-external-key-store.md
 msgid "Who makes the random bytes"
-msgstr ""
+msgstr "Wer die Zufallsbytes erzeugt"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy asks the module for the IV of each encryption: [the module's OpenSSL makes it](1), and not the KMIP server."
-msgstr ""
+msgstr "Der Proxy verlangt vom Modul den IV jeder Verschlüsselung: [Das OpenSSL des Moduls erzeugt ihn](1), und nicht der KMIP-Server."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "kmipkit-pkcs11"
-msgstr ""
+msgstr "kmipkit-pkcs11"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers, 2.0, 2.1 or 3.0. A program that speaks PKCS#11 (OpenSSL, nginx, SSH, Java) uses the keys of the KMS without changing its code, and the keys never leave the KMS."
-msgstr ""
+msgstr "Ein PKCS#11-Modul, dessen Tokens KMIP-Server sind, 2.0, 2.1 oder 3.0. Ein Programm, das PKCS#11 spricht (OpenSSL, nginx, SSH, Java), verwendet die Schlüssel des KMS, ohne seinen Code zu ändern, und die Schlüssel verlassen das KMS nie."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It signs with RSA (PKCS#1 v1.5, PSS) and with the curves P-256, P-384 and P-521, and encrypts with AES (CBC, GCM). It makes and destroys nothing."
-msgstr ""
+msgstr "Es signiert mit RSA (PKCS#1 v1.5, PSS) und mit den Kurven P-256, P-384 und P-521 und verschlüsselt mit AES (CBC, GCM). Es erzeugt und vernichtet nichts."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It is also a provider of OpenSSL 3 and 4, for the TLS of Python, Node.js and nginx, on Windows and macOS too."
-msgstr ""
+msgstr "Es ist auch ein Provider von OpenSSL 3 und 4, für das TLS von Python, Node.js und nginx, auch unter Windows und macOS."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "The guide, with the configuration of each program: [docs/pkcs11.md](1). Why it is as it is: [decision 0055](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0. The released files have OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`), but for those for Linux named `system-openssl`: they use the OpenSSL 3 of the system, with its FIPS provider if the system has it on ([which to take](4))."
-msgstr ""
+msgstr "Die Anleitung mit der Konfiguration jedes Programms: [docs/pkcs11.md](1). Warum es so ist, wie es ist: [Entscheidung 0055](2). Die Änderungen: [CHANGELOG.md](3). Lizenz: Apache-2.0. Die veröffentlichten Dateien enthalten OpenSSL unter dessen eigener Lizenz (`LICENSE-OpenSSL.txt`), außer denen für Linux mit dem Namen `system-openssl`: Sie verwenden das OpenSSL 3 des Systems, mit dessen FIPS-Provider, wenn das System ihn eingeschaltet hat ([welche zu nehmen ist](4))."
 
 #: docs/editors.md
 msgid "Editors"
-msgstr ""
+msgstr "Editoren"
 
 #: docs/editors.md
 msgid "KMIPKit helps in the editor in two ways, from 1.1.0 on:"
-msgstr ""
+msgstr "KMIPKit hilft im Editor auf zwei Arten, ab 1.1.0:"
 
 #: docs/editors.md
 msgid "**JSON Schemas** of its YAML files, which any editor with a YAML language server reads: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key, and a mark on a key the format does not have."
-msgstr ""
+msgstr "**JSON-Schemas** seiner YAML-Dateien, die jeder Editor mit einem YAML-Language-Server liest: Vervollständigung jedes Schlüssels und jedes Namens von KMIP (Felder, Operationen, Objekttypen, Algorithmen, die Bits einer Maske), die Dokumentation jedes Schlüssels und eine Markierung an einem Schlüssel, den das Format nicht hat."
 
 #: docs/editors.md
 msgid "**Plugins** for [VS Code](1) (and the editors that take its extensions) and for the [JetBrains IDEs](2): the schemas applied by file name, snippets in Rust, C, C++, Java, Python, Go, YAML and (VS Code only) C#, TypeScript and JavaScript, and the checks of the [command line `kmipkit`](3) on a policy."
-msgstr ""
+msgstr "**Plugins** für [VS Code](1) (und die Editoren, die dessen Erweiterungen annehmen) und für die [JetBrains-IDEs](2): die Schemas nach Dateinamen angewendet, Snippets in Rust, C, C++, Java, Python, Go, YAML und (nur VS Code) C#, TypeScript und JavaScript, und die Prüfungen der [Kommandozeile `kmipkit`](3) an einer Richtlinie."
 
 #: docs/editors.md
 msgid "The plugins are thin: what they check, the tool checks, and the tool is what decides ([decision 0046](1))."
-msgstr ""
+msgstr "Die Plugins sind dünn: Was sie prüfen, prüft das Werkzeug, und das Werkzeug entscheidet ([Entscheidung 0046](1))."
 
 #: docs/editors.md
 msgid "The schemas"
-msgstr ""
+msgstr "Die Schemas"
 
 #: docs/editors.md
 msgid "Schema"
-msgstr ""
+msgstr "Schema"
 
 #: docs/editors.md
 msgid "Its format"
-msgstr ""
+msgstr "Sein Format"
 
 #: docs/editors.md
 msgid "A policy of crypto-agility"
-msgstr ""
+msgstr "Eine Richtlinie der Kryptoagilität"
 
 #: docs/editors.md
 msgid "`clients.yaml` of a central server"
-msgstr ""
+msgstr "`clients.yaml` eines zentralen Servers"
 
 #: docs/editors.md
 msgid "[Who is given which policy](1)"
-msgstr ""
+msgstr "[Wer welche Richtlinie bekommt](1)"
 
 #: docs/editors.md
 msgid "A server profile"
-msgstr ""
+msgstr "Ein Serverprofil"
 
 #: docs/editors.md
 msgid "What a vendor's product adds to KMIP"
-msgstr ""
+msgstr "Was das Produkt eines Herstellers KMIP hinzufügt"
 
 #: docs/editors.md
 msgid "[The file of a vendor](1)"
-msgstr ""
+msgstr "[Die Datei eines Herstellers](1)"
 
 #: docs/editors.md
 msgid "The configuration file of `kmipkit`"
-msgstr ""
+msgstr "Die Konfigurationsdatei von `kmipkit`"
 
 #: docs/editors.md
 msgid "[The configuration file](1)"
-msgstr ""
+msgstr "[Die Konfigurationsdatei](1)"
 
 #: docs/editors.md
 msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
-msgstr ""
+msgstr "Ihre festen Adressen sind die dieser Website: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. Die Namen von KMIP im Schema der Richtlinie stammen aus denselben Tabellen der Spezifikation wie die Bibliothek (`cargo xtask codegen` schreibt es), und ein Test hält die Schemas im Einklang mit den Lesern: Jedes Beispiel des Repositorys ist für beide gültig, und eine Reihe falscher Dateien wird von beiden abgelehnt. Ein Schema kann nicht alles sehen, was ein Leser prüft (den Typ eines Zahlenfelds, ein Rezept, das dessen eigene Regeln ablehnen, eine Richtlinie, die `clients.yaml` nennt und die es nicht gibt): `kmipkit policy validate` kann es, und `kmipkit vendor check` für die Datei eines Herstellers."
 
 #: docs/editors.md
 msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code without the plugin), the first line of a file names its schema:"
-msgstr ""
+msgstr "**In jedem Editor** mit dem YAML-Language-Server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code ohne das Plugin) nennt die erste Zeile einer Datei ihr Schema:"
 
 #: docs/editors.md
 msgid "The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`."
-msgstr ""
+msgstr "Ebenso mit `kmip-clients`, `kmip-profile`, `kmip-vendor` oder `kmipkit-cli`."
 
 #: docs/editors.md
 msgid "VS Code"
-msgstr ""
+msgstr "VS Code"
 
 #: docs/editors.md
 msgid "The extension `kmipkit.kmipkit`, in [`ides/vscode`](1). It also works in the editors that take VS Code extensions (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "Die Erweiterung `kmipkit.kmipkit`, in [`ides/vscode`](1). Sie funktioniert auch in den Editoren, die Erweiterungen von VS Code annehmen (VSCodium, Cursor, Gitpod, Eclipse Theia)."
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-X.Y.Z.vsix` of the [GitHub release](1):"
-msgstr ""
+msgstr "**Installieren Sie sie** aus der Datei `kmipkit-X.Y.Z.vsix` des [GitHub-Release](1):"
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
-msgstr ""
+msgstr "oder *Extensions: Install from VSIX...* in der Befehlspalette. Wenn sie im VS Code Marketplace und in Open VSX ist, wird sie dort als `KMIPKit` gefunden. Sie bringt die [YAML-Erweiterung von Red Hat](1) mit, die die Schemas anwendet; sie lässt sich entfernen, und nur die Schemas fallen weg."
 
 #: docs/editors.md
 msgid "**What it gives:**"
-msgstr ""
+msgstr "**Was sie bietet:**"
 
 #: docs/editors.md
 msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
-msgstr ""
+msgstr "Die Schemas, für Dateien mit den Namen `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` und `kmipkit/config.yaml`. Eine `clients.yaml` lässt sich nicht von anderen Dateien dieses Namens unterscheiden: Sie nennt ihr Schema in der ersten Zeile, wie oben."
 
 #: docs/editors.md
 msgid "Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (and decrypt), `kmip-envelope` (seal and open), `kmip-guard` (a client whose requests follow a policy) in each language; `kmip-policy` and `kmip-policy-full` in YAML. They are taken from the compiled examples of the repository, and `cargo xtask codegen --check` fails when an example no longer has a name a snippet uses."
-msgstr ""
+msgstr "Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (und entschlüsseln), `kmip-envelope` (versiegeln und öffnen), `kmip-guard` (ein Client, dessen Anfragen einer Richtlinie folgen) in jeder Sprache; `kmip-policy` und `kmip-policy-full` in YAML. Sie stammen aus den kompilierten Beispielen des Repositorys, und `cargo xtask codegen --check` schlägt fehl, wenn ein Beispiel einen Namen nicht mehr hat, den ein Snippet verwendet."
 
 #: docs/editors.md
 msgid "Commands, *KMIPKit:* in the command palette:"
-msgstr ""
+msgstr "Befehle, *KMIPKit:* in der Befehlspalette:"
 
 #: docs/editors.md
 msgid "What it runs"
-msgstr ""
+msgstr "Was er ausführt"
 
 #: docs/editors.md
 msgid "Validate this policy"
-msgstr ""
+msgstr "Diese Richtlinie validieren"
 
 #: docs/editors.md
 msgid "`kmipkit policy validate FILE --json`: the problems are shown in the file, at their line and column. Also on every save of a policy (`kmipkit.validateOnSave`). No server."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`: Die Probleme werden in der Datei gezeigt, an ihrer Zeile und Spalte. Auch bei jedem Speichern einer Richtlinie (`kmipkit.validateOnSave`). Kein Server."
 
 #: docs/editors.md
 msgid "Check this policy against the server"
-msgstr ""
+msgstr "Diese Richtlinie gegen den Server prüfen"
 
 #: docs/editors.md
 msgid "`kmipkit policy check FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy check FILE`, in einem Terminal."
 
 #: docs/editors.md
 msgid "Inventory of the server's keys against this policy"
-msgstr ""
+msgstr "Inventar der Schlüssel des Servers gegen diese Richtlinie"
 
 #: docs/editors.md
 msgid "`kmipkit policy inventory FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`, in einem Terminal."
 
 #: docs/editors.md
 msgid "Seal a file (envelope encryption)"
-msgstr ""
+msgstr "Eine Datei versiegeln (Envelope-Verschlüsselung)"
 
 #: docs/editors.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in einem Terminal; er fragt nach dem Schlüssel und wohin geschrieben wird."
 
 #: docs/editors.md
 msgid "Open a sealed file"
-msgstr ""
+msgstr "Eine versiegelte Datei öffnen"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`, in einem Terminal."
 
 #: docs/editors.md
 msgid "Test the connection to the server"
-msgstr ""
+msgstr "Die Verbindung zum Server testen"
 
 #: docs/editors.md
 msgid "`kmipkit config check`, in a terminal."
-msgstr ""
+msgstr "`kmipkit config check`, in einem Terminal."
 
 #: docs/editors.md
 msgid "The commands that reach a server take the connection the tool has: its configuration file, its variables (`KMIP_HOST`...), a password from `KMIP_PASSWORD` or asked in the terminal ([the connection](1))."
-msgstr ""
+msgstr "Die Befehle, die einen Server erreichen, nehmen die Verbindung, die das Werkzeug hat: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST`...), ein Passwort aus `KMIP_PASSWORD` oder im Terminal erfragt ([die Verbindung](1))."
 
 #: docs/editors.md
 msgid "**Settings:**"
-msgstr ""
+msgstr "**Einstellungen:**"
 
 #: docs/editors.md
 msgid "The tool: its name on the `PATH`, or its full path."
-msgstr ""
+msgstr "Das Werkzeug: sein Name im `PATH`, oder sein voller Pfad."
 
 #: docs/editors.md
 msgid "The server of the configuration file the commands use (`--server`). Empty: its `default:`."
-msgstr ""
+msgstr "Der Server der Konfigurationsdatei, den die Befehle verwenden (`--server`). Leer: ihr `default:`."
 
 #: docs/editors.md
 msgid "The full path of the configuration file (`--config`). Empty: the tool's own."
-msgstr ""
+msgstr "Der volle Pfad der Konfigurationsdatei (`--config`). Leer: die des Werkzeugs selbst."
 
 #: docs/editors.md
 msgid "Validate a policy when it is saved."
-msgstr ""
+msgstr "Eine Richtlinie beim Speichern validieren."
 
 #: docs/editors.md
 msgid "JetBrains IDEs"
-msgstr ""
+msgstr "JetBrains-IDEs"
 
 #: docs/editors.md
 msgid "One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later, in [`ides/jetbrains`](1)."
-msgstr ""
+msgstr "Ein Plugin, `io.github.kmipkit`, für IntelliJ IDEA, PyCharm, GoLand, Rider, CLion und RustRover, ab 2025.3, in [`ides/jetbrains`](1)."
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr ""
+msgstr "**Installieren Sie es** aus der Datei `kmipkit-jetbrains-X.Y.Z.zip` des [GitHub-Release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. Wenn es im JetBrains Marketplace ist, wird es dort als `KMIPKit` gefunden."
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
-msgstr ""
+msgstr "Die Schemas, für dieselben Dateinamen wie in VS Code (mit den Plugins für YAML und JSON, die diese IDEs mitbringen). Eine andere Datei, etwa eine `clients.yaml`, wird in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* zugeordnet, mit der Adresse des Schemas."
 
 #: docs/editors.md
 msgid "Live templates, the same as the snippets of VS Code (one source for both), but for C#, TypeScript and JavaScript: Rider's C# templates are ReSharper's, which a plugin of the platform does not give."
-msgstr ""
+msgstr "Live Templates, dieselben wie die Snippets von VS Code (eine Quelle für beide), außer für C#, TypeScript und JavaScript: Die C#-Templates von Rider sind die von ReSharper, die ein Plugin der Plattform nicht liefern kann."
 
 #: docs/editors.md
 msgid "*Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it saves the file and runs `kmipkit policy validate FILE --json`. The problems of a policy (`*.kmip-policy.yaml`, or one that names the policy's schema in its first line) are also shown in the editor, for the file as last saved."
-msgstr ""
+msgstr "*Tools | KMIPKit: Validate This Policy* (auch im Menü des Editors): Es speichert die Datei und führt `kmipkit policy validate FILE --json` aus. Die Probleme einer Richtlinie (`*.kmip-policy.yaml`, oder eine, die in ihrer ersten Zeile das Schema der Richtlinie nennt) werden auch im Editor gezeigt, für die Datei, wie sie zuletzt gespeichert wurde."
 
 #: docs/editors.md
 msgid "**Settings:** *Settings | Tools | KMIPKit*, the path of the tool (default `kmipkit`). It is a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**Einstellungen:** *Settings | Tools | KMIPKit*, der Pfad des Werkzeugs (Standardwert `kmipkit`). Es ist eine Einstellung der IDE, nicht eines Projekts."
 
 #: docs/editors.md
 msgid "**A workspace or a project that is not trusted runs nothing**: no command, no validation. In VS Code it cannot set the tool's path, its configuration file or its server either; in JetBrains, the tool's path is not a setting of a project at all."
-msgstr ""
+msgstr "**Ein Workspace oder ein Projekt, dem nicht vertraut wird, führt nichts aus**: keinen Befehl, keine Validierung. In VS Code kann er auch weder den Pfad des Werkzeugs noch dessen Konfigurationsdatei oder Server setzen; in JetBrains ist der Pfad des Werkzeugs überhaupt keine Einstellung eines Projekts."
 
 #: docs/editors.md
 msgid "**The tool is run as a program with a list of arguments, never through a shell**: a file named `a;rm -rf ~` is a file name."
-msgstr ""
+msgstr "**Das Werkzeug wird als Programm mit einer Liste von Argumenten ausgeführt, nie über eine Shell**: Eine Datei mit dem Namen `a;rm -rf ~` ist ein Dateiname."
 
 #: docs/editors.md
 msgid "**What is sent where:** the plugins send nothing anywhere. The schemas are in the plugins (a file that names its schema by its address makes the editor download it from this site). `policy validate` reads files and needs no server; the other commands talk to the server you configured, through the tool, as it would from a terminal."
-msgstr ""
+msgstr "**Was wohin gesendet wird:** Die Plugins senden nichts irgendwohin. Die Schemas sind in den Plugins (eine Datei, die ihr Schema über seine Adresse nennt, lässt den Editor es von dieser Website herunterladen). `policy validate` liest Dateien und braucht keinen Server; die anderen Befehle sprechen über das Werkzeug mit dem Server, den Sie konfiguriert haben, wie es das von einem Terminal aus täte."
 
 #: docs/editors.md
 msgid "Visual Studio"
-msgstr ""
+msgstr "Visual Studio"
 
 #: docs/editors.md
 msgid "Not now: [decision 0046](1) says why. In Visual Studio there are the libraries' IntelliSense and the guides of [C#](2) and [C++](3); a policy is checked with `kmipkit policy validate`, from its terminal."
-msgstr ""
+msgstr "Jetzt nicht: [Entscheidung 0046](1) sagt, warum. In Visual Studio gibt es das IntelliSense der Bibliotheken und die Anleitungen von [C#](2) und [C++](3); eine Richtlinie wird mit `kmipkit policy validate` geprüft, aus dessen Terminal."
 
 #: docs/editors.md
 msgid "For SchemaStore"
-msgstr ""
+msgstr "Für SchemaStore"
 
 #: docs/editors.md
 msgid "When the schemas are published, they can be offered to [SchemaStore](1), which editors read to find a schema by file name without any plugin. The entries for its `src/api/json/catalog.json`, to submit by a pull request to `SchemaStore/schemastore` (not submitted yet):"
-msgstr ""
+msgstr "Wenn die Schemas veröffentlicht sind, lassen sie sich [SchemaStore](1) anbieten, das Editoren lesen, um ein Schema ohne Plugin nach Dateinamen zu finden. Die Einträge für dessen `src/api/json/catalog.json`, mit einem Pull Request an `SchemaStore/schemastore` einzureichen (noch nicht eingereicht):"
 
 #: docs/editors.md
 msgid "`clients.yaml` and `config.yaml` are too common a name for a catalog entry: they keep the comment."
-msgstr ""
+msgstr "`clients.yaml` und `config.yaml` sind zu gewöhnliche Namen für einen Katalogeintrag: Sie behalten den Kommentar."
 
 #: ides/vscode/README.md
 msgid "KMIPKit for VS Code"
-msgstr ""
+msgstr "KMIPKit für VS Code"
 
 #: ides/vscode/README.md
 msgid "Help for [KMIPKit](1), a KMIP client, in the editor. It also works in the editors that take VS Code extensions from Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "Hilfe für [KMIPKit](1), einen KMIP-Client, im Editor. Sie funktioniert auch in den Editoren, die Erweiterungen von VS Code aus Open VSX annehmen (VSCodium, Cursor, Gitpod, Eclipse Theia)."
 
 #: ides/vscode/README.md
 msgid "**Policies of crypto-agility, server profiles and the files of vendors are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
-msgstr ""
+msgstr "**Richtlinien der Kryptoagilität, Serverprofile und die Dateien von Herstellern werden beim Tippen geprüft**: Vervollständigung jedes Schlüssels und jedes Namens von KMIP (Felder, Operationen, Objekttypen, Algorithmen, die Bits einer Maske), die Dokumentation jedes Schlüssels beim Darüberfahren und eine Markierung an einem Schlüssel, den das Format nicht hat. Für Dateien mit den Namen `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` und die Konfigurationsdatei des Werkzeugs, `kmipkit/config.yaml`. Jede andere Datei (`clients.yaml` eines zentralen Servers, eine Richtlinie mit einem anderen Namen) nennt ihr Schema in der ersten Zeile:"
 
 #: ides/vscode/README.md
 msgid "This needs the [YAML extension of Red Hat](1), installed with this one."
-msgstr ""
+msgstr "Das braucht die [YAML-Erweiterung von Red Hat](1), die mit dieser installiert wird."
 
 #: ides/vscode/README.md
 msgid "**Snippets** for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) and for YAML (`kmip-policy`, `kmip-policy-full`), taken from the project's compiled examples."
-msgstr ""
+msgstr "**Snippets** für Rust, C, C++, Java, C#, Python, Go, TypeScript und JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) und für YAML (`kmip-policy`, `kmip-policy-full`), aus den kompilierten Beispielen des Projekts."
 
 #: ides/vscode/README.md
 msgid "**Commands** (`KMIPKit:` in the command palette) that run the [command line `kmipkit`](1), which must be installed:"
-msgstr ""
+msgstr "**Befehle** (`KMIPKit:` in der Befehlspalette), die die [Kommandozeile `kmipkit`](1) ausführen, die installiert sein muss:"
 
 #: ides/vscode/README.md
 msgid "Runs"
-msgstr ""
+msgstr "Führt aus"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy validate FILE --json`, without a server; its problems are shown in the file. Also on save."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`, ohne Server; die Probleme werden in der Datei gezeigt. Auch beim Speichern."
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy check FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy check FILE`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy inventory FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "Seal a file"
-msgstr ""
+msgstr "Eine Datei versiegeln"
 
 #: ides/vscode/README.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal"
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit config check`, in a terminal"
-msgstr ""
+msgstr "`kmipkit config check`, in einem Terminal"
 
 #: ides/vscode/README.md
 msgid "The connection is the tool's: its configuration file, its variables (`KMIP_HOST`...), and a password asked in the terminal."
-msgstr ""
+msgstr "Die Verbindung ist die des Werkzeugs: seine Konfigurationsdatei, seine Variablen (`KMIP_HOST`...) und ein im Terminal erfragtes Passwort."
 
 #: ides/vscode/README.md
 msgid "The server of the configuration file (`--server`)."
-msgstr ""
+msgstr "Der Server der Konfigurationsdatei (`--server`)."
 
 #: ides/vscode/README.md
 msgid "The full path of the configuration file (`--config`)."
-msgstr ""
+msgstr "Der volle Pfad der Konfigurationsdatei (`--config`)."
 
 #: ides/vscode/README.md
 msgid "The tool is run as a program with a list of arguments, never through a shell, so a file name is never read as a command. In a workspace that is not trusted nothing is run, and the workspace cannot set the tool's path, its configuration file or its server. The extension sends nothing anywhere: only the tool talks to the server you configure."
-msgstr ""
+msgstr "Das Werkzeug wird als Programm mit einer Liste von Argumenten ausgeführt, nie über eine Shell, ein Dateiname wird also nie als Befehl gelesen. In einem Workspace, dem nicht vertraut wird, wird nichts ausgeführt, und er kann weder den Pfad des Werkzeugs noch dessen Konfigurationsdatei oder Server setzen. Die Erweiterung sendet nichts irgendwohin: Nur das Werkzeug spricht mit dem Server, den Sie konfigurieren."
 
 #: ides/vscode/README.md
 msgid "The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "Die Anleitung: [Editoren](1). Lizenz: Apache-2.0."
 
 #: ides/jetbrains/README.md
 msgid "KMIPKit for JetBrains IDEs"
-msgstr ""
+msgstr "KMIPKit für JetBrains-IDEs"
 
 #: ides/jetbrains/README.md
 msgid "One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later: help for [KMIPKit](1), a KMIP client, in the editor. Plugin id `io.github.kmipkit`."
-msgstr ""
+msgstr "Ein Plugin für IntelliJ IDEA, PyCharm, GoLand, Rider, CLion und RustRover, ab 2025.3: Hilfe für [KMIPKit](1), einen KMIP-Client, im Editor. Plugin-ID `io.github.kmipkit`."
 
 #: ides/jetbrains/README.md
 msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
-msgstr ""
+msgstr "**Schemas.** Richtlinien der Kryptoagilität (`*.kmip-policy.yaml`), Serverprofile (`*.kmip-profile.yaml`), was ein Hersteller KMIP hinzufügt (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`), und die Konfigurationsdatei des Werkzeugs (`kmipkit/config.yaml`) bekommen Vervollständigung jedes Schlüssels und jedes Namens von KMIP, die Dokumentation jedes Schlüssels und eine Markierung an einem Schlüssel, den das Format nicht hat (mit den Plugins für YAML und JSON, die diese IDEs mitbringen). Eine andere Datei wird in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* einem Schema zugeordnet, mit dessen Adresse, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` für eine `clients.yaml`."
 
 #: ides/jetbrains/README.md
 msgid "**Live templates** for Rust, C, C++, Java, Python, Go and YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, taken from the project's compiled examples. Rider's C# templates are ReSharper's, which a plugin of the platform does not give: in C#, use the [examples](1)."
-msgstr ""
+msgstr "**Live Templates** für Rust, C, C++, Java, Python, Go und YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, aus den kompilierten Beispielen des Projekts. Die C#-Templates von Rider sind die von ReSharper, die ein Plugin der Plattform nicht liefern kann: Verwenden Sie in C# die [Beispiele](1)."
 
 #: ides/jetbrains/README.md
 msgid "**Validation.** *Tools | KMIPKit: Validate This Policy* (also in the editor's menu) saves the file and runs `kmipkit policy validate FILE --json`; the problems of a policy are also shown in the editor, for the file as last saved. The tool is the [command line `kmipkit`](1), which must be installed; its path is set in *Settings | Tools | KMIPKit*, a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**Validierung.** *Tools | KMIPKit: Validate This Policy* (auch im Menü des Editors) speichert die Datei und führt `kmipkit policy validate FILE --json` aus; die Probleme einer Richtlinie werden auch im Editor gezeigt, für die Datei, wie sie zuletzt gespeichert wurde. Das Werkzeug ist die [Kommandozeile `kmipkit`](1), die installiert sein muss; ihr Pfad wird in *Settings | Tools | KMIPKit* gesetzt, einer Einstellung der IDE, nicht eines Projekts."
 
 #: ides/jetbrains/README.md
 msgid "Nothing runs in a project that is not trusted. The tool is run as a program with a list of arguments, never through a shell. The plugin sends nothing anywhere; `policy validate` needs no server."
-msgstr ""
+msgstr "In einem Projekt, dem nicht vertraut wird, wird nichts ausgeführt. Das Werkzeug wird als Programm mit einer Liste von Argumenten ausgeführt, nie über eine Shell. Das Plugin sendet nichts irgendwohin; `policy validate` braucht keinen Server."
 
 #: ides/jetbrains/README.md
 msgid "Build: `./gradlew buildPlugin test` (JDK 21 or later; the wrapper checks the SHA-256 of the Gradle it downloads). The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "Bauen: `./gradlew buildPlugin test` (JDK ab 21; der Wrapper prüft den SHA-256 des Gradle, das er herunterlädt). Die Anleitung: [Editoren](1). Lizenz: Apache-2.0."
 
 #: docs/shortcuts.md
 msgid "Shortcuts: the short way to write the requests people write most"
-msgstr ""
+msgstr "Kurzformen: der kurze Weg für die Anfragen, die am häufigsten geschrieben werden"
 
 #: docs/shortcuts.md
 msgid "Every operation of KMIP can be sent from every language as a request with its fields ([the request form](1)). The Rust client also has a short way for each operation, a *call*: one method that takes what the operation needs, refined by more methods. Each binding has the same shortcuts, written as its language writes such things ([decision 0028](2)):"
-msgstr ""
+msgstr "Jede Operation von KMIP lässt sich aus jeder Sprache als Anfrage mit ihren Feldern senden ([die Form mit Anfrage](1)). Der Rust-Client hat außerdem für jede Operation einen kurzen Weg, einen *Aufruf*: eine Methode, die nimmt, was die Operation braucht, ergänzt durch weitere Methoden. Jedes Binding hat dieselben Kurzformen, geschrieben, wie seine Sprache so etwas schreibt ([Entscheidung 0028](2)):"
 
 #: docs/shortcuts.md
 msgid "The same request"
-msgstr ""
+msgstr "Dieselbe Anfrage"
 
 #: docs/shortcuts.md
 msgid "The whole list, with the Rust name of each"
-msgstr ""
+msgstr "Die ganze Liste, jeweils mit dem Namen in Rust"
 
 #: docs/shortcuts.md
 msgid "[rust/shortcuts.md](1)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[java/shortcuts.md](1)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[csharp/shortcuts.md](1)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[cpp/shortcuts.md](1)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[python/shortcuts.md](1)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[go/shortcuts.md](1)"
-msgstr ""
+msgstr "[go/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[node/shortcuts.md](1)"
-msgstr ""
+msgstr "[node/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
-msgstr ""
+msgstr "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, dann `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
 
 #: docs/shortcuts.md
 msgid "[c/shortcuts.md](1)"
-msgstr ""
+msgstr "[c/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "A shortcut builds the same request the request form builds: what it sends is the same, and so is everything that can be done with a request (send it, put it in a batch, send it without waiting, validate it, preview it). The request form stays, for every field the shortcuts do not cover."
-msgstr ""
+msgstr "Eine Kurzform baut dieselbe Anfrage wie die Form mit Anfrage: Was sie sendet, ist dasselbe, ebenso alles, was sich mit einer Anfrage tun lässt (senden, in einen Batch setzen, ohne Warten senden, validieren, vorab ansehen). Die Form mit Anfrage bleibt, für jedes Feld, das die Kurzformen nicht abdecken."
 
 #: docs/shortcuts.md
 msgid "What the shortcuts fill"
-msgstr ""
+msgstr "Was die Kurzformen ergänzen"
 
 #: docs/shortcuts.md
 msgid "These are the defaults: what a shortcut puts in the request that its arguments do not say. They are the same in every language."
-msgstr ""
+msgstr "Dies sind die Standardwerte: was eine Kurzform in die Anfrage setzt, ohne dass ihre Argumente es sagen. Sie sind in jeder Sprache dieselben."
 
 #: docs/shortcuts.md
 msgid "Shortcut (Rust)"
-msgstr ""
+msgstr "Kurzform (Rust)"
 
 #: docs/shortcuts.md
 msgid "What it fills besides its arguments"
-msgstr ""
+msgstr "Was sie außer ihren Argumenten ergänzt"
 
 #: docs/shortcuts.md
 msgid "*Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list"
-msgstr ""
+msgstr "*Object Type* *Symmetric Key*; die Attribute *Cryptographic Algorithm* und *Cryptographic Length*, als Erste in der Liste"
 
 #: docs/shortcuts.md
 msgid "as `create_symmetric_key`, with the algorithm *AES*"
-msgstr ""
+msgstr "wie `create_symmetric_key`, mit dem Algorithmus *AES*"
 
 #: docs/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys)"
-msgstr ""
+msgstr "*Cryptographic Algorithm* und *Cryptographic Length* in den *Common Attributes* (beide Schlüssel)"
 
 #: docs/shortcuts.md
 msgid "*Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*)"
-msgstr ""
+msgstr "*Object Type*, aus dem Objekt gelesen (ein Objekt *Symmetric Key* ist vom Typ *Symmetric Key*)"
 
 #: docs/shortcuts.md
 msgid "the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same"
-msgstr ""
+msgstr "das Attribut *Name*, vom Typ *Uninterpreted Text String*. Nicht bei einem Schlüsselpaar, das zwei Objekte ist: In KMIP gehört ein Name zu einem einzigen Objekt. Ein *Name*, der einer Liste von Attributen ohne seinen Typ hinzugefügt wird (Typ 0 in C, Java, C#, Python, Go und Node.js; in C++ das Argument weggelassen), ist dasselbe"
 
 #: docs/shortcuts.md
 msgid "a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "einen *Name* in den *Private Key Attributes* und einen in den *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "*Create*, *Register*"
-msgstr ""
+msgstr "*Create*, *Register*"
 
 #: docs/shortcuts.md
 msgid "a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "eine *Cryptographic Usage Mask* in den *Private Key Attributes* und eine in den *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](1))"
-msgstr ""
+msgstr "eine *Attribute Reference* auf das Attribut dieses Tags; eine *Attribute Reference*, die statt des Tags angegeben ist, wird gesendet, wie sie ist ([ein Tag oder eine Attribute Reference](1))"
 
 #: docs/shortcuts.md
 msgid "the same, for the attribute to delete"
-msgstr ""
+msgstr "dasselbe, für das zu löschende Attribut"
 
 #: docs/shortcuts.md
 msgid "the cryptographic operations"
-msgstr ""
+msgstr "die kryptografischen Operationen"
 
 #: docs/shortcuts.md
 msgid "*Init Indicator* true, *Final Indicator* true"
-msgstr ""
+msgstr "*Init Indicator* true, *Final Indicator* true"
 
 #: docs/shortcuts.md
 msgid "Every other shortcut copies its arguments into the fields of the same meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*)."
-msgstr ""
+msgstr "Jede andere Kurzform kopiert ihre Argumente in die Felder gleicher Bedeutung (`encrypt(id, data)` sind der *Unique Identifier* und die *Data* von *Encrypt*; `.iv(bytes)` ist sein *IV/Counter/Nonce*)."
 
 #: docs/shortcuts.md
 msgid "No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too (§4.16). Some servers assume both, and others refuse the request."
-msgstr ""
+msgstr "Keine Kurzform ergänzt die *Cryptographic Parameters*. Hat der Schlüssel keine eigenen, braucht die Anfrage sie: KMIP hat keinen Standardwert für den *Block Cipher Mode*, und AES-GCM braucht auch eine *Tag Length* (§4.16). Manche Server nehmen beides an, und andere lehnen die Anfrage ab."
 
 #: docs/shortcuts.md
 msgid "Shortcuts in each language"
-msgstr ""
+msgstr "Kurzformen in jeder Sprache"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "Der Rust-Client hat einen Aufruf für jede der 64 Operationen, die ein Client sendet. Die Bindings haben 24 davon, die Einstiege, die Programme am häufigsten schreiben, mit den Ergänzungen jedes einzelnen; für die anderen Operationen und für jedes Feld, das eine Kurzform nicht abdeckt, verwenden sie die Form mit Anfrage, die alles hat. [rust/shortcuts.md](1) listet jeden Aufruf und jede Ergänzung des Rust-Clients auf und sagt, welche die Bindings haben."
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
-msgstr ""
+msgstr "Ein Batch in jeder Sprache"
 
 #: docs/shortcuts.md
 msgid "A batch is the same thing everywhere: requests added one by one, each giving a receipt; one message; each result asked for with its receipt. It starts from the client, or the asynchronous pool, that sends it."
-msgstr ""
+msgstr "Ein Batch ist überall dasselbe: Anfragen, einzeln hinzugefügt, von denen jede eine Quittung ergibt; eine Nachricht; jedes Ergebnis mit seiner Quittung abgefragt. Er beginnt beim Client oder beim asynchronen Pool, der ihn sendet."
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "Beginnen"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "Hinzufügen"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "Senden"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "Ein Ergebnis"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,135 +14131,135 @@ msgstr "`batch.add(request)` oder `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`, eine Methode je Operation"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`, die Antwort schon gefüllt"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`, eine Methode je Operation"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "Die Seite zu Batches jeder Anleitung hat alles dazu: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "Ein Objekt außer Betrieb zu nehmen braucht je nach seinem Zustand eine oder zwei Operationen: KMIP vernichtet ein Objekt nur im Zustand Pre-Active oder Deactivated (KMIP 2.1 §6.1.15), und eines, das Compromised ist, wird Destroyed Compromised (das Zustandsmodell, §4.57), eines, das Active ist, wird also zuerst widerrufen; und ein Server kann ablehnen, ein Objekt zu widerrufen, das nicht Active ist (Cosmian KMS 5.30.0 lehnt es bei Pre-Active ab, es sei denn, der Grund ist eine Kompromittierung). Deshalb hat jede Sprache *retire*, eine Erleichterung dieser Bibliothek über Operationen des Standards, keine Operation von KMIP. Es sendet, jedes in einer eigenen Nachricht:"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "*Get Attributes* für den *State* des Objekts, sofern das Programm nicht den Zustand angibt, den es kennt. Nur der Zustand wird gelesen: Ein Attribut der Antwort, das die Bibliothek nicht lesen kann, wird beiseitegelegt, was auch immer die Optionen sagen;"
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "nur wenn der Zustand *Active* ist, *Revoke* mit dem angegebenen Grund. In KMIP 3.0 macht *Revoke* das Objekt immer Compromised (§6.1.51), dort ist es also *Deactivate*, es sei denn, der Grund ist eine Kompromittierung (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP hat weniger Gründe zum Deaktivieren als zum Widerrufen: Der gesendete Code ist *Unspecified*, und die Nachricht ist die des Grundes oder der Name seines Codes (`Superseded`);"
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*, dessen Antwort es zurückgibt."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**Das Objekt wird vernichtet, und das lässt sich nicht rückgängig machen**: Was nur dieser Schlüssel öffnet, ist verloren."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "Ein Objekt, dessen Zustand der Server nicht angibt, wird vernichtet, ohne es zu widerrufen. Die erste Anfrage, die fehlschlägt, beendet den Aufruf mit ihrem Fehler, und was getan wurde, bleibt getan."
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "Die Kennung ist die, die der Server vergeben hat, so wie er sie vergeben hat: Ein Server mit KMIP 3.0 kann seine Objekte mit einer *Reference* benennen und nichts anderes zurücknehmen. Der *ID Placeholder* und ein Platz in einem Batch werden abgelehnt, und nichts wird gesendet: Jede Anfrage geht in einer eigenen Nachricht, und es gibt keine frühere, die sie nennen könnten."
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "Außer Betrieb nehmen"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "Der Zustand ist schon bekannt"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "`spec::State::Active` als drittes Argument"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "`State.ACTIVE` als drittes Argument"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "`KMIP_STATE_ACTIVE` statt 0"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "Der Grund ist ein *Revocation Reason*: `RevocationReason::new(code)` in Rust; in den Bindings ein Item dieser Struktur, wie jedes eines erzeugt: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "Wo es *retire* gibt"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "*retire* gibt es überall, wo die Kurzformen etwas senden: auf jedem Client, auf einem Client, den ein Pool verleiht, und auf jedem asynchronen Pool, wo es zurückgibt, was die anderen Kurzformen dort zurückgeben (ein Future, eine Koroutine, ein Callback). Der asynchrone Pool sendet seine Anfragen nacheinander auf einer seiner Verbindungen, ohne den Aufrufer zu blockieren."
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "Ein Client (und einer, den ein Pool verleiht)"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "Ein synchroner Pool selbst"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`: Ein Pool verleiht Clients und hat keine eigenen Aufrufe"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await` (`aio::Pool` verleiht `aio::Client`s)"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`: wie in Rust"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`: wie in Rust"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "`client.retire(..)`, das sofort sendet"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`, ein `std::future<DestroyResponse>`"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`: Ein Pool in Go hat die Methoden eines Clients"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`, das auf die Antwort wartet wie die anderen Methoden des Pools"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`: wie in Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`, dann `kmip_retire`: wie in Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`, dessen Abschlussfunktion eine `kmip_destroy_response` bekommt"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**Nicht in einem Batch.** Ein Batch ist eine Nachricht, deren Anfragen der Server in einem Zug ausführt, und *retire* sind bis zu drei Nachrichten, von denen die zweite und dritte von der Antwort auf die erste abhängen. Es hat also keine eigene Anfrage: `Batch` in Python, das für jede Kurzform eine Methode hat, hat kein `retire`, und kein `retire` gibt in irgendeiner Sprache etwas an `batch.add`. Schreiben Sie in einem Batch, was *retire* senden würde, *Revoke* und dann *Destroy* (für ein Objekt, von dem Sie wissen, dass es Active ist), mit den Anfragen ihrer Kurzformen."
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
@@ -16595,7 +16595,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr ""
+msgstr "`envelope.key()`, ein `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
@@ -16727,7 +16727,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr ""
+msgstr "`key, err := guard.Key(ctx, client, name)`, ein `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
