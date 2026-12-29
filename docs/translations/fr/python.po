@@ -3523,83 +3523,83 @@ msgstr "Les paramètres du message du lot, avant ceux de la connexion et de son 
 
 #: docs/python/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on."
-msgstr ""
+msgstr "Si `results.payload` donne la charge utile de chaque réponse, y compris celles que lit `get`, chacune étant alors gardée deux fois. Désactivé par défaut ; aussi un attribut du lot. À partir de la 1.5.0."
 
 #: docs/python/batches.md
 msgid "`batch.add(request)` and the methods of the operations"
-msgstr ""
+msgstr "`batch.add(request)` et les méthodes des opérations"
 
 #: docs/python/batches.md
 msgid "Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others."
-msgstr ""
+msgstr "Ajoutent une requête ; donnent son `Receipt`, qui connaît son index et son type. Celle qui ne peut pas être envoyée est une erreur à ce moment, et le lot garde les autres."
 
 #: docs/python/batches.md
 msgid "Ask the server to keep the *Data* output of that request instead of returning it ([below](1))."
-msgstr ""
+msgstr "Demande au serveur de garder les *Data* que produit cette requête au lieu de les renvoyer ([ci-dessous](1))."
 
 #: docs/python/batches.md
 msgid "Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "Envoie des champs d'un fournisseur dans cette requête, après les siens, et dans aucune autre. Appelée de nouveau, elle ajoute. À partir de la 1.4.0 ([fournisseurs](1))."
 
 #: docs/python/batches.md
 msgid "How many requests it has."
-msgstr ""
+msgstr "Combien de requêtes il a."
 
 #: docs/python/batches.md
 msgid "Send it, with what it was made for."
-msgstr ""
+msgstr "L'envoie, avec ce pour quoi il a été créé."
 
 #: docs/python/batches.md
 msgid "That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had."
-msgstr ""
+msgstr "La réponse de cette requête, typée (`Receipt[CreateResponse]` donne une `CreateResponse`), ou lève l'erreur qu'elle a eue."
 
 #: docs/python/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). Raises the error of a request the server refused; for a response that was read, a `ValueError`, unless the batch says `keep_payloads`. From 1.4.0 on."
-msgstr ""
+msgstr "La charge utile d'une réponse que `get` ne peut pas lire, comme un `Item` avec tous les champs qu'a envoyés le serveur, et celle de la réponse à une requête d'`add_operation` ([une charge utile que vous écrivez vous-même](1)). Lève l'erreur d'une requête qu'a refusée le serveur ; pour une réponse qui a été lue, une `ValueError`, sauf si le lot dit `keep_payloads`. À partir de la 1.4.0."
 
 #: docs/python/batches.md
 msgid "That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too."
-msgstr ""
+msgstr "L'erreur de cette requête (une `KmipError`), ou `None` si elle a fonctionné. Un receipt d'un autre lot est une `ValueError`, aussi pour `get`."
 
 #: docs/python/batches.md
 msgid "How many results; the response message as it arrived."
-msgstr ""
+msgstr "Combien de résultats ; le message de réponse tel qu'il est arrivé."
 
 #: docs/python/batches.md
 msgid "`send_batch` raises only if the message could not be exchanged (the connection, TLS, a response that cannot be read). A request the server refuses is the error of that request alone, raised by `results.get` for its receipt: a `ServerError` as it would be alone, or `NotPerformed` for a request the server skipped because an earlier one failed and the batch says `STOP`. A request not performed can be sent again. A response about another object than its request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared) is that request's `InvalidResponse` ([decision 0029](1)); `Batch(client, identifier_check=IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "`send_batch` ne lève une exception que si le message n'a pas pu être échangé (la connexion, TLS, une réponse qui ne peut pas être lue). Une requête que refuse le serveur est l'erreur de cette seule requête, que lève `results.get` pour son receipt : une `ServerError` comme elle le serait seule, ou `NotPerformed` pour une requête que le serveur a sautée parce qu'une antérieure a échoué et que le lot dit `STOP`. Une requête non exécutée peut être envoyée de nouveau. Une réponse au sujet d'un autre objet que celui qu'a nommé sa requête (pour une requête par le placeholder, au sujet d'un objet avec lequel il n'a été répondu à aucune requête antérieure du lot ; une requête qui continue une opération en plusieurs parties, par sa *Correlation Value*, n'est pas comparée) est l'`InvalidResponse` de cette requête ([décision 0029](1)) ; `Batch(client, identifier_check=IdentifierCheck.OFF)` ne compare pas."
 
 #: docs/python/batches.md
 msgid "A batch is all or nothing only if the server undoes what was done (`BatchErrorContinuationOption.UNDO`), and not every server does."
-msgstr ""
+msgstr "Un lot n'est tout ou rien que si le serveur défait ce qui a été fait (`BatchErrorContinuationOption.UNDO`), et tous les serveurs ne le font pas."
 
 #: docs/python/batches.md
 msgid "Chaining requests in a batch"
-msgstr ""
+msgstr "Enchaîner des requêtes dans un lot"
 
 #: docs/python/batches.md
 msgid "A request of a batch can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "Une requête d'un lot peut nommer ce qu'en a créé une antérieure du même lot :"
 
 #: docs/python/batches.md
 msgid "The object of the request before: create a key and activate it, or get it, in one message."
-msgstr ""
+msgstr "L'objet de la requête d'avant : créer une clé et l'activer, ou la récupérer, dans un seul message."
 
 #: docs/python/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "Le `n`ième identifiant du lot, en comptant à partir de 0 ; un nombre négatif compte à rebours."
 
 #: docs/python/batches.md
 msgid "What an earlier *Encrypt* of the batch output (`Data` names which output: `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...)."
-msgstr ""
+msgstr "Ce qu'a produit un *Encrypt* antérieur du lot (`Data` nomme quel résultat : `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...)."
 
 #: docs/python/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "La `n`ième donnée du lot, en comptant à partir de 0 ; un nombre négatif compte à rebours."
 
 #: docs/python/batches.md
 msgid "A `DataSource` is not bytes: outside a batch it is refused before it is sent. Not every server implements these references; the [verification battery](1) says which does."
-msgstr ""
+msgstr "Un `DataSource` n'est pas des octets : hors d'un lot, il est refusé avant l'envoi. Tous les serveurs n'implémentent pas ces références ; la [batterie de tests de vérification](1) dit lesquels le font."
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
@@ -3607,15 +3607,15 @@ msgstr "Programme : [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Chaque requête d'un lot répond avec son résultat : dans l'`encrypt_twice` ci-dessus, le premier texte chiffré revient donc aussi. Une requête peut demander au serveur de garder à la place ses *Data* (*Ephemeral*), et une requête ultérieure les nomme avec `DataSource.output_of`. Des données passent ainsi à une nouvelle clé, ou à un nouvel algorithme, sans que le texte en clair atteigne jamais le programme :"
 
 #: docs/python/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added; a receipt of another batch is a `ValueError`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data` None. `batch.ephemeral_requests` is the set of the indexes marked, to read."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** marque une requête déjà ajoutée ; un receipt d'un autre lot est une `ValueError`. KMIP 2.0 et 2.1 l'écrivent comme le Boolean true, KMIP 3.0 comme l'énumération *Ephemeral* *Data* ; les deux veulent dire « les Data que produit l'opération ne sont pas renvoyées ». La réponse de cette requête a `data` à None. `batch.ephemeral_requests` est l'ensemble des index marqués, pour les lire."
 
 #: docs/python/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their result is an error. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**Les opérations dont la réponse doit avoir *Data*** (*RNG Retrieve*, *Encapsulate*) ne peuvent pas être lues sans : leur résultat est une erreur. Utilisez-le avec celles dont une autre requête prend le résultat."
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3623,295 +3623,295 @@ msgstr "Un serveur exécute les requêtes dans l'ordre où elles ont été ajout
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
-msgstr ""
+msgstr "Une requête envoyée avec `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (ou `MANDATORY`) permet au serveur de répondre plus tard. S'il le fait, l'appel lève `Pending`, qui n'est pas un échec : sa `correlation_value` est ce que prennent *Poll* et *Cancel*."
 
 #: docs/python/batches.md
 msgid "A batch says the same with `Batch(client, asynchronous=...)`. `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending. *Poll* returns the payload as items (`polled.fields`), because the library does not know which operation it was: `from_poll`, of the response of that operation, reads them."
-msgstr ""
+msgstr "Un lot dit la même chose avec `Batch(client, asynchronous=...)`. `client.query_asynchronous_requests()` (KMIP 2.1 et ultérieurs) liste ce qui est en attente. *Poll* renvoie la charge utile comme des items (`polled.fields`), parce que la bibliothèque ne sait pas de quelle opération il s'agissait : c'est le `from_poll` de la réponse de cette opération qui les lit."
 
 #: docs/python/concurrency.md
 msgid "Threads and asyncio"
-msgstr ""
+msgstr "Threads et asyncio"
 
 #: docs/python/concurrency.md
 msgid "How the package behaves with threads, the GIL, callbacks and `asyncio`. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](1)."
-msgstr ""
+msgstr "Comment se comporte le paquet avec les threads, le GIL, les callbacks et `asyncio`. Ce qui arrive à la connexion elle-même (se reconnecter, les nouvelles tentatives, ce qui est renvoyé) est pareil dans tous les langages et est dans [connections.md](1)."
 
 #: docs/python/concurrency.md
 msgid "[One client, one connection](1)"
-msgstr ""
+msgstr "[Un client, une connexion](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether other threads run while a request waits"
-msgstr ""
+msgstr "Si les autres threads s'exécutent pendant qu'une requête attend"
 
 #: docs/python/concurrency.md
 msgid "[The GIL](1)"
-msgstr ""
+msgstr "[Le GIL](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether a call can be stopped, by Ctrl+C or otherwise"
-msgstr ""
+msgstr "Si un appel peut être arrêté, par Ctrl+C ou autrement"
 
 #: docs/python/concurrency.md
 msgid "[A call cannot be interrupted](1)"
-msgstr ""
+msgstr "[Un appel ne peut pas être interrompu](1)"
 
 #: docs/python/concurrency.md
 msgid "How to serve many threads"
-msgstr ""
+msgstr "Comment servir de nombreux threads"
 
 #: docs/python/concurrency.md
 msgid "[Several threads: a pool](1)"
-msgstr ""
+msgstr "[Plusieurs threads : un pool](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether the settings of a client in use can change"
-msgstr ""
+msgstr "Si les paramètres d'un client utilisé peuvent changer"
 
 #: docs/python/concurrency.md
 msgid "[Changing the settings of a client](1)"
-msgstr ""
+msgstr "[Changer les paramètres d'un client](1)"
 
 #: docs/python/concurrency.md
 msgid "How to use it from `asyncio`"
-msgstr ""
+msgstr "Comment l'utiliser depuis `asyncio`"
 
 #: docs/python/concurrency.md
 msgid "[asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[asyncio : le pool asynchrone](1)"
 
 #: docs/python/concurrency.md
 msgid "How to send several requests over the same connection"
-msgstr ""
+msgstr "Comment envoyer plusieurs requêtes sur la même connexion"
 
 #: docs/python/concurrency.md
 msgid "[Keeping one connection](1)"
-msgstr ""
+msgstr "[Garder une seule connexion](1)"
 
 #: docs/python/concurrency.md
 msgid "How to change an `AsyncPool` in use: a new ticket, its settings, its trace"
-msgstr ""
+msgstr "Comment changer un `AsyncPool` utilisé : un nouveau ticket, ses paramètres, sa trace"
 
 #: docs/python/concurrency.md
 msgid "[Changing the asynchronous pool](1)"
-msgstr ""
+msgstr "[Changer le pool asynchrone](1)"
 
 #: docs/python/concurrency.md
 msgid "How to carry its messages over something else than TLS"
-msgstr ""
+msgstr "Comment transporter ses messages sur autre chose que TLS"
 
 #: docs/python/concurrency.md
 msgid "[The asynchronous pool over a transport of your own](1)"
-msgstr ""
+msgstr "[Le pool asynchrone sur un transport à vous](1)"
 
 #: docs/python/concurrency.md
 msgid "What a cancelled coroutine does to its request"
-msgstr ""
+msgstr "Ce que fait à sa requête une coroutine annulée"
 
 #: docs/python/concurrency.md
 msgid "[Cancelling](1)"
-msgstr ""
+msgstr "[Annuler](1)"
 
 #: docs/python/concurrency.md
 msgid "What happens to an `AsyncPool` that is not closed"
-msgstr ""
+msgstr "Ce qui arrive à un `AsyncPool` qui n'est pas fermé"
 
 #: docs/python/concurrency.md
 msgid "[An `AsyncPool` nobody closed](1)"
-msgstr ""
+msgstr "[Un `AsyncPool` que personne n'a fermé](1)"
 
 #: docs/python/concurrency.md
 msgid "On which thread a trace, a transport or a handler runs"
-msgstr ""
+msgstr "Sur quel thread s'exécute une trace, un transport ou un handler"
 
 #: docs/python/concurrency.md
 msgid "[Which thread runs your functions](1)"
-msgstr ""
+msgstr "[Quel thread exécute vos fonctions](1)"
 
 #: docs/python/concurrency.md
 msgid "Processes"
-msgstr ""
+msgstr "Les processus"
 
 #: docs/python/concurrency.md
 msgid "[Processes and fork](1)"
-msgstr ""
+msgstr "[Les processus et fork](1)"
 
 #: docs/python/concurrency.md
 msgid "A `Client` is one connection and sends one request at a time. Several threads may share one: it has a lock, and a thread that calls while another is in a call waits for it. That is correct but serial; to send from several threads at once, give each its own connection with a [pool](1)."
-msgstr ""
+msgstr "Un `Client` est une seule connexion et envoie une seule requête à la fois. Plusieurs threads peuvent en partager un : il a un verrou, et un thread qui appelle pendant qu'un autre est dans un appel l'attend. C'est correct mais en série ; pour envoyer depuis plusieurs threads à la fois, donnez à chacun sa propre connexion avec un [pool](1)."
 
 #: docs/python/concurrency.md
 msgid "An `Item` and an `Attributes` may be read by several threads while one adds to it, and a request is sent with what they held when it was written."
-msgstr ""
+msgstr "Un `Item` et des `Attributes` peuvent être lus par plusieurs threads pendant que l'un y ajoute, et une requête est envoyée avec ce qu'ils contenaient quand elle a été écrite."
 
 #: docs/python/concurrency.md
 msgid "`Client.set_settings` (and `set_unreadable_attributes`, `add_credential`, `remove_credential`, `add_vendor`, `set_trace`, `set_request_hook`) takes the same lock as a call: called while another thread is in a call on that client, it waits for the call to end, and what it sets applies to the calls that start after it returns. A call never sees half of it. On a client lent by a `Pool`, what is set lasts until the client is given back: the next thread gets the connection as the pool's `Options` say. A `Pool` itself has no settings to change once made: every thread shares them, and what a request would use would depend on when it ran. A request that needs other settings says so itself, with `call=Call(...)` ([settings](1)). An `AsyncPool` [can be changed](2)."
-msgstr ""
+msgstr "`Client.set_settings` (et `set_unreadable_attributes`, `add_credential`, `remove_credential`, `add_vendor`, `set_trace`, `set_request_hook`) prend le même verrou qu'un appel : appelée pendant qu'un autre thread est dans un appel sur ce client, elle attend la fin de l'appel, et ce qu'elle fixe s'applique aux appels qui commencent après qu'elle se termine. Un appel n'en voit jamais la moitié. Sur un client que prête un `Pool`, ce qui est fixé dure jusqu'à ce que le client soit rendu : le thread suivant reçoit la connexion comme le disent les `Options` du pool. Un `Pool` lui-même n'a aucun paramètre à changer une fois construit : tous les threads les partagent, et ce qu'utiliserait une requête dépendrait du moment où elle s'exécute. Une requête qui a besoin d'autres paramètres le dit elle-même, avec `call=Call(...)` ([paramètres](1)). Un `AsyncPool` [peut être changé](2)."
 
 #: docs/python/concurrency.md
 msgid "The GIL"
-msgstr ""
+msgstr "Le GIL"
 
 #: docs/python/concurrency.md
 msgid "Each call into the native library releases the GIL for as long as it lasts (`ctypes` does so for every function of a `CDLL`): while one thread waits for the server, the other threads of the program run Python. A function the library calls back (a trace, a transport's `exchange`, a handler's method) takes the GIL again to run, and so waits for it like any other Python code."
-msgstr ""
+msgstr "Chaque appel à la bibliothèque native libère le GIL pendant toute sa durée (`ctypes` le fait pour toutes les fonctions d'une `CDLL`) : pendant qu'un thread attend le serveur, les autres threads du programme exécutent du Python. Une fonction qu'appelle la bibliothèque (une trace, l'`exchange` d'un transport, la méthode d'un handler) reprend le GIL pour s'exécuter, et l'attend donc comme tout autre code Python."
 
 #: docs/python/concurrency.md
 msgid "The free-threaded build of Python (`python3.13t` and later) is not tested."
-msgstr ""
+msgstr "La compilation de Python sans GIL (`python3.13t` et ultérieurs) n'est pas testée."
 
 #: docs/python/concurrency.md
 msgid "A call cannot be interrupted"
-msgstr ""
+msgstr "Un appel ne peut pas être interrompu"
 
 #: docs/python/concurrency.md
 msgid "A call blocks its thread until the server answers, the connection fails, or a timeout runs out. Nothing in Python can stop it before that: not `KeyboardInterrupt` (Ctrl+C), which Python raises in the main thread only after the call returns (and which then replaces the call's own outcome), and not another thread. Measured on Linux: with `timeout_ms=3000` and a server that never answers, Ctrl+C sent half a second into the call raised `KeyboardInterrupt` 3.6 seconds after the call started."
-msgstr ""
+msgstr "Un appel bloque son thread jusqu'à ce que le serveur réponde, que la connexion échoue ou qu'un délai s'écoule. Rien en Python ne peut l'arrêter avant : ni `KeyboardInterrupt` (Ctrl+C), que Python ne lève dans le thread principal qu'après la fin de l'appel (et qui remplace alors le résultat de l'appel lui-même), ni un autre thread. Mesuré sous Linux : avec `timeout_ms=3000` et un serveur qui ne répond jamais, un Ctrl+C envoyé une demi-seconde après le début de l'appel a levé `KeyboardInterrupt` 3.6 secondes après ce début."
 
 #: docs/python/concurrency.md
 msgid "So the timeouts are what bound a call: `timeout_ms` for each read and write, `exchange_timeout_ms` for a request and its whole answer, `connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a connection of a pool ([settings](1)). The defaults are 30 seconds, 120 seconds for a whole exchange and, for the pool, forever."
-msgstr ""
+msgstr "Ce sont donc les délais d'attente qui bornent un appel : `timeout_ms` pour chaque lecture et chaque écriture, `exchange_timeout_ms` pour une requête et toute sa réponse, `connect_timeout_ms` pour la connexion, `pool_wait_ms` pour l'attente d'une connexion d'un pool ([paramètres](1)). Les valeurs par défaut sont 30 secondes, 120 secondes pour un échange entier et, pour le pool, pour toujours."
 
 #: docs/python/concurrency.md
 msgid "`Pool(options, size)` keeps up to `size` connections to one server, opened as they are needed, and lends them to whichever thread asks:"
-msgstr ""
+msgstr "`Pool(options, size)` garde jusqu'à `size` connexions à un seul serveur, ouvertes quand elles sont nécessaires, et les prête au thread qui les demande :"
 
 #: docs/python/concurrency.md
 msgid "A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`."
-msgstr ""
+msgstr "Un client du pool, en en attendant un si tous sont occupés, aussi longtemps que le dit `Options.pool_wait_ms` (par défaut, pour toujours) ; au-delà, `PoolTimeout`."
 
 #: docs/python/concurrency.md
 msgid "The same without waiting: `None` if every connection is in use."
-msgstr ""
+msgstr "De même sans attendre : `None` si toutes les connexions sont occupées."
 
 #: docs/python/concurrency.md
 msgid "Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "Envoie une requête sans prendre de client, et donne sa réponse : le pool prend un client pour elle et le récupère à la fin. Pour plusieurs requêtes l'une après l'autre, ou pour les méthodes de chaque opération (`client.encrypt(...)`), prenez un client. À partir de la 1.5.0."
 
 #: docs/python/concurrency.md
 msgid "Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on."
-msgstr ""
+msgstr "Vérifient et montrent une requête sans client du pool : elles n'ont besoin d'aucune connexion, et n'envoient rien. La requête est vérifiée pour la version de KMIP dont a convenu la première connexion ; avant qu'il y en ait une, pour la plus récente d'`Options.versions`. À partir de la 1.4.0."
 
 #: docs/python/concurrency.md
 msgid "`client.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`client.close()`, ou la fin de son `with`"
 
 #: docs/python/concurrency.md
 msgid "Gives the connection back."
-msgstr ""
+msgstr "Rend la connexion."
 
 #: docs/python/concurrency.md
 msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr ""
+msgstr "Combien de connexions il peut avoir ; combien sont ouvertes et non prêtées ; combien sont prêtées (à partir de la 1.2.0). Sur un pool fermé, une `ClosedError`."
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`pool.close()`, ou la fin de son `with`"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
-msgstr ""
+msgstr "Ferme les clients qu'il a prêtés, chacun après l'appel où il se trouve, attend un `get` en cours, et ferme les connexions."
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
-msgstr ""
+msgstr "Un client dont la connexion échoue n'est pas jeté : il se reconnecte à sa prochaine utilisation."
 
 #: docs/python/concurrency.md
 msgid "A lent client can be changed (`set_trace`, `set_request_hook`, `add_vendor`...); when it is given back, the pool's own settings come back with it, whatever the borrower changed."
-msgstr ""
+msgstr "Un client prêté peut être changé (`set_trace`, `set_request_hook`, `add_vendor`...) ; quand il est rendu, les paramètres du pool lui-même reviennent avec lui, quoi qu'ait changé l'emprunteur."
 
 #: docs/python/concurrency.md
 msgid "With `concurrent.futures.ThreadPoolExecutor`, a pool the size of the executor's workers is the usual fit."
-msgstr ""
+msgstr "Avec `concurrent.futures.ThreadPoolExecutor`, un pool de la taille du nombre de threads de l'exécuteur est ce qui convient d'habitude."
 
 #: docs/python/concurrency.md
 msgid "[`examples/pool.py`](1) is a complete program, with retries."
-msgstr ""
+msgstr "[`examples/pool.py`](1) est un programme complet, avec de nouvelles tentatives."
 
 #: docs/python/concurrency.md
 msgid "asyncio: the asynchronous pool"
-msgstr ""
+msgstr "asyncio : le pool asynchrone"
 
 #: docs/python/concurrency.md
 msgid "`AsyncPool` sends requests without blocking a thread per request: every operation is a coroutine of it, as `send` and `send_batch` are."
-msgstr ""
+msgstr "`AsyncPool` envoie des requêtes sans bloquer un thread par requête : chaque opération en est une coroutine, comme le sont `send` et `send_batch`."
 
 #: docs/python/concurrency.md
 msgid "How it works: the pool has a thread of its own, started by the native library, where every request in flight advances (a hundred requests are one thread, not a hundred). A coroutine hands its request to that thread and returns to the event loop at once; when the answer arrives, it is read and converted into Python on the pool's thread and handed to the event loop that awaits it (`loop.call_soon_threadsafe`). Nothing of the event loop is blocked meanwhile."
-msgstr ""
+msgstr "Comment il fonctionne : le pool a un thread à lui, démarré par la bibliothèque native, où avancent toutes les requêtes en cours (cent requêtes sont un thread, pas cent). Une coroutine remet sa requête à ce thread et revient immédiatement à la boucle d'événements ; quand arrive la réponse, elle est lue et convertie en Python sur le thread du pool et remise à la boucle d'événements qui l'attend (`loop.call_soon_threadsafe`). Rien de la boucle d'événements n'est bloqué entre-temps."
 
 #: docs/python/concurrency.md
 msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr ""
+msgstr "Crée le pool et ouvre sa première connexion (en convenant de la version) sur un autre thread. `AsyncPool(options, size)` fait la même chose, en bloquant."
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
-msgstr ""
+msgstr "De même [sur un transport à vous](1)."
 
 #: docs/python/concurrency.md
 msgid "[Change the pool](1). Not coroutines."
-msgstr ""
+msgstr "[Changer le pool](1). Pas des coroutines."
 
 #: docs/python/concurrency.md
 msgid "A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](1)), as a coroutine."
-msgstr ""
+msgstr "Une requête, sans bloquer : chaque méthode d'une opération de `Client`, et ses raccourcis ([raccourcis](1)), comme une coroutine."
 
 #: docs/python/concurrency.md
 msgid "[`Client.retire`](1) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool."
-msgstr ""
+msgstr "[`Client.retire`](1) sans bloquer : *Get Attributes*, *Revoke* si l'objet est Active (*Deactivate* en KMIP 3.0, sauf si la raison est une compromission), *Destroy*, l'un après l'autre sur une seule connexion du pool."
 
 #: docs/python/concurrency.md
 msgid "Which profile the server needs: [`Client.detect_profile`](1) without blocking. Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "Quel profil il faut au serveur : [`Client.detect_profile`](1) sans bloquer. Seulement une suggestion : le pool continue comme il était."
 
 #: docs/python/concurrency.md
 msgid "The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](1) without blocking."
-msgstr ""
+msgstr "La charge utile de la réponse telle que le serveur l'a envoyée, comme un `Item`, sans la lire : [`Client.send_raw`](1) sans bloquer."
 
 #: docs/python/concurrency.md
 msgid "[A payload you write yourself](1) and [a message already encoded](2), without blocking."
-msgstr ""
+msgstr "[Une charge utile que vous écrivez vous-même](1) et [un message déjà encodé](2), sans bloquer."
 
 #: docs/python/concurrency.md
 msgid "[One connection to keep](1) for several requests."
-msgstr ""
+msgstr "[Une connexion à garder](1) pour plusieurs requêtes."
 
 #: docs/python/concurrency.md
 msgid "As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once."
-msgstr ""
+msgstr "Comme pour un client, dans la version que parle le pool. Elles n'ont besoin d'aucune connexion : elles n'en ouvrent ni n'en attendent aucune, n'envoient rien, et se terminent immédiatement."
 
 #: docs/python/concurrency.md
 msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr ""
+msgstr "La version convenue ; le plus grand nombre de connexions ; celles qui sont ouvertes et inutilisées ; celles qui sont prêtées à une requête (à partir de la 1.2.0) ; les requêtes prises et pas encore finies."
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
-msgstr ""
+msgstr "`await pool.aclose()`, ou la fin d'`async with`"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
-msgstr ""
+msgstr "Ferme les clients pris avec `acquire`, attend toutes les requêtes en cours (sur un autre thread), ferme les connexions et arrête le thread du pool. `close()` est la même chose, en bloquant."
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
-msgstr ""
+msgstr "Un pool peut être utilisé depuis plusieurs threads et plusieurs boucles d'événements à la fois."
 
 #: docs/python/concurrency.md
 msgid "`in_flight` counts a request until its answer has been handed over, and the coroutine that awaits it is resumed during that hand-over: right after an `await` it may still count. It is a gauge of the load, not a way to know that everything is done; `aclose` is."
-msgstr ""
+msgstr "`in_flight` compte une requête jusqu'à ce que sa réponse ait été remise, et la coroutine qui l'attend reprend pendant cette remise : juste après un `await`, elle peut encore compter. C'est une jauge de la charge, pas une façon de savoir que tout est fini ; `aclose` l'est."
 
 #: docs/python/concurrency.md
 msgid "A library built without its asynchronous pool ([install](1)) makes `AsyncPool` raise `RuntimeError`."
-msgstr ""
+msgstr "Une bibliothèque compilée sans son pool asynchrone ([installer](1)) fait lever `RuntimeError` à `AsyncPool`."
 
 #: docs/python/concurrency.md
 msgid "A blocking `Client` or `Pool` in a coroutine blocks the event loop for the whole request. If the asynchronous pool is not wanted, run the blocking call on a thread, with a `Pool` the size of the requests in flight:"
-msgstr ""
+msgstr "Un `Client` ou un `Pool` bloquant dans une coroutine bloque la boucle d'événements pendant toute la requête. Si vous ne voulez pas du pool asynchrone, exécutez l'appel bloquant sur un thread, avec un `Pool` de la taille du nombre de requêtes en cours :"
 
 #: docs/python/concurrency.md
 msgid "Measured with 1000 concurrent *Get* against the test server, 8 connections ([decision 0048](1)): the `AsyncPool` made about 3900 requests a second, `asyncio.to_thread` about 2000, with twice the latency; the blocking `Pool` in the coroutine held the loop for the whole run."
-msgstr ""
+msgstr "Mesuré avec 1000 *Get* simultanés avec le serveur de test, 8 connexions ([décision 0048](1)) : l'`AsyncPool` a fait environ 3900 requêtes par seconde, `asyncio.to_thread` environ 2000, avec une latence double ; le `Pool` bloquant dans la coroutine a retenu la boucle pendant toute l'exécution."
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
@@ -3919,7 +3919,7 @@ msgstr "[`examples/async_pool.py`](1) est un programme complet."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "Chaque requête prend n'importe quelle connexion libre. Pour plusieurs qui doivent passer par la même, comme une session que le serveur lie à sa connexion, `await pool.acquire()` donne un `AsyncClient`. La fin de son `async with` rend la connexion. (`pool.get` est l'opération *Get*.) À partir de la 1.5.0."
 
 #: docs/python/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.pool_wait_ms` says."
@@ -3927,19 +3927,19 @@ msgstr "**C'est une connexion de moins pour les autres** jusqu'à sa fermeture. 
 
 #: docs/python/concurrency.md
 msgid "**A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**Une attente annulée** (`task.cancel()`, `asyncio.wait_for`) ne perd aucune connexion : un client qui était déjà en chemin retourne de lui-même dans le pool."
 
 #: docs/python/concurrency.md
 msgid "**Closing it does not wait**, and may be done in a function the library calls, but for the request hook that its own `validate_request` or `preview_request` asks: its requests in flight end first. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**Le fermer n'attend pas**, et peut se faire dans une fonction qu'appelle la bibliothèque, sauf le hook de requêtes qu'interroge son propre `validate_request` ou `preview_request` : ses requêtes en cours finissent d'abord. Celui qui est perdu sans être fermé retourne dans le pool quand le ramasse-miettes le prend."
 
 #: docs/python/concurrency.md
 msgid "What the `Options` said can be changed while the pool is used, with the methods of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook` ([settings](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "Ce qu'ont dit les `Options` peut être changé pendant que le pool est utilisé, avec les méthodes d'un client connecté : `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` et `set_request_hook` ([paramètres](1)). Pour renouveler un ticket, par exemple :"
 
 #: docs/python/concurrency.md
 msgid "They are not coroutines: they send nothing and do not wait, whatever is in flight. Any thread may call them, the pool's own (its trace) included."
-msgstr ""
+msgstr "Ce ne sont pas des coroutines : elles n'envoient rien et n'attendent pas, quoi qu'il y ait en cours. N'importe quel thread peut les appeler, y compris celui du pool (sa trace)."
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -3947,195 +3947,195 @@ msgstr "L'ancienne trace peut encore être appelée par les requêtes envoyées 
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."
-msgstr ""
+msgstr "`await AsyncPool.over(transport, version)` est [`Client.over`](1) pour un `AsyncPool`. Le transport est un `AsyncTransport` : son `exchange` est une coroutine."
 
 #: docs/python/concurrency.md
 msgid "The transport runs on the event loop that awaited `over`, so that loop must keep running while the pool is used. The pool itself can be used from any loop."
-msgstr ""
+msgstr "Le transport s'exécute sur la boucle d'événements qui a attendu `over` : cette boucle doit donc continuer de s'exécuter pendant que le pool est utilisé. Le pool lui-même peut être utilisé depuis n'importe quelle boucle."
 
 #: docs/python/concurrency.md
 msgid "The pool has one connection: `exchange` runs for one request at a time."
-msgstr ""
+msgstr "Le pool a une seule connexion : `exchange` s'exécute pour une seule requête à la fois."
 
 #: docs/python/concurrency.md
 msgid "An exception `exchange` raises fails the request as a `ConnectionFailure` with its text; so does returning something that is not bytes."
-msgstr ""
+msgstr "Une exception que lève `exchange` fait échouer la requête comme une `ConnectionFailure` avec son texte ; renvoyer quelque chose qui n'est pas des octets aussi."
 
 #: docs/python/concurrency.md
 msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent: the request raises one too, its `nothing_was_sent` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "Une `ConfigurationError` que lève `exchange` dit que rien n'a été envoyé : la requête en lève une aussi, son `nothing_was_sent` est vrai, et le transport reste pour la suivante."
 
 #: docs/python/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr ""
+msgstr "Un échange auquel il n'est pas répondu en 120 secondes, ou dans l'`exchange_timeout_ms` de son `Call`, lève `TimeoutFailure`, et la coroutine est annulée. Un transport qui transmet plus loin la limite d'un appel définit `limit_next_exchange(timeout_ms)`, qui est appelée avant `exchange` sur un thread du pool."
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
-msgstr ""
+msgstr "`close()` est appelée une seule fois : quand un échange échoue ou dépasse son temps, avant qu'il soit répondu à sa requête sur cette boucle, ou quand le pool est fermé (sur la boucle, ou sur le thread qui ferme le pool si la boucle ne s'exécute pas)."
 
 #: docs/python/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request raises `ConnectionFailure` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "Le pool ne peut pas rouvrir le transport : après un échec, toute requête lève `ConnectionFailure` sans rien envoyer. Construisez un nouveau pool sur un nouveau transport."
 
 #: docs/python/concurrency.md
 msgid "Version `None`, the default, asks the other end."
-msgstr ""
+msgstr "La version `None`, la valeur par défaut, la demande à l'autre extrémité."
 
 #: docs/python/concurrency.md
 msgid "Close it with `aclose()`. `close()` on the loop of the transport raises `RuntimeError`: it would block the loop the last answers need. So does `aclose()` in an exchange, which it would wait for."
-msgstr ""
+msgstr "Fermez-le avec `aclose()`. `close()` sur la boucle du transport lève `RuntimeError` : elle bloquerait la boucle dont ont besoin les dernières réponses. `aclose()` dans un échange aussi, puisqu'elle l'attendrait."
 
 #: docs/python/concurrency.md
 msgid "`exchange` must not await another request of its own pool: it would wait for the only connection, which is this one, until its time runs out."
-msgstr ""
+msgstr "`exchange` ne doit pas attendre une autre requête de son propre pool : elle attendrait la seule connexion, qui est celle-ci, jusqu'à ce que son temps s'écoule."
 
 #: docs/python/concurrency.md
 msgid "Cancelling"
-msgstr ""
+msgstr "Annuler"
 
 #: docs/python/concurrency.md
 msgid "A coroutine of the pool that is cancelled (`task.cancel()`, `asyncio.wait_for` running out, a `TaskGroup` that fails) abandons its request: one that was waiting for a connection of the pool is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "Une coroutine du pool qui est annulée (`task.cancel()`, un `asyncio.wait_for` dont le temps s'écoule, un `TaskGroup` qui échoue) abandonne sa requête : celle qui attendait une connexion du pool n'est pas envoyée ; la connexion de celle qui est déjà envoyée est fermée, et la requête suivante en ouvre une autre. Une connexion sans rien en cours reste ouverte. **Le serveur l'a peut-être fait quand même** : rien n'y est défait. Pour le savoir, cherchez avec *Locate* ce qu'elle a créé par le nom qui lui a été donné, ou lisez l'état de ce qu'elle a changé, avant de l'envoyer de nouveau ([quelque chose a-t-il été envoyé](1))."
 
 #: docs/python/concurrency.md
 msgid "From 1.5.0 on, the `CancelledError` says whether the request had left: its `__cause__` is the `KmipError` of the library, and `cancelled.__cause__.nothing_was_sent` is true if nothing was. With no `__cause__` take it as sent: its answer arrived at that moment, or a request hook of the pool took more than a second to return."
-msgstr ""
+msgstr "À partir de la 1.5.0, la `CancelledError` dit si la requête était partie : sa `__cause__` est la `KmipError` de la bibliothèque, et `cancelled.__cause__.nothing_was_sent` est vrai si rien n'a été envoyé. Sans `__cause__`, considérez-la comme envoyée : sa réponse est arrivée à ce moment, ou un hook de requêtes du pool a mis plus d'une seconde à se terminer."
 
 #: docs/python/concurrency.md
 msgid "`asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that `CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a task that was cancelled gets another `CancelledError`, whose `__context__` is this one."
-msgstr ""
+msgstr "`asyncio.timeout` et `asyncio.wait_for` lèvent leur `TimeoutError` à partir de cette `CancelledError` : c'est la `__cause__` de la leur. Avec Python 3.10, celui qui attend une tâche annulée reçoit une autre `CancelledError`, dont le `__context__` est celle-ci."
 
 #: docs/python/concurrency.md
 msgid "(`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11; on 3.10 it is its own class, so it is the one to catch.) If the event loop is closed while requests are in flight, their answers are dropped and nothing is left registered. If an answer cannot be converted into Python, the coroutine that awaits it gets the exception."
-msgstr ""
+msgstr "(`asyncio.TimeoutError` est la `TimeoutError` intégrée à partir de Python 3.11 ; sur le 3.10, c'est une classe à elle, et c'est donc elle qu'il faut intercepter.) Si la boucle d'événements est fermée pendant que des requêtes sont en cours, leurs réponses sont abandonnées et rien ne reste enregistré. Si une réponse ne peut pas être convertie en Python, la coroutine qui l'attend reçoit l'exception."
 
 #: docs/python/concurrency.md
 msgid "A request in flight keeps its pool alive, cancelled or not: a program that cancels its coroutines and drops its last reference to the pool does not free the pool under its requests. The pool is collected when the last of them has ended; see [an `AsyncPool` nobody closed](1)."
-msgstr ""
+msgstr "Une requête en cours garde son pool en vie, qu'elle soit annulée ou non : un programme qui annule ses coroutines et abandonne sa dernière référence au pool ne libère pas le pool sous ses requêtes. Le ramasse-miettes prend le pool quand la dernière d'entre elles a fini ; voyez [un `AsyncPool` que personne n'a fermé](1)."
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` nobody closed"
-msgstr ""
+msgstr "Un `AsyncPool` que personne n'a fermé"
 
 #: docs/python/concurrency.md
 msgid "`aclose()` or the end of `async with` is the way to end a pool: it waits for every request in flight, and the program knows when the connections are closed. A pool nobody closed is freed when the garbage collector takes it, like the other objects ([closing](1)), with three differences, because freeing it waits for its requests and for its own thread:"
-msgstr ""
+msgstr "`aclose()` ou la fin d'`async with` est la façon de terminer un pool : elle attend toutes les requêtes en cours, et le programme sait quand les connexions sont fermées. Un pool que personne n'a fermé est libéré quand le ramasse-miettes le prend, comme les autres objets ([fermer](1)), avec trois différences, parce que le libérer attend ses requêtes et son propre thread :"
 
 #: docs/python/concurrency.md
 msgid "It is not collected while a request of it is in flight, even one whose coroutine was cancelled: the request keeps it."
-msgstr ""
+msgstr "Il n'est pas pris par le ramasse-miettes tant qu'une de ses requêtes est en cours, même une dont la coroutine a été annulée : la requête le garde."
 
 #: docs/python/concurrency.md
 msgid "It is never freed on the thread where it was collected, which may be the event loop's (the loop would stop until the requests end) or the pool's own (which would wait for itself). A thread named `kmipkit-free` frees it, and is not a daemon: the interpreter waits for it at exit. At the exit itself, when no thread can be started, the pool is freed by the thread that exits, unless that is the pool's own thread: then it is left to the end of the process."
-msgstr ""
+msgstr "Il n'est jamais libéré sur le thread où l'a pris le ramasse-miettes, qui peut être celui de la boucle d'événements (la boucle s'arrêterait jusqu'à la fin des requêtes) ou celui du pool lui-même (qui s'attendrait lui-même). Un thread nommé `kmipkit-free` le libère, et n'est pas un daemon : l'interpréteur l'attend à la sortie. À la sortie elle-même, quand aucun thread ne peut être démarré, le pool est libéré par le thread qui sort, sauf si c'est celui du pool lui-même : il est alors laissé à la fin du processus."
 
 #: docs/python/concurrency.md
 msgid "Its trace is not called any more once the pool is collected: what the library traces while it frees the pool (connections closing) is dropped. A request its hook would still be asked about is refused. Either may refer to its pool; that does not keep the pool alive."
-msgstr ""
+msgstr "Sa trace n'est plus appelée une fois que le ramasse-miettes a pris le pool : ce que trace la bibliothèque pendant qu'elle le libère (des connexions qui se ferment) est abandonné. Une requête sur laquelle son hook serait encore interrogé est refusée. L'une et l'autre peuvent faire référence à leur pool ; cela ne garde pas le pool en vie."
 
 #: docs/python/concurrency.md
 msgid "While"
-msgstr ""
+msgstr "Pendant"
 
 #: docs/python/concurrency.md
 msgid "A trace of a `Client` or a `Pool` (`Options.trace`)"
-msgstr ""
+msgstr "Une trace d'un `Client` ou d'un `Pool` (`Options.trace`)"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call"
-msgstr ""
+msgstr "Le thread qui a fait l'appel"
 
 #: docs/python/concurrency.md
 msgid "the call"
-msgstr ""
+msgstr "l'appel"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread"
-msgstr ""
+msgstr "Le thread du pool lui-même"
 
 #: docs/python/concurrency.md
 msgid "it works on a request"
-msgstr ""
+msgstr "qu'il travaille sur une requête"
 
 #: docs/python/concurrency.md
 msgid "A request hook of a `Client` or a `Pool` (`Options.request_hook`)"
-msgstr ""
+msgstr "Un hook de requêtes d'un `Client` ou d'un `Pool` (`Options.request_hook`)"
 
 #: docs/python/concurrency.md
 msgid "the call, before the request is sent"
-msgstr ""
+msgstr "l'appel, avant l'envoi de la requête"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread; in `validate_request` and `preview_request`, the one that calls them"
-msgstr ""
+msgstr "Le thread du pool lui-même ; dans `validate_request` et `preview_request`, celui qui les appelle"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport (`Client.over`)"
-msgstr ""
+msgstr "L'`exchange` et le `close` d'un transport (`Client.over`)"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call, or closed the client"
-msgstr ""
+msgstr "Le thread qui a fait l'appel, ou a fermé le client"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport of an `AsyncPool` (`AsyncPool.over`)"
-msgstr ""
+msgstr "L'`exchange` et le `close` d'un transport d'un `AsyncPool` (`AsyncPool.over`)"
 
 #: docs/python/concurrency.md
 msgid "The event loop that awaited `over`"
-msgstr ""
+msgstr "La boucle d'événements qui a attendu `over`"
 
 #: docs/python/concurrency.md
 msgid "it works on a request, or is closed"
-msgstr ""
+msgstr "qu'il travaille sur une requête, ou est fermé"
 
 #: docs/python/concurrency.md
 msgid "The methods of a `Handler`"
-msgstr ""
+msgstr "Les méthodes d'un `Handler`"
 
 #: docs/python/concurrency.md
 msgid "The thread that called `serve` (or `respond`)"
-msgstr ""
+msgstr "Le thread qui a appelé `serve` (ou `respond`)"
 
 #: docs/python/concurrency.md
 msgid "serving"
-msgstr ""
+msgstr "le service"
 
 #: docs/python/concurrency.md
 msgid "What resumes a coroutine of an `AsyncPool`"
-msgstr ""
+msgstr "Ce qui reprend une coroutine d'un `AsyncPool`"
 
 #: docs/python/concurrency.md
 msgid "Its event loop, through `call_soon_threadsafe`"
-msgstr ""
+msgstr "Sa boucle d'événements, par `call_soon_threadsafe`"
 
 #: docs/python/concurrency.md
 msgid "A function the library calls cannot use, or close, the object that is calling it: that raises `RuntimeError` (`the client is already in a call on this thread...`). It would deadlock or free what is in use. Nor can one that a client lent by a `Pool` calls close the pool, or wait in its `get`."
-msgstr ""
+msgstr "Une fonction qu'appelle la bibliothèque ne peut ni utiliser ni fermer l'objet qui l'appelle : cela lève `RuntimeError` (`the client is already in a call on this thread...`). Cela créerait un interblocage ou libérerait ce qui est utilisé. Celle qu'appelle un client prêté par un `Pool` ne peut pas non plus fermer le pool, ni attendre dans son `get`."
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own thread (from a trace of it, or from what runs while an answer is delivered), nor from a handler of the [library's logs](1), which may run on it: `RuntimeError`. A trace of it may [change it](2)."
-msgstr ""
+msgstr "Un `AsyncPool` ne peut pas être fermé, par `close()` ni `aclose()`, depuis son propre thread (depuis une de ses traces, ou depuis ce qui s'exécute pendant qu'une réponse est remise), ni depuis un handler des [logs de la bibliothèque](1), qui peut s'y exécuter : `RuntimeError`. Une de ses traces peut [le changer](2)."
 
 #: docs/python/concurrency.md
 msgid "An exception a trace raises does not reach the client: it is logged on `kmipkit` (`a trace failed; the call goes on`), Python reports it through `sys.unraisablehook` too, and the request goes on. An exception a transport raises fails that request; one a handler raises refuses the server's request ([answering the server](1))."
-msgstr ""
+msgstr "Une exception que lève une trace n'atteint pas le client : elle est écrite dans le log `kmipkit` (`a trace failed; the call goes on`), Python la signale aussi par `sys.unraisablehook`, et la requête continue. Une exception que lève un transport fait échouer cette requête ; celle que lève un handler refuse la requête du serveur ([répondre au serveur](1))."
 
 #: docs/python/concurrency.md
 msgid "A function given to a client lives as long as the client; one that refers to its client does not keep it alive forever."
-msgstr ""
+msgstr "Une fonction donnée à un client vit aussi longtemps que le client ; celle qui fait référence à son client ne le garde pas en vie pour toujours."
 
 #: docs/python/concurrency.md
 msgid "Processes and fork"
-msgstr ""
+msgstr "Les processus et fork"
 
 #: docs/python/concurrency.md
 msgid "Nothing is done about `fork`: a client, pool or listener made before a `fork` must not be used in the child (the connection, and the TLS state in it, would be shared by two processes). Make them after the fork, or start processes with `spawn` (`multiprocessing.set_start_method(\"spawn\")`), the default on macOS and Windows: each new process loads the library when it first uses the package."
-msgstr ""
+msgstr "Rien n'est fait à propos de `fork` : un client, un pool ou un listener construit avant un `fork` ne doit pas être utilisé dans le processus enfant (la connexion, et l'état de TLS qu'elle contient, seraient partagés par deux processus). Construisez-les après le fork, ou démarrez les processus avec `spawn` (`multiprocessing.set_start_method(\"spawn\")`), la valeur par défaut sous macOS et Windows : chaque nouveau processus charge la bibliothèque à sa première utilisation du paquet."
 
 #: docs/python/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object (a new key, or one that replaces another), *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "Un serveur KMIP peut envoyer des requêtes à un client : *Put* lui donne un objet (une nouvelle clé, ou une qui en remplace une autre), *Notify* lui dit que des attributs d'un objet ont changé, et *Query* et *Discover Versions* demandent ce qu'il prend en charge. Le programme dit que faire de *Put* et de *Notify* dans un `Handler` ; la bibliothèque répond au reste et écrit les réponses. Les requêtes arrivent sur une connexion que le serveur ouvre vers un `Listener` du programme, ou sur la connexion du client lui-même après que les deux ont échangé leurs rôles."
 
 #: docs/python/server-requests.md
 msgid "To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension` of `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `None`. If it does not understand one that is critical, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
