@@ -14,7 +14,7 @@ msgid "One library written in Rust, and the same library from **C**, **Java**, *
 msgstr ""
 
 #: README.md
-msgid "**Status: version 1.5.0; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
+msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
 msgstr ""
 
 #: README.md
@@ -78,6 +78,14 @@ msgid "From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form tha
 msgstr ""
 
 #: README.md
+msgid "Keys of tapes"
+msgstr ""
+
+#: README.md
+msgid "From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](1))."
+msgstr ""
+
+#: README.md
 msgid "Another server"
 msgstr ""
 
@@ -126,7 +134,7 @@ msgid "A C11 compiler"
 msgstr ""
 
 #: README.md
-msgid "A prebuilt archive of the [release `v1.5.0`](1)"
+msgid "A prebuilt archive of the [release `v1.5.1`](1)"
 msgstr ""
 
 #: README.md
@@ -166,7 +174,7 @@ msgid "A C++20 compiler, CMake 3.21+"
 msgstr ""
 
 #: README.md
-msgid "The sources of the [release `v1.5.0`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
+msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
 msgstr ""
 
 #: README.md
@@ -190,7 +198,7 @@ msgid "Go 1.24 or later, with cgo"
 msgstr ""
 
 #: README.md
-msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
+msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
 msgstr ""
 
 #: README.md
@@ -219,6 +227,78 @@ msgstr ""
 
 #: README.md
 msgid "[Crypto-agility](1), policies about keys and algorithms that are kept outside the program, is a package of its own in each of the eight languages, `kmipkit-agility`. It is optional."
+msgstr ""
+
+#: README.md
+msgid "The KMIP profiles it covers"
+msgstr ""
+
+#: README.md
+msgid "A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over TLS, and reads the answers."
+msgstr ""
+
+#: README.md
+msgid "13 of 13"
+msgstr ""
+
+#: README.md
+msgid "21 of 21"
+msgstr ""
+
+#: README.md
+msgid "1 of 1"
+msgstr ""
+
+#: README.md
+msgid "3 of 3"
+msgstr ""
+
+#: README.md
+msgid "4 of 4"
+msgstr ""
+
+#: README.md
+msgid "22 of 22"
+msgstr ""
+
+#: README.md
+msgid "18 of 18"
+msgstr ""
+
+#: README.md
+msgid "3 of 3, [with the attributes of tapes](1)"
+msgstr ""
+
+#: README.md
+msgid "2 of 2"
+msgstr ""
+
+#: README.md
+msgid "2 of 2, with OpenSSL 3.5 or later"
+msgstr ""
+
+#: README.md
+msgid "in part, 1 of 1"
+msgstr ""
+
+#: README.md
+msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
+msgstr ""
+
+#: README.md
+msgid "It is with [these TLS settings](1). By default the client also offers cipher suites that the profiles do not list."
+msgstr ""
+
+#: README.md
+msgid "*In part*: something that the profile asks for is not there, or is for the program to do: [what, and why](1)."
+msgstr ""
+
+#: README.md
+msgid "The profiles of a server are not here: the library is a client."
+msgstr ""
+
+#: README.md
+msgid "[Clause by clause, with the test of each](1)."
 msgstr ""
 
 #: README.md
@@ -303,6 +383,14 @@ msgstr ""
 
 #: README.md
 msgid "[docs/evaluating/](1): each question answered in a few lines, with the evidence"
+msgstr ""
+
+#: README.md
+msgid "Want to know what has passed against a real server, check by check, in your language"
+msgstr ""
+
+#: README.md
+msgid "[The table of the verifications](1)"
 msgstr ""
 
 #: README.md
@@ -510,7 +598,7 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr ""
 
 #: docs/README.md
-msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.0`, `c-v1.5.0`, `java-v1.5.0`, `csharp-v1.5.0`, `cpp-v1.5.0`, `python-v1.5.0`, `bindings/go/v1.5.0`, `node-v1.5.0`, `probe-v1.5.0`, `cli-v1.5.0`; for crypto-agility, `rust-agility-v1.5.0` and so on; [all of them](1))."
+msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
 msgstr ""
 
 #: docs/README.md
@@ -742,6 +830,14 @@ msgid "Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, 
 msgstr ""
 
 #: docs/README.md
+msgid "[tape.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program."
+msgstr ""
+
+#: docs/README.md
 msgid "[transfer.md](1)"
 msgstr ""
 
@@ -930,6 +1026,14 @@ msgid "A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0]
 msgstr ""
 
 #: docs/README.md
+msgid "[verification-table.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when."
+msgstr ""
+
+#: docs/README.md
 msgid "Quick tests of the library against a real server, and the record of each server tested."
 msgstr ""
 
@@ -1047,6 +1151,14 @@ msgstr ""
 
 #: docs/README.md
 msgid "What a program written for 1.4.0 has to change, by language."
+msgstr ""
+
+#: docs/README.md
+msgid "[upgrading-to-1.5.1.md](1)"
+msgstr ""
+
+#: docs/README.md
+msgid "What changes with the OpenSSL 4 that 1.5.1 has inside."
 msgstr ""
 
 #: docs/README.md
@@ -2022,7 +2134,7 @@ msgid "Prebuilt libraries of a release"
 msgstr ""
 
 #: docs/platforms.md
-msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.0): the archives `kmipkit_c-1.5.0-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.0`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
+msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
 msgstr ""
 
 #: docs/platforms.md
@@ -2126,11 +2238,15 @@ msgid "The [image for Kubernetes](1), in a cluster, when it or the library chang
 msgstr ""
 
 #: docs/platforms.md
+msgid "The tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe, with the OpenSSL that the [packages carry](1), every day and when it changes"
+msgstr ""
+
+#: docs/platforms.md
 msgid "The fuzzers"
 msgstr ""
 
 #: docs/platforms.md
-msgid "Each runner brings its own OpenSSL, so three versions are covered without choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest Homebrew has. The workflows run every week too, so that a new Rust, OpenSSL, JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit."
+msgid "But for `openssl.yml`, each runner brings its own OpenSSL, so three versions are covered without choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest Homebrew has (4.1.1 in December 2026). The workflows run every week too, so that a new Rust, OpenSSL, JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit."
 msgstr ""
 
 #: docs/platforms.md
@@ -2486,6 +2602,10 @@ msgid "The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB
 msgstr ""
 
 #: docs/languages.md
+msgid "A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number"
+msgstr ""
+
+#: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters"
 msgstr ""
 
@@ -2734,6 +2854,14 @@ msgid "A vendor the library does not know, from its file"
 msgstr ""
 
 #: docs/languages.md
+msgid "All that is wrong in the file of a vendor, in one error"
+msgstr ""
+
+#: docs/languages.md
+msgid "The values of an enumeration of a vendor's own, by name"
+msgstr ""
+
+#: docs/languages.md
 msgid "An item as text for a person, with what is of a vendor by its name"
 msgstr ""
 
@@ -2771,6 +2899,10 @@ msgstr ""
 
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake, for the header of a balancer"
+msgstr ""
+
+#: docs/languages.md
+msgid "A client that comes back to a listener and offers it a TLS session, let in by a whole handshake"
 msgstr ""
 
 #: docs/languages.md
@@ -2871,6 +3003,10 @@ msgstr ""
 
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too"
+msgstr ""
+
+#: docs/languages.md
+msgid "The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on)"
 msgstr ""
 
 #: docs/languages.md
@@ -3198,6 +3334,10 @@ msgid "The same with no limit given: `item_read_within_limits`."
 msgstr ""
 
 #: docs/languages.md
+msgid "A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`."
+msgstr ""
+
+#: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
 msgstr ""
 
@@ -3278,6 +3418,14 @@ msgid "A vendor the library does not know, from its file: `vendor_of_the_program
 msgstr ""
 
 #: docs/languages.md
+msgid "All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
+msgstr ""
+
+#: docs/languages.md
 msgid "Measuring what a server needs: `probe_scenarios`."
 msgstr ""
 
@@ -3287,6 +3435,10 @@ msgstr ""
 
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake: `listener_behind_a_balancer`."
+msgstr ""
+
+#: docs/languages.md
+msgid "A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`."
 msgstr ""
 
 #: docs/languages.md
@@ -3331,6 +3483,10 @@ msgstr ""
 
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`."
+msgstr ""
+
+#: docs/languages.md
+msgid "The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`."
 msgstr ""
 
 #: docs/languages.md
@@ -3510,7 +3666,7 @@ msgid "The verification programs"
 msgstr ""
 
 #: docs/languages.md
-msgid "The eight programs of [`verifications/`](1) have the same options, the same suites and the same report, so that a server can be tried from any language. Four suites are only in the program of Rust: `oasis`, `security`, `load` and `tools`. They measure the server, or a program that is made in Rust, and the language that asks changes nothing in the answer: seven more copies would say the same ([decision 0082](2))."
+msgid "The eight programs of [`verifications/`](1) have the same options, the same suites and the same report, so that a server can be tried from any language. Four suites are only in the program of Rust: `oasis`, `security`, `load` and `tools`. They measure the server, or a program that is made in Rust, and the language that asks changes nothing in the answer: seven more copies would say the same ([decision 0082](2)). Above each check, in the eight, a comment says what it tries and the message it sends ([how to read it](3)). Which of them have passed against a real server, in which language and when, is in [the table of the verifications](4)."
 msgstr ""
 
 #: docs/configuration.md
@@ -4786,7 +4942,7 @@ msgid "In the PKCS#11 module"
 msgstr ""
 
 #: docs/configuration.md
-msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and two settings of its own in it, `pool` and `pool-wait`. It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
+msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
 msgstr ""
 
 #: docs/configuration.md
@@ -6891,6 +7047,202 @@ msgstr ""
 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
+msgstr ""
+
+#: docs/tape.md
+msgid "The keys of tapes"
+msgstr ""
+
+#: docs/tape.md
+msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
+msgstr ""
+
+#: docs/tape.md
+msgid "Attribute of the key"
+msgstr ""
+
+#: docs/tape.md
+msgid "What it is for"
+msgstr ""
+
+#: docs/tape.md
+msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
+msgstr ""
+
+#: docs/tape.md
+msgid "The barcode of the cartridge, as a person reads it"
+msgstr ""
+
+#: docs/tape.md
+msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
+msgstr ""
+
+#: docs/tape.md
+msgid "*Application Specific Information*"
+msgstr ""
+
+#: docs/tape.md
+msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
+msgstr ""
+
+#: docs/tape.md
+msgid "The program: which key is of the tape in the drive"
+msgstr ""
+
+#: docs/tape.md
+msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
+msgstr ""
+
+#: docs/tape.md
+msgid "The key identifier"
+msgstr ""
+
+#: docs/tape.md
+msgid "To create the key"
+msgstr ""
+
+#: docs/tape.md
+msgid "To locate it"
+msgstr ""
+
+#: docs/tape.md
+msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
+msgstr ""
+
+#: docs/tape.md
+msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
+msgstr ""
+
+#: docs/tape.md
+msgid "Unauthenticated KAD"
+msgstr ""
+
+#: docs/tape.md
+msgid "Authenticated KAD"
+msgstr ""
+
+#: docs/tape.md
+msgid "Key identifier"
+msgstr ""
+
+#: docs/tape.md
+msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
+msgstr ""
+
+#: docs/tape.md
+msgid "One of the two can be empty."
+msgstr ""
+
+#: docs/tape.md
+msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
+msgstr ""
+
+#: docs/tape.md
+msgid "The formats"
+msgstr ""
+
+#: docs/tape.md
+msgid "Namespace"
+msgstr ""
+
+#: docs/tape.md
+msgid "LTO-4"
+msgstr ""
+
+#: docs/tape.md
+msgid "32 bytes at most"
+msgstr ""
+
+#: docs/tape.md
+msgid "12 bytes at most"
+msgstr ""
+
+#: docs/tape.md
+msgid "LTO-5"
+msgstr ""
+
+#: docs/tape.md
+msgid "60 bytes at most"
+msgstr ""
+
+#: docs/tape.md
+msgid "LTO-6"
+msgstr ""
+
+#: docs/tape.md
+msgid "LTO-7"
+msgstr ""
+
+#: docs/tape.md
+msgid "the profile gives no limit"
+msgstr ""
+
+#: docs/tape.md
+msgid "Any other, or any LTO"
+msgstr ""
+
+#: docs/tape.md
+msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
+msgstr ""
+
+#: docs/tape.md
+msgid "Before anything is sent, and as each language says that an argument is wrong:"
+msgstr ""
+
+#: docs/tape.md
+msgid "a KAD longer than its format allows;"
+msgstr ""
+
+#: docs/tape.md
+msgid "two empty KADs, which identify nothing;"
+msgstr ""
+
+#: docs/tape.md
+msgid "an empty barcode."
+msgstr ""
+
+#: docs/tape.md
+msgid "What is left to the program"
+msgstr ""
+
+#: docs/tape.md
+msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
+msgstr ""
+
+#: docs/tape.md
+msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
+msgstr ""
+
+#: docs/tape.md
+msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
+msgstr ""
+
+#: docs/tape.md
+msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
+msgstr ""
+
+#: docs/tape.md
+msgid "**An attribute of a vendor with the barcode** (`x-Barcode`), which the profile allows, is not written: the *Alternative Name* has it."
+msgstr ""
+
+#: docs/tape.md
+msgid "[Crypto-agility](1) writes its mark in another *Application Specific Information* of the key, with a namespace of its own. KMIP lets a key have several, but not every KMS does ([what each one does](2)): with one that does not, put the mark in another place."
+msgstr ""
+
+#: docs/tape.md
+msgid "What the KMS has to do"
+msgstr ""
+
+#: docs/tape.md
+msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
+msgstr ""
+
+#: docs/tape.md
+msgid "The profile"
+msgstr ""
+
+#: docs/tape.md
+msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
 msgstr ""
 
 #: docs/transfer.md
@@ -9926,6 +10278,14 @@ msgid "A [profile file](1) to load first; `--profile` then names it."
 msgstr ""
 
 #: docs/cli.md
+msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
+msgstr ""
+
+#: docs/cli.md
+msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
+msgstr ""
+
+#: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
 msgstr ""
 
@@ -9994,11 +10354,7 @@ msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml
 msgstr ""
 
 #: docs/cli.md
-msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool` and `pool-wait`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr ""
-
-#: docs/cli.md
-msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
+msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
 msgstr ""
 
 #: docs/cli.md
@@ -10006,235 +10362,111 @@ msgid "The commands"
 msgstr ""
 
 #: docs/cli.md
-msgid "`kmipkit COMMAND --help` shows any command with its options and an example. Every command takes the options of the connection, `--policy`, `--json` and `--help`."
+msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
 msgstr ""
 
 #: docs/cli.md
-msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
+msgid "Know the server and check the connection"
 msgstr ""
 
 #: docs/cli.md
-msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
+msgid "[The server](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
+msgid "Make a key, take it out or bring it in"
 msgstr ""
 
 #: docs/cli.md
-msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
+msgid "[The keys themselves](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "Makes a key *Active*."
+msgid "Find a key, use it from a day on, retire it"
 msgstr ""
 
 #: docs/cli.md
-msgid "Revokes a key. `--reason` is required: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` or `unspecified` (any *Revocation Reason Code* of KMIP by its name). `--message TEXT` adds a message. It asks first (below, [Safety](1)), and its answer says the state the key is left in."
+msgid "See which certificates end, and renew them"
 msgstr ""
 
 #: docs/cli.md
-msgid "**A revoked key is not activated again**, whatever the reason. It protects nothing new, and whether it still decrypts what it encrypted is for the server to say."
+msgid "Encrypt files"
 msgstr ""
 
 #: docs/cli.md
-msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
+msgid "[Files](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
+msgid "Move everything to another server"
 msgstr ""
 
 #: docs/cli.md
-msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
+msgid "[Moving](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
+msgid "Know what there is, and what the policies say of it"
 msgstr ""
 
 #: docs/cli.md
-msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
+msgid "[Policies](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
+msgid "Run a program with secrets of the KMS"
 msgstr ""
 
 #: docs/cli.md
-msgid "`aws`, `azure` or `google`"
+msgid "[Running](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "The public key the cloud gave, PEM or DER"
+msgid "Check the file of a vendor"
 msgstr ""
 
 #: docs/cli.md
-msgid "Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version"
+msgid "Send any other operation of KMIP, or read a message"
 msgstr ""
 
 #: docs/cli.md
-msgid "The new file. One that exists is not overwritten"
+msgid "[Any operation](1)"
 msgstr ""
 
 #: docs/cli.md
-msgid "Registers a symmetric key from a file of its raw bytes: `--algorithm` (AES by default), `--name`, `--usage` (default `encrypt,decrypt`), `--activate`. Its length is that of the file."
+msgid "What the library does, row by row, and with which command: [the whole table](1)."
 msgstr ""
 
 #: docs/cli.md
-msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
+msgid "Identifiers from the standard input"
 msgstr ""
 
 #: docs/cli.md
-msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
+msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
 msgstr ""
 
 #: docs/cli.md
-msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
+msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
 msgstr ""
 
 #: docs/cli.md
-msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
+msgid "Trying it first: `--dry-run`"
 msgstr ""
 
 #: docs/cli.md
-msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
+msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
 msgstr ""
 
 #: docs/cli.md
-msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
+msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
 msgstr ""
 
 #: docs/cli.md
-msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
+msgid "What was said: `--trace`"
 msgstr ""
 
 #: docs/cli.md
-msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
-msgstr ""
-
-#: docs/cli.md
-msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
-msgstr ""
-
-#: docs/cli.md
-msgid "A file that failed (not sealed data, sealed with another key). The others still move."
-msgstr ""
-
-#: docs/cli.md
-msgid "A link inside a folder, which is not followed. Give what it points to as a PATH too: a link into one of the PATHs is not counted. A link given as a PATH is followed."
-msgstr ""
-
-#: docs/cli.md
-msgid "The whole rotation, without stopping the programs that use the key:"
-msgstr ""
-
-#: docs/cli.md
-msgid "`kmipkit key rotate OLD` makes the new key `NEW` (or `kmipkit policy rotate`, by a policy's recipe). `OLD` stays, so what it sealed still opens."
-msgstr ""
-
-#: docs/cli.md
-msgid "Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)` in Rust, [envelope.md](1))."
-msgstr ""
-
-#: docs/cli.md
-msgid "`kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that holds sealed files, again until its exit status is 0."
-msgstr ""
-
-#: docs/cli.md
-msgid "The same command once more proves that nothing is left. It must say `0 rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a program still seals with `OLD`: go back to step 2."
-msgstr ""
-
-#: docs/cli.md
-msgid "`kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs stop accepting it."
-msgstr ""
-
-#: docs/cli.md
-msgid "Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a backup since then is under `OLD` again."
-msgstr ""
-
-#: docs/cli.md
-msgid "**What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep `OLD` while you may need one."
-msgstr ""
-
-#: docs/cli.md
-msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr ""
-
-#: docs/cli.md
-msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
-msgstr ""
-
-#: docs/cli.md
-msgid "The new server, of the configuration file. Required"
-msgstr ""
-
-#: docs/cli.md
-msgid "Where it writes what it did, to go on after a stop. It has identifiers and no key. Required"
-msgstr ""
-
-#: docs/cli.md
-msgid "Says what would happen to each object, and changes nothing"
-msgstr ""
-
-#: docs/cli.md
-msgid "The AES key that wraps the others on the way, as each server names it"
-msgstr ""
-
-#: docs/cli.md
-msgid "Lets secret keys pass in clear through the memory of this program"
-msgstr ""
-
-#: docs/cli.md
-msgid "*Register* also if the new server has *Import*"
-msgstr ""
-
-#: docs/cli.md
-msgid "Only these objects, by their old identifiers, separated by commas"
-msgstr ""
-
-#: docs/cli.md
-msgid "Uses each key once in both servers"
-msgstr ""
-
-#: docs/cli.md
-msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
-msgstr ""
-
-#: docs/cli.md
-msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
-msgstr ""
-
-#: docs/cli.md
-msgid "What a sealed file says of itself, without a server: the KMS key (as the file says it: verified only when it is opened) and its sizes."
-msgstr ""
-
-#: docs/cli.md
-msgid "Checks a [policy](1) file, or a folder of them, without a server. Each problem with its file, line and column. A folder with a `clients.yaml` is checked as the [central server](2) would publish it. Exit status 3 when there is a problem."
-msgstr ""
-
-#: docs/cli.md
-msgid "With no policy yet, start from [one for a standard](1)."
-msgstr ""
-
-#: docs/cli.md
-msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
-msgstr ""
-
-#: docs/cli.md
-msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
-msgstr ""
-
-#: docs/cli.md
-msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
-msgstr ""
-
-#: docs/cli.md
-msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
-msgstr ""
-
-#: docs/cli.md
-msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
+msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
 msgstr ""
 
 #: docs/cli.md
@@ -10246,35 +10478,11 @@ msgid "With `--policy`, any command sends its requests through the policies, enf
 msgstr ""
 
 #: docs/cli.md
-msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
-msgstr ""
-
-#: docs/cli.md
-msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr ""
-
-#: docs/cli.md
-msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
-msgstr ""
-
-#: docs/cli.md
-msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
-msgstr ""
-
-#: docs/cli.md
-msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
-msgstr ""
-
-#: docs/cli.md
-msgid "The version of the program, `kmipkit 1.5.0`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr ""
-
-#: docs/cli.md
-msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
-msgstr ""
-
-#: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
+msgstr ""
+
+#: docs/cli.md
+msgid "The shape of each is in the page of its command. These are of all:"
 msgstr ""
 
 #: docs/cli.md
@@ -10282,75 +10490,19 @@ msgid "Shape"
 msgstr ""
 
 #: docs/cli.md
-msgid "`{\"id\", \"activated\"}`, or for a pair `{\"private_key\", \"public_key\", \"activated\"}`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"id\", \"revoked\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"replaced\", \"id\"}`, or for a pair `{\"replaced\", \"private_key\", \"public_key\"}`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"id\", \"file\", \"bytes\"}`, and `\"key_hex\"` with `--show`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` without `--out` is wrong usage"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
-msgstr ""
-
-#: docs/cli.md
-msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
-msgstr ""
-
-#: docs/cli.md
-msgid "None: the output is the program's"
-msgstr ""
-
-#: docs/cli.md
-msgid "an error"
+msgid "An error"
 msgstr ""
 
 #: docs/cli.md
 msgid "`{\"error\": {\"kind\", \"message\", \"hint\"}}` on standard error"
+msgstr ""
+
+#: docs/cli.md
+msgid "[Identifiers from the standard input](1)"
+msgstr ""
+
+#: docs/cli.md
+msgid "`{\"results\": [...]}`: of each one the document of the command, or `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
 msgstr ""
 
 #: docs/cli.md
@@ -10374,7 +10526,7 @@ msgid "The command line is wrong, or a confirmation was needed and the input is 
 msgstr ""
 
 #: docs/cli.md
-msgid "It ran and found something: a policy with problems (`policy validate`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
+msgid "It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
 msgstr ""
 
 #: docs/cli.md
@@ -10390,7 +10542,7 @@ msgid "Safety"
 msgstr ""
 
 #: docs/cli.md
-msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing."
+msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
 msgstr ""
 
 #: docs/cli.md
@@ -10407,6 +10559,1214 @@ msgstr ""
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "The server and the connection"
+msgstr ""
+
+#: docs/cli/server.md
+msgid "What the server is, the connection to it, and this program."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "The document of each with `--json` ([what is promised of it](1))."
+msgstr ""
+
+#: docs/cli/server.md
+msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "The keys themselves: made, exported, imported"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "The objects of the server, made, written to a file and read from one. Their life after that is in [its page](1)."
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "`aws`, `azure` or `google`"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "The public key the cloud gave, PEM or DER"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "The new file. One that exists is not overwritten"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "Registers a symmetric key from a file of its raw bytes: `--algorithm` (AES by default), `--name`, `--usage` (default `encrypt,decrypt`), `--activate`. Its length is that of the file."
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "`{\"id\", \"activated\"}`, or for a pair `{\"private_key\", \"public_key\", \"activated\"}`"
+msgstr ""
+
+#: docs/cli/objects.md
+msgid "`{\"id\", \"file\", \"bytes\"}`, and `\"key_hex\"` with `--show`"
+msgstr ""
+
+#: docs/cli/key.md
+msgid "How the objects of the server are found, shown, activated, revoked, rotated and destroyed. To make one, or to take it out, see [its page](1)."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "Makes a key *Active*."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "Revokes a key. `--reason` is required: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` or `unspecified` (any *Revocation Reason Code* of KMIP by its name). `--message TEXT` adds a message. It asks first (below, [Safety](1)), and its answer says the state the key is left in."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "**A revoked key is not activated again**, whatever the reason. It protects nothing new, and whether it still decrypts what it encrypted is for the server to say."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
+msgstr ""
+
+#: docs/cli/key.md
+msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
+msgstr ""
+
+#: docs/cli/key.md
+msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
+msgstr ""
+
+#: docs/cli/key.md
+msgid "`{\"id\", \"revoked\": true, \"state\"}`; `state` null if it could not be read"
+msgstr ""
+
+#: docs/cli/key.md
+msgid "`{\"replaced\", \"id\"}`, or for a pair `{\"replaced\", \"private_key\", \"public_key\"}`"
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "The certificates of the server"
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "Which of them end soon, and their renewal: [Certificates](1) says how it works."
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
+msgstr ""
+
+#: docs/cli/certificate.md
+msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Files sealed with envelope encryption"
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts: any size, and only the data key travels ([Envelope encryption](1))."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "A file that failed (not sealed data, sealed with another key). The others still move."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "A link inside a folder, which is not followed. Give what it points to as a PATH too: a link into one of the PATHs is not counted. A link given as a PATH is followed."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "The whole rotation, without stopping the programs that use the key:"
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "`kmipkit key rotate OLD` makes the new key `NEW` (or `kmipkit policy rotate`, by a policy's recipe). `OLD` stays, so what it sealed still opens."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)` in Rust, [envelope.md](1))."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "`kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that holds sealed files, again until its exit status is 0."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "The same command once more proves that nothing is left. It must say `0 rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a program still seals with `OLD`: go back to step 2."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "`kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs stop accepting it."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a backup since then is under `OLD` again."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "**What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep `OLD` while you may need one."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "What a sealed file says of itself, without a server: the KMS key (as the file says it: verified only when it is opened) and its sizes."
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` without `--out` is wrong usage"
+msgstr ""
+
+#: docs/cli/envelope.md
+msgid "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "The objects of a server moved to another"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "[Moving the keys of a server to another](1) says how it is prepared."
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "The new server, of the configuration file. Required"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "Where it writes what it did, to go on after a stop. It has identifiers and no key. Required"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "Says what would happen to each object, and changes nothing"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "The AES key that wraps the others on the way, as each server names it"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "Lets secret keys pass in clear through the memory of this program"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "*Register* also if the new server has *Import*"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "Only these objects, by their old identifiers, separated by commas"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "Uses each key once in both servers"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
+msgstr ""
+
+#: docs/cli/transfer.md
+msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "The keys of the server and the policies"
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "What there is in the server, and the policies of [crypto-agility](1) over it."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "Checks a [policy](1) file, or a folder of them, without a server. Each problem with its file, line and column. A folder with a `clients.yaml` is checked as the [central server](2) would publish it. Exit status 3 when there is a problem."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "With no policy yet, start from [one for a standard](1)."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
+msgstr ""
+
+#: docs/cli/policy.md
+msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
+msgstr ""
+
+#: docs/cli/run.md
+msgid "A program with secrets of the server"
+msgstr ""
+
+#: docs/cli/run.md
+msgid "A program runs with secrets of the KMS in its environment ([Secrets in a program's configuration](1))."
+msgstr ""
+
+#: docs/cli/run.md
+msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
+msgstr ""
+
+#: docs/cli/run.md
+msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
+msgstr ""
+
+#: docs/cli/run.md
+msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
+msgstr ""
+
+#: docs/cli/run.md
+msgid "None: the output is the program's"
+msgstr ""
+
+#: docs/cli/vendor.md
+msgid "The names of a vendor"
+msgstr ""
+
+#: docs/cli/vendor.md
+msgid "A product may add to KMIP tags, values and attributes of its own ([Vendor extensions](1)). The library knows those of some; the file of another is given with [`--vendor-file`](2)."
+msgstr ""
+
+#: docs/cli/vendor.md
+msgid "From 1.6.0 on. Checks the file with what a vendor's product adds to KMIP ([its format](1)), without a server: for who makes a KMS and [adds it to KMIPKit](2), or loads it in a program. It says all that is wrong at once, each with its line and an example of the right thing. Exit status 3 when there is a problem."
+msgstr ""
+
+#: docs/cli/vendor.md
+msgid "As [`policy validate`](1), of one file"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "Any operation of KMIP, and the messages themselves"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "From 1.6.0 on. `kmipkit send` is the door to all of KMIP: what no other command does, or not with the field you need, is written in a file and sent. `kmipkit message` reads and converts such files, and the answers, without a server."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "Look first in [the commands](1): one of its own checks what you give it, says what it did and needs no file."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "Sends what the file asks for, in JSON, XML or TTLV: its first byte says which. `-` is the standard input. What the file has says how it is sent:"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The file is"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "What is sent"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A *Request Payload*, with `--operation NAME`"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "That operation, with those fields"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A *Batch Item*"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The operation it says"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A *Request Message* without *Request Header*"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "All its operations, in one message (a batch)"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A *Request Message* with its *Request Header*"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The message as it is: not even the user of the connection is added"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "In the first three the connection writes the header, with its version of KMIP and its credentials."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "An operation of KMIP by its name, one of a vendor by its name (with `--vendor`), or any by its number: `0x80000001`"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "What the server does with the rest of a batch when one fails. The default of KMIP is `stop`"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The server may answer later, or has to. The answer is then a correlation value: ask for the result with *Poll*, sent the same way"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "Writes the answer whole to a new file that only its owner can read"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "Prints it whole on the terminal; TTLV in hexadecimal"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they are told as `(32 bytes, hidden)` unless you ask for the whole answer with `--out` or `--show`. What these write of a *Request Payload* is the *Response Payload*, and of the rest, the *Response Message*."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The names are those of the [KMIP Profiles](1) for JSON and XML: `UniqueIdentifier`, `CryptographicAlgorithm`. To see how a request is written, look at one that works: `--trace` on any command, or `--dry-run`."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "What asks"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A file that is no message at all is sent too, after a yes: it is for who tests what a server does with it."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "A message, or any item of KMIP, as text for a person: from a file in JSON, XML or TTLV, without its secrets and without a server. With `--vendor` it says what is of a vendor by its name."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new file that only its owner can read (`--out FILE`), or to the terminal with `--show`, as it may have keys."
+msgstr ""
+
+#: docs/cli/send.md
+msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
+msgstr ""
+
+#: docs/cli/send.md
+msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "What the library does, and with which command"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key create`. To come: `kmipkit secret create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key derive`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key check`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute list`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute add`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key lease`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key allocate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key archive`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key recover`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit info`, and all of it with `--all`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit async cancel`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit async poll`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto random`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit split-key create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit split-key join`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit object restore`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit object backup`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit server log`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit session login`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit session logout`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit session delegate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute set`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit defaults set`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit constraints set`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit constraints get`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit async list`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit async process`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit server ping`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit group create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit user create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit credential create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`, and the commands of the table above"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A request sent by the blocking pool itself, without taking a client"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: the command does one thing over one connection, and has no pool"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Each common request from the few values it needs, without writing its items by hand"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The commands of the table above"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`: each answer has its status and its reason"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The payload of an answer of a batch that could not be read, by its receipt"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The same, of an answer that was read"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with `--show` or `--out`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: there is one batch, that of the file"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`: it is refused, and nothing is sent"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "An optional text that is given and empty is sent empty"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A time limit of zero for one call never sends a request that has no time for its answer"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with `--operation`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with a *Request Message* that has its header"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send` with `--as` and `--show` or `--out`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Every command takes them by name; `kmipkit send` takes all of them"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Any object or structure, as items"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit opaque import`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`. To come: `kmipkit attribute get`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `--credential-file`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: the credentials are of the connection, and a command has one"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--device-serial-number` and its like. To come: `--credential-file`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `--credential-file`; `kmipkit credential create`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--ca`, a file with all of them"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `--retry`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Closing a pool closes the clients it lent, each after its call"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The attempts of a retry, without a wait between them"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Cancelling a request that is under way"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Ctrl-C ends any command; what the server did is not undone"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "What was cancelled says whether it had been sent"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is code of the program"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The settings of server compatibility, for a connection, a batch or one call"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--profile`. To come: `--setting`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit vendor list`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Measuring what a server needs (probe)"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it needs a connection that lives, whose roles change"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit listen`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is for a program that has many connections and their threads"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is for a server behind a balancer, which lives"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is what a listener that lives does by itself"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit listen`: Ctrl-C ends it"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: nobody else can close it"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit listen`: it says so when it begins"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Every command, in its message"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A cancelled call told from one that ran out of time"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A hook that sees, fills or refuses each request"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Whether OpenSSL's FIPS module is in use, and which"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A log, and an event for each call and each wait"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is for a program that lives and has telemetry"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit encrypt` with `--suite 2`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit jwt sign`, `kmipkit jwt jwks`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Every command: an identifier of the server is a text"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit tape attributes`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit key retire`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is an object of a program"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The same for signing: Ed25519"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A TLS server whose key stays in the KMS, on Linux"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is a server of yours: the [PKCS#11 module](1) gives it the key"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The same, on Windows and macOS"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--policy`; `kmipkit policy validate`. To come: `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit policy fetch`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: it is code of the program; a command connects once"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Refusing or reporting what the policy does not allow; tagging what is made"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`--policy`. To come: `--policy-mode`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "The CSV and the CBOM of an inventory that the program filtered or changed"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: a script filters the JSON or the CSV itself"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "A task that is cancelled once the server made the key says which"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Not for a command line: a command ends its store when it ends"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit certificate renew` with `--public-key`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit policy server`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "Its status, field by field, and whether something in it needs a person"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server` with `status`"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "To come: `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies"
+msgstr ""
+
+#: docs/cli/coverage.md
+msgid "These pages have an example of each command; those are programs"
 msgstr ""
 
 #: crates/kmipkit-cli/README.md
@@ -10486,7 +11846,7 @@ msgid "Without the registry"
 msgstr ""
 
 #: docs/terraform.md
-msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.0`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
+msgid "Until it is there, or on a machine with no Internet, put the zip of your platform, from the [GitHub release `v1.5.1`](1), in one of the directories Terraform looks in, with this path and without unpacking it:"
 msgstr ""
 
 #: docs/terraform.md
@@ -10706,7 +12066,7 @@ msgid "Kubernetes 1.33 or later, on Linux nodes (amd64 or arm64):"
 msgstr ""
 
 #: docs/kubernetes.md
-msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.0-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
+msgid "They are plain files, for `kubectl`, Kustomize, Argo CD or Flux. Those of a release name the image by its digest. The image of a release is on `ghcr.io` a little after its files; while pulling it answers `denied`, copy `kmipkit-kubernetes-1.5.1-image.tar` of the release to a registry of yours, and name it there in the `image:` of the last two. Those of the repository ([`manifests/`](1)) name it by its version."
 msgstr ""
 
 #: docs/kubernetes.md
@@ -11070,7 +12430,7 @@ msgid "Check the image"
 msgstr ""
 
 #: docs/kubernetes.md
-msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.0-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
+msgid "The [release](1) has the SBOM and the image as a file, `kmipkit-kubernetes-1.5.1-image.tar`, for a cluster without Internet. The image has one program, linked whole, with OpenSSL inside, and its licences: no shell and no package. A fix of OpenSSL comes with a new version of the image ([releases](2))."
 msgstr ""
 
 #: docs/kubernetes.md
@@ -11178,7 +12538,7 @@ msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS se
 msgstr ""
 
 #: docs/pkcs11.md
-msgid "Take the file of your platform from the [release `v1.5.0`](1), `kmipkit-pkcs11-1.5.0-<platform>.tar.gz` (`.zip` on Windows):"
+msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
 msgstr ""
 
 #: docs/pkcs11.md
@@ -11290,7 +12650,7 @@ msgid "The module reads the [configuration file of the command line](1): `~/.con
 msgstr ""
 
 #: docs/pkcs11.md
-msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Two more settings are only for the module:"
+msgid "Each server of the file is a token, whose label is its name. The one that `default:` names (without that line, the one called `default`) is the first slot, and the others follow by name. If `default:` names none of them, the module does not start. Every setting of the command line works here ([the table](1), third column): `profile`, `transport`, `pkcs12` and the time limits too. The port is 5696 if it is not said, also over HTTPS, which Cosmian KMS has on 9998. Three more settings are only for the module:"
 msgstr ""
 
 #: docs/pkcs11.md
@@ -11299,6 +12659,14 @@ msgstr ""
 
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "It asks each time"
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
 msgstr ""
 
 #: docs/pkcs11.md
@@ -11311,6 +12679,22 @@ msgstr ""
 
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "A program that looks its key up each time"
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "Some programs look for the key by its label before each use, as [AWS's proxy for external key stores](1) does. Each search is a *Locate* to the KMS: half of what is asked of it. With `remember-labels: 10`, the module asks once every ten seconds for each label, and in between gives what the KMS said. Another module, or another process, remembers its own."
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "That *no* object has a label is not remembered: a key made now is found now. Nor is a search without a label, by `CKA_ID` or for every object. `C_Logout` and `C_Finalize` forget the labels."
+msgstr ""
+
+#: docs/pkcs11.md
+msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
 msgstr ""
 
 #: docs/pkcs11.md
@@ -11398,7 +12782,7 @@ msgid "A program that lists every object, as `--list-objects` and Java's `KeySto
 msgstr ""
 
 #: docs/pkcs11.md
-msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used."
+msgid "The module makes, changes and destroys nothing: a program that asks for it gets `CKR_FUNCTION_NOT_SUPPORTED`. The token remembers the objects it has seen until the program ends. A key made later is found. One that was revoked is refused by the KMS when it is used. Which of them has a label it asks each time, unless [`remember-labels`](1) says otherwise."
 msgstr ""
 
 #: docs/pkcs11.md
@@ -11789,6 +13173,10 @@ msgstr ""
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
 msgstr ""
 
+#: docs/pkcs11.md
+msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
+msgstr ""
+
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
 msgstr ""
@@ -11923,6 +13311,10 @@ msgstr ""
 
 #: docs/aws-external-key-store.md
 msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same."
+msgstr ""
+
+#: docs/aws-external-key-store.md
+msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
 msgstr ""
 
 #: docs/aws-external-key-store.md
@@ -12190,6 +13582,10 @@ msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its 
 msgstr ""
 
 #: docs/aws-external-key-store.md
+msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
+msgstr ""
+
+#: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
 msgstr ""
 
@@ -12270,6 +13666,14 @@ msgid "A server profile"
 msgstr ""
 
 #: docs/editors.md
+msgid "What a vendor's product adds to KMIP"
+msgstr ""
+
+#: docs/editors.md
+msgid "[The file of a vendor](1)"
+msgstr ""
+
+#: docs/editors.md
 msgid "The configuration file of `kmipkit`"
 msgstr ""
 
@@ -12278,7 +13682,7 @@ msgid "[The configuration file](1)"
 msgstr ""
 
 #: docs/editors.md
-msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can."
+msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
 msgstr ""
 
 #: docs/editors.md
@@ -12286,7 +13690,7 @@ msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Su
 msgstr ""
 
 #: docs/editors.md
-msgid "The same with `kmip-clients`, `kmip-profile` or `kmipkit-cli`."
+msgid "The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`."
 msgstr ""
 
 #: docs/editors.md
@@ -12310,7 +13714,7 @@ msgid "**What it gives:**"
 msgstr ""
 
 #: docs/editors.md
-msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
+msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
 msgstr ""
 
 #: docs/editors.md
@@ -12466,7 +13870,7 @@ msgid "Help for [KMIPKit](1), a KMIP client, in the editor. It also works in the
 msgstr ""
 
 #: ides/vscode/README.md
-msgid "**Policies of crypto-agility and server profiles are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
+msgid "**Policies of crypto-agility, server profiles and the files of vendors are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
 msgstr ""
 
 #: ides/vscode/README.md
@@ -12542,7 +13946,7 @@ msgid "One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover
 msgstr ""
 
 #: ides/jetbrains/README.md
-msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
+msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
 msgstr ""
 
 #: ides/jetbrains/README.md
@@ -12876,6 +14280,10 @@ msgstr ""
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
 msgstr ""
+
+#: docs/shortcuts.md
+msgid "A tag"
+msgstr "タグ"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
@@ -13330,7 +14738,7 @@ msgid "What it cannot do"
 msgstr ""
 
 #: docs/oasis-player.md
-msgid "**17 of the 609 cases are not read.** They use three names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `PKCS11-M-1`, `TC-CERTATTR-1` and `TC-PKCS12-1`, each in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. The player reports such a case as failed, with the reason."
+msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
 msgstr ""
 
 #: docs/oasis-player.md
@@ -13354,7 +14762,7 @@ msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
 msgstr ""
 
 #: docs/oasis-player.md
-msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 592 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 17 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
+msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
 msgstr ""
 
 #: docs/oasis-player.md
@@ -13362,7 +14770,7 @@ msgid "**A double that answers something else**: a result that is a failure, ano
 msgstr ""
 
 #: docs/oasis-player.md
-msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 79,000 answers that are not the case's are told apart, and the 5,500 the rules permit pass."
+msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
 msgstr ""
 
 #: docs/oasis-player.md
@@ -13778,7 +15186,7 @@ msgid "The module is there and nothing makes OpenSSL use it, or only it. Reporte
 msgstr ""
 
 #: docs/fips.md
-msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read"
+msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
 msgstr ""
 
 #: docs/fips.md
@@ -13810,7 +15218,7 @@ msgid "OpenSSL reads its configuration once, when a process first uses it."
 msgstr ""
 
 #: docs/fips.md
-msgid "Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the library. On macOS and Windows, only the tests without the module."
+msgid "Tried on 26 December 2026, on Linux, with the provider of OpenSSL 3.6.3: the eight languages and the command line with the system's OpenSSL 3.5.5; Python and Node.js also with a library that has OpenSSL 3.6.3 inside. Both have another OpenSSL of their own, and the answer was that of the library. The day after, the C library with OpenSSL 4.0.4 inside, which is that of 1.5.1, and the same provider: in use. On macOS and Windows, only the tests without the module."
 msgstr ""
 
 #: docs/fips.md
@@ -13818,7 +15226,7 @@ msgid "What each package can use"
 msgstr ""
 
 #: docs/fips.md
-msgid "\"Tried\" is what was run for this page, on 26 December 2026, with the provider of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a validated module."
+msgid "\"Tried\" is what was run for this page, on 26 December 2026, with the provider of OpenSSL 3.6.3 compiled from its source: the code of a provider, not a validated module. On 27 December, with that provider alone and OpenSSL 4.0.4 inside: the tests of the Rust crates `kmipkit` and `kmipkit-agility`, and those of the C library `kmipkit_c`."
 msgstr ""
 
 #: docs/fips.md
@@ -13906,11 +15314,11 @@ msgid "No: on Linux they are static programs, which load no provider. Not tried"
 msgstr ""
 
 #: docs/fips.md
-msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept."
+msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept. What OpenSSL [says](1) of 4.0, which the packages have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from 3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it."
 msgstr ""
 
 #: docs/fips.md
-msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
+msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that starts says `cannot initialise OpenSSL` (tried with 4.0.4). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
 msgstr ""
 
 #: docs/fips.md
@@ -14474,7 +15882,7 @@ msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a se
 msgstr ""
 
 #: docs/tls-recipes.md
-msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
+msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
 msgstr ""
 
 #: SECURITY.md
@@ -14522,7 +15930,7 @@ msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
 msgstr ""
 
 #: SECURITY.md
-msgid "Its latest release: 1.5.0"
+msgid "Its latest release: 1.5.1"
 msgstr ""
 
 #: SECURITY.md
@@ -14538,7 +15946,15 @@ msgid "The profile probe (`kmipkit-probe`)"
 msgstr ""
 
 #: SECURITY.md
-msgid "The command line (`kmipkit-cli`), the Spring Boot starter, `KmipKit.AspNetCore` and the plugins of the editors"
+msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
+msgstr ""
+
+#: SECURITY.md
+msgid "The plugins of the editors"
+msgstr ""
+
+#: SECURITY.md
+msgid "Their latest release: 1.5.0"
 msgstr ""
 
 #: SECURITY.md
@@ -14858,10 +16274,6 @@ msgid "**Unknown values are not fatal.** Servers may send values from newer vers
 msgstr ""
 
 #: docs/versioning.md
-msgid "In code"
-msgstr ""
-
-#: docs/versioning.md
 msgid "Adding a new KMIP version"
 msgstr ""
 
@@ -14995,10 +16407,6 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
-
-#: docs/upgrading-to-1.5.0.md
-msgid "An error"
 msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
@@ -15345,6 +16753,106 @@ msgstr ""
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
 msgstr ""
 
+#: docs/upgrading-to-1.5.1.md
+msgid "Upgrading from 1.5.0 to 1.5.1"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "What it corrects"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "What a connection offers"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "More than with 3.6.3"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "`sm2sig_sm3`, the last"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "What is not there any more"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "In 1.5.1, with OpenSSL inside"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "SSLv3"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
+msgstr ""
+
+#: docs/upgrading-to-1.5.1.md
+msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
+msgstr ""
+
 #: bindings/README.md
 msgid "Language bindings"
 msgstr ""
@@ -15442,7 +16950,7 @@ msgid "**One ABI, checked when the library is loaded.** Each binding is generate
 msgstr ""
 
 #: bindings/README.md
-msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.0 ([registries](1)):"
+msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
 msgstr ""
 
 #: bindings/README.md
@@ -15450,31 +16958,31 @@ msgid "Published as"
 msgstr ""
 
 #: bindings/README.md
-msgid "`io.github.kmipkit:kmipkit:1.5.0` on Maven Central"
+msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
 msgstr ""
 
 #: bindings/README.md
-msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.0`](1), or built from source"
+msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
 msgstr ""
 
 #: bindings/README.md
-msgid "`KmipKit` 1.5.0 on NuGet"
+msgid "`KmipKit` 1.5.1 on NuGet"
 msgstr ""
 
 #: bindings/README.md
-msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.0`](1), or built from source"
+msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
 msgstr ""
 
 #: bindings/README.md
-msgid "`kmipkit-cpp-1.5.0.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.0`](1)"
+msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
 msgstr ""
 
 #: bindings/README.md
-msgid "An archive of the C release [`v1.5.0`](1), or built from source"
+msgid "An archive of the C release [`v1.5.1`](1), or built from source"
 msgstr ""
 
 #: bindings/README.md
-msgid "`kmipkit` 1.5.0 on PyPI"
+msgid "`kmipkit` 1.5.1 on PyPI"
 msgstr ""
 
 #: bindings/README.md
@@ -15486,7 +16994,7 @@ msgid "An archive of the C release, or built from source, found with pkg-config"
 msgstr ""
 
 #: bindings/README.md
-msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.0.tgz`, is on the GitHub release [`v1.5.0`](3)"
+msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
 msgstr ""
 
 #: bindings/README.md
