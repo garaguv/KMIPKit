@@ -8083,624 +8083,624 @@ msgstr "各状态和各常量的数字绝不改变；"
 
 #: docs/c/stability.md
 msgid "a function keeps its name and its signature;"
-msgstr ""
+msgstr "函数保持其名称和签名；"
 
 #: docs/c/stability.md
 msgid "a structure only grows at its end, past the padding it had there, and only one that starts with `size` (every structure a pointer is passed to but `kmip_sealed_info`; that one and the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data` and the lists, never change)."
-msgstr ""
+msgstr "结构只在末尾增长，并且在原有的填充之后；只有以 `size` 开头的结构才会增长（凡是传递其指针的结构，`kmip_sealed_info` 除外；该结构以及位于结构内部的值，即 `kmip_bytes`、`kmip_id`、`kmip_data` 和各列表，绝不改变）。"
 
 #: docs/c/stability.md
 msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
-msgstr ""
+msgstr "**函数只会增加，不会更改。** 新的函数是同一 ABI 的 MINOR 发布版本，例如 1.1.0 中的 `kmip_openssl_version()`：调用它的程序需要该发布版本或更新的版本。"
 
 #: docs/c/stability.md
 msgid "**Structures start with their size.** Every request, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list of them too), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` and the structures of functions, `kmip_transport`, `kmip_async_transport` and `kmip_handler`, has `size` as its first field, set by its `_INIT` macro. The library reads only as many bytes as `size` says and takes the rest as zero, and zero always means \"not given\". So a field added at the end of one of these structures does not break a program compiled before it existed."
-msgstr ""
+msgstr "**结构以其大小开头。** 每个请求、`kmip_options`、`kmip_listener_options`、`kmip_call`、`kmip_naming`、`kmip_settings`、`kmip_retry`、`kmip_vendor`（包括其列表中的每个元素）、`kmip_cryptographic_parameters`、`kmip_cosmian_certificate_attributes`、`kmip_transfer_options`、`kmip_probe_options`，以及含有函数的结构 `kmip_transport`、`kmip_async_transport` 和 `kmip_handler`，第一个字段都是由其 `_INIT` 宏设置的 `size`。库只读取 `size` 所说的字节数，并把其余部分视为零，而零始终表示“没有给出”。因此，在这些结构之一的末尾增加字段，不会破坏在该字段存在之前编译的程序。"
 
 #: docs/c/stability.md
 msgid "The other way round, a program built with a newer header than the library that runs: a field the library does not know and the program set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"... sets a field this library does not know\"), and one left at zero costs nothing."
-msgstr ""
+msgstr "反过来，如果程序是用比正在运行的库更新的头文件构建的：库所不认识而程序设置了的字段会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`，“... sets a field this library does not know”），保持为零的字段则没有影响。"
 
 #: docs/c/stability.md
 msgid "**So do the structures the library writes into.** Every response (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). The library writes only the fields that fit in `size` and leaves every byte past it alone, so a response that gains a field, as responses do when KMIP adds one, does not write past the end of the shorter structure of a program compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and nothing is written; for a response, nothing is sent either. The structures the library makes and lends, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost` (and a response given to a completion), have their `size` set by the library (and `kmip_profile_identity`, which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library fills as a response): a program reads a field added later only if `size` reaches it ([decision 0023](1))."
-msgstr ""
+msgstr "**由库写入的结构也是如此。** 每个响应（先是 `size`，然后是 `owner`）和 `kmip_buffer` 同样从其 `_INIT` 宏开始（`KMIP_GET_RESPONSE_INIT`、`KMIP_BUFFER_INIT`）。库只写入 `size` 中容纳得下的字段，不触及其后的任何字节，因此，当响应增加字段时（KMIP 增加字段时响应就会如此），不会在以前编译的程序的较短结构之后越界写入。为 0 的 `size`（`= {0}` 就会这样），或小到容纳不下必须写入的内容的大小，会以 `KMIP_STATUS_INVALID_ARGUMENT` 遭到拒绝，并且不写入任何内容；对于响应，也不发送任何内容。由库创建并借出的结构，即 `kmip_event`、`kmip_error_values`、`kmip_profile_entry`、`kmip_vendor_entry`、`kmip_transferred_object`、`kmip_probe_finding`、`kmip_probe_observation`、`kmip_probe_object` 和 `kmip_probe_lost`（以及交给完成函数的响应），其 `size` 由库设置（`kmip_profile_identity` 则由程序从 `KMIP_PROFILE_IDENTITY_INIT` 开始，并由库像响应那样填写）：只有当 `size` 包括以后增加的字段时，程序才读取它（[决策 0023](1)）。"
 
 #: docs/c/stability.md
 msgid "**Statuses can be added.** A program should treat a status it does not know as a failure about which nothing is known ([errors](1))."
-msgstr ""
+msgstr "**可能会增加状态。** 程序应该把它不认识的状态视为情况完全未知的失败（[错误](1)）。"
 
 #: docs/c/stability.md
 msgid "**Constants can be added**, as KMIP adds tags and values. A field of a response can hold a number the header the program was compiled with has no name for."
-msgstr ""
+msgstr "**可能会增加常量**，因为 KMIP 会增加标签和值。响应的字段可能含有程序编译时所用的头文件没有名称的数字。"
 
 #: docs/c/stability.md
 msgid "**Events can be added.** A trace function should ignore a `kind` it does not know."
-msgstr ""
+msgstr "**可能会增加事件。** 跟踪函数应该忽略它所不认识的 `kind`。"
 
 #: docs/c/stability.md
 msgid "**The asynchronous pool and the probe are optional.** A library built without the first has none of the `kmip_async_*` functions, and a program that includes the header then defines `KMIP_NO_ASYNC`; without the second, none of `kmip_probe_*`, and the program defines `KMIP_NO_PROBE` ([building](1))."
-msgstr ""
+msgstr "**异步连接池和探测工具是可选的。** 构建时没有包括前者的库没有任何 `kmip_async_*` 函数，这时包含该头文件的程序要定义 `KMIP_NO_ASYNC`；没有包括后者时，没有任何 `kmip_probe_*`，程序要定义 `KMIP_NO_PROBE`（[构建](1)）。"
 
 #: docs/c/stability.md
 msgid "**The format of a server profile file is settled**: a file with `format: 1` will be read the same way by every later version ([format](1)). A new format would not be a change of the ABI number: the functions stay."
-msgstr ""
+msgstr "**服务器 profile 文件的格式已确定**：带有 `format: 1` 的文件，以后的每个版本都会以同样的方式读取（[格式](1)）。新的格式不会更改 ABI 编号：各函数保持不变。"
 
 #: docs/c/stability.md
 msgid "**The texts of the probe are for people.** Of what [the probe](1) gives, decide by the numbers of an outcome, of what remains and of the exit, and by the names in `setting` and `value`. Its texts, its report and what its command prints change between versions ([what can change](2))."
-msgstr ""
+msgstr "**探测工具的文本供人阅读。** 对于[探测工具](1)所给出的内容，请依据结果的编号、所留下内容的编号和退出的编号，以及 `setting` 和 `value` 中的名称作出决定。它的文本、报告以及其命令所输出的内容会在各版本之间改变（[什么可能会改变](2)）。"
 
 #: docs/c/stability.md
 msgid "What is not protected today"
-msgstr ""
+msgstr "目前没有保护的内容"
 
 #: docs/c/stability.md
 msgid "Two things do not have what the structures above have:"
-msgstr ""
+msgstr "有两项内容不具有上述结构所具有的保护："
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
-msgstr ""
+msgstr "**位于结构内部的值**（`kmip_bytes`、`kmip_id`、`kmip_data`、`kmip_u32_list` 和其他列表）没有 `size`。它们以值的形式位于具有大小的结构内部，因此为其中之一增加字段会移动其后的每个字段：它们自己的大小没有帮助。它们是固定的；更改其中之一就是更改 ABI 编号。"
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
-msgstr ""
+msgstr "**`kmipkit_operations.h` 的 `static inline` 函数**会编译到程序中。它们只以操作的编号调用 `kmip_send`、`kmip_batch_add`、`kmip_batch_get` 和 `kmip_async_send`，因此不会增加可能破坏兼容性的内容。"
 
 #: docs/c/stability.md
 msgid "Between two commits of `main` the ABI may break more than once before the number moves (it moves once per release). A program built from a clone is still best compiled against the headers of the same commit as the library it runs with."
-msgstr ""
+msgstr "在 `main` 的两个提交之间，ABI 可能会在编号改变之前多次破坏兼容性（编号每个发布版本改变一次）。对于从克隆的仓库构建的程序，最好仍针对与其运行时所用的库相同提交的头文件编译。"
 
 #: docs/c/stability.md
 msgid "From one release to the next:"
-msgstr ""
+msgstr "从一个发布版本到下一个："
 
 #: docs/c/stability.md
 msgid "Write down the version you have (`kmip_library_version()`), or, for a build from a clone, the commit (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "请记下你所使用的版本（`kmip_library_version()`），对于从克隆的仓库构建的，则记下提交（`git rev-parse HEAD`）。"
 
 #: docs/c/stability.md
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr ""
+msgstr "要更换版本，请阅读所更改的内容：即 [`CHANGELOG.md`](1) 中两个版本之间的各部分，它们在 *Changed* 和 *Removed* 之下说明什么会破坏程序，以及 ABI 编号是否改变。在 `main` 的两个提交之间，则为其 **Unreleased** 部分，以及在克隆的仓库中运行 `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit`。"
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."
-msgstr ""
+msgstr "查看二进制接口是否破坏了兼容性：发布版本的 `KMIP_ABI_VERSION` 会说明这一点。在两个提交之间，请保留旧提交的 `abi.txt`，并在新提交中运行 `cargo xtask ffi --since <that abi.txt>`；它会指明每个以较旧的程序会察觉的方式更改过的函数和结构。"
 
 #: docs/c/stability.md
 msgid "Build the program again, against the headers of the library it runs with: the same release's archive, or the same commit. The compiler finds what was renamed or changed its signature. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "请针对程序运行时所用的库的头文件再次构建程序：同一发布版本的归档，或同一个提交。编译器会发现重命名或更改了签名的内容。它无法发现的是行为的改变，因此要阅读这些条目：默认值、重试什么、检查什么。"
 
 #: docs/c/stability.md
 msgid "A program that keeps the library behind a few functions of its own has one place to change ([leaving](1))."
-msgstr ""
+msgstr "把库放在自己的少数几个函数之后的程序，只有一处需要更改（[更换库](1)）。"
 
 #: docs/c/stability.md
 msgid "The header has every operation, field, tag and value of KMIP 2.0, 2.1 and 3.0. KMIP 3.0 is still a draft at OASIS: what the library has of it follows the draft, and will follow the standard if it changes, which can change names and numbers of what only 3.0 has."
-msgstr ""
+msgstr "头文件具有 KMIP 2.0、2.1 和 3.0 的每个操作、字段、标签和值。KMIP 3.0 在 OASIS 仍为草案：库中属于它的内容遵循该草案，如果标准改变，也会随之改变，这可能会更改只有 3.0 才有的内容的名称和数字。"
 
 #: docs/c/stability.md
 msgid "Platforms and compilers"
-msgstr ""
+msgstr "平台和编译器"
 
 #: docs/c/stability.md
 msgid "What is built and tested, and where, is in [platforms](1); what a program needs is in [building](2)."
-msgstr ""
+msgstr "构建和测试什么以及在哪里进行，见[平台](1)；程序需要什么，见[构建](2)。"
 
 #: docs/c/stability.md
 msgid "A package for a system or for a C package manager (vcpkg, Conan); a CMake package to find the library with (`pkg-config` is what there is)."
-msgstr ""
+msgstr "用于系统或 C 包管理器（vcpkg、Conan）的软件包；用来查找库的 CMake 包（现有的是 `pkg-config`）。"
 
 #: docs/c/stability.md
 msgid "A symbol version script, or a way to have two versions of the library in one process."
-msgstr ""
+msgstr "符号版本脚本，或在一个进程中使用两个版本的库的方式。"
 
 #: docs/c/bindings.md
 msgid "For binding authors"
-msgstr ""
+msgstr "供绑定作者参考"
 
 #: docs/c/bindings.md
 msgid "Part of the [C guide](1). What a person who writes a binding of KMIPKit for another language needs to know of the ABI, beyond what a C programmer does."
-msgstr ""
+msgstr "[C 指南](1)的一部分。为另一种语言编写 KMIPKit 绑定的人，在 C 程序员所需的内容之外，还需要了解 ABI 的哪些内容。"
 
 #: docs/c/bindings.md
 msgid "Six bindings are built this way in this repository. They are the models to read:"
-msgstr ""
+msgstr "本仓库中有六个绑定以这种方式构建。它们是可供阅读的范本："
 
 #: docs/c/bindings.md
 msgid "Reaches C through"
-msgstr ""
+msgstr "通过什么使用 C"
 
 #: docs/c/bindings.md
 msgid "`[LibraryImport]` P/Invoke"
-msgstr ""
+msgstr "`[LibraryImport]` P/Invoke"
 
 #: docs/c/bindings.md
 msgid "The header itself"
-msgstr ""
+msgstr "头文件本身"
 
 #: docs/c/bindings.md
 msgid "Why they are shaped as they are is in [decision 0020](1)."
-msgstr ""
+msgstr "它们为什么采用这种形式，见[决策 0020](1)。"
 
 #: docs/c/bindings.md
 msgid "The rule they share: **a binding is on the C ABI and nothing else.** It does not read the Rust crate or reimplement any of it. What the ABI cannot do is added to the ABI, for every language."
-msgstr ""
+msgstr "它们共同的规则：**绑定只基于 C ABI，不基于其他任何内容。** 它不读取 Rust crate，也不重新实现其中任何部分。ABI 做不到的内容要加入 ABI，供每种语言使用。"
 
 #: docs/c/bindings.md
 msgid "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](1))."
-msgstr ""
+msgstr "`libkmipkit_c.so`（Linux）、`libkmipkit_c.dylib`（macOS）、`kmipkit_c.dll`（Windows）。安装之后，程序向加载器请求 `libkmipkit_c.so.2`（macOS：`libkmipkit_c.2.dylib`）：该数字就是 ABI（[构建](1)）。"
 
 #: docs/c/bindings.md
 msgid "`kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `2`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](1))."
-msgstr ""
+msgstr "`kmip_abi_version()` 返回库的二进制接口的编号：即头文件中的 `KMIP_ABI_VERSION`，目前为 `2`。绑定会记录它生成时所针对的编号，并在加载库时拒绝编号不同的库，六个绑定都是如此（[ABI](1)）。"
 
 #: docs/c/bindings.md
 msgid "Symbols"
-msgstr ""
+msgstr "符号"
 
 #: docs/c/bindings.md
 msgid "Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](1) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header."
-msgstr ""
+msgstr "普通的 C 名称 `kmip_*`，不带修饰地导出。[`abi.txt`](1) 在其 `function` 行中列出每一个；它的 `function-type` 行是头文件的八种函数指针类型。"
 
 #: docs/c/bindings.md
 msgid "Optional parts"
-msgstr ""
+msgstr "可选的部分"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](1). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does."
-msgstr ""
+msgstr "各 `kmip_async_*` 函数是异步连接池，各 `kmip_probe_*` 函数是[探测工具](1)。用 `--no-default-features` 构建的库两者都没有。按名称加载函数的绑定可以查找 `kmip_async_pool_new` 和 `kmip_probe_run`，以得知使用的是哪种构建，Python 绑定就是如此。"
 
 #: docs/c/bindings.md
 msgid "Initialisation"
-msgstr ""
+msgstr "初始化"
 
 #: docs/c/bindings.md
 msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "没有：不需要先调用任何内容，退出时也不需要调用任何内容。一个进程的两个部分只共用日志（`kmip_log_set`）和所加载的服务器 profile（`kmip_profile_load_file`）。"
 
 #: docs/c/bindings.md
 msgid "Calling convention"
-msgstr ""
+msgstr "调用约定"
 
 #: docs/c/bindings.md
 msgid "The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header."
-msgstr ""
+msgstr "平台的 C 约定。每个函数只返回或接受固定宽度的整数、`bool`、`size_t`、指针以及头文件的各结构。"
 
 #: docs/c/bindings.md
 msgid "Panics"
-msgstr ""
+msgstr "panic"
 
 #: docs/c/bindings.md
 msgid "Never cross: each function catches a panic. One that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a value returns an empty one (null, 0, `false`); one that returns nothing returns ([safety](1))."
-msgstr ""
+msgstr "绝不穿越：每个函数都会捕获 panic。返回状态的函数返回 `KMIP_STATUS_INTERNAL`；返回值的函数返回空值（空指针、0、`false`）；没有返回值的函数则直接返回（[安全](1)）。"
 
 #: docs/c/bindings.md
 msgid "There is no standard place for the library: nothing is packaged for a system, and the archive of a release can be unpacked anywhere. So a binding should let its user say where it is. The six do it like this:"
-msgstr ""
+msgstr "库没有标准的位置：没有为任何系统打包，而发布版本的归档可以解压到任何位置。因此绑定应该让其用户说明库在哪里。六个绑定的做法如下："
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."
-msgstr ""
+msgstr "Java、C#、Python 和 Node.js 在运行时查找：先是用户给出的路径（环境变量 `KMIPKIT_LIBRARY`；在 Java 中还有系统属性 `kmipkit.library.path`），然后是软件包中所带的副本，最后是系统的加载器。"
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
-msgstr ""
+msgstr "Go 在构建时用 pkg-config 链接它，C++ 用 CMake。"
 
 #: docs/c/bindings.md
 msgid "One function behind each family"
-msgstr ""
+msgstr "每组函数背后的一个函数"
 
 #: docs/c/bindings.md
 msgid "The functions named after an operation (`kmip_create`, `kmip_get`) are `static inline` in `kmipkit_operations.h`: they are **not symbols of the library**, and a binding cannot call them. Each is one line that calls a generic function with the number of the operation, a `KMIP_OPERATION_*` constant (a `uint32_t`):"
-msgstr ""
+msgstr "以操作命名的函数（`kmip_create`、`kmip_get`）是 `kmipkit_operations.h` 中的 `static inline` 函数：它们**不是库的符号**，绑定无法调用它们。每个都只有一行，以操作的编号，即 `KMIP_OPERATION_*` 常量（`uint32_t`），调用一个通用函数："
 
 #: docs/c/bindings.md
 msgid "Family"
-msgstr ""
+msgstr "函数组"
 
 #: docs/c/bindings.md
 msgid "The exported function"
-msgstr ""
+msgstr "所导出的函数"
 
 #: docs/c/bindings.md
 msgid "The same with a `kmip_call`"
-msgstr ""
+msgstr "同上，带有 `kmip_call`"
 
 #: docs/c/bindings.md
 msgid "The payload unread, without waiting"
-msgstr ""
+msgstr "不作读取的载荷，不等待"
 
 #: docs/c/bindings.md
 msgid "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`. The completion's `response` is a `const kmip_item *`."
-msgstr ""
+msgstr "`kmip_async_send_raw(pool, operation, &request, &call, completion, user, &error)`。完成函数的 `response` 是 `const kmip_item *`。"
 
 #: docs/c/bindings.md
 msgid "The request and the response are `void *`: the library trusts the operation number to say which structures they are. A binding that gives the response structure of another operation corrupts memory; the generated code of the bindings pairs them by construction."
-msgstr ""
+msgstr "请求和响应为 `void *`：库信任操作编号，由它说明是哪些结构。如果绑定给出另一个操作的响应结构，会破坏内存；各绑定所生成的代码从构造上保证它们相互对应。"
 
 #: docs/c/bindings.md
 msgid "`kmip_request_validate`, `kmip_request_preview` and `kmip_send_raw` take the same operation number and request."
-msgstr ""
+msgstr "`kmip_request_validate`、`kmip_request_preview` 和 `kmip_send_raw` 接受同样的操作编号和请求。"
 
 #: docs/c/bindings.md
 msgid "`kmip_response_free` takes any response: every response structure starts with `size` and then `owner`, and `owner` is what it frees. A binding allocates a response with `size` set to the `sizeof` of its layout, as the `_INIT` macro does; the library writes only the fields that fit in it."
-msgstr ""
+msgstr "`kmip_response_free` 接受任何响应：每个响应结构都以 `size` 和随后的 `owner` 开头，而它所释放的就是 `owner`。绑定在分配响应时，要像 `_INIT` 宏那样把 `size` 设为其布局的 `sizeof`；库只写入其中容纳得下的字段。"
 
 #: docs/c/bindings.md
 msgid "Structure layout"
-msgstr ""
+msgstr "结构的布局"
 
 #: docs/c/bindings.md
 msgid "Everything a binding marshals is in the three headers. They keep to a small part of C that a program can read:"
-msgstr ""
+msgstr "绑定所封送的一切都在三个头文件中。它们只使用 C 的一小部分，使程序能够读取："
 
 #: docs/c/bindings.md
 msgid "function types, `typedef void (*name)(...)`"
-msgstr ""
+msgstr "函数类型，`typedef void (*name)(...)`"
 
 #: docs/c/bindings.md
 msgid "`#define` numbers"
-msgstr ""
+msgstr "`#define` 的数字"
 
 #: docs/c/bindings.md
 msgid "the declarations of the functions"
-msgstr ""
+msgstr "函数的声明"
 
 #: docs/c/bindings.md
 msgid "The generators of the Java, C#, Python and Node.js bindings parse the headers (`java.rs`, `csharp.rs`, `python_c.rs` and `node.rs` of `crates/xtask/src`); the C++ binding and Go's cgo read them with the compiler. **Read the layout from the headers, never from the Rust source**: the headers are what the C compiler sees, and CI checks they are what the Rust source generates."
-msgstr ""
+msgstr "Java、C#、Python 和 Node.js 绑定的生成器会解析头文件（`crates/xtask/src` 的 `java.rs`、`csharp.rs`、`python_c.rs` 和 `node.rs`）；C++ 绑定和 Go 的 cgo 通过编译器读取它们。**请从头文件中读取布局，绝不要从 Rust 源代码中读取**：头文件就是 C 编译器所看到的内容，并由 CI 检查它们与 Rust 源代码所生成的一致。"
 
 #: docs/c/bindings.md
 msgid "In the header"
-msgstr ""
+msgstr "在头文件中"
 
 #: docs/c/bindings.md
 msgid "`uint32_t` of an enumeration (`object_type`)"
-msgstr ""
+msgstr "枚举的 `uint32_t`（`object_type`）"
 
 #: docs/c/bindings.md
 msgid "A value of KMIP's, a `KMIP_<ENUMERATION>_*` constant. Not a C `enum`: its size is fixed, and a value the header has no name for can arrive."
-msgstr ""
+msgstr "KMIP 的值，即 `KMIP_<ENUMERATION>_*` 常量。不是 C 的 `enum`：它的大小是固定的，并且可能会到达头文件没有名称的值。"
 
 #: docs/c/bindings.md
 msgid "C's `_Bool`: one byte on every supported platform."
-msgstr ""
+msgstr "C 的 `_Bool`：在每个支持的平台上为一个字节。"
 
 #: docs/c/bindings.md
 msgid "`{ const uint8_t *data; size_t len; }`. `data` null is absent; non-null with `len` 0 is empty."
-msgstr ""
+msgstr "`{ const uint8_t *data; size_t len; }`。`data` 为空指针表示没有；不为空指针且 `len` 为 0 表示空内容。"
 
 #: docs/c/bindings.md
 msgid "A text or a number, with a `kind` that says which ([identifiers](1), [data](2))."
-msgstr ""
+msgstr "文本或数字，由 `kind` 说明是哪一种（[标识符](1)、[数据](2)）。"
 
 #: docs/c/bindings.md
 msgid "`{ items; size_t count; }` ([lists](1))."
-msgstr ""
+msgstr "`{ items; size_t count; }`（[列表](1)）。"
 
 #: docs/c/bindings.md
 msgid "An optional number"
-msgstr ""
+msgstr "可选的数字"
 
 #: docs/c/bindings.md
 msgid "A pointer to one; null is absent."
-msgstr ""
+msgstr "指向它的指针；空指针表示没有。"
 
 #: docs/c/bindings.md
 msgid "`size` (first field)"
-msgstr ""
+msgstr "`size`（第一个字段）"
 
 #: docs/c/bindings.md
 msgid "The size of the structure, in bytes ([below](1))."
-msgstr ""
+msgstr "结构的大小，以字节为单位（[见下文](1)）。"
 
 #: docs/c/bindings.md
 msgid "`owner` (second field, after `size`)"
-msgstr ""
+msgstr "`owner`（第二个字段，在 `size` 之后）"
 
 #: docs/c/bindings.md
 msgid "Of every response: what its other fields point into, freed by `kmip_response_free`."
-msgstr ""
+msgstr "每个响应都有：其他字段所指向的内容，由 `kmip_response_free` 释放。"
 
 #: docs/c/bindings.md
 msgid "The structures that start with `size`"
-msgstr ""
+msgstr "以 `size` 开头的结构"
 
 #: docs/c/bindings.md
 msgid "Every structure passed by pointer starts with `size`, but `kmip_sealed_info`, which the library makes. The values held inside a structure have none: `kmip_bytes`, `kmip_id`, `kmip_data`, the lists."
-msgstr ""
+msgstr "每个以指针传递的结构都以 `size` 开头，由库创建的 `kmip_sealed_info` 除外。位于结构内部的值没有它：`kmip_bytes`、`kmip_id`、`kmip_data`、各列表。"
 
 #: docs/c/bindings.md
 msgid "The binding sets `size`, to the size of the structure as its own layout has it (what the `_INIT` macro does in C), in:"
-msgstr ""
+msgstr "在以下各结构中，由绑定把 `size` 设为其自身布局中该结构的大小（即 `_INIT` 宏在 C 中所做的）："
 
 #: docs/c/bindings.md
 msgid "every request and every response;"
-msgstr ""
+msgstr "每个请求和每个响应；"
 
 #: docs/c/bindings.md
 msgid "`kmip_vendor`, in each element of a list;"
-msgstr ""
+msgstr "`kmip_vendor`，在列表的每个元素中；"
 
 #: docs/c/bindings.md
 msgid "The library has set it in what it lends: `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost`."
-msgstr ""
+msgstr "在库所借出的结构中，由库设置它：`kmip_event`、`kmip_error_values`、`kmip_profile_entry`、`kmip_vendor_entry`、`kmip_transferred_object`、`kmip_probe_finding`、`kmip_probe_observation`、`kmip_probe_object` 和 `kmip_probe_lost`。"
 
 #: docs/c/bindings.md
 msgid "**What `size` buys.** The library reads only `size` bytes of a structure and takes the rest as zero, which means \"not given\". It writes only the fields of a response or a buffer that fit in `size`. So a binding generated against an older header keeps working with a newer library, as long as only fields at the end were added."
-msgstr ""
+msgstr "**`size` 带来的好处。** 库只读取结构的 `size` 个字节，并把其余部分视为零，即“没有给出”。它只写入响应或缓冲区中 `size` 容纳得下的字段。因此，只要只在末尾增加了字段，针对较旧头文件生成的绑定就可以继续与较新的库一起工作。"
 
 #: docs/c/bindings.md
 msgid "A `size` of 0, or one too small for what the library must write, is `KMIP_STATUS_INVALID_ARGUMENT`: a binding that forgets to set it fails at once rather than corrupting memory."
-msgstr ""
+msgstr "为 0 的 `size`，或小到容纳不下库必须写入的内容的大小，为 `KMIP_STATUS_INVALID_ARGUMENT`：忘记设置它的绑定会立即失败，而不会破坏内存。"
 
 #: docs/c/bindings.md
 msgid "A field added to a value that has no `size` is a change of the ABI, and `KMIP_ABI_VERSION` changes with it. So a binding checks the ABI when it loads the library, and works with the release of the headers it was generated against or a newer one of the same ABI ([releases](1), [stability](2))."
-msgstr ""
+msgstr "为没有 `size` 的值增加字段就是更改 ABI，`KMIP_ABI_VERSION` 会随之改变。因此绑定在加载库时检查 ABI，并可以与它生成时所针对的头文件的发布版本，或同一 ABI 的更新版本一起工作（[发布版本](1)、[稳定性](2)）。"
 
 #: docs/c/bindings.md
 msgid "Memory across the boundary"
-msgstr ""
+msgstr "跨越边界的内存"
 
 #: docs/c/bindings.md
 msgid "The rules are the C programmer's ([memory](1)); what changes for a binding is where the values live."
-msgstr ""
+msgstr "规则与 C 程序员的相同（[内存](1)）；对绑定来说，不同的是各值位于哪里。"
 
 #: docs/c/bindings.md
 msgid "**Copy out of C.** The bindings read a response into values of their language and free it at once with `kmip_response_free`; an item, the results of a batch and an error the same. Native memory then lives for one call, and nothing the collector does can leave a pointer into freed memory. Only what is a connection (a client, a pool, a listener) stays a handle."
-msgstr ""
+msgstr "**从 C 中复制出来。** 各绑定把响应读取为其语言的值，并立即用 `kmip_response_free` 释放它；条目、批处理的结果和错误也是如此。这样本机内存只在一次调用期间存在，垃圾收集器无论做什么，都不会留下指向已释放内存的指针。只有属于连接的内容（客户端、连接池、监听器）才保持为句柄。"
 
 #: docs/c/bindings.md
 msgid "**What the binding gives is read during the call.** Strings and arrays marshalled for a request can be released when the function returns. The exceptions are the seven functions that take the item they are given ([which](1)). They take it even when they fail: the binding must not free it again."
-msgstr ""
+msgstr "**绑定所给出的内容在调用期间读取。** 为请求封送的字符串和数组可以在函数返回时释放。例外是会接管所给条目的七个函数（[是哪些](1)）。即使失败，它们也会接管条目：绑定不得再次释放它。"
 
 #: docs/c/bindings.md
 msgid "**Text** is UTF-8 with a zero byte at its end, both ways, except what `kmip_item_get_text` gives, which is a `kmip_bytes` without one, and `kmip_item_text_of` takes, with its length: a binding that copies an item makes with it one whose text has a zero byte. A zero byte inside a text of a server is given as U+FFFD. An identifier with one is not given, since it would name another object: the call fails with `KMIP_STATUS_INVALID_RESPONSE`, and `kmip_item_copy_text` and `kmip_item_copy_linked_object` give null."
-msgstr ""
+msgstr "**文本**在两个方向上都是以零字节结尾的 UTF-8，例外是 `kmip_item_get_text` 所给出的内容，它是没有零字节的 `kmip_bytes`，以及 `kmip_item_text_of` 所接受的内容，它带有长度：复制条目的绑定用它创建文本中含有零字节的条目。服务器文本内部的零字节以 U+FFFD 给出。含有零字节的标识符则不会给出，因为它会指明另一个对象：调用以 `KMIP_STATUS_INVALID_RESPONSE` 失败，`kmip_item_copy_text` 和 `kmip_item_copy_linked_object` 给出空指针。"
 
 #: docs/c/bindings.md
 msgid "**Secrets.** The library overwrites with zeros what it allocated for keys, data and passwords when it is freed. The native buffers a binding fills for a request, and the copies it makes into its own strings and byte arrays, are the binding's to erase; what a language cannot erase (an immutable string) is the binding's to say in its guide ([secrets.md](1))."
-msgstr ""
+msgstr "**机密信息。** 库在释放时会用零覆盖自己为密钥、数据和密码所分配的内存。绑定为请求填写的本机缓冲区，以及它复制到自己的字符串和字节数组中的内容，由绑定负责擦除；对于语言无法擦除的内容（不可变的字符串），由绑定在其指南中说明（[secrets.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
-msgstr ""
+msgstr "有九种程序函数从库的内部调用。每种都有一个属于程序的指针，作为其第一个参数交还，绑定由此重新找到自己的对象。它称为 `user`，对于日志和流则称为 `context`。"
 
 #: docs/c/bindings.md
 msgid "The thread that makes the request. With a pool: any thread that uses it, perhaps several at once. With an asynchronous pool: the pool's thread."
-msgstr ""
+msgstr "发出请求的线程。使用连接池时：使用它的任何线程，可能同时有多个。使用异步连接池时：连接池的线程。"
 
 #: docs/c/bindings.md
 msgid "The client or the pool is freed (1)."
-msgstr ""
+msgstr "释放客户端或连接池（1）。"
 
 #: docs/c/bindings.md
 msgid "As a trace. With an asynchronous pool, also the thread inside `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "与跟踪相同。使用异步连接池时，还包括处于 `kmip_async_request_validate` 或 `kmip_async_request_preview` 内部的线程。"
 
 #: docs/c/bindings.md
 msgid "As a trace (1)."
-msgstr ""
+msgstr "与跟踪相同（1）。"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread, once per request accepted."
-msgstr ""
+msgstr "异步连接池的线程，每个已接受的请求一次。"
 
 #: docs/c/bindings.md
 msgid "It has been called."
-msgstr ""
+msgstr "已调用过它。"
 
 #: docs/c/bindings.md
 msgid "The same. The client it is given is the caller's: a binding whose program does not wait any more frees it there, with `kmip_async_client_free`."
-msgstr ""
+msgstr "同上。它所得到的客户端归调用方所有：如果程序已不再等待，绑定要在那里用 `kmip_async_client_free` 释放它。"
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_transport`"
-msgstr ""
+msgstr "`kmip_transport` 的 `exchange` 和 `close`"
 
 #: docs/c/bindings.md
 msgid "`close` has been called."
-msgstr ""
+msgstr "已调用过 `close`。"
 
 #: docs/c/bindings.md
 msgid "`exchange` and `close` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`kmip_async_transport` 的 `exchange` 和 `close`"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread; `close` also on the thread inside `kmip_async_pool_free` or `kmip_async_pool_over`."
-msgstr ""
+msgstr "异步连接池的线程；`close` 也可能在处于 `kmip_async_pool_free` 或 `kmip_async_pool_over` 内部的线程上。"
 
 #: docs/c/bindings.md
 msgid "`close` has been called (2)."
-msgstr ""
+msgstr "已调用过 `close`（2）。"
 
 #: docs/c/bindings.md
 msgid "`on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions` of a `kmip_handler`"
-msgstr ""
+msgstr "`kmip_handler` 的 `on_put`、`on_notify`、`on_query`、`on_message`、`on_message_extensions`"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_connection_serve`, `kmip_client_serve`, `kmip_respond` or `kmip_respond_with`."
-msgstr ""
+msgstr "处于 `kmip_connection_serve`、`kmip_client_serve`、`kmip_respond` 或 `kmip_respond_with` 内部的线程。"
 
 #: docs/c/bindings.md
 msgid "That call returns."
-msgstr ""
+msgstr "该调用返回。"
 
 #: docs/c/bindings.md
 msgid "A later `kmip_log_set`, called from outside the function, returns ([the library's logs](1))."
-msgstr ""
+msgstr "之后从该函数外部调用的 `kmip_log_set` 返回（[库的日志](1)）。"
 
 #: docs/c/bindings.md
 msgid "The thread that called `kmip_probe_run`."
-msgstr ""
+msgstr "调用 `kmip_probe_run` 的线程。"
 
 #: docs/c/bindings.md
 msgid "`kmip_probe_run` returns."
-msgstr ""
+msgstr "`kmip_probe_run` 返回。"
 
 #: docs/c/bindings.md
 msgid "The thread inside `kmip_envelope_seal_stream` or `kmip_envelope_open_stream`."
-msgstr ""
+msgstr "处于 `kmip_envelope_seal_stream` 或 `kmip_envelope_open_stream` 内部的线程。"
 
 #: docs/c/bindings.md
 msgid "A trace replaced with `kmip_async_pool_set_trace` stays valid until every request sent before that call returned has completed. A request hook replaced with `kmip_async_pool_set_request_hook`, also until the calls of `kmip_async_request_validate` and `kmip_async_request_preview` in progress have returned. A binding that does not count them keeps the old function until the pool is freed."
-msgstr ""
+msgstr "用 `kmip_async_pool_set_trace` 替换掉的跟踪一直有效，直到在该调用返回之前发送的每个请求都已完成。用 `kmip_async_pool_set_request_hook` 替换掉的请求钩子，还要直到正在进行的 `kmip_async_request_validate` 和 `kmip_async_request_preview` 调用已返回。不对它们计数的绑定会保留旧的函数，直到释放连接池。"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_reply` is the binding's until it gives it back, exactly once, from any thread, even after the pool was freed ([pools](1))."
-msgstr ""
+msgstr "`kmip_async_reply` 归绑定所有，直到绑定从任何线程将其恰好交还一次，即使在释放连接池之后也是如此（[连接池](1)）。"
 
 #: docs/c/bindings.md
 msgid "The asynchronous pool's thread is named `kmipkit-async`: one per pool, started by the library. The functions of a stream return 0, or another number to fail the call."
-msgstr ""
+msgstr "异步连接池的线程名为 `kmipkit-async`：每个连接池一个，由库启动。流的函数返回 0，或返回另一个数字以使调用失败。"
 
 #: docs/c/bindings.md
 msgid "What that asks of a binding:"
-msgstr ""
+msgstr "这对绑定有什么要求："
 
 #: docs/c/bindings.md
 msgid "**A thread the language did not start.** The completions of an asynchronous pool arrive on `kmipkit-async`, which is neither the language's nor the program's. The language must accept a call from such a thread:"
-msgstr ""
+msgstr "**不是由该语言启动的线程。** 异步连接池的完成函数在 `kmipkit-async` 上调用，它既不属于该语言，也不属于程序。该语言必须接受来自这种线程的调用："
 
 #: docs/c/bindings.md
 msgid "What C calls"
-msgstr ""
+msgstr "C 所调用的内容"
 
 #: docs/c/bindings.md
 msgid "An upcall stub"
-msgstr ""
+msgstr "向上调用桩"
 
 #: docs/c/bindings.md
 msgid "An `[UnmanagedCallersOnly]` method"
-msgstr ""
+msgstr "一个 `[UnmanagedCallersOnly]` 方法"
 
 #: docs/c/bindings.md
 msgid "A plain function"
-msgstr ""
+msgstr "普通的函数"
 
 #: docs/c/bindings.md
 msgid "A `CFUNCTYPE`, which takes the interpreter lock"
-msgstr ""
+msgstr "一个 `CFUNCTYPE`，它会取得解释器锁"
 
 #: docs/c/bindings.md
 msgid "An exported function"
-msgstr ""
+msgstr "所导出的函数"
 
 #: docs/c/bindings.md
 msgid "A function of the addon, which passes it to the thread of JavaScript through a thread-safe function of Node-API"
-msgstr ""
+msgstr "插件的一个函数，它通过 Node-API 的线程安全函数将其传给 JavaScript 的线程"
 
 #: docs/c/bindings.md
 msgid "**Keep the function and its `user` alive.** A function pointer made for a closure, and the object `user` names, must not be collected while the library may call them:"
-msgstr ""
+msgstr "**使函数及其 `user` 保持存在。** 为闭包创建的函数指针，以及 `user` 所指明的对象，在库仍可能调用它们期间不得被回收："
 
 #: docs/c/bindings.md
 msgid "Makes its stubs in a global arena"
-msgstr ""
+msgstr "在全局 arena 中创建其桩"
 
 #: docs/c/bindings.md
 msgid "The methods are static, and `user` is a number, the key of a table"
-msgstr ""
+msgstr "各方法是静态的，`user` 是一个数字，即表的键"
 
 #: docs/c/bindings.md
 msgid "Keeps the object on the heap until the last call"
-msgstr ""
+msgstr "把对象保留在堆上，直到最后一次调用"
 
 #: docs/c/bindings.md
 msgid "Gives C a `cgo.Handle`, a small integer, instead of a Go pointer"
-msgstr ""
+msgstr "向 C 给出 `cgo.Handle`，即一个小整数，而不是 Go 指针"
 
 #: docs/c/bindings.md
 msgid "Keeps the `CFUNCTYPE` object of each function referenced for as long as C may call it"
-msgstr ""
+msgstr "在 C 仍可能调用每个函数期间，保持对其 `CFUNCTYPE` 对象的引用"
 
 #: docs/c/bindings.md
 msgid "The addon gives C a small structure with a number, the key of a table in JavaScript, and frees it when C calls it no more"
-msgstr ""
+msgstr "插件向 C 给出一个含有数字的小结构，该数字是 JavaScript 中表的键，并在 C 不再调用它时释放该结构"
 
 #: docs/c/bindings.md
 msgid "**Nothing may unwind into the library.** An exception, a panic or a `longjmp` that leaves a callback crosses frames of Rust, which is undefined behaviour. Catch everything inside the callback and carry it to the caller's side."
-msgstr ""
+msgstr "**不得有任何内容向库中进行栈展开。** 离开回调的异常、panic 或 `longjmp` 会穿过 Rust 的栈帧，这是未定义行为。请在回调内部捕获一切，并将其带到调用方那一侧。"
 
 #: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
-msgstr ""
+msgstr "**尽快从完成函数返回。** 连接池的唯一一个线程交付每个响应：请把响应交给该语言自己的机制（`CompletableFuture`、`Task`、`std::future`、`asyncio` 的 future、channel、promise），然后返回。"
 
 #: docs/c/bindings.md
 msgid "**What a callback is called with is lent.** Copy what is kept before returning ([what is lent](1))."
-msgstr ""
+msgstr "**调用回调时传入的内容是借出的。** 请在返回之前复制要保留的内容（[借出的内容](1)）。"
 
 #: docs/c/bindings.md
 msgid "The rules a C program follows are the same ([callbacks and how long they must live](1))."
-msgstr ""
+msgstr "C 程序所遵循的规则与此相同（[回调以及它们必须存在多久](1)）。"
 
 #: docs/c/bindings.md
 msgid "Mapping statuses to errors"
-msgstr ""
+msgstr "把状态对应到错误"
 
 #: docs/c/bindings.md
 msgid "A status is a number that does not change meaning: 1 to 15 are the kinds of error of every language, 100, 101 and 102 the ABI's own ([every status](1)). A binding maps them to its language's errors and keeps the number, the message, the hint, whether nothing was sent, and the server's *Result Reason*, all of which the `kmip_error_*` functions give."
-msgstr ""
+msgstr "状态是含义不会改变的数字：1 到 15 是每种语言的错误类别，100、101 和 102 是 ABI 自己的（[每个状态](1)）。绑定把它们对应到其语言的错误，并保留编号、消息、提示、是否没有发送任何内容，以及服务器的 *Result Reason*，这些都由 `kmip_error_*` 函数给出。"
 
 #: docs/c/bindings.md
 msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
-msgstr ""
+msgstr "库用 C ABI 的名称书写其消息和提示（`kmip_options.timeout_ms`、`KMIP_UNREADABLE_ATTRIBUTES_KEEP`）。绑定根据其生成器所写的、从 C 名称到自有名称的表，把它们替换为自己的名称，这样在 ABI 改变时提示仍然正确："
 
 #: docs/c/bindings.md
 msgid "The table"
-msgstr ""
+msgstr "该表"
 
 #: docs/c/bindings.md
 msgid "Java, C#"
-msgstr ""
+msgstr "Java、C#"
 
 #: docs/c/bindings.md
 msgid "`c-names.txt`, read by `CNames.java` and `CNames.cs`"
-msgstr ""
+msgstr "`c-names.txt`，由 `CNames.java` 和 `CNames.cs` 读取"
 
 #: docs/c/bindings.md
 msgid "What is generated, and what is written by hand"
-msgstr ""
+msgstr "什么是生成的，什么是手工编写的"
 
 #: docs/c/bindings.md
 msgid "Generated from the headers and `spec/`"
-msgstr ""
+msgstr "根据头文件和 `spec/` 生成"
 
 #: docs/c/bindings.md
 msgid "Written by hand"
-msgstr ""
+msgstr "手工编写"
 
 #: docs/c/bindings.md
 msgid "The request and response of every operation, the tags, enumerations, masks and vendors' constants, the layout of every C structure, the table of names for the hints."
-msgstr ""
+msgstr "每个操作的请求和响应，标签、枚举、掩码和厂商的常量，每个 C 结构的布局，用于提示的名称表。"
 
 #: docs/c/bindings.md
 msgid "Loading the library; clients and pools that close in the language's way; errors; the asynchronous pool in the language's idiom; copying values in and out; the shortcuts of the Rust client ([shortcuts.md](1))."
-msgstr ""
+msgstr "加载库；按该语言的方式关闭的客户端和连接池；错误；采用该语言惯用形式的异步连接池；把值复制进出；Rust 客户端的快捷方法（[shortcuts.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "`cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node` write the generated part, and `cargo xtask generate` runs them all; each has `--check`, which CI runs, so an operation added to the library reaches every binding by running one command, and cannot be forgotten. A new binding is best made the same way: a generator in `crates/xtask` that reads the headers, and a small runtime."
-msgstr ""
+msgstr "`cargo xtask java`、`csharp`、`cpp`、`python`、`go` 和 `node` 写出所生成的部分，`cargo xtask generate` 会运行全部；每个都有由 CI 运行的 `--check`，因此加入库中的操作通过运行一条命令就能到达每个绑定，不会被遗忘。新的绑定最好以同样的方式构造：在 `crates/xtask` 中编写一个读取头文件的生成器，以及一个小的运行时。"
 
 #: docs/c/bindings.md
 msgid "The shortcuts ([decision 0028](1)) are the same set in every binding, written in its idiom over the requests it already has. A binding builds its own request objects, so it does not call the C functions that fill a C request (`kmip_create_request_set_*`); it uses `kmip_item_object_type` for the object type of *Register* and `kmip_item_attribute_reference` for an *Attribute Reference*, so that those are decided once, by the library."
-msgstr ""
+msgstr "各快捷方法（[决策 0028](1)）在每个绑定中都是同一组，以其惯用形式在已有的请求之上编写。绑定构造自己的请求对象，因此不调用填写 C 请求的 C 函数（`kmip_create_request_set_*`）；它用 `kmip_item_object_type` 得到 *Register* 的对象类型，用 `kmip_item_attribute_reference` 得到 *Attribute Reference*，这样这些内容由库统一决定一次。"
 
 #: docs/c/bindings.md
 msgid "Testing a binding"
-msgstr ""
+msgstr "测试绑定"
 
 #: docs/c/bindings.md
 msgid "**The test server.** `crates/kmipkit-test-server` is the fake server of the Rust tests as a program ([no KMIP server at hand](1)). It prints its ports, and on each line of its standard input says how many objects it holds, so a test can check that it left none."
-msgstr ""
+msgstr "**测试服务器。** `crates/kmipkit-test-server` 是程序形式的 Rust 测试的模拟服务器（[手边没有 KMIP 服务器](1)）。它会输出其各端口，并在其标准输入每收到一行时说明它持有多少个对象，因此测试可以检查是否没有留下任何对象。"
 
 #: docs/c/bindings.md
 msgid "**The battery.** Each binding has the verification of a server in `verifications/<language>`, with the same checks as the Rust one: its report against a server must have the same numbers as the Rust report against the same server ([`verifications/c`](1) is the one in C)."
-msgstr ""
+msgstr "**验证用例集。** 每个绑定在 `verifications/<language>` 中都有对服务器的验证，其检查与 Rust 的相同：它针对某台服务器的报告，数字必须与 Rust 针对同一台服务器的报告相同（[`verifications/c`](1) 是 C 的）。"
 
 #: docs/c/bindings.md
 msgid "**The documentation.** A binding checks the code of its guide: `GuideTest` and `ExamplesTest` in Java and C#, the test `guide` of C++, `docs_test.go` in Go, the docs test of Python, `docs.test.ts` in Node.js ([testing.md](1))."
-msgstr ""
+msgstr "**文档。** 绑定会检查其指南的代码：Java 和 C# 中的 `GuideTest` 和 `ExamplesTest`、C++ 的测试 `guide`、Go 中的 `docs_test.go`、Python 的文档测试、Node.js 中的 `docs.test.ts`（[testing.md](1)）。"
 
 #: docs/c/bindings.md
 msgid "**Everything Rust can do.** A binding is complete or it is not done: every operation, setting, pool, batch, trace, vendor extension, the listener and the asynchronous pool."
-msgstr ""
+msgstr "**Rust 能做的一切。** 绑定要么完整，要么就没有完成：每个操作、设置、连接池、批处理、跟踪、厂商扩展、监听器以及异步连接池。"

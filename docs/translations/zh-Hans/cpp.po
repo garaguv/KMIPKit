@@ -3057,7 +3057,7 @@ msgstr ""
 
 #: docs/cpp/envelope.md
 msgid "It is synchronous only. The example is [`envelope.cpp`](1)."
-msgstr ""
+msgstr "它只有同步方式。示例为 [`envelope.cpp`](1)。"
 
 #: docs/cpp/envelope.md
 msgid "`kmipkit::Envelope envelope{key}` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours in a `std::string_view`, not stored, that must be the same to open. `open` opens them with one *Decrypt*, into a `Secret`, which erases itself. The destructor frees the envelope and the data keys it kept."
