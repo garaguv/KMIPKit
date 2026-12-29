@@ -4513,7 +4513,7 @@ msgstr "サイズはアルゴリズムで決まるので、リクエストに長
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.java`](1) は、一方が暗号化し、もう一方が復号するメッセージまで、このすべてを行います。実行方法と変数は、[サンプルの README](2) にあります。"
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**通信中。** すべてが TLS の中で運ばれます。検証を無効にしたプログラム（`insecureSkipVerification(true)`）では、相手が誰か分からないまま暗号化されます。"
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
@@ -5745,7 +5745,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
-msgstr ""
+msgstr "それぞれの `ErrorKind` の番号（`kind.number()`）"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."

@@ -2925,7 +2925,7 @@ msgstr ""
 
 #: docs/cpp/post-quantum.md
 msgid "[`post_quantum.cpp`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`post_quantum.cpp`](1) は、一方が暗号化し、もう一方が復号するメッセージまで、このすべてを行います。実行方法と変数は、[サンプルの README](2) にあります。"
 
 #: docs/cpp/jwt.md
 msgid "Signing JSON Web Tokens in C++"
@@ -3009,7 +3009,7 @@ msgstr ""
 
 #: docs/cpp/transfer.md
 msgid "`Transfer::run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer::run` は、それぞれのサーバーのクライアント、自分で選んで変えずに使う移送元の名前、ジャーナルのファイル、オプションを受け取り、レポートを返します。"
 
 #: docs/cpp/transfer.md
 msgid "Why it stopped before the end, or empty. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too"

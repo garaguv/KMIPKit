@@ -4933,7 +4933,7 @@ msgstr "サイズはアルゴリズムで決まるので、リクエストに長
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.cs`](1) は、一方が暗号化し、もう一方が復号するメッセージまで、このすべてを行います。実行方法と変数は、[サンプルの README](2) にあります。"
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"
@@ -5177,7 +5177,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`Transfer.Run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer.Run` は、それぞれのサーバーのクライアント、自分で選んで変えずに使う移送元の名前、ジャーナルのファイル、オプションを受け取り、レポートを返します。"
 
 #: docs/csharp/transfer.md
 msgid "`null`: all the client can see"
