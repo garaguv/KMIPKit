@@ -3199,7 +3199,7 @@ msgstr "`x509-cert` et `rcgen` créent des certificats avec un signataire du pro
 
 #: docs/rust/byok.md
 msgid "Taking a key of the KMS to a cloud, in Rust"
-msgstr "Porter une clé du KMS dans un cloud, en Rust"
+msgstr "Apporter une clé du KMS à un cloud, en Rust"
 
 #: docs/rust/byok.md
 msgid "`byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
