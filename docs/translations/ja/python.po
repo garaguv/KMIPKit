@@ -1051,7 +1051,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`None`: one attempt"
-msgstr ""
+msgstr "`None`: 1 回だけ試みる"
 
 #: docs/python/connecting.md
 msgid "How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](1))."
