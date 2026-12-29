@@ -2131,7 +2131,7 @@ msgstr "Une clé privée qui signe des politiques (`Sign(text)` ; `SignWith(tex
 
 #: docs/csharp/agility.md
 msgid "Policies applied to every request: `new Guard(policy, mode)` or `store.Guard(mode)`; `Hook` for a `Client`, a `Pool` or an `AsyncPool` (`Decide(message)` is what it answers for one request message, a `Verdict`), `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](1), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Disposed, it refuses every request. A guard of a store keeps the store alive."
-msgstr ""
+msgstr "Des politiques appliquées à chaque requête : `new Guard(policy, mode)` ou `store.Guard(mode)` ; `Hook` pour un `Client`, un `Pool` ou un `AsyncPool` (`Decide(message)` est ce qu'il répond à un message de requête, un `Verdict`), `CreateKey`, `KeyRequest`, [`Key`, `Rotate`, `RotateIfDue`, `Inventory`](1), `OnFinding`, `SetPolicy`, `Mode`, `Tag`, `Policies()`. Libéré, il refuse toutes les requêtes. Un garde-fou d'un magasin garde le magasin en vie."
 
 #: docs/csharp/agility.md
 msgid "`Off`, `Warn` (only report), `Enforce`; `Other`, one of a later library this package does not know (a guard refuses it)."
@@ -2163,7 +2163,7 @@ msgstr "Ce qui a échoué : son `Status`, un `AgilityStatus` (`InvalidPolicy`, 
 
 #: docs/csharp/agility.md
 msgid "Each class that holds something of the library (`Policy`, `Guard`, `Store`...) is `IDisposable`: dispose it when done, or the library frees it once it is no longer reachable. Disposed while a call with it runs on another thread, it takes no new call, and is freed when that one ends. A disposed guard refuses every request of its clients; any other use of what was disposed is an `ObjectDisposedException`."
-msgstr ""
+msgstr "Chaque classe qui détient quelque chose de la bibliothèque (`Policy`, `Guard`, `Store`...) est `IDisposable` : libérez-la quand vous avez fini, sinon la bibliothèque la libère une fois qu'elle n'est plus accessible. Libérée pendant qu'un appel avec elle s'exécute dans un autre thread, elle n'accepte plus de nouvel appel, et l'est vraiment quand celui-là finit. Un garde-fou libéré refuse toutes les requêtes de ses clients ; toute autre utilisation de ce qui a été libéré est une `ObjectDisposedException`."
 
 #: docs/csharp/agility.md
 msgid "What C cannot be given is refused before anything is called: a text with a zero byte (C would cut it short there) is a `KmipException` of kind `InvalidArgument`, as in the core; a negative duration or cap, an `ArgumentOutOfRangeException` (a duration under a millisecond is one); a `ServerConnection` without `CertificateFile` and `KeyFile`, an `InvalidOperationException`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal (`AgilityStatus.Internal` for the key request), never a request sent as written."
@@ -2315,7 +2315,7 @@ msgstr "Une politique plus stricte est d'abord essayée en mode Warn : chaque r
 
 #: docs/csharp/agility.md
 msgid "It is called on the thread that sends the request, maybe several at once: it must be quick, must not block, and must be safe to call from several threads. What it throws is traced (`System.Diagnostics.Trace`), and the request goes on. `OnFinding(null)` stops it: once that returns, or once the guard is freed, it is called no more. It may use its guard (a request of its own is decided, and its findings told, on the same thread), but not change any listener (`AgilityException` of status `InvalidArgument`) nor dispose its guard (`InvalidOperationException`)."
-msgstr ""
+msgstr "Il est appelé dans le thread qui envoie la requête, peut-être plusieurs à la fois : il doit être rapide, ne doit pas bloquer, et doit pouvoir être appelé sans danger depuis plusieurs threads. Ce qu'il lève est écrit dans les traces (`System.Diagnostics.Trace`), et la requête continue. `OnFinding(null)` l'arrête : une fois que cet appel se termine, ou une fois le garde-fou libéré, il n'est plus appelé. Il peut utiliser son garde-fou (une requête à lui est décidée, et ses constats annoncés, dans le même thread), mais ne peut ni changer aucun listener (`AgilityException` de statut `InvalidArgument`) ni libérer son garde-fou (`InvalidOperationException`)."
 
 #: docs/csharp/agility.md
 msgid "The guard writes them in the key, in an *Application Specific Information* of the namespace `Guard.TagNamespace` ([the mark](1)). The program reads it back with *Get Attributes*, and a *Locate* by the same text finds every key made under the same versions, by the same recipe ([`PolicyTagExample.cs`](2)). Reading the mark:"
@@ -2371,7 +2371,7 @@ msgstr "Un `Change` a la `Policy` (son nom ; vide pour un fichier du dossier qu
 
 #: docs/csharp/agility.md
 msgid "The listener of `OnChange` is called on the thread that read the policy: the store's, the program's (`Refresh`, the first `Guard`), or the connection to a central server, maybe two at once. It may use its store (a refresh tells its changes on the same thread) and, from 1.5.0 on, dispose it, but not change any listener (`InvalidArgument`). Disposing the store stops its thread; its guards keep the policies they have. Until then the store goes on, while the program has one of its guards."
-msgstr ""
+msgstr "Le listener d'`OnChange` est appelé dans le thread qui a lu la politique : celui du magasin, celui du programme (`Refresh`, le premier `Guard`), ou la connexion à un serveur central, peut-être deux à la fois. Il peut utiliser son magasin (un rafraîchissement annonce ses changements dans le même thread) et, à partir de la 1.5.0, le libérer, mais ne peut changer aucun listener (`InvalidArgument`). Libérer le magasin arrête son thread ; ses garde-fous gardent les politiques qu'ils ont. Jusque-là le magasin continue, tant que le programme a un de ses garde-fous."
 
 #: docs/csharp/agility.md
 msgid "The policy is an *Opaque Object* whose *Name* is the policy's, on the server the keys are made in ([`PolicyFromKmipExample.cs`](1)). The store reads it with a connection of its own (`Source.Kmip`), and again when the program calls `Refresh()`, or every so often with `Every` of its `StoreOptions`:"
@@ -2387,7 +2387,7 @@ msgstr "Les clés sont deux fichiers PEM, créés comme le dit [la page du forma
 
 #: docs/csharp/agility.md
 msgid "The [central server](1) serves the policies of its folder to the programs `clients.yaml` names, and pushes each new version. `CentralServer.Start(options)` fails if the folder or `clients.yaml` cannot be published. A `CentralOptions` has the folder, the certificate, its key and the authority of the clients' certificates, and may set `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` and `MaxConnections`. The server has an `Address`, a `Port`, `Refresh()` (the names of the policies with a new version), `Policies()` (a `PublishedPolicy` for each it gives, its `Name` and the `UniqueIdentifier` of its version; from 1.4.0 on) and `Status()` (the JSON of its `status.json`). `CentralStatus.Of(json)` reads it, or the text of a `status.json`: its `Policies` (a `PolicyStatus` each), its `Clients` (a `ClientStatus`, with a `PolicyStanding` for each policy), the `Problems`, and `HasTrouble`, whether something needs a person: a problem, a program that no line of `clients.yaml` names (its `Line` is null), or a policy that a program refused (from 1.4.0 on). A server that was disposed of still says its `Address` and its `Port`. `Admin.Validate`, `Admin.Deprecate` and `Admin.Restore` are its commands, and need no server: `Admin.Validate(folder, clients, keys, state)` gives a line for each mistake of the folder, none if it can be published (all but the folder may be left out); `Admin.Deprecate(folder, name, signing)` and `Admin.Restore` give the file they wrote, signed again with `signing` if the policy is signed."
-msgstr ""
+msgstr "Le [serveur central](1) sert les politiques de son dossier aux programmes que nomme `clients.yaml`, et pousse chaque nouvelle version. `CentralServer.Start(options)` échoue si le dossier ou `clients.yaml` ne peut pas être publié. Des `CentralOptions` ont le dossier, le certificat, sa clé et l'autorité des certificats des clients, et peuvent fixer `Address`, `Every`, `PingEvery`, `SignedBy`, `Clients`, `State`, `Handshakes`, `HandshakesPerAddress`, `HandshakeTimeout` et `MaxConnections`. Le serveur a une `Address`, un `Port`, `Refresh()` (les noms des politiques qui ont une nouvelle version), `Policies()` (une `PublishedPolicy` pour chacune qu'il donne, son `Name` et l'`UniqueIdentifier` de sa version ; à partir de la 1.4.0) et `Status()` (le JSON de son `status.json`). `CentralStatus.Of(json)` le lit, ou le texte d'un `status.json` : ses `Policies` (une `PolicyStatus` chacune), ses `Clients` (un `ClientStatus`, avec un `PolicyStanding` pour chaque politique), les `Problems`, et `HasTrouble`, si quelque chose a besoin d'une personne : un problème, un programme qu'aucune ligne de `clients.yaml` ne nomme (sa `Line` est null), ou une politique qu'un programme a refusée (à partir de la 1.4.0). Un serveur qui a été libéré dit encore son `Address` et son `Port`. `Admin.Validate`, `Admin.Deprecate` et `Admin.Restore` sont ses commandes, et n'ont pas besoin de serveur : `Admin.Validate(folder, clients, keys, state)` donne une ligne pour chaque erreur du dossier, aucune s'il peut être publié (tout sauf le dossier peut être omis) ; `Admin.Deprecate(folder, name, signing)` et `Admin.Restore` donnent le fichier qu'elles ont écrit, signé de nouveau avec `signing` si la politique est signée."
 
 #: docs/csharp/agility.md
 msgid "`central.Clients()` gives what it knows of each connection, those open and the last 256 that ended, a `ClientReport` for each: `Number`, `Identity` (the subject of its certificate), `Address` (from where it connected), `Connected`, `Listening`, `Policies` (null if no line of `clients.yaml` matches it) and `Deliveries`. A `Delivery` is the last version of a policy sent to it: `Policy`, `Object` (its *Unique Identifier*), `Answer` (a `DeliveryAnswer`: `Applied`, `Refused`, `Failed` or `Kept`; `Other`, one of a later library) and `Why`. From 1.4.0 on."
@@ -2523,83 +2523,83 @@ msgstr "À partir de la 1.1.0 : quand `kmipkit_agility_c` n'est pas trouvée, t
 
 #: docs/cpp/agility.md
 msgid "The tests and the examples."
-msgstr ""
+msgstr "Les tests et les exemples."
 
 #: docs/cpp/agility.md
 msgid "`-Werror` or `/WX`."
-msgstr ""
+msgstr "`-Werror` ou `/WX`."
 
 #: docs/cpp/agility.md
 msgid "When the program runs, the system must find both C libraries, as it finds the core's ([where](1))."
-msgstr ""
+msgstr "Quand le programme s'exécute, le système doit trouver les deux bibliothèques C, comme il trouve la principale ([où](1))."
 
 #: docs/cpp/agility.md
 msgid "A policy, read and checked: `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)`; its `name()`, `version()`, `serial()`, `deprecated()` and `recipes()`. It does not change, and copies share it. `recipe(name)` is what a recipe says, a `Recipe`: `makes`, the request that makes the key (a `KeyRequest`), and `rotate_every`. `under(floor)` is the policy limited by another, whose rules come first, are always applied and are named `floor/<rule>` (both from 1.4.0 on)."
-msgstr ""
+msgstr "Une politique, lue et vérifiée : `Policy::from_yaml(text)`, `from_file(path)`, `from_signed_yaml(text, keys)` ; ses `name()`, `version()`, `serial()`, `deprecated()` et `recipes()`. Elle ne change pas, et les copies la partagent. `recipe(name)` est ce que dit une recette, un `Recipe` : `makes`, la requête qui crée la clé (une `KeyRequest`), et `rotate_every`. `under(floor)` est la politique limitée par une autre, dont les règles passent en premier, sont toujours appliquées et sont nommées `floor/<rule>` (les deux à partir de la 1.4.0)."
 
 #: docs/cpp/agility.md
 msgid "A private key that signs policies (`sign(text)`; `sign_with(text, digest)` for another digest than SHA-256, [which ones](1), or none for a key that signs the text itself, from 1.4.0 on), and a public key signed policies are checked with; both `from_pem`, of any algorithm. The program wipes the text of a private key (`kmipkit::secure_erase`)."
-msgstr ""
+msgstr "Une clé privée qui signe des politiques (`sign(text)` ; `sign_with(text, digest)` pour un autre hachage que SHA-256, [lesquels](1), ou aucun pour une clé qui signe le texte lui-même, à partir de la 1.4.0), et une clé publique avec laquelle se vérifient les politiques signées ; toutes deux avec `from_pem`, de n'importe quel algorithme. C'est au programme d'effacer le texte d'une clé privée (`kmipkit::secure_erase`)."
 
 #: docs/cpp/agility.md
 msgid "Policies applied to every request: `Guard(policy, mode)` or `store.guard(mode)`; `hook()` for the client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `decide`, `set_policy`, `set_mode` and `mode()`, `set_tag` and `tag()`, `policies()`. Of a pair, `create_key` names the private key `name` and the public one `name` + `Guard::kPublicSuffix` (`-public`). It moves and is not copied."
-msgstr ""
+msgstr "Des politiques appliquées à chaque requête : `Guard(policy, mode)` ou `store.guard(mode)` ; `hook()` pour le client, `create_key`, `key_request`, [`key`, `rotate`, `rotate_if_due`, `inventory`](1), `on_finding`, `decide`, `set_policy`, `set_mode` et `mode()`, `set_tag` et `tag()`, `policies()`. D'une paire, `create_key` nomme la clé privée `name` et la clé publique `name` + `Guard::kPublicSuffix` (`-public`). Il se déplace et ne se copie pas."
 
 #: docs/cpp/agility.md
 msgid "`Off`, `Warn` (only report), `Enforce`."
-msgstr ""
+msgstr "`Off`, `Warn` (signaler seulement), `Enforce`."
 
 #: docs/cpp/agility.md
 msgid "Where the guard writes, in each object it makes, which policies it was made under: `ApplicationSpecificInformation` (the default, with the namespace `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([the mark](1))."
-msgstr ""
+msgstr "Où le garde-fou écrit, dans chaque objet qu'il crée, sous quelles politiques il a été créé : `ApplicationSpecificInformation` (la valeur par défaut, avec l'espace de noms `Guard::kTagNamespace`), `VendorAttribute` (`Guard::kTagVendor`, `Guard::kTagAttribute`), `Description`, `Off` ([la marque](1))."
 
 #: docs/cpp/agility.md
 msgid "What a rule did or found: the policy, the rule, its kind (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked`: the program wrote the attribute the mark goes in, and the object was sent unmarked), the operation, a message, and whether it was applied."
-msgstr ""
+msgstr "Ce qu'une règle a fait ou trouvé : la politique, la règle, son type (`Refused`, `Warned`, `Filled`, `Unavailable`, `NotMarked` : le programme a écrit l'attribut où va la marque, et l'objet a été envoyé sans marque), l'opération, un message, et si elle a été appliquée."
 
 #: docs/cpp/agility.md
 msgid "The key `create_key` made; the request it sends, to send another way. Each identifier that these results have (also those below) is an `Id` from 1.5.0 on: the text, or an `Id::reference` if a server of KMIP 3.0 names its keys with a *Reference*. A request takes it as it is; `text` is its text."
-msgstr ""
+msgstr "La clé que `create_key` a créée ; la requête qu'il envoie, pour l'envoyer d'une autre façon. Chaque identifiant de ces résultats (ceux ci-dessous aussi) est un `Id` à partir de la 1.5.0 : le texte, ou un `Id::reference` si un serveur de KMIP 3.0 nomme ses clés avec une *Reference*. Une requête le prend tel quel ; `text` est son texte."
 
 #: docs/cpp/agility.md
 msgid "A [server profile](1) loaded into the agility library, for `Connection::profile_product`. Each library has its own: one loaded with the core's `Profile::load` is not seen here, so a program that needs one in both loads it in both."
-msgstr ""
+msgstr "Un [profil de serveur](1) chargé dans la bibliothèque de crypto-agilité, pour `Connection::profile_product`. Chaque bibliothèque a les siens : un profil chargé avec le `Profile::load` du paquet principal ne se voit pas ici ; un programme qui en a besoin dans les deux le charge donc dans les deux."
 
 #: docs/cpp/agility.md
 msgid "The central server and its commands."
-msgstr ""
+msgstr "Le serveur central et ses commandes."
 
 #: docs/cpp/agility.md
 msgid "What went wrong. It derives from `std::runtime_error`, not from `kmipkit::Error`: its `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is one of the core's errors."
-msgstr ""
+msgstr "Ce qui a échoué. Elle dérive de `std::runtime_error`, pas de `kmipkit::Error` : son `status()` (`Status::InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `Configuration`, `InvalidArgument`, `InvalidRequest`, `Internal`, [ceux d'une rotation](1), [ceux d'une migration](2)) et, pour une politique qui ne peut pas être lue, ses `line()`, `column()` et `key()`. Ce que dit le serveur ou la connexion est l'une des erreurs du paquet principal."
 
 #: docs/cpp/agility.md
 msgid "The samples of this page have `using namespace kmipkit;` before them, so they write `agility::Guard`. One that is not a whole function takes as given `client`, a connected `Client`, and `guard`, an `agility::Guard`."
-msgstr ""
+msgstr "Les exemples de cette page ont `using namespace kmipkit;` avant eux : ils écrivent donc `agility::Guard`. Celui qui n'est pas une fonction entière suppose donnés `client`, un `Client` connecté, et `guard`, un `agility::Guard`."
 
 #: docs/cpp/agility.md
 msgid "Both namespaces have a `Connection`: a program that uses both writes `agility::Connection`."
-msgstr ""
+msgstr "Les deux espaces de noms ont une `Connection` : un programme qui utilise les deux écrit `agility::Connection`."
 
 #: docs/cpp/agility.md
 msgid "Each object frees what it holds when it is destroyed. `close()` of a `Guard`, a `Store` or a `CentralServer` does it before, and then every other method is an `AgilityError` of status `InvalidArgument`, except `hook()`, which gives one that refuses everything. Closing is safe while another thread is in a call: that call ends first as it began. Destroying, moving or assigning the object itself is as with any other object of C++: no other thread may be using it. A moved object is as a closed one: as a policy floor or a signing key it is refused, not taken as none."
-msgstr ""
+msgstr "Chaque objet libère ce qu'il détient à sa destruction. Le `close()` d'un `Guard`, d'un `Store` ou d'un `CentralServer` le fait avant, et toute autre méthode est alors une `AgilityError` de statut `InvalidArgument`, sauf `hook()`, qui en donne un qui refuse tout. Fermer est sans danger pendant qu'un autre thread est dans un appel : cet appel finit d'abord comme il a commencé. Détruire, déplacer ou affecter l'objet lui-même est comme avec tout autre objet de C++ : aucun autre thread ne peut être en train de l'utiliser. Un objet déplacé est comme un objet fermé : comme plancher de politique ou comme clé de signature, il est refusé, et non pris pour une absence."
 
 #: docs/cpp/agility.md
 msgid "**A guard closed or destroyed refuses**: a client that still has its `hook()` sends nothing (`RefusedError`), never a request no policy looked at."
-msgstr ""
+msgstr "**Un garde-fou fermé ou détruit refuse** : un client qui a encore son `hook()` n'envoie rien (`RefusedError`), jamais une requête qu'aucune politique n'a examinée."
 
 #: docs/cpp/agility.md
 msgid "**A guard of a store keeps the store running**, so that it keeps following it, until the store is closed with `close()`; then it keeps the policies it has. Destroying the `Store` only takes its listener away."
-msgstr ""
+msgstr "**Un garde-fou d'un magasin garde le magasin en marche**, pour continuer de le suivre, jusqu'à ce que le magasin soit fermé avec `close()` ; ensuite il garde les politiques qu'il a. Détruire le `Store` ne fait que retirer son listener."
 
 #: docs/cpp/agility.md
 msgid "What C cannot be given is refused before anything is called, with `InvalidArgument`: a text with a zero byte (C would cut it short there), a negative duration, a `Connection` without `certificate_file` and `key_file`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal, never a request sent as written. A `Mode`, a `PolicyTag` or a kind of a later library is its number; a word of one, the `Other` or `Unknown` of its type."
-msgstr ""
+msgstr "Ce qui ne peut pas être donné à C est refusé avant tout appel, avec `InvalidArgument` : un texte avec un octet zéro (C le couperait là), une durée négative, une `Connection` sans `certificate_file` ni `key_file`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus, jamais une requête envoyée telle qu'elle est écrite. Un `Mode`, un `PolicyTag` ou un type d'une bibliothèque ultérieure est son nombre ; un mot d'une telle bibliothèque, le `Other` ou le `Unknown` de son type."
 
 #: docs/cpp/agility.md
 msgid "The program asks for a key by the name of its recipe, and names no algorithm: the policy says what it is. A request the policy forbids is refused before it leaves, with the core's `RefusedError`, whose message has the rule and the reason ([`policy.cpp`](1)):"
-msgstr ""
+msgstr "Le programme demande une clé par le nom de sa recette, et ne nomme aucun algorithme : c'est la politique qui dit ce que c'est. Une requête que la politique interdit est refusée avant de partir, avec la `RefusedError` du paquet principal, dont le message a la règle et la raison ([`policy.cpp`](1)) :"
 
 #: docs/cpp/agility.md
 msgid "A recipe no policy in force has, or one of a deprecated policy, is an `AgilityError` of status `Refused`, before anything is sent. To send the request another way (in a batch, through a pool), `key_request` gives it:"
@@ -2607,11 +2607,11 @@ msgstr "Une recette qu'aucune politique en vigueur n'a, ou celle d'une politique
 
 #: docs/cpp/agility.md
 msgid "Gives it new material. `offset`, if given, is the seconds until the new key is *Active*. Returns a `Rotated`."
-msgstr ""
+msgstr "Lui donne un nouveau matériel. `offset`, s'il est donné, est les secondes jusqu'à ce que la nouvelle clé soit *Active*. Renvoie un `Rotated`."
 
 #: docs/cpp/agility.md
 msgid "The same if the key is older than the `rotate_every` of its recipe; if not, `std::nullopt`."
-msgstr ""
+msgstr "La même chose si la clé est plus ancienne que le `rotate_every` de sa recette ; sinon, `std::nullopt`."
 
 #: docs/cpp/agility.md
 msgid "Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it."
@@ -2619,7 +2619,7 @@ msgstr "Toutes les clés que voit le client : un `Inventory`. `page_size` est l
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`."
-msgstr ""
+msgstr "`created` et `replaced`, chacun un `Created` ; `state`, `public_state`, `replaced_state` et `replaced_public_state`, lus ensuite (rien si l'un n'a pas pu être lu, ou s'il n'y a pas de clé publique) ; et `problems`."
 
 #: docs/cpp/agility.md
 msgid "The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](1)); `Other`, one of a later library."
@@ -2627,7 +2627,7 @@ msgstr "Le `message`, avec l'identifiant de la clé, et le `kind` : `NameNotMov
 
 #: docs/cpp/agility.md
 msgid "The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](1); from 1.2.0 on). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](2)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read."
-msgstr ""
+msgstr "Les `keys`, et si elles sont complètes (`complete`) ; `csv()` et `cbom()` l'écrivent en CSV et comme un CBOM CycloneDX 1.6 ([les formats](1) ; à partir de la 1.2.0). Pour chacune : `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (si elle résiste à un ordinateur quantique ; rien si on ne le sait pas ; à partir de la 1.2.0), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown` ; `NotAsked`, [sans politiques](2)), `policies` et `recipe` (celles que nomme sa marque), `today`, `due` (rien si on ne le sait pas) et `error`, pourquoi elle n'a pas pu être lue."
 
 #: docs/cpp/agility.md
 msgid "Whether the rules would allow the key today: `answer` (`Allowed`, `Refused`, `Unknown`; `NotAsked`, [without policies](1)), the `policy` and the `rule` that refuse it, and `why`."
@@ -2639,11 +2639,11 @@ msgstr "Les `name`, `version` et `serial` d'une politique dans une marque."
 
 #: docs/cpp/agility.md
 msgid "What fails is an `AgilityError` whose `status()` is `NotFound` (no *Active* key has the name; if a *Pre-Active* one has, the message has its identifier), `Several`, `NotAsRecipe`, `NotKnown` (the server did not say something that has to be known), `Expired` (the new key could not protect data) or `Refused` (no policy in force has the recipe); or what the request threw, as it is: the core's errors."
-msgstr ""
+msgstr "Ce qui échoue est une `AgilityError` dont le `status()` est `NotFound` (aucune clé *Active* n'a le nom ; si une clé *Pre-Active* l'a, le message a son identifiant), `Several`, `NotAsRecipe`, `NotKnown` (le serveur n'a pas dit quelque chose qu'il faut savoir), `Expired` (la nouvelle clé ne pourrait pas protéger de données) ou `Refused` (aucune politique en vigueur n'a la recette) ; ou ce que la requête a levé, tel quel : les erreurs du paquet principal."
 
 #: docs/cpp/agility.md
 msgid "Once the server has made the new key, a rotation does not throw for what the requests that follow do, whatever it is: look at `problems`. Before it, and in the other methods, what a request threw is thrown as it is, also what is not a `std::exception`. Nothing stops them midway: the client's timeouts bound each request."
-msgstr ""
+msgstr "Une fois que le serveur a créé la nouvelle clé, une rotation ne lève rien pour ce que font les requêtes qui suivent, quoi que ce soit : regardez `problems`. Avant cela, et dans les autres méthodes, ce qu'une requête a levé est levé tel quel, même ce qui n'est pas une `std::exception`. Rien ne les arrête à mi-chemin : les délais d'attente du client bornent chaque requête."
 
 #: docs/cpp/agility.md
 msgid "The texts of the problems and of the inventory come from the server: escape them before they go to a terminal, as the example does ([`policy_rotate.cpp`](1)):"
@@ -2655,15 +2655,15 @@ msgstr "Ces méthodes, comme `create_key`, prennent un `Client`, et attendent. U
 
 #: docs/cpp/agility.md
 msgid "From 1.4.0 on, each has its pair with the same name and `_async` at the end, which takes an `AsyncPool` where the other takes the client, and a `std::stop_token` at the end, which may be left out. It returns a `std::future` that gives, or throws, the same. What it is given is copied before it returns. The hook of the pool sees each request."
-msgstr ""
+msgstr "À partir de la 1.4.0, chacune a son équivalent avec le même nom et `_async` à la fin, qui prend un `AsyncPool` là où l'autre prend le client, et un `std::stop_token` à la fin, qui peut être omis. Il renvoie un `std::future` qui donne la même chose, ou lève la même chose. Ce qu'on lui donne est copié avant son retour. Le hook du pool voit chaque requête."
 
 #: docs/cpp/agility.md
 msgid "Once it is asked to stop, a task sends nothing more, and its future throws a `CancelledError`. What only reads, encrypts, signs or verifies does not wait for the request under way. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async` and `renew_certificate_async` wait for it: if the server had already made the new key, or the new certificate, the future does not throw, and gives it, with what was left to do in its `problems`. If it is that request that fails, the future throws its error: the server may have made it."
-msgstr ""
+msgstr "Une fois qu'on lui a demandé de s'arrêter, une tâche n'envoie plus rien, et son future lève une `CancelledError`. Ce qui ne fait que lire, chiffrer, signer ou vérifier n'attend pas la requête en cours. `create_key_async`, `rotate_async`, `rotate_if_due_async`, `migrate_async` et `renew_certificate_async` l'attendent : si le serveur avait déjà créé la nouvelle clé, ou le nouveau certificat, le future ne lève rien, et le donne, avec ce qui restait à faire dans ses `problems`. Si c'est cette requête qui échoue, le future lève son erreur : le serveur l'a peut-être créé."
 
 #: docs/cpp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it."
-msgstr ""
+msgstr "Les certificats que voit le client : un `CertificateInventory`. `within` est une durée de `std::chrono` ; `page_size`, le *Maximum Items* de chaque *Locate* ; 500 sans lui."
 
 #: docs/cpp/agility.md
 msgid "Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name."
@@ -2671,11 +2671,11 @@ msgstr "Le fait émettre de nouveau par le serveur : un `Renewed`. `options` pe
 
 #: docs/cpp/agility.md
 msgid "`offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate may be an `Id::reference`, a *Reference* of KMIP 3.0, and `public_key_reference` says that the public key is one (from 1.4.0 on)."
-msgstr ""
+msgstr "`offset`, en secondes ; `public_key`, celle d'une nouvelle paire du serveur ; `certificate_request`, une demande PKCS#10, en DER ou en PEM ; et les `attributes` de la requête. Le certificat peut être un `Id::reference`, une *Reference* de KMIP 3.0, et `public_key_reference` dit que la clé publique en est une (à partir de la 1.4.0)."
 
 #: docs/cpp/agility.md
 msgid "The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key)."
-msgstr ""
+msgstr "Les `certificates`, et s'ils sont complets (`complete`). Pour chacun : `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` et `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (rien si on ne le sait pas) et `error` ; à partir de la 1.4.0, `signature_algorithm` (son nom dans OpenSSL), `key_algorithm` (celui de sa clé publique, son nom dans KMIP) et `key_length` (d'une clé RSA, DSA ou EC)."
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal."
@@ -2691,11 +2691,11 @@ msgstr "Les textes viennent du serveur : échappez-les avant de les envoyer à 
 
 #: docs/cpp/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "Toutes les clés que voit le client, comparées à rien : un `Inventory`, comme celui de [`guard.inventory`](1). Pour chaque clé, `made_under` est `MadeUnder::NotAsked`, `today.answer` est `Answer::NotAsked`, `policies` est vide, et `recipe` et `due` sont absents. `error` dit aussi quel attribut le serveur a donné et ne peut pas être lu."
 
 #: docs/cpp/agility.md
 msgid "The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are."
-msgstr ""
+msgstr "Le CBOM avec le `CertificateInventory` que `agility::certificates` a donné, de cet inventaire ou de celui d'un garde-fou. `inventory.cbom()` n'a que les clés. Aucune requête n'est envoyée. Comme avec `csv()`, celles qu'il y a."
 
 #: docs/cpp/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.cpp`](1) prints the CBOM of a KMS and changes nothing:"
@@ -2703,15 +2703,15 @@ msgstr "Les textes de l'inventaire viennent du serveur : échappez-les avant de
 
 #: docs/cpp/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or `std::nullopt` if there was nothing to do. The new key is named with `Guard::kMigratingSuffix` until it gets the name."
-msgstr ""
+msgstr "Remplace la clé `name` si elle n'est pas ce que dit maintenant la recette : un `Rotated`, comme une rotation, ou `std::nullopt` s'il n'y avait rien à faire. La nouvelle clé est nommée avec `Guard::kMigratingSuffix` jusqu'à ce qu'elle reçoive le nom."
 
 #: docs/cpp/agility.md
 msgid "Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `std::nullopt` if that key had encrypted it already."
-msgstr ""
+msgstr "Chiffre sous la clé qui sert ce qu'une ancienne clé a chiffré : un `Encrypted`, ou `std::nullopt` si cette clé l'avait déjà chiffré."
 
 #: docs/cpp/agility.md
 msgid "Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](1))."
-msgstr ""
+msgstr "Deux signatures de `data`, avec les clés de deux `SignWith` : deux `KeySignature`, dans le même ordre. Avec une règle sur le hachage, écrivez-le dans les paramètres d'une clé RSA ou ECDSA ([comment s'appliquent les règles](1))."
 
 #: docs/cpp/agility.md
 msgid "All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data` and `cryptographic_parameters` (an `Item`). `Encrypted::of(answer, additional_data, parameters)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then."
@@ -2723,7 +2723,7 @@ msgstr "Une `recipe`, un `name`, et des `cryptographic_parameters` si nécessair
 
 #: docs/cpp/agility.md
 msgid "`public_key`, `signature` and `cryptographic_parameters`. From 1.4.0 on, a server of KMIP 3.0 may name its keys with a *Reference*: `reference` says so, and `id()` is the key as a request takes it. An `Encrypted` has the same two."
-msgstr ""
+msgstr "`public_key`, `signature` et `cryptographic_parameters`. À partir de la 1.4.0, un serveur de KMIP 3.0 peut nommer ses clés avec une *Reference* : `reference` le dit, et `id()` est la clé telle qu'une requête la prend. Un `Encrypted` a les deux mêmes."
 
 #: docs/cpp/agility.md
 msgid "The `state` (`Valid`, `Invalid`, `Denied`, `Unknown`) and, of the last two, `why`. What a later library says and this package does not know is `Unknown`."
@@ -3371,7 +3371,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "`ModeOff`, `ModeWarn` (only report), `ModeEnforce`."
-msgstr ""
+msgstr "`ModeOff`, `ModeWarn` (signaler seulement), `ModeEnforce`."
 
 #: docs/go/agility.md
 msgid "Where the guard writes, in each object it makes, which policies it was made under: `TagApplicationSpecificInformation` (the default), `TagVendorAttribute`, `TagDescription`, `TagOff` ([the mark](1)); `TagNamespace`, `TagVendor`, `TagAttribute` and `PublicSuffix` name it."
@@ -3507,7 +3507,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The CBOM with the `*CertificateInventory` that `agility.Certificates` gave, of this inventory or of a guard's. `inventory.CBOM()` has the keys only. No request is sent. As with `CSV()`, those there are."
-msgstr ""
+msgstr "Le CBOM avec le `*CertificateInventory` que `agility.Certificates` a donné, de cet inventaire ou de celui d'un garde-fou. `inventory.CBOM()` n'a que les clés. Aucune requête n'est envoyée. Comme avec `CSV()`, celles qu'il y a."
 
 #: docs/go/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`examples/kms_cbom`](1) prints the CBOM of a KMS and changes nothing:"
@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "The same if the key is older than the `rotate_every` of its recipe; if not, `null`."
-msgstr ""
+msgstr "La même chose si la clé est plus ancienne que le `rotate_every` de sa recette ; sinon, `null`."
 
 #: docs/node/agility.md
 msgid "Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500)."
