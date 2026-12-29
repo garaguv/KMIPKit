@@ -15079,11 +15079,11 @@ msgstr "FIPS 140-3, Stufe 1"
 
 #: docs/fips.md
 msgid "12 November 2031"
-msgstr ""
+msgstr "am 12. November 2031"
 
 #: docs/fips.md
 msgid "10 March 2030"
-msgstr ""
+msgstr "am 10. März 2030"
 
 #: docs/fips.md
 msgid "Seen on 26 December 2026; NIST's pages are what counts. The version of each is what [OpenSSL](1) [says](2): NIST's page of 5586 does not write it. Certificates of FIPS 140-2 went to NIST's [historical list](3) in September 2026. Some Linux distributions have certificates for their own OpenSSL: ask yours."
@@ -15515,759 +15515,759 @@ msgstr "**Keine dieser Listen zertifiziert eine Bibliothek, und eine Verbindung 
 
 #: docs/tls-recipes.md
 msgid "**They do not agree with each other.** CNSA 2.0 wants ML-KEM alone, and the three European ones want it together with a classical curve. No setting serves both, so the library has no preset."
-msgstr ""
+msgstr "**Sie stimmen nicht miteinander überein.** CNSA 2.0 will ML-KEM allein, und die drei europäischen wollen es zusammen mit einer klassischen Kurve. Keine Einstellung bedient beides, deshalb hat die Bibliothek keine Voreinstellung dafür."
 
 #: docs/tls-recipes.md
 msgid "The settings"
-msgstr ""
+msgstr "Die Einstellungen"
 
 #: docs/tls-recipes.md
 msgid "All with **TLS 1.3 as the oldest TLS**. The names of the five settings in each of the eight languages are in [one table](1)."
-msgstr ""
+msgstr "Alle mit **TLS 1.3 als ältestem TLS**. Die Namen der fünf Einstellungen in jeder der acht Sprachen stehen in [einer Tabelle](1)."
 
 #: docs/tls-recipes.md
 msgid "Signature algorithms, and certificates of both sides"
-msgstr ""
+msgstr "Signaturalgorithmen, und Zertifikate beider Seiten"
 
 #: docs/tls-recipes.md
 msgid "CNSA 2.0"
-msgstr ""
+msgstr "CNSA 2.0"
 
 #: docs/tls-recipes.md
 msgid "ECCG ACM 3.0, what it recommends"
-msgstr ""
+msgstr "ECCG ACM 3.0, was sie empfiehlt"
 
 #: docs/tls-recipes.md
 msgid "BSI TR-02102-2, 2026-01"
-msgstr ""
+msgstr "BSI TR-02102-2, 2026-01"
 
 #: docs/tls-recipes.md
 msgid "ANSSI"
-msgstr ""
+msgstr "ANSSI"
 
 #: docs/tls-recipes.md
 msgid "**Every group with `MLKEM` in its name, and `mldsa87`, need OpenSSL 3.5 or later**, and a KMS whose TLS has them. With an older OpenSSL, connecting is an error of the kind `Configuration`."
-msgstr ""
+msgstr "**Jede Gruppe mit `MLKEM` im Namen und `mldsa87` brauchen OpenSSL ab 3.5** und ein KMS, dessen TLS sie hat. Mit einem älteren OpenSSL ist das Verbinden ein Fehler der Art `Configuration`."
 
 #: docs/tls-recipes.md
 msgid "**One for the three European ones**: the suite `TLS_AES_256_GCM_SHA384` and the group `SecP384r1MLKEM1024`."
-msgstr ""
+msgstr "**Eine für die drei europäischen**: die Suite `TLS_AES_256_GCM_SHA384` und die Gruppe `SecP384r1MLKEM1024`."
 
 #: docs/tls-recipes.md
 msgid "**Without OpenSSL 3.5**: the groups `secp384r1:secp521r1`. The three European ones still take them, BSI until the end of 2031, and none counts them as safe from a quantum computer. CNSA 2.0 has nothing for that case."
-msgstr ""
+msgstr "**Ohne OpenSSL 3.5**: die Gruppen `secp384r1:secp521r1`. Die drei europäischen akzeptieren sie noch, das BSI bis Ende 2031, und keine zählt sie als sicher vor einem Quantencomputer. CNSA 2.0 hat für diesen Fall nichts."
 
 #: docs/tls-recipes.md
 msgid "In Rust, for the three European ones:"
-msgstr ""
+msgstr "In Rust, für die drei europäischen:"
 
 #: docs/tls-recipes.md
 msgid "Without code"
-msgstr ""
+msgstr "Ohne Code"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr ""
+msgstr "Die Programme rund um die Bibliothek haben diese Einstellungen und `crl_file` auch, ab 1.5.0:"
 
 #: docs/tls-recipes.md
 msgid "How they are written"
-msgstr ""
+msgstr "Wie sie geschrieben werden"
 
 #: docs/tls-recipes.md
 msgid "[Command line](1), [PKCS#11 module](2)"
-msgstr ""
+msgstr "[Kommandozeile](1), [PKCS#11-Modul](2)"
 
 #: docs/tls-recipes.md
 msgid "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in the configuration file; flags and variables of the command line too"
-msgstr ""
+msgstr "`minimum-tls-version`, `cipher-suites`, `cipher-list`, `groups`, `signature-algorithms`, `crl-file` in der Konfigurationsdatei; für die Kommandozeile auch Flags und Variablen"
 
 #: docs/tls-recipes.md
 msgid "[Probe](1)"
-msgstr ""
+msgstr "[Sonde](1)"
 
 #: docs/tls-recipes.md
 msgid "`--minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`--minimum-tls-version` und die übrigen, wie die Kommandozeile"
 
 #: docs/tls-recipes.md
 msgid "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; the lists themselves in `crl`, or in `ca.crl` of the Secret"
-msgstr ""
+msgstr "`minimumTlsVersion`, `cipherSuites`, `cipherList`, `groups`, `signatureAlgorithms`; die Listen selbst in `crl`, oder in `ca.crl` des Secrets"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit.minimum-tls-version` and the rest, as the command line"
-msgstr ""
+msgstr "`kmipkit.minimum-tls-version` und die übrigen, wie die Kommandozeile"
 
 #: docs/tls-recipes.md
 msgid "For the three European lists, in the configuration file of the command line:"
-msgstr ""
+msgstr "Für die drei europäischen Listen, in der Konfigurationsdatei der Kommandozeile:"
 
 #: docs/tls-recipes.md
 msgid "`kmipkit config check` then says what TLS agreed on."
-msgstr ""
+msgstr "`kmipkit config check` sagt dann, was TLS vereinbart hat."
 
 #: docs/tls-recipes.md
 msgid "Why these"
-msgstr ""
+msgstr "Warum diese"
 
 #: docs/tls-recipes.md
 msgid "**CNSA 2.0.** The NSA's own [profile for TLS](1), still a draft: TLS 1.3, that one suite, that one group, ML-DSA-87."
-msgstr ""
+msgstr "**CNSA 2.0.** Das eigene [Profil der NSA für TLS](1), noch ein Entwurf: TLS 1.3, diese eine Suite, diese eine Gruppe, ML-DSA-87."
 
 #: docs/tls-recipes.md
 msgid "**ACM 3.0**, section 6.1. The suite and the three groups are its \"recommended\" ones. It also agrees to `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256`, and to classical curves alone. ChaCha20 is not in its list for TLS. ML-KEM alone is excluded (note 62), and ML-DSA alone is advised against (note 52), so the certificates are classical."
-msgstr ""
+msgstr "**ACM 3.0**, Abschnitt 6.1. Die Suite und die drei Gruppen sind die dort „empfohlenen“. Sie akzeptiert auch `TLS_AES_128_GCM_SHA256`, `TLS_AES_128_CCM_SHA256` und klassische Kurven allein. ChaCha20 steht nicht in ihrer Liste für TLS. ML-KEM allein ist ausgeschlossen (Anmerkung 62), und von ML-DSA allein wird abgeraten (Anmerkung 52), die Zertifikate sind also klassisch."
 
 #: docs/tls-recipes.md
 msgid "**BSI.** The edition 2026-01 recommends the two suites and the classical curves, and **does not recommend a hybrid yet**: it says it will recommend `SecP384r1MLKEM1024` and `SecP256r1MLKEM768` when their RFC exists. [RFC 10024](1) is of August 2026, later than the edition. The curves of 256 bits are left out because the BSI's [page of the guideline](2) now advises at least 384 bits. The next edition is due in early 2027."
-msgstr ""
+msgstr "**BSI.** Die Ausgabe 2026-01 empfiehlt die beiden Suiten und die klassischen Kurven und **empfiehlt noch kein Hybrid**: Sie sagt, dass sie `SecP384r1MLKEM1024` und `SecP256r1MLKEM768` empfehlen wird, wenn es deren RFC gibt. [RFC 10024](1) ist vom August 2026, später als die Ausgabe. Die Kurven mit 256 Bit fehlen, weil die [Seite des BSI zur Richtlinie](2) jetzt zu mindestens 384 Bit rät. Die nächste Ausgabe wird Anfang 2027 erwartet."
 
 #: docs/tls-recipes.md
 msgid "**ANSSI.** No document of theirs that was read names the groups. The note on TLS 1.3 asks for hybrids, and the guide of mechanisms refuses ML-KEM and ML-DSA alone and prefers ML-KEM-768 to 512. The guide of TLS prefers the curves P-256, P-384 and P-521, and takes `x25519` and ChaCha20-Poly1305 too."
-msgstr ""
+msgstr "**ANSSI.** Kein gelesenes Dokument von ihr nennt die Gruppen. Die Mitteilung zu TLS 1.3 verlangt Hybride, und der Leitfaden zu den Mechanismen lehnt ML-KEM und ML-DSA allein ab und zieht ML-KEM-768 dem 512 vor. Der Leitfaden zu TLS zieht die Kurven P-256, P-384 und P-521 vor und nimmt auch `x25519` und ChaCha20-Poly1305 an."
 
 #: docs/tls-recipes.md
 msgid "TLS 1.2 is in none of the rows. ACM 3.0 and the BSI accept it until the end of 2031, and ACM only with *Extended Master Secret*, which OpenSSL offers and the library cannot require."
-msgstr ""
+msgstr "TLS 1.2 steht in keiner der Zeilen. ACM 3.0 und das BSI akzeptieren es bis Ende 2031, und ACM nur mit *Extended Master Secret*, das OpenSSL anbietet und die Bibliothek nicht verlangen kann."
 
 #: docs/tls-recipes.md
 msgid "The signature algorithms are those that the KMS may sign the handshake with, and those that your client signs with if it has a certificate. So a KMS whose certificate has a key of another kind is refused: with the settings of CNSA 2.0, one with an ECDSA certificate, and a test shows it. **Without this setting it would be accepted**, because the client offers all those of its OpenSSL."
-msgstr ""
+msgstr "Die Signaturalgorithmen sind die, mit denen das KMS den Handshake signieren darf, und die, mit denen Ihr Client signiert, wenn er ein Zertifikat hat. Ein KMS, dessen Zertifikat einen Schlüssel anderer Art hat, wird also abgelehnt: mit den Einstellungen für CNSA 2.0 eines mit einem ECDSA-Zertifikat, und ein Test zeigt es. **Ohne diese Einstellung würde es akzeptiert**, weil der Client alle seines OpenSSL anbietet."
 
 #: docs/tls-recipes.md
 msgid "TLS announces the list for the certificates too, so the whole chain has to be signed with it. If your authority signs with another algorithm, add its name."
-msgstr ""
+msgstr "TLS kündigt die Liste auch für die Zertifikate an, die ganze Kette muss also damit signiert sein. Signiert Ihre Zertifizierungsstelle mit einem anderen Algorithmus, fügen Sie dessen Namen hinzu."
 
 #: docs/tls-recipes.md
 msgid "**Trust only the authority of the KMS** (`ca_file`): it decides what is in the chain."
-msgstr ""
+msgstr "**Vertrauen Sie nur der Zertifizierungsstelle des KMS** (`ca_file`): Sie entscheidet, was in der Kette steht."
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr ""
+msgstr "Die Einstellung gibt es ab 1.5.0 ([Entscheidung 0076](1))."
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr ""
+msgstr "Das CNSA-Profil verlangt vom Client zu prüfen, ob ein Zertifikat widerrufen wurde. Standardmäßig sieht die Bibliothek nicht nach. Mit der Einstellung `crl_file` (ab 1.5.0; [ihre Namen](1)) sucht sie in den Listen (CRL) einer Datei und mit `crl_pem` in denen, die das Programm im Speicher hat, nach dem Zertifikat des KMS und nach jedem seiner Kette."
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
-msgstr ""
+msgstr "**Was die Datei enthält**: die Liste jeder Zertifizierungsstelle der Kette, die der Wurzel eingeschlossen, in PEM, eine nach der anderen. Mit einer Zertifizierungsstelle ist es eine Liste. Zertifizierungsstellen veröffentlichen sie meist in DER:"
 
 #: docs/tls-recipes.md
 msgid "A file or a text with no list, or with something in PEM that is not one, is refused."
-msgstr ""
+msgstr "Eine Datei oder ein Text ohne Liste, oder mit etwas in PEM, das keine ist, wird abgelehnt."
 
 #: docs/tls-recipes.md
 msgid "**What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which."
-msgstr ""
+msgstr "**Was sich nicht verbindet**: ein Zertifikat, das in einer Liste steht, und eines, das sich nicht prüfen lässt, weil die Liste einer Zertifizierungsstelle fehlt, ihr *Next Update* vorbei ist oder jemand anderes sie signiert hat. Der Fehler sagt, was davon."
 
 #: docs/tls-recipes.md
 msgid "**The library never downloads it.** A task of the system does. Write another file and rename it over the first, so that no connection reads half of one:"
-msgstr ""
+msgstr "**Die Bibliothek lädt sie nie herunter.** Eine Aufgabe des Systems tut es. Schreiben Sie eine andere Datei, und benennen Sie sie über die erste um, damit keine Verbindung eine halbe liest:"
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr ""
+msgstr "**Die Datei wird für jede Verbindung neu gelesen, die geöffnet wird**, mit den anderen TLS-Dateien, es muss also nichts neu gestartet werden. Eine Verbindung, die schon offen ist, wird nicht noch einmal geprüft: Um ein KMS sofort nicht mehr zu verwenden, schließen Sie den Client oder den Pool."
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."
-msgstr ""
+msgstr "**Listen im Speicher ändern sich nicht.** Sie sind die des Clients oder des Pools, solange er lebt. Für neue erzeugen Sie einen anderen Client. Mit beiden Einstellungen zählen die Listen von beiden."
 
 #: docs/tls-recipes.md
 msgid "**Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout -nextupdate` says when."
-msgstr ""
+msgstr "**Achten Sie auf das Datum.** Wenn eine Liste abläuft und es keine andere gibt, öffnet sich keine neue Verbindung. `openssl crl -in ca.crl -noout -nextupdate` sagt, wann."
 
 #: docs/tls-recipes.md
 msgid "OCSP is not used, stapled or not ([decision 0077](1))."
-msgstr ""
+msgstr "OCSP wird nicht verwendet, weder mit noch ohne Stapling ([Entscheidung 0077](1))."
 
 #: docs/tls-recipes.md
 msgid "Its names in each language"
-msgstr ""
+msgstr "Ihre Namen in jeder Sprache"
 
 #: docs/tls-recipes.md
 msgid "Rust, C, C++, Python"
-msgstr ""
+msgstr "Rust, C, C++, Python"
 
 #: docs/tls-recipes.md
 msgid "Java, Node.js"
-msgstr ""
+msgstr "Java, Node.js"
 
 #: docs/tls-recipes.md
 msgid "Which setting is wrong"
-msgstr ""
+msgstr "Welche Einstellung falsch ist"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr ""
+msgstr "Ein Zertifikat, das sich nicht lesen lässt, oder eine falsche Passphrase schlägt beim Verbinden fehl. Um es vorher zu wissen, zum Beispiel wenn Ihr Programm startet oder seine Konfiguration liest, gibt es eine Funktion, die die TLS-Einstellungen prüft und sich mit nichts verbindet (ab 1.5.0):"
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
-msgstr ""
+msgstr "Sie liest die Dateien und übergibt alles OpenSSL, wie eine Verbindung es tut, bevor sie sich öffnet. An das KMS wird nichts gesendet, und kein Name wird aufgelöst."
 
 #: docs/tls-recipes.md
 msgid "**With a private key in an HSM**, which OpenSSL reads with a provider of its own, checking does what connecting does: it may load the module of the HSM and log in to the token."
-msgstr ""
+msgstr "**Mit einem privaten Schlüssel in einem HSM**, den OpenSSL mit einem eigenen Provider liest, tut das Prüfen, was das Verbinden tut: Es kann das Modul des HSM laden und sich am Token anmelden."
 
 #: docs/tls-recipes.md
 msgid "What only the KMS can tell is not checked: whether its certificate is of your authorities or is revoked, and whether it accepts yours."
-msgstr ""
+msgstr "Was nur das KMS sagen kann, wird nicht geprüft: ob sein Zertifikat von Ihren Zertifizierungsstellen stammt oder widerrufen ist, und ob es Ihres akzeptiert."
 
 #: docs/tls-recipes.md
 msgid "The error is of the kind *configuration*. Its message says what is wrong, never with a secret in it, and its value `setting` says which setting it is, for a program: the name of the field in C, the same word in the eight languages. In Rust it is in `transport::Error::Setting`; in C in `kmip_error_values`; in the others, in the values of the error. Connecting fails with the same error."
-msgstr ""
+msgstr "Der Fehler ist von der Art *configuration*. Seine Meldung sagt, was falsch ist, nie mit einem Geheimnis darin, und sein Wert `setting` sagt, für ein Programm, welche Einstellung es ist: der Name des Feldes in C, dasselbe Wort in den acht Sprachen. In Rust steht er in `transport::Error::Setting`; in C in `kmip_error_values`; in den anderen in den Werten des Fehlers. Das Verbinden schlägt mit demselben Fehler fehl."
 
 #: docs/tls-recipes.md
 msgid "What may be wrong"
-msgstr ""
+msgstr "Was falsch sein kann"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM"
-msgstr ""
+msgstr "Die Datei lässt sich nicht lesen oder enthält kein Zertifikat in PEM"
 
 #: docs/tls-recipes.md
 msgid "There is no certificate in PEM"
-msgstr ""
+msgstr "Es gibt kein Zertifikat in PEM"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, or has no certificate in PEM, or OpenSSL refuses it"
-msgstr ""
+msgstr "Die Datei lässt sich nicht lesen, enthält kein Zertifikat in PEM, oder OpenSSL lehnt es ab"
 
 #: docs/tls-recipes.md
 msgid "The same, of the text"
-msgstr ""
+msgstr "Dasselbe, beim Text"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read or is not a private key in PEM, or the key is of another certificate"
-msgstr ""
+msgstr "Die Datei lässt sich nicht lesen oder ist kein privater Schlüssel in PEM, oder der Schlüssel gehört zu einem anderen Zertifikat"
 
 #: docs/tls-recipes.md
 msgid "The key is encrypted, and the passphrase is missing or wrong"
-msgstr ""
+msgstr "Der Schlüssel ist verschlüsselt, und die Passphrase fehlt oder ist falsch"
 
 #: docs/tls-recipes.md
 msgid "It is not a PKCS#12 archive, or has no private key, or not that of its certificate"
-msgstr ""
+msgstr "Es ist kein PKCS#12-Archiv, oder es enthält keinen privaten Schlüssel oder nicht den seines Zertifikats"
 
 #: docs/tls-recipes.md
 msgid "The password does not open the archive. In Java it is given with the archive, in `pkcs12`"
-msgstr ""
+msgstr "Das Passwort öffnet das Archiv nicht. In Java wird es mit dem Archiv angegeben, in `pkcs12`"
 
 #: docs/tls-recipes.md
 msgid "It is empty, or not a name a certificate can have"
-msgstr ""
+msgstr "Er ist leer oder kein Name, den ein Zertifikat haben kann"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL has none of those cipher suites. One it does not know beside others that it does is passed over, as OpenSSL's format has it"
-msgstr ""
+msgstr "OpenSSL hat keine dieser Cipher-Suites. Eine, die es nicht kennt, wird neben anderen, die es kennt, übergangen, wie das Format von OpenSSL es vorsieht"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them, misspelt or of an algorithm that its FIPS provider lacks: the message says which"
-msgstr ""
+msgstr "OpenSSL hat eine davon nicht, falsch geschrieben oder von einem Algorithmus, der seinem FIPS-Provider fehlt: Die Meldung sagt, welche"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of the groups"
-msgstr ""
+msgstr "OpenSSL hat eine der Gruppen nicht"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL does not have one of them: the message says which"
-msgstr ""
+msgstr "OpenSSL hat einen davon nicht: Die Meldung sagt, welchen"
 
 #: docs/tls-recipes.md
 msgid "OpenSSL refuses that version"
-msgstr ""
+msgstr "OpenSSL lehnt diese Version ab"
 
 #: docs/tls-recipes.md
 msgid "It is older than the minimum"
-msgstr ""
+msgstr "Sie ist älter als die älteste erlaubte"
 
 #: docs/tls-recipes.md
 msgid "The file cannot be read, has no revocation list, or has something else in PEM"
-msgstr ""
+msgstr "Die Datei lässt sich nicht lesen, enthält keine Sperrliste oder enthält etwas anderes in PEM"
 
 #: docs/tls-recipes.md
 msgid "It is zero (the languages that refuse a zero say it with an error of their own)"
-msgstr ""
+msgstr "Er ist null (die Sprachen, die eine Null ablehnen, sagen es mit einem eigenen Fehler)"
 
 #: docs/tls-recipes.md
 msgid "What to show"
-msgstr ""
+msgstr "Was vorzuzeigen ist"
 
 #: docs/tls-recipes.md
 msgid "After connecting, the TLS details of the client give the version, the suite and the group: write them in your program's log. They do not give the signature. With one name in the list, a connection means that one; else `openssl s_client -connect kms.example.com:5696` shows it."
-msgstr ""
+msgstr "Nach dem Verbinden geben die TLS-Details des Clients die Version, die Suite und die Gruppe an: Schreiben Sie sie in das Log Ihres Programms. Die Signatur geben sie nicht an. Mit einem einzigen Namen in der Liste bedeutet eine Verbindung diesen; sonst zeigt sie `openssl s_client -connect kms.example.com:5696`."
 
 #: docs/tls-recipes.md
 msgid "What the settings do not cover"
-msgstr ""
+msgstr "Was die Einstellungen nicht abdecken"
 
 #: docs/tls-recipes.md
 msgid "**Whether a certificate was revoked**, unless you give [the lists](1). The CNSA profile asks for it."
-msgstr ""
+msgstr "**Ob ein Zertifikat widerrufen wurde**, es sei denn, Sie geben [die Listen](1) an. Das CNSA-Profil verlangt es."
 
 #: docs/tls-recipes.md
 msgid "**The KMS.** It has to have the suite and the group. No real server was tried with these settings."
-msgstr ""
+msgstr "**Das KMS.** Es muss die Suite und die Gruppe haben. Kein echter Server wurde mit diesen Einstellungen ausprobiert."
 
 #: docs/tls-recipes.md
 msgid "**The key lengths of the certificates**: ACM 3.0 and the BSI take RSA only from 3000 bits."
-msgstr ""
+msgstr "**Die Schlüssellängen der Zertifikate**: ACM 3.0 und das BSI akzeptieren RSA erst ab 3000 Bit."
 
 #: docs/tls-recipes.md
 msgid "What was read"
-msgstr ""
+msgstr "Was gelesen wurde"
 
 #: docs/tls-recipes.md
 msgid "On 2026-12-26, in the publisher's own text:"
-msgstr ""
+msgstr "Am 2026-12-26, im eigenen Text des Herausgebers:"
 
 #: docs/tls-recipes.md
 msgid "Document"
-msgstr ""
+msgstr "Dokument"
 
 #: docs/tls-recipes.md
 msgid "Edition"
-msgstr ""
+msgstr "Ausgabe"
 
 #: docs/tls-recipes.md
 msgid "[CNSA 2.0 profile for TLS](1), Internet-Draft by the NSA"
-msgstr ""
+msgstr "[CNSA 2.0 profile for TLS](1), Internet-Draft der NSA"
 
 #: docs/tls-recipes.md
 msgid "07, 6 December 2026"
-msgstr ""
+msgstr "07, 6. Dezember 2026"
 
 #: docs/tls-recipes.md
 msgid "[ECCG Agreed Cryptographic Mechanisms](1)"
-msgstr ""
+msgstr "[ECCG Agreed Cryptographic Mechanisms](1)"
 
 #: docs/tls-recipes.md
 msgid "3.0, 3 December 2026"
-msgstr ""
+msgstr "3.0, 3. Dezember 2026"
 
 #: docs/tls-recipes.md
 msgid "[BSI TR-02102-2](1), on TLS"
-msgstr ""
+msgstr "[BSI TR-02102-2](1), zu TLS"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
-msgstr ""
+msgstr "ANSSI, [*Transition post-quantique de TLS 1.3*](1) (FT-115)"
 
 #: docs/tls-recipes.md
 msgid "1.0, 2 February 2026"
-msgstr ""
+msgstr "1.0, 2. Februar 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of cryptographic mechanisms](1) (PG-083)"
-msgstr ""
+msgstr "ANSSI, [Leitfaden zu kryptografischen Mechanismen](1) (PG-083)"
 
 #: docs/tls-recipes.md
 msgid "3.00, 20 March 2026"
-msgstr ""
+msgstr "3.00, 20. März 2026"
 
 #: docs/tls-recipes.md
 msgid "ANSSI, [guide of TLS](1) (NT-35)"
-msgstr ""
+msgstr "ANSSI, [Leitfaden zu TLS](1) (NT-35)"
 
 #: docs/tls-recipes.md
 msgid "1.2, 26 March 2020"
-msgstr ""
+msgstr "1.2, 26. März 2020"
 
 #: docs/tls-recipes.md
 msgid "**Not read**: the NSA's FAQ on CNSA 2.0, whose site refuses automated reading ([what that leaves open](1)); part 1 of TR-02102; ANSSI's statement on elliptic curves of December 2026, whose page came empty."
-msgstr ""
+msgstr "**Nicht gelesen**: die FAQ der NSA zu CNSA 2.0, deren Website automatisiertes Lesen ablehnt ([was das offen lässt](1)); Teil 1 von TR-02102; die Stellungnahme der ANSSI zu elliptischen Kurven vom Dezember 2026, deren Seite leer ankam."
 
 #: docs/tls-recipes.md
 msgid "[`crates/kmipkit/tests/tls_recipes.rs`](1) connects with each row to a server of the tests, which asks for a client certificate, and reads the version, the suite and the group agreed on. The server takes one signature algorithm and no other, so a connection means both sides signed with it. A server that has only classical groups must be refused by the rows that have none, and one with a certificate of another algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tried where OpenSSL is older than 3.5. The revocation lists are tried in [`tls.rs`](2), with a chain of three."
-msgstr ""
+msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) verbindet sich mit jeder Zeile mit einem Server der Tests, der ein Client-Zertifikat verlangt, und liest die vereinbarte Version, Suite und Gruppe. Der Server nimmt einen Signaturalgorithmus und keinen anderen, eine Verbindung bedeutet also, dass beide Seiten damit signiert haben. Ein Server, der nur klassische Gruppen hat, muss von den Zeilen abgelehnt werden, die keine haben, und einer mit einem Zertifikat eines anderen Algorithmus von allen. Die Tests, die ML-KEM oder ML-DSA brauchen, sagen, dass sie nicht ausgeführt wurden, wo OpenSSL älter als 3.5 ist. Die Sperrlisten werden in [`tls.rs`](2) ausprobiert, mit einer Kette aus dreien."
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr ""
+msgstr "Ausgeführt am 2026-12-26 unter Linux mit OpenSSL 3.5.5, und noch einmal mit einem aus den Quellen von OpenSSL 3.6.3 kompilierten FIPS-Provider, der kein validiertes Modul ist. Am Tag danach ebenfalls auf beide Arten mit OpenSSL 4.0.4, das die [Pakete](1) ab 1.5.1 enthalten. Die Tests sind die der Rust-Bibliothek; die anderen sieben Sprachen verwenden sie über ihre C-Schnittstelle, mit denselben Einstellungen."
 
 #: SECURITY.md
 msgid "Security policy"
-msgstr ""
+msgstr "Sicherheitsrichtlinie"
 
 #: SECURITY.md
 msgid "KMIPKit carries cryptographic keys and credentials between an application and a key management server. A defect in it can expose them."
-msgstr ""
+msgstr "KMIPKit überträgt kryptografische Schlüssel und Zugangsdaten zwischen einer Anwendung und einem Schlüsselverwaltungsserver. Ein Defekt darin kann sie offenlegen."
 
 #: SECURITY.md
 msgid "Reporting a vulnerability"
-msgstr ""
+msgstr "Eine Schwachstelle melden"
 
 #: SECURITY.md
 msgid "**Do not open a public issue.** Report it privately with GitHub's [private vulnerability reporting](1): on the repository's page, *Security*, then *Report a vulnerability*."
-msgstr ""
+msgstr "**Eröffnen Sie kein öffentliches Issue.** Melden Sie sie vertraulich mit dem [Private Vulnerability Reporting](1) von GitHub: auf der Seite des Repositorys *Security*, dann *Report a vulnerability*."
 
 #: SECURITY.md
 msgid "Say what you found, how to reproduce it (a message, a program, the input a fuzzer found), which release or commit you used, and what you think an attacker gains."
-msgstr ""
+msgstr "Sagen Sie, was Sie gefunden haben, wie es sich reproduzieren lässt (eine Nachricht, ein Programm, die Eingabe, die ein Fuzzer gefunden hat), welches Release oder welchen Commit Sie verwendet haben und was ein Angreifer Ihrer Meinung nach gewinnt."
 
 #: SECURITY.md
 msgid "What to expect"
-msgstr ""
+msgstr "Was zu erwarten ist"
 
 #: SECURITY.md
 msgid "The project has one maintainer and makes no promise of response times. The maintainer will acknowledge the report, keep you informed of what is done with it, and credit you in the fix unless you prefer otherwise."
-msgstr ""
+msgstr "Das Projekt wird von einer einzigen Person gepflegt und verspricht keine Reaktionszeiten. Sie wird den Eingang der Meldung bestätigen, Sie darüber auf dem Laufenden halten, was damit geschieht, und Sie in der Korrektur nennen, sofern Sie es nicht anders wünschen."
 
 #: SECURITY.md
 msgid "There is no bug bounty and no fixed disclosure timetable."
-msgstr ""
+msgstr "Es gibt kein Bug-Bounty-Programm und keinen festen Zeitplan für die Veröffentlichung."
 
 #: SECURITY.md
 msgid "Supported versions"
-msgstr ""
+msgstr "Unterstützte Versionen"
 
 #: SECURITY.md
 msgid "Supported"
-msgstr ""
+msgstr "Unterstützt"
 
 #: SECURITY.md
 msgid "Each of the seven (Rust, C, Java, C#, C++, Python, Go)"
-msgstr ""
+msgstr "Jede der sieben (Rust, C, Java, C#, C++, Python, Go)"
 
 #: SECURITY.md
 msgid "Its latest release: 1.5.1"
-msgstr ""
+msgstr "Ihr neuestes Release: 1.5.1"
 
 #: SECURITY.md
 msgid "Node.js (`kmipkit` and `kmipkit-agility` of npm)"
-msgstr ""
+msgstr "Node.js (`kmipkit` und `kmipkit-agility` von npm)"
 
 #: SECURITY.md
 msgid "Crypto-agility (`kmipkit-agility`, in every language)"
-msgstr ""
+msgstr "Kryptoagilität (`kmipkit-agility`, in jeder Sprache)"
 
 #: SECURITY.md
 msgid "The profile probe (`kmipkit-probe`)"
-msgstr ""
+msgstr "Die Sonde für Profile (`kmipkit-probe`)"
 
 #: SECURITY.md
 msgid "The command line (`kmipkit-cli`), the Spring Boot starter and `KmipKit.AspNetCore`"
-msgstr ""
+msgstr "Die Kommandozeile (`kmipkit-cli`), der Spring-Boot-Starter und `KmipKit.AspNetCore`"
 
 #: SECURITY.md
 msgid "The plugins of the editors"
-msgstr ""
+msgstr "Die Plugins der Editoren"
 
 #: SECURITY.md
 msgid "Their latest release: 1.5.0"
-msgstr ""
+msgstr "Ihr neuestes Release: 1.5.0"
 
 #: SECURITY.md
 msgid "The Terraform provider"
-msgstr ""
+msgstr "Der Terraform-Provider"
 
 #: SECURITY.md
 msgid "The image for Kubernetes"
-msgstr ""
+msgstr "Das Image für Kubernetes"
 
 #: SECURITY.md
 msgid "The PKCS#11 module"
-msgstr ""
+msgstr "Das PKCS#11-Modul"
 
 #: SECURITY.md
 msgid "Earlier releases, every 0.x among them, get no fixes: upgrade to the latest."
-msgstr ""
+msgstr "Frühere Releases, darunter jedes 0.x, bekommen keine Korrekturen: Aktualisieren Sie auf das neueste."
 
 #: SECURITY.md
 msgid "The latest release of each package gets security fixes, as a PATCH released as soon as it is ready, from `main` or from a `hotfix/` branch cut from the release's tag ([what is supported](1), [branching](2)). The fix of a reported vulnerability is prepared in private, in the temporary private fork of its draft security advisory, not in a public pull request, until its release is out."
-msgstr ""
+msgstr "Das neueste Release jedes Pakets bekommt Sicherheitskorrekturen, als PATCH, veröffentlicht, sobald er fertig ist, von `main` oder von einem Branch `hotfix/`, der vom Tag des Release abzweigt ([was unterstützt wird](1), [Branches](2)). Die Korrektur einer gemeldeten Schwachstelle wird vertraulich vorbereitet, im temporären privaten Fork ihres Entwurfs eines Security Advisory, nicht in einem öffentlichen Pull Request, bis ihr Release erschienen ist."
 
 #: SECURITY.md
 msgid "Scope"
-msgstr ""
+msgstr "Geltungsbereich"
 
 #: SECURITY.md
 msgid "In scope, in the code of this repository and in the files a release ships:"
-msgstr ""
+msgstr "Im Geltungsbereich, im Code dieses Repositorys und in den Dateien, die ein Release ausliefert:"
 
 #: SECURITY.md
 msgid "anything a KMIP server, or anyone on the network, can send that makes the library crash, hang, read or write memory it should not, or misreport what the server answered;"
-msgstr ""
+msgstr "alles, was ein KMIP-Server oder irgendjemand im Netzwerk senden kann und das die Bibliothek abstürzen oder hängen lässt, sie Speicher lesen oder schreiben lässt, den sie nicht anfassen sollte, oder falsch wiedergeben lässt, was der Server geantwortet hat;"
 
 #: SECURITY.md
 msgid "a secret (key material, a password, plaintext) shown in a trace, a preview, a line of the library's logs, an error message or `Debug` output, or left in memory where [docs/secrets.md](1) says it is erased;"
-msgstr ""
+msgstr "ein Geheimnis (Schlüsselmaterial, ein Passwort, Klartext), das in einem Trace, einer Vorschau, einer Zeile der Logs der Bibliothek, einer Fehlermeldung oder einer `Debug`-Ausgabe erscheint oder im Speicher bleibt, wo [docs/secrets.md](1) sagt, dass es gelöscht wird;"
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr ""
+msgstr "eine akzeptierte TLS-Verbindung, die hätte abgelehnt werden müssen: ein nicht geprüftes Zertifikat oder ein nicht geprüfter Hostname, ein älteres Protokoll als TLS 1.2;"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
-msgstr ""
+msgstr "eine zweimal gesendete Anfrage, von der die Bibliothek sagt, dass sie sie nicht wiederholt;"
 
 #: SECURITY.md
 msgid "memory errors in the C ABI or in a binding, for a caller that keeps the rules of the header;"
-msgstr ""
+msgstr "Speicherfehler in der C-ABI oder in einem Binding, bei einem Aufrufer, der sich an die Regeln des Headers hält;"
 
 #: SECURITY.md
 msgid "anything in the build, the generated code or the workflows that would let someone else change what is built;"
-msgstr ""
+msgstr "alles im Build, im generierten Code oder in den Workflows, womit jemand anderes ändern könnte, was gebaut wird;"
 
 #: SECURITY.md
 msgid "a known vulnerability of OpenSSL in a file a release ships with OpenSSL built in: the macOS and Windows archives of the C libraries, of the probe and of the command line; the Python wheels, the jars, the NuGet and the npm packages; the Terraform provider, the PKCS#11 module and the image for Kubernetes. There the OpenSSL is the project's to update, with a new release of each package that carries it ([OpenSSL in the prebuilt libraries](1), [what is supported](2))."
-msgstr ""
+msgstr "eine bekannte Schwachstelle von OpenSSL in einer Datei, die ein Release mit eingebautem OpenSSL ausliefert: die Archive der C-Bibliotheken, der Sonde und der Kommandozeile für macOS und Windows; die Python-Wheels, die Jars, die NuGet- und die npm-Pakete; der Terraform-Provider, das PKCS#11-Modul und das Image für Kubernetes. Dort muss das Projekt OpenSSL aktualisieren, mit einem neuen Release jedes Pakets, das es enthält ([OpenSSL in den vorgebauten Bibliotheken](1), [was unterstützt wird](2))."
 
 #: SECURITY.md
 msgid "Not vulnerabilities of this project, though worth knowing:"
-msgstr ""
+msgstr "Keine Schwachstellen dieses Projekts, aber gut zu wissen:"
 
 #: SECURITY.md
 msgid "what a particular KMIP server does wrong: report it to its vendor (the differences this project has found are in [docs/interop/](1));"
-msgstr ""
+msgstr "was ein bestimmter KMIP-Server falsch macht: Melden Sie es seinem Hersteller (die Unterschiede, die dieses Projekt gefunden hat, stehen in [docs/interop/](1));"
 
 #: SECURITY.md
 msgid "vulnerabilities in OpenSSL where the library uses the system's: built from source, and the Linux archives of the C libraries, of the probe and of the command line. The system's updates fix them;"
-msgstr ""
+msgstr "Schwachstellen in OpenSSL, wo die Bibliothek das des Systems verwendet: aus den Quellen gebaut, und die Linux-Archive der C-Bibliotheken, der Sonde und der Kommandozeile. Die Updates des Systems beheben sie;"
 
 #: SECURITY.md
 msgid "the effects of options that say what they do: `insecure_skip_verification`, `insecure_accept_anyone`;"
-msgstr ""
+msgstr "die Folgen von Optionen, die sagen, was sie tun: `insecure_skip_verification`, `insecure_accept_anyone`;"
 
 #: SECURITY.md
 msgid "the limits already listed under \"What is not erased\" in [docs/secrets.md](1);"
-msgstr ""
+msgstr "die Grenzen, die schon unter „Was nicht gelöscht wird“ in [docs/secrets.md](1) aufgelistet sind;"
 
 #: SECURITY.md
 msgid "the fake server of the tests (`kmipkit-test-server`), which is not meant to face a network."
-msgstr ""
+msgstr "der simulierte Server der Tests (`kmipkit-test-server`), der nicht dafür gedacht ist, einem Netzwerk ausgesetzt zu sein."
 
 #: SECURITY.md
 msgid "More information"
-msgstr ""
+msgstr "Weitere Informationen"
 
 #: SECURITY.md
 msgid "The threat model, what is parsed from the network and how it is fuzzed, where `unsafe` code is, and the checks that run on every change are in [docs/evaluating/security.md](1)."
-msgstr ""
+msgstr "Das Bedrohungsmodell, was aus dem Netzwerk geparst und wie es mit Fuzzing getestet wird, wo es `unsafe`-Code gibt, und die Prüfungen, die bei jeder Änderung laufen, stehen in [docs/evaluating/security.md](1)."
 
 #: docs/versioning.md
 msgid "Handling KMIP versions"
-msgstr ""
+msgstr "Umgang mit KMIP-Versionen"
 
 #: docs/versioning.md
 msgid "KMIPKit supports KMIP **2.0**, **2.1** and **3.0** in one code base, and a program written against it works with a server of any of the three. The first part of this page is what a program sees; the second, from [The model](1) on, is how the library is built and the rules for whoever changes it. It is the same in every language; the code is Rust."
-msgstr ""
+msgstr "KMIPKit unterstützt KMIP **2.0**, **2.1** und **3.0** in einer Codebasis, und ein dagegen geschriebenes Programm funktioniert mit einem Server jeder der drei. Der erste Teil dieser Seite ist, was ein Programm sieht; der zweite, ab [Das Modell](1), wie die Bibliothek gebaut ist und die Regeln für alle, die sie ändern. In jeder Sprache ist es dasselbe; der Code ist Rust."
 
 #: docs/versioning.md
 msgid "KMIP 1.x is not supported. KMIP 3.0 is still a draft at OASIS, and what the library has of it follows the draft."
-msgstr ""
+msgstr "KMIP 1.x wird nicht unterstützt. KMIP 3.0 ist bei OASIS noch ein Entwurf, und was die Bibliothek davon hat, folgt dem Entwurf."
 
 #: docs/versioning.md
 msgid "Which version a connection speaks"
-msgstr ""
+msgstr "Welche Version eine Verbindung spricht"
 
 #: docs/versioning.md
 msgid "One connection speaks one version, from its first message to its last."
-msgstr ""
+msgstr "Eine Verbindung spricht eine Version, von ihrer ersten Nachricht bis zur letzten."
 
 #: docs/versioning.md
 msgid "When connecting, the client asks the server which versions it speaks (*Discover Versions*) and takes the first of the server's list that the client also speaks. The server lists them in its order of preference: Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 list the newest first, so with them that is the newest both have."
-msgstr ""
+msgstr "Beim Verbinden fragt der Client den Server, welche Versionen er spricht (*Discover Versions*), und nimmt die erste aus der Liste des Servers, die auch der Client spricht. Der Server listet sie nach seiner Rangfolge auf: Cosmian KMS 5.30.0 und Utimaco ESKM 8.54.9 nennen die neueste zuerst, mit ihnen ist es also die neueste, die beide haben."
 
 #: docs/versioning.md
 msgid "If the server has none of them, connecting fails (`Error::NoCommonVersion`, with the versions the server offered)."
-msgstr ""
+msgstr "Hat der Server keine davon, schlägt das Verbinden fehl (`Error::NoCommonVersion`, mit den Versionen, die der Server angeboten hat)."
 
 #: docs/versioning.md
 msgid "When the connection is lost and opened again, it speaks the version agreed the first time, without asking again. The connections of a pool all speak the version the first one agreed."
-msgstr ""
+msgstr "Geht die Verbindung verloren und wird wieder geöffnet, spricht sie die beim ersten Mal vereinbarte Version, ohne noch einmal zu fragen. Die Verbindungen eines Pools sprechen alle die Version, die die erste vereinbart hat."
 
 #: docs/versioning.md
 msgid "Agrees only on one of these."
-msgstr ""
+msgstr "Einigt sich nur auf eine davon."
 
 #: docs/versioning.md
 msgid "The program must not speak one the library has."
-msgstr ""
+msgstr "Das Programm darf eine, die die Bibliothek hat, nicht sprechen."
 
 #: docs/versioning.md
 msgid "Speaks this one, and asks nothing."
-msgstr ""
+msgstr "Spricht diese und fragt nichts."
 
 #: docs/versioning.md
 msgid "The server does not answer *Discover Versions*."
-msgstr ""
+msgstr "Der Server beantwortet *Discover Versions* nicht."
 
 #: docs/versioning.md
 msgid "What a program sees of the differences"
-msgstr ""
+msgstr "Was ein Programm von den Unterschieden sieht"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "Meistens nichts: Ein Aufruf wird einmal geschrieben, und die Bibliothek schreibt die Nachricht so, wie die Version der Verbindung sie will. *Name* ist in 2.x eine Struktur und in 3.0 ein Text, und ein Batch ist in 3.0 anders aufgebaut: Dasselbe `.name(\"backups\")` und dasselbe `client.batch()` erzeugen beides."
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "Was sich zeigt:"
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "Eine Operation, die die Version nicht hat (*Ping* in 2.0, *Deactivate* vor 3.0)"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "Der Aufruf schlägt fehl, bevor etwas gesendet wird: `Operation Deactivate does not exist in KMIP 2.1`. [Jeder Aufruf](1) sagt, welche Versionen ihn haben."
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "Ein Wert, den die Version nicht hat (ein Objekttyp, ein Algorithmus, eine Art, ein Objekt über den Namen zu bezeichnen)"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "Dasselbe: `a Name Reference does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "Ein Wert in einer Antwort, den die Bibliothek nicht kennt (aus einer neueren Version oder von einem Hersteller)"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "Er wird als seine Zahl behalten; die Antwort wird gelesen ([vendors.md](1))."
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "Der Fehler ist von der Art `InvalidRequest`: Es wurde nichts gesendet, und er sagt, in welcher Version es das Betreffende nicht gibt. `call.validate()` führt dieselbe Prüfung durch, ohne zu senden ([diagnostics.md](1))."
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "Was es in welcher Version gibt, lässt sich die Bibliothek selbst fragen, ohne Verbindung: [Im Code](1)."
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "Der Rest dieser Seite ist für alle, die beitragen. Falscher Umgang mit Versionen ist der leichteste Weg, den Code unlesbar zu machen, deshalb legt sie feste Regeln fest. Die Begründung steht in [Entscheidung 0004](1)."
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "Das Modell"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "Es gibt **einen** Typ je KMIP-Konzept, der alle Versionen abdeckt: eine Enum `Tag`, eine Enum `ObjectType`, eine Struct `CreateRequest`. Es gibt keine Kopien je Version wie `v2_1::CreateRequest`."
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "Jedes generierte Tag, jeder Wert einer Enumeration und jedes Bit einer Maske hat ein `VersionSet`, das sagt, in welchen Versionen es existiert."
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "Jede Funktion zum Kodieren und Dekodieren bekommt die `Version`, für die sie arbeitet, als ausdrückliches Argument. Es gibt keine globale oder implizite „aktuelle Version“."
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "Wo jede Art von Unterschied ihren Platz hat"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "Art des Unterschieds"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "Wo sie behandelt wird"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "Ein Tag, ein Wert oder ein Bit einer Maske existiert nur in manchen Versionen"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User` gibt es nur in 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "Generiertes `VersionSet`. Einen Wert außerhalb seiner Versionen zu kodieren ist ein Fehler."
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "Ein Tag ändert zwischen Versionen seinen Typ"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name* ist in 2.x eine Structure und in 3.0 ein Text String; *Unique Identifier* ist in 2.x ein Text String und in 3.0 ein Identifier"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "Der Typ dieses Werts in `protocol` (`attributes::Name`, `Identifier`), mit einem vollständigen `match` auf `Version`. Die Tag-Tabellen der Spezifikation enthalten keine Typen, deshalb wird dies nicht generiert."
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "Ein Konzept ist anders modelliert"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "2.x hat ein Attribut *Link* mit einem *Link Type*; 3.0 hat ein Attribut je Art von Verknüpfung"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "Beide Modelle existieren so, wie sie in der Spezifikation stehen (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); jedes ist nur in seinen Versionen gültig. Sie zu vereinen ist Aufgabe der Schicht `client` mit ihren verketteten Aufrufen."
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "Ein Objekt existiert nur in manchen Versionen"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "Die Objekte für Zugangsdaten (*Password Credential*, ...) und das Schlüsselformat *Seed Private Key* gibt es nur in 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "Generiertes `VersionSet` des Tags des Objekts und des Werts von *Key Format Type*; `protocol::objects` hat keinen eigenen Versionsvergleich."
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "Ein Tag wird reserviert"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count* ist in 3.0 reserviert"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "Generiertes `VersionSet` (das Tag gibt es in 3.0 einfach nicht). `fields::Reader` und `fields::Writer` lehnen ab, ein Tag außerhalb seiner Versionen zu lesen oder zu schreiben, die meisten solchen Unterschiede brauchen also gar keinen Code."
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "Der Aufbau der Nachricht ändert sich"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "3.0 lässt *Batch Count* und *Unique Batch Item ID* weg und ordnet Batch-Elemente nach ihrer Position zu"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message`, und nur dort (die Dokumentation des Moduls hat die ganze Tabelle)."
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "Der Payload einer Operation ändert sich"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier* ist in den Anfragen von 2.x optional (ID Placeholder) und in 3.0 erforderlich"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "Eine Feldart (*kind*) mit einem vollständigen `match` auf `Version`, verwendet in der Tabelle dieser Operation: `Target` in `protocol/layout.rs` für diese Regel, die viele Operationen teilen; sonst eine Art, die nur in der Datei der Operation gilt (`Reason` in `revoke.rs`)."
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**Keine verstreuten Versionsprüfungen.** Schreiben Sie nicht an beliebigen Stellen `if version.major() >= 3`. Versionslogik kommt an die Stelle, die die Tabelle oben angibt."
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**Vollständig unterscheiden.** Wo sich das Verhalten unterscheidet, machen Sie ein `match` auf `Version` und führen Sie jede Version auf. Eine neue Version muss an jeder Stelle, die eine Entscheidung braucht, Compilerfehler ergeben."
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**Jede Version zitieren.** Dokumentationskommentare nennen den Abschnitt der Spezifikation für jede Version, die sie umsetzen."
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**Verständlich fehlschlagen.** Etwas zu verwenden, das es in der ausgehandelten Version nicht gibt, ergibt einen Fehler, der sagt, was in welcher Version nicht existiert, zum Beispiel `Operation Deactivate does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
