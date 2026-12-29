@@ -3259,7 +3259,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最大のバイト数。これより大きいもので応答するはずのサーバーは、代わりに拒否します（`ResultReason.RESPONSE_TOO_LARGE`）。ライブラリが読み取る量である `ClientOptions.maxMessageSize` から取ることは決してありません。0 は拒否されます。"
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
@@ -3399,7 +3399,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** は *ID Placeholder* です。オブジェクトを持っていた、バッチの最後のリクエストのオブジェクトを示します。サーバーが保持し、クライアントが途中の識別子を見ることは決してありません。"
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
@@ -3447,7 +3447,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "指定しなければ `STOP` です。`CONTINUE` は次のリクエストに進みます。`UNDO` は、サーバーにできる場合、すでに実行したものを元に戻すよう求めます。"
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
@@ -3459,7 +3459,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**生のメッセージ。** `results.rawTtlv()`（または `rawJson()`、`rawXml()`）は、届いたままのレスポンスメッセージで、成功したリクエストが 1 つもなくても読み取れます。"
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
@@ -3491,7 +3491,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "サーバーは、追加した順にリクエストを実行します。どのリクエストも別のもののオブジェクトを示していない場合、`Batch.anyOrder` で、サーバーに順序を選ばせることができます（*Batch Order Option* が false）。KMIP 2.0 と 2.1 だけです。3.0 にそのフィールドはなく、バッチの送信は、何も送信せずに `ErrorKind.INVALID_REQUEST` になります。1.4.0 以降。"
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
@@ -3503,7 +3503,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
-msgstr ""
+msgstr "未指定、または `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
@@ -3911,15 +3911,15 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
-msgstr ""
+msgstr "自分の `Handler.onPut`。"
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onNotify`."
-msgstr ""
+msgstr "自分の `Handler.onNotify`。"
 
 #: docs/java/server-requests.md
 msgid "The library; `Handler.onQuery` to say more."
-msgstr ""
+msgstr "ライブラリ。さらに示すには `Handler.onQuery`。"
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4039,7 +4039,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "サーバーは、*Set Endpoint Role* で両者が役割を入れ替えた後、クライアントが開いた接続でリクエストを送ることもできます。`client.serve` は、入れ替えを求め、サーバーが役割を元に戻すか接続を閉じるまで応答します。"
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
@@ -4083,7 +4083,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "プログラム自身のコードから測定する [`Probe.run`](1)。"
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
@@ -4119,11 +4119,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "サーバーとの通信方法のうち、測定するもの: `ProbeTransport.TTLV_TLS`、`TTLV_HTTPS`、`JSON_HTTPS`、`XML_HTTPS`。TTLV のものがあると、より多くのことが分かります。JSON と XML を、それと比較するためです（[ない場合](1)）。"
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "サーバーが述べるもの。[サーバーが述べず、これも指定しなければ](1)、実行は何も測定せず、`FAILED` で終わります。"
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4191,7 +4191,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "`Probe.run` と `Probe.cleanup` が書くファイルは、台帳だけです。実行には、まだファイルがないパスが必要です。ファイルを作れなければ、何も測定せず、`ProbeExit.FAILED` で終わります。何も残っていなければ、ファイルを削除してもかまいません。ライブラリは削除しません。"
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."

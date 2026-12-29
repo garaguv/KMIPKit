@@ -4351,15 +4351,15 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
-msgstr ""
+msgstr "自分の `Handler.OnPut`。"
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnNotify`."
-msgstr ""
+msgstr "自分の `Handler.OnNotify`。"
 
 #: docs/go/server-requests.md
 msgid "The library; `Handler.OnQuery` to say more."
-msgstr ""
+msgstr "ライブラリ。さらに示すには `Handler.OnQuery`。"
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4483,7 +4483,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "サーバーは、*Set Endpoint Role* で両者が役割を入れ替えた後、クライアントが開いた接続でリクエストを送ることもできます。`client.Serve` は、入れ替えを求め、サーバーが役割を元に戻すか接続を閉じるまで応答します。"
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "プログラム自身のコードから測定する [`kmipkit.Probe`](1)。"
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "サーバーが述べるもの。[サーバーが述べず、これも指定しなければ](1)、実行は何も測定せず、`ProbeExitFailed` で終わります。"
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
@@ -4651,7 +4651,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`Ledger` を指定すると、実行は、オブジェクトを求める前にその名前を、得られたときに識別子を、そのファイルに書きます。プロセスが強制終了された後、`kmipkit.ProbeCleanup` は、ファイルに載っているものだけを破棄します。"
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4659,11 +4659,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**台帳がなければ**、強制終了されたプロセスが何を作ったかを示すものは残りません。プログラムが実行の識別子を知っていれば（自分で `Run` を設定した場合）、`Run` を指定した `ProbeCleanup` がオブジェクトを名前で探します。これが機能するのは、名前でオブジェクトを検索でき、それぞれの *Name* を示すサーバーだけです。どちらもなければ、サーバーのツールで探さなければなりません。名前は `kmipkit-probe-` で始まります。"
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "`Probe` と `ProbeCleanup` が書くファイルは、台帳だけです。実行には、まだファイルがないパスが必要です。ファイルを作れなければ、何も測定せず、`ProbeExitFailed` で終わります。何も残っていなければ、ファイルを削除してもかまいません。ライブラリは削除しません。"
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."

@@ -2655,7 +2655,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最大のバイト数。これより大きいもので応答するはずのサーバーは、代わりに拒否します（`ResultReason.RESPONSE_TOO_LARGE`）。ライブラリが読み取る量である `Options.maxMessageSize` から取ることは決してありません。0 は拒否されます。"
 
 #: docs/node/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `timeStampAt`."
@@ -2839,7 +2839,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "サーバーは、追加した順にリクエストを実行します。どのリクエストも別のもののオブジェクトを示していない場合、`BatchOptions.anyOrder` で、サーバーに順序を選ばせることができます（*Batch Order Option* が false）。KMIP 2.0 と 2.1 だけです。3.0 にそのフィールドはなく、バッチの送信は、何も送信せずに `InvalidRequest` になります。1.4.0 以降。"
 
 #: docs/node/batches.md
 msgid "This is KMIP's word for a server that answers later; it has nothing to do with promises. With `asynchronous` in the [`call`](1) (or in the options of a batch), the server may leave the request pending. The call is then a `Pending` error, whose `correlationValue` is what *Poll* and *Cancel* take:"

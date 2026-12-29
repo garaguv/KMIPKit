@@ -3435,7 +3435,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最大のバイト数。これより大きいもので応答するはずのサーバーは、代わりに拒否します（`ResultReason.RESPONSE_TOO_LARGE`）。ライブラリが読み取る量である `Options.max_message_size` から取ることは決してありません。0 は拒否されます。"
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "サーバーは、追加した順にリクエストを実行します。どのリクエストも別のもののオブジェクトを示していない場合、`Batch(client, any_order=True)` で、サーバーに順序を選ばせることができます（*Batch Order Option* が false）。KMIP 2.0 と 2.1 だけです。3.0 にそのフィールドはなく、バッチの送信は、何も送信せずに `InvalidRequest` になります。1.4.0 以降。"
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) が、完全なプログラムです。"
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "プログラム自身のコードから測定する [`kmipkit.probe.run`](1)。"
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
@@ -4475,11 +4475,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "サーバーとの通信方法のうち、測定するもの: `ProbeTransport.TTLV_TLS`、`ProbeTransport.TTLV_HTTPS`、`ProbeTransport.JSON_HTTPS`、`ProbeTransport.XML_HTTPS`。TTLV のものがあると、より多くのことが分かります。JSON と XML を、それと比較するためです（[ない場合](1)）。"
 
 #: docs/python/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExit.FAILED`."
-msgstr ""
+msgstr "サーバーが述べるもの。[サーバーが述べず、これも指定しなければ](1)、実行は何も測定せず、`ProbeExit.FAILED` で終わります。"
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
@@ -4503,7 +4503,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) or `ProbeExit.NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit.DONE`（0）、`ProbeExit.FAILED`（1）、`ProbeExit.NEEDS_PERSON`（2）: [コマンドの終了コード](1)。"
 
 #: docs/python/probe.md
 msgid "What the server said of itself, or `None`."
@@ -4547,7 +4547,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `probe.cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`ledger` を指定すると、実行は、オブジェクトを求める前にその名前を、得られたときに識別子を、そのファイルに書きます。プロセスが強制終了された後、`probe.cleanup` は、ファイルに載っているものだけを破棄します。"
 
 #: docs/python/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it."
@@ -4555,11 +4555,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**台帳がなければ**、強制終了されたプロセスが何を作ったかを示すものは残りません。プログラムが実行の識別子を知っていれば（自分で `run` を設定した場合）、`run` を指定した `probe.cleanup` がオブジェクトを名前で探します。これが機能するのは、名前でオブジェクトを検索でき、それぞれの *Name* を示すサーバーだけです。どちらもなければ、サーバーのツールで探さなければなりません。名前は `kmipkit-probe-` で始まります。"
 
 #: docs/python/probe.md
 msgid "The ledger is the only file `run` and `cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "`run` と `cleanup` が書くファイルは、台帳だけです。実行には、まだファイルがないパスが必要です。ファイルを作れなければ、何も測定せず、`ProbeExit.FAILED` で終わります。何も残っていなければ、ファイルを削除してもかまいません。ライブラリは削除しません。"
 
 #: docs/python/vendors.md
 msgid "KMIP lets a product add tags of its own (`0x540000` to `0x54FFFF`) and values to the enumerations of the standard (from `0x80000000`). Two products may give one number different meanings, so the library never takes a vendor's number for anything until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. How it is designed, and how a vendor's tables are added, is the same in every language: [vendors.md](1)."
