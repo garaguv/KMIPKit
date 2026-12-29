@@ -1907,7 +1907,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "Or `PerRequest`: a connection opened and closed for each request."
-msgstr ""
+msgstr "Oder `PerRequest`: eine Verbindung, die für jede Anfrage geöffnet und geschlossen wird."
 
 #: docs/cpp/settings.md
 msgid "once, for the operations that only read"

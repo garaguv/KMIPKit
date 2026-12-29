@@ -1063,255 +1063,255 @@ msgstr "Eine Funktion, die fehlschlagen kann, gibt einen `kmip_status` zurück u
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The attributes of an object are a list (`kmip_attributes`). A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built with `kmip_item_*`, and what a response holds as an item (a key, a certificate) is read with them."
-msgstr ""
+msgstr "Die Attribute eines Objekts sind eine Liste (`kmip_attributes`). Eine Struktur von KMIP, die kein Feld einer Anfrage ist (*Cryptographic Parameters*, eine *Key Wrapping Specification*, ein *Revocation Reason*), wird mit `kmip_item_*` gebaut, und was eine Antwort als Item enthält (ein Schlüssel, ein Zertifikat), wird damit gelesen."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the `KMIP_*` constants."
-msgstr ""
+msgstr "Tags, Aufzählungswerte und Maskenbits sind immer die Konstanten `KMIP_*`."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
-msgstr ""
+msgstr "`cargo test -p kmipkit-ffi` führt diese gegen den Testserver des Repositorys aus, unter den Sanitizern: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` und `post_quantum`, wobei verglichen wird, was sie ausgeben und was die Anleitung zeigt, und `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` und `kmipkit_probe`, wobei geprüft wird, was sie tun. `tls_key` führen die Tests von C++ aus, unter Windows und macOS ([`test_tls_key.cpp`](1)). Die anderen Beispiele baut die CI mit `make` und CMake, und sie laufen nur gegen einen wirklichen Server, von Hand."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "Die neun damals geschriebenen Beispiele (alle außer `quickstart`, `batch`, `profiles` und `listener`) bestehen, auch unter `-fsanitize=address,undefined` mit Leck-Erkennung; `certificate` braucht `KMIP_VENDOR=cosmian`, das am 2026-12-10 durch `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` ersetzt wurde (der Server liest das Subject nur aus einer eigenen Struktur: Abweichung D13 von `docs/interop/`)."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository (`kmipkit-test-server`)"
-msgstr ""
+msgstr "Der Testserver des Repositorys (`kmipkit-test-server`)"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
-msgstr ""
+msgstr "`quickstart` und `batch` bestehen, auch unter `-fsanitize=address,undefined` mit Leck-Erkennung. `quickstart`, `batch` und `listener` wurden nach dem Lauf gegen Cosmian KMS geschrieben und nicht gegen einen wirklichen Server ausgeführt."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
-msgstr ""
+msgstr "Der Testserver des Repositorys, sein TLS-Port und sein HTTPS-Port (JSON) als zweiter Server"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr ""
+msgstr "`profiles` besteht, auch unter den Sanitizern. Nach dem Lauf gegen Cosmian KMS geschrieben: noch nicht gegen einen wirklichen Server ausgeführt."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr ""
+msgstr "Die neun Beispiele der ersten Zeile haben sich seit diesem Lauf geändert, am 2026-12-09: Sie bauen *Cryptographic Parameters*, den *Revocation Reason* und die Objekte von *Register* mit den Funktionen für [Strukturen aus benannten Feldern](1), füllen *Create* und *Create Key Pair* mit den [Kurzformen](2) aus, und `certificate` sendet die Struktur von Cosmian KMS mit `kmip_item_cosmian_certificate_attributes`. Die Hilfsfunktionen testet `cargo test -p kmipkit-ffi` (jede Struktur gegen das, was der Rust-Typ liest, jede Kurzform gegen die Feld für Feld geschriebene Anfrage: `test_structures_from_named_fields` und `test_shortcuts` von `tests/c/abi.c`), und die CI baut die Beispiele. Am 2026-12-10 hat sich `key_lifecycle` noch einmal geändert: Es nimmt beide Schlüssel mit `kmip_retire` außer Betrieb, statt sie zu widerrufen und zu vernichten. Die geänderten Dateien wurden nicht noch einmal gegen einen wirklichen Server ausgeführt."
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
-msgstr ""
+msgstr "kmipkit-ffi: KMIPKit für C"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The C ABI of KMIPKit: the whole Rust library behind one C header and a shared or static library, `kmipkit_c`. A C or C++ program uses it to have a KMIP server create, store, hand out and use keys, certificates and secrets; the Java, C#, C++, Python, Go and Node.js bindings of this repository are built on it."
-msgstr ""
+msgstr "Die C-ABI von KMIPKit: die ganze Rust-Bibliothek hinter einem C-Header und einer dynamischen oder statischen Bibliothek, `kmipkit_c`. Ein C- oder C++-Programm verwendet sie, um einen KMIP-Server Schlüssel, Zertifikate und Geheimnisse erzeugen, aufbewahren, herausgeben und verwenden zu lassen; die Bindings dieses Repositorys für Java, C#, C++, Python, Go und Node.js bauen darauf auf."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a request structure in, a response structure out, a `kmip_status` back."
-msgstr ""
+msgstr "Jede Operation von KMIP 2.0, 2.1 und 3.0 ist eine Funktion dieser Form: eine Anfragestruktur hinein, eine Antwortstruktur heraus, ein `kmip_status` zurück."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr ""
+msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0), ABI 2, und vor 1.5.0 ABI 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases tragen das Tag `c-vX.Y.Z` und enthalten ein von der CI gebautes Archiv je Plattform, auf GitHub ([Releases](1)); kein Systempaket hat sie. Was jedes ändert, steht im [Changelog](2). Die ABI-Nummer ändert sich nur, wenn ein gegen einen älteren Header gebautes Programm die Bibliothek nicht mehr verwenden könnte ([Stabilität](3)). Bisher gegen drei wirkliche Server getestet, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und den PQCToday-KMIP-Server 0.17.0 ([Interop](4)). Sie hat einen einzigen Maintainer."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr ""
+msgstr "2.0, 2.1 und 3.0 (3.0 ist bei OASIS ein Entwurf). Der Client spricht die erste Version aus der Liste des Servers, in dessen Reihenfolge, die er ebenfalls hat."
 
 #: crates/kmipkit-ffi/README.md
 msgid "A function for every operation a client sends; a listener and a handler for the five a server sends."
-msgstr ""
+msgstr "Eine Funktion für jede Operation, die ein Client sendet; ein Listener und ein Handler für die fünf, die ein Server sendet."
 
 #: crates/kmipkit-ffi/README.md
 msgid "TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 by OpenSSL."
-msgstr ""
+msgstr "TTLV, JSON oder XML, direkt über TLS (Port 5696) oder als HTTPS-Anfragen. TLS 1.2 und 1.3, von OpenSSL."
 
 #: crates/kmipkit-ffi/README.md
 msgid "A client per connection; a pool for threads; an asynchronous pool whose answers come to a function of the program."
-msgstr ""
+msgstr "Ein Client je Verbindung; ein Pool für Threads; ein asynchroner Pool, dessen Antworten bei einer Funktion des Programms ankommen."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr ""
+msgstr "Standardmäßig reines KMIP; ein Serverprofil je Verbindung (die von Cosmian KMS und Utimaco ESKM eingebaut, oder ein aus einer Datei geladenes), die Frage an den Server, welches er braucht (`kmip_profile_detect`), und Einstellungen einer Verbindung und einer einzelnen Anfrage ([Profile](1), [in C](2))."
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
-msgstr ""
+msgstr "Ein Server ohne Profil"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The probe (`kmip_probe_run`, or the whole command `kmip_probe_command`) measures what it needs and writes its profile ([the probe](1)). In every release from 0.3.0 on."
-msgstr ""
+msgstr "Die Sonde (`kmip_probe_run` oder der ganze Befehl `kmip_probe_command`) misst, was er braucht, und schreibt sein Profil ([die Sonde](1)). In jedem Release ab 0.3.0."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Whether the server refused or the library had no answer to act on (`kmip_error_origin`), a status, a message, a hint, and a technical detail apart; the library's logs, to a function of the program (`kmip_log_set`) or without changing it (`KMIPKIT_LOG=debug`) ([diagnostics](1))."
-msgstr ""
+msgstr "Ob der Server abgelehnt hat oder die Bibliothek keine Antwort hatte, mit der sich etwas anfangen ließe (`kmip_error_origin`), ein Status, eine Meldung, ein Hinweis und getrennt davon ein technisches Detail; die Logs der Bibliothek, an eine Funktion des Programms (`kmip_log_set`) oder ohne es zu ändern (`KMIPKIT_LOG=debug`) ([Diagnose](1))."
 
 #: crates/kmipkit-ffi/README.md
 msgid "`kmip_envelope_*`: data sealed in the program with a key of its own that a KMS key protects; bytes, streams by callbacks and files by path; rewrap for another KMS key ([in C](1)). From 1.1.0 on."
-msgstr ""
+msgstr "`kmip_envelope_*`: Daten, die im Programm mit einem eigenen Schlüssel versiegelt werden, den ein KMS-Schlüssel schützt; Bytes, Streams über Callbacks und Dateien über ihren Pfad; Neuverpacken für einen anderen KMS-Schlüssel ([in C](1)). Ab 1.1.0."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Everything else"
-msgstr ""
+msgstr "Alles andere"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Batches, traces, previews of a request, vendors' extensions, a transport of the program's own, a listener that can be closed from another thread."
-msgstr ""
+msgstr "Batches, Traces, Vorschauen einer Anfrage, Erweiterungen der Hersteller, ein eigener Transport des Programms, ein Listener, der sich aus einem anderen Thread schließen lässt."
 
 #: crates/kmipkit-ffi/README.md
 msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h`. C99 and C++11. Generated from the Rust source by `cargo xtask ffi`: never edited by hand."
-msgstr ""
+msgstr "`include/kmipkit.h`, der `kmipkit_operations.h` und `kmipkit_constants.h` einbindet. C99 und C++11. Aus dem Rust-Quelltext von `cargo xtask ffi` generiert: nie von Hand bearbeitet."
 
 #: crates/kmipkit-ffi/README.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr ""
+msgstr "Das GitHub-Release [`v1.5.1`](1) hat ein vorgefertigtes Archiv für `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) und `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): die Header, die dynamische und die statische Bibliothek und, außer unter Windows, eine `kmipkit.pc`, die funktioniert, wo auch immer das Archiv entpackt wird. Die für Linux verwenden das OpenSSL 3 des Systems; in die anderen ist es eingebaut. Rust wird nicht gebraucht ([aus dem Archiv eines Releases](2)):"
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
-msgstr ""
+msgstr "Aus den Quellen braucht es Rust 1.94 oder neuer, OpenSSL 3.0 oder neuer mit seinen Headern und einen C-Compiler. Unter Linux und macOS:"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The `Makefile` of this directory builds the library for release with cargo and installs the headers, `libkmipkit_c.so.2` (named for the ABI; `libkmipkit_c.2.dylib` on macOS) with the link `libkmipkit_c.so`, `libkmipkit_c.a` and `kmipkit.pc`; `make dist` makes the same as a tree that can be moved, and `FEATURES=\"async probe vendored-openssl\"` builds OpenSSL into the library. Its variables, static linking, Windows (where `cargo build` and CMake are the way) and building without the asynchronous pool or the probe: [building, installing and linking](1)."
-msgstr ""
+msgstr "Das `Makefile` dieses Verzeichnisses baut die Bibliothek mit cargo für das Release und installiert die Header, `libkmipkit_c.so.2` (nach der ABI benannt; unter macOS `libkmipkit_c.2.dylib`) mit dem Link `libkmipkit_c.so`, `libkmipkit_c.a` und `kmipkit.pc`; `make dist` erzeugt dasselbe als Baum, der sich verschieben lässt, und `FEATURES=\"async probe vendored-openssl\"` baut OpenSSL in die Bibliothek. Seine Variablen, statisches Linken, Windows (wo `cargo build` und CMake der Weg sind) und das Bauen ohne den asynchronen Pool oder die Sonde: [bauen, installieren und linken](1)."
 
 #: crates/kmipkit-ffi/README.md
 msgid "The guide: a first request, tasks, every option, errors, memory, threads"
-msgstr ""
+msgstr "Die Anleitung: eine erste Anfrage, Aufgaben, jede Option, Fehler, Speicher, Threads"
 
 #: crates/kmipkit-ffi/README.md
 msgid "One program per task, against any KMIP server"
-msgstr ""
+msgstr "Ein Programm je Aufgabe, gegen jeden KMIP-Server"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every function, structure and field"
-msgstr ""
+msgstr "Jede Funktion, jede Struktur und jedes Feld"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The headers in [`include/`](1)"
-msgstr ""
+msgstr "Die Header in [`include/`](1)"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Writing a binding for another language over this ABI"
-msgstr ""
+msgstr "Ein Binding für eine andere Sprache über dieser ABI schreiben"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Verifying a server, in C"
-msgstr ""
+msgstr "Einen Server verifizieren, in C"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The functions of the ABI: each converts what C gives into the types of `kmipkit`, calls it and converts the answer back. With `kmipkit-agility-ffi` and `kmipkit-pkcs11`, the only crates of the workspace that allow `unsafe`, but for one file of `kmipkit`, `src/fips.rs`."
-msgstr ""
+msgstr "Die Funktionen der ABI: Jede wandelt, was C übergibt, in die Typen von `kmipkit` um, ruft es auf und wandelt die Antwort zurück. Mit `kmipkit-agility-ffi` und `kmipkit-pkcs11` die einzigen Crates des Workspace, die `unsafe` erlauben, abgesehen von einer Datei von `kmipkit`, `src/fips.rs`."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Generated by `cargo xtask ffi`; CI runs it with `--check`."
-msgstr ""
+msgstr "Von `cargo xtask ffi` generiert; die CI führt es mit `--check` aus."
 
 #: crates/kmipkit-ffi/README.md
 msgid "The name of the shared library when it is installed; `make install`."
-msgstr ""
+msgstr "Der Name der dynamischen Bibliothek, wenn sie installiert ist; `make install`."
 
 #: crates/kmipkit-ffi/README.md
 msgid "The C tests: a C program against the fake server, under the sanitizers, and the C of the guide kept true."
-msgstr ""
+msgstr "Die C-Tests: ein C-Programm gegen den simulierten Server, unter den Sanitizern, und das C der Anleitung, das wahr gehalten wird."
 
 #: crates/kmipkit-ffi/README.md
 msgid "How it is made and tested: [the guide](1). Apache-2.0, like the rest of the repository."
-msgstr ""
+msgstr "Wie es gebaut und getestet ist: [die Anleitung](1). Apache-2.0, wie der Rest des Repositorys."
 
 #: docs/c/connecting.md
 msgid "Part of the [C guide](1). Everything about a connection is said in one structure, `kmip_options`, before connecting. This page is the settings a program meets first; [every option](2) lists them all with their defaults, and [connections.md](3) says what the library does when a connection is lost."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). Alles über eine Verbindung wird in einer einzigen Struktur gesagt, `kmip_options`, vor dem Verbinden. Diese Seite sind die Einstellungen, denen ein Programm zuerst begegnet; [jede Option](2) führt sie alle mit ihren Standardwerten auf, und [connections.md](3) sagt, was die Bibliothek tut, wenn eine Verbindung verloren geht."
 
 #: docs/c/connecting.md
 msgid "`kmip_connect` opens the connection, does the TLS handshake and, unless the options name one KMIP version, agrees with the server on a version both speak: the first of the server's list, which is usually the newest. `client` receives the connection, to close with `kmip_client_free`. The whole program is [`connect.c`](1)."
-msgstr ""
+msgstr "`kmip_connect` öffnet die Verbindung, macht den TLS-Handshake und vereinbart, wenn die Optionen nicht eine KMIP-Version nennen, mit dem Server eine Version, die beide sprechen: die erste der Liste des Servers, meist die neueste. `client` erhält die Verbindung, zu schließen mit `kmip_client_free`. Das ganze Programm ist [`connect.c`](1)."
 
 #: docs/c/connecting.md
 msgid "Only `host` is required. The library reads no configuration file, and no environment variable but the two of [its logs](1): what is not in the options is the default. OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` to find the system's authorities, which it trusts when there is no `ca_file`, and [`kmip_probe_command`](2) reads its `KMIPKIT_PROBE_*`."
-msgstr ""
+msgstr "Nur `host` ist erforderlich. Die Bibliothek liest keine Konfigurationsdatei und keine Umgebungsvariable außer den beiden [ihrer Logs](1): Was nicht in den Optionen steht, ist der Standardwert. OpenSSL liest `SSL_CERT_FILE` und `SSL_CERT_DIR`, um die Zertifizierungsstellen des Systems zu finden, denen es vertraut, wenn es kein `ca_file` gibt, und [`kmip_probe_command`](2) liest seine `KMIPKIT_PROBE_*`."
 
 #: docs/c/connecting.md
 msgid "The system's authorities"
-msgstr ""
+msgstr "Die Zertifizierungsstellen des Systems"
 
 #: docs/c/connecting.md
 msgid "A PEM file with the authorities that may have signed the server's certificate."
-msgstr ""
+msgstr "Eine PEM-Datei mit den Zertifizierungsstellen, die das Zertifikat des Servers signiert haben dürfen."
 
 #: docs/c/connecting.md
 msgid "A list of more such files: the authorities of all of them are trusted."
-msgstr ""
+msgstr "Eine Liste weiterer solcher Dateien: Den Zertifizierungsstellen von allen wird vertraut."
 
 #: docs/c/connecting.md
 msgid "The same, in memory: a `kmip_bytes` with the PEM text."
-msgstr ""
+msgstr "Dasselbe im Speicher: ein `kmip_bytes` mit dem PEM-Text."
 
 #: docs/c/connecting.md
 msgid "The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "Der Name, den das Zertifikat des Servers haben muss, wenn es nicht der Host ist: beim Verbinden über eine IP-Adresse oder durch einen Tunnel."
 
 #: docs/c/connecting.md
 msgid "Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else."
-msgstr ""
+msgstr "Das Zertifikat des Servers überhaupt nicht verifizieren. Für einen Test mit Wegwerfzertifikaten, und für nichts anderes."
 
 #: docs/c/connecting.md
 msgid "A KMIP server almost always has a certificate from a private authority, so `ca_file` is almost always needed."
-msgstr ""
+msgstr "Ein KMIP-Server hat fast immer ein Zertifikat einer privaten Zertifizierungsstelle, `ca_file` wird also fast immer gebraucht."
 
 #: docs/c/connecting.md
 msgid "Most KMIP servers identify the client by its certificate. It is given in one of three ways:"
-msgstr ""
+msgstr "Die meisten KMIP-Server erkennen den Client an seinem Zertifikat. Es wird auf eine von drei Arten angegeben:"
 
 #: docs/c/connecting.md
 msgid "Two PEM files: the certificate (with its chain) and its private key."
-msgstr ""
+msgstr "Zwei PEM-Dateien: das Zertifikat (mit seiner Kette) und sein privater Schlüssel."
 
 #: docs/c/connecting.md
 msgid "A PKCS #12 archive in memory, and its password."
-msgstr ""
+msgstr "Ein PKCS-#12-Archiv im Speicher und sein Passwort."
 
 #: docs/c/connecting.md
 msgid "The two fields of a pair go together: one without the other is `KMIP_STATUS_INVALID_ARGUMENT`. A PEM key that is encrypted needs its passphrase in `key_passphrase`:"
-msgstr ""
+msgstr "Die beiden Felder eines Paars gehören zusammen: Eines ohne das andere ist `KMIP_STATUS_INVALID_ARGUMENT`. Ein verschlüsselter PEM-Schlüssel braucht seine Passphrase in `key_passphrase`:"
 
 #: docs/c/connecting.md
 msgid "Without it, connecting fails at once with `KMIP_STATUS_CONFIGURATION` and a hint that names the field; nothing asks for the passphrase on the terminal ([troubleshooting](1)). A key that is not encrypted ignores it."
-msgstr ""
+msgstr "Ohne sie schlägt das Verbinden sofort mit `KMIP_STATUS_CONFIGURATION` und einem Hinweis fehl, der das Feld nennt; nichts fragt am Terminal nach der Passphrase ([Fehlerbehebung](1)). Ein nicht verschlüsselter Schlüssel ignoriert sie."
 
 #: docs/c/connecting.md
 msgid "`KMIP_TLS_1_2` or `KMIP_TLS_1_3`. KMIP allows nothing older, so nothing older is offered."
-msgstr ""
+msgstr "`KMIP_TLS_1_2` oder `KMIP_TLS_1_3`. KMIP erlaubt nichts Älteres, also wird nichts Älteres angeboten."
 
 #: docs/c/connecting.md
 msgid "The newest TLS offered: `KMIP_TLS_1_2` to see whether a server accepts TLS 1.2. Older than `minimum_tls_version` is `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "Die neueste angebotene TLS-Version: `KMIP_TLS_1_2`, um zu sehen, ob ein Server TLS 1.2 akzeptiert. Älter als `minimum_tls_version` ist `KMIP_STATUS_CONFIGURATION`."
 
 #: docs/c/connecting.md
 msgid "The cipher suites of TLS 1.2, in OpenSSL's syntax."
-msgstr ""
+msgstr "Die Cipher-Suites für TLS 1.2, in der Syntax von OpenSSL."
 
 #: docs/c/connecting.md
 msgid "The cipher suites of TLS 1.3, in OpenSSL's syntax."
-msgstr ""
+msgstr "Die Cipher-Suites für TLS 1.3, in der Syntax von OpenSSL."
 
 #: docs/c/connecting.md
 msgid "Field or function"
-msgstr ""
+msgstr "Feld oder Funktion"
 
 #: docs/c/connecting.md
 msgid "The groups to offer, in OpenSSL's syntax."
-msgstr ""
+msgstr "Die anzubietenden Gruppen, in der Syntax von OpenSSL."
 
 #: docs/c/connecting.md
 msgid "What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`\"TLSv1.3\"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`\"TLS_AES_256_GCM_SHA384\"`) or `KMIP_TLS_DETAIL_GROUP` (`\"X25519MLKEM768\"`). Null when no connection is open, or there is no group. With `KMIP_CONNECTION_PER_REQUEST`, that of the last connection closed after its request."
-msgstr ""
+msgstr "Was vereinbart wurde, als Text, der mit `kmip_string_free` freizugeben ist: `KMIP_TLS_DETAIL_VERSION` (`\"TLSv1.3\"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`\"TLS_AES_256_GCM_SHA384\"`) oder `KMIP_TLS_DETAIL_GROUP` (`\"X25519MLKEM768\"`). Null, wenn keine Verbindung offen ist oder es keine Gruppe gibt. Mit `KMIP_CONNECTION_PER_REQUEST` das der letzten nach ihrer Anfrage geschlossenen Verbindung."
 
 #: docs/c/connecting.md
 msgid "The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on."
-msgstr ""
+msgstr "Die drei eines asynchronen Pools auf einmal, alle von der zuletzt verwendeten Verbindung: `false`, wenn der Transport nicht TLS ist. Eine Stelle, die null ist, wird nicht geschrieben. Es antwortet von dem Moment an, in dem der Pool erzeugt ist, auch während alle seine Verbindungen in Verwendung sind. Ab 1.4.0."
 
 #: docs/c/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `KMIP_STATUS_CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version = KMIP_TLS_1_3`), and check the group agreed on (`kmip_client_copy_tls_detail`)."
-msgstr ""
+msgstr "**Eine hybride Gruppe braucht OpenSSL 3.5 oder neuer** auf dieser Seite und einen Server, dessen TLS die ML-KEM-Hybride hat. Ein Name, den dieses OpenSSL nicht hat, ist beim Verbinden ein Fehler von der Art `KMIP_STATUS_CONFIGURATION`. Nur mit hybriden Gruppen lehnt ein Server, der keine davon hat, TLS 1.3 ab; aber TLS 1.2, standardmäßig erlaubt, kann sich weiterhin auf einen Schlüsselaustausch ganz ohne Gruppe einigen (RSA, Diffie-Hellman über endlichen Körpern), der nicht post-quanten-sicher ist. Um eine hybride Gruppe zu verlangen, setzen Sie auch das Minimum auf TLS 1.3 (`minimum_tls_version = KMIP_TLS_1_3`), und prüfen Sie die vereinbarte Gruppe (`kmip_client_copy_tls_detail`)."
 
 #: docs/c/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
@@ -1327,95 +1327,95 @@ msgstr "`kmip_options_check_tls` liest die Dateien und gibt alles an OpenSSL, wi
 
 #: docs/c/connecting.md
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
-msgstr ""
+msgstr "KMIP wird auf zwei Arten übertragen, jede meist an ihrem eigenen Port des Servers: direkt über TLS (die Voreinstellung) oder als HTTPS-`POST`-Anfragen. Der Port ist ohne Angabe 5696, bei beiden; Cosmian KMS hat HTTPS auf 9998. Und in drei Kodierungen: TTLV (die Voreinstellung, die jeder KMIP-Server hat), JSON oder XML."
 
 #: docs/c/connecting.md
 msgid "Nothing else in the program changes: the operations and their structures are the same whatever carries them."
-msgstr ""
+msgstr "Sonst ändert sich im Programm nichts: Die Operationen und ihre Strukturen sind dieselben, was auch immer sie überträgt."
 
 #: docs/c/connecting.md
 msgid "The library writes what KMIP says unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its reason ([profiles.md](1)). It is chosen per connection, by the product and its version (`profile_product` and `profile_version` of `kmip_options`); a field of the options comes before it, and a field of `kmip_call` before both ([every setting](2))."
-msgstr ""
+msgstr "Die Bibliothek schreibt, was KMIP sagt, wenn nichts anderes angegeben ist. Was ein bekannter Server darüber hinaus braucht, ist sein **Profil**: die Einstellungen, die ein Produkt in einer Version braucht, jede mit ihrem Grund ([profiles.md](1)). Es wird je Verbindung gewählt, über das Produkt und seine Version (`profile_product` und `profile_version` von `kmip_options`); ein Feld der Optionen geht ihm vor und ein Feld von `kmip_call` beiden ([jede Einstellung](2))."
 
 #: docs/c/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own:"
-msgstr ""
+msgstr "Ein Programm, das mit mehreren Servern spricht, erzeugt für jeden einen Client, jeden mit dem Profil seines Servers, und dieselben Aufrufe gehen an alle: Es fragt nie, mit welchem Server es spricht. `profiles.c` tut es mit zwei Servern, einem, wie KMIP es sagt, und einem mit dem Profil von Cosmian KMS 5.30.0, und einer Anfrage mit einer eigenen Einstellung:"
 
 #: docs/c/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints:"
-msgstr ""
+msgstr "Gegen den Testserver des Repositorys, mit seinem HTTPS-Port als zweitem Server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), gibt es aus:"
 
 #: docs/c/connecting.md
 msgid "`kmip_profile_find` knows only the versions the profile was prepared for: any other is `KMIP_STATUS_INVALID_ARGUMENT`, whose message names the ones it knows, for the program to choose one explicitly. The profiles the library has, what each sets and why, are [listed in options](1)."
-msgstr ""
+msgstr "`kmip_profile_find` kennt nur die Versionen, für die das Profil vorbereitet wurde: Jede andere ist `KMIP_STATUS_INVALID_ARGUMENT`, dessen Meldung die bekannten nennt, damit das Programm ausdrücklich eine wählt. Die Profile, die die Bibliothek hat, was jedes setzt und warum, sind [in den Optionen aufgeführt](1)."
 
 #: docs/c/connecting.md
 msgid "sends a KMIP *Credential* of type *Username and Password* with every request, besides or instead of the client certificate. `password` needs `username`."
-msgstr ""
+msgstr "sendet mit jeder Anfrage ein *Credential* von KMIP vom Typ *Username and Password*, neben dem Client-Zertifikat oder an dessen Stelle. `password` braucht `username`."
 
 #: docs/c/connecting.md
 msgid "Any other credential (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) is a *Credential* structure built as an item ([items](1)) and given in `credentials`, as many as needed (from 1.4.0 on). Every connection made with the options sends them: each one of a pool, synchronous or asynchronous, and those opened again after a failure."
-msgstr ""
+msgstr "Andere Zugangsdaten (Device, Attestation, One Time Password, Hashed Password, Ticket und in KMIP 3.0 Password und Certificate) sind eine *Credential*-Struktur, als Item gebaut ([Items](1)) und in `credentials` angegeben, so viele wie nötig (ab 1.4.0). Jede mit den Optionen erzeugte Verbindung sendet sie: jede eines Pools, synchron oder asynchron, und die nach einem Fehler wieder geöffneten."
 
 #: docs/c/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to the client with `kmip_client_add_credential`, or to an asynchronous pool with `kmip_async_pool_add_credential`. On a client taken from a pool it lasts until the client is given back."
-msgstr ""
+msgstr "Zugangsdaten, die das Programm später bekommt, wie das Ticket eines *Login*, werden dem Client mit `kmip_client_add_credential` hinzugefügt oder einem asynchronen Pool mit `kmip_async_pool_add_credential`. Bei einem aus einem Pool genommenen Client gelten sie, bis der Client zurückgegeben wird."
 
 #: docs/c/connecting.md
 msgid "`kmip_client_remove_credential` stops sending it: it removes every credential equal to the item given, added this way or given in the options, and says whether there was one. A program does this with the ticket of a *Login* after its *Logout*, or with a credential that changed."
-msgstr ""
+msgstr "`kmip_client_remove_credential` beendet das Senden: Es entfernt alle Zugangsdaten, die dem angegebenen Item gleichen, so hinzugefügt oder in den Optionen angegeben, und sagt, ob es welche gab. Ein Programm tut das mit dem Ticket eines *Login* nach seinem *Logout* oder mit Zugangsdaten, die sich geändert haben."
 
 #: docs/c/connecting.md
 msgid "A version is one number, `KMIP_VERSION_2_0`, `KMIP_VERSION_2_1` or `KMIP_VERSION_3_0`, so versions compare with `<` and `>=`; `kmip_version_name` gives it as text, `\"2.1\"`: a string owned by the library, which the program must not free. `kmip_async_pool_version` is the same for an asynchronous pool."
-msgstr ""
+msgstr "Eine Version ist eine einzige Zahl, `KMIP_VERSION_2_0`, `KMIP_VERSION_2_1` oder `KMIP_VERSION_3_0`, Versionen lassen sich also mit `<` und `>=` vergleichen; `kmip_version_name` liefert sie als Text, `\"2.1\"`: ein String, der der Bibliothek gehört und den das Programm nicht freigeben darf. `kmip_async_pool_version` ist dasselbe für einen asynchronen Pool."
 
 #: docs/c/connecting.md
 msgid "By default the client accepts the three and speaks the one the server prefers. `versions` narrows that, and `version` speaks one without asking the server:"
-msgstr ""
+msgstr "Standardmäßig akzeptiert der Client alle drei und spricht die, die der Server bevorzugt. `versions` engt das ein, und `version` spricht eine, ohne den Server zu fragen:"
 
 #: docs/c/connecting.md
 msgid "With the two blocks above, against a test server that speaks 3.0 and 2.1 over HTTPS, the program prints the version before and after narrowing:"
-msgstr ""
+msgstr "Mit den beiden Blöcken oben, gegen einen Testserver, der 3.0 und 2.1 über HTTPS spricht, gibt das Programm die Version vor und nach dem Einengen aus:"
 
 #: docs/c/connecting.md
 msgid "Not set"
-msgstr ""
+msgstr "Nicht gesetzt"
 
 #: docs/c/connecting.md
 msgid "The client asks the server (*Discover Versions*) and speaks the first version of the server's answer that is 3.0, 2.1 or 2.0: the one the server prefers, usually the newest."
-msgstr ""
+msgstr "Der Client fragt den Server (*Discover Versions*) und spricht die erste Version der Antwort des Servers, die 3.0, 2.1 oder 2.0 ist: die, die der Server bevorzugt, meist die neueste."
 
 #: docs/c/connecting.md
 msgid "Several"
-msgstr ""
+msgstr "Mehrere"
 
 #: docs/c/connecting.md
 msgid "The same, among those."
-msgstr ""
+msgstr "Dasselbe, unter diesen."
 
 #: docs/c/connecting.md
 msgid "One"
-msgstr ""
+msgstr "Eine"
 
 #: docs/c/connecting.md
 msgid "That one, without asking: for a server that does not answer *Discover Versions*."
-msgstr ""
+msgstr "Diese, ohne zu fragen: für einen Server, der *Discover Versions* nicht beantwortet."
 
 #: docs/c/connecting.md
 msgid "If the server has none of them, `kmip_connect` fails with `KMIP_STATUS_NO_COMMON_VERSION`. A request that uses something the agreed version does not have is refused before it is sent ([errors](1)). How a version is agreed, and what differs between them, is in [versioning.md](2)."
-msgstr ""
+msgstr "Hat der Server keine davon, schlägt `kmip_connect` mit `KMIP_STATUS_NO_COMMON_VERSION` fehl. Eine Anfrage, die etwas verwendet, das die vereinbarte Version nicht hat, wird abgelehnt, bevor sie gesendet wird ([Fehler](1)). Wie eine Version vereinbart wird und worin sie sich unterscheiden, steht in [versioning.md](2)."
 
 #: docs/c/connecting.md
 msgid "*Query* says which operations and object types the server has:"
-msgstr ""
+msgstr "*Query* sagt, welche Operationen und Objekttypen der Server hat:"
 
 #: docs/c/connecting.md
 msgid "[`connect.c`](1) prints both."
-msgstr ""
+msgstr "[`connect.c`](1) gibt beides aus."
 
 #: docs/c/connecting.md
 msgid "The wait for each read and each write. Negative: forever."
-msgstr ""
+msgstr "Das Warten auf jedes Lesen und jedes Schreiben. Negativ: unbegrenzt."
 
 #: docs/c/connecting.md
 msgid "As `timeout_ms`"
@@ -1423,79 +1423,79 @@ msgstr "Wie `timeout_ms`"
 
 #: docs/c/connecting.md
 msgid "0: 120 seconds (negative: no bound beyond `timeout_ms`)"
-msgstr ""
+msgstr "0: 120 Sekunden (negativ: keine Grenze außer `timeout_ms`)"
 
 #: docs/c/connecting.md
 msgid "The wait for a whole exchange: writing a request and reading all of its response. Opening the connection is not part of it."
-msgstr ""
+msgstr "Das Warten auf einen ganzen Austausch: eine Anfrage schreiben und ihre ganze Antwort lesen. Das Öffnen der Verbindung gehört nicht dazu."
 
 #: docs/c/connecting.md
 msgid "0: for as long as it takes"
-msgstr ""
+msgstr "0: so lange, wie es dauert"
 
 #: docs/c/connecting.md
 msgid "How long `kmip_pool_get` waits for a free connection ([pools](1))."
-msgstr ""
+msgstr "Wie lange `kmip_pool_get` auf eine freie Verbindung wartet ([Pools](1))."
 
 #: docs/c/connecting.md
 msgid "Once, for the operations that only read"
-msgstr ""
+msgstr "Einmal, für die Operationen, die nur lesen"
 
 #: docs/c/connecting.md
 msgid "When a request is sent again after the connection failed: a `kmip_retry`."
-msgstr ""
+msgstr "Wann eine Anfrage erneut gesendet wird, nachdem die Verbindung ausgefallen ist: ein `kmip_retry`."
 
 #: docs/c/connecting.md
 msgid "Null: one attempt"
-msgstr ""
+msgstr "Null: ein Versuch"
 
 #: docs/c/connecting.md
 msgid "How `kmip_connect` tries again to open the first connection: a `kmip_retry`. For a server that is starting or restarting, which may accept the TCP connection before its TLS is ready."
-msgstr ""
+msgstr "Wie `kmip_connect` erneut versucht, die erste Verbindung zu öffnen: ein `kmip_retry`. Für einen Server, der gerade startet oder neu startet und die TCP-Verbindung annehmen kann, bevor sein TLS bereit ist."
 
 #: docs/c/connecting.md
 msgid "Or `KMIP_CONNECTION_PER_REQUEST`: a connection opened and closed for each request."
-msgstr ""
+msgstr "Oder `KMIP_CONNECTION_PER_REQUEST`: eine Verbindung, die für jede Anfrage geöffnet und geschlossen wird."
 
 #: docs/c/connecting.md
 msgid "A lost connection is opened again by the next request, without the program doing anything. `retry` covers those requests, not `kmip_connect` itself: by default a failure to connect is its error at once. A program that may start before its server, or connect while it restarts, says how long to keep trying:"
-msgstr ""
+msgstr "Eine verlorene Verbindung öffnet die nächste Anfrage wieder, ohne dass das Programm etwas tut. `retry` deckt diese Anfragen ab, nicht `kmip_connect` selbst: Standardmäßig ist ein Fehler beim Verbinden sofort dessen Fehler. Ein Programm, das vor seinem Server starten oder sich verbinden kann, während dieser neu startet, sagt, wie lange es weiter versucht werden soll:"
 
 #: docs/c/connecting.md
 msgid "Each attempt is a `KMIP_EVENT_RETRYING` of the trace. A handshake refused for a certificate fails the same way every time, so a long `connect_retry` only delays that error. What is sent again and what is not, and why, is in [connections.md](1); [every option](2) has the fields of `kmip_retry`."
-msgstr ""
+msgstr "Jeder Versuch ist ein `KMIP_EVENT_RETRYING` des Trace. Ein wegen eines Zertifikats abgelehnter Handshake schlägt jedes Mal auf dieselbe Weise fehl, ein langes `connect_retry` verzögert diesen Fehler also nur. Was erneut gesendet wird und was nicht, und warum, steht in [connections.md](1); [jede Option](2) enthält die Felder von `kmip_retry`."
 
 #: docs/c/connecting.md
 msgid "`kmip_client_free` closes the connection. There is nothing else to shut down: the library has nothing to initialise before the first call and nothing to clean up after the last."
-msgstr ""
+msgstr "`kmip_client_free` schließt die Verbindung. Sonst ist nichts herunterzufahren: Die Bibliothek hat vor dem ersten Aufruf nichts zu initialisieren und nach dem letzten nichts aufzuräumen."
 
 #: docs/c/connecting.md
 msgid "A client is for one thread at a time. For several threads, see [pools](1)."
-msgstr ""
+msgstr "Ein Client ist jeweils nur für einen Thread. Für mehrere Threads siehe [Pools](1)."
 
 #: docs/c/connecting.md
 msgid "What it changes"
-msgstr ""
+msgstr "Was es ändert"
 
 #: docs/c/connecting.md
 msgid "Adds a credential sent with every request from now on."
-msgstr ""
+msgstr "Fügt Zugangsdaten hinzu, die von jetzt an mit jeder Anfrage gesendet werden."
 
 #: docs/c/connecting.md
 msgid "Stops sending a credential: every one equal to the item given is removed, and `removed` says whether there was one."
-msgstr ""
+msgstr "Beendet das Senden von Zugangsdaten: Alle, die dem angegebenen Item gleichen, werden entfernt, und `removed` sagt, ob es welche gab."
 
 #: docs/c/connecting.md
 msgid "Tells the client one more product the server is, and from then on uses its names in JSON and XML ([vendors](1))."
-msgstr ""
+msgstr "Sagt dem Client ein weiteres Produkt, das der Server ist, und verwendet von da an dessen Namen in JSON und XML ([Hersteller](1))."
 
 #: docs/c/connecting.md
 msgid "What is done with attributes the library cannot read: `KMIP_UNREADABLE_ATTRIBUTES_FAIL` or `KMIP_UNREADABLE_ATTRIBUTES_KEEP`."
-msgstr ""
+msgstr "Was mit Attributen geschieht, die die Bibliothek nicht lesen kann: `KMIP_UNREADABLE_ATTRIBUTES_FAIL` oder `KMIP_UNREADABLE_ATTRIBUTES_KEEP`."
 
 #: docs/c/connecting.md
 msgid "Every setting of how messages are written and read, as one `kmip_settings` ([options](1)): a field that is 0 stays as it was. `kmip_client_settings` reads them back."
-msgstr ""
+msgstr "Jede Einstellung, wie Nachrichten geschrieben und gelesen werden, als ein `kmip_settings` ([Optionen](1)): Ein Feld, das 0 ist, bleibt, wie es war. `kmip_client_settings` liest sie zurück."
 
 #: docs/c/connecting.md
 msgid "Sets, or with a null function removes, the function told what the client does ([diagnostics](1))."

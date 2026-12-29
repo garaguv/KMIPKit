@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**Eine hybride Gruppe braucht OpenSSL 3.5 oder neuer** auf dieser Seite und einen Server, dessen TLS die ML-KEM-Hybride hat. Ein Name, den dieses OpenSSL nicht hat, ist beim Verbinden ein Fehler von der Art `StatusConfiguration`. Nur mit hybriden Gruppen lehnt ein Server, der keine davon hat, TLS 1.3 ab; aber TLS 1.2, standardmäßig erlaubt, kann sich weiterhin auf einen Schlüsselaustausch ganz ohne Gruppe einigen (RSA, Diffie-Hellman über endlichen Körpern), der nicht post-quanten-sicher ist. Um eine hybride Gruppe zu verlangen, setzen Sie auch das Minimum auf TLS 1.3 (`MinimumTLSVersion: kmipkit.TLS13`), und prüfen Sie die vereinbarte Gruppe (`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
