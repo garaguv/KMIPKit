@@ -4155,7 +4155,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "`ProbeObject` has the `uniqueIdentifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remainsText`:"
-msgstr ""
+msgstr "`ProbeObject` ha lo `uniqueIdentifier`, il `name` e il `kind` dell'oggetto, cosa ha risposto il server a *Destroy* (`destroyed`), e cosa ne resta (`remains`), in parole in `remainsText`:"
 
 #: docs/java/probe.md
 msgid "These and `ProbeExit` are not a Java `enum`: each constant is one object, which `==` compares, and a number that a newer native library gives and this jar does not know is kept, in `number()`."
@@ -4263,7 +4263,7 @@ msgstr ""
 
 #: docs/java/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.loadVendor` reads for the rest of the program (`Kmip.loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un prodotto che la libreria non ha si descrive in un file, un `vendor.yaml` nel [formato delle tabelle della libreria stessa](1), che `Kmip.loadVendor` legge per il resto del programma (`Kmip.loadVendorText`, il suo testo). Da quel momento la libreria accetta il nome del prodotto ovunque ne accetti uno:"
 
 #: docs/java/vendors.md
 #, fuzzy
@@ -4273,7 +4273,7 @@ msgstr "I nomi in JSON e XML, il testo per una persona e il controllo della vers
 
 #: docs/java/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Un'enumerazione propria del prodotto ha il nome del suo tag, e i suoi valori si chiedono con quel tag, come quelli di KMIP con il tag di KMIP: `Kmip.vendorValue(acme, Kmip.vendorTag(acme, \"RackColor\"), \"DarkRed\")`. Dalla 1.6.0."
 
 #: docs/java/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."

@@ -4619,7 +4619,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un prodotto che la libreria non ha si descrive in un file, un `vendor.yaml` nel [formato delle tabelle della libreria stessa](1), che `Kmip.LoadVendor` legge per il resto del programma (`Kmip.LoadVendorText`, il suo testo). Da quel momento la libreria accetta il nome del prodotto ovunque ne accetti uno:"
 
 #: docs/csharp/vendors.md
 #, fuzzy
@@ -4629,7 +4629,7 @@ msgstr "I nomi in JSON e XML, il testo per una persona e il controllo della vers
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
-msgstr ""
+msgstr "Un'enumerazione propria del prodotto ha il nome del suo tag, e i suoi valori si chiedono con quel tag, come quelli di KMIP con il tag di KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. Dalla 1.6.0."
 
 #: docs/csharp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperationAsync`). What comes back is the *Response Payload* as the server sent it:"

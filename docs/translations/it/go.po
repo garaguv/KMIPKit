@@ -3683,7 +3683,7 @@ msgstr "Quanto può durare l'intero handshake TLS con un server che si è connes
 
 #: docs/go/settings.md
 msgid "0: 120 seconds, or `Timeout` if that is longer; none if that is off"
-msgstr ""
+msgstr "0: 120 secondi, o `Timeout` se quello è più lungo; nessuno se quello è disattivato"
 
 #: docs/go/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un server esegue le richieste nell'ordine in cui si sono aggiunte. `Batch.AnyOrder` gli lascia scegliere l'ordine (la *Batch Order Option*, false), quando nessuna indica l'oggetto di un'altra. Solo KMIP 2.0 e 2.1: la 3.0 non ha un campo simile, e l'invio del batch è un `StatusInvalidRequest`, senza inviare nulla. Dalla 1.4.0."
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "Ogni risposta deve allora dire di quale richiesta è (lo *Unique Batch Item ID*). Se una di più d'una non lo fa, l'invio del batch è un `StatusInvalidResponse`, anche con `IdentifierCheckOff`: l'ordine delle risposte qui non dice nulla."
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"
@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` è [qualcos'altro che ha guardato](1): il `Subject`, 
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` ha lo `UniqueIdentifier`, il `Name` e il `Kind` dell'oggetto, cosa ha risposto il server a *Destroy* (`Destroyed`), e cosa ne resta (`Remains`), in parole in `RemainsText`:"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
@@ -4751,7 +4751,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "Un prodotto che la libreria non ha si descrive in un file, un `vendor.yaml` nel [formato delle tabelle della libreria stessa](1), che `LoadVendor` legge per il resto del programma (`ParseVendor`, il suo testo). Da quel momento la libreria accetta il nome del prodotto ovunque ne accetti uno:"
 
 #: docs/go/vendors.md
 #, fuzzy
