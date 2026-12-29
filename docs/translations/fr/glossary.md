@@ -70,6 +70,7 @@ chose dans ces pages :
 | balancer | répartiteur de charge |
 | batch, batch item | lot, élément du lot |
 | battery (of a verification) | batterie de tests |
+| big-endian | gros-boutiste |
 | blind index | index aveugle |
 | blocking | bloquant |
 | breaking change | changement incompatible |
@@ -84,6 +85,7 @@ chose dans ces pages :
 | claim (of a server) | ce qu'il déclare, déclaration |
 | client | client |
 | command line | ligne de commande |
+| commitment (of a key, in the envelope) | engagement de clé |
 | compromise (the reason of a *Revoke*) | compromission |
 | connection | connexion |
 | credential | informations d'identification |
@@ -109,10 +111,12 @@ chose dans ces pages :
 | exit code, exit status | code de sortie |
 | expire, end (a certificate) | expirer |
 | exporter | exportateur |
+| external key store (of AWS KMS) | magasin de clés externe |
 | failure, to fail | échec, échouer |
 | fake server | serveur factice |
 | feature (of the library) | fonctionnalité |
 | field | champ |
+| findings (of crypto-agility) | constats |
 | file | fichier |
 | fingerprint (of a value) | empreinte |
 | garbage collector | ramasse-miettes |
@@ -121,6 +125,7 @@ chose dans ces pages :
 | handshake | négociation TLS |
 | hash (operation; value) | hachage, hacher ; hash |
 | header | en-tête, masculin |
+| health check | contrôle de santé |
 | hint | indication |
 | identifier | identifiant |
 | in the clear, plain | en clair |
@@ -134,6 +139,7 @@ chose dans ces pages :
 | key manager | gestionnaire de clés |
 | key material | matériel de clé |
 | key, key pair | clé, paire de clés |
+| label (of a key in PKCS#11) | étiquette |
 | known gap | lacune connue |
 | lease | bail, baux |
 | library, shared library | bibliothèque, bibliothèque partagée |
@@ -203,6 +209,7 @@ chose dans ces pages :
 | suite (of the envelope; of tests) | suite |
 | supply chain | chaîne d'approvisionnement |
 | tenant | locataire |
+| tape, tape drive | bande, lecteur |
 | test | test |
 | test vector | vecteur de test |
 | threat model | modèle de menaces |
