@@ -99,7 +99,7 @@
 | check, validate（リクエスト、ファイル、ポリシー） | 検査する |
 | cipher suite | 暗号スイート |
 | ciphertext, plaintext | 暗号文、平文 |
-| claim（サーバーの） | 表明 |
+| claim（サーバーの） | 表明。動詞は「対応していると述べる」 |
 | client | クライアント |
 | clone | クローン |
 | command line | コマンドライン |
@@ -236,6 +236,7 @@
 | secret | シークレット |
 | segment | セグメント |
 | sensitive（鍵の） | 機密 |
+| scope（プロジェクトの） | 対象範囲 |
 | server | サーバー |
 | server profile | サーバープロファイル |
 | setting | 設定 |
@@ -274,6 +275,7 @@
 | transport | トランスポート |
 | troubleshooting | トラブルシューティング |
 | trust | 信頼する |
+| transparent key | 透過的な鍵 |
 | undo | 元に戻す |
 | upgrade | アップグレード |
 | usage limits | 使用制限 |
