@@ -3339,771 +3339,771 @@ msgstr "이름으로 읽은 PKCS#11 함수나 반환 코드: `item_of_pkcs11_by_
 
 #: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
-msgstr ""
+msgstr "*Key Block*의 길이에서 0과 없는 값의 구별: `structure_with_a_zero`."
 
 #: docs/languages.md
 msgid "An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`."
-msgstr ""
+msgstr "텍스트에 0 문자가 있는 항목: `item_written_and_read`, `request_with_a_zero_in_a_text`."
 
 #: docs/languages.md
 msgid "Checking and showing a request without sending it: `secrets_are_not_shown`."
-msgstr ""
+msgstr "요청을 보내지 않고 확인하고 보여 주기: `secrets_are_not_shown`."
 
 #: docs/languages.md
 msgid "The same with a pool for threads, without a connection: `pool_checks_without_a_connection`."
-msgstr ""
+msgstr "위와 같음, 스레드용 풀에서 연결 없이: `pool_checks_without_a_connection`."
 
 #: docs/languages.md
 msgid "A number KMIP does not define: `item_written_and_read`."
-msgstr ""
+msgstr "KMIP가 정의하지 않은 숫자: `item_written_and_read`."
 
 #: docs/languages.md
 msgid "A vendor attribute, by its name: `vendor_attribute_by_its_name`."
-msgstr ""
+msgstr "이름으로 지정하는 벤더 속성: `vendor_attribute_by_its_name`."
 
 #: docs/languages.md
 msgid "Any object or structure, as items: `item_text_that_is_no_text`."
-msgstr ""
+msgstr "항목으로 다루는 모든 객체나 구조체: `item_text_that_is_no_text`."
 
 #: docs/languages.md
 msgid "The same: *Attribute Reference*: `attribute_reference_of_a_tag`."
-msgstr ""
+msgstr "위와 같음, *Attribute Reference*: `attribute_reference_of_a_tag`."
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
-msgstr ""
+msgstr "TLS의 최저 버전과 최고 버전, 암호 스위트, 그룹: `tls_suite_that_openssl_does_not_have`."
 
 #: docs/languages.md
 msgid "Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`."
-msgstr ""
+msgstr "TLS의 서명 알고리즘, 폐기된 인증서의 목록: `revocation_lists_from_text`."
 
 #: docs/languages.md
 msgid "Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`."
-msgstr ""
+msgstr "연결하지 않고 TLS 설정 확인하기: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`."
 
 #: docs/languages.md
 msgid "A pool of connections: `pool_shared_by_threads`."
-msgstr ""
+msgstr "연결 풀: `pool_shared_by_threads`."
 
 #: docs/languages.md
 msgid "An asynchronous pool: `async_pool_with_many_at_once`."
-msgstr ""
+msgstr "비동기 풀: `async_pool_with_many_at_once`."
 
 #: docs/languages.md
 msgid "The version an asynchronous pool speaks: `async_pool_says_its_version`."
-msgstr ""
+msgstr "비동기 풀이 사용하는 버전: `async_pool_says_its_version`."
 
 #: docs/languages.md
 msgid "A pool of size zero is refused: `pool_of_size_zero`."
-msgstr ""
+msgstr "크기가 0인 풀은 거부됨: `pool_of_size_zero`."
 
 #: docs/languages.md
 msgid "Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`."
-msgstr ""
+msgstr "풀을 닫으면 풀이 빌려준 클라이언트도 닫힘: `pool_closed_with_a_client_lent`."
 
 #: docs/languages.md
 msgid "The attempts of a retry, without a wait between them: `retry_without_a_wait`."
-msgstr ""
+msgstr "사이에 기다리지 않는 재시도: `retry_without_a_wait`."
 
 #: docs/languages.md
 msgid "Cancelling a request that is under way: `async_pool_after_a_cancel`."
-msgstr ""
+msgstr "처리 중인 요청 취소하기: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
 msgid "A transport of the program's own: `transport_that_throws`."
-msgstr ""
+msgstr "프로그램이 직접 만든 전송 방식: `transport_that_throws`."
 
 #: docs/languages.md
 msgid "A vendor the library does not know, from its file: `vendor_of_the_program`."
-msgstr ""
+msgstr "라이브러리가 모르는 벤더를 그 파일에서 읽기: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`."
-msgstr ""
+msgstr "벤더 파일의 모든 잘못을 오류 하나로 알려 주기: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
-msgstr ""
+msgstr "벤더 자체 열거형의 값을 이름으로 쓰기: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "Measuring what a server needs: `probe_scenarios`."
-msgstr ""
+msgstr "서버에 필요한 것 측정하기: `probe_scenarios`."
 
 #: docs/languages.md
 msgid "The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`."
-msgstr ""
+msgstr "HTTPS 리스너의 요청마다의 인코딩: `listener_that_reads_what_it_cannot`."
 
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake: `listener_behind_a_balancer`."
-msgstr ""
+msgstr "TLS 핸드셰이크 앞에 오는 것 읽기: `listener_behind_a_balancer`."
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`."
-msgstr ""
+msgstr "리스너에 다시 연결하면서 TLS 세션을 제안하는 클라이언트: `listener_whose_client_comes_back`."
 
 #: docs/languages.md
 msgid "The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
-msgstr ""
+msgstr "오류의 종류, 어느 쪽의 오류인지: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
 
 #: docs/languages.md
 msgid "Every detail as a field: `error_of_the_server`."
-msgstr ""
+msgstr "필드로 제공하는 모든 세부 정보: `error_of_the_server`."
 
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`."
-msgstr ""
+msgstr "구조체의 필드가 빠졌는지, 예상하지 않은 것인지 여부: `structure_missing_or_unexpected`."
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
-msgstr ""
+msgstr "취소된 호출과 시간이 다 된 호출의 구별: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
 msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `hook_that_throws`."
-msgstr ""
+msgstr "요청마다 보고, 채우고, 거부하는 훅: `hook_refuses`, `hook_that_throws`."
 
 #: docs/languages.md
 msgid "A log, and an event for each call and each wait: `trace_that_throws`."
-msgstr ""
+msgstr "로그, 그리고 호출마다와 대기마다의 이벤트: `trace_that_throws`."
 
 #: docs/languages.md
 msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
-msgstr ""
+msgstr "봉투 암호화, 값: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
 
 #: docs/languages.md
 msgid "Its limits as constants: `envelope_limits`."
-msgstr ""
+msgstr "상수로 제공하는 봉투 암호화의 한도: `envelope_limits`."
 
 #: docs/languages.md
 msgid "Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`."
-msgstr ""
+msgstr "블라인드 인덱스: `blind_index_vectors`, `blind_index_with_a_new_key`."
 
 #: docs/languages.md
 msgid "Signing JWT and JWS: `jwt_vectors`."
-msgstr ""
+msgstr "JWT와 JWS 서명: `jwt_vectors`."
 
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`."
-msgstr ""
+msgstr "위의 기능(봉투, 토큰, 플랫폼의 키, BYOK)과 *retire*: `helpers_take_a_reference`."
 
 #: docs/languages.md
 msgid "The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`."
-msgstr ""
+msgstr "테이프 키의 속성: `tape_key_attributes`, `tape_key_refused`."
 
 #: docs/languages.md
 msgid "Moving keys from a server to another: `transfer_of_a_key`."
-msgstr ""
+msgstr "서버의 키를 다른 서버로 이전하기: `transfer_of_a_key`."
 
 #: docs/languages.md
 msgid "Policies in YAML: `agility_name_with_a_zero`."
-msgstr ""
+msgstr "YAML 정책: `agility_name_with_a_zero`."
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
-msgstr ""
+msgstr "정책이 허용하지 않는 것을 거부하거나 보고하기: `agility_listener_that_throws`."
 
 #: docs/languages.md
 msgid "Keys by recipe and by name: `agility_two_policies_do_not_sign_together`."
-msgstr ""
+msgstr "레시피와 이름으로 다루는 키: `agility_two_policies_do_not_sign_together`."
 
 #: docs/languages.md
 msgid "The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`."
-msgstr ""
+msgstr "프로그램이 거른 인벤토리의 CSV와 CBOM: `agility_inventory_as_it_is_now`."
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`."
-msgstr ""
+msgstr "서버가 키를 만든 뒤에 취소된 작업: `agility_cancelled_rotation_keeps_the_new_key`."
 
 #: docs/languages.md
 msgid "A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`."
-msgstr ""
+msgstr "비동기 풀에서 하는, 아무것도 만들지 않는 작업: `agility_cancelled_check_ends_its_request`."
 
 #: docs/languages.md
 msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
-msgstr ""
+msgstr "검증, 복호화, 갱신에 쓸 키: `agility_reference_stays_one`."
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
-msgstr ""
+msgstr "필드별로 제공하는 중앙 서버의 상태: `agility_status_that_needs_a_person`."
 
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`."
-msgstr ""
+msgstr "시간, 숫자, 크기가 0이면 기본값을 사용함: `agility_page_of_size_zero`."
 
 #: docs/languages.md
 msgid "What is inside a recipe: `agility_interval_of_a_recipe`."
-msgstr ""
+msgstr "레시피의 내용: `agility_interval_of_a_recipe`."
 
 #: docs/languages.md
 msgid "**(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client."
-msgstr ""
+msgstr "**(1)** 클라이언트를 꺼내서 보내고, 오류가 난 뒤에도 돌려줍니다. C에서는 `kmip_send_with`처럼 작업 번호를 받는 `kmip_pool_send_with`입니다. Go에서는 풀에도 작업마다 메서드가 있습니다. 요청 여러 개를 연달아 보낼 때는 클라이언트를 꺼내서 쓰세요."
 
 #: docs/languages.md
 msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
-msgstr ""
+msgstr "**(2)** 나머지 언어에서는 요청마다 클라이언트에 메서드가 있습니다. Go에서는 `NewEncryptRequest`처럼 요청을 만드는 함수가 하나씩 있고, 그 작업의 메서드가 요청을 보냅니다([단축 호출](1)). C에서는 프로그램이 요청의 구조체를 채웁니다. 인수로 받은 것보다 더 많이 채우는 요청에는 저마다 함수가 있습니다([단축 호출](2))."
 
 #: docs/languages.md
 msgid "**(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does."
-msgstr ""
+msgstr "**(3)** C++, Python, Node.js에서는 작업 번호로 추가한 요청이면 `get`도 알려 줍니다. 나머지에서는 페이로드의 함수만 알려 줍니다."
 
 #: docs/languages.md
 msgid "**(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which takes longer."
-msgstr ""
+msgstr "**(4)** Rust와 C에서는 항상 남깁니다. 나머지에서는 배치에 남기라고 지정했을 때만 남깁니다(`keep_payloads`, 표기는 언어마다 다름). 그때는 페이로드를 두 번씩 읽으므로 시간이 더 걸리기 때문입니다."
 
 #: docs/languages.md
 msgid "**(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: \"\"}` in Go too, so write `TextID(\"\")`."
-msgstr ""
+msgstr "**(5)** 지정하지 않은 것은 다른 문제입니다. C에서 null로 둔 텍스트와 Go의 `ID{}`는 지정하지 않은 것입니다. Go에서는 `ID{Text: \"\"}`도 그렇습니다. 그러므로 `TextID(\"\")`로 쓰세요."
 
 #: docs/languages.md
 msgid "**(6)** In C one not given is null. In Go it is \"\" in the options and in the header, so an empty one there is `kmipkit.EmptyText`; in the fields of a request that are a `*string`, one not given is nil."
-msgstr ""
+msgstr "**(6)** C에서 지정하지 않은 텍스트는 null입니다. Go의 옵션과 헤더에서는 \"\"입니다. 그래서 그곳에서 빈 텍스트는 `kmipkit.EmptyText`로 씁니다. 요청의 필드 중 `*string`인 것에서는 지정하지 않은 텍스트가 nil입니다."
 
 #: docs/languages.md
 msgid "**(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the one of the connection, or none."
-msgstr ""
+msgstr "**(7)** 아무것도 보내기 전에 거부합니다. C와 Go에서 0은 지정하지 않은 것입니다. 그 요청은 연결의 값을 사용하며, 연결에도 없으면 값이 없습니다."
 
 #: docs/languages.md
 msgid "**(8)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the time that the connection says."
-msgstr ""
+msgstr "**(8)** 아무것도 보내기 전에 거부합니다. C와 Go에서 0은 지정하지 않은 것입니다. 그 요청에는 연결이 정한 시간이 적용됩니다."
 
 #: docs/languages.md
 msgid "**(9)** A text that is not Unicode is refused in every language, and never changed for another. In Rust it cannot be made: a `String` is always UTF-8."
-msgstr ""
+msgstr "**(9)** Unicode가 아닌 텍스트는 모든 언어에서 거부하며, 절대 다른 텍스트로 바꾸지 않습니다. Rust에서는 그런 텍스트를 만들 수 없습니다. `String`은 항상 UTF-8입니다."
 
 #: docs/languages.md
 msgid "**(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C a pool, a listener and a connection say it, and for the rest there is nothing to say it: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program."
-msgstr ""
+msgstr "**(10)** 닫힌 것은 닫혔다고 알려 줍니다. 닫힌 것을 호출하면 그 이름이 담긴 오류로 실패하고, 두 번 닫는 것은 오류가 아닙니다. Rust와 C에서는 풀, 리스너, 연결이 이를 알려 주고, 그 밖의 것에는 알려 줄 것이 없습니다. Rust에서 닫힌 클라이언트나 봉투는 이동되었거나 드롭된 것이므로 프로그램이 컴파일되지 않습니다. C에서는 해제된 것이므로 이를 사용하면 프로그램의 잘못입니다."
 
 #: docs/languages.md
 msgid "**(11)** With no `delay`, which is the default. A longest wait of zero says the same, but in C and Go, where a zero is one not given: 30 seconds."
-msgstr ""
+msgstr "**(11)** `delay`가 없을 때이며, 이것이 기본값입니다. 가장 긴 대기 시간을 0으로 해도 같은 뜻입니다. 다만 C와 Go에서는 0이 지정하지 않은 것이므로 30초입니다."
 
 #: docs/languages.md
 msgid "**(12)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone."
-msgstr ""
+msgstr "**(12)** 여덟 언어 모두 비동기 풀의 호출입니다(Rust에서는 비동기 클라이언트의 호출). 블로킹 클라이언트의 호출은 교환의 시간 제한이 끝냅니다. 서버가 이미 한 일은 어느 언어에서도 되돌려지지 않습니다."
 
 #: docs/languages.md
 msgid "**(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`."
-msgstr ""
+msgstr "**(13)** Rust: 취소하는 프로그램은 future를 드롭하고, 트레이스가 통지를 받습니다(`Event::Cancelled`의 `sent`). Java: `cancel`은 라이브러리가 알기 전에 응답하므로, `AsyncPool.wasSent(future)`가 그 직후에 알려 줍니다. Go에서는 오류의 `NothingWasSent`입니다. `Cancel`이 끝낸 `Pending`의 오류이거나, 끝난 컨텍스트의 오류입니다. Python에서는 `CancelledError`의 `__cause__`입니다."
 
 #: docs/languages.md
 msgid "**(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call."
-msgstr ""
+msgstr "**(14)** C에서는 프로그램의 함수가 예외를 던지지 않습니다. 훅은 `kmip_verdict_refuse`로 거부하고, 전송 방식은 `kmip_reply_fail`로 실패하며, 트레이스와 발견 사항의 리스너는 아무것도 반환하지 않습니다. 나머지에서는 훅이 던진 예외가 요청을 거부하고, 트레이스나 리스너가 던진 예외는 호출에 영향을 주지 않습니다."
 
 #: docs/languages.md
 msgid "**(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract."
-msgstr ""
+msgstr "**(15)** Java, C#, Node.js에서 스트림은 받은 것을 모두 받아들이거나 실패합니다. 일부만 받았다고 알릴 방법이 없습니다. C에서는 쓰는 함수가 계약에 따라 조각 전체를 받아들이거나 실패합니다."
 
 #: docs/languages.md
 msgid "**(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds, and in Rust it is as given; in the others one under a millisecond is rounded up, and never down to zero, which is off."
-msgstr ""
+msgstr "**(16)** 0보다 작은 시간은 거부합니다. 단, 시간의 타입에 음수가 없는 Rust와 C는 예외입니다. C와 C++에서 시간은 밀리초 단위의 정수이고, Rust에서는 지정한 그대로입니다. 나머지에서는 1밀리초보다 짧은 시간을 올림하며, 꺼짐을 뜻하는 0으로는 절대 내리지 않습니다."
 
 #: docs/languages.md
 msgid "**(17)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](1)."
-msgstr ""
+msgstr "**(17)** .NET에는 이런 키의 클래스가 없으므로 C#에서는 KMIPKit의 타입입니다. 이 타입은 데이터, 인증서, 폐기 목록에 서명하고, .NET 10부터는 자기 키의 인증서 요청과 인증서에도 서명합니다. `CmsSigner`와 `SignedXml`처럼 `RSA`나 `ECDsa`를 타입으로 받는 것에는 이 키를 넣을 자리가 없습니다. JWT에는 `JwsKey`를 사용하세요. [자세히](1)."
 
 #: docs/languages.md
 msgid "**(18)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](1) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module."
-msgstr ""
+msgstr "**(18)** Rust, Java, Go: 위의 키로 합니다. C와 C++: 콜백으로 서명하는 TLS 라이브러리에서는 위의 키로, OpenSSL에서는 [PKCS#11 모듈](1)로 합니다. C#(.NET 9 이상), Python, Node.js: 그 모듈로 합니다."
 
 #: docs/languages.md
 msgid "**(19)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](1))."
-msgstr ""
+msgstr "**(19)** Rust, Java, Go: Linux와 같습니다. C와 C++: 키가 콜백인 BoringSSL로 하며, 테스트가 그 시스템에서 이를 실행합니다. C#: Bouncy Castle의 TLS로 합니다. 그 시스템에서는 `SslStream`이, 따라서 Kestrel과 `HttpClient`도 이런 키를 받지 않습니다. Python과 Node.js: PKCS#11 모듈을 각자의 OpenSSL의 프로바이더로 사용합니다([PKCS#11](1))."
 
 #: docs/languages.md
 msgid "**(20)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has."
-msgstr ""
+msgstr "**(20)** C에서 인벤토리는 JSON이며 프로그램이 이를 거릅니다. `kmip_agility_inventory_export`는 받은 JSON을 씁니다. 나머지에서는 값에 들어 있는 키를 씁니다."
 
 #: docs/languages.md
 msgid "**(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it."
-msgstr ""
+msgstr "**(21)** C에서는 프로그램이 작업의 요청을 하나씩 풀로 보내고 그 응답을 넘깁니다: `kmip_agility_steps_next`와 `kmip_agility_steps_answer`. 나머지에서는 호출 하나가 이를 모두 합니다."
 
 #: docs/languages.md
 msgid "**(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](1), and the key is looked for by its name."
-msgstr ""
+msgstr "**(22)** 키나 인증서를 만드는 작업에서는 처리 중인 요청을 기다립니다. 그리고 작업은 결과를 반환하며, 끝내지 못한 일은 그 `problems`에 담습니다. Python에서는 취소의 오류에 이 결과가 있습니다. Rust에서 드롭된 future는 아무것도 기다리지 않습니다. 서버가 교체나 마이그레이션의 새 키를 응답한 뒤라면 `Guard::on_new_key`에 넘긴 함수가 그 키를 받지만, 끝내지 못한 일은 알려 주지 않습니다. 그 응답 전에 드롭되면 [아무도 알 수 없으므로](1) 키를 이름으로 찾습니다."
 
 #: docs/languages.md
 msgid "**(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person."
-msgstr ""
+msgstr "**(23)** C에서 상태는 JSON이며, 사람이 필요한지는 `kmip_agility_status_has_trouble`이 알려 줍니다."
 
 #: docs/languages.md
 msgid "How it is known"
-msgstr ""
+msgstr "확인한 방법"
 
 #: docs/languages.md
 msgid "Checked whole on 2026-12-24 against the code of `main` (`a15f260f`), not against the documentation. What changed after was checked in the pull request that changed its row. On 2026-12-27 a second reader followed the rows that 1.5.0 added or changed, half of the others and every note to the function, its test and its page in each language."
-msgstr ""
+msgstr "2026-12-24에 문서가 아니라 `main`의 코드(`a15f260f`)와 비교해서 전체를 확인했습니다. 그 뒤에 바뀐 것은 해당 행을 바꾼 pull request에서 확인했습니다. 2026-12-27에는 두 번째 검토자가 1.5.0에서 추가하거나 바꾼 행, 나머지 행의 절반, 모든 참고 사항을 언어마다 함수, 테스트, 페이지까지 따라가며 확인했습니다."
 
 #: docs/languages.md
 msgid "**The operations, their fields, the tags and the values**: a script took them from the tables of [`spec/`](1) and from the Rust types, and looked for each one in the public source of the eight languages. None is missing."
-msgstr ""
+msgstr "**작업, 그 필드, 태그, 값**: 스크립트가 [`spec/`](1)의 표와 Rust 타입에서 가져와 여덟 언어의 공개 소스에서 하나씩 찾았습니다. 빠진 것은 없습니다."
 
 #: docs/languages.md
 msgid "**That they go out**: the 66 requests were made with the Python binding and sent through the C library, which the seven languages share, to a transport that kept the bytes. Each had the number of its operation. The other languages were not run for this."
-msgstr ""
+msgstr "**실제로 전송되는지**: 요청 66개를 Python 바인딩으로 만들어, 일곱 언어가 공유하는 C 라이브러리를 통해, 바이트를 보관하는 전송 방식으로 보냈습니다. 요청마다 해당 작업의 번호가 있었습니다. 나머지 언어로는 이 확인을 실행하지 않았습니다."
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
-msgstr ""
+msgstr "**[위](1) 행들의 동작**: 여덟 언어에 있는 같은 이름의 테스트, 또는 여덟 검증 프로그램에 있는 같은 검사로 확인합니다([공통 테스트](2))."
 
 #: docs/languages.md
 msgid "**The rest**: each row was looked for by name in the public source of each language, and what was not found was read by hand."
-msgstr ""
+msgstr "**나머지**: 행마다 언어별 공개 소스에서 이름으로 찾았고, 찾지 못한 것은 사람이 직접 읽었습니다."
 
 #: docs/languages.md
 msgid "**The tasks of crypto-agility over the asynchronous pool, in Node.js**: on 2026-12-26, [a test](1) does each one with a pool and compares it with the client's, and counts that those of a key take no thread of the addon."
-msgstr ""
+msgstr "**Node.js에서 비동기 풀로 하는 암호 민첩성 작업**: 2026-12-26에 [테스트](1)가 작업을 하나씩 풀로 실행해서 클라이언트의 결과와 비교하고, 키에 대한 작업이 애드온의 스레드를 쓰지 않는지 셉니다."
 
 #: docs/languages.md
 msgid "**What is done in another way**: on 2026-12-27 each row was read in the code of the languages it names."
-msgstr ""
+msgstr "**다른 방식으로 하는 것**: 2026-12-27에 행마다 거기에 나온 언어의 코드에서 읽어 확인했습니다."
 
 #: docs/languages.md
 msgid "It does not say that a server was tried with each: that is in [interop](1) and in [`verifications/`](2)."
-msgstr ""
+msgstr "이 페이지는 언어마다 서버를 시험했다고 말하지 않습니다. 그 내용은 [상호 운용](1)과 [`verifications/`](2)에 있습니다."
 
 #: docs/languages.md
 msgid "The verification programs"
-msgstr ""
+msgstr "검증 프로그램"
 
 #: docs/languages.md
 msgid "The eight programs of [`verifications/`](1) have the same options, the same suites and the same report, so that a server can be tried from any language. Four suites are only in the program of Rust: `oasis`, `security`, `load` and `tools`. They measure the server, or a program that is made in Rust, and the language that asks changes nothing in the answer: seven more copies would say the same ([decision 0082](2)). Above each check, in the eight, a comment says what it tries and the message it sends ([how to read it](3)). Which of them have passed against a real server, in which language and when, is in [the table of the verifications](4)."
-msgstr ""
+msgstr "[`verifications/`](1)의 여덟 프로그램은 옵션, 테스트 모음, 보고서가 같으므로 어느 언어로든 서버를 시험할 수 있습니다. 테스트 모음 네 개는 Rust 프로그램에만 있습니다: `oasis`, `security`, `load`, `tools`. 이들은 서버나 Rust로 만든 프로그램을 측정하며, 어느 언어로 묻든 응답은 달라지지 않습니다. 사본이 일곱 개 더 있어도 같은 내용일 뿐입니다([결정 0082](2)). 여덟 프로그램 모두 검사마다 그 위의 주석에 무엇을 시험하고 어떤 메시지를 보내는지 적혀 있습니다([읽는 방법](3)). 그중 무엇이 실제 서버에서 어느 언어로 언제 통과했는지는 [검증 표](4)에 있습니다."
 
 #: docs/configuration.md
 msgid "Configuration"
-msgstr ""
+msgstr "구성"
 
 #: docs/configuration.md
 msgid "Every setting of a client: what it decides, its default, and when to change it. The settings and their defaults are the same in every language; the names here are the Rust ones, and each language's settings page says how it spells them and where each is given ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
-msgstr ""
+msgstr "클라이언트의 모든 설정입니다. 무엇을 정하는지, 기본값이 무엇인지, 언제 바꾸는지를 설명합니다. 설정과 기본값은 모든 언어에서 같습니다. 여기의 이름은 Rust의 이름이며, 언어마다의 표기와 지정하는 곳은 해당 언어의 설정 페이지에 있습니다([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
 
 #: docs/configuration.md
 msgid "The library decides nothing for a program that the program cannot change. Everything that is the client's to decide (how long to wait, whether to try again, how many connections to keep) has a default meant to be reasonable for most programs, and a setting."
-msgstr ""
+msgstr "라이브러리는 프로그램이 바꿀 수 없는 것을 대신 정하지 않습니다. 클라이언트가 정할 일(얼마나 기다릴지, 다시 시도할지, 연결을 몇 개 유지할지)에는 모두, 대부분의 프로그램에 적당하도록 고른 기본값과 설정이 있습니다."
 
 #: docs/configuration.md
 msgid "They are set where the client is made, once. The settings of [server compatibility](1) can also be made by the server's profile, below the connection, and by one call or batch, above it ([profiles.md](2)); the others belong to the connection, which every call shares. An asynchronous client or pool takes the same settings, and every setting means the same for it."
-msgstr ""
+msgstr "설정은 클라이언트를 만드는 곳에서 한 번 지정합니다. [서버 호환성](1) 설정은 연결보다 아래에서 서버 프로필로도, 연결보다 위에서 호출 하나나 배치 하나로도 지정할 수 있습니다([profiles.md](2)). 나머지는 연결의 설정이며 모든 호출이 공유합니다. 비동기 클라이언트나 풀도 같은 설정을 받으며, 모든 설정의 뜻이 같습니다."
 
 #: docs/configuration.md
 msgid "Change it when"
-msgstr ""
+msgstr "바꿀 때"
 
 #: docs/configuration.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, an empty host, or one with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `Configuration`)."
-msgstr ""
+msgstr "서버입니다. 이름, IPv4 주소, 또는 대괄호가 없는 IPv6 주소입니다(`::1`, `fe80::1%eth0`). 포트는 별도의 설정이므로 절대 함께 쓰지 않습니다. `kms.example.com:5696`, `[::1]`, 빈 호스트, 그리고 `/`, `?`, `#`, `@`, `\\`, `%`(IPv6 주소의 영역은 제외), 빈칸, 제어 문자가 있는 호스트는 연결하기 전에 거부합니다(종류 `Configuration`)."
 
 #: docs/configuration.md
 msgid "The server listens elsewhere, or HTTPS has another port."
-msgstr ""
+msgstr "서버가 다른 포트에서 수신하거나, HTTPS의 포트가 다를 때."
 
 #: docs/configuration.md
 msgid "the system's authorities, no client certificate"
-msgstr ""
+msgstr "시스템의 인증 기관, 클라이언트 인증서 없음"
 
 #: docs/configuration.md
 msgid "Everything about TLS: the rows of `TlsConfig` below."
-msgstr ""
+msgstr "TLS에 관한 모든 것입니다. 아래 `TlsConfig`의 행을 참고하세요."
 
 #: docs/configuration.md
 msgid "Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a client certificate, and its own may come from a private authority."
-msgstr ""
+msgstr "거의 항상. KMIP 2.0과 2.1의 프로필은 서버가 클라이언트 인증서를 요구하도록 정하고, 서버의 인증서는 사설 인증 기관에서 발급되었을 수 있습니다."
 
 #: docs/configuration.md
 msgid "Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`)."
-msgstr ""
+msgstr "서버의 인증서에 서명했을 수 있는 기관입니다. 파일 여러 개를 함께 신뢰할 수 있습니다. `ca_file`을 파일마다 한 번씩 호출하세요. 나머지 언어에는 목록이 있습니다: `ca_files`(`caFiles`, `CaFiles`, `CAFiles`)."
 
 #: docs/configuration.md
 msgid "The server's certificate comes from a private authority."
-msgstr ""
+msgstr "서버의 인증서가 사설 인증 기관에서 발급되었을 때."
 
 #: docs/configuration.md
 msgid "The certificate the client presents."
-msgstr ""
+msgstr "클라이언트가 제시하는 인증서입니다."
 
 #: docs/configuration.md
 msgid "The server identifies clients by certificate, as the profiles of KMIP 2.0 and 2.1 require and those of 3.0 recommend."
-msgstr ""
+msgstr "서버가 인증서로 클라이언트를 식별할 때. KMIP 2.0과 2.1의 프로필은 이를 요구하고 3.0의 프로필은 권장합니다."
 
 #: docs/configuration.md
 msgid "none: an encrypted PEM key is an error at once"
-msgstr ""
+msgstr "없음: 암호화된 PEM 키는 바로 오류입니다"
 
 #: docs/configuration.md
 msgid "The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal."
-msgstr ""
+msgstr "암호화된 PEM 개인 키의 패스프레이즈입니다. 라이브러리는 OpenSSL이 터미널에서 패스프레이즈를 묻게 하는 일이 절대 없습니다."
 
 #: docs/configuration.md
 msgid "The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead."
-msgstr ""
+msgstr "키 파일이 암호화되어 있을 때(`BEGIN ENCRYPTED PRIVATE KEY`). PKCS#12 아카이브에는 대신 자체 비밀번호가 있습니다."
 
 #: docs/configuration.md
 msgid "Connecting by IP address or through a tunnel."
-msgstr ""
+msgstr "IP 주소로 연결하거나 터널을 통해 연결할 때."
 
 #: docs/configuration.md
 msgid "Whether the server's certificate is checked at all."
-msgstr ""
+msgstr "서버의 인증서를 확인할지 여부입니다."
 
 #: docs/configuration.md
 msgid "Only in a test with throwaway certificates."
-msgstr ""
+msgstr "한 번 쓰고 버리는 인증서를 쓰는 테스트에서만."
 
 #: docs/configuration.md
 msgid "A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures."
-msgstr ""
+msgstr "모든 요청과 함께 보내는 KMIP 자격 증명이며, 타입은 무엇이든 됩니다. 호출할 때마다 하나씩 추가합니다. 나머지 언어에서는 사용자 이름과 비밀번호에 별도의 설정이 있고, 그 밖의 것은 *Credential* 구조체의 목록입니다."
 
 #: docs/configuration.md
 msgid "The server wants a user name and password, or another credential, besides or instead of the certificate."
-msgstr ""
+msgstr "서버가 인증서에 더해, 또는 인증서 대신 사용자 이름과 비밀번호나 다른 자격 증명을 요구할 때."
 
 #: docs/configuration.md
 msgid "The [probe](1) connects with these same settings and the timeouts below. It decides everything else itself, since that is what it measures, and refuses a connection that sets it. Its own options are in [its guide](2)."
-msgstr ""
+msgstr "[프로브](1)는 이와 같은 설정과 아래의 타임아웃으로 연결합니다. 그 밖의 것은 프로브가 측정하는 대상이므로 모두 스스로 정하며, 그것을 지정한 연결은 거부합니다. 프로브 자체의 옵션은 [프로브 가이드](2)에 있습니다."
 
 #: docs/configuration.md
 msgid "How to use each is in each language's connecting page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "각각의 사용법은 언어마다의 연결 페이지에 있습니다: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/configuration.md
 msgid "How long to wait for each read and write on the connection: writing a request, each part of reading its response; for the whole TLS handshake; and for the connection to open, unless `connect_timeout` is set. Each wait, not a whole call. `None` waits forever."
-msgstr ""
+msgstr "연결에서 읽기와 쓰기마다(요청 쓰기, 응답을 부분마다 읽기), TLS 핸드셰이크 전체에 대해, 그리고 `connect_timeout`을 지정하지 않았으면 연결이 열릴 때까지 기다리는 시간입니다. 호출 전체가 아니라 대기마다의 시간입니다. `None`이면 끝없이 기다립니다."
 
 #: docs/configuration.md
 msgid "An operation takes the server longer (creating a large RSA key), or the program must give up sooner."
-msgstr ""
+msgstr "서버가 작업에 더 오래 걸리거나(큰 RSA 키 생성), 프로그램이 더 빨리 포기해야 할 때."
 
 #: docs/configuration.md
 msgid "How long to wait for the TCP connection to open, each address of the host (and, in the asynchronous client, for finding the addresses); then `timeout` applies."
-msgstr ""
+msgstr "TCP 연결이 열릴 때까지 기다리는 시간입니다. 호스트의 주소마다 적용됩니다(비동기 클라이언트에서는 주소를 찾는 데에도 적용됩니다). 그다음에는 `timeout`이 적용됩니다."
 
 #: docs/configuration.md
 msgid "To find out soon that a server is not there: usually a few seconds."
-msgstr ""
+msgstr "서버가 없다는 것을 빨리 알아야 할 때. 보통 몇 초입니다."
 
 #: docs/configuration.md
 msgid "120 seconds (`DEFAULT_EXCHANGE_TIMEOUT`, four times `timeout`'s default)"
-msgstr ""
+msgstr "120초(`DEFAULT_EXCHANGE_TIMEOUT`, `timeout` 기본값의 네 배)"
 
 #: docs/configuration.md
 msgid "How long one exchange may take in all: writing the request and reading the whole response. When it passes, the call fails with kind `Timeout`, the connection is closed, and `retry` decides as after any timeout. Opening the connection is not part of it. By default a server that answers a few bytes at a time, each within `timeout`, cannot hold a call for longer."
-msgstr ""
+msgstr "교환 하나에 걸릴 수 있는 전체 시간입니다. 요청을 쓰고 응답 전체를 읽는 시간입니다. 이 시간이 지나면 호출은 종류 `Timeout`으로 실패하고 연결은 닫히며, 다른 타임아웃 뒤와 마찬가지로 `retry`가 다음 일을 정합니다. 연결을 여는 시간은 포함하지 않습니다. 이 기본값 덕분에, 매번 `timeout` 안에 몇 바이트씩만 응답하는 서버도 호출을 이보다 오래 붙잡아 둘 수 없습니다."
 
 #: docs/configuration.md
 msgid "An operation known to take longer on that server (a larger bound, or `None`: no bound beyond `timeout`), or a call that must end sooner."
-msgstr ""
+msgstr "그 서버에서 더 오래 걸리는 것으로 알려진 작업이거나(한도를 늘리거나, `timeout` 외에 한도가 없는 `None`), 더 빨리 끝나야 하는 호출일 때."
 
 #: docs/configuration.md
 msgid "`None`: for as long as it takes"
-msgstr ""
+msgstr "`None`: 필요한 만큼 기다림"
 
 #: docs/configuration.md
 msgid "How long `pool.get()` waits when every connection is in use, before failing with `Error::PoolTimeout`."
-msgstr ""
+msgstr "모든 연결이 사용 중일 때 `pool.get()`이 `Error::PoolTimeout`으로 실패하기 전까지 기다리는 시간입니다."
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr ""
+msgstr "요청이 다른 요청 뒤에서 기다리지 않고 실패해야 할 때."
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
-msgstr ""
+msgstr "호출 하나에 연결의 값 대신 자체 `exchange_timeout`을 줄 수 있습니다. Rust는 `Call::timeout`과 `Batch::timeout`, C는 `kmip_call`의 `exchange_timeout_ms`, Java는 `Call.exchangeTimeout`, C#은 `Call.WithExchangeTimeout`, C++는 `CallOptions::exchange_timeout`, Python은 `Call.exchange_timeout_ms`, Go는 `CallOptions.ExchangeTimeout`, Node.js는 `call`의 `exchangeTimeoutMs`입니다. 다른 호출은 몇 분씩 걸릴 수 있는 클라이언트에서 2초 안에 끝나야 하는 상태 확인이나, 느린 작업 하나에 사용합니다. 프로그램이 직접 만든 전송 방식은 가능할 때만 교환 하나를 제한합니다(`limit_next_exchange`, 표기는 언어마다 다름). 그렇지 못한 전송 방식에서 이를 요구하는 호출은 보내기 전에 실패합니다. 비동기 전송 방식에는 아무것도 필요 없습니다. 클라이언트가 호출의 시간이 지나면, 또는 120초가 지나면 교환을 끝냅니다."
 
 #: docs/configuration.md
 msgid "In Rust the three timeouts are also settings of `TlsConfig`, for a transport used on its own; which one counts on a builder is in [Rust settings](1) ([timeouts](2))."
-msgstr ""
+msgstr "Rust에서는 세 가지 타임아웃이 전송 방식을 단독으로 쓸 때를 위한 `TlsConfig`의 설정이기도 합니다. 빌더에서 어느 것이 적용되는지는 [Rust 설정](1)에 있습니다([타임아웃](2))."
 
 #: docs/configuration.md
 msgid "**Zero, and not given.** Rust, Java, C#, C++, Python and Node.js can say that a setting is not given, so there a zero is a zero. In C and Go a field left at 0 is one not given, and another value says \"no wait\":"
-msgstr ""
+msgstr "**0과 지정하지 않음.** Rust, Java, C#, C++, Python, Node.js는 설정을 지정하지 않았다고 나타낼 수 있으므로 0은 0입니다. C와 Go에서는 0으로 둔 필드가 지정하지 않은 것이며, \"기다리지 않음\"은 다른 값으로 나타냅니다."
 
 #: docs/configuration.md
 msgid "Not given"
-msgstr ""
+msgstr "지정하지 않음"
 
 #: docs/configuration.md
 msgid "No limit"
-msgstr ""
+msgstr "제한 없음"
 
 #: docs/configuration.md
 msgid "Refused before anything is sent. In C and Go, not given"
-msgstr ""
+msgstr "아무것도 보내기 전에 거부합니다. C와 Go에서는 지정하지 않은 것입니다"
 
 #: docs/configuration.md
 msgid "`None` in Rust; negative in the rest"
-msgstr ""
+msgstr "Rust에서는 `None`, 나머지에서는 음수"
 
 #: docs/configuration.md
 msgid "For as long as it takes"
-msgstr ""
+msgstr "필요한 만큼 기다립니다"
 
 #: docs/configuration.md
 msgid "Does not wait. C and Go say it with `KMIP_NO_WAIT` and `kmipkit.NoWait`"
-msgstr ""
+msgstr "기다리지 않습니다. C와 Go에서는 `KMIP_NO_WAIT`와 `kmipkit.NoWait`로 나타냅니다"
 
 #: docs/configuration.md
 msgid "The same as not given; in the bindings, negative too"
-msgstr ""
+msgstr "지정하지 않은 것과 같습니다. 바인딩에서는 음수도 같습니다"
 
 #: docs/configuration.md
 msgid "`max_delay` of a retry"
-msgstr ""
+msgstr "재시도의 `max_delay`"
 
 #: docs/configuration.md
 msgid "No wait. In C and Go, not given: to repeat without waiting, give no `delay`"
-msgstr ""
+msgstr "기다리지 않습니다. C와 Go에서는 지정하지 않은 것입니다. 기다리지 않고 반복하려면 `delay`를 지정하지 마세요"
 
 #: docs/configuration.md
 msgid "`backoff` of a retry"
-msgstr ""
+msgstr "재시도의 `backoff`"
 
 #: docs/configuration.md
 msgid "Refused when connecting. In C and Go, not given"
-msgstr ""
+msgstr "연결할 때 거부합니다. C와 Go에서는 지정하지 않은 것입니다"
 
 #: docs/configuration.md
 msgid "`attempts` of a retry"
-msgstr ""
+msgstr "재시도의 `attempts`"
 
 #: docs/configuration.md
 msgid "Never. With a `delay`, a `backoff` or anything else given, the retry means nothing and is refused when connecting"
-msgstr ""
+msgstr "재시도하지 않습니다. `delay`, `backoff`나 다른 것을 함께 지정하면 재시도에 의미가 없으므로 연결할 때 거부합니다"
 
 #: docs/configuration.md
 msgid "Refused, in every language"
-msgstr ""
+msgstr "모든 언어에서 거부합니다"
 
 #: docs/configuration.md
 msgid "That of the connection; of the connection, nothing is kept"
-msgstr ""
+msgstr "연결의 값. 연결에서 지정하지 않으면 아무것도 남기지 않습니다"
 
 #: docs/configuration.md
 msgid "Keeps nothing. In C and Go, not given: there a negative number keeps nothing"
-msgstr ""
+msgstr "아무것도 남기지 않습니다. C와 Go에서는 지정하지 않은 것이며, 음수가 아무것도 남기지 않는다는 뜻입니다"
 
 #: docs/configuration.md
 msgid "A negative number is refused where the table gives it no meaning. To not wait for a connection of the blocking pool, every language has `try_get` (`tryGet`, `TryGet`; `TryAcquire` in Go); with the asynchronous one, give a `pool_wait` that does not wait."
-msgstr ""
+msgstr "표에 음수의 뜻이 없는 곳에서는 음수를 거부합니다. 블로킹 풀의 연결을 기다리지 않으려면 모든 언어에 있는 `try_get`을 사용하세요(`tryGet`, `TryGet`, Go에서는 `TryAcquire`). 비동기 풀에서는 기다리지 않는 `pool_wait`를 지정하세요."
 
 #: docs/configuration.md
 msgid "A `delay` of a retry above zero and below a millisecond is one millisecond in every language that has a type for a time, but Rust, which waits what it is given."
-msgstr ""
+msgstr "0보다 크고 1밀리초보다 짧은 재시도의 `delay`는 시간을 나타내는 타입이 있는 모든 언어에서 1밀리초가 됩니다. 단, Rust는 지정한 그대로 기다립니다."
 
 #: docs/configuration.md
 msgid "The times of a [listener](1):"
-msgstr ""
+msgstr "[리스너](1)의 시간:"
 
 #: docs/configuration.md
 msgid "Zero in `timeout`, `handshake_timeout`, `message_timeout`"
-msgstr ""
+msgstr "`timeout`, `handshake_timeout`, `message_timeout`이 0일 때"
 
 #: docs/configuration.md
 msgid "Zero in `accept_timeout`"
-msgstr ""
+msgstr "`accept_timeout`이 0일 때"
 
 #: docs/configuration.md
 msgid "Refused by `Listener::bind` (`Error::Configuration`, from 1.4.0 on)"
-msgstr ""
+msgstr "`Listener::bind`가 거부합니다(`Error::Configuration`, 1.4.0부터)"
 
 #: docs/configuration.md
 msgid "Does not wait: takes who has already connected"
-msgstr ""
+msgstr "기다리지 않습니다. 이미 연결한 쪽만 받습니다"
 
 #: docs/configuration.md
 msgid "Java, C#, C++"
-msgstr ""
+msgstr "Java, C#, C++"
 
 #: docs/configuration.md
 msgid "Does not wait"
-msgstr ""
+msgstr "기다리지 않습니다"
 
 #: docs/configuration.md
 msgid "Python, Node.js"
-msgstr ""
+msgstr "Python, Node.js"
 
 #: docs/configuration.md
 msgid "C, Go"
-msgstr ""
+msgstr "C, Go"
 
 #: docs/configuration.md
 msgid "The default. `KMIP_NO_WAIT` and `NoWait` do not wait."
-msgstr ""
+msgstr "기본값. `KMIP_NO_WAIT`와 `NoWait`는 기다리지 않습니다."
 
 #: docs/configuration.md
 msgid "How many more times a request is sent when the connection fails. `Retry::never()` is 0."
-msgstr ""
+msgstr "연결이 실패했을 때 요청을 몇 번 더 보낼지입니다. `Retry::never()`는 0입니다."
 
 #: docs/configuration.md
 msgid "The network is unreliable (more), or the program has its own retries (never)."
-msgstr ""
+msgstr "네트워크가 불안정하거나(더 많이), 프로그램에 자체 재시도가 있을 때(재시도 안 함)."
 
 #: docs/configuration.md
 msgid "Repeating at once would only find the server still restarting."
-msgstr ""
+msgstr "바로 반복하면 서버가 아직 재시작하는 중일 뿐일 때."
 
 #: docs/configuration.md
 msgid "How the wait grows: each is `factor` times the one before. 1 waits the same every time."
-msgstr ""
+msgstr "대기 시간이 늘어나는 방식입니다. 매번 직전 대기 시간의 `factor`배입니다. 1이면 매번 같은 시간을 기다립니다."
 
 #: docs/configuration.md
 msgid "Rarely."
-msgstr ""
+msgstr "거의 없음."
 
 #: docs/configuration.md
 msgid "With many repetitions, to bound the whole."
-msgstr ""
+msgstr "반복 횟수가 많을 때 전체 시간을 제한하려면."
 
 #: docs/configuration.md
 msgid "Operations sent again besides those that only read."
-msgstr ""
+msgstr "읽기만 하는 작업 외에 다시 보낼 작업입니다."
 
 #: docs/configuration.md
 msgid "The program knows that repeating that operation is harmless *for it*."
-msgstr ""
+msgstr "그 작업을 반복해도 *그 프로그램에는* 해가 없다는 것을 프로그램이 알 때."
 
 #: docs/configuration.md
 msgid "`Retry::never()`: one attempt"
-msgstr ""
+msgstr "`Retry::never()`: 한 번만 시도"
 
 #: docs/configuration.md
 msgid "How many more times connecting is tried when the first connection cannot be opened (nothing listens, the TLS handshake fails, the connection is lost while the version is agreed), with the waits of `delay`, `backoff` and `max_delay`. `also` means nothing here."
-msgstr ""
+msgstr "첫 연결을 열 수 없을 때(수신하는 쪽이 없거나, TLS 핸드셰이크가 실패하거나, 버전을 협상하는 동안 연결이 끊길 때) 연결을 몇 번 더 시도할지입니다. 대기 시간은 `delay`, `backoff`, `max_delay`를 따릅니다. 여기서 `also`는 의미가 없습니다."
 
 #: docs/configuration.md
 msgid "The program may start before its server, or connect while it restarts."
-msgstr ""
+msgstr "프로그램이 서버보다 먼저 시작하거나, 서버가 재시작하는 동안 연결할 수 있을 때."
 
 #: docs/configuration.md
 msgid "What is sent again by default, and why nothing else is, is in [connections.md](1); connecting again, in [connections.md](2). `Retry::also` is for a program that knows that repeating an operation is harmless *for it*: the library cannot know, so it does not assume it."
-msgstr ""
+msgstr "기본적으로 무엇을 다시 보내는지, 왜 그 밖의 것은 다시 보내지 않는지는 [connections.md](1)에 있고, 다시 연결하기는 [connections.md](2)에 있습니다. `Retry::also`는 작업을 반복해도 *그 프로그램에는* 해가 없다는 것을 아는 프로그램을 위한 것입니다. 라이브러리는 이를 알 수 없으므로 그렇다고 가정하지 않습니다."
 
 #: docs/configuration.md
 msgid "Whether the connection stays open between requests or one is opened and closed for each (`PerRequest`)."
-msgstr ""
+msgstr "요청 사이에 연결을 열어 둘지, 요청마다 열고 닫을지(`PerRequest`)입니다."
 
 #: docs/configuration.md
 msgid "The server or the network does not keep idle connections, or the program talks to the server rarely."
-msgstr ""
+msgstr "서버나 네트워크가 유휴 연결을 유지하지 않거나, 프로그램이 서버와 드물게 통신할 때."
 
 #: docs/configuration.md
 msgid "no pool: one client, one connection"
-msgstr ""
+msgstr "풀 없음: 클라이언트 하나, 연결 하나"
 
 #: docs/configuration.md
 msgid "The most connections open, and so the most requests in flight, at once."
-msgstr ""
+msgstr "동시에 열 수 있는 연결의 최대 개수이며, 따라서 동시에 처리 중일 수 있는 요청의 최대 개수입니다."
 
 #: docs/configuration.md
 msgid "Several threads or tasks use the server at once ([connections.md](1))."
-msgstr ""
+msgstr "여러 스레드나 비동기 작업이 서버를 동시에 사용할 때([connections.md](1))."
 
 #: docs/configuration.md
 msgid "Whether messages travel as HTTPS requests, and to which path. A path turns HTTPS on by itself."
-msgstr ""
+msgstr "메시지를 HTTPS 요청으로 보낼지, 어느 경로로 보낼지입니다. 경로를 지정하면 HTTPS도 켜집니다."
 
 #: docs/configuration.md
 msgid "The server offers KMIP over HTTPS and that is what gets through the network."
-msgstr ""
+msgstr "서버가 HTTPS로 KMIP를 제공하고, 네트워크를 통과할 수 있는 것이 HTTPS일 때."
 
 #: docs/configuration.md
 msgid "TTLV, JSON or XML."
-msgstr ""
+msgstr "TTLV, JSON 또는 XML."
 
 #: docs/configuration.md
 msgid "The server takes only one of the others on that port. TTLV is the one every KMIP server must have."
-msgstr ""
+msgstr "서버가 그 포트에서 다른 인코딩 중 하나만 받을 때. TTLV는 모든 KMIP 서버에 있어야 하는 인코딩입니다."
 
 #: docs/configuration.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. The server is asked also if there is one."
-msgstr ""
+msgstr "클라이언트가 서버와 협상할 수 있는 KMIP 버전입니다. 선호하는 순서대로 된 서버의 목록에서 여기에 있는 첫 버전을 사용합니다. 버전이 하나뿐이어도 서버에 묻습니다."
 
 #: docs/configuration.md
 msgid "The program must not speak one of them, for example 3.0 while it is a draft."
-msgstr ""
+msgstr "프로그램이 그중 어떤 버전을 써서는 안 될 때. 예를 들어 초안인 동안의 3.0."
 
 #: docs/configuration.md
 msgid "agreed with the server"
-msgstr ""
+msgstr "서버와 협상"
 
 #: docs/configuration.md
 msgid "One KMIP version, without asking; `versions` does nothing then. Over a transport of the program's own too."
-msgstr ""
+msgstr "묻지 않고 사용하는 KMIP 버전 하나입니다. 이때 `versions`는 아무 효과가 없습니다. 프로그램이 직접 만든 전송 방식에서도 마찬가지입니다."
 
 #: docs/configuration.md
 msgid "The server does not answer *Discover Versions*, or a test needs a fixed one."
-msgstr ""
+msgstr "서버가 *Discover Versions*에 응답하지 않거나, 테스트에 고정된 버전이 필요할 때."
 
 #: docs/configuration.md
 msgid "`.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed)"
-msgstr ""
+msgstr "`.limits(limits)`(`max_message_size`나 `max_depth`를 바꾼 `Limits::default()`)"
 
 #: docs/configuration.md
 msgid "16 MiB, 64 levels; so is 0, in every language"
-msgstr ""
+msgstr "16 MiB, 64단계. 모든 언어에서 0도 같습니다"
 
 #: docs/configuration.md
 msgid "The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "읽을 수 있는 가장 큰 응답과 가장 깊이 중첩된 응답입니다. 깊이는 최대 `Limits::DEEPEST`(128)입니다. 이보다 큰 값은 128로 처리하므로, 어떤 메시지도 읽는 스레드의 스택을 넘치게 할 수 없습니다."
 
 #: docs/configuration.md
 msgid "Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted."
-msgstr ""
+msgstr "응답이 원래 더 크거나(아주 많은 객체를 찾는 *Locate*), 더 엄격한 한도가 필요할 때."
 
 #: docs/configuration.md
 msgid "The oldest TLS accepted. KMIP allows none older, so none is offered."
-msgstr ""
+msgstr "받아들이는 가장 오래된 TLS입니다. KMIP는 이보다 오래된 것을 허용하지 않으므로 선택할 수 없습니다."
 
 #: docs/configuration.md
 msgid "Only TLS 1.3 is allowed."
-msgstr ""
+msgstr "TLS 1.3만 허용될 때."
 
 #: docs/configuration.md
 msgid "The newest OpenSSL has"
-msgstr ""
+msgstr "OpenSSL에 있는 최신 버전"
 
 #: docs/configuration.md
 msgid "The newest TLS offered."
-msgstr ""
+msgstr "제안하는 최신 TLS입니다."
 
 #: docs/configuration.md
 msgid "To see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "서버가 TLS 1.2를 받아들이는지 보려 할 때."
 
 #: docs/configuration.md
 msgid "The TLS 1.2 cipher suites and the TLS 1.3 ones. A suite of TLS 1.3 that this OpenSSL does not have is refused by its name, from 1.5.0 on; before, it was passed over if another was known."
-msgstr ""
+msgstr "TLS 1.2의 암호 스위트와 TLS 1.3의 암호 스위트입니다. 1.5.0부터는 사용하는 OpenSSL에 없는 TLS 1.3 스위트를 그 이름과 함께 거부합니다. 전에는 아는 스위트가 하나라도 있으면 그냥 넘어갔습니다."
 
 #: docs/configuration.md
 msgid "A policy names the suites allowed."
-msgstr ""
+msgstr "정책이 허용하는 스위트를 지정할 때."
 
 #: docs/configuration.md
 msgid "The key exchange groups to offer, such as the hybrid post-quantum `X25519MLKEM768`; `client.tls_details()` says which one was agreed on."
-msgstr ""
+msgstr "제안할 키 교환 그룹입니다. 예를 들어 하이브리드 양자 내성 그룹인 `X25519MLKEM768`이 있습니다. 어느 것으로 협상했는지는 `client.tls_details()`가 알려 줍니다."
 
 #: docs/configuration.md
 msgid "A policy requires a post-quantum key exchange ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
-msgstr ""
+msgstr "정책이 양자 내성 키 교환을 요구할 때([CNSA 2.0, ACM, BSI, ANSSI용 설정](1))."
 
 #: docs/configuration.md
 msgid "The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on."
-msgstr ""
+msgstr "핸드셰이크에서 서버와 클라이언트가 쓰는 서명 알고리즘이며, OpenSSL의 이름으로 씁니다. 1.5.0부터."
 
 #: docs/configuration.md
 msgid "A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](1))."
-msgstr ""
+msgstr "정책이 서명 알고리즘을 지정할 때([CNSA 2.0, ACM, BSI, ANSSI용 설정](1))."
 
 #: docs/configuration.md
 msgid "A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "폐기 목록이 담긴 PEM 파일입니다. 서버의 인증서와 그 체인을 이 목록에서 찾습니다. 연결할 때마다 파일을 읽습니다. 1.5.0부터."
 
 #: docs/configuration.md
 msgid "You have to refuse a KMS whose certificate was revoked ([how to keep the file](1))."
-msgstr ""
+msgstr "인증서가 폐기된 KMS를 거부해야 할 때([파일을 관리하는 방법](1))."
 
 #: docs/configuration.md
 msgid "The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
-msgstr ""
+msgstr "같은 목록을 텍스트로 지정합니다. 둘 다 지정하면 양쪽의 목록이 모두 적용됩니다. 클라이언트나 풀이 살아 있는 동안 바뀌지 않습니다. 1.5.0부터."
 
 #: docs/configuration.md
 msgid "The program has no disk to keep the file in, as in a container with its *Secrets* in memory."
