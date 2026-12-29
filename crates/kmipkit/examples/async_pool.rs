@@ -38,7 +38,8 @@ async fn example() -> Result<(), Error> {
     // The builder is the one of the synchronous client: what it says about
     // retries, connections per request, the trace or the encoding means the
     // same. `pool_async` instead of `pool`, and `connect_async` instead of
-    // `connect` for a single client. Nothing is opened yet.
+    // `connect` for a single client. The first connection is opened here, and
+    // the others when they are first needed.
     let pool: Pool = common::builder()
         .retry(Retry::times(3).delay(Duration::from_millis(100)))
         .pool_async(CONNECTIONS)

@@ -36,7 +36,7 @@ with Client(options) as client:
 | **Brings in** | No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Typed** | Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`. |
 | **Is not** | A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](python/envelope.md), the check of each signature made for a [token](python/jwt.md) or with a [private key of the KMS](python/platform-keys.md), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code. |
-| **State** | Version 1.5.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.0`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md), [Node.js](node.md).
@@ -82,7 +82,7 @@ print("package", kmipkit.__version__, "library", kmipkit.library_version())
 
 <!-- python-output: guide#library-version -->
 ```text
-package 1.5.0 library 1.5.0
+package 1.5.1 library 1.5.1
 ```
 
 The package alone can also be installed from the repository at a commit,
@@ -369,6 +369,7 @@ of it is needed to start.
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](python/jwt.md) | [`jwt_tokens.py`](../bindings/python/examples/jwt_tokens.py) |
 | Give `cryptography` a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](python/platform-keys.md) | [`signing_key.py`](../bindings/python/examples/signing_key.py) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](python/byok.md) | [`byok_wrap.py`](../bindings/python/examples/byok_wrap.py) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](python/tape.md) | [`tape_key.py`](../bindings/python/examples/tape_key.py) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](python/transfer.md) | [`transfer_keys.py`](../bindings/python/examples/transfer_keys.py) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](python/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.py`](../bindings/python-agility/examples/certificate_expiry.py) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](python/agility.md#what-is-in-the-kms-without-policies) | [`kms_cbom.py`](../bindings/python-agility/examples/kms_cbom.py) |

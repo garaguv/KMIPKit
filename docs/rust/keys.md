@@ -504,7 +504,7 @@ Do not derive `Debug` for a structure that has it: it would print the value. If 
 secret cannot be read it is an error, and the program should end there: do not go on
 with an empty password. For a new value, restart the program.
 
-To do it without code, [`kmipkit run`](../cli.md#kmipkit-run) gives the secret to the program
+To do it without code, [`kmipkit run`](../cli/run.md#kmipkit-run) gives the secret to the program
 in an environment variable.
 
 ## Certificates

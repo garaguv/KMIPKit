@@ -3227,6 +3227,18 @@ static void call_kmip_byok_wrap(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_client *, const kmip_id *, uint32_t, const uint8_t *, size_t, const char *, kmip_buffer *, kmip_error **))f)(a[0].p, a[1].p, (uint32_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
 }
+static void call_kmip_tape_key_identifier(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, char **, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
+}
+static void call_kmip_tape_attributes_to_create(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, const char *, kmip_attributes *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p, a[7].p);
+}
+static void call_kmip_tape_attributes_to_locate(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, kmip_attributes *, kmip_error **))f)((uint32_t)a[0].u, a[1].p, (size_t)a[2].u, a[3].p, (size_t)a[4].u, a[5].p, a[6].p);
+}
 _Static_assert(sizeof(kmip_transfer_options) == 48, "kmip_transfer_options");
 _Static_assert(offsetof(kmip_transfer_options, size) == 0, "kmip_transfer_options.size");
 _Static_assert(offsetof(kmip_transfer_options, dry_run) == 8, "kmip_transfer_options.dry_run");
@@ -4341,6 +4353,9 @@ static const struct function FUNCTIONS[] = {
     {"kmip_signing_key_decrypt", call_kmip_signing_key_decrypt, "ppuupzpp", 'u'},
     {"kmip_signing_key_free", call_kmip_signing_key_free, "p", 'v'},
     {"kmip_byok_wrap", call_kmip_byok_wrap, "ppupzppp", 'u'},
+    {"kmip_tape_key_identifier", call_kmip_tape_key_identifier, "upzpzpp", 'u'},
+    {"kmip_tape_attributes_to_create", call_kmip_tape_attributes_to_create, "upzpzppp", 'u'},
+    {"kmip_tape_attributes_to_locate", call_kmip_tape_attributes_to_locate, "upzpzpp", 'u'},
     {"kmip_transfer", call_kmip_transfer, "ppppppp", 'u'},
     {"kmip_transfer_report_complete", call_kmip_transfer_report_complete, "p", 'b'},
     {"kmip_transfer_report_dry_run", call_kmip_transfer_report_dry_run, "p", 'b'},

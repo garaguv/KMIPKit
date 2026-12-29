@@ -8,6 +8,9 @@
 //!   `spec/<version>/tags.csv`, every other table to `enumerations.csv`;
 //! - the *Bit Masks* chapter: every table goes to `masks.csv`.
 //!
+//! The number and the title of every section go to `sections.csv`: the document
+//! numbers its headings by their levels, and so does this.
+//!
 //! Rows are copied as written, including `(Reserved)`, `(Unused)` and
 //! `Extensions` rows. Only cosmetic normalisation is applied to values: the
 //! `0x` prefix and spaces are removed, en dashes become `-`, and letters are
@@ -40,10 +43,12 @@ pub fn run(docs_dir: &Path, spec_dir: &Path) -> Result<(), String> {
             digest.iter().map(|b| format!("{b:02x}")).collect(),
         ]);
 
-        let tables = extract_tables(&docx::read_blocks(&path, &bytes)?)
-            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let blocks = docx::read_blocks(&path, &bytes)?;
+        let tables = extract_tables(&blocks).map_err(|e| format!("{}: {e}", path.display()))?;
         let out = spec_dir.join(version);
         fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+        let sections = sections(&blocks);
+        write(&out.join("sections.csv"), &SECTIONS, &sections)?;
         write(&out.join("tags.csv"), &["name", "value"], &tables.tags)?;
         write(
             &out.join("enumerations.csv"),
@@ -67,6 +72,29 @@ pub fn run(docs_dir: &Path, spec_dir: &Path) -> Result<(), String> {
         &["version", "file", "sha256"],
         &sources,
     )
+}
+
+/// The columns of `sections.csv`.
+pub(crate) const SECTIONS: [&str; 2] = ["number", "title"];
+
+/// The number and the title of every section, in order.
+fn sections(blocks: &[Block]) -> Vec<Vec<String>> {
+    let mut numbers: Vec<u32> = Vec::new();
+    let mut found = Vec::new();
+    for block in blocks {
+        let Block::Heading { level, text } = block else {
+            continue;
+        };
+        // An empty heading has no number.
+        if text.is_empty() {
+            continue;
+        }
+        numbers.resize(usize::from(*level), 0);
+        *numbers.last_mut().expect("a level is 1 or more") += 1;
+        let number: Vec<String> = numbers.iter().map(ToString::to_string).collect();
+        found.push(vec![number.join("."), text.clone()]);
+    }
+    found
 }
 
 fn write(path: &Path, header: &[&str], rows: &[Vec<String>]) -> Result<(), String> {
@@ -200,6 +228,22 @@ mod tests {
         assert_eq!(t.tags, [["Activation Date", "420001"]]);
         assert_eq!(t.enumerations, [["State", "Active", "00000002"]]);
         assert_eq!(t.masks, [["Storage Status Mask", "Archived", "00000002"]]);
+    }
+
+    #[test]
+    fn numbers_the_sections() {
+        let blocks = [
+            heading(1, "Objects"),
+            heading(2, "Certificate"),
+            heading(2, ""),
+            heading(1, "Operations"),
+            heading(2, "Client-to-Server Operations"),
+            heading(3, "Activate"),
+            heading(3, "Archive"),
+            heading(2, "Server-to-Client Operations"),
+        ];
+        let numbers: Vec<String> = sections(&blocks).iter().map(|row| row[0].clone()).collect();
+        assert_eq!(numbers, ["1", "1.1", "2", "2.1", "2.1.1", "2.1.2", "2.2"]);
     }
 
     #[test]

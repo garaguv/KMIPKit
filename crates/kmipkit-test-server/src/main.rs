@@ -143,6 +143,7 @@
 //! `verifications/` run against, the second one for `--to-host`. Both have the
 //! certificate of an authority that signs, for `--issuer authority`. The client of
 //! other.pem has objects of its own, and no other sees them: for `--other-cert`.
+//! With `suites spoiled`, the public keys that the first one makes are no keys.
 //!
 //! The line `certificates` starts a new server each time, like the first,
 //! that is a certificate authority and has some certificates: `web`,
@@ -188,7 +189,9 @@
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
 //! `slow`, `servers::post_to`), and is answered, once the listener has answered
-//! or closed the connection, with `posts <status>:<Content-Type>...`.
+//! or closed the connection, with `posts <status>:<Content-Type>...`. If `<what>` is
+//! `ticket-1.3`, `ticket-1.2` or `id-1.2`, it posts a *Query* and comes back to post
+//! another, and offers a TLS session of that kind (`returning::come_back`).
 //!
 //! Three more lines on its standard input are for the tests of the probe
 //! (`kmipkit-probe`), in every language the same
@@ -215,6 +218,8 @@ mod deviant;
 mod fake;
 #[path = "../../kmipkit/tests/receiver/mod.rs"]
 mod receiver;
+#[path = "../../kmipkit/tests/returning/mod.rs"]
+mod returning;
 #[path = "../../kmipkit/tests/servers/mod.rs"]
 mod servers;
 
@@ -400,7 +405,12 @@ fn main() {
             Some(("posts", given)) => {
                 let (port, what) = given.split_once(' ').expect("posts <port> <what>");
                 let port = port.parse().expect("posts <port> <what>");
-                format!("posts {}", servers::post_to(&certificates, port, what))
+                let answers = if returning::SESSIONS.contains(&what) {
+                    returning::come_back(&certificates, port, what)
+                } else {
+                    servers::post_to(&certificates, port, what)
+                };
+                format!("posts {answers}")
             }
             Some(("deep", levels)) => {
                 let levels = levels
@@ -423,8 +433,9 @@ fn main() {
                 let stored = server.state.lock().unwrap().stored();
                 format!("signing {} {stored}", server.port)
             }
-            _ if line == "suites" => {
+            _ if line == "suites" || line == "suites spoiled" => {
                 let two = servers::serve_suites(&certificates);
+                two[0].state.lock().unwrap().spoils_public_keys = line != "suites";
                 let answer = format!("suites {} {}", two[0].port, two[1].port);
                 moving.extend(two);
                 answer

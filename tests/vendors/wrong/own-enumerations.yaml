@@ -1,0 +1,23 @@
+format: 1
+product: Acme KMS
+short_name: acme
+tags:
+  rows:
+    - { value: "54A001", name: Object Type, type: Enumeration }
+    - { value: "54A002", name: Value, type: Enumeration }
+    - { value: "54A003", name: Acme, type: Enumeration }
+    - { value: "54A004", name: Rack Color, type: Integer }
+enumerations:
+  Value:
+    rows:
+      - { value: "80000001", name: A }
+  Acme:
+    rows:
+      - { value: "80000001", name: A }
+  Rack Color:
+    rows:
+      - { value: "80000001", name: Red }
+#! 6:32 tags[0].name: KMIP has an enumeration "Object Type", so the values of this tag could not be told from those; write another name: `name: Acme Object Type`
+#! 11:3 enumerations.Value: Value is something else in the code: give the tag "Value" another name
+#! 14:3 enumerations.Acme: Acme is something else in the code: give the tag "Acme" another name
+#! 17:3 enumerations.Rack Color: "Rack Color" is not an enumeration of KMIP, nor is it a tag of this file with `type: Enumeration`; write it as KMIP does, with its spaces: `Object Type:`

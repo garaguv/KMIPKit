@@ -179,7 +179,7 @@ export class Attributes extends StandardAttributes {
     return this.addItem(Item.vendorAttribute(name, value));
   }
 
-  /** The value of the first vendor attribute with this name, or null if it is not there:
+  /** The value of the first vendor attribute with this name that has one, or null if none has:
    * `attributes.vendorAttribute(['example', 'tier'])?.value`. Both parts of the name are compared
    * exactly. */
   vendorAttribute(name: VendorAttributeName): Item | null {

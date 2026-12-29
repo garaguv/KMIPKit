@@ -1208,9 +1208,9 @@ impl VendorAttribute {
         }
     }
 
-    /// The value of the first attribute with this name in `attributes`, those
-    /// of a response for instance; `None` if it is not there. Both parts of
-    /// the name are compared exactly.
+    /// The value of the first attribute with this name that has one, in
+    /// `attributes`, those of a response for instance; `None` if none has.
+    /// Both parts of the name are compared exactly.
     pub fn find(attributes: &[Attribute], name: impl Into<VendorAttributeName>) -> Option<&Value> {
         let name = name.into();
         attributes.iter().find_map(|attribute| match attribute {

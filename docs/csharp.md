@@ -37,7 +37,7 @@ static EncryptResponse EncryptWithNewKey(ClientOptions options, byte[] data)
 | **Systems** | 64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](csharp/install.md#where-it-is-tested)). |
 | **Brings in** | Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](csharp/platform-keys.md), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](csharp/envelope.md), what needs only the public key of those two classes, of a `KmipEd25519` or of a [`JwsKey`](csharp/jwt.md), and the hash of a long message to sign. An Ed25519 key, for which .NET has no class, is a [`KmipEd25519`](csharp/platform-keys.md#ed25519). A KMIP server. |
-| **State** | Version 1.5.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.0`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.4.0` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](csharp/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](../bindings/csharp/CHANGELOG.md). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](releases.md)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](interop.md)). See [stability](csharp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -55,7 +55,7 @@ Or in your `.csproj`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="KmipKit" Version="1.5.0" />
+  <PackageReference Include="KmipKit" Version="1.5.1" />
 </ItemGroup>
 ```
 
@@ -355,6 +355,7 @@ is needed to start.
 | Give `CertificateRequest`, or what takes an `RSA` or an `ECDsa`, a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](csharp/platform-keys.md) | [`SigningKeyExample.cs`](../bindings/csharp/examples/SigningKeyExample.cs) |
 | Serve TLS with a private key that stays in the KMS, on Windows, macOS and Linux | [TLS with Bouncy Castle](csharp/platform-keys.md#tls-with-bouncy-castle) | [`TlsKeyExample.cs`](../bindings/csharp/examples/TlsKeyExample.cs) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](csharp/byok.md) | [`ByokExample.cs`](../bindings/csharp/examples/ByokExample.cs) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](csharp/tape.md) | [`TapeExample.cs`](../bindings/csharp/examples/TapeExample.cs) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](csharp/transfer.md) | [`TransferExample.cs`](../bindings/csharp/examples/TransferExample.cs) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.3.0 on) | [Certificates that expire, and their renewal](csharp/agility.md#certificates-that-expire-and-their-renewal) | [`CertificateExpiryExample.cs`](../bindings/csharp-agility/examples/CertificateExpiryExample.cs) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.4.0 on) | [What is in the KMS, without policies](csharp/agility.md#what-is-in-the-kms-without-policies) | [`KmsCbomExample.cs`](../bindings/csharp-agility/examples/KmsCbomExample.cs) |

@@ -1,0 +1,11 @@
+format: 1
+product: Acme KMS
+tags:
+  rows:
+    - { value: "54A001", name: A, name: B, type: Integer }
+    - { value: "420001", name: C, type: Integer }
+tags:
+  rows: []
+#! 5:35 name: the key is given twice: line 5 has it too
+#! 6:16 tags[1].value: "420001" is not right
+#! 7:1 tags: the key is given twice: line 3 has it too

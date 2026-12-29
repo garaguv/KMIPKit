@@ -122,8 +122,8 @@ public final class Outcome {
 
     /** Whether {@code kind} is a failure of the transport: the message could not be exchanged. */
     static boolean isTransportFailure(ErrorKind kind) {
-        return kind == ErrorKind.CONFIGURATION || kind == ErrorKind.CONNECTION || kind == ErrorKind.TIMEOUT
-            || kind == ErrorKind.TLS || kind == ErrorKind.HTTP;
+        return kind == ErrorKind.CONNECTION || kind == ErrorKind.TIMEOUT || kind == ErrorKind.TLS
+            || kind == ErrorKind.HTTP;
     }
 
     /**
@@ -141,6 +141,10 @@ public final class Outcome {
         }
         if (isTransportFailure(kind)) {
             return transport(step, message);
+        }
+        if (kind == ErrorKind.CONFIGURATION) {
+            // What the library cannot do with what it has: a public key it cannot read.
+            return library(step, message);
         }
         if (kind == ErrorKind.INVALID_REQUEST || kind == ErrorKind.INVALID_ARGUMENT) {
             // Nothing was sent.

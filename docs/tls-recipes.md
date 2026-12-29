@@ -236,5 +236,6 @@ algorithm by all. The tests that need ML-KEM or ML-DSA say that they were not tr
 The revocation lists are tried in [`tls.rs`](../crates/kmipkit/tests/tls.rs), with a chain of three.
 
 Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of
-OpenSSL 3.6.3, which is not a validated module. The tests are of the Rust library; the other
+OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the
+[packages have inside](releases.md#openssl-in-the-prebuilt-libraries) from 1.5.1 on. The tests are of the Rust library; the other
 seven languages use it through its C interface, with the same settings.

@@ -45,7 +45,7 @@ with() {
 # Not here: request_hook, whose Object Group is not in KMIP 3.0; transfer, which names the
 # objects of the two servers by a text; listener and probe, which name none.
 EXAMPLES="quickstart connect key_lifecycle encrypt sign config_secret wrap_export certificate pool async_pool
-batch profiles diagnostics jwt tls_key signing_key reencrypt byok envelope telemetry field_encryption"
+batch profiles diagnostics jwt tls_key signing_key reencrypt byok envelope tape telemetry field_encryption"
 EXAMPLES=${EXAMPLES//$'\n'/ } with suites "$root/verifications/cosmian/examples.sh" "$work" "$@"
 EXAMPLES=post_quantum with post-quantum "$root/verifications/cosmian/examples.sh" "$work" "$@"
 [ $# -gt 0 ] || with suites "$root/verifications/cosmian/agility-examples.sh" "$work"

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.spec.AlternativeNameType;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.KeyFormatType;
@@ -156,6 +157,22 @@ class CommonCasesTest {
     }
 
     @Test
+    void commonItemOfPkcs11ByItsName() {
+        for (String[] row : rows("item_of_pkcs11_by_its_name")) {
+            Encoding encoding = row[0].equals("xml") ? Encoding.XML : Encoding.JSON;
+            byte[] text = unhex(row[1]);
+            if (row[3].equals("refused")) {
+                fails(ErrorKind.INVALID_ARGUMENT, () -> Item.decode(encoding, text));
+                continue;
+            }
+            Item item = Item.decode(encoding, text);
+            assertArrayEquals(unhex(row[2]), item.encode(Encoding.TTLV), row[2]);
+            String written = new String(item.encode(encoding), StandardCharsets.UTF_8);
+            assertTrue(written.contains(row[3]), written);
+        }
+    }
+
+    @Test
     void commonItemTextThatIsNoText() {
         String half = "a" + Character.MIN_SURROGATE;
         fails(ErrorKind.INVALID_ARGUMENT, () -> Item.text(Tag.COMMENT, half).encode(Encoding.TTLV));
@@ -195,8 +212,10 @@ class CommonCasesTest {
                 continue;
             }
             Attributes list = new Attributes().addVendorAttribute(VendorAttributeName.of("other", "tier"), "x")
+                .addItem(Item.structure(Tag.ATTRIBUTE,
+                    Item.text(Tag.VENDOR_IDENTIFICATION, "example"), Item.text(Tag.ATTRIBUTE_NAME, "tier")))
                 .addVendorAttribute(name, value);
-            assertEquals(row[2], hex(list.at(1)));
+            assertEquals(row[2], hex(list.at(2)));
             assertEquals(row[2], hex(Item.vendorAttribute(name, value)));
             assertTrue(row[2].endsWith(hex(list.vendorAttribute(name))), row[2]);
             assertNull(list.vendorAttribute(VendorAttributeName.of("example", "other")));
@@ -272,9 +291,12 @@ class CommonCasesTest {
         String text = Files.readString(path);
         assertEquals(acme, Kmip.loadVendorText(text));
         KmipException refused = assertThrows(KmipException.class,
-            () -> Kmip.loadVendorText(text.replace("Rack Position", "Rack Place")));
+            () -> Kmip.loadVendorText(text.replace("name: Rack Position", "name: Rack Place")));
         assertEquals(ErrorKind.INVALID_ARGUMENT, refused.kind());
         assertTrue(refused.getMessage().contains("something else"), refused.getMessage());
+        String wrong = text.replace("\"54A001\"", "\"420001\"").replace("8000A002", "00000002");
+        String all = assertThrows(KmipException.class, () -> Kmip.loadVendorText(wrong)).getMessage();
+        assertTrue(all.contains("420001") && all.contains("00000002"), all);
     }
 
     @Test
@@ -577,5 +599,59 @@ class CommonCasesTest {
         try (Envelope envelope = new Envelope("a-key")) {
             assertEquals(Id.of("a-key"), envelope.key());
         }
+    }
+
+    // The attributes of the keys of tapes.
+
+    /** The Application Specific Information of a line. */
+    private static Item keyOf(String[] row) {
+        return Item.structure(Tag.APPLICATION_SPECIFIC_INFORMATION,
+            Item.text(Tag.APPLICATION_NAMESPACE, row[4]), Item.text(Tag.APPLICATION_DATA, row[5]));
+    }
+
+    @Test
+    void commonTapeKeyAttributes() {
+        for (String[] row : rows("tape_key_attributes")) {
+            TapeFormat format = TapeFormat.valueOf(row[0].toUpperCase(Locale.ROOT));
+            byte[] u = unhex(row[1]);
+            byte[] a = unhex(row[2]);
+            Item name = Item.structure(Tag.ALTERNATIVE_NAME,
+                Item.text(Tag.ALTERNATIVE_NAME_VALUE, utf8(row[3])),
+                Item.enumeration(Tag.ALTERNATIVE_NAME_TYPE, AlternativeNameType.UNINTERPRETED_TEXT_STRING));
+            assertEquals(row[5], Tape.keyIdentifier(format, u, a));
+            assertEquals(List.of(keyOf(row)), Tape.attributesToLocate(format, u, a).items());
+            Attributes created = Tape.attributesToCreate(format, u, a, utf8(row[3]));
+            assertEquals(List.of(name, keyOf(row)), created.items());
+            // The program goes on with the list.
+            assertEquals(3, created.addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256).items().size());
+        }
+    }
+
+    @Test
+    void commonTapeKeyRefused() {
+        for (String[] row : rows("tape_key_refused")) {
+            TapeFormat format = TapeFormat.valueOf(row[0].toUpperCase(Locale.ROOT));
+            byte[] u = new byte[Integer.parseInt(row[1])];
+            byte[] a = new byte[Integer.parseInt(row[2])];
+            Arrays.fill(u, (byte) 171);
+            Arrays.fill(a, (byte) 171);
+            if (row[3].matches("[0-9]+")) {
+                assertEquals(Integer.parseInt(row[3]), Tape.keyIdentifier(format, u, a).length());
+                assertEquals(2, Tape.attributesToCreate(format, u, a, "XXA012A1").size());
+                assertEquals(1, Tape.attributesToLocate(format, u, a).size());
+                continue;
+            }
+            String words = row[3].replace('_', ' ');
+            for (KmipException refused : List.of(
+                    fails(ErrorKind.INVALID_ARGUMENT, () -> Tape.keyIdentifier(format, u, a)),
+                    fails(ErrorKind.INVALID_ARGUMENT, () -> Tape.attributesToCreate(format, u, a, "XXA012A1")),
+                    fails(ErrorKind.INVALID_ARGUMENT, () -> Tape.attributesToLocate(format, u, a)))) {
+                assertTrue(refused.getMessage().contains(words), refused.getMessage());
+            }
+        }
+        byte[] one = {1};
+        KmipException empty = fails(ErrorKind.INVALID_ARGUMENT,
+            () -> Tape.attributesToCreate(TapeFormat.LTO4, one, one, ""));
+        assertTrue(empty.getMessage().contains("the barcode of the tape is empty"), empty.getMessage());
     }
 }

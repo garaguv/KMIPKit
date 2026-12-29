@@ -88,6 +88,11 @@ KMIP and cannot be the key of an envelope has a good result and a bad one.
 If the server refuses with *Constraint Violation*, the line says that it is
 of a constraint. With any other reason, look at the warning at the top.
 
+What has passed against a real server, check by check and in each language, is in [one
+table](verification-table.md). Above each check in the source of the programs, a comment says what it
+tries, the section of KMIP, and the message it sends ([how to read
+it](../verifications/README.md#the-comment-above-each-check)).
+
 ## What to do with a failure
 
 1. Run that row alone: `--only "Re-key"`, in the same suite.

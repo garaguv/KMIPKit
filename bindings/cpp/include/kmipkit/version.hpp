@@ -12,12 +12,12 @@
 namespace kmipkit {
 
 /// Version of the KMIPKit C++ binding.
-inline constexpr std::string_view kBindingVersion = "1.5.0";
+inline constexpr std::string_view kBindingVersion = "1.5.1";
 
 /// Expected C ABI version of `kmipkit_c` that this binding was built against.
 inline constexpr std::uint32_t kExpectedAbiVersion = 2u;
 
-/// Returns the version of the loaded `kmipkit_c` library (`"1.5.0"`), for information: whether
+/// Returns the version of the loaded `kmipkit_c` library (`"1.5.1"`), for information: whether
 /// this binding can use it is `check_abi()`.
 std::string library_version();
 
@@ -97,11 +97,11 @@ std::string vendor_product(std::string_view vendor);
 /// one (`Vendor`, `Naming::vendors`, `vendor_tag`).
 ///
 /// The same table loaded again is the one loaded first. The file is refused (an error of kind
-/// `InvalidArgument`, whose message says the line and the key) if it is not in the format, if it
-/// uses a number or a name KMIP does not leave to vendors, if it says something else than the table
-/// the library has of that product, or once the program has loaded 256. Its `attributes` are checked
-/// and not kept: a vendor attribute is asked for with its two texts. Safe from any thread. From
-/// 1.5.0 on.
+/// `InvalidArgument`, whose message says all that is wrong, each with its line and key) if it is
+/// not in the format, if it uses a number or a name KMIP does not leave to vendors, if it says
+/// something else than the table the library has of that product, or once the program has loaded
+/// 256. Its `attributes` are checked and not kept: a vendor attribute is asked for with its two
+/// texts. Safe from any thread. From 1.5.0 on.
 std::string load_vendor(std::string_view path);
 
 /// Loads what a vendor's product adds to KMIP from the text of a `vendor.yaml`, as `load_vendor`
@@ -125,7 +125,8 @@ struct VendorEntry {
     std::optional<ItemType> item_type{};
     /// The name of the enumeration in the specification; empty for a tag.
     std::string enumeration{};
-    /// The standard tags whose values are of that enumeration; empty for a tag.
+    /// The standard tags whose values are of that enumeration; empty for a tag, and for an
+    /// enumeration of the vendor's own, which has the name of its tag.
     std::vector<Tag> tags{};
     /// The first version of the product known to have it.
     std::string since{};
@@ -145,8 +146,8 @@ std::vector<VendorEntry> vendor_values(std::string_view vendor);
 /// Looks up a vendor-specific tag by product key and tag name; returns 0 if unknown.
 std::uint32_t vendor_tag(std::string_view vendor, std::string_view name);
 
-/// Looks up a vendor-specific enumeration value by product key, tag and value name;
-/// returns 0 if unknown.
+/// Looks up a vendor-specific enumeration value by product key, tag (of KMIP or of the
+/// vendor) and value name; returns 0 if unknown.
 std::uint32_t vendor_value(std::string_view vendor, Tag tag, std::string_view name);
 
 } // namespace kmipkit

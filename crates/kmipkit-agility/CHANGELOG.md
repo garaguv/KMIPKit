@@ -17,6 +17,20 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   keys signed verified. The name was taken for an identifier, and no object was found, or the
   signature was given and then refused. The object that has that *Name* is looked for now, with
   a *Locate*.
+- A listener of changes (`Store::on_change`) that closes the store, or takes itself away, is told nothing more: it
+  was told the rest of the changes of that refresh.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- It needs `kmipkit` 1.5.1.
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at.
 
 ## [1.5.0] - 2026-12-27
 
@@ -233,7 +247,8 @@ is](https://github.com/garaguv/KMIPKit/blob/rust-agility-v1.0.0/docs/agility.md)
   `Guard::steps` gives them a request at a time, for a client of another
   language.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/rust-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.2.0]: https://github.com/garaguv/KMIPKit/releases/tag/rust-agility-v1.2.0

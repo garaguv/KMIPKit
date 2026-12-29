@@ -250,16 +250,32 @@ func (s *testServer) stored() int {
 // ask sends a line to the test server and gives its answer.
 func (s *testServer) ask(t *testing.T, line string) string {
 	t.Helper()
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, err := io.WriteString(s.in, line+"\n"); err != nil {
-		t.Fatalf("%s: %v", line, err)
+	return s.asking(t, line)()
+}
+
+// asking is ask without the wait, for a test that has something to do before the server
+// can answer: what it gives waits for the answer, in the goroutine of the test, the only
+// one that may end it.
+func (s *testServer) asking(t *testing.T, line string) func() string {
+	var answer string
+	var err error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if _, err = io.WriteString(s.in, line+"\n"); err == nil {
+			answer, err = s.out.ReadString('\n')
+		}
+	}()
+	return func() string {
+		t.Helper()
+		<-done
+		if err != nil {
+			t.Fatalf("%s: %v", line, err)
+		}
+		return strings.TrimRight(answer, "\r\n")
 	}
-	answer, err := s.out.ReadString('\n')
-	if err != nil {
-		t.Fatalf("%s: %v", line, err)
-	}
-	return strings.TrimRight(answer, "\r\n")
 }
 
 func (s *testServer) file(name string) string { return filepath.Join(s.dir, name) }

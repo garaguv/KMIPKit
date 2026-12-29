@@ -46,6 +46,9 @@ fn build_libraries() -> PathBuf {
             "kmipkit-agility-ffi",
             "--quiet",
         ])
+        .args(cfg!(feature = "vendored-openssl").then_some(
+            "--features=kmipkit-ffi/vendored-openssl,kmipkit-agility-ffi/vendored-openssl",
+        ))
         .status()
         .expect("cargo runs");
     assert!(built.success(), "the two C libraries do not build");

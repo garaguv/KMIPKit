@@ -41,7 +41,7 @@ driven by the kind of each field the generated modules declare:
 | `_logs.py` | The library's logs, through one function of C's to the loggers under `kmipkit`; off before the interpreter ends. |
 | `_shortcuts.py` | What the [shortcuts](shortcuts.md) of the Rust client fill, for the methods of `operations.py`. |
 | `envelope.py`, `blind_index.py` | `Envelope`, and `BlindIndex` ([envelope encryption](envelope.md)). |
-| `jws.py`, `byok.py`, `transfer.py` | [Signing tokens](jwt.md), [taking a key to a cloud](byok.md), [moving keys to another server](transfer.md). |
+| `jws.py`, `byok.py`, `tape.py`, `transfer.py` | [Signing tokens](jwt.md), [taking a key to a cloud](byok.md), [the keys of tapes](tape.md), [moving keys to another server](transfer.md). |
 | `cryptography.py`, `sqlalchemy.py`, `telemetry.py` | The adapters for [cryptography](platform-keys.md), [SQLAlchemy](field-encryption.md) and [OpenTelemetry](telemetry.md). Each needs its extra of the package, and `import kmipkit` loads none. |
 
 **How a call goes.** `client.get(unique_identifier=key)` builds a
@@ -106,6 +106,7 @@ tests that need them are skipped.
 | `tests/test_telemetry.py` | Every call is an event, a measure and a span of [OpenTelemetry](telemetry.md), read back from its SDK. |
 | `tests/test_jws.py`, `tests/test_cryptography.py` | PyJWT verifies the [tokens](jwt.md), and `cryptography` what its [keys of the KMS](platform-keys.md) sign; what would not verify is refused. |
 | `tests/test_byok.py`, `tests/test_transfer.py` | A key [wrapped for each cloud](byok.md) opens; objects [moved](transfer.md) between two servers, both ways at once and from a function the library calls. |
+| `tests/test_tape.py` | The example that makes the [key of a tape](tape.md) and finds it. |
 | `tests/test_post_quantum.py` | The example of [post-quantum keys](post-quantum.md), if OpenSSL has ML-DSA and ML-KEM. |
 | `tests/test_docs.py` | This guide: [below](#how-the-guide-is-checked). |
 

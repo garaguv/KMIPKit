@@ -7,8 +7,10 @@
 #   verifications/cosmian/examples.sh <the certificates' folder> [LANGUAGE...]
 #
 # From the root of the repository, after building: cargo build -p kmipkit-ffi;
-# mvn install of bindings/java; bindings/python-agility's venv (its README);
-# npm ci and npm run build of bindings/node, with its addon.
+# mvn install of bindings/java; bindings/python-agility's venv (its README),
+# with the package `cryptography` in it for signing_key
+# (verifications/python/requirements.txt); npm ci and npm run build of
+# bindings/node, with its addon.
 #
 # Not here: post_quantum (KMIP 3.0), listener and transfer (a second server),
 # byok (the public key of a cloud), the probe, whose own job is the
@@ -93,6 +95,7 @@ for language in "$@"; do
             jwt) file=bindings/python/examples/jwt_tokens.py ;;
             byok) file=bindings/python/examples/byok_wrap.py ;;
             transfer) file=bindings/python/examples/transfer_keys.py ;;
+            tape) file=bindings/python/examples/tape_key.py ;;
             esac
             command=("${PYTHON:-bindings/python-agility/.venv/bin/python}" "$file")
             ;;

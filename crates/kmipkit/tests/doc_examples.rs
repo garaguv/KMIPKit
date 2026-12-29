@@ -7263,6 +7263,54 @@ mod docs_rust_stability_1 {
     }
 }
 
+/// `docs/rust/tape.md`, example 1.
+#[rustfmt::skip]
+mod docs_rust_tape_1 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        use kmipkit::spec::CryptographicUsageMask;
+        use kmipkit::tape::{self, TapeFormat};
+
+        // What the program writes on the tape: in LTO-6, at most 32 bytes that the drive does not
+        // authenticate, and 60 that it does. Here there are none of these.
+        let kad = b"backup-00042";
+        let attributes = tape::attributes_to_create(TapeFormat::Lto6, kad, &[], "XXA012L6")?;
+        let created = client
+            .create_aes_key(256)
+            .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+            .with(|create| create.attributes.extend(attributes))
+            .send()?;
+        Ok(())
+    }
+}
+
+/// `docs/rust/tape.md`, example 2.
+#[rustfmt::skip]
+mod docs_rust_tape_2 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let object: kmipkit::protocol::objects::ManagedObject = todo!();
+        use kmipkit::tape::{self, TapeFormat};
+
+        let kad = b"backup-00042"; // read from the tape
+        let attributes = tape::attributes_to_locate(TapeFormat::Lto6, kad, &[])?;
+        let found = client
+            .locate()
+            .with(|locate| locate.attributes.extend(attributes))
+            .send()?;
+        let [key] = &found.unique_identifiers[..] else {
+            return Err(format!("{} keys for this tape", found.unique_identifiers.len()).into());
+        };
+        let material = client.get(key).send()?.object;
+        Ok(())
+    }
+}
+
 /// `docs/rust/telemetry.md`, example 1.
 #[rustfmt::skip]
 mod docs_rust_telemetry_1 {
