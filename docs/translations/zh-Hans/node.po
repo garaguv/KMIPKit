@@ -1707,159 +1707,159 @@ msgstr "密钥对是两个对象，由一次 *Create Key Pair* 创建。`usage` 
 
 #: docs/node/keys.md
 msgid "`name` and `usage` say what each key gets, the private one first: in KMIP a name is of one object only. `privateKeyAttributes` and `publicKeyAttributes` are for any other attribute of one key; `client.reKeyKeyPair(privateKey)` rotates a pair. A key derived from another is *[Derive Key](1)*, and a split key *[Create Split Key](2)*. A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with *Register*. Which algorithms, lengths and curves there are is the server's to say."
-msgstr ""
+msgstr "`name` 和 `usage` 说明每个密钥得到什么，私钥在前：在 KMIP 中，一个名称只属于一个对象。`privateKeyAttributes` 和 `publicKeyAttributes` 用于单个密钥的其他任何属性；`client.reKeyKeyPair(privateKey)` 轮换密钥对。从另一个密钥派生的密钥使用 *[Derive Key](1)*，拆分的密钥使用 *[Create Split Key](2)*。不是密钥的机密（密码、种子）为 *Secret Data* 对象，用 *Register* 存储。有哪些算法、长度和曲线，由服务器说明。"
 
 #: docs/node/keys.md
 msgid "They are given to *Create* and *Register* as a list ([how lists are built](1)). On an object that exists they are read and changed one by one, each an `Item`:"
-msgstr ""
+msgstr "它们以列表形式交给 *Create* 和 *Register*（[如何构造列表](1)）。对于已存在的对象，则逐个读取和更改，每个为一个 `Item`："
 
 #: docs/node/keys.md
 msgid "A server may refuse to change the attributes it manages itself (*State*, *Unique Identifier*): that is a `ServerError`. `client.getAttributeList` names the attributes an object has. An attribute of a vendor is named by its vendor and its name ([vendors](1))."
-msgstr ""
+msgstr "服务器可以拒绝更改由它自己管理的属性（*State*、*Unique Identifier*）：这为 `ServerError`。`client.getAttributeList` 给出对象所具有的各属性的名称。厂商的属性由其厂商和名称指明（[厂商](1)）。"
 
 #: docs/node/keys.md
 msgid "A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and an attribute for each kind of link in 3.0. `Item.linkTag` and `asLink` hide the difference:"
-msgstr ""
+msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为带有 *Link Type* 的 *Link*，在 3.0 中则每种链接有一个属性。`Item.linkTag` 和 `asLink` 隐藏了这一差异："
 
 #: docs/node/keys.md
 msgid "`maximumItems` and `offsetItems` page through many results; `locatedItems` says how many there are, if the server tells. Nothing found is not an error: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "`maximumItems` 和 `offsetItems` 对大量结果分页；`locatedItems` 说明有多少个，如果服务器给出。没有找到任何内容不是错误：`uniqueIdentifiers` 为 `null` 或空。"
 
 #: docs/node/keys.md
 msgid "**Bringing a key in** is *Register*:"
-msgstr ""
+msgstr "**放入密钥**使用 *Register*："
 
 #: docs/node/keys.md
 msgid "Usually in"
-msgstr ""
+msgstr "通常位于"
 
 #: docs/node/keys.md
 msgid "**Taking it out in the clear** is *Get*; `keyBytes` reads the key out of the object. A server allows it only if the key is extractable and not sensitive."
-msgstr ""
+msgstr "**以明文取出密钥**使用 *Get*；`keyBytes` 从对象中读取密钥。只有当密钥可提取且不敏感时，服务器才允许这样做。"
 
 #: docs/node/keys.md
 msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specification* that names the key to wrap it with. AES Key Wrap without encoding gives what any implementation of RFC 3394 unwraps:"
-msgstr ""
+msgstr "**以包装形式取出密钥**使用同样的 *Get*，带有指明用哪个密钥包装它的 *Key Wrapping Specification*。不使用编码的 AES Key Wrap 所给出的内容，任何 RFC 3394 的实现都能解包："
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
-msgstr ""
+msgstr "*[Export](1)* 和 *[Import](2)* 做同样的事，并带有对象的属性。"
 
 #: docs/node/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config-secret.ts`](2), with the imports it needs:"
-msgstr ""
+msgstr "位于 KMS 中的密码或令牌，在程序启动时读取：配置中有它的名称（`name=database-password`）或其 Unique Identifier。它所遵循的规则以及如何更换机密，见[程序配置中的机密](1)。它接受 *Secret Data*，不接受该页面中的其他任何对象，并接受 KMS 没有给出其 *State* 的对象。请从 [`config-secret.ts`](2) 复制该函数，以及它所需的各导入："
 
 #: docs/node/keys.md
 msgid "It gives a `string`, which any library takes: the `password` of a `Pool` of `pg`, or the value of a schema after `dotenv` or `convict` read the rest. In an ES module, read it at the top level, before the server listens:"
-msgstr ""
+msgstr "它给出 `string`，任何库都接受它：`pg` 的 `Pool` 的 `password`，或在 `dotenv` 或 `convict` 读取其余内容之后某个 schema 的值。在 ES 模块中，请在顶层、在服务器开始监听之前读取它："
 
 #: docs/node/keys.md
 msgid "If the secret cannot be read it throws, and the program does not start: do not replace the error with an empty password. For a new value, restart the program. `console.log(settings)` prints the password: do not log the settings whole."
-msgstr ""
+msgstr "如果无法读取该机密，它会抛出异常，程序不会启动：不要用空密码代替该错误。要使用新的值，请重新启动程序。`console.log(settings)` 会输出密码：不要把各设置整体记入日志。"
 
 #: docs/node/keys.md
 msgid "The server issues a certificate for a public key with *Certify*:"
-msgstr ""
+msgstr "服务器用 *Certify* 为公钥签发证书："
 
 #: docs/node/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why `certificate.ts` makes that key with *Certificate Sign*. A request made elsewhere is given as `certificateRequestType` and `certificateRequestValue`, without the public key. Servers differ in how they read the subject: Cosmian KMS 5.30.0 reads a structure of its own ([vendors](1))."
-msgstr ""
+msgstr "该请求没有指明 CA，KMIP 把由哪个 CA 签名交给服务器决定。Cosmian KMS 5.30.0 用同一密钥对的私钥签名（自签名），因此 `certificate.ts` 用 *Certificate Sign* 创建该密钥。在其他地方创建的请求以 `certificateRequestType` 和 `certificateRequestValue` 给出，不含公钥。各服务器读取主体的方式不同：Cosmian KMS 5.30.0 读取自有的结构（[厂商](1)）。"
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。服务器用从不离开它的密钥进行加密、解密、签名、验证、计算 MAC 和哈希以及生成随机字节。没有任何内容在程序中计算：它发送数据并得到结果。要在程序中用由服务器的密钥保护的密钥加密，请使用[信封](2)。这些程序为 [`encrypt.ts`](3) 和 [`sign.ts`](4)。"
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."
-msgstr ""
+msgstr "如何计算由 *Cryptographic Parameters* 结构说明（[由具名字段构造的结构](1)）。在每个请求中说明它，而不是依赖密钥的默认值，可以在每台服务器上得到同样的结果。"
 
 #: docs/node/cryptography.md
 msgid "`randomIv: true` asks the server to make the IV, and the answer has it. Without that, and without an IV in the request, Utimaco ESKM 8.54.9 refuses. A program that gives its own (`ivCounterNonce`) must never repeat it with the same key."
-msgstr ""
+msgstr "`randomIv: true` 要求服务器创建 IV，响应中会有它。没有它并且请求中也没有 IV 时，Utimaco ESKM 8.54.9 会拒绝。自行给出 IV（`ivCounterNonce`）的程序，绝不能对同一个密钥重复使用它。"
 
 #: docs/node/cryptography.md
 msgid "Other modes are other fields: `BlockCipherMode.CBC` with `paddingMethod: PaddingMethod.PKCS5`; for RSA, `PaddingMethod.OAEP` with a `hashingAlgorithm`."
-msgstr ""
+msgstr "其他模式为其他字段：`BlockCipherMode.CBC` 与 `paddingMethod: PaddingMethod.PKCS5`；对于 RSA 为 `PaddingMethod.OAEP` 与 `hashingAlgorithm`。"
 
 #: docs/node/cryptography.md
 msgid "The plaintext is a `Buffer` of the program: `fill(0)` erases it when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "明文是属于程序的 `Buffer`：不再需要时，用 `fill(0)` 将其擦除（[机密信息](1)）。"
 
 #: docs/node/cryptography.md
 msgid "RSASSA-PSS with SHA-256, with a pair made by `createKeyPair`:"
-msgstr ""
+msgstr "使用 SHA-256 的 RSASSA-PSS，密钥对由 `createKeyPair` 创建："
 
 #: docs/node/cryptography.md
 msgid "**A signature that does not match is not an error**: the promise resolves, and `validityIndicator` says `INVALID`. Always look at it. A digest computed elsewhere goes in `digestedData`, with `null` in place of the data. ML-DSA and SLH-DSA are in [post-quantum keys](1)."
-msgstr ""
+msgstr "**不匹配的签名不是错误**：promise 会成功完成，`validityIndicator` 为 `INVALID`。请始终查看它。在其他地方计算的摘要放入 `digestedData`，并在数据的位置给出 `null`。ML-DSA 和 SLH-DSA 见[后量子密钥](1)。"
 
 #: docs/node/cryptography.md
 msgid "Data too large for one message is sent in parts: the first request says `initIndicator: true`, the server answers with a `correlationValue`, each part after it gives that back, and the last says `finalIndicator: true`."
-msgstr ""
+msgstr "对于单条消息来说过大的数据分段发送：第一个请求指明 `initIndicator: true`，服务器以 `correlationValue` 响应，其后的每一段都将其交回，最后一段指明 `finalIndicator: true`。"
 
 #: docs/node/cryptography.md
 msgid "*Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the three fields. Not every server offers it: PQCToday KMIP 0.17.0 does not. A part cannot be repeated, so after a lost connection the library does not send one again, and the program starts over. It does if `retry.also` names the operation ([retries](1)): do not name one that you send in parts. For large data, the [envelope](2) needs one small request."
-msgstr ""
+msgstr "*Encrypt*、*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify* 和 *Hash* 有这三个字段。并非每台服务器都提供它：PQCToday KMIP 0.17.0 就没有。分段不能重复，因此在连接丢失之后，库不会再次发送某一段，由程序从头开始。如果 `retry.also` 指明了该操作，则会再次发送（[重试](1)）：不要指明你分段发送的操作。对于大量数据，[信封](2)只需要一个小的请求。"
 
 #: docs/node/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier one produced, and its key the object an earlier one made, so that neither leaves the server ([batches](1))."
-msgstr ""
+msgstr "在批处理中，请求的数据可以是先前的请求所产生的内容，其密钥可以是先前的请求所创建的对象，这样两者都不会离开服务器（[批处理](1)）。"
 
 #: docs/node/errors.md
 msgid "A call that fails rejects with a `KmipError`, of one of two sorts: a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (there is no answer of the server to act on). A mistake of the program is a `TypeError`, a `RangeError` or a `StateError` instead, before anything is sent."
-msgstr ""
+msgstr "失败的调用以 `KmipError` 拒绝 promise，属于以下两类之一：`KmipServerError`（服务器作出了响应，并拒绝）或 `KmipLibraryError`（没有可供处理的服务器响应）。程序的错误则为 `TypeError`、`RangeError` 或 `StateError`，发生在发送任何内容之前。"
 
 #: docs/node/errors.md
 msgid "What each error means"
-msgstr ""
+msgstr "每个错误表示什么"
 
 #: docs/node/errors.md
 msgid "[The errors](1)"
-msgstr ""
+msgstr "[各错误](1)"
 
 #: docs/node/errors.md
 msgid "What an error carries"
-msgstr ""
+msgstr "错误带有什么"
 
 #: docs/node/errors.md
 msgid "What the program's own mistakes give"
-msgstr ""
+msgstr "程序自身的错误会给出什么"
 
 #: docs/node/errors.md
 msgid "What fails without an error"
-msgstr ""
+msgstr "哪些失败没有错误"
 
 #: docs/node/errors.md
 msgid "[What is not an error](1)"
-msgstr ""
+msgstr "[不是错误的情况](1)"
 
 #: docs/node/errors.md
 msgid "**`KmipServerError`**: the server answered in KMIP, and its answer is not a success. The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerError`**：服务器以 KMIP 作出了响应，而其响应不是成功。消息以 `KMIP server: ` 开头，并指明操作、原因和服务器自己的措辞。"
 
 #: docs/node/errors.md
 msgid "**`KmipLibraryError`**: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryError`**：涉及设置、网络、TLS、超时、不是有效 KMIP 的响应、连接池，以及库自身对请求的拒绝。消息以 `KMIPKit: ` 开头。"
 
 #: docs/node/errors.md
 msgid "`error.origin` says the same as a value: `Origin.SERVER` or `Origin.LIBRARY`. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.origin` 以值的形式说明同样的内容：`Origin.SERVER` 或 `Origin.LIBRARY`。哪种类别来自哪里，在每种语言中都相同（[错误来自哪里](1)）。"
 
 #: docs/node/errors.md
 msgid "The errors"
-msgstr ""
+msgstr "各错误"
 
 #: docs/node/errors.md
 msgid "`ServerError`, `Pending` and `NotPerformed` are the server's; the others are the library's. `kind` is a member of `Status`, the same number in every language, and `code` its name (`'KMIP_TIMEOUT'`)."
-msgstr ""
+msgstr "`ServerError`、`Pending` 和 `NotPerformed` 是服务器的；其他的都是库的。`kind` 是 `Status` 的成员，在每种语言中编号相同，`code` 是它的名称（`'KMIP_TIMEOUT'`）。"
 
 #: docs/node/errors.md
 msgid "A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone"
-msgstr ""
+msgstr "无法使用某个设置：不存在的文件，无法读取的密钥，不是单独的名称或地址的主机"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
-msgstr ""
+msgstr "无法连接服务器，或连接中断"
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
@@ -1867,191 +1867,191 @@ msgstr "由 `nothingWasSent` 说明"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
-msgstr ""
+msgstr "服务器没有及时响应。来自 `listener.accept()` 时：没有服务器及时连接；请再次接受连接。"
 
 #: docs/node/errors.md
 msgid "Maybe: `nothingWasSent` says"
-msgstr ""
+msgstr "可能：由 `nothingWasSent` 说明"
 
 #: docs/node/errors.md
 msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name"
-msgstr ""
+msgstr "TLS 握手失败：服务器的证书不受信任，或是针对另一个名称的"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
-msgstr ""
+msgstr "请求在所用的版本中不是有效的 KMIP（`isNotInVersion`），或使用了所声明的产品没有的内容"
 
 #: docs/node/errors.md
 msgid "The answer is not a KMIP response that the library can read, or is about [another object](1)"
-msgstr ""
+msgstr "响应不是库能够读取的 KMIP 响应，或涉及[另一个对象](1)"
 
 #: docs/node/errors.md
 msgid "Yes: it may have done it"
-msgstr ""
+msgstr "是：它可能已经执行了"
 
 #: docs/node/errors.md
 msgid "The server refused or failed: `resultReason` says why"
-msgstr ""
+msgstr "服务器拒绝或失败：`resultReason` 说明原因"
 
 #: docs/node/errors.md
 msgid "Not a failure: the server will do it later ([batches](1))"
-msgstr ""
+msgstr "不是失败：服务器会在稍后进行（[批处理](1)）"
 
 #: docs/node/errors.md
 msgid "In a batch: not done, because an earlier request failed"
-msgstr ""
+msgstr "在批处理中：没有执行，因为先前的某个请求失败"
 
 #: docs/node/errors.md
 msgid "Every connection of the pool was in use for `poolWaitMs`"
-msgstr ""
+msgstr "在 `poolWaitMs` 期间，连接池的每个连接都在使用中"
 
 #: docs/node/errors.md
 msgid "The server speaks none of the KMIP versions asked for"
-msgstr ""
+msgstr "服务器不支持所要求的任何一个 KMIP 版本"
 
 #: docs/node/errors.md
 msgid "The HTTPS server answered without a KMIP message"
-msgstr ""
+msgstr "HTTPS 服务器的响应没有 KMIP 消息"
 
 #: docs/node/errors.md
 msgid "`listener.accept()` on a listener that was closed: the end of accepting"
-msgstr ""
+msgstr "在已关闭的监听器上使用 `listener.accept()`：不再接受连接"
 
 #: docs/node/errors.md
 msgid "The [request hook](1) refused the request; its reason is in the message"
-msgstr ""
+msgstr "[请求钩子](1)拒绝了请求；其原因在消息中"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
-msgstr ""
+msgstr "[信封](1)的已密封数据无法解封：数据已更改，或使用了另一个上下文或密钥。这些情况使用同一条消息，不说明是哪一种。"
 
 #: docs/node/errors.md
 msgid "*Decrypt* of the data key, perhaps"
-msgstr ""
+msgstr "可能有对数据密钥的 *Decrypt*"
 
 #: docs/node/errors.md
 msgid "The program gave something only the library can check: a required field left out, a profile it does not have"
-msgstr ""
+msgstr "程序给出了只有库才能检查的内容：略去了必需的字段，或库所没有的 profile"
 
 #: docs/node/errors.md
 msgid "A defect of the library, to report"
-msgstr ""
+msgstr "库的缺陷，应该报告"
 
 #: docs/node/errors.md
 msgid "The program cancelled the request with the `signal` of its call, whose `reason` is the `cause` ([cancelling](1))"
-msgstr ""
+msgstr "程序用其调用的 `signal` 取消了请求，后者的 `reason` 就是 `cause`（[取消](1)）"
 
 #: docs/node/errors.md
 msgid "The `Status`, its name, and whose it is"
-msgstr ""
+msgstr "`Status`、它的名称以及它属于谁"
 
 #: docs/node/errors.md
 msgid "What happened, in English"
-msgstr ""
+msgstr "发生了什么，为英文"
 
 #: docs/node/errors.md
 msgid "What may fix it, or `null`. `String(error)` puts it on a second line."
-msgstr ""
+msgstr "可能的解决办法，或 `null`。`String(error)` 将其放在第二行。"
 
 #: docs/node/errors.md
 msgid "What OpenSSL or the operating system said, or where in the answer the problem is; or `null`. It is not in the message: write it in a log."
-msgstr ""
+msgstr "OpenSSL 或操作系统所说的内容，或响应中问题所在的位置；或 `null`。它不在消息中：请将其写入日志。"
 
 #: docs/node/errors.md
 msgid "The server's *Result Status*, *Result Reason* (`ResultReason`) and *Result Message*: `0`, `0` and `null` if the error is not the server's"
-msgstr ""
+msgstr "服务器的 *Result Status*、*Result Reason*（`ResultReason`）和 *Result Message*：如果错误不是服务器的，则为 `0`、`0` 和 `null`"
 
 #: docs/node/errors.md
 msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
-msgstr ""
+msgstr "对于 `Pending`，为应交给 *Poll* 的内容；否则为空"
 
 #: docs/node/errors.md
 msgid "Whether it is certain that the server received nothing"
-msgstr ""
+msgstr "是否可以确定服务器没有收到任何内容"
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
-msgstr ""
+msgstr "失败的是否为连接"
 
 #: docs/node/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have"
-msgstr ""
+msgstr "请求是否使用了连接的 KMIP 版本所没有的内容"
 
 #: docs/node/errors.md
 msgid "Whether an `AcceptedConnection` ended because this program closed it, and was not lost ([the listener](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`AcceptedConnection` 是否因该程序关闭它而结束，而不是丢失（[监听器](1)）。自 1.5.0 起。"
 
 #: docs/node/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
-msgstr ""
+msgstr "错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requestedIdentifier` 和 `answeredIdentifier`（涉及另一个对象的响应）；`unreadableAttributes`（没有读取的属性的标签）；`serverVersions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waitedMs`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`itemName` 及 `kmipVersion`，或及 `product` 和 `productVersion`（该 KMIP 版本或厂商产品的该版本缺少什么）；`productVersions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parentTag`、`expectedTag`、`expectedType` 和 `foundType`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlvProblem`（一个 `TtlvProblem`）、`ttlvOffset` 和 `ttlvValue`（TTLV 有什么错误、在哪个字节以及所涉及的数字，后者为 `bigint`，由 `JSON.stringify` 写成文本）；`itemPath`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profileFile`、`profileLine`、`profileColumn` 和 `profileKey`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为 `null`、空或 0。如果该失败没有其中任何内容，则为 `null`。"
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
-msgstr ""
+msgstr "[见下文](1)；或 `null`"
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
-msgstr ""
+msgstr "这些文本供人阅读，并在各版本之间改变：请依据类、`kind` 和 `resultReason` 作出决定，而不是依据在各服务器之间不同的 `resultMessage`。提示中的名称就是该软件包的名称（`Client.locate`、`Options.timeoutMs`）。没有任何错误含有密钥材料，其 `cause` 中也没有调用的数据：库的消息指明标签和标识符，绝不含有值，而 *Result Message* 是由服务器决定书写的内容。"
 
 #: docs/node/errors.md
 msgid "A program can make one, for a test: `new TimeoutFailure('...')`. Its other fields are the second argument (`KmipErrorFields`)."
-msgstr ""
+msgstr "程序可以为测试创建一个：`new TimeoutFailure('...')`。它的其他字段为第二个参数（`KmipErrorFields`）。"
 
 #: docs/node/errors.md
 msgid "The question after a failed *Create* or *Destroy* is whether the server may have done it. `nothingWasSent` is true only when it is certain that it did not:"
-msgstr ""
+msgstr "在 *Create* 或 *Destroy* 失败之后，问题是服务器是否可能已经执行了它。只有在可以确定没有执行时，`nothingWasSent` 才为 true："
 
 #: docs/node/errors.md
 msgid "The library already sends again what is safe to send again ([connections.md](1)): an error that reaches the program is of a request that it did not, or could not, repeat."
-msgstr ""
+msgstr "库已经会再次发送可以安全再次发送的内容（[connections.md](1)）：到达程序的错误，针对的是它没有或无法重复的请求。"
 
 #: docs/node/errors.md
 msgid "With `keepUnreadAnswer` ([settings](1)), an `InvalidResponse` keeps the start of the answer in `unreadAnswer`, an `UnreadAnswer`:"
-msgstr ""
+msgstr "使用 `keepUnreadAnswer` 时（[设置](1)），`InvalidResponse` 会在 `unreadAnswer` 中保留响应的开头，即 `UnreadAnswer`："
 
 #: docs/node/errors.md
 msgid "The `Encoding` it arrived in"
-msgstr ""
+msgstr "到达时所用的 `Encoding`"
 
 #: docs/node/errors.md
 msgid "The start that was kept, exactly as received"
-msgstr ""
+msgstr "所保留的开头，与收到时完全相同"
 
 #: docs/node/errors.md
 msgid "The length of the whole answer, and whether only its start was kept"
-msgstr ""
+msgstr "整个响应的长度，以及是否只保留了它的开头"
 
 #: docs/node/errors.md
 msgid "The answer for a person: JSON and XML as they are, TTLV in hexadecimal"
-msgstr ""
+msgstr "供人阅读的响应：JSON 和 XML 按原样，TTLV 为十六进制"
 
 #: docs/node/errors.md
 msgid "It can hold a key or a password. `console.log` of the error, or of the `UnreadAnswer`, shows only the encoding and the sizes: only `data` and `text` give the rest. How to use it: [diagnostics](1)."
-msgstr ""
+msgstr "它可能含有密钥或密码。对错误或 `UnreadAnswer` 使用 `console.log` 时，只显示编码和各大小：只有 `data` 和 `text` 给出其余内容。如何使用它：[诊断](1)。"
 
 #: docs/node/errors.md
 msgid "A value of the wrong type (a `string` where bytes go), a field that does not exist, a required argument left out"
-msgstr ""
+msgstr "类型错误的值（在使用字节的地方给出 `string`），不存在的字段，略去了必需的参数"
 
 #: docs/node/errors.md
 msgid "A value out of range (a port of 70000), a zero byte in a text"
-msgstr ""
+msgstr "超出范围的值（端口为 70000），文本中的零字节"
 
 #: docs/node/errors.md
 msgid "A client, a pool or another object used after `close()`"
-msgstr ""
+msgstr "在 `close()` 之后使用的客户端、连接池或其他对象"
 
 #: docs/node/errors.md
 msgid "A client used from a function that the same call is waiting for (a request hook, a transport, a handler): it would wait for itself for ever"
-msgstr ""
+msgstr "从同一个调用所等待的函数中（请求钩子、传输、处理程序）使用客户端：它会永远等待自己"
 
 #: docs/node/errors.md
 msgid "The native library cannot be loaded, or has another ABI ([troubleshooting](1))"
-msgstr ""
+msgstr "无法加载本机库，或它具有另一个 ABI（[故障排查](1)）"
 
 #: docs/node/errors.md
 msgid "The library loaded was built without the asynchronous pool or the probe, and one of them is used"
-msgstr ""
+msgstr "所加载的库在构建时没有包括异步连接池或探测工具，而使用了其中之一"
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
@@ -2059,11 +2059,11 @@ msgstr "它们不是 `KmipError`，也没有 `nothingWasSent`：没有发送任�
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
-msgstr ""
+msgstr "处理程序的函数所抛出的内容会拒绝服务器的请求（[响应服务器](1)）。没有人等待跟踪函数或日志函数所抛出的内容：它成为进程的警告（`process.on('warning')`），名为 `KmipkitWarning`，调用会继续。跟踪的警告为 `a trace failed; the call goes on`，并带有它所抛出的内容。"
 
 #: docs/node/errors.md
 msgid "A signature or a MAC that does not verify: `validityIndicator` is `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "无法通过验证的签名或 MAC：`validityIndicator` 为 `ValidityIndicator.INVALID`（[密码运算](1)）。"
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
@@ -2071,295 +2071,295 @@ msgstr "没有找到任何内容的 *Locate*：`uniqueIdentifiers` 为 `null` �
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "批处理中失败的请求：`sendBatch` 会成功完成，而 `results.get(receipt)` 抛出该请求的错误（[批处理](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Part of the [Node.js guide](1). The failures met first, by what is seen. Start by printing the whole error: `String(error)` has the hint, and `error.detail` what OpenSSL or the operating system said."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。最先遇到的各种失败，按所看到的内容排列。请先输出整个错误：`String(error)` 含有提示，`error.detail` 含有 OpenSSL 或操作系统所说的内容。"
 
 #: docs/node/troubleshooting.md
 msgid "The native library `kmipkit_c` is loaded the first time it is used. When none of the places it is looked for in has it ([how it is found](1)):"
-msgstr ""
+msgstr "本机库 `kmipkit_c` 在首次使用时加载。如果在查找它的任何位置都没有它（[如何找到它](1)）："
 
 #: docs/node/troubleshooting.md
 msgid "The message says each file that was tried and why it failed."
-msgstr ""
+msgstr "消息说明所尝试的每个文件以及失败的原因。"
 
 #: docs/node/troubleshooting.md
 msgid "**After `npm install`**, the package has no library for the system: Alpine (musl), a glibc older than 2.34, another processor ([requirements](1)). Build it [from a clone](2)."
-msgstr ""
+msgstr "**在 `npm install` 之后**出现时，软件包没有适用于该系统的库：Alpine（musl）、比 2.34 更旧的 glibc、其他处理器（[要求](1)）。请[从克隆的仓库](2)构建它。"
 
 #: docs/node/troubleshooting.md
 msgid "**With `KMIPKIT_LIBRARY` set**, only that file is tried. Unset it to use the one in the package."
-msgstr ""
+msgstr "**设置了 `KMIPKIT_LIBRARY` 时**，只尝试该文件。要使用软件包中的库，请取消设置它。"
 
 #: docs/node/troubleshooting.md
 msgid "**In a bundle**, the package cannot find its own folder ([bundlers](1))."
-msgstr ""
+msgstr "**在打包结果中**，软件包无法找到自己的文件夹（[打包工具](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "**`libssl.so.3: cannot open shared object file`**: the library is linked to the system's OpenSSL 3, which is not installed. The other one of the package has it built in (`KMIPKIT_OPENSSL=bundled`)."
-msgstr ""
+msgstr "**`libssl.so.3: cannot open shared object file`**：库链接到系统的 OpenSSL 3，而后者没有安装。软件包的另一个库内置了它（`KMIPKIT_OPENSSL=bundled`）。"
 
 #: docs/node/troubleshooting.md
 msgid "**A library for another processor** may give `No such file or directory` on Linux, although it is there. Compare `file` of the library with `node -p process.arch`."
-msgstr ""
+msgstr "**用于其他处理器的库**在 Linux 上可能给出 `No such file or directory`，尽管文件存在。请比较该库的 `file` 与 `node -p process.arch`。"
 
 #: docs/node/troubleshooting.md
 msgid "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`**, or `it is not kmipkit_c`: use the library of the same release as the package ([releases](1))."
-msgstr ""
+msgstr "**`it has ABI 1 of kmipkit_c, and this package needs ABI 2`** 或 `it is not kmipkit_c`：请使用与软件包同一发布版本的库（[发布版本](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "`ERR_KMIP_LIBRARY_FEATURE` is another thing: the library works, and was built without the asynchronous pool or the probe, which the program uses."
-msgstr ""
+msgstr "`ERR_KMIP_LIBRARY_FEATURE` 是另一回事：库可以工作，但在构建时没有包括程序所使用的异步连接池或探测工具。"
 
 #: docs/node/troubleshooting.md
 msgid "The build of the library that does not find OpenSSL is the same in every language ([Rust](1))."
-msgstr ""
+msgstr "库的构建找不到 OpenSSL 的情况，在每种语言中都相同（[Rust](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Without `caFile` the client trusts the authorities of the system, and the one that signed the server's certificate may be a private one:"
-msgstr ""
+msgstr "没有 `caFile` 时，客户端信任系统的 CA，而为服务器证书签名的可能是私有 CA："
 
 #: docs/node/troubleshooting.md
 msgid "Give the authority that signed it: `caFile`, in PEM. `NODE_EXTRA_CA_CERTS` does nothing here."
-msgstr ""
+msgstr "请给出为它签名的 CA：`caFile`，采用 PEM。`NODE_EXTRA_CA_CERTS` 在这里没有任何作用。"
 
 #: docs/node/troubleshooting.md
 msgid "The certificate is trusted, but is for another name. It is usual when connecting by IP address or through a tunnel:"
-msgstr ""
+msgstr "证书受信任，但是针对另一个名称的。按 IP 地址连接或通过隧道连接时，这很常见："
 
 #: docs/node/troubleshooting.md
 msgid "Use the name in the certificate as `host`, or give it as `serverName`. To see what a server presents: `openssl s_client -connect host:5696 -showcerts </dev/null`."
-msgstr ""
+msgstr "请使用证书中的名称作为 `host`，或以 `serverName` 给出它。查看服务器出示了什么：`openssl s_client -connect host:5696 -showcerts </dev/null`。"
 
 #: docs/node/troubleshooting.md
 msgid "Under TLS 1.3 the server says so after the handshake, so it is a `ConnectionFailure` and not a `TlsError`:"
-msgstr ""
+msgstr "使用 TLS 1.3 时，服务器在握手之后才说明这一点，因此它为 `ConnectionFailure` 而不是 `TlsError`："
 
 #: docs/node/troubleshooting.md
 msgid "If the server closed first, it reads `the other end closed the connection`. Give `certificateFile` and `keyFile`. A server that does not know the certificate given ends in the same way."
-msgstr ""
+msgstr "如果服务器先关闭，则显示 `the other end closed the connection`。请给出 `certificateFile` 和 `keyFile`。不认识所给证书的服务器以同样的方式结束。"
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not the certificate's:"
-msgstr ""
+msgstr "不属于该证书的密钥："
 
 #: docs/node/troubleshooting.md
 msgid "A certificate in DER where PEM is expected (`openssl x509 -in ca.der -inform DER -out ca.pem` converts it):"
-msgstr ""
+msgstr "在应为 PEM 的地方给出采用 DER 的证书（`openssl x509 -in ca.der -inform DER -out ca.pem` 对其进行转换）："
 
 #: docs/node/troubleshooting.md
 msgid "A private key encrypted with a passphrase needs `keyPassphrase`. Without it the message says `the private key is encrypted and no passphrase was given for it`."
-msgstr ""
+msgstr "用口令加密的私钥需要 `keyPassphrase`。没有它时，消息为 `the private key is encrypted and no passphrase was given for it`。"
 
 #: docs/node/troubleshooting.md
 msgid "The host is a name or an address alone. `kms.example.com:5696`, or an IPv6 address in brackets, is a `ConfigurationError`:"
-msgstr ""
+msgstr "主机为单独的名称或地址。`kms.example.com:5696` 或带方括号的 IPv6 地址为 `ConfigurationError`："
 
 #: docs/node/troubleshooting.md
 msgid "TTLV over TLS sent to a port that expects HTTPS: both ends wait, until the timeout (here half a second):"
-msgstr ""
+msgstr "把基于 TLS 的 TTLV 发送到需要 HTTPS 的端口：两端都会等待，直到超时（这里为半秒）："
 
 #: docs/node/troubleshooting.md
 msgid "HTTPS sent to a port that expects TTLV:"
-msgstr ""
+msgstr "把 HTTPS 发送到需要 TTLV 的端口："
 
 #: docs/node/troubleshooting.md
 msgid "5696 is KMIP's port. A server may have HTTPS on another (Cosmian KMS 5.30.0 has it on 9998), with `https: true` and perhaps another `httpsPath`. A name that cannot be found reads `could not find the address of ...`: check the spelling, and the DNS."
-msgstr ""
+msgstr "5696 是 KMIP 的端口。服务器的 HTTPS 可能在另一个端口上（Cosmian KMS 5.30.0 在 9998 上），使用 `https: true`，可能还有另一个 `httpsPath`。找不到的名称显示为 `could not find the address of ...`：请检查拼写和 DNS。"
 
 #: docs/node/troubleshooting.md
 msgid "A request that uses what the version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
-msgstr ""
+msgstr "使用了连接的版本所没有的内容的请求，会在发送之前遭到拒绝。*Deactivate* 属于 KMIP 3.0，而测试服务器使用 2.1："
 
 #: docs/node/troubleshooting.md
 msgid "[Every operation](1) says which versions have it. A program for servers of several versions looks at `client.version` first (`client.version >= Version.V3_0`)."
-msgstr ""
+msgstr "[每个操作](1)说明哪些版本具有它。用于多个版本服务器的程序先查看 `client.version`（`client.version >= Version.V3_0`）。"
 
 #: docs/node/troubleshooting.md
 msgid "A KMIP 1.x server cannot be used: `NoCommonVersion`, whose message lists what the server offers. A server that does not answer *Discover Versions* is given the version, and is not asked: `version: Version.V2_1`."
-msgstr ""
+msgstr "不能使用 KMIP 1.x 服务器：为 `NoCommonVersion`，其消息列出服务器所提供的版本。对于不响应 *Discover Versions* 的服务器，请给出版本，这样不会询问它：`version: Version.V2_1`。"
 
 #: docs/node/troubleshooting.md
 msgid "The request was understood and refused: a `ServerError`. The message has KMIP's *Result Reason* and the server's own words. The test server has no *Sign*:"
-msgstr ""
+msgstr "请求得到理解，但遭到拒绝：为 `ServerError`。消息含有 KMIP 的 *Result Reason* 和服务器自己的措辞。测试服务器没有 *Sign*："
 
 #: docs/node/troubleshooting.md
 msgid "None of the servers tested has every operation. `client.query` lists what it says it has ([connecting](1))."
-msgstr ""
+msgstr "所测试的服务器都没有具有每个操作的。`client.query` 列出它自称具有的操作（[连接](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "No such identifier, or the object belongs to another user: a server may answer the same to both"
-msgstr ""
+msgstr "没有这样的标识符，或对象属于另一个用户：服务器可能对两者给出同样的响应"
 
 #: docs/node/troubleshooting.md
 msgid "A key that is not Active does not encrypt; an Active one is not destroyed. `client.retire` does the right thing ([the life of a key](1))."
-msgstr ""
+msgstr "不为 Active 的密钥不能加密；为 Active 的密钥不能销毁。`client.retire` 会进行正确的处理（[密钥的生命周期](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "The user may not do that, or the server's policy denies it in that state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key ([keys](1))"
-msgstr ""
+msgstr "用户不能这样做，或服务器的策略在该状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*（[密钥](1)）"
 
 #: docs/node/troubleshooting.md
 msgid "The server does not take something the request has. [A preview](1) shows what is sent."
-msgstr ""
+msgstr "服务器不接受请求中的某项内容。[预览](1)会显示所发送的内容。"
 
 #: docs/node/troubleshooting.md
 msgid "In JSON and XML, KMIP allows two forms of some values: a mask by the names of its bits or as a number, an enumeration by name or in hexadecimal. A server that reads only one refuses the other, and the hint of the error says which setting writes it. The first of these that applies:"
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 允许某些值有两种形式：掩码用各个位的名称或写成数字，枚举按名称或以十六进制书写。只能读取一种形式的服务器会拒绝另一种，错误的提示说明哪个设置书写它。请采用以下各项中第一个适用的："
 
 #: docs/node/troubleshooting.md
 msgid "The library has a profile for the server: give it as `profile`. If the product is not known, `client.detectProfile()` asks ([connecting](1))."
-msgstr ""
+msgstr "库有该服务器的 profile：请以 `profile` 给出它。如果不知道是哪个产品，`client.detectProfile()` 会进行询问（[连接](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Write a profile and [load it](1)."
-msgstr ""
+msgstr "编写 profile 并[加载它](1)。"
 
 #: docs/node/troubleshooting.md
 msgid "Set the field that the hint names, in the options or in one `call` ([settings](1))."
-msgstr ""
+msgstr "在选项或单个 `call` 中设置提示所指明的字段（[设置](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "TTLV has one form: none of this happens there."
-msgstr ""
+msgstr "TTLV 只有一种形式：在那里不会出现这些情况。"
 
 #: docs/node/troubleshooting.md
 msgid "`InvalidResponse`: the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse`：响应不是 KMIP 为该请求定义的内容。服务器可能已经执行了所请求的内容。"
 
 #: docs/node/troubleshooting.md
 msgid "**It names attributes** that are not as KMIP says: `unreadableAttributes: UnreadableAttributes.KEEP` reads the rest, and keeps those in `unreadAttributes`."
-msgstr ""
+msgstr "**它指明了不符合 KMIP 规定的属性**：`unreadableAttributes: UnreadableAttributes.KEEP` 会读取其余内容，并在 `unreadAttributes` 中保留这些属性。"
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is not KMIP in JSON`** (or XML): a name KMIP does not have, or a document that is not JSON. A profile may read it; the same request in TTLV, which has no names, may too. `keepUnreadAnswer` shows the answer ([diagnostics](1))."
-msgstr ""
+msgstr "**`the server's answer is not KMIP in JSON`**（或 XML）：KMIP 所没有的名称，或不是 JSON 的文档。profile 可能可以读取它；使用没有名称的 TTLV 发送同样的请求也可能可以。`keepUnreadAnswer` 会显示该响应（[诊断](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "**`the server's answer is about the object ...`**: look at that object before going on. For a server known to write identifiers in a form of its own, `identifierCheck: IdentifierCheck.OFF` ([settings](1))."
-msgstr ""
+msgstr "**`the server's answer is about the object ...`**：在继续之前，请查看该对象。对于已知以自有形式书写标识符的服务器，使用 `identifierCheck: IdentifierCheck.OFF`（[设置](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "`client.sendRaw(request)` gives the payload of an answer as items, without reading it into a class."
-msgstr ""
+msgstr "`client.sendRaw(request)` 以条目形式给出响应的载荷，而不将其读取到类中。"
 
 #: docs/node/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around. If the server behaves as the version named did, ask for that one; if not, set what it needs in the options."
-msgstr ""
+msgstr "更新的版本可能已修正 profile 所规避的问题。如果服务器的行为与所指明的版本相同，请要求那个版本；如果不同，请在选项中设置它所需的内容。"
 
 #: docs/node/troubleshooting.md
 msgid "Every connection was lent for longer than `poolWaitMs`:"
-msgstr ""
+msgstr "每个连接的借出时间都超过了 `poolWaitMs`："
 
 #: docs/node/troubleshooting.md
 msgid "A client taken with `pool.get()` and not closed is never given back: `pool.use(...)` gives it back always. If every client is in use for good reason, the pool is too small ([pools](1))."
-msgstr ""
+msgstr "用 `pool.get()` 取得而没有关闭的客户端绝不会归还：`pool.use(...)` 总是会归还它。如果每个客户端都有正当理由处于使用中，则连接池过小（[连接池](1)）。"
 
 #: docs/node/troubleshooting.md
 msgid "Each wait has a limit: 30 seconds for a read, 120 for an exchange. What has none is the wait for a connection of a pool (`poolWaitMs`), and a client used from two places: a call waits for the one before it. A client used from a function its own call is waiting for would hang for ever, and is a `StateError` instead."
-msgstr ""
+msgstr "每个等待都有限制：读取为 30 秒，交互为 120 秒。没有限制的是对连接池的连接的等待（`poolWaitMs`），以及从两个地方使用的客户端：调用会等待它之前的调用。从自己的调用所等待的函数中使用客户端会永远停住，因此改为 `StateError`。"
 
 #: docs/node/troubleshooting.md
 msgid "If the process does not end, a call is in progress, or a `Listener` waits in `accept()`: close it."
-msgstr ""
+msgstr "如果进程不结束，则有正在进行的调用，或有 `Listener` 在 `accept()` 中等待：请将其关闭。"
 
 #: docs/node/troubleshooting.md
 msgid "Turn on the [trace](1) and the [logs](2): `KMIPKIT_LOG=debug`."
-msgstr ""
+msgstr "开启[跟踪](1)和[日志](2)：`KMIPKIT_LOG=debug`。"
 
 #: docs/node/troubleshooting.md
 msgid "Try [`examples/connect.ts`](1) against the server, with nothing of the program around it."
-msgstr ""
+msgstr "针对服务器试用 [`examples/connect.ts`](1)，不带程序的任何内容。"
 
 #: docs/node/troubleshooting.md
 msgid "Say in [an issue](1) what `libraryVersion()`, `opensslVersion()`, `libraryPath()` and `process.version` are, the server and its version, and the error. The logs and the trace have no secrets; `keepUnreadAnswer` and a packet capture do."
-msgstr ""
+msgstr "在 [issue](1) 中说明 `libraryVersion()`、`opensslVersion()`、`libraryPath()` 和 `process.version` 各是什么，服务器及其版本，以及错误。日志和跟踪不含机密信息；`keepUnreadAnswer` 和数据包捕获则含有。"
 
 #: docs/node/settings.md
 msgid "Part of the [Node.js guide](1). Every setting of the package, with its default. What is not given, or is `null`, takes the default (an empty text is a value: leave the field out instead), which is the same in every language: why it is that, and when to change it, is in [configuration.md](2). What a `0` does is in [its table](3): many fields refuse it."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。软件包的每个设置及其默认值。没有给出的或为 `null` 的使用默认值（空文本是一个值：请改为略去该字段），默认值在每种语言中都相同：为什么是该值以及何时更改它，见 [configuration.md](2)。`0` 的作用见[它的表](3)：许多字段会拒绝它。"
 
 #: docs/node/settings.md
 msgid "Everything about a connection"
-msgstr ""
+msgstr "关于连接的一切"
 
 #: docs/node/settings.md
 msgid "When to try again after the connection failed"
-msgstr ""
+msgstr "连接失败之后，何时再次尝试"
 
 #: docs/node/settings.md
 msgid "A product the server is"
-msgstr ""
+msgstr "服务器是哪个产品"
 
 #: docs/node/settings.md
 msgid "What a server product needs, at a version"
-msgstr ""
+msgstr "某个版本的服务器产品需要什么"
 
 #: docs/node/settings.md
 msgid "What one request is sent with, and its own settings"
-msgstr ""
+msgstr "用什么发送单个请求，以及它自己的设置"
 
 #: docs/node/settings.md
 msgid "`call`, in any operation"
-msgstr ""
+msgstr "任何操作中的 `call`"
 
 #: docs/node/settings.md
 msgid "The same for a batch"
-msgstr ""
+msgstr "对批处理的同样内容"
 
 #: docs/node/settings.md
 msgid "The settings of server compatibility, as one value"
-msgstr ""
+msgstr "服务器兼容性的各设置，作为单个值"
 
 #: docs/node/settings.md
 msgid "Where servers connect to"
-msgstr ""
+msgstr "服务器连接到哪里"
 
 #: docs/node/settings.md
 msgid "How names and numbers are written in JSON and XML"
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写名称和数字"
 
 #: docs/node/settings.md
 msgid "They are plain objects. An unknown name is a `TypeError`, and so is a value of the wrong type; one out of range is a `RangeError`. All that is checked before anything is sent. A client reads its options once: changing them later changes nothing. **An object of options with a password in it prints the password**: do not log it ([secrets](1))."
-msgstr ""
+msgstr "它们是普通的对象。未知的名称为 `TypeError`，类型错误的值也是如此；超出范围的值为 `RangeError`。所有这些都在发送任何内容之前检查。客户端只读取一次选项：之后更改它们没有任何作用。**含有密码的选项对象会输出该密码**：不要将其记入日志（[机密信息](1)）。"
 
 #: docs/node/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port."
-msgstr ""
+msgstr "服务器：名称、IPv4 地址或不带方括号的 IPv6 地址。绝不带有端口。"
 
 #: docs/node/settings.md
 msgid "Its port. 0 is refused."
-msgstr ""
+msgstr "它的端口。0 会遭到拒绝。"
 
 #: docs/node/settings.md
 msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
-msgstr ""
+msgstr "要信任的 CA，为 PEM 文件或在内存中。多个 CA 放在一个 PEM 中，逐个排列。"
 
 #: docs/node/settings.md
 msgid "A list of more files of authorities: those of all of them are trusted. From 1.5.0 on"
-msgstr ""
+msgstr "更多含有 CA 的文件的列表：信任全部文件中的 CA。自 1.5.0 起"
 
 #: docs/node/settings.md
 msgid "The client's certificate (with its chain) and private key, as PEM files"
-msgstr ""
+msgstr "客户端的证书（及其证书链）和私钥，为 PEM 文件"
 
 #: docs/node/settings.md
 msgid "The same, as the bytes of a PKCS #12 archive, and its password"
-msgstr ""
+msgstr "同上，为 PKCS #12 归档的字节，以及它的密码"
 
 #: docs/node/settings.md
 msgid "none: an encrypted key is a `ConfigurationError`"
-msgstr ""
+msgstr "没有：已加密的密钥为 `ConfigurationError`"
 
 #: docs/node/settings.md
 msgid "The passphrase of the PEM private key"
-msgstr ""
+msgstr "PEM 私钥的口令"
 
 #: docs/node/settings.md
 msgid "The name the server's certificate must have"
-msgstr ""
+msgstr "服务器证书必须具有的名称"
 
 #: docs/node/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`"
@@ -2367,19 +2367,19 @@ msgstr "`TlsVersion.TLS_1_2` 或 `TlsVersion.TLS_1_3`"
 
 #: docs/node/settings.md
 msgid "The newest TLS offered"
-msgstr ""
+msgstr "所提供的最新 TLS 版本"
 
 #: docs/node/settings.md
 msgid "The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax"
-msgstr ""
+msgstr "TLS 1.2 的密码套件和 TLS 1.3 的套件，采用 OpenSSL 的语法"
 
 #: docs/node/settings.md
 msgid "The key exchange groups to offer ([post-quantum TLS](1))"
-msgstr ""
+msgstr "要提供的密钥交换组（[后量子 TLS](1)）"
 
 #: docs/node/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS"
-msgstr ""
+msgstr "在 HTTPS POST 请求中发送消息，而不是直接基于 TLS"
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
@@ -2387,147 +2387,147 @@ msgstr "`Encoding.TTLV`、`Encoding.JSON` 或 `Encoding.XML`"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
-msgstr ""
+msgstr "服务器优先的版本"
 
 #: docs/node/settings.md
 msgid "The KMIP versions to accept. The server is asked also if there is one."
-msgstr ""
+msgstr "所接受的 KMIP 版本。只有一个时也会询问服务器。"
 
 #: docs/node/settings.md
 msgid "A credential sent with every request"
-msgstr ""
+msgstr "随每个请求发送的凭据"
 
 #: docs/node/settings.md
 msgid "More credentials, of any type: *Credential* structures ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "更多凭据，可以是任何类型：*Credential* 结构（[做法](1)）。自 1.4.0 起。"
 
 #: docs/node/settings.md
 msgid "One connection kept open, or one per request (`Connection.PER_REQUEST`)"
-msgstr ""
+msgstr "保持打开的一个连接，或每个请求一个连接（`Connection.PER_REQUEST`）"
 
 #: docs/node/settings.md
 msgid "In milliseconds; a fraction of one is rounded up. A negative number is no limit."
-msgstr ""
+msgstr "以毫秒为单位；不足一毫秒的部分向上取整。负数表示没有限制。"
 
 #: docs/node/settings.md
 msgid "How long to wait for each read and each write. Also for the connection to open, unless `connectTimeoutMs` says otherwise. 0 is refused, as in the two below."
-msgstr ""
+msgstr "对每次读取和每次写入等待多久。除非由 `connectTimeoutMs` 另行指定，否则也用于打开连接。0 会遭到拒绝，下面两项也是如此。"
 
 #: docs/node/settings.md
 msgid "How long to wait for the connection to open, for each address the host has"
-msgstr ""
+msgstr "对主机的每个地址，等待连接打开多久"
 
 #: docs/node/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer"
-msgstr ""
+msgstr "整个交互最多可以用多长时间：写入请求并读取其全部响应"
 
 #: docs/node/settings.md
 msgid "no limit"
-msgstr ""
+msgstr "没有限制"
 
 #: docs/node/settings.md
 msgid "How long a pool makes a caller wait for a free connection before `PoolTimeout`. 0: it does not wait."
-msgstr ""
+msgstr "连接池使调用者等待空闲连接多久，之后为 `PoolTimeout`。0：不等待。"
 
 #: docs/node/settings.md
 msgid "once more, at once, what only reads"
-msgstr ""
+msgstr "对只进行读取的内容立即再尝试一次"
 
 #: docs/node/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))"
-msgstr ""
+msgstr "连接失败之后，何时再次发送（[`Retry`](1)）"
 
 #: docs/node/settings.md
 msgid "How to try again to open the first connection; its `also` means nothing"
-msgstr ""
+msgstr "如何再次尝试打开第一个连接；它的 `also` 没有意义"
 
 #: docs/node/settings.md
 msgid "`timeoutMs` bounds each wait, and `exchangeTimeoutMs` the exchange as a whole. When one runs out the call is a `TimeoutFailure` and the connection is closed; the next request opens another. Opening the connection, waiting for a pool and each new try of `retry` have their own time."
-msgstr ""
+msgstr "`timeoutMs` 限制每次等待，`exchangeTimeoutMs` 限制整个交互。其中一个耗尽时，调用为 `TimeoutFailure`，并关闭连接；下一个请求会打开另一个。打开连接、等待连接池以及 `retry` 的每次新尝试都有自己的时间。"
 
 #: docs/node/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile` ([connecting](1)). A [`call`](2) or a [`Batch`](3) comes before the options, and the options before the profile. Every point, and its name in the other languages: [profiles.md](4)."
-msgstr ""
+msgstr "在 KMIP 允许两种形式或服务器没有遵循 KMIP 的地方，默认值就是 KMIP 的规定。已知服务器所需的内容就是它的 `profile`（[连接](1)）。[`call`](2) 或 [`Batch`](3) 优先于选项，选项优先于 profile。每一处内容及其在其他语言中的名称：[profiles.md](4)。"
 
 #: docs/node/settings.md
 msgid "the standard"
-msgstr ""
+msgstr "标准"
 
 #: docs/node/settings.md
 msgid "The server's [`Profile`](1)"
-msgstr ""
+msgstr "服务器的 [`Profile`](1)"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, enumeration values by name or as hexadecimal numbers"
-msgstr ""
+msgstr "在 JSON 和 XML 中，枚举值按名称书写，还是写成十六进制数字"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, a mask by the names of its bits or as its number"
-msgstr ""
+msgstr "在 JSON 和 XML 中，掩码用各个位的名称书写，还是写成数字"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, KMIP's tags by name or as numbers"
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 的标签按名称书写，还是写成数字"
 
 #: docs/node/settings.md
 msgid "In JSON and XML, the items of the `vendors` as numbers or by name"
-msgstr ""
+msgstr "在 JSON 和 XML 中，`vendors` 的条目写成数字，还是按名称书写"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers as JSON numbers or as hexadecimal strings"
-msgstr ""
+msgstr "在 JSON 中，数字为 JSON 数字，还是十六进制字符串"
 
 #: docs/node/settings.md
 msgid "In JSON, dates as ISO 8601 text or in hexadecimal"
-msgstr ""
+msgstr "在 JSON 中，日期为 ISO 8601 文本，还是十六进制"
 
 #: docs/node/settings.md
 msgid "Whether a structure says its type"
-msgstr ""
+msgstr "结构是否说明其类型"
 
 #: docs/node/settings.md
 msgid "Whether an XML message is in KMIP's namespace"
-msgstr ""
+msgstr "XML 消息是否位于 KMIP 的命名空间中"
 
 #: docs/node/settings.md
 msgid "Whether a response in JSON or XML may also use close forms of KMIP's names, or only the exact ones (`STRICT`)"
-msgstr ""
+msgstr "采用 JSON 或 XML 的响应是否也可以使用 KMIP 名称的相近形式，还是只能使用完全相同的名称（`STRICT`）"
 
 #: docs/node/settings.md
 msgid "An attribute of a response that is not as KMIP says: fail the response, or read it without that attribute, kept in `unreadAttributes` (`KEEP`)"
-msgstr ""
+msgstr "响应中不符合 KMIP 规定的属性：使响应失败，还是在没有该属性的情况下读取响应，并将其保留在 `unreadAttributes` 中（`KEEP`）"
 
 #: docs/node/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version, or the error of the connection (`ONLY_REFUSALS`)"
-msgstr ""
+msgstr "无法读取的 *Discover Versions* 响应，是对该版本的拒绝，还是连接的错误（`ONLY_REFUSALS`）"
 
 #: docs/node/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2)"
-msgstr ""
+msgstr "服务器是哪些产品（[`Vendor`](1) 或名称）：[厂商](2)"
 
 #: docs/node/settings.md
 msgid "The largest response read, in bytes"
-msgstr ""
+msgstr "所读取的最大响应，以字节为单位"
 
 #: docs/node/settings.md
 msgid "The deepest nesting of structures read; at most 128"
-msgstr ""
+msgstr "所读取结构的最深嵌套；最多为 128"
 
 #: docs/node/settings.md
 msgid "A function told of every exchange ([diagnostics](1))"
-msgstr ""
+msgstr "得知每次交互的函数（[诊断](1)）"
 
 #: docs/node/settings.md
 msgid "A function asked about every request before it leaves ([request hook](1))"
-msgstr ""
+msgstr "在每个请求离开之前询问的函数（[请求钩子](1)）"
 
 #: docs/node/settings.md
 msgid "An answer that arrives whole but is not KMIP is an `InvalidResponse`, whose message says why and where. `keepUnreadAnswer` keeps the start of the answer in the error, as `error.unreadAnswer`: a positive number is how many bytes at most (never more than `UnreadAnswer.MAX`, 1 MiB); a 0, in a call, turns off what the connection keeps. It is off by default because the answer may hold a key or a password. The bytes are in no message, hint, trace or log. Use it to diagnose a server, not in production ([errors](1))."
-msgstr ""
+msgstr "完整到达而不是 KMIP 的响应为 `InvalidResponse`，其消息说明原因和位置。`keepUnreadAnswer` 在错误中以 `error.unreadAnswer` 保留响应的开头：正数表示最多保留多少字节（绝不超过 `UnreadAnswer.MAX`，1 MiB）；在调用中，0 会关闭连接所保留的内容。它默认关闭，因为响应可能含有密钥或密码。这些字节不在任何消息、提示、跟踪或日志中。请将其用于诊断服务器，不要在生产环境中使用（[错误](1)）。"
 
 #: docs/node/settings.md
 msgid "The response to an operation on one object must name the object its request named. One that names another is an `InvalidResponse`: the server may have mixed up two requests, and may have done what was asked to either object. `IdentifierCheck.OFF`, for the connection or one call, does not compare: only for a server known to write identifiers in a form of its own ([decision 0029](1))."
-msgstr ""
+msgstr "对针对单个对象的操作的响应，必须指明其请求所指明的对象。指明另一个对象的响应为 `InvalidResponse`：服务器可能混淆了两个请求，并且可能已对其中任何一个对象执行了所请求的内容。对连接或单个调用使用 `IdentifierCheck.OFF` 时不进行比较：只用于已知以自有形式书写标识符的服务器（[决策 0029](1)）。"
 
 #: docs/node/settings.md
 msgid "What it changes, for the calls after it"
