@@ -711,7 +711,7 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "В [`_common.py`](1) находится то, что для них общее (чтение этих переменных, сообщение об ошибке, создание ключа, удаление объекта); это не пример."
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
