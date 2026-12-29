@@ -44,6 +44,7 @@ codes are the same everywhere, so take it from the language you have:
 | Go | `go install github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-probe@latest` | `kmipkit-probe` | The C library, [where Go finds it](go/probe.md#the-command). |
 | Node.js | `npm install kmipkit`, from 1.3.0 on ([install](node/install.md#from-npm)) | `npx kmipkit-probe` | Nothing else: the package has the library inside. |
 | C | [the C library](c/building.md), and the example [`kmipkit_probe.c`](c/probe.md#the-command), compiled | `./kmipkit_probe` | The C library. |
+| The command line | [`kmipkit`](cli.md#install), from 1.6.0 on | [`kmipkit probe`](cli/profile.md), with the connection of its other commands, and the options of this page after `--` | Nothing else. |
 | Rust | `cargo install --locked kmipkit-probe` ([crates.io](https://crates.io/crates/kmipkit-probe)) | `kmipkit-probe` | Rust, and OpenSSL with its headers ([platforms](platforms.md)). |
 
 It is in every release from 0.3.0 on of Python, Java, Go and C, and in every

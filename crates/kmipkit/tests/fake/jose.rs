@@ -31,7 +31,7 @@ pub(super) fn refused(message: impl ToString) -> Failure {
     (ResultReason::CryptographicFailure, message.to_string())
 }
 
-fn digest(hash: HashingAlgorithm) -> MessageDigest {
+pub(super) fn digest(hash: HashingAlgorithm) -> MessageDigest {
     match hash {
         HashingAlgorithm::Sha1 => MessageDigest::sha1(),
         HashingAlgorithm::Sha256 => MessageDigest::sha256(),

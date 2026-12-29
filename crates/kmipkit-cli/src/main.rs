@@ -9,7 +9,7 @@ mod completions;
 mod connection;
 mod dry_run;
 mod each;
-#[allow(dead_code)] // what reads and shows attributes is for the commands that come next
+mod findings;
 mod items;
 mod server;
 
@@ -28,7 +28,8 @@ pub const FAILED: u8 = 1;
 /// The command line is wrong, or a confirmation is missing.
 pub const USAGE: u8 = 2;
 /// It ran, and found something: a policy that is not valid, keys that break
-/// it, a KMS that cannot do what it asks, a certificate that ends soon.
+/// it, a KMS that cannot do what it asks, a certificate that ends soon, a request
+/// that `--policy-mode warn` let through.
 pub const FINDINGS: u8 = 3;
 
 /// Why a command did not end well.
@@ -120,11 +121,15 @@ fn run(arguments: Vec<String>) -> u8 {
     // Not what comes after `--`: that is of the program of `kmipkit run`.
     let mut own = arguments.iter().take_while(|argument| *argument != "--");
     let mut json = own.any(|argument| argument == "--json");
+    let mut lists_findings = false;
     let result = args::parse(arguments).and_then(|args| {
         let Some(args) = args else {
             return Ok(None);
         };
         json |= matches!(args.value("format"), Some("json" | "cbom"));
+        // A CBOM has the fields of its own standard.
+        lists_findings =
+            args.value("policy-mode").is_some() && args.value("format") != Some("cbom");
         let done = match args.command.run {
             Run::Offline(function) => function(&args),
             Run::Settings(function) => function(&args, &Settings::read(&args)?),
@@ -140,9 +145,16 @@ fn run(arguments: Vec<String>) -> u8 {
         // In a dry run a command ends where it would have changed something.
         dry_run::told().map_or(done, Ok).map(Some)
     });
+    let findings = findings::take();
     match result {
         Ok(None) => OK,
-        Ok(Some(done)) => {
+        Ok(Some(mut done)) => {
+            if done.code == OK && !findings.is_empty() {
+                done.code = FINDINGS;
+            }
+            if lists_findings && let Some(document) = done.json.as_object_mut() {
+                document.insert("findings".into(), json!(findings));
+            }
             let mut out = std::io::stdout().lock();
             let written = if json && done.json != Value::Null {
                 writeln!(out, "{}", plain_json(&done.json))
@@ -160,10 +172,12 @@ fn run(arguments: Vec<String>) -> u8 {
             };
             let (kind, message, hint) = failure.said();
             if json {
-                eprintln!(
-                    "{}",
-                    plain_json(&json!({"error": {"kind": kind, "message": message, "hint": hint}}))
-                );
+                let mut document =
+                    json!({"error": {"kind": kind, "message": message, "hint": hint}});
+                if lists_findings {
+                    document["findings"] = json!(findings);
+                }
+                eprintln!("{}", plain_json(&document));
             } else {
                 eprintln!("kmipkit: error ({kind}): {}", plain(&message));
                 if let Some(hint) = hint {

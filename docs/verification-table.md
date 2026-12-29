@@ -20,9 +20,8 @@ What it says, and what it does not:
 - **`security` and `oasis` have a dash and not a mark**: what `security` finds in a product is told to its
   maker, and to nobody else, and of the cases of OASIS the page of each server says how many pass.
   Their checks are listed, and no result of them is kept.
-- **The green ticks come from three servers**, those whose pages have every check already: Cosmian KMS,
-  Utimaco ESKM, and the laboratory server of PQCToday. The results of another one are not here until it
-  has its page.
+- **Only the servers whose pages have every check already are here**: Cosmian KMS, and the laboratory
+  server of PQCToday. What the programs find in another product is for its maker.
 - **It is no comparison of products.** Each was tried in what it offers, on some day, with some
   settings.
 - The suites `oasis`, `security`, `load` and `tools`, and the cases in files, are only in the program
@@ -63,6 +62,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | [a run of interop-published.yml](https://github.com/garaguv/KMIPKit/actions/runs/52200082398), with the published packages |
 | C5.31 | [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
 | P0.17 | [PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md) | 2026-12-28 | 1.5.0 | Rust, C, Java, C#, C++, Python, Go, Node.js | a machine of the project, with the sources |
+| P0.17 | [PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md) | 2026-12-28 | 1.5.1 | Rust | a machine of the project, with the sources |
 | U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-16 | 0.4.0 | Rust, C, Java, C#, C++, Python, Go | a machine of the project, with the sources |
 | U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-17 | 1.0.0 | C++ | a machine of the project, with the sources |
 | U8.54 | [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) | 2026-12-23 | 1.2.0 | Rust, Python | a machine of the project, with the sources |
@@ -81,7 +81,7 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | `oasis` | 253 | — | — | — | — | — | — | — | — |
 | `security` | 20 | — | — | — | — | — | — | — | — |
 | `load` | 9 | 9 | — | — | — | — | — | — | — |
-| `tools` | 11 | 8 | — | — | — | — | — | — | — |
+| `tools` | 21 | 17 | — | — | — | — | — | — | — |
 
 ## Suite `kmip`
 
@@ -1402,7 +1402,17 @@ cargo xtask verify --keep --name cosmian-kms-5.31.0 \
 | key create, list, revoke and destroy: an AES-256 key | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | encrypt and decrypt: a file, with envelope encryption | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
 | run, with a secret of the server: a Secret Data, in a variable of the program | ✅ | C5.31 2026-12-28; P0.17 2026-12-28 |
-| send, an operation written in a file: Get Attributes, in JSON and in XML | ❌ |  |
+| send, an operation written in a file: Get Attributes, in JSON and in XML | ✅ | P0.17 2026-12-28 |
+| attribute add, get and delete: an attribute of a vendor | ❌ |  |
+| key list of identifiers, and retire: an Active AES-256 key | ✅ | P0.17 2026-12-28 |
+| key import and export, in PEM: an RSA private key | ✅ | P0.17 2026-12-28 |
+| certificate import and show: an X.509 certificate, in DER | ❌ |  |
+| object backup and restore: an Active AES-256 key, in the place of itself | ✅ | P0.17 2026-12-28 |
+| crypto encrypt and decrypt: a file, encrypted by the server with AES-GCM | ✅ | P0.17 2026-12-28 |
+| crypto sign and verify: a file, with RSA-2048, PKCS#1 v1.5 and SHA-256 | ✅ | P0.17 2026-12-28 |
+| info, of all that Query says: each function in a request | ✅ | P0.17 2026-12-28 |
+| server ping: one request | ✅ | P0.17 2026-12-28 |
+| policy fetch, of a policy that the server keeps: a policy, in an Opaque Object | ✅ | P0.17 2026-12-28 |
 
 ### The probe, kmipkit-probe
 

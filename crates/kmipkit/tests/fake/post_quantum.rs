@@ -499,7 +499,7 @@ fn context_of(parameters: Option<&CryptographicParameters>) -> String {
     })
 }
 
-fn hmac(key: &[u8], data: &[u8]) -> Vec<u8> {
+pub(super) fn hmac(key: &[u8], data: &[u8]) -> Vec<u8> {
     let key = openssl::pkey::PKey::hmac(key).unwrap();
     let digest = openssl::hash::MessageDigest::sha256();
     let mut signer = openssl::sign::Signer::new(digest, &key).unwrap();
