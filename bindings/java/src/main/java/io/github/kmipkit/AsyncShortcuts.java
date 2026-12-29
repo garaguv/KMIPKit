@@ -21,7 +21,7 @@ import java.util.concurrent.CompletableFuture;
  * ({@link AsyncPool#validateRequest(Request, Call)}). docs/java/shortcuts.md
  * has the whole list with the Rust name of each.
  */
-public sealed interface AsyncShortcuts permits AsyncPool {
+public sealed interface AsyncShortcuts extends AsyncOperationShortcuts permits AsyncPool {
     /**
      * Sends a request with what {@code call} adds to it, without waiting
      * ({@link AsyncPool#send(Request, Call)}).

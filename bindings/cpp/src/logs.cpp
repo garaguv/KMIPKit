@@ -272,6 +272,7 @@ TraceEvent event_from_c(const kmip_event& ev) {
     out.operation = get_text(ev.operation);
     out.duration = std::chrono::microseconds(ev.duration_us);
     out.error_kind = static_cast<ErrorKind>(ev.error_kind);
+    out.nothing_was_sent = ev.nothing_was_sent;
     out.result_reason = get_text(ev.result_reason);
     return out;
 }

@@ -419,6 +419,11 @@ func serveNext(listener *kmipkit.Listener, handler *kmipkit.Handler) error {
 `*Incoming` whose handshake was not made closes its connection, and `Closed()`
 says whether the handshake can no longer be made.
 
+`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for
+`syscall.SetsockoptInt` of what the listener has no setting for. The socket
+stays the library's: it is not closed, read nor written, nor used after the
+handshake.
+
 ### Behind a balancer
 
 A balancer that passes the TLS on can say who connected, in a header that it
@@ -585,8 +590,8 @@ func answer(handler *kmipkit.Handler, requestMessage []byte) ([]byte, error) {
 the limits the request is read with (0: 16 MiB and 64 levels). A request over
 them is answered with *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`MaxMessageSize` if that is more, which this call does not change. From 1.6.0
-on the answer has at most the bytes that the *Maximum Response Size* of the
+`MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the
+answer has at most the bytes that the *Maximum Response Size* of the
 request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what
 does not fit is refused with *Response Too Large*.
 

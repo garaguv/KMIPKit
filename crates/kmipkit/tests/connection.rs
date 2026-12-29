@@ -7,13 +7,13 @@ mod fake;
 mod servers;
 
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 use std::time::Duration;
 
 use certificates::Certificates;
-use kmipkit::client::{CallOptions, ClientBuilder, Connection, Event, Retry};
+use kmipkit::client::{CallOptions, ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::{
     DiscoverVersionsRequest, GetRequest, NotifyRequest, PutRequest,
@@ -452,6 +452,51 @@ fn common_pool_sends_by_itself() {
         Some("by-the-pool")
     );
     assert_eq!((pool.idle(), pool.in_use()), (1, 0));
+}
+
+#[test]
+fn common_pool_closed_at_once() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    for waits in [false, true] {
+        let (asked, judging) = mpsc::channel();
+        let (go_on, told) = mpsc::channel();
+        let told = Mutex::new(told);
+        let pool = builder(&certificates, &server)
+            .request_hook(move |_| {
+                asked.send(()).unwrap();
+                told.lock().unwrap().recv().unwrap();
+                Verdict::Send
+            })
+            .pool(1)
+            .unwrap();
+        let answered = AtomicBool::new(false);
+        thread::scope(|scope| {
+            scope.spawn(|| {
+                pool.send(&DiscoverVersionsRequest::default()).unwrap();
+                answered.store(true, Ordering::SeqCst);
+            });
+            judging.recv().unwrap();
+            if waits {
+                scope.spawn(move || {
+                    thread::sleep(Duration::from_millis(200));
+                    go_on.send(()).unwrap();
+                });
+                pool.close_and_wait();
+                // The request ended: the server answered it.
+                assert_eq!(server.state.lock().unwrap().received.len(), 1);
+            } else {
+                pool.close();
+                assert!(!answered.load(Ordering::SeqCst));
+                go_on.send(()).unwrap();
+            }
+            assert!(pool.is_closed());
+            let refused = pool.send(&DiscoverVersionsRequest::default());
+            assert!(matches!(refused, Err(Error::PoolClosed)));
+        });
+        assert!(answered.load(Ordering::SeqCst));
+        server.state.lock().unwrap().received.clear();
+    }
 }
 
 #[test]

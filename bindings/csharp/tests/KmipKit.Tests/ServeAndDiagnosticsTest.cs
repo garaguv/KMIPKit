@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
@@ -313,6 +314,10 @@ public sealed class ServeAndDiagnosticsTest
         string command = $"posts {listener.Port} {what}";
         var posting = Task.Run(() => server.Ask(command));
         using var incoming = listener.Incoming();
+        using (var tcp = new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false)))
+        {
+            Assert.Equal(listener.Port, ((IPEndPoint)tcp.LocalEndPoint!).Port);
+        }
         Assert.Empty(incoming.ReadExactly(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => incoming.ReadExactly(-1));
         if (failure is null)
@@ -330,6 +335,7 @@ public sealed class ServeAndDiagnosticsTest
             incoming.Dispose();
         }
         Assert.Throws<ObjectDisposedException>(() => incoming.ReadExactly(1));
+        Assert.Throws<ObjectDisposedException>(() => incoming.SocketHandle);
         Assert.Equal($"posts {answers}", await posting.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 

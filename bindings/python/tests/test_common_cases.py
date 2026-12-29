@@ -8,6 +8,8 @@ import asyncio
 import base64
 import contextlib
 import dataclasses
+import socket
+import threading
 import time
 import traceback
 from collections.abc import Callable
@@ -39,33 +41,44 @@ from kmipkit import (
     Name,
     Options,
     Pool,
+    ProbeOptions,
     Refuse,
     Refused,
     Retry,
     SecretData,
     TlsDetails,
     byok,
+    probe,
     tape,
 )
 from kmipkit.constants import (
+    AdjustmentType,
     AlternativeNameType,
     BatchErrorContinuationOption,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
+    DerivationMethod,
     Encoding,
     EventKind,
+    InteropFunction,
     KeyFormatType,
     LinkType,
+    MaskNames,
     ObjectType,
     Operation,
+    ProbeExit,
+    PutFunction,
     QueryFunction,
     RevocationReasonCode,
     SecretDataType,
+    SplitKeyMethod,
+    Status,
     Tag,
     TapeFormat,
     Version,
 )
+from kmipkit.constants import Connection as ConnectionMode
 from kmipkit.operations import (
     DestroyRequest,
     GetRequest,
@@ -492,6 +505,39 @@ def test_common_transport_that_throws() -> None:
     assert "the tunnel is gone" in "".join(traceback.format_exception(None, failed.value, None))
 
 
+def failure_of(kind: str) -> KmipError:
+    return {
+        "timeout": kmipkit.TimeoutFailure,
+        "tls": kmipkit.TlsError,
+        "http": kmipkit.HttpError,
+        "invalid_response": InvalidResponse,
+        "connection": ConnectionFailure,
+    }[kind]("the tunnel is gone")
+
+
+@pytest.mark.parametrize("kind", [row[0] for row in rows("transport_that_says_its_error")])
+def test_common_transport_that_says_its_error(kind: str) -> None:
+    class Gone:
+        def exchange(self, request: bytes) -> bytes:
+            raise failure_of(kind)
+
+    class AsyncGone:
+        async def exchange(self, request: bytes) -> bytes:
+            raise failure_of(kind)
+
+    async def main() -> None:
+        async with await AsyncPool.over(AsyncGone(), Version.V2_1) as pool:
+            await pool.discover_versions()
+
+    with Client.over(Gone(), Version.V2_1) as client, pytest.raises(KmipError) as failed:
+        client.discover_versions()
+    with pytest.raises(KmipError) as failed_too:
+        asyncio.run(main())
+    for error in (failed.value, failed_too.value):
+        assert type(error) is type(failure_of(kind))
+        assert "the tunnel is gone" in f"{error.message} {error.detail}"
+
+
 def test_common_retry_without_a_wait() -> None:
     kinds: list[int] = []
     retry = Retry(attempts=3, delay_ms=60_000, max_delay_ms=0)
@@ -706,6 +752,192 @@ def test_common_async_pool_says_its_version() -> None:
 
     asyncio.run(main())
     assert not asked
+
+
+class Told:
+    """A transport of the program that answers when it is told to."""
+
+    exchange_timeout_ms = 0
+
+    def __init__(self) -> None:
+        self.asked = asyncio.Semaphore(0)
+        self.answers = asyncio.Semaphore(0)
+
+    async def exchange(self, request: bytes) -> bytes:
+        self.asked.release()
+        await self.answers.acquire()
+        return kmipkit.respond(kmipkit.Handler(), request)[0]
+
+
+@pytest.mark.parametrize("waits", [False, True])
+def test_common_async_pool_closed_at_once(waits: bool) -> None:
+    async def main() -> None:
+        told = Told()
+        pool = await AsyncPool.over(told, Version.V2_1)
+        first = asyncio.create_task(pool.discover_versions())
+        await told.asked.acquire()
+        second = asyncio.create_task(pool.discover_versions())
+        while pool.in_flight < 2:
+            await asyncio.sleep(0)
+        closing = asyncio.create_task(pool.aclose()) if waits else None
+        if not waits:
+            pool.close_now()
+        while not pool.closed:
+            await asyncio.sleep(0)
+        with pytest.raises(kmipkit.ClosedError):
+            await pool.discover_versions()
+        if not waits:
+            with pytest.raises(kmipkit.ConfigurationError) as refused:
+                await second
+            assert refused.value.nothing_was_sent
+        assert not first.done() and (closing is None or not closing.done())
+        told.answers.release()
+        told.answers.release()
+        await first
+        if closing is not None:
+            await second
+            await closing
+        await pool.aclose()
+
+    asyncio.run(main())
+
+
+def test_common_async_pool_opening_that_is_ended() -> None:
+    async def main(port: int) -> None:
+        minute = 60_000
+        silent = Options(host="127.0.0.1", port=port, timeout_ms=minute, connect_timeout_ms=minute)
+        opening = asyncio.create_task(AsyncPool.connect(silent, 1))
+        await asyncio.sleep(0.2)
+        opening.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await opening
+
+    # Its end waits for the thread that was opening it.
+    started = time.monotonic()
+    with socket.create_server(("127.0.0.1", 0)) as listening:
+        asyncio.run(main(listening.getsockname()[1]))
+    assert time.monotonic() - started < 20
+
+
+def test_common_async_transport_with_a_time_of_its_own() -> None:
+    async def main() -> None:
+        told = Told()
+        told.exchange_timeout_ms = 50
+        async with await AsyncPool.over(told, Version.V2_1) as pool:
+            await pool.discover_versions()
+
+    started = time.monotonic()
+    with pytest.raises(kmipkit.TimeoutFailure):
+        asyncio.run(main())
+    assert time.monotonic() - started < 20
+
+
+def test_common_trace_of_a_cancelled_call() -> None:
+    unsent: list[bool] = []
+
+    def trace(event: kmipkit.Event) -> None:
+        if event.kind == EventKind.CALL:
+            assert event.error_kind == Status.CANCELLED
+            unsent.append(event.nothing_was_sent)
+
+    async def main() -> None:
+        loop = asyncio.get_running_loop()
+        told, judged = Told(), asyncio.Event()
+
+        def hook(message: Item) -> kmipkit.Send:
+            # On the thread of the pool, which waits for the task to be cancelled.
+            loop.call_soon_threadsafe(judged.set)
+            assert cancelled.wait(30)
+            return kmipkit.Send()
+
+        async with await AsyncPool.over(told, Version.V2_1) as pool:
+            cancelled = threading.Event()
+            pool.set_trace(trace)
+            pool.set_request_hook(hook)
+            request = asyncio.create_task(pool.discover_versions())
+            await judged.wait()
+            request.cancel()
+            # The library is told by a function of the loop.
+            loop.call_soon(lambda: loop.call_soon(cancelled.set))
+            with pytest.raises(asyncio.CancelledError):
+                await request
+            pool.set_request_hook(None)
+            request = asyncio.create_task(pool.discover_versions())
+            await told.asked.acquire()
+            request.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await request
+
+    asyncio.run(main())
+    assert unsent == [True, False]
+
+
+@pytest.mark.parametrize("request_", [row[0] for row in rows("respond_to_so_many_items")])
+def test_common_respond_to_so_many_items(request_: str) -> None:
+    for most in (2, 0):
+        answer, _ = kmipkit.respond(kmipkit.Handler(), unhex(request_), max_message_items=most)
+        text = str(Item.decode(answer).describe())
+        assert ("item limit" in text) == (most == 2)
+        assert ("OperationFailed" in text) == (most == 2)
+
+
+def test_common_probe_with_a_connection_for_each_request() -> None:
+    connection = Options(host="127.0.0.1", connection=ConnectionMode.PER_REQUEST)
+    probed = probe.run(ProbeOptions(connection=connection, tls_port=1, https_port=1))
+    assert probed.exit == ProbeExit.FAILED
+    connection = dataclasses.replace(connection, mask_names=MaskNames.NUMBER)
+    with pytest.raises(InvalidArgument, match="mask_names"):
+        probe.run(ProbeOptions(connection=connection, tls_port=1, https_port=1))
+
+
+@pytest.mark.parametrize("row", rows("shortcut_of_each_operation"), ids=lambda row: row[0])
+def test_common_shortcut_of_each_operation(row: list[str]) -> None:
+    client, sent = in_memory(Version.V3_0)
+    payload = Item.decode(unhex(row[1]))
+    certificate, certificate_type = payload.child(Tag.CERTIFICATE), ObjectType.CERTIFICATE
+    starts: dict[str, Callable[[], object]] = {
+        "hash": lambda: client.hash(
+            cryptographic_parameters=payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS), data=b"abc"
+        ),
+        "check": lambda: client.check(unique_identifier="k"),
+        "encapsulate": lambda: client.encapsulate(unique_identifier="k"),
+        "derive_key": lambda: client.derive_key(
+            object_type=ObjectType.SECRET_DATA,
+            unique_identifiers=["k"],
+            derivation_method=DerivationMethod.HMAC,
+            derivation_parameters=payload.child(Tag.DERIVATION_PARAMETERS),
+        ),
+        "import": lambda: client.import_(
+            unique_identifier="k", object_type=certificate_type, object=certificate
+        ),
+        "put": lambda: client.put(
+            unique_identifier="k", put_function=PutFunction.NEW, object=certificate
+        ),
+        "create_split_key": lambda: client.create_split_key(
+            object_type=ObjectType.SPLIT_KEY,
+            split_key_parts=3,
+            split_key_threshold=2,
+            split_key_method=SplitKeyMethod.XOR,
+        ),
+        "query": lambda: client.query(query_functions=[QueryFunction.QUERY_OPERATIONS]),
+        "adjust_attribute": lambda: client.adjust_attribute(
+            unique_identifier="k",
+            attribute_reference=Item.attribute_reference(Tag.USAGE_LIMITS_COUNT),
+            adjustment_type=AdjustmentType.INCREMENT,
+        ),
+        "interop": lambda: client.interop(
+            interop_function=InteropFunction.BEGIN, interop_identifier="m1"
+        ),
+        "get_usage_allocation": lambda: client.get_usage_allocation(
+            unique_identifier="k", usage_limits_count=5
+        ),
+        "ping": client.ping,
+    }
+    with client, contextlib.suppress(KmipServerError):
+        starts[row[0]]()
+    item = sent[0].child(Tag.BATCH_ITEM)
+    written = None if item is None else item.child(Tag.REQUEST_PAYLOAD)
+    assert written is not None and written.encode() == unhex(row[1])
 
 
 # The envelope.

@@ -154,7 +154,9 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// Opens an asynchronous pool of at most <paramref name="size"/> connections.
     /// Establishes the first connection to negotiate the KMIP version.
     /// </summary>
-    public static unsafe AsyncPool Open(ClientOptions options, int size)
+    public static AsyncPool Open(ClientOptions options, int size) => Open(options, size, CancellationToken.None);
+
+    private static unsafe AsyncPool Open(ClientOptions options, int size, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (size < 0)
@@ -164,15 +166,19 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         Library.RequireAsync();
         var trace = new Registered(options.Trace);
         var hook = new Registered(options.RequestHook);
+        nint opening = Native.kmip_async_opening_new();
         try
         {
+            // Unregistered before the opening is freed, waiting for it if it runs.
+            using CancellationTokenRegistration registration =
+                cancellationToken.Register(() => Native.kmip_async_opening_cancel(opening));
             using var arena = new MarshalArena();
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             var given = (KmipOptions*)options.Write(arena, trace.User, hook.User);
             given->Trace = trace.User == 0 ? 0 : Upcalls.PoolTracePtr;
             given->RequestHook = hook.User == 0 ? 0 : Upcalls.PoolRequestHookPtr;
-            uint status = Native.kmip_async_pool_new((nint)given, (nuint)size, outPtr, errPtr);
+            uint status = Native.kmip_async_pool_open((nint)given, (nuint)size, opening, outPtr, errPtr);
             KmipException.Check(status, errPtr);
             return new AsyncPool(*(nint*)outPtr, trace, hook);
         }
@@ -182,11 +188,18 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             hook.Release();
             throw;
         }
+        finally
+        {
+            Native.kmip_async_opening_free(opening);
+        }
     }
 
-    /// <summary>Opens an asynchronous pool without blocking the caller's thread.</summary>
+    /// <summary>
+    /// Opens an asynchronous pool without blocking the caller's thread. When <paramref name="cancellationToken"/> is
+    /// cancelled the opening ends, from 1.6.0 on, and the task is cancelled.
+    /// </summary>
     public static Task<AsyncPool> OpenAsync(ClientOptions options, int size, CancellationToken cancellationToken = default) =>
-        Task.Run(() => Open(options, size), cancellationToken);
+        OrCanceled(Task.Run(() => Open(options, size, cancellationToken), cancellationToken), cancellationToken);
 
     /// <summary>
     /// An asynchronous pool over a transport of the program instead of TLS: a tunnel, a test double.
@@ -220,6 +233,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
             cTransport->Encoding = (uint)transport.Encoding;
             cTransport->TlsDetails = Upcalls.AsyncTransportTlsDetailsPtr;
             cTransport->LimitNextExchange = Upcalls.AsyncTransportLimitPtr;
+            cTransport->ExchangeTimeoutMs = ClientOptions.ToMillis(
+                ClientOptions.NotZero(transport.ExchangeTimeout, nameof(transport.ExchangeTimeout)));
             nint outPtr = arena.AllocPointer();
             nint errPtr = arena.AllocPointer();
             KmipException.Check(
@@ -776,6 +791,20 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         RefuseOnAPoolThread();
         _lock.Close(() => _lent.All().ForEach(client => client.Dispose()));
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// <see cref="Dispose"/> without waiting, from anywhere. The requests under way end as they would, and what the pool
+    /// has is freed then, on the thread pool; those that wait for a connection fail with
+    /// <see cref="ErrorKind.Configuration"/>, and are not sent; those made from now on throw
+    /// <see cref="ObjectDisposedException"/>. <see cref="Dispose"/> and <see cref="DisposeAsync"/> after it wait. From
+    /// 1.6.0 on.
+    /// </summary>
+    public void CloseNow()
+    {
+        _lock.Stop(Native.kmip_async_pool_close);
+        // It is not in the exchange that may have called this.
+        ThreadPool.UnsafeQueueUserWorkItem(static pool => pool.Dispose(), this, preferLocal: false);
     }
 
     /// <summary>Closing a pool waits for its thread, and for the calls that ask its hook.</summary>

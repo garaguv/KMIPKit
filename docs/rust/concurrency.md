@@ -55,6 +55,9 @@ client.encrypt(&key, data).send()?;
   nothing is sent. The connection of a client that is lent is closed when the
   client is dropped. `pool.is_closed()` says it. Dropping every clone closes
   the pool too, but a client that is lent goes on working until it is dropped.
+- `pool.close()` does not wait for the calls under way. `pool.close_and_wait()`,
+  from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is
+  awaited, and the requests of `send` that wait for a connection are sent too.
 - What holds for every pool, in every language (the first connection
   agrees the version, a broken connection is opened again, a client is
   held for one unit of work) is in

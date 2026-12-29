@@ -69,6 +69,36 @@ test('common_pool_sends_by_itself', async () => {
   assert.deepEqual([refusing.idle, refusing.inUse], [1, 0]);
 });
 
+test('common_pool_closed_at_once', async () => {
+  for (const waits of [false, true]) {
+    const asked = Promise.withResolvers<void>();
+    const goesOn = Promise.withResolvers<void>();
+    const requestHook = async (): Promise<k.Verdict> => {
+      asked.resolve();
+      await goesOn.promise;
+      return 'send';
+    };
+    const pool = await Pool.connect({ ...server.options(), requestHook }, 1);
+    const client = await pool.get();
+    let answered = false;
+    const sending = client.discoverVersions().then(() => (answered = true));
+    await asked.promise;
+    let closed = false;
+    let closing: Promise<unknown> = Promise.resolve();
+    if (waits) closing = pool.close().then(() => (closed = true));
+    else pool.closeNow();
+    assert.ok(pool.closed);
+    await assert.rejects(pool.get(), k.StateError);
+    await assert.rejects(client.discoverVersions(), k.StateError);
+    await sleep(200);
+    assert.deepEqual([answered, closed], [false, false]);
+    goesOn.resolve();
+    await sending;
+    await closing;
+    await pool.close();
+  }
+});
+
 test('the life of a key', async () => {
   const { uniqueIdentifier } = await client.createAesKey(256, { name: 'life', usage: USAGE });
   assert.equal(typeof uniqueIdentifier, 'string');

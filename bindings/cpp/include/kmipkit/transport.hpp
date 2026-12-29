@@ -67,6 +67,10 @@ public:
     /// (`LibraryError(ErrorKind::Configuration, why)`), for what the transport finds before it
     /// writes anything. The call fails with a `ConfigurationError`, `nothing_was_sent()` is true,
     /// and the transport is kept for the next call. From 1.5.0 on.
+    /// The call fails with a `ConnectionError`, whatever is thrown, but for an `Error` of one of the
+    /// other kinds a connection fails with, which is that of the call too: `ErrorKind::Timeout`,
+    /// `ErrorKind::Tls` (the handshake failed, so that nothing was sent), `ErrorKind::Http` and
+    /// `ErrorKind::InvalidResponse`. From 1.6.0 on.
     virtual std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) = 0;
 
     /// Called when the client closes the transport.
@@ -116,6 +120,10 @@ public:
     /// the transport is closed.
     void fail(std::string_view why) const;
 
+    /// The same, with the kind of the failure, as what `CustomTransport::exchange` throws says it:
+    /// any other than the four it names is `ErrorKind::Connection`. From 1.6.0 on.
+    void fail(ErrorKind kind, std::string_view why) const;
+
     /// Says that nothing was sent, and why: the request fails with a `ConfigurationError`, its
     /// `nothing_was_sent()` is true, and the transport is kept for the next one. From 1.5.0 on.
     void fail_unsent(std::string_view why) const;
@@ -142,8 +150,8 @@ public:
     /// `request` holds the whole message, key material included, and lives only during this
     /// call: copy what is needed later (a `Secret` erases its bytes). Throwing fails the
     /// exchange with the `what()` of the exception; an `Error` whose `kind()` is
-    /// `ErrorKind::Configuration` is `AsyncReply::fail_unsent`. One not answered in 120 seconds, or in the
-    /// `CallOptions::exchange_timeout` of its request, fails with a `TimeoutError`.
+    /// `ErrorKind::Configuration` is `AsyncReply::fail_unsent`, and one of another kind the `fail` that
+    /// takes it. One not answered in `exchange_timeout`, or in the `CallOptions::exchange_timeout` of its request, fails with a `TimeoutError`.
     virtual void exchange(std::span<const std::uint8_t> request, AsyncReply reply) = 0;
 
     /// Called once: when an exchange has failed or run out of time, or else when the pool is
@@ -167,6 +175,12 @@ public:
     /// runs on the pool's thread and must not block. By default nothing. From 1.5.0 on.
     virtual void limit_next_exchange(std::chrono::milliseconds timeout) {
         static_cast<void>(timeout);
+    }
+
+    /// How long an exchange may take if its call does not say. 0, the default: 120 seconds;
+    /// negative: no limit. Asked once, by `AsyncPool::over`. From 1.6.0 on.
+    [[nodiscard]] virtual std::chrono::milliseconds exchange_timeout() const {
+        return std::chrono::milliseconds{0};
     }
 };
 

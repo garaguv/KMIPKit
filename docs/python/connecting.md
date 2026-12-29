@@ -797,6 +797,11 @@ def through(send: Callable[[bytes], bytes]) -> Client:
   `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose
   `nothing_was_sent` is true. The transport is not closed: the next call uses
   it. From 1.5.0 on.
+- Whatever else `exchange` raises is a `ConnectionFailure` in the call, and the
+  transport is closed. An error of the library of another kind that a connection
+  fails with is that of the call too, from 1.6.0 on: `TimeoutFailure`,
+  `TlsError` (the handshake failed, so that nothing was sent), `HttpError` and
+  `InvalidResponse`.
 
 A transport may have more than `exchange` and `close`. From 1.4.0 on.
 

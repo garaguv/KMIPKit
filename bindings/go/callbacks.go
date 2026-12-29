@@ -124,7 +124,7 @@ func goExchange(user C.uintptr_t, request *C.uint8_t, length C.size_t, reply *C.
 		return
 	}
 	if err != nil {
-		C.kmip_reply_fail(reply, a.cMessage(err.Error()))
+		C.kmip_reply_fail_with(reply, kindOf(err), a.cMessage(unprefixed(err)))
 		return
 	}
 	bytes := a.bytes(nonNil(response))
@@ -139,6 +139,16 @@ func notSent(err error) (why string, unsent bool) {
 		return unprefixed(err), true
 	}
 	return "", false
+}
+
+// kindOf is the kind of failure the error of a transport says: that of the
+// library's error in it, if there is one.
+func kindOf(err error) C.kmip_status {
+	var said *Error
+	if errors.As(err, &said) {
+		return C.kmip_status(said.Kind)
+	}
+	return C.KMIP_STATUS_CONNECTION
 }
 
 // ofCaller is the transport the caller gave, without what holds it here.

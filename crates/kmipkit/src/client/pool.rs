@@ -3,7 +3,7 @@
 use std::fmt;
 use std::ops::{Deref, DerefMut};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::core::{self as client_core, Core};
@@ -57,7 +57,54 @@ struct Shared {
     state: Mutex<State>,
     returned: Condvar,
     /// Set by `Pool::close`, with the state locked; each client lent has it.
-    closed: Arc<AtomicBool>,
+    /// What each client lent knows of the pool.
+    lender: Arc<Lender>,
+}
+
+/// What a client knows of the pool that lent it.
+#[derive(Default)]
+pub(super) struct Lender {
+    closed: AtomicBool,
+    /// How many requests are under way.
+    running: Mutex<usize>,
+    /// Told when there is none.
+    none: Condvar,
+}
+
+impl Lender {
+    fn running(&self) -> MutexGuard<'_, usize> {
+        self.running.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A request of a client a pool lent, counted while it is under way.
+pub(super) struct Running(Arc<Lender>);
+
+impl Running {
+    /// One more, unless the pool was closed. `None` for a client of no pool.
+    pub(super) fn of(lender: Option<&Arc<Lender>>) -> Result<Option<Running>, Error> {
+        let Some(lender) = lender else {
+            return Ok(None);
+        };
+        // Counted first: whoever closes the pool and then finds none under way
+        // knows that no other is sent.
+        *lender.running() += 1;
+        let running = Running(Arc::clone(lender));
+        if lender.closed.load(Ordering::SeqCst) {
+            return Err(Error::PoolClosed);
+        }
+        Ok(Some(running))
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        let mut running = self.0.running();
+        *running -= 1;
+        if *running == 0 {
+            self.0.none.notify_all();
+        }
+    }
 }
 
 struct State {
@@ -97,7 +144,7 @@ impl Pool {
                     version: None,
                 }),
                 returned: Condvar::new(),
-                closed: Arc::new(AtomicBool::new(false)),
+                lender: Arc::default(),
             }),
         })
     }
@@ -224,10 +271,11 @@ impl Pool {
     /// nothing.
     ///
     /// Dropping every clone of a pool closes it too, but a client it lent
-    /// goes on working until it is dropped. From 1.5.0 on.
+    /// goes on working until it is dropped. It does not wait for the calls under
+    /// way: [`close_and_wait`](Pool::close_and_wait) does. From 1.5.0 on.
     pub fn close(&self) {
         let mut state = self.lock();
-        if self.shared.closed.swap(true, Ordering::SeqCst) {
+        if self.shared.lender.closed.swap(true, Ordering::SeqCst) {
             return;
         }
         let idle = std::mem::take(&mut state.idle);
@@ -237,9 +285,23 @@ impl Pool {
         self.shared.log_closed(idle.len());
     }
 
-    /// Whether [`close`](Pool::close) was called. From 1.5.0 on.
+    /// [`close`](Pool::close), and waits until no request of the clients it
+    /// lent is under way. It does not wait for those clients to be dropped. Not
+    /// to be called by what a request waits for (a trace, a request hook, a
+    /// transport): it would wait for itself. From 1.6.0 on.
+    pub fn close_and_wait(&self) {
+        self.close();
+        let mut running = self.shared.lender.running();
+        while *running > 0 {
+            let none = &self.shared.lender.none;
+            running = none.wait(running).unwrap_or_else(PoisonError::into_inner);
+        }
+    }
+
+    /// Whether it was closed ([`close`](Pool::close),
+    /// [`close_and_wait`](Pool::close_and_wait)). From 1.5.0 on.
     pub fn is_closed(&self) -> bool {
-        self.shared.closed.load(Ordering::SeqCst)
+        self.shared.lender.closed.load(Ordering::SeqCst)
     }
 
     /// The most connections the pool opens.
@@ -374,7 +436,7 @@ impl Pool {
         let slot = Slot(Some(&self.shared));
         self.waited(waited);
         let mut client = builder.connect()?;
-        client.pool_closed = Some(Arc::clone(&self.shared.closed));
+        client.lender = Some(Arc::clone(&self.shared.lender));
         if self.is_closed() {
             return Err(Error::PoolClosed);
         }
@@ -437,7 +499,7 @@ impl Drop for Slot<'_> {
 /// Closing a pool closes its idle connections; the logs say so.
 impl Drop for Shared {
     fn drop(&mut self) {
-        if self.closed.load(Ordering::SeqCst) {
+        if self.lender.closed.load(Ordering::SeqCst) {
             return;
         }
         let idle = match self.state.get_mut() {
@@ -526,7 +588,7 @@ impl Drop for PooledClient {
                 .state
                 .lock()
                 .unwrap_or_else(|poisoned| poisoned.into_inner());
-            if self.shared.closed.load(Ordering::SeqCst) {
+            if self.shared.lender.closed.load(Ordering::SeqCst) {
                 state.open -= 1;
                 drop(state);
                 // `client`, and its connection, end here.

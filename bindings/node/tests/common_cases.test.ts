@@ -3,6 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import type { AddressInfo, Socket } from 'node:net';
+import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { inspect } from 'node:util';
 import { test } from 'node:test';
@@ -446,6 +448,35 @@ test('common_transport_that_throws', async () => {
   await client.close();
 });
 
+test('common_transport_that_says_its_error', async () => {
+  const kinds: Record<string, new (message: string) => k.KmipError> = {
+    timeout: k.TimeoutFailure,
+    tls: k.TlsError,
+    http: k.HttpError,
+    invalid_response: k.InvalidResponse,
+    connection: k.ConnectionFailure,
+  };
+  for (const [kind] of rows('transport_that_says_its_error')) {
+    const Failure = kinds[kind!]!;
+    const gone: k.Transport = {
+      exchange() {
+        throw new Failure('the tunnel is gone');
+      },
+    };
+    for (const sender of [
+      await Client.over(gone, Version.V2_1),
+      await k.AsyncPool.over(gone, Version.V2_1),
+    ]) {
+      await assert.rejects(sender.discoverVersions(), (error) => {
+        assert.ok(error instanceof Failure, String(error));
+        assert.match(inspect(error), /the tunnel is gone/);
+        return true;
+      });
+      await sender.close();
+    }
+  }
+});
+
 test('common_retry_without_a_wait', async () => {
   let retries = 0;
   const started = Date.now();
@@ -654,6 +685,184 @@ test('common_async_pool_says_its_version', async () => {
   assert.equal(pool.version, Version.V2_0);
   assert.equal(asked, 0);
   await pool.close();
+});
+
+/** A transport of the program that answers when it is told to. */
+function told(exchangeTimeoutMs = 0) {
+  const asked = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  const answers = Promise.withResolvers<void>();
+  let count = 0;
+  const transport: k.Transport = {
+    exchangeTimeoutMs,
+    async exchange(request) {
+      asked[count++]?.resolve();
+      await answers.promise;
+      return (await k.respond({}, request)).response;
+    },
+  };
+  return { transport, asked: asked.map((each) => each.promise), answers };
+}
+
+test('common_async_pool_closed_at_once', async () => {
+  for (const waits of [false, true]) {
+    const { transport, asked, answers } = told();
+    const pool = await k.AsyncPool.over(transport, Version.V2_1);
+    const first = pool.discoverVersions();
+    await asked[0];
+    const second = pool.discoverVersions();
+    const refused = waits
+      ? undefined
+      : assert.rejects(
+          second,
+          (error) => error instanceof k.ConfigurationError && error.nothingWasSent,
+        );
+    let closed = false;
+    let closing: Promise<unknown> = Promise.resolve();
+    if (waits) closing = pool.close().then(() => (closed = true));
+    else pool.closeNow();
+    assert.ok(pool.closed);
+    await assert.rejects(pool.discoverVersions(), k.StateError);
+    await refused;
+    assert.equal(closed, false);
+    answers.resolve();
+    await first;
+    if (waits) await second;
+    await closing;
+    await pool.close();
+  }
+});
+
+test('common_async_pool_opening_that_is_ended', async () => {
+  const sockets: Socket[] = [];
+  const silent = createServer((socket) => void sockets.push(socket.on('error', () => {})));
+  await new Promise<void>((resolve) => silent.listen(0, '127.0.0.1', resolve));
+  const { port } = silent.address() as AddressInfo;
+  const options = { host: '127.0.0.1', port, timeoutMs: 60_000, connectTimeoutMs: 60_000 };
+  const started = Date.now();
+  const signal = AbortSignal.timeout(200);
+  await assert.rejects(k.AsyncPool.connect(options, 1, { signal }), k.CancelledError);
+  assert.ok(Date.now() - started < 20_000);
+  for (const socket of sockets) socket.destroy();
+  silent.close();
+});
+
+test('common_async_transport_with_a_time_of_its_own', async () => {
+  const { transport, answers } = told(50);
+  const pool = await k.AsyncPool.over(transport, Version.V2_1);
+  const started = Date.now();
+  await assert.rejects(pool.discoverVersions(), k.TimeoutFailure);
+  assert.ok(Date.now() - started < 20_000);
+  answers.resolve();
+  await pool.close();
+});
+
+test('common_trace_of_a_cancelled_call', async () => {
+  const { transport, asked, answers } = told();
+  const pool = await k.AsyncPool.over(transport, Version.V2_1);
+  const unsent: boolean[] = [];
+  pool.setTrace((event) => {
+    if (event.kind !== k.EventKind.CALL) return;
+    assert.equal(event.errorKind, k.Status.CANCELLED);
+    unsent.push(event.nothingWasSent === true);
+  });
+  const inHook = new AbortController();
+  pool.setRequestHook(() => {
+    inHook.abort();
+    return 'send';
+  });
+  const { signal } = inHook;
+  await assert.rejects(pool.discoverVersions({ call: { signal } }), k.CancelledError);
+  pool.setRequestHook(null);
+  const sent = new AbortController();
+  const request = pool.discoverVersions({ call: { signal: sent.signal } });
+  await asked[0];
+  sent.abort();
+  await assert.rejects(request, k.CancelledError);
+  answers.resolve();
+  await pool.close();
+  assert.deepEqual(unsent, [true, false]);
+});
+
+test('common_respond_to_so_many_items', async () => {
+  for (const [request] of rows('respond_to_so_many_items')) {
+    for (const maxMessageItems of [2, 0]) {
+      const { response } = await k.respond({}, unhex(request!), { maxMessageItems });
+      const text = k.Item.decode(response).describe();
+      assert.equal(text.includes('item limit'), maxMessageItems === 2);
+      assert.equal(text.includes('OperationFailed'), maxMessageItems === 2);
+    }
+  }
+});
+
+test('common_probe_with_a_connection_for_each_request', async () => {
+  const connection = { host: '127.0.0.1', connection: k.Connection.PER_REQUEST };
+  const { exit } = await k.probe.run({ connection, tlsPort: 1, httpsPort: 1 });
+  assert.equal(exit, k.ProbeExit.FAILED);
+  const wrong = { ...connection, maskNames: k.MaskNames.NUMBER };
+  await assert.rejects(k.probe.run({ connection: wrong, tlsPort: 1, httpsPort: 1 }), /mask_names/);
+});
+
+test('common_shortcut_of_each_operation', async () => {
+  const [uniqueIdentifier, attributeReference] = [
+    'k',
+    Item.attributeReference(Tag.USAGE_LIMITS_COUNT),
+  ];
+  const starts: Record<string, (client: k.Client, payload: k.Item) => Promise<unknown>> = {
+    hash: (client, payload) =>
+      client.hash({
+        cryptographicParameters: payload.child(Tag.CRYPTOGRAPHIC_PARAMETERS)!,
+        data: Buffer.from('abc'),
+      }),
+    check: (client) => client.check({ uniqueIdentifier }),
+    encapsulate: (client) => client.encapsulate({ uniqueIdentifier }),
+    derive_key: (client, payload) =>
+      client.deriveKey({
+        objectType: k.ObjectType.SECRET_DATA,
+        uniqueIdentifiers: [uniqueIdentifier],
+        derivationMethod: k.DerivationMethod.HMAC,
+        derivationParameters: payload.child(Tag.DERIVATION_PARAMETERS)!,
+      }),
+    import: (client, payload) =>
+      client.import({
+        uniqueIdentifier,
+        objectType: k.ObjectType.CERTIFICATE,
+        object: payload.child(Tag.CERTIFICATE)!,
+      }),
+    put: (client, payload) =>
+      client.put({
+        uniqueIdentifier,
+        putFunction: k.PutFunction.NEW,
+        object: payload.child(Tag.CERTIFICATE)!,
+      }),
+    create_split_key: (client) =>
+      client.createSplitKey({
+        objectType: k.ObjectType.SPLIT_KEY,
+        splitKeyParts: 3,
+        splitKeyThreshold: 2,
+        splitKeyMethod: k.SplitKeyMethod.XOR,
+      }),
+    query: (client) => client.query({ queryFunctions: [k.QueryFunction.QUERY_OPERATIONS] }),
+    adjust_attribute: (client) =>
+      client.adjustAttribute({
+        uniqueIdentifier,
+        attributeReference,
+        adjustmentType: k.AdjustmentType.INCREMENT,
+      }),
+    interop: (client) =>
+      client.interop({ interopFunction: k.InteropFunction.BEGIN, interopIdentifier: 'm1' }),
+    get_usage_allocation: (client) =>
+      client.getUsageAllocation({ uniqueIdentifier, usageLimitsCount: 5 }),
+    ping: (client) => client.ping(),
+  };
+  for (const [name, digits] of rows('shortcut_of_each_operation')) {
+    const { client, sent } = await inMemory({ version: Version.V3_0 });
+    await starts[name!]!(client, Item.decode(unhex(digits!))).catch((error: unknown) => {
+      assert.ok(error instanceof k.KmipServerError, String(error));
+    });
+    const payload = sent[0]!.child(Tag.BATCH_ITEM)!.child(Tag.REQUEST_PAYLOAD)!;
+    assert.equal(payload.encode().toString('hex'), digits, name);
+    await client.close();
+  }
 });
 
 // The envelope.

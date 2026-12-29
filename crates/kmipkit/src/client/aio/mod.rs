@@ -52,6 +52,8 @@ pub struct Client {
     sent: Arc<AtomicBool>,
     /// The pool that lent it, if one did.
     lent: Option<Arc<Lender>>,
+    /// Whether the pool has counted its request already (`Pool::send`).
+    taken: bool,
     /// Everything that is not the connection: the same as the synchronous
     /// client's.
     pub(crate) core: Core,
@@ -128,6 +130,7 @@ impl Client {
             connector: None,
             sent: Arc::default(),
             lent: None,
+            taken: false,
             core,
         }
     }
@@ -405,7 +408,7 @@ impl Client {
     ) -> Result<Secret<Vec<u8>>, Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
-        let _running = Running::of(self.lent.as_ref())?;
+        let _running = Running::of(self.lent.as_ref(), self.taken)?;
         let asked = self.core.outgoing_encoded(message, options);
         // As in `round_trip`: a hook may cancel its request.
         if self.core.hook.is_some() {
@@ -486,7 +489,7 @@ impl Client {
     ) -> Result<(ResponseMessage, RawMessages), Error> {
         // A call whose future was dropped did not end its number.
         self.core.calls.forget();
-        let _running = Running::of(self.lent.as_ref())?;
+        let _running = Running::of(self.lent.as_ref(), self.taken)?;
         core::check_limit(limit)?;
         let asked = self.core.ask_hook(message);
         // A hook may cancel its request, which then has not left, whatever
@@ -642,31 +645,45 @@ impl Client {
 #[derive(Default)]
 struct Lender {
     closed: AtomicBool,
+    /// Whether it takes no more requests, and is closed when those it has end.
+    closing: AtomicBool,
     /// The requests not finished: those running, and the tasks waiting for a
     /// connection.
     running: AtomicUsize,
+    /// Told when there is none.
+    none: tokio::sync::Notify,
 }
 
 /// A request of a pool, counted while it is not finished.
 struct Running(Arc<Lender>);
 
 impl Running {
-    /// One more, unless the pool was closed. `None` for a client of no pool.
-    fn of(lender: Option<&Arc<Lender>>) -> Result<Option<Running>, Error> {
+    /// One more, unless the pool was closed. `None` for a client of no pool, and
+    /// for a request that is counted already (`taken`): that one goes on while the
+    /// pool closes.
+    fn of(lender: Option<&Arc<Lender>>, taken: bool) -> Result<Option<Running>, Error> {
         let Some(lender) = lender else {
             return Ok(None);
         };
-        if lender.closed.load(Ordering::SeqCst) {
+        // Counted first: whoever closes the pool and then finds none knows that
+        // no other is sent.
+        let running = (!taken).then(|| {
+            lender.running.fetch_add(1, Ordering::SeqCst);
+            Running(Arc::clone(lender))
+        });
+        if lender.closed.load(Ordering::SeqCst) || (!taken && lender.closing.load(Ordering::SeqCst))
+        {
             return Err(Error::PoolClosed);
         }
-        lender.running.fetch_add(1, Ordering::SeqCst);
-        Ok(Some(Running(Arc::clone(lender))))
+        Ok(running)
     }
 }
 
 impl Drop for Running {
     fn drop(&mut self) {
-        self.0.running.fetch_sub(1, Ordering::SeqCst);
+        if self.0.running.fetch_sub(1, Ordering::SeqCst) == 1 {
+            self.0.none.notify_waiters();
+        }
     }
 }
 

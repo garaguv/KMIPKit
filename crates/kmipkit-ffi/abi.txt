@@ -299,17 +299,24 @@ function kmip_async_client_free(kmip_async_client *) -> void
 function kmip_async_client_pool(const kmip_async_client *) -> const kmip_async_pool *
 function kmip_async_detect_profile(const kmip_async_pool *, kmip_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_exchange(const kmip_async_pool *, const uint8_t *, size_t, const kmip_call *, kmip_completion, void *, kmip_error **) -> kmip_status
+opaque kmip_async_opening
+function kmip_async_opening_cancel(const kmip_async_opening *) -> void
+function kmip_async_opening_free(kmip_async_opening *) -> void
+function kmip_async_opening_new() -> kmip_async_opening *
 opaque kmip_async_pool
 function kmip_async_pool_add_credential(const kmip_async_pool *, const kmip_item *, kmip_error **) -> kmip_status
 function kmip_async_pool_add_vendor(const kmip_async_pool *, const kmip_vendor *, kmip_error **) -> kmip_status
 function kmip_async_pool_cancel(const kmip_async_pool *, const void *) -> size_t
+function kmip_async_pool_close(const kmip_async_pool *) -> void
 function kmip_async_pool_copy_tls_details(const kmip_async_pool *, char **, char **, char **) -> bool
 function kmip_async_pool_free(kmip_async_pool *) -> void
 function kmip_async_pool_get(const kmip_async_pool *, kmip_async_client_completion, void *, kmip_error **) -> kmip_status
 function kmip_async_pool_idle(const kmip_async_pool *) -> size_t
 function kmip_async_pool_in_flight(const kmip_async_pool *) -> size_t
 function kmip_async_pool_in_use(const kmip_async_pool *) -> size_t
+function kmip_async_pool_is_closed(const kmip_async_pool *) -> bool
 function kmip_async_pool_new(const kmip_options *, size_t, kmip_async_pool **, kmip_error **) -> kmip_status
+function kmip_async_pool_open(const kmip_options *, size_t, const kmip_async_opening *, kmip_async_pool **, kmip_error **) -> kmip_status
 function kmip_async_pool_over(const kmip_async_transport *, uint32_t, kmip_async_pool **, kmip_error **) -> kmip_status
 function kmip_async_pool_remove_credential(const kmip_async_pool *, const kmip_item *, bool *, kmip_error **) -> kmip_status
 function kmip_async_pool_set_request_hook(const kmip_async_pool *, kmip_request_hook, void *, kmip_error **) -> kmip_status
@@ -322,6 +329,7 @@ function kmip_async_pool_version(const kmip_async_pool *) -> uint32_t
 opaque kmip_async_reply
 function kmip_async_reply_fail(kmip_async_reply *, const char *) -> void
 function kmip_async_reply_fail_unsent(kmip_async_reply *, const char *) -> void
+function kmip_async_reply_fail_with(kmip_async_reply *, kmip_status, const char *) -> void
 function kmip_async_reply_set(kmip_async_reply *, const uint8_t *, size_t) -> void
 function kmip_async_request_preview(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
 function kmip_async_request_validate(const kmip_async_pool *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
@@ -341,6 +349,7 @@ struct-sized kmip_async_transport
     const char * tls_group
     void (*tls_details)(void *, kmip_tls_details *)
     void (*limit_next_exchange)(void *, int64_t)
+    int64_t exchange_timeout_ms
 struct-sized kmip_asynchronous_correlation_values
     size_t size
     kmip_owner * owner
@@ -1073,6 +1082,7 @@ struct-sized kmip_event
     uint32_t error_kind
     const char * result_reason
     void * call_user
+    bool nothing_was_sent
 struct-sized kmip_export_request
     size_t size
     kmip_id unique_identifier
@@ -1249,6 +1259,7 @@ function kmip_incoming_free(kmip_incoming *) -> void
 function kmip_incoming_handshake(kmip_incoming *, kmip_connection **, kmip_error **) -> kmip_status
 function kmip_incoming_peer(const kmip_incoming *) -> char *
 function kmip_incoming_read_exactly(kmip_incoming *, uint8_t *, size_t, kmip_error **) -> kmip_status
+function kmip_incoming_socket(const kmip_incoming *) -> int64_t
 struct-sized kmip_interop_request
     size_t size
     uint32_t interop_function
@@ -1802,10 +1813,12 @@ struct-sized kmip_poll_response
     kmip_item_list message_extensions
 opaque kmip_pool
 function kmip_pool_close(const kmip_pool *) -> void
+function kmip_pool_close_and_wait(const kmip_pool *) -> void
 function kmip_pool_free(kmip_pool *) -> void
 function kmip_pool_get(const kmip_pool *, kmip_client **, kmip_error **) -> kmip_status
 function kmip_pool_idle(const kmip_pool *) -> size_t
 function kmip_pool_in_use(const kmip_pool *) -> size_t
+function kmip_pool_is_closed(const kmip_pool *) -> bool
 function kmip_pool_new(const kmip_options *, size_t, kmip_pool **, kmip_error **) -> kmip_status
 function kmip_pool_request_preview(const kmip_pool *, uint32_t, const void *, const kmip_call *, char **, kmip_error **) -> kmip_status
 function kmip_pool_request_validate(const kmip_pool *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
@@ -2133,6 +2146,7 @@ struct-sized kmip_register_response
 opaque kmip_reply
 function kmip_reply_fail(kmip_reply *, const char *) -> void
 function kmip_reply_fail_unsent(kmip_reply *, const char *) -> void
+function kmip_reply_fail_with(kmip_reply *, kmip_status, const char *) -> void
 function kmip_reply_set(kmip_reply *, const uint8_t *, size_t) -> void
 function-type kmip_request_hook(void *, const uint8_t *, size_t, kmip_verdict *) -> void
 function kmip_request_hook_answered(void *, const uint8_t *, size_t, kmip_verdict *) -> void
@@ -2140,6 +2154,7 @@ function kmip_request_preview(kmip_client *, uint32_t, const void *, const kmip_
 function kmip_request_validate(kmip_client *, uint32_t, const void *, const kmip_call *, kmip_error **) -> kmip_status
 function kmip_respond(const kmip_handler *, kmip_bytes, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
 function kmip_respond_with(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
+function kmip_respond_within(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **) -> kmip_status
 function kmip_response_free(void *) -> void
 function kmip_retire(kmip_client *, const kmip_id *, const kmip_item *, uint32_t, kmip_destroy_response *, kmip_error **) -> kmip_status
 struct-sized kmip_retry

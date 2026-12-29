@@ -44,6 +44,14 @@ NOT_WRAPPED = {
     "kmip_send": "kmip_send_with with a null call",
     "kmip_pool_send_with": "Pool.send takes a client and sends with it",
     "kmip_async_send": "kmip_async_send_with with a null call",
+    # Pool.close waits by closing the clients it lent, and both pools know
+    # whether they are closed.
+    "kmip_pool_close_and_wait": "Pool.close",
+    "kmip_pool_is_closed": "Pool.closed",
+    "kmip_async_pool_is_closed": "AsyncPool.closed",
+    "kmip_async_pool_new": "kmip_async_pool_open with a null opening",
+    "kmip_respond": "kmip_respond_within with neither a time nor limits",
+    "kmip_respond_with": "kmip_respond_within with 0 items",
     # An error is copied into the exception at once: nothing is lent to keep.
     "kmip_error_clone": "errors are copied into a KmipError",
     # The class of an error says it (test_origin_and_logs.py compares them).

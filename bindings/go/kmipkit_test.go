@@ -830,6 +830,50 @@ func TestCommonPoolSendsByItself(t *testing.T) {
 	expect(t, pool.Idle() == 1 && pool.InUse() == 0, "the connection is back after an error")
 }
 
+func TestCommonPoolClosedAtOnce(t *testing.T) {
+	s := needServer(t)
+	for _, waits := range []bool{false, true} {
+		asked, goesOn := make(chan struct{}, 1), make(chan struct{})
+		options := s.options()
+		options.RequestHook = func(*kmipkit.Item) kmipkit.Verdict {
+			asked <- struct{}{}
+			<-goesOn
+			return kmipkit.Send()
+		}
+		pool := must(kmipkit.NewPool(options, 1))
+		client := must(pool.Acquire(ctx))
+		discover := func() error {
+			_, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{})
+			return err
+		}
+		answered := make(chan error, 1)
+		go func() { answered <- discover() }()
+		<-asked
+		closed := make(chan error, 1)
+		if waits {
+			go func() { closed <- pool.Close() }()
+			for !pool.Closed() {
+				time.Sleep(time.Millisecond)
+			}
+		} else {
+			pool.CloseNow()
+		}
+		expect(t, pool.Closed(), "it says so")
+		_, err := pool.Acquire(ctx)
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+		time.Sleep(200 * time.Millisecond)
+		expect(t, len(answered) == 0 && len(closed) == 0, "the request is under way")
+		close(goesOn)
+		expect(t, <-answered == nil, "it is answered")
+		if waits {
+			expect(t, <-closed == nil, "it closed")
+		}
+		err = discover()
+		expect(t, errors.Is(err, kmipkit.ErrClosed), fmt.Sprint(err))
+		expect(t, pool.Close() == nil, "closing again")
+	}
+}
+
 func TestAnAcquireThatWaitsWhileThePoolIsClosedFails(t *testing.T) {
 	options := needServer(t).options()
 	options.PoolWait = 10 * time.Second

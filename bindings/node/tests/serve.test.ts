@@ -655,6 +655,7 @@ test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
     const listener = closing(await Listener.bind(listening({ https: true, handshakeTimeoutMs })));
     const posting = server.say(`posts ${listener.port} ${what}`, 'posts');
     const incoming = await listener.incoming();
+    assert.ok(Number.isInteger(incoming.socket) && incoming.socket >= 0);
     assert.equal((await incoming.readExactly(0)).length, 0);
     await assert.rejects(incoming.readExactly(-1), RangeError);
     if (failure === undefined) {
@@ -672,6 +673,7 @@ test('common_listener_behind_a_balancer', { timeout: 60_000 }, async () => {
       await reading;
     }
     await assert.rejects(incoming.readExactly(1), k.StateError);
+    assert.throws(() => incoming.socket, k.StateError);
     assert.equal(await posting, answers);
   }
 });

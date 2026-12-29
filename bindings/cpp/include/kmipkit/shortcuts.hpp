@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <concepts>
 #include <cstdint>
 #include <functional>
 #include <future>
@@ -24,6 +25,22 @@ namespace detail {
 
 /// A line of the logs, at `Error`, for what a function of the program threw: `message: what`.
 void log_failure(const char* message, const char* what) noexcept;
+
+/// What the first argument of a generated shortcut is when it names an object: an `Id`, or its text.
+template <typename Given>
+concept GivenId = std::convertible_to<Given, Id> || std::convertible_to<Given, std::string_view>;
+
+template <GivenId Given>
+[[nodiscard]] Id given_id(Given&& id) {
+    if constexpr (std::convertible_to<Given, Id>) {
+        return std::forward<Given>(id);
+    } else {
+        return Id::of(std::string(std::string_view(id)));
+    }
+}
+
+/// The *Object Type* of a managed object, read from it; throws if it is not one.
+[[nodiscard]] spec::ObjectType type_of(const Item& object);
 
 /// What a `Client` or an `AsyncPool` is open on, for a later call: the object itself may be
 /// destroyed by then, which is then closed, or open on another server. Copies are the same.
@@ -183,6 +200,14 @@ public:
     }
 
     /// Returns the built request payload (usable in `Batch::add`, `Client::send`, etc.).
+    /// Changes any field of the request, for what no method of this shortcut covers:
+    /// `client.check(id).with([](auto& request) { request.usage_limits_count = 1; })`. From 1.6.0 on.
+    template <std::invocable<Request&> Change>
+    Derived& with(Change&& change) {
+        std::forward<Change>(change)(request_);
+        return self();
+    }
+
     [[nodiscard]] const Request& request() const noexcept { return request_; }
     [[nodiscard]] Request into_request() { return std::move(request_); }
 

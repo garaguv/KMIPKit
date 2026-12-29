@@ -482,6 +482,7 @@ class ServeTest {
                 String command = "posts " + listener.port() + " " + each[0];
                 CompletableFuture<String> posting = CompletableFuture.supplyAsync(() -> test.ask(command));
                 Incoming incoming = listener.incoming();
+                assertTrue(incoming.socket() >= 0);
                 assertEquals(0, incoming.readExactly(0).length);
                 assertThrows(IllegalArgumentException.class, () -> incoming.readExactly(-1));
                 if (each[0].equals("balanced")) {
@@ -498,6 +499,7 @@ class ServeTest {
                     incoming.close();
                 }
                 assertThrows(IllegalStateException.class, () -> incoming.readExactly(1));
+                assertThrows(IllegalStateException.class, incoming::socket);
                 assertEquals("posts " + each[1], posting.get(30, TimeUnit.SECONDS));
             }
         }

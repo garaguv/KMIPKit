@@ -53,7 +53,7 @@ says how it ended and `problems` why.
 
 | Field | What it is | Default |
 |---|---|---|
-| `connection` | `Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it. | Required |
+| `connection` | `Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, `connection` (`Connection.PER_REQUEST`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` those to measure. Any other field is refused, by its name: the probe decides it. | Required |
 | `tlsPort`, `httpsPort` | The ports of KMIP over TLS and over HTTPS | 5696 both |
 | `transports` | Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | The four |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `'cosmian'` | None |

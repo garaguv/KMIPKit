@@ -1120,6 +1120,7 @@ fn common_listener_behind_a_balancer() {
         let its = certificates.clone();
         let posting = thread::spawn(move || servers::post_to(&its, port, what));
         let mut incoming = listener.incoming().unwrap();
+        assert_eq!(incoming.stream().local_addr().unwrap().port(), port);
         incoming.read_exact(&mut []).unwrap();
         let mut start = [0; 16];
         let read = incoming.read_exact(&mut start);

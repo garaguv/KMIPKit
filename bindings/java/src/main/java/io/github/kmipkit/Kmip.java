@@ -442,8 +442,30 @@ public final class Kmip {
      */
     public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
                                 long maxMessageSize, long maxDepth) {
+        return respond(handler, request, timeStamp, maxMessageSize, maxDepth, 0);
+    }
+
+    /**
+     * The same, with the most items of the request too. From 1.6.0 on.
+     *
+     * @param handler what to answer
+     * @param request the message, in TTLV
+     * @param timeStamp the <em>Time Stamp</em> of the response, to the second;
+     *     null is now
+     * @param maxMessageSize the largest request read, in bytes; 0: 16 MiB
+     * @param maxDepth the deepest nesting read; 0: 64 levels
+     * @param maxMessageItems the most items read, counting each structure and
+     *     each field; 0: 262,144, or one for each 64 bytes of
+     *     {@code maxMessageSize} if that is more
+     * @return the response and the role after it
+     * @throws KmipException if it cannot answer
+     * @throws IllegalArgumentException if a limit is negative
+     */
+    public static Reply respond(Handler handler, byte[] request, java.time.Instant timeStamp,
+                                long maxMessageSize, long maxDepth, long maxMessageItems) {
         long size = Marshal.size(maxMessageSize, "maxMessageSize");
         long depth = Marshal.size(maxDepth, "maxDepth");
+        long items = Marshal.size(maxMessageItems, "maxMessageItems");
         return respond(handler, request, (message, structure, reply, role, error) -> {
             try (Marshal marshal = new Marshal()) {
                 MemorySegment time = MemorySegment.NULL;
@@ -451,7 +473,8 @@ public final class Kmip {
                     time = marshal.allocate(JAVA_LONG);
                     time.set(JAVA_LONG, 0, timeStamp.getEpochSecond());
                 }
-                return Native.kmip_respond_with(structure, message, time, size, depth, reply, role, error);
+                return Native.kmip_respond_within(
+                    structure, message, time, size, depth, items, reply, role, error);
             }
         });
     }

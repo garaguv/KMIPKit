@@ -51,7 +51,7 @@ from ._core import (
     read_settings,
 )
 from ._core import _given as _given_settings
-from ._life import Life, Uncopied, received, taken
+from ._life import Life, Uncopied, closed_meanwhile, received, taken
 from ._values import buffer, kept, limit, number, set_field, spoken, wipe
 from ._values import text as c_text
 from .constants import (
@@ -68,6 +68,7 @@ from .errors import (
     ClosedError,
     ConfigurationError,
     InvalidArgument,
+    KmipError,
     check,
     in_python,
     stopped,
@@ -152,6 +153,10 @@ class Event:
             None if it succeeded (`CALL`). From 1.2.0 on.
         result_reason: The server's Result Reason as KMIP names it
             (`Item Not Found`), or None (`CALL`). From 1.2.0 on.
+        nothing_was_sent: Of a call that was cancelled (`CALL`, with an
+            `error_kind` of `CANCELLED`), whether it is certain that nothing of
+            it was sent: False if the server may have done it. In every other
+            event it is False, and says nothing. From 1.6.0 on.
     """
 
     kind: EventKind
@@ -168,6 +173,7 @@ class Event:
     duration_us: int = 0
     error_kind: Status | None = None
     result_reason: str | None = None
+    nothing_was_sent: bool = False
 
 
 Trace = Callable[[Event], None]
@@ -1059,6 +1065,7 @@ def _trace_function(
             duration_us=e.duration_us,
             error_kind=failed,
             result_reason=text(e.result_reason),
+            nothing_was_sent=e.nothing_was_sent,
         )
         try:
             if context is None:
@@ -1269,6 +1276,12 @@ class Transport(Protocol):
     raises one too, with its `nothing_was_sent`, and the next call uses the
     transport. From 1.5.0 on.
 
+    The call fails with a `ConnectionFailure`, whatever `exchange` raises, but
+    for the errors of this library that say what else a connection fails of:
+    a `TimeoutFailure`, a `TlsError` (the handshake failed, so that nothing was
+    sent), an `HttpError` and an `InvalidResponse` are those of the call too.
+    `raise TimeoutFailure(why)` is enough. From 1.6.0 on.
+
     It may also have these, from 1.4.0 on:
 
     - `encoding`, an `Encoding`: what the messages are written in, TTLV
@@ -1319,14 +1332,20 @@ def reason_of(error: BaseException) -> bytes:
     return message.replace("\0", " ").encode("utf-8", "replace")
 
 
-def fail_reply(reply: int | None, error: BaseException, failed: str, unsent: str) -> None:
+def fail_reply(reply: int | None, error: BaseException, failed: str) -> None:
     """Says to C, with `kmip_reply_fail` or `kmip_async_reply_fail` (`failed`), why
-    there is no answer; and that nothing was sent, if a transport says so."""
-    if isinstance(error, ConfigurationError):
-        why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ")
-        getattr(_lib(), unsent)(reply, why.encode("utf-8", "replace"))
-    else:
+    there is no answer; its kind too, if it is an error of the library
+    (`kmip_reply_fail_with`, `kmip_async_reply_fail_with`), and that nothing was
+    sent, if a transport says so (`kmip_reply_fail_unsent`,
+    `kmip_async_reply_fail_unsent`)."""
+    if not isinstance(error, KmipError):
         getattr(_lib(), failed)(reply, reason_of(error))
+        return
+    why = error.message.removeprefix(LIBRARY_PREFIX).replace("\0", " ").encode("utf-8", "replace")
+    if isinstance(error, ConfigurationError):
+        getattr(_lib(), f"{failed}_unsent")(reply, why)
+    else:
+        getattr(_lib(), f"{failed}_with")(reply, error.kind, why)
 
 
 def say_carried(c: Any, transport: object) -> None:
@@ -1365,7 +1384,7 @@ def _transport_functions(transport: Transport) -> Any:
                     return
                 array, size = buffer(response, f"what Transport.{what} returns")
             except BaseException as error:  # noqa: BLE001
-                fail_reply(reply, error, "kmip_reply_fail", "kmip_reply_fail_unsent")
+                fail_reply(reply, error, "kmip_reply_fail")
                 return
             try:
                 _lib().kmip_reply_set(reply, array, size)
@@ -2136,15 +2155,29 @@ class Pool(Uncopied):
 
     @property
     def closed(self) -> bool:
-        """Whether `close` was called. From 1.3.0 on."""
+        """Whether `close` was called (or `close_now`). From 1.3.0 on."""
         return self._life.closed
+
+    def close_now(self) -> None:
+        """`close` without waiting for the calls in progress, which end as they
+        would: their connections are closed then, on another thread. Calls that
+        start from now on raise `ClosedError`, those of the clients it lent too,
+        and a `get` that waits for a connection raises `ConfigurationError`.
+        `close` after it waits. Not from a function that one of its clients
+        calls: `RuntimeError`, and the pool stays open. From 1.6.0 on."""
+        self._not_in_a_call("close the pool")
+        self._life.stop_with(_lib().kmip_pool_close)
+        for client in self._not_back():
+            client._life.stop()
+        closed_meanwhile(self.close)
 
     def close(self) -> None:
         """Closes the pool. Calls that start from now on raise `ClosedError`;
         the clients it lent are given back (each after the call it is in),
         a `get` in progress is waited for, and what it gets is given back.
-        Closing again does nothing. Not from a function that one of its
-        clients calls: `RuntimeError`, and the pool stays open."""
+        Closing again does nothing. `close_now` does not wait. Not from a
+        function that one of its clients calls: `RuntimeError`, and the pool
+        stays open."""
         self._not_in_a_call("close the pool")
         self._life.stop()
         while lent := self._not_back():

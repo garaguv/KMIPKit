@@ -47,7 +47,15 @@ public:
     ~AsyncPool() noexcept;
 
     /// Opens an asynchronous pool of up to `size` connections using `options`.
-    [[nodiscard]] static AsyncPool open(const ClientOptions& options, std::size_t size);
+    /// It waits for the first of them, to agree on the version of KMIP. When `stop` is told to stop
+    /// the opening ends with a `CancelledError`, from 1.6.0 on.
+    [[nodiscard]] static AsyncPool open(
+        const ClientOptions& options, std::size_t size, std::stop_token stop = {});
+
+    /// `open` without holding this thread: it is opened on one of its own, and `stop` ends that.
+    /// The future does not wait when it is destroyed. From 1.6.0 on.
+    [[nodiscard]] static std::future<AsyncPool> open_async(
+        ClientOptions options, std::size_t size, std::stop_token stop = {});
 
     /// Makes a pool of one connection over a transport of the program. It asks the other end which
     /// version of KMIP to speak and waits for the answer, which must not need this thread, or
@@ -61,8 +69,14 @@ public:
     /// stops the library's thread. A request sent meanwhile fails. Closing twice does
     /// nothing; the second waits for the first. Throws `LibraryError` if called from a
     /// function that an asynchronous pool calls, this or another (its trace, its request hook,
-    /// its transport), or from a logger, where it could wait for itself.
+    /// its transport), or from a logger, where it could wait for itself. `close_now` does not wait.
     void close();
+
+    /// `close` without waiting, from anywhere; and neither does the destructor after it. The requests
+    /// under way end as they would, and what the pool has is freed then, on a thread of its own;
+    /// those that wait for a connection fail with a `ConfigurationError`, and are not sent; those
+    /// made from now on, with a `ClosedError`. A `close` after it waits. From 1.6.0 on.
+    void close_now();
 
     [[nodiscard]] bool is_open() const noexcept;
     [[nodiscard]] Version version() const;
@@ -227,6 +241,10 @@ public:
 
 #include "kmipkit/generated/async_pool_ops.inc"
 
+    // ---- Generated shortcuts of the operations that the fluent ones below leave out ----
+
+#include "kmipkit/generated/async_pool_starts.inc"
+
     // ---- 24 fluent async shortcuts ----
 
     [[nodiscard]] CreateCall<std::future<CreateResponse>> create(spec::ObjectType object_type);
@@ -346,6 +364,11 @@ private:
     friend class Batch;
     friend class AsyncClient;
     friend class detail::Bound<AsyncPool>;
+
+    /// The call of a generated shortcut.
+    template <typename Request>
+    OperationCall<Request, std::future<typename OperationTraits<Request>::response_type>> started(
+        Request request);
 
     explicit AsyncPool(std::shared_ptr<detail::AsyncPoolState> state) noexcept;
 

@@ -406,6 +406,38 @@ pub unsafe extern "C" fn kmip_respond_with(
     role: *mut u32,
     error: *mut *mut kmip_error,
 ) -> kmip_status {
+    // SAFETY: the caller's promise, which is the same.
+    unsafe {
+        kmip_respond_within(
+            handler_pointer,
+            request,
+            time_stamp,
+            max_message_size,
+            max_depth,
+            0,
+            reply,
+            role,
+            error,
+        )
+    }
+}
+
+/// `kmip_respond_with`, with the most items of the request too:
+/// `max_message_items`, counting each structure and each field, as that of
+/// `kmip_listener_options`; 0 is the default. From 1.6.0 on.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn kmip_respond_within(
+    handler_pointer: *const kmip_handler,
+    request: kmip_bytes,
+    time_stamp: *const i64,
+    max_message_size: usize,
+    max_depth: usize,
+    max_message_items: usize,
+    reply: *mut kmip_buffer,
+    role: *mut u32,
+    error: *mut *mut kmip_error,
+) -> kmip_status {
     guard(error, || {
         let mut handler = handler(handler_pointer, Version::LATEST)?;
         // Erased when dropped, as `kmip_connection_serve` does: a Put
@@ -422,7 +454,8 @@ pub unsafe extern "C" fn kmip_respond_with(
             .map_err(|failure| failure.at("reply"))?;
         // SAFETY: null or a number of the caller (kmipkit.h).
         let time_stamp = unsafe { time_stamp.as_ref() }.copied().unwrap_or_else(now);
-        let limits = client::limits(max_message_size, max_depth);
+        let mut limits = client::limits(max_message_size, max_depth);
+        limits.max_message_items = max_message_items;
         let answered = s2c::respond_with(&mut handler, &request, time_stamp, &limits);
         // SAFETY: as above, and `role` is null or a place for a number.
         unsafe {
@@ -679,6 +712,26 @@ impl kmip_connection {
 /// (`kmip_listener_incoming`). Used by one thread at a time, which need not
 /// be the one that accepted it.
 pub struct kmip_incoming(Incoming);
+
+/// The socket of the connection, for an option of it that this library has no
+/// setting for: a file descriptor or, on Windows, a `SOCKET`. It is the
+/// library's: it is not closed, read nor written, and is not used once
+/// `incoming` is freed or given to `kmip_incoming_handshake`. A time limit set on
+/// it is that of the whole connection (`timeout_ms`). -1 if `incoming` is null.
+/// From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_incoming_socket(incoming: *const kmip_incoming) -> i64 {
+    guard_value(-1, || {
+        // SAFETY: null or what this library returned (kmipkit.h).
+        unsafe { incoming.as_ref() }.map_or(-1, |incoming| {
+            #[cfg(windows)]
+            let socket = std::os::windows::io::AsRawSocket::as_raw_socket(incoming.0.stream());
+            #[cfg(not(windows))]
+            let socket = std::os::fd::AsRawFd::as_raw_fd(incoming.0.stream());
+            socket as i64
+        })
+    })
+}
 
 /// Starts listening.
 #[unsafe(no_mangle)]
