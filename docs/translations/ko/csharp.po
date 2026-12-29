@@ -807,167 +807,167 @@ msgstr "라이브러리는 세 인코딩 모두를 두 전송 방식 모두로 �
 
 #: docs/csharp/connecting.md
 msgid "The HTTPS requests are performed by the native library, not `HttpClient`."
-msgstr ""
+msgstr "HTTPS 요청은 `HttpClient`가 아니라 네이티브 라이브러리가 합니다."
 
 #: docs/csharp/connecting.md
 msgid "The library writes what KMIP specifies unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its rationale ([profiles.md](1)). Choose it per connection by product and version:"
-msgstr ""
+msgstr "라이브러리는 달리 지정하지 않으면 KMIP가 정한 대로 씁니다. 알려진 서버에 그 외에 필요한 것이 **프로필**입니다. 한 제품의 한 버전에 필요한 설정이며, 각각 이유가 있습니다([profiles.md](1)). 제품과 버전으로 연결마다 고르세요:"
 
 #: docs/csharp/connecting.md
 msgid "`Profile.Find` knows only the versions the profile was prepared for: any other throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message lists the known versions so the program can choose one explicitly before connecting."
-msgstr ""
+msgstr "`Profile.Find`는 프로필이 준비된 버전만 압니다. 다른 버전이면 `ErrorKind.InvalidArgument`인 `KmipLibraryException`을 던지며, 연결하기 전에 프로그램이 명시적으로 고를 수 있도록 메시지가 아는 버전을 나열합니다."
 
 #: docs/csharp/connecting.md
 msgid "A program talking to several servers creates one `Client` for each with its server's profile, and sends the same calls to all of them without branching on the server. Settings on `ClientOptions` override the profile, and a [`Call`](1) or [batch](2) overrides `ClientOptions`:"
-msgstr ""
+msgstr "여러 서버와 통신하는 프로그램은 서버마다 그 프로필로 `Client`를 하나씩 만들고, 서버에 따라 분기하지 않고 모두에 같은 호출을 보냅니다. `ClientOptions`의 설정은 프로필보다, [`Call`](1)이나 [배치](2)의 설정은 `ClientOptions`보다 우선합니다:"
 
 #: docs/csharp/connecting.md
 msgid "[`examples/Profiles.cs`](1) is a complete runnable program demonstrating two servers, profile detection, loading an external profile file, and per-call overrides."
-msgstr ""
+msgstr "[`examples/Profiles.cs`](1)는 서버 두 개, 프로필 감지, 외부 프로필 파일 불러오기, 호출별 재정의를 보여 주는, 실행할 수 있는 완전한 프로그램입니다."
 
 #: docs/csharp/connecting.md
 msgid "A program can inspect what every built-in or loaded profile sets and why via `Profile.All()`, `profile.Entries()`, and `profile.Settings()`:"
-msgstr ""
+msgstr "프로그램은 내장되었거나 불러온 모든 프로필이 무엇을 왜 설정하는지 `Profile.All()`, `profile.Entries()`, `profile.Settings()`로 볼 수 있습니다:"
 
 #: docs/csharp/connecting.md
 msgid "Every setting, its default and precedence are in [settings](1)."
-msgstr ""
+msgstr "모든 설정, 그 기본값과 우선순위는 [설정](1)에 있습니다."
 
 #: docs/csharp/connecting.md
 msgid "A program that does not know which server it is talking to can ask it. `client.DetectProfile()` sends one *Query* (*Query Server Information*) and returns a `DetectedProfile`: what the server reports about itself, and any matching profile, built-in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection continues unchanged, and no connection ever calls it automatically. The program decides whether to reconnect with the suggested profile:"
-msgstr ""
+msgstr "어떤 서버와 통신하는지 모르는 프로그램은 서버에 물을 수 있습니다. `client.DetectProfile()`은 *Query* 하나(*Query Server Information*)를 보내고 `DetectedProfile`을 반환합니다. 서버가 자신에 대해 보고하는 것과, 내장되었거나 [불러온](1), 일치하는 프로필이 있습니다([profiles.md](2)). **제안만 합니다.** 연결은 바뀌지 않고 계속되며, 어떤 연결도 이를 자동으로 호출하는 일은 절대 없습니다. 제안받은 프로필로 다시 연결할지는 프로그램이 정합니다:"
 
 #: docs/csharp/connecting.md
 msgid "Trimmed strings reported by the server; `null` if omitted."
-msgstr ""
+msgstr "서버가 보고한, 앞뒤 공백을 없앤 문자열. 생략했으면 `null`."
 
 #: docs/csharp/connecting.md
 msgid "Parsed `major.minor.patch` version, or `null`."
-msgstr ""
+msgstr "파싱한 `major.minor.patch` 버전, 또는 `null`."
 
 #: docs/csharp/connecting.md
 msgid "Recognized product name (e.g. `\"Cosmian KMS\"`), or `null`."
-msgstr ""
+msgstr "알아본 제품 이름(예: `\"Cosmian KMS\"`), 또는 `null`."
 
 #: docs/csharp/connecting.md
 msgid "Exact matching profiles (loaded profiles before built-in ones); `Profile` is the first or `null`."
-msgstr ""
+msgstr "정확히 일치하는 프로필(불러온 것이 내장된 것보다 앞). `Profile`은 첫 번째 것, 또는 `null`."
 
 #: docs/csharp/connecting.md
 msgid "When there is no exact match, the profile of the nearest **older** known version, or `null`. Never applied automatically: only the program can choose to try it."
-msgstr ""
+msgstr "정확히 일치하는 것이 없을 때, 아는 버전 중 가장 가까운 **더 오래된** 버전의 프로필, 또는 `null`. 절대 자동으로 적용하지 않음: 시도할지는 프로그램만 정할 수 있습니다."
 
 #: docs/csharp/connecting.md
 msgid "Human-readable one-sentence summary."
-msgstr ""
+msgstr "사람이 읽을 수 있는 한 문장 요약."
 
 #: docs/csharp/connecting.md
 msgid "`DetectedProfile` is a managed copy with nothing to dispose. `AsyncPool` offers `await pool.DetectProfileAsync(cancellationToken)` without blocking ([concurrency](1))."
-msgstr ""
+msgstr "`DetectedProfile`은 해제할 것이 없는 관리되는 사본입니다. `AsyncPool`은 블록하지 않는 `await pool.DetectProfileAsync(cancellationToken)`를 제공합니다([동시성](1))."
 
 #: docs/csharp/connecting.md
 msgid "With a `QueryResponse` already in hand, `Profile.Identify(answer)` runs the same matching locally, reading only `VendorIdentification` and `ServerInformation`:"
-msgstr ""
+msgstr "이미 `QueryResponse`가 있으면 `Profile.Identify(answer)`가 `VendorIdentification`과 `ServerInformation`만 읽어 같은 비교를 로컬에서 합니다:"
 
 #: docs/csharp/connecting.md
 msgid "`profile.Identifies()` returns a `ProfileIdentifies` record (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`), or `null` if the profile cannot be auto-detected."
-msgstr ""
+msgstr "`profile.Identifies()`는 `ProfileIdentifies` 레코드(`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`)를, 자동으로 감지할 수 없는 프로필이면 `null`을 반환합니다."
 
 #: docs/csharp/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, can load a YAML profile file at run time ([profiles/format.md](1)):"
-msgstr ""
+msgstr "라이브러리에 프로필이 없는 서버나 측정하지 않은 버전에는 실행 중에 YAML 프로필 파일을 불러올 수 있습니다([profiles/format.md](1)):"
 
 #: docs/csharp/connecting.md
 msgid "Load the profile from a file or string into the process registry and return it at `version`."
-msgstr ""
+msgstr "파일이나 문자열에서 프로필을 프로세스의 레지스트리로 불러오고 `version`의 것을 반환합니다."
 
 #: docs/csharp/connecting.md
 msgid "Load all versions from a file or string so `Profile.Find` and `DetectProfile` can use them."
-msgstr ""
+msgstr "`Profile.Find`와 `DetectProfile`이 사용할 수 있도록 파일이나 문자열에서 모든 버전을 불러옵니다."
 
 #: docs/csharp/connecting.md
 msgid "Validate profile YAML text without loading it or comparing against existing profiles."
-msgstr ""
+msgstr "불러오거나 기존 프로필과 비교하지 않고 프로필 YAML 텍스트를 검증합니다."
 
 #: docs/csharp/connecting.md
 msgid "Whether the profile is built into `kmipkit_c` (`false` if loaded), and its measurement provenance."
-msgstr ""
+msgstr "프로필이 `kmipkit_c`에 내장되어 있는지(불러왔으면 `false`), 그리고 측정의 출처."
 
 #: docs/csharp/connecting.md
 msgid "**Strictly validated**: invalid YAML or missing files throw `KmipLibraryException` with `ErrorKind.InvalidArgument`, naming the file, line, column and key."
-msgstr ""
+msgstr "**엄격하게 검증함**: 유효하지 않은 YAML이나 없는 파일이면 파일, 줄, 열, 키를 말하는, `ErrorKind.InvalidArgument`인 `KmipLibraryException`을 던집니다."
 
 #: docs/csharp/connecting.md
 msgid "**Process-wide**: once loaded, a profile lives for the rest of the process and is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error hints from any thread."
-msgstr ""
+msgstr "**프로세스 전체**: 불러온 프로필은 프로세스가 끝날 때까지 남으며, 어느 스레드에서든 `Profile.Find`, `Profile.All()`, `DetectProfile()`, 오류의 힌트에 보입니다."
 
 #: docs/csharp/connecting.md
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
-msgstr ""
+msgstr "**말없이 덮어쓰지 않음**: 똑같은 프로필을 불러오면 첫 번째 것을 반환하고, 이미 있는 제품과 버전에 대한 충돌하는 정의는 거부합니다. 프로필 파일은 프로세스마다 최대 256개까지 불러올 수 있습니다."
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
-msgstr ""
+msgstr "**주고받는 형식의 설정만**: 프로필은 [서버 호환성](1) 아래의 설정만 정합니다. TLS, 자격 증명, 호스트, 포트, `IdentifierCheck`, `KeepUnreadAnswer`는 절대 정하지 않습니다."
 
 #: docs/csharp/connecting.md
 msgid "Besides a client certificate, a server may require a KMIP credential in every request. Given to `ClientOptions`, it is sent with every call:"
-msgstr ""
+msgstr "서버는 클라이언트 인증서 외에 모든 요청에 KMIP 자격 증명을 요구할 수 있습니다. `ClientOptions`에 주면 모든 호출과 함께 보냅니다:"
 
 #: docs/csharp/connecting.md
 msgid "Other KMIP credential types (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as `Item` structures and given to the options too, one call for each (from 1.4.0 on):"
-msgstr ""
+msgstr "다른 종류의 KMIP 자격 증명(장치, 증명(attestation), 일회용 비밀번호, 해시한 비밀번호, 티켓, 그리고 KMIP 3.0의 비밀번호와 인증서)은 `Item` 구조체로 만들어, 하나마다 호출 하나로 역시 옵션에 줍니다(1.4.0부터):"
 
 #: docs/csharp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to a connected client:"
-msgstr ""
+msgstr "*Login*의 티켓처럼 프로그램이 나중에 얻는 자격 증명은 연결된 클라이언트에 추가합니다:"
 
 #: docs/csharp/connecting.md
 msgid "`client.RemoveCredential(cred)` stops sending it and returns `true` if at least one matching credential was removed (for example after `Logout`). An `AsyncPool` has both methods too, for every thread that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "`client.RemoveCredential(cred)`는 더 이상 보내지 않게 하고, 일치하는 자격 증명을 하나라도 제거했으면 `true`를 반환합니다(예를 들어 `Logout` 뒤). `AsyncPool`에도 이를 공유하는 모든 스레드에 적용되는 두 메서드가 있습니다([풀 바꾸기](1)). `Pool`에서는 빌려주는 클라이언트마다 추가하며, 클라이언트를 돌려줄 때까지 유지됩니다."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.ToString()` prints `Password=<set>`, and no preview or trace ever prints a *Password*."
-msgstr ""
+msgstr "`ClientOptions.ToString()`은 `Password=<set>`을 출력하며, 어떤 미리 보기나 트레이스도 *Password*를 절대 출력하지 않습니다."
 
 #: docs/csharp/connecting.md
 msgid "By default `Client.Connect` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list, its order of preference, that the client allows. You can narrow or pin it:"
-msgstr ""
+msgstr "기본적으로 `Client.Connect`는 서버에 어떤 버전을 쓰는지 묻고(*Discover Versions*), 서버가 선호하는 순서인 그 목록에서 클라이언트가 허용하는 첫 번째 것을 사용합니다. 범위를 좁히거나 고정할 수 있습니다:"
 
 #: docs/csharp/connecting.md
 msgid "`client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()` gives `\"2.0\"`, `\"2.1\"`, or `\"3.0\"`). Every version the server advertises — including older ones like 1.4 — can be read from `DiscoverVersions`:"
-msgstr ""
+msgstr "`client.Version`은 협상한 `KmipVersion`을 알려 줍니다(`client.Version.Label()`은 `\"2.0\"`, `\"2.1\"`, `\"3.0\"` 중 하나를 줌). 1.4 같은 더 오래된 것까지 서버가 알리는 모든 버전은 `DiscoverVersions`에서 읽을 수 있습니다:"
 
 #: docs/csharp/connecting.md
 msgid "The API is identical across versions. Anything absent from the negotiated version is refused locally before sending, with a `KmipLibraryException` where `IsNotInVersion` is `true` ([versioning.md](1))."
-msgstr ""
+msgstr "API는 모든 버전에서 똑같습니다. 협상한 버전에 없는 것은 보내기 전에 로컬에서 `IsNotInVersion`이 `true`인 `KmipLibraryException`으로 거부합니다([versioning.md](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Connect.cs` prints this along with the versions. An unsupported operation throws `KmipServerException` (`ErrorKind.Server`) with `ResultReason == ResultReason.OperationNotSupported`."
-msgstr ""
+msgstr "`Connect.cs`는 버전과 함께 이를 출력합니다. 지원하지 않는 작업은 `ResultReason == ResultReason.OperationNotSupported`인 `KmipServerException`(`ErrorKind.Server`)을 던집니다."
 
 #: docs/csharp/connecting.md
 msgid "By default a client waits 30 seconds for each read and write (`WithTimeout`, `WithConnectTimeout`), bounds a whole exchange to 120 seconds (`WithExchangeTimeout`), reconnects automatically when a connection drops, and retries read-only requests once. The rules are in [connections.md](1); every timeout and retry knob is in [settings](2)."
-msgstr ""
+msgstr "기본적으로 클라이언트는 읽기와 쓰기마다 30초를 기다리고(`WithTimeout`, `WithConnectTimeout`), 교환 전체를 120초로 제한하고(`WithExchangeTimeout`), 연결이 끊기면 자동으로 다시 연결하며, 읽기 전용 요청을 한 번 다시 시도합니다. 규칙은 [connections.md](1)에, 모든 타임아웃과 재시도 설정은 [설정](2)에 있습니다."
 
 #: docs/csharp/connecting.md
 msgid "Initial connection is attempted once by default. If your service may start before the KMS is ready, configure `WithConnectRetry`:"
-msgstr ""
+msgstr "처음 연결은 기본적으로 한 번 시도합니다. KMS가 준비되기 전에 서비스가 시작할 수 있으면 `WithConnectRetry`를 설정하세요:"
 
 #: docs/csharp/connecting.md
 msgid "A synchronous request blocks inside native code and cannot be cancelled mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an `AsyncPool` takes a `CancellationToken` ([threads](1))."
-msgstr ""
+msgstr "동기 요청은 네이티브 코드 안에서 블록하며 도중에 취소할 수 없습니다. `Timeout`과 `ExchangeTimeout`이 대기를 제한합니다. `AsyncPool`의 요청은 `CancellationToken`을 받습니다([스레드](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Client` implements `IDisposable`: open it with `using`. Disposing sends a clean TLS close_notify alert ([connections.md](1)) and frees the native handle. See [safety](2) for what `Dispose()` waits for and how finalizers act as a safety net."
-msgstr ""
+msgstr "`Client`는 `IDisposable`을 구현하므로 `using`으로 여세요. 해제하면 깔끔한 TLS close_notify 알림을 보내고([connections.md](1)) 네이티브 핸들을 해제합니다. `Dispose()`가 무엇을 기다리고 종료자가 어떻게 안전망이 되는지는 [안전](2)을 참고하세요."
 
 #: docs/csharp/connecting.md
 msgid "`Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, or a custom transport), implement `ITransport` — one `Exchange(byte[])` method taking a request and returning the response, both in TTLV unless it says another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:"
-msgstr ""
+msgstr "`Client.Connect`는 TLS와 HTTPS를 다룹니다. 그 밖의 것(터널, 테스트 대역, 사용자 지정 전송 계층)에는 `ITransport`를 구현해 `Client.Over`에 넘기세요. 요청을 받아 응답을 반환하는 메서드 `Exchange(byte[])` 하나와(다른 인코딩이라고 하지 않으면 둘 다 TTLV) 선택적인 `Dispose()`가 있습니다:"
 
 #: docs/csharp/connecting.md
 msgid "Passing `null` for `version` negotiates with *Discover Versions*. An exception thrown by `Exchange` (or returning `null`) fails the call with `KmipLibraryException`, closes the transport immediately via `Dispose()`, and marks the client closed for further calls (`ErrorKind.Connection`). The request `byte[]` passed to `Exchange` is wiped with `CryptographicOperations.ZeroMemory` as soon as `Exchange` returns or throws, because it may contain key material: copy anything that must outlive the call ([secrets](1))."
-msgstr ""
+msgstr "`version`에 `null`을 넘기면 *Discover Versions*로 협상합니다. `Exchange`가 예외를 던지면(또는 `null`을 반환하면) 호출이 `KmipLibraryException`으로 실패하고, `Dispose()`로 전송 계층을 즉시 닫으며, 이후의 호출에 대해 클라이언트를 닫힌 것으로 표시합니다(`ErrorKind.Connection`). `Exchange`에 넘긴 요청 `byte[]`에는 키 자료가 있을 수 있으므로, `Exchange`가 반환하거나 던지는 즉시 `CryptographicOperations.ZeroMemory`로 지웁니다. 호출보다 오래 필요한 것은 반드시 복사하세요([시크릿](1))."
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
@@ -975,11 +975,11 @@ msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
-msgstr ""
+msgstr "`Client.Over`로 만든 클라이언트는 스스로 다시 연결하거나 다시 시도할 수 없습니다. `Exchange`는 네이티브 호출 안에서, 호출한 스레드에서 동기적으로 실행됩니다([이런 콜백이 할 수 있는 것](1))."
 
 #: docs/csharp/connecting.md
 msgid "The rest is optional: members of `ITransport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "나머지는 선택적입니다: 기본 구현이 있는 `ITransport`의 멤버. 1.4.0부터."
 
 #: docs/csharp/connecting.md
 msgid "`Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1023,151 +1023,151 @@ msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "`AsyncPool`에는 `IAsyncTransport`가 있습니다. `ExchangeAsync`가 응답을 `Task<byte[]>`로 반환하며, `Encoding`과 `TlsDetails`는 같습니다. 호출마다의 시간은 풀이 직접 재고, 여기서는 아무것도 반환하지 않는 `LimitNextExchange(timeout)`에 이를 알려 줍니다: [자체 전송 계층 위에서](1)."
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. KMIP의 개념이 C#에서 어떤 모습인지 설명합니다: 작업의 필드, 객체의 속성, 임의의 KMIP 구조체."
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr ""
+msgstr "이 페이지는 요청 형식을 다룹니다: 작업마다 요청 클래스가 있고, 필드마다 속성과 플루언트 `With...` setter가 있으며, `Client`나 `AsyncPool`에 있는 그 작업의 메서드에 넘깁니다. [단축 호출](1)(`client.CreateAesKey(256).WithName(\"k\").Send()`)은 프로그램이 가장 많이 쓰는 작업 22개에 대해 같은 요청 객체를 만듭니다. 다음과 같을 때 요청 형식을 사용하세요:"
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "단축 호출이 없는 작업을 호출할 때(*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...)."
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
-msgstr ""
+msgstr "단축 호출의 `.With(req => ...)`가 더 간단하지 않은 경우에, 어떤 단축 호출도 다루지 않는 필드를 설정할 때."
 
 #: docs/csharp/requests.md
 msgid "writing generic code over any operation with `client.Send(request)`;"
-msgstr ""
+msgstr "`client.Send(request)`로 모든 작업에 대한 제네릭 코드를 작성할 때."
 
 #: docs/csharp/requests.md
 msgid "building a request in one place and sending it in another, or reusing it."
-msgstr ""
+msgstr "요청을 한곳에서 만들고 다른 곳에서 보내거나 재사용할 때."
 
 #: docs/csharp/requests.md
 msgid "[`bindings/csharp/examples/Diagnostics.cs`](1) is written in the request form."
-msgstr ""
+msgstr "[`bindings/csharp/examples/Diagnostics.cs`](1)는 요청 형식으로 작성되어 있습니다."
 
 #: docs/csharp/requests.md
 msgid "One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...)."
-msgstr ""
+msgstr "작업마다 메서드 하나(`IOperations`. `AsyncPool`에는 `CreateAsync`, `GetAsync`...가 있는 `IAsyncOperations`)."
 
 #: docs/csharp/requests.md
 msgid "A shortcut building a request as Rust does ([shortcuts](1)); `.Request` exposes the underlying request."
-msgstr ""
+msgstr "Rust처럼 요청을 만드는 단축 호출([단축 호출](1)). `.Request`가 그 안의 요청을 드러냅니다."
 
 #: docs/csharp/requests.md
 msgid "The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation."
-msgstr ""
+msgstr "작업마다의 요청 클래스(`Request<TResponse>`)와 불변 응답 클래스(`Response`)."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`)."
-msgstr ""
+msgstr "아무 `Request<TResponse>`나 보내고 `TResponse`를 반환합니다(`AsyncPool`에서는 `SendAsync`)."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](1))."
-msgstr ""
+msgstr "아무 `Request`나 보내고, 디코딩한 원시 Response Payload `Item`을 반환합니다([아래](1))."
 
 #: docs/csharp/requests.md
 msgid "A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name."
-msgstr ""
+msgstr "*Unique Identifier*: 서버의 텍스트, 배치의 자리 표시자나 인덱스, 또는 KMIP 3.0의 참조나 이름."
 
 #: docs/csharp/requests.md
 msgid "Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index."
-msgstr ""
+msgstr "암호 작업의 데이터: 원시 `byte[]`, 배치 출력의 참조, 또는 배치 인덱스."
 
 #: docs/csharp/requests.md
 msgid "The attributes of an object: an ordered list of `Item`s."
-msgstr ""
+msgstr "객체의 속성: 순서가 있는 `Item` 목록."
 
 #: docs/csharp/requests.md
 msgid "Any KMIP TTLV item (scalar or structure)."
-msgstr ""
+msgstr "모든 KMIP TTLV 항목(스칼라나 구조체)."
 
 #: docs/csharp/requests.md
 msgid "Every tag, enumeration and mask of the specification as `uint` constants."
-msgstr ""
+msgstr "`uint` 상수로 된 명세의 모든 태그, 열거형, 마스크."
 
 #: docs/csharp/requests.md
 msgid "Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies."
-msgstr ""
+msgstr "라이브러리 로드, 로그, 태그와 값의 이름, 벤더 조회, 키 추출, 상태 없는 응답."
 
 #: docs/csharp/requests.md
 msgid "`client.Create(request)` and `client.Send(request)` do the same thing. `Send` also accepts a [`Call`](1) and works generically over `Request<TResponse>`."
-msgstr ""
+msgstr "`client.Create(request)`와 `client.Send(request)`는 같은 일을 합니다. `Send`는 [`Call`](1)도 받으며 `Request<TResponse>`에 대해 제네릭하게 동작합니다."
 
 #: docs/csharp/requests.md
 msgid "Every request class inherits from `Request<TResponse>` (which inherits from `Request`) and exposes both get/set properties and chainable `With...` methods in PascalCase. Every response class inherits from `Response` and exposes read-only properties, value equality (`IEquatable<T>`), and non-mutating `With...` copy methods (useful when customizing `QueryResponse` in a `Handler`)."
-msgstr ""
+msgstr "모든 요청 클래스는 `Request<TResponse>`(이는 `Request`를 상속함)를 상속하고, 읽고 쓸 수 있는 속성과 이어서 호출할 수 있는 PascalCase의 `With...` 메서드를 제공합니다. 모든 응답 클래스는 `Response`를 상속하고, 읽기 전용 속성, 값 동등성(`IEquatable<T>`), 원본을 바꾸지 않는 `With...` 복사 메서드(`Handler`에서 `QueryResponse`를 고칠 때 유용함)를 제공합니다."
 
 #: docs/csharp/requests.md
 msgid "In a request (property / `With...`)"
-msgstr ""
+msgstr "요청에서(속성 / `With...`)"
 
 #: docs/csharp/requests.md
 msgid "In a response (property)"
-msgstr ""
+msgstr "응답에서(속성)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (implicit conversion from `string`)"
-msgstr ""
+msgstr "`Id?`(`string`에서 암시적으로 변환)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (`id.Text` is the text)"
-msgstr ""
+msgstr "`Id?`(`id.Text`가 텍스트)"
 
 #: docs/csharp/requests.md
 msgid "An enumeration or bitmask"
-msgstr ""
+msgstr "열거형이나 비트마스크"
 
 #: docs/csharp/requests.md
 msgid "`uint` (constants in `KmipKit.Spec`); `0` if absent"
-msgstr ""
+msgstr "`uint`(`KmipKit.Spec`의 상수). 없으면 `0`"
 
 #: docs/csharp/requests.md
 msgid "`uint`; `0` if absent"
-msgstr ""
+msgstr "`uint`. 없으면 `0`"
 
 #: docs/csharp/requests.md
 msgid "An optional integer, long, or boolean"
-msgstr ""
+msgstr "선택적인 정수, long, 불리언"
 
 #: docs/csharp/requests.md
 msgid "`int?`, `long?`, `bool?`; `null` if absent"
-msgstr ""
+msgstr "`int?`, `long?`, `bool?`. 없으면 `null`"
 
 #: docs/csharp/requests.md
 msgid "`OperationData?` (implicit conversion from `byte[]`)"
-msgstr ""
+msgstr "`OperationData?`(`byte[]`에서 암시적으로 변환)"
 
 #: docs/csharp/requests.md
 msgid "A structure (*Cryptographic Parameters*...), managed object"
-msgstr ""
+msgstr "구조체(*Cryptographic Parameters*...), 관리되는 객체"
 
 #: docs/csharp/requests.md
 msgid "Repeated fields"
-msgstr ""
+msgstr "반복되는 필드"
 
 #: docs/csharp/requests.md
 msgid "`IReadOnlyList<T>?` (a server that sends none gives an empty list; `null` only for an optional list it left out)"
-msgstr ""
+msgstr "`IReadOnlyList<T>?`(하나도 보내지 않는 서버이면 빈 목록. 서버가 생략한 선택적 목록일 때만 `null`)"
 
 #: docs/csharp/requests.md
 msgid "Requests are plain mutable C# objects: you can build one once and send it multiple times or modify it between calls. Responses are completely managed copies: nothing inside a response points to native memory, and it remains valid after the client is disposed."
-msgstr ""
+msgstr "요청은 평범한 가변 C# 객체입니다. 한 번 만들어 여러 번 보내거나 호출 사이에 고칠 수 있습니다. 응답은 완전히 관리되는 사본입니다. 응답 안의 어떤 것도 네이티브 메모리를 가리키지 않으며, 클라이언트를 해제한 뒤에도 유효합니다."
 
 #: docs/csharp/requests.md
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr ""
+msgstr "열거형과 마스크는 C#의 `enum`이 아니라 `uint` 상수이므로, 바인딩이 아직 모르는 값(벤더 확장이나 더 새로운 KMIP 판)도 바뀌지 않고 통과합니다. `Kmip.ValueName(Tag.State, value)`는 값의 명세 이름을, `Kmip.TagName(tag)`는 태그의 이름을 반환하고, `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)`는 마스크 비트를 `\" | \"`로 이어 나타냅니다."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
-msgstr ""
+msgstr "식별자는 보통 서버가 정한 텍스트입니다(`Id.Of(\"...\")`, 또는 암시적으로 변환되는 평범한 `string`). KMIP가 다른 형식을 지원하는 곳을 위해 `Id`에는 정적 팩터리가 있습니다:"
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
@@ -1175,7 +1175,7 @@ msgstr "`\"7c2e...\"` 또는 `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
-msgstr ""
+msgstr "서버가 정한 그 식별자의 객체(`IdKind.Text`)."
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
@@ -1183,71 +1183,71 @@ msgstr "`Id.Placeholder()` 또는 `Id.Placeholder(UniqueIdentifier.IdPlaceholder
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
-msgstr ""
+msgstr "*ID Placeholder*: 배치의 바로 앞 항목이 만든 객체([배치](1))."
 
 #: docs/csharp/requests.md
 msgid "The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`)."
-msgstr ""
+msgstr "0부터 세어 배치의 n번째 식별자. 음수는 거꾸로 셈(`IdKind.Index`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Reference (`IdKind.Reference`)."
-msgstr ""
+msgstr "KMIP 3.0의 Reference(`IdKind.Reference`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
-msgstr ""
+msgstr "KMIP 3.0의 Name Reference(`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "없는 식별자(`null`)는 단축 호출이 거부합니다. `Id.Placeholder()`로 지정하는 자리 표시자로 보는 일은 절대 없습니다. 빈 텍스트(`\"\"`)는 그대로 보내며, 서버가 그런 객체가 없다고 말합니다. 협상한 KMIP 버전이 지원하지 않는 형식은 무언가를 보내기 전에 로컬에서 거부합니다. 응답에서 `id.Text`는 식별자 문자열을 반환하고 `id.ToString()`은 이를 형식화합니다. 응답의 텍스트에 있는 0 바이트는 U+FFFD로 주며, `Item`에는 텍스트가 온전히 있습니다."
 
 #: docs/csharp/requests.md
 msgid "A null inside a list of texts or of bytes is a `KmipException` of kind `InvalidArgument`, and nothing is sent."
-msgstr ""
+msgstr "텍스트나 바이트 목록 안의 null은 종류가 `InvalidArgument`인 `KmipException`이며, 아무것도 보내지 않습니다."
 
 #: docs/csharp/requests.md
 msgid "Inherited from `Response`:"
-msgstr ""
+msgstr "`Response`에서 상속받는 것:"
 
 #: docs/csharp/requests.md
 msgid "A copy of the raw response message in the connection's encoding; `null` in the other two ([diagnostics](1))."
-msgstr ""
+msgstr "연결의 인코딩으로 된 원시 응답 메시지의 사본. 나머지 둘은 `null`([진단](1))."
 
 #: docs/csharp/requests.md
 msgid "Vendor extension items returned alongside standard fields ([vendor extensions](1))."
-msgstr ""
+msgstr "표준 필드와 함께 반환된 벤더 확장 항목([벤더 확장](1))."
 
 #: docs/csharp/requests.md
 msgid "Attributes kept unread when `UnreadableAttributes.Keep` is active ([interop.md](1))."
-msgstr ""
+msgstr "`UnreadableAttributes.Keep`이 켜져 있을 때 읽지 않은 채 보관한 속성([interop.md](1))."
 
 #: docs/csharp/requests.md
 msgid "Everything a server stores about an object besides its raw bytes is an attribute: name, state, algorithm, length, usage mask, dates, links. `Attributes` implements `IEnumerable<Item>` and provides fluent `Add...` methods:"
-msgstr ""
+msgstr "원시 바이트 외에 서버가 객체에 대해 저장하는 모든 것은 속성입니다: 이름, 상태, 알고리즘, 길이, 사용 마스크, 날짜, 링크. `Attributes`는 `IEnumerable<Item>`을 구현하고 플루언트 `Add...` 메서드를 제공합니다:"
 
 #: docs/csharp/requests.md
 msgid "Scalar attributes of the corresponding KMIP type (`AddDateTime` accepts Unix seconds `long` or `DateTimeOffset`)."
-msgstr ""
+msgstr "해당하는 KMIP 타입의 스칼라 속성(`AddDateTime`은 Unix 초 `long`이나 `DateTimeOffset`을 받음)."
 
 #: docs/csharp/requests.md
 msgid "The *Name* attribute (defaults to `NameType.UninterpretedTextString`)."
-msgstr ""
+msgstr "*Name* 속성(기본값은 `NameType.UninterpretedTextString`)."
 
 #: docs/csharp/requests.md
 msgid "Structured attributes (*Link*, *Digest*...) or vendor attributes built as an `Item`."
-msgstr ""
+msgstr "`Item`으로 만든 구조체 속성(*Link*, *Digest*...)이나 벤더 속성."
 
 #: docs/csharp/requests.md
 msgid "Any `Item`, sent verbatim without client-side attribute validation."
-msgstr ""
+msgstr "클라이언트 쪽 속성 검증 없이 그대로 보내는 아무 `Item`."
 
 #: docs/csharp/requests.md
 msgid "Attributes are validated against the negotiated KMIP version when the request is sent or validated, not when added; a mismatch throws `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` bypasses that check for non-standard server attributes."
-msgstr ""
+msgstr "속성은 추가할 때가 아니라 요청을 보내거나 검증할 때 협상한 KMIP 버전에 대해 검증합니다. 맞지 않으면 `KmipLibraryException`(`ErrorKind.InvalidRequest`)을 던집니다. `AddRaw`는 표준이 아닌 서버의 속성을 위해 이 확인을 건너뜁니다."
 
 #: docs/csharp/requests.md
 msgid "Responses return the same `Attributes` class: inspect it with `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See [Keys](1) for reading and modifying attributes on the server."
-msgstr ""
+msgstr "응답도 같은 `Attributes` 클래스를 반환합니다. `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, `foreach`로 살펴보세요. 서버에서 속성을 읽고 고치는 것은 [키](1)를 참고하세요."
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1255,87 +1255,87 @@ msgstr "그 이름의 첫 번째 속성을 읽으며, 목록에 없거나 KMIP�
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
-msgstr ""
+msgstr "`Item`은 호출 사이에 네이티브 메모리를 가지지 않는, 태그가 있는 불변 KMIP 값(스칼라, 또는 하위 항목의 구조체)입니다:"
 
 #: docs/csharp/requests.md
 msgid "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (recursive), `At(index)`, `Count`"
-msgstr ""
+msgstr "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)`(재귀적), `At(index)`, `Count`"
 
 #: docs/csharp/requests.md
 msgid "`Item.DateTime` (`long` seconds or `DateTimeOffset`), `Item.DateTimeExtended` (`long` microseconds)"
-msgstr ""
+msgstr "`Item.DateTime`(`long` 초나 `DateTimeOffset`), `Item.DateTimeExtended`(`long` 마이크로초)"
 
 #: docs/csharp/requests.md
 msgid "`Item.Interval` (`uint` seconds)"
-msgstr ""
+msgstr "`Item.Interval`(`uint` 초)"
 
 #: docs/csharp/requests.md
 msgid "`BytesValue` (`byte[]?`, cloned copy)"
-msgstr ""
+msgstr "`BytesValue`(`byte[]?`, 복제한 사본)"
 
 #: docs/csharp/requests.md
 msgid "Structure children may be added in any order; the library serializes them in specification order."
-msgstr ""
+msgstr "구조체의 하위 항목은 어떤 순서로 추가해도 되며, 라이브러리가 명세의 순서로 직렬화합니다."
 
 #: docs/csharp/requests.md
 msgid "`Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively."
-msgstr ""
+msgstr "`Equals`와 `GetHashCode`는 `Tag`, `Type`, 값을 재귀적으로 비교합니다."
 
 #: docs/csharp/requests.md
 msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, never revealing secret bytes ([secrets](1)). `Describe(naming)` writes what is of the products of a `Naming` by its name instead of its number. From 1.4.0 on."
-msgstr ""
+msgstr "`ToString()`과 `Describe()`는 바이트의 길이를 보여 주고 비밀번호를 가리며, 비밀 바이트를 절대 드러내지 않습니다([시크릿](1)). `Describe(naming)`은 `Naming`의 제품에 속한 것을 번호 대신 이름으로 씁니다. 1.4.0부터."
 
 #: docs/csharp/requests.md
 msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.Decode(encoding, bytes)`는 크기와 관계없이 TTLV를, 최대 16 MiB의 JSON과 XML을, 최대 64단계의 중첩까지 읽습니다. 프로그램이 신뢰하지 않는 바이트에는 `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)`가 한도 안에서 읽습니다: 세 인코딩 모두에서 최대 바이트 수와 가장 깊은 중첩(최대 128). 0은 각각의 기본값인 16 MiB와 64단계입니다. 한도를 넘는 것은 `ErrorKind.InvalidArgument`입니다. 1.4.0부터."
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
-msgstr ""
+msgstr "직접 만드는 구조체 안에서는 `client.UniqueIdentifier(tag, text)`(또는 `Item.UniqueIdentifier(tag, text, version)`)로 식별자를 만드세요. 그러면 항목이 KMIP 2.x에서는 `TextString`을, KMIP 3.0에서는 `Identifier`를 사용합니다."
 
 #: docs/csharp/requests.md
 msgid "`client.KeyBytes(managedObject)` (or `managedObject.KeyBytes(version)`) extracts raw key bytes from an unwrapped managed object ([keys](1))."
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)`(또는 `managedObject.KeyBytes(version)`)는 래핑되지 않은 관리 객체에서 원시 키 바이트를 추출합니다([키](1))."
 
 #: docs/csharp/requests.md
 msgid "Common KMIP structures have typed builders so you do not have to assemble raw tags by hand:"
-msgstr ""
+msgstr "흔한 KMIP 구조체에는 타입이 있는 빌더가 있으므로 원시 태그를 직접 조립할 필요가 없습니다:"
 
 #: docs/csharp/requests.md
 msgid "In C#"
-msgstr ""
+msgstr "C#에서"
 
 #: docs/csharp/requests.md
 msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
-msgstr ""
+msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: KMIP 3.0 필드까지 모든 필드의 속성과 `With...` setter."
 
 #: docs/csharp/requests.md
 msgid "`Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`)"
-msgstr ""
+msgstr "`Structures.Name(value)`(`AddAttribute`/`SetAttribute`용. `Attributes` 안에서는 `AddName`을 사용)"
 
 #: docs/csharp/requests.md
 msgid "*Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
-msgstr ""
+msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)`(`qlength`의 기본값은 `0`)"
 
 #: docs/csharp/requests.md
 msgid "*Key Block* and managed objects for *Register*"
-msgstr ""
+msgstr "*Register*에 쓰는 *Key Block*과 관리 객체"
 
 #: docs/csharp/requests.md
 msgid "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](1))"
-msgstr ""
+msgstr "`Structures.KeyBlock(format, material, algorithm, length)`. `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate`([키](1))"
 
 #: docs/csharp/requests.md
 msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one"
-msgstr ""
+msgstr "`item.ProtocolVersionValue()`는 *Discover Versions*에서 `ProtocolVersion(Major, Minor)`을 읽고, 그 `ToItem()`은 하나를 만듦"
 
 #: docs/csharp/requests.md
 msgid "Cosmian KMS *Certificate Attributes*"
-msgstr ""
+msgstr "Cosmian KMS의 *Certificate Attributes*"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1343,11 +1343,11 @@ msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes`([벤더](1))"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."
-msgstr ""
+msgstr "모든 빌더는 표준 `Item`을 반환하며, 이를 살펴보고, `.With(...)`로 확장하고, `Item`을 받는 곳이면 어디든 넘길 수 있습니다."
 
 #: docs/csharp/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `KmipKit.Types`, with the same fields as properties: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `ToItem()` makes the item that a request, a list of attributes or another item takes, and `Of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "1.4.0부터 Rust API에 타입으로 있는 KMIP의 구조체마다, 같은 필드가 속성으로 있는 `KmipKit.Types`의 클래스가 있습니다: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` 등. `ToItem()`은 요청, 속성 목록, 다른 항목이 받는 항목을 만들고, `Of(item)`은 응답의 것을 읽습니다. 다른 것 안에 있는 것은 사이에 항목 없이 그대로 줍니다:"
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
@@ -1371,123 +1371,123 @@ msgstr "**시크릿은 보여 주지 않습니다.** `ToString()`은 바이트�
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
-msgstr ""
+msgstr "`Equals`는 속성을 비교합니다. 바이트와 목록은 복사하지 않고 받은 그대로 보관합니다."
 
 #: docs/csharp/requests.md
 msgid "**`using KmipKit.Types;`** goes only where they are used: some have a name of .NET too (`CertificateRequest` of `X509Certificates`)."
-msgstr ""
+msgstr "**`using KmipKit.Types;`** 는 이들을 사용하는 곳에만 쓰세요. 일부는 .NET의 이름과도 같습니다(`X509Certificates`의 `CertificateRequest`)."
 
 #: docs/csharp/requests.md
 msgid "C# has no member with the name of its class, so the only list of `Operations`, `ObjectTypes`, `Constraints` and `Rights` is called `Values`."
-msgstr ""
+msgstr "C#에서는 클래스와 이름이 같은 멤버가 있을 수 없으므로, `Operations`, `ObjectTypes`, `Constraints`, `Rights`의 유일한 목록은 `Values`라고 합니다."
 
 #: docs/csharp/requests.md
 msgid "`Call` carries per-request options alongside a request in `client.Send(request, call)` or `pool.SendAsync(request, call)`:"
-msgstr ""
+msgstr "`Call`은 `client.Send(request, call)`이나 `pool.SendAsync(request, call)`에서 요청과 함께 요청별 옵션을 전달합니다:"
 
 #: docs/csharp/requests.md
 msgid "Shortcuts accept a `Call` via `.WithCall(call)`, and expose `.WithAsynchronous(...)` and `.WithExtensionField(...)` directly ([shortcuts](1)). See [settings](2) and [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "단축 호출은 `.WithCall(call)`로 `Call`을 받으며, `.WithAsynchronous(...)`와 `.WithExtensionField(...)`를 직접 제공합니다([단축 호출](1)). [설정](2)과 [배치와 비동기 작업](3)을 참고하세요."
 
 #: docs/csharp/requests.md
 msgid "A `Call` also overrides wire formatting and response handling for that single request, taking precedence over `ClientOptions` and any server profile ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts a text of yours in the request header, for the server's logs ([settings](2))."
-msgstr ""
+msgstr "`Call`은 그 요청 하나에 대해 메시지를 쓰는 형식과 응답 처리도 재정의하며, `ClientOptions`와 모든 서버 프로필보다 우선합니다([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, 또는 `WithSettings(Settings)`로 모든 설정을 한 번에. `WithClientCorrelationValue`는 서버의 로그를 위해 직접 정한 텍스트를 요청 헤더에 넣습니다([설정](2))."
 
 #: docs/csharp/requests.md
 msgid "The same `Call` can be passed to `client.ValidateRequest(request, call)` and `client.PreviewRequest(request, call)`:"
-msgstr ""
+msgstr "같은 `Call`을 `client.ValidateRequest(request, call)`과 `client.PreviewRequest(request, call)`에 넘길 수 있습니다:"
 
 #: docs/csharp/requests.md
 msgid "A `Call` cannot change connection-level properties: TLS, transport, encoding, or KMIP version."
-msgstr ""
+msgstr "`Call`은 연결 수준의 속성을 바꿀 수 없습니다: TLS, 전송 방식, 인코딩, KMIP 버전."
 
 #: docs/csharp/requests.md
 msgid "`client.SendRaw(request)` (or `SendRaw(request, call)`) sends the request and returns the decoded Response Payload as a raw `Item` without mapping it into a typed response class. Use it when a server replies with a non-standard payload that causes `Send` to fail with `ErrorKind.InvalidResponse`. Nothing is moved to `UnreadAttributes` even if `UnreadableAttributes.Keep` is set ([profiles](1)):"
-msgstr ""
+msgstr "`client.SendRaw(request)`(또는 `SendRaw(request, call)`)는 요청을 보내고, 타입이 있는 응답 클래스로 옮기지 않은 채 디코딩한 Response Payload를 원시 `Item`으로 반환합니다. 서버가 표준이 아닌 페이로드로 응답해 `Send`가 `ErrorKind.InvalidResponse`로 실패할 때 사용하세요. `UnreadableAttributes.Keep`을 설정했어도 `UnreadAttributes`로 옮기는 것은 없습니다([프로필](1)):"
 
 #: docs/csharp/requests.md
 msgid "`AsyncPool.SendRawAsync(request, call, cancellationToken)` does the same asynchronously:"
-msgstr ""
+msgstr "`AsyncPool.SendRawAsync(request, call, cancellationToken)`은 같은 일을 비동기로 합니다:"
 
 #: docs/csharp/requests.md
 msgid "If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw bytes in `ex.UnreadAnswer` ([exceptions](1))."
-msgstr ""
+msgstr "응답을 KMIP로 전혀 디코딩할 수 없으면(손상된 TTLV나 KMIP가 아닌 JSON/XML) `SendRaw`도 실패합니다. `ex.UnreadAnswer`에서 원시 바이트를 보려면 `KeepUnreadAnswer`를 켜세요([예외](1))."
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
-msgstr ""
+msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 잘못된 것은 서버가 말합니다. 나머지는 그 작업 자체의 요청에서와 같습니다: 자격 증명, 요청 훅, 다시 보내는지, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `ErrorKind.InvalidRequest`이며, 아무것도 보내지 않습니다. `AsyncPool.SendOperationAsync`는 기다리지 않고 이를 하고, 배치에서는 `Batch.AddOperation`이 하며 그 응답은 `BatchResults.Payload`가 줍니다."
 
 #: docs/csharp/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.WithExchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.ExchangeAsync` does it without waiting."
-msgstr ""
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `Call.WithExchangeTimeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `AsyncPool.ExchangeAsync`는 기다리지 않고 이를 합니다."
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
-msgstr ""
+msgstr "모든 식별자는 KMIP 명세에서 가져온 이름을 C#의 PascalCase로 씁니다:"
 
 #: docs/csharp/requests.md
 msgid "*Import*, and *PKCS#11* *Interface*"
-msgstr ""
+msgstr "*Import*, 그리고 *PKCS#11* *Interface*"
 
 #: docs/csharp/requests.md
 msgid "No KMIP protocol number is typed by hand anywhere: all constants are generated from `spec/` ([how it is made](1))."
-msgstr ""
+msgstr "KMIP 프로토콜 번호를 손으로 입력한 곳은 어디에도 없습니다. 모든 상수는 `spec/`에서 생성합니다([만드는 방식](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcuts: the Rust calls in C#"
-msgstr ""
+msgstr "단축 호출: C#에서 쓰는 Rust의 호출"
 
 #: docs/csharp/shortcuts.md
 msgid "Part of the [C# guide](1). The Rust client starts a request with a method taking what the operation always needs, and adds optional fields with chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C# PascalCase ([decision 0028](2)):"
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. Rust 클라이언트는 작업에 항상 필요한 것을 받는 메서드로 요청을 시작하고, 이어서 호출하는 메서드로 선택적인 필드를 추가합니다. `Client`와 `AsyncPool`은 같은 단축 호출 24개를 C#의 PascalCase로 제공합니다([결정 0028](2)):"
 
 #: docs/csharp/shortcuts.md
 msgid "That builds the exact same `CreateRequest` as the request form:"
-msgstr ""
+msgstr "이는 요청 형식과 정확히 같은 `CreateRequest`를 만듭니다:"
 
 #: docs/csharp/shortcuts.md
 msgid "What is sent on the wire is identical, byte for byte. What each shortcut fills in besides its arguments is the same in every language and is listed in [shortcuts.md](1)."
-msgstr ""
+msgstr "보내는 것은 바이트까지 똑같습니다. 단축 호출마다 인수 외에 채우는 것은 모든 언어에서 같으며 [shortcuts.md](1)에 나열되어 있습니다."
 
 #: docs/csharp/shortcuts.md
 msgid "The [request form](1) remains available for every operation and field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "어떤 단축 호출도 다루지 않는 모든 작업과 필드에는 여전히 [요청 형식](1)을 쓸 수 있습니다([아래](2))."
 
 #: docs/csharp/shortcuts.md
 msgid "**A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool` (from `IAsyncShortcuts`), overloaded alongside the request-form method on `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A `Pool` lends `Client` instances, which inherit all shortcuts."
-msgstr ""
+msgstr "**시작 호출**은 `Client`(`IShortcuts`에서)와 `AsyncPool`(`IAsyncShortcuts`에서)의 메서드이며, `Client`에서는 요청 형식의 메서드와 나란히 오버로드되어 있습니다(`client.Get(new GetRequest()...)` 옆의 `client.Get(key)`). `Pool`은 모든 단축 호출을 상속하는 `Client` 인스턴스를 빌려줍니다."
 
 #: docs/csharp/shortcuts.md
 msgid "**It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`... (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>` for the rest). Its `With...` methods mutate the underlying request and return the builder so they chain. Nothing is sent until `.Send()`."
-msgstr ""
+msgstr "**플루언트 빌더를 반환합니다**: `CreateCall<TResult>`, `GetCall<TResult>`...(전용 세부 지정이 있는 작업마다 클래스 하나, 나머지는 `OperationCall<TRequest, TResult>`). 그 `With...` 메서드는 안에 있는 요청을 바꾸고 빌더를 반환하므로 이어서 호출할 수 있습니다. `.Send()`까지 아무것도 보내지 않습니다."
 
 #: docs/csharp/shortcuts.md
 msgid "**What `Send()` returns** is `TResult`: the response directly from `Client` (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool` (`CreateCall<Task<CreateResponse>>`)."
-msgstr ""
+msgstr "**`Send()`가 반환하는 것**은 `TResult`입니다: `Client`에서는 응답 그대로(`CreateCall<CreateResponse>`), `AsyncPool`에서는 `Task<TResponse>`(`CreateCall<Task<CreateResponse>>`)."
 
 #: docs/csharp/shortcuts.md
 msgid "**Arguments** match the request form: identifiers accept `string` or `Id`; data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](1), `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for `WithParameters`)."
-msgstr ""
+msgstr "**인수**는 요청 형식과 같습니다. 식별자는 `string`이나 `Id`를 받고, 데이터는 `byte[]`이거나 1.3.0부터 `OperationData`이며([배치](1)에서 앞선 요청이 만든 것인 `OperationData.OutputOf(...)`), 알고리즘, 마스크, 태그는 `KmipKit.Spec`의 `uint` 상수이고, 구조체는 `Item`입니다(`WithParameters`에는 `CryptographicParameters`도 됨)."
 
 #: docs/csharp/shortcuts.md
 msgid "A shortcut can be sent more than once, or modified between sends. Like a request, it is meant for one thread at a time."
-msgstr ""
+msgstr "단축 호출은 한 번 이상 보내거나 보내는 사이에 고칠 수 있습니다. 요청처럼 한 번에 한 스레드를 위한 것입니다."
 
 #: docs/csharp/shortcuts.md
 msgid "All 24 starts from [the Rust shortcuts](1), taking Rust's arguments in Rust's order. Passing `null` throws `ArgumentNullException` before anything is sent."
-msgstr ""
+msgstr "[Rust의 단축 호출](1)에 있는 시작 호출 24개 모두이며, Rust의 인수를 Rust의 순서로 받습니다. `null`을 넘기면 무언가를 보내기 전에 `ArgumentNullException`을 던집니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns from `Client`"
-msgstr ""
+msgstr "`Client`에서 반환하는 것"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`)"
-msgstr ""
+msgstr "`client.Register(managedObject)`(`Item`. 예: `Structures.SymmetricKey(...)`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Get(id)` (`string` or `Id`)"
-msgstr ""
+msgstr "`client.Get(id)`(`string`이나 `Id`)"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
@@ -1495,27 +1495,27 @@ msgstr "`client.DeleteAttribute(id, attributeTag)` 또는 `client.DeleteAttribut
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
-msgstr ""
+msgstr "`Register`는 관리 객체 항목에서 *Object Type*을 알아내고, 관리 객체가 아닌 항목은 보내기 전에 `KmipLibraryException`(`ErrorKind.InvalidArgument`)으로 거부합니다. `DeleteAttribute`와 `GetAttributesCall.WithAttribute`는 다음 중 어느 형식이든 받습니다:"
 
 #: docs/csharp/shortcuts.md
 msgid "**a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;"
-msgstr ""
+msgstr "*Attribute Reference*로 변환되는 **태그**(`KmipKit.Spec.Tag`의 `uint`, 또는 `Cosmian.Tag.CertificateAttributes` 같은 벤더 태그)."
 
 #: docs/csharp/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: the pair of its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**벤더 속성의 이름**인 `VendorAttributeName`: 벤더와 이름의 쌍([벤더](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "**an *Attribute Reference* `Item`**, sent as given."
-msgstr ""
+msgstr "받은 그대로 보내는 ***Attribute Reference* `Item`**."
 
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr ""
+msgstr "단축 호출이 없는 작업(*Query*, *Export*, *Import*, *Derive Key*...)은 요청 형식(`client.Query(new QueryRequest()...)`)을 사용하며, [작업](1)에 나열되어 있습니다."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
-msgstr ""
+msgstr "`.WithName(text)`(*Uninterpreted Text String*인 *Name*)"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1539,139 +1539,139 @@ msgstr "`.WithParameters(item)` 또는 `.WithParameters(CryptographicParameters)
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
-msgstr ""
+msgstr "세부 지정한 속성은 시작 호출이 채운 것 뒤에, 호출한 순서대로 붙습니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Inherited from `Shortcut<TRequest, TResult, TSelf>`:"
-msgstr ""
+msgstr "`Shortcut<TRequest, TResult, TSelf>`에서 상속받는 것:"
 
 #: docs/csharp/shortcuts.md
 msgid "Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](1))."
-msgstr ""
+msgstr "요청을 그 `Call`과 함께 보내고 응답을 반환합니다(`AsyncPool`에서는 `Task<TResponse>`이며, `.Send(cancellationToken)`은 [이를 취소하는 토큰](1)을 받음)."
 
 #: docs/csharp/shortcuts.md
 msgid "The underlying request object, to pass to a [batch](1), send later, or inspect."
-msgstr ""
+msgstr "[배치](1)에 넘기거나, 나중에 보내거나, 살펴볼 수 있는, 안에 있는 요청 객체."
 
 #: docs/csharp/shortcuts.md
 msgid "Mutates any field of `.Request` ([below](1))."
-msgstr ""
+msgstr "`.Request`의 아무 필드나 바꿉니다([아래](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "per-call settings"
-msgstr ""
+msgstr "호출별 설정"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets the [`Call`](1) for this send."
-msgstr ""
+msgstr "이번 전송의 [`Call`](1)을 설정합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Sets *Asynchronous Indicator* on the shortcut's `Call`."
-msgstr ""
+msgstr "단축 호출의 `Call`에 *Asynchronous Indicator*를 설정합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Appends a vendor extension field on the shortcut's `Call`."
-msgstr ""
+msgstr "단축 호출의 `Call`에 벤더 확장 필드를 덧붙입니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Validates the request locally without sending it."
-msgstr ""
+msgstr "요청을 보내지 않고 로컬에서 검증합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Returns the redacted preview text without sending it."
-msgstr ""
+msgstr "보내지 않고, 시크릿을 가린 미리 보기 텍스트를 반환합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "The same starts on `AsyncPool` return the same builder types, with `Send()` returning `Task<TResponse>`:"
-msgstr ""
+msgstr "`AsyncPool`의 같은 시작 호출은 같은 빌더 타입을 반환하며, `Send()`는 `Task<TResponse>`를 반환합니다:"
 
 #: docs/csharp/shortcuts.md
 msgid "Failures fault the returned `Task` with `KmipException` (`await` unwraps it directly; `.Wait()`/`.Result` wraps it in `AggregateException`, which `KmipException.From(ex)` unwraps). `.Validate()` and `.Preview()` validate and preview against the pool's negotiated version and settings ([concurrency](1))."
-msgstr ""
+msgstr "실패하면 반환된 `Task`가 `KmipException`으로 실패합니다(`await`는 이를 바로 벗겨 내고, `.Wait()`/`.Result`는 `KmipException.From(ex)`가 벗겨 내는 `AggregateException`으로 감쌈). `.Validate()`와 `.Preview()`는 풀이 협상한 버전과 설정에 대해 검증하고 미리 보기를 만듭니다([동시성](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`Batch.Add` accepts any `Request<TResponse>`; pass `.Request` from a shortcut:"
-msgstr ""
+msgstr "`Batch.Add`는 아무 `Request<TResponse>`나 받으므로 단축 호출의 `.Request`를 넘기세요:"
 
 #: docs/csharp/shortcuts.md
 msgid "Per-call options set via `.WithCall(...)`, `.WithAsynchronous(...)`, or `.WithExtensionField(...)` are not part of `.Request`; configure batch-level settings on the `Batch` itself ([batches](1))."
-msgstr ""
+msgstr "`.WithCall(...)`, `.WithAsynchronous(...)`, `.WithExtensionField(...)`로 설정한 호출별 옵션은 `.Request`에 들어 있지 않습니다. 배치 수준의 설정은 `Batch` 자체에 하세요([배치](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "These forward to `client.ValidateRequest(call.Request, ...)` and `client.PreviewRequest(call.Request, ...)` ([diagnostics](1))."
-msgstr ""
+msgstr "이들은 `client.ValidateRequest(call.Request, ...)`와 `client.PreviewRequest(call.Request, ...)`로 전달합니다([진단](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(call)` attaches a [`Call`](1) to override connection or profile settings for that single request. `.WithAsynchronous(indicator)` and `.WithExtensionField(item)` mutate that `Call`, creating one if none was attached:"
-msgstr ""
+msgstr "`.WithCall(call)`은 그 요청 하나에 대해 연결이나 프로필의 설정을 재정의하는 [`Call`](1)을 붙입니다. `.WithAsynchronous(indicator)`와 `.WithExtensionField(item)`은 그 `Call`을 바꾸며, 붙어 있는 것이 없으면 하나 만듭니다:"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(null)` clears any previously attached `Call`."
-msgstr ""
+msgstr "`.WithCall(null)`은 앞서 붙인 `Call`을 없앱니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Three options, from shortest to most general:"
-msgstr ""
+msgstr "가장 짧은 것부터 가장 일반적인 것까지 세 가지 선택지가 있습니다:"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any object attribute**: `.WithAttribute(item)`."
-msgstr ""
+msgstr "**객체의 아무 속성**: `.WithAttribute(item)`."
 
 #: docs/csharp/shortcuts.md
 msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`."
-msgstr ""
+msgstr "**요청의 아무 필드**: `.With(req => req.WithStorageStatusMask(...))`."
 
 #: docs/csharp/shortcuts.md
 msgid "**An operation without a shortcut**: use the request form directly."
-msgstr ""
+msgstr "**단축 호출이 없는 작업**: 요청 형식을 바로 사용하세요."
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
-msgstr ""
+msgstr "역할"
 
 #: docs/csharp/shortcuts.md
 msgid "Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts."
-msgstr ""
+msgstr "`Client`와 `AsyncPool`이 구현하는, 시작 호출 24개를 모두 선언하는 인터페이스."
 
 #: docs/csharp/shortcuts.md
 msgid "Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
-msgstr ""
+msgstr "공통 기반: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithName` and `WithAttribute`."
-msgstr ""
+msgstr "`WithName`과 `WithAttribute`를 더합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
-msgstr ""
+msgstr "`WithParameters`, `FirstPart`, `NextPart`, `LastPart`를 더합니다."
 
 #: docs/csharp/shortcuts.md
 msgid "Operation-specific shortcut builders."
-msgstr ""
+msgstr "작업마다의 전용 단축 호출 빌더."
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "추가 세부 지정이 없는 작업의 단축 호출 빌더: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP operation, but a `RetireCall<DestroyResponse>` that sends up to three separate messages (*Get Attributes* for *State*, *Revoke* — or *Deactivate* in KMIP 3.0 for non-compromise reasons — if Active, then *Destroy*) and returns the `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the state is already known."
-msgstr ""
+msgstr "`client.Retire(id, reason)`은 Rust의 `client.retire`입니다. KMIP 작업 하나가 아니라, 별도의 메시지를 최대 세 개 보내고(*State*의 *Get Attributes*. Active이면 *Revoke*, 또는 KMIP 3.0에서 사유가 침해가 아니면 *Deactivate*. 그다음 *Destroy*) `DestroyResponse`를 반환하는 `RetireCall<DestroyResponse>`입니다. 상태를 이미 알면 `.WithState(State.Deactivated)`로 *Get Attributes*를 건너뜁니다."
 
 #: docs/csharp/shortcuts.md
 msgid "`AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and runs the sequence asynchronously on one pooled connection. Because retire is multi-message, it has no `.Request` for a batch ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool.Retire(id, reason)`은 `RetireCall<Task<DestroyResponse>>`를 반환하고, 풀의 연결 하나에서 이 순서를 비동기로 실행합니다. 메시지가 여러 개이므로 배치에 쓸 `.Request`가 없습니다([retire가 있는 곳](1))."
 
 #: docs/csharp/shortcuts.md
 msgid "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks every shortcut start and refinement on both `Client` and `AsyncPool` against the echo server and test server of `kmipkit-test-server`, verifying wire parity with the request form, batches, previews, and retire flows."
-msgstr ""
+msgstr "`bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs`의 `ShortcutsTest`는 `kmipkit-test-server`의 에코 서버와 테스트 서버를 상대로 `Client`와 `AsyncPool` 모두에서 모든 시작 호출과 세부 지정을 확인합니다. 요청 형식과 보내는 것이 같은지, 배치, 미리 보기, 사용 종료 흐름을 검증합니다."
 
 #: docs/csharp/keys.md
 msgid "Part of the [C# guide](1). The programs named here are in [`bindings/csharp/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. 여기서 언급하는 프로그램은 [`bindings/csharp/examples/`](2)에 있으며, 실행하는 방법도 거기에 있습니다."
 
 #: docs/csharp/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from C#. Requests start with the [shortcuts](2), named as the Rust client's calls; operations that have none use the [request form](3)."
-msgstr ""
+msgstr "KMIP 서버의 키는 서버가 고른 식별자, *속성*의 집합(이름, 알고리즘, 길이, 무엇에 사용할 수 있는지), *상태*가 있는 *객체*입니다. 모델은 [kmip.md](1)가 설명하며, 이 페이지는 C#에서 다루는 방법입니다. 요청은 Rust 클라이언트의 호출과 이름이 같은 [단축 호출](2)로 시작하고, 단축 호출이 없는 작업은 [요청 형식](3)을 사용합니다."
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
@@ -1683,75 +1683,75 @@ msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 �
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
-msgstr ""
+msgstr "**KMIP 3.0에서 *Revoke*는** 사유가 무엇이든 **항상 객체를 Compromised로 만듭니다**(§6.1.51). 침해되지 않은 키의 사용을 끝내려면 2.0과 2.1에는 없는 *Deactivate*(`client.Deactivate(...)`)가 있습니다. `client.Retire(...)`는 협상한 버전에 맞는 것을 보냅니다."
 
 #: docs/csharp/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 Deactivated인 키(*Re-key* 뒤의 이전 키 포함)의 *Get*을 *Permission Denied*로 거부합니다. `client.Export(...)`는 키를 반환합니다([D17](1))."
 
 #: docs/csharp/keys.md
 msgid "**Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records when."
-msgstr ""
+msgstr "`RevocationReasonCode.KeyCompromise`(또는 `CaCompromise`)로 **폐기하면** 키가 *Compromised*가 됩니다. 다른 사유이면 *Deactivated*가 되지만, KMIP 3.0에서는 이때도 *Compromised*입니다(위 참고). `.WithCompromisedAt(seconds)`나 `.WithCompromisedAt(DateTimeOffset)`은 언제인지 기록합니다."
 
 #: docs/csharp/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.Deactivate(...)` and `client.Obliterate(...)`, which an older connection refuses locally before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**파기하면** 키 자료가 지워지며, 서버는 속성을 보관할 수 있습니다. KMIP 3.0은 `client.Deactivate(...)`와 `client.Obliterate(...)`를 추가하며, 더 오래된 연결은 보내기 전에 로컬에서 이를 거부합니다([versioning.md](1))."
 
 #: docs/csharp/keys.md
 msgid "**Archive and recover** (`client.Archive`, `client.Recover`) move an object to and from offline storage where supported by the server."
-msgstr ""
+msgstr "**보관과 복구**(`client.Archive`, `client.Recover`)는 서버가 지원하면 객체를 오프라인 저장소로 옮기고 거기서 가져옵니다."
 
 #: docs/csharp/keys.md
 msgid "**Retire, whatever the state.** `client.Retire(id, reason)` is a library convenience over standard KMIP operations. `.Send()` sends, in separate messages: *Get Attributes* for *State* (setting aside any unreadable attributes); *Revoke* (or *Deactivate* in KMIP 3.0 for non-compromise reasons) only if *Active*; and *Destroy*, returning `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the current state is already known ([retiring an object](1))."
-msgstr ""
+msgstr "**상태가 무엇이든 사용 종료하기.** `client.Retire(id, reason)`은 표준 KMIP 작업 위에 있는 라이브러리의 편의 기능입니다. `.Send()`는 별도의 메시지로 다음을 보냅니다: *State*의 *Get Attributes*(읽을 수 없는 속성은 따로 둠), *Active*일 때만 *Revoke*(또는 KMIP 3.0에서 사유가 침해가 아니면 *Deactivate*), 그리고 `DestroyResponse`를 반환하는 *Destroy*. 현재 상태를 이미 알면 `.WithState(State.Deactivated)`로 *Get Attributes*를 건너뜁니다([객체 사용 종료](1))."
 
 #: docs/csharp/keys.md
 msgid "Always clean up created keys in a `finally` block so failed tests or scripts leave nothing behind on the server."
-msgstr ""
+msgstr "실패한 테스트나 스크립트가 서버에 아무것도 남기지 않도록, 만든 키는 항상 `finally` 블록에서 정리하세요."
 
 #: docs/csharp/keys.md
 msgid "A key pair creates two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); shared attributes go in *Common Attributes*:"
-msgstr ""
+msgstr "키 쌍은 객체 두 개를 만듭니다. 각각 자체 사용 마스크와 자체 이름이 있으며(KMIP에서 이름은 객체 하나만의 것임), 공통 속성은 *Common Attributes*에 넣습니다:"
 
 #: docs/csharp/keys.md
 msgid "An elliptic curve pair specifies its curve in *Common Attributes* with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "타원 곡선 키 쌍은 *Common Attributes*에서 *Cryptographic Domain Parameters*로 곡선을 지정합니다:"
 
 #: docs/csharp/keys.md
 msgid "`.WithPrivateKeyAttribute(item)` and `.WithPublicKeyAttribute(item)` add attributes to one key only."
-msgstr ""
+msgstr "`.WithPrivateKeyAttribute(item)`과 `.WithPublicKeyAttribute(item)`은 한쪽 키에만 속성을 추가합니다."
 
 #: docs/csharp/keys.md
 msgid "Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no shortcut, so use the request form):"
-msgstr ""
+msgstr "서버에 있는 시크릿에서 PBKDF2로 키를 파생하기(*Derive Key*에는 단축 호출이 없으므로 요청 형식을 사용):"
 
 #: docs/csharp/keys.md
 msgid "Non-key secrets (passwords, seeds) are stored as *Secret Data* with [*Register*](1). Split keys use `client.CreateSplitKey` and `client.JoinSplitKey`."
-msgstr ""
+msgstr "키가 아닌 시크릿(비밀번호, 시드)은 [*Register*](1)로 *Secret Data*로 저장합니다. 분할 키는 `client.CreateSplitKey`와 `client.JoinSplitKey`를 사용합니다."
 
 #: docs/csharp/keys.md
 msgid "Building and reading `Attributes` and `Item` is covered in [requests, responses, attributes and items](1). Here are the server operations on attributes."
-msgstr ""
+msgstr "`Attributes`와 `Item`을 만들고 읽는 것은 [요청, 응답, 속성, 항목](1)에서 다룹니다. 다음은 속성에 대한 서버의 작업입니다."
 
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
-msgstr ""
+msgstr "**링크.** 다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link* 구조체(*Link Type*이 있음)이고, KMIP 3.0에서는 링크 타입마다 전용 속성입니다(*Replacement Object Link*...). `Item.LinkTag(linkType, version)`은 그 버전의 태그를 반환하고, `Item.Link(linkType, linkedObject, version)`은 속성을 만들며, `item.AsLink()`는 어느 형식이든 `ItemLink?`(`LinkType`, `LinkedObject`)로 디코딩합니다:"
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
-msgstr ""
+msgstr "읽기 전용 속성(알고리즘, 길이)은 서버가 `ResultReason.AttributeReadOnly`나 `ResultReason.PermissionDenied`로 거부합니다."
 
 #: docs/csharp/keys.md
 msgid "**Unreadable attributes.** Attributes from newer KMIP versions or vendors are preserved intact. Malformed attributes fail decoding with `ErrorKind.InvalidResponse` unless `UnreadableAttributes.Keep` is set, in which case they appear in `response.UnreadAttributes` ([interop.md](1))."
-msgstr ""
+msgstr "**읽을 수 없는 속성.** 더 새로운 KMIP 버전이나 벤더의 속성은 온전히 보존합니다. 형식이 잘못된 속성은 `ErrorKind.InvalidResponse`로 디코딩에 실패합니다. `UnreadableAttributes.Keep`을 설정했으면 실패하지 않고 `response.UnreadAttributes`에 나타납니다([interop.md](1))."
 
 #: docs/csharp/keys.md
 msgid "*Locate* returns the identifiers of objects matching all given attributes:"
-msgstr ""
+msgstr "*Locate*는 준 모든 속성과 일치하는 객체의 식별자를 반환합니다:"
 
 #: docs/csharp/keys.md
 msgid "Without attributes, *Locate* returns every object visible to the client. `LocatedItems` is `null` if the server does not send a total count."
-msgstr ""
+msgstr "속성이 없으면 *Locate*는 클라이언트가 볼 수 있는 모든 객체를 반환합니다. 서버가 전체 개수를 보내지 않으면 `LocatedItems`는 `null`입니다."
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
@@ -1759,47 +1759,47 @@ msgstr "프로그램: [`WrapExport.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
-msgstr ""
+msgstr "**평문으로 내보내기.** *Get*은 관리 객체를 반환합니다. 서버는 키가 추출 가능하고 민감하지 않을 때만 원시 키 자료를 내줍니다:"
 
 #: docs/csharp/keys.md
 msgid "`got.Object` is the managed object `Item` (e.g., *Symmetric Key* containing a *Key Block*). `client.KeyBytes(obj)` extracts the raw bytes for unwrapped key formats (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) and throws `KmipLibraryException` if the object has none (such as a wrapped key). Pass `.WithKeyFormat(KeyFormatType.Pkcs8)` to request a specific format."
-msgstr ""
+msgstr "`got.Object`는 관리 객체 `Item`입니다(예: *Key Block*이 든 *Symmetric Key*). `client.KeyBytes(obj)`는 래핑되지 않은 키 형식(`Raw`, `Pkcs1`, `Pkcs8`, `X509`...)의 원시 바이트를 추출하며, 객체에 없으면(래핑된 키 등) `KmipLibraryException`을 던집니다. 특정 형식을 요청하려면 `.WithKeyFormat(KeyFormatType.Pkcs8)`을 넘기세요."
 
 #: docs/csharp/keys.md
 msgid "Note that the `GetResponse` still holds its managed `Item` and raw wire bytes in the .NET heap until garbage collected ([secrets](1))."
-msgstr ""
+msgstr "`GetResponse`는 가비지 수집될 때까지 .NET 힙에 관리되는 `Item`과 주고받은 원시 바이트를 여전히 가지고 있다는 점에 유의하세요([시크릿](1))."
 
 #: docs/csharp/keys.md
 msgid "**Out, wrapped.** The server wraps the key with another key before returning it so it never travels in the clear:"
-msgstr ""
+msgstr "**래핑해서 내보내기.** 서버는 키를 반환하기 전에 다른 키로 래핑하므로, 키가 평문으로 오가는 일은 절대 없습니다:"
 
 #: docs/csharp/keys.md
 msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr ""
+msgstr "래핑 키는 Active이고 `CryptographicUsageMask.WrapKey`가 있어야 합니다."
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
-msgstr ""
+msgstr "**들여오기.** *Register*는 키 자료를 서버로 가져옵니다. `Structures`는 표준 관리 객체를 만들고, `Register`는 *Object Type*을 알아냅니다:"
 
 #: docs/csharp/keys.md
 msgid "`Structures.PrivateKey(block)` and `Structures.PublicKey(block)` wrap asymmetric keys (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` wraps opaque secrets, and `Structures.Certificate(CertificateType.X509, der)` wraps X.509 certificates. Other object types can be assembled directly with `Item.Structure`."
-msgstr ""
+msgstr "`Structures.PrivateKey(block)`과 `Structures.PublicKey(block)`은 비대칭 키(`Pkcs8`, `Pkcs1`, `X509`)를, `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))`는 불투명 시크릿을, `Structures.Certificate(CertificateType.X509, der)`는 X.509 인증서를 감쌉니다. 다른 객체 타입은 `Item.Structure`로 직접 조립할 수 있습니다."
 
 #: docs/csharp/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes and *Import* stores it on another server under the same identifier:"
-msgstr ""
+msgstr "**한 서버에서 다른 서버로.** *Export*는 객체를 모든 속성과 함께 반환하고, *Import*는 이를 다른 서버에 같은 식별자로 저장합니다:"
 
 #: docs/csharp/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "KMS에 있고 프로그램이 시작할 때 읽는 비밀번호나 토큰입니다. 구성에는 그 이름(`name=database-password`)이나 Unique Identifier가 있습니다. 따르는 규칙과 시크릿을 바꾸는 방법은 [프로그램 구성의 시크릿](1)에 있습니다."
 
 #: docs/csharp/keys.md
 msgid "With `IConfiguration`, in ASP.NET Core or any .NET host, the package `KmipKit.AspNetCore` does it: [`AddKmipSecrets`](1). Without that package, copy this function, from [`ConfigSecretExample.cs`](2). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give:"
-msgstr ""
+msgstr "ASP.NET Core나 다른 .NET 호스트에서 `IConfiguration`을 쓰면 패키지 `KmipKit.AspNetCore`가 이를 합니다: [`AddKmipSecrets`](1). 그 패키지 없이는 [`ConfigSecretExample.cs`](2)의 이 함수를 복사하세요. 그 페이지의 객체 중 *Secret Data*만 받고 다른 것은 받지 않으며, KMS가 *State*를 주지 않는 것도 받아들입니다:"
 
 #: docs/csharp/keys.md
 msgid "It gives a `string`, which stays in memory until it is collected. If the secret cannot be read it throws `InvalidOperationException`, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "수집될 때까지 메모리에 남는 `string`을 줍니다. 시크릿을 읽을 수 없으면 `InvalidOperationException`을 던지며, 프로그램은 거기서 끝내는 것이 좋습니다. 빈 비밀번호로 계속하지 마세요. 새 값을 쓰려면 프로그램을 다시 시작하세요."
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
@@ -1807,31 +1807,31 @@ msgstr "프로그램: [`Certificate.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
-msgstr ""
+msgstr "*Certify*는 서버에 있는 공개 키(또는 CSR)의 인증서를 발급하고, *Get*은 이를 DER 형식으로 가져옵니다:"
 
 #: docs/csharp/keys.md
 msgid "The DER bytes can be loaded directly into `new X509Certificate2(der)` if needed."
-msgstr ""
+msgstr "필요하면 DER 바이트를 `new X509Certificate2(der)`로 바로 불러올 수 있습니다."
 
 #: docs/csharp/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed)."
-msgstr ""
+msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명할지는 KMIP가 서버에 맡깁니다. Cosmian KMS 5.30.0은 같은 쌍의 개인 키로 서명합니다(자체 서명)."
 
 #: docs/csharp/keys.md
 msgid "`client.ReCertify(...)` renews a certificate; `client.Validate(...)` asks the server to validate a certificate chain."
-msgstr ""
+msgstr "`client.ReCertify(...)`는 인증서를 갱신하고, `client.Validate(...)`는 서버에 인증서 체인의 검증을 요청합니다."
 
 #: docs/csharp/keys.md
 msgid "An existing certificate is stored with `client.Register(Structures.Certificate(CertificateType.X509, der))`."
-msgstr ""
+msgstr "기존 인증서는 `client.Register(Structures.Certificate(CertificateType.X509, der))`로 저장합니다."
 
 #: docs/csharp/keys.md
 msgid "Servers vary in how they accept certificate subjects. Cosmian KMS 5.30.0 requires its own *Certificate Attributes* vendor structure, built with `Cosmian.CertificateAttributes` ([vendor extensions](1))."
-msgstr ""
+msgstr "인증서의 주체를 받는 방식은 서버마다 다릅니다. Cosmian KMS 5.30.0은 `Cosmian.CertificateAttributes`로 만드는 자체 벤더 구조체 *Certificate Attributes*를 요구합니다([벤더 확장](1))."
 
 #: docs/csharp/cryptography.md
 msgid "Part of the [C# guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing running in the application process can leak the key, and the server enforces usage policy."
-msgstr ""
+msgstr "[C# 가이드](1)의 일부입니다. 프로그램은 데이터를 보내고 결과를 돌려받으며, 키는 서버를 절대 벗어나지 않습니다. 키 관리 서버는 이를 위한 것입니다. 애플리케이션 프로세스에서 실행되는 어떤 것도 키를 유출할 수 없고, 서버가 사용 정책을 강제합니다."
 
 #: docs/csharp/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `System.Security.Cryptography` computes any of it. Which algorithms and modes exist is decided by the server (`client.Query(...)`, in [Connecting](1)). What encrypts in the program is [envelope encryption](2); to give a key of the KMS to what takes an `RSA` or an `ECDsa`, see [platform keys](3)."
