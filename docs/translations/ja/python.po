@@ -3,119 +3,119 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/python.md
 msgid "KMIPKit for Python"
-msgstr ""
+msgstr "Python 用の KMIPKit"
 
 #: docs/python.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A Python program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` は、鍵管理サーバー（KMS、HSM のフロントエンド）が使う OASIS のプロトコル [KMIP](1) のクライアントライブラリです。Python のプログラムは、プロトコルの書き方を知らなくても、サーバーに鍵、証明書、シークレットを作らせ、保管させ、渡させ、使わせることができます。"
 
 #: docs/python.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments: `client.create_aes_key(256, name=\"backups\")` ([shortcuts](3))."
-msgstr ""
+msgstr "それらのバージョンの、クライアントからサーバーへのすべての操作は `Client` のメソッドです（[一覧](1)）。サーバーからクライアントへの操作には応答できます（[ガイド](2)）。Rust のクライアントのショートカットも、同じ名前と引数であります: `client.create_aes_key(256, name=\"backups\")`（[ショートカット](3)）。"
 
 #: docs/python.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by Python's `ssl` module."
-msgstr ""
+msgstr "TTLV、JSON、XML。TLS で直接（ポート 5696）、または HTTPS リクエストとして。TLS は 1.2 と 1.3 で、Python の `ssl` モジュールではなく、ネイティブライブラリの中の OpenSSL が行います。"
 
 #: docs/python.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`); a program that talks to several servers gives each its own, and never asks which one it talks to ([connecting](1), [profiles.md](2)). `client.detect_profile()` asks a server which profile it needs, and only suggests it; a profile the library does not have is loaded from a file at run time (`Profile.from_file`)."
-msgstr ""
+msgstr "デフォルトは、KMIP が定めるとおりです。KMIP が許す形の一部だけを読み取るサーバーには、接続、1 つの呼び出し、またはバッチの設定で、または **プロファイル**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）で対応します。複数のサーバーと通信するプログラムは、それぞれに専用のものを指定し、どのサーバーと通信しているかを尋ねることは決してありません（[接続](1)、[profiles.md](2)）。`client.detect_profile()` は、どのプロファイルが必要かをサーバーに尋ね、提案するだけです。ライブラリにないプロファイルは、実行時にファイルから読み込みます（`Profile.from_file`）。"
 
 #: docs/python.md
 msgid "A blocking `Client`, closed by a `with` block. A `Pool` for threads. An `AsyncPool` whose methods are coroutines, for `asyncio`."
-msgstr ""
+msgstr "`with` ブロックで閉じられる、ブロッキングの `Client`。スレッドのための `Pool`。メソッドがコルーチンである、`asyncio` のための `AsyncPool`。"
 
 #: docs/python.md
 msgid "The Rust library of this project behind its [C ABI](1), called through `ctypes`. The package is pure Python: no compiled extension, nothing to build at install time."
-msgstr ""
+msgstr "このプロジェクトの Rust ライブラリを、その [C ABI](1) を通し、`ctypes` で呼び出します。パッケージは純粋な Python です。コンパイルされた拡張はなく、インストール時にビルドするものもありません。"
 
 #: docs/python.md
 msgid "Python 3.10 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](1)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](2)) and links to the system's OpenSSL 3."
-msgstr ""
+msgstr "Python 3.10 以降。ネイティブライブラリ `kmipkit_c`: PyPI の wheel に、OpenSSL を内蔵して入っています。対象は、Linux（x86-64 と arm64、glibc 2.34 以降）、macOS 11 以降（arm64 と x86-64）、Windows（x86-64）です（[PyPI から](1)）。ほかの環境では、このリポジトリからビルドし（Rust 1.94、ヘッダーを含む OpenSSL 3、C コンパイラー: [platforms.md](2)）、システムの OpenSSL 3 にリンクします。"
 
 #: docs/python.md
 msgid "Linux, macOS and Windows: the tests run on the three, with Python 3.10 and 3.15, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux、macOS、Windows: 変更のたびに、3 つすべてで、Python 3.10 と 3.15 を使ってテストを実行します（[テストしている環境](1)）。"
 
 #: docs/python.md
 msgid "No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](1))."
-msgstr ""
+msgstr "Python の依存関係はありません（`dependencies = []`）。標準ライブラリの `ctypes` だけです。ネイティブライブラリは 1 つで、ソースからビルドしたものはシステムの OpenSSL にリンクし、wheel のものは OpenSSL を内蔵しています（[どの OpenSSL か](1)）。"
 
 #: docs/python.md
 msgid "**Typed**"
-msgstr ""
+msgstr "**型付け**"
 
 #: docs/python.md
 msgid "Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`."
-msgstr ""
+msgstr "あり: パッケージには `py.typed` が入っていて、CI が、パッケージ、テスト、サンプルを `mypy --strict` で検査します。"
 
 #: docs/python.md
 msgid "A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](1), the check of each signature made for a [token](2) or with a [private key of the KMS](3), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code."
-msgstr ""
+msgstr "KMIP サーバーやプロキシではありません。暗号ライブラリでもなく、計算するのはサーバーです。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](1)、[トークン](2)または [KMS の秘密鍵](3)で行う署名それぞれの検証、署名する長いメッセージのハッシュです。すべてが純粋な Python でもありません。プロトコルはネイティブコードで動作します。"
 
 #: docs/python.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "バージョン 1.5.1（最初の安定版は 1.0.0）。PyPI の `kmipkit`（`pip install kmipkit`）で、タグは `python-v1.5.1` です。[変更履歴](1)があります（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけです。唯一の例外は 1.5.0 です。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](3)）。[安定性](4)を参照してください。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "別の言語から使う場合: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/python.md
 msgid "Into the virtual environment of your project:"
-msgstr ""
+msgstr "プロジェクトの仮想環境に:"
 
 #: docs/python.md
 msgid "On Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer and Windows x86-64, pip takes a wheel that carries the native library, with OpenSSL built in: nothing else to install. Anywhere else it takes the sdist, which has no library: build it with cargo and point `KMIPKIT_LIBRARY` at it, as below ([from PyPI](1))."
-msgstr ""
+msgstr "Linux（x86-64 と arm64、glibc 2.34 以降）、macOS 11 以降、Windows x86-64 では、pip は、OpenSSL を内蔵したネイティブライブラリの入った wheel を使います。ほかにインストールするものはありません。それ以外では、ライブラリの入っていない sdist を使います。下に示すとおり、cargo でビルドし、`KMIPKIT_LIBRARY` で指定してください（[PyPI から](1)）。"
 
 #: docs/python.md
 msgid "**From a clone**, for a commit that is not released, or where no wheel fits: with Rust, OpenSSL's headers and a C compiler installed ([what that is on each system](1)),"
-msgstr ""
+msgstr "**クローンから**: リリースされていないコミット、または合う wheel がない場合です。Rust、OpenSSL のヘッダー、C コンパイラーをインストールしておきます（[システムごとの内容](1)）。"
 
 #: docs/python.md
 msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's loader ([in that order](1)). This says whether both are there:"
-msgstr ""
+msgstr "パッケージは、ほかと同じように `import` で見つかります。ネイティブライブラリは、`KMIPKIT_LIBRARY`、パッケージの中のコピー、またはシステムのローダーで見つかります（[この順で](1)）。両方があるかどうかは、次のもので分かります。"
 
 #: docs/python.md
 msgid "The package alone can also be installed from the repository at a commit, without a clone, with pip or uv:"
-msgstr ""
+msgstr "パッケージだけを、クローンなしで、リポジトリのあるコミットから、pip または uv でインストールすることもできます。"
 
 #: docs/python.md
 msgid "That brings only the Python package: `import kmipkit` works, and the first call that needs the native library (a `Client`, `load_library()`) raises `OSError` until the library is built with cargo and found, through `KMIPKIT_LIBRARY` as above. [Installing and running](1) has the rest: the wheels and the sdist, what works and what does not, Windows, a build without the asynchronous pool, the systems tested."
-msgstr ""
+msgstr "これでインストールされるのは Python のパッケージだけです。`import kmipkit` は動作しますが、ネイティブライブラリを必要とする最初の呼び出し（`Client`、`load_library()`）は、上に示すとおりライブラリを cargo でビルドし、`KMIPKIT_LIBRARY` で見つかるようにするまで、`OSError` を送出します。残りは[インストールと実行](1)にあります: wheel と sdist、動作するものとしないもの、Windows、非同期プールなしのビルド、テストしているシステム。"
 
 #: docs/python.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.py`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "完全なプログラムです。接続し、サーバーに鍵を作らせ、読み取り、破棄します。[`examples/quickstart.py`](1) で、ほかのサンプルのものを使っていないので、新しいプロジェクトの最初のファイルとしてコピーできます。"
 
 #: docs/python.md
 msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
-msgstr ""
+msgstr "KMIP に従うサーバーには、ほかに何も必要ありません。ライブラリに **プロファイル** があるサーバー（Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 と 8.54.9）は、KMIP が許す形の一部だけを読み取るか、独自のものを書きます。プログラムがどのサーバーかを指定すると（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`。上の `KMIP_PROFILE` が設定するもの）、ライブラリは、そのサーバーが読み取るものを書きます（[接続](1)）。"
 
 #: docs/python.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)). In the clone:"
-msgstr ""
+msgstr "リポジトリに、テストで使うサーバーがあります。このプログラムに必要な *Create*、*Get*、*Destroy*、*Discover Versions* のほか、*Register*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、属性を変更する 4 つの操作、*Re-key*、*Re-key Key Pair*、*Query*、*Encrypt*、*Decrypt*（鍵との XOR で、暗号ではありません）に応答し、オブジェクトをメモリに保持します（[どの操作か](1)）。クローンの中で:"
 
 #: docs/python.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. With `KMIP_CA` left out, the server's certificate is not trusted, and the hint names `ca_file` ([what that looks like](1)). The failures met first are in [troubleshooting](2)."
-msgstr ""
+msgstr "**失敗した場合**、プログラムはエラーと、ライブラリに分かる場合は何を確認するべきかのヒントを表示します。`KMIP_CA` を省くと、サーバーの証明書が信頼されず、ヒントが `ca_file` を示します（[どのように見えるか](1)）。最初に出会うことの多い失敗は、[トラブルシューティング](2)にあります。"
 
 #: docs/python.md
 msgid "**`Client`** is one connection to one server, made from `Options`, where everything about the connection is said, once ([every setting](1)). It is a context manager."
-msgstr ""
+msgstr "**`Client`** は、1 つのサーバーへの 1 つの接続で、`Options` から作ります。接続についてのすべてを、そこで 1 回だけ指定します（[すべての設定](1)）。コンテキストマネージャーです。"
 
 #: docs/python.md
 msgid "**A method** per operation, named as the specification names it in snake case (`re_key`, `get_attributes`; *Import* is `import_`), takes the fields of the request as keyword arguments, and `call=` ([what a call adds](1)). The 22 operations the Rust client has a shortcut for take the arguments of the Rust call first, in its order and required (`client.encrypt(key, data)`), and `name=` and `usage=` where Rust has `.name` and `.usage`; `create_symmetric_key` and `create_aes_key` are two more; and `operations.encrypt_request(key, data)`, one function per shortcut, gives the request without sending it ([shortcuts](2))."
-msgstr ""
+msgstr "**操作ごとのメソッド** は、仕様の名前をスネークケースにした名前で（`re_key`、`get_attributes`。*Import* は `import_`）、リクエストのフィールドをキーワード引数として受け取り、`call=` も受け取ります（[呼び出しに加えられるもの](1)）。Rust のクライアントにショートカットがある 22 の操作は、Rust の呼び出しの引数を、その順序で、必須の引数として先に受け取り（`client.encrypt(key, data)`）、Rust に `.name` と `.usage` があるところには `name=` と `usage=` があります。`create_symmetric_key` と `create_aes_key` がさらに 2 つです。ショートカットごとに 1 つの関数 `operations.encrypt_request(key, data)` は、送信せずにリクエストを返します（[ショートカット](2)）。"
 
 #: docs/python.md
 msgid "**A response** is a frozen dataclass with the fields the specification gives that operation: `response.unique_identifier`, `response.object`, `response.data`. It is a copy in Python's memory and outlives the client."
-msgstr ""
+msgstr "**レスポンス** は、仕様がその操作に与えるフィールドを持つ frozen dataclass です: `response.unique_identifier`、`response.object`、`response.data`。Python のメモリの中のコピーで、クライアントより長く存続します。"
 
 #: docs/python.md
 msgid "**A failure** raises a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a subclass per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([exceptions](1)). A mistake of the program (a value of the wrong type or out of range) is a `TypeError` or `ValueError` raised before anything reaches the library."
-msgstr ""
+msgstr "**失敗** では `KmipError` が送出されます。サーバーが応答して拒否した場合は `KmipServerError`、もとになるレスポンスがない場合は `KmipLibraryError` で、その下に種類ごとのサブクラスがあります（`ServerError`、`TlsError`、`TimeoutFailure` など）。何が起こったか、何をすれば直るかのヒント、何かが送信されたかどうかを示します（[例外](1)）。プログラムの誤り（誤った型、または範囲外の値）は、ライブラリに届く前に送出される `TypeError` または `ValueError` です。"
 
 #: docs/python.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; the ones built most have a class with named fields whose `to_item()` gives it (`CryptographicParameters(block_cipher_mode=...)`); the attributes of an object are `Attributes`; tags, enumeration values and mask bits are the enumerations of `kmipkit.constants` ([how KMIP looks in Python](1))."
@@ -123,539 +123,539 @@ msgstr ""
 
 #: docs/python.md
 msgid "Each starts from a program of [`bindings/python/examples/`](1) that runs against any KMIP server; they are the Rust examples, written in Python."
-msgstr ""
+msgstr "それぞれ、どの KMIP サーバーに対しても実行できる [`bindings/python/examples/`](1) のプログラムから始まります。Rust のサンプルを Python で書いたものです。"
 
 #: docs/python.md
 msgid "Install the package and the library; how the library is found; wheels, Windows, the systems tested"
-msgstr ""
+msgstr "パッケージとライブラリをインストールする。ライブラリがどう見つかるか。wheel、Windows、テストしているシステム"
 
 #: docs/python.md
 msgid "[How KMIP looks in Python](1)"
-msgstr ""
+msgstr "[Python での KMIP](1)"
 
 #: docs/python.md
 msgid "[`diagnostics.py`](1) (the request form)"
-msgstr ""
+msgstr "[`diagnostics.py`](1)（リクエスト形式）"
 
 #: docs/python.md
 msgid "Write what a Rust program writes: `create_aes_key(256, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python"
-msgstr ""
+msgstr "Rust のプログラムと同じように書く: `create_aes_key(256, name=...)`、`encrypt(key, data)`。Rust のそれぞれの呼び出しと追加の指定の、Python での形"
 
 #: docs/python.md
 msgid "[Shortcuts: the Rust calls in Python](1)"
-msgstr ""
+msgstr "[ショートカット: Python での Rust の呼び出し](1)"
 
 #: docs/python.md
 msgid "Build *Cryptographic Parameters*, a *Revocation Reason*, a key to register... from named fields"
-msgstr ""
+msgstr "*Cryptographic Parameters*、*Revocation Reason*、登録する鍵などを、名前付きフィールドから組み立てる"
 
 #: docs/python.md
 msgid "[Structures from named fields](1)"
-msgstr ""
+msgstr "[名前付きフィールドからの構造体](1)"
 
 #: docs/python.md
 msgid "Find out why something fails; see an answer that cannot be read"
-msgstr ""
+msgstr "失敗の原因を調べる。読み取れないレスポンスを見る"
 
 #: docs/python.md
 msgid "[Diagnostics](1), [the library's logs](2), [an answer that cannot be read](3), [Troubleshooting](4)"
-msgstr ""
+msgstr "[診断](1)、[ライブラリのログ](2)、[読み取れないレスポンス](3)、[トラブルシューティング](4)"
 
 #: docs/python.md
 msgid "Talk to a server that reads only some forms of KMIP, or to several servers at once: profiles and the settings of a connection, a call, a batch"
-msgstr ""
+msgstr "KMIP の一部の形だけを読み取るサーバー、または複数のサーバーと同時に通信する: プロファイルと、接続、呼び出し、バッチの設定"
 
 #: docs/python.md
 msgid "[Connecting: a server that is not strict](1), [every setting](2)"
-msgstr ""
+msgstr "[接続: 厳密ではないサーバー](1)、[すべての設定](2)"
 
 #: docs/python.md
 msgid "[Threads and asyncio: a pool](1)"
-msgstr ""
+msgstr "[スレッドと asyncio: プール](1)"
 
 #: docs/python.md
 msgid "Use it from `asyncio`"
-msgstr ""
+msgstr "`asyncio` から使う"
 
 #: docs/python.md
 msgid "[Threads and asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[スレッドと asyncio: 非同期プール](1)"
 
 #: docs/python.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを測定し、プロファイルを書く: `kmipkit.probe` と、コマンド `kmipkit-probe`"
 
 #: docs/python.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, serve several servers, stop a listener"
-msgstr ""
+msgstr "サーバーが送るものを受け取る: *Put*、*Notify*、*Query*。待ち受ける、複数のサーバーに応答する、リスナーを止める"
 
 #: docs/python.md
 msgid "Mark a column of a database with SQLAlchemy, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "SQLAlchemy で、データベースの列を、書き込むときにシールし、読み取るときに開くように指定する。正確な値で行を見つける（1.3.0 以降）"
 
 #: docs/python.md
 msgid "Give `cryptography` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "KMS に留まる秘密鍵を、`cryptography` に渡す（1.3.0 以降）"
 
 #: docs/python.md
 msgid "[Crypto-agility in Python](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Python でのクリプトアジリティ](1)、[ポリシーの形式](2)"
 
 #: docs/python.md
 msgid "Every setting, its default and when to change it"
-msgstr ""
+msgstr "すべての設定、そのデフォルト、いつ変えるか"
 
 #: docs/python.md
 msgid "[python/settings.md](1); what each decides, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[python/settings.md](1)。それぞれが何を決めるか、すべての言語で: [configuration.md](2)"
 
 #: docs/python.md
 msgid "Every exception, what causes it, what to do"
-msgstr ""
+msgstr "すべての例外、その原因、するべきこと"
 
 #: docs/python.md
 msgid "[python/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[python/errors.md](1)。種類、すべての言語で: [diagnostics.md](2)"
 
 #: docs/python.md
 msgid "Threads, the GIL, callbacks, `asyncio` and cancelling"
-msgstr ""
+msgstr "スレッド、GIL、コールバック、`asyncio` と取り消し"
 
 #: docs/python.md
 msgid "[python/concurrency.md](1)"
-msgstr ""
+msgstr "[python/concurrency.md](1)"
 
 #: docs/python.md
 msgid "Closing, values checked before they cross, secrets, tracebacks, native code"
-msgstr ""
+msgstr "閉じること、渡す前に検査される値、シークレット、トレースバック、ネイティブコード"
 
 #: docs/python.md
 msgid "[python/safety.md](1)"
-msgstr ""
+msgstr "[python/safety.md](1)"
 
 #: docs/python.md
 msgid "[secrets.md](1), and [in Python](2)"
-msgstr ""
+msgstr "[secrets.md](1)、および [Python での扱い](2)"
 
 #: docs/python.md
 msgid "[python/operations.md](1)"
-msgstr ""
+msgstr "[python/operations.md](1)"
 
 #: docs/python.md
 msgid "Every shortcut of the Rust client and its Python"
-msgstr ""
+msgstr "Rust のクライアントのすべてのショートカットと、その Python での形"
 
 #: docs/python.md
 msgid "[python/shortcuts.md](1); the list, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)。一覧、すべての言語で: [shortcuts.md](2)"
 
 #: docs/python.md
 msgid "What is stable, what may change, supported Pythons"
-msgstr ""
+msgstr "何が安定していて、何が変わる可能性があるか、対応する Python"
 
 #: docs/python.md
 msgid "[python/stability.md](1)"
-msgstr ""
+msgstr "[python/stability.md](1)"
 
 #: docs/python.md
 msgid "How the package is made and tested"
-msgstr ""
+msgstr "パッケージがどう作られ、テストされるか"
 
 #: docs/python.md
 msgid "[python/internals.md](1)"
-msgstr ""
+msgstr "[python/internals.md](1)"
 
 #: docs/python.md
 msgid "Every class, function and constant"
-msgstr ""
+msgstr "すべてのクラス、関数、定数"
 
 #: docs/python.md
 msgid "The docstrings, below"
-msgstr ""
+msgstr "docstring（下記）"
 
 #: docs/python.md
 msgid "Every module, class and method has a docstring: `help(kmipkit)`, `help(kmipkit.Client)`, `help(kmipkit.operations.EncryptRequest)` (which says what each field is), or an editor's hover. Each request class says what its fields are, from the same text as the Rust and C documentation. Python's own `pydoc` renders them as pages, with nothing to install and without the C library (the package loads it only when it is first used):"
-msgstr ""
+msgstr "すべてのモジュール、クラス、メソッドに docstring があります: `help(kmipkit)`、`help(kmipkit.Client)`、`help(kmipkit.operations.EncryptRequest)`（各フィールドが何かを示します）、またはエディターのホバー。それぞれのリクエストクラスは、Rust と C のドキュメントと同じテキストで、フィールドが何であるかを示します。Python に付属の `pydoc` は、何もインストールせず、C ライブラリもなしで、ページとして表示します（パッケージがライブラリを読み込むのは、最初に使うときだけです）。"
 
 #: docs/python.md
 msgid "No rendered reference is published with a release: the docstrings are the reference, and `pydoc` shows them as they are in the version installed."
-msgstr ""
+msgstr "リリースとともに、表示用のリファレンスは公開していません。docstring がリファレンスで、`pydoc` は、インストールしたバージョンのものをそのまま示します。"
 
 #: docs/python.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions or a `Protocol` of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the package works against that. The identifiers are `str`, keys and data come out as `bytes`, and there is no global state to unwind but the loaded library. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "ライブラリを替えられるようにしておきたいプログラムは、少数の独自の関数または `Protocol`（`encrypt`、`decrypt`、`new_key` など）の後ろに `kmipkit` を置きます。パッケージに、それを妨げるものはありません。識別子は `str` で、鍵とデータは `bytes` として得られ、元に戻すべきグローバルな状態は、読み込まれたライブラリのほかにありません。サーバーの側に残るもの（鍵、その名前と属性）は、このライブラリのものではなく KMIP のもので、ほかのどの KMIP クライアントでも読み取れます（[採用](1)）。"
 
 #: docs/python/install.md
 msgid "The package `kmipkit` is pure Python; what it calls is a native library, `kmipkit_c`, which is the Rust library of this project behind its C ABI. Both are on PyPI: `pip install kmipkit` takes the wheel of the platform, which carries the library ([from PyPI](1)). Elsewhere pip takes the sdist, which has no library, and the library is installed apart. A clone of the repository is the way to a commit that is not released."
-msgstr ""
+msgstr "パッケージ `kmipkit` は純粋な Python です。呼び出すのは、このプロジェクトの Rust ライブラリを C ABI の後ろに置いた、ネイティブライブラリ `kmipkit_c` です。どちらも PyPI にあります。`pip install kmipkit` は、ライブラリの入った、プラットフォーム用の wheel を使います（[PyPI から](1)）。ほかの環境では、pip はライブラリの入っていない sdist を使い、ライブラリは別にインストールします。リリースされていないコミットを使うには、リポジトリのクローンを使います。"
 
 #: docs/python/install.md
 msgid "Know what is needed"
-msgstr ""
+msgstr "何が必要かを知る"
 
 #: docs/python/install.md
 msgid "Install the package from PyPI"
-msgstr ""
+msgstr "PyPI からパッケージをインストールする"
 
 #: docs/python/install.md
 msgid "[From PyPI](1)"
-msgstr ""
+msgstr "[PyPI から](1)"
 
 #: docs/python/install.md
 msgid "Build the native library"
-msgstr ""
+msgstr "ネイティブライブラリをビルドする"
 
 #: docs/python/install.md
 msgid "[Building the library](1)"
-msgstr ""
+msgstr "[ライブラリのビルド](1)"
 
 #: docs/python/install.md
 msgid "Put the package in a project from a clone or from Git"
-msgstr ""
+msgstr "クローンまたは Git から、プロジェクトにパッケージを入れる"
 
 #: docs/python/install.md
 msgid "[Installing the package](1)"
-msgstr ""
+msgstr "[パッケージのインストール](1)"
 
 #: docs/python/install.md
 msgid "Know where the library is looked for, and point at it"
-msgstr ""
+msgstr "ライブラリをどこで探すかを知り、それを指定する"
 
 #: docs/python/install.md
 msgid "[How the library is found](1)"
-msgstr ""
+msgstr "[ライブラリの見つけ方](1)"
 
 #: docs/python/install.md
 msgid "Know which library a package can use"
-msgstr ""
+msgstr "パッケージがどのライブラリを使えるかを知る"
 
 #: docs/python/install.md
 msgid "[The package and the library](1)"
-msgstr ""
+msgstr "[パッケージとライブラリ](1)"
 
 #: docs/python/install.md
 msgid "Ship the library inside the package"
-msgstr ""
+msgstr "ライブラリをパッケージの中に入れて配布する"
 
 #: docs/python/install.md
 msgid "[Wheels](1)"
-msgstr ""
+msgstr "[wheel](1)"
 
 #: docs/python/install.md
 msgid "Install a wheel file you have"
-msgstr ""
+msgstr "手元の wheel ファイルをインストールする"
 
 #: docs/python/install.md
 msgid "[Installing a wheel file you have](1)"
-msgstr ""
+msgstr "[手元の wheel ファイルのインストール](1)"
 
 #: docs/python/install.md
 msgid "Know what is tested"
-msgstr ""
+msgstr "何をテストしているかを知る"
 
 #: docs/python/install.md
 msgid "[Where it is tested](1)"
-msgstr ""
+msgstr "[テストしている環境](1)"
 
 #: docs/python/install.md
 msgid "The package. It has no dependency outside the standard library."
-msgstr ""
+msgstr "パッケージ。標準ライブラリのほかに依存関係はありません。"
 
 #: docs/python/install.md
 msgid "Building the native library, once, when it does not come in a wheel. Not at run time."
-msgstr ""
+msgstr "wheel に入っていない場合に、ネイティブライブラリを 1 回だけビルドするとき。実行時には必要ありません。"
 
 #: docs/python/install.md
 msgid "3.0 or later, with its headers (and `pkg-config` on Linux and macOS)"
-msgstr ""
+msgstr "3.0 以降とそのヘッダー（Linux と macOS では `pkg-config` も）"
 
 #: docs/python/install.md
 msgid "Building the library, which links to the system's OpenSSL; at run time, its shared libraries (`libssl`, `libcrypto`). A wheel needs neither: its library has OpenSSL built in ([wheels](1))."
-msgstr ""
+msgstr "システムの OpenSSL にリンクするライブラリのビルド。実行時には、その共有ライブラリ（`libssl`、`libcrypto`）。wheel には、どちらも必要ありません。そのライブラリは OpenSSL を内蔵しています（[wheel](1)）。"
 
 #: docs/python/install.md
 msgid "The build of the `openssl-sys` crate."
-msgstr ""
+msgstr "クレート `openssl-sys` のビルド。"
 
 #: docs/python/install.md
 msgid "With a wheel from PyPI, only the first line applies: OpenSSL is inside the wheel, on every system ([why](1)). On Debian and Ubuntu that is `sudo apt install build-essential pkg-config libssl-dev python3-venv` and Rust from <https://rustup.rs>. On macOS, OpenSSL is Homebrew's. What each system needs in detail is in [platforms.md](2); if the build does not find OpenSSL, see [the Rust troubleshooting](3)."
-msgstr ""
+msgstr "PyPI の wheel では、最初の行だけが当てはまります。どのシステムでも、OpenSSL は wheel の中にあります（[理由](1)）。Debian と Ubuntu では `sudo apt install build-essential pkg-config libssl-dev python3-venv` と、<https://rustup.rs> の Rust です。macOS では、OpenSSL は Homebrew のものです。それぞれのシステムに必要なものは、詳しくは [platforms.md](2) にあります。ビルドが OpenSSL を見つけない場合は、[Rust のトラブルシューティング](3)を参照してください。"
 
 #: docs/python/install.md
 msgid "From PyPI"
-msgstr ""
+msgstr "PyPI から"
 
 #: docs/python/install.md
 msgid "Into the virtual environment of a project:"
-msgstr ""
+msgstr "プロジェクトの仮想環境に:"
 
 #: docs/python/install.md
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr ""
+msgstr "リリースのワークフローが、リリース `python-vX.Y.Z` のたびにパッケージを PyPI に公開します。最初は 0.1.0、最新は 1.5.1 です（[リリース](1)）。sdist と 5 つの wheel があります。マシン用の wheel があれば、pip はそれを使います。"
 
 #: docs/python/install.md
 msgid "Wheel tag"
-msgstr ""
+msgstr "wheel のタグ"
 
 #: docs/python/install.md
 msgid "Linux x86-64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64、glibc 2.34 以降"
 
 #: docs/python/install.md
 msgid "Linux arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux arm64、glibc 2.34 以降"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Apple silicon"
-msgstr ""
+msgstr "macOS 11 以降、Apple シリコン"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Intel"
-msgstr ""
+msgstr "macOS 11 以降、Intel"
 
 #: docs/python/install.md
 msgid "Windows 10 or newer, x86-64"
-msgstr ""
+msgstr "Windows 10 以降、x86-64"
 
 #: docs/python/install.md
 msgid "Each wheel is `py3-none-<tag>`: one for every Python from 3.10 on. It carries `kmipkit_c` in `kmipkit/_lib/`, with OpenSSL built in: nothing else is installed, no cargo, no OpenSSL, no `KMIPKIT_LIBRARY` ([wheels](1)). The library inside is `kmipkit_c` built from the same commit as the package; `kmipkit.library_version()` and `kmipkit.abi_version()` give its version and ABI."
-msgstr ""
+msgstr "それぞれの wheel は `py3-none-<tag>` で、3.10 以降のすべての Python に 1 つです。`kmipkit/_lib/` に、OpenSSL を内蔵した `kmipkit_c` が入っています。ほかにインストールするものはなく、cargo も OpenSSL も `KMIPKIT_LIBRARY` も必要ありません（[wheel](1)）。中のライブラリは、パッケージと同じコミットからビルドした `kmipkit_c` です。そのバージョンと ABI は、`kmipkit.library_version()` と `kmipkit.abi_version()` が返します。"
 
 #: docs/python/install.md
 msgid "The wheel's OpenSSL is the one built into its library, fixed only by a new release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says which it is. A wheel cannot carry a library linked to the system's OpenSSL, as the jars and the NuGet packages do on Linux: the `manylinux` rules do not let it link `libssl`. To use the system's OpenSSL (its updates, its configuration, [a FIPS provider](1)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux archive of a C release or one built from source does: it comes before the wheel's ([how the library is found](2))."
-msgstr ""
+msgstr "wheel の OpenSSL は、そのライブラリに内蔵されたもので、修正されるのはパッケージの新しいリリースによってだけです。どれかは `kmipkit.openssl_version()`（1.1.0 以降）が示します。wheel には、Linux の jar や NuGet パッケージのように、システムの OpenSSL にリンクするライブラリを入れられません。`manylinux` の規則が `libssl` へのリンクを認めないからです。システムの OpenSSL（その更新、設定、[FIPS プロバイダー](1)）を使うには、C のリリースの Linux のアーカイブのものや、ソースからビルドしたもののように、それにリンクするライブラリを `KMIPKIT_LIBRARY` で指定してください。wheel のものより優先されます（[ライブラリの見つけ方](2)）。"
 
 #: docs/python/install.md
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr ""
+msgstr "それ以外（musl の Linux、2.34 より古い glibc、別のプロセッサー）では、pip は sdist `kmipkit-X.Y.Z.tar.gz` を使います。パッケージだけをインストールし、ライブラリはインストールしません。`import kmipkit` は動作しますが、最初の `Client` または `load_library()` は、パッケージの ABI の `kmipkit_c` が[見つかる](1)まで `OSError` を送出します。C のリリースのアーカイブは wheel と同じシステム用にビルドされているので、そのような環境では、リリースのタグ（パッケージ 1.5.1 では `c-v1.5.1`）のソースからライブラリをビルドし（[下記](2)）、`KMIPKIT_LIBRARY` でファイルを指定します（[パッケージとライブラリ](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
-msgstr ""
+msgstr "ライブラリのビルド"
 
 #: docs/python/install.md
 msgid "Without `--release` it goes to `target/debug/`: what the tests use, larger and slower. On Windows the build is told where OpenSSL is, as the continuous integration does with the runner's OpenSSL:"
-msgstr ""
+msgstr "`--release` を付けなければ `target/debug/` に入ります。テストが使うもので、より大きく、より低速です。Windows では、継続的インテグレーションがランナーの OpenSSL で行うように、OpenSSL の場所をビルドに指定します。"
 
 #: docs/python/install.md
 msgid "and, because Python does not look for the DLLs a library needs in `PATH`, `libcrypto-3-x64.dll` and `libssl-3-x64.dll` are copied next to `kmipkit_c.dll` (the package adds that directory to the DLL search when it loads the library)."
-msgstr ""
+msgstr "また、Python はライブラリに必要な DLL を `PATH` で探さないので、`libcrypto-3-x64.dll` と `libssl-3-x64.dll` を `kmipkit_c.dll` の隣にコピーします（パッケージは、ライブラリを読み込むときに、そのディレクトリを DLL の検索に加えます）。"
 
 #: docs/python/install.md
 msgid "`cargo build -p kmipkit-ffi --release --no-default-features` builds a library without its asynchronous pool and [the probe](1). The package loads it as well; only `AsyncPool` and `kmipkit.probe` then raise `RuntimeError` (`the KMIPKit library was built without its asynchronous pool`, `the KMIPKit library was built without the probe`)."
-msgstr ""
+msgstr "`cargo build -p kmipkit-ffi --release --no-default-features` は、非同期プールと[プローブ](1)のないライブラリをビルドします。パッケージはこれも読み込み、`AsyncPool` と `kmipkit.probe` だけが `RuntimeError` を送出します（`the KMIPKit library was built without its asynchronous pool`、`the KMIPKit library was built without the probe`）。"
 
 #: docs/python/install.md
 msgid "Installing the package"
-msgstr ""
+msgstr "パッケージのインストール"
 
 #: docs/python/install.md
 msgid "For a commit that is not released, into the virtual environment of a project, from the clone:"
-msgstr ""
+msgstr "リリースされていないコミットを、クローンからプロジェクトの仮想環境に:"
 
 #: docs/python/install.md
 msgid "What else has been tried:"
-msgstr ""
+msgstr "ほかに試したもの:"
 
 #: docs/python/install.md
 msgid "A copy of the package; install again after pulling."
-msgstr ""
+msgstr "パッケージのコピー。プルした後は、もう一度インストールしてください。"
 
 #: docs/python/install.md
 msgid "Editable: the clone is what is imported. What the tests and the examples use."
-msgstr ""
+msgstr "編集可能: インポートされるのはクローンです。テストとサンプルが使うものです。"
 
 #: docs/python/install.md
 msgid "A line `./KMIPKit/bindings/python` in `requirements.txt`"
-msgstr ""
+msgstr "`requirements.txt` の行 `./KMIPKit/bindings/python`"
 
 #: docs/python/install.md
 msgid "pip takes a directory as a requirement."
-msgstr ""
+msgstr "pip は、要件としてディレクトリを受け取ります。"
 
 #: docs/python/install.md
 msgid "Tried with pip 26.3 (Python 3.15, Git 2.53), in an empty virtual environment. pip clones with the system's `git`. It installs the package only: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` (`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`) until the native library is [built with cargo](1) and [found](2)."
-msgstr ""
+msgstr "pip 26.3（Python 3.15、Git 2.53）で、空の仮想環境で試しました。pip はシステムの `git` でクローンします。インストールするのはパッケージだけです。`import kmipkit` は動作しますが、最初の `Client` または `load_library()` は、ネイティブライブラリを [cargo でビルドし](1)、それが[見つかる](2)まで、`OSError`（`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`）を送出します。"
 
 #: docs/python/install.md
 msgid "The same with `uv pip install`, or `uv add` (a `git` source in `[tool.uv.sources]`)"
-msgstr ""
+msgstr "同じことを `uv pip install`、または `uv add`（`[tool.uv.sources]` の `git` のソース）で"
 
 #: docs/python/install.md
 msgid "Tried with uv 0.13.13. The same: the package only."
-msgstr ""
+msgstr "uv 0.13.13 で試しました。同じく、パッケージだけです。"
 
 #: docs/python/install.md
 msgid "The same address with a commit, `...KMIPKit@<commit>#subdirectory=bindings/python`"
-msgstr ""
+msgstr "コミットを付けた同じアドレス `...KMIPKit@<commit>#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "Installs that commit. Tried with uv 0.13.13."
-msgstr ""
+msgstr "そのコミットをインストールします。uv 0.13.13 で試しました。"
 
 #: docs/python/install.md
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr ""
+msgstr "リリースのタグを付けた同じアドレス `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
-msgstr ""
+msgstr "見込み"
 
 #: docs/python/install.md
 msgid "Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release."
-msgstr ""
+msgstr "試していません。タグも、コミットと同じく Git の参照です。リリースには PyPI のほうが簡単です。"
 
 #: docs/python/install.md
 msgid "Installed this way, a version is a commit: the package still says the version of the last release in its `pyproject.toml` until the next one is prepared. Note which commit (`git rev-parse HEAD` in the clone), or name it in the Git address (`@<commit>`; `uv add` records it in `uv.lock`), and move it on purpose ([stability](1)). A package installed from Git and a library built from a clone come from two places: build the library at the commit of the package ([the package and the library](2))."
-msgstr ""
+msgstr "この方法でインストールすると、バージョンはコミットです。次のリリースが準備されるまで、パッケージは `pyproject.toml` の最後のリリースのバージョンを示します。どのコミットかを記録するか（クローンで `git rev-parse HEAD`）、Git のアドレスで指定し（`@<commit>`。`uv add` は `uv.lock` に記録します）、意図的に進めてください（[安定性](1)）。Git からインストールしたパッケージと、クローンからビルドしたライブラリは、2 つの場所から来ます。ライブラリは、パッケージのコミットでビルドしてください（[パッケージとライブラリ](2)）。"
 
 #: docs/python/install.md
 msgid "The package is generated for one binary interface of the library, its ABI (`2` today). When it loads the library, it checks:"
-msgstr ""
+msgstr "パッケージは、ライブラリの 1 つのバイナリインターフェイス、つまり ABI（今日は `2`）のために生成されます。ライブラリを読み込むときに、次のことを検査します。"
 
 #: docs/python/install.md
 msgid "that the library's ABI (`kmip_abi_version()`) is the package's, and refuses one of another (`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`);"
-msgstr ""
+msgstr "ライブラリの ABI（`kmip_abi_version()`）がパッケージのものであること。別のものは拒否します（`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`）。"
 
 #: docs/python/install.md
 msgid "that every function the package needs is there, and refuses a library that lacks one: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
-msgstr ""
+msgstr "パッケージに必要なすべての関数があること。1 つでもなければ拒否します: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr ""
+msgstr "ABI が同じで、ライブラリが、パッケージを生成したときのリリースか、より新しいものであれば、パッケージとライブラリは一緒に動作します（[リリース](1)）。2 つのバージョンはそれぞれ独自のもので、等しい必要はありません。リリースの wheel には、そのようなライブラリが入っています。sdist では、パッケージ 1.5.1 に `kmipkit_c` 1.5.1（C のリリース `c-v1.5.1`、ABI 2）が合います。クローンからは、同じチェックアウトから両方をビルドするのが簡単です。パッケージの ABI だと示しながら構造体の配置が異なるライブラリ（変更したソースから別にビルドしたもの）は、この検査では分かりません。両方を 1 つのクローンからビルドしてください。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
-msgstr ""
+msgstr "ライブラリは、何かが最初に必要とするとき（最初の `Client`、`Item`、`Attributes` など）に、プロセスごとに 1 回だけ読み込まれます。次の順で探します。指定されたパス（1 または 2）があれば、試すのはそれだけです。なければ、3 と 4 のうち最初に読み込めたものが使われます。"
 
 #: docs/python/install.md
 msgid "The path given to `kmipkit.load_library(path)`, called before anything else of the package."
-msgstr ""
+msgstr "パッケージのほかの何よりも先に呼び出した、`kmipkit.load_library(path)` に渡したパス。"
 
 #: docs/python/install.md
 msgid "A copy inside the package, `kmipkit/_lib/` (what a [wheel](1) for one platform carries)."
-msgstr ""
+msgstr "パッケージの中のコピー `kmipkit/_lib/`（1 つのプラットフォーム用の [wheel](1) に入っているもの）。"
 
 #: docs/python/install.md
 msgid "The system's loader: `ctypes.util.find_library(\"kmipkit_c\")`, then the bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library), which the loader looks for where it always does (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, the directories of the system)."
-msgstr ""
+msgstr "システムのローダー: `ctypes.util.find_library(\"kmipkit_c\")`、次にファイル名だけ（`libkmipkit_c.so` と `libkmipkit_c.so.2`、`libkmipkit_c.dylib` と `libkmipkit_c.2.dylib`、`kmipkit_c.dll`。番号はパッケージの ABI で、`make install` がライブラリに付ける名前です）。ローダーは、いつもの場所（`LD_LIBRARY_PATH`、`DYLD_LIBRARY_PATH`、システムのディレクトリ）で探します。"
 
 #: docs/python/install.md
 msgid "When none loads, the error says what was tried and why each failed ([what that looks like](1))."
-msgstr ""
+msgstr "どれも読み込めなければ、エラーが、何を試し、それぞれがなぜ失敗したかを示します（[どのように見えるか](1)）。"
 
 #: docs/python/install.md
 msgid "`load_library()` with no argument loads it now from where it is looked for, so that a program finds out at start rather than at its first request; with a path, it uses that file and nothing else. Once loaded, the library stays for the life of the process: `load_library(path)` again raises `RuntimeError` (`the KMIPKit library is already loaded`), and `load_library()` again does nothing."
-msgstr ""
+msgstr "引数なしの `load_library()` は、上の順で探して今すぐ読み込みます。プログラムが、最初のリクエストではなく起動時に問題を知るためです。パスを渡すと、そのファイルだけを使います。読み込まれたライブラリは、プロセスが終わるまで残ります。もう一度 `load_library(path)` を呼び出すと `RuntimeError`（`the KMIPKit library is already loaded`）が送出され、もう一度 `load_library()` を呼び出しても何も起こりません。"
 
 #: docs/python/install.md
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr ""
+msgstr "`kmipkit.__version__` はパッケージのバージョン（`pyproject.toml` のもの）、`library_version()` はライブラリのバージョン、`abi_version()` はライブラリの ABI です。ここで 2 つのバージョンが等しいのは、どちらも `1.5.1` だからです。別々にリリースされ、等しい必要はありません。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not looked for in the working directory: give a path for that (`.\\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any program does."
-msgstr ""
+msgstr "Windows では、隣にある DLL（OpenSSL のもの）が見つかるように、読み込む前に、ライブラリのディレクトリが DLL の検索パスに加えられます（`os.add_dll_directory`）。名前だけ（`kmipkit_c.dll`）ではディレクトリがなく、作業ディレクトリでも探しません。そこを使うには、パスを指定してください（`.\\kmipkit_c.dll`）。Linux と macOS では、ライブラリは、ほかのプログラムと同じように OpenSSL を見つけます。"
 
 #: docs/python/install.md
 msgid "Wheels"
-msgstr ""
+msgstr "wheel"
 
 #: docs/python/install.md
 msgid "A wheel for one platform carries the library in `kmipkit/_lib/`, where step 3 above finds it: `pip install` of the wheel is then all a program needs, with no cargo and no OpenSSL to install. The release workflow ([`release.yml`](1)) builds them for a Python release: the sdist (no library), and one wheel per platform, tagged `manylinux_2_34_x86_64`, `manylinux_2_34_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64` and `win_amd64`. The library inside each has OpenSSL built in, as Python's packaging expects of a wheel ([OpenSSL in the prebuilt libraries](2)). The sdist and the wheels are published to PyPI, where `pip install kmipkit` chooses the wheel of the platform ([from PyPI](3)); the same files are in [the GitHub release](4), and a wheel can be installed from there with `pip install <url of the wheel>` ([releases](5))."
-msgstr ""
+msgstr "1 つのプラットフォーム用の wheel は、上の手順 3 で見つかる `kmipkit/_lib/` にライブラリを持っています。そのため、プログラムに必要なのは wheel の `pip install` だけで、cargo も、インストールする OpenSSL も必要ありません。リリースのワークフロー（[`release.yml`](1)）が、Python のリリースのためにビルドします: sdist（ライブラリなし）と、プラットフォームごとに 1 つの wheel。タグは `manylinux_2_34_x86_64`、`manylinux_2_34_aarch64`、`macosx_11_0_arm64`、`macosx_11_0_x86_64`、`win_amd64` です。それぞれの中のライブラリは、Python のパッケージングが wheel に求めるとおり、OpenSSL を内蔵しています（[ビルド済みライブラリの中の OpenSSL](2)）。sdist と wheel は PyPI に公開され、`pip install kmipkit` がプラットフォーム用の wheel を選びます（[PyPI から](3)）。同じファイルは [GitHub のリリース](4)にもあり、`pip install <url of the wheel>` でそこから wheel をインストールできます（[リリース](5)）。"
 
 #: docs/python/install.md
 msgid "A wheel built by hand from the clone works the same way: the library is copied to `src/kmipkit/_lib/` (listed in `.gitignore`), and `hatchling` includes that directory. `uv build --wheel` then tags the wheel `py3-none-any`, which says it fits every system while the library inside fits one; the release workflow gives it its platform's tag with `wheel tags --platform-tag`, and whoever builds one by hand has to do the same before sharing it."
-msgstr ""
+msgstr "クローンから手でビルドした wheel も、同じように動作します。ライブラリを `src/kmipkit/_lib/`（`.gitignore` に記載）にコピーすると、`hatchling` がそのディレクトリを含めます。その後 `uv build --wheel` は wheel に `py3-none-any` のタグを付けます。これは、すべてのシステムに合うという意味ですが、中のライブラリが合うのは 1 つだけです。リリースのワークフローは `wheel tags --platform-tag` でプラットフォームのタグを付けます。手でビルドする場合も、共有する前に同じことをしなければなりません。"
 
 #: docs/python/install.md
 msgid "Installing a wheel file you have"
-msgstr ""
+msgstr "手元の wheel ファイルのインストール"
 
 #: docs/python/install.md
 msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr ""
+msgstr "wheel は 1 つのファイルです（`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`）: リリースのもの、ワークフローの成果物のもの、または上のようにビルドしたもの。パスを指定して、プロジェクトの仮想環境にインストールします。"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
-msgstr ""
+msgstr "（`uv pip install <file>.whl` と `uv add <file>.whl` でも同じです。）pip は、プラットフォームのタグがマシンのものではない wheel を拒否します（\"is not a supported wheel on this platform\"）。自分のシステムのものを使ってください。"
 
 #: docs/python/install.md
 msgid "The wheel brings its own native library, `kmipkit/_lib/libkmipkit_c.so` (`.dylib`, `.dll`), and that library has its own OpenSSL inside: it is built with the feature `vendored-openssl` of `kmipkit-ffi`, so it does not load the system's `libssl` and needs nothing installed besides Python. No cargo, no `KMIPKIT_LIBRARY`. A `KMIPKIT_LIBRARY` left set from working with a clone still comes first ([how the library is found](1)): unset it to use the wheel's. To see which library was loaded:"
-msgstr ""
+msgstr "wheel には、独自のネイティブライブラリ `kmipkit/_lib/libkmipkit_c.so`（`.dylib`、`.dll`）が入っていて、その中に独自の OpenSSL があります。`kmipkit-ffi` の機能 `vendored-openssl` でビルドされているので、システムの `libssl` を読み込まず、Python のほかにインストールするものは必要ありません。cargo も `KMIPKIT_LIBRARY` も不要です。クローンで作業したときに設定したままの `KMIPKIT_LIBRARY` があると、やはりそれが優先されます（[ライブラリの見つけ方](1)）。wheel のものを使うには、設定を外してください。どのライブラリが読み込まれたかを見るには:"
 
 #: docs/python/install.md
 msgid "The workflow [`python.yml`](1) runs on every pull request, on every push to `main` and to a release branch, and every week:"
-msgstr ""
+msgstr "ワークフロー [`python.yml`](1) は、すべてのプルリクエスト、`main` とリリースブランチへのすべてのプッシュ、そして毎週実行されます。"
 
 #: docs/python/install.md
 msgid "`cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery."
-msgstr ""
+msgstr "`cargo xtask python --check`（生成されたモジュールが最新であること）。パッケージ、そのテストとサンプル、検証スイートに対する `ruff check`、`ruff format --check`、`mypy --strict`。"
 
 #: docs/python/install.md
 msgid "3.10 and 3.15"
-msgstr ""
+msgstr "3.10 と 3.15"
 
 #: docs/python/install.md
 msgid "The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers."
-msgstr ""
+msgstr "cargo でビルドしたライブラリ（Windows では、ランナーの OpenSSL を使い、その DLL を隣にコピー）。`uv` で編集可能な形でインストールしたパッケージ。`pytest`: テストサーバーに対する、パッケージのすべてのテスト。"
 
 #: docs/python/install.md
 msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr ""
+msgstr "[`verifications/python`](1) の検証スイートのインストール、そのテスト、コマンドラインの読み取り、サーバーなしでの失敗の確認。"
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
-msgstr ""
+msgstr "CI が PyPI から取得するすべてのパッケージは、要件ファイルにあるバージョンの wheel で（セットアップスクリプトが実行されないように `--only-binary :all:`）、そこにある SHA-256 と照合されます。"
 
 #: docs/python/install.md
 msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr ""
+msgstr "pytest、ruff、mypy と、それらに必要なもの: `requirements-dev.txt`（`bindings/python` と `verifications/python` に 1 つずつ）。`uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` でインストールします。"
 
 #: docs/python/install.md
 msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr ""
+msgstr "検証スイートの `cryptography` と、それに必要なもの: `verifications/python/requirements.txt`。同じ方法でインストールします。"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."
-msgstr ""
+msgstr "ビルドバックエンドの hatchling と、それに必要なもの: `bindings/python/requirements-build.txt`。パッケージの編集可能なインストールに `--build-constraints` で渡します。ほかには何もインストールしません（`--no-deps`）。"
 
 #: docs/python/install.md
 msgid "The command that made each file is at its top; Dependabot proposes their updates."
-msgstr ""
+msgstr "それぞれのファイルを作ったコマンドは、その先頭にあります。更新は Dependabot が提案します。"
 
 #: docs/python/install.md
 msgid "For a release, the release workflow also reads each Linux wheel with `auditwheel` and stops unless the wheel is consistent with its `manylinux_2_34` tag: no glibc symbol newer than 2.34, and no shared library that manylinux does not allow (as `libssl`). It installs the x86-64 one in a fresh virtual environment and imports it."
-msgstr ""
+msgstr "リリースでは、リリースのワークフローが、それぞれの Linux の wheel を `auditwheel` でも読み取り、wheel が `manylinux_2_34` のタグと合っていなければ止まります: 2.34 より新しい glibc のシンボルがなく、（`libssl` のように）manylinux が認めない共有ライブラリもないこと。x86-64 のものは、新しい仮想環境にインストールし、インポートします。"
 
 #: docs/python/install.md
 msgid "The runners are GitHub's `ubuntu-latest` (x86-64), `macos-latest` (arm64) and `windows-latest` (x86-64). What is not tested (other processors, musl, other TLS libraries, PyPy) is listed in [platforms.md](1); PyPy is not run either. The tests are described in [How the package is made and tested](2)."
-msgstr ""
+msgstr "ランナーは、GitHub の `ubuntu-latest`（x86-64）、`macos-latest`（arm64）、`windows-latest`（x86-64）です。テストしていないもの（ほかのプロセッサー、musl、ほかの TLS ライブラリ、PyPy）は [platforms.md](1) に一覧があります。PyPy も実行していません。テストは[パッケージがどう作られ、テストされるか](2)で説明しています。"
 
 #: bindings/python/examples/README.md
 msgid "Examples in Python"
-msgstr ""
+msgstr "Python のサンプル"
 
 #: bindings/python/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in Python: the same steps, the same output. The guide of the Python package ([`docs/python.md`](3)) shows seven of them whole. Of four it also shows what they print, and its tests run them and compare: `quickstart.py` in [`docs/python.md`](4), `batch.py` in [batches](5), `listener.py` in [answering the server](6) and `profiles.py` in [connecting](7). The others are `request_hook.py` in [the request hook](8), `telemetry.py` in [metrics and traces](9) and `field_encryption.py` in [encrypted columns](10). `profiles.py` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.ts` and `examples/profiles` in the other languages ([profiles.md](11))."
-msgstr ""
+msgstr "作業ごとに 1 つずつの、任意の KMIP サーバーに対して実行できる完全なプログラムです。それぞれ、上から下へ読み、そこからコピーするための 1 つのファイルで、プロトコルの知識は必要ありません。C ライブラリのサンプル（[`crates/kmipkit-ffi/examples`](1)）と Rust ライブラリのサンプル（[`crates/kmipkit/examples`](2)）を Python で書いたもので、手順も出力も同じです。Python パッケージのガイド（[`docs/python.md`](3)）は、そのうち 7 つの全体を示しています。4 つについては、表示するものも示し、テストが実行して比較します: [`docs/python.md`](4) の `quickstart.py`、[バッチ](5)の `batch.py`、[サーバーへの応答](6)の `listener.py`、[接続](7)の `profiles.py`。ほかは、[リクエストフック](8)の `request_hook.py`、[メトリクスとトレース](9)の `telemetry.py`、[暗号化列](10)の `field_encryption.py` です。`profiles.py` は、ほかの言語では `profiles.rs`、`profiles.c`、`Profiles.java`、`Profiles.cs`、`profiles.cpp`、`profiles.ts`、`examples/profiles` です（[profiles.md](11)）。"
 
 #: bindings/python/examples/README.md
 msgid "The asynchronous pool from `asyncio`: requests in flight without blocking the event loop."
-msgstr ""
+msgstr "`asyncio` からの非同期プール: イベントループをブロックせずに、複数のリクエストを同時に処理します。"
 
 #: bindings/python/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; in a program where another thread calls `listener.close()`, `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "サーバーが開く接続を受け入れ、その *Put* と *Notify* に `Handler` で応答します。止めるまで動作します（Ctrl+C）。サーバーがないまま 5 分経つと `TimeoutFailure` になり、もう一度受け入れます。別のスレッドが `listener.close()` を呼び出すプログラムでは、`ListenerClosed` がループを終わらせます。"
 
 #: bindings/python/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを、プログラム自身のコードから測定します（[プローブ](1)）。Ctrl-C で止まり、サーバーには何も残りません。`KMIP_HTTPS_PORT`、`KMIP_PROBE_VENDOR`、`KMIP_PROBE_PRODUCT`、`KMIP_PROBE_PRODUCT_VERSION`、`KMIP_PROBE_PRODUCT_VENDOR`、`KMIP_PROBE_READ_ONLY` は、専用の変数です。"
 
 #: bindings/python/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is."
-msgstr ""
+msgstr "メッセージをトレースし、リクエストを送信前にプレビューして検査し、サーバーのエラーをライブラリのものと区別し、エラーのヒントと詳細を読み取り、ライブラリのログを有効にします（`KMIPKIT_LOG=debug`、または `KMIP_LOG_TO_PYTHON` を設定した `kmipkit.enable_logging`）。リクエスト形式（`operations.CreateRequest`）で書かれた、唯一のサンプルです。"
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
@@ -663,27 +663,27 @@ msgstr "プログラムがサーバーに作らせる鍵についての規則を
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
-msgstr ""
+msgstr "SQLAlchemy を使って、書き込むときにシールし、読み取るときに開くデータベースの列（`kmipkit.sqlalchemy.EncryptedString`、[ガイド](1)）。`kmipkit[sqlalchemy]` と、`envelope.py` と同じくサーバーが必要です。1.2.0 以降。"
 
 #: bindings/python/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on."
-msgstr ""
+msgstr "OpenTelemetry による、すべての呼び出しのメトリクスとスパン: 操作ごとの呼び出し、所要時間、種類と理由ごとの失敗、プールの接続（`kmipkit.telemetry.Telemetry`、[ガイド](1)）。`kmipkit[otel]` と `opentelemetry-sdk` が必要です。1.2.0 以降。"
 
 #: bindings/python/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "KMS の外に決して出ない鍵で署名する JSON Web Token と、鍵の変更を通してそれを検証する JWK Set: PyJWT を使い、これが必要です（`pip install 'pyjwt[crypto]'`）（[ガイド](1)）。1.3.0 以降"
 
 #: bindings/python/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "パッケージ `cryptography` を使い、これが必要です（`pip install 'kmipkit[cryptography]'`）。それぞれ KMS の外に決して出ない鍵で署名する、証明書の要求と証明書（[ガイド](1)）。1.3.0 以降"
 
 #: bindings/python/examples/README.md
 msgid "The package and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "パッケージと、それが呼び出す C ライブラリを、リポジトリのルートから:"
 
 #: bindings/python/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` は、ライブラリのファイルを指定します（Windows では `kmipkit_c.dll`、macOS では `libkmipkit_c.dylib`）。なければ、パッケージは自身のコピーを探し、次にシステムのローダーに求めます（[ライブラリの見つけ方](1)）。代わりに PyPI のパッケージ（`pip install kmipkit`、ライブラリの入った wheel）を使えば、cargo も `KMIPKIT_LIBRARY` も必要ありません。ただし、サンプルはそのリリースのタグ（`python-v1.5.1`）のものを使ってください。`main` のこのディレクトリのものは、まだリリースされていないものを使うことがあります。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -703,11 +703,11 @@ msgstr "`profiles.py` 用: 最初にファイルから読み込むプロファ�
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "`listener.py` 用: 待ち受けるアドレス。その場合、`KMIP_CERT` と `KMIP_KEY` はリスナーの証明書と鍵、`KMIP_CA` は受け入れるサーバーの認証局です（3 つとも必須）。"
 
 #: bindings/python/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` and `config_secret.py` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.py` (its HTTPS port as the second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM, which a port of its `--identity` does. `sign.py`, `certificate.py` and `wrap_export.py` need what it does not have (key pairs, *Sign*, key wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests, which run them. It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "手元に KMIP サーバーがない場合。リポジトリのテストサーバーは、*Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify*、*Delete Attribute*、*Re-key*、*Re-key Key Pair*、*Encrypt* と *Decrypt*（鍵との XOR で、暗号ではありません）、*Discover Versions*、*Query*（どの製品かは示しません）に応答します（[方法](1)）。`quickstart.py`、`batch.py`、`pool.py`、`async_pool.py`、`diagnostics.py`、`request_hook.py`、`telemetry.py`、`reencrypt.py`、`tape_key.py`、`connect.py`、`key_lifecycle.py` と `config_secret.py`（この最後の 2 つには `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` を指定）、`profiles.py`（2 つ目のサーバーとして、その HTTPS のポートを使用）には十分です。`encrypt.py`、`envelope.py`、`field_encryption.py` には AES-GCM が必要で、`--identity` のポートが行います。`sign.py`、`certificate.py`、`wrap_export.py` には、それにないもの（鍵ペア、*Sign*、鍵のラップ、証明書）が必要です。`jwt_tokens.py`、`signing_key.py`、`byok_wrap.py`、`transfer_keys.py`、`post_quantum.py` には、テスト用に起動するサーバーが必要で、テストがそれらを実行します。渡されたディレクトリに自分の証明書を作り、`ready <TLS port> <HTTPS port>` を表示し、標準入力が閉じると止まります。"
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -715,183 +715,183 @@ msgstr "[`_common.py`](1) には、共有しているもの（変数の読み取
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
-msgstr ""
+msgstr "接続は `Client` で、`with` ブロックで使います。ブロックが終わると閉じられます（そうしなければ、ガベージコレクションされるときです）。"
 
 #: bindings/python/examples/README.md
 msgid "Every operation is a method with keyword arguments named as the fields of the specification; the calls of the Rust client are there with their names and their arguments in the same order (`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)`: [shortcuts](1)). Its answer is a frozen dataclass (`EncryptResponse`). The request classes (`operations.EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.py` is written that way, and says when to."
-msgstr ""
+msgstr "すべての操作は、仕様のフィールドの名前のキーワード引数を受け取るメソッドです。Rust のクライアントの呼び出しも、同じ名前と、同じ順序の引数であります（`client.create_aes_key(256, name=..., usage=...)`、`client.encrypt(key, data, cryptographic_parameters=...)`: [ショートカット](1)）。レスポンスは frozen dataclass（`EncryptResponse`）です。リクエストクラス（`operations.EncryptRequest`）、つまりリクエスト形式は、先にリクエストを組み立て、後で送信、プレビュー、検査するためのものです。`diagnostics.py` はその形で書かれ、いつ使うかを示しています。"
 
 #: bindings/python/examples/README.md
 msgid "A failure raises a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass and `kind` say what kind, `result_reason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "失敗では `KmipError` が送出されます。サーバーが拒否した場合は `KmipServerError`、もとになるレスポンスがない場合は `KmipLibraryError` です。どの種類かはサブクラスと `kind` が、サーバーが何と示したかは `result_reason` が、何をすれば直るかは `hint` が示します。"
 
 #: bindings/python/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: the ones built most from named fields (`CryptographicParameters`, `RevocationReason`, `Name`, the objects of *Register*: [structures](1)), whose `to_item()` gives it, the others (a *Key Wrapping Specification*) built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "オブジェクトの属性は `Attributes` のリストです。リクエストのフィールドではない KMIP の構造体は、`Item` として渡します。よく組み立てるものは名前付きフィールドから作り（`CryptographicParameters`、`RevocationReason`、`Name`、*Register* のオブジェクト: [構造体](1)）、その `to_item()` が返します。ほかのもの（*Key Wrapping Specification*）はタグで組み立てます。レスポンスがアイテムとして持つもの（鍵、証明書）も、それで読み取ります。"
 
 #: bindings/python/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the enumerations of `kmipkit.constants`, and a vendor's of `kmipkit.vendors`."
-msgstr ""
+msgstr "タグ、列挙型の値、マスクのビットは、常に `kmipkit.constants` の列挙型で、ベンダーのものは `kmipkit.vendors` の定数です。"
 
 #: bindings/python/examples/README.md
 msgid "All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "当時あったすべてのサンプルが成功しました（1.1.0 以降のものは後から加わり、`post_quantum.py` には、このサーバーが対応していない KMIP 3.0 が必要です）。`certificate.py` には `KMIP_VENDOR=cosmian` が必要で、これは 2026-12-10 に `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` に代わりました（サーバーは、独自の構造体からだけ主体者を読み取ります: `docs/interop/` の相違 D13）。"
 
 #: bindings/python/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Python 3.10 and later: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads, an asynchronous pool for `asyncio`, and answers to what a server sends to the client. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detect_profile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) called through `ctypes`; the package has no other dependency."
-msgstr ""
+msgstr "Python 3.10 以降のための、Key Management Interoperability Protocol（KMIP 2.0、2.1、3.0）のクライアントです。TLS または HTTPS で、TTLV、JSON、XML を使う仕様のすべての操作、バッチ、スレッドのための接続のプール、`asyncio` のための非同期プール、サーバーがクライアントに送るものへの応答があります。デフォルトでは、KMIP が定めるとおりに書きます。KMIP が許す形の一部だけを読み取るサーバーには、**プロファイル**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）、または接続、1 つの呼び出し、バッチの設定で対応するので、1 つのプログラムが、同じコードで複数のサーバーと通信できます。`client.detect_profile()` は、どのプロファイルが必要かをサーバーに尋ね、ライブラリにないプロファイルは、実行時にファイルから読み込みます。KMIPKit のネイティブライブラリ（C のインターフェイスを持つ Rust）を `ctypes` で呼び出します。パッケージにほかの依存関係はありません。"
 
 #: bindings/python/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
-msgstr ""
+msgstr "バージョン 1.5.1（最初の安定版は 1.0.0）。メンテナーは 1 人です。GitHub で `python-v1.5.1` としてリリースされ、リリースのワークフローがそこから sdist と wheel をここに公開します（[リリース](1)）。変更は[変更履歴](2)にあります。プログラムを壊すのは MAJOR バージョンだけです（[安定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
-msgstr ""
+msgstr "wheel には、OpenSSL を内蔵したネイティブライブラリが入っています。対象は次のとおりです。"
 
 #: bindings/python/README.md
 msgid "Linux x86-64 and arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64 と arm64、glibc 2.34 以降"
 
 #: bindings/python/README.md
 msgid "macOS 11 or newer, Apple silicon and Intel"
-msgstr ""
+msgstr "macOS 11 以降、Apple シリコンと Intel"
 
 #: bindings/python/README.md
 msgid "There `pip install kmipkit` is all a program needs. Anywhere else pip takes the sdist, which has no library: build it from the repository (Rust 1.94, OpenSSL 3 with its headers) and say where it is:"
-msgstr ""
+msgstr "これらでは、プログラムに必要なのは `pip install kmipkit` だけです。それ以外では、pip はライブラリの入っていない sdist を使います。リポジトリからビルドし（Rust 1.94、ヘッダーを含む OpenSSL 3）、場所を指定してください。"
 
 #: bindings/python/README.md
 msgid "What each system needs, how the library is found, and installing a commit that is not released, from a clone or from Git: [install](1)."
-msgstr ""
+msgstr "それぞれのシステムに必要なもの、ライブラリの見つけ方、リリースされていないコミットの、クローンまたは Git からのインストール: [インストール](1)。"
 
 #: bindings/python/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task (connecting, server profiles, keys, cryptography, batches, threads and asyncio, what a server sends, vendors), every setting, every exception, every operation, every shortcut of the Rust client with its Python, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[ガイド](1): 5 分で最初のリクエスト。その後は、作業ごとのページ（接続、サーバープロファイル、鍵、暗号、バッチ、スレッドと asyncio、サーバーが送るもの、ベンダー）、すべての設定、すべての例外、すべての操作、Rust のクライアントのすべてのショートカットとその Python での形、実際のメッセージを載せたトラブルシューティング。"
 
 #: bindings/python/README.md
 msgid "A failure raises a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `kmipkit.enable_logging()`, shows what the library does."
-msgstr ""
+msgstr "失敗では、`KmipServerError`（サーバーが応答し、拒否した）または `KmipLibraryError`（もとになるレスポンスがない）が、ヒントとともに送出されます。どちらも `KmipError` です。`KMIPKIT_LOG=debug`、または `kmipkit.enable_logging()` で、ライブラリが行うことを見られます。"
 
 #: bindings/python/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `kmipkit.probe.run`, measures what it needs and writes its profile. It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "[プローブ](1): ライブラリにプロファイルがないサーバーでは、コマンド `kmipkit-probe`、または `kmipkit.probe.run` が、何が必要かを測定し、そのプロファイルを書きます。0.3.0 以降のすべてのリリースに入っています。"
 
 #: bindings/python/README.md
 msgid "[Envelope encryption](1): from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again."
-msgstr ""
+msgstr "[エンベロープ暗号化](1): 1.1.0 以降、`kmipkit.Envelope` は、KMS の鍵で保護した専用の鍵を使ってプログラム内でデータをシールし、データを暗号化し直さずに KMS の鍵をローテーションします。"
 
 #: bindings/python/README.md
 msgid "`help(kmipkit)` and the docstrings: every request and response class says what each field is."
-msgstr ""
+msgstr "`help(kmipkit)` と docstring: すべてのリクエストとレスポンスのクラスが、それぞれのフィールドが何かを示します。"
 
 #: bindings/python/README.md
 msgid "Five modules are generated by `cargo xtask python` and are not edited by hand; how the package is made and tested, and how its guide is checked, is in [internals](1)."
-msgstr ""
+msgstr "5 つのモジュールは `cargo xtask python` が生成し、手で編集しません。パッケージがどう作られ、テストされるか、ガイドがどう検査されるかは、[内部](1)にあります。"
 
 #: docs/python/connecting.md
 msgid "Everything about a connection is said once, in `Options`, and the connection is made when the `Client` is: `Client(options)` opens it, does the TLS handshake and agrees on a KMIP version with the server, or raises. [`examples/connect.py`](1) does each step and asks the server what it offers; it is the first thing to run against a new server."
-msgstr ""
+msgstr "接続についてのすべては、`Options` で 1 回だけ指定し、`Client` を作ると接続します。`Client(options)` は接続を開き、TLS ハンドシェイクを行い、サーバーと KMIP のバージョンに合意するか、例外を送出します。[`examples/connect.py`](1) は、それぞれの手順を行い、サーバーに何を提供するかを尋ねます。新しいサーバーに対して最初に実行するものです。"
 
 #: docs/python/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1); this page is how to use them. The TLS of the connection is OpenSSL's, inside the native library: Python's `ssl` module, its default context and its certificate store play no part."
-msgstr ""
+msgstr "すべての設定は、デフォルトとともに [settings.md](1) にあります。このページは、その使い方です。接続の TLS は、ネイティブライブラリの中の OpenSSL のものです。Python の `ssl` モジュール、そのデフォルトのコンテキスト、その証明書ストアは関係しません。"
 
 #: docs/python/connecting.md
 msgid "Talk to a server that reads only some forms; several servers at once"
-msgstr ""
+msgstr "一部の形だけを読み取るサーバーと通信する。複数のサーバーを同時に使う"
 
 #: docs/python/connecting.md
 msgid "[Detecting a server's profile](1), [loading a profile from a file](2)"
-msgstr ""
+msgstr "[サーバーのプロファイルの検出](1)、[ファイルからのプロファイルの読み込み](2)"
 
 #: docs/python/connecting.md
 msgid "[User names, passwords and other credentials](1)"
-msgstr ""
+msgstr "[ユーザー名、パスワード、その他の認証情報](1)"
 
 #: docs/python/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust."
-msgstr ""
+msgstr "信頼する認証局の証明書を含む PEM ファイル。"
 
 #: docs/python/connecting.md
 msgid "The same, in memory (`bytes` of PEM)."
-msgstr ""
+msgstr "同じものをメモリで（PEM の `bytes`）。"
 
 #: docs/python/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "OpenSSL が見つける、システムの認証局（`SSL_CERT_FILE`、`SSL_CERT_DIR`、そのデフォルトのディレクトリ）。"
 
 #: docs/python/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "証明書が持っていなければならない名前。`host` と異なる場合に指定します: IP アドレスで、またはトンネルを通して接続する場合。"
 
 #: docs/python/connecting.md
 msgid "Paths are `str` or any `os.PathLike` (`pathlib.Path`). A KMIP server usually has a private authority: without `ca_file` the handshake fails with `TlsError` ([what that looks like](1))."
-msgstr ""
+msgstr "パスは、`str` または任意の `os.PathLike`（`pathlib.Path`）です。KMIP サーバーの認証局は、普通はプライベートなものです。`ca_file` がなければ、ハンドシェイクは `TlsError` で失敗します（[どのように見えるか](1)）。"
 
 #: docs/python/connecting.md
 msgid "Most KMIP servers identify the user by the certificate the client presents. Give it in one of three ways:"
-msgstr ""
+msgstr "ほとんどの KMIP サーバーは、クライアントが提示する証明書でユーザーを識別します。次の 3 つの方法のどれかで渡してください。"
 
 #: docs/python/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key. An encrypted key needs `key_passphrase`."
-msgstr ""
+msgstr "PEM ファイル: 証明書（サーバーに必要なら、その後にチェーン）と、その秘密鍵。暗号化された鍵には `key_passphrase` が必要です。"
 
 #: docs/python/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with the certificate and key, and its password."
-msgstr ""
+msgstr "証明書と鍵が入った PKCS #12 アーカイブ（`.p12`、`.pfx`）のバイト列と、そのパスワード。"
 
 #: docs/python/connecting.md
 msgid "From memory, for keys that come from a secret store or the environment rather than from files:"
-msgstr ""
+msgstr "ファイルではなく、シークレットのストアまたは環境から来る鍵のために、メモリから:"
 
 #: docs/python/connecting.md
 msgid "A PKCS #12 archive is read as bytes:"
-msgstr ""
+msgstr "PKCS #12 アーカイブは、バイト列として読み込みます。"
 
 #: docs/python/connecting.md
 msgid "A private key in PEM that is encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `key_passphrase`:"
-msgstr ""
+msgstr "パスフレーズで暗号化された PEM の秘密鍵（`BEGIN ENCRYPTED PRIVATE KEY`）には、`key_passphrase` でそれが必要です。"
 
 #: docs/python/connecting.md
 msgid "Without it, an encrypted key is a `ConfigurationError` when connecting, with a hint that names the option: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it. The key and certificate formats that work, and the messages of those that do not, are in [troubleshooting](1)."
-msgstr ""
+msgstr "なければ、暗号化された鍵は、接続するときに `ConfigurationError` になり、ヒントがオプションの名前を示します。端末でパスフレーズの入力を求めるものはありません。暗号化されていない鍵では無視されます。使える鍵と証明書の形式と、使えないもののメッセージは、[トラブルシューティング](1)にあります。"
 
 #: docs/python/connecting.md
 msgid "`key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `Options`. The copies of `key_pem` and `pkcs12` handed to the library are erased once the client is made; the password, a `str`, cannot be ([secrets](1))."
-msgstr ""
+msgstr "`key_pem`、`pkcs12`、`pkcs12_password`、`key_passphrase` は、`Options` の `repr` に含まれません。ライブラリに渡した `key_pem` と `pkcs12` のコピーは、クライアントが作られると消去されます。`str` であるパスワードは消去できません（[シークレット](1)）。"
 
 #: docs/python/connecting.md
 msgid "`0`: the newest OpenSSL has"
-msgstr ""
+msgstr "`0`: OpenSSL にある最も新しいもの"
 
 #: docs/python/connecting.md
 msgid "The newest TLS offered, to see whether a server accepts TLS 1.2 (`TlsVersion.TLS_1_2`). Older than `minimum_tls_version` is a `ConfigurationError`."
-msgstr ""
+msgstr "提示する最も新しい TLS。サーバーが TLS 1.2 を受け入れるかどうかを見るためのものです（`TlsVersion.TLS_1_2`）。`minimum_tls_version` より古いと `ConfigurationError` になります。"
 
 #: docs/python/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
-msgstr ""
+msgstr "TLS 1.2 の暗号スイート。OpenSSL の構文です（`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`）。"
 
 #: docs/python/connecting.md
 msgid "The TLS 1.3 suites (`\"TLS_AES_256_GCM_SHA384\"`)."
-msgstr ""
+msgstr "TLS 1.3 の暗号スイート（`\"TLS_AES_256_GCM_SHA384\"`）。"
 
 #: docs/python/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when the client is made."
-msgstr ""
+msgstr "OpenSSL が受け付けない一覧は、クライアントを作るときに `ConfigurationError` になります。"
 
 #: docs/python/connecting.md
 msgid "`client.tls_details` is a `TlsDetails`, with `version`, `cipher_suite` and `group`, or `None` when no connection is open. (`kmipkit.constants.TlsDetail` numbers the three as the C ABI asks for them; a program has no use for it.)"
-msgstr ""
+msgstr "`client.tls_details` は、`version`、`cipher_suite`、`group` を持つ `TlsDetails` で、開いている接続がなければ `None` です。（`kmipkit.constants.TlsDetail` は、C ABI が求めるとおりに 3 つに番号を付けたものです。プログラムで使うことはありません。）"
 
 #: docs/python/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is a `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version=TlsVersion.TLS_1_3`), and check the group agreed on (`client.tls_details`)."
-msgstr ""
+msgstr "**ハイブリッドグループには、こちら側に OpenSSL 3.5 以降**、相手側に、TLS が ML-KEM のハイブリッドを持つサーバーが必要です。この OpenSSL にない名前では、接続時に `ConfigurationError` になります。ハイブリッドグループだけを指定すると、どれも持たないサーバーは TLS 1.3 を拒否しますが、デフォルトで許可されている TLS 1.2 では、グループを使わない鍵交換（RSA、有限体の Diffie-Hellman）で合意することがあり、それは耐量子ではありません。ハイブリッドグループを必須とするには、最小も TLS 1.3 に設定し（`minimum_tls_version=TlsVersion.TLS_1_3`）、合意したグループを確認してください（`client.tls_details`）。"
 
 #: docs/python/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made. It is `None` for a pool over a transport of the program's own that does not say its `tls_details` ([custom transports](1))."
-msgstr ""
+msgstr "`AsyncPool` にもあります（`pool.tls_details`、1.4.0 以降）: 最後に使った接続で合意したもので、プールが作られたときから分かります。`tls_details` を示さない、プログラム独自のトランスポートの上のプールでは `None` です（[独自のトランスポート](1)）。"
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -899,15 +899,15 @@ msgstr "`Options.check_tls` は、接続するときと同じようにファイ�
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
-msgstr ""
+msgstr "デフォルトでは、メッセージは TTLV で、TLS で直接送られます。サーバーは、HTTPS リクエストでの KMIP と、JSON または XML も提供することがあります。ポートは、指定しなければ TLS と同じく 5696 です。サーバーの HTTPS のポートは別のことがあります（Cosmian KMS: 9998）。"
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
-msgstr ""
+msgstr "それぞれのメッセージを HTTPS の POST リクエストで送信します。"
 
 #: docs/python/connecting.md
 msgid "The path of those requests. It turns `https` on by itself."
-msgstr ""
+msgstr "それらのリクエストのパス。これだけで `https` が有効になります。"
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`."
@@ -915,27 +915,27 @@ msgstr "`Encoding.JSON` または `Encoding.XML`。"
 
 #: docs/python/connecting.md
 msgid "The test server answers KMIP 3.0 over HTTPS; a real one answers what it offers. TTLV is the encoding every KMIP server must have; JSON and XML are optional, and a server may take them only over HTTPS. Talking TTLV over TLS to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "テストサーバーは、HTTPS で KMIP 3.0 に応答します。実際のサーバーは、提供するもので応答します。TTLV は、すべての KMIP サーバーになければならないエンコーディングです。JSON と XML は任意で、サーバーが HTTPS でだけ受け取ることもあります。HTTPS のポートに TLS で直接 TTLV を送る、またはその逆の場合は、すぐにはそうと分からない形で失敗します（[トラブルシューティング](1)）。"
 
 #: docs/python/connecting.md
 msgid "By default the client writes and reads what KMIP says, which every server that follows the standard understands. Where KMIP allows two forms (a mask by the names of its bits or as a number, in JSON and XML), or a server does not follow it, a setting of `Options` chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, given as `Options.profile`."
-msgstr ""
+msgstr "デフォルトでは、クライアントは KMIP が定めるとおりに書き、読み取ります。標準に従うすべてのサーバーがそれを理解します。KMIP が 2 つの形を許すところ（JSON と XML での、ビットの名前または数値によるマスク）や、サーバーが従っていないところでは、`Options` の設定で選びます（[設定](1)）。ライブラリが知っているサーバーに必要なものは、その **プロファイル** です。あるバージョンの製品 `Profile.find(\"Cosmian KMS\", \"5.30.0\")` を `Options.profile` に渡します。"
 
 #: docs/python/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same; it never asks which server it talks to:"
-msgstr ""
+msgstr "複数のサーバーと通信するプログラムは、クライアントごとに専用のオプションを渡します。それらを使うコードは同じで、どのサーバーと通信しているかを尋ねることは決してありません。"
 
 #: docs/python/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: a [`Call`](1) (or the [`Batch`](2)), then `Options`, then the profile, then the standard. A field of `Options` set with a profile comes before what the profile says for it; `call=Call(mask_names=MaskNames.BY_NAME)` changes one request only."
-msgstr ""
+msgstr "メッセージが何を使うかは、4 つのレベルが、最も具体的なものから順に決めます: [`Call`](1)（または [`Batch`](2)）、`Options`、プロファイル、標準。プロファイルと一緒に設定した `Options` のフィールドは、そのフィールドについてプロファイルが示すものより優先されます。`call=Call(mask_names=MaskNames.BY_NAME)` は、1 つのリクエストだけを変えます。"
 
 #: docs/python/connecting.md
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr ""
+msgstr "プログラムの全体 `examples/profiles.py`: 1 つは KMIP のとおりに、もう 1 つは Cosmian KMS 5.30.0 のプロファイルで扱う 2 台のサーバー、両方に同じコード、そして独自の設定を付けた 1 つのリクエストです。すべての言語で同じプログラムで（[profiles.md](1)）、リポジトリのテストサーバーに対して、その HTTPS のポートを 2 つ目のサーバーとして実行できます（[サンプル](2)）。"
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."
-msgstr ""
+msgstr "`Profile.find` が知っているのは、プロファイルが用意されたバージョンだけです。別のものは `InvalidArgument` になり、メッセージが、知っているバージョンを示します（[トラブルシューティング](1)）。どのプロファイルがあり、それぞれが何をなぜ設定するか、ほかの言語での同じ名前: [profiles.md](2)。"
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
@@ -943,31 +943,31 @@ msgstr "どのサーバーと通信しているかを知らないプログラム
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
-msgstr ""
+msgstr "サーバーが書いたものから、前後の空白を除いたもの。サーバーが述べなかったものは `None`。"
 
 #: docs/python/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch` (`\"5.30.0\"`); `None` otherwise."
-msgstr ""
+msgstr "`major.minor.patch`（`\"5.30.0\"`）の場合の *Server Version*。ほかの場合は `None`。"
 
 #: docs/python/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `None`."
-msgstr ""
+msgstr "レスポンスからプロファイルが認識した製品（`\"Cosmian KMS\"`）、または `None`。"
 
 #: docs/python/connecting.md
 msgid "The profiles prepared for that product at that version, loaded ones first, as a tuple; `profile` is the first, or `None`. Mostly one."
-msgstr ""
+msgstr "その製品のそのバージョンのために用意されたプロファイル。読み込んだものが先のタプルです。`profile` は最初のもの、または `None`。ほとんどの場合、1 つです。"
 
 #: docs/python/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or `None`. Never a profile for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it."
-msgstr ""
+msgstr "そのバージョンのものがない場合の、最も近い **古い** バージョンのプロファイル、または `None`。このサーバーのためのプロファイルでは決してありません。新しいサーバーでは、プロファイルが回避していることが修正されているかもしれず、ほかの何かが壊れているかもしれません。試すと決められるのは、プログラムだけです。"
 
 #: docs/python/connecting.md
 msgid "A frozen dataclass: a copy, with nothing to close. A refusal of *Query*, or an answer that cannot be read, is a `KmipError`, as for any call. `await async_pool.detect_profile()` does the same on an `AsyncPool`. With an answer to *Query* the program already has (from a `Pool`, or a *Query* of its own), `Profile.identify(answer)` gives the same: only *Vendor Identification* and *Server Information* are read."
-msgstr ""
+msgstr "frozen dataclass です: コピーで、閉じるものはありません。*Query* の拒否、または読み取れないレスポンスは、ほかの呼び出しと同じく `KmipError` です。`AsyncPool` では、`await async_pool.detect_profile()` が同じことを行います。プログラムがすでに持っている *Query* のレスポンス（`Pool` からのもの、または自分の *Query*）では、`Profile.identify(answer)` が同じものを返します。読み取るのは *Vendor Identification* と *Server Information* だけです。"
 
 #: docs/python/connecting.md
 msgid "How each profile recognises its product is `profile.identifies`: a `ProfileIdentity` with the `vendor_identification` (`\"cosmian\"`), the `server_name` and `product_name` it compares (`None` when it does not), and where the version is read, `version_from` (`VersionFrom.SERVER_VERSION`, or the number of a place this package does not name, from a newer library); `None` for a profile that cannot be detected. Texts are compared whole, without regard to ASCII case."
-msgstr ""
+msgstr "それぞれのプロファイルが製品をどう認識するかは、`profile.identifies` で分かります。`ProfileIdentity` で、`vendor_identification`（`\"cosmian\"`）、比較する `server_name` と `product_name`（比較しない場合は `None`）、バージョンをどこから読み取るかの `version_from`（`VersionFrom.SERVER_VERSION`、または、より新しいライブラリの、このパッケージに名前のない場所の番号）があります。検出できないプロファイルでは `None` です。テキストは、ASCII の大文字と小文字を区別せずに、全体を比較します。"
 
 #: docs/python/connecting.md
 msgid "Load the profile in the file (a `str` or a `pathlib.Path`), or in the text, and give it at that version."

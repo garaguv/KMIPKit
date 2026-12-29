@@ -171,7 +171,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.Probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "サーバーが標準のほかに何を必要とするかを測定し、プロファイルを書く: `kmipkit.Probe` と、コマンド `kmipkit-probe`"
 
 #: docs/go.md
 msgid "Talk to a server that reads only some forms of JSON and XML: its profile, the settings of a connection, a call or a batch; several servers at once; list the profiles; change the settings of a connected client"
@@ -1167,7 +1167,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
-msgstr ""
+msgstr "レスポンスからプロファイルが認識した製品（`\"Cosmian KMS\"`）、または `\"\"`。"
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."
@@ -3199,7 +3199,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
-msgstr ""
+msgstr "それらのリクエストのパス。これだけで `HTTPS` が有効になります。"
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
