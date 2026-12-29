@@ -2323,7 +2323,7 @@ msgstr "`*Error` 的方法"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
-msgstr ""
+msgstr "`OriginServer` 或 `OriginLibrary`（[见上文](1)）。"
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
@@ -2415,11 +2415,11 @@ msgstr "在 `Options.PoolWait` 所允许的整段时间内，连接池的每个�
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "对已关闭的监听器（`listener.Close()`）使用 `listener.Accept()` 或 `listener.Incoming()`，无论是在等待之前还是等待期间关闭。不是失败：而是接受连接到此结束。"
 
 #: docs/go/errors.md
 msgid "The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "请求钩子（`Options.RequestHook`）拒绝了请求，或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
@@ -2511,7 +2511,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid` ([cryptography](1))."
-msgstr ""
+msgstr "没有通过验证的签名或 MAC：调用成功，`ValidityIndicator` 等于 `kmipkit.ValidityIndicatorInvalid`（[密码运算](1)）。"
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`InsecureSkipVerification: true` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
-msgstr ""
+msgstr "`InsecureSkipVerification: true` 通过不检查服务器是谁来使该错误消失。它用于使用一次性证书的测试。"
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."

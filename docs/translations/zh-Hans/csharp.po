@@ -2107,7 +2107,7 @@ msgstr ""
 
 #: docs/csharp/errors.md
 msgid "The request hook (`ClientOptions.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "请求钩子（`ClientOptions.RequestHook`）拒绝了请求，或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/csharp/errors.md
 msgid "Missing required field, NUL byte in C string, unknown profile/version, invalid profile YAML."

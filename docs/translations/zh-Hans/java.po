@@ -2543,7 +2543,7 @@ msgstr "第一种是端口错误、服务器没有运行或防火墙拒绝。第
 
 #: docs/java/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels straight over TLS or as HTTPS requests, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "客户端和服务器在该端口上使用的内容不同。KMIP 直接基于 TLS 或作为 HTTPS 请求传输，通常各有自己的端口，并有三种编码："
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
@@ -2555,411 +2555,411 @@ msgstr "发送 JSON 或 XML（`.encoding(...)`）"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"
-msgstr ""
+msgstr "第一种情况的提示会同时提到超时和 HTTPS：如果向服务器发送的第一个请求就超时，请在延长超时之前查看端口和传输方式。请从服务器的文档中查明哪个端口接受什么，并加以指定（[连接](1)）："
 
 #: docs/java/troubleshooting.md
 msgid "Nothing was sent (kind `INVALID_REQUEST`, and `isNotInVersion()` is true). The library knows what each KMIP version has, and refuses a request the agreed version does not define instead of letting the server answer something obscure. [operations](1) marks the operations that are not in all three; `client.version()` says which one the connection speaks. A program for servers of several versions asks first:"
-msgstr ""
+msgstr "没有发送任何内容（类别为 `INVALID_REQUEST`，并且 `isNotInVersion()` 为 true）。库知道每个 KMIP 版本具有什么，并会拒绝所协商的版本没有定义的请求，而不是让服务器给出难以理解的响应。[操作](1)标出了并非三个版本都有的操作；`client.version()` 说明连接使用哪个版本。针对多个版本的服务器的程序会先询问："
 
 #: docs/java/troubleshooting.md
 msgid "A server that speaks none of the versions the client may use fails `Client.connect` with the kind `NO_COMMON_VERSION`: it is a KMIP 1.x server, which this library does not speak, or the client was limited with `.versions(...)` to versions the server lacks. A server that does not answer *Discover Versions* is given one version, which asks nothing: `.version(KmipVersion.V2_1)` ([connecting](1))."
-msgstr ""
+msgstr "如果服务器不支持客户端可以使用的任何版本，`Client.connect` 会以类别 `NO_COMMON_VERSION` 失败：它是该库不支持的 KMIP 1.x 服务器，或用 `.versions(...)` 把客户端限制在服务器所没有的版本。对于不响应 *Discover Versions* 的服务器，请给出一个版本，这样不会询问任何内容：`.version(KmipVersion.V2_1)`（[连接](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "The kind is `SERVER`: the request arrived, was understood and was refused. In parentheses is KMIP's *Result Reason* (`error.resultReason()`); after it, the server's own message, in the server's words. What each reason usually means is in the [Rust troubleshooting](1), which is the same for every language; how to read it in code is in [exceptions](2)."
-msgstr ""
+msgstr "类别为 `SERVER`：请求已到达，得到了理解，并遭到拒绝。括号中为 KMIP 的 *Result Reason*（`error.resultReason()`）；其后为服务器自己的消息，使用服务器的措辞。每个原因通常表示什么，见 [Rust 故障排查](1)，它对每种语言都相同；如何在代码中读取它，见[异常](2)。"
 
 #: docs/java/troubleshooting.md
 msgid "The kind `INVALID_RESPONSE`: the answer is not what KMIP defines for that request, and the server may have done what was asked. The message says which: `the server's answer is not KMIP in JSON: ...` (or XML) for a message that arrived whole but is not KMIP in its encoding, `the server's answer has attributes that are not as KMIP defines them (...)` for a response that would be valid without them."
-msgstr ""
+msgstr "类别 `INVALID_RESPONSE`：响应不是 KMIP 为该请求所定义的内容，而服务器可能已经执行了所要求的操作。消息说明是哪一种：对于完整到达却不是其编码中的 KMIP 的消息，为 `the server's answer is not KMIP in JSON: ...`（或 XML）；对于去掉某些属性后就有效的响应，为 `the server's answer has attributes that are not as KMIP defines them (...)`。"
 
 #: docs/java/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the response: a message is traced before it is read, if it is KMIP in its encoding. TTLV that is not valid, and JSON or XML that is not KMIP (step 3), have only the failure in the trace, and the message of the error says where and what was found; `keepUnreadAnswer` (below) keeps the answer itself in the exception."
-msgstr ""
+msgstr "请开启[跟踪](1)并查看响应：如果消息是其编码中的 KMIP，则会在读取之前跟踪它。对于无效的 TTLV，以及不是 KMIP 的 JSON 或 XML（第 3 步），跟踪中只有失败，错误的消息说明位置以及发现了什么；`keepUnreadAnswer`（见下文）会在异常中保留响应本身。"
 
 #: docs/java/troubleshooting.md
 msgid "For attributes not as KMIP defines them, the hint names the setting: `.unreadableAttributes(UnreadableAttributes.KEEP)` on the options or on a `Call` reads the rest, and `response.unreadAttributes()` has those attributes as they arrived."
-msgstr ""
+msgstr "对于不符合 KMIP 定义的属性，提示会指明设置：选项或 `Call` 上的 `.unreadableAttributes(UnreadableAttributes.KEEP)` 会读取其余部分，`response.unreadAttributes()` 按到达时的样子含有这些属性。"
 
 #: docs/java/troubleshooting.md
 msgid "For JSON or XML that is not KMIP, a server that writes names of its own is read with its profile (`ClientOptions.profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.sendRaw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "对于不是 KMIP 的 JSON 或 XML，书写自有名称的服务器用其 profile 读取（`ClientOptions.profile`，[连接](1)）。TTLV 没有名称，使用它时可能可以读取同一个请求的响应，这时 `client.sendRaw`（见下文）会显示服务器的响应；使用 JSON 或 XML 时，原始发送同样无法读取该响应。"
 
 #: docs/java/troubleshooting.md
 msgid "To see the answer itself, as it arrived, tell the client to keep its start: `keepUnreadAnswer(bytes)` on the options, on a `Call` or on a `Batch`, and the exception has it in `unreadAnswer()` ([diagnostics](1)). It is off by default, because the answer can hold keys and passwords: turn it on while diagnosing, and do not log what it gives."
-msgstr ""
+msgstr "要查看到达时的响应本身，请要求客户端保留其开头：在选项、`Call` 或 `Batch` 上使用 `keepUnreadAnswer(bytes)`，异常会在 `unreadAnswer()` 中含有它（[诊断](1)）。它默认关闭，因为响应可能含有密钥和密码：请在诊断期间开启，不要把它给出的内容记入日志。"
 
 #: docs/java/troubleshooting.md
 msgid "To see what the server answered, as items, `client.sendRaw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadableAttributes` says ([requests](1)):"
-msgstr ""
+msgstr "要以条目形式查看服务器的响应，`client.sendRaw` 会照常发送请求，并给出载荷而不作读取。无论 `unreadableAttributes` 如何设置，都不会分离或改写任何内容（[请求](1)）："
 
 #: docs/java/troubleshooting.md
 msgid "The kind `INVALID_RESPONSE`, with the message `the server's answer is about the object ..., not the one the request named (...)`. KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) carries the *Unique Identifier* its request named, and the library checks it: a server that answers with another may have mixed up two requests, and may have done what was asked to either object. Check both objects before going on."
-msgstr ""
+msgstr "类别 `INVALID_RESPONSE`，消息为 `the server's answer is about the object ..., not the one the request named (...)`。KMIP 规定，对单个对象进行操作（*Get*、*Activate*、*Revoke*、*Destroy*、*Encrypt*、*Decrypt*、*Sign*、*Get Attributes*……）的响应要带有请求所指明的 *Unique Identifier*，库会检查它：以另一个标识符响应的服务器可能混淆了两个请求，并可能对其中任何一个对象执行了所要求的操作。请在继续之前检查两个对象。"
 
 #: docs/java/troubleshooting.md
 msgid "A server that writes the same identifier in a form of its own (another case, a prefix) is not a mixed-up answer: for it, `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch` stops the comparison ([settings](1)). Nothing changes on the wire either way."
-msgstr ""
+msgstr "以自有形式书写同一个标识符的服务器（大小写不同、带有前缀）并不是混淆了响应：对于它，在选项、`Call` 或 `Batch` 上使用 `identifierCheck(IdentifierCheck.OFF)` 会停止该比较（[设置](1)）。无论哪种情况，所传输的内容都没有改变。"
 
 #: docs/java/troubleshooting.md
 msgid "In JSON and XML, KMIP lets a mask be written by the names of its bits or as its number, an enumeration value by name or in hexadecimal, and more ([profiles.md](1)). A server must read both; some read only one, and refuse the other with a message of their own. When that message sounds like it, the hint says which setting writes the other form and which profiles the library has (the message after the reason is the server's own words, left out here):"
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 允许用各个位的名称或数字书写掩码，用名称或十六进制书写枚举值，等等（[profiles.md](1)）。服务器必须能读取两者；有些只能读取一种，并以自己的消息拒绝另一种。当该消息看起来属于这种情况时，提示会说明哪个设置写出另一种形式，以及库具有哪些 profile（原因之后的消息是服务器自己的措辞，这里略去）："
 
 #: docs/java/troubleshooting.md
 msgid "The server is a product the library has a profile for: give the connection its profile, `.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))` ([connecting](1)). A version the profile does not know is refused with the versions it knows; choose one explicitly. If which product the server is is not known, `client.detectProfile()` asks it, and names its profile if there is one ([detecting a server's profile](2))."
-msgstr ""
+msgstr "服务器是库具有其 profile 的产品：请为连接给出其 profile，即 `.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`（[连接](1)）。profile 所不知道的版本会遭到拒绝，并给出它所知道的版本；请明确选择一个。如果不知道服务器是哪个产品，`client.detectProfile()` 会询问它，并在有相应 profile 时指明该 profile（[检测服务器的 profile](2)）。"
 
 #: docs/java/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.fromFile(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "库没有适用于它的 profile：可以编写并加载一个，即 `Profile.fromFile(path, version)`（[加载 profile](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "Otherwise, the setting the hint names, on the options for every request (`.maskNames(MaskNames.NUMBER)`, `.enumerationNames(EnumerationNames.HEXADECIMAL)`), or on a `Call` or a batch for the requests that need it ([settings](1))."
-msgstr ""
+msgstr "否则，使用提示所指明的设置：在选项上用于每个请求（`.maskNames(MaskNames.NUMBER)`、`.enumerationNames(EnumerationNames.HEXADECIMAL)`），或在 `Call` 或批处理上用于需要它的请求（[设置](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "TTLV has one form of each: a server that offers TTLV avoids the question."
-msgstr ""
+msgstr "TTLV 对每项内容只有一种形式：提供 TTLV 的服务器可以避开这个问题。"
 
 #: docs/java/troubleshooting.md
 msgid "A profile is prepared for the versions of the product it was measured against, and `Profile.find` refuses any other, before anything connects:"
-msgstr ""
+msgstr "profile 是为实测时所针对的产品版本准备的，`Profile.find` 会在建立任何连接之前拒绝其他任何版本："
 
 #: docs/java/troubleshooting.md
 msgid "It is a `KmipException` of the kind `INVALID_ARGUMENT`, with no hint: the message says what to do."
-msgstr ""
+msgstr "它是类别为 `INVALID_ARGUMENT` 的 `KmipException`，没有提示：消息会说明应该怎么做。"
 
 #: docs/java/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around, or broken something else: the library does not guess. If the server behaves as the version named did, ask for that one; if not, set the settings it needs ([settings](1)), or write a profile for that version and load it ([loading a profile](2)). `client.detectProfile()` on such a server gives no profile, and in `nearest()` the one of the nearest older version: only for the program to decide to try."
-msgstr ""
+msgstr "更新的版本可能已修正 profile 所规避的问题，或破坏了其他内容：库不会猜测。如果服务器的行为与所指明的版本相同，请要求该版本；如果不同，请设置它所需要的各设置（[设置](1)），或为该版本编写 profile 并加载它（[加载 profile](2)）。对这样的服务器，`client.detectProfile()` 不给出 profile，而在 `nearest()` 中给出最接近的更旧版本的 profile：仅供程序决定是否试用。"
 
 #: docs/java/troubleshooting.md
 msgid "This happens only when `poolWait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without a try-with-resources. From virtual threads it can also happen with connections free: [virtual threads](1)."
-msgstr ""
+msgstr "只有设置了 `poolWait` 时才会发生这种情况：默认情况下，`pool.get()` 需要多久就等多久。客户端在关闭时归还给连接池，因此通常的原因是在不使用客户端的工作期间仍持有它，或取得时没有使用 try-with-resources。使用虚拟线程时，在有空闲连接的情况下也可能发生：[虚拟线程](1)。"
 
 #: docs/java/troubleshooting.md
 msgid "`Thread.interrupt()` does not stop a request"
-msgstr ""
+msgstr "`Thread.interrupt()` 不会停止请求"
 
 #: docs/java/troubleshooting.md
 msgid "The thread is in native code."
-msgstr ""
+msgstr "线程处于本机代码中。"
 
 #: docs/java/troubleshooting.md
 msgid "Bound the wait with `exchangeTimeout`, for a whole exchange, and `timeout`, for each read and write ([threads](1))."
-msgstr ""
+msgstr "请限制等待：整个交互用 `exchangeTimeout`，每次读取和写入用 `timeout`（[线程](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "`close()` of a client does not return"
-msgstr ""
+msgstr "客户端的 `close()` 不返回"
 
 #: docs/java/troubleshooting.md
 msgid "It waits for the call another thread is making with it."
-msgstr ""
+msgstr "它在等待另一个线程正在用该客户端进行的调用。"
 
 #: docs/java/troubleshooting.md
 msgid "Bound that call with `exchangeTimeout` and `timeout`. A listener's `close()` does not wait for a server: it interrupts the `accept` in a few milliseconds ([stopping](1))."
-msgstr ""
+msgstr "请用 `exchangeTimeout` 和 `timeout` 限制该调用。监听器的 `close()` 不等待服务器：它会在几毫秒之内中断 `accept`（[停止](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "Many virtual threads, and nothing moves"
-msgstr ""
+msgstr "有许多虚拟线程，而没有任何内容推进"
 
 #: docs/java/troubleshooting.md
 msgid "Virtual threads waiting in `pool.get()` pin every carrier thread."
-msgstr ""
+msgstr "在 `pool.get()` 中等待的虚拟线程固定了每个载体线程。"
 
 #: docs/java/troubleshooting.md
 msgid "Use the `AsyncPool`, or a `Semaphore` in front of the pool ([virtual threads](1))."
-msgstr ""
+msgstr "请使用 `AsyncPool`，或在连接池之前使用 `Semaphore`（[虚拟线程](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "`listener.accept()` throws a `KmipException` of the kind `TIMEOUT`"
-msgstr ""
+msgstr "`listener.accept()` 抛出类别为 `TIMEOUT` 的 `KmipException`"
 
 #: docs/java/troubleshooting.md
 msgid "No server connected in the accept timeout, 5 minutes unless `ListenerOptions.acceptTimeout` says otherwise. Nothing is wrong: the listener is still usable."
-msgstr ""
+msgstr "在接受超时之内没有服务器连接，除非 `ListenerOptions.acceptTimeout` 另行指定，否则为 5 分钟。没有出现任何问题：监听器仍可使用。"
 
 #: docs/java/troubleshooting.md
 msgid "Accept again in the loop; stop it with `listener.close()` from another thread, after which `accept()` throws `LISTENER_CLOSED` ([stopping](1))."
-msgstr ""
+msgstr "请在循环中再次接受连接；要停止它，请从另一个线程调用 `listener.close()`，此后 `accept()` 会抛出 `LISTENER_CLOSED`（[停止](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "`client.serve(...)` returns with the kind `TIMEOUT`"
-msgstr ""
+msgstr "`client.serve(...)` 以类别 `TIMEOUT` 返回"
 
 #: docs/java/troubleshooting.md
 msgid "`.timeout(Duration.ofSeconds(-1))` on that client ([answering the server](1))."
-msgstr ""
+msgstr "在该客户端上使用 `.timeout(Duration.ofSeconds(-1))`（[响应服务器](1)）。"
 
 #: docs/java/troubleshooting.md
 msgid "`jcmd <pid> Thread.print` shows where each thread is; a thread in a request shows `io.github.kmipkit.Native.kmip_...` at the top of its Java frames."
-msgstr ""
+msgstr "`jcmd <pid> Thread.print` 显示每个线程所在的位置；处于请求中的线程，会在其 Java 栈帧的顶部显示 `io.github.kmipkit.Native.kmip_...`。"
 
 #: docs/java/troubleshooting.md
 msgid "The JVM crashes"
-msgstr ""
+msgstr "JVM 崩溃"
 
 #: docs/java/troubleshooting.md
 msgid "A memory fault in native code ends the process, without an exception ([when native code fails](1)). The JVM prints:"
-msgstr ""
+msgstr "本机代码中的内存错误会结束进程，而没有异常（[当本机代码失败时](1)）。JVM 会输出："
 
 #: docs/java/troubleshooting.md
 msgid "That one was made on purpose, by calling the C ABI by hand with a pointer that is not one: the binding does not let a program do that. The *problematic frame* says whose code it was: `libkmipkit_c` is this project's, `libssl` or `libcrypto` is OpenSSL's, `libjvm` is the JVM's. The name after it is the Rust function, mangled; with a debug build of the library the report's native frames also give the file and line of the source (`c_str.rs:572` in this one)."
-msgstr ""
+msgstr "这是有意造成的，方法是用一个不是指针的指针手工调用 C ABI：绑定不允许程序这样做。*problematic frame* 说明是谁的代码：`libkmipkit_c` 是本项目的，`libssl` 或 `libcrypto` 是 OpenSSL 的，`libjvm` 是 JVM 的。其后的名称是经过名称修饰的 Rust 函数；使用库的 debug 构建时，报告的本机栈帧还会给出源代码的文件和行（这里为 `c_str.rs:572`）。"
 
 #: docs/java/troubleshooting.md
 msgid "The report file is written in the working directory, or where `-XX:ErrorFile=/var/log/app/hs_err_pid%p.log` says. Under its *Native frames* and *Java frames* are the two halves of the stack: the Java frames show which method of the binding was called (`io.github.kmipkit.Client...`). A core dump is written only if the system allows it (`ulimit -c unlimited`)."
-msgstr ""
+msgstr "报告文件写在工作目录中，或写在 `-XX:ErrorFile=/var/log/app/hs_err_pid%p.log` 所指明的位置。在它的 *Native frames* 和 *Java frames* 之下是栈的两个部分：Java 栈帧显示调用了绑定的哪个方法（`io.github.kmipkit.Client...`）。只有系统允许时才会写出核心转储（`ulimit -c unlimited`）。"
 
 #: docs/java/troubleshooting.md
 msgid "On Windows, without a report"
-msgstr ""
+msgstr "在 Windows 上没有报告"
 
 #: docs/java/troubleshooting.md
 msgid "A JVM that ends on Windows with the exit code -1073741819 (0xC0000005) and prints nothing, with no `hs_err` file, may have met a defect of the JDK, [JDK-8394484](1): a thread of Java can be left with as little as 32 KB of stack for native functions, whatever the size of its stack, and the process ends if one needs more."
-msgstr ""
+msgstr "如果 JVM 在 Windows 上以退出码 -1073741819（0xC0000005）结束，没有输出任何内容，也没有 `hs_err` 文件，则可能遇到了 JDK 的一个缺陷，即 [JDK-8394484](1)：无论 Java 线程的栈有多大，留给本机函数的栈可能只有 32 KB，如果某个函数需要更多，进程就会结束。"
 
 #: docs/java/troubleshooting.md
 msgid "This library is not affected from the version that has [decision 0034](1) on: each of its functions makes the stack it needs ready before it uses it, with nothing to set in the JVM. Answers as deep as [`maxDepth`](2) allows by default are read in threads the defect has reached, in a test that runs on Windows with JDK 22 and 25 (`DeepAnswersTest`)."
-msgstr ""
+msgstr "自具有[决策 0034](1) 的版本起，该库不受影响：它的每个函数都会在使用之前准备好所需的栈，不需要在 JVM 中设置任何内容。一项在 Windows 上使用 JDK 22 和 25 运行的测试（`DeepAnswersTest`）会在该缺陷已影响到的线程中，读取深度达到 [`maxDepth`](2) 默认允许值的响应。"
 
 #: docs/java/troubleshooting.md
 msgid "Another native library in the same process can still meet it. What is known, and from where:"
-msgstr ""
+msgstr "同一进程中的其他本机库仍可能遇到它。已知的内容及其来源："
 
 #: docs/java/troubleshooting.md
 msgid "It is repaired in JDK 28 (commit `eb4e83bddc`, first in the build 28+24)."
-msgstr ""
+msgstr "它在 JDK 28 中已修正（提交 `eb4e83bddc`，最先出现在构建 28+24 中）。"
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk, pull request 33729](1)"
-msgstr ""
+msgstr "[openjdk/jdk，拉取请求 33729](1)"
 
 #: docs/java/troubleshooting.md
 msgid "It is on Windows only, on x64 and ARM64. The repair for JDK 27 was proposed, and not integrated on 2026-12-11."
-msgstr ""
+msgstr "它只出现在 Windows 上，涉及 x64 和 ARM64。针对 JDK 27 的修正已提出，在 2026-12-11 时尚未合并。"
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk27u, pull request 206](1)"
-msgstr ""
+msgstr "[openjdk/jdk27u，拉取请求 206](1)"
 
 #: docs/java/troubleshooting.md
 msgid "JDK 22 and 25 have it, on Windows x64. No repair for a JDK between 22 and 26 was found on 2026-12-11."
-msgstr ""
+msgstr "Windows x64 上的 JDK 22 和 25 有该缺陷。在 2026-12-11 时，没有找到针对 22 到 26 之间任何 JDK 的修正。"
 
 #: docs/java/troubleshooting.md
 msgid "Measured, and looked for in their repositories, by this project"
-msgstr ""
+msgstr "由本项目实测，并在其仓库中查找过"
 
 #: docs/java/troubleshooting.md
 msgid "The JVM's option `-XX:StackShadowPages=38` avoids it: the JVM then keeps 152 KB for native functions and not 32 KB."
-msgstr ""
+msgstr "JVM 选项 `-XX:StackShadowPages=38` 可以避免它：这时 JVM 为本机函数保留 152 KB，而不是 32 KB。"
 
 #: docs/java/troubleshooting.md
 msgid "Measured by this project with JDK 25; OpenJDK does not say it"
-msgstr ""
+msgstr "由本项目使用 JDK 25 实测；OpenJDK 没有说明这一点"
 
 #: docs/java/troubleshooting.md
 msgid "The version of the jar (that of the dependency, or of its file name) and of the native library (`Kmip.libraryVersion()` and `Kmip.abiVersion()`, which say nothing of the jar), and the releases they came from or the commit both were built from (`git rev-parse HEAD` in the clone)."
-msgstr ""
+msgstr "jar 的版本（依赖项的版本或其文件名中的版本）和本机库的版本（`Kmip.libraryVersion()` 和 `Kmip.abiVersion()`，它们不说明 jar 的情况），以及它们所来自的发布版本，或两者构建时所用的提交（在克隆的仓库中运行 `git rev-parse HEAD`）。"
 
 #: docs/java/troubleshooting.md
 msgid "`java -version`, the system and processor, the OpenSSL the library runs with (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and from 1.3.0 on the file that was loaded (`Kmip.libraryPath()`)."
-msgstr ""
+msgstr "`java -version`、系统和处理器、库运行时所用的 OpenSSL（`Kmip.openSslVersion()`；在 1.1.0 之前为机器上的 `openssl version`），自 1.3.0 起还有所加载的文件（`Kmip.libraryPath()`）。"
 
 #: docs/java/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.version()`)."
-msgstr ""
+msgstr "服务器及其版本，以及连接的 KMIP 版本（`client.version()`）。"
 
 #: docs/java/troubleshooting.md
 msgid "The exception with its kind, message and hint (`error.toString()` has the three), and its stack trace."
-msgstr ""
+msgstr "异常及其类别、消息和提示（`error.toString()` 含有这三项），以及它的栈跟踪。"
 
 #: docs/java/troubleshooting.md
 msgid "For a crash, the `hs_err_pid*.log` file. It has the command line, the environment variables the JVM reads, the paths of every library loaded and the memory near the fault: read it before posting it, as it may hold values of your program."
-msgstr ""
+msgstr "对于崩溃，为 `hs_err_pid*.log` 文件。其中有命令行、JVM 所读取的环境变量、所加载的每个库的路径以及出错位置附近的内存：在发布之前请先阅读，因为它可能含有你的程序的值。"
 
 #: docs/java/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.previewRequest(request)` prints it."
-msgstr ""
+msgstr "对于 `INTERNAL`（`the library panicked: this is a defect, report it`），为引起它的请求，按 `client.previewRequest(request)` 输出的样子。"
 
 #: docs/java/settings.md
 msgid "Part of the [Java guide](1). Every setter of `ClientOptions`, `ListenerOptions`, `Call`, `Batch` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Java spells them. A test of the binding fails if a setter of `ClientOptions`, `ListenerOptions` or `Call` is missing from this page."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。`ClientOptions`、`ListenerOptions`、`Call`、`Batch` 和 `Naming` 的每个设置方法及其默认值。各设置及其默认值在每种语言中都相同：[configuration.md](2) 用 Rust 的名称说明每个决定什么以及何时更改；本页说明它们在 Java 中的写法。如果本页缺少 `ClientOptions`、`ListenerOptions` 或 `Call` 的某个设置方法，绑定的一个测试会失败。"
 
 #: docs/java/settings.md
 msgid "Each setter returns the options, so they chain. A setting that is not set is the library's default. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them."
-msgstr ""
+msgstr "每个设置方法都返回选项，因此可以连在一起。没有设置的内容使用库的默认值。选项在根据它们创建 `Client`、`Pool` 或 `AsyncPool` 时读取。"
 
 #: docs/java/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `CONFIGURATION`)."
-msgstr ""
+msgstr "服务器：名称、IPv4 地址或不带方括号的 IPv6 地址（`::1`、`fe80::1%eth0`）。绝不带有端口，端口是单独的设置：`kms.example.com:5696`、`[::1]`，或含有 `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 地址的区域除外）、空格或控制字符的主机，会在连接之前遭到拒绝（类别 `CONFIGURATION`）。"
 
 #: docs/java/settings.md
 msgid "The certificate the client presents (with its chain) and its private key, PEM files."
-msgstr ""
+msgstr "客户端所出示的证书（及其证书链）和它的私钥，为 PEM 文件。"
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password (null if it has none)."
-msgstr ""
+msgstr "同上，为 PKCS#12 归档及其密码（没有密码时为 null）。"
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` when connecting"
-msgstr ""
+msgstr "没有：已加密的密钥在连接时为 `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "PEM 私钥的口令，如果私钥已加密。不会在终端上询问它。"
 
 #: docs/java/settings.md
 msgid "A *Username and Password* credential sent with every request; the password may be null."
-msgstr ""
+msgstr "随每个请求发送的 *Username and Password* 凭据；密码可以为 null。"
 
 #: docs/java/settings.md
 msgid "One more credential of any type, a *Credential* structure, sent with every request ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "再增加一个任意类型的凭据，即随每个请求发送的 *Credential* 结构（[做法](1)）。自 1.4.0 起。"
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set."
-msgstr ""
+msgstr "对连接上的每次读取和每次写入以及整个 TLS 握手等待多久；没有设置 `connectTimeout` 时，也用于打开连接。"
 
 #: docs/java/settings.md
 msgid "How long to wait for the connection to open (TCP), each address of the host in turn."
-msgstr ""
+msgstr "等待连接打开（TCP）多久，依次针对主机的每个地址。"
 
 #: docs/java/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](1))."
-msgstr ""
+msgstr "整个交互最多可以用多长时间：写入请求并读取其全部响应。不包括打开连接。超过之后，调用以 `TIMEOUT` 失败，并关闭连接。单个请求可以有自己的限制：`Call.exchangeTimeout`（[调用](1)）。"
 
 #: docs/java/settings.md
 msgid "How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`."
-msgstr ""
+msgstr "当每个连接都在使用中时，`pool.get()` 等待多久之后抛出 `POOL_TIMEOUT`。"
 
 #: docs/java/settings.md
 msgid "Which applies to what, and which wins:"
-msgstr ""
+msgstr "哪个适用于什么，以及哪个优先："
 
 #: docs/java/settings.md
 msgid "**Opening** the TCP connection waits `connectTimeout` when it is set, and `timeout` when it is not: the two never add up for this step. A host with several addresses gives each that long."
-msgstr ""
+msgstr "**打开** TCP 连接时，设置了 `connectTimeout` 则等待它，没有设置则等待 `timeout`：对于这一步，两者绝不会相加。对于有多个地址的主机，每个地址都有这么长的时间。"
 
 #: docs/java/settings.md
 msgid "**The TLS handshake**, as a whole, has `timeout`, however its reads and writes are spread."
-msgstr ""
+msgstr "**TLS 握手**作为整体有 `timeout` 的时间，无论其各次读取和写入如何分布。"
 
 #: docs/java/settings.md
 msgid "**Every exchange** waits `timeout` for each read and each write, over TLS and over HTTPS alike. It bounds each step, not the whole request: a server that answers slowly, but keeps answering, can take longer in total. A timeout is the kind `TIMEOUT`, and the request may have reached the server ([timeouts](1))."
-msgstr ""
+msgstr "**每次交互**对每次读取和每次写入等待 `timeout`，基于 TLS 和基于 HTTPS 时相同。它限制的是每一步，而不是整个请求：响应缓慢但持续响应的服务器，总共所用的时间可能更长。超时的类别为 `TIMEOUT`，请求可能已到达服务器（[超时](1)）。"
 
 #: docs/java/settings.md
 msgid "**`exchangeTimeout`** bounds the whole exchange: writing the request and reading its whole response, each read and write still within `timeout`. When it passes, the request fails with the kind `TIMEOUT`, and is sent again only as `retry` says. It is 120 seconds unless set: without a bound, a server that answers a few bytes at a time could stretch a request for as long as each read stays within `timeout`. A negative duration sets no bound."
-msgstr ""
+msgstr "**`exchangeTimeout`** 限制整个交互：写入请求并读取其全部响应，每次读取和写入仍在 `timeout` 之内。超过之后，请求以类别 `TIMEOUT` 失败，并且只按 `retry` 所说再次发送。没有设置时为 120 秒：如果没有限制，每次只响应几个字节的服务器，只要每次读取都在 `timeout` 之内，就可以一直拖延请求。负的时长表示不设限制。"
 
 #: docs/java/settings.md
 msgid "**A retry** (`retry(Retry)`) is a new attempt with the same timeouts; the delays of the retry are added between attempts."
-msgstr ""
+msgstr "**重试**（`retry(Retry)`）是使用同样超时的新尝试；重试的延迟加在各次尝试之间。"
 
 #: docs/java/settings.md
 msgid "**`poolWait`** is only the wait for a free connection of a `Pool` or `AsyncPool`, before any of the above; a request then has its own timeouts."
-msgstr ""
+msgstr "**`poolWait`** 只是等待 `Pool` 或 `AsyncPool` 的空闲连接的时间，发生在上述一切之前；之后请求有自己的各超时。"
 
 #: docs/java/settings.md
 msgid "These are settings of the connection: a `Call` or a profile does not change them. There is one of each, here; the Rust library's two places for the same timeout (`ClientBuilder` and `TlsConfig`) are one in Java."
-msgstr ""
+msgstr "这些是连接的设置：`Call` 或 profile 不会更改它们。每个在这里只有一个；Rust 库中同一超时的两处位置（`ClientBuilder` 和 `TlsConfig`）在 Java 中合为一处。"
 
 #: docs/java/settings.md
 msgid "A `Duration` here means:"
-msgstr ""
+msgstr "这里的 `Duration` 表示："
 
 #: docs/java/settings.md
 msgid "Negative (`Duration.ofSeconds(-1)`)"
-msgstr ""
+msgstr "负数（`Duration.ofSeconds(-1)`）"
 
 #: docs/java/settings.md
 msgid "Waits forever (`exchangeTimeout`: no bound beyond `timeout`)."
-msgstr ""
+msgstr "一直等待（`exchangeTimeout`：除 `timeout` 之外没有限制）。"
 
 #: docs/java/settings.md
 msgid "Waits forever."
-msgstr ""
+msgstr "一直等待。"
 
 #: docs/java/settings.md
 msgid "Refused with `IllegalArgumentException`: every read would fail at once."
-msgstr ""
+msgstr "以 `IllegalArgumentException` 遭到拒绝：否则每次读取都会立即失败。"
 
 #: docs/java/settings.md
 msgid "Less than a millisecond"
-msgstr ""
+msgstr "不足一毫秒"
 
 #: docs/java/settings.md
 msgid "When a request is sent again after the connection failed."
-msgstr ""
+msgstr "连接失败之后，何时再次发送请求。"
 
 #: docs/java/settings.md
 msgid "null: one attempt"
-msgstr ""
+msgstr "null：只尝试一次"
 
 #: docs/java/settings.md
 msgid "How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](1)). `also` means nothing here."
-msgstr ""
+msgstr "`Client.connect`（以及打开连接时的连接池）再尝试打开第一个连接多少次，以及各次等待：用于正在启动或重新启动的服务器（[连接到尚未就绪的服务器](1)）。`also` 在这里没有意义。"
 
 #: docs/java/settings.md
 msgid "null: none"
-msgstr ""
+msgstr "null：没有"
 
 #: docs/java/settings.md
 msgid "`Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`, or `Retry.of(attempts, delay)` for the usual case."
-msgstr ""
+msgstr "`Retry` 是一个 record：`new Retry(attempts, delay, backoff, maxDelay, also)`，或在通常的情况下使用 `Retry.of(attempts, delay)`。"
 
 #: docs/java/settings.md
 msgid "Component"
-msgstr ""
+msgstr "组件"
 
 #: docs/java/settings.md
 msgid "How many more times, at most. 0 is never, and then saying anything else is refused."
-msgstr ""
+msgstr "最多再尝试多少次。0 表示从不，这时指定其他任何内容都会遭到拒绝。"
 
 #: docs/java/settings.md
 msgid "The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused."
-msgstr ""
+msgstr "第一次重复之前的等待。`Duration.ZERO` 表示不等待，不足一毫秒按一毫秒处理；null 会遭到拒绝。"
 
 #: docs/java/settings.md
 msgid "2 with `Retry.of`"
-msgstr ""
+msgstr "使用 `Retry.of` 时为 2"
 
 #: docs/java/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
-msgstr ""
+msgstr "每次把等待时间乘以多少。1 表示每次等待相同的时间；0 会遭到拒绝。"
 
 #: docs/java/settings.md
 msgid "null, which means 30 seconds"
-msgstr ""
+msgstr "null，表示 30 秒"
 
 #: docs/java/settings.md
 msgid "The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one."
-msgstr ""
+msgstr "最长的等待，无论它已增长到多少。`Duration.ZERO` 自 1.5.0 起表示不等待，无论 `delay` 如何指定（之前为 1 ms）；不足一毫秒按一毫秒处理。"
 
 #: docs/java/settings.md
 msgid "an empty list"
-msgstr ""
+msgstr "空列表"
 
 #: docs/java/settings.md
 msgid "Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "除只进行读取的操作之外，还会再次发送的操作（`io.github.kmipkit.spec.Operation`）。"
 
 #: docs/java/settings.md
 msgid "A negative number or duration is refused with `IllegalArgumentException`. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "负的数字或时长以 `IllegalArgumentException` 遭到拒绝。默认情况下什么会再次发送，以及为什么其他内容不会，见 [connections.md](1)。"
 
 #: docs/java/settings.md
 msgid "Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`)."
-msgstr ""
+msgstr "连接是在各请求之间保持打开，还是为每个请求打开并关闭一个（`PER_REQUEST`）。"
 
 #: docs/java/settings.md
 msgid "The path of those requests. It turns HTTPS on by itself."
-msgstr ""
+msgstr "这些请求的路径。它自身就会开启 HTTPS。"
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
@@ -2967,231 +2967,231 @@ msgstr "`TTLV`、`JSON` 或 `XML`。"
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
-msgstr ""
+msgstr "连接池的大小是 `Pool.open(options, size)` 和 `AsyncPool.open(options, size)` 的第二个参数；异步连接池的各 future 在哪个执行器上完成，是 `AsyncPool.open(options, size, executor)` 的第三个参数（没有给出时为 `ForkJoinPool.commonPool()`）。"
 
 #: docs/java/settings.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "客户端可以与服务器协商的 KMIP 版本：即服务器列表中（按服务器的优先顺序）第一个属于其中的版本。"
 
 #: docs/java/settings.md
 msgid "The largest response read, in bytes. 0 is the default."
-msgstr ""
+msgstr "所读取的最大响应，以字节为单位。0 为默认值。"
 
 #: docs/java/settings.md
 msgid "The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "所读取的响应的最深嵌套。0 为默认值。最多为 128：更大的值按 128 处理，这样任何消息都无法使读取它的线程的栈溢出。"
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`."
-msgstr ""
+msgstr "所接受的最旧 TLS 版本：`TLS_1_2` 或 `TLS_1_3`。"
 
 #: docs/java/settings.md
 msgid "The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "所提供的最新 TLS 版本：用 `TLS_1_2` 查看服务器是否接受 TLS 1.2。"
 
 #: docs/java/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "要提供的密钥交换组，采用 OpenSSL 的格式（`\"X25519MLKEM768:x25519\"`）；`client.tlsDetails()` 说明所协商的是哪一个（[后量子 TLS](1)）。"
 
 #: docs/java/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), the same in every language):"
-msgstr ""
+msgstr "在各 KMIP 服务器不同的地方，默认值就是 KMIP 的规定（[interop.md](1)）。某台已知服务器的需要就是它的 **profile**；选项所指定的内容优先于 profile，调用或批处理所指定的内容优先于选项（[profiles.md](2)，在每种语言中都相同）："
 
 #: docs/java/settings.md
 msgid "`Profile.find(product, version)` finds the profile of a product, named as people name it (`\"Cosmian KMS\"`, in any case) or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`), at one version. A version the profile was not prepared for throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows: a newer server may have fixed what the profile works around, or broken something else, so only the program can decide to use the profile of another version. `profile.product()` and `profile.version()` are what was found, with the product's own name whatever name was given (`\"Cosmian KMS\"` for `\"cosmian_kms\"`); `toString()` is `\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "`Profile.find(product, version)` 查找产品的某个版本的 profile，产品按人们的叫法指明（`\"Cosmian KMS\"`，不区分大小写），或用其名称指明，即单词之间用 `_` 的小写形式（`\"cosmian_kms\"`）。如果某个版本不是 profile 所针对的，则抛出类别为 `INVALID_ARGUMENT` 的 `KmipException`，其消息指明它所知道的版本：更新的服务器可能已修正 profile 所规避的问题，或破坏了其他内容，因此只有程序才能决定使用另一个版本的 profile。`profile.product()` 和 `profile.version()` 是所找到的内容，无论给出的是什么名称，都使用产品自己的名称（对于 `\"cosmian_kms\"` 为 `\"Cosmian KMS\"`）；`toString()` 为 `\"Cosmian KMS 5.30.0\"`。"
 
 #: docs/java/settings.md
 msgid "What a profile is, a program can read: every one of them, what each sets and why (the fields of the note the library keeps with each setting, [profiles.md](1)). Which one a server needs, the server can be asked (`client.detectProfile()`, only a suggestion), and a profile the library does not have is loaded from its file (`Profile.fromFile(path, version)`): both are in [connecting](2)."
-msgstr ""
+msgstr "程序可以读取 profile 的内容：全部 profile、每个设置什么以及原因（库为每个设置所保存的说明的各字段，[profiles.md](1)）。可以询问服务器需要哪一个（`client.detectProfile()`，仅为建议），库所没有的 profile 从其文件加载（`Profile.fromFile(path, version)`）：两者都见[连接](2)。"
 
 #: docs/java/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those [loaded](1), as they are when it is called."
-msgstr ""
+msgstr "库所具有的每个 profile，每个产品的每个版本一个：先是内置的，然后是[已加载的](1)，为调用时的情况。"
 
 #: docs/java/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its function in Rust for a built-in one: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "产品的小写形式，单词之间用 `_`，`find` 也接受它；对于内置的，它还是 Rust 中其函数的名称：`\"cosmian_kms\"`。"
 
 #: docs/java/settings.md
 msgid "Whether it is built into the library (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "它是否内置在库中（false：已加载的），以及它所设置的内容是在哪里实测的（其文件的 `source`）。"
 
 #: docs/java/settings.md
 msgid "How the server says it is the product, in its answer to *Query*: a `Profile.Identifies` (`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`), or null if the profile cannot be detected."
-msgstr ""
+msgstr "服务器在对 *Query* 的响应中如何说明自己是该产品：`Profile.Identifies`（`vendorIdentification()`、`serverName()`、`productName()`、`versionFrom()`），如果 profile 无法检测则为 null。"
 
 #: docs/java/settings.md
 msgid "The product the connection is told, at the profile's version (`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`), or null if the library has no extensions of it."
-msgstr ""
+msgstr "向连接告知的产品，使用 profile 的版本（`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`），如果库没有它的扩展则为 null。"
 
 #: docs/java/settings.md
 msgid "What it sets: a list of `Profile.Entry`, each `setting()` (`\"mask_names\"`), `value()` (the constant: `MaskNames.NUMBER`), `since()` and `until()` (the versions that need it; `until()` null for every later one the profile knows), and `note()`: a `Profile.Note` with `date()`, `change()`, `reason()`, `standard()` and `tested()`."
-msgstr ""
+msgstr "它所设置的内容：`Profile.Entry` 的列表，每个含有 `setting()`（`\"mask_names\"`）、`value()`（常量：`MaskNames.NUMBER`）、`since()` 和 `until()`（需要它的版本；如果 profile 所知道的之后每个版本都需要它，`until()` 为 null），以及 `note()`：即含有 `date()`、`change()`、`reason()`、`standard()` 和 `tested()` 的 `Profile.Note`。"
 
 #: docs/java/settings.md
 msgid "The same as one [`Settings`](1), null where it says nothing."
-msgstr ""
+msgstr "以一个 [`Settings`](1) 给出同样的内容，没有指定的内容为 null。"
 
 #: docs/java/settings.md
 msgid "What it says of the agreement on the version, or null."
-msgstr ""
+msgstr "它对版本协商所作的指定，或 null。"
 
 #: docs/java/settings.md
 msgid "The settings below that one product at one version needs; the product is also told, as `vendor` would ([profiles.md](1))."
-msgstr ""
+msgstr "某个产品的某个版本所需的下列各设置；还会像 `vendor` 那样告知该产品（[profiles.md](1)）。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`HEXADECIMAL`). Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，枚举值是按名称书写还是以十六进制书写（`HEXADECIMAL`）。始终读取两者。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`NUMBER`: `12`). Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，掩码是用各个位的名称书写（`\"Encrypt\\|Decrypt\"`）还是写成数字（`NUMBER`：`12`）。始终读取两者。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`HEXADECIMAL`: `\"0x420001\"`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 的标签是按名称书写还是以十六进制书写（`HEXADECIMAL`：`\"0x420001\"`）。"
 
 #: docs/java/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`HEXADECIMAL`)."
-msgstr ""
+msgstr "在 JSON 中，Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值是 JSON 数字还是十六进制字符串（`HEXADECIMAL`）。"
 
 #: docs/java/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`HEXADECIMAL`)."
-msgstr ""
+msgstr "在 JSON 中，Date-Time 值是 ISO 8601 文本还是十六进制（`HEXADECIMAL`）。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a structure says its type (`WRITTEN`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，结构是否说明其类型（`WRITTEN`）。"
 
 #: docs/java/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`WRITTEN`)."
-msgstr ""
+msgstr "在 XML 中，消息是否位于 `urn:oasis:tc:kmip:xmlns` 中（`WRITTEN`）。"
 
 #: docs/java/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number (`STRICT`: only the forms of the Profiles)."
-msgstr ""
+msgstr "JSON 或 XML 响应是否也可以使用只在下划线或大小写上与 KMIP 的名称不同的名称，或较短的十六进制数字（`STRICT`：只使用 Profiles 的各形式）。"
 
 #: docs/java/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`KEEP`) is read without it, and the attribute is in `response.unreadAttributes()`."
-msgstr ""
+msgstr "如何处理含有不符合 KMIP 定义的属性的响应：响应失败，或（`KEEP`）读取不含该属性的响应，并把该属性放在 `response.unreadAttributes()` 中。"
 
 #: docs/java/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`ONLY_REFUSALS`). The connection's only: the version is agreed once."
-msgstr ""
+msgstr "对 *Discover Versions* 的无法读取的响应，是视为拒绝该版本（尝试下一个），还是结束协商（`ONLY_REFUSALS`）。只用于连接：版本只协商一次。"
 
 #: docs/java/settings.md
 msgid "Which product the server is. It adds one: call it once per product ([vendor extensions](1))."
-msgstr ""
+msgstr "服务器是哪个产品。它会增加一个：每个产品调用一次（[厂商扩展](1)）。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`BY_NAME`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，厂商的条目是以十六进制书写还是用产品的名称书写（`BY_NAME`）。"
 
 #: docs/java/settings.md
 msgid "Whether a response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) must carry the *Unique Identifier* its request named, as KMIP says: one about another object fails with `INVALID_RESPONSE`. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. `OFF` does not compare it, for a server known to write identifiers in a form of its own. Nothing changes on the wire, and no profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "对单个对象进行操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes……）的响应，是否必须如 KMIP 所规定的那样带有请求所指明的 *Unique Identifier*：涉及另一个对象的响应以 `INVALID_RESPONSE` 失败。没有标识符而继续多段操作的请求（带有 *Correlation Value*）不作比较：它的密钥就是所继续的操作的密钥。`OFF` 表示不比较，用于已知以自有形式书写标识符的服务器。所传输的内容没有任何改变，也没有任何 profile 设置它（[决策 0029](1)）。"
 
 #: docs/java/settings.md
 msgid "Sets the eleven settings above that are not `profile`, `negotiation` or `vendor` at once, from one [`Settings`](1), and [`keepUnreadAnswer`](2): what it says over what was set."
-msgstr ""
+msgstr "用一个 [`Settings`](1) 一次设置上面除 `profile`、`negotiation` 和 `vendor` 之外的十一个设置，以及 [`keepUnreadAnswer`](2)：它所指定的内容覆盖原有的设置。"
 
 #: docs/java/settings.md
 msgid "The default of each is what applies when neither a call, nor the options, nor the profile says anything; null leaves it to the next level. Each value is an enum with the number the C ABI gives it (`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). Over TTLV only `unreadableAttributes`, `identifierCheck` and [`keepUnreadAnswer`](1) change anything: TTLV has one form."
-msgstr ""
+msgstr "每个的默认值，就是调用、选项和 profile 都没有指定时所适用的值；null 表示交由下一级决定。每个值都是枚举，带有 C ABI 为它规定的数字（`MaskNames.NUMBER.number()`、`MaskNames.of(2)`）。使用 TTLV 时，只有 `unreadableAttributes`、`identifierCheck` 和 [`keepUnreadAnswer`](1) 会产生作用：TTLV 只有一种形式。"
 
 #: docs/java/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share (all of the table above but `profile`, `negotiation` and `vendor`, and [`keepUnreadAnswer`](1); no profile sets it or `identifierCheck`), for a program that reads them from its configuration or passes them around. It is immutable: `new Settings()` says nothing, and each wither returns a new value; the getters of the same names (`maskNames()`) give the value or null."
-msgstr ""
+msgstr "`Settings` 含有连接、调用和批处理所共用的十二个设置（上表中除 `profile`、`negotiation` 和 `vendor` 之外的全部，以及 [`keepUnreadAnswer`](1)；没有任何 profile 设置后者或 `identifierCheck`），用于从自己的配置中读取这些设置或传递它们的程序。它是不可变的：`new Settings()` 没有指定任何内容，每个 with 方法都返回新的值；同名的读取方法（`maskNames()`）给出值或 null。"
 
 #: docs/java/settings.md
 msgid "Set what the settings say over what was set; what they do not say stays."
-msgstr ""
+msgstr "用这些设置所指定的内容覆盖原有的设置；没有指定的内容保持不变。"
 
 #: docs/java/settings.md
 msgid "These settings, and those of `fallback` for what these do not say."
-msgstr ""
+msgstr "这些设置，对于没有指定的内容则使用 `fallback` 的设置。"
 
 #: docs/java/settings.md
 msgid "The connection's, later ([below](1))."
-msgstr ""
+msgstr "连接的设置，之后更改（[见下文](1)）。"
 
 #: docs/java/settings.md
 msgid "A function told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "得知每次交互、重新连接和重试的函数（[诊断](1)）。"
 
 #: docs/java/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "在每个请求离开之前询问的函数：发送它、拒绝它，或加上字段后发送（[检查请求](1)）。"
 
 #: docs/java/settings.md
 msgid "null: off"
-msgstr ""
+msgstr "null：关闭"
 
 #: docs/java/settings.md
 msgid "Keeps up to this many bytes of an answer that arrived whole and cannot be read in the exception, for `unreadAnswer()` ([below](1)). 0 keeps nothing. It can hold secrets."
-msgstr ""
+msgstr "对于完整到达而无法读取的响应，在异常中最多保留这么多字节，供 `unreadAnswer()` 使用（[见下文](1)）。0 表示不保留任何内容。它可能含有机密信息。"
 
 #: docs/java/settings.md
 msgid "When an answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP), the exception says where and what was found, and nobody sees the answer: the trace is made of messages that were read, and `sendRaw` fails the same way. `keepUnreadAnswer(bytes)` keeps its start in the exception, where `error.unreadAnswer()` gives it ([exceptions](1)):"
-msgstr ""
+msgstr "当响应完整到达而无法读取时（无效的 TTLV，不是 KMIP 的 JSON 或 XML），异常会说明位置以及发现了什么，但看不到响应：跟踪由已读取的消息组成，`sendRaw` 也以同样的方式失败。`keepUnreadAnswer(bytes)` 会在异常中保留其开头，由 `error.unreadAnswer()` 给出（[异常](1)）："
 
 #: docs/java/settings.md
 msgid "null (the default)"
-msgstr ""
+msgstr "null（默认值）"
 
 #: docs/java/settings.md
 msgid "What the next level says; at the connection, nothing."
-msgstr ""
+msgstr "按下一级所指定的；对于连接，为不保留任何内容。"
 
 #: docs/java/settings.md
 msgid "Nothing, whatever the connection says: how a call turns it off."
-msgstr ""
+msgstr "无论连接如何指定，都不保留任何内容：调用就是这样将其关闭的。"
 
 #: docs/java/settings.md
 msgid "A number of bytes"
-msgstr ""
+msgstr "字节数"
 
 #: docs/java/settings.md
 msgid "Up to that many, the start of the answer. More than `UnreadAnswer.MAX` (1 MiB) keeps 1 MiB."
-msgstr ""
+msgstr "响应的开头，最多这么多字节。超过 `UnreadAnswer.MAX`（1 MiB）时保留 1 MiB。"
 
 #: docs/java/settings.md
 msgid "Negative"
-msgstr ""
+msgstr "负数"
 
 #: docs/java/settings.md
 msgid "Refused: `IllegalArgumentException`."
-msgstr ""
+msgstr "遭到拒绝：`IllegalArgumentException`。"
 
 #: docs/java/settings.md
 msgid "It is off by default, and no profile turns it on, because the answer can hold secrets: a key the server sent, a password. Keeping it is a decision for someone diagnosing a server, not a property of the server. It applies to every answer read: those of the operations and of `send`, of `sendRaw`, of a batch, of an `AsyncPool`, and of the agreement on the version when connecting (with `negotiation(Negotiation.ONLY_REFUSALS)` an answer to *Discover Versions* that cannot be read fails the connection, and keeps it). A call, a batch and `Client.setSettings` say it over the connection; `client.settings().keepUnreadAnswer()` reads it back (null, 0 or the number). What is kept, and what never shows it, is in [secrets](1)."
-msgstr ""
+msgstr "它默认关闭，也没有任何 profile 会开启它，因为响应可能含有机密信息：服务器所发送的密钥、密码。保留它是诊断服务器的人所作的决定，而不是服务器的特性。它适用于所读取的每个响应：各操作和 `send` 的、`sendRaw` 的、批处理的、`AsyncPool` 的，以及连接时版本协商的（使用 `negotiation(Negotiation.ONLY_REFUSALS)` 时，对 *Discover Versions* 的无法读取的响应会使连接失败，并予以保留）。调用、批处理和 `Client.setSettings` 的指定优先于连接；`client.settings().keepUnreadAnswer()` 会将其读回（null、0 或该数字）。保留什么以及什么绝不会显示它，见[机密信息](1)。"
 
 #: docs/java/settings.md
 msgid "Unless its logs are turned on ([from the program, or with `KMIPKIT_LOG` or `-Dkmipkit.log`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no system property and no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. (Finding the native library is the binding's own business, and does read one of each: [install](3).)"
-msgstr ""
+msgstr "除非开启日志（[在程序中，或使用 `KMIPKIT_LOG` 或 `-Dkmipkit.log`](1)），否则库自身不会在任何地方写入任何内容：不写到标准输出，也不写到文件。唯一的例外是库的 panic（缺陷）的消息，写到标准错误（[安全](2)）。它不读取任何系统属性或环境变量来决定如何连接；OpenSSL 会读取自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）来查找系统的 CA。（查找本机库是绑定自己的事，确实会各读取一个：[安装](3)。）"
 
 #: docs/java/settings.md
 msgid "After `Client.connect`, these change the client from now on; a call or a batch still says otherwise for its own message. What belongs to the connection itself (TLS, the transport, the encoding, the version and `negotiation`) does not change."
-msgstr ""
+msgstr "在 `Client.connect` 之后，这些方法从现在起更改客户端；调用或批处理仍可以为自己的消息另行指定。属于连接本身的内容（TLS、传输、编码、版本和 `negotiation`）不会改变。"
 
 #: docs/java/settings.md
 msgid "The settings of how the library behaves with a server: what it says over what the client had (its options, their profile, what it was told since); what it does not say stays."
-msgstr ""
+msgstr "库与服务器配合的各设置：它所指定的内容覆盖客户端原有的内容（它的选项、选项的 profile、之后向它指定的内容）；没有指定的内容保持不变。"
 
 #: docs/java/settings.md
 msgid "The settings of the connection: what it was told, and its profile's where it was told nothing. Null in it is the standard."
-msgstr ""
+msgstr "连接的设置：向它指定的内容，以及没有指定时其 profile 的内容。其中的 null 表示标准。"
 
 #: docs/java/settings.md
 msgid "Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one."
-msgstr ""
+msgstr "停止发送某个凭据：移除与所给条目相等的每个凭据，无论是以这种方式加入的还是在选项中给出的。返回是否曾有这样的凭据。"
 
 #: docs/java/settings.md
 msgid "One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does."
-msgstr ""
+msgstr "服务器还是另一个产品，与从一开始就用选项 `vendor` 指定相同：如果请求使用了其版本所没有的内容，则不发送就失败；从现在起，按该产品的方式书写和读取它在 JSON 和 XML 中的名称（标签、枚举……）。"
 
 #: docs/java/settings.md
 msgid "As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`."
