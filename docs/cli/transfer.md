@@ -23,7 +23,7 @@ configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` n
 | `--register-only` | *Register* also if the new server has *Import* |
 | `--only LIST` | Only these objects, by their old identifiers, separated by commas |
 | `--check-use` | Uses each key once in both servers |
-| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it |
+| `--table FILE` | The old and new identifiers, as CSV. A table of an earlier run is replaced, once the new one is whole; another file is not, nor that of `--journal`. `--dry-run` does not write it |
 
 ```text
 $ kmipkit transfer old-kms --server old --to-server new --journal old-kms.journal \

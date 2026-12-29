@@ -65,7 +65,8 @@ iv: 9f2c51d07a3be4c81d60a7f2
 tag: 5d0be1f7a92c4418b36e0c7d1f5a2e93
 ```
 
-**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted.
+**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted. If the mode
+has a tag and the server gives none, or a shorter one than was asked for, it is an error and there is no file.
 
 > [!WARNING]
 > **Never give the same `--iv` twice with a key** in GCM, CCM or CTR: whoever has the two results learns about
@@ -255,12 +256,12 @@ where there is none.
 | Command | Shape |
 |---|---|
 | `crypto encrypt` | `{"id", "file", "bytes", "iv", "tag"}` |
-| `crypto decrypt` | `{"id", "file", "bytes", "data": only with `--show`}` |
+| `crypto decrypt` | ``{"id", "file", "bytes", "data": only with `--show`}`` |
 | `crypto sign` | `{"id", "signature", "file", "bytes"}` |
 | `crypto mac` | `{"id", "mac", "file", "bytes"}` |
 | `crypto verify`, `crypto mac-verify` | `{"id", "valid": true or false, "validity": "Valid", "Invalid" or "Unknown", as the server says}` |
 | `crypto hash` | `{"algorithm", "hash", "file", "bytes"}` |
-| `crypto random` | `{"file", "bytes", "data": only with `--show`}` |
+| `crypto random` | ``{"file", "bytes", "data": only with `--show`}`` |
 | `crypto seed` | `{"bytes", "used"}` |
 | `crypto encapsulate` | `{"id": the secret, "public_key", "file", "bytes"}` |
 | `crypto decapsulate` | `{"id": the secret, "private_key"}` |

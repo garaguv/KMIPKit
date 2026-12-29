@@ -24,6 +24,31 @@ impl Drop for Running {
     }
 }
 
+/// With `--trusted` a policy is checked only if one of the keys signed it.
+#[test]
+fn a_policy_to_check_is_signed_if_it_is_asked() {
+    let lab = Lab::new("central-check-signed");
+    let folder = folder(&lab);
+    let (_, public, _) = signing(&lab, "one");
+    let next = lab.path("next.yaml");
+    std::fs::write(&next, POLICY).unwrap();
+    let args = [
+        "policy",
+        "server",
+        "check",
+        &next,
+        "--folder",
+        &folder,
+        "--cn",
+        "*",
+        "--trusted",
+        &public,
+    ];
+    let ran = lab.bare(&args, &[]);
+    assert_eq!(ran.code, 1, "{}", ran.out);
+    assert!(ran.err.contains("is not signed"), "{}", ran.err);
+}
+
 /// A folder with a policy for the client of the lab, and none for the rest.
 fn folder(lab: &Lab) -> String {
     let folder = lab.path("policies");

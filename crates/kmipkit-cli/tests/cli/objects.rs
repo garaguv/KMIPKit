@@ -449,3 +449,44 @@ fn a_key_is_derived_in_the_server() {
     assert_eq!(dry["requests"][0]["operations"][0], "Derive Key");
     assert!(!dry.to_string().contains("payments 2027"));
 }
+
+/// What `--attribute` says goes in the place of what a key has by itself.
+#[test]
+fn an_attribute_says_the_algorithm_and_the_length() {
+    let lab = Lab::new("create-instead");
+    let create = |more: &[&str]| lab.run(&[&["key", "create"], more].concat());
+    let count = |all: &[Attribute], tag: Tag| all.iter().filter(|its| its.tag() == tag).count();
+    let (length, rsa) = ("cryptographic length=128", "cryptographic algorithm=rsa");
+    assert_eq!(create(&["--attribute", length]).code, 0);
+    let asked: CreateRequest = sent(&lab, Operation::Create);
+    let its = Attribute::CryptographicLength(128);
+    assert!(asked.attributes.contains(&its));
+    assert_eq!(count(&asked.attributes, Tag::CryptographicLength), 1);
+    // A pair, with its own length and usage.
+    assert_eq!(create(&["--attribute", rsa]).code, 0);
+    let asked: CreateKeyPairRequest = sent(&lab, Operation::CreateKeyPair);
+    let common = asked.common_attributes.unwrap();
+    assert!(common.contains(&Attribute::CryptographicLength(3072)));
+    assert_eq!(count(&common, Tag::CryptographicAlgorithm), 1);
+    for twice in [
+        ["--attribute", length, "--length", "128"],
+        ["--attribute", rsa, "--algorithm", "rsa"],
+    ] {
+        let ran = create(&twice);
+        assert_eq!(ran.code, 2, "{twice:?}: {}", ran.out);
+        assert!(ran.err.contains("said twice"), "{}", ran.err);
+    }
+    for (option, value) in [
+        ("--algorithm", "rsa"),
+        ("--length", "128"),
+        ("--usage", "sign"),
+    ] {
+        let ran = create(&["--recipe", "x", "--name", "y", option, value]);
+        assert_eq!(ran.code, 2, "{option}: {}", ran.out);
+        assert!(
+            ran.err.contains(&format!("{option} is not for it")),
+            "{}",
+            ran.err
+        );
+    }
+}

@@ -24,7 +24,7 @@ use super::{
 };
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::connection::{Settings, guard_in};
-use crate::{Done, FINDINGS, Failure, OK, findings, items, one_line};
+use crate::{Done, FINDINGS, Failure, OK, findings, items, one_line, write_out};
 
 const OUT: Flag = flag(
     "out",
@@ -523,9 +523,10 @@ fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         complete(&mut parameters, None, given.is_none());
     }
     let mode = parameters.block_cipher_mode.and_then(|mode| mode.known());
+    let tag_length = parameters.tag_length;
     let (parameters, additional) = (said(parameters), file(args, "additional-data")?);
     let (mut client, _) = settings.connect(args)?;
-    let (mut iv, mut tag) = (given.clone(), None);
+    let (mut iv, mut tag): (_, Option<Vec<u8>>) = (given.clone(), None);
     let data = kept(args, || {
         let mut all = Vec::new();
         feed(path, size, |data, part| {
@@ -544,6 +545,21 @@ fn encrypt(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             tag = answer.authenticated_encryption_tag.or(tag.take());
             Ok(answer.correlation_value)
         })?;
+        // Without its tag nobody can decrypt it.
+        let modes = [
+            BlockCipherMode::Gcm,
+            BlockCipherMode::Ccm,
+            BlockCipherMode::Aead,
+        ];
+        if mode.is_some_and(|mode| modes.contains(&mode)) {
+            let its = tag.as_ref().ok_or_else(|| nothing("tag"))?.len();
+            // A shorter one is easier to forge.
+            let asked = tag_length.and_then(|asked| usize::try_from(asked).ok());
+            if let Some(asked) = asked.filter(|asked| its < *asked) {
+                let why = format!("the server gave a tag of {its} bytes, not {asked}");
+                return Err(Failure::Other(why, None));
+            }
+        }
         joined(&all)
     })?;
     if iv.is_none() && mode.is_some_and(has_iv) {
@@ -615,10 +631,7 @@ fn secret_result(
 ) -> Result<Done, Failure> {
     let (out, show) = (args.value("out"), args.on("show"));
     if show && !args.on("json") && matches!(raw, Raw::AsItIs) {
-        use std::io::Write;
-        let mut screen = std::io::stdout().lock();
-        let written = screen.write_all(data);
-        written.map_err(|error| Failure::Other(error.to_string(), None))?;
+        write_out(data).map_err(|error| Failure::Other(error.to_string(), None))?;
         return Ok(Done::ok(Value::Null, ""));
     }
     json["file"] = json!(out);

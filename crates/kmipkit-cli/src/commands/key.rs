@@ -16,10 +16,9 @@ use kmipkit::{Client, Version};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
-use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, named, number, usage};
+use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, located, named, number, usage};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
-use crate::server::every_page;
 use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const STATE: Flag = flag(
@@ -189,29 +188,6 @@ pub const COMMANDS: &[Command] = &[
     ),
 ];
 
-/// The most bytes that the identifiers of a list take: the server chooses how
-/// long each is.
-const MOST_BYTES: usize = 64 << 20;
-
-/// [`every_page`], or an error if the identifiers take more than [`MOST_BYTES`].
-fn every_id(
-    limit: usize,
-    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
-) -> Result<(Vec<String>, Option<bool>), Failure> {
-    let mut bytes = 0;
-    every_page(limit, |received| {
-        let (ids, located) = page(received)?;
-        bytes += ids.iter().map(String::len).sum::<usize>();
-        if bytes > MOST_BYTES {
-            return Err(Failure::Other(
-                format!("the server lists identifiers of more than {MOST_BYTES} bytes in all"),
-                Some("--limit N asks for fewer keys".into()),
-            ));
-        }
-        Ok((ids, located))
-    })
-}
-
 /// 9999-12-31T23:59:59Z. The last date there is means none (KMIP 2.1 6.1.28).
 const FAR: i64 = 253_402_300_799;
 
@@ -268,17 +244,11 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         &names,
     )?);
     let skipped = number(args, "offset", "a number")?.unwrap_or(0);
-    let integer = |of: usize| i32::try_from(of).unwrap_or(i32::MAX);
-    let skipped_items = i32::try_from(skipped).unwrap_or(i32::MAX);
-    let (found, more) = every_id(limit, |received| {
+    let skipped = i32::try_from(skipped).unwrap_or(i32::MAX);
+    let most = i32::try_from(limit).unwrap_or(i32::MAX).saturating_add(1);
+    let (found, more) = located(client, limit, skipped, |call| {
         // One more than the limit, to know whether there are more.
-        let mut call = client
-            .locate()
-            .maximum_items(integer(limit).saturating_add(1));
-        let offset = skipped_items.saturating_add(integer(received));
-        if offset > 0 {
-            call = call.offset_items(offset);
-        }
+        let mut call = call.maximum_items(most);
         if args.on("archived") {
             let archived = StorageStatusMask::ARCHIVAL_STORAGE;
             call = call.with(|request| request.storage_status_mask = Some(archived));
@@ -286,13 +256,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         for filter in &filters {
             call = call.attribute(filter.clone());
         }
-        let page = call.send()?;
-        let uids = page.unique_identifiers.iter().map(ToString::to_string);
-        // The server counts those skipped too.
-        let located = page
-            .located_items
-            .map(|all| all.saturating_sub(skipped_items));
-        Ok((uids.collect(), located))
+        call
     })?;
     match more {
         Some(true) => eprintln!(
@@ -306,7 +270,15 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         Some(false) => {}
     }
     if args.on("ids") {
-        let text: String = found.iter().map(|id| one_line(id) + "\n").collect();
+        // Written in another way, it would be the identifier of another object.
+        let is_line = |id: &String| !id.is_empty() && one_line(id) == *id;
+        if let Some(id) = (found.iter()).find(|id| !args.on("json") && !is_line(id)) {
+            return Err(Failure::Other(
+                format!("the identifier {:?} is not a line of text", id),
+                Some("--json gives them all as they are".into()),
+            ));
+        }
+        let text: String = found.iter().map(|id| format!("{id}\n")).collect();
         return Ok(Done::ok(
             json!({"ids": found, "more": more != Some(false)}),
             text,
@@ -611,22 +583,5 @@ fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
             json!({"replaced": id.to_string(), "id": new.to_string()}),
             one_line(&format!("{id} is replaced by {new}")) + "\n",
         ))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_list_of_long_identifiers_has_an_end() {
-        let mut pages = 0;
-        let listed = every_id(usize::MAX, |received| {
-            pages += 1;
-            let long = "x".repeat(MOST_BYTES / 4);
-            Ok((vec![format!("{long}{received}")], None))
-        });
-        assert!(matches!(listed, Err(Failure::Other(..))));
-        assert_eq!(pages, 4);
     }
 }

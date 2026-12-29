@@ -781,3 +781,144 @@ fn two_signatures_that_the_policies_refuse_are_made_and_told() {
         assert_eq!(ran.json()["signatures"][0]["check"], "denied");
     }
 }
+
+/// A policy whose keys are due after 90 days, with these rules.
+fn due_policy(rules: &str) -> String {
+    let old = "Symmetric Key\n    attributes";
+    let new = "Symmetric Key\n    rotate_every: 90 days\n    attributes";
+    POLICY.replace(old, new) + rules
+}
+
+fn due_key(lab: &Lab, policy: &str) -> String {
+    let made = lab.ok(&[
+        "key",
+        "create",
+        "--activate",
+        "--json",
+        "--policy",
+        policy,
+        "--recipe",
+        "dek",
+        "--name",
+        "data",
+    ]);
+    let id = made["id"].as_str().unwrap().to_string();
+    let long_ago = kmipkit::protocol::operations::SetAttributeRequest {
+        unique_identifier: Some(id.as_str().into()),
+        new_attribute: Attribute::InitialDate(978_307_200),
+    };
+    lab.client().send(&long_ago).unwrap();
+    id
+}
+
+/// What a command of the policies sends follows the policies it was given.
+#[test]
+fn the_policies_of_an_operand_are_followed() {
+    let lab = Lab::new("policy-operand");
+    let plain = write(&lab, "plain.yaml", &due_policy(""));
+    due_key(&lab, &plain);
+    let rule = "  - rule: named\n    operations: [Re-key]\n    field: Name\n    require: true\n";
+    let strict = write(&lab, "strict.yaml", &due_policy(rule));
+    let before = lab.server.state.lock().unwrap().stored();
+    let ran = lab.run(&["policy", "rotate", &strict, "--yes"]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(
+        ran.out.contains("not rotated data") && ran.out.contains("named"),
+        "{}",
+        ran.out
+    );
+    // Those of --policy too.
+    let ran = lab.run(&["policy", "rotate", &plain, "--yes", "--policy", &strict]);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert_eq!(lab.server.state.lock().unwrap().stored(), before);
+    let ran = lab.run(&["policy", "rotate", &plain, "--yes"]);
+    assert_eq!(ran.code, 0, "{}{}", ran.out, ran.err);
+}
+
+/// A list that may lack a key does not end as if all were right.
+#[test]
+fn a_list_that_is_not_complete_is_a_failure() {
+    let lab = Lab::new("policy-incomplete");
+    let policy = write(&lab, "test.yaml", &due_policy(""));
+    for name in ["one", "two"] {
+        lab.ok(&[
+            "key",
+            "create",
+            "--activate",
+            "--json",
+            "--policy",
+            &policy,
+            "--recipe",
+            "dek",
+            "--name",
+            name,
+        ]);
+    }
+    let mut state = lab.server.state.lock().unwrap();
+    (state.longest_page, state.ignores_offset_items) = (1, true);
+    drop(state);
+    for (command, all_is_well) in [("rotate", "no key is due"), ("migrate", "every key is")] {
+        let ran = lab.run(&["policy", command, &policy, "--yes"]);
+        assert_eq!(ran.code, 1, "{command}: {}{}", ran.out, ran.err);
+        assert!(ran.out.contains("not complete"), "{command}: {}", ran.out);
+        assert!(!ran.out.contains(all_is_well), "{command}: {}", ran.out);
+    }
+    let said = lab.run(&["policy", "rotate", &policy, "--dry-run", "--json"]);
+    assert_eq!(said.json()["complete"], false);
+}
+
+#[test]
+fn all_the_policies_are_fetched_or_none() {
+    const POLICY_TYPE: u32 = kmipkit_agility::POLICY_DATA_TYPE;
+    let lab = Lab::new("policy-fetch-pages");
+    let other = POLICY.replace("test", "other").replace("dek", "other-dek");
+    keep(&lab, "test", POLICY, POLICY_TYPE);
+    keep(&lab, "other", &other, POLICY_TYPE);
+    let mut state = lab.server.state.lock().unwrap();
+    (state.longest_page, state.says_located_items) = (1, false);
+    drop(state);
+    let both = lab.path("both");
+    let fetched = lab.ok(&["policy", "fetch", "--out", &both, "--json"]);
+    assert_eq!(fetched["policies"].as_array().unwrap().len(), 2);
+    assert_eq!(std::fs::read_dir(&both).unwrap().count(), 2);
+
+    let never = lab.path("never");
+    let twice = lab.run(&["policy", "fetch", "test", "test", "--out", &never]);
+    assert_eq!(twice.code, 1, "{}", twice.out);
+    assert!(twice.err.contains("test.yaml"), "{}", twice.err);
+    lab.server.state.lock().unwrap().ignores_offset_items = true;
+    let ran = lab.run(&["policy", "fetch", "--out", &never]);
+    assert_eq!(ran.code, 1, "{}", ran.out);
+    assert!(ran.err.contains("may have more"), "{}", ran.err);
+    // Nothing is left, not even under another name.
+    let entries = std::fs::read_dir(&lab.dir).unwrap();
+    let left = |name: &str| name.contains("never") || name.contains(".kmipkit-");
+    let mut names = entries.map(|one| one.unwrap().file_name().into_string().unwrap());
+    assert!(names.all(|name| !left(&name)));
+}
+
+/// What says that it is a policy may be of another program.
+#[test]
+fn what_is_no_policy_is_not_shown() {
+    let lab = Lab::new("policy-fetch-hidden");
+    keep(
+        &lab,
+        "settings",
+        "format: hunter2\n",
+        kmipkit_agility::POLICY_DATA_TYPE,
+    );
+    keep(&lab, "others", "hunter2: 1\n", 0x8000_0007);
+    for args in [
+        &["policy", "fetch"][..],
+        &["policy", "fetch", "settings", "others"],
+    ] {
+        let ran = lab.run(args);
+        assert_eq!(ran.code, 3, "{}{}", ran.out, ran.err);
+        assert!(ran.out.contains("line 1"), "{}", ran.out);
+        assert!(
+            !ran.out.contains("hunter2") && !ran.err.contains("hunter2"),
+            "{}",
+            ran.out
+        );
+    }
+}

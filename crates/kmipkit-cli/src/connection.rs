@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use kmipkit::client::{ClientBuilder, Verdict};
 use kmipkit::codec::Naming;
 use kmipkit::protocol::credential::Credential;
+use kmipkit::protocol::message::RequestMessage;
 use kmipkit::{Client, Error, Secret, transport};
 use kmipkit_agility::{Guard, Mode, Policy, PolicyError, Source, Store, TrustedKey};
 use serde_json::{Value, json};
@@ -45,12 +46,44 @@ pub struct Settings {
     /// The host of that server, if it is another than the one to connect to:
     /// nothing of it is used then.
     unused: Option<String>,
-    /// Whether that server has a `credential-file` of its own.
-    has_credential: bool,
+    /// Which of [`ITS_OWN`] that server has.
+    its_own: Vec<&'static str>,
 }
 
 fn other(message: impl Into<String>, hint: &str) -> Failure {
     Failure::Other(message.into(), Some(hint.into()))
+}
+
+/// What says who the client is to a server, its variable, and that of the secret
+/// itself, if it has one.
+const ITS_OWN: [(&str, &str, Option<&str>); 3] = [
+    ("password-file", "KMIP_PASSWORD_FILE", Some("KMIP_PASSWORD")),
+    (
+        "device-password-file",
+        "KMIP_DEVICE_PASSWORD_FILE",
+        Some("KMIP_DEVICE_PASSWORD"),
+    ),
+    ("credential-file", "KMIP_CREDENTIAL_FILE", None),
+];
+
+/// What [`Client`] asks before it sends a message.
+type Hook = Box<dyn Fn(&RequestMessage) -> Verdict + Send + Sync>;
+
+/// What several say of a message, each of what the one before filled in.
+fn all_say(hooks: &[Hook], message: &RequestMessage) -> Verdict {
+    let mut said = Verdict::Send;
+    for hook in hooks {
+        let of = match &said {
+            Verdict::Fill(filled) => filled,
+            _ => message,
+        };
+        match hook(of) {
+            Verdict::Send => {}
+            refused @ Verdict::Refuse(_) => return refused,
+            filled => said = filled,
+        }
+    }
+    said
 }
 
 impl Settings {
@@ -88,7 +121,7 @@ impl Settings {
                 .then_some("file"),
             file: Some((path, name.to_string())),
             unused: None,
-            has_credential: false,
+            its_own: Vec::new(),
             target: true,
         })
     }
@@ -187,7 +220,9 @@ impl Settings {
             target: false,
             file,
             unused,
-            has_credential: file_settings.contains_key("credential-file"),
+            its_own: (ITS_OWN.iter().map(|(name, ..)| *name))
+                .filter(|name| file_settings.contains_key(*name))
+                .collect(),
         })
     }
 
@@ -275,26 +310,19 @@ impl Settings {
     /// would be sent.
     pub fn one_password(&self, args: &Args) -> Result<(), Failure> {
         let named = args.value("server").filter(|_| !self.target);
-        for (name, of) in [
-            ("password-file", "KMIP_PASSWORD"),
-            ("device-password-file", "KMIP_DEVICE_PASSWORD"),
-        ] {
-            if let (Some(server), Some((_, "file"))) = (named, self.found.get(name))
-                && variable(of).is_some()
-            {
+        let Some(server) = named else { return Ok(()) };
+        for (name, file, secret) in ITS_OWN {
+            if !self.its_own.contains(&name) {
+                continue;
+            }
+            // The secret goes before any file, and an option before a variable.
+            let of_a_file = matches!(self.found.get(name), Some((_, "variable")));
+            let secret = secret.filter(|of| variable(of).is_some());
+            if let Some(of) = secret.or(of_a_file.then_some(file)) {
                 return Err(Failure::Usage(format!(
                     "server {server} has its {name}, and {of} is set: unset it, or name the server with KMIP_SERVER to send it"
                 )));
             }
-        }
-        if let (Some(server), true, Some((_, "variable"))) = (
-            named,
-            self.has_credential,
-            self.found.get("credential-file"),
-        ) {
-            return Err(Failure::Usage(format!(
-                "server {server} has its credential-file, and KMIP_CREDENTIAL_FILE is set: unset it, or name the server with KMIP_SERVER to send it"
-            )));
         }
         Ok(())
     }
@@ -359,7 +387,9 @@ impl Settings {
         tls.check().map_err(|error| self.refused(error))
     }
 
-    /// Connects, through the policies of `--policy` if it is given.
+    /// Connects, through the policies of `--policy` if it is given, and through
+    /// those of the operand PATH of a command of the policies: these are then the
+    /// ones it gives.
     pub fn connect(&self, args: &Args) -> Result<(Client, Option<Guard>), Failure> {
         let mut builder = self.builder(args)?;
         if let Some(username) = self.get("username") {
@@ -385,16 +415,25 @@ impl Settings {
                 "--policy-mode is for the policies of --policy".into(),
             ));
         }
-        let guard = policies.map(|path| guard(args, path)).transpose()?;
+        let guarded = |path: Option<&str>| path.map(|path| guard(args, path)).transpose();
+        let global = guarded(policies)?;
+        let its_own =
+            args.command.path.starts_with("policy ") && args.command.operands.starts_with("PATH");
+        let own = guarded(
+            args.operands
+                .first()
+                .map(String::as_str)
+                .filter(|_| its_own),
+        )?;
         let dry = args.on("dry-run");
-        if guard.is_some() || dry {
-            let policies = guard.as_ref().map(Guard::hook);
+        if global.is_some() || own.is_some() || dry {
+            let hooks: Vec<Hook> = (global.iter().chain(&own))
+                .map(|guard| Box::new(guard.hook()) as Hook)
+                .collect();
             // The general door shows what it was given, whatever it asks for.
             let all = args.command.path == "send";
             builder = builder.request_hook(move |message| {
-                let said = policies
-                    .as_ref()
-                    .map_or(Verdict::Send, |hook| hook(message));
+                let said = all_say(&hooks, message);
                 if dry {
                     dry_run::stop(message, said, all)
                 } else {
@@ -409,7 +448,8 @@ impl Settings {
             Error::Transport(error) => self.refused(error),
             error => Failure::Kmip(error),
         })?;
-        Ok((client, guard))
+        dry_run::connected();
+        Ok((client, if its_own { own } else { global }))
     }
 }
 
@@ -486,21 +526,27 @@ pub fn guard_in(args: &Args, path: &str, mode: Mode) -> Result<Guard, Failure> {
 
 /// Asks for a line on the terminal without echoing it.
 fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
+    #[cfg(unix)]
+    use nix::sys::termios::{LocalFlags, SetArg, tcgetattr, tcsetattr};
     use std::io::{BufRead, Write};
-    eprint!("{prompt}");
-    let _ = std::io::stderr().flush();
+    // Not asked for if it would be seen.
     #[cfg(unix)]
     let saved = {
-        use nix::sys::termios::{LocalFlags, SetArg, tcgetattr, tcsetattr};
+        let seen = |error| {
+            other(
+                format!("the terminal does not stop showing what is typed: {error}"),
+                "KMIP_PASSWORD, or --password-file, gives the password",
+            )
+        };
         let stdin = std::io::stdin();
-        let saved = tcgetattr(&stdin).ok();
-        if let Some(saved) = &saved {
-            let mut quiet = saved.clone();
-            quiet.local_flags.remove(LocalFlags::ECHO);
-            let _ = tcsetattr(&stdin, SetArg::TCSANOW, &quiet);
-        }
+        let saved = tcgetattr(&stdin).map_err(seen)?;
+        let mut quiet = saved.clone();
+        quiet.local_flags.remove(LocalFlags::ECHO);
+        tcsetattr(&stdin, SetArg::TCSANOW, &quiet).map_err(seen)?;
         saved
     };
+    eprint!("{prompt}");
+    let _ = std::io::stderr().flush();
     // shortcut: on Windows the password is echoed; KMIP_PASSWORD or
     // --password-file there.
     // With room, so that it does not leave copies as it grows.
@@ -508,13 +554,7 @@ fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
     let read = std::io::stdin().lock().read_line(&mut line);
     let line = Secret::new(line);
     #[cfg(unix)]
-    if let Some(saved) = saved {
-        let _ = nix::sys::termios::tcsetattr(
-            std::io::stdin(),
-            nix::sys::termios::SetArg::TCSANOW,
-            &saved,
-        );
-    }
+    let _ = tcsetattr(std::io::stdin(), SetArg::TCSANOW, &saved);
     eprintln!();
     read.map_err(|error| Failure::Other(error.to_string(), None))?;
     Ok(line.trim_end_matches(['\r', '\n']).into())
@@ -538,7 +578,7 @@ mod tests {
                 target: false,
                 file: None,
                 unused: None,
-                has_credential: false,
+                its_own: Vec::new(),
             }
         };
         assert!(at(None).is_same_server(&at(Some("/kmip"))));

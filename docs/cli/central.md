@@ -113,7 +113,8 @@ Has the running server ask its programs whether their KMSs can make the keys of 
 it ([what they answer](../agility/central-server.md#asking-what-the-kmss-can-do)). The policy is not
 applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*`
 being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder,
-so whoever runs it has to be able to write there.
+so whoever runs it has to be able to write there. With `--trusted`, a policy that none of those keys signed is not asked
+about.
 
 Exit status 3 when a program does not answer, one says *no*, or no program is like the pattern.
 

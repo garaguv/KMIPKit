@@ -16,7 +16,7 @@ use openssl::x509::{X509, X509NameRef, X509Req};
 use serde_json::{Value, json};
 
 use super::material::algorithm_of;
-use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
+use super::objects::{ATTRIBUTE, activated, given, made, shell_word, unless_given};
 use super::{DRY_RUN, TIME_LIMIT, describe, hex, listing, number};
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::{Done, FINDINGS, Failure, items, one_line};
@@ -310,7 +310,10 @@ fn show(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                 "{id} is a {}, not a certificate",
                 object.object_type().name()
             ),
-            Some(format!("kmipkit key show {id}")),
+            Some(format!(
+                "kmipkit key show {}",
+                shell_word(id).unwrap_or("ID")
+            )),
         ));
     };
     let wrong = unreadable(id);

@@ -9,6 +9,7 @@ use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{Enumeration, ObjectType, ResultReason, State, Tag};
 use kmipkit::{Client, Secret};
 
+use super::all_located;
 use crate::args::{Args, Command, Run, command};
 use crate::connection::Settings;
 use crate::{Done, Failure, one_line};
@@ -60,7 +61,8 @@ fn run_program(args: &Args, settings: &Settings) -> Result<Done, Failure> {
                 Failure::Kmip(error) => {
                     at(error.to_string(), error.hint().map(|hint| hint.to_string()))
                 }
-                Failure::Usage(why) | Failure::Other(why, _) => at(why, None),
+                Failure::Usage(why) => at(why, None),
+                Failure::Other(why, hint) => at(why, hint),
             })?;
             if value.contains('\0') {
                 return Err(at("a variable cannot have a zero byte".into(), None));
@@ -97,7 +99,11 @@ fn secret(client: &mut Client, reference: &str) -> Result<Secret<String>, Failur
         return Err(refused("it names no object: name=NAME or an ID".into()));
     }
     let mut candidates = match name {
-        Some(name) => client.locate().name(name).send()?.unique_identifiers,
+        Some(name) => {
+            let hint = "kmip@ID names one without a search";
+            let ids = all_located(client, hint, |call| call.name(name))?;
+            ids.into_iter().map(Identifier::from).collect()
+        }
         None => vec![Identifier::from(reference)],
     };
     candidates.sort_by_key(ToString::to_string);

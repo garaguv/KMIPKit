@@ -1,17 +1,16 @@
 //! The keys of the server and the policies of crypto-agility: checked, signed,
 //! fetched, and followed by the keys. The central server is in `central.rs`.
 
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 use std::time::Instant;
 
-use kmipkit::client::Call;
 use kmipkit::codec::Naming;
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
-use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, State, Tag};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{
@@ -22,9 +21,12 @@ use kmipkit_agility::{
 };
 use serde_json::{Value, json};
 
-use super::{DRY_RUN, TIME_LIMIT, YES, fill, from_hex, hex, in_time, line, listing, until};
+use super::{
+    DRY_RUN, TIME_LIMIT, YES, all_located, fill, from_hex, hex, in_time, line, listing, new_folder,
+    no_folder, until,
+};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
-use crate::connection::{guard, policy, trusted};
+use crate::connection::{policy, trusted};
 use crate::{Done, FAILED, FINDINGS, Failure, OK, findings, items, one_line};
 
 const FORMAT: Flag = flag(
@@ -257,13 +259,15 @@ fn problem_of(path: &str, trusted: &[TrustedKey]) -> Result<Option<Value>, Failu
     }
 }
 
-/// The policies of the operand.
-fn policies(args: &Args) -> Result<Guard, Failure> {
-    guard(args, args.operand()?)
+/// The policies of the operand, which the requests of the client follow
+/// ([`Settings::connect`](crate::connection::Settings::connect)).
+fn policies<'a>(args: &Args, guard: Option<&'a Guard>) -> Result<&'a Guard, Failure> {
+    args.operand()?;
+    guard.ok_or_else(|| args.wrong_operands())
 }
 
-fn check(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let guard = policies(args)?;
+fn check(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    let guard = policies(args, guard)?;
     let mut reports = Vec::new();
     let mut text = String::new();
     let mut cannot = false;
@@ -338,8 +342,8 @@ fn without_policies(args: &Args, client: &mut Client, _: Option<&Guard>) -> Resu
     }
 }
 
-fn with_policies(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    inventory(args, client, Some(&policies(args)?))
+fn with_policies(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    inventory(args, client, Some(policies(args, guard)?))
 }
 
 /// `inventory`, or, with the policies of `guard`, `policy inventory`.
@@ -443,9 +447,11 @@ fn inventory(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<
     Ok(Done { json, text, code })
 }
 
-fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let guard = policies(args)?;
-    let (keys, _) = listed(&guard.inventory(client, listing(args)?)?);
+fn rotate_due(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    let guard = policies(args, guard)?;
+    let inventory = guard.inventory(client, listing(args)?)?;
+    let complete = inventory.complete;
+    let (keys, _) = listed(&inventory);
     let due: Vec<(String, String, String)> = keys
         .iter()
         .filter(|key| key["due"] == json!(true))
@@ -470,8 +476,11 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
     for id in &unnamed {
         text.push_str(&format!("due, not rotated: {} has no Name\n", one_line(id)));
     }
+    if !complete {
+        text.push_str(&format!("{NOT_COMPLETE}\n"));
+    }
     let code = |failed: bool| {
-        if failed || !unnamed.is_empty() {
+        if failed || !complete || !unnamed.is_empty() {
             crate::FAILED
         } else {
             crate::OK
@@ -482,11 +491,11 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         .map(|(id, name, recipe)| json!({"id": id, "name": name, "recipe": recipe}))
         .collect();
     if due.is_empty() || args.on("dry-run") {
-        if due.is_empty() && unnamed.is_empty() {
+        if due.is_empty() && unnamed.is_empty() && complete {
             text.push_str("no key is due\n");
         }
         return Ok(Done {
-            json: json!({"due": listed, "unnamed": unnamed, "rotated": []}),
+            json: json!({"due": listed, "unnamed": unnamed, "complete": complete, "rotated": []}),
             text,
             code: code(false),
         });
@@ -517,7 +526,7 @@ fn rotate_due(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
         }
     }
     Ok(Done {
-        json: json!({"due": listed, "unnamed": unnamed, "rotated": rotated}),
+        json: json!({"due": listed, "unnamed": unnamed, "complete": complete, "rotated": rotated}),
         text,
         code: code(failed),
     })
@@ -591,7 +600,7 @@ fn sign(args: &Args) -> Result<Done, Failure> {
 }
 
 /// Reads a policy, signed by one of `keys` if there are any.
-fn read(text: &str, keys: &[TrustedKey]) -> Result<Policy, PolicyError> {
+pub fn read(text: &str, keys: &[TrustedKey]) -> Result<Policy, PolicyError> {
     if keys.is_empty() {
         Policy::from_yaml(text)
     } else {
@@ -639,18 +648,31 @@ fn verify(args: &Args) -> Result<Done, Failure> {
 
 // --- The policies that a server keeps ---------------------------------------
 
-/// The *Opaque Objects* that a *Locate* finds, all of them.
-fn opaque(call: Call<'_, LocateRequest>) -> Result<Vec<Identifier>, Failure> {
-    let call = call.attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()));
-    let found = call.send()?;
-    let given = found.unique_identifiers.len();
-    match found.located_items {
-        // One that is not said would pass for one that there is not.
-        Some(all) if usize::try_from(all).is_ok_and(|all| all > given) => Err(Failure::Other(
-            format!("the server says it has {all} opaque objects, and gave {given}"),
-            Some("name the policies: kmipkit policy fetch NAME...".into()),
-        )),
-        _ => Ok(found.unique_identifiers),
+/// The *Opaque Objects* of the server, those with this name if it is given.
+fn opaque(client: &mut Client, name: Option<&str>) -> Result<Vec<Identifier>, Failure> {
+    let hint = "nothing is fetched: one that is missing may be the one that refuses";
+    let ids = all_located(client, hint, |call| {
+        let call = call.attribute(Attribute::ObjectType(ObjectType::OpaqueObject.into()));
+        match name {
+            Some(name) => call.name(name),
+            None => call,
+        }
+    })?;
+    Ok(ids.into_iter().map(Identifier::from).collect())
+}
+
+/// Why the text of an object of a server is no policy, without a word of it: it
+/// may be anything, a secret too, and also when its type is that of the policies,
+/// which others use for theirs.
+fn no_policy(why: PolicyError) -> String {
+    match why {
+        // Of the signature, or of its size.
+        PolicyError::Invalid(whole) if whole.line == 0 && whole.key.is_empty() => whole.to_string(),
+        PolicyError::Invalid(problem) => format!(
+            "it is not a valid policy: line {}, column {} (kmipkit policy validate says what is wrong in a file)",
+            problem.line, problem.column
+        ),
+        why => why.to_string(),
     }
 }
 
@@ -671,9 +693,10 @@ const MOST_BYTES: usize = 16 << 20;
 
 fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let (keys, until) = (trusted(args)?, until(args)?);
+    args.value(FETCHED.name).map(no_folder).transpose()?;
     let mut ids = Vec::new();
     for name in &args.operands {
-        match &opaque(client.locate().name(name))?[..] {
+        match &opaque(client, Some(name))?[..] {
             [id] => ids.push((Some(name), id.clone())),
             found => {
                 let many = found.len();
@@ -685,7 +708,7 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         }
     }
     if args.operands.is_empty() {
-        ids.extend(opaque(client.locate())?.into_iter().map(|id| (None, id)));
+        ids.extend(opaque(client, None)?.into_iter().map(|id| (None, id)));
     }
     // As many as a program takes of a central server.
     if ids.len() > MOST_POLICIES {
@@ -708,7 +731,7 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
             ));
         };
         // Without a name to ask for it, one that does not say it is a policy may
-        // be anything, a secret too, and an error would show a piece of it.
+        // be anything.
         if name.is_none() && object.opaque_data_type != POLICY_DATA_TYPE {
             others += 1;
             continue;
@@ -720,7 +743,7 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         }
         let given = String::from_utf8(object.opaque_data_value.to_vec());
         let checked = given.map_err(|why| why.to_string()).and_then(|given| {
-            let policy = read(&given, &keys).map_err(|why| why.to_string())?;
+            let policy = read(&given, &keys).map_err(no_policy)?;
             match name {
                 Some(name) if name != policy.name() => Err(format!(
                     "the object {name} has the policy {}",
@@ -770,14 +793,11 @@ fn fetch(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         .value(FETCHED.name)
         .filter(|_| all && !texts.is_empty());
     if let Some(out) = out {
-        std::fs::create_dir(out).map_err(|error| {
-            let hint = "--out names a folder that does not exist yet";
-            Failure::Other(format!("{out}: {error}"), Some(hint.into()))
-        })?;
-        for (name, given) in &texts {
-            let path = Path::new(out).join(name).display().to_string();
-            fill(new_file(&path)?, &path, given.as_bytes())?;
+        let mut names = HashSet::new();
+        if let Some((name, _)) = texts.iter().find(|(name, _)| !names.insert(name)) {
+            return Err(failed(out, format!("two of the policies are {name}")));
         }
+        new_folder(out, &texts)?;
         text.push_str(&format!("{out}: {} written\n", texts.len()));
     } else if policies.is_empty() {
         text.push_str("the server gives no policy\n");
@@ -915,8 +935,8 @@ fn to_migrate(
     }
 }
 
-fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let guard = policies(args)?;
+fn migrate(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    let guard = policies(args, guard)?;
     let only = match (args.value(KEY_NAME.name), args.value(RECIPE.name)) {
         (Some(name), Some(recipe)) => Some((name, recipe)),
         (None, None) => None,
@@ -924,7 +944,7 @@ fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
     };
     let until = until(args)?;
     let inventory = guard.inventory(client, listing(args)?)?;
-    let found = to_migrate(client, &guard, &inventory.keys, only, until)?;
+    let found = to_migrate(client, guard, &inventory.keys, only, until)?;
     let one_line = |text: String| one_line(&text) + "\n";
     let mut text: String = found
         .iter()
@@ -941,10 +961,10 @@ fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
             |(id, name, recipe, why)| json!({"id": id, "name": name, "recipe": recipe, "why": why}),
         )
         .collect();
-    let (mut migrated, mut code) = (Vec::new(), OK);
-    if found.is_empty() {
+    let (mut migrated, mut code) = (Vec::new(), if inventory.complete { OK } else { FAILED });
+    if found.is_empty() && inventory.complete {
         text.push_str("every key is what its recipe says\n");
-    } else if !args.on("dry-run") {
+    } else if !found.is_empty() && !args.on("dry-run") {
         confirm(
             args,
             &format!(
@@ -993,8 +1013,8 @@ fn migrate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
 
 // --- Two signatures ---------------------------------------------------------
 
-fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let [path, file] = args.operands.as_slice() else {
+fn sign_dual(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    let ([_, file], Some(guard)) = (args.operands.as_slice(), guard) else {
         return Err(args.wrong_operands());
     };
     let out = args.needed(SIGNATURES.name)?;
@@ -1007,11 +1027,10 @@ fn sign_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done
             "two keys sign: give --with RECIPE=NAME twice".into(),
         ));
     };
-    let guard = guard(args, path)?;
     let data = items::bytes(file)?;
     let new = new_file(out)?;
     let keys = [SignWith::new(one.0, one.1), SignWith::new(other.0, other.1)];
-    let signed = sign_as_told(&guard, client, keys.clone(), &data).inspect_err(|_| {
+    let signed = sign_as_told(guard, client, keys.clone(), &data).inspect_err(|_| {
         let _ = std::fs::remove_file(out);
     })?;
     let signatures: Vec<Value> = signed
@@ -1095,8 +1114,8 @@ fn signatures(path: &str) -> Result<[KeySignature; 2], Failure> {
     all.and_then(|all| all.try_into().ok()).ok_or_else(wrong)
 }
 
-fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
-    let [path, file, signed] = args.operands.as_slice() else {
+fn verify_dual(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
+    let ([_, file, signed], Some(guard)) = (args.operands.as_slice(), guard) else {
         return Err(args.wrong_operands());
     };
     if file == "-" && signed == "-" {
@@ -1112,7 +1131,6 @@ fn verify_dual(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Do
                 .into(),
         ));
     }
-    let guard = guard(args, path)?;
     let signatures = signatures(signed)?;
     let stranger = signatures
         .iter()

@@ -3,6 +3,9 @@
 What there is in the server, and the policies of [crypto-agility](../agility.md) over it. The program that
 gives them to others is in [The central server of policies](central.md).
 
+What a command sends follows the policies of its `PATH`, and those of `--policy` too if it is given: from 1.6.0 on, also
+the requests of `policy check`, `inventory` and `rotate`.
+
 From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`.
 
 ## Trying a policy: `--policy-mode`
@@ -124,10 +127,12 @@ another server, only those marked as policies are looked at, and it says how man
 | `--out FOLDER` | A new folder to write them in, for `--policy` and the other commands of this page |
 | `--time-limit SECONDS` | The longest that reading them all may take. Default: 3600 |
 
-It reads 1024 objects at most, and 16 MiB of policies: more is an error.
+It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it
+gives, or of which that is not known, and two policies of the same name to write.
 
 If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what
-the others refuse.
+the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not
+what is there: it may be a secret of another program.
 
 ```text
 $ kmipkit policy fetch payments --trusted signing.pub --out policies
@@ -176,7 +181,8 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
 has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for
-finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them.
+finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them. If the server does not give all its
+keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on).
 
 > [!WARNING]
 > **It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced
@@ -216,7 +222,7 @@ migrated payments: 3f6c... -> 8b02...
 > ([re-encrypting](../agility.md#re-encrypting-what-the-old-key-encrypted)).
 
 - For a moment no key has the name: a program that asks for the key by its name tries again.
-- The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the
+- The exit status is 1 if a key was not migrated, its migration stopped, or the server does not give all its keys. Run it again: it goes on with the
   same new key.
 - A key migrated with a `problem` of another kind has its new name: read what it says.
 - Run it from one place at a time.
@@ -277,7 +283,7 @@ of `policy sign-dual` and for the key of a `crypto reencrypt`, whose `message` s
 | `policy fetch` | `{"policies": [{"id", "policy", "version", "serial", "deprecated", "problem"}], "others", "folder"}`; `others` is how many objects do not say that they are policies, and `folder` is null if nothing was written |
 | `policy check` | `{"policies": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `"policy"` |
 | `policy inventory` | `{"keys": [{"id", "type", "names", "state", "algorithm", "length", "made_under": "in-force"/"other"/"unmarked"/"unknown", "recipe", "today": "allowed"/"refused"/"unknown", "why", "due", "error", "quantum_safe": true/false/null}], "complete", "broken"}` |
-| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
+| `policy rotate` | `{"due": [{"id", "name", "recipe"}], "unnamed": ["id", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), "complete" (from 1.6.0 on; false: exit status 1), "rotated": [{"name", "replaced", "id", "problems"} or {"name", "replaced", "error"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used |
 | `policy migrate` | `{"to_migrate": [{"id", "name", "recipe", "why"}], "complete", "migrated": [{"name", "replaced", "id", "problems", "error"}]}`; `replaced` and `id` are the old key and the new one, null with an `error` |
 | `policy sign-dual` | `{"signatures": [{"recipe", "name", "public_key", "signature"}], "file"}`; `signature` in hexadecimal. The file has the same without `file` |
 | `policy verify-dual` | `{"verified", "message", "signatures": [{"public_key", "check": "valid"/"invalid"/"denied"/"unknown", "why"}]}`; `message` is null if they are verified, and `check` if they were not looked at, being of one kind of key |

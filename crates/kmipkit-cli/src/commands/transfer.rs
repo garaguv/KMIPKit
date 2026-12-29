@@ -1,11 +1,11 @@
 //! The objects of a server moved to another.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use kmipkit::transfer::{TransferOptions, transfer};
 use serde_json::Value;
 
-use super::DRY_RUN;
+use super::{DRY_RUN, replace};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
 use crate::{Done, Failure, plain};
@@ -77,6 +77,31 @@ pub const COMMANDS: &[Command] = &[command(
     Run::Settings(move_objects),
 )];
 
+/// Where a file is, or will be.
+fn place_of(path: &str) -> Option<PathBuf> {
+    let path = Path::new(path);
+    path.canonicalize().ok().or_else(|| {
+        let folder = path.parent()?;
+        let here = folder.as_os_str().is_empty();
+        let folder = if here { Path::new(".") } else { folder };
+        Some(folder.canonicalize().ok()?.join(path.file_name()?))
+    })
+}
+
+/// The table is written over in each run, but not over a file that is another
+/// thing.
+fn may_write(table: &str) -> Result<(), Failure> {
+    let header = "source_id,target_id,object_type,name,outcome\r\n";
+    let is_table = |old: Vec<u8>| old.starts_with(header.as_bytes());
+    if !Path::new(table).exists() || std::fs::read(table).is_ok_and(is_table) {
+        return Ok(());
+    }
+    Err(Failure::Other(
+        format!("{table}: it exists and is not a table of identifiers"),
+        Some("--table names a new file, or that of an earlier run".into()),
+    ))
+}
+
 fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let name = args.operand()?;
     let journal = args
@@ -112,19 +137,13 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             "both servers are the same one: --server and --to-server".into(),
         ));
     }
-    // It is written over in each run, but not over a file that is another thing.
-    let header = "source_id,target_id,";
-    if let Some(table) = args.value("table")
-        && Path::new(table).exists()
-        // Also of one that a full disk left short.
-        && !std::fs::read(table).is_ok_and(|old| {
-            old.starts_with(header.as_bytes()) || header.as_bytes().starts_with(&old)
-        })
-    {
-        return Err(Failure::Other(
-            format!("{table}: it exists and is not a table of identifiers"),
-            Some("--table names a new file, or that of an earlier run".into()),
-        ));
+    if let Some(table) = args.value("table") {
+        if place_of(table) == place_of(journal) {
+            return Err(Failure::Usage(
+                "--table and --journal name the same file".into(),
+            ));
+        }
+        may_write(table)?;
     }
     let (mut source, _) = settings.connect(args)?;
     let (mut target, _) = target.connect(args)?;
@@ -135,11 +154,11 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     // A rehearsal has no new identifiers, and the table may have those of a run.
     if let Some(table) = args.value("table").filter(|_| !args.on("dry-run")) {
         // What was done is told, also if this fails.
-        match std::fs::write(table, report.to_csv()) {
+        match may_write(table).and_then(|()| replace(table, report.to_csv().as_bytes())) {
             Ok(()) => text.push_str(&format!("\nidentifiers written to {table}\n")),
-            Err(error) => {
+            Err(failure) => {
                 complete = false;
-                let why = format!("{table}: {error}: run it again, nothing is moved twice");
+                let why = format!("{}: run it again, nothing is moved twice", failure.said().1);
                 eprintln!("kmipkit: {}", plain(&why));
                 json["complete"] = false.into();
                 if let Some(notes) = json["notes"].as_array_mut() {
