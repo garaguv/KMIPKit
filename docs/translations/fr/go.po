@@ -1167,7 +1167,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
-msgstr ""
+msgstr "Le produit que reconnaît un profil dans la réponse (`\"Cosmian KMS\"`), ou `\"\"`."
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."

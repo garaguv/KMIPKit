@@ -1063,7 +1063,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
-msgstr ""
+msgstr "Un `TlsDetails` : ce dont a convenu TLS pour la connexion qu'a ouverte le transport, pour `client.tlsDetails()`. Lu à chaque lecture de celui-ci."
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
-msgstr ""
+msgstr "[Plus que les champs : `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`string` (un `Id` seulement pour les formes qui ne sont pas du texte)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.dateTime` (secondes), `Item.dateTimeExtended` (microsecondes), `Item.interval` (secondes)"
 
 #: docs/node/requests.md
 msgid "*Link*"
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "les `cryptographicParameters` d'Encrypt, Sign, MAC... ; un attribut"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
