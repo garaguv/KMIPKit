@@ -2523,43 +2523,43 @@ msgstr "1.5.1 以降、すべての接続が完全なハンドシェイクを行
 
 #: docs/cpp/server-requests.md
 msgid "From 1.4.0 on `listener.incoming()` only waits for a server to connect, and gives an `Incoming`: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`, so that a slow server holds no other. It fails as `accept()` does, but for the handshake. Destroying an `Incoming` whose handshake was not made closes its connection, and so does its `close()`; `is_open()` says whether the handshake can still be made:"
-msgstr ""
+msgstr "1.4.0 以降、`listener.incoming()` はサーバーの接続を待つだけで、`Incoming` を返します。その `peer()` はサーバーのアドレスで、`handshake()` は、専用のスレッドで `Connection` を返すので、遅いサーバーがほかのものを待たせることはありません。ハンドシェイクを除いて、`accept()` と同じように失敗します。ハンドシェイクを行わなかった `Incoming` を破棄すると、その接続が閉じられ、`close()` でも同じです。`is_open()` は、まだハンドシェイクを行えるかどうかを示します。"
 
 #: docs/cpp/server-requests.md
 msgid "`lopts.message_timeout` does the same for each whole message after it, received or sent: unless set, 120 seconds, or `lopts.timeout` if that is longer, and no limit if that is off. Past it `serve()` throws `kmipkit::TimeoutError` and the connection is closed. The wait for the next message is not in it: that is `lopts.timeout`."
-msgstr ""
+msgstr "`lopts.message_timeout` は、その後の、受け取るか送るそれぞれのメッセージ全体について、同じことを行います。設定しなければ 120 秒、または `lopts.timeout` のほうが長ければその値で、それが無効なら制限はありません。過ぎると、`serve()` は `kmipkit::TimeoutError` をスローし、接続は閉じられます。次のメッセージを待つ時間は含まれません。それは `lopts.timeout` です。"
 
 #: docs/cpp/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`lopts.handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with `kmipkit::TimeoutError`; if the other end closes the connection before, with `kmipkit::ConnectionError`. After either the connection is of no use: let it go."
-msgstr ""
+msgstr "これらの最初の読み取りで、ハンドシェイクの時間（`lopts.handshake_timeout`）が始まります。それは、すべての読み取りとハンドシェイクを合わせたものです。過ぎると、読み取りは、`kmipkit::TimeoutError` で失敗します。その前に相手が接続を閉じると、`kmipkit::ConnectionError` で失敗します。どちらの後も、接続はもう使えません。手放してください。"
 
 #: docs/cpp/server-requests.md
 msgid "When a KMIP server expects to initiate operations on an already-open client connection, call `client.serve(handler)`: it sends *Set Endpoint Role* (`Server`) itself, so do not send it before, and answers the server's requests until the server returns the role or closes the connection. It needs a persistent connection straight over TLS: over HTTPS, or with a connection per request, it fails before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeout` to wait for as long as it takes."
-msgstr ""
+msgstr "すでに開いているクライアントの接続で、KMIP サーバーの側から操作を始めることになっている場合は、`client.serve(handler)` を呼び出してください。*Set Endpoint Role*（`Server`）は自分で送信するので、先に送信しないでください。サーバーが役割を元に戻すか接続を閉じるまで、サーバーのリクエストに応答します。TLS で直接の、持続的な接続が必要です。HTTPS、またはリクエストごとの接続では、何かを送信する前に失敗します。それぞれのリクエストを待つ時間には、クライアントのタイムアウト（30 秒）が適用されます。必要なだけ待つには、負の `timeout` で接続してください。"
 
 #: docs/cpp/server-requests.md
 msgid "Call `listener.close()` from another thread to interrupt a blocked `accept()` or `incoming()` (which throws `kmipkit::ListenerClosedError`) and release the listening socket; `listener.is_open()` is false from then on. The connections already accepted go on. `connection.close()`, from another thread, ends a `serve()` in progress: it throws `kmipkit::ConnectionError` at once, or when the handler's function it is in returns, and `close()` waits for that. A handler's function may call it for its own connection: it returns at once, and `serve()` throws when that function has returned. `closed_here()` of the error is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "別のスレッドから `listener.close()` を呼び出すと、ブロックしている `accept()` または `incoming()` が中断され（`kmipkit::ListenerClosedError` をスローします）、待ち受けのソケットが解放されます。以後、`listener.is_open()` は false です。すでに受け入れた接続は続きます。別のスレッドからの `connection.close()` は、進行中の `serve()` を終わらせます。それは、すぐに、または実行中のハンドラーの関数が戻ったときに `kmipkit::ConnectionError` をスローし、`close()` はそれを待ちます。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合はすぐに戻り、`serve()` は、その関数が戻ったときにスローします。どちらの場合も、エラーの `closed_here()` は true です。接続は失われたのではなく、プログラムが閉じました。"
 
 #: docs/cpp/probe.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/probe.cpp`](2). See also [the profile probe](3)."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。完全なサンプル: [`bindings/cpp/examples/probe.cpp`](2)。[プロファイルのプローブ](3)も参照してください。"
 
 #: docs/cpp/probe.md
 msgid "`kmipkit::Probe` measures what a KMIP server supports and generates a profile YAML and Markdown report without leaving test objects behind on the server. `kmipkit::has_probe()` is false, and its functions throw `LibraryError`, only if `kmipkit::cpp` was compiled with `KMIP_NO_PROBE` defined, as it must be for a `kmipkit_c` [built without the probe](1). The releases have it."
-msgstr ""
+msgstr "`kmipkit::Probe` は、KMIP サーバーが何に対応しているかを測定し、サーバーにテスト用のオブジェクトを残さずに、プロファイルの YAML と Markdown のレポートを生成します。`kmipkit::has_probe()` が false で、その関数が `LibraryError` をスローするのは、`KMIP_NO_PROBE` を定義して `kmipkit::cpp` をコンパイルした場合だけです。[プローブを含めずにビルドした](1) `kmipkit_c` では、そうしなければなりません。リリースには含まれています。"
 
 #: docs/cpp/probe.md
 msgid "Running a probe programmatically"
-msgstr ""
+msgstr "プログラムからのプローブの実行"
 
 #: docs/cpp/probe.md
 msgid "The ports are `opts.tls_port` and `opts.https_port`. `opts.connection.port` stays without a value, as `ProbeOptions` leaves it: `reset()` it if you assign the whole `opts.connection`. It has no `trace` either: `Probe::run` refuses one."
-msgstr ""
+msgstr "ポートは `opts.tls_port` と `opts.https_port` です。`opts.connection.port` は、`ProbeOptions` の初期状態のとおり、値なしのままにします。`opts.connection` 全体を代入する場合は、`reset()` してください。`trace` もありません。`Probe::run` は拒否します。"
 
 #: docs/cpp/probe.md
 msgid "To interrupt a long probe cleanly from another thread, give the address of a `kmipkit::ProbeStop` in `opts.stop` and call its `stop()`. The request under way is waited for and the objects of the run are destroyed before `Probe::run` returns, with `report.stopped` true and no profile."
-msgstr ""
+msgstr "長いプローブを別のスレッドから正常に中断するには、`opts.stop` に `kmipkit::ProbeStop` のアドレスを渡し、その `stop()` を呼び出してください。`Probe::run` が戻る前に、処理中のリクエストを待ち、実行のオブジェクトを破棄します。`report.stopped` は true で、プロファイルはありません。"
 
 #: docs/cpp/probe.md
 msgid "Field of `ProbeOptions`"
@@ -2567,35 +2567,35 @@ msgstr "`ProbeOptions` のフィールド"
 
 #: docs/cpp/probe.md
 msgid "The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure."
-msgstr ""
+msgstr "ホスト、TLS、待ち時間、`max_message_size`、`max_depth`、認証情報、`versions` には測定するバージョン。"
 
 #: docs/cpp/probe.md
 msgid "`host` is required."
-msgstr ""
+msgstr "`host` は必須です。"
 
 #: docs/cpp/probe.md
 msgid "Which of `ProbeTransport` to measure. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "どの `ProbeTransport` を測定するか。TTLV のものがあると、より多くのことが分かります。JSON と XML を、それと比較するためです（[ない場合](1)）。"
 
 #: docs/cpp/probe.md
 msgid "What the profile says the product is."
-msgstr ""
+msgstr "プロファイルに書く、製品が何であるか。"
 
 #: docs/cpp/probe.md
 msgid "What the server says."
-msgstr ""
+msgstr "サーバーが示すもの。"
 
 #: docs/cpp/probe.md
 msgid "The identifier of the run, in the names of its objects; the date of the notes of the profile."
-msgstr ""
+msgstr "オブジェクトの名前に入れる、実行の識別子。プロファイルの注記の日付。"
 
 #: docs/cpp/probe.md
 msgid "A new one; today."
-msgstr ""
+msgstr "新しいもの。今日。"
 
 #: docs/cpp/probe.md
 msgid "A file, not there yet, that lists the objects of the run as it goes ([below](1))."
-msgstr ""
+msgstr "実行のオブジェクトを順次記録する、まだ存在しないファイル（[下記](1)）。"
 
 #: docs/cpp/probe.md
 msgid "Keep every exchange, without credentials or key material, in `report.transcript`."
@@ -2607,103 +2607,103 @@ msgstr "サーバーと通信する代わりに再生するトランスクリプ
 
 #: docs/cpp/probe.md
 msgid "A function told the number and the text of each request before it is sent."
-msgstr ""
+msgstr "各リクエストが送信される前に、その番号とテキストが伝えられる関数。"
 
 #: docs/cpp/probe.md
 msgid "The address of the `ProbeStop` that stops `Probe::run`. It must live until `run` returns. `Probe::cleanup` does not look at it: it runs to its end."
-msgstr ""
+msgstr "`Probe::run` を止める `ProbeStop` のアドレス。`run` が戻るまで存続しなければなりません。`Probe::cleanup` はこれを見ずに、最後まで動作します。"
 
 #: docs/cpp/probe.md
 msgid "A setting the server refuses, or a server that does not answer, is a result and not an exception: `report.exit` is `ProbeExit::Done`, `Failed` or `NeedsPerson`, and `report.problems` says why. Besides the two texts above, `ProbeReport` has `findings` (one `ProbeFinding` per setting), `observations` (what no setting changes), `objects` (each object made, and what `remains` of it), `lost` (where it cannot know whether an object is there), what the server said of itself (`vendor_identification`, `server_name`, `product_name`, `server_version`) and `replay_mismatch`, `run_id` and `transcript` (if `record` asked for it). [The guide of the probe](1) says how to read them."
-msgstr ""
+msgstr "サーバーが拒否する設定や、応答しないサーバーは、例外ではなく結果です。`report.exit` は `ProbeExit::Done`、`Failed`、`NeedsPerson` で、理由は `report.problems` が示します。上の 2 つのテキストのほかに、`ProbeReport` には、`findings`（設定ごとに 1 つの `ProbeFinding`）、`observations`（どの設定でも変わらないもの）、`objects`（作ったそれぞれのオブジェクトと、その何が残っているか（`remains`））、`lost`（オブジェクトがあるかどうかを知りえないもの）、サーバーが自身について示したもの（`vendor_identification`、`server_name`、`product_name`、`server_version`）、`replay_mismatch`、`run_id`、`transcript`（`record` で求めた場合）があります。読み方は[プローブのガイド](1)にあります。"
 
 #: docs/cpp/probe.md
 msgid "Struct"
-msgstr ""
+msgstr "構造体"
 
 #: docs/cpp/probe.md
 msgid "Its fields"
-msgstr ""
+msgstr "フィールド"
 
 #: docs/cpp/probe.md
 msgid "The `setting` by its name in a profile; the `outcome`; the `value` the server needs; `why` it was not measured or conflicts; the outcome in words (`text`); the numbers of the requests that show it in the report (`evidence`); what happened on each transport and version (`details`)."
-msgstr ""
+msgstr "プロファイルでの名前で示す `setting`。`outcome`。サーバーに必要な `value`。測定しなかった、または矛盾する理由 `why`。結果を言葉で示す `text`。レポートでそれを示すリクエストの番号 `evidence`。それぞれのトランスポートとバージョンで起こったこと `details`。"
 
 #: docs/cpp/probe.md
 msgid "The `subject` by its name in KMIP; the `transport` and the `version` it was seen in; what was seen (`text`); `evidence`; the `verdict`."
-msgstr ""
+msgstr "KMIP での名前で示す `subject`。それが見られた `transport` と `version`。見られたもの `text`。`evidence`。`verdict`。"
 
 #: docs/cpp/probe.md
 msgid "The `unique_identifier`, the `name` and the `kind` of the object; what the server answered to *Destroy* (`destroyed`); what `remains` of it, in words in `remains_text`."
-msgstr ""
+msgstr "オブジェクトの `unique_identifier`、`name`、`kind`、*Destroy* にサーバーが何と応答したか（`destroyed`）、何が残っているか（`remains`。言葉では `remains_text`）。"
 
 #: docs/cpp/probe.md
 msgid "The `names` of the objects, and `why` it cannot know."
-msgstr ""
+msgstr "オブジェクトの `names` と、知りえない理由 `why`。"
 
 #: docs/cpp/probe.md
 msgid "With `ledger`, `Probe::cleanup` destroys what a run that was killed left, and nothing else:"
-msgstr ""
+msgstr "`ledger` を指定すると、`Probe::cleanup` は、強制終了された実行が残したものだけを破棄し、ほかには何も破棄しません。"
 
 #: docs/cpp/probe.md
 msgid "It can be repeated. Without a ledger, `run_id` finds the objects by their names, on a server that can look them up so."
-msgstr ""
+msgstr "繰り返し実行できます。台帳がなければ、名前で検索できるサーバーでは、`run_id` でオブジェクトを名前から見つけます。"
 
 #: docs/cpp/probe.md
 msgid "Running the CLI entry point"
-msgstr ""
+msgstr "CLI のエントリポイントの実行"
 
 #: docs/cpp/probe.md
 msgid "`kmipkit::Probe::command(args)` invokes the embedded `kmipkit-probe` CLI with the same flags as the standalone binary (pass arguments without `argv[0]`):"
-msgstr ""
+msgstr "`kmipkit::Probe::command(args)` は、組み込みの `kmipkit-probe` の CLI を、独立したバイナリと同じフラグで呼び出します（引数は `argv[0]` を除いて渡します）。"
 
 #: docs/cpp/probe.md
 msgid "A second argument, the address of a `ProbeStop`, lets another thread stop it."
-msgstr ""
+msgstr "2 つ目の引数に `ProbeStop` のアドレスを渡すと、別のスレッドから止められます。"
 
 #: docs/cpp/vendors.md
 msgid "Part of the [C++ guide](1). See also [vendor extensions](2)."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。[ベンダー拡張](2)も参照してください。"
 
 #: docs/cpp/vendors.md
 msgid "Some KMS servers define custom tags and enumeration values in the KMIP vendor extension tag range (`0x54xxxx`). Generated vendor constants and helpers live under `kmipkit::vendors::<product>` (for example `kmipkit::vendors::cosmian`): its name (`cosmian::Product`), its tags (`cosmian::Tag::CertificateAttributes`) and the values it adds to an enumeration, under the name of that enumeration (`cosmian::CryptographicAlgorithm::Covercrypt`)."
-msgstr ""
+msgstr "一部の KMS サーバーは、KMIP のベンダー拡張のタグの範囲（`0x54xxxx`）で、独自のタグと列挙型の値を定めています。生成されたベンダーの定数と補助機能は `kmipkit::vendors::<product>` の下にあります（たとえば `kmipkit::vendors::cosmian`）: 名前（`cosmian::Product`）、タグ（`cosmian::Tag::CertificateAttributes`）、列挙型に加える値（その列挙型の名前の下、`cosmian::CryptographicAlgorithm::Covercrypt`）。"
 
 #: docs/cpp/vendors.md
 msgid "Using generated vendor constants and helpers"
-msgstr ""
+msgstr "生成されたベンダーの定数と補助機能を使う"
 
 #: docs/cpp/vendors.md
 msgid "Cosmian KMS reads this structure among the attributes of *Certify*, and nowhere else. An item a vendor reads next to the fields of a request goes in `CallOptions::extensions` ([requests](1)). In a batch, `batch.extensions(receipt, {item})` gives them to one request."
-msgstr ""
+msgstr "Cosmian KMS は、この構造体を *Certify* の属性の中で読み取り、ほかのところでは読み取りません。ベンダーがリクエストのフィールドの隣で読み取るアイテムは、`CallOptions::extensions` に入れます（[リクエスト](1)）。バッチでは、`batch.extensions(receipt, {item})` で 1 つのリクエストに付けます。"
 
 #: docs/cpp/vendors.md
 msgid "Register a vendor extension table on an open connection with `client.add_vendor(Vendor::of(\"cosmian\"))` (or on `ClientOptions::vendors`). Vendor extensions returned by a server are available in `response.info.extensions` on every typed response struct, or inside the `Item` returned by `send_raw`."
-msgstr ""
+msgstr "開いている接続では `client.add_vendor(Vendor::of(\"cosmian\"))` で（または `ClientOptions::vendors` で）、ベンダー拡張のテーブルを登録します。サーバーが返したベンダー拡張は、すべての型付きのレスポンスの構造体の `response.info.extensions`、または `send_raw` が返す `Item` の中にあります。"
 
 #: docs/cpp/vendors.md
 msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Identification* and its *Attribute Name*, both compared exactly ([vendors.md](1)). Its name is a `VendorAttributeName`, which the two texts in braces make:"
-msgstr ""
+msgstr "*Vendor Attribute* には固有のタグがありません。*Vendor Identification* と *Attribute Name* で指定し、どちらも完全に一致するかどうかで比較します（[vendors.md](1)）。その名前は `VendorAttributeName` で、波括弧で囲んだ 2 つのテキストから作られます。"
 
 #: docs/cpp/vendors.md
 msgid "A request with a list of attributes takes one with `.vendor_attribute(name, value)`, and so does `Attributes`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "属性のリストを持つリクエストは `.vendor_attribute(name, value)` で受け取り、`Attributes` も同じです。Cosmian KMS の名前は定数で、それぞれにベンダーが付いています（[一覧](1)）。1 年間有効な証明書:"
 
 #: docs/cpp/vendors.md
 msgid "a text (`const char*`, `std::string`, `std::string_view`)"
-msgstr ""
+msgstr "テキスト（`const char*`、`std::string`、`std::string_view`）"
 
 #: docs/cpp/vendors.md
 msgid "a signed integer of up to 32 bits"
-msgstr ""
+msgstr "32 ビットまでの符号付き整数"
 
 #: docs/cpp/vendors.md
 msgid "one of 64 bits"
-msgstr ""
+msgstr "64 ビットのもの"
 
 #: docs/cpp/vendors.md
 msgid "bytes (`std::span`, `std::vector`)"
-msgstr ""
+msgstr "バイト列（`std::span`、`std::vector`）"
 
 #: docs/cpp/vendors.md
 msgid "`Item` with the tag `Tag::AttributeValue`"
@@ -2711,25 +2711,23 @@ msgstr "タグが `Tag::AttributeValue` の `Item`"
 
 #: docs/cpp/vendors.md
 msgid "A `VendorAttributeName` views its texts: they have to live as long as it does. For a server that was given another vendor, write the pair: `{\"other\", cosmian::Attribute::Tag.attribute_name}`."
-msgstr ""
+msgstr "`VendorAttributeName` はテキストを参照するだけなので、テキストはそれと同じだけ存続しなければなりません。別のベンダーが設定されたサーバーには、組を書いてください: `{\"other\", cosmian::Attribute::Tag.attribute_name}`。"
 
 #: docs/cpp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmipkit::load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "ライブラリにない製品は、[ライブラリ自身のテーブルの形式](1)のファイル `vendor.yaml` で記述します。`kmipkit::load_vendor` が、プログラムの残りの間、それを読み込みます（`load_vendor_text` はそのテキストを読み込みます）。以後、ライブラリは、製品の名前を受け取るところならどこでも、その名前を受け取ります。"
 
 #: docs/cpp/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: an `InvalidArgumentError`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "これで、JSON と XML での名前、人が読むためのテキスト、製品のバージョンの確認は、ほかの製品と同じになります。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルや、その製品についてライブラリが持つ表と異なることを述べるファイルは、`InvalidArgument` で拒否されます。理由と、形式に合わない場合はその行が示されます。ファイルのベンダー属性は、検査されますが保持されません。表が必要ないからです（[ベンダーと名前で指定](1)）。1.5.0 以降。製品の定数を、すべての人のためにライブラリに入れるには、[ベンダーの追加](2)を参照してください。"
+msgstr "これで、JSON と XML での名前、人が読むためのテキスト、製品のバージョンの確認は、ほかの製品と同じになります。同じファイルをもう一度読み込んでも、何も変わりません。形式に合わないファイルは、すべての誤りについて、それぞれの行と、どうでなければならないかを、1 つのエラーのテキストで示して拒否されます（`kmipkit vendor check` が、[プログラムより先に](1)同じことを示します）。その製品についてライブラリが持つ表と異なることを述べるファイルも、`InvalidArgumentError` で拒否されます。ファイルのベンダー属性は、検査されますが保持されません。表が必要ないからです（[ベンダーと名前で指定](2)）。1.5.0 以降。当時の、`format` のないファイルも、まだ読み込めます。"
 
 #: docs/cpp/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client::send_operation` (or `AsyncPool::send_operation` and `send_operation_then`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "KMIP が定義していない操作は、番号が `0x80000000` から `0x8FFFFFFF` で、その番号と *Request Payload* のフィールドを `Client::send_operation`（または `AsyncPool::send_operation` と `send_operation_then`）に渡して要求します。返るのは、サーバーが送ったとおりの *Response Payload* です。"
 
 #: docs/cpp/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch::add_operation`, whose answer `BatchResults::get` gives. From 1.4.0 on. All of them take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "ほかと同じ呼び出しで、接続のバージョン、認証情報、ヘッダー、エラー、トレースを持ちます。操作が何をするかをライブラリは知りえないので、リクエストが再送されるのは、何も送信されていなかった場合だけです。バッチでは `Batch::add_operation` で、そのレスポンスは `BatchResults::get` が返します。1.4.0 以降。どれも、プログラム独自のペイロードのために、KMIP の操作の番号も受け取ります（[リクエスト](1)）。"
 
 #: docs/cpp/vendors.md
 msgid "The extensions of the answer that are not critical come in `info.message_extensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch::message_extensions` gives them to one request. `send_raw` and `send_operation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -2737,67 +2735,67 @@ msgstr "レスポンスの拡張のうちクリティカルでないものは、
 
 #: docs/cpp/vendors.md
 msgid "Runtime vendor lookup"
-msgstr ""
+msgstr "実行時のベンダーの検索"
 
 #: docs/cpp/vendors.md
 msgid "You can also query vendor tables dynamically through the metadata helpers in `kmipkit/version.hpp`:"
-msgstr ""
+msgstr "`kmipkit/version.hpp` の補助機能で、ベンダーのテーブルを動的に調べることもできます。"
 
 #: docs/cpp/vendors.md
 msgid "`kmipkit::vendor_products()`: the names of the products the library has tables of, those that `load_vendor` read too."
-msgstr ""
+msgstr "`kmipkit::vendor_products()`: ライブラリがテーブルを持つ製品の名前。`load_vendor` が読み込んだものも含みます。"
 
 #: docs/cpp/vendors.md
 msgid "`kmipkit::vendor_product(key)`: returns the display name of a vendor table."
-msgstr ""
+msgstr "`kmipkit::vendor_product(key)`: ベンダーのテーブルの表示名を返します。"
 
 #: docs/cpp/vendors.md
 msgid "`kmipkit::vendor_tag(vendor, name)`: looks up a vendor tag number by name."
-msgstr ""
+msgstr "`kmipkit::vendor_tag(vendor, name)`: ベンダーのタグの番号を名前で検索します。"
 
 #: docs/cpp/vendors.md
 msgid "`kmipkit::vendor_value(vendor, tag, name)`: looks up a vendor enumeration value."
-msgstr ""
+msgstr "`kmipkit::vendor_value(vendor, tag, name)`: ベンダーの列挙型の値を検索します。"
 
 #: docs/cpp/vendors.md
 msgid "`kmipkit::vendor_tags(vendor)`, `kmipkit::vendor_values(vendor)`: list everything the product adds, each a `kmipkit::VendorEntry` with its number (`value`), its names (`name` for people, `wire_name` in JSON and XML), the type of a tag (`item_type`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`kmipkit::vendor_tags(vendor)`、`kmipkit::vendor_values(vendor)`: 製品が加えるすべてのものを一覧にします。それぞれが `kmipkit::VendorEntry` で、番号（`value`）、名前（人のための `name`、JSON と XML での `wire_name`）、タグの型（`item_type`）または値の列挙型（`enumeration` と、それを持つ `tags`）、それがある製品のバージョン（`since`、`until`。`introduced` は、最初のもので現れたのか、確認した最も古いバージョンにすぎないのか）があります（1.4.0 以降）。"
 
 #: docs/cpp/diagnostics.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/diagnostics.cpp`](2). See also [diagnostics across languages](3)."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。完全なサンプル: [`bindings/cpp/examples/diagnostics.cpp`](2)。[すべての言語での診断](3)も参照してください。"
 
 #: docs/cpp/diagnostics.md
 msgid "Validate or inspect the encoded KMIP payload of any request before transmitting it over the network:"
-msgstr ""
+msgstr "ネットワークに送信する前に、任意のリクエストの、エンコードした KMIP のペイロードを検査するか、調べます。"
 
 #: docs/cpp/diagnostics.md
 msgid "Both show what the [request hook](1) makes of the request, if the client has one; a refusal throws `RefusedError`."
-msgstr ""
+msgstr "クライアントに[リクエストフック](1)があれば、どちらも、それがリクエストをどう変えるかを示します。拒否では `RefusedError` がスローされます。"
 
 #: docs/cpp/diagnostics.md
 msgid "Install a structured log sink process-wide via `kmipkit::set_logger` or the RAII guard `kmipkit::ScopedLogger`:"
-msgstr ""
+msgstr "`kmipkit::set_logger`、または RAII のガード `kmipkit::ScopedLogger` で、プロセス全体の、構造化されたログの受け取り先を設定します。"
 
 #: docs/cpp/diagnostics.md
 msgid "The levels are `Error`, `Warn`, `Info`, `Debug` and `Trace`. Without touching the program, the environment variable `KMIPKIT_LOG=debug` turns the logs on, to the standard error or to the file `KMIPKIT_LOG_FILE` names ([what each level adds](1))."
-msgstr ""
+msgstr "レベルは `Error`、`Warn`、`Info`、`Debug`、`Trace` です。プログラムに触れずに、環境変数 `KMIPKIT_LOG=debug` でログを有効にでき、標準エラー、または `KMIPKIT_LOG_FILE` が指定するファイルに書かれます（[それぞれのレベルで加わるもの](1)）。"
 
 #: docs/cpp/diagnostics.md
 msgid "Without a function, `set_logger(LogLevel::Debug)` writes to the standard error. `set_logger(LogLevel::Off)` turns the logs off, and `log_level()` says the level in force. A `LogRecord` has `level`, `target` and `message`. The function may be called from several threads at once. `AsyncPool::close` throws `LibraryError` in it: the line may be on the thread of the pool, for which it waits. Assigning a new `ScopedLogger` to another leaves the new one in force."
-msgstr ""
+msgstr "関数がなければ、`set_logger(LogLevel::Debug)` は標準エラーに書きます。`set_logger(LogLevel::Off)` はログを無効にし、`log_level()` は今のレベルを示します。`LogRecord` には `level`、`target`、`message` があります。関数は、複数のスレッドから同時に呼び出されることがあります。その中での `AsyncPool::close` は `LibraryError` をスローします。行がそのプールのスレッドのものである可能性があり、その場合、それを待つことになるためです。新しい `ScopedLogger` を別のものに代入すると、新しいものが有効なままになります。"
 
 #: docs/cpp/diagnostics.md
 msgid "Log messages never include key material, passwords, or plaintext data. One line has the program's own words: the `what()` of an exception that a function of a [`Handler`](1) threw, with the target `kmipkit`. Without a function it goes to the standard error, also when `KMIPKIT_LOG_FILE` names a file for the library's lines. A handler that fails inside the function of the logs writes no line of its own."
-msgstr ""
+msgstr "ログのメッセージが、鍵マテリアル、パスワード、平文のデータを含むことは決してありません。1 つの行には、プログラム自身の言葉が入ります: [`Handler`](1) の関数がスローした例外の `what()` で、ターゲットは `kmipkit` です。関数がなければ、`KMIPKIT_LOG_FILE` がライブラリの行のためのファイルを指定していても、標準エラーに書かれます。ログの関数の中で失敗したハンドラーは、自身の行を書きません。"
 
 #: docs/cpp/diagnostics.md
 msgid "Tracing exchanges"
-msgstr ""
+msgstr "やり取りのトレース"
 
 #: docs/cpp/diagnostics.md
 msgid "Attach a `TraceCallback` on `ClientOptions::trace` (or `client.set_trace(...)`, or `set_trace` of an `AsyncPool`, [while requests run](1)) to be told of every request, response, retry, reconnection and failure:"
-msgstr ""
+msgstr "`ClientOptions::trace` に `TraceCallback` を付けると（または `client.set_trace(...)`、`AsyncPool` では [リクエストの実行中に](1) `set_trace`）、すべてのリクエスト、レスポンス、再試行、再接続、失敗が伝えられます。"
 
 #: docs/cpp/diagnostics.md
 msgid "Field of `TraceEvent`"
@@ -2805,71 +2803,71 @@ msgstr "`TraceEvent` のフィールド"
 
 #: docs/cpp/diagnostics.md
 msgid "In which `EventKind`"
-msgstr ""
+msgstr "どの `EventKind` で"
 
 #: docs/cpp/diagnostics.md
 msgid "`Request`, `Response`, `Reconnecting`, `Retrying`, `Failed`, and from 1.2.0 on `Call` and `PoolWaited` ([metrics and traces](1))."
-msgstr ""
+msgstr "`Request`、`Response`、`Reconnecting`、`Retrying`、`Failed`、1.2.0 以降は `Call` と `PoolWaited`（[メトリクスとトレース](1)）。"
 
 #: docs/cpp/diagnostics.md
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
 #: docs/cpp/diagnostics.md
 msgid "The whole event as text, secrets hidden."
-msgstr ""
+msgstr "シークレットを隠した、イベント全体のテキスト。"
 
 #: docs/cpp/diagnostics.md
 msgid "How long the server took."
-msgstr ""
+msgstr "サーバーがかかった時間。"
 
 #: docs/cpp/diagnostics.md
 msgid "What may fix it, or empty."
-msgstr ""
+msgstr "何をすれば直るか。または空。"
 
 #: docs/cpp/diagnostics.md
 msgid "How long the whole call took, or how long it waited for a connection. From 1.2.0 on."
-msgstr ""
+msgstr "呼び出し全体にかかった時間、または接続を待った時間。1.2.0 以降。"
 
 #: docs/cpp/diagnostics.md
 msgid "The kind of error the call failed with; `ErrorKind::Ok` if it succeeded. From 1.2.0 on."
-msgstr ""
+msgstr "呼び出しが失敗したエラーの種類。成功した場合は `ErrorKind::Ok`。1.2.0 以降。"
 
 #: docs/cpp/diagnostics.md
 msgid "The server's *Result Reason* as KMIP names it, or empty. From 1.2.0 on."
-msgstr ""
+msgstr "サーバーの *Result Reason* の、KMIP での名前。または空。1.2.0 以降。"
 
 #: docs/cpp/diagnostics.md
 msgid "A probe has no trace: `Probe::run` refuses one."
-msgstr ""
+msgstr "プローブにトレースはありません。`Probe::run` は拒否します。"
 
 #: docs/cpp/diagnostics.md
 msgid "Keeping unreadable responses"
-msgstr ""
+msgstr "読み取れないレスポンスの保持"
 
 #: docs/cpp/diagnostics.md
 msgid "Set `opts.keep_unread_answer = 65536` (up to `UnreadAnswer::kMaxBytes`, 1 MiB) so that if a server replies with malformed or unexpected TTLV/JSON/XML, the thrown `kmipkit::Error` carries the exact bytes in `err.unread_answer()`. The `UnreadAnswer` has `bytes()` (the start of the answer, as many as were asked for), `length()` (how long the whole answer was), `truncated()`, `encoding()` and `text()` (the bytes for a person: JSON and XML as they are, TTLV in hexadecimal)."
-msgstr ""
+msgstr "`opts.keep_unread_answer = 65536`（最大は `UnreadAnswer::kMaxBytes`、1 MiB）を設定すると、サーバーが形式の誤った、または予期しない TTLV/JSON/XML で応答したときに、スローされる `kmipkit::Error` が、届いたままのバイト列を `err.unread_answer()` に持ちます。`UnreadAnswer` には、`bytes()`（レスポンスの先頭部分で、求めた量まで）、`length()`（レスポンス全体の長さ）、`truncated()`、`encoding()`、`text()`（人のための表現。JSON と XML はそのまま、TTLV は 16 進数）があります。"
 
 #: docs/cpp/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold keys, passwords and plaintext, and nothing hides them in `bytes()` or `text()`. Do not write them to a log. The message, the hint and `what()` of the error, the trace and the library's logs never have them. `erase()` overwrites both, as the destructor does ([secrets](1))."
-msgstr ""
+msgstr "デフォルトでは無効で、診断のためだけのものです。レスポンスは鍵、パスワード、平文を含むことがあり、`bytes()` と `text()` でそれらを隠すものはありません。ログには書かないでください。エラーのメッセージ、ヒント、`what()`、トレース、ライブラリのログに、それらが含まれることは決してありません。`erase()` は、デストラクターと同じように両方を上書きします（[シークレット](1)）。"
 
 #: docs/cpp/telemetry.md
 msgid "Metrics and traces in C++"
-msgstr ""
+msgstr "C++ でのメトリクスとトレース"
 
 #: docs/cpp/telemetry.md
 msgid "The library gives the events of the trace. From 1.4.0 on, an optional [adapter](1) turns them into OpenTelemetry metrics and spans. A program that uses another metrics library (a Prometheus client, its own counters) hands them to it, with the names of that page."
-msgstr ""
+msgstr "ライブラリは、トレースのイベントを渡します。1.4.0 以降、任意の[アダプター](1)が、それを OpenTelemetry のメトリクスとスパンに変えます。別のメトリクスのライブラリ（Prometheus のクライアント、独自のカウンター）を使うプログラムは、そのページの名前を使って、イベントをそれに渡します。"
 
 #: docs/cpp/telemetry.md
 msgid "The trace (`ClientOptions::trace`, [diagnostics](1)) is given, besides the exchanges:"
-msgstr ""
+msgstr "トレース（`ClientOptions::trace`、[診断](1)）には、やり取りのほかに次のものが渡されます。"
 
 #: docs/cpp/telemetry.md
 msgid "`EventKind::Call`, once per call when it ends: `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `duration` (the whole call, retries and waits included), `error_kind` (`ErrorKind::Ok` if it succeeded) and `result_reason` (the server's *Result Reason*, or empty);"
-msgstr ""
+msgstr "`EventKind::Call`: 呼び出しが終わったときに 1 回。`operation`（`Create`、`Get`。`Batch`。エンコード済みのものでは `Message`）、`duration`（再試行と待ち時間も含む呼び出し全体）、`error_kind`（成功した場合は `ErrorKind::Ok`）、`result_reason`（サーバーの *Result Reason*、または空）があります。"
 
 #: docs/cpp/telemetry.md
 msgid "`EventKind::PoolWaited`, when a call waited for a connection of a pool that had all of them in use: `duration` is how long."
@@ -2877,51 +2875,51 @@ msgstr "`EventKind::PoolWaited`。すべての接続が使用中のプールの�
 
 #: docs/cpp/telemetry.md
 msgid "The clients of a pool call the trace from several threads, perhaps at once: what it counts is guarded by a lock."
-msgstr ""
+msgstr "プールのクライアントは、複数のスレッドから、同時である可能性もある形でトレースを呼び出します。数えるものはロックで守ってください。"
 
 #: docs/cpp/telemetry.md
 msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr ""
+msgstr "`Pool::in_use()` は、プールが貸し出して、まだ戻っていない接続の数、`idle()` は開いていて使われていない数、`size()` は開く最大の数を示します。`AsyncPool` にも同じ 3 つと、送信したリクエストとバッチのうちまだ終わっていないものの数 `in_flight()` があります。プログラムは、メトリクスが収集されるときに読み取ります。"
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."
-msgstr ""
+msgstr "`<kmipkit/telemetry.hpp>` の `kmipkit::Telemetry` は、[opentelemetry-cpp](1) 1.12 以降を使います。`<kmipkit/kmipkit.hpp>` はそれをインクルードせず、ライブラリはそれに依存しません。インクルードするプログラムが、自分で opentelemetry-cpp をリンクします。"
 
 #: docs/cpp/telemetry.md
 msgid "`Telemetry()` uses the global meter and tracer providers; `Telemetry(meters, tracers)` the ones given. Make one for the program. Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`Telemetry()` はグローバルのメーターとトレーサーのプロバイダーを、`Telemetry(meters, tracers)` は渡したものを使います。プログラムに 1 つ作ってください。メーターとトレーサーの名前は `kmipkit` で、ライブラリのバージョンが付きます。"
 
 #: docs/cpp/telemetry.md
 msgid "To log the trace as well, call `telemetry.record(event)` from a function of your own."
-msgstr ""
+msgstr "トレースもログに記録するには、自分の関数から `telemetry.record(event)` を呼び出してください。"
 
 #: docs/cpp/telemetry.md
 msgid "`observe_pool` and `observe_async_pool` report the connections of a pool until what they return is destroyed. Destroy it before the pool, and do not move the pool meanwhile. A pool is reported once: observed again, under its last name, and one that is closed reports nothing. The SDK of opentelemetry-cpp goes on exporting the last numbers of a pool that is not observed any more."
-msgstr ""
+msgstr "`observe_pool` と `observe_async_pool` は、返したものが破棄されるまで、プールの接続を報告します。プールより先に破棄し、その間はプールをムーブしないでください。プールは 1 回だけ報告されます。もう一度観測すると最後の名前で報告され、閉じたものは何も報告しません。opentelemetry-cpp の SDK は、もう観測されていないプールの最後の数値をエクスポートし続けます。"
 
 #: docs/cpp/telemetry.md
 msgid "opentelemetry-cpp has no way for a library to ask for the buckets of a histogram, and its own are for milliseconds. Give the two histograms buckets in seconds with a view, as the example does."
-msgstr ""
+msgstr "opentelemetry-cpp には、ライブラリがヒストグラムのバケットを求める方法がなく、自身のバケットはミリ秒用です。サンプルと同じように、ビューを使って、2 つのヒストグラムに秒単位のバケットを与えてください。"
 
 #: docs/cpp/telemetry.md
 msgid "The span of a call has as its parent the span that is active where the call is made. A client, also one of a `Pool`, calls its trace in the thread of the call."
-msgstr ""
+msgstr "呼び出しのスパンの親は、呼び出しを行ったところで有効なスパンです。`Pool` のものも含めて、クライアントは、呼び出しのスレッドでトレースを呼び出します。"
 
 #: docs/cpp/telemetry.md
 msgid "An `AsyncPool` calls it in a thread of the library. From 1.4.0 on, the context that is active where the request is made is taken, kept until the request is answered, and active while its trace runs. It is taken only if the pool has a trace. A request cancelled under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "`AsyncPool` は、ライブラリのスレッドで呼び出します。1.4.0 以降、リクエストを行ったところで有効なコンテキストが取得され、リクエストに応答があるまで保持され、トレースの実行中に有効になります。プールにトレースがある場合だけ取得されます。処理中に取り消されたリクエストも、`error.type` が `CANCELLED` として測定されます。"
 
 #: docs/cpp/telemetry.md
 msgid "Making a `Telemetry` sets this up for the whole program, with `kmipkit::set_trace_context(kmipkit::Telemetry::context())`. A program with another tracing library calls `set_trace_context` with its own `TraceContext`: `capture` takes what is active, and `enter` makes it active until what it returns is destroyed. Neither can close an `AsyncPool` ([callbacks](1))."
-msgstr ""
+msgstr "`Telemetry` を作ると、`kmipkit::set_trace_context(kmipkit::Telemetry::context())` で、これがプログラム全体に設定されます。別のトレースのライブラリを使うプログラムは、独自の `TraceContext` で `set_trace_context` を呼び出します。`capture` は有効なものを取得し、`enter` は、返したものが破棄されるまでそれを有効にします。どちらも `AsyncPool` を閉じられません（[コールバック](1)）。"
 
 #: docs/cpp/telemetry.md
 msgid "Without OpenTelemetry, [`telemetry.cpp`](1) counts the calls, the failures and the time from the events of a pool, and prints the connections in use."
-msgstr ""
+msgstr "OpenTelemetry を使わない [`telemetry.cpp`](1) は、プールのイベントから、呼び出し、失敗、時間を数え、使用中の接続を表示します。"
 
 #: docs/cpp/post-quantum.md
 msgid "Post-quantum keys in C++"
-msgstr ""
+msgstr "C++ での耐量子の鍵"
 
 #: docs/cpp/post-quantum.md
 msgid "[`post_quantum.cpp`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
@@ -2929,55 +2927,55 @@ msgstr "[`post_quantum.cpp`](1) は、一方が暗号化し、もう一方が復
 
 #: docs/cpp/jwt.md
 msgid "Signing JSON Web Tokens in C++"
-msgstr ""
+msgstr "C++ での JSON Web Token の署名"
 
 #: docs/cpp/jwt.md
 msgid "An RSA key signs with RS256, and an Ed25519 or Ed448 key with `EdDSA`; for another algorithm of the key, say which: `kmipkit::JwsKey signer(client, id, \"PS256\")`, or `\"Ed25519\"`, the name of the key. An empty text is none said. `signer.jwk()` is the public key as a JSON Web Key. A `JwsKey` does not change, its copies are the same key, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA の鍵は RS256 で、Ed25519 または Ed448 の鍵は `EdDSA` で署名します。鍵の別のアルゴリズムでは、どれかを指定してください: `kmipkit::JwsKey signer(client, id, \"PS256\")`、または鍵の名前である `\"Ed25519\"`。空のテキストは、指定なしを意味します。`signer.jwk()` は、JSON Web Key としての公開鍵です。`JwsKey` は変わらず、そのコピーは同じ鍵で、それぞれ[プール](1)のクライアントを持つ多数のスレッドが同時に 1 つを使えます。"
 
 #: docs/cpp/jwt.md
 msgid "[`jwt.cpp`](1) writes the tokens, with their base64url, and changes the key. How to build and run it is in the [README of the examples](2)."
-msgstr ""
+msgstr "[`jwt.cpp`](1) は、base64url も含めてトークンを書き、鍵を変えます。ビルドと実行の方法は[サンプルの README](2) にあります。"
 
 #: docs/cpp/platform-keys.md
 msgid "A key of the KMS for a TLS library, in C++"
-msgstr ""
+msgstr "C++ での、TLS ライブラリのための KMS の鍵"
 
 #: docs/cpp/platform-keys.md
 msgid "**With OpenSSL, and so with Boost.Asio or Qt, do not write code for it**: use the PKCS#11 module of KMIPKit, [as that page says](1)."
-msgstr ""
+msgstr "**OpenSSL、つまり Boost.Asio や Qt でも、そのためのコードは書かないでください**。[そのページに示すとおり](1)、KMIPKit の PKCS#11 モジュールを使います。"
 
 #: docs/cpp/platform-keys.md
 msgid "Botan (a `Private_Key` of the program), GnuTLS, Mbed TLS, BoringSSL, AWS-LC and s2n-tls ask the program for the signature. [The page of C](1) says where the callback of each goes, except that of Botan, which is a class of C++. A `KmipKey` is what it calls:"
-msgstr ""
+msgstr "Botan（プログラムの `Private_Key`）、GnuTLS、Mbed TLS、BoringSSL、AWS-LC、s2n-tls は、プログラムに署名を求めます。それぞれのコールバックをどこに置くかは [C のページ](1)にあります。C++ のクラスである Botan のものは除きます。コールバックが呼び出すのは `KmipKey` です。"
 
 #: docs/cpp/platform-keys.md
 msgid "`sign` takes the message, and `sign_digest` its digest if the library has hashed already. Of an RSA key:"
-msgstr ""
+msgstr "`sign` はメッセージを、`sign_digest` は、ライブラリがすでにハッシュしている場合にそのダイジェストを受け取ります。RSA の鍵では:"
 
 #: docs/cpp/platform-keys.md
 msgid "An EC key has `std::nullopt` for the padding, and Ed25519 also for the hash. `sign_digest(client, hash, padding, digest)` always takes a hash, so it is not for Ed25519. A `KmipKey` does not change, its copies are the same key, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "EC の鍵ではパディングが `std::nullopt` で、Ed25519 ではハッシュもそうです。`sign_digest(client, hash, padding, digest)` は常にハッシュを受け取るので、Ed25519 には使えません。`KmipKey` は変わらず、そのコピーは同じ鍵で、それぞれ[プール](1)のクライアントを持つ多数のスレッドが同時に 1 つを使えます。"
 
 #: docs/cpp/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1). The plaintext is a `Secret`, which erases itself:"
-msgstr ""
+msgstr "1.4.0 以降、RSA の鍵は、[OAEP だけ](1)で復号も行います。平文は、自動的に消去される `Secret` です。"
 
 #: docs/cpp/platform-keys.md
 msgid "[`signing_key.cpp`](1) has the callback with its pool, joined to no library."
-msgstr ""
+msgstr "[`signing_key.cpp`](1) には、どのライブラリにも結び付けていない、コールバックとそのプールがあります。"
 
 #: docs/cpp/platform-keys.md
 msgid "[`tls_key.cpp`](1), from 1.4.0 on, is a TLS 1.3 and 1.2 server on it, with the `SSL_PRIVATE_KEY_METHOD` of BoringSSL and AWS-LC, for an EC or an RSA key. It prints the line of [the page for every language](2), and it is run with BoringSSL on Windows and macOS in every change. The other libraries are not in the tests of the project."
-msgstr ""
+msgstr "1.4.0 以降の [`tls_key.cpp`](1) は、これを使う TLS 1.3 と 1.2 のサーバーです。EC または RSA の鍵のために、BoringSSL と AWS-LC の `SSL_PRIVATE_KEY_METHOD` を使います。[すべての言語に共通のページ](2)の行を表示し、変更のたびに、Windows と macOS で BoringSSL を使って実行されます。ほかのライブラリは、プロジェクトのテストにありません。"
 
 #: docs/cpp/platform-keys.md
 msgid "How to build and run them is in the [README of the examples](1)."
-msgstr ""
+msgstr "ビルドと実行の方法は[サンプルの README](1) にあります。"
 
 #: docs/cpp/byok.md
 msgid "Taking a key of the KMS to a cloud, in C++"
-msgstr ""
+msgstr "C++ での、KMS の鍵のクラウドへの持ち込み"
 
 #: docs/cpp/byok.md
 msgid "`Byok::wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -2985,27 +2983,27 @@ msgstr "`Byok::wrap` は、KMS にある鍵の識別子と、クラウドから�
 
 #: docs/cpp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs `kek_id`, the `kid` of the key exchange key, with its version, as the fifth argument: `Byok::wrap(client, key, Cloud::Azure, wrapping_key, kek_id)`"
-msgstr ""
+msgstr "`az keyvault key import --byok-file` 用の、鍵移送の blob。5 つ目の引数として、バージョンを含む鍵交換鍵の `kid` である `kek_id` が必要です: `Byok::wrap(client, key, Cloud::Azure, wrapping_key, kek_id)`"
 
 #: docs/cpp/byok.md
 msgid "An empty `kek_id` is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
-msgstr ""
+msgstr "空の `kek_id` は、指定なしを意味します。`Client` は、一度に 1 つの呼び出しのためのものです。[プール](1)を持つプログラムでは、その 1 つを使ってください。[サンプル](2)は、KMS に鍵を作り、AWS 用のファイルを書きます。`WRAPPING_KEY` が、公開鍵のファイルを指定します。"
 
 #: docs/cpp/tape.md
 msgid "The keys of tapes, in C++"
-msgstr ""
+msgstr "C++ でのテープの鍵"
 
 #: docs/cpp/tape.md
 msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1)). They are in `kmipkit/tape.hpp`, which `kmipkit/kmipkit.hpp` includes."
-msgstr ""
+msgstr "`TapeFormat` は `Lto`、`Lto4`、`Lto5`、`Lto6`、`Lto7` です（[形式](1)）。`kmipkit/kmipkit.hpp` がインクルードする `kmipkit/tape.hpp` にあります。"
 
 #: docs/cpp/tape.md
 msgid "[The example](1) makes the key of a tape and finds it."
-msgstr ""
+msgstr "[サンプル](1)は、テープの鍵を作り、見つけます。"
 
 #: docs/cpp/transfer.md
 msgid "Moving the keys of a server to another, in C++"
-msgstr ""
+msgstr "C++ での、サーバーから別のサーバーへの鍵の移送"
 
 #: docs/cpp/transfer.md
 msgid "`Transfer::run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
@@ -3013,23 +3011,23 @@ msgstr "`Transfer::run` は、それぞれのサーバーのクライアント�
 
 #: docs/cpp/transfer.md
 msgid "Why it stopped before the end, or empty. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too"
-msgstr ""
+msgstr "最後まで進まずに止まった理由、または空。接続が失われた後、またはジャーナルを書けなかった後は、もう一度実行してください。ラップした形で求めた鍵を平文で渡した移送元、またはすべてのオブジェクトを一覧にしない移送元でも止まります"
 
 #: docs/cpp/transfer.md
 msgid "Each object, a `TransferredObject`, in the order they were moved"
-msgstr ""
+msgstr "移した順の、それぞれのオブジェクト（`TransferredObject`）"
 
 #: docs/cpp/transfer.md
 msgid "What the run was told"
-msgstr ""
+msgstr "実行に指定されたもの"
 
 #: docs/cpp/transfer.md
 msgid "The old identifier and the new one, empty if it is not in the target"
-msgstr ""
+msgstr "古い識別子と新しい識別子。移送先になければ空"
 
 #: docs/cpp/transfer.md
 msgid "What it is, empty if it is not known"
-msgstr ""
+msgstr "何であるか。分からなければ空"
 
 #: docs/cpp/transfer.md
 msgid "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` in a rehearsal, `Differs` or `NotMoved`"
@@ -3037,23 +3035,23 @@ msgstr "`TransferOutcome::Moved`、`AlreadyThere`、リハーサルでは `Would
 
 #: docs/cpp/transfer.md
 msgid "`TransferWay::Import` or `Register`; `std::nullopt` if it did not get there"
-msgstr ""
+msgstr "`TransferWay::Import` または `Register`。そこまで進まなければ `std::nullopt`"
 
 #: docs/cpp/transfer.md
 msgid "`TransferMaterial::Wrapped`, `AsStored`, `Public` or `Clear`; `std::nullopt` if it did not get there"
-msgstr ""
+msgstr "`TransferMaterial::Wrapped`、`AsStored`、`Public`、`Clear`。そこまで進まなければ `std::nullopt`"
 
 #: docs/cpp/transfer.md
 msgid "An object whose *Name* is an empty text looks the same as one with none: the `json` of the report has `null` for what there is not."
-msgstr ""
+msgstr "*Name* が空のテキストであるオブジェクトは、名前がないものと同じに見えます。レポートの `json` では、ないものは `null` です。"
 
 #: docs/cpp/transfer.md
 msgid "Neither client serves another thread meanwhile. [The example](1) rehearses and moves a key; it needs a second server, `KMIP_TARGET_HOST`."
-msgstr ""
+msgstr "その間、どちらのクライアントも別のスレッドには使えません。[サンプル](1)は、リハーサルを行い、鍵を移します。2 つ目のサーバー `KMIP_TARGET_HOST` が必要です。"
 
 #: docs/cpp/envelope.md
 msgid "Part of the [C++ guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the C++ of it."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。1.1.0 以降。データは、1 回だけ使う専用の鍵でプログラムの中でシールし、KMS は、自身の鍵の 1 つで、その鍵だけを暗号化します。何であるか、いつ使い、いつ使わないか、それぞれの設定の代償は [envelope.md](2) に、バイト列は[形式](3)にあります。このページは、その C++ での使い方です。"
 
 #: docs/cpp/envelope.md
 msgid "It is synchronous only. The example is [`envelope.cpp`](1)."
@@ -3061,11 +3059,11 @@ msgstr "同期だけです。サンプルは [`envelope.cpp`](1) です。"
 
 #: docs/cpp/envelope.md
 msgid "`kmipkit::Envelope envelope{key}` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours in a `std::string_view`, not stored, that must be the same to open. `open` opens them with one *Decrypt*, into a `Secret`, which erases itself. The destructor frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`kmipkit::Envelope envelope{key}` は、KMS の鍵（その *Unique Identifier*: *Encrypt* と *Decrypt* を行える、*Active* の AES の鍵）のためのエンベロープを作ります。`seal` は、クライアントの 1 つの *Encrypt* で、*コンテキスト* に結び付けてバイト列をシールします。コンテキストは `std::string_view` の自分のバイト列で、保存されず、開くときに同じでなければなりません。`open` は 1 つの *Decrypt* で開き、自動的に消去される `Secret` に入れます。デストラクターは、エンベロープと、保持していたデータ鍵を解放します。"
 
 #: docs/cpp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, throw `IntegrityError` (`ErrorKind::Integrity`), with one message that does not say which. Data sealed with a KMS key the envelope does not accept throws `ConfigurationError` before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか KMS の鍵では、`IntegrityError`（`ErrorKind::Integrity`）がスローされます。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない KMS の鍵でシールしたデータでは、何かを送信する前に `ConfigurationError` がスローされます。"
 
 #: docs/cpp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `Pool::get` gives them ([threads and pools](1))."
@@ -3073,23 +3071,23 @@ msgstr "エンベロープは、それぞれが自分のクライアントを使
 
 #: docs/cpp/envelope.md
 msgid "Seal the value before it is bound to the statement and open it after it is read, with the table and the column in the context, so that a value copied to another column does not open there. The sealed bytes go to a binary column (`BYTEA`, `BLOB`), a missing value as `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
-msgstr ""
+msgstr "値は、ステートメントにバインドする前にシールし、読み取った後に開いてください。別の列にコピーされた値がそこで開かないように、コンテキストには表と列を入れます。シールしたバイト列はバイナリの列（`BYTEA`、`BLOB`）に、ない値は `NULL` として入れます。シールした列について知っておくべきこと（サイズ、検索できないこと、ローテーション）は、[すべての言語に共通のページ](1)にあります。"
 
 #: docs/cpp/envelope.md
 msgid "A `BlindIndex` is of one column, and many threads use it at once. It does not ask the KMS again. A missing value is `NULL` in both columns, and the program sees to it: an empty view is the empty text, which has a fingerprint. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "`BlindIndex` は 1 つの列のもので、多数のスレッドが同時に使えます。KMS にもう一度問い合わせることはありません。値がなければ両方の列が `NULL` で、それはプログラムが行います。空のビューは空のテキストで、フィンガープリントがあります。データのある列に追加する、または鍵を変えるには: [手順](1)。"
 
 #: docs/cpp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`."
-msgstr ""
+msgstr "`std::chrono::milliseconds` の間、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。どちらかをゼロにすると無効になります。負の時間では `InvalidArgumentError` がスローされます。"
 
 #: docs/cpp/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`."
-msgstr ""
+msgstr "開いたデータ鍵を最大 `entries` 個、それぞれ `std::chrono::milliseconds` の間保持します。どちらかをゼロにすると無効になります。負の時間では `InvalidArgumentError` がスローされます。"
 
 #: docs/cpp/envelope.md
 msgid "The numbers of the table are constants: `Envelope::default_segment_size`, `min_segment_size` and `max_segment_size` (the default size of a segment and its two ends), `default_reuse_bytes`, `max_reuse_messages` and `max_reuse_bytes`. A time in something smaller has to be rounded up, with `std::chrono::ceil`: zero is off. `envelope.key()` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "表の数値は定数です: `Envelope::default_segment_size`、`min_segment_size`、`max_segment_size`（セグメントのデフォルトのサイズと、その両端）、`default_reuse_bytes`、`max_reuse_messages`、`max_reuse_bytes`。より小さい単位の時間は、`std::chrono::ceil` で切り上げる必要があります。ゼロは無効を意味するからです。`envelope.key()` は、シールに使う KMS の鍵の識別子で、`Id` です。すべて 1.4.0 以降。"
 
 #: docs/cpp/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -3097,7 +3095,7 @@ msgstr "**データ鍵を再利用またはキャッシュしている間は、�
 
 #: docs/cpp/envelope.md
 msgid "`seal_stream` and `open_stream` read a `std::istream` to its end and write a `std::ostream`, a segment at a time. What a stream throws, or a stream that fails, the call throws. A stream can use neither the client of the call nor the settings of the envelope: a `LibraryError` of kind `InvalidArgument` (up to 1.3.0, a setting waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`seal_stream` と `open_stream` は、`std::istream` を終わりまで読み取り、セグメントごとに `std::ostream` に書き出します。ストリームがスローしたもの、または失敗したストリームについては、呼び出しがスローします。ストリームは、呼び出しのクライアントも、エンベロープの設定も使えません: 種類 `InvalidArgument` の `LibraryError` になります（1.3.0 までは、設定が呼び出しをいつまでも待ちました）。そのクライアントのトレースまたはリクエストフックの中でも同じです。"
 
 #: docs/cpp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `open_stream` throws, discard everything it wrote."
@@ -3105,164 +3103,164 @@ msgstr "**ストリームを開くと、終わりを検証する前にデータ�
 
 #: docs/cpp/envelope.md
 msgid "A stream that failed, as one whose file did not open, throws `std::ios_base::failure` (from 1.4.0 on; before, it was sealed as an empty document)."
-msgstr ""
+msgstr "ファイルを開けなかったもののように、失敗したストリームでは、`std::ios_base::failure` がスローされます（1.4.0 以降。それより前は、空の文書としてシールされていました）。"
 
 #: docs/cpp/envelope.md
 msgid "`rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` with its error, as a `std::exception_ptr` to rethrow, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files`（1.2.0 以降）は、シールした多数のファイルを、その場で、エンベロープ自身の鍵に移します。すでにその鍵の下にあるファイルはそのままにします。ほかは、エンベロープが受け入れる鍵の下になければなりません。毎回、それぞれのファイルのヘッダーを読み取るので、止まった後にもう一度実行すると、続きから進みます。失敗したファイルは、エラー（スローし直せる `std::exception_ptr`）とともにレポートの `failed` にあり、ほかのファイルは移されます。ファイルが何を保つかと、古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/cpp/envelope.md
 msgid "`Envelope::info` (bytes) and `Envelope::info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope::info`（バイト列）と `Envelope::info_file`（パス）は、KMS なしでヘッダーを読み取ります: ヘッダーが示す KMS の鍵 `key`、`segment_size`、`header_size`、`sealed_size`、`plaintext_size` を持つ `SealedInfo`。データを開くまで、そのどれも認証されていません。"
 
 #: docs/cpp/safety.md
 msgid "Part of the [C++ guide](1). See also [secrets in memory](2)."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。[メモリ上のシークレット](2)も参照してください。"
 
 #: docs/cpp/safety.md
 msgid "RAII and ownership"
-msgstr ""
+msgstr "RAII と所有権"
 
 #: docs/cpp/safety.md
 msgid "Every native handle (`Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Connection`, `ProbeStop`, `ScopedLogger`) is a move-only RAII type. The `close()` of a `Client`, a `Pool`, an `AsyncPool`, a `Listener` or a `Connection` releases the handle early and is idempotent; the others are released when they are destroyed. An operation on a closed or moved-from handle throws `kmipkit::LibraryError` (`Listener::accept`, `ListenerClosedError`) rather than dereferencing null or freed memory; what only looks, such as `is_open()` (from 1.3.0 on also of a `Pool`, a `Listener` and a `Connection`) or `Listener::port()`, answers false or 0. `Connection::peer()` and `peer_certificate()` still answer once it is closed."
-msgstr ""
+msgstr "すべてのネイティブのハンドル（`Client`、`Pool`、`AsyncPool`、`Batch`、`Listener`、`Connection`、`ProbeStop`、`ScopedLogger`）は、ムーブ専用の RAII の型です。`Client`、`Pool`、`AsyncPool`、`Listener`、`Connection` の `close()` は、ハンドルを早めに解放し、2 回呼び出しても安全です。ほかは、破棄されるときに解放されます。閉じた、またはムーブ済みのハンドルでの操作は、null または解放済みのメモリを参照する代わりに `kmipkit::LibraryError` をスローします（`Listener::accept` では `ListenerClosedError`）。`is_open()`（1.3.0 以降は `Pool`、`Listener`、`Connection` でも）や `Listener::port()` のように、見るだけのものは、false または 0 を返します。`Connection::peer()` と `peer_certificate()` は、閉じた後でも使えます。"
 
 #: docs/cpp/safety.md
 msgid "Objects may be destroyed in any order: a borrowed `Client` keeps its `Pool` alive, and a `Batch` keeps its client or pool. `pool.close()` waits for the calls in progress of other threads and closes the clients still borrowed; so does `close()` of an `AsyncPool` with its `AsyncClient`s. Closing or destroying an `AsyncClient` waits for nothing."
-msgstr ""
+msgstr "オブジェクトは、どの順序で破棄してもかまいません。借りた `Client` はその `Pool` を存続させ、`Batch` はそのクライアントまたはプールを存続させます。`pool.close()` は、ほかのスレッドの進行中の呼び出しを待ち、まだ借りられているクライアントを閉じます。`AsyncPool` の `close()` も、その `AsyncClient` について同じです。`AsyncClient` を閉じるとき、または破棄するときは、何も待ちません。"
 
 #: docs/cpp/safety.md
 msgid "A function that the library calls (trace, request hook, transport, handler) cannot use or close the client or connection it runs under: that would wait for itself, so it throws `LibraryError`. So does closing the `Pool` of that client, or waiting in its `get()`. Destroying an object from there is allowed. The functions of an `AsyncPool` (trace, `TraceContext`, request hook, `AsyncTransport`) may use the pool ([change it](1), send a request), but not close it nor another `AsyncPool`, nor wait for an answer; nor may a logger close one, since it may run on the pool's thread. Any other function, such as a trace of a `Client`, may close it. An `AsyncClient` may be closed from any of them, but the request hook that its own `validate_request` or `preview_request` asks. A trace or a request hook replaced on one is destroyed once no request can call it, perhaps on the library's thread."
-msgstr ""
+msgstr "ライブラリが呼び出す関数（トレース、リクエストフック、トランスポート、ハンドラー）は、自身が動作しているクライアントまたは接続を、使うことも閉じることもできません。自分自身を待つことになるので、`LibraryError` をスローします。そのクライアントの `Pool` を閉じること、その `get()` で待つことも同じです。そこからオブジェクトを破棄してもかまいません。`AsyncPool` の関数（トレース、`TraceContext`、リクエストフック、`AsyncTransport`）は、プールを使えます（[変更](1)、リクエストの送信）が、それも別の `AsyncPool` も閉じられず、応答を待つこともできません。ロガーも、プールのスレッドで実行されることがあるので、閉じられません。`Client` のトレースなど、ほかの関数からは閉じてもかまいません。`AsyncClient` は、それらのどこからでも閉じられます。ただし、自身の `validate_request` または `preview_request` が問い合わせるリクエストフックは除きます。そこで置き換えられたトレースまたはリクエストフックは、それを呼び出しうるリクエストがなくなってから、ライブラリのスレッドである可能性もある形で破棄されます。"
 
 #: docs/cpp/safety.md
 msgid "Response structs, `Item` trees, `Attributes`, `BatchResults`, and `Error` objects copy all data into standard C++ containers before returning, so they remain valid after the `Client` or `Pool` that produced them is destroyed."
-msgstr ""
+msgstr "レスポンスの構造体、`Item` のツリー、`Attributes`、`BatchResults`、`Error` オブジェクトは、戻る前にすべてのデータを標準の C++ のコンテナーにコピーするので、それらを生成した `Client` または `Pool` が破棄された後も有効です。"
 
 #: docs/cpp/safety.md
 msgid "Header hygiene"
-msgstr ""
+msgstr "ヘッダーの独立性"
 
 #: docs/cpp/safety.md
 msgid "Public headers under `include/kmipkit/` never include `<kmipkit.h>` or any platform-specific C ABI headers. All C FFI types stay isolated inside the compiled `.cpp` translation units, preventing macro leakage into user code."
-msgstr ""
+msgstr "`include/kmipkit/` の公開ヘッダーは、`<kmipkit.h>` も、プラットフォーム固有の C ABI のヘッダーも、決してインクルードしません。C の FFI の型はすべて、コンパイルされる `.cpp` の翻訳単位の中に留まるので、マクロがユーザーのコードに漏れません。"
 
 #: docs/cpp/safety.md
 msgid "Thread safety"
-msgstr ""
+msgstr "スレッドの安全性"
 
 #: docs/cpp/safety.md
 msgid "Calls on a single `Client` are serialized with an internal mutex; use `Pool` or `AsyncPool` for concurrent throughput."
-msgstr ""
+msgstr "1 つの `Client` の呼び出しは、内部のミューテックスで順に実行されます。並行して処理するには、`Pool` または `AsyncPool` を使ってください。"
 
 #: docs/cpp/safety.md
 msgid "Thread-safe: concurrent `get()` / `try_get()` from any number of threads."
-msgstr ""
+msgstr "スレッドセーフ: 任意の数のスレッドからの `get()` / `try_get()` の同時の呼び出し。"
 
 #: docs/cpp/safety.md
 msgid "Thread-safe: concurrent calls returning `std::future<T>` from any thread, and changes (`set_trace`, `add_credential`...) meanwhile."
-msgstr ""
+msgstr "スレッドセーフ: `std::future<T>` を返す、任意のスレッドからの同時の呼び出しと、その間の変更（`set_trace`、`add_credential` など）。"
 
 #: docs/cpp/safety.md
 msgid "Thread-safe, as the pool it was taken from; its requests go one after the other."
-msgstr ""
+msgstr "取り出し元のプールと同じく、スレッドセーフ。リクエストは 1 つずつ順に送られます。"
 
 #: docs/cpp/safety.md
 msgid "Thread-safe: the answer may be given from any thread, and the first one counts."
-msgstr ""
+msgstr "スレッドセーフ: レスポンスはどのスレッドから渡してもよく、有効なのは最初のものです。"
 
 #: docs/cpp/safety.md
 msgid "`close()` may be called from another thread while `accept()` is blocked."
-msgstr ""
+msgstr "`accept()` がブロックしている間に、別のスレッドから `close()` を呼び出せます。"
 
 #: docs/cpp/safety.md
 msgid "`close()` may be called from another thread while `serve()` runs: it ends it. Other calls are serialized."
-msgstr ""
+msgstr "`serve()` の動作中に、別のスレッドから `close()` を呼び出せます。それを終わらせます。ほかの呼び出しは順に実行されます。"
 
 #: docs/cpp/safety.md
 msgid "Thread-safe: `stop()` may be called from any thread."
-msgstr ""
+msgstr "スレッドセーフ: `stop()` は、どのスレッドからでも呼び出せます。"
 
 #: docs/cpp/safety.md
 msgid "Process-wide; synchronized internally, also from inside a callback. From outside, it waits for the calls of the previous logger: hold no lock that it takes."
-msgstr ""
+msgstr "プロセス全体のもので、内部で同期化されています。コールバックの中からでも同じです。外から呼び出すと、前のロガーの呼び出しを待つので、ロガーが取得するロックを保持しないでください。"
 
 #: docs/cpp/safety.md
 msgid "Callbacks and exceptions"
-msgstr ""
+msgstr "コールバックと例外"
 
 #: docs/cpp/safety.md
 msgid "Exceptions thrown from C++ callbacks passed across the FFI boundary (`Handler`, `TraceCallback`, `RequestHook`, `LogCallback`, `CustomTransport`, `AsyncTransport`, and the two functions given to a function of an `AsyncPool` whose name ends in `_then` or to `Batch::send_async_then`) are caught before crossing back into C: `Refusal` exceptions in `Handler` turn into the corresponding KMIP refusal, and what a request hook throws refuses the request, with its `what()` as the reason; what a transport throws fails the exchange, with its `what()` in the message; any other exception of a `Handler` is [logged on this side](1), and so is what a trace or a function given for an answer throws; any other exception is redacted to a generic error so internal details are never leaked and undefined behavior never occurs across `extern \"C\"`."
-msgstr ""
+msgstr "FFI の境界を越えて渡した C++ のコールバック（`Handler`、`TraceCallback`、`RequestHook`、`LogCallback`、`CustomTransport`、`AsyncTransport`、および、名前が `_then` で終わる `AsyncPool` の関数、または `Batch::send_async_then` に渡す 2 つの関数）からスローされた例外は、C に戻る前に捕捉されます。`Handler` での `Refusal` の例外は、対応する KMIP の拒否になります。リクエストフックがスローしたものは、その `what()` を理由としてリクエストを拒否します。トランスポートがスローしたものは、メッセージにその `what()` を入れて、やり取りを失敗させます。`Handler` のほかの例外は[こちら側でログに記録され](1)、トレース、またはレスポンスのために渡した関数がスローしたものも同じです。ほかの例外は、内容を隠して汎用のエラーになるので、内部の詳細が漏れることは決してなく、`extern \"C\"` を越えて未定義の動作が起こることも決してありません。"
 
 #: docs/cpp/safety.md
 msgid "Sensitive byte buffers (key material, plaintext, passwords, PEM private keys, PKCS#12 passphrases) are held in `kmipkit::Secret`. `Secret` zeroes its buffer with `secure_zero` on destruction, reassignment, or explicit `.wipe()`. An `Item` does the same with its text and bytes, and the raw bytes of a response are a `Secret`. The request a transport is handed is the library's own buffer, which it erases; a copy that the transport keeps is its own to erase. Plain copies are yours to erase: `Item::encode`, `Secret::to_utf8`, and a preview. Every request struct, response struct, `ClientOptions` and `ListenerOptions` has `.wipe()`, and `UnreadAnswer` has `.erase()`, to clear the secrets in place."
-msgstr ""
+msgstr "機密のバイト列のバッファー（鍵マテリアル、平文、パスワード、PEM の秘密鍵、PKCS#12 のパスフレーズ）は `kmipkit::Secret` に入ります。`Secret` は、破棄、再代入、または明示的な `.wipe()` のときに、`secure_zero` でバッファーをゼロにします。`Item` も、テキストとバイト列について同じことを行い、レスポンスの生のバイト列は `Secret` です。トランスポートに渡されるリクエストは、ライブラリ自身のバッファーで、ライブラリが消去します。トランスポートが保持するコピーは、トランスポートが消去する必要があります。普通のコピーは、自分で消去する必要があります: `Item::encode`、`Secret::to_utf8`、プレビュー。すべてのリクエストとレスポンスの構造体、`ClientOptions`、`ListenerOptions` には `.wipe()` が、`UnreadAnswer` には `.erase()` があり、その場でシークレットを消去します。"
 
 #: docs/cpp/stability.md
 msgid "Part of the [C++ guide](1). See also [versions and releases](2)."
-msgstr ""
+msgstr "[C++ のガイド](1)の一部です。[バージョンとリリース](2)も参照してください。"
 
 #: docs/cpp/stability.md
 msgid "Version line"
-msgstr ""
+msgstr "バージョンの系列"
 
 #: docs/cpp/stability.md
 msgid "`kmipkit-cpp` has its own version line (`cpp-vX.Y.Z`), independent of the Rust crate and other bindings. The version is declared in `bindings/cpp/CMakeLists.txt` and exposed at compile time as `kmipkit::kBindingVersion`."
-msgstr ""
+msgstr "`kmipkit-cpp` には、Rust のクレートやほかのバインディングとは独立した、独自のバージョンの系列（`cpp-vX.Y.Z`）があります。バージョンは `bindings/cpp/CMakeLists.txt` で宣言され、コンパイル時に `kmipkit::kBindingVersion` で得られます。"
 
 #: docs/cpp/stability.md
 msgid "The first release is 1.0.0. From it on, Semantic Versioning says what a program can rely on ([what a version number says](1)):"
-msgstr ""
+msgstr "最初のリリースは 1.0.0 です。それ以降、プログラムが何に頼れるかは、セマンティックバージョニングが示します（[バージョン番号の意味](1)）。"
 
 #: docs/cpp/stability.md
 msgid "**PATCH (`1.0.Z`)**: fixes only."
-msgstr ""
+msgstr "**PATCH（`1.0.Z`）**: 修正だけ。"
 
 #: docs/cpp/stability.md
 msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter."
-msgstr ""
+msgstr "**MINOR（`1.Y.0`）**: 操作、設定、フィールドなどの追加。プログラムは変更なしで再びビルドできます。後で加わるものが影響しないように、リクエストを作るときはフィールドを名前で指定してください（`.unique_identifier = id`）。"
 
 #: docs/cpp/stability.md
 msgid "**MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a program uses. What is deprecated is said one MINOR before."
-msgstr ""
+msgstr "**MAJOR（`2.0.0`）**: プログラムが使うものを取り除いたり、名前を変えたり、変更したりできる唯一のものです。非推奨になったものは、1 つ前の MINOR で知らせます。"
 
 #: docs/cpp/stability.md
 msgid "1.5.0 is the one MINOR that breaks a program ([why](1), [what to change](2))."
-msgstr ""
+msgstr "1.5.0 は、プログラムを壊す唯一の MINOR です（[理由](1)、[変更するもの](2)）。"
 
 #: docs/cpp/stability.md
 msgid "The promise is about the source: the binding is compiled into the program, so build the program again with each release. The text of an error, a hint, a line of the logs or a report may change in any release: decide by the kind and the result reason."
-msgstr ""
+msgstr "約束はソースについてのものです。バインディングはプログラムの中にコンパイルされるので、リリースごとにプログラムをビルドし直してください。エラー、ヒント、ログの行、レポートのテキストは、どのリリースでも変わることがあります。種類と Result Reason で判断してください。"
 
 #: docs/cpp/stability.md
 msgid "C ABI compatibility"
-msgstr ""
+msgstr "C ABI の互換性"
 
 #: docs/cpp/stability.md
 msgid "`kmipkit::cpp` checks compatibility against `kmipkit_c` via `kmipkit::kExpectedAbiVersion` (`2`) and `kmipkit::check_abi()`. It runs with the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI."
-msgstr ""
+msgstr "`kmipkit::cpp` は、`kmipkit::kExpectedAbiVersion`（`2`）と `kmipkit::check_abi()` で、`kmipkit_c` との互換性を検査します。ビルドに使ったヘッダーの `kmipkit_c`、または同じ ABI のより新しいもので動作します。"
 
 #: docs/cpp/stability.md
 msgid "An older one of the same ABI may lack functions, and then the program does not start, or not know an option ([the rules](1)), which is refused: the call throws `InvalidArgumentError` with `the structure sets a field this library does not know`."
-msgstr ""
+msgstr "同じ ABI のより古いものには、関数がなくてプログラムが起動しないか、オプションを知らないこと（[規則](1)）があります。その場合は拒否され、呼び出しは `the structure sets a field this library does not know` の `InvalidArgumentError` をスローします。"
 
 #: docs/cpp/stability.md
 msgid "Supported compilers and platforms"
-msgstr ""
+msgstr "対応するコンパイラーとプラットフォーム"
 
 #: docs/cpp/stability.md
 msgid "**C++ standard**: C++20 (`cxx_std_20`)."
-msgstr ""
+msgstr "**C++ の標準**: C++20（`cxx_std_20`）。"
 
 #: docs/cpp/stability.md
 msgid "**Compilers**: one of C++20 with its standard library (the headers use `std::span` and `std::stop_token`). Every pull request builds and tests it with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older compiler is tested."
-msgstr ""
+msgstr "**コンパイラー**: 標準ライブラリを備えた C++20 のもの（ヘッダーは `std::span` と `std::stop_token` を使います）。すべてのプルリクエストで、`ubuntu-latest` の GCC、`macos-latest` の Apple Clang、`windows-latest` の MSVC を使ってビルドし、テストします。より古いコンパイラーはテストしていません。"
 
 #: docs/cpp/stability.md
 msgid "**CMake**: 3.21+."
-msgstr ""
+msgstr "**CMake**: 3.21 以降。"
 
 #: docs/cpp/stability.md
 msgid "**Operating systems**: Linux, macOS and Windows, on those three runners of GitHub ([where it is tested](1)). `kmipkit_c` is released for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows (x86-64): on the two that the runners are not, the binding is not tested."
-msgstr ""
+msgstr "**オペレーティングシステム**: GitHub のその 3 つのランナーでの、Linux、macOS、Windows（[テストしている環境](1)）。`kmipkit_c` は、Linux（x86-64、aarch64）、macOS（arm64、x86-64）、Windows（x86-64）用にリリースされます。ランナーにない 2 つでは、バインディングはテストされていません。"
