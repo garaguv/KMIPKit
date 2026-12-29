@@ -33,6 +33,7 @@ void find(Client& client, std::span<const std::uint8_t> kad) {
 void example(Client& client) {
     // The program chooses it, writes it on the tape and never repeats it: at most 32 bytes of
     // unauthenticated KAD and 60 of authenticated in LTO-6.
+    // This one is new for each moment only: enough here, where its key is destroyed.
     const std::string name = examples::unique_name("tape").substr(sizeof "kmipkit-example-" - 1);
     const auto kad = examples::bytes(name);
     CreateRequest request{};

@@ -4,8 +4,11 @@ use super::objects::{place_kek, sent, text};
 use super::*;
 use fake::moving::Moves;
 use fake::wrapping::Wraps;
+use kmipkit::protocol::message::RequestMessage;
 use kmipkit::protocol::objects::ManagedObject;
-use kmipkit::protocol::operations::{CreateSplitKeyRequest, ImportRequest, RegisterRequest};
+use kmipkit::protocol::operations::{
+    CreateRequest, CreateSplitKeyRequest, ImportRequest, Payload, RegisterRequest,
+};
 use serde_json::json;
 
 #[test]
@@ -22,6 +25,23 @@ fn a_secret_is_made_and_kept() {
         (&json!("Secret Data"), &json!(512), &json!(["seed"]))
     );
     assert_eq!(lab.run(&["secret", "create", "--length", "0"]).code, 2);
+    let length = [
+        "secret",
+        "create",
+        "--attribute",
+        "cryptographic length=128",
+    ];
+    lab.ok(&[&length[..], &["--json"]].concat());
+    let asked: CreateRequest = sent(&lab, Operation::Create);
+    let is_length = |its: &&Attribute| its.tag() == Tag::CryptographicLength;
+    let lengths: Vec<_> = asked.attributes.iter().filter(is_length).collect();
+    assert_eq!(lengths, [&Attribute::CryptographicLength(128)]);
+    let twice = lab.run(&[&length[..], &["--length", "512"]].concat());
+    assert!(
+        twice.code == 2 && twice.err.contains("said twice"),
+        "{}",
+        twice.err
+    );
 
     let import = ["secret", "import", "-", "--name", "db", "--activate"];
     let ran = lab.run_with(&import, b"correct horse\n");
@@ -62,7 +82,7 @@ fn any_file_is_kept_opaque() {
     assert_eq!(ran.code, 0, "{}", ran.err);
     let made = ran.json();
     assert_eq!(made, json!({"id": made["id"], "activated": false}));
-    for (said, number) in [(None, 0x8000_0001), (Some("0x80000abc"), 0x8000_0abc)] {
+    for (said, number) in [(None, 0x8012_3456), (Some("0x80000abc"), 0x8000_0abc)] {
         let more = said.map(|said| ["--type", said]);
         let more: Vec<&str> = more.into_iter().flatten().collect();
         assert_eq!(import(&more).code, 0);
@@ -227,6 +247,21 @@ fn an_object_goes_to_a_file_and_comes_back() {
         let again = lab.run(&["object", "backup", id, "--as", encoding, "--out", &file]);
         assert_eq!(again.code, 1, "it overwrote the file");
     }
+    // Whether it replaces is not for the file to say.
+    let bytes = std::fs::read(lab.path("backup.ttlv")).unwrap();
+    let mut message = RequestMessage::decode(&kmipkit::ttlv::decode(&bytes).unwrap()).unwrap();
+    let version = message.header.version;
+    let payload = &mut message.batch_items[0].payload;
+    let mut import = ImportRequest::decode(payload, version).unwrap();
+    import.replace_existing = Some(true);
+    *payload = import.encode(version).unwrap();
+    let sly = lab.path("sly.ttlv");
+    let encoded = message.encode().unwrap();
+    std::fs::write(&sly, kmipkit::ttlv::encode(&encoded).unwrap()).unwrap();
+    assert_eq!(lab.run(&["object", "restore", &sly]).code, 1);
+    let asked: ImportRequest = sent(&lab, Operation::Import);
+    assert_eq!(asked.replace_existing, None);
+
     let file = lab.path("backup.json");
     let dry = lab.run(&["object", "restore", &file, "--replace", "--dry-run"]);
     assert_eq!(dry.code, 0, "{}", dry.err);

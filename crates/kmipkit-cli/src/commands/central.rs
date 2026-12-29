@@ -15,11 +15,11 @@ use kmipkit_agility::{
 };
 use serde_json::{Value, json};
 
-use super::policy::{SIGN_WITH, files, signing_key, text_of};
+use super::policy::{SIGN_WITH, files, read, signing_key, text_of};
 use super::{DRY_RUN, YES, positive};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::trusted;
-use crate::{Done, FINDINGS, Failure, OK, items, one_line, server};
+use crate::{Done, FINDINGS, Failure, OK, items, one_line, say, server};
 
 const FOLDER: Flag = flag(
     "folder",
@@ -287,7 +287,7 @@ fn check(args: &Args) -> Result<Done, Failure> {
     let state = state(args)?;
     let wait = seconds(args, WAIT.name)?.unwrap_or(Duration::from_secs(30));
     let policy = text_of(file)?;
-    Policy::from_yaml(&policy).map_err(|why| failed(format!("{file}: {why}")))?;
+    read(&policy, &trusted(args)?).map_err(|why| failed(format!("{file}: {why}")))?;
     let answers = check_with_server(state, &policy, cn, wait).map_err(failed)?;
     let trouble = answers.is_empty() || answers.iter().any(|answer| answer.has_trouble());
     let listed: Vec<Value> = answers
@@ -449,11 +449,10 @@ fn serve(args: &Args) -> Result<Done, Failure> {
         .map_err(|error| Failure::Kmip(Error::Transport(error)))?;
     let listening = server.local_addr().to_string();
     // Said now, and not when it ends, which is when somebody stops it.
-    if args.on("json") {
-        println!("{}", json!({"listening": listening}));
-    } else {
-        println!("listening on {listening}");
-    }
+    say(&match args.on("json") {
+        true => json!({"listening": listening}).to_string() + "\n",
+        false => format!("listening on {listening}\n"),
+    })?;
     loop {
         std::thread::park();
     }

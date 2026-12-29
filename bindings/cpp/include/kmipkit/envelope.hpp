@@ -191,7 +191,8 @@ private:
 /// **Equal values are seen as equal** by whoever reads the table, and how often each appears: a
 /// column of few possible values must not have one. docs/blind-index.md says what else it
 /// reveals. One index is of one column, and used by many threads at once. The KMS is asked only
-/// to make it. From 1.3.0 on.
+/// to make it, and less than each function says if the envelope reuses its data keys or keeps
+/// them in its cache. From 1.3.0 on.
 class BlindIndex {
 public:
     /// The index of one column, with one *Decrypt* of `client`: `sealed_key` is what `new_key`

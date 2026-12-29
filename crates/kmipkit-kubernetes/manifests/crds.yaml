@@ -855,6 +855,12 @@ spec:
                 description: Its *Unique Identifier* (of the private key, for a pair).
                 nullable: true
                 type: string
+              uniqueIdentifierType:
+                description: |-
+                  `Reference`, if that is how the server gives the identifiers, as KMIP 3.0
+                  lets it. Absent: as an identifier.
+                nullable: true
+                type: string
             type: object
         required:
         - spec

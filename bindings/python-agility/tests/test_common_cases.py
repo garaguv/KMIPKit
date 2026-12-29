@@ -12,8 +12,16 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from kmipkit import Client, CryptographicParameters
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Status
+from kmipkit import (
+    Client,
+    CryptographicParameters,
+    Item,
+    Refuse,
+    Refused,
+    Send,
+    Verdict,
+)
+from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Operation, Status, Tag
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -92,6 +100,27 @@ def test_common_agility_page_of_size_zero(server: Server) -> None:
         made = make(guard, client, "dek", "python-common-page")
         found = guard.inventory(client, page_size=0).keys
     assert made in [key.unique_identifier for key in found]
+
+
+def test_common_agility_later_request_refused(server: Server) -> None:
+    def refuses(only: Operation | None) -> Callable[[Item], Verdict]:
+        def hook(message: Item) -> Verdict:
+            asked = message.find(Tag.OPERATION)
+            assert asked is not None
+            refused = only is None or asked.get_enumeration() == only
+            return Refuse("not now") if refused else Send()
+
+        return hook
+
+    with connected(server) as (guard, client):
+        made = make(guard, client, "dek", "python-common-refused")
+        for only in (Operation.RE_KEY, None):
+            client.set_request_hook(refuses(only))
+            with pytest.raises(Refused, match="not now") as refused:
+                guard.rotate(client, "dek", "python-common-refused")
+            assert refused.value.nothing_was_sent == (only is None)
+        client.set_request_hook(guard.hook)
+        assert guard.key(client, "python-common-refused") == made
 
 
 def test_common_agility_listener_with_times_of_zero(tmp_path: Path, server: Server) -> None:

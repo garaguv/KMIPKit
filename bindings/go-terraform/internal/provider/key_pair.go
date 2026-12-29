@@ -6,7 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int32planmodifier"
@@ -121,10 +120,15 @@ func (r *keyPair) Create(ctx context.Context, request resource.CreateRequest, re
 	plan.Length, plan.RecommendedCurve = settled(length, types.Int32Null()), settled(curve, types.StringNull())
 	// In the state before anything else can fail: the keys are on the server.
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
-	f, err := r.kms.settle(ctx, plan.ID.ValueString(), plan.Activate.ValueBool())
+	keep(ctx, response.Private, ofID, created.PrivateKeyUniqueIdentifier, &response.Diagnostics)
+	keep(ctx, response.Private, ofPublicKeyID, created.PublicKeyUniqueIdentifier, &response.Diagnostics)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	f, err := r.kms.settle(ctx, created.PrivateKeyUniqueIdentifier, plan.Activate.ValueBool())
 	var g *facts
 	if err == nil {
-		g, err = r.kms.settle(ctx, plan.PublicKeyID.ValueString(), plan.Activate.ValueBool())
+		g, err = r.kms.settle(ctx, created.PublicKeyUniqueIdentifier, plan.Activate.ValueBool())
 	}
 	if err != nil {
 		fail(&response.Diagnostics, "The key pair was made, and could not be activated", err)
@@ -146,7 +150,8 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
 	public := state.public()
 	keys := slices.Collect(maps.Keys(public.custom(ctx, &response.Diagnostics)))
-	f := r.look(ctx, &state.object, &response.State, &response.Diagnostics)
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	f := r.look(ctx, id, &state.object, &response.State, &response.Diagnostics)
 	if f == nil {
 		if response.State.Raw.IsNull() {
 			response.Diagnostics.AddWarning("The private key "+shown(state.ID.ValueString())+" is not on the server",
@@ -154,7 +159,8 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 		}
 		return
 	}
-	g, err := r.kms.read(ctx, public.ID.ValueString(), keys...)
+	keep(ctx, response.Private, ofID, f.id, &response.Diagnostics)
+	g, err := r.kms.read(ctx, kept(ctx, request.Private, ofPublicKeyID, public.ID, &response.Diagnostics), keys...)
 	if err != nil {
 		fail(&response.Diagnostics, "The public key "+shown(public.ID.ValueString())+" cannot be read", err)
 		return
@@ -165,6 +171,7 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 			"Its private key is, and stays in the state. To have a new pair, terraform apply -replace=ADDRESS.")
 		state.PublicKeyState = types.StringValue(kmipkit.StateDestroyed.String())
 	} else {
+		keep(ctx, response.Private, ofPublicKeyID, g.id, &response.Diagnostics)
 		state.PublicKeyState = stateName(g.state)
 		warnUnread(public.ID.ValueString(), g, &response.Diagnostics)
 		warnRevoked(public.ID.ValueString(), g, &response.Diagnostics)
@@ -205,14 +212,16 @@ func (r *keyPair) Update(ctx context.Context, request resource.UpdateRequest, re
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if !r.change(ctx, &state.object, &plan.object, state.PrivateKeyName, plan.PrivateKeyName, &response.Diagnostics) {
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	if !r.change(ctx, id, &state.object, &plan.object, state.PrivateKeyName, plan.PrivateKeyName, &response.Diagnostics) {
 		return
 	}
 	if gone := kmipkit.StateDestroyed.String(); state.PublicKeyState.ValueString() == gone {
 		plan.PublicKeyState = state.PublicKeyState
 	} else {
 		before, after := state.public(), plan.public()
-		if !r.change(ctx, &before, &after, state.PublicKeyName, plan.PublicKeyName, &response.Diagnostics) {
+		id := kept(ctx, request.Private, ofPublicKeyID, before.ID, &response.Diagnostics)
+		if !r.change(ctx, id, &before, &after, state.PublicKeyName, plan.PublicKeyName, &response.Diagnostics) {
 			return
 		}
 		plan.PublicKeyState = after.State
@@ -227,35 +236,36 @@ func (r *keyPair) Delete(ctx context.Context, request resource.DeleteRequest, re
 	public := state.public()
 	// The public key first: if the other fails, the resource stays in the
 	// state, which a refresh without its private key would take it from.
-	r.remove(ctx, &public, &response.Diagnostics)
-	r.remove(ctx, &state.object, &response.Diagnostics)
+	r.remove(ctx, kept(ctx, request.Private, ofPublicKeyID, public.ID, &response.Diagnostics), &public, &response.Diagnostics)
+	r.remove(ctx, kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics), &state.object, &response.Diagnostics)
 }
 
 // ImportState takes the private key as the other resources take theirs, and
 // finds the public one by its link; or both identifiers, PRIVATE,PUBLIC.
 func (r *keyPair) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-	public := ""
-	if !strings.HasPrefix(request.ID, "name=") {
-		request.ID, public, _ = strings.Cut(request.ID, ",")
+	text, public := request.ID, ""
+	if !strings.HasPrefix(text, "name=") {
+		text, public, _ = strings.Cut(text, ",")
 	}
-	f := r.importAs(ctx, request, response, kmipkit.ObjectTypePrivateKey)
+	f := r.importNamed(ctx, text, response, kmipkit.ObjectTypePrivateKey)
 	if f == nil {
 		return
 	}
-	if public == "" {
-		public = f.publicKey
-	}
-	if public == "" {
+	if public == "" && f.publicKey == "" {
 		response.Diagnostics.AddError("The public key is not known",
 			"The server does not say which it is (a link of the private key to it). Give both identifiers: PRIVATE,PUBLIC.")
 		return
 	}
-	public, _, err := r.importID(ctx, public, kmipkit.ObjectTypePublicKey)
+	to, err := linked(f.publicKey, f.id), error(nil)
+	if public != "" {
+		to, err = r.importID(ctx, public, kmipkit.ObjectTypePublicKey)
+	}
+	if err == nil {
+		_, err = r.importAs(ctx, to, ofPublicKeyID, response, kmipkit.ObjectTypePublicKey)
+	}
 	if err != nil {
 		fail(&response.Diagnostics, "The public key cannot be imported", err)
-		return
 	}
-	response.Diagnostics.Append(response.State.SetAttribute(ctx, path.Root("public_key_id"), public)...)
 }
 
 func (r *keyPair) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {

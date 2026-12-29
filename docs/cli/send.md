@@ -48,7 +48,8 @@ unless you ask for the whole answer with `--out` or `--show`. What these write o
 *Response Payload*, and of the rest, the *Response Message*.
 
 If the one operation asked for is refused, it is an error, as in any command. Of several, each says its
-own result, and the exit status is 1 if one failed.
+own result, and the exit status is 1 if one failed. It is 1 too, with the reason on standard error, if the answer is not one
+of KMIP, has another number of results than operations were asked for, or a status that KMIP does not have.
 
 **What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the
 *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong
@@ -61,8 +62,9 @@ command, or `--dry-run`.
 ### What asks
 
 `send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a
-*Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it
-needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing.
+*Destroy*, an *Activate*, an *Add Attribute*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it
+needs `--yes`. `--dry-run` shows the message, whatever it is, and does not send it: only the connection asks for the
+versions of the server, unless `--kmip-version` says it.
 
 > [!WARNING]
 > **It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change
@@ -100,6 +102,6 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 
 | Command | Shape |
 |---|---|
-| `send` | `{"answers": [{"operation", "status", "reason", "message", "correlation_value": in hexadecimal, of an answer that comes later, "payload": the *Response Payload* in the JSON of KMIP, only with `--show`}], "hidden": false with `--show`, "file", "bytes": of `--out`}`; null where there is none |
+| `send` | ``{"answers": [{"operation", "status", "reason", "message", "correlation_value": in hexadecimal, of an answer that comes later, "payload": the Response Payload in the JSON of KMIP, only with `--show`}], "hidden": false with `--show`, "file", "bytes": of `--out`}``; null where there is none |
 | `message show` | `{"file", "encoding": "json"/"xml"/"ttlv", "text"}` |
-| `message convert` | `{"file", "out", "encoding", "bytes", "text": with `--show`}`; null where there is none |
+| `message convert` | ``{"file", "out", "encoding", "bytes", "text": with `--show`}``; null where there is none |

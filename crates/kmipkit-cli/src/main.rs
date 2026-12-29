@@ -100,20 +100,51 @@ pub fn plain(text: &str) -> String {
         .collect()
 }
 
-/// What a server or a file says, as [`plain`] and on one line: it cannot begin
-/// another, which would pass for one of this program.
+/// Whether a character ends a line for some reader, besides the control ones.
+fn separates(c: char) -> bool {
+    matches!(c, '\u{2028}' | '\u{2029}')
+}
+
+/// What a server or a file says, on one line and with nothing that acts on the
+/// terminal: it cannot begin another, which would pass for one of this program.
 pub fn one_line(text: &str) -> String {
-    plain(text).replace('\n', "\\n")
+    let mut line = String::with_capacity(text.len());
+    for c in text.chars() {
+        if c.is_control() || separates(c) {
+            line.extend(c.escape_default());
+        } else {
+            line.push(c);
+        }
+    }
+    line
+}
+
+/// Writes all of it on the standard output.
+pub fn write_out(bytes: &[u8]) -> std::io::Result<()> {
+    let mut out = std::io::stdout().lock();
+    out.write_all(bytes)?;
+    out.flush()
+}
+
+/// Says it on the standard output. A closed pipe (`| head`) is not a failure of
+/// the command, and anything else is.
+pub fn say(text: &str) -> Result<(), Failure> {
+    match write_out(text.as_bytes()) {
+        Err(error) if error.kind() != std::io::ErrorKind::BrokenPipe => {
+            Err(Failure::Other(format!("standard output: {error}"), None))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// A document as JSON for a terminal: as [`plain`], written so that it is
 /// still JSON. Only a string can hold such a character, and serde escapes
-/// those below U+0020 but not DEL nor U+0080 to U+009F.
+/// those below U+0020 but not DEL, U+0080 to U+009F nor the two separators.
 fn plain_json(document: &Value) -> String {
     format!("{document:#}")
         .chars()
         .map(|c| {
-            if c.is_control() && c != '\n' {
+            if c.is_control() && c != '\n' || separates(c) {
                 format!("\\u{:04x}", u32::from(c))
             } else {
                 c.to_string()
@@ -148,12 +179,11 @@ fn run(arguments: Vec<String>) -> u8 {
                 }
             }
         };
-        // In a dry run a command ends where it would have changed something.
-        dry_run::told().map_or(done, Ok).map(Some)
+        dry_run::ended(done).map(Some)
     });
     let findings = findings::take();
-    match result {
-        Ok(None) => OK,
+    let failure = match result {
+        Ok(None) => return OK,
         Ok(Some(mut done)) => {
             if done.code == OK && !findings.is_empty() {
                 done.code = FINDINGS;
@@ -161,40 +191,54 @@ fn run(arguments: Vec<String>) -> u8 {
             if lists_findings && let Some(document) = done.json.as_object_mut() {
                 document.insert("findings".into(), json!(findings));
             }
-            let mut out = std::io::stdout().lock();
-            let written = if json && done.json != Value::Null {
-                writeln!(out, "{}", plain_json(&done.json))
+            let said = say(&if json && done.json != Value::Null {
+                plain_json(&done.json) + "\n"
             } else {
-                write!(out, "{}", plain(&done.text))
-            };
-            // A closed pipe (`| head`) is not a failure of the command.
-            drop(written);
-            done.code
-        }
-        Err(failure) => {
-            let code = match failure {
-                Failure::Usage(_) => USAGE,
-                _ => FAILED,
-            };
-            let (kind, message, hint) = failure.said();
-            if json {
-                let mut document =
-                    json!({"error": {"kind": kind, "message": message, "hint": hint}});
-                if lists_findings {
-                    document["findings"] = json!(findings);
-                }
-                eprintln!("{}", plain_json(&document));
-            } else {
-                eprintln!("kmipkit: error ({kind}): {}", plain(&message));
-                if let Some(hint) = hint {
-                    eprintln!("hint: {}", plain(&hint));
-                }
+                plain(&done.text)
+            });
+            match said {
+                Ok(()) => return done.code,
+                Err(failure) => failure,
             }
-            code
+        }
+        Err(failure) => failure,
+    };
+    let code = match failure {
+        Failure::Usage(_) => USAGE,
+        _ => FAILED,
+    };
+    let (kind, message, hint) = failure.said();
+    if json {
+        let mut document = json!({"error": {"kind": kind, "message": message, "hint": hint}});
+        if lists_findings {
+            document["findings"] = json!(findings);
+        }
+        eprintln!("{}", plain_json(&document));
+    } else {
+        eprintln!("kmipkit: error ({kind}): {}", plain(&message));
+        if let Some(hint) = hint {
+            eprintln!("hint: {}", plain(&hint));
         }
     }
+    code
 }
 
 fn main() -> ExitCode {
     ExitCode::from(run(std::env::args().skip(1).collect()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_ends_a_line_is_escaped() {
+        let text = "a\tb\r\nc\u{1b}[2J\u{85}d\u{2028}e\u{2029}f \u{e9}";
+        let line = "a\\tb\\r\\nc\\u{1b}[2J\\u{85}d\\u{2028}e\\u{2029}f \u{e9}";
+        assert_eq!(one_line(text), line);
+        let json = plain_json(&json!({"text": text}));
+        assert!(!json.contains(['\u{85}', '\u{2028}', '\u{2029}']), "{json}");
+        let read: Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(read["text"], text);
+    }
 }

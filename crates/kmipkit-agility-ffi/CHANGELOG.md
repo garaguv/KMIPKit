@@ -37,6 +37,8 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: a list of `kmip_options` with a count and a null pointer (`ca_files`, `versions`...) is
+  refused with `KMIP_STATUS_INVALID_ARGUMENT`, as the core does. It was taken for an empty one.
 - Breaking: an array of trusted keys that is not null and has no key, in `kmip_agility_store_options`,
   in `kmip_agility_central_options` or in `kmip_agility_validate`, is
   `KMIP_STATUS_INVALID_ARGUMENT`. Give null to ask for no signature.
@@ -91,6 +93,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a task (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
+- `kmip_error_nothing_was_sent` is false of the `kmip_error` of a request that the hook of the program refuses in the middle of a task,
+  when others were sent before. It was true.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
   *Certificate Link* says which certificate it is.
@@ -143,7 +150,7 @@ A change to the library adds a line under **Unreleased** in the same commit.
   signature was given and then refused. The object that has that *Name* is looked for now, with
   a *Locate*.
 - A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
-  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
+  memory once it was used. With OpenSSL inside, the program ended when that thread did.
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.

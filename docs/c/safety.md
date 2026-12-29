@@ -30,7 +30,7 @@ the server does not hold the others back ([pools](pools.md)).
 
 A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has
 freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the
-library then stays in memory on Linux and macOS until the program ends.
+library then stays in memory until the program ends.
 
 There is nothing to initialise before the first call and nothing to clean
 up after the last: OpenSSL initialises itself, and each asynchronous pool

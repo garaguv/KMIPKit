@@ -7,6 +7,7 @@ package agility_test
 
 import (
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -126,6 +127,30 @@ func TestCommonAgilityPageOfSizeZero(t *testing.T) {
 		}
 	}
 	t.Errorf("%s is not among %d keys", made, len(inventory.Keys))
+}
+
+func TestCommonAgilityLaterRequestRefused(t *testing.T) {
+	on := connect(t, needServer(t).port)
+	made := on.make("dek", "go-common-refused")
+	for _, every := range []bool{false, true} {
+		check(t, on.client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
+			asked, _ := message.Find(kmipkit.TagOperation).AsEnumeration()
+			if every || asked == uint32(kmipkit.OperationReKey) {
+				return kmipkit.Refuse("not now")
+			}
+			return kmipkit.Send()
+		}))
+		_, err := on.guard.Rotate(on.ctx, on.client, "dek", "go-common-refused", nil)
+		var failed *kmipkit.Error
+		if !errors.As(err, &failed) || failed.Kind != kmipkit.StatusRefused ||
+			!strings.Contains(failed.Error(), "not now") || failed.NothingWasSent != every {
+			t.Errorf("every request refused: %v: %v", every, err)
+		}
+	}
+	check(t, on.client.SetRequestHook(on.guard.Decide))
+	if key := must(on.guard.Key(on.ctx, on.client, "go-common-refused")); key != made {
+		t.Errorf("%s, and not %s", key, made)
+	}
 }
 
 func TestCommonAgilitySerialsOfEachKey(t *testing.T) {

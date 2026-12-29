@@ -323,6 +323,9 @@ A ledger or a
 report that fails is said, and does not stop the others; the exit code is
 then 1. So it is if the directory has no ledger.
 
+An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of
+before 1.6.0 does not read that ledger.
+
 **A ledger is not believed.** Time has passed and the file may have changed,
 so each object must be proved to be the probe's: the server must say that it
 has exactly the name in the ledger and no other, and the type. If it says
@@ -554,6 +557,7 @@ started it (setuid) reads none of the variables, from 1.6.0 on.
 | `--cipher-suites`, `--groups`, `--signature-algorithms`, `--minimum-tls-version`, `--maximum-tls-version` | TLS too: what is offered, for a server or a policy with [a list](tls-recipes.md). From 1.5.0 on. |
 | `--crl-file FILE` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on. |
 | `--require-subject-alt-name` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `--disable-tls-session-reuse` | Make a whole TLS handshake for every connection, and not one that takes up [the session](tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `KMIPKIT_PROBE_KEY_PASSPHRASE` | The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on. |
 | `--timeout SECONDS` | How long to wait in each read and write, at least 1. Default: 30. |
 | `--connect-timeout`, `--exchange-timeout` | In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on. |

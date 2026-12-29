@@ -17,6 +17,7 @@ internal static class TapeExample
     {
         // The program chooses it, writes it on the tape and never repeats it: at most 32 bytes of unauthenticated KAD
         // and 60 of authenticated in LTO-6.
+        // This one is new for each process only: enough here, where its key is destroyed.
         byte[] kad = System.Text.Encoding.UTF8.GetBytes(Common.UniqueName("tape"));
         Id? key = client.Create(new CreateRequest()
             .WithObjectType(ObjectType.SymmetricKey)

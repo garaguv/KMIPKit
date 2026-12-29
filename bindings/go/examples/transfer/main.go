@@ -69,7 +69,8 @@ func example(ctx context.Context, source, target *kmipkit.Client, key kmipkit.ID
 	fmt.Println(report.Text) // report.JSON has all of it, for a program.
 	fmt.Print(report.CSV)
 	for _, moved := range report.Objects {
-		if moved.TargetID != "" {
+		// Only what this run made: with no way, it was there already.
+		if moved.Way != 0 && moved.TargetID != "" {
 			common.Retire(ctx, target, kmipkit.TextID(moved.TargetID))
 		}
 	}

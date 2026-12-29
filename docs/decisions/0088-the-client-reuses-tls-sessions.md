@@ -31,7 +31,7 @@
 7. **A ticket of TLS 1.3 is offered once** (RFC 8446, C.4). At most 32 sessions are kept in a context; the oldest goes first.
 8. **No early data (0-RTT), ever.** A request in it can be sent again by whoever recorded it.
 9. **A server that refuses the session makes the whole handshake in the same connection**, as TLS has it. Some servers fail instead: those with
-   OpenSSL that ask for a certificate and were not told what their sessions are for. If a handshake with a session fails, the client
+   OpenSSL before 4.1 that ask for a certificate and were not told what their sessions are for. If a handshake with a session fails, the client
    connects once more without one. If that works, it offers that server none again.
 10. **KMIPKit's listeners do not change.** They give no session and take none, so that every client shows its certificate.
 11. **One more call in `crates/kmipkit/src/module.rs`: `SSL_set_session`.** It is unsafe only if the session is of another context, which

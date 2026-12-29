@@ -47,13 +47,14 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A search in a KMS that gives an object twice in one page, and counts it twice, ends there, without one more request.
 - A line of the log is one line, whatever the KMS puts in an identifier: a control character is written as an escape
   (`\n`). So is what the provider tells OpenSSL.
-
-### Fixed
-
-- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
-  called it is alive.
+- A search by `CKA_LABEL` and `CKA_ID` together, or by an address with `object=` and `id=`, asks the KMS which objects have
+  that name, as one by the label alone does.
+- The objects of a KMS of KMIP 3.0 that names them by a *Reference* are found and used.
+- On macOS and Windows too, the module stays in memory once it was used, if a program closes it while a
+  thread that called it is alive.
 
 ## [1.5.1] - 2026-12-28
 

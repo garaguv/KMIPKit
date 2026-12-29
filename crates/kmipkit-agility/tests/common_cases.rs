@@ -7,16 +7,16 @@ mod keys;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use keys::{At, active, connected, fake, over, sent};
+use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::operations::EncryptRequest;
 use kmipkit::spec::{BlockCipherMode, Operation};
-use kmipkit::{Client, Error, ErrorKind, Version};
+use kmipkit::{Client, ErrorKind, Version, client::Verdict};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
-    ReencryptOptions, RenewOptions, SignWith, SigningKey, Source, Status, Store, TrustedKey,
-    VerifyOptions, certificates, inventory, renew_certificate,
+    ReencryptOptions, RenewOptions, RotateOptions, SignWith, SigningKey, Source, Status, Store,
+    TrustedKey, VerifyOptions, certificates, inventory, renew_certificate,
 };
 
 /// The fields of each `data` line of the case `name`.
@@ -218,6 +218,31 @@ fn common_agility_page_of_size_zero() {
 }
 
 #[test]
+fn common_agility_later_request_refused() {
+    let (mut client, _, guard) = connected(Version::V2_1);
+    let made = active(&mut client, &guard, "dek", "a-key");
+    for (only, nothing_was_sent) in [(Some(Operation::ReKey), false), (None, true)] {
+        client.set_request_hook(move |message| {
+            let asked = message.batch_items[0].operation.known();
+            match only.is_none() || asked == only {
+                true => Verdict::Refuse("not now".into()),
+                false => Verdict::Send,
+            }
+        });
+        let rotated = guard.rotate(&mut client, "dek", "a-key", RotateOptions::default());
+        let KeyError::Client(error) = rotated.unwrap_err() else {
+            panic!("not of the client");
+        };
+        assert_eq!(error.kind(), ErrorKind::Refused);
+        assert!(error.to_string().contains("not now"), "{error}");
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+    client.set_request_hook(guard.hook());
+    let key = guard.key(&mut client, "a-key").unwrap();
+    assert_eq!(key, made.unique_identifier);
+}
+
+#[test]
 fn common_agility_listener_that_throws() {
     static TOLD: AtomicUsize = AtomicUsize::new(0);
     let (_, shared, _) = connected(Version::V2_1);
@@ -312,10 +337,7 @@ fn common_agility_old_keys_of_a_reencryption() {
         let again = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         match row[3] {
             "done" => assert!(again.unwrap().is_some(), "{row:?}"),
-            _ => assert!(
-                matches!(again, Err(KeyError::Client(Error::Refused(_)))),
-                "{row:?}: {again:?}"
-            ),
+            _ => assert!(is_refused(&again, ""), "{row:?}: {again:?}"),
         }
     }
 }

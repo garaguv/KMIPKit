@@ -17,6 +17,10 @@
 //! clean
 //! ```
 //!
+//! An identifier that the server gives as a *Reference* of KMIP 3.0 is
+//! `{"reference":"the identifier"}`, which a `kmipkit-probe` of before 1.6.0
+//! does not read.
+//!
 //! `place`: where the objects of the names after it are made; written again
 //! when that changes. `unused NAME`: the server refused to make the object.
 //! `foreign NAME "the identifier"`: the identifier it answered with is of an
@@ -228,7 +232,7 @@ impl Ledger {
             "object {} {} {}",
             made.name,
             made.kind_name(),
-            json!(made.id)
+            id_text(&made)
         );
         self.objects.push(made);
         self.write(&line)
@@ -241,7 +245,7 @@ impl Ledger {
         self.objects.retain(|known| known.name != made.name);
         // If it cannot be written, a cleanup asks for its name and its type
         // again.
-        let _ = self.write(&format!("foreign {} {}", made.name, json!(made.id)));
+        let _ = self.write(&format!("foreign {} {}", made.name, id_text(made)));
         self.foreign.push(Foreign {
             name: made.name.clone(),
             id: made.id.clone(),
@@ -306,6 +310,26 @@ pub(crate) fn without_digest(server: &str) -> String {
             Json::Object(server).to_string()
         }
         _ => "a server that cannot be read".into(),
+    }
+}
+
+/// The identifier of an object as a ledger writes it.
+fn id_text(made: &Made) -> Json {
+    match made.reference {
+        true => json!({"reference": made.id}),
+        false => json!(made.id),
+    }
+}
+
+/// The text of an identifier of a ledger, and whether it is a *Reference*.
+fn read_id(text: &str) -> Result<(String, bool), &'static str> {
+    match serde_json::from_str(text) {
+        Ok(Json::String(id)) => Ok((id, false)),
+        Ok(Json::Object(fields)) if fields.len() == 1 => match fields.get("reference") {
+            Some(Json::String(id)) => Ok((id.clone(), true)),
+            _ => Err("not an identifier"),
+        },
+        _ => Err("not an identifier"),
     }
 }
 
@@ -519,10 +543,7 @@ impl LedgerFile {
                 // Without the identifier, as 0.2 wrote it: that of its line
                 // `object`, if there is one.
                 let (name, id) = match rest.split_once(' ') {
-                    Some((name, id)) => (
-                        name,
-                        Some(serde_json::from_str(id).map_err(|_| "not an identifier")?),
-                    ),
+                    Some((name, id)) => (name, Some(read_id(id)?.0)),
                     None => (rest, None),
                 };
                 let name = of_the_run(name)?;
@@ -546,7 +567,7 @@ impl LedgerFile {
                 };
                 let name = of_the_run(name)?;
                 let kind = ObjectType::from_wire_name(kind).ok_or("not a type of object")?;
-                let id: String = serde_json::from_str(id).map_err(|_| "not an identifier")?;
+                let (id, reference) = read_id(id)?;
                 if id.is_empty() {
                     return Err("an empty identifier");
                 }
@@ -562,6 +583,7 @@ impl LedgerFile {
                     name,
                     what: "listed in the ledger".into(),
                     kind: Some(kind),
+                    reference,
                 });
             }
             "clean" if rest.is_empty() => {}
@@ -707,6 +729,7 @@ mod tests {
             what: "a key".into(),
             kind: Some(ObjectType::SymmetricKey),
             place: Some(place(Channel::TtlvTls)),
+            reference: false,
         }
     }
 
@@ -860,6 +883,31 @@ mod tests {
         assert!(wrong(None, Some("a-b")).contains("letters and digits"));
         fs::remove_file(&path).unwrap();
         assert!(LedgerFile::to_clean(Some(&path), None).is_err());
+    }
+
+    use kmipkit::protocol::Identifier;
+
+    /// The cleanup of a run that was killed names the object as the server did.
+    #[test]
+    fn a_reference_is_read_back() {
+        let path = path("reference");
+        let mut written = Ledger::new("ab12", SERVER, Some(path.clone())).unwrap();
+        for (id, reference) in [("7", true), ("8", false)] {
+            let name = written.reserve(place(Channel::TtlvTls)).unwrap();
+            let made = Made {
+                reference,
+                ..a_key(id, &name)
+            };
+            written.record(made).unwrap();
+        }
+        drop(written);
+        let read = LedgerFile::read(&path).unwrap().objects;
+        let ids: Vec<_> = read.iter().map(Made::identifier).collect();
+        assert_eq!(ids, [Identifier::Reference("7".into()), "8".into()]);
+        fs::remove_file(&path).unwrap();
+        for wrong in ["{}", "{\"id\":\"7\"}", "{\"reference\":7}", "7", ""] {
+            assert!(read_id(wrong).is_err(), "{wrong}");
+        }
     }
 
     #[test]

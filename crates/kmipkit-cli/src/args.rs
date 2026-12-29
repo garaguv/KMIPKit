@@ -8,7 +8,7 @@ use kmipkit::Client;
 use kmipkit_agility::Guard;
 
 use crate::connection::Settings;
-use crate::{Done, Failure, commands, plain};
+use crate::{Done, Failure, commands, plain, say};
 
 /// One command: its words, its operands, its own options, what it does and an
 /// example.
@@ -530,7 +530,9 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         };
         let Some(flag) = flags().find(|flag| flag.name == name) else {
             return Err(Failure::Usage(format!(
-                "{argument}: no such option (kmipkit --help)"
+                "{}: no such option (kmipkit --help)",
+                // Not its value, which may be a password.
+                argument.split('=').next().unwrap_or_default()
             )));
         };
         if flag.value.is_empty() {
@@ -558,7 +560,7 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         given.push(value);
     }
     if switches.contains("version") {
-        println!("kmipkit {}", env!("CARGO_PKG_VERSION"));
+        say(concat!("kmipkit ", env!("CARGO_PKG_VERSION"), "\n"))?;
         return Ok(None);
     }
     if words.first().is_some_and(|word| word == "help") {
@@ -574,7 +576,7 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         let group = words.first().map(String::as_str);
         let group = group.filter(|_| commands::all().any(|command| of_group(command, group)));
         if switches.contains("help") || words.is_empty() {
-            print!("{}", help(None, group));
+            say(&help(None, group))?;
             return if words.is_empty() && !switches.contains("help") {
                 Err(Failure::Usage("no command".into()))
             } else {
@@ -587,7 +589,7 @@ pub fn parse(arguments: Vec<String>) -> Result<Option<Args>, Failure> {
         )));
     };
     if switches.contains("help") {
-        print!("{}", help(Some(command), None));
+        say(&help(Some(command), None))?;
         return Ok(None);
     }
     let allowed = |name: &String| {

@@ -63,7 +63,10 @@ await run(async (source) => {
       console.log(report.text); // report.json has all of it, for a program.
       console.log(report.csv);
 
-      for (const moved of report.objects) await retire(target, moved.targetId ?? undefined);
+      for (const moved of report.objects) {
+        // Only what this run made: with no way, it was there already.
+        if (moved.way !== null) await retire(target, moved.targetId ?? undefined);
+      }
     } finally {
       await target.close();
     }

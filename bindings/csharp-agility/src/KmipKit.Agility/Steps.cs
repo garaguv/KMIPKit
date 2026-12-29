@@ -456,6 +456,8 @@ internal static partial class Steps
         {
             ExceptionDispatchInfo? failure = null;
             ExceptionDispatchInfo? stopped = null;
+            // Whether the server may have a request of the task.
+            bool reached = false;
             while (true)
             {
                 (Done? done, Task<List<Answer>> sent) = Next(steps, sender, makes, failure, stopped);
@@ -480,6 +482,14 @@ internal static partial class Steps
                     {
                         failure = ExceptionDispatchInfo.Capture(answer.Failure);
                     }
+                }
+                if (failure?.SourceException is KmipException { NothingWasSent: true } unsent)
+                {
+                    unsent.NothingWasSent = !reached;
+                }
+                else
+                {
+                    reached = true;
                 }
                 ExceptionDispatchInfo? serious = failure?.SourceException switch
                 {

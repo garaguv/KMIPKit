@@ -142,6 +142,27 @@ int main() {
             KMIP_CHECK(std::any_of(inventory.keys.begin(), inventory.keys.end(),
                 [&](const auto& key) { return key.unique_identifier == made; }));
         }},
+        {"common_agility_later_request_refused", [] {
+            Connected on(server().port, orders("90"));
+            const Id made = on.make("dek", "cpp-common-refused");
+            for (const bool every : {false, true}) {
+                on.before = [every](const Item& message) -> std::optional<Verdict> {
+                    if (every || operation_of(message) == spec::Operation::ReKey) {
+                        return Verdict::refuse("not now");
+                    }
+                    return std::nullopt;
+                };
+                try {
+                    (void)on.guard.rotate(on.client, "dek", "cpp-common-refused");
+                    KMIP_CHECK(false);
+                } catch (const RefusedError& why) {
+                    KMIP_CHECK(why.message().find("not now") != std::string::npos);
+                    KMIP_CHECK(why.nothing_was_sent() == every);
+                }
+            }
+            on.before = nullptr;
+            KMIP_CHECK(on.guard.key(on.client, "cpp-common-refused") == made);
+        }},
         {"common_agility_listener_with_times_of_zero", [] {
             const Folder folder;
             put(folder.string(), version(1, "DES"));

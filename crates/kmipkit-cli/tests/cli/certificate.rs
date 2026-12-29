@@ -162,3 +162,18 @@ fn a_chain_is_validated_by_the_server() {
     lab.server.state.lock().unwrap().keeps = false;
     assert_eq!(validate(&[]).code, 1);
 }
+
+/// A command to be pasted has no identifier that a shell would read.
+#[test]
+fn what_is_no_certificate_is_shown_with_a_command_to_paste() {
+    let lab = Lab::new("certificate-hint");
+    lab.server.state.lock().unwrap().identifiers = "a; reboot ";
+    let aes = lab.ok(&["key", "create", "--json"]);
+    let ran = lab.run(&["certificate", "show", text(&aes["id"])]);
+    assert_eq!(ran.code, 1);
+    assert!(
+        ran.err.ends_with("hint: kmipkit key show ID\n"),
+        "{}",
+        ran.err
+    );
+}

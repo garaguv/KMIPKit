@@ -60,7 +60,7 @@ $ kmipkit tape find --format lto6 --unauthenticated-kad 000fa0ff
 ```
 
 The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all
-listed: then a person has to say which is of the tape. An archived key is not found
+listed: then a person has to say which is of the tape. It is 1 if the server may have another that it does not give. An archived key is not found
 ([`key list --archived`](key.md#kmipkit-key-list)).
 
 It does not take the barcode, and the profile forbids to look for the key of a tape by it: a cartridge that

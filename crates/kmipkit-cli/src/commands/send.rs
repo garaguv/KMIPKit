@@ -7,7 +7,9 @@ use std::fs::File;
 use kmipkit::client::{CallOptions, Receipt};
 use kmipkit::codec::{Naming, describe_naming};
 use kmipkit::protocol::Enumerated;
-use kmipkit::protocol::message::{EphemeralSetting, RequestBatchItem, RequestMessage};
+use kmipkit::protocol::message::{
+    EphemeralSetting, RequestBatchItem, RequestMessage, ResponseMessage,
+};
 use kmipkit::spec::{
     AsynchronousIndicator, BatchErrorContinuationOption, Operation, ResultStatus, Tag,
 };
@@ -19,7 +21,7 @@ use serde_json::{Value, json};
 use super::{DRY_RUN, OUT, OWNER_ONLY, YES, fill, hex, named, owner_file};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
-use crate::{Done, FAILED, Failure, OK, dry_run, items, plain};
+use crate::{Done, FAILED, Failure, OK, dry_run, items, one_line, plain};
 
 const OPERATION: Flag = flag(
     "operation",
@@ -87,8 +89,6 @@ pub const COMMANDS: &[Command] = &[
 /// The operations `send` does not ask about, besides those that change nothing:
 /// they use a key, or make something new.
 const HARMLESS: &[Operation] = &[
-    Operation::Activate,
-    Operation::AddAttribute,
     Operation::Create,
     Operation::CreateKeyPair,
     Operation::Decapsulate,
@@ -150,6 +150,8 @@ fn exchange(args: &Args, settings: &Settings, out: Option<File>) -> Result<Done,
     let (mut client, _) = settings.connect(args)?;
     let version = client.version();
     let alone = matches!(given, Given::Payload(..));
+    // How many results there have to be, if what was sent says it.
+    let mut asked_for = Some(1);
     let (answer, sent) = match given {
         Given::Whole(bytes, message) => {
             let (what, told) = match &message {
@@ -160,6 +162,10 @@ fn exchange(args: &Args, settings: &Settings, out: Option<File>) -> Result<Done,
                 ),
             };
             ask(args, what, &told)?;
+            asked_for = message.ok().map(|message| {
+                let items = message.children_with(Tag::BatchItem);
+                items.count()
+            });
             let answer = client.exchange_message(&bytes, &CallOptions::new())?;
             let answer = ttlv::decode(&answer).map_err(|error| {
                 Failure::Other(format!("the answer is not TTLV: {error}"), None)
@@ -179,6 +185,7 @@ fn exchange(args: &Args, settings: &Settings, out: Option<File>) -> Result<Done,
         }
         Given::Items(items) => {
             let items = typed(&items, version).map_err(|why| wrong(path, &why))?;
+            asked_for = Some(items.len());
             batch(args, &mut client, items, on_error, asynchronous, &names)?
         }
     };
@@ -191,7 +198,12 @@ fn exchange(args: &Args, settings: &Settings, out: Option<File>) -> Result<Done,
         (true, [only]) => only.child(Tag::ResponsePayload),
         _ => Some(&answer),
     };
-    told(args, &results, whole, out, chosen.unwrap_or(read), &names)
+    let mut done = told(args, &results, whole, out, chosen.unwrap_or(read), &names)?;
+    if let Some(why) = incomplete(&answer, results.len(), asked_for).filter(|_| done.code == OK) {
+        eprintln!("kmipkit: {}", one_line(&why));
+        done.code = FAILED;
+    }
+    Ok(done)
 }
 
 /// Reads the file: what it has, by its root, and its encoding.
@@ -412,6 +424,20 @@ fn encoding_name(encoding: Encoding) -> &'static str {
     }
 }
 
+/// Why an answer without a failure is not a success either, if it is not.
+fn incomplete(answer: &Ttlv, results: usize, asked_for: Option<usize>) -> Option<String> {
+    if let Err(error) = ResponseMessage::decode(answer) {
+        return Some(format!("the answer is not as KMIP says: {error}"));
+    }
+    match asked_for {
+        Some(asked) if asked != results => Some(format!(
+            "the answer has {results} results, and {asked} operations were asked for"
+        )),
+        None if results == 0 => Some("the answer has no result".into()),
+        _ => None,
+    }
+}
+
 /// What was answered: each result, and the answer whole where it was asked for.
 fn told(
     args: &Args,
@@ -426,11 +452,12 @@ fn told(
     for result in results {
         let field = |tag: Tag| result.child(tag);
         let said = |tag: Tag| field(tag).map(|item| items::shown_value(item, names));
-        let failed = |status: ResultStatus| {
+        let is = |status: ResultStatus| {
             let status = Enumerated::from(status).value();
             field(Tag::ResultStatus).is_some_and(|item| item.value == Is::Enumeration(status))
         };
-        if failed(ResultStatus::OperationFailed) || failed(ResultStatus::OperationUndone) {
+        // Nor is one that KMIP does not have a success.
+        if !is(ResultStatus::Success) && !is(ResultStatus::OperationPending) {
             code = FAILED;
         }
         let correlation = match field(Tag::AsynchronousCorrelationValue).map(|item| &item.value) {
@@ -540,4 +567,48 @@ fn convert(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             "text": printed}),
         text,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_answer_without_its_results_is_no_success() {
+        let version = Ttlv::structure(
+            Tag::ProtocolVersion,
+            vec![
+                Ttlv::new(Tag::ProtocolVersionMajor, Is::Integer(2)),
+                Ttlv::new(Tag::ProtocolVersionMinor, Is::Integer(1)),
+            ],
+        );
+        let item = Ttlv::structure(
+            Tag::BatchItem,
+            vec![
+                Ttlv::new(
+                    Tag::Operation,
+                    Is::Enumeration(Enumerated::from(Operation::Ping).value()),
+                ),
+                Ttlv::new(
+                    Tag::ResultStatus,
+                    Is::Enumeration(Enumerated::from(ResultStatus::Success).value()),
+                ),
+            ],
+        );
+        let answer = |items: usize| {
+            let header = vec![
+                version.clone(),
+                Ttlv::new(Tag::TimeStamp, Is::DateTime(1)),
+                Ttlv::new(Tag::BatchCount, Is::Integer(items as i32)),
+            ];
+            let mut fields = vec![Ttlv::structure(Tag::ResponseHeader, header)];
+            fields.extend(vec![item.clone(); items]);
+            Ttlv::structure(Tag::ResponseMessage, fields)
+        };
+        assert_eq!(incomplete(&answer(1), 1, Some(1)), None);
+        assert_eq!(incomplete(&answer(1), 1, None), None);
+        assert!(incomplete(&answer(0), 0, None).is_some());
+        assert!(incomplete(&answer(1), 1, Some(2)).is_some());
+        assert!(incomplete(&item, 1, Some(1)).is_some());
+    }
 }

@@ -1,5 +1,5 @@
 //! Keeps the shared library loaded once it is, on Linux (`src/loaded.rs` says why,
-//! and does it on macOS). And gives it the name programs that link it will look for,
+//! and does it on macOS and Windows). And gives it the name programs that link it will look for,
 //! when it is built to be installed.
 //!
 //! `KMIPKIT_INSTALL_NAME` is that name: on Linux the soname

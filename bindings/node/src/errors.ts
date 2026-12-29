@@ -663,7 +663,7 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     closedHere: c.kmip_error_closed_here(handle),
     values: readValues(handle),
     unreadEncoding: c.kmip_error_has_unread_answer(handle)
-      ? c.kmip_error_unread_answer_encoding(handle)
+      ? c.kmip_error_unread_encoding(handle)
       : null,
     unreadAnswer:
       answer === null

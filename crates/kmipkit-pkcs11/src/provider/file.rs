@@ -109,7 +109,8 @@ pub fn read(uri: &str) -> Result<Address, String> {
     }
     let mut address = Address::default();
     for part in path.split(';').filter(|part| !part.is_empty()) {
-        let (name, value) = part.split_once('=').unwrap_or((part, ""));
+        let (name, value) =
+            (part.split_once('=')).ok_or("the address of the key has a part without =")?;
         let value = decoded(value).ok_or_else(|| {
             format!("the address of the key has a {name:?} that is not percent-encoded UTF-8")
         })?;
@@ -244,7 +245,9 @@ dWx0O29iamVjdD13ZWI7dHlwZT1wcml2YXRl
         ] {
             assert!(read(wrong).is_err(), "{wrong}");
         }
-        let why = read("pkcs11:object=web?pin-value=1234").unwrap_err();
-        assert!(!why.contains("1234"));
+        for secret in ["object=web?pin-value=1234", "object=web;pin-value:1234"] {
+            let why = read(&format!("pkcs11:{secret}")).unwrap_err();
+            assert!(!why.contains("1234"), "{why}");
+        }
     }
 }

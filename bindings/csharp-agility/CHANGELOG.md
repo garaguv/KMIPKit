@@ -87,6 +87,11 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- The text of what the library refuses in the middle of a task (a rotation, a migration, a
+  re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
+  requests before it were sent.
+- `NothingWasSent` is false of the exception of a request that the hook of the program refuses in the middle of a task,
+  when others were sent before. It was true.
 - The working directory is not searched for the library, nor `PATH` on Windows.
 - What a listener of the program throws is written to the trace on one line, with its control
   characters escaped.

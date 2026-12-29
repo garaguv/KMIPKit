@@ -66,7 +66,9 @@ def example(source: Client) -> None:
             print(report.csv)
 
             for moved in report.objects:
-                retire(target, moved.target_id)
+                # Only what this run made: with no way, it was there already.
+                if moved.way is not None:
+                    retire(target, moved.target_id)
     finally:
         retire(source, key)
 

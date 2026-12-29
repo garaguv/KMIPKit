@@ -285,7 +285,7 @@ impl<'a> Target<'a> {
                     });
                 }
                 Err(error) if error.is_server() => {}
-                Err(error) => return Err(error),
+                Err(error) => return Err(error.after_sending()),
             }
         }
         let imported = match (kind.and_then(|kind| kind.known()), known) {

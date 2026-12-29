@@ -36,8 +36,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   ([the format](../../vendors/README.md)), which `vendors::load_file` and `vendors::load_str` read. Only the
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
-- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
-  JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
 - `Limits::max_message_items`: the most items a message may have, counting each
   structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
   each 64 bytes of `max_message_size` if that is more.
@@ -65,6 +63,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
   is an `Error::Handshake` that says so. Without it, as before, the *Common Name* of such a certificate counts
   ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML. `Vendor::value_of` and `Vendor::value_of_named` take the tag of the vendor, as
+  `Vendor::value` and `Vendor::value_named` take one of KMIP.
 
 ### Changed
 
@@ -112,6 +113,11 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 - Breaking: a transfer without its journal says that an object `differs`, and not that it is
   `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
   its use (`check_use`) shows that it is the same key.
+- Breaking: a request that is refused before it is sent, of a call that had sent others, is an
+  `Error::LaterRequest`, with the error of the request inside: `Client::retire`, `Envelope::rewrap` or
+  `transfer`, stopped by the request hook at its second request; and also wrapping a key for a cloud (BYOK),
+  sealing a file that grew meanwhile, and agreeing on a version of KMIP. `Error::nothing_was_sent` is false for
+  it; it was true. `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - On Linux and macOS the crate depends on `nix`, to open and rename files in a folder that is open
   ([supply chain](../../docs/evaluating/supply-chain.md#the-dependency-tree)).
 - Breaking: a file or a text of authorities with a revocation list in it is refused, for a
@@ -134,10 +140,6 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
-- `Error::nothing_was_sent` is false for a request that is refused before it
-  is sent if the call had sent others: `Client::retire`, `Envelope::rewrap` or `transfer`, stopped by the request hook
-  at its second request. The error is an `Error::LaterRequest`, with that of the request inside:
-  `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
   `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
   a file that cannot be written once its data key was wrapped. It was true for all of them.

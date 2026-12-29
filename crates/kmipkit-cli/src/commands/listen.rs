@@ -1,7 +1,7 @@
 //! `kmipkit listen`: the end that a server sends requests to. It says each *Put*
 //! and *Notify* as it comes, and keeps the objects in a folder if it is given one.
 
-use std::io::Write;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -27,7 +27,7 @@ use super::certificate::in_words;
 use super::{fill, owner_file};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
-use crate::{Done, Failure, items, one_line, plain, plain_json};
+use crate::{Done, FAILED, Failure, OK, items, one_line, plain, plain_json, write_out};
 
 const OUT: Flag = flag(
     "out",
@@ -74,10 +74,13 @@ impl Shared {
         } else {
             one_line(text)
         };
-        let mut out = std::io::stdout().lock();
-        if writeln!(out, "{line}").and_then(|()| out.flush()).is_err() {
+        if let Err(error) = write_out(format!("{line}\n").as_bytes()) {
             // Nobody reads it any more (`| head`).
-            std::process::exit(0);
+            if error.kind() == ErrorKind::BrokenPipe {
+                std::process::exit(OK.into());
+            }
+            eprintln!("kmipkit: standard output: {error}");
+            std::process::exit(FAILED.into());
         }
     }
 }

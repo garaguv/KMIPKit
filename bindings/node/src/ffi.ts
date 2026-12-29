@@ -3228,12 +3228,14 @@ export interface Functions {
   kmip_error_result_message(error: Memory): Pointer | null;
   kmip_error_correlation_value(error: Memory): ByValue;
   kmip_error_nothing_was_sent(error: Memory): boolean;
+  kmip_error_set_later_request(error: Memory): undefined;
   kmip_error_is_connection_failure(error: Memory): boolean;
   kmip_error_closed_here(error: Memory): boolean;
   kmip_error_is_not_in_version(error: Memory): boolean;
   kmip_error_unread_answer(error: Memory): ByValue;
   kmip_error_unread_answer_length(error: Memory): number;
   kmip_error_unread_answer_encoding(error: Memory): number;
+  kmip_error_unread_encoding(error: Memory): number;
   kmip_error_has_unread_answer(error: Memory): boolean;
   kmip_error_unread_answer_text(error: Memory): Pointer | null;
   kmip_error_get_values(error: Memory): Pointer | null;

@@ -305,6 +305,7 @@ func (s *CentralStatus) UnmarshalJSON(text []byte) error {
 	if err := json.Unmarshal(text, &read); err != nil {
 		return err
 	}
+	s.Written = time.Time{}
 	if read.Written != nil {
 		s.Written = time.Unix(*read.Written, 0).UTC()
 	}

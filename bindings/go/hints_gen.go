@@ -2535,6 +2535,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_error_get_values", "Error.Values"},
 	{"kmip_error_origin", "Error.Origin"},
 	{"kmip_error_unread_answer", "Error.UnreadAnswer"},
+	{"kmip_error_unread_encoding", "Error.UnreadEncoding"},
 	{"kmip_error_values", "ErrorValues"},
 	{"kmip_error_values.answered_identifier", "ErrorValues.AnsweredIdentifier"},
 	{"kmip_error_values.expected_tag", "ErrorValues.ExpectedTag"},

@@ -423,3 +423,24 @@ fn a_key_named_by_a_reference_is_wrapped() {
     );
     assert!(matches!(error, Err(Error::InvalidRequest(_))));
 }
+
+/// An EC key is looked at twice, and here the second time is refused.
+#[test]
+fn a_second_look_that_is_refused_does_not_say_that_nothing_was_sent() {
+    let (mut client, _shared) = connected(Version::V2_1);
+    let p256 = ec(Nid::X9_62_PRIME256V1);
+    let curve = Some(RecommendedCurve::P256);
+    let (id, _) = registered(&mut client, Algorithm::Ec, 256, Some(&p256), curve);
+    for (spare, nothing_was_sent) in [(0, true), (1, false)] {
+        let asked = std::sync::atomic::AtomicUsize::new(0);
+        client.set_request_hook(move |_| {
+            match asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < spare {
+                true => kmipkit::client::Verdict::Send,
+                false => kmipkit::client::Verdict::Refuse("not now".into()),
+            }
+        });
+        let error = byok::wrap(&mut client, &id, Cloud::Aws, &wrapping_key()).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+}

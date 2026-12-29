@@ -40,6 +40,7 @@ A change to the package adds a line under **Unreleased** in the same commit.
 - An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
 - `KmipFieldEncryption.index`: a thread that asks for the index of a column for the first time waits for the
   pool and the KMS as long as their settings say, and not for the other threads before it.
+- `KmipFieldEncryption.index`: an index that a thread was opening while `forget` was called is closed too.
 
 ## [1.5.1] - 2026-12-28
 

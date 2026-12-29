@@ -848,6 +848,9 @@ test('the options of a central server arrive', async () => {
   assert.deepEqual([status.hasTrouble, status.problems], [false, []]);
   assert.ok(Date.now() - status.policies[0]!.since.getTime() < 3_600_000);
   assert.ok(Date.now() - status.written!.getTime() < 60_000);
+  // A program of 1.5.1 may make one.
+  const old: agility.CentralStatus = { policies: [], clients: [], problems: [], hasTrouble: false };
+  assert.equal(old.written, undefined);
   const refused = CentralStatus.of(`{"policies": [{"name": "p", "version": "v",
     "serial": 18446744073709551615, "state": "deprecated", "since": 10}], "problems": ["left out"],
     "clients": [{"number": 1, "identity": "CN=a", "cn": "a", "line": null, "connected": true,

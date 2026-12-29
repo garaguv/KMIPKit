@@ -15,7 +15,7 @@ use kmipkit::client::{ClientBuilder, Connection, Pool};
 use kmipkit::protocol::operations::DiscoverVersionsRequest;
 use kmipkit::transport::tls::TlsConfig;
 use kmipkit::{Client, ErrorKind, Version};
-use openssl::ssl::{SslOptions, SslVersion};
+use openssl::ssl::{SniError, SslAlert, SslVersion};
 use servers::{
     OTHER_CLIENT, Reply, Server, serve_accepting, serve_https_accepting, serve_with_sessions,
 };
@@ -125,7 +125,8 @@ async fn the_asynchronous_client_reuses_sessions_too() {
         for _ in 0..4 {
             client.send(&discover()).await.unwrap();
         }
-        assert_eq!(server.resumed.load(Ordering::SeqCst), 0);
+        // Connecting, the four requests, and one more: that which failed.
+        assert_eq!(counts(&server), (6, 0), "{tls:?}");
     }
 }
 
@@ -246,12 +247,19 @@ fn a_server_that_forgot_the_session_makes_a_whole_handshake() {
     }
 }
 
-/// A server that gives sessions and fails when one is offered to it: OpenSSL,
-/// when it asks for a certificate and was not told what its sessions are for.
+/// A server that gives sessions and fails when one is offered to it. By itself,
+/// as OpenSSL does it when it asks for a certificate and was not told what its
+/// sessions are for: from 4.1 on it gives none then.
 fn serve_failing(certificates: &Certificates, tls: SslVersion) -> Server {
-    let mut acceptor = certificates.acceptor(tls);
-    acceptor.clear_options(SslOptions::NO_TICKET);
-    acceptor.set_num_tickets(2).unwrap();
+    let mut acceptor = certificates.acceptor_with_sessions(tls);
+    // Called once the session was looked at, and before the answer.
+    acceptor.set_servername_callback(|ssl, alert| {
+        if ssl.session_reused() {
+            *alert = SslAlert::INTERNAL_ERROR;
+            return Err(SniError::ALERT_FATAL);
+        }
+        Ok(())
+    });
     let acceptor = acceptor.build();
     serve_accepting(move || acceptor.clone(), 0, |_, response| response)
 }

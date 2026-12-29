@@ -90,7 +90,8 @@ uint32_t kmip_agility_abi_version(void);
 #define KMIP_AGILITY_STATUS_EXPIRED 129u
 /**
  * kmip_agility_steps_next: the last request was not answered, and nothing
- * can be given without it. Its error is the one the caller has.
+ * can be given without it. Its error is the one the caller has. If the task
+ * had sent others before, kmip_error_set_later_request says so of it.
  */
 #define KMIP_AGILITY_STATUS_SENDING 130u
 /**
@@ -1842,11 +1843,17 @@ static inline kmip_status kmip_agility_finish_(
     }
     kmip_status sending = KMIP_STATUS_OK;
     kmip_error *why = NULL;
+    bool sent = false; /* whether the server may have a request of the task */
     status = kmip_agility_steps_next(steps, done, agility_error);
     while (status == KMIP_STATUS_OK && done->operation != 0) {
         kmip_error_free(why);
         why = NULL;
         sending = kmip_agility_exchange_(client, steps, done, &why);
+        if (!kmip_error_nothing_was_sent(why)) {
+            sent = true;
+        } else if (sent) {
+            kmip_error_set_later_request(why);
+        }
         kmip_agility_step_free(done);
         status = kmip_agility_steps_next(steps, done, agility_error);
     }

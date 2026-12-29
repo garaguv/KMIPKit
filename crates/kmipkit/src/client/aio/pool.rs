@@ -512,7 +512,15 @@ impl Pool {
     /// from now on: every credential equal to it that was added, or given to
     /// the builder, is removed. Returns whether there was one.
     pub fn remove_credential(&self, credential: &Credential) -> bool {
-        client_core::remove_credential(&mut self.shared.state().builder.credentials, credential)
+        self.remove_credentials(std::slice::from_ref(credential))
+    }
+
+    /// [`remove_credential`](Pool::remove_credential) of several at once: no
+    /// request takes a connection with some of them removed and others not. For
+    /// the C library. Not part of the API.
+    #[doc(hidden)]
+    pub fn remove_credentials(&self, credentials: &[Credential]) -> bool {
+        client_core::remove_credential(&mut self.shared.state().builder.credentials, credentials)
     }
 
     /// Says which product the server is, for the clients taken from now on:

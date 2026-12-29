@@ -13,7 +13,8 @@ namespace KmipKit;
 /// <remarks>
 /// <b>Equal values are seen as equal</b> by whoever reads the table, and how often each appears: a column of few
 /// possible values must not have one. docs/blind-index.md says what else it reveals. One index is of one column, and
-/// used by many threads at once. The KMS is asked only to make it.
+/// used by many threads at once. The KMS is asked only to make it, and less than each method says if the envelope reuses
+/// its data keys or keeps them in its cache.
 /// </remarks>
 public sealed unsafe class BlindIndex : IDisposable
 {

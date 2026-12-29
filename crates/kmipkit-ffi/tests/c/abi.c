@@ -4056,6 +4056,21 @@ static void test_listener_close(void)
     kmip_listener_close(NULL);
     CHECK(kmip_listener_is_closed(NULL));
 
+    /* A revocation list with a length and no bytes is not one left out. */
+    kmip_listener_options no_list = listen;
+    no_list.crl_pem = (kmip_bytes){NULL, 4096};
+    kmip_listener *none = NULL;
+    CHECK(kmip_listener_bind(&no_list, &none, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(none == NULL && error != NULL &&
+          strstr(kmip_error_message(error), "crl_pem: it says it has 4096 bytes") != NULL);
+    kmip_error_free(error);
+    error = NULL;
+    kmip_options no_client_list = options();
+    no_client_list.crl_pem = no_list.crl_pem;
+    CHECK(kmip_options_check_tls(&no_client_list, &error) == KMIP_STATUS_INVALID_ARGUMENT);
+    kmip_error_free(error);
+    error = NULL;
+
     /* Whether the options ask who connects for a certificate. */
     CHECK(kmip_listener_options_verifies_clients(&listen));
     CHECK(kmip_listener_options_verifies_clients(NULL));

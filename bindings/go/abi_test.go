@@ -25,6 +25,7 @@ var noWrapper = map[string]string{
 	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
 	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
 	"kmip_client_copy_tls_detail":            "Client.TLSDetails asks for the three at once",
+	"kmip_error_set_later_request":           "kmipkit-agility sets Error.NothingWasSent",
 	"kmip_refusal_accept":                    "a function of Go is not ended before its first line",
 
 	// An Item is a Go value, read from the library's tree whole: there is

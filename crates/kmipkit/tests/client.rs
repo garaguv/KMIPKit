@@ -16,7 +16,7 @@ use kmipkit::spec::{
 };
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{Ttlv, Value};
-use kmipkit::{Client, Error, Version, ttlv};
+use kmipkit::{Client, Error, ErrorKind, Version, ttlv};
 
 #[test]
 fn negotiation_picks_the_newest_shared_version() {
@@ -58,6 +58,27 @@ fn negotiation_fails_without_a_common_version() {
         Client::negotiate(Refuses),
         Err(Error::Server { .. })
     ));
+}
+
+/// The first question was sent, whatever happens to the second.
+#[test]
+fn negotiation_that_is_cut_does_not_say_that_nothing_was_sent() {
+    struct AnswersOnce(bool);
+    impl Transport for AnswersOnce {
+        fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            match std::mem::replace(&mut self.0, false) {
+                true => Ok(failure(Version::V3_0, ResultReason::InvalidMessage)),
+                false => Err(transport::Error::Io(
+                    std::io::ErrorKind::ConnectionRefused.into(),
+                )),
+            }
+        }
+    }
+    for (answers, nothing_was_sent) in [(false, true), (true, false)] {
+        let error = Client::negotiate(AnswersOnce(answers)).unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Connection);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
 }
 
 /// INTEROP (Cosmian KMS 5.30.0): the server answers a KMIP 3.0 request with a

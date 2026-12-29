@@ -415,7 +415,7 @@ impl Envelope {
         mut sealed: &[u8],
         contexts: &[&[u8]],
     ) -> Result<(Secret<Vec<u8>>, usize), Error> {
-        let header = Header::read(&mut sealed)?;
+        let header = Header::read(&mut sealed).map_err(Error::before_sending)?;
         let keys = self.opened_keys(client, &header)?;
         for (which, context) in contexts.iter().enumerate() {
             let mut opened = Secret::new(Vec::with_capacity(sealed.len()));
@@ -546,6 +546,9 @@ impl Envelope {
                 .set_len(0)
                 .and_then(|()| output.file.rewind())
                 .map_err(|error| io_error("the sealed data cannot be written", &error))?;
+            (self.seal_known(client, input, &mut output.file, context, None))
+                .map_err(Error::after_sending)?;
+            return output.finish();
         }
         self.seal_known(client, input, &mut output.file, context, None)?;
         output.finish()

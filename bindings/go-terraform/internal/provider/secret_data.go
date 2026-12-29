@@ -96,7 +96,11 @@ func (r *secretData) Create(ctx context.Context, request resource.CreateRequest,
 	plan.Usage = settled(asked, types.SetNull(types.StringType))
 	// In the state before anything else can fail: the secret is on the server.
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
-	f, err := r.kms.settle(ctx, plan.ID.ValueString(), plan.Activate.ValueBool())
+	keep(ctx, response.Private, ofID, registered.UniqueIdentifier, &response.Diagnostics)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	f, err := r.kms.settle(ctx, registered.UniqueIdentifier, plan.Activate.ValueBool())
 	if err != nil {
 		fail(&response.Diagnostics, "The secret was registered, and could not be activated", err)
 		return
@@ -111,10 +115,12 @@ func (r *secretData) Create(ctx context.Context, request resource.CreateRequest,
 func (r *secretData) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
 	var state secretDataModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
-	f := r.look(ctx, &state.object, &response.State, &response.Diagnostics)
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	f := r.look(ctx, id, &state.object, &response.State, &response.Diagnostics)
 	if f == nil {
 		return
 	}
+	keep(ctx, response.Private, ofID, f.id, &response.Diagnostics)
 	state.Name = refreshName(state.Name, f)
 	state.Usage = refreshUsage(state.Usage, f.usage)
 	response.Diagnostics.Append(response.State.Set(ctx, &state)...)
@@ -127,7 +133,8 @@ func (r *secretData) Update(ctx context.Context, request resource.UpdateRequest,
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if r.change(ctx, &state.object, &plan.object, state.Name, plan.Name, &response.Diagnostics) {
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	if r.change(ctx, id, &state.object, &plan.object, state.Name, plan.Name, &response.Diagnostics) {
 		plan.Usage = settled(plan.Usage, state.Usage)
 		response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 	}
@@ -136,11 +143,12 @@ func (r *secretData) Update(ctx context.Context, request resource.UpdateRequest,
 func (r *secretData) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
 	var state secretDataModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
-	r.remove(ctx, &state.object, &response.Diagnostics)
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	r.remove(ctx, id, &state.object, &response.Diagnostics)
 }
 
 func (r *secretData) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-	r.importAs(ctx, request, response, kmipkit.ObjectTypeSecretData)
+	r.importNamed(ctx, request.ID, response, kmipkit.ObjectTypeSecretData)
 }
 
 func (r *secretData) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {

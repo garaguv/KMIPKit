@@ -597,8 +597,22 @@ fn the_objects_of_a_server_moved_to_another() {
         assert_eq!(ran.code, 2, "{wrong:?}: {}", ran.err);
     }
     assert_eq!(run(&["--to-server", "none"]).code, 1);
-    std::fs::write(&table, "something else").unwrap();
-    assert_eq!(with(&[]).code, 1);
+    // Nor one that only begins as a table does.
+    for text in ["something else", "s", "source_id,target_id,"] {
+        std::fs::write(&table, text).unwrap();
+        assert_eq!(with(&[]).code, 1, "{text}");
+        assert_eq!(std::fs::read_to_string(&table).unwrap(), text);
+    }
+    // Two names of one file that is not there yet.
+    let same = format!("{}/./old.journal", lab.dir.display());
+    let args = [
+        &["transfer", "old", "--config", &config, "--server", "old"],
+        &wrapped[..],
+        &["--journal", &journal, "--table", &same],
+    ];
+    let ran = lab.bare(&args.concat(), &[]);
+    assert_eq!(ran.code, 2, "{}", ran.err);
+    assert!(ran.err.contains("name the same file"), "{}", ran.err);
     std::fs::remove_file(&table).unwrap();
     assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
 
@@ -1429,6 +1443,17 @@ fn the_settings_of_a_server_of_the_file_are_of_its_host_alone() {
     assert_eq!(ran.code, 2, "{}", ran.err);
     assert!(ran.err.contains("KMIP_PASSWORD is set"), "{}", ran.err);
     assert!(sent().is_none());
+    // Nor that of a file that a variable names, alone or with the other.
+    let file = lab.secret("another.password", "of the variable");
+    let named = ("KMIP_PASSWORD_FILE", file.as_str());
+    for env in [&[named][..], &[named, variable]] {
+        let ran = run(&config, &["--server", "lab"], env);
+        assert_eq!(ran.code, 2, "{env:?}: {}", ran.err);
+        assert!(sent().is_none());
+    }
+    let ran = run(&config, &["--server", "lab", "--password-file", &file], &[]);
+    assert_eq!(ran.code, 0, "{}", ran.err);
+    assert_eq!(sent().unwrap().as_str(), "of the variable");
     let ran = run(&config, &[], &[variable, ("KMIP_SERVER", "lab")]);
     assert_eq!(ran.code, 0, "{}", ran.err);
     assert_eq!(sent().unwrap().as_str(), "of the variable");
@@ -2113,4 +2138,33 @@ fn openssl_4_reads_its_configuration_up_to_a_line_of_engines() {
     if openssl::version::number() >= 0x4000_0000 {
         assert!(!by_default("engines = none\nalg_section = algorithms"));
     }
+}
+
+/// Two objects with one name are two, however many the server gives at a time.
+#[test]
+fn a_program_does_not_run_with_one_of_two_secrets() {
+    let lab = Lab::new("run-pages");
+    let file = lab.secret("db", "hunter2");
+    let import = ["secret", "import", &file, "--name", "db", "--json"];
+    lab.ok(&import);
+    let run = || run_program(&lab, &[("DB_PASSWORD", "kmip@name=db")], "echo ran");
+    assert_eq!(run().code, 0, "{}", run().err);
+    let set = |ignores| {
+        let mut state = lab.server.state.lock().unwrap();
+        (state.repeats_names, state.longest_page) = (true, 1);
+        (state.says_located_items, state.ignores_offset_items) = (false, ignores);
+    };
+    set(false);
+    lab.ok(&import);
+    let ran = run();
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{}", ran.err);
+    assert!(ran.err.contains("2 objects"), "{}", ran.err);
+    set(true);
+    let ran = run();
+    assert_eq!((ran.code, ran.out.as_str()), (1, ""), "{}", ran.err);
+    assert!(
+        ran.err.contains("may have more") && ran.err.contains("kmip@ID"),
+        "{}",
+        ran.err
+    );
 }
