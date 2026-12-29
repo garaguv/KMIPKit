@@ -2098,7 +2098,9 @@ msgid "For the kind `PENDING`, what to give to *Poll*; empty otherwise."
 msgstr "Pour le type `PENDING`, ce qu'il faut donner à *Poll* ; vide sinon."
 
 #: docs/java/errors.md
-msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "S'il est certain que le serveur n'a rien reçu. Faux dès qu'un appel qui envoie plusieurs requêtes (`retire`, `rewrap`, un transfert) en a envoyé une, quoi que ce soit qui l'arrête (à partir de la 1.6.0)."
 
 #: docs/java/errors.md
@@ -2206,8 +2208,10 @@ msgid "The request hook (`ClientOptions.requestHook`) refused the request, or ga
 msgstr "Le hook de requêtes (`ClientOptions.requestHook`) a refusé la requête, ou en a rendu une qui change ce que le programme a écrit ; sa raison est dans le message ([vérifier les requêtes](1))."
 
 #: docs/java/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`retire`, `rewrap`, un transfert) et qui est refusé après la première : `nothingWasSent()` le dit (à partir de la 1.6.0)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
+msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`retire`, `rewrap`, un transfert) et qui est refusé après la première : `nothing_was_sent` le dit (à partir de la 1.6.0)"
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."

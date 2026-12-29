@@ -3562,7 +3562,9 @@ msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_
 msgstr "Uma chamada cancelada distinguida de uma cujo tempo se esgotou: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
-msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
+#, fuzzy
+#| msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
+msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`."
 msgstr "Um hook que vê, preenche ou recusa cada requisição: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
 
 #: docs/languages.md
@@ -10114,7 +10116,9 @@ msgid "**Do not lose it.** The values would still open, but nothing would be fou
 msgstr "**Não a perca.** Os valores ainda abririam, mas nada seria encontrado até que cada impressão digital fosse [calculada de novo](1)."
 
 #: docs/blind-index.md
-msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
+#, fuzzy
+#| msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
+msgid "**Opening it is one *Decrypt*** for each column, when the program starts (none if the envelope has the data key [in its cache](1)). After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
 msgstr "**Abri-la é um *Decrypt*** por coluna, quando o programa inicia. Depois disso uma impressão digital é calculada na memória, em microssegundos, e o KMS não é consultado. Se a chave do KMS é revogada, um programa que está em execução continua encontrando linhas, embora não abra nenhuma; um que inicia não."
 
 #: docs/blind-index.md
@@ -10802,7 +10806,9 @@ msgid "How many more times it is tried when the connection cannot be opened or i
 msgstr "Quantas vezes mais se tenta quando a conexão não pode ser aberta ou se perde, depois de 1 segundo, 2, 4... e nunca mais de 30; ou com SECONDS como a primeira espera (`5,0`: sem esperar). Uma requisição que pode ter mudado algo não é enviada duas vezes. Valor padrão: uma vez, e só de uma conexão que estava aberta; `0`: nunca. A partir da 1.6.0."
 
 #: docs/cli.md
-msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
+#, fuzzy
+#| msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
+msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot stop the echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
 msgstr "**A senha** nunca é uma flag e nunca está no arquivo de configuração: todo usuário da máquina vê uma flag (`ps`), e um arquivo de configuração é copiado e compartilhado. Vem de `KMIP_PASSWORD`, senão do arquivo da senha, que só seu dono deve poder ler (`chmod 600`; do contrário a ferramenta o recusa), senão é pedida no terminal sem mostrá-la (no Windows o terminal a mostra: use ali a variável ou o arquivo). Sem um terminal e sem nenhuma dessas coisas, nenhuma senha é enviada. Se `--server NAME` nomeia um servidor do arquivo de configuração que tem seu próprio `password-file`, uma `KMIP_PASSWORD` pode ser a de outro, então com as duas coisas o comando é interrompido e não envia nenhuma (a partir da 1.6.0; o mesmo para a senha de *Device*, e para um `KMIP_CREDENTIAL_FILE` e um servidor que tem seu próprio `credential-file`). Remova a variável do ambiente, ou nomeie o servidor com `KMIP_SERVER`: então prevalece a variável."
 
 #: docs/cli.md
@@ -11002,15 +11008,23 @@ msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of
 msgstr "A partir da 1.6.0, um comando cujo operando é `ID|-` é executado para cada linha da entrada padrão quando recebe `-`, sobre uma só conexão:"
 
 #: docs/cli.md
-msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
+#, fuzzy
+#| msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
+msgid "Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
 msgstr "Um que falha não interrompe os outros: a saída diz por quê, e o código de saída é 1. Se o servidor não responde mais, os demais não são tentados, e isso é dito. O que pede um `yes` não pode pedi-lo ali: precisa de `--yes`."
+
+#: docs/cli.md
+msgid "An object whose identifier is `-` is named in the same way: `echo - | kmipkit key show -`. Where the operand is `FILE|-`, `-` is the standard input too, and a file called `-` is `./-`. Until 1.5, `-` was for the commands of keys an identifier, and for `key import` a file."
+msgstr ""
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
 msgstr "Experimentar antes: `--dry-run`"
 
 #: docs/cli.md
-msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
+#, fuzzy
+#| msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
+msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too, and so is what fails before that request. With [identifiers from the standard input](1), it is so for each."
 msgstr "Um comando que muda algo tem `--dry-run` (a partir da 1.6.0; antes, só `transfer` e `policy rotate`, que dizem o que fariam com cada chave). Faz o que faz até a primeira requisição que mudaria o servidor. Essa é mostrada, sem seus segredos, e não é enviada. O código de saída é 0. O que as políticas de `--policy` recusam é recusado aqui também."
 
 #: docs/cli.md
@@ -11098,7 +11112,9 @@ msgid "Done. (`run`: once the program runs, the status is the program's.)"
 msgstr "Feito. (`run`: depois que o programa é executado, o código é o do programa.)"
 
 #: docs/cli.md
-msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`."
+#, fuzzy
+#| msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`."
+msgid "It failed: the server refused, the connection, a file, the standard output unless its reader went away (`\\| head`) (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated; in it and in `policy rotate`, a list of keys that is not complete). Or `not confirmed`."
 msgstr "Falhou: o servidor recusou, a conexão, um arquivo (em `rewrap-all`, pelo menos um arquivo; em `transfer`, um objeto não movido; em `certificate expiring`, um certificado que não pode ser lido, se nenhum termina logo; em `policy migrate`, uma chave não migrada). Ou `not confirmed`."
 
 #: docs/cli.md
@@ -11206,11 +11222,21 @@ msgid "**Files only their owner reads**: what has a secret goes to `--out`, a ne
 msgstr "**Arquivos que só seu dono lê**: o que tem um segredo vai para `--out`, um arquivo novo com modo 600 no Unix, nunca sobre um que existe; só `encrypt` e `decrypt` escrevem sobre o seu. No Windows recebem as permissões da pasta."
 
 #: docs/cli.md
+msgid "**Nothing is left half written**: a file or a folder is there whole, or not at all. The table of `transfer`, the one file that is written over, is replaced once the new one is whole."
+msgstr ""
+
+#: docs/cli.md
+msgid "**A list that may lack an object is not taken for all of them**: what looks for an object by its name, for the key of a tape or for the policies of a server asks for every page, and is an error if the server has more than it gives, or if that is not known."
+msgstr ""
+
+#: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
 msgstr "**Nenhuma senha na linha de comando nem no arquivo de configuração** ([acima](1))."
 
 #: docs/cli.md
-msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place, and other control characters are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
+#, fuzzy
+#| msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place, and other control characters are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
+msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place; a tab, any other control character and the line separators of Unicode are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
 msgstr "**O que um servidor ou um arquivo diz fica em sua linha**: um identificador, um nome, um erro ou o que está errado em uma política, com uma quebra de linha, é mostrado com `\\n` em seu lugar, e outros caracteres de controle também são escritos com escape. Uma dica que é um comando para colar só leva o identificador se ele é de letras, dígitos e `-_.:`; se não, diz `ID` (a partir da 1.6.0, em todos os comandos). Com `--json` cada texto está inteiro."
 
 #: docs/cli.md
@@ -11282,7 +11308,9 @@ msgid "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\
 msgstr "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\"variable\"/\"file\"}, ...}, \"tls\": {\"version\", \"cipher_suite\", \"group\"} (from 1.5.0 on), \"server\": (as info), \"error\": {\"kind\", \"message\", \"hint\"}}`; `tls` e `server` null com `--offline`"
 
 #: docs/cli/server.md
-msgid "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; the last two, from 1.6.0 on, null without `--all`"
+#, fuzzy
+#| msgid "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; the last two, from 1.6.0 on, null without `--all`"
+msgid "``{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of Query without an answer}``; the last two, from 1.6.0 on, null without `--all`"
 msgstr "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; os dois últimos, a partir da 1.6.0, null sem `--all`"
 
 #: docs/cli/server.md
@@ -11562,7 +11590,9 @@ msgid "`--transport` and `--kmip-version` say the only ones to measure; without 
 msgstr "`--transport` e `--kmip-version` dizem os únicos que se medem; sem elas testa todos. `--port` é a porta de `--transport`: a do KMIP sobre TLS, ou a de HTTPS. Se o servidor tem as duas, a outra vai depois de `--`: `-- --https-port 9998`."
 
 #: docs/cli/profile.md
-msgid "What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection."
+#, fuzzy
+#| msgid "What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection."
+msgid "What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection. Nor `--password`, `--device-password` or `--pkcs12-password`: a password is never an option, and `--password-file` and the others before `--` name the file that has it."
 msgstr "O que vai depois de `--` não pode ter `--host`: a senha e os certificados são para o servidor da conexão."
 
 #: docs/cli/profile.md
@@ -11618,7 +11648,9 @@ msgid "Its *Object Group*, which KMIP 3.0 does not have: with that version it is
 msgstr "Seu *Object Group*, que o KMIP 3.0 não tem: com essa versão é um erro"
 
 #: docs/cli/objects.md
-msgid "From 1.6.0 on. Any other attribute, as many times as needed, [written so](1). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here"
+#, fuzzy
+#| msgid "From 1.6.0 on. Any other attribute, as many times as needed, [written so](1). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here"
+msgid "From 1.6.0 on. Any other attribute, as many times as needed, [written so](1). Of a pair, it is of both keys. One that the command gives by itself, such as the algorithm, the length or the usage, is the one given here; both here and with its own option is wrong usage"
 msgstr "A partir da 1.6.0. Qualquer outro atributo, tantas vezes quantas for preciso, [escrito assim](1). De um par, é das duas chaves. Um que o comando dá por si mesmo, como o uso, é o que se dá aqui"
 
 #: docs/cli/objects.md
@@ -11626,8 +11658,8 @@ msgid "Makes it *Active*"
 msgstr "Deixa-a *Active*"
 
 #: docs/cli/objects.md
-msgid "With `--policy`: the key is the one the policy's recipe says, named `--name`"
-msgstr "Com `--policy`: a chave é a que diz a receita da política, chamada `--name`"
+msgid "With `--policy`: the key is the one the policy's recipe says, named `--name`. The recipe says all the rest, so `--algorithm`, `--length`, `--usage`, `--group` and `--attribute` do not go with it"
+msgstr ""
 
 #: docs/cli/objects.md
 msgid "Shows the request and does not send it"
@@ -11662,7 +11694,9 @@ msgid "Without `--wrapped-with`, a private key, a symmetric one or a secret is i
 msgstr "Sem `--wrapped-with`, uma chave privada, uma simétrica ou um segredo está em claro no arquivo: quem o lê tem a chave, e o servidor já não sabe quem a usa."
 
 #: docs/cli/objects.md
-msgid "What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or says that it did it with another key, is an error, and there is no file."
+#, fuzzy
+#| msgid "What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or says that it did it with another key, is an error, and there is no file."
+msgid "What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or says that it did it with another key or in another way, is an error, and so is a key in another format than that of `--key-format`. There is no file then."
 msgstr "O que volta é olhado antes de ser escrito: um servidor a que se pediu que empacotasse uma chave e que a dá em claro, ou diz que o fez com outra chave, é um erro, e não há arquivo."
 
 #: docs/cli/objects.md
@@ -11794,8 +11828,8 @@ msgid "At most N (default 100), and without the first N"
 msgstr "No máximo N (valor padrão 100), e sem os primeiros N"
 
 #: docs/cli/key.md
-msgid "Only the identifiers, one in each line, without asking for the attributes of each"
-msgstr "Só os identificadores, um em cada linha, sem perguntar pelos atributos de cada um"
+msgid "Only the identifiers, one in each line, without asking for the attributes of each. If one is not a line of text (it is empty, or has a line break, a tab or another control character) it is an error: `--json` gives them all"
+msgstr ""
 
 #: docs/cli/key.md
 msgid "What is given is asked of the server, all at once: an object is listed if it has all of it."
@@ -12014,7 +12048,9 @@ msgid "They are objects as the others: [`kmipkit key list`](1) finds them, `key 
 msgstr "São objetos como os outros: [`kmipkit key list`](1) os encontra, `key show`, `key revoke` e `key destroy` também são para eles, e [`kmipkit key export`](2) dá seus bytes. O que cria algo tem `--dry-run`, que mostra a requisição e não a envia, `--attribute NAME=VALUE`, [tantas vezes quantas for preciso](3), e, salvo para as partes de uma chave, `--name NAME`, seu *Name*, e `--activate`: um objeto é criado *Pre-Active*."
 
 #: docs/cli/stored.md
-msgid "The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless `--attribute` says another."
+#, fuzzy
+#| msgid "The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless `--attribute` says another."
+msgid "The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless `--attribute` says another; the length may be said there too, but not in both."
 msgstr "O servidor cria um segredo por si mesmo, de bytes aleatórios (*Create*, de um *Secret Data*): uma semente, ou uma senha que nenhuma pessoa escolheu. `--length BITS` é seu comprimento, 256 se não é dado. Seu uso é *Derive Key*, a menos que `--attribute` diga outro."
 
 #: docs/cli/stored.md
@@ -12026,7 +12062,9 @@ msgid "[`kmipkit run`](1) then gives it to a program without a file."
 msgstr "[`kmipkit run`](1) depois o dá a um programa sem um arquivo."
 
 #: docs/cli/stored.md
-msgid "Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each program chooses one from `0x80000000` on. The default is `0x80000001`. A server has a limit for the size of a message, and it is not the place for large files: for those, [`kmipkit encrypt`](1)."
+#, fuzzy
+#| msgid "Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each program chooses one from `0x80000000` on. The default is `0x80000001`. A server has a limit for the size of a message, and it is not the place for large files: for those, [`kmipkit encrypt`](1)."
+msgid "Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each program chooses one from `0x80000000` on. The default is `0x80123456`; `0x80000001` is that of the [policies](1) of KMIPKit. A server has a limit for the size of a message, and it is not the place for large files: for those, [`kmipkit encrypt`](2)."
 msgstr "Guarda no servidor qualquer outro arquivo, que ele não examina por dentro (*Register*, de um *Opaque Object*): uma licença, um keystore, uma configuração com segredos. `--type NUMBER` é seu *Opaque Data Type*: o KMIP não define nenhum, e cada programa escolhe um a partir de `0x80000000`. O valor padrão é `0x80000001`. Um servidor tem um limite para o tamanho de uma mensagem, e não é o lugar para arquivos grandes: para esses, [`kmipkit encrypt`](1)."
 
 #: docs/cli/stored.md
@@ -12074,8 +12112,8 @@ msgid "The server wraps the key of the object with this other one, which whoever
 msgstr "O servidor empacota a chave do objeto com esta outra, de que precisa quem o restaurar"
 
 #: docs/cli/stored.md
-msgid "How: as in [`key export`](1)"
-msgstr "Como: igual a em [`key export`](1)"
+msgid "How: as in [`key export`](1). If the server says that it did it in another way, there is no file"
+msgstr ""
 
 #: docs/cli/stored.md
 msgid "The encoding of the file. `ttlv` if it is not given"
@@ -12110,7 +12148,9 @@ msgid "Show the request and do not send it"
 msgstr "Mostrar a requisição e não enviá-la"
 
 #: docs/cli/stored.md
-msgid "Without `--replace`, an object that is there is not touched: the server refuses. A key that is wrapped in the file, the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not have is left out: it is told, and the exit status is 3."
+#, fuzzy
+#| msgid "Without `--replace`, an object that is there is not touched: the server refuses. A key that is wrapped in the file, the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not have is left out: it is told, and the exit status is 3."
+msgid "Without `--replace`, whatever the file says, an object that is there is not touched: the server refuses. A key that is wrapped in the file, the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not have is left out: it is told, and the exit status is 3."
 msgstr "Sem `--replace`, um objeto que está ali não é tocado: o servidor recusa. Uma chave que está empacotada no arquivo, o servidor a desempacota com a outra antes de guardá-la. Um atributo que a versão do KMIP do servidor não tem é omitido: isso é informado, e o código de saída é 3."
 
 #: docs/cli/stored.md
@@ -12330,7 +12370,9 @@ msgid "[In parts](1)"
 msgstr "[Em partes](1)"
 
 #: docs/cli/crypto.md
-msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted."
+#, fuzzy
+#| msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted."
+msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted. If the mode has a tag and the server gives none, or a shorter one than was asked for, it is an error and there is no file."
 msgstr "**Guarde o IV e a tag** com o arquivo: nenhum dos dois é secreto, e sem eles os dados não são descriptografados."
 
 #: docs/cli/crypto.md
@@ -12485,14 +12527,6 @@ msgstr "**Guarde o arquivo novo, seu IV e sua tag antes de se desfazer dos antig
 msgid "The document of each with `--json` ([what is promised of it](1)). Bytes are in hexadecimal; null where there is none."
 msgstr "O documento de cada um com `--json` ([o que se promete dele](1)). Os bytes estão em hexadecimal; null onde não há nenhum."
 
-#: docs/cli/crypto.md
-msgid "`{\"id\", \"file\", \"bytes\", \"data\": only with `--show`}`"
-msgstr "`{\"id\", \"file\", \"bytes\", \"data\": only with `--show`}`"
-
-#: docs/cli/crypto.md
-msgid "`{\"file\", \"bytes\", \"data\": only with `--show`}`"
-msgstr "`{\"file\", \"bytes\", \"data\": only with `--show`}`"
-
 #: docs/cli/tokens.md
 msgid "Tokens and fingerprints"
 msgstr "Tokens e impressões digitais"
@@ -12578,16 +12612,14 @@ msgid "The end of a line is not of the value. The rest is, and equal values have
 msgstr "O fim de uma linha não é do valor. O resto é, e valores iguais têm que ser [os mesmos bytes](1): nenhum espaço a mais, e as maiúsculas que o programa usa."
 
 #: docs/cli/tokens.md
-msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
+#, fuzzy
+#| msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
+msgid "``{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}``; null where there is none"
 msgstr "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null onde não há nenhum"
 
 #: docs/cli/tokens.md
 msgid "The JWK Set itself, `{\"keys\": [...]}`, with `--json` or without"
 msgstr "O próprio JWK Set, `{\"keys\": [...]}`, com `--json` ou sem ele"
-
-#: docs/cli/tokens.md
-msgid "`{\"key\": the key of the server, \"context\": the column, or null with `--any-column`, \"file\", \"bytes\"}`"
-msgstr "`{\"key\": the key of the server, \"context\": the column, or null with `--any-column`, \"file\", \"bytes\"}`"
 
 #: docs/cli/tape.md
 msgid "The keys of tapes, from the command line"
@@ -12650,7 +12682,9 @@ msgid "The identifier of the key of a tape, by the KAD that was read from it."
 msgstr "O identificador da chave de uma fita, pelo KAD que se leu dela."
 
 #: docs/cli/tape.md
-msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. An archived key is not found ([`key list --archived`](1))."
+#, fuzzy
+#| msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. An archived key is not found ([`key list --archived`](1))."
+msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. It is 1 if the server may have another that it does not give. An archived key is not found ([`key list --archived`](1))."
 msgstr "O código de saída só é 0 se há uma única chave. É 3 se não há nenhuma, ou se há várias, que são todas listadas: então uma pessoa tem que dizer qual é a da fita. Uma chave arquivada não é encontrada ([`key list --archived`](1))."
 
 #: docs/cli/tape.md
@@ -12714,7 +12748,9 @@ msgid "Uses each key once in both servers"
 msgstr "Usa cada chave uma vez nos dois servidores"
 
 #: docs/cli/transfer.md
-msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
+#, fuzzy
+#| msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
+msgid "The old and new identifiers, as CSV. A table of an earlier run is replaced, once the new one is whole; another file is not, nor that of `--journal`. `--dry-run` does not write it"
 msgstr "Os identificadores antigos e novos, como CSV. Uma tabela de uma execução anterior é sobrescrita; outro arquivo não. `--dry-run` não a escreve"
 
 #: docs/cli/transfer.md
@@ -12732,6 +12768,10 @@ msgstr "As chaves do servidor e as políticas"
 #: docs/cli/policy.md
 msgid "What there is in the server, and the policies of [crypto-agility](1) over it. The program that gives them to others is in [The central server of policies](2)."
 msgstr "O que há no servidor, e as políticas de [agilidade criptográfica](1) sobre isso. O programa que as dá a outros está em [O servidor central de políticas](2)."
+
+#: docs/cli/policy.md
+msgid "What a command sends follows the policies of its `PATH`, and those of `--policy` too if it is given: from 1.6.0 on, also the requests of `policy check`, `inventory` and `rotate`."
+msgstr ""
 
 #: docs/cli/policy.md
 msgid "From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`."
@@ -12830,11 +12870,15 @@ msgid "The longest that reading them all may take. Default: 3600"
 msgstr "O máximo que pode levar ler todas. Valor padrão: 3600"
 
 #: docs/cli/policy.md
-msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error."
+#, fuzzy
+#| msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error."
+msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it gives, or of which that is not known, and two policies of the same name to write."
 msgstr "Lê no máximo 1024 objetos, e 16 MiB de políticas: mais é um erro."
 
 #: docs/cli/policy.md
-msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse."
+#, fuzzy
+#| msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse."
+msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not what is there: it may be a secret of another program."
 msgstr "Se uma não está correta, nada é escrito e o código de saída é 3: uma parte das políticas deixaria passar o que as outras recusam."
 
 #: docs/cli/policy.md
@@ -12854,7 +12898,9 @@ msgid "With `--format cbom`, `--certificates` puts the certificates of the serve
 msgstr "Com `--format cbom`, `--certificates` põe também os certificados do servidor no CBOM ([o que diz de cada um](1)); a partir da 1.4.0. Com outro formato é um uso incorreto. Sem políticas, o mesmo é [`kmipkit inventory`](2)."
 
 #: docs/cli/policy.md
-msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them."
+#, fuzzy
+#| msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them."
+msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them. If the server does not give all its keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on)."
 msgstr "Rotaciona, por sua receita, toda chave para a qual já é hora (passou o `rotate_every` de sua receita). Diz quais primeiro e pergunta; `--dry-run` só diz. `--time-limit` é para encontrá-las, como em [`inventory`](1), e não para rotacioná-las."
 
 #: docs/cli/policy.md
@@ -12890,7 +12936,9 @@ msgid "For a moment no key has the name: a program that asks for the key by its 
 msgstr "Por um momento nenhuma chave tem o nome: um programa que pede a chave pelo nome tenta de novo."
 
 #: docs/cli/policy.md
-msgid "The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the same new key."
+#, fuzzy
+#| msgid "The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the same new key."
+msgid "The exit status is 1 if a key was not migrated, its migration stopped, or the server does not give all its keys. Run it again: it goes on with the same new key."
 msgstr "O código de saída é 1 se uma chave não foi migrada, ou sua migração parou. Execute-o de novo: ele continua com a mesma chave nova."
 
 #: docs/cli/policy.md
@@ -12954,7 +13002,9 @@ msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport:
 msgstr "`{\"policies\": [...]}`: por política, o relatório de `KmsReport::to_json` do crate, com `\"policy\"`"
 
 #: docs/cli/policy.md
-msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
+#, fuzzy
+#| msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
+msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"complete\" (from 1.6.0 on; false: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
 msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; uma chave rotacionada com `problems` deixa o código de saída em **0**: olhe-os antes que a chave nova seja usada"
 
 #: docs/cli/policy.md
@@ -13102,7 +13152,9 @@ msgid "The words are explained in [the commands of the server](1)."
 msgstr "As palavras são explicadas em [os comandos do servidor](1)."
 
 #: docs/cli/central.md
-msgid "Has the running server ask its programs whether their KMSs can make the keys of a policy, before you publish it ([what they answer](1)). The policy is not applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*` being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder, so whoever runs it has to be able to write there."
+#, fuzzy
+#| msgid "Has the running server ask its programs whether their KMSs can make the keys of a policy, before you publish it ([what they answer](1)). The policy is not applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*` being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder, so whoever runs it has to be able to write there."
+msgid "Has the running server ask its programs whether their KMSs can make the keys of a policy, before you publish it ([what they answer](1)). The policy is not applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*` being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder, so whoever runs it has to be able to write there. With `--trusted`, a policy that none of those keys signed is not asked about."
 msgstr "Faz com que o servidor em execução pergunte a seus programas se seus KMS podem criar as chaves de uma política, antes que você a publique ([o que respondem](1)). A política não é aplicada, e nada é criado. `--cn PATTERN` diz quais programas, pelo Common Name de seu certificado, sendo `*` qualquer texto; `--wait SECONDS`, quanto esperar por eles (30 por padrão). Pergunta através da pasta de estado, portanto quem o executa tem que poder escrever ali."
 
 #: docs/cli/central.md
@@ -13142,7 +13194,9 @@ msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the
 msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` executa um programa com segredos do KMS em seu ambiente (a partir da 1.3.0). Uma variável cujo valor é `kmip@name=NAME`, ou `kmip@ID`, recebe o valor desse objeto; o resto do ambiente passa como está."
 
 #: docs/cli/run.md
-msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
+#, fuzzy
+#| msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
+msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. So it is if two objects have the name, or if the server has more with it than it gives, or it is not known that it has not: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
 msgstr "Lê um *Secret Data*, um *Opaque Object* ou um certificado, como texto ([o que se aceita](1)). Se um não pode ser lido, o programa não é executado e o código de saída é 1. Depois disso, no Linux e no macOS, `kmipkit` *transforma-se* no programa: o mesmo processo, com seus sinais e seu código de saída. No Windows espera por ele e termina com o código dele. Se nenhuma variável nomeia um segredo, o programa é executado e o KMS não é consultado. Escreva o `--`: sem ele, as opções do programa são tomadas pelas de `kmipkit`."
 
 #: docs/cli/run.md
@@ -13270,7 +13324,9 @@ msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they
 msgstr "A resposta de um *Get*, um *Decrypt* ou um *Export* contém uma chave ou dados: são informados como `(32 bytes, hidden)` a menos que você peça a resposta inteira com `--out` ou `--show`. O que estes escrevem de um *Request Payload* é o *Response Payload*, e dos demais, a *Response Message*."
 
 #: docs/cli/send.md
-msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
+#, fuzzy
+#| msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
+msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed. It is 1 too, with the reason on standard error, if the answer is not one of KMIP, has another number of results than operations were asked for, or a status that KMIP does not have."
 msgstr "Se a única operação pedida é recusada, é um erro, como em qualquer comando. De várias, cada uma diz seu próprio resultado, e o código de saída é 1 se uma falhou."
 
 #: docs/cli/send.md
@@ -13286,7 +13342,9 @@ msgid "What asks"
 msgstr "O que pergunta"
 
 #: docs/cli/send.md
-msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
+#, fuzzy
+#| msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
+msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, an *Activate*, an *Add Attribute*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and does not send it: only the connection asks for the versions of the server, unless `--kmip-version` says it."
 msgstr "`send` pergunta antes de qualquer coisa que não seja só ler, usar uma chave ou criar um objeto novo. Portanto pergunta por um *Destroy*, e por toda operação de um fabricante, já que ninguém aqui sabe o que ela faz. Sem um terminal precisa de `--yes`. `--dry-run` mostra a mensagem, seja qual for, e não envia nada."
 
 #: docs/cli/send.md
@@ -13306,11 +13364,15 @@ msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new
 msgstr "O mesmo item em outra codificação, `--as json`, `xml` ou `ttlv`: em um arquivo novo que só seu dono pode ler (`--out FILE`), ou no terminal com `--show`, já que pode conter chaves."
 
 #: docs/cli/send.md
-msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
+#, fuzzy
+#| msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
+msgid "``{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the Response Payload in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}``; null where there is none"
 msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null onde não há"
 
 #: docs/cli/send.md
-msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
+#, fuzzy
+#| msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
+msgid "``{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}``; null where there is none"
 msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null onde não há"
 
 #: docs/cli/coverage.md
@@ -13950,6 +14012,10 @@ msgid "Or with an `import` block, which shows the plan first:"
 msgstr "Ou com um bloco `import`, que mostra o plano antes:"
 
 #: docs/terraform.md
+msgid "A server of KMIP 3.0 may name its objects by a *Reference* and take nothing else back. From 1.6.0 on the provider keeps that with the state. Of an identifier that you write, or of a state of an earlier version, it asks for the *Identifier* and, if the server has none, for the *Reference*."
+msgstr ""
+
+#: docs/terraform.md
 msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search."
 msgstr "Uma busca por nome, aqui e na fonte de dados `kmip_object`, pede ao servidor os objetos com o nome e lê cada um. A partir da 1.6.0 é abandonada depois de 20 minutos, ou se os identificadores que o servidor dá são mais de 16 MiB: o erro diz que se dê o Unique Identifier, que não precisa de nenhuma busca."
 
@@ -14158,8 +14224,8 @@ msgid "Something is wrong or missing in the namespace. The message says what"
 msgstr "Algo está errado ou falta no namespace. A mensagem diz o quê"
 
 #: docs/kubernetes.md
-msgid "The server or the connection failed. The message is the library's ([diagnosing](1))"
-msgstr "O servidor ou a conexão falhou. A mensagem é a da biblioteca ([diagnóstico](1))"
+msgid "The server or the connection failed. The message is the library's ([diagnosing](1)). Of a refusal it has the operation, the *Result Reason* and what may fix it, and, from 1.6.0 on, not what the server says in words of its own: for those, ask it the same with the [command line](2)"
+msgstr ""
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
@@ -14326,12 +14392,14 @@ msgid "The resource is being deleted with `Destroy`, and its object is in the KM
 msgstr "O recurso está sendo apagado com `Destroy`, e seu objeto está no KMS sem seu nome: [quando o recurso é apagado](1)"
 
 #: docs/kubernetes.md
-msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others"
+#, fuzzy
+#| msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others"
+msgid "The search for the name did not give every object: the KMS says that it has more than it gives; or, asked for the next ones, it gives the same again and does not say how many there are; or it gives more than 100,000, or 4 MiB of identifiers. No object is made or used, since another with that name may be among those it did not give"
 msgstr "A busca do nome não deu todos os objetos: o KMS diz que tem mais do que dá, ou dá mais de 100,000, ou 4 MiB de identificadores. Nenhum objeto é criado, já que o que tem esse nome pode estar entre os outros"
 
 #: docs/kubernetes.md
-msgid "Something is missing in the namespace. The message says what"
-msgstr "Falta algo no namespace. A mensagem diz o quê"
+msgid "Something is missing in the namespace. The message says what. A Secret that is there without the key of `valueFrom`, or with it empty, is `InvalidSecret` (from 1.6.0 on), and no object is made nor taken"
+msgstr ""
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
@@ -14340,6 +14408,10 @@ msgstr "O servidor recusou a identidade do cliente: veja [a conexão](1)"
 #: docs/kubernetes.md
 msgid "The KMS did not answer in time, or [the look](1) had no time left"
 msgstr "O KMS não respondeu a tempo, ou [a consulta](1) já não tinha tempo"
+
+#: docs/kubernetes.md
+msgid "The server or the connection failed: as in [the connection](1)"
+msgstr ""
 
 #: docs/kubernetes.md
 msgid "A message has 1024 characters at most, and so has an identifier that the KMS gives: a longer one is refused. What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
@@ -14354,7 +14426,9 @@ msgid "The operator makes the Secret `database` and keeps in it what the KMS has
 msgstr "O operador cria o Secret `database` e mantém nele o que o KMS tem: dados secretos, ou uma chave que o servidor deixa sair (seu atributo *Extractable*, e permissão para este cliente). O Secret pertence ao recurso e vai embora com ele. Um que já existe e não é dele não é tocado (`SecretNotOurs`)."
 
 #: docs/kubernetes.md
-msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
+#, fuzzy
+#| msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
+msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object. A KMS of KMIP 3.0 that names its objects by a *Reference* (`status.uniqueIdentifierType` of a `KmipObject` says so) may not take what is written here, which is sent as an *Identifier*: use `name`."
 msgstr "**Rotação**: `name` leva ao objeto em uso, portanto o Secret muda quando o nome passa para outro objeto: na consulta seguinte, ou na hora se um `KmipObject` do namespace declara esse nome e o viu primeiro. `uniqueIdentifier`, em lugar de `name`, é sempre o mesmo objeto."
 
 #: docs/kubernetes.md
@@ -14366,7 +14440,9 @@ msgid "**If the KMS does not answer**, or the object that has the `name` was rev
 msgstr "**Se o KMS não responde**, ou o objeto que tem o `name` foi revogado, o Secret fica como estava e o status diz por quê."
 
 #: docs/kubernetes.md
-msgid "**An object named by `uniqueIdentifier` is given also when it was revoked**, and, from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says which key of the Secret it is, and whether it is *Deactivated* or *Compromised*. If the KMS does not let this client read the *State* of the object, nothing is said."
+#, fuzzy
+#| msgid "**An object named by `uniqueIdentifier` is given also when it was revoked**, and, from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says which key of the Secret it is, and whether it is *Deactivated* or *Compromised*. If the KMS does not let this client read the *State* of the object, nothing is said."
+msgid "**An object named by `uniqueIdentifier` is given also when it was revoked**, and, from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says which key of the Secret it is, whether it is *Deactivated* or *Compromised*, and whether the Secret was put back too. If the KMS does not let this client read the *State* of the object, nothing is said."
 msgstr "**Um objeto nomeado por `uniqueIdentifier` é dado também quando foi revogado**, e, a partir da 1.6.0, o recurso o diz: está Ready com o motivo `Revoked`, e a mensagem diz qual chave do Secret é, e se está *Deactivated* ou *Compromised*. Se o KMS não deixa que este cliente leia o *State* do objeto, nada é dito."
 
 #: docs/kubernetes.md
@@ -14790,7 +14866,9 @@ msgid "**A program that looks for a few keys can have much less**, as a TLS serv
 msgstr "**Um programa que procura poucas chaves pode ter muito menos**, como um servidor TLS ou SSH: com `object=web`, uma busca são umas cinco requisições. Um que lista milhares de objetos precisa do que eles levam."
 
 #: docs/pkcs11.md
-msgid "The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that was left to it, so a search may end somewhat later than this says."
+#, fuzzy
+#| msgid "The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that was left to it, so a search may end somewhat later than this says."
+msgid "The wait for a connection counts, but what ends it is `pool-wait`: the search is then an error, also if it needed nothing more of the KMS. A request that is lost is sent once more, with the time that was left to it, so a search may end somewhat later than this says."
 msgstr "A espera por uma conexão conta, mas o que a termina é `pool-wait`. Uma requisição que se perde é enviada mais uma vez, com o tempo que lhe restava, portanto uma busca pode terminar um pouco depois do que isto diz."
 
 #: docs/pkcs11.md
@@ -14866,7 +14944,9 @@ msgid "**`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a
 msgstr "**`CKA_LABEL`** é o *Name* do objeto. É o que é `object=` em um endereço `pkcs11:`. Um objeto com vários é encontrado por qualquer um deles."
 
 #: docs/pkcs11.md
-msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
+#, fuzzy
+#| msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
+msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it. With a label too, the object must have both: which objects have the label is asked of the KMS, or [remembered](1). KMIP 3.0 has two kinds of identifier, an *Identifier* and a *Reference*, and `CKA_ID` is the text of either: of one that the module has not seen yet, it asks for the first and, if there is none, for the second."
 msgstr "**`CKA_ID`** é o *Unique Identifier* da chave privada, para a chave, sua chave pública e seu certificado, para que um programa encontre os três com um só. Para uma chave AES é o seu próprio. Em um endereço `pkcs11:`, `id=` seguido dele."
 
 #: docs/pkcs11.md
@@ -19578,6 +19658,18 @@ msgid "Keep the journal, or set `check_use`"
 msgstr "Conserve o diário, ou defina `check_use`"
 
 #: docs/upgrading-to-1.6.0.md
+msgid "A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, wrapping a key for a cloud, and the tasks of crypto-agility"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
 msgstr "Um handshake TLS com um listener"
 
@@ -19714,6 +19806,18 @@ msgid "Look at the rules that name one ([the format](1))"
 msgstr "Olhe as regras que nomeiam um ([o formato](1))"
 
 #: docs/upgrading-to-1.6.0.md
+msgid "An inventory, or the list of the certificates"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Takes an hour at most"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Give it another `time_limit`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
 msgstr "Fontes muito grandes"
 
@@ -19818,16 +19922,112 @@ msgid "Write the other host as another server of the file ([a server is for its 
 msgstr "Escreva o outro host como outro servidor do arquivo ([um servidor vale para seu host](1))"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`KMIP_PASSWORD`, with `--server NAME` and a server that has its own `password-file`"
+#, fuzzy
+#| msgid "`KMIP_PASSWORD`, with `--server NAME` and a server that has its own `password-file`"
+msgid "`KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a server that has its own `password-file`"
 msgstr "`KMIP_PASSWORD`, com `--server NAME` e um servidor que tem seu próprio `password-file`"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD`"
+#, fuzzy
+#| msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD`"
+msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`"
 msgstr "É um uso incorreto, e nenhuma senha é enviada. O mesmo para `KMIP_DEVICE_PASSWORD`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](1))"
 msgstr "Remova a variável do ambiente, ou nomeie o servidor com `KMIP_SERVER`: então prevalece a variável ([a conexão](1))"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`-` as the identifier of `key show`, `activate`, `revoke`, `destroy` and `rotate`, or as the file of `key import`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is the standard input, as in most programs: the identifiers, one in each line, or the key. What destroys or revokes needs `--yes` with it"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A file called `-` is `./-`. An object whose identifier is `-`: `echo - \\| kmipkit key show -` ([more](1))"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit policy check`, `inventory` and `rotate`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "What they send follows the policies they are given, as with `--policy`: a request that a rule refuses is not sent"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Look at the rule that the error names; `--policy-mode warn` sends it and says it"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit policy rotate`, if the server does not give all its keys"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The exit status is 1, and it says so. It rotates those it knows"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Give the client a server or a user that lists them all, and run it again"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit run` with `kmip@name=NAME`, if the server has more objects with that name than it gives, or does not look at *Offset Items* nor say how many there are"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is an error, and the program does not run"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Name the object by its identifier: `kmip@ID`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is wrong usage: they did nothing, as the recipe says what the key is"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave them out"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit transfer --table`, with the file of the journal, or with one that has only a part of the first line of a table"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is an error, and the file is left as it was"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Another name, or delete the file"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A text of the server or of a file, in what a command writes for people"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is on one line: a line break is `\\n`, and a tab is escaped too"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Read `--json` in a script"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "An output that cannot be written (a full disk)"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The exit status is 1. A reader that went away, as `head`, is still 0"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In one package only"
@@ -19870,12 +20070,48 @@ msgid "Make them the same"
 msgstr "Deixe-os iguais"
 
 #: docs/upgrading-to-1.6.0.md
+msgid "A `secretData` whose Secret is there, and has not its key or has it empty, has the reason `InvalidSecret`. It was `SecretNotFound`, which is now only of a Secret that is not there"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Look for both reasons, where a script or an alert looks for one"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete`"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items*"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Read those in the log of the KMS"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
 msgid "With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed`"
 msgstr "Com `deletionPolicy: Destroy`, um recurso fica enquanto seu objeto está no KMS sem seu nome: `Renamed`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Destroy the object, give it its name back, or set `Retain`"
 msgstr "Destrua o objeto, devolva-lhe seu nome, ou defina `Retain`"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Spring Boot and ASP.NET Core"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "`kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout`"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty`"
@@ -19892,6 +20128,14 @@ msgstr "Um texto de uma requisição com um byte zero é recusado, e nada é env
 #: docs/upgrading-to-1.6.0.md
 msgid "Use a text without it. To send one all the same, [make the item](1)"
 msgstr "Use um texto sem ele. Para enviar um mesmo assim, [crie o item](1)"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, a revocation list or a field given so was left out without a word"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Give 0 as the length of what is not given"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Python and Node.js"

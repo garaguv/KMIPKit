@@ -1738,7 +1738,9 @@ msgid "Lists"
 msgstr "Listas"
 
 #: docs/c/messages.md
-msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+#, fuzzy
+#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
 msgstr "Toda lista é um ponteiro e uma contagem. Em uma requisição aponta para um array do programa; em uma resposta, para dentro da resposta. Uma lista do programa com um ponteiro null e uma contagem que não é 0 é recusada (`KMIP_STATUS_INVALID_ARGUMENT`): a partir da 1.4.0; antes, era lida como uma lista vazia."
 
 #: docs/c/messages.md
@@ -3666,7 +3668,9 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "O hook de requisições (`kmip_options.request_hook`) recusou a requisição (`kmip_verdict_refuse`), ou devolveu uma que muda o que o programa escreveu; seu motivo está na mensagem ([verificar as requisições](1))."
 
 #: docs/c/errors.md
-msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgstr "Não, salvo em uma chamada que envia várias requisições (`kmip_retire`, `kmip_envelope_rewrap`, uma transferência) e é recusada depois da primeira: `kmip_error_nothing_was_sent` o diz (a partir da 1.6.0)."
 
 #: docs/c/errors.md
@@ -3734,7 +3738,9 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "O detalhe técnico, separado da mensagem: o que disseram o OpenSSL ou o sistema operacional, em que lugar da resposta do servidor está o problema."
 
 #: docs/c/errors.md
-msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "Se é certo que o servidor não recebeu nada. False depois que uma chamada que envia várias requisições (`kmip_retire`, `kmip_envelope_rewrap`, uma transferência) enviou uma, seja o que for que a pare (a partir da 1.6.0)."
 
 #: docs/c/errors.md
@@ -3786,12 +3792,16 @@ msgid "Whether an answer arrived whole and could not be read, kept or not. From 
 msgstr "Se uma resposta chegou inteira e não pôde ser lida, guardada ou não. A partir da 1.6.0."
 
 #: docs/c/errors.md
-msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
-msgstr "A codificação em que ela chegou, guardada ou não (antes da 1.6.0, só se era guardada): `KMIP_ENCODING_*`."
+msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
 msgstr "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` diz se houve uma"
+
+#: docs/c/errors.md
+msgid "The same, only if it was kept."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7714,7 +7724,9 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "Para usar o servidor a partir de várias threads, use um pool, não um cliente e um mutex: um pool abre mais de uma conexão, e uma thread que espera pelo servidor não retém as outras ([pools](1))."
 
 #: docs/c/safety.md
-msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+#, fuzzy
+#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
 msgstr "Um programa que carrega a biblioteca durante sua execução (`dlopen`, `LoadLibrary`) pode descarregá-la depois de liberar todos os objetos dela, ainda que continuem threads que a chamaram: elas terminam bem. A partir da 1.6.0, a biblioteca fica então na memória no Linux e no macOS até que o programa termine."
 
 #: docs/c/safety.md

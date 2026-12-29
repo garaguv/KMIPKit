@@ -1738,7 +1738,9 @@ msgid "Lists"
 msgstr "列表"
 
 #: docs/c/messages.md
-msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+#, fuzzy
+#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
 msgstr "每个列表都是一个指针和一个计数。在请求中，它指向程序的数组；在响应中，它指向响应内部。如果程序的列表为空指针而计数不为 0，则会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`）：自 1.4.0 起；在此之前，会读取为空列表。"
 
 #: docs/c/messages.md
@@ -3666,7 +3668,9 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "请求钩子（`kmip_options.request_hook`）拒绝了请求（`kmip_verdict_refuse`），或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/c/errors.md
-msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgstr "否，但发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移）在第一个请求之后遭到拒绝时除外：由 `kmip_error_nothing_was_sent` 说明（自 1.6.0 起）。"
 
 #: docs/c/errors.md
@@ -3734,7 +3738,9 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "与消息分开的技术详细信息：OpenSSL 或操作系统所说的内容，服务器响应中问题所在的位置。"
 
 #: docs/c/errors.md
-msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "是否可以确定服务器没有收到任何内容。发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/c/errors.md
@@ -3786,12 +3792,16 @@ msgid "Whether an answer arrived whole and could not be read, kept or not. From 
 msgstr "是否有响应完整到达但无法读取，无论是否保留了它。自 1.6.0 起。"
 
 #: docs/c/errors.md
-msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
-msgstr "该响应到达时的编码，无论是否保留了它（1.6.0 之前，仅在保留时）：`KMIP_ENCODING_*`。"
+msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
 msgstr "0（`KMIP_ENCODING_TTLV`）：由 `kmip_error_has_unread_answer` 说明是否有这样的响应"
+
+#: docs/c/errors.md
+msgid "The same, only if it was kept."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7714,7 +7724,9 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "要从多个线程使用服务器，请使用连接池，而不是一个客户端和一个互斥锁：连接池会打开多个连接，等待服务器的线程不会耽误其他线程（[连接池](1)）。"
 
 #: docs/c/safety.md
-msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+#, fuzzy
+#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
 msgstr "在运行期间加载库的程序（`dlopen`、`LoadLibrary`），在释放库的所有对象之后就可以卸载它，即使曾调用它的线程仍在继续：它们会正常结束。自 1.6.0 起，在 Linux 和 macOS 上，库在卸载之后会留在内存中，直到程序结束。"
 
 #: docs/c/safety.md

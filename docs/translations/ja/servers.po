@@ -2354,6 +2354,10 @@ msgid "destroys what the ledgers of that directory list, checks it as above, and
 msgstr "そのディレクトリの台帳に載っているものを破棄し、上記のように確認し、それぞれのレポート `kmipkit-probe-<run>-cleanup.md` を書きます。すでにあれば番号が付きます。問題なく終わった実行の台帳は無視されます。Unix では、まだ続いている実行や、別の後片付けが使っている台帳は拒否されます。どのシステムでも、後片付けの間に変わった台帳は、完了とは記録されません。失敗した台帳またはレポートは示され、ほかのものは続きますが、終了コードは 1 になります。ディレクトリに台帳がない場合も同じです。"
 
 #: docs/probe.md
+msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
+msgstr ""
+
+#: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
 msgstr "**台帳をそのまま信じることはありません。** 時間がたち、ファイルが変わっている可能性があるので、それぞれのオブジェクトを、プローブのものと証明しなければなりません。サーバーが、台帳の名前だけをそのとおりに持ち、種類も同じであると述べる必要があります。別のものを述べるか、何もないか、読み取れないか、応答しなければ、オブジェクトには触れず、レポートの *Objects that may be left* の下に載せます。例外が 1 つあります。名前のない証明書で、台帳が証明書であると述べ、サーバーもそう述べ、主体者がプローブの付けるもの（`O=KMIPKit probe` と、`CN` としての名前）である場合です。Cosmian KMS 5.30.0 は証明書の名前を保持しないので、そこでは、実行の証明書をこの方法で証明します。サーバーが主体者を読み取らない状態で作られたものは証明できないので、手作業で破棄しなければなりません。"
 
@@ -2716,6 +2720,10 @@ msgstr "これも TLS: [一覧](1)のあるサーバーまたはポリシーの�
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
 msgstr "サーバーの証明書とそのチェーンを照合する[失効リスト](1)（PEM）。接続ごとに読み取ります。1.5.0 以降。"
+
+#: docs/probe.md
+msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

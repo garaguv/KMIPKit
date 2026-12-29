@@ -1738,7 +1738,9 @@ msgid "Lists"
 msgstr "목록"
 
 #: docs/c/messages.md
-msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+#, fuzzy
+#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
 msgstr "모든 목록은 포인터와 개수입니다. 요청에서는 프로그램의 배열을, 응답에서는 응답 안을 가리킵니다. 포인터가 널이고 개수가 0이 아닌 프로그램의 목록은 거부합니다(`KMIP_STATUS_INVALID_ARGUMENT`). 1.4.0부터이며, 전에는 빈 목록으로 읽었습니다."
 
 #: docs/c/messages.md
@@ -3666,7 +3668,9 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "요청 훅(`kmip_options.request_hook`)이 요청을 거부했거나(`kmip_verdict_refuse`), 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/c/errors.md
-msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`kmip_retire`, `kmip_envelope_rewrap`, 이전)이 첫 요청 뒤에 거부된 경우는 예외입니다. `kmip_error_nothing_was_sent`가 알려 줍니다(1.6.0부터)."
 
 #: docs/c/errors.md
@@ -3734,7 +3738,9 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "메시지와 별도인 기술적인 세부 정보: OpenSSL이나 운영 체제가 말한 것, 서버의 응답에서 문제가 있는 위치."
 
 #: docs/c/errors.md
-msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "서버가 아무것도 받지 않았다는 것이 확실한지. 요청을 여러 개 보내는 호출(`kmip_retire`, `kmip_envelope_rewrap`, 이전)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
 
 #: docs/c/errors.md
@@ -3786,12 +3792,16 @@ msgid "Whether an answer arrived whole and could not be read, kept or not. From 
 msgstr "응답이 온전히 도착했지만 읽을 수 없었는지. 응답을 보관했는지와는 관계없습니다. 1.6.0부터."
 
 #: docs/c/errors.md
-msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
-msgstr "응답이 도착한 인코딩. 응답을 보관했는지와는 관계없습니다(1.6.0 이전에는 보관했을 때만): `KMIP_ENCODING_*`."
+msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
 msgstr "0(`KMIP_ENCODING_TTLV`): 그런 응답이 있었는지는 `kmip_error_has_unread_answer`가 알려 줍니다"
+
+#: docs/c/errors.md
+msgid "The same, only if it was kept."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7714,7 +7724,9 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "여러 스레드에서 서버를 사용하려면 클라이언트 하나와 뮤텍스가 아니라 풀을 사용하세요. 풀은 연결을 둘 이상 열며, 서버를 기다리는 스레드가 나머지를 붙잡아 두지 않습니다([풀](1))."
 
 #: docs/c/safety.md
-msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+#, fuzzy
+#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
 msgstr "실행 중에 라이브러리를 불러오는 프로그램(`dlopen`, `LoadLibrary`)은, 라이브러리의 객체를 모두 해제한 뒤에는 라이브러리를 호출했던 스레드가 계속 실행 중이어도 라이브러리를 내릴 수 있습니다. 그 스레드들은 정상적으로 끝납니다. 1.6.0부터 라이브러리는 Linux와 macOS에서 그 뒤에도 프로그램이 끝날 때까지 메모리에 남습니다."
 
 #: docs/c/safety.md

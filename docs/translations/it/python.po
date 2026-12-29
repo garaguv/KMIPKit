@@ -2366,7 +2366,9 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "L'hook delle richieste (`Options.request_hook`) ha rifiutato la richiesta, o ne ha restituita una che cambia ciò che ha scritto il programma; il suo motivo è nel messaggio ([controllare le richieste](1))."
 
 #: docs/python/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) e che viene rifiutata dopo la prima: lo dice `nothing_was_sent` (dalla 1.6.0)"
 
 #: docs/python/errors.md
@@ -2422,7 +2424,9 @@ msgid "For `Pending`, the *Asynchronous Correlation Value*; `b\"\"` otherwise."
 msgstr "Per `Pending`, l'*Asynchronous Correlation Value*; altrimenti `b\"\"`."
 
 #: docs/python/errors.md
-msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "Se è certo che il server non ha ricevuto nulla, così che la richiesta si possa inviare di nuovo in sicurezza. False una volta che una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) ne ha inviata una, qualunque cosa la fermi (dalla 1.6.0)."
 
 #: docs/python/errors.md

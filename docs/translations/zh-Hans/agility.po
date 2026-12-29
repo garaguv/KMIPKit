@@ -198,7 +198,9 @@ msgid "The new key could not protect data, for the dates of the old one."
 msgstr "由于旧密钥的日期，新密钥将无法保护数据。"
 
 #: docs/rust/agility.md
-msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
+#, fuzzy
+#| msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
+msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`. What is refused once the server was asked something is an `Error::LaterRequest`, whose `kind()` is that of the refusal and whose `nothing_was_sent()` is false (from 1.6.0 on)."
 msgstr "某个请求失败或遭到拒绝，或没有任何生效的策略具有该配方：库的 `Error`。"
 
 #: docs/rust/agility.md
@@ -206,7 +208,9 @@ msgid "If it was the *Re-key* that failed, and not because the server or the hoo
 msgstr "如果失败的是 *Re-key*，并且不是因为服务器或钩子拒绝了它，那么服务器可能已经创建了密钥：再次尝试之前，请按名称查询它（[原因](1)）。"
 
 #: docs/rust/agility.md
-msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
+#, fuzzy
+#| msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
+msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on)."
 msgstr "在返回库的 `Error` 的函数中，`?` 会把它转换为该类型：即 `Client` 中的错误，或带有相应文本的 `Error::Refused`。"
 
 #: docs/rust/agility.md
@@ -254,7 +258,9 @@ msgid "The list fails only if the certificates cannot be listed. One whose dates
 msgstr "只有无法列出证书时，列表才会失败。日期未知的证书并不等于仍然有效的证书：也请将其告知相关人员。"
 
 #: docs/rust/agility.md
-msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
+#, fuzzy
+#| msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
+msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an error of the kind `Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
 msgstr "在有新证书之前，续期失败时的错误为：如果无法读取证书或其 *State*，为 `KeyError::NotKnown`；如果不知道由哪个证书续期它，为 `Several`；如果所要求的内容无法完成，为 `Client`，带有 `Error::Refused`；如果请求失败，则同样是它，带有该请求的错误。一旦有了新证书，它就不会失败：在安装之前请查看各个问题。"
 
 #: docs/rust/agility.md
@@ -326,11 +332,15 @@ msgid "From 1.6.0 on. The old keys whose data is encrypted again: `OldKey::new(i
 msgstr "自 1.6.0 起。要重新加密其数据的各旧密钥：`OldKey::new(id)`；如果数据写明了参数，则再加上 `.parameters(parameters)`。`data` 的密钥和参数必须是其中某一个的（[原因](1)）。"
 
 #: docs/rust/agility.md
-msgid "Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted."
+#, fuzzy
+#| msgid "Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted."
+msgid "Data that is not of those keys fails with `KeyError::Client` of an error whose `kind()` is `Refused`, and is not decrypted."
 msgstr "不属于这些密钥的数据会以 `KeyError::Client`（内含 `Error::Refused`）失败，并且不会解密。"
 
 #: docs/rust/agility.md
-msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
+#, fuzzy
+#| msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
+msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with an error of the kind `Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
 msgstr "`sign_dual(client, &keys, data)` 接受两个 `SignWith`（一个配方、一个密钥名称，以及需要时的参数），并按相同顺序给出两个 `KeySignature`（公钥、签名、参数）。`verify_dual(client, data, &signatures, options)` 在它们与所要求的不符时失败，否则为每个签名给出 `SignatureCheck`：`Valid`、`Invalid`、带有规则的 `Denied`、带有原因的 `Unknown`。如果有针对哈希的规则，请在 RSA 或 ECDSA 密钥的参数中写明哈希：没有写明时，签名为 `Unknown`，而 `sign_dual` 会在签名之前以 `Error::Refused` 失败。Ed25519 和 ML-DSA 不需要（[如何应用规则](1)）。"
 
 #: docs/rust/agility.md
@@ -954,7 +964,9 @@ msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it r
 msgstr "它针对 Cosmian KMS 5.30.0 输出的内容，该服务器会停用被替换的密钥（状态 3）："
 
 #: docs/c/agility.md
-msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has."
+#, fuzzy
+#| msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has."
+msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
 msgstr "这些函数以及下一部分的函数使用一个客户端，并且会等待。使用异步连接池或你自己的客户端时，请像头文件的 `kmip_agility_run` 那样自己推进该过程：`kmip_agility_guard_start` 开始一个 `kmip_agility_task`（用 `KMIP_AGILITY_TASK_INIT` 初始化；它的 `kind` 是 `KMIP_AGILITY_TASK_*`），`kmip_agility_steps_next` 给出一个请求，`kmip_agility_steps_answer` 接受它的响应或没有响应的原因，直到某个步骤的 `operation` 为 0。如果某个步骤有 `next`，则它与其后的各步骤放在一条消息中（批处理），注明 *Ephemeral* 的带有它，每个都有自己的响应。请求的对象是它的 `unique_identifier`，即 `kmip_id`，请按原样传递。请求的 `fields` 可能含有明文：不要把它们记入日志。请把每次失败都交给它：一旦服务器创建了密钥，失败不会结束该过程，新密钥的标识符也不会丢失。在此之前，没有响应的请求会结束它：`kmip_agility_steps_next` 以 `KMIP_AGILITY_STATUS_SENDING` 失败，错误就是程序所具有的那个。"
 
 #: docs/c/agility.md

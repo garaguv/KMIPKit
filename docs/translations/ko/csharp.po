@@ -1986,7 +1986,9 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "`ErrorKind.Pending`이면 *Asynchronous Correlation Value*의 `byte[]` 사본. 그 밖에는 비어 있음."
 
 #: docs/csharp/errors.md
-msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "요청이 서버에 도달하지 않았다는 것이 확실하면 `true`. 요청을 여러 개 보내는 호출(`Retire`, `Rewrap`, 이전)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
 
 #: docs/csharp/errors.md

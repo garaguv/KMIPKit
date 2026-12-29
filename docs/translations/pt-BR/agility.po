@@ -198,7 +198,9 @@ msgid "The new key could not protect data, for the dates of the old one."
 msgstr "A chave nova não poderia proteger dados, pelas datas da antiga."
 
 #: docs/rust/agility.md
-msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
+#, fuzzy
+#| msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
+msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`. What is refused once the server was asked something is an `Error::LaterRequest`, whose `kind()` is that of the refusal and whose `nothing_was_sent()` is false (from 1.6.0 on)."
 msgstr "Uma requisição falhou ou foi recusada, ou nenhuma política em vigor tem a receita: o `Error` da biblioteca."
 
 #: docs/rust/agility.md
@@ -206,7 +208,9 @@ msgid "If it was the *Re-key* that failed, and not because the server or the hoo
 msgstr "Se foi o *Re-key* que falhou, e não porque o servidor ou o hook o recusaram, o servidor pode ter criado a chave: antes de tentar de novo, peça-a pelo nome ([por quê](1))."
 
 #: docs/rust/agility.md
-msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
+#, fuzzy
+#| msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
+msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on)."
 msgstr "Em uma função que retorna o `Error` da biblioteca, `?` faz um a partir dele: o de `Client`, ou um `Error::Refused` com o texto."
 
 #: docs/rust/agility.md
@@ -254,7 +258,9 @@ msgid "The list fails only if the certificates cannot be listed. One whose dates
 msgstr "A lista só falha se os certificados não podem ser listados. Um cujas datas não se conhecem não é um que dura: avise alguém também sobre ele."
 
 #: docs/rust/agility.md
-msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
+#, fuzzy
+#| msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
+msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an error of the kind `Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
 msgstr "Aquilo com que uma renovação falha, antes de haver um certificado novo, é `KeyError::NotKnown` se o certificado ou seu *State* não podem ser lidos, `Several` se não se sabe qual o renova, e `Client` com um `Error::Refused` se o que se pede não pode ser feito ou com o erro da requisição. Uma vez que há um, não falha: olhe os problemas antes de instalá-lo."
 
 #: docs/rust/agility.md
@@ -326,11 +332,15 @@ msgid "From 1.6.0 on. The old keys whose data is encrypted again: `OldKey::new(i
 msgstr "A partir da 1.6.0. As chaves antigas cujos dados são criptografados de novo: `OldKey::new(id)`, com `.parameters(parameters)` se os dados dizem algum. A chave e os parâmetros de `data` têm que ser os de uma delas ([por quê](1))."
 
 #: docs/rust/agility.md
-msgid "Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted."
+#, fuzzy
+#| msgid "Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted."
+msgid "Data that is not of those keys fails with `KeyError::Client` of an error whose `kind()` is `Refused`, and is not decrypted."
 msgstr "Os dados que não são dessas chaves falham com `KeyError::Client` de um `Error::Refused`, e não são descriptografados."
 
 #: docs/rust/agility.md
-msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
+#, fuzzy
+#| msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
+msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with an error of the kind `Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
 msgstr "`sign_dual(client, &keys, data)` recebe dois `SignWith` (uma receita, o nome de uma chave e, se for preciso, seus parâmetros) e dá dois `KeySignature` (a chave pública, a assinatura, os parâmetros), na mesma ordem. `verify_dual(client, data, &signatures, options)` falha se não são o que se pediu, e senão dá um `SignatureCheck` de cada uma: `Valid`, `Invalid`, `Denied` com a regra, `Unknown` com o porquê. Com uma regra sobre o hash, escreva-o nos parâmetros de uma chave RSA ou ECDSA: sem ele, a assinatura é `Unknown`, e `sign_dual` falha com `Error::Refused` antes de assinar. Ed25519 e ML-DSA não precisam de nenhum ([como as regras são aplicadas](1))."
 
 #: docs/rust/agility.md
@@ -954,7 +964,9 @@ msgid "What it prints against Cosmian KMS 5.30.0, which deactivates the key it r
 msgstr "O que imprime contra o Cosmian KMS 5.30.0, que desativa a chave que substitui (estado 3):"
 
 #: docs/c/agility.md
-msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has."
+#, fuzzy
+#| msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has."
+msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
 msgstr "Estas funções, e as da próxima seção, usam um cliente, e esperam. Com um pool assíncrono, ou um cliente seu, conduza você mesmo o procedimento, como faz o `kmip_agility_run` do header: `kmip_agility_guard_start` começa uma `kmip_agility_task` (a partir de `KMIP_AGILITY_TASK_INIT`; seu `kind` é um `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` dá uma requisição, e `kmip_agility_steps_answer` recebe sua resposta, ou por que não há nenhuma, até que a `operation` de um passo seja 0. Se um passo tem `next`, ele e os que vêm depois vão em uma só mensagem (um lote), com *Ephemeral* nos que o dizem, e cada um tem sua resposta. O objeto de uma requisição é seu `unique_identifier`, um `kmip_id` a passar como está. Os `fields` de uma requisição podem ter um texto em claro: não os registre em um log. Dê-lhe todas as falhas: uma vez que o servidor criou uma chave, uma falha não termina o procedimento, e o identificador da chave nova não se perde. Antes disso, uma requisição sem resposta o termina: `kmip_agility_steps_next` falha com `KMIP_AGILITY_STATUS_SENDING`, e o erro é o que o programa tem."
 
 #: docs/c/agility.md

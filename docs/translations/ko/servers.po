@@ -2354,6 +2354,10 @@ msgid "destroys what the ledgers of that directory list, checks it as above, and
 msgstr "그 디렉터리의 생성 기록에 있는 것을 파기하고, 위와 같이 확인하고, 생성 기록마다 보고서 `kmipkit-probe-<run>-cleanup.md`를 씁니다. 이미 있으면 번호가 붙습니다. 깨끗하게 끝난 실행의 생성 기록은 건너뜁니다. Unix에서는 아직 진행 중인 실행의 생성 기록이나 다른 정리가 사용 중인 생성 기록을 거부합니다. 모든 곳에서, 정리하는 동안 바뀐 생성 기록은 깨끗하다고 표시하지 않습니다. 실패한 생성 기록이나 보고서는 알려 주고, 나머지는 계속합니다. 그때 종료 코드는 1입니다. 디렉터리에 생성 기록이 없을 때도 마찬가지입니다."
 
 #: docs/probe.md
+msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
+msgstr ""
+
+#: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
 msgstr "**생성 기록을 그대로 믿지 않습니다.** 시간이 지났고 파일이 바뀌었을 수 있으므로, 객체마다 프로브의 것임이 증명되어야 합니다. 서버가 정확히 생성 기록에 있는 이름만 있고 다른 이름은 없다고 하고, 타입도 같다고 해야 합니다. 다르다고 하거나, 없다고 하거나, 읽을 수 없는 것을 주거나, 응답하지 않으면 객체를 건드리지 않으며, 보고서의 *Objects that may be left* 아래에 있습니다. 예외가 하나 있습니다. 이름 없는 인증서로, 생성 기록이 인증서라고 하고, 서버도 그렇게 말하고, 주체가 프로브가 붙이는 것(`O=KMIPKit probe`, 그리고 `CN`에 이름)일 때입니다. Cosmian KMS 5.30.0은 인증서의 이름을 보관하지 않으므로, 거기서는 실행의 인증서를 이렇게 증명합니다. 그 서버가 주체를 읽지 않는 동안 만든 인증서는 증명할 수 없으므로 직접 파기해야 합니다."
 
@@ -2716,6 +2720,10 @@ msgstr "역시 TLS: 제안하는 것. [목록](1)이 있는 서버나 정책을 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
 msgstr "서버의 인증서와 그 체인을 찾아보는 [폐기 목록](1)(PEM). 연결마다 읽습니다. 1.5.0부터."
+
+#: docs/probe.md
+msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

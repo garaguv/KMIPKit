@@ -1738,7 +1738,9 @@ msgid "Lists"
 msgstr "Списки"
 
 #: docs/c/messages.md
-msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+#, fuzzy
+#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
+msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
 msgstr "Каждый список — это указатель и счётчик. В запросе он указывает на массив программы, в ответе — внутрь ответа. Список программы с указателем, равным null, и счётчиком, не равным 0, отклоняется (`KMIP_STATUS_INVALID_ARGUMENT`): начиная с 1.4.0; раньше он читался как пустой."
 
 #: docs/c/messages.md
@@ -3666,7 +3668,9 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "Хук запросов (`kmip_options.request_hook`) отклонил запрос (`kmip_verdict_refuse`) или вернул такой, который меняет написанное программой; причина — в сообщении ([проверка запросов](1))."
 
 #: docs/c/errors.md
-msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgstr "Нет, кроме вызова, который отправляет несколько запросов (`kmip_retire`, `kmip_envelope_rewrap`, перенос) и получает отказ после первого: об этом говорит `kmip_error_nothing_was_sent` (начиная с 1.6.0)."
 
 #: docs/c/errors.md
@@ -3734,7 +3738,9 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "Технические подробности, отдельно от сообщения: что сказали OpenSSL или операционная система, в каком месте ответа сервера ошибка."
 
 #: docs/c/errors.md
-msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "Точно ли сервер ничего не получил. False, как только вызов, который отправляет несколько запросов (`kmip_retire`, `kmip_envelope_rewrap`, перенос), отправил один из них, что бы его ни остановило (начиная с 1.6.0)."
 
 #: docs/c/errors.md
@@ -3786,12 +3792,16 @@ msgid "Whether an answer arrived whole and could not be read, kept or not. From 
 msgstr "Пришёл ли ответ целиком, но прочитать его не удалось, сохранён он или нет. Начиная с 1.6.0."
 
 #: docs/c/errors.md
-msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
-msgstr "Кодировка, в которой он пришёл, сохранён он или нет (до 1.6.0 — только если он сохранён): `KMIP_ENCODING_*`."
+msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
 msgstr "0 (`KMIP_ENCODING_TTLV`): был ли такой ответ, говорит `kmip_error_has_unread_answer`"
+
+#: docs/c/errors.md
+msgid "The same, only if it was kept."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7714,7 +7724,9 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "Чтобы работать с сервером из нескольких потоков, используйте пул, а не одного клиента с мьютексом: пул открывает больше одного соединения, и поток, который ждёт сервера, не задерживает остальных ([пулы](1))."
 
 #: docs/c/safety.md
-msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+#, fuzzy
+#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
 msgstr "Программа, которая загружает библиотеку во время работы (`dlopen`, `LoadLibrary`), может выгрузить её, когда освободила все её объекты, даже если потоки, которые её вызывали, продолжают работать: они завершаются нормально. Начиная с 1.6.0, в Linux и macOS библиотека после этого остаётся в памяти до конца программы."
 
 #: docs/c/safety.md

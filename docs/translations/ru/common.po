@@ -6950,7 +6950,9 @@ msgid "No, but for a key that does not sign, a signature that cannot be checked 
 msgstr "Нет, кроме случаев, когда ключ не подписывает, подпись нельзя проверить здесь либо [конверт](1) или [перенос](2) завершается ошибкой после первого запроса: об этом говорит `NothingWasSent` (начиная с 1.6.0)."
 
 #: docs/csharp/errors.md
-msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
+msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
 msgstr "Нет, кроме вызова, который отправляет несколько запросов (`Retire`, `Rewrap`, перенос) и получает отказ после первого: об этом говорит `NothingWasSent` (начиная с 1.6.0)."
 
 #: docs/csharp/troubleshooting.md

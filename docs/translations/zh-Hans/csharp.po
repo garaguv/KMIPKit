@@ -1986,7 +1986,9 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "用于 `ErrorKind.Pending` 的 *Asynchronous Correlation Value* 的 `byte[]` 副本；否则为空。"
 
 #: docs/csharp/errors.md
-msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "可以确定请求从未到达服务器时为 `true`。发送多个请求的调用（`Retire`、`Rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/csharp/errors.md

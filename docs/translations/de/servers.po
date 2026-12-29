@@ -2354,6 +2354,10 @@ msgid "destroys what the ledgers of that directory list, checks it as above, and
 msgstr "vernichtet, was die Objektprotokolle dieses Verzeichnisses aufführen, prüft es wie oben und schreibt für jedes einen Bericht, `kmipkit-probe-<run>-cleanup.md`, mit einer Nummer, wenn es ihn schon gibt. Objektprotokolle von Läufen, die sauber endeten, werden übergangen. Unter Unix wird das Objektprotokoll eines Laufs, der noch läuft oder das ein anderes Aufräumen gerade verwendet, abgelehnt; überall wird eines, das sich während seines Aufräumens geändert hat, nicht als sauber gekennzeichnet. Ein Objektprotokoll oder ein Bericht, bei dem etwas fehlschlägt, wird gemeldet und hält die anderen nicht auf; der Exit-Code ist dann 1. Ebenso, wenn das Verzeichnis kein Objektprotokoll enthält."
 
 #: docs/probe.md
+msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
+msgstr ""
+
+#: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
 msgstr "**Einem Objektprotokoll wird nicht geglaubt.** Es ist Zeit vergangen, und die Datei kann sich geändert haben, für jedes Objekt muss also bewiesen sein, dass es der Sonde gehört: Der Server muss sagen, dass es genau den Namen im Objektprotokoll und keinen anderen hat, und den Typ. Sagt er einen anderen, keinen, einen, der sich nicht lesen lässt, oder antwortet er nicht, wird das Objekt nicht angerührt, und der Bericht führt es unter *Objects that may be left*. Es gibt eine Ausnahme: ein Zertifikat ohne Namen, wenn das Objektprotokoll sagt, dass es eines ist, der Server es auch sagt und sein Subject das ist, das die Sonde vergibt (`O=KMIPKit probe`, und der Name als `CN`). Cosmian KMS 5.30.0 bewahrt bei einem Zertifikat keinen Namen auf, so werden dort also die eines Laufs nachgewiesen; für eines, das erzeugt wurde, während dieser Server das Subject nicht las, geht es nicht, und es muss von Hand vernichtet werden."
 
@@ -2716,6 +2720,10 @@ msgstr "Auch TLS: was angeboten wird, für einen Server oder eine Richtlinie mit
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
 msgstr "Die [Sperrlisten](1) (PEM), in denen das Zertifikat des Servers und seine Kette gesucht werden, gelesen für jede Verbindung. Ab 1.5.0."
+
+#: docs/probe.md
+msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

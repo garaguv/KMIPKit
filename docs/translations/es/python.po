@@ -2366,7 +2366,9 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "El hook de peticiones (`Options.request_hook`) rechazó la petición, o devolvió una que cambia lo que escribió el programa; su motivo está en el mensaje ([comprobar peticiones](1))."
 
 #: docs/python/errors.md
-msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
+#, fuzzy
+#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgstr "No, salvo en una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia) y se rechaza después de la primera: lo dice `nothing_was_sent` (desde la 1.6.0)"
 
 #: docs/python/errors.md
@@ -2422,7 +2424,9 @@ msgid "For `Pending`, the *Asynchronous Correlation Value*; `b\"\"` otherwise."
 msgstr "En `Pending`, el *Asynchronous Correlation Value*; si no, `b\"\"`."
 
 #: docs/python/errors.md
-msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "Si es seguro que el servidor no recibió nada, de modo que la petición se puede enviar otra vez sin riesgo. Falso en cuanto una llamada que envía varias peticiones (`retire`, `rewrap`, una transferencia) ha enviado una, la detenga lo que la detenga (desde la 1.6.0)."
 
 #: docs/python/errors.md

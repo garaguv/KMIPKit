@@ -1986,7 +1986,9 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "Una copia en `byte[]` del *Asynchronous Correlation Value* en `ErrorKind.Pending`; si no, vacío."
 
 #: docs/csharp/errors.md
-msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "`true` cuando es seguro que la petición no llegó al servidor. Falso en cuanto una llamada que envía varias peticiones (`Retire`, `Rewrap`, una transferencia) ha enviado una, la detenga lo que la detenga (desde la 1.6.0)."
 
 #: docs/csharp/errors.md

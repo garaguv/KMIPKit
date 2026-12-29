@@ -2354,6 +2354,10 @@ msgid "destroys what the ledgers of that directory list, checks it as above, and
 msgstr "destruye lo que listan los registros de ese directorio, lo comprueba como arriba, y escribe un informe de cada uno, `kmipkit-probe-<run>-cleanup.md`, con un número si ya está. Los registros de las ejecuciones que terminaron limpias se pasan por alto. En Unix se rechaza el registro de una ejecución que sigue en marcha, o que está usando otra limpieza; en todas partes, uno que cambió durante su limpieza no se marca como limpio. De un registro o un informe que falla se avisa, y no detiene los demás; entonces el código de salida es 1. También lo es si el directorio no tiene ningún registro."
 
 #: docs/probe.md
+msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
+msgstr ""
+
+#: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
 msgstr "**No se cree lo que dice un registro.** Ha pasado tiempo y el fichero puede haber cambiado, así que hay que demostrar que cada objeto es de la sonda: el servidor tiene que decir que tiene exactamente el nombre que hay en el registro y ningún otro, y el tipo. Si dice otro, ninguno, uno que no se puede leer, o no responde, el objeto no se toca, y el informe lo tiene en *Objects that may be left*. Hay una excepción: un certificado sin nombre, si el registro dice que lo es, el servidor también, y su sujeto es el que pone la sonda (`O=KMIPKit probe`, y el nombre como `CN`). Cosmian KMS 5.30.0 no conserva ningún nombre de un certificado, así que allí los de una ejecución se demuestran de esta manera; uno creado cuando ese servidor no leía el sujeto no se puede demostrar, y hay que destruirlo a mano."
 
@@ -2716,6 +2720,10 @@ msgstr "También TLS: qué se ofrece, para un servidor o una política con [una 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
 msgstr "Las [listas de revocación](1) (PEM) en las que se buscan el certificado del servidor y su cadena, que se leen en cada conexión. Desde la 1.5.0."
+
+#: docs/probe.md
+msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

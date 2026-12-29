@@ -1262,7 +1262,9 @@ msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()`
 msgstr "`Listener::accept()` ou `Listener::incoming()` s'est terminée parce que `close()` a été appelée."
 
 #: docs/cpp/errors.md
-msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
+#, fuzzy
+#| msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
+msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](1))."
 msgstr "Le hook de requêtes (`ClientOptions::request_hook`) a refusé la requête, ou en a rendu une qui change ce que le programme a écrit : rien n'a été envoyé, et sa raison est dans le message ([vérifier les requêtes](1))."
 
 #: docs/cpp/errors.md
@@ -1326,7 +1328,9 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()` : la valeur de corrélation asynchrone sur `PendingError`."
 
 #: docs/cpp/errors.md
-msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
+#, fuzzy
+#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
+msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()` : des prédicats sur la nouvelle tentative et la version. D'une `ConfigurationError`, le premier est faux si une clé, une enveloppe ou un transfert échoue après sa première requête ; et de n'importe quelle erreur, dès qu'un appel qui en envoie plusieurs (`retire`, `rewrap`, un transfert) en a envoyé une (à partir de la 1.6.0)."
 
 #: docs/cpp/errors.md

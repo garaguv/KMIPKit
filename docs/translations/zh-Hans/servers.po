@@ -2354,6 +2354,10 @@ msgid "destroys what the ledgers of that directory list, checks it as above, and
 msgstr "它会销毁该目录的台账所列的内容，按上述方式进行检查，并为每个台账写出报告 `kmipkit-probe-<run>-cleanup.md`，如果已存在则加上编号。已干净结束的运行，其台账会略过。在 Unix 上，仍在进行的运行的台账，或另一次清理正在使用的台账，会遭到拒绝；在所有系统上，清理期间发生改变的台账都不会标记为干净。失败的台账或报告会予以说明，不会使其他的停止；这时退出码为 1。如果目录中没有台账，也是如此。"
 
 #: docs/probe.md
+msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
+msgstr ""
+
+#: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
 msgstr "**不会轻信台账。** 时间已经过去，文件也可能已改变，因此必须证明每个对象都属于探测工具：服务器必须说明它恰好具有台账中的名称而没有其他名称，并且类型相符。如果服务器给出另一个名称、没有名称、名称无法读取，或没有响应，则不触及该对象，报告会把它列在 *Objects that may be left* 之下。有一个例外：没有名称的证书，如果台账说它是证书，服务器也这样说，并且其主体就是探测工具所给的主体（`O=KMIPKit probe`，并以该名称作为 `CN`）。Cosmian KMS 5.30.0 不保留证书的名称，因此在那里就是这样证明一次运行的证书；如果证书是在该服务器没有读取主体时创建的，则无法证明，必须手工销毁。"
 
@@ -2716,6 +2720,10 @@ msgstr "同样是 TLS：提供什么，用于有[算法列表](1)的服务器或
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
 msgstr "用来查找服务器证书及其证书链的[吊销列表](1)（PEM），每次连接时读取。自 1.5.0 起。"
+
+#: docs/probe.md
+msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

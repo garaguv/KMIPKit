@@ -2330,7 +2330,9 @@ msgid "For `StatusPending`, what to give to *Poll*; `nil` otherwise."
 msgstr "Per `StatusPending`, cosa dare a *Poll*; altrimenti `nil`."
 
 #: docs/go/errors.md
-msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+#, fuzzy
+#| msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
 msgstr "Se è certo che il server non ha ricevuto nulla. False una volta che una chiamata che invia più richieste (`Retire`, `Rewrap`, un trasferimento) ne ha inviata una, qualunque cosa la fermi (dalla 1.6.0)."
 
 #: docs/go/errors.md
