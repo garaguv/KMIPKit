@@ -43,6 +43,10 @@ struct ClientOptions {
 
     std::optional<std::string> server_name{};
     bool insecure_skip_verification{false};
+    /// Look for the name of the server only in the *Subject Alternative Name* of its certificate, as
+    /// RFC 9525 asks. False: a certificate that has no host name there is taken by its *Common Name*.
+    /// With it, such a certificate is a `TlsError` that says so. From 1.6.0 on.
+    bool require_subject_alt_name{false};
     std::optional<std::string> cipher_list{};
     std::optional<std::string> cipher_suites{};
     /// The key exchange groups to offer, in order of preference, in OpenSSL's syntax:

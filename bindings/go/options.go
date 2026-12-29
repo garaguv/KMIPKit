@@ -431,6 +431,12 @@ type Options struct {
 	// InsecureSkipVerification does not verify the server's certificate.
 	// For tests only.
 	InsecureSkipVerification bool
+	// RequireSubjectAltName looks for the name of the server only in the
+	// Subject Alternative Name of its certificate, as RFC 9525 asks. false: a
+	// certificate that has no host name there is taken by its Common Name.
+	// With it, such a certificate is an error of kind StatusTLS that says so.
+	// From 1.6.0 on.
+	RequireSubjectAltName bool
 	// CipherList are the TLS 1.2 ciphers, in OpenSSL's syntax.
 	CipherList string
 	// CipherSuites are the TLS 1.3 cipher suites, in OpenSSL's syntax.
@@ -760,6 +766,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.key_passphrase = a.cTextOrNil(string(options.KeyPassphrase))
 	c.server_name = a.cTextOrNil(options.ServerName)
 	c.insecure_skip_verification = C.bool(options.InsecureSkipVerification)
+	c.require_subject_alt_name = C.bool(options.RequireSubjectAltName)
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)

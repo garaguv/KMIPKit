@@ -66,6 +66,10 @@ its shared library: the notes of each release say which release of
   earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
   never with `CRLFile` or `CRLPEM`. `Options.DisableTLSSessionReuse` makes a whole handshake for every
   connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+- `Options.RequireSubjectAltName`: the name of the server is looked for only in the
+  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
+  is an error of kind `StatusTLS` that says so. Without it, as before, the *Common Name* of such a certificate counts
+  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 
 ### Changed
 
@@ -189,6 +193,9 @@ its shared library: the notes of each release say which release of
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+- The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
+  With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
+  one it was not.
 
 ## [1.5.1] - 2026-12-28
 

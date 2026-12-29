@@ -36,6 +36,7 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
 | `TlsConfig::insecure_skip_verification()` | verify | Whether the server's certificate is checked at all. | Only in a test with throwaway certificates. |
+| `TlsConfig::require_subject_alt_name()` | the *Common Name* too, if the certificate has no host name in its *Subject Alternative Name* | Where the name of the server is looked for in its certificate, the same with every version of OpenSSL ([decision 0090](decisions/0090-the-name-of-the-server.md)). From 1.6.0 on. | Always, once the certificate of the KMS has its name in the *Subject Alternative Name*, as RFC 9525 asks. |
 | `.credential(Credential)` | none | A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures. | The server wants a user name and password, or another credential, besides or instead of the certificate. |
 
 The [probe](probe.md) connects with these same settings and the timeouts

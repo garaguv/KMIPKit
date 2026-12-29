@@ -151,6 +151,10 @@ export interface Options extends Settings {
   serverName?: string | null | undefined;
   /** Do not verify the server's certificate. For tests only. */
   insecureSkipVerification?: boolean | undefined;
+  /** Look for the name of the server only in the *Subject Alternative Name* of its certificate, as RFC
+   * 9525 asks. Not given: a certificate that has no host name there is taken by its *Common Name*. With
+   * it, such a certificate is a `TlsError` that says so. From 1.6.0 on. */
+  requireSubjectAltName?: boolean | undefined;
   /** The TLS 1.2 ciphers, in OpenSSL's syntax. */
   cipherList?: string | null | undefined;
   /** The TLS 1.3 cipher suites, in OpenSSL's syntax. */
@@ -275,7 +279,12 @@ const TEXTS = [
   'password',
 ] as const;
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
-const FLAGS = ['insecureSkipVerification', 'disableTlsSessionReuse', 'https'] as const;
+const FLAGS = [
+  'insecureSkipVerification',
+  'requireSubjectAltName',
+  'disableTlsSessionReuse',
+  'https',
+] as const;
 const NUMBERS = {
   port: 'port',
   minimumTlsVersion: 'uint32_t',

@@ -802,6 +802,7 @@ NAMES: dict[str, str] = {
     "kmip_options.pool_wait_ms": "Options.pool_wait_ms",
     "kmip_options.port": "Options.port",
     "kmip_options.request_hook": "Options.request_hook",
+    "kmip_options.require_subject_alt_name": "Options.require_subject_alt_name",
     "kmip_options.retry": "Options.retry",
     "kmip_options.server_name": "Options.server_name",
     "kmip_options.signature_algorithms": "Options.signature_algorithms",

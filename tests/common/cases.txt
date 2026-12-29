@@ -405,6 +405,11 @@ row Reusing the TLS session of an earlier connection, or not
 server test
 do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
 then Of the first client, some did. The two others add none.
+case server_named_by_its_common_name
+row Looking for the name of the server only
+server test
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
+then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
 
 # Listeners.
 

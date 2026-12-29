@@ -40,6 +40,7 @@ pub mod generated;
 mod common;
 pub mod item;
 pub mod jws;
+pub(crate) mod loaded;
 pub mod logs;
 pub mod memory;
 pub(crate) mod mirror;

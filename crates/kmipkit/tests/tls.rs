@@ -24,13 +24,17 @@ use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::tls::{TlsConfig, TlsTransport, TlsVersion};
 use kmipkit::transport::{self, Transport};
 use kmipkit::{Client, Error, Version, ttlv};
+use openssl::asn1::{Asn1Object, Asn1OctetString};
 use openssl::bn::{BigNum, BigNumContext};
 use openssl::ec::{Asn1Flag, EcGroup, EcKey, EcKeyRef, EcPoint, PointConversionForm};
+use openssl::hash::MessageDigest;
 use openssl::pkcs12::Pkcs12;
 use openssl::pkey::{PKey, Private};
 use openssl::ssl::{
     SslAcceptor, SslConnector, SslMethod, SslOptions, SslStream, SslVerifyMode, SslVersion,
 };
+use openssl::x509::extension::{BasicConstraints, SubjectKeyIdentifier};
+use openssl::x509::{X509, X509Extension};
 
 /// Starts a KMIP server on a free loopback port and returns the port. It
 /// requires a client certificate signed by the authority and serves
@@ -629,6 +633,116 @@ fn a_client_key_can_have_the_parameters_of_a_known_curve() {
             "{error}"
         );
     }
+}
+
+/// The name of the server is looked for in the same places whatever OpenSSL does
+/// by itself: the version that is linked is another on each system.
+#[test]
+fn common_server_named_by_its_common_name() {
+    const NAME: &str = "kms.example.com";
+    let certificates = Certificates::new();
+    let with = |common: &str, alternative: Option<&str>| {
+        let server = certificates::identity(common, Some(&certificates.authority), alternative);
+        let certificates = Certificates {
+            server,
+            ..certificates.clone()
+        };
+        serve(&certificates, SslVersion::TLS1_3)
+    };
+    let connect = |port, name: &str, required| {
+        let config = certificates.config().server_name(name);
+        let config = match required {
+            true => config.require_subject_alt_name(),
+            false => config,
+        };
+        match TlsTransport::connect("127.0.0.1", port, &config) {
+            Ok(_) => None,
+            Err(transport::Error::Handshake(why)) => Some(why),
+            Err(other) => panic!("{other}"),
+        }
+    };
+    let says = |refused: Option<String>, why: &str| {
+        let refused = refused.expect("it is not accepted");
+        assert!(refused.contains(why), "{refused}");
+    };
+    const MISMATCH: &str = "hostname mismatch";
+    const LACKS: &str = "no host name in its Subject Alternative Name";
+
+    // The Common Name alone.
+    let port = with(NAME, None);
+    assert_eq!(connect(port, NAME, false), None);
+    says(connect(port, "other.example.com", false), MISMATCH);
+    says(connect(port, NAME, true), LACKS);
+    // An address is not looked for there.
+    says(connect(port, "127.0.0.1", false), "IP address mismatch");
+
+    // The Subject Alternative Name alone.
+    let port = with("a-server", Some(NAME));
+    for required in [false, true] {
+        assert_eq!(connect(port, NAME, required), None);
+        says(connect(port, "a-server", required), MISMATCH);
+    }
+
+    // Both, and they are not the same: the Common Name does not count.
+    let port = with("other.example.com", Some(NAME));
+    for required in [false, true] {
+        assert_eq!(connect(port, NAME, required), None);
+        says(connect(port, "other.example.com", required), MISMATCH);
+    }
+}
+
+/// A name that counts in the Common Name is held to what its authority may sign
+/// for (RFC 5280, 4.2.1.10), as one of the Subject Alternative Name is.
+#[test]
+fn a_common_name_is_held_to_the_names_of_its_authority() {
+    // NameConstraints { permittedSubtrees { dNSName "example.org" } }
+    let permitted = b"\x30\x11\xa0\x0f\x30\x0d\x82\x0bexample.org";
+    let made = Certificates::new().authority;
+    let mut authority = X509::builder().unwrap();
+    let name = made.certificate.subject_name();
+    authority.set_version(2).unwrap();
+    authority.set_subject_name(name).unwrap();
+    authority.set_issuer_name(name).unwrap();
+    authority.set_pubkey(&made.key).unwrap();
+    authority
+        .set_not_before(made.certificate.not_before())
+        .unwrap();
+    authority
+        .set_not_after(made.certificate.not_after())
+        .unwrap();
+    let extensions = [
+        BasicConstraints::new().critical().ca().build().unwrap(),
+        SubjectKeyIdentifier::new()
+            .build(&authority.x509v3_context(None, None))
+            .unwrap(),
+        X509Extension::new_from_der(
+            &Asn1Object::from_str("2.5.29.30").unwrap(),
+            true,
+            &Asn1OctetString::new_from_bytes(permitted).unwrap(),
+        )
+        .unwrap(),
+    ];
+    for extension in extensions {
+        authority.append_extension(extension).unwrap();
+    }
+    authority.sign(&made.key, MessageDigest::sha256()).unwrap();
+    let authority = certificates::Identity {
+        certificate: authority.build(),
+        key: made.key,
+    };
+    let connect = |name: &str| {
+        let certificates = Certificates {
+            server: certificates::identity(name, Some(&authority), None),
+            client: certificates::identity("client", Some(&authority), None),
+            authority: authority.clone(),
+            intermediate: None,
+        };
+        let port = serve(&certificates, SslVersion::TLS1_3);
+        TlsTransport::connect("127.0.0.1", port, &certificates.config().server_name(name))
+    };
+    connect("kms.example.org").unwrap();
+    let refused = connect("kms.example.com").unwrap_err().to_string();
+    assert!(refused.contains("permitted subtree violation"), "{refused}");
 }
 
 /// The lists given as text are as those of a file, every one of them counts,

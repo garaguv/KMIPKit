@@ -48,6 +48,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 | `keyPassphrase(String)` | none: an encrypted key is `CONFIGURATION` when connecting | The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `serverName(String)` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecureSkipVerification(boolean)` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
+| `requireSubjectAltName(boolean)` | false | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `credential(String, String)` | none | A *Username and Password* credential sent with every request; the password may be null. |
 | `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 

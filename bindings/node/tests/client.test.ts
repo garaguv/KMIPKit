@@ -1237,6 +1237,20 @@ test('common_tls_session_reused', async () => {
   assert.equal(await resumed({ ...other, version: k.Version.V2_1 }, 1), reused);
 });
 
+test('common_server_named_by_its_common_name', async () => {
+  const port = await server.another('common-name');
+  const named = { host: '127.0.0.1', port, serverName: 'kms.example.com' };
+  await (await Client.connect(server.options(named))).close();
+  const required = server.options({ ...named, requireSubjectAltName: true });
+  await assert.rejects(Client.connect(required), (error: Error) => {
+    assert.ok(
+      error instanceof k.TlsError && error.message.includes('Subject Alternative Name'),
+      error.message,
+    );
+    return true;
+  });
+});
+
 test('common_tls_checked_without_connecting', async () => {
   const none = server.file('no-such-file');
   const encrypted = server.file('client-encrypted.key');

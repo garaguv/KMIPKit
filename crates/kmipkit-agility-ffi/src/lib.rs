@@ -19,6 +19,8 @@
 #![allow(clippy::missing_safety_doc)]
 
 pub mod central;
+#[path = "../../kmipkit-ffi/src/loaded.rs"]
+mod loaded;
 // Its structures are those of the core, documented in kmipkit.h.
 #[allow(missing_docs)]
 pub mod options;
@@ -162,6 +164,7 @@ fn run<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
         }))
     }
     stack::ready();
+    loaded::stay();
     within(body)
 }
 

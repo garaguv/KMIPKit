@@ -92,6 +92,7 @@ under the table says so.
 | [0087](0087-the-openssl-inside-has-support.md) | The OpenSSL inside the packages is one that OpenSSL supports, and it is asked every day | Accepted |
 | [0088](0088-the-client-reuses-tls-sessions.md) | The client reuses TLS sessions: on by default, for five minutes, and never with revocation lists | Accepted |
 | [0089](0089-who-a-listener-lets-in.md) | Who a listener lets in, and how many at once | Accepted |
+| [0090](0090-the-name-of-the-server.md) | The name of the server, in the same places with every OpenSSL | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is

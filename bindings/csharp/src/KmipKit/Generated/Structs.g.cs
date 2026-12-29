@@ -313,6 +313,7 @@ internal unsafe struct KmipOptions
     public KmipBytes CrlPem;
     public nuint MaxMessageItems;
     public byte DisableTlsSessionReuse;
+    public byte RequireSubjectAltName;
 }
 
 [StructLayout(LayoutKind.Sequential)]

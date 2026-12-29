@@ -418,6 +418,7 @@ version = "1.5.1"
 dependencies = [
  "kmipkit",
  "kmipkit-agility",
+ "libloading",
  "log",
  "openssl",
  "zeroize",

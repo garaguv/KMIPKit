@@ -354,6 +354,18 @@ public sealed class ClientTest
     }
 
     [Fact]
+    public void CommonServerNamedByItsCommonName()
+    {
+        var server = TestServer.Get();
+        int port = int.Parse(server.Ask("common-name").Split(' ')[1], CultureInfo.InvariantCulture);
+        ClientOptions Named() => server.Options().WithHost("127.0.0.1").WithPort(port).WithServerName("kms.example.com");
+        Client.Connect(Named()).Dispose();
+        var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(Named().WithRequireSubjectAltName()));
+        Assert.Equal(ErrorKind.Tls, refused.Kind);
+        Assert.Contains("Subject Alternative Name", refused.Message);
+    }
+
+    [Fact]
     public void CommonTlsCheckedWithoutConnecting()
     {
         var server = TestServer.Get();

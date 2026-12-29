@@ -702,6 +702,11 @@ class Options:
             `host` (an IPv6 host without its zone).
         insecure_skip_verification: Do not verify the server's certificate.
             For tests only.
+        require_subject_alt_name: Look for the name of the server only in the
+            *Subject Alternative Name* of its certificate, as RFC 9525 asks.
+            False: a certificate that has no host name there is taken by its
+            *Common Name*. With it, such a certificate is a `TlsError` that
+            says so. From 1.6.0 on.
         cipher_list: The TLS 1.2 ciphers, in OpenSSL's syntax.
         cipher_suites: The TLS 1.3 cipher suites, in OpenSSL's syntax.
         groups: The key exchange groups to offer, in order of preference, in
@@ -901,6 +906,7 @@ class Options:
     version: int | None = None
     max_message_items: int = 0
     disable_tls_session_reuse: bool = False
+    require_subject_alt_name: bool = False
 
     def __repr__(self) -> str:
         """The options without the secrets, and `https_path` without its query,
@@ -1183,6 +1189,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     for name in (
         "insecure_skip_verification",
         "disable_tls_session_reuse",
+        "require_subject_alt_name",
         "minimum_tls_version",
         "maximum_tls_version",
         "https",

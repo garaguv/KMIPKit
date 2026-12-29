@@ -400,6 +400,7 @@ class kmip_options(Structure):
         ("crl_pem", kmip_bytes),
         ("max_message_items", c_size_t),
         ("disable_tls_session_reuse", c_bool),
+        ("require_subject_alt_name", c_bool),
     ]
 
 

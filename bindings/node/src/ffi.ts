@@ -266,7 +266,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 512,
+  size: 520,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -330,7 +330,8 @@ export const kmip_options = {
     ca_files: [472, kmip_text_list],
     crl_pem: [488, kmip_bytes],
     max_message_items: [504, 'z'],
-    disable_tls_session_reuse: [504, 'b'],
+    disable_tls_session_reuse: [512, 'b'],
+    require_subject_alt_name: [513, 'b'],
   },
 } as const;
 
