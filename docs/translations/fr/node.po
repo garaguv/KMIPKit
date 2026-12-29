@@ -2999,99 +2999,99 @@ msgstr "`pool.close()` ferme les clients qu'il a prêtés, chacun après l'appel
 
 #: docs/node/concurrency.md
 msgid "One client from several places"
-msgstr ""
+msgstr "Un même client depuis plusieurs endroits"
 
 #: docs/node/concurrency.md
 msgid "The calls of a client wait for each other, in the order they were made, so `Promise.all` over one client is correct and gains nothing. To change its [settings](1) for some requests while others use it, give them in the `call` of each request."
-msgstr ""
+msgstr "Les appels d'un client s'attendent les uns les autres, dans l'ordre où ils ont été faits : `Promise.all` sur un seul client est donc correct et n'apporte rien. Pour changer ses [paramètres](1) pour certaines requêtes pendant que d'autres l'utilisent, donnez-les dans le `call` de chaque requête."
 
 #: docs/node/concurrency.md
 msgid "`await client.setSettings(...)` waits for the calls before it, and holds for those after it."
-msgstr ""
+msgstr "`await client.setSettings(...)` attend les appels d'avant, et vaut pour ceux d'après."
 
 #: docs/node/concurrency.md
 msgid "A request of an `AsyncPool` takes the `signal` of an `AbortController` in its call, and fails with a `CancelledError` when it is aborted, unless its answer arrived first:"
-msgstr ""
+msgstr "Une requête d'un `AsyncPool` prend le `signal` d'un `AbortController` dans son appel, et échoue avec une `CancelledError` quand il est annulé, sauf si sa réponse est arrivée d'abord :"
 
 #: docs/node/concurrency.md
 msgid "One that was waiting for a connection is not sent. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "Celle qui attendait une connexion n'est pas envoyée. La connexion de celle qui est déjà envoyée est fermée, et la requête suivante en ouvre une autre. Une connexion sans rien en cours reste ouverte. **Le serveur l'a peut-être fait quand même** : rien n'y est défait. Pour le savoir, cherchez avec *Locate* ce qu'elle a créé par le nom qui lui a été donné, ou lisez l'état de ce qu'elle a changé, avant de l'envoyer de nouveau ([quelque chose a-t-il été envoyé](1))."
 
 #: docs/node/concurrency.md
 msgid "A `CancelledError` is a `KmipError` of the kind `CANCELLED`. Its `nothingWasSent` says whether the request had not left, as when the signal was aborted before the call; and its `cause` is the `reason` of the signal: the `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what the program gave `abort`. So an `AbortError` thrown as it is comes from something else that the program aborted with the same signal, a `fetch` for example, and not from this library. `retire`, `sendBatch` and `detectProfile` take the signal in an object of their own, as last argument: `asyncPool.sendBatch(batch, { signal })`."
-msgstr ""
+msgstr "Une `CancelledError` est une `KmipError` du type `CANCELLED`. Son `nothingWasSent` dit si la requête n'était pas partie, comme quand le signal a été annulé avant l'appel ; et sa `cause` est la `reason` du signal : l'`AbortError` d'`abort()`, la `TimeoutError` d'`AbortSignal.timeout`, ou ce qu'a donné le programme à `abort`. Une `AbortError` levée telle quelle vient donc d'autre chose que le programme a annulé avec le même signal, un `fetch` par exemple, et non de cette bibliothèque. `retire`, `sendBatch` et `detectProfile` prennent le signal dans un objet à part, comme dernier argument : `asyncPool.sendBatch(batch, { signal })`."
 
 #: docs/node/concurrency.md
 msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a `signal` in its call is an error. What bounds it is its time, `exchangeTimeoutMs`, for the connection or in one `call`."
-msgstr ""
+msgstr "Rien n'interrompt une requête d'un `Client`, ni de celui que prête un `Pool` : un `signal` dans son appel est une erreur. Ce qui la borne est son temps, `exchangeTimeoutMs`, pour la connexion ou dans un seul `call`."
 
 #: docs/node/concurrency.md
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr ""
+msgstr "Le paquet crée ses propres threads, un pour chaque appel en cours d'un `Client`, et un seul pour toutes les requêtes d'un `AsyncPool` ; un thread sans travail finit au bout de dix secondes. Les appels qui attendent leur tour dans un client, ou un client d'un `Pool`, n'en ont pas : une liste de milliers de valeurs ouvertes à la fois par un pool de 4 utilise 4 threads. Ce qui n'a pas un tel tour en prend un pour chaque appel en cours, quel que soit leur nombre : l'`accept()` d'un listener, le `serve` de chaque connexion, et les `validateRequest` et `previewRequest` d'un `AsyncPool`. Un appel pour lequel le système ne donne pas de thread rejette, et rien n'a été envoyé. Ce ne sont pas ceux de libuv (`UV_THREADPOOL_SIZE` n'a pas d'importance) : un KMS lent ne retient donc ni les fichiers ni le DNS."
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
-msgstr ""
+msgstr "Ce qui s'exécute sur la boucle d'événements est court : vérifier et copier les arguments, et copier la réponse. Ce qui ne demande rien au réseau est synchrone : `Item`, `Attributes`, `Envelope.info`, les profils. Ce qui lit un petit fichier aussi : `Envelope.infoFile`, `Profile.fromFile`."
 
 #: docs/node/concurrency.md
 msgid "**Worker threads.** Each loads the package for itself; the native library is one for the process. An object of the package cannot be sent to another thread: connect in each. Close what a worker opened before it ends. One that is terminated, or calls `process.exit()`, during a call does no harm to the rest of the process: the call goes on without it until it ends, a request hook or a transport of the worker counts as failed (a request it had not judged is not sent), and the connections it left open stay so until the process ends."
-msgstr ""
+msgstr "**Worker threads.** Chacun charge le paquet pour lui-même ; la bibliothèque native est une seule pour le processus. Un objet du paquet ne peut pas être envoyé à un autre thread : connectez-vous dans chacun. Fermez ce qu'a ouvert un worker avant qu'il finisse. Celui qui est terminé, ou qui appelle `process.exit()`, pendant un appel ne nuit pas au reste du processus : l'appel continue sans lui jusqu'à sa fin, un hook de requêtes ou un transport du worker compte comme un échec (une requête qu'il n'avait pas jugée n'est pas envoyée), et les connexions qu'il a laissées ouvertes le restent jusqu'à la fin du processus."
 
 #: docs/node/concurrency.md
 msgid "**`cluster` and child processes.** Connect in the child: a connection is not shared."
-msgstr ""
+msgstr "**`cluster` et les processus enfants.** Connectez-vous dans l'enfant : une connexion ne se partage pas."
 
 #: docs/node/concurrency.md
 msgid "When the process ends"
-msgstr ""
+msgstr "Quand finit le processus"
 
 #: docs/node/concurrency.md
 msgid "An open client or pool does not keep the process running; a call in progress does, and so does a `Listener` that waits in `accept()`. Close the pool when the server stops, so that the requests in progress end:"
-msgstr ""
+msgstr "Un client ou un pool ouvert n'empêche pas le processus de finir ; un appel en cours, si, et un `Listener` qui attend dans `accept()` aussi. Fermez le pool quand s'arrête le serveur, pour que finissent les requêtes en cours :"
 
 #: docs/node/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object, *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection that the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "Un serveur KMIP peut envoyer des requêtes à un client : *Put* lui donne un objet, *Notify* lui dit que des attributs d'un objet ont changé, et *Query* et *Discover Versions* demandent ce qu'il prend en charge. Le programme dit que faire de *Put* et de *Notify* dans un `Handler` ; la bibliothèque répond au reste et écrit les réponses. Les requêtes arrivent sur une connexion que le serveur ouvre vers un `Listener` du programme, ou sur la connexion du client lui-même après que les deux ont échangé leurs rôles."
 
 #: docs/node/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the handler. It is called once for each request that has any, before any request of the message is performed, with the operation, the array of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nothing. If it does not understand one that is critical, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Pour les lire (à partir de la 1.5.0), fixez l'`onMessageExtensions` du handler. Elle est appelée une fois pour chaque requête qui en a, avant que soit exécutée une requête quelconque du message, avec l'opération, le tableau de ses extensions (chacune une `MessageExtension` : *Vendor Identification*, *Criticality Indicator* et *Vendor Extension*) et la version de KMIP. Elle renvoie les extensions à mettre dans la réponse, ou rien. Si elle n'en comprend pas une qui est critique, elle lève `Refusal` avec `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, et le message entier est refusé ; le même refus quand aucune n'est critique veut dire qu'elles sont ignorées. Tout autre refus refuse le message entier."
 
 #: docs/node/server-requests.md
 msgid "Know what the functions of a handler may do"
-msgstr ""
+msgstr "Savoir ce que peuvent faire les fonctions d'un handler"
 
 #: docs/node/server-requests.md
 msgid "Choose the address and certificates"
-msgstr ""
+msgstr "Choisir l'adresse et les certificats"
 
 #: docs/node/server-requests.md
 msgid "[On the client's connection](1)"
-msgstr ""
+msgstr "[Sur la connexion du client](1)"
 
 #: docs/node/server-requests.md
 msgid "[`examples/listener.ts`](1) accepts the connections a server opens and prints what it is sent. A loop that serves several servers at once, and ends when the listener is closed:"
-msgstr ""
+msgstr "[`examples/listener.ts`](1) accepte les connexions qu'ouvre un serveur et affiche ce qu'on lui envoie. Une boucle qui sert plusieurs serveurs à la fois, et finit quand le listener est fermé :"
 
 #: docs/node/server-requests.md
 msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
-msgstr ""
+msgstr "`accept()` fait la négociation TLS et donne une `AcceptedConnection`, avec `peer` (l'adresse du serveur) et `peerCertificate` (en DER)."
 
 #: docs/node/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "À partir de la 1.5.1, chaque connexion fait une négociation entière : le listener ne garde aucune session TLS et ne donne aucun ticket pour une session. Sauf s'il accepte n'importe qui (`insecureAcceptAnyone`), le certificat, ses dates et son autorité sont examinés à chaque fois. Cela se trouve dans la bibliothèque native : celle qui est à l'intérieur du paquet le fait, et une à vous ([laquelle est utilisée](1)) doit être `kmipkit_c` 1.5.1 ou plus récente."
 
 #: docs/node/server-requests.md
 msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "`incoming()`, à partir de la 1.4.0, ne fait qu'attendre qu'un serveur se connecte, et donne un `Incoming` : son `peer` est l'adresse du serveur, et son `handshake()` donne l'`AcceptedConnection`. Une boucle qui n'attend pas `handshake()` accepte entre-temps le serveur suivant, de sorte qu'un serveur lent n'en retient aucun autre. Le `close()` de celui dont la négociation n'a pas été faite ferme sa connexion, et `closed` dit si la négociation ne peut plus être faite."
 
 #: docs/node/server-requests.md
 msgid "`serve(handler)` gives a `ServeEnd`: the server closed the connection (`CLOSED`), or gave the roles back (`ROLES_RESTORED`)."
-msgstr ""
+msgstr "`serve(handler)` donne un `ServeEnd` : le serveur a fermé la connexion (`CLOSED`), ou a rendu les rôles (`ROLES_RESTORED`)."
 
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
-msgstr ""
+msgstr "`listener.close()` met fin à l'`accept` qui attend, et libère le port. Les connexions acceptées avant continuent : `connection.close()` met fin à chacune. Son `serve` échoue avec une `ConnectionFailure` dont le `closedHere` est vrai : c'est le programme qui a fermé la connexion, elle n'a pas été perdue. Une fonction du handler peut l'appeler pour sa propre connexion : il n'attend pas, et `serve` échoue quand cette fonction a fini. `listener.closed` et `connection.closed` disent si `close` a été appelé."
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3099,79 +3099,79 @@ msgstr "La première de ces lectures démarre le temps de la négociation (`hand
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
-msgstr ""
+msgstr "Un `Handler` est un objet, ou une instance d'une classe, avec une fonction pour chaque opération à laquelle répondre :"
 
 #: docs/node/server-requests.md
 msgid "Is given"
-msgstr ""
+msgstr "Reçoit"
 
 #: docs/node/server-requests.md
 msgid "a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
-msgstr ""
+msgstr "une `PutRequest` : `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` ou `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
 
 #: docs/node/server-requests.md
 msgid "throw `new Refusal(reason, message)`"
-msgstr ""
+msgstr "lever `new Refusal(reason, message)`"
 
 #: docs/node/server-requests.md
 msgid "a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes`"
-msgstr ""
+msgstr "une `NotifyRequest` : `uniqueIdentifier`, `attributes` (ceux qui ont changé), `deletedAttributes`"
 
 #: docs/node/server-requests.md
 msgid "a `QueryRequest`, the KMIP version, and the library's answer"
-msgstr ""
+msgstr "une `QueryRequest`, la version de KMIP, et la réponse de la bibliothèque"
 
 #: docs/node/server-requests.md
 msgid "return nothing, or another `QueryResponse`"
-msgstr ""
+msgstr "ne rien renvoyer, ou une autre `QueryResponse`"
 
 #: docs/node/server-requests.md
 msgid "the KMIP version of each message, before the others"
-msgstr ""
+msgstr "la version de KMIP de chaque message, avant les autres"
 
 #: docs/node/server-requests.md
 msgid "nothing waits for it"
-msgstr ""
+msgstr "rien ne l'attend"
 
 #: docs/node/server-requests.md
 msgid "the *Message Extensions* of a request, before the requests of the message"
-msgstr ""
+msgstr "les *Message Extensions* d'une requête, avant les requêtes du message"
 
 #: docs/node/server-requests.md
 msgid "nothing, or an array of those to answer with"
-msgstr ""
+msgstr "rien, ou un tableau de celles avec lesquelles répondre"
 
 #: docs/node/server-requests.md
 msgid "They may be asynchronous: the answer to the server waits for the promise."
-msgstr ""
+msgstr "Elles peuvent être asynchrones : la réponse au serveur attend la promesse."
 
 #: docs/node/server-requests.md
 msgid "A function that is not there is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*)."
-msgstr ""
+msgstr "Une fonction absente est refusée comme non prise en charge (*Put*, *Notify*) ou c'est la bibliothèque qui y répond (*Query*)."
 
 #: docs/node/server-requests.md
 msgid "What they are given is a copy, key material included: it may be kept, and is then the program's to erase (`request.object?.dispose()`)."
-msgstr ""
+msgstr "Ce qu'elles reçoivent est une copie, matériel de clé compris : elle peut être gardée, et c'est alors au programme de l'effacer (`request.object?.dispose()`)."
 
 #: docs/node/server-requests.md
 msgid "`Refusal` answers with that *Result Reason* (`ResultReason`) and *Result Message*."
-msgstr ""
+msgstr "`Refusal` répond avec cette *Result Reason* (`ResultReason`) et ce *Result Message*."
 
 #: docs/node/server-requests.md
 msgid "**Any other error** is answered as *General Failure* with a fixed message. Its own text is not sent, because it may tell the server what it should not know. It is a warning of the process (`KmipkitWarning`)."
-msgstr ""
+msgstr "**À toute autre erreur**, il est répondu *General Failure* avec un message fixe. Son propre texte n'est pas envoyé, parce qu'il peut dire au serveur ce que celui-ci ne devrait pas savoir. C'est un avertissement du processus (`KmipkitWarning`)."
 
 #: docs/node/server-requests.md
 msgid "They cannot use the client or the connection that is serving: a `StateError`. They can close the connection."
-msgstr ""
+msgstr "Elles ne peuvent pas utiliser le client ou la connexion qui sert : une `StateError`. Elles peuvent fermer la connexion."
 
 #: docs/node/server-requests.md
 msgid "A batch of the server stops at the first request that fails, unless it asks to continue; one that asks to undo is refused whole."
-msgstr ""
+msgstr "Un lot du serveur s'arrête à la première requête qui échoue, sauf s'il demande de continuer ; celui qui demande de défaire est refusé en entier."
 
 #: docs/node/server-requests.md
 msgid "Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)"
-msgstr ""
+msgstr "Où écouter : `'0.0.0.0:5697'`, ou `'127.0.0.1:0'` pour n'importe quel port libre (`listener.port` dit lequel, et `listener.address` donne l'adresse entière, à partir de la 1.4.0)"
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
@@ -3179,11 +3179,11 @@ msgstr "`certificateFile` et `keyFile`, ou `certificatePem` et `keyPem`, ou `pkc
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
-msgstr ""
+msgstr "Le certificat que présente le listener"
 
 #: docs/node/server-requests.md
 msgid "The passphrase of the private key"
-msgstr ""
+msgstr "La phrase secrète de la clé privée"
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
@@ -3191,27 +3191,27 @@ msgstr "`caFile`, `caFiles` (une liste) ou `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
-msgstr ""
+msgstr "Les autorités dont les serveurs sont acceptés"
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Accepter quiconque se connecte. Seulement pour des tests : ce qui arrive est du matériel de clé auquel on fera confiance. `verifiesClients(options)` dit si un listener avec ces options demande un certificat : vrai sauf si ceci est fixé (à partir de la 1.4.0)."
 
 #: docs/node/server-requests.md
 msgid "What the servers speak. A path turns `https` on by itself"
-msgstr ""
+msgstr "Ce que parlent les serveurs. Un chemin active `https` de lui-même"
 
 #: docs/node/server-requests.md
 msgid "How long to wait for a server to speak"
-msgstr ""
+msgstr "Combien de temps attendre qu'un serveur parle"
 
 #: docs/node/server-requests.md
 msgid "How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected"
-msgstr ""
+msgstr "Combien de temps attend `accept` avant une `TimeoutFailure` ; acceptez de nouveau. 0 n'attend pas : il prend un serveur qui s'est déjà connecté"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take"
-msgstr ""
+msgstr "Le plus longtemps que peut prendre une négociation TLS entière"
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3219,155 +3219,155 @@ msgstr "120 secondes, ou `timeoutMs` s'il est plus long ; aucun si celui-ci es
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
-msgstr ""
+msgstr "Le plus longtemps que peut prendre un message entier, pour que celui qui envoie un octet de temps en temps ne puisse pas retenir une connexion"
 
 #: docs/node/server-requests.md
 msgid "Mozilla's \"intermediate\" list"
-msgstr ""
+msgstr "La liste « intermediate » de Mozilla"
 
 #: docs/node/server-requests.md
 msgid "The TLS 1.2 and TLS 1.3 suites accepted"
-msgstr ""
+msgstr "Les suites de TLS 1.2 et de TLS 1.3 acceptées"
 
 #: docs/node/server-requests.md
 msgid "The largest and most deeply nested message accepted"
-msgstr ""
+msgstr "Le message le plus grand et le plus profondément imbriqué qui soit accepté"
 
 #: docs/node/server-requests.md
 msgid "the standard's forms"
-msgstr ""
+msgstr "les formes du standard"
 
 #: docs/node/server-requests.md
 msgid "How the answers are written in JSON and XML ([`Naming`](1))"
-msgstr ""
+msgstr "Comment s'écrivent les réponses en JSON et en XML ([`Naming`](1))"
 
 #: docs/node/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on."
-msgstr ""
+msgstr "Si le programme est averti d'une requête en HTTPS dont le JSON ou le XML ne peut pas être lu, pour y répondre lui-même, au lieu qu'elle reçoive en réponse `400 Bad Request`. À partir de la 1.5.0."
 
 #: docs/node/server-requests.md
 msgid "A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`, where it does not wait."
-msgstr ""
+msgstr "Un temps négatif est l'absence de limite. Un temps de 0 est refusé, sauf dans `acceptTimeoutMs`, où il n'attend pas."
 
 #: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
-msgstr ""
+msgstr "Un serveur peut demander à un client d'échanger les rôles (*Set Endpoint Role*), puis envoyer ses requêtes sur la même connexion. `client.serve(handler)` le fait, et donne le `ServeEnd`. Elle a besoin d'une connexion directement sur TLS qui reste ouverte : sur HTTPS, avec `Connection.PER_REQUEST` ou sur un [transport du programme](1) sans `receive` ni `reply`, c'est une `ConfigurationError` avant que rien ne soit envoyé. L'attente de chaque requête est soumise au délai d'attente du client (30 secondes) : connectez-vous avec un `timeoutMs` négatif pour attendre aussi longtemps qu'il le faut."
 
 #: docs/node/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond(handler, message)` répond à un message de requête (TTLV) et donne `response`, le message à renvoyer, et `role`, l'`EndpointRole` qu'a le client après lui : pour un programme qui reçoit les messages à sa façon. Un troisième argument, des `RespondOptions`, a `timeStamp`, le *Time Stamp* de la réponse en secondes depuis 1970 (non donné : maintenant), et `maxMessageSize` et `maxDepth`, les limites avec lesquelles se lit la requête (non données : 16 MiB et 64 niveaux). À une requête qui les dépasse, il est répondu *Invalid Message*."
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Sur une connexion d'un listener, `receive()` et `reply(response)` font ce que fait `serve`, un message à la fois : pour un programme qui fait quelque chose entre deux d'entre eux. `receive()` donne null quand le serveur a fermé la connexion. Les temps et les limites sont ceux du listener."
 
 #: docs/node/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable`, `receive()` fails with an `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "À une requête sur HTTPS dont le JSON ou le XML ne peut pas être lu, il est répondu `400 Bad Request`, et le programme n'en sait rien. Avec `ListenerOptions.handOverUnreadable`, `receive()` échoue avec une `InvalidResponse`, comme elle le fait sans HTTPS, et la connexion continue : répondez avec `reply`, et recevez de nouveau. `serve` finit avec cette erreur, sans avoir répondu ; après `reply`, elle peut être rappelée. La réponse à donner est celle de `respond` à ce qui n'est pas du KMIP, *Invalid Message*."
 
 #: docs/node/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with an `HttpError`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "À une requête dont l'en-tête HTTP ne peut pas être lu, il est répondu `400 Bad Request`, et à celle qui dépasse la plus grande taille, `413 Content Too Large`. Ensuite, `receive()` et `serve` échouent avec une `HttpError`, et la connexion est finie : le `receive()` suivant donne null."
 
 #: docs/node/server-requests.md
 msgid "`respond` also serves to test a handler, without a network:"
-msgstr ""
+msgstr "`respond` sert aussi à tester un handler, sans réseau :"
 
 #: docs/node/server-requests.md
 msgid "An `AsyncPool` does not answer the server's requests: use a listener, or a client of its own."
-msgstr ""
+msgstr "Un `AsyncPool` ne répond pas aux requêtes du serveur : utilisez un listener, ou un client à part."
 
 #: docs/node/server-requests.md
 msgid "Credentials in the server's requests are not looked at: TLS authenticates the server when the connection is opened."
-msgstr ""
+msgstr "Les informations d'identification des requêtes du serveur ne sont pas regardées : c'est TLS qui authentifie le serveur à l'ouverture de la connexion."
 
 #: docs/node/server-requests.md
 msgid "Vendor fields in the server's requests are not kept ([vendors.md](1))."
-msgstr ""
+msgstr "Les champs de fournisseur des requêtes du serveur ne sont pas gardés ([vendors.md](1))."
 
 #: docs/node/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play its part with the library's own client."
-msgstr ""
+msgstr "**Testé sans vrai serveur.** Aucun serveur qui envoie ces requêtes n'était disponible : les tests jouent son rôle avec le client de la bibliothèque elle-même."
 
 #: docs/node/probe.md
 msgid "Part of the [Node.js guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing usable on the server. [Its guide](3) says how it measures, what its account needs and how its report is read; this page is how Node.js uses it."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). La sonde mesure ce dont un serveur KMIP a besoin au-delà du standard et l'écrit comme un [profil](2), sans rien laisser d'utilisable sur le serveur. [Son guide](3) dit comment elle mesure, ce dont a besoin son compte et comment se lit son rapport ; cette page dit comment l'utilise Node.js."
 
 #: docs/node/probe.md
 msgid "The package brings `kmipkit-probe`:"
-msgstr ""
+msgstr "Le paquet apporte `kmipkit-probe` :"
 
 #: docs/node/probe.md
 msgid "Its [options](1), files, output and exit codes are those of the command in every language. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`), where other users do not see them. Ctrl+C and SIGTERM stop the measuring: it destroys what it made and ends ([the rule](2))."
-msgstr ""
+msgstr "Ses [options](1), ses fichiers, sa sortie et ses codes de sortie sont ceux de la commande dans tous les langages. Donnez les mots de passe dans l'environnement (`KMIPKIT_PROBE_PASSWORD`), où ne les voient pas les autres utilisateurs. Ctrl+C et SIGTERM arrêtent la mesure : elle détruit ce qu'elle a créé et finit ([la règle](2))."
 
 #: docs/node/probe.md
 msgid "`probe.command(args, { signal })` runs it inside a program and gives its exit code. It writes on the file descriptors of the process, not on `process.stdout`."
-msgstr ""
+msgstr "`probe.command(args, { signal })` l'exécute à l'intérieur d'un programme et donne son code de sortie. Elle écrit dans les descripteurs de fichier du processus, pas dans `process.stdout`."
 
 #: docs/node/probe.md
 msgid "`import { run } from 'kmipkit/probe'` is the same. It lasts from some seconds to minutes, off the event loop. [`probe.ts`](1) is a whole program."
-msgstr ""
+msgstr "`import { run } from 'kmipkit/probe'` est la même chose. Elle dure de quelques secondes à quelques minutes, hors de la boucle d'événements. [`probe.ts`](1) est un programme complet."
 
 #: docs/node/probe.md
 msgid "**What is an error**: only options that cannot be, before anything is sent. A server that does not answer and a run that was stopped are results: `exit` says how it ended and `problems` why."
-msgstr ""
+msgstr "**Ce qui est une erreur** : seulement des options impossibles, avant que rien ne soit envoyé. Un serveur qui ne répond pas et une exécution arrêtée sont des résultats : `exit` dit comment elle a fini et `problems` pourquoi."
 
 #: docs/node/probe.md
 msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
-msgstr ""
+msgstr "Des `Options` avec l'hôte, TLS, les temps, `maxMessageSize`, `maxDepth`, les informations d'identification, `httpsPath`, et dans `versions` celles à mesurer. Tout autre champ est refusé, par son nom : c'est la sonde qui le décide."
 
 #: docs/node/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS"
-msgstr ""
+msgstr "Les ports de KMIP sur TLS et sur HTTPS"
 
 #: docs/node/probe.md
 msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quelles façons mesurer : `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Une façon en TTLV en dit plus : JSON et XML sont comparés à elle ([sans elle](1))."
 
 #: docs/node/probe.md
 msgid "The four"
-msgstr ""
+msgstr "Les quatre"
 
 #: docs/node/probe.md
 msgid "The [vendor tables](1) of the product, `'cosmian'`"
-msgstr ""
+msgstr "Les [tables de fournisseur](1) du produit, `'cosmian'`"
 
 #: docs/node/probe.md
 msgid "What the profile says the product is"
-msgstr ""
+msgstr "Ce que le profil dit qu'est le produit"
 
 #: docs/node/probe.md
 msgid "What the server says"
-msgstr ""
+msgstr "Ce que dit le serveur"
 
 #: docs/node/probe.md
 msgid "The identifier of the run, in the names of its objects, and the date of the notes"
-msgstr ""
+msgstr "L'identifiant de l'exécution, dans les noms de ses objets, et la date des notes"
 
 #: docs/node/probe.md
 msgid "New, today"
-msgstr ""
+msgstr "Nouveau, aujourd'hui"
 
 #: docs/node/probe.md
 msgid "The file that lists the run's objects as it goes. It must not be there: if it is, nothing is measured and `exit` is `ProbeExit.FAILED`. The program removes it when a run ends well ([below](1))"
-msgstr ""
+msgstr "Le fichier qui liste au fur et à mesure les objets de l'exécution. Il ne doit pas exister : s'il existe, rien n'est mesuré et `exit` est `ProbeExit.FAILED`. C'est au programme de le supprimer quand une exécution finit bien ([ci-dessous](1))"
 
 #: docs/node/probe.md
 msgid "Send nothing that creates or changes anything"
-msgstr ""
+msgstr "N'envoyer rien qui crée ou modifie quoi que ce soit"
 
 #: docs/node/probe.md
 msgid "Keep every exchange, without secrets, in `result.transcript`; or play one back"
-msgstr ""
+msgstr "Garder chaque échange, sans secrets, dans `result.transcript` ; ou en rejouer un"
 
 #: docs/node/probe.md
 msgid "A function told each request before it is sent"
-msgstr ""
+msgstr "Une fonction à laquelle on dit chaque requête avant de l'envoyer"
 
 #: docs/node/probe.md
 msgid "An `AbortSignal` that stops the run: its objects are destroyed first"
-msgstr ""
+msgstr "Un `AbortSignal` qui arrête l'exécution : ses objets sont d'abord détruits"
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
@@ -3375,103 +3375,103 @@ msgstr "`ProbeExit.DONE`, `ProbeExit.FAILED` ou `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
-msgstr ""
+msgstr "Si elle a été arrêtée, son identifiant, et pourquoi elle n'a pas fini avec `DONE`"
 
 #: docs/node/probe.md
 msgid "What the server said of itself"
-msgstr ""
+msgstr "Ce qu'a dit le serveur de lui-même"
 
 #: docs/node/probe.md
 msgid "A `ProbeFinding` for each setting: `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
-msgstr ""
+msgstr "Un `ProbeFinding` pour chaque paramètre : `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
 
 #: docs/node/probe.md
 msgid "A `ProbeObservation` for what no setting changes: `subject`, `verdict`, `text`..."
-msgstr ""
+msgstr "Une `ProbeObservation` pour ce que ne change aucun paramètre : `subject`, `verdict`, `text`..."
 
 #: docs/node/probe.md
 msgid "A `ProbeObject` for each object it made, with what `remains` of it; a `ProbeLost` where it cannot know"
-msgstr ""
+msgstr "Un `ProbeObject` pour chaque objet qu'elle a créé, avec ce qui en `remains` ; un `ProbeLost` là où elle ne peut pas le savoir"
 
 #: docs/node/probe.md
 msgid "The profile and the report (Markdown), as text"
-msgstr ""
+msgstr "Le profil et le rapport (Markdown), comme du texte"
 
 #: docs/node/probe.md
 msgid "The exchanges, and where a run played back differed"
-msgstr ""
+msgstr "Les échanges, et où a différé une exécution rejouée"
 
 #: docs/node/probe.md
 msgid "The form of the standard works"
-msgstr ""
+msgstr "La forme du standard fonctionne"
 
 #: docs/node/probe.md
 msgid "The server needs `value`"
-msgstr ""
+msgstr "Le serveur a besoin de `value`"
 
 #: docs/node/probe.md
 msgid "None does: for a person"
-msgstr ""
+msgstr "Aucune ne fonctionne : pour une personne"
 
 #: docs/node/probe.md
 msgid "No answer needed the setting; it was not measured (`why`)"
-msgstr ""
+msgstr "Aucune réponse n'a eu besoin du paramètre ; il n'a pas été mesuré (`why`)"
 
 #: docs/node/probe.md
 msgid "One transport or version needs what another refuses"
-msgstr ""
+msgstr "Un transport ou une version a besoin de ce que refuse un autre"
 
 #: docs/node/probe.md
 msgid "`verdict` is a `ProbeVerdict`: `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED` or `UNCLEAR`. `remains` is a `ProbeRemains`: `NOTHING`, `RECORD` (a record in the state *Destroyed*, which KMIP cannot erase), `UNUSABLE`, or `LEFT`: it may still be usable, clean up."
-msgstr ""
+msgstr "`verdict` est un `ProbeVerdict` : `AS_STANDARD`, `DEVIATES`, `NOT_SUPPORTED` ou `UNCLEAR`. `remains` est un `ProbeRemains` : `NOTHING`, `RECORD` (un enregistrement dans l'état *Destroyed*, que KMIP ne peut pas effacer), `UNUSABLE`, ou `LEFT` : il est peut-être encore utilisable, nettoyez."
 
 #: docs/node/probe.md
 msgid "A process that is killed leaves the objects of that moment. With `ledger`, or with the `run` of its names, `cleanup` destroys them, and nothing else:"
-msgstr ""
+msgstr "Un processus tué laisse les objets de ce moment. Avec `ledger`, ou avec le `run` de leurs noms, `cleanup` les détruit, et rien d'autre :"
 
 #: docs/node/vendors.md
 msgid "Part of the [Node.js guide](1). KMIP lets a product add tags of its own and values to the enumerations. Two products may give one number different meanings, so the library takes a vendor's number for nothing until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. The design, and how a vendor's tables are added: [vendors.md](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). KMIP laisse un produit ajouter ses propres tags et des valeurs aux énumérations. Deux produits peuvent donner au même nombre des sens différents : la bibliothèque ne prend donc le nombre d'un fournisseur pour rien avant que le programme dise de qui il est. Un programme qui n'utilise que ce que définit KMIP n'a besoin de rien de cette page. La conception, et comment s'ajoutent les tables d'un fournisseur : [vendors.md](2)."
 
 #: docs/node/vendors.md
 msgid "The package has an object for each product that the library has the tables of: today one, `Cosmian`, for Cosmian KMS, read at version 5.30.0."
-msgstr ""
+msgstr "Le paquet a un objet pour chaque produit dont la bibliothèque a les tables : aujourd'hui un seul, `Cosmian`, pour Cosmian KMS, lu à la version 5.30.0."
 
 #: docs/node/vendors.md
 msgid "Its name, `'Cosmian KMS'`"
-msgstr ""
+msgstr "Son nom, `'Cosmian KMS'`"
 
 #: docs/node/vendors.md
 msgid "The tags it adds: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
-msgstr ""
+msgstr "Les tags qu'il ajoute : `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`"
 
 #: docs/node/vendors.md
 msgid "The values it adds to that enumeration"
-msgstr ""
+msgstr "Les valeurs qu'il ajoute à cette énumération"
 
 #: docs/node/vendors.md
 msgid "Its *Certificate Attributes* ([below](1))"
-msgstr ""
+msgstr "Ses *Certificate Attributes* ([ci-dessous](1))"
 
 #: docs/node/vendors.md
 msgid "A vendor's value goes where the standard ones go. A vendor's tag makes an `Item`, and goes among attributes with `addItem`."
-msgstr ""
+msgstr "La valeur d'un fournisseur va là où vont les standard. Le tag d'un fournisseur fait un `Item`, et va parmi les attributs avec `addItem`."
 
 #: docs/node/vendors.md
 msgid "A field of the request with a vendor's tag goes in `call: { extensions: [item] }`, or, in a batch, to one request with `batch.extensions(receipt, [item])`."
-msgstr ""
+msgstr "Un champ de la requête avec le tag d'un fournisseur va dans `call: { extensions: [item] }` ou, dans un lot, dans une seule requête avec `batch.extensions(receipt, [item])`."
 
 #: docs/node/vendors.md
 msgid "What a response has with a vendor's tag is in `response.extensions`, or among its attributes."
-msgstr ""
+msgstr "Ce qu'a une réponse avec le tag d'un fournisseur est dans `response.extensions`, ou parmi ses attributs."
 
 #: docs/node/vendors.md
 msgid "The pair is the type `VendorAttributeName`, and the value a `VendorAttributeValue`. A list of attributes takes one with `addVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "La paire est le type `VendorAttributeName`, et la valeur une `VendorAttributeValue`. Une liste d'attributs en prend un avec `addVendorAttribute(name, value)`. Les noms de Cosmian KMS sont des constantes, chacune avec son fournisseur ([la liste](1)). Un certificat valide pendant un an :"
 
 #: docs/node/vendors.md
 msgid "Integer: a whole one of 32 bits"
-msgstr ""
+msgstr "Integer : un entier de 32 bits"
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
@@ -3479,19 +3479,19 @@ msgstr "Pour un serveur auquel on a donné un autre fournisseur, écrivez la pai
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 refuse les attributs qu'a KMIP pour le sujet de *Certify* et lit une structure à lui, avec 24 champs. `Cosmian.certificateAttributes` la construit à partir de ceux que donne le programme (leur type est `CertificateAttributesFields`, exporté à partir de la 1.4.0) :"
 
 #: docs/node/vendors.md
 msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It is an adaptation to one server, recorded in [interop.md](2), and nothing sends it unless the program does."
-msgstr ""
+msgstr "[`certificate.ts`](1) l'envoie quand `KMIP_PROFILE` nomme Cosmian KMS. C'est une adaptation à un seul serveur, notée dans [interop.md](2), et rien ne l'envoie sauf si le programme le fait."
 
 #: docs/node/vendors.md
 msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
-msgstr ""
+msgstr "`vendors` dans les options, ou `client.addVendor(...)`, dit quels produits est le serveur : un nom, ou `{ product, version }`. Cela ne change jamais ce que veut dire une requête. Cela nomme les valeurs du fournisseur dans les traces et les aperçus, lit ses noms en JSON et en XML, les écrit avec `extensionNames: ExtensionNames.BY_NAME`, et avec une `version` refuse ce que n'a pas cette version. Un [profil](1) déclare son produit."
 
 #: docs/node/vendors.md
 msgid "`vendorProducts()` lists the products the library has, `vendorProduct('cosmian')` gives the full name of one, and `vendorTag(product, name)` and `vendorValue(product, tag, name)` the numbers of the names a vendor writes (0 if not known)."
-msgstr ""
+msgstr "`vendorProducts()` liste les produits qu'a la bibliothèque, `vendorProduct('cosmian')` donne le nom entier de l'un d'eux, et `vendorTag(product, name)` et `vendorValue(product, tag, name)` les nombres des noms qu'écrit un fournisseur (0 s'ils sont inconnus)."
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -3507,7 +3507,7 @@ msgstr "Une énumération propre au produit porte le nom de son tag, et ses vale
 
 #: docs/node/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.addOperation`, whose answer `BatchResults.get` gives. From 1.4.0 on. Both take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "C'est un appel comme un autre : la version, les informations d'identification et l'en-tête de la connexion, ses erreurs et sa trace. La bibliothèque ne peut pas savoir ce que fait l'opération : la requête n'est donc renvoyée que si rien n'en avait été envoyé. Dans un lot, c'est `Batch.addOperation`, dont `BatchResults.get` donne la réponse. À partir de la 1.4.0. Les deux prennent aussi le numéro d'une opération de KMIP, pour une charge utile propre au programme ([requêtes](1))."
 
 #: docs/node/vendors.md
 msgid "The extensions of the answer that are not critical come in `messageExtensions` of the response, for the program to look at. The library knows none, so an answer with a critical one is an error, as KMIP says. In a batch, `Batch.messageExtensions` gives them to one request. `sendRaw` and `sendOperation` send them and give only the payload of the answer. From 1.5.0 on."
@@ -3515,27 +3515,27 @@ msgstr "Les extensions de la réponse qui ne sont pas critiques arrivent dans `m
 
 #: docs/node/vendors.md
 msgid "A vendor's field is kept in a payload and among attributes, not inside another structure of KMIP ([vendors.md](1))."
-msgstr ""
+msgstr "Un champ de fournisseur est gardé dans une charge utile et parmi les attributs, pas à l'intérieur d'une autre structure de KMIP ([vendors.md](1))."
 
 #: docs/node/diagnostics.md
 msgid "Part of the [Node.js guide](1). How to find out why something does not work, in the order that usually finds it soonest. The same tools in every language are in [diagnostics.md](2); the failures met first are in [troubleshooting](3)."
-msgstr ""
+msgstr "Fait partie du [guide de Node.js](1). Comment trouver pourquoi quelque chose ne fonctionne pas, dans l'ordre qui le trouve d'habitude le plus tôt. Les mêmes outils dans tous les langages sont dans [diagnostics.md](2) ; les échecs que l'on rencontre en premier sont dans [dépannage](3)."
 
 #: docs/node/diagnostics.md
 msgid "The error and its hint"
-msgstr ""
+msgstr "L'erreur et son indication"
 
 #: docs/node/diagnostics.md
 msgid "Print the whole error: `String(error)` has the message and the hint, which names the setting or the method to look at, and `error.detail` what OpenSSL or the operating system said ([errors](1))."
-msgstr ""
+msgstr "Affichez l'erreur entière : `String(error)` a le message et l'indication, qui nomme le paramètre ou la méthode à regarder, et `error.detail` ce qu'ont dit OpenSSL ou le système d'exploitation ([erreurs](1))."
 
 #: docs/node/diagnostics.md
 msgid "`validateRequest` makes every check `send` makes and sends nothing. `previewRequest` gives the whole message as text, with the size of its Byte Strings and not their value, and `(hidden)` in the place of a password:"
-msgstr ""
+msgstr "`validateRequest` fait toutes les vérifications que fait `send` et n'envoie rien. `previewRequest` donne le message entier comme du texte, avec la taille de ses Byte Strings et non leur valeur, et `(hidden)` à la place d'un mot de passe :"
 
 #: docs/node/diagnostics.md
 msgid "Both work without a server too, over a transport that sends nothing ([requests](1))."
-msgstr ""
+msgstr "Les deux fonctionnent aussi sans serveur, sur un transport qui n'envoie rien ([requêtes](1))."
 
 #: docs/node/diagnostics.md
 msgid "`trace` in the options, or `client.setTrace(function)` later, gives a function an `Event` as each thing happens:"
