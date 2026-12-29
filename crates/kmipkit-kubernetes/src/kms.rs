@@ -74,7 +74,7 @@ impl fmt::Display for Failure {
 /// if the look has no time left.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
-        if let Error::Refused(why) = error {
+        if let Error::Refused(why) = error.cause() {
             return Failure::new("KmipTimeout", why);
         }
         if refused_with(&error, ResultReason::AuthenticationNotSuccessful) {

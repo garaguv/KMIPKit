@@ -405,7 +405,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - Every detail as a field: `error_of_the_server`.
 - Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`.
 - A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`.
-- A hook that sees, fills or refuses each request: `hook_refuses`, `hook_that_throws`.
+- A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`.
 - A log, and an event for each call and each wait: `trace_that_throws`.
 - Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`.
 - Its limits as constants: `envelope_limits`.

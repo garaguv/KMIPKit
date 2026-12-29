@@ -308,6 +308,12 @@ pub enum Error {
     /// target that makes no objects. Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Transfer(String),
+    /// A request that never left, of a call that had sent others before it:
+    /// [`Client::retire`], [`Envelope::rewrap`](crate::envelope::Envelope::rewrap)
+    /// or [`transfer`](crate::transfer::transfer). The server may have done
+    /// those, so [`Error::nothing_was_sent`] is false. All else that this error
+    /// answers is of the one inside, which [`Error::cause`] gives. From 1.6.0 on.
+    LaterRequest(Box<Error>),
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -351,6 +357,13 @@ impl fmt::Display for Message<'_> {
         let error = self.0;
         if let Error::Byok { step, error, .. } = error {
             return write!(f, "{} (while {step})", Message(error));
+        }
+        if let Error::LaterRequest(error) = error {
+            return write!(
+                f,
+                "{} (what the call sent before it was sent)",
+                Message(error)
+            );
         }
         match error.origin() {
             Origin::Server => f.write_str("KMIP server: ")?,
@@ -471,7 +484,7 @@ impl fmt::Display for Message<'_> {
                 Ok(())
             }
             // Written above, with the origin of what failed.
-            Error::Byok { .. } => Ok(()),
+            Error::Byok { .. } | Error::LaterRequest(_) => Ok(()),
         }
     }
 }
@@ -509,6 +522,7 @@ impl Error {
     fn advice(&self) -> Option<String> {
         let hint = match self {
             Error::Byok { hint, error, .. } => return hint.clone().or_else(|| error.advice()),
+            Error::LaterRequest(error) => return error.advice(),
             Error::Transport(error) => return transport_hint(error),
             Error::UnreadableAttributes { .. } => {
                 return Some(format!(
@@ -524,7 +538,7 @@ impl Error {
                  server when connecting; what the request uses belongs to another."
             }
             Error::InvalidRequest(_) => {
-                "nothing was sent: the request is not one KMIP allows in the version the \
+                "it was not sent: the request is not one KMIP allows in the version the \
                  connection speaks (`Client::version`)."
             }
             Error::InvalidResponse(_) => {
@@ -570,7 +584,7 @@ impl Error {
             }
             Error::Refused(_) => {
                 "a function given to the client (`ClientBuilder::request_hook`) decided not to \
-                 send it; its reason is in the message. Nothing reached the server."
+                 send it; its reason is in the message. That request did not reach the server."
             }
             Error::IdentifierMismatch { .. } => {
                 "KMIP says the response names the object its request named, and this one names \
@@ -612,7 +626,7 @@ impl Error {
     /// ```
     pub fn detail(&self) -> Option<String> {
         match self {
-            Error::Byok { error, .. } => error.detail(),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => error.detail(),
             Error::Transport(error) => error.detail(),
             Error::UnreadableAttributes { error, .. } => Some(error.to_string()),
             Error::Decode { error, .. } => Some(error.to_string()),
@@ -628,12 +642,13 @@ impl Error {
         matches!(self.cause(), Error::Transport(transport::Error::Io(_)))
     }
 
-    /// What failed: the error inside [`Error::Byok`], and any other itself.
+    /// What failed: the error inside [`Error::Byok`] or
+    /// [`Error::LaterRequest`], and any other itself.
     /// Of a refusal of the server it is the [`Error::Server`] with its
     /// *Result Reason*.
     pub fn cause(&self) -> &Error {
         match self {
-            Error::Byok { error, .. } => error.cause(),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => error.cause(),
             error => error,
         }
     }
@@ -643,9 +658,10 @@ impl Error {
     /// operation.
     ///
     /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
-    /// four. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
+    /// five. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
     /// [`Error::Envelope`] or an [`Error::Transfer`] that comes after the KMS
-    /// was asked, or may (from 1.6.0 on; before, it was true). It is
+    /// was asked, or may (from 1.6.0 on; before, it was true). It is false for
+    /// an [`Error::LaterRequest`], of a call that had sent others. It is
     /// also true of a connection that could not be opened at all: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
@@ -668,7 +684,7 @@ impl Error {
     pub fn nothing_was_sent(&self) -> bool {
         match self {
             // The requests before the one that failed were.
-            Error::Byok { .. } => return false,
+            Error::Byok { .. } | Error::LaterRequest(_) => return false,
             Error::Key(what) | Error::Envelope(what) | Error::Transfer(what) => {
                 return what.ends_with(BEFORE_SENDING);
             }
@@ -694,6 +710,15 @@ impl Error {
             Error::Envelope(what) => Error::Envelope(marked(what)),
             Error::Transfer(what) => Error::Transfer(marked(what)),
             other => other,
+        }
+    }
+
+    /// The same error, of a call that had sent another request before: it does
+    /// not say that nothing was sent.
+    pub(crate) fn after_sending(self) -> Error {
+        match self.nothing_was_sent() {
+            true => Error::LaterRequest(Box::new(self)),
+            false => self,
         }
     }
 
@@ -1065,7 +1090,7 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
              (`ClientBuilder::https`), or not a KMIP port at all."
         }
         transport::Error::Encoding(_) => {
-            "nothing was sent: the message cannot be written in the connection's encoding \
+            "it was not sent: the message cannot be written in the connection's encoding \
              (XML cannot hold control characters but tab, line feed and carriage return). \
              TTLV holds every message (`ClientBuilder::encoding`)."
         }
@@ -1465,7 +1490,7 @@ fn is_repeatable(operation: &Enumerated<spec::Operation>) -> bool {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Error::Byok { error, .. } => Some(error),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => Some(error),
             Error::Transport(error) => Some(error),
             Error::InvalidRequest(error)
             | Error::InvalidResponse(error)
@@ -3214,6 +3239,7 @@ mod tests {
                 hint: None,
                 error: Box::new(Error::NotPerformed),
             },
+            Error::LaterRequest(Box::new(Error::Refused("a reason".to_string()))),
         ]
     }
 
@@ -3379,7 +3405,8 @@ mod tests {
                 | Error::Envelope(_)
                 | Error::Key(_)
                 | Error::Transfer(_)
-                | Error::Byok { .. } => {}
+                | Error::Byok { .. }
+                | Error::LaterRequest(_) => {}
             }
         }
         errors

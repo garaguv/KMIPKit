@@ -9,6 +9,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
@@ -21,6 +22,7 @@ import org.jose4j.jwk.PublicJsonWebKey;
 import org.jose4j.jws.JsonWebSignature;
 import org.jose4j.lang.JoseException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /** Signing tokens (docs/jwt.md), verified by jose4j from the JWK Set alone. */
 class JwsKeyTest {
@@ -112,6 +114,34 @@ class JwsKeyTest {
                 assertTrue(unsealed.nothingWasSent(), unsealed.toString());
             }
         }
+    }
+
+    @Test
+    void commonLaterRequestRefused() {
+        try (Client client = client()) {
+            Id key = client.createAesKey(256)
+                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            client.activate(key).send();
+            try (Envelope envelope = new Envelope(key)) {
+                byte[] sealed = envelope.seal(client, "data".getBytes(StandardCharsets.UTF_8), new byte[0]);
+                client.setRequestHook(message -> {
+                    int asked = message.find(Tag.OPERATION).enumerationValue();
+                    return asked == Operation.DESTROY || asked == Operation.ENCRYPT
+                        ? Verdict.refuse("not now") : Verdict.send();
+                });
+                Item reason = Structures.revocationReason(RevocationReasonCode.SUPERSEDED);
+                refusedNow(false, () -> envelope.rewrap(client, sealed, key));
+                refusedNow(false, () -> client.retire(key, reason).send());
+                refusedNow(true, () -> client.destroy(key).send());
+            }
+        }
+    }
+
+    private static void refusedNow(boolean nothingWasSent, Executable call) {
+        KmipException refused = assertThrows(KmipException.class, call);
+        assertEquals(ErrorKind.REFUSED, refused.kind());
+        assertTrue(refused.getMessage().contains("not now"), refused.toString());
+        assertEquals(nothingWasSent, refused.nothingWasSent(), refused.toString());
     }
 
     @Test

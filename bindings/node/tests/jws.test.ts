@@ -28,11 +28,14 @@ import {
   jwkSet,
   KeyFormatType,
   KmipKey,
+  Operation,
   Pool,
   privateKey as privateKeyOf,
   publicKey as publicKeyOf,
+  Refused,
   revocationReason,
   RevocationReasonCode,
+  Tag,
   Version,
 } from '../src/index.ts';
 
@@ -195,6 +198,32 @@ test('common_key_error_after_the_server_was_asked', async () => {
   await assert.rejects(envelope.rewrap(client, sealed, tooLong), says(false));
   await assert.rejects(byok.wrap(client, uniqueIdentifier, Cloud.AWS, none), says(true));
   await assert.rejects(other.seal(client, data, none), says(true));
+});
+
+test('common_later_request_refused', async () => {
+  const usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
+  const { uniqueIdentifier } = await client.createAesKey(256, { usage });
+  await client.activate(uniqueIdentifier);
+  const envelope = closing(new Envelope(uniqueIdentifier));
+  const sealed = await envelope.seal(client, Buffer.from('data'), Buffer.from('none'));
+  const reason = revocationReason(RevocationReasonCode.SUPERSEDED);
+  const says = (nothingWasSent: boolean) => (error: unknown) =>
+    error instanceof Refused &&
+    error.message.includes('not now') &&
+    error.nothingWasSent === nothingWasSent;
+  await client.setRequestHook((message) => {
+    const asked = message.find(Tag.OPERATION)?.getEnumeration();
+    return asked === Operation.DESTROY || asked === Operation.ENCRYPT
+      ? { refuse: 'not now' }
+      : 'send';
+  });
+  try {
+    await assert.rejects(envelope.rewrap(client, sealed, uniqueIdentifier), says(false));
+    await assert.rejects(client.retire(uniqueIdentifier, reason), says(false));
+    await assert.rejects(client.destroy(uniqueIdentifier), says(true));
+  } finally {
+    await client.setRequestHook(null);
+  }
 });
 
 test('common_jwt_vectors', async () => {

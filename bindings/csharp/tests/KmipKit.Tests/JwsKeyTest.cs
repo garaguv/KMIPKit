@@ -108,6 +108,28 @@ public class JwsKeyTest
     }
 
     [Fact]
+    public void CommonLaterRequestRefused()
+    {
+        using Client client = Connect();
+        Id key = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+            .Send().UniqueIdentifier;
+        client.Activate(key).Send();
+        using var envelope = new Envelope(key);
+        byte[] sealedData = envelope.Seal(client, "data"u8.ToArray(), default);
+        client.SetRequestHook(message => message.Find(Tag.Operation)!.EnumerationValue is Operation.Destroy or Operation.Encrypt
+            ? Verdict.Refuse("not now") : Verdict.Send());
+        void Refused(bool nothingWasSent, Action call)
+        {
+            var refused = Assert.ThrowsAny<KmipException>(call);
+            Assert.Equal((ErrorKind.Refused, nothingWasSent), (refused.Kind, refused.NothingWasSent));
+            Assert.Contains("not now", refused.Message);
+        }
+        Refused(false, () => envelope.Rewrap(client, sealedData, key));
+        Refused(false, () => client.Retire(key, Structures.RevocationReason(RevocationReasonCode.Superseded)).Send());
+        Refused(true, () => client.Destroy(key).Send());
+    }
+
+    [Fact]
     public void CommonJwtVectors()
     {
         using Client client = Connect();

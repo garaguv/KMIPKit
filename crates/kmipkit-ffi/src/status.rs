@@ -325,6 +325,7 @@ impl Details for Error {
                 error.fill(fields);
                 fields.c.step = fields.text(step);
             }
+            Error::LaterRequest(error) => return error.fill(fields),
             _ => return false,
         }
         true

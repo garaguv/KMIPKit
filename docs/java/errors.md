@@ -72,7 +72,7 @@ kind first; look at the rest only for what the kind does not say.
 | `detail()` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; null if there is nothing to add. Never a secret. |
 | `resultStatus()`, `resultReason()`, `resultMessage()` | What the server said, for the kind `SERVER`; 0, 0 and null otherwise. |
 | `correlationValue()` | For the kind `PENDING`, what to give to *Poll*; empty otherwise. |
-| `nothingWasSent()` | Whether it is certain the server received nothing. |
+| `nothingWasSent()` | Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on). |
 | `closedHere()` | Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on. |
 | `isConnectionFailure()` | Whether the connection is what failed. |
 | `isNotInVersion()` | Whether the request uses what the connection's KMIP version lacks. |
@@ -200,7 +200,7 @@ KMIP server: Check refused (Operation Not Supported): "Check is not supported"
 | `NO_COMMON_VERSION` | 11 | The server offers none of the KMIP versions the client may speak. | Only *Discover Versions*. |
 | `HTTP` | 12 | The HTTPS request was answered with a status other than 200, or with something that is not HTTP. | Perhaps. |
 | `LISTENER_CLOSED` | 13 | `listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting. | No. |
-| `REFUSED` | 14 | The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
+| `REFUSED` | 14 | The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on). |
 | `INTEGRITY` | 15 | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `INVALID_ARGUMENT` | 100 | The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`). | No. |
 | `INTERNAL` | 101 | A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe. | Not known after a panic; nothing if there was no thread (`nothingWasSent()`). |

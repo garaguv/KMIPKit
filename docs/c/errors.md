@@ -51,7 +51,7 @@ says what to do about each). 100, 101 and 102 are the header's own.
 | 11 | `KMIP_STATUS_NO_COMMON_VERSION` | The server speaks none of the client's KMIP versions. | Only *Discover Versions*. |
 | 12 | `KMIP_STATUS_HTTP` | The HTTPS request was not answered with a KMIP message. | Perhaps. |
 | 13 | `KMIP_STATUS_LISTENER_CLOSED` | `kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting. | No. |
-| 14 | `KMIP_STATUS_REFUSED` | The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
+| 14 | `KMIP_STATUS_REFUSED` | The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on). |
 | 15 | `KMIP_STATUS_INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | 100 | `KMIP_STATUS_INVALID_ARGUMENT` | The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing. | No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing. |
 | 101 | `KMIP_STATUS_INTERNAL` | A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](safety.md#what-a-program-can-make-the-library-do)). Or the system gave no thread for [a probe](probe.md). | Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`). |
@@ -75,7 +75,7 @@ treat it as a failure about which nothing is known.
 | `kmip_error_origin` | Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`. | 0 |
 | `kmip_error_hint` | What may fix it. | Null. |
 | `kmip_error_detail` | The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. | Null. |
-| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. | |
+| `kmip_error_nothing_was_sent` | Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on). | |
 | `kmip_error_is_connection_failure` | Whether the connection is what failed, and connecting again may help. | |
 | `kmip_error_is_not_in_version` | Whether the request was refused because it uses something the KMIP version of the connection does not have. | |
 | `kmip_error_closed_here` | Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on. | |

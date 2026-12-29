@@ -20,6 +20,11 @@ from kmipkit import (
     KeyBlock,
     PrivateKey,
     PublicKey,
+    Refuse,
+    Refused,
+    RevocationReason,
+    Send,
+    Verdict,
     byok,
     jwk_set,
 )
@@ -28,6 +33,8 @@ from kmipkit.constants import (
     CryptographicAlgorithm,
     CryptographicUsageMask,
     KeyFormatType,
+    Operation,
+    RevocationReasonCode,
     Tag,
 )
 from kmipkit.operations import CreateKeyPairRequest
@@ -126,6 +133,29 @@ def test_common_key_error_after_the_server_was_asked(servers: Servers) -> None:
     assert not rewrapped.value.nothing_was_sent
     assert wrapped.value.nothing_was_sent
     assert unsealed.value.nothing_was_sent
+
+
+def test_common_later_request_refused(servers: Servers) -> None:
+    def hook(message: Item) -> Verdict:
+        operation = message.find(Tag.OPERATION)
+        assert operation is not None
+        refused = operation.get_enumeration() in (Operation.DESTROY, Operation.ENCRYPT)
+        return Refuse("not now") if refused else Send()
+
+    reason = RevocationReason(RevocationReasonCode.SUPERSEDED).to_item()
+    with connected(servers) as client, Envelope(kms_key(client)) as envelope:
+        key = envelope.key
+        sealed = envelope.seal(client, b"data", b"")
+        client.set_request_hook(hook)
+        with pytest.raises(Refused, match="not now") as rewrapped:
+            envelope.rewrap(client, sealed, key)
+        with pytest.raises(Refused, match="not now") as retired:
+            client.retire(key, reason)
+        with pytest.raises(Refused, match="not now") as destroyed:
+            client.destroy(key)
+    assert not rewrapped.value.nothing_was_sent
+    assert not retired.value.nothing_was_sent
+    assert destroyed.value.nothing_was_sent
 
 
 def test_common_jwt_vectors(servers: Servers) -> None:

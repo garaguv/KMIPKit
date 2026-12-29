@@ -81,7 +81,7 @@ kind first; look at the rest only for what the kind does not say.
 | `ResultReason` | Its *Result Reason* (`kmipkit.ResultReasonItemNotFound`...), which prints as its name; 0 otherwise. |
 | `ResultMessage` | Its *Result Message*; `""` otherwise. |
 | `CorrelationValue` | For `StatusPending`, what to give to *Poll*; `nil` otherwise. |
-| `NothingWasSent` | Whether it is certain the server received nothing. |
+| `NothingWasSent` | Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on). |
 | `ConnectionFailure` | Whether the connection is what failed. |
 | `NotInVersion` | Whether the request uses what the connection's KMIP version lacks. |
 | `ClosedHere` | Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on. |
@@ -247,7 +247,7 @@ is the program's to keep out of logs
 | `StatusNoCommonVersion` | 11 | `NO_COMMON_VERSION` | The server offers none of the KMIP versions the client may speak. | Only *Discover Versions*. |
 | `StatusHTTP` | 12 | `HTTP` | The HTTPS request was answered with a status other than 200, or with something that is not HTTP. | Perhaps. |
 | `StatusListenerClosed` | 13 | `LISTENER_CLOSED` | `listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting. | No. |
-| `StatusRefused` | 14 | `REFUSED` | The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No. |
+| `StatusRefused` | 14 | `REFUSED` | The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](request-hook.md)). | No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on). |
 | `StatusIntegrity` | 15 | `INTEGRITY` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on. | *Decrypt* of the data key, perhaps, which changes nothing. |
 | `StatusInvalidArgument` | 100 | `INVALID_ARGUMENT` | The program gave something that cannot be passed on: no host in the options, a field the operation requires left out, a text with a zero byte, a nil request, a response of another operation, a negative size, a product the library has no tables for, a profile the library does not have or a version not written `major.minor.patch` (`FindProfile`), a profile file that cannot be read or is refused, or that lacks the version asked for (`LoadProfile`, `LoadProfileFile`, `ValidateProfile`), an object used after `Close` (except `listener.Accept()`, which fails with `StatusListenerClosed`). | No. |
 | `StatusInternal` | 101 | `INTERNAL` | A defect of the library: it panicked, and the panic was caught at the C boundary. Only a function that returns a status gives it; a getter gives an empty value instead ([safety](safety.md#c-code-in-a-go-program)). | Not known. |

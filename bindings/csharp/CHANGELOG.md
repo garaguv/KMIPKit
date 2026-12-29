@@ -131,6 +131,9 @@ interface the binding was generated for (`Abi.AbiVersion`).
 
 ### Fixed
 
+- `KmipException.NothingWasSent` is false for a request that is refused before it
+  is sent if the call had sent others: `Client.Retire`, `Envelope.Rewrap` or a transfer, stopped by the request hook
+  at its second request. It was true.
 - `Client.TlsDetails()` gives the version, the cipher suite and the group of one connection, also over
   a transport that connects again meanwhile.
 - An error of the kind Configuration that comes after the server was asked, or may, does not say that

@@ -134,6 +134,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- `Error::nothing_was_sent` is false for a request that is refused before it
+  is sent if the call had sent others: `Client::retire`, `Envelope::rewrap` or `transfer`, stopped by the request hook
+  at its second request. The error is an `Error::LaterRequest`, with that of the request inside:
+  `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
   `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
   a file that cannot be written once its data key was wrapped. It was true for all of them.

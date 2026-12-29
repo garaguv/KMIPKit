@@ -148,6 +148,9 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- `kmip_error_nothing_was_sent` is false for a request that is refused before it
+  is sent if the call had sent others: `kmip_retire`, `kmip_envelope_rewrap` or `kmip_transfer`, stopped by the request hook
+  at its second request. It was true.
 - `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
   was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
   envelope whose file cannot be written once its data key was wrapped, a transfer that stops after

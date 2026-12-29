@@ -532,7 +532,7 @@ pub fn transfer(
     let journal =
         Journal::open(journal, source_name, options.dry_run).map_err(Error::before_sending)?;
     let source_can = Abilities::ask(source)?;
-    let target_can = Abilities::ask(target)?;
+    let target_can = Abilities::ask(target).map_err(Error::after_sending)?;
     let way = if target_can.does(Operation::Import) && !options.register_only {
         TransferWay::Import
     } else if target_can.does(Operation::Register) {
@@ -566,8 +566,8 @@ pub fn transfer(
             stopped: None,
         },
     };
-    run.check_wrapping_key()?;
-    let unlisted = run.list()?;
+    run.check_wrapping_key().map_err(Error::after_sending)?;
+    let unlisted = run.list().map_err(Error::after_sending)?;
     run.all();
     if let Some(why) = unlisted {
         run.report.stopped.get_or_insert(why);

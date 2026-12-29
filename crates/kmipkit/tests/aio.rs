@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
-use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
+use kmipkit::client::{ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
@@ -1242,4 +1242,36 @@ async fn detect_profile_is_that_of_the_synchronous_client() {
         detected.nearest,
         Some(kmipkit::profiles::cosmian_kms("5.30.0").unwrap())
     );
+}
+
+/// As the blocking one: `common_later_request_refused` of tests/jws.rs.
+#[tokio::test]
+async fn a_later_request_refused_does_not_say_that_nothing_was_sent() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let key = client.create_aes_key(256).send().await.unwrap();
+    let key = key.unique_identifier;
+    client.activate(&key).send().await.unwrap();
+    let sent = Arc::new(Mutex::new(0));
+    // The Revoke, the second of three, and then the first.
+    for (spare, nothing_was_sent) in [(1, false), (0, true)] {
+        *sent.lock().unwrap() = 0;
+        let sent = Arc::clone(&sent);
+        client.set_request_hook(move |_| {
+            let mut sent = sent.lock().unwrap();
+            *sent += 1;
+            match *sent > spare {
+                true => Verdict::Refuse("not now".into()),
+                false => Verdict::Send,
+            }
+        });
+        let reason = RevocationReason::new(RevocationReasonCode::Superseded);
+        let error = client.retire(&key, reason).send().await.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
 }

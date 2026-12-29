@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex};
 use fake::moving::{AES, KEK, MADE, Moves, PASSWORD, marked, source, with_wrapping_key};
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use fake::{FakeServer, Shared};
+use kmipkit::client::Verdict;
 use kmipkit::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link, Name,
     RevocationReason,
@@ -865,6 +866,22 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
         of(&pair.run(&options), "aes").outcome,
         TransferOutcome::Moved
     );
+}
+
+/// The source was asked before the target.
+#[test]
+fn a_request_refused_at_the_target_does_not_say_that_nothing_was_sent() {
+    let version = Version::V2_1;
+    let both = Moves::ExportAndImport;
+    let pair = Pair::new((version, version), both, both);
+    for (refuses, nothing_was_sent) in [(0, true), (1, false)] {
+        let mut clients = [&pair.from, &pair.to].map(|line| Client::over(line.clone(), version));
+        clients[refuses].set_request_hook(|_| Verdict::Refuse("not now".into()));
+        let [source, target] = &mut clients;
+        let error = transfer(source, target, "old", &pair.journal, &wrapped()).unwrap_err();
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
 }
 
 #[test]
