@@ -5289,7 +5289,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "Le `Dispose()` de"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."
