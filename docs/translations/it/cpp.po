@@ -1839,7 +1839,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "`TlsVersion::Tls1_2` or `Tls1_3`."
-msgstr ""
+msgstr "`TlsVersion::Tls1_2` o `Tls1_3`."
 
 #: docs/cpp/settings.md
 msgid "The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax."
