@@ -5847,871 +5847,871 @@ msgstr "两个直方图的桶以秒为单位，从 0.1 ms 到一分钟，即约�
 
 #: docs/telemetry.md
 msgid "The number of calls, and of failures, is the count of the histogram: a backend counts its measures (in Prometheus, `rpc_client_call_duration_seconds_count`, by `rpc_method` and `error_type`)."
-msgstr ""
+msgstr "调用次数和失败次数就是直方图的计数：后端会统计其中的度量值数量（在 Prometheus 中是 `rpc_client_call_duration_seconds_count`，按 `rpc_method` 和 `error_type` 区分）。"
 
 #: docs/telemetry.md
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr ""
+msgstr "**Span。** 每次调用是一个 *client* 类型的 span，名称为 `KMIP` 加操作（`KMIP Create`），带有该度量值的属性；失败时状态为 *error*，并带有错误类别。它在调用结束时创建，开始时间则回填。meter 和 tracer 的名称都是 `kmipkit`。"
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**span 的父级是发出调用处的当前 span**，每种语言都是如此，从 1.4.0 起："
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "客户端的调用、客户端连接池的调用、批处理，以及通过它们发出调用的功能（信封、转移密钥、签名密钥、密码敏捷性任务）：跟踪函数由发出调用的线程来调用，适配器就在那里找到程序的 span。在 Go 中，它是传给该调用的 `ctx` 的 span，或 `WithContext` 的 span（[Go](1)）。"
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "异步连接池的请求：它的事件在库的线程上通知，因此每个绑定都在发出请求的地方取得上下文，与请求一起保存到响应交付为止，并在该上下文中运行跟踪函数。响应交付之后不保留任何内容；没有设置跟踪时也不取得任何内容。在 C 中由 `kmip_otel_call` 完成，程序要为每个请求调用它（[C](1)）。在 Rust 中，跟踪在发出调用的任务中调用。"
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "各语言如何取得上下文，以及把适配器包在自己跟踪函数中的程序如何保留上下文，见各语言的页面。"
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "对于 RPC 客户端的 span，**与 OpenTelemetry 约定的已知差异**如下；这些名称已在 1.2.0 中发布，所以予以保留："
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "span 的名称是 `KMIP` 加操作。约定要求只用方法名（`Create`），它在 `rpc.method` 中。"
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "span 和度量值没有 `server.address` 和 `server.port`，而约定要求在可以得到时提供它们：事件没有说明调用发往哪台服务器。"
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "连接池的仪表使用程序给连接池起的名称，这样就能区分多个连接池：请给每个连接池起不同的名称，因为后端会把同名的数值相加。`observePool` 返回的内容可以停止这些仪表，以便用同一名称观察另一个连接池；在 Rust 中，使用 `stop_observing_pool` 或丢弃连接池。在 C 和 C++ 中，必须在连接池消失之前停止。一个连接池只报告一次：再次观察时，使用最后一个名称。已关闭的连接池不再报告任何内容；在 C 中则是在其观察对象释放之后。仪表不会让连接池保持打开，Go 除外：Go 会一直持有它，直到连接池关闭，或调用了 `ObservePool` 返回的函数。"
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "信封发出的调用"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "[信封加密](1)没有自己的指标。密封是一次 *Encrypt*，解封是一次 *Decrypt*，与任何调用一样计数。[保留数据密钥](2)时，使用了已保留密钥的消息不发出调用，也不计数：剩下的调用就是没有可用密钥的次数。"
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "开销"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**没有跟踪时**：没有可以测量到的开销。每次调用多读取一次时钟；不创建任何事件。"
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**使用适配器时**：会创建跟踪的事件，包括请求和响应的文本（每次调用几微秒），并传给适配器（在绑定中要跨越 C ABI）。与到服务器的一次往返相比，直方图的一个度量值和一个 span 的开销很小；如果没有安装 OpenTelemetry provider，它们会直接丢弃。"
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
-msgstr ""
+msgstr "后量子密钥：ML-DSA 和 ML-KEM"
 
 #: docs/post-quantum.md
 msgid "Two kinds of keys that a quantum computer is not known to break, made and used in the server:"
-msgstr ""
+msgstr "这是两种目前不知道量子计算机能够破解的密钥，在服务器中创建和使用："
 
 #: docs/post-quantum.md
 msgid "**ML-DSA** (FIPS 204) signs and verifies, as RSA and ECDSA do."
-msgstr ""
+msgstr "**ML-DSA**（FIPS 204）用于签名和验证，与 RSA 和 ECDSA 一样。"
 
 #: docs/post-quantum.md
 msgid "**ML-KEM** (FIPS 203) gives two parties the same secret. The sender uses the receiver's public key and gets a secret and some bytes to send; the receiver gets the same secret from those bytes with the private key."
-msgstr ""
+msgstr "**ML-KEM**（FIPS 203）让双方得到同一个秘密。发送方使用接收方的公钥，得到一个秘密和一些要发送的字节；接收方用私钥从这些字节得到同一个秘密。"
 
 #: docs/post-quantum.md
 msgid "The private keys and the secrets stay in the server. What a program sees is the signature and the bytes to send. The connection itself is another matter: a post-quantum key exchange in TLS is a setting of the connection (in [Rust](1), and in the page *Connecting* of each language)."
-msgstr ""
+msgstr "私钥和秘密留在服务器中。程序看到的是签名和要发送的字节。连接本身是另一回事：TLS 中的后量子密钥交换是连接的一个设置（在 [Rust](1) 中，以及各语言的*连接*页面中）。"
 
 #: docs/post-quantum.md
 msgid "Every language does it with the ordinary operations, and has an example that does everything on this page:"
-msgstr ""
+msgstr "每种语言都用普通的操作来完成，并有一个示例演示本页的所有内容："
 
 #: docs/post-quantum.md
 msgid "[rust/post-quantum.md](1)"
-msgstr ""
+msgstr "[rust/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[c/post-quantum.md](1)"
-msgstr ""
+msgstr "[c/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[java/post-quantum.md](1)"
-msgstr ""
+msgstr "[java/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[csharp/post-quantum.md](1)"
-msgstr ""
+msgstr "[csharp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[cpp/post-quantum.md](1)"
-msgstr ""
+msgstr "[cpp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[python/post-quantum.md](1)"
-msgstr ""
+msgstr "[python/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[go/post-quantum.md](1)"
-msgstr ""
+msgstr "[go/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[node/post-quantum.md](1)"
-msgstr ""
+msgstr "[node/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "All of them print this:"
-msgstr ""
+msgstr "它们都输出："
 
 #: docs/post-quantum.md
 msgid "It needs KMIP 3.0"
-msgstr ""
+msgstr "它需要 KMIP 3.0"
 
 #: docs/post-quantum.md
 msgid "KMIP 2.0 and 2.1"
-msgstr ""
+msgstr "KMIP 2.0 和 2.1"
 
 #: docs/post-quantum.md
 msgid "The algorithms ML-DSA and ML-KEM"
-msgstr ""
+msgstr "算法 ML-DSA 和 ML-KEM"
 
 #: docs/post-quantum.md
 msgid "*Encapsulate* and *Decapsulate*"
-msgstr ""
+msgstr "*Encapsulate* 和 *Decapsulate*"
 
 #: docs/post-quantum.md
 msgid "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
-msgstr ""
+msgstr "*Create Key Pair*、*Sign*、*Signature Verify*、*Derive Key*"
 
 #: docs/post-quantum.md
 msgid "Yes, with other algorithms"
-msgstr ""
+msgstr "有，使用其他算法"
 
 #: docs/post-quantum.md
 msgid "With a server that only speaks 2.0 or 2.1, the library refuses the request and sends nothing. The error says why: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "如果服务器只支持 2.0 或 2.1，库会拒绝该请求，不发送任何内容。错误会说明原因：`Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`。"
 
 #: docs/post-quantum.md
 msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr ""
+msgstr "INTEROP：Cosmian KMS 5.30.0 使用 KMIP 2.1，并接受 KMIP 3.0 为这些算法规定的编号，这是它自己的扩展（[其报告](1)中的 D22）。库允许程序直接以编号发送算法。该服务器没有 *Encapsulate*。这不是 KMIP 2.1，其他服务器可能会拒绝。"
 
 #: docs/post-quantum.md
 msgid "Making the keys"
-msgstr ""
+msgstr "创建密钥"
 
 #: docs/post-quantum.md
 msgid "**No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the algorithm has more than one. So the request is written with its fields, and the shortcut that takes an algorithm and a length is not used. That is the only difference from an RSA pair, and why the library has no function of its own for these keys."
-msgstr ""
+msgstr "**没有长度。** `ML-DSA-65` 和 `ML-KEM-768` 指定了一个参数集，大小由它确定。KMIP 3.0 只在算法有多种长度时才要求 *Cryptographic Length*。因此，请求要用各字段来书写，不使用接受算法和长度的快捷方法。这是与 RSA 密钥对唯一的不同，也是库没有为这些密钥提供专门函数的原因。"
 
 #: docs/post-quantum.md
 msgid "**Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one. ML-KEM: KMIP has no usage for encapsulation; the examples give *Key Agreement* to both keys."
-msgstr ""
+msgstr "**用途。** ML-DSA：私钥用 *Sign*，公钥用 *Verify*。ML-KEM：KMIP 没有用于封装的用途；示例为两个密钥都设置 *Key Agreement*。"
 
 #: docs/post-quantum.md
 msgid "**Both keys start Pre-Active** and each is activated on its own."
-msgstr ""
+msgstr "**两个密钥最初都是 Pre-Active**，要分别激活。"
 
 #: docs/post-quantum.md
 msgid "INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the length is missing; with one, tried on 2026-12-22, it says *Feature Not Supported* (E11 of [its report](1))."
-msgstr ""
+msgstr "INTEROP：Utimaco ESKM 8.54.9 没有这些算法。不给出 *Cryptographic Length*（KMIP 3.0 不要求给出）时，它说缺少长度；给出时（2026-12-22 试过），它返回 *Feature Not Supported*（[其报告](1)中的 E11）。"
 
 #: docs/post-quantum.md
 msgid "Signing"
-msgstr ""
+msgstr "签名"
 
 #: docs/post-quantum.md
 msgid "*Sign* with the private key and *Signature Verify* with the public key, with no cryptographic parameters: the key says the algorithm. An altered document is not an error; the answer says *Invalid*. Compare the *Validity Indicator* with *Valid*, and take anything else as a refusal."
-msgstr ""
+msgstr "用私钥执行 *Sign*，用公钥执行 *Signature Verify*，不带密码参数：算法由密钥说明。被改动的文档不是错误；响应会给出 *Invalid*。请把 *Validity Indicator* 与 *Valid* 比较，其他任何结果都当作拒绝。"
 
 #: docs/post-quantum.md
 msgid "Agreeing on a key"
-msgstr ""
+msgstr "协商密钥"
 
 #: docs/post-quantum.md
 msgid "The sender calls *Encapsulate* with the public key. The server keeps the secret as a *Secret Data* object and returns its identifier and the bytes to send."
-msgstr ""
+msgstr "发送方用公钥调用 *Encapsulate*。服务器把秘密保存为一个 *Secret Data* 对象，并返回它的标识符和要发送的字节。"
 
 #: docs/post-quantum.md
 msgid "The receiver calls *Decapsulate* with the private key and those bytes. The server keeps the same secret as another object. The two sides may use two servers."
-msgstr ""
+msgstr "接收方用私钥和这些字节调用 *Decapsulate*。服务器把同一个秘密保存为另一个对象。双方可以使用两台不同的服务器。"
 
 #: docs/post-quantum.md
 msgid "Each side derives a key from its secret with *Derive Key*. The same method and the same *Derivation Data* give the same key."
-msgstr ""
+msgstr "双方各自用 *Derive Key* 从自己的秘密派生密钥。方法相同、*Derivation Data* 相同，得到的密钥就相同。"
 
 #: docs/post-quantum.md
 msgid "Give the secret the usage *Derive Key* and an *Activation Date*, in the attributes of steps 1 and 2; without the date it cannot be used until it is activated."
-msgstr ""
+msgstr "在第 1 步和第 2 步的属性中，为秘密设置用途 *Derive Key* 和一个 *Activation Date*；没有该日期时，在激活之前无法使用。"
 
 #: docs/post-quantum.md
 msgid "**Altered bytes give no error.** ML-KEM answers with another secret. The two sides find out when the key does not work, so use it with something that notices: AES-GCM, as the example does, or a MAC."
-msgstr ""
+msgstr "**字节被改动不会产生错误。** ML-KEM 会返回另一个秘密。双方在密钥不起作用时才会发现，因此要把密钥用于能够察觉这一点的机制：如示例那样使用 AES-GCM，或使用 MAC。"
 
 #: docs/post-quantum.md
 msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encapsulate. If it matters, sign the bytes, with ML-DSA for instance."
-msgstr ""
+msgstr "**ML-KEM 不说明是谁发送的。** 任何有公钥的人都能封装。如果这一点重要，请对这些字节签名，例如用 ML-DSA。"
 
 #: docs/post-quantum.md
 msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "示例使用 HMAC（SHA-256）派生，[各报告](1)中的三台服务器都接受；HKDF 只有 Cosmian KMS 5.30.0 接受。"
 
 #: docs/post-quantum.md
 msgid "Running the example"
-msgstr ""
+msgstr "运行示例"
 
 #: docs/post-quantum.md
 msgid "`KMIP_CONNECTION=per-request` opens a connection for each request, for a server that closes it after each answer."
-msgstr ""
+msgstr "`KMIP_CONNECTION=per-request` 为每个请求打开一个连接，适用于每次响应后都会关闭连接的服务器。"
 
 #: docs/post-quantum.md
 msgid "Without a KMIP 3.0 server, the one of the tests does ML-DSA-65 and ML-KEM-768 with the program `openssl`, 3.5 or later: start it with `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, type `post-quantum`, and it answers with the port ([testing](1)). It is for tests only."
-msgstr ""
+msgstr "如果没有 KMIP 3.0 服务器，测试用的服务器可以借助 `openssl` 程序（3.5 或更高版本）执行 ML-DSA-65 和 ML-KEM-768：用 `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs` 启动它，输入 `post-quantum`，它会回复端口（[测试](1)）。它只用于测试。"
 
 #: docs/post-quantum.md
 msgid "On 2026-12-22 the examples, but that of Node.js, which came later, printed the lines above against PQCToday KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server is a laboratory one."
-msgstr ""
+msgstr "2026-12-22，除后来才有的 Node.js 示例外，各示例在 KMIP 3.0 上针对 PQCToday KMIP 0.17.0 输出了上面的内容，使用 `KMIP_CONNECTION=per-request`。该服务器是实验室服务器。"
 
 #: docs/jwt.md
 msgid "Signing JSON Web Tokens"
-msgstr ""
+msgstr "签名 JSON Web Token"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
-msgstr ""
+msgstr "从 1.3.0 起。程序用一个从不离开 KMS 的私钥为自己的令牌（JWT，紧凑形式的 JWS）签名，并把公钥发布为 JWK Set（JWKS），这样收到令牌的一方就能验证它。"
 
 #: docs/jwt.md
 msgid "KMIPKit does the two things a JWT library cannot do when the key is in a KMS, with one type, `JwsKey`:"
-msgstr ""
+msgstr "当密钥在 KMS 中时，有两件事是 JWT 库做不到的，KMIPKit 用一个类型 `JwsKey` 来完成："
 
 #: docs/jwt.md
 msgid "**sign**: the signature of a token, as JWS writes it;"
-msgstr ""
+msgstr "**签名**：按 JWS 的写法给出令牌的签名；"
 
 #: docs/jwt.md
 msgid "**the public key**: as a JSON Web Key with `kid`, `alg` and `use`, and several as a JWK Set."
-msgstr ""
+msgstr "**公钥**：以 JSON Web Key 的形式给出，带有 `kid`、`alg` 和 `use`；多个公钥则组成 JWK Set。"
 
 #: docs/jwt.md
 msgid "**It is not a JWT library.** It does not write or read tokens, and it does not check an expiry date or an audience. The library a program already has does that, and KMIPKit is its signer:"
-msgstr ""
+msgstr "**它不是 JWT 库。** 它不写也不读令牌，不检查到期日期或受众。这些由程序已有的库完成，KMIPKit 是它的签名器："
 
 #: docs/jwt.md
 msgid "The example, and the library in it"
-msgstr ""
+msgstr "示例，以及其中使用的库"
 
 #: docs/jwt.md
 msgid "[rust/jwt.md](1)"
-msgstr ""
+msgstr "[rust/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.rs`](1): the token by hand, verified with josekit"
-msgstr ""
+msgstr "[`jwt.rs`](1)：手工构造令牌，用 josekit 验证"
 
 #: docs/jwt.md
 msgid "[c/jwt.md](1)"
-msgstr ""
+msgstr "[c/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.c`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.c`](1)：手工构造令牌"
 
 #: docs/jwt.md
 msgid "[java/jwt.md](1)"
-msgstr ""
+msgstr "[java/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.java`](1): Nimbus JOSE + JWT"
-msgstr ""
+msgstr "[`JwtExample.java`](1)：Nimbus JOSE + JWT"
 
 #: docs/jwt.md
 msgid "[csharp/jwt.md](1)"
-msgstr ""
+msgstr "[csharp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.cs`](1): Microsoft.IdentityModel"
-msgstr ""
+msgstr "[`JwtExample.cs`](1)：Microsoft.IdentityModel"
 
 #: docs/jwt.md
 msgid "[cpp/jwt.md](1)"
-msgstr ""
+msgstr "[cpp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.cpp`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.cpp`](1)：手工构造令牌"
 
 #: docs/jwt.md
 msgid "[python/jwt.md](1)"
-msgstr ""
+msgstr "[python/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt_tokens.py`](1): PyJWT"
-msgstr ""
+msgstr "[`jwt_tokens.py`](1)：PyJWT"
 
 #: docs/jwt.md
 msgid "[go/jwt.md](1)"
-msgstr ""
+msgstr "[go/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt`](1): go-jose"
-msgstr ""
+msgstr "[`jwt`](1)：go-jose"
 
 #: docs/jwt.md
 msgid "[node/jwt.md](1)"
-msgstr ""
+msgstr "[node/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.ts`](1): the token by hand, verified with `node:crypto`"
-msgstr ""
+msgstr "[`jwt.ts`](1)：手工构造令牌，用 `node:crypto` 验证"
 
 #: docs/jwt.md
 msgid "[java/spring-boot.md](1)"
-msgstr ""
+msgstr "[java/spring-boot.md](1)"
 
 #: docs/jwt.md
 msgid "[`TokensExample.java`](1): Nimbus, and the address of the JWKS"
-msgstr ""
+msgstr "[`TokensExample.java`](1)：Nimbus，以及 JWKS 的地址"
 
 #: docs/jwt.md
 msgid "[csharp/aspnetcore.md](1)"
-msgstr ""
+msgstr "[csharp/aspnetcore.md](1)"
 
 #: docs/jwt.md
 msgid "[`Tokens`](1): Microsoft.IdentityModel, and the address of the JWKS"
-msgstr ""
+msgstr "[`Tokens`](1)：Microsoft.IdentityModel，以及 JWKS 的地址"
 
 #: docs/jwt.md
 msgid "The signer is some twenty lines in each example, to copy. The examples in Rust, Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the tokens, for another library to verify:"
-msgstr ""
+msgstr "每个示例中的签名器大约二十行，可以直接复制。Rust、Java、C#、Python、Go 和 Node.js 的示例输出下面的内容；C 和 C++ 的示例输出密钥集和令牌，供另一个库验证："
 
 #: docs/jwt.md
 msgid "Why it is made so: [decision 0058](1)."
-msgstr ""
+msgstr "为什么这样设计：[决策 0058](1)。"
 
 #: docs/jwt.md
 msgid "Which algorithm"
-msgstr ""
+msgstr "使用哪种算法"
 
 #: docs/jwt.md
 msgid "**The key says it, never a token.** The names are those of JOSE:"
-msgstr ""
+msgstr "**由密钥说明，绝不由令牌说明。** 名称采用 JOSE 的名称："
 
 #: docs/jwt.md
 msgid "Defined in"
-msgstr ""
+msgstr "定义于"
 
 #: docs/jwt.md
 msgid "EC P-256, P-384, P-521"
-msgstr ""
+msgstr "EC P-256、P-384、P-521"
 
 #: docs/jwt.md
 msgid "RFC 7518"
-msgstr ""
+msgstr "RFC 7518"
 
 #: docs/jwt.md
 msgid "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512` if the program asks"
-msgstr ""
+msgstr "`RS256`；程序要求时为 `RS384`、`RS512`、`PS256`、`PS384`、`PS512`"
 
 #: docs/jwt.md
 msgid "Ed25519, Ed448"
-msgstr ""
+msgstr "Ed25519、Ed448"
 
 #: docs/jwt.md
 msgid "`EdDSA`; `Ed25519`, `Ed448` if the program asks"
-msgstr ""
+msgstr "`EdDSA`；程序要求时为 `Ed25519`、`Ed448`"
 
 #: docs/jwt.md
 msgid "RFC 8037, RFC 9864"
-msgstr ""
+msgstr "RFC 8037、RFC 9864"
 
 #: docs/jwt.md
 msgid "ML-DSA-44, ML-DSA-65, ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-44、ML-DSA-65、ML-DSA-87"
 
 #: docs/jwt.md
 msgid "The same name"
-msgstr ""
+msgstr "同名"
 
 #: docs/jwt.md
 msgid "RFC 9964"
-msgstr ""
+msgstr "RFC 9964"
 
 #: docs/jwt.md
 msgid "RSA and the Edwards curves have more than one name, and the program chooses in its settings, when it reads the key. **If you have no reason for another, use P-256 (`ES256`)**: every library verifies it and its signatures are small. RFC 9864 replaces `EdDSA` by the name of the curve, but a library written before it knows only the old name, so that is what an unset name means."
-msgstr ""
+msgstr "RSA 和 Edwards 曲线有多个名称，由程序在读取密钥时通过设置选择。**如果没有理由选择其他算法，请使用 P-256（`ES256`）**：每个库都能验证它，而且签名很小。RFC 9864 用曲线的名称取代了 `EdDSA`，但在它之前编写的库只认识旧名称，所以不设置名称时使用旧名称。"
 
 #: docs/jwt.md
 msgid "**An RSA key of less than 2048 bits is refused**, as RFC 7518 says."
-msgstr ""
+msgstr "**少于 2048 位的 RSA 密钥会遭到拒绝**，这是 RFC 7518 的规定。"
 
 #: docs/jwt.md
 msgid "Any other key is refused too, such as secp256k1, which has a name in JOSE but is not meant for this."
-msgstr ""
+msgstr "其他任何密钥也会遭到拒绝，例如 secp256k1：它在 JOSE 中有名称，但不适用于此目的。"
 
 #: docs/jwt.md
 msgid "**Use an RSA key with one algorithm.** The `kid` is of the key, so a set with the same key under two algorithms has two entries with one `kid`."
-msgstr ""
+msgstr "**一个 RSA 密钥只用于一种算法。** `kid` 属于密钥，因此如果同一个密钥以两种算法出现在密钥集中，就会有两个条目使用同一个 `kid`。"
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr ""
+msgstr "ML-DSA 需要 [KMIP 3.0 服务器](1)、程序中有 OpenSSL 3.5 或更高版本（用来验证每个签名），以及支持 2026 年的 RFC 9964 的接收方：请确认其库支持它。ML-DSA-65 令牌的签名有 4,412 个字符。"
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
-msgstr ""
+msgstr "**这里没有 `HS256`。** 它是一种 MAC：验证令牌的一方拥有为令牌签名的密钥，因此没有什么可以发布，而且要么密钥离开 KMS，要么每次验证都请求 KMS。密钥集只由 `JwsKey` 构成，而它只能由公钥得到：**对称密钥或私钥不可能进入其中**。"
 
 #: docs/jwt.md
 msgid "It is the thumbprint of the public key (RFC 7638, SHA-256): 43 characters that anybody can compute from the key itself, always the same. It is not the *Unique Identifier*, because a JWKS is public and that would tell strangers how the KMS names its objects."
-msgstr ""
+msgstr "它是公钥的指纹（RFC 7638，SHA-256）：43 个字符，任何人都能从密钥本身计算出来，并且始终相同。它不是 *Unique Identifier*，因为 JWKS 是公开的，那样会让外人知道 KMS 如何命名它的对象。"
 
 #: docs/jwt.md
 msgid "Publishing the JWKS"
-msgstr ""
+msgstr "发布 JWKS"
 
 #: docs/jwt.md
 msgid "The program answers `{\"keys\":[...]}` at an address its receivers know, `/.well-known/jwks.json` by custom, over HTTPS, as `application/jwk-set+json` (RFC 7517). The text is made once, when the program starts: publishing asks nothing of the KMS."
-msgstr ""
+msgstr "程序在接收方知道的地址上响应 `{\"keys\":[...]}`，按惯例是 `/.well-known/jwks.json`，通过 HTTPS，类型为 `application/jwk-set+json`（RFC 7517）。文本只在程序启动时生成一次：发布不需要向 KMS 请求任何内容。"
 
 #: docs/jwt.md
 msgid "**Who can change what that address answers can sign tokens.** The set has no secret, but protect it as you would the key."
-msgstr ""
+msgstr "**谁能更改该地址响应的内容，谁就能签署令牌。** 密钥集不含机密信息，但要像保护密钥一样保护它。"
 
 #: docs/jwt.md
 msgid "**Give it a `Cache-Control: public, max-age=...`** of minutes, not of days: 10 minutes is a good start. It is a balance:"
-msgstr ""
+msgstr "**为它设置 `Cache-Control: public, max-age=...`**，时长用分钟而不是天：10 分钟是个不错的起点。这需要权衡："
 
 #: docs/jwt.md
 msgid "longer, and a new key takes longer to be in use;"
-msgstr ""
+msgstr "时间更长，新密钥投入使用就更慢；"
 
 #: docs/jwt.md
 msgid "shorter, and a receiver notices sooner that the address is down, and asks more."
-msgstr ""
+msgstr "时间更短，接收方就更早察觉该地址停机，请求也更多。"
 
 #: docs/jwt.md
 msgid "`max-age` is only what you ask. A receiver may keep the set longer: a library may read it again on a calendar of its own, or only when it sees a `kid` it does not know. Find out what yours do, and **count a day if you cannot**."
-msgstr ""
+msgstr "`max-age` 只是你的要求。接收方保留密钥集的时间可能更长：库可能按自己的时间安排重新读取，或只在看到不认识的 `kid` 时才读取。请查明你的接收方怎么做，**如果查不到，就按一天计算**。"
 
 #: docs/jwt.md
 msgid "Changing the key"
-msgstr ""
+msgstr "更换密钥"
 
 #: docs/jwt.md
 msgid "The new public key is published **before** it signs, and the old one stays **until its last token expires**. Four steps, and a wait between them:"
-msgstr ""
+msgstr "新公钥要在用于签名**之前**发布，旧公钥要保留到**它的最后一个令牌过期为止**。共四步，各步之间需要等待："
 
 #: docs/jwt.md
 msgid "Then wait"
-msgstr ""
+msgstr "然后等待"
 
 #: docs/jwt.md
 msgid "Make the new pair. Publish both public keys; sign with the old one."
-msgstr ""
+msgstr "创建新的密钥对。发布两个公钥；用旧密钥签名。"
 
 #: docs/jwt.md
 msgid "What the receivers keep the set for: `max-age`, or a day if you do not know"
-msgstr ""
+msgstr "接收方保留密钥集的时间：`max-age`，不知道时按一天"
 
 #: docs/jwt.md
 msgid "Sign with the new key. Publish both."
-msgstr ""
+msgstr "用新密钥签名。发布两个公钥。"
 
 #: docs/jwt.md
 msgid "The life of a token, and five minutes for the clocks"
-msgstr ""
+msgstr "令牌的有效期，再加五分钟以容纳时钟偏差"
 
 #: docs/jwt.md
 msgid "Publish only the new key."
-msgstr ""
+msgstr "只发布新密钥。"
 
 #: docs/jwt.md
 msgid "*Revoke* and *Destroy* the old pair."
-msgstr ""
+msgstr "对旧密钥对执行 *Revoke* 和 *Destroy*。"
 
 #: docs/jwt.md
 msgid "Skipping the first wait has tokens refused for some minutes: a receiver does not have the key yet. Skipping the second refuses those still in use."
-msgstr ""
+msgstr "跳过第一次等待，会使令牌在几分钟内遭到拒绝：接收方还没有该密钥。跳过第二次等待，会使仍在使用的令牌遭到拒绝。"
 
 #: docs/jwt.md
 msgid "With several copies of the program, each step ends when all of them have done it: one that signs with the new key while another still publishes only the old one is the first mistake again. In the settings, it is two values that change one at a time: the private key that signs, and the list of public keys that are published. A `JwsKey` does not change and has nothing to close, so a program that reads its settings again makes new ones, and the calls in progress end with the old."
-msgstr ""
+msgstr "程序有多个副本时，每一步都要等所有副本完成才算结束：一个副本已用新密钥签名，而另一个仍只发布旧密钥，就又犯了第一个错误。在设置中，这是两个分别更改的值：用于签名的私钥，以及要发布的公钥列表。`JwsKey` 不会改变，也没有需要关闭的内容，因此重新读取设置的程序会创建新的对象，进行中的调用则用旧的完成。"
 
 #: docs/jwt.md
 msgid "**If a key was stolen or misused**, there is no wait: publish without it and revoke it at once. Its tokens stop being good when each receiver reads the set again, which is one more reason for a short `max-age`."
-msgstr ""
+msgstr "**如果密钥被盗或遭到滥用**，就不要等待：立即发布不含它的密钥集，并立即吊销它。每个接收方重新读取密钥集之后，它的令牌才会失效，这也是使用较短 `max-age` 的又一个理由。"
 
 #: docs/jwt.md
 msgid "With the rotation of crypto-agility"
-msgstr ""
+msgstr "与密码敏捷性的轮换配合"
 
 #: docs/jwt.md
 msgid "[Rotation by name](1) is made for keys that encrypt: the name moves to the new key **at once**, and here the new key must be published first. So:"
-msgstr ""
+msgstr "[按名称轮换](1)是为加密密钥设计的：名称会**立即**转到新密钥，而这里新密钥必须先发布。因此："
 
 #: docs/jwt.md
 msgid "have the program use **identifiers**, not a name, for the key that signs;"
-msgstr ""
+msgstr "让程序用**标识符**而不是名称来指定签名密钥；"
 
 #: docs/jwt.md
 msgid "make the new pair with the recipe (*create key* of the package), as in step 1, and change the identifier in step 2. The policy still says which algorithm and which length, and `rotate_every` still says when it is due;"
-msgstr ""
+msgstr "按第 1 步，用配方（该包的*创建密钥*）创建新的密钥对，并在第 2 步更改标识符。策略仍然规定算法和长度，`rotate_every` 仍然说明何时到期；"
 
 #: docs/jwt.md
 msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Cosmian KMS 5.30.0 does ([interop](1))."
-msgstr ""
+msgstr "不要指望用带 *Offset* 的 `rotate` 来实现等待。新密钥在时间过去之前不会成为 *Active*，这对此处是正确的，但名称已经转移，而且服务器可能会立即停用旧密钥，Cosmian KMS 5.30.0 就是这样（[互操作](1)）。"
 
 #: docs/jwt.md
 msgid "**One *Sign* for each token**, and nothing to publish or to verify. Each is a round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts."
-msgstr ""
+msgstr "**每个令牌一次 *Sign***，发布和验证则不需要调用。每次都是到 KMS 的一次往返，而 KMS 每秒能完成的签名数量有限。读取公钥是程序启动时的一次 *Get*。"
 
 #: docs/jwt.md
 msgid "That is fine for a sign-in, and often not for a token for each request between services. Then, in this order:"
-msgstr ""
+msgstr "这对登录来说没有问题，但对服务之间每个请求一个令牌的情况往往不行。这时，请依次考虑："
 
 #: docs/jwt.md
 msgid "**Use a token more than once.** A token for a service is good until it expires: keep it and ask for another shortly before. It is what most need."
-msgstr ""
+msgstr "**多次使用同一个令牌。** 面向某个服务的令牌在过期之前都有效：保留它，在快要过期时再申请另一个。大多数情况这样就够了。"
 
 #: docs/jwt.md
 msgid "**Make it last longer**, minutes and not seconds, knowing that a stolen one lasts as long."
-msgstr ""
+msgstr "**让令牌的有效期更长**，用分钟而不是秒，同时要知道被盗的令牌也会有效这么久。"
 
 #: docs/jwt.md
 msgid "**A key of the program's own**, made in memory, that lives hours, whose public half goes into the JWKS as in any change of key. It costs no call, and it **gives up what this page is for**: that key is in the memory of the program, and whoever takes it signs until it is removed from the set. KMIPKit does not do it."
-msgstr ""
+msgstr "**程序自己的密钥**，在内存中创建，存活数小时，其公钥像更换密钥时那样放入 JWKS。它不需要任何调用，但**放弃了本页的目的**：该密钥在程序的内存中，谁拿到它，谁就能签名，直到它从密钥集中移除。KMIPKit 不提供这种做法。"
 
 #: docs/jwt.md
 msgid "If the KMS cannot be reached, no token is signed. Those already given go on being verified."
-msgstr ""
+msgstr "如果无法连接 KMS，就不会签署任何令牌。已经发出的令牌仍然可以验证。"
 
 #: docs/jwt.md
 msgid "What the KMS is asked, and what is checked"
-msgstr ""
+msgstr "向 KMS 请求什么，检查什么"
 
 #: docs/jwt.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the identifier as the server gave it, which every language takes from 1.5.0 on."
-msgstr ""
+msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接受其他形式：请按服务器给出的样子提供标识符，从 1.5.0 起每种语言都接受。"
 
 #: docs/jwt.md
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr ""
+msgstr "**KMS 收到的是要签名的完整文本**，而不是它的摘要，由 KMS 计算哈希。KMIP 中有 *Digested Data*，但在[各报告](1)的三台服务器中，有一台会对摘要再做一次哈希（Utimaco ESKM 的 E5），另一台（PQCToday）的签名也不是针对该消息的。因此 KMS 能看到每个令牌的声明。"
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
-msgstr ""
+msgstr "**ECDSA 签名按 JWS 要求的形式给出**：R 和 S，长度各与曲线相同。服务器的响应可能是 DER，其中的整数长度不一，也可能已经是 R 和 S：两种都接受。"
 
 #: docs/jwt.md
 msgid "**Each signature is verified in the program before it is given**, with the public key it has already read. It costs no call. What fails: a private key that is not of that public key (a mistake in the settings), or a server that hashed twice or used another salt. The program gets an error, and not a token that everybody else refuses. If OpenSSL cannot check it here, the error says so (`Configuration`), and there is no token either."
-msgstr ""
+msgstr "**每个签名在给出之前，都会在程序中验证**，使用已经读取的公钥。这不需要任何调用。会失败的情况：私钥与该公钥不对应（设置有误），或服务器做了两次哈希或使用了另一种盐值。程序得到的是错误，而不是其他各方都会拒绝的令牌。如果 OpenSSL 在本机无法检查它，错误会说明这一点（`Configuration`），同样不会给出令牌。"
 
 #: docs/jwt.md
 msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
-msgstr ""
+msgstr "INTEROP：各服务器对如何说明 *Sign* 的算法并不一致。对于 RSA PKCS#1 v1.5 和 ECDSA，请求同时含有 *Digital Signature Algorithm*（Cosmian KMS 5.30.0 对某些算法只接受它）以及 *Cryptographic Algorithm*、*Hashing Algorithm* 和 *Padding Method*（PQCToday 0.17.0 读取的内容）；两者说的是同一件事。PSS 只有第二种形式，带有盐值和掩码，因为 Utimaco ESKM 8.54.9 拒绝第一种。EdDSA 和 ML-DSA 都不带。2026-12-23，除 Ed448 和 ML-DSA 外，上表的每种算法都在 Cosmian KMS 5.30.0 上试过，RSA 使用 2048、3072 和 4096 位的密钥；在 Utimaco ESKM 8.54.9 上也同样试过，但不包括 EdDSA。**这些请求没有在 PQCToday 上实测过**：它们的依据是其报告。[验证程序](1)的四行 `JWS:` 可以在你的服务器上实测它们。"
 
 #: docs/jwt.md
 msgid "What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
-msgstr ""
+msgstr "这些服务器能用什么签名：Cosmian KMS，上表的所有密钥；Utimaco ESKM，RS256、RS384 和 RS512，以及使用已注册的 EC 密钥的 ES256、ES384 和 ES512，因为它不能创建 EC 密钥对。不包括 PS256、PS384 和 PS512：它签名时使用的盐值长度与 RFC 7518 规定的不同（[E29](1)），库会说明该签名不属于该密钥。根据其报告，PQCToday 支持 RSA 和 ML-DSA，不支持 EC 和 EdDSA。"
 
 #: docs/jwt.md
 msgid "Not a public key, one JOSE has no algorithm for, not of the algorithm asked for, or an RSA key that is too short"
-msgstr ""
+msgstr "不是公钥、JOSE 没有相应算法的密钥、与所要求的算法不符的密钥，或过短的 RSA 密钥"
 
 #: docs/jwt.md
 msgid "The signature is not of the public key"
-msgstr ""
+msgstr "签名与公钥不对应"
 
 #: docs/jwt.md
 msgid "The KMS refused (the key is not *Active*, or may not sign), or cannot be reached"
-msgstr ""
+msgstr "KMS 拒绝（密钥不是 *Active*，或不允许签名），或无法连接"
 
 #: docs/jwt.md
 msgid "Its own, as for [any call](1)"
-msgstr ""
+msgstr "各自的类别，与[任何调用](1)相同"
 
 #: docs/jwt.md
 msgid "What there is not"
-msgstr ""
+msgstr "没有提供的功能"
 
 #: docs/jwt.md
 msgid "Encrypted tokens (JWE), and verifying a token: the JWT libraries verify with the JWKS alone."
-msgstr ""
+msgstr "加密的令牌（JWE），以及验证令牌：JWT 库只用 JWKS 就能验证。"
 
 #: docs/jwt.md
 msgid "Certificates in the set (`x5c`)."
-msgstr ""
+msgstr "密钥集中的证书（`x5c`）。"
 
 #: docs/jwt.md
 msgid "An asynchronous version, but in Node.js, where every call gives a promise. Signing is on the synchronous client of each other language, as the [envelope](1) is: run it where the program runs its other blocking calls."
-msgstr ""
+msgstr "异步版本，Node.js 除外，它的每次调用都返回 promise。在其他各语言中，签名在同步客户端上进行，与[信封](1)相同：请在程序运行其他阻塞调用的地方运行它。"
 
 #: docs/platform-keys.md
 msgid "A key of the KMS as a private key of the platform"
-msgstr ""
+msgstr "把 KMS 的密钥用作平台的私钥"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
-msgstr ""
+msgstr "从 1.3.0 起。大多数语言都有私钥接口，其 TLS 栈和证书库通过它签名。KMIPKit 提供一个实现该接口的密钥，其私钥部分留在 KMS 中：使用它的库不知道背后是 KMIP，而且**每个签名就是一次 *Sign***。"
 
 #: docs/platform-keys.md
 msgid "What you get"
-msgstr ""
+msgstr "你得到什么"
 
 #: docs/platform-keys.md
 msgid "TLS with it"
-msgstr ""
+msgstr "用于 TLS"
 
 #: docs/platform-keys.md
 msgid "`SigningKey`, and an example with the traits of rustls to copy"
-msgstr ""
+msgstr "`SigningKey`，以及一个实现 rustls 的 trait、可供复制的示例"
 
 #: docs/platform-keys.md
 msgid "Yes: rustls"
-msgstr ""
+msgstr "可以：rustls"
 
 #: docs/platform-keys.md
 msgid "`kmip_signing_key`, for the libraries that sign with a callback"
-msgstr ""
+msgstr "`kmip_signing_key`，用于通过回调签名的库"
 
 #: docs/platform-keys.md
 msgid "Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](1)"
-msgstr ""
+msgstr "可以：BoringSSL、AWS-LC 以及其他通过回调签名的库；Linux 上的 OpenSSL，使用 [PKCS#11](1)"
 
 #: docs/platform-keys.md
 msgid "A `PrivateKey`, a JCA provider and a `KeyManager`"
-msgstr ""
+msgstr "一个 `PrivateKey`、一个 JCA provider 和一个 `KeyManager`"
 
 #: docs/platform-keys.md
 msgid "Yes: `SSLContext`"
-msgstr ""
+msgstr "可以：`SSLContext`"
 
 #: docs/platform-keys.md
 msgid "`KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key"
-msgstr ""
+msgstr "`KmipRsa` 和 `KmipECDsa`，它们就是 `RSA` 和 `ECDsa`；以及 `KmipEd25519`，这是一个独立的类型：.NET 没有适用于这种密钥的类"
 
 #: docs/platform-keys.md
 msgid "Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](1)"
-msgstr ""
+msgstr "可以：Bouncy Castle 的 TLS。`SslStream` 不接受这些类；在 Linux 上它通过 [PKCS#11](1) 签名"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, as in C"
-msgstr ""
+msgstr "`KmipKey`，与 C 相同"
 
 #: docs/platform-keys.md
 msgid "As in C"
-msgstr ""
+msgstr "与 C 相同"
 
 #: docs/platform-keys.md
 msgid "The private keys of `cryptography`, with `kmipkit[cryptography]`"
-msgstr ""
+msgstr "`cryptography` 的私钥，使用 `kmipkit[cryptography]`"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `ssl` does not take these objects"
-msgstr ""
+msgstr "在 Linux 上，使用 [PKCS#11](1)：`ssl` 不接受这些对象"
 
 #: docs/platform-keys.md
 msgid "A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter`"
-msgstr ""
+msgstr "`crypto.Signer` 和 `crypto.MessageSigner`；RSA 密钥还是 `crypto.Decrypter`"
 
 #: docs/platform-keys.md
 msgid "Yes: `crypto/tls`"
-msgstr ""
+msgstr "可以：`crypto/tls`"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key"
-msgstr ""
+msgstr "`KmipKey`，一个独立的类型，带有签名函数：Node.js 没有适用于这种密钥的接口"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `node:tls` does not take it"
-msgstr ""
+msgstr "在 Linux 上，使用 [PKCS#11](1)：`node:tls` 不接受它"
 
 #: docs/platform-keys.md
 msgid "In all of them certificates, certificate requests and revocation lists can be signed, if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called `tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:"
-msgstr ""
+msgstr "在所有这些语言中，只要有能生成证书、证书请求和吊销列表的库，就可以为它们签名。Rust、C、C++、C#、Java 和 Go 中名为 `tls_key` 的示例（C# 和 Java 中是 `TlsKeyExample`）是一个 TLS 服务器，会输出："
 
 #: docs/platform-keys.md
 msgid "For JSON Web Tokens there is [another type](1), which also writes the public key as a JWK. Why it is made so: [decision 0060](2)."
-msgstr ""
+msgstr "对于 JSON Web Token，有[另一个类型](1)，它还能把公钥写成 JWK。为什么这样设计：[决策 0060](2)。"
 
 #: docs/platform-keys.md
 msgid "What it signs with"
-msgstr ""
+msgstr "用什么签名"
 
 #: docs/platform-keys.md
 msgid "The same in every language:"
-msgstr ""
+msgstr "每种语言都相同："
 
 #: docs/platform-keys.md
 msgid "Hash"
-msgstr ""
+msgstr "哈希"
 
 #: docs/platform-keys.md
 msgid "Signature"
-msgstr ""
+msgstr "签名"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PKCS#1 v1.5"
-msgstr ""
+msgstr "RSA，2048 位或以上，PKCS#1 v1.5"
 
 #: docs/platform-keys.md
 msgid "SHA-256, SHA-384, SHA-512"
-msgstr ""
+msgstr "SHA-256、SHA-384、SHA-512"
 
 #: docs/platform-keys.md
 msgid "As RFC 8017 says"
-msgstr ""
+msgstr "按 RFC 8017 的规定"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PSS"
-msgstr ""
+msgstr "RSA，2048 位或以上，PSS"
 
 #: docs/platform-keys.md
 msgid "The same, also for the mask (MGF1), and the salt as long as the hash"
-msgstr ""
+msgstr "同上，掩码（MGF1）也相同，盐值与哈希等长"
 
 #: docs/platform-keys.md
 msgid "DER; in C#, R and S, which is what `ECDsa` has; in Java, either"
-msgstr ""
+msgstr "DER；在 C# 中是 R 和 S，即 `ECDsa` 所用的形式；在 Java 中两种都可以"
 
 #: docs/platform-keys.md
 msgid "Ed25519 (in C#, from 1.4.0 on)"
-msgstr ""
+msgstr "Ed25519（在 C# 中，从 1.4.0 起）"
 
 #: docs/platform-keys.md
 msgid "64 bytes"
-msgstr ""
+msgstr "64 字节"
 
 #: docs/platform-keys.md
 msgid "That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use *Sign* itself, which has all that KMIP has."
-msgstr ""
+msgstr "这些就是 TLS 1.2 和 1.3 以及如今的证书所使用的。其他任何内容都会在发送之前遭到拒绝：SHA-1、其他盐值、secp256k1、Ed448、ML-DSA。对于这些，请使用 *Sign* 操作本身，它具有 KMIP 的全部能力。"
 
 #: docs/platform-keys.md
 msgid "Who hashes"
-msgstr ""
+msgstr "由谁计算哈希"
 
 #: docs/platform-keys.md
 msgid "**The KMS, whenever the library gives the message**: TLS in every language above (in Go, from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than 1 MiB is hashed in the program: a server may limit the size of a request."
-msgstr ""
+msgstr "**只要库给出的是消息，就由 KMS 计算**：上面每种语言的 TLS（在 Go 中，从 Go 1.26 起），以及 Java、C#、Python 和 Go（从 Go 1.25 起）的证书。超过 1 MiB 的消息在程序中计算哈希：服务器可能会限制请求的大小。"
 
 #: docs/platform-keys.md
 msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
-msgstr ""
+msgstr "**当库只给出摘要时，由程序计算**：C# 的 `SignHash`、Java 的 `NONEwithECDSA` 等、Python 的 `Prehashed`、Go 的 `Sign`、Node.js 的 `digested`。它以 *Digested Data* 发送，意思是“不要再次计算哈希”。并非每台服务器都遵从：Utimaco ESKM 8.54.9 会再次计算哈希（[E5](1)）。因此在它上面，这些方式和超过 1 MiB 的消息都不起作用。PSS 也不起作用，因为它使用另一种长度的盐值（[E29](2)）：TLS 1.3 在密钥是 RSA 时用 PSS 签名，所以要用于 TLS，请给它一个 EC 密钥，而且该密钥必须是注册进去的。2026-12-23 在 Rust、Python 和 Go 中试过。Cosmian KMS 5.30.0 会遵从，已用 RSA、P-256、P-384 和 P-521 以及三种哈希试过。"
 
 #: docs/platform-keys.md
 msgid "**Every signature is checked in the program with the public key before it is given.** So a digest hashed twice, a private key of another pair or another salt are an error where they happen, and never a wrong signature. It costs no call."
-msgstr ""
+msgstr "**每个签名在给出之前，都会在程序中用公钥检查。** 因此，摘要做了两次哈希、私钥属于另一个密钥对或使用了另一种盐值，都会在发生的地方成为错误，而绝不会成为错误的签名。这不需要任何调用。"
 
 #: docs/platform-keys.md
 msgid "It is made of two identifiers, that of the private key and that of the public one, which is read once with one *Get*. The private key has to be *Active*, with *Sign* in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and should be, *Sensitive* and not *Extractable*."
-msgstr ""
+msgstr "它由两个标识符构成：私钥的标识符和公钥的标识符，公钥通过一次 *Get* 读取一次。私钥必须是 *Active*，并且 *Cryptographic Usage Mask* 中有 *Sign*。没有任何功能会请求它的密钥材料，因此它可以而且应该是 *Sensitive*，并且不是 *Extractable*。"
 
 #: docs/platform-keys.md
 msgid "A certificate is not needed to make the key. To have one, sign a request (PKCS#10) with it and send that to your authority, or have [the KMS issue it](1)."
-msgstr ""
+msgstr "创建该密钥不需要证书。要得到证书，用它为证书请求（PKCS#10）签名并发送给你的 CA，或让 [KMS 签发](1)。"
 
 #: docs/platform-keys.md
 msgid "Threads, pools and time"
-msgstr ""
+msgstr "线程、连接池和时间"
 
 #: docs/platform-keys.md
 msgid "In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it: any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust, C and C++ the call takes a client. The key does not change and has nothing to close (in C it is freed; in C# it is an `RSA` or an `ECDsa`, to dispose of as any other, which does not close the pool); **the pool is yours, and has to outlive it**."
-msgstr ""
+msgstr "在 Java、C#、Python、Go 和 Node.js 中，密钥带有一个连接池，每次签名从中取一个客户端：任意数量的线程（在 Node.js 中是任意数量的调用）可以同时签名，如果所有连接都在使用则等待。在 Rust、C 和 C++ 中，调用时传入一个客户端。密钥不会改变，也没有需要关闭的内容（在 C 中需要释放；在 C# 中它是 `RSA` 或 `ECDsa`，与其他这类对象一样要 dispose，这不会关闭连接池）；**连接池归你所有，它的存活时间必须比密钥长**。"
 
 #: docs/platform-keys.md
 msgid "A TLS server makes **one *Sign* for each full handshake**, not for each request nor for a resumed session. So:"
-msgstr ""
+msgstr "TLS 服务器**每次完整握手执行一次 *Sign***，而不是每个请求一次，恢复的会话也不需要。因此："
 
 #: docs/platform-keys.md
 msgid "the size of the pool is how many handshakes are signed at once: a few are enough for hundreds a second if the KMS answers in milliseconds;"
-msgstr ""
+msgstr "连接池的大小就是能同时为多少次握手签名：如果 KMS 在几毫秒内响应，少量连接就足以应付每秒数百次；"
 
 #: docs/platform-keys.md
 msgid "[the timeouts](1) of the pool should be shorter than what a client of the server waits for;"
-msgstr ""
+msgstr "连接池的[超时时间](1)应该比服务器的客户端愿意等待的时间短；"
 
 #: docs/platform-keys.md
 msgid "while the KMS does not answer there are no new handshakes. The connections that are open go on."
-msgstr ""
+msgstr "KMS 不响应期间，不会有新的握手。已打开的连接继续工作。"
 
 #: docs/platform-keys.md
 msgid "A *Sign* whose answer was lost is not sent again by itself, as any operation that is not only a read. It changes nothing in the server, so a program may allow it: [the policy of retries](1), with *Sign* in it."
-msgstr ""
+msgstr "响应丢失的 *Sign* 不会自动重发，与任何不只是读取的操作一样。它不改变服务器中的任何内容，因此程序可以允许重发：[重试策略](1)，其中加入 *Sign*。"
 
 #: docs/platform-keys.md
 msgid "It is synchronous, but in Node.js, where `sign` gives a promise."
-msgstr ""
+msgstr "它是同步的，Node.js 除外：那里的 `sign` 返回 promise。"
 
 #: docs/platform-keys.md
 msgid "An RSA key also decrypts, **with OAEP only**, with one *Decrypt* of the KMS. The private key needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs only the public key."
-msgstr ""
+msgstr "RSA 密钥还可以解密，**只支持 OAEP**，通过 KMS 的一次 *Decrypt* 完成。私钥的 *Cryptographic Usage Mask* 中需要有 *Decrypt*，加密的一方只需要公钥。"
 
 #: docs/platform-keys.md
 msgid "[`SigningKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`SigningKey::decrypt`](1)，从 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`kmip_signing_key_decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`kmip_signing_key_decrypt`](1)，从 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[A `Cipher`, or `KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`Cipher`，或 `KmipKey.decrypt`](1)，从 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`Decrypt` of `KmipRsa`](1)"
-msgstr ""
+msgstr "[`KmipRsa` 的 `Decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey::decrypt`](1)，从 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`decrypt` of the key](1)"
-msgstr ""
+msgstr "[密钥的 `decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey.decrypt`](1)，从 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be another: in C#, whose `RSAEncryptionPadding` has one hash for both, with `DecryptOaep` of `KmipRsa` (from 1.4.0 on). Both sides have to say the same: what was encrypted with other hashes is an error of the KMS."
-msgstr ""
+msgstr "哈希为 SHA-1、SHA-256、SHA-384 或 SHA-512，掩码（MGF1）的哈希也是如此，两者可以不同：C# 的 `RSAEncryptionPadding` 对两者只有一个哈希，这时使用 `KmipRsa` 的 `DecryptOaep`（从 1.4.0 起）。双方必须使用相同的设置：用其他哈希加密的内容，会得到 KMS 的错误。"
 
 #: docs/platform-keys.md
 msgid "PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what others encrypted, one question at a time, and a KMS says whether it failed. TLS only needs it for the RSA key exchange of TLS 1.2, which you should have turned off. OAEP with a label is refused too."
-msgstr ""
+msgstr "PKCS#1 v1.5 会遭到拒绝：谁能看到解密是否失败，谁就能通过逐次询问，解密他人加密的内容，而 KMS 会说明是否失败。TLS 只在 TLS 1.2 的 RSA 密钥交换中需要它，而这种密钥交换你应该已经关闭。带标签（label）的 OAEP 也会遭到拒绝。"
 
 #: docs/platform-keys.md
 msgid "OpenSSL, and what uses it"
-msgstr ""
+msgstr "OpenSSL，以及使用它的程序"
 
 #: docs/platform-keys.md
 msgid "OpenSSL takes no key from a program: its keys come from a *provider*. Everything over it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`."
-msgstr ""
+msgstr "OpenSSL 不接受程序提供的密钥对象：它的密钥来自 *provider*。基于它的一切都是如此：Python 的 `ssl` 模块和 pyOpenSSL、Linux 上 .NET 的 `SslStream`、nginx、Node.js、使用 `SSL_CTX_use_PrivateKey` 的 C 服务器。"
 
 #: docs/platform-keys.md
 msgid "The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a [provider of OpenSSL](1), on Linux, macOS and Windows. The key is then a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all configuration."
-msgstr ""
+msgstr "办法是使用 **KMIPKit 的 PKCS#11 模块**（`kmipkit-pkcs11`）。从 1.4.0 起，它本身就是 [OpenSSL 的 provider](1)，适用于 Linux、macOS 和 Windows。这时密钥是一个含有地址的 PEM 文件，`pkcs11:token=default;object=web;type=private`，任何从文件读取密钥的程序都可以直接使用，不会察觉差别。它支持 RSA 和 EC 密钥，不支持 Ed25519。一切都通过配置完成。"
 
 #: docs/platform-keys.md
 msgid ".NET and the command `openssl` want the address and not the file. They need [pkcs11-provider](1) between OpenSSL and the module, on Linux, where it is a package of the distribution. [Which one takes each program](2)."
-msgstr ""
+msgstr ".NET 和 `openssl` 命令需要的是地址而不是文件。它们需要在 OpenSSL 和该模块之间使用 [pkcs11-provider](1)，适用于 Linux，它是发行版的一个软件包。[各程序使用哪一个](2)。"
 
 #: docs/platform-keys.md
 msgid "Each guide says how: [Python](1), [Node.js](2), [C#](3) and [nginx](4)."
-msgstr ""
+msgstr "各指南说明了做法：[Python](1)、[Node.js](2)、[C#](3) 和 [nginx](4)。"
 
 #: docs/platform-keys.md
 msgid "What needs the key itself"
-msgstr ""
+msgstr "需要密钥本身的操作"
 
 #: docs/platform-keys.md
 msgid "**Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`."
-msgstr ""
+msgstr "以任何形式**导出它**：PEM、PKCS#8、PKCS#12、`KeyStore` 文件、`pickle`。"
 
 #: docs/platform-keys.md
 msgid "**.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters of the private key. [What to do](1)."
-msgstr ""
+msgstr "**.NET 中把它与证书合并**（`CopyWithPrivateKey`）：它会复制私钥的参数。[应该怎么做](1)。"
 
 #: docs/platform-keys.md
 msgid "**ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP."
