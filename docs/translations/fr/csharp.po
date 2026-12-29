@@ -1233,7 +1233,7 @@ msgstr "Une Name Reference de KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `Text`; if you store the text, store its `Kind` with it."
-msgstr ""
+msgstr "Un serveur de KMIP 3.0 peut nommer ses objets par une *Reference* dans ses réponses, et ne rien reprendre d'autre. Donnez donc à l'appel suivant l'`Id` de la réponse, et pas son `Text` ; si vous stockez le texte, stockez avec lui son `Kind`."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
@@ -4019,7 +4019,7 @@ msgstr "Il est d'une seule colonne, sert de nombreux threads à la fois, et n'in
 
 #: docs/csharp/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `NewKey` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex.BindKey(envelope, client, sealedKey, \"customers.iban\"u8)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.OpenBound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "À partir de la 1.6.0, la clé scellée ne s'ouvre que pour sa colonne. `NewKey` sans la colonne en crée une qui s'ouvre pour n'importe laquelle, comme celles de la 1.5, que le constructeur lit toujours. `BlindIndex.BindKey(envelope, client, sealedKey, \"customers.iban\"u8)` scelle de nouveau une de celles-là pour sa colonne, avec les mêmes empreintes, et `BlindIndex.OpenBound` n'en accepte pas d'autre : [d'une seule colonne, ou de n'importe laquelle](1)."
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
@@ -5281,7 +5281,7 @@ msgstr "`TransferReport` a `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (
 
 #: docs/csharp/transfer.md
 msgid "Its identifier in each server. One with a zero character is not given (empty, and `null`), and `Reason` says so"
-msgstr ""
+msgstr "Son identifiant dans chaque serveur. Un identifiant avec un caractère nul n'est pas donné (vide, et `null`), et `Reason` le dit"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"

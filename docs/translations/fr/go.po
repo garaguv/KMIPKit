@@ -1523,7 +1523,7 @@ msgstr "Un objet par une *Reference*."
 
 #: docs/go/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `ID` of the response, and not its `Text`; if you store the text, store its `Kind` with it."
-msgstr ""
+msgstr "Un serveur de KMIP 3.0 peut nommer ses objets par une *Reference* dans ses réponses, et ne rien reprendre d'autre. Donnez donc à l'appel suivant l'`ID` de la réponse, et pas son `Text` ; si vous stockez le texte, stockez avec lui son `Kind`."
 
 #: docs/go/requests.md
 msgid "A form the connection's version does not have is refused before anything is sent. `ID.Kind` says which form an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`, `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at all."
@@ -2339,7 +2339,7 @@ msgstr "Pour `StatusPending`, ce qu'il faut donner à *Poll* ; `nil` sinon."
 
 #: docs/go/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "S'il est certain que le serveur n'a rien reçu. Faux dès qu'un appel qui envoie plusieurs requêtes (`Retire`, `Rewrap`, un transfert) en a envoyé une, quoi que ce soit qui l'arrête (à partir de la 1.6.0)."
 
 #: docs/go/errors.md
 #, fuzzy
@@ -3729,7 +3729,7 @@ msgstr "aucune : une clé chiffrée est `StatusConfiguration` de `Listen`"
 
 #: docs/go/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `CRLFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "Les autorités dont les serveurs sont acceptés, un fichier PEM. Une liste de révocation dans ce fichier est refusée : elle va dans `CRLFile` ([comment](1) ; à partir de la 1.6.0)."
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
