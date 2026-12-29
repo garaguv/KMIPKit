@@ -4039,7 +4039,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "服务器也可以在客户端所打开的连接上发送它的请求，在双方用 *Set Endpoint Role* 互换角色之后。`client.serve` 要求互换，并持续响应，直到服务器交还角色或关闭连接："
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
@@ -4083,7 +4083,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`Probe.run`](1)，从程序自己的代码中实测。"
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
@@ -4119,11 +4119,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "实测与服务器通信的哪些方式：`ProbeTransport.TTLV_TLS`、`TTLV_HTTPS`、`JSON_HTTPS`、`XML_HTTPS`。使用 TTLV 的通道能说明更多：JSON 和 XML 与它比较（[没有它时](1)）。"
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "服务器所说的内容。[如果它没有说明](1)，该次运行不进行任何实测，并以 `FAILED` 结束。"
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4191,7 +4191,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "台账是 `Probe.run` 和 `Probe.cleanup` 写出的唯一文件。运行需要一个还没有文件的路径：如果无法创建该文件，则不进行任何实测，并以 `ProbeExit.FAILED` 结束。当不再留有任何内容时，可以删除该文件；库不会删除它。"
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."
@@ -4513,7 +4513,7 @@ msgstr "算法决定了各项大小，因此请求中没有长度，也不使用
 
 #: docs/java/post-quantum.md
 msgid "[`PostQuantumExample.java`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.java`](1) 完成全部内容，直到由一方加密、另一方解密的消息。如何运行以及它的变量，见[示例的 README](2)。"
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"

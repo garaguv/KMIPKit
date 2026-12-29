@@ -4933,7 +4933,7 @@ msgstr "算法决定了各项大小，因此请求中没有长度，也不使用
 
 #: docs/csharp/post-quantum.md
 msgid "[`PostQuantumExample.cs`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`PostQuantumExample.cs`](1) 完成全部内容，直到由一方加密、另一方解密的消息。如何运行以及它的变量，见[示例的 README](2)。"
 
 #: docs/csharp/jwt.md
 msgid "Signing JSON Web Tokens in C#"

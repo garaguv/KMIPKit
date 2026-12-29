@@ -3219,723 +3219,723 @@ msgstr "云不能导入的内容，或不属于该云的包装密钥，为 `Erro
 
 #: docs/rust/byok.md
 msgid "[The example](1) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "[示例](1)在 KMS 中创建一个密钥，并写出用于 AWS 的文件："
 
 #: docs/rust/tape.md
 msgid "The keys of tapes, in Rust"
-msgstr ""
+msgstr "在 Rust 中处理磁带的密钥"
 
 #: docs/rust/tape.md
 msgid "The module `tape` has three functions. They ask nothing of the KMS: they give attributes, which `with` adds to the call:"
-msgstr ""
+msgstr "模块 `tape` 有三个函数。它们不向 KMS 请求任何内容：它们给出属性，由 `with` 加入调用："
 
 #: docs/rust/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*, as a `Vec<Attribute>`"
-msgstr ""
+msgstr "*Alternative Name* 和 *Application Specific Information*，以 `Vec<Attribute>` 形式"
 
 #: docs/rust/tape.md
 msgid "A KAD longer than its format allows, two empty ones and an empty barcode are `Error::InvalidRequest`, with the reason in the message. Nothing was sent."
-msgstr ""
+msgstr "长于其格式所允许长度的 KAD、两个都为空的 KAD 以及空的条形码，为 `Error::InvalidRequest`，消息中有原因。没有发送任何内容。"
 
 #: docs/rust/tape.md
 msgid "With `kmipkit::aio` it is the same: the functions wait for nothing. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "使用 `kmipkit::aio` 时也相同：这些函数不等待任何内容。[示例](1)创建一盘磁带的密钥并找到它："
 
 #: docs/rust/transfer.md
 msgid "Moving the keys of a server to another, in Rust"
-msgstr ""
+msgstr "在 Rust 中把一台服务器的密钥转移到另一台"
 
 #: docs/rust/transfer.md
 msgid "`transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`transfer` 接受每台服务器的一个客户端、你为源选择并保留的名称、转移记录的文件以及选项，并给出报告："
 
 #: docs/rust/transfer.md
 msgid "Secret material may pass through the memory of this program in clear"
-msgstr ""
+msgstr "机密材料可能以明文形式经过该程序的内存"
 
 #: docs/rust/transfer.md
 msgid "What happened to each object is in `report.objects`, and no error of one stops the others:"
-msgstr ""
+msgstr "每个对象的情况在 `report.objects` 中，任何一个对象的错误都不会使其他对象停止："
 
 #: docs/rust/transfer.md
 msgid "`report.is_complete()` says whether the run got to its end with every object in the target and nothing different, and `report.notes` has what is of the run and of no object. Of each object, its `outcome` is `Moved`, `AlreadyThere`, `WouldMove` (in a rehearsal), `Differs` or `NotMoved`; `target_id` is its identifier in the target; `way` (`Import` or `Register`) and `material` (`Wrapped`, `AsStored`, `Public` or `Clear`) say how it went; `lost` has what the target does not have of it, and `compared` and `not_compared` what was compared and what could not be. These enumerations are `#[non_exhaustive]`: a `match` needs a `_` arm."
-msgstr ""
+msgstr "`report.is_complete()` 说明运行是否到达结束，并且每个对象都在目标中而没有任何不同；`report.notes` 含有属于该次运行而不属于任何对象的内容。对于每个对象，它的 `outcome` 为 `Moved`、`AlreadyThere`、`WouldMove`（在演练中）、`Differs` 或 `NotMoved`；`target_id` 是它在目标中的标识符；`way`（`Import` 或 `Register`）和 `material`（`Wrapped`、`AsStored`、`Public` 或 `Clear`）说明它是如何转移的；`lost` 含有目标所没有的该对象的内容，`compared` 和 `not_compared` 含有比较过的内容和无法比较的内容。这些枚举为 `#[non_exhaustive]`：`match` 需要 `_` 分支。"
 
 #: docs/rust/transfer.md
 msgid "`Error::Transfer`, of the kind *Configuration*, is of what no object can go without: a name, a journal or a wrapping key that cannot be used. A connection that is lost before the first object is the error it always is; after it, the report has it in `stopped`."
-msgstr ""
+msgstr "`Error::Transfer`，类别为 *Configuration*，用于使任何对象都无法转移的情况：无法使用名称、转移记录或包装密钥。在第一个对象之前丢失的连接，是它一贯的错误；在此之后，报告的 `stopped` 中有它。"
 
 #: docs/rust/transfer.md
 msgid "It is synchronous. With `kmipkit::aio`, call it in `spawn_blocking` with two `Client` of its own."
-msgstr ""
+msgstr "它是同步的。使用 `kmipkit::aio` 时，请在 `spawn_blocking` 中用两个单独的 `Client` 调用它。"
 
 #: docs/rust/transfer.md
 msgid "[The example](1) puts the same wrapping key in both servers without it being in clear, rehearses and moves a key:"
-msgstr ""
+msgstr "[示例](1)在两台服务器中放入同一个包装密钥，而不使其以明文形式出现，然后演练并转移一个密钥："
 
 #: docs/rust/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Rust."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一讲解；本页说明在 Rust 中如何编写和提供它。"
 
 #: docs/rust/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1): it reads the file and gives the client its hook, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是构件，而不是编写策略的地方。** 要只允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件：它会读取该文件并向客户端提供钩子，不需要你编写任何代码。对于策略没有涵盖的内容，请自己编写钩子：你的程序自己的规则，或记录它所发送的内容。"
 
 #: docs/rust/request-hook.md
 msgid "A request hook is any `Fn(&RequestMessage) -> Verdict + Send + Sync`. It is given the request message as it will be sent, without the credentials of its header, and answers with a `Verdict`:"
-msgstr ""
+msgstr "请求钩子是任何 `Fn(&RequestMessage) -> Verdict + Send + Sync`。它得到将要发送的请求消息，不含其头部的凭据，并以 `Verdict` 回答："
 
 #: docs/rust/request-hook.md
 msgid "The call fails with `Error::Refused(reason)`, of kind `ErrorKind::Refused`; nothing is sent."
-msgstr ""
+msgstr "调用以类别为 `ErrorKind::Refused` 的 `Error::Refused(reason)` 失败；没有发送任何内容。"
 
 #: docs/rust/request-hook.md
 msgid "The simplest refuses one operation:"
-msgstr ""
+msgstr "最简单的钩子拒绝一个操作："
 
 #: docs/rust/request-hook.md
 msgid "Reading and filling a request"
-msgstr ""
+msgstr "读取并填写请求"
 
 #: docs/rust/request-hook.md
 msgid "The payload of each batch item is a list of TTLV items. `Payload::decode` reads it as the request of its operation, and `Payload::encode` writes it back, in the version of the message. This one puts every new key in a group (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "每个批处理条目的载荷是 TTLV 条目的列表。`Payload::decode` 把它读取为相应操作的请求，`Payload::encode` 再按消息的版本写回。以下钩子把每个新密钥放入一个组（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/rust/request-hook.md
 msgid "A message that changes or takes away what the program wrote fails the call with `Error::Refused`; a field the version of the connection does not have, with `Error::InvalidRequest`. In both, nothing is sent."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用以 `Error::Refused` 失败；连接的版本所没有的字段，会使调用以 `Error::InvalidRequest` 失败。两种情况都没有发送任何内容。"
 
 #: docs/rust/request-hook.md
 msgid "Where the client is made, with `ClientBuilder::request_hook`: that client, every client of a [`Pool`](1) made from the builder, and the asynchronous client and pool (`connect_async`, `pool_async`) ask it."
-msgstr ""
+msgstr "在创建客户端的地方，使用 `ClientBuilder::request_hook`：该客户端、由该 builder 创建的 [`Pool`](1) 的每个客户端，以及异步客户端和异步连接池（`connect_async`、`pool_async`）都会询问它。"
 
 #: docs/rust/request-hook.md
 msgid "On a client that exists, `set_request_hook` sets another from its next request, and `clear_request_hook` stops asking:"
-msgstr ""
+msgstr "在已存在的客户端上，`set_request_hook` 从其下一个请求起设置另一个钩子，`clear_request_hook` 停止询问："
 
 #: docs/rust/request-hook.md
 msgid "The asynchronous client has the same two methods; its hook is called from the task that makes the call, and must not block it. So has an [`aio::Pool`](1), from any task, also one made with `aio::Pool::over`: they hold for every client taken from then on, and a client already lent goes on asking the hook it had."
-msgstr ""
+msgstr "异步客户端有同样的两个方法；它的钩子从进行调用的任务中调用，不得阻塞该任务。[`aio::Pool`](1) 也有这两个方法，可以从任何任务调用，用 `aio::Pool::over` 创建的也是如此：它们对此后取得的每个客户端有效，已借出的客户端会继续询问它原有的钩子。"
 
 #: docs/rust/request-hook.md
 msgid "`error.kind()` is `ErrorKind::Refused` (number 14), `error.kind().nothing_was_sent()` is true, and the message starts with `KMIPKit: the request was refused before it was sent: ` and the reason."
-msgstr ""
+msgstr "`error.kind()` 为 `ErrorKind::Refused`（编号 14），`error.kind().nothing_was_sent()` 为 true，消息以 `KMIPKit: the request was refused before it was sent: ` 和原因开头。"
 
 #: docs/rust/envelope.md
 msgid "Part of the [Rust guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Rust of it: the module [`kmipkit::envelope`](4)."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。自 1.1.0 起。数据在程序中用自己的密钥密封，该密钥只使用一次，KMS 只用它的一个密钥加密该密钥。它是什么、何时使用以及何时不使用、每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。本页是其 Rust 部分：模块 [`kmipkit::envelope`](4)。"
 
 #: docs/rust/envelope.md
 msgid "It is synchronous only: `kmipkit::aio::Client` has no envelope in this version. The example is [`envelope.rs`](1)."
-msgstr ""
+msgstr "它只有同步形式：在此版本中，`kmipkit::aio::Client` 没有信封。示例为 [`envelope.rs`](1)。"
 
 #: docs/rust/envelope.md
 msgid "`Envelope::new` takes the *Unique Identifier* of the KMS key (an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` makes the sealed bytes with one *Encrypt* of the client; `open` gives the data back as a `Secret`, erased when dropped, with one *Decrypt*. The context is bytes of yours, not stored, that must be the same to open."
-msgstr ""
+msgstr "`Envelope::new` 接受 KMS 密钥的 *Unique Identifier*（一个 AES 密钥，*Active*，可以 *Encrypt* 和 *Decrypt*）。`seal` 用客户端的一次 *Encrypt* 生成密封的字节；`open` 用一次 *Decrypt* 以 `Secret` 形式交还数据，丢弃时擦除。上下文是你自己的字节，不会存储，解封时必须相同。"
 
 #: docs/rust/envelope.md
 msgid "An `Envelope` is `Send + Sync`: one serves many threads, each with its own client. A `PooledClient` is a client (`&mut *pooled`):"
-msgstr ""
+msgstr "`Envelope` 是 `Send + Sync`：一个就可以为多个线程服务，每个线程有自己的客户端。`PooledClient` 也是客户端（`&mut *pooled`）："
 
 #: docs/rust/envelope.md
 msgid "There is no adapter for sqlx or Diesel ([why](1)): seal before `bind` and open after the fetch, with the column in the context. What to know about a sealed column (size, `NULL`, no search, rotation) is on the [page for every language](2)."
-msgstr ""
+msgstr "没有用于 sqlx 或 Diesel 的适配器（[原因](1)）：请在 `bind` 之前密封，在取出之后解封，并在上下文中包括该列。关于密封列需要了解的内容（大小、`NULL`、不能查找、轮换），见[适用于每种语言的页面](2)。"
 
 #: docs/rust/envelope.md
 msgid "With sqlx, `.bind(column.seal(iban.as_bytes())?)` to write, and `column.open(row.get(\"iban\"))?` to read. Both wait for the KMS: in an async program call them in `spawn_blocking`."
-msgstr ""
+msgstr "使用 sqlx 时，写入用 `.bind(column.seal(iban.as_bytes())?)`，读取用 `column.open(row.get(\"iban\"))?`。两者都会等待 KMS：在异步程序中，请在 `spawn_blocking` 中调用它们。"
 
 #: docs/rust/envelope.md
 msgid "A `BlindIndex` is of one column, and many threads use it at once (`&self`). It does not ask the KMS again. A missing value is `NULL` in both columns. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "一个 `BlindIndex` 用于一个列，多个线程可以同时使用它（`&self`）。它不会再次向 KMS 发出请求。缺失的值在两个列中都为 `NULL`。要为已有数据的列加上它，或更换它的密钥：[各步骤](1)。"
 
 #: docs/rust/envelope.md
 msgid "The data was changed, or the context or the KMS key is another (one text for all), or it is not sealed data (with what)."
-msgstr ""
+msgstr "数据已被更改，或上下文或 KMS 密钥不同（统一使用一种文本），或它不是密封数据（会说明原因）。"
 
 #: docs/rust/envelope.md
 msgid "A KMS key the envelope does not accept, a segment size out of bounds, a file or stream that cannot be read or written."
-msgstr ""
+msgstr "信封不接受的 KMS 密钥、超出界限的分段大小、无法读取或写入的文件或流。"
 
 #: docs/rust/envelope.md
 msgid "its own"
-msgstr ""
+msgstr "它自己的"
 
 #: docs/rust/envelope.md
 msgid "From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook."
-msgstr ""
+msgstr "来自客户端的 *Encrypt* 或 *Decrypt*：服务器、连接、请求钩子。"
 
 #: docs/rust/envelope.md
 msgid "Each is a method that takes and returns the envelope:"
-msgstr ""
+msgstr "每个都是接受并返回信封的方法："
 
 #: docs/rust/envelope.md
 msgid "Also opens data sealed with this KMS key: an older one, after a rotation."
-msgstr ""
+msgstr "还可以解封用该 KMS 密钥密封的数据：即轮换之后的旧密钥。"
 
 #: docs/rust/envelope.md
 msgid "The size of the segments it seals, `MIN_SEGMENT_SIZE` (16) to `MAX_SEGMENT_SIZE` (16 MiB). Out of those, sealing fails."
-msgstr ""
+msgstr "它所密封的分段的大小，从 `MIN_SEGMENT_SIZE`（16）到 `MAX_SEGMENT_SIZE`（16 MiB）。超出该范围时，密封会失败。"
 
 #: docs/rust/envelope.md
 msgid "`SEGMENT_SIZE`, 64 KiB."
-msgstr ""
+msgstr "`SEGMENT_SIZE`，64 KiB。"
 
 #: docs/rust/envelope.md
 msgid "One data key for up to `messages` messages, `MAX_REUSE_MESSAGES` (2^32) at most, within `time`. Zero for either turns it off."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息，最多为 `MAX_REUSE_MESSAGES`（2^32），并在 `time` 之内。任何一个为零都会关闭它。"
 
 #: docs/rust/envelope.md
 msgid "How many bytes a reused data key seals, up to `MAX_REUSE_BYTES`, 1 TiB (from 1.3.0 on). Zero turns the reuse off."
-msgstr ""
+msgstr "重用的数据密钥最多密封多少字节，最多为 `MAX_REUSE_BYTES`，即 1 TiB（自 1.3.0 起）。零会关闭重用。"
 
 #: docs/rust/envelope.md
 msgid "`REUSE_BYTES`, 1 GiB."
-msgstr ""
+msgstr "`REUSE_BYTES`，1 GiB。"
 
 #: docs/rust/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `time`. Zero for either turns it off."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留 `time` 的时间。任何一个为零都会关闭它。"
 
 #: docs/rust/envelope.md
 msgid "`envelope.key()` is the identifier of the KMS key it seals with, an `Identifier`."
-msgstr ""
+msgstr "`envelope.key()` 是它用来密封的 KMS 密钥的标识符，即 `Identifier`。"
 
 #: docs/rust/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clear_data_keys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS; any thread may call it. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**在重用或缓存数据密钥期间，已吊销的 KMS 密钥仍会继续有效**，直到所给的时间过去。`envelope.clear_data_keys()`（自 1.3.0 起）擦除所保留的数据密钥，使下一次调用向 KMS 发出请求；任何线程都可以调用它。这些设置的其他代价以及如何选择数字，见 [envelope.md](1)。"
 
 #: docs/rust/envelope.md
 msgid "Streams and files"
-msgstr ""
+msgstr "流和文件"
 
 #: docs/rust/envelope.md
 msgid "`seal_stream` and `open_stream` take any `Read` and `Write`, a segment at a time; `seal_file` and `open_file` take two paths."
-msgstr ""
+msgstr "`seal_stream` 和 `open_stream` 接受任何 `Read` 和 `Write`，一次处理一个分段；`seal_file` 和 `open_file` 接受两个路径。"
 
 #: docs/rust/envelope.md
 msgid "A target file is written to a new file beside it and renamed at the end. When opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "目标文件先写入旁边的新文件，最后重命名。解封时，该文件只有所有者可读（在 Unix 上），失败时会移除它，目标保持原样。在 Unix 上，有一种失败发生得更晚：无法把重命名写入磁盘。它的错误会说明目标已经替换（[详情](1)）。"
 
 #: docs/rust/envelope.md
 msgid "**`open_stream` writes data before its end is verified**: each segment is authenticated before it is written, but data cut short is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "**`open_stream` 在验证末尾之前就写出数据**：每个分段在写出之前都会认证，但只有到末尾才能发现数据被截断。失败时，请丢弃它所写出的一切。"
 
 #: docs/rust/envelope.md
 msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source."
-msgstr ""
+msgstr "`rewrap(client, sealed, new_key)` 给出适用于另一个 KMS 密钥的同样的密封数据：只有密钥部分改变，数据按原样复制，不需要上下文。旧密钥必须是信封所接受的。`rewrap_file` 对文件做同样的事；目标可以就是源文件。"
 
 #: docs/rust/envelope.md
 msgid "`rewrap_files(client, files)` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` with its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrap_files(client, files)`（自 1.2.0 起）把多个密封文件就地改为使用信封自己的密钥。已经使用它的文件不作处理；其他文件必须使用信封所接受的密钥。每次都会读取每个文件的头部，因此停止之后可以再次运行，它会从停止的地方继续。失败的文件连同其错误列在报告的 `failed` 中，其他文件仍会处理。文件会保留什么，以及在销毁旧密钥之前要检查什么：[envelope.md](1)。"
 
 #: docs/rust/envelope.md
 msgid "`envelope::info(&sealed)` and `envelope::info_file(path)` read the header without the KMS: an `Info` with `key` (the KMS key it names), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`envelope::info(&sealed)` 和 `envelope::info_file(path)` 不使用 KMS 读取头部：得到 `Info`，含有 `key`（它所指明的 KMS 密钥）、`segment_size`、`header_size`、`sealed_size` 和 `plaintext_size`。在解封数据之前，其中没有任何内容经过认证。"
 
 #: docs/rust/safety.md
 msgid "What is safe: threads, closing, lifetimes, secrets"
-msgstr ""
+msgstr "什么是安全的：线程、关闭、生命周期、机密信息"
 
 #: docs/rust/safety.md
 msgid "Part of the [Rust guide](1). What a program may rely on, and what it may not."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。程序可以依赖什么，不能依赖什么。"
 
 #: docs/rust/safety.md
 msgid "One connection, one request at a time: every call takes `&mut self`, so the compiler does not let two threads use one at once. It is `Send`: it can be moved to another thread."
-msgstr ""
+msgstr "一个连接，一次一个请求：每个调用都需要 `&mut self`，因此编译器不允许两个线程同时使用它。它是 `Send`：可以把它移到另一个线程。"
 
 #: docs/rust/safety.md
 msgid "`Send`, `Sync` and `Clone`. Clones are the same pool; give one to each thread."
-msgstr ""
+msgstr "`Send`、`Sync` 和 `Clone`。各克隆是同一个连接池；请给每个线程一个。"
 
 #: docs/rust/safety.md
 msgid "A `Client` borrowed from a pool (`pool.get()?`), for one thread at a time. It goes back to the pool when dropped."
-msgstr ""
+msgstr "从连接池借用的 `Client`（`pool.get()?`），一次由一个线程使用。丢弃时归还给连接池。"
 
 #: docs/rust/safety.md
 msgid "The same, for tasks. The futures of the calls are `Send`, so they can be spawned."
-msgstr ""
+msgstr "同上，用于任务。各调用的 future 是 `Send`，因此可以用 spawn 启动它们。"
 
 #: docs/rust/safety.md
 msgid "Requests, responses, `Error`, `Event`"
-msgstr ""
+msgstr "请求、响应、`Error`、`Event`"
 
 #: docs/rust/safety.md
 msgid "Plain values: `Send`, and with no borrow of the client."
-msgstr ""
+msgstr "普通的值：是 `Send`，并且不借用客户端。"
 
 #: docs/rust/safety.md
 msgid "`Send`, `Sync`, `Clone`. A builder can be kept and connected from several times."
-msgstr ""
+msgstr "`Send`、`Sync`、`Clone`。可以保存 builder，并从中多次连接。"
 
 #: docs/rust/safety.md
 msgid "`Send` and `Sync`: share it in an `Arc`, so that one thread accepts and another closes it ([stopping](1))."
-msgstr ""
+msgstr "`Send` 和 `Sync`：请在 `Arc` 中共用它，使一个线程接受连接，另一个线程关闭它（[停止](1)）。"
 
 #: docs/rust/safety.md
 msgid "A connection a server opened, for one thread at a time; `Send`, so each can be served on a thread of its own."
-msgstr ""
+msgstr "由服务器打开的连接，一次由一个线程使用；它是 `Send`，因此每个连接都可以在自己的线程上处理。"
 
 #: docs/rust/safety.md
 msgid "These are checked by the compiler in the fragment below, which is built with the tests:"
-msgstr ""
+msgstr "编译器在下面的代码片段中检查这些内容，该片段与测试一起构建："
 
 #: docs/rust/safety.md
 msgid "To use the server from several threads, use a pool, not a `Mutex<Client>`: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([a pool for several threads](1))."
-msgstr ""
+msgstr "要从多个线程使用服务器，请使用连接池，而不是 `Mutex<Client>`：连接池会打开多个连接，正在等待服务器的线程不会妨碍其他线程（[用于多个线程的连接池](1)）。"
 
 #: docs/rust/safety.md
 msgid "The functions given to `.trace(..)` and `.request_hook(..)` must be `Send + Sync`. They are called on the thread that makes the call, by every client of a pool, so they can be called from several threads at once."
-msgstr ""
+msgstr "传给 `.trace(..)` 和 `.request_hook(..)` 的函数必须是 `Send + Sync`。它们在进行调用的线程上，由连接池的每个客户端调用，因此可能同时从多个线程调用。"
 
 #: docs/rust/safety.md
 msgid "A thread that panics while it holds a `PooledClient` does not break the pool: the client goes back as the thread unwinds, and a poisoned lock is taken all the same (`client/pool.rs`), so the other threads go on."
-msgstr ""
+msgstr "持有 `PooledClient` 的线程发生 panic 时不会破坏连接池：客户端在线程展开时归还，并且即使锁已中毒也会照样取得它（`client/pool.rs`），因此其他线程会继续运行。"
 
 #: docs/rust/safety.md
 msgid "The synchronous client blocks its thread while a request is in flight. Each read and each write waits at most the timeout (30 seconds by default), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. A server that answers a few bytes at a time can keep each wait short and the exchange long, which is why `.exchange_timeout(..)` bounds each exchange, writing and reading, in both clients: 120 seconds unless set (`None` removes the bound); with `Retry::never()` that bounds the call once it is connected. The asynchronous client can also have a timeout of your own around the call (see cancelling, below). The settings are in [configuration.md](1)."
-msgstr ""
+msgstr "在请求进行期间，同步客户端会阻塞其线程。每次读取和每次写入最多等待超时的时间（默认 30 秒），因此一次调用所用的时间可能超过一个超时：连接、写入和读取是各自独立的等待，重试又会重新开始。每次只响应几个字节的服务器可以使每次等待很短而整个交互很长，因此 `.exchange_timeout(..)` 在两种客户端中都会限制每次交互，包括写入和读取：除非另行设置，否则为 120 秒（`None` 会取消该限制）；使用 `Retry::never()` 时，它在连接之后就限制了整个调用。异步客户端还可以在调用外层加上你自己的超时（见下面的取消）。各设置见 [configuration.md](1)。"
 
 #: docs/rust/safety.md
 msgid "From asynchronous code, do not call the synchronous client on a runtime thread: use `kmipkit::aio`, or `spawn_blocking` ([asynchronous code](1))."
-msgstr ""
+msgstr "在异步代码中，不要在运行时线程上调用同步客户端：请使用 `kmipkit::aio` 或 `spawn_blocking`（[异步代码](1)）。"
 
 #: docs/rust/safety.md
 msgid "Lifetimes"
-msgstr ""
+msgstr "生命周期"
 
 #: docs/rust/safety.md
 msgid "**A call borrows its client** until it is sent or dropped (`Call<'_, _>`). Two calls cannot be prepared on one client at the same time; prepare, send, then prepare the next. To hold requests without the borrow, take them out with `into_request()` and send them later with `client.send(&request)` or in a batch."
-msgstr ""
+msgstr "**调用会借用其客户端**，直到发送或丢弃（`Call<'_, _>`）。不能在一个客户端上同时准备两个调用；请准备、发送，然后再准备下一个。要在不借用的情况下保存请求，请用 `into_request()` 取出它们，稍后用 `client.send(&request)` 或在批处理中发送。"
 
 #: docs/rust/safety.md
 msgid "**A batch borrows its client** in the same way, from `client.batch()` to `send()`."
-msgstr ""
+msgstr "**批处理会借用其客户端**，方式相同，从 `client.batch()` 到 `send()`。"
 
 #: docs/rust/safety.md
 msgid "**A response borrows nothing.** It owns what the server sent and can outlive the client."
-msgstr ""
+msgstr "**响应不借用任何内容。** 它拥有服务器所发送的内容，可以比客户端存在得更久。"
 
 #: docs/rust/safety.md
 msgid "**A `PooledClient` keeps its pool alive.** A pool's connections close when the last clone of the pool and the last client borrowed from it are gone."
-msgstr ""
+msgstr "**`PooledClient` 会使其连接池保持存活。** 当连接池的最后一个克隆以及从中借用的最后一个客户端都不存在时，连接池的各连接才会关闭。"
 
 #: docs/rust/safety.md
 msgid "A client has no `close` to call and nothing to forget; dropping it is closing it. A listener has one, for another thread to stop an `accept`."
-msgstr ""
+msgstr "客户端没有需要调用的 `close`，也没有可能忘记的内容；丢弃它就是关闭它。监听器则有这样的方法，供另一个线程停止 `accept`。"
 
 #: docs/rust/safety.md
 msgid "Dropped"
-msgstr ""
+msgstr "丢弃的内容"
 
 #: docs/rust/safety.md
 msgid "The connection is closed. The client says so first, as TLS asks (`close_notify`), without waiting for the server's answer."
-msgstr ""
+msgstr "关闭连接。客户端会按 TLS 的要求先发出通知（`close_notify`），而不等待服务器的响应。"
 
 #: docs/rust/safety.md
 msgid "The connection is not closed: the client goes back to the pool. What the borrower changed on it (a trace, a credential, a vendor, its settings) does not reach the next borrower."
-msgstr ""
+msgstr "不关闭连接：客户端归还给连接池。借用者对它所做的更改（跟踪、凭据、厂商、它的设置）不会影响下一个借用者。"
 
 #: docs/rust/safety.md
 msgid "`Pool` (the last clone)"
-msgstr ""
+msgstr "`Pool`（最后一个克隆）"
 
 #: docs/rust/safety.md
 msgid "Its idle connections are closed."
-msgstr ""
+msgstr "关闭它的空闲连接。"
 
 #: docs/rust/safety.md
 msgid "The socket is closed. A drop cannot wait, so the TLS notice is sent only when the client closes a connection itself (one connection per request, or after an error)."
-msgstr ""
+msgstr "关闭套接字。丢弃时不能等待，因此只有当客户端自己关闭连接时（每个请求一个连接，或发生错误之后）才会发送 TLS 通知。"
 
 #: docs/rust/safety.md
 msgid "The port is released. `listener.close()`, from any thread, stops accepting without dropping it: an `accept` that waits returns `transport::Error::ListenerClosed` within about 10 ms, and so does every later one. The connections already accepted are not touched."
-msgstr ""
+msgstr "释放端口。从任何线程调用 `listener.close()` 都会停止接受连接，而不丢弃监听器：正在等待的 `accept` 会在约 10 ms 之内返回 `transport::Error::ListenerClosed`，之后的每次调用也是如此。已接受的连接不受影响。"
 
 #: docs/rust/safety.md
 msgid "The connection is closed, with the TLS notice."
-msgstr ""
+msgstr "关闭连接，并发出 TLS 通知。"
 
 #: docs/rust/safety.md
 msgid "A response, a request, a `Secret`"
-msgstr ""
+msgstr "响应、请求、`Secret`"
 
 #: docs/rust/safety.md
 msgid "Their secret bytes are overwritten with zeros ([below](1))."
-msgstr ""
+msgstr "用零覆盖它们的机密字节（[见下文](1)）。"
 
 #: docs/rust/safety.md
 msgid "A program that ends without dropping its clients (`std::process::exit`, a panic that aborts) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "没有丢弃客户端就结束的程序（`std::process::exit`、使进程中止的 panic），会像任何进程那样关闭其套接字；服务器会看到连接结束。"
 
 #: docs/rust/safety.md
 msgid "Cancelling an asynchronous call"
-msgstr ""
+msgstr "取消异步调用"
 
 #: docs/rust/safety.md
 msgid "Dropping the future of a call before it ends (a `select!`, a `tokio::time::timeout` around it) is allowed. It leaves the exchange half way: the connection is dropped with the call, so its answer never reaches another call; the client opens another connection for its next call, and whether the server performed the abandoned request is not known, as with any lost connection ([asynchronous code](1)). A client made with `aio::Client::over` has no way to open one: its next calls fail with kind `Connection` (nothing sent), and the program makes a new client. A pool lends its clients one connection each, so a cancelled call costs the pool that connection, and the next `get` opens another. For a request that must not be done twice, find out before sending it again ([errors](2))."
-msgstr ""
+msgstr "可以在调用结束之前丢弃它的 future（`select!`、外层的 `tokio::time::timeout`）。这会使交互停在中途：连接随调用一起丢弃，因此它的响应绝不会到达另一个调用；客户端会为下一个调用打开另一个连接，并且与任何丢失的连接一样，不知道服务器是否执行了已放弃的请求（[异步代码](1)）。用 `aio::Client::over` 创建的客户端没有打开连接的方式：之后的调用以类别 `Connection` 失败（没有发送任何内容），由程序创建新的客户端。连接池借给每个客户端一个连接，因此取消的调用会使连接池失去该连接，下一次 `get` 会打开另一个。对于不得执行两次的请求，请在再次发送之前查明情况（[错误](2)）。"
 
 #: docs/rust/safety.md
 msgid "Everything read from the network is bounded and parsed into errors:"
-msgstr ""
+msgstr "从网络读取的一切都有限制，解析失败时得到错误："
 
 #: docs/rust/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`.limits(..)` changes both; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "大于 16 MiB 或嵌套深于 64 级的响应，会在为其分配内存之前遭到拒绝（`.limits(..)` 可以更改两者；无论限制如何设置，都不接受高于 128 的深度，这样消息就不会使读取它的栈溢出）。"
 
 #: docs/rust/safety.md
 msgid "A response that is not valid KMIP is an error (`ErrorKind::InvalidResponse`), never skipped over in silence."
-msgstr ""
+msgstr "不是有效 KMIP 的响应是错误（`ErrorKind::InvalidResponse`），绝不会悄悄略过。"
 
 #: docs/rust/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1)."
-msgstr ""
+msgstr "对各解析器进行模糊测试；它涵盖什么以及不涵盖什么，见 [security.md](1)。"
 
 #: docs/rust/safety.md
 msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server; the lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
-msgstr ""
+msgstr "该 crate 有一个含有 `unsafe` 代码的文件 [`src/module.rs`](1)（自 1.5.0 起），它向 OpenSSL 查询其 FIPS 模块的状态，取得在模块内部生成的 nonce，进行密钥派生，以及加入你以文本形式给出的吊销列表，并且不读取服务器的任何内容；lint `unsafe_code = \"deny\"` 会在其他任何地方拒绝它。OpenSSL 的其余部分是 C 代码，通过 `openssl` crate 使用（[security.md](2)）。"
 
 #: docs/rust/safety.md
 msgid "The full account, with what is **not** erased, is [secrets.md](1). What a Rust program should know:"
-msgstr ""
+msgstr "完整的说明，包括**不会**擦除什么，见 [secrets.md](1)。Rust 程序应该了解："
 
 #: docs/rust/safety.md
 msgid "**In memory.** Key material, passwords and the data of cryptographic operations are `Secret`s: overwritten with zeros when dropped. A copy the program makes (`to_vec()`, `to_string()`, `clone()` of what is inside) is the program's to erase."
-msgstr ""
+msgstr "**在内存中。** 密钥材料、密码以及密码运算的数据是 `Secret`：丢弃时用零覆盖。程序所制作的副本（`to_vec()`、`to_string()`、对内部内容的 `clone()`）由程序负责擦除。"
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Secret`, or of a request or response that has one"
-msgstr ""
+msgstr "对 `Secret` 或含有它的请求或响应使用 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "`<redacted>` in its place."
-msgstr ""
+msgstr "以 `<redacted>` 代替。"
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Credential`, a `Ticket`, a `TlsConfig`"
-msgstr ""
+msgstr "`Credential`、`Ticket`、`TlsConfig` 的 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "No password, key or ticket value."
-msgstr ""
+msgstr "没有密码、密钥或票据的值。"
 
 #: docs/rust/safety.md
 msgid "A trace event, `call.preview()`, `codec::describe(..)`"
-msgstr ""
+msgstr "跟踪事件、`call.preview()`、`codec::describe(..)`"
 
 #: docs/rust/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "每个字节串和大整数只显示大小，隐藏密码。显示名称和标识符。文本保持在自己的行内：换行符或其他控制字符会转义书写（`\\n`），这样文本就不能冒充另一个条目。"
 
 #: docs/rust/safety.md
 msgid "A line of the library's logs, at any level ([diagnostics](1))"
-msgstr ""
+msgstr "库日志的一行，无论什么级别（[诊断](1)）"
 
 #: docs/rust/safety.md
 msgid "Messages as a trace shows them; hosts, names and identifiers."
-msgstr ""
+msgstr "与跟踪所显示的相同的消息；主机、名称和标识符。"
 
 #: docs/rust/safety.md
 msgid "`{}` of an `Error`, `error.hint()`, `error.detail()`"
-msgstr ""
+msgstr "`Error` 的 `{}`、`error.hint()`、`error.detail()`"
 
 #: docs/rust/safety.md
 msgid "What was wrong (a tag, a type, an HTTP header line, OpenSSL's reason) and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "哪里有误（标签、类型、HTTP 头部行、OpenSSL 的原因）以及服务器所说的内容（它的 *Result Message*）。不包括请求或响应的值。"
 
 #: docs/rust/safety.md
 msgid "`{:?}` of an `Error`, of an `UnreadAnswer`"
-msgstr ""
+msgstr "对 `Error` 或 `UnreadAnswer` 使用 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "The same, and of an answer kept because it could not be read only its encoding and sizes (`bytes: <redacted>`)."
-msgstr ""
+msgstr "同上；对于因无法读取而保留的响应，只显示其编码和大小（`bytes: <redacted>`）。"
 
 #: docs/rust/safety.md
 msgid "**Everything** the server sent, as it arrived: only when the call was told to keep it (`keep_unread_answer`, off by default). Erased when the error is dropped."
-msgstr ""
+msgstr "服务器所发送的**一切**，按到达时的样子：只在要求调用保留它时（`keep_unread_answer`，默认关闭）。丢弃错误时擦除。"
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `ttlv::Ttlv`"
-msgstr ""
+msgstr "`ttlv::Ttlv` 的 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "**Everything, bytes included** (in hexadecimal), with the names of tags and enumeration values. A raw tree does not know which of its bytes are a key."
-msgstr ""
+msgstr "**一切，包括字节**（十六进制形式），并带有标签和枚举值的名称。原始的树不知道它的哪些字节是密钥。"
 
 #: docs/rust/safety.md
 msgid "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` of a response"
-msgstr ""
+msgstr "响应的 `raw_ttlv.bytes()`、`raw_json.text()`、`raw_xml.text()`"
 
 #: docs/rust/safety.md
 msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
-msgstr ""
+msgstr "因此：可以放心地把错误、事件和类型化的值记入日志；绝不要把原始的树、原始消息或所保留的未读响应记入日志。响应的原始树（它的 `extensions` 和 `unread_attributes`，以及 `PollResponse` 的 `fields`），以及 `RequestMessage` 或 `ResponseMessage` 的载荷（即请求钩子所得到的内容），在其 `{:?}` 中以每个字节串和大整数的大小代替其内容，并隐藏密码。另有少数类型化的值含有原始的树，它们的 `{:?}` 会完整显示这些树：`Attribute::Vendor`、`Attribute::Other`、*Server Information* 的 `vendor_specific` 条目，以及 `CallOptions` 的 `extensions`。请用 `kmipkit::codec::describe` 输出这些内容以及从响应中取出的任何树，它会隐藏可能是机密的内容。"
 
 #: docs/rust/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecure_skip_verification`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**在传输中。** 一切都在 TLS 内部传输。关闭验证（`insecure_skip_verification`）的程序有加密，却不知道另一端是谁。"
 
 #: docs/rust/stability.md
 msgid "Stability of the Rust interface"
-msgstr ""
+msgstr "Rust 接口的稳定性"
 
 #: docs/rust/stability.md
 msgid "Part of the [Rust guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Rust program."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。目前可以依赖什么，什么可能改变，以及如何应对。适用于每种语言的发布版本、版本号和承诺，见[发布版本](2)和[治理](3)；本页说明它们对 Rust 程序意味着什么。"
 
 #: docs/rust/stability.md
 msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr ""
+msgstr "`crates/kmipkit/Cargo.toml` 中的 `1.5.1`，即该 crate 自己的版本：C 库和各绑定有各自的版本（[发布版本](1)）。"
 
 #: docs/rust/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.0.1、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1。发布工作流构建每个版本，Git 标签为 `rust-vX.Y.Z`，带有 `.crate` 文件和 SBOM，并把该 crate 发布到 [crates.io](1)（[发布版本](2)），docs.rs 从那里构建其文档（[docs.rs/kmipkit](3)）。"
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1)：每个发布版本一个部分；`main` 上尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/rust/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
-msgstr ""
+msgstr "按兼容性的语义化版本。自 1.0.0 起，只有 MAJOR 版本才会破坏程序：MINOR 增加内容，PATCH 修正内容，已弃用的内容会在移除之前的一个 MINOR 中说明（[版本号的含义](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在 `main` 上，两个发布版本之间，接口可能随每次提交改变。"
 
 #: docs/rust/stability.md
 msgid "A program that takes the crate from crates.io has a version: `kmipkit = \"1\"` takes every later 1.x and never a 2.0, and `Cargo.lock` records the one it has. A program that takes what is on `main` and not released yet, as a `git` dependency or from a clone by path ([installation](1)), has a commit instead."
-msgstr ""
+msgstr "从 crates.io 取得该 crate 的程序有一个版本：`kmipkit = \"1\"` 接受之后的每个 1.x，绝不接受 2.0，`Cargo.lock` 记录它所使用的版本。使用 `main` 上尚未发布的内容的程序，无论作为 `git` 依赖还是按路径从克隆的仓库取得（[安装](1)），则对应一个提交。"
 
 #: docs/rust/stability.md
 msgid "With a `git` dependency, `Cargo.lock` records the commit (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), and the build stays there until `cargo update -p kmipkit` moves it to the newest commit of the branch. To make the commit part of `Cargo.toml` itself, where a reviewer reads it, name it:"
-msgstr ""
+msgstr "使用 `git` 依赖时，`Cargo.lock` 记录提交（`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`），构建会一直使用它，直到 `cargo update -p kmipkit` 将其移到分支的最新提交。要使提交成为 `Cargo.toml` 本身的一部分，以便审阅者看到，请指明它："
 
 #: docs/rust/stability.md
 msgid "With a clone, the commit it is at is the version:"
-msgstr ""
+msgstr "使用克隆的仓库时，它所处的提交就是版本："
 
 #: docs/rust/stability.md
 msgid "`Cargo.lock` does not record the commit of a path dependency, so write it down where a reviewer reads it, for example in the project's own README."
-msgstr ""
+msgstr "`Cargo.lock` 不记录路径依赖的提交，因此请把它写在审阅者能看到的地方，例如项目自己的 README 中。"
 
 #: docs/rust/stability.md
 msgid "The number of each `ErrorKind` (`kind.code()`)"
-msgstr ""
+msgstr "每个 `ErrorKind` 的编号（`kind.code()`）"
 
 #: docs/rust/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "编号绝不更改或再次使用；新的类别使用下一个编号（[决策 0018](1)）。一个测试保存着该列表。"
 
 #: docs/rust/stability.md
 msgid "Which kind comes from where (`kind.origin()`)"
-msgstr ""
+msgstr "哪种类别来自哪里（`kind.origin()`）"
 
 #: docs/rust/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`."
-msgstr ""
+msgstr "与编号一样是接口的一部分（[决策 0032](1)）。消息、提示、详细信息或日志行的措辞则不是：它们会随版本改变。请按类别和 `ResultReason` 作出决定。"
 
 #: docs/rust/stability.md
 msgid "The names in `kmipkit::spec`"
-msgstr ""
+msgstr "`kmipkit::spec` 中的名称"
 
 #: docs/rust/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification and are named as it names them ([codegen.md](1))."
-msgstr ""
+msgstr "标签、枚举和掩码由规范的表生成，名称与规范相同（[codegen.md](1)）。"
 
 #: docs/rust/stability.md
 msgid "1.94: `rust-version` in `Cargo.toml`, built on every change by the job `msrv` of [`ci.yml`](1)."
-msgstr ""
+msgstr "1.94：`Cargo.toml` 中的 `rust-version`，每次更改时由 [`ci.yml`](1) 的任务 `msrv` 构建。"
 
 #: docs/rust/stability.md
 msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
-msgstr ""
+msgstr "在 MAJOR 发布版本之前，该 crate 公开的一切都保持不变：方法和类型的名称、builder 所接受的内容、响应的字段。MINOR 发布版本以下面的方式增加内容。在任何发布版本中都可能改变的，是消息、提示、日志行或报告的文本，以及 `{:?}` 所输出的内容，因为程序不应该据此作出决定。"
 
 #: docs/rust/stability.md
 msgid "The public enumerations and structs that a later release can foreseeably grow are `#[non_exhaustive]`, so that a new variant or field is not a breaking change. A `match` on one of these enums needs a `_` arm; a struct among them cannot be written as a literal outside the crate, and is made from its constructor or `default()` and changed field by field:"
-msgstr ""
+msgstr "可以预见以后的发布版本会增加内容的公开枚举和结构体为 `#[non_exhaustive]`，这样新的变体或字段不会破坏兼容性。对其中某个枚举的 `match` 需要 `_` 分支；其中的结构体不能在该 crate 之外用字面量书写，而是由其构造函数或 `default()` 创建，再逐个更改字段："
 
 #: docs/rust/stability.md
 msgid "A variant; a kind, with the next number; an origin."
-msgstr ""
+msgstr "一个变体；一个类别，使用下一个编号；一个来源。"
 
 #: docs/rust/stability.md
 msgid "`client::Sent` (made with `Sent::new`)"
-msgstr ""
+msgstr "`client::Sent`（用 `Sent::new` 创建）"
 
 #: docs/rust/stability.md
 msgid "Something more of how a refused request was written."
-msgstr ""
+msgstr "关于遭到拒绝的请求如何书写的更多内容。"
 
 #: docs/rust/stability.md
 msgid "An event of the trace."
-msgstr ""
+msgstr "跟踪的一个事件。"
 
 #: docs/rust/stability.md
 msgid "An answer of a request hook."
-msgstr ""
+msgstr "请求钩子的一种回答。"
 
 #: docs/rust/stability.md
 msgid "A way for an exchange to fail (`ListenerClosed` was one)."
-msgstr ""
+msgstr "交互失败的一种方式（`ListenerClosed` 就是这样增加的）。"
 
 #: docs/rust/stability.md
 msgid "`protocol::Error`, `codec::Error` (made with `codec::Error::new`), `profiles::{Error, LoadError}`"
-msgstr ""
+msgstr "`protocol::Error`、`codec::Error`（用 `codec::Error::new` 创建）、`profiles::{Error, LoadError}`"
 
 #: docs/rust/stability.md
 msgid "A failure; a field."
-msgstr ""
+msgstr "一种失败；一个字段。"
 
 #: docs/rust/stability.md
 msgid "A failure; a TTLV type of a later KMIP."
-msgstr ""
+msgstr "一种失败；以后某个 KMIP 的 TTLV 类型。"
 
 #: docs/rust/stability.md
 msgid "A bound or a setting (from `default()` / `CallOptions::new()`)."
-msgstr ""
+msgstr "一个界限或一项设置（从 `default()` / `CallOptions::new()` 开始）。"
 
 #: docs/rust/stability.md
 msgid "A KMIP version, a TLS version, an encoding."
-msgstr ""
+msgstr "一个 KMIP 版本、一个 TLS 版本、一种编码。"
 
 #: docs/rust/stability.md
 msgid "The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
-msgstr ""
+msgstr "各设置枚举（`TagNames`、`MaskNames`、`EnumerationNames`、`ExtensionNames`、`JsonNumbers`、`JsonDateTimes`、`StructureTypes`、`XmlNamespace`、`TextReading`、`UnreadableAttributes`、`IdentifierCheck`、`Negotiation`）和 `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
 
 #: docs/rust/stability.md
 msgid "A form a server needs; a way a server names itself; what a detection finds."
-msgstr ""
+msgstr "服务器所需的一种形式；服务器称呼自己的一种方式；检测所发现的内容。"
 
 #: docs/rust/stability.md
 msgid "A transport."
-msgstr ""
+msgstr "一种传输。"
 
 #: docs/rust/stability.md
 msgid "Something more of a connection."
-msgstr ""
+msgstr "关于连接的更多内容。"
 
 #: docs/rust/stability.md
 msgid "Something more of sealed data, or of a run."
-msgstr ""
+msgstr "关于密封数据或一次运行的更多内容。"
 
 #: docs/rust/stability.md
 msgid "A cloud."
-msgstr ""
+msgstr "一个云。"
 
 #: docs/rust/stability.md
 msgid "A format of a tape."
-msgstr ""
+msgstr "磁带的一种格式。"
 
 #: docs/rust/stability.md
 msgid "An outcome, a way, a field of the report."
-msgstr ""
+msgstr "一种结果、一种方式、报告的一个字段。"
 
 #: docs/rust/stability.md
 msgid "An end of a request a server sends; a field."
-msgstr ""
+msgstr "服务器所发送请求的一种结束方式；一个字段。"
 
 #: docs/rust/stability.md
 msgid "A kind of credential, object, key material or attribute a later KMIP adds."
-msgstr ""
+msgstr "以后某个 KMIP 所增加的一种凭据、对象、密钥材料或属性。"
 
 #: docs/rust/stability.md
 msgid "Every enumeration of `kmipkit::spec`, and `Tag` (generated)"
-msgstr ""
+msgstr "`kmipkit::spec` 的每个枚举，以及 `Tag`（所生成的）"
 
 #: docs/rust/stability.md
 msgid "A value a later KMIP version adds."
-msgstr ""
+msgstr "以后某个 KMIP 版本所增加的值。"
 
 #: docs/rust/stability.md
 msgid "Left exhaustive on purpose, because a program builds them as literals or destructures them and what they hold is fixed:"
-msgstr ""
+msgstr "有意保持为穷尽的，因为程序以字面量构造它们或对其解构，并且它们所含的内容是固定的："
 
 #: docs/rust/stability.md
 msgid "The request and response payload structs of `kmipkit::protocol`"
-msgstr ""
+msgstr "`kmipkit::protocol` 的请求和响应载荷结构体"
 
 #: docs/rust/stability.md
 msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
-msgstr ""
+msgstr "它们的字段就是规范中载荷的字段；程序按字段读取并解构它们，由 builder 创建它们。只有当 KMIP 更改载荷时它们才会改变，而只有新的 KMIP 版本才会这样做。（1.5.0 是例外，它为每个响应增加了 `message_extensions`。）如果载荷保持不变，支持另一个版本属于 MINOR 发布版本（[发布版本](1)）；如果某个版本为已有的载荷增加了字段，则会改变程序所发送和读取的内容，并作为破坏性更改发布（MAJOR）。`#[non_exhaustive]` 会使每个程序都不能使用结构体字面量和模式，而它所避免的破坏，这样的版本反正也会带来。"
 
 #: docs/rust/stability.md
 msgid "A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways."
-msgstr ""
+msgstr "具有固定形态的值（已知的值或原始数字；字节或结构），程序对两种情况都进行匹配。"
 
 #: docs/rust/stability.md
 msgid "A tag, a type and a value: the TTLV item itself, which has no more parts."
-msgstr ""
+msgstr "一个标签、一个类型和一个值：即 TTLV 条目本身，没有其他部分。"
 
 #: docs/rust/stability.md
 msgid "The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`)"
-msgstr ""
+msgstr "厂商的表（`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`）以及它们所属的产品（`vendors::{Product, ProductVersion}`）"
 
 #: docs/rust/stability.md
 msgid "Rows of generated tables, written as literals by the generator."
-msgstr ""
+msgstr "所生成的表的各行，由生成器以字面量书写。"
 
 #: docs/rust/stability.md
 msgid "Adding to one of these is a breaking change, for a MAJOR release."
-msgstr ""
+msgstr "为其中之一增加内容是破坏性更改，用于 MAJOR 发布版本。"
 
 #: docs/rust/stability.md
 msgid "The lists of every value (`ErrorKind::ALL`, `Version::ALL`, the `ALL` of the vendors' enumerations, `logging::TARGETS`) are arrays, so their length grows when a MINOR release adds one. Go through them with `for kind in ErrorKind::ALL`, and do not write their length in a type."
-msgstr ""
+msgstr "含有全部值的列表（`ErrorKind::ALL`、`Version::ALL`、厂商枚举的 `ALL`、`logging::TARGETS`）是数组，因此 MINOR 发布版本增加一个值时，它们的长度会增大。请用 `for kind in ErrorKind::ALL` 遍历它们，不要在类型中写明其长度。"
 
 #: docs/rust/stability.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency."
-msgstr ""
+msgstr "异步客户端 `kmipkit::aio`，以及 crate `tokio` 和 `tokio-openssl`。没有它时，该 crate 没有异步依赖。"
 
 #: docs/rust/stability.md
 msgid "Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "在运行时从文件加载服务器 profile 和厂商的表（`profiles::load_file`、`vendors::load_file`），以及 crate `saphyr-parser`。"
 
 #: docs/rust/stability.md
 msgid "Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "每个调用的指标和 span，`kmipkit::telemetry`，以及 crate `opentelemetry`。自 1.2.0 起。"
 
 #: docs/rust/stability.md
 msgid "There is no other feature. The three encodings and both transports are always built."
-msgstr ""
+msgstr "没有其他 feature。三种编码和两种传输始终会构建。"
 
 #: docs/rust/stability.md
 msgid "Dependencies in the interface"
-msgstr ""
+msgstr "接口中的依赖"
 
 #: docs/rust/stability.md
 msgid "No type of `openssl`, `tokio`, `serde_json` or `roxmltree` appears in the public interface, so a new major version of one of them does not change it. The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`; `log`, whose `LevelFilter` is how `kmipkit::logging` gives a level; and, with the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider` and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes."
-msgstr ""
+msgstr "公开接口中不出现 `openssl`、`tokio`、`serde_json` 或 `roxmltree` 的任何类型，因此其中之一的新主版本不会改变接口。例外为 `zeroize`，因为 `Secret<T>` 要求 `T: zeroize::Zeroize`；`log`，`kmipkit::logging` 用它的 `LevelFilter` 给出级别；以及使用 feature `opentelemetry` 时的 crate `opentelemetry`，`Telemetry::with_providers` 接受它的 `MeterProvider` 和 `ObjectSafeTracerProvider`。"
 
 #: docs/rust/stability.md
 msgid "What the crate brings into a build, and how that is kept small, is in [supply chain](1)."
-msgstr ""
+msgstr "该 crate 会给构建带来什么，以及如何使其保持精简，见[供应链](1)。"
 
 #: docs/rust/stability.md
 msgid "Minimum supported Rust version"
-msgstr ""
+msgstr "支持的最低 Rust 版本"
 
 #: docs/rust/stability.md
 msgid "Rust 1.94, the edition 2024. It is checked on every change. When it may be raised is not decided: there is no policy yet, such as \"the last N stable versions\". Raising it changes `rust-version`, so cargo says so instead of failing in the middle of a build."
-msgstr ""
+msgstr "Rust 1.94，2024 版次。每次更改时都会检查。何时可以提高它尚未决定：目前没有相应的政策，例如“最近 N 个稳定版本”。提高它会更改 `rust-version`，因此 cargo 会说明这一点，而不是在构建中途失败。"
 
 #: docs/rust/stability.md
 msgid "From 1.0 to 1.1"
-msgstr ""
+msgstr "从 1.0 到 1.1"
 
 #: docs/rust/stability.md
 msgid "Nothing to change, unless a program names the type of `ErrorKind::ALL`: it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or on `Error` already has its `_` arm: both are `#[non_exhaustive]`."
-msgstr ""
+msgstr "不需要更改任何内容，除非程序写明了 `ErrorKind::ALL` 的类型：自 1.1.0 起它有 15 个类别，增加了 `Integrity`（信封加密），因此 `[ErrorKind; 14]` 变为 `[ErrorKind; 15]`。对 `ErrorKind` 或 `Error` 的 `match` 已经有 `_` 分支：两者都为 `#[non_exhaustive]`。"
 
 #: docs/rust/stability.md
 msgid "The changelog says what each release changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "变更日志在 *Changed* 和 *Removed* 之下说明每个发布版本更改或移除了什么。要更换版本："
 
 #: docs/rust/stability.md
 msgid "Read the changelog's sections between the version you have and the one you move to. From one commit of `main` to another, read `git log <old>..<new> -- crates/kmipkit` instead: the commit messages say what changed."
-msgstr ""
+msgstr "请阅读变更日志中从你现有的版本到所更换的版本之间的各部分。从 `main` 的一个提交到另一个提交时，请改为阅读 `git log <old>..<new> -- crates/kmipkit`：提交消息说明了更改的内容。"
 
 #: docs/rust/stability.md
 msgid "Change the version in `Cargo.toml` (`kmipkit = \"1\"`), or the commit, and write down which."
-msgstr ""
+msgstr "更改 `Cargo.toml` 中的版本（`kmipkit = \"1\"`）或提交，并记下是哪一个。"
 
 #: docs/rust/stability.md
 msgid "Build. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the commits to read: a default, what is retried, what is validated."

@@ -4483,7 +4483,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "服务器也可以在客户端所打开的连接上发送它的请求，在双方用 *Set Endpoint Role* 互换角色之后。`client.Serve` 要求互换，并持续响应，直到服务器交还角色或关闭连接："
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.Probe`](1)，从程序自己的代码中实测。"
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "服务器所说的内容。[如果它没有说明](1)，该次运行不进行任何实测，并以 `ProbeExitFailed` 结束。"
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
@@ -4651,7 +4651,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "With `Ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmipkit.ProbeCleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "使用 `Ledger` 时，运行会在请求创建每个对象之前把其名称写入该文件，并在得到标识符时写入标识符。在进程被强行终止之后，`kmipkit.ProbeCleanup` 销毁该文件所列的内容，不涉及其他任何内容："
 
 #: docs/go/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it once it has started: the context is looked at before."
@@ -4659,11 +4659,11 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `Run` itself), `ProbeCleanup` with `Run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**没有台账时**，被强行终止的进程不会留下任何内容来说明它创建了什么。如果程序知道该次运行的标识符（自己设置了 `Run`），带有 `Run` 的 `ProbeCleanup` 会按名称查找各对象，这只在能按名称查找对象并说明每个对象的 *Name* 的服务器上可用。两者都没有时，必须用服务器的工具查找这些对象：它们的名称以 `kmipkit-probe-` 开头。"
 
 #: docs/go/probe.md
 msgid "The ledger is the only file `Probe` and `ProbeCleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExitFailed`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "台账是 `Probe` 和 `ProbeCleanup` 写出的唯一文件。运行需要一个还没有文件的路径：如果无法创建该文件，则不进行任何实测，并以 `ProbeExitFailed` 结束。当不再留有任何内容时，可以删除该文件；库不会删除它。"
 
 #: docs/go/vendors.md
 msgid "Part of the [Go guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Go spells it."
@@ -5013,7 +5013,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`examples/post_quantum`](1) 完成全部内容，直到由一方加密、另一方解密的消息。如何运行以及它的变量，见[示例的 README](2)。"
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
