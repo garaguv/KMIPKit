@@ -7243,7 +7243,7 @@ msgstr "Das KMS hat einen Schritt abgelehnt, den die Meldung nennt. `kmip_error_
 
 #: docs/c/byok.md
 msgid "After an error, read its message: the KMS makes one or two objects to wrap with, and if they could not be destroyed it names them ([errors](1))."
-msgstr "Lesen Sie nach einem Fehler dessen Meldung: Das KMS erzeugt ein oder zwei Objekte zum Verpacken, und wenn sie sich nicht vernichten ließen, nennt sie sie ([Fehler](1))."
+msgstr "Lesen Sie nach einem Fehler dessen Meldung: Das KMS erzeugt ein oder zwei Objekte zum Verpacken, und wenn sie sich nicht vernichten ließen, nennt die Meldung sie ([Fehler](1))."
 
 #: docs/c/byok.md
 msgid "[`byok.c`](1) makes a key in the KMS and writes the file for AWS:"
@@ -7919,7 +7919,7 @@ msgstr "Nichts (ein `_free`, `kmip_reply_set` …)"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr "Sie kehrt zurück. Was sie noch nicht getan hatte, ist nicht getan: Ein `_free` lässt den Rest seines Objekts nicht freigegeben, nie zweimal freigegeben."
+msgstr "Sie kehrt zurück. Was sie noch nicht getan hatte, ist nicht getan: Ein `_free` lässt den Rest seines Objekts belegt und gibt nie etwas zweimal frei."
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
