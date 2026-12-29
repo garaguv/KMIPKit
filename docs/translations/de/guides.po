@@ -2063,907 +2063,907 @@ msgstr "Java, C#, C++, Go, C, mit einem Release-Archiv der C-Bibliothek (wie es 
 
 #: docs/platforms.md
 msgid "Installed: OpenSSL 3 (every supported distribution has it)"
-msgstr ""
+msgstr "Installiert: OpenSSL 3 (jede unterstützte Distribution hat es)"
 
 #: docs/platforms.md
 msgid "The programs `kmipkit` and `kmipkit-probe`, from their release archives"
-msgstr ""
+msgstr "Die Programme `kmipkit` und `kmipkit-probe`, aus ihren Release-Archiven"
 
 #: docs/platforms.md
 msgid "Installed: OpenSSL 3"
-msgstr ""
+msgstr "Installiert: OpenSSL 3"
 
 #: docs/platforms.md
 msgid "The Terraform provider, the PKCS#11 module, and the image for Kubernetes (Linux only)"
-msgstr ""
+msgstr "Der Terraform-Provider, das PKCS#11-Modul und das Image für Kubernetes (nur Linux)"
 
 #: docs/platforms.md
 msgid "The PKCS#11 module, the archives `-system-openssl`, from 1.5.0 on"
-msgstr ""
+msgstr "Das PKCS#11-Modul, die Archive `-system-openssl`, ab 1.5.0"
 
 #: docs/platforms.md
 msgid "Rust (the crate, compiled into the program)"
-msgstr ""
+msgstr "Rust (das Crate, in das Programm kompiliert)"
 
 #: docs/platforms.md
 msgid "Installed, with its headers, to build"
-msgstr ""
+msgstr "Installiert, mit seinen Headern, zum Bauen"
 
 #: docs/platforms.md
 msgid "Any language, the library built from source"
-msgstr ""
+msgstr "Jede Sprache, die Bibliothek aus dem Quellcode gebaut"
 
 #: docs/platforms.md
 msgid "Installed, unless built with `vendored-openssl`"
-msgstr ""
+msgstr "Installiert, außer wenn mit `vendored-openssl` gebaut"
 
 #: docs/platforms.md
 msgid "Why:"
-msgstr ""
+msgstr "Warum:"
 
 #: docs/platforms.md
 msgid "**Linux: the system's.** Every distribution has OpenSSL 3 and keeps it up to date: a fix of a vulnerability reaches every program at once, without a new release of KMIPKit, and the system's configuration of OpenSSL is used, its FIPS provider among it ([what that covers](1)). A library with its own OpenSSL would lose both."
-msgstr ""
+msgstr "**Linux: das des Systems.** Jede Distribution hat OpenSSL 3 und hält es aktuell: Die Behebung einer Schwachstelle erreicht alle Programme auf einmal, ohne ein neues Release von KMIPKit, und es gilt die OpenSSL-Konfiguration des Systems, auch sein FIPS-Provider ([was das abdeckt](1)). Eine Bibliothek mit eigenem OpenSSL würde beides verlieren."
 
 #: docs/platforms.md
 msgid "**macOS and Windows: inside.** Neither system has an OpenSSL a library can link to (each has TLS of its own), and a library that needed one installed by hand would not load on a machine without it. The cost: a fix of OpenSSL needs a new release of everything that carries it (the C library, the Python and npm packages, from 1.1.0 on the jars and the NuGet packages, the programs, the Terraform provider and the PKCS#11 module), and no FIPS provider comes inside ([which can load one](1))."
-msgstr ""
+msgstr "**macOS und Windows: enthalten.** Keines der beiden Systeme hat ein OpenSSL, gegen das eine Bibliothek linken kann (jedes hat ein eigenes TLS), und eine Bibliothek, die ein von Hand installiertes bräuchte, ließe sich auf einer Maschine ohne dieses nicht laden. Der Preis: Eine Korrektur von OpenSSL braucht ein neues Release von allem, was es enthält (die C-Bibliothek, die Pakete für Python und npm, ab 1.1.0 die Jars und die NuGet-Pakete, die Programme, der Terraform-Provider und das PKCS#11-Modul), und ein FIPS-Provider ist nicht enthalten ([welche einen laden können](1))."
 
 #: docs/platforms.md
 msgid "**The PKCS#11 module, from 1.5.0 on: two archives for Linux.** The usual one has OpenSSL inside, because the OpenSSL of the program may be the one that calls it. The other links the system's, for a system that has to use its FIPS provider ([which to take](1))."
-msgstr ""
+msgstr "**Das PKCS#11-Modul, ab 1.5.0: zwei Archive für Linux.** Das übliche enthält OpenSSL, weil das OpenSSL des Programms dasjenige sein kann, das das Modul aufruft. Das andere linkt gegen das des Systems, für ein System, das dessen FIPS-Provider verwenden muss ([welches Sie brauchen](1))."
 
 #: docs/platforms.md
 msgid "**Java and C#, from 1.1.0 on, and Node.js: both on Linux.** The package carries the library linked to the system's OpenSSL, tried first, and one with OpenSSL inside, for a system without OpenSSL 3 (a minimal container image). `KMIPKIT_OPENSSL=system|bundled` forces one ([configuration](1))."
-msgstr ""
+msgstr "**Java und C#, ab 1.1.0, und Node.js: beide unter Linux.** Das Paket enthält die Bibliothek, die gegen das OpenSSL des Systems gelinkt ist und zuerst versucht wird, und eine, die OpenSSL enthält, für ein System ohne OpenSSL 3 (ein minimales Container-Image). `KMIPKIT_OPENSSL=system|bundled` erzwingt eine davon ([Konfiguration](1))."
 
 #: docs/platforms.md
 msgid "**Python: always inside.** A wheel must carry what it needs (the `manylinux` rules do not let it link the system's `libssl`), as every wheel that uses OpenSSL does."
-msgstr ""
+msgstr "**Python: immer enthalten.** Ein Wheel muss mitbringen, was es benötigt (nach den `manylinux`-Regeln darf es nicht gegen die `libssl` des Systems linken), wie jedes Wheel, das OpenSSL verwendet."
 
 #: docs/platforms.md
 msgid "**Rust: the program's choice.** The crate is compiled into each program, and, as is usual in Rust, links the system's OpenSSL. To carry OpenSSL inside the program instead, add to its `Cargo.toml` `openssl = { version = \"0.10\", features = [\"vendored\"] }`: Cargo then builds OpenSSL from source for every crate of the program, KMIPKit included (it needs Perl and `make`, and takes a few minutes)."
-msgstr ""
+msgstr "**Rust: die Wahl des Programms.** Das Crate wird in jedes Programm kompiliert und linkt, wie in Rust üblich, gegen das OpenSSL des Systems. Soll das Programm stattdessen OpenSSL enthalten, fügen Sie seiner `Cargo.toml` `openssl = { version = \"0.10\", features = [\"vendored\"] }` hinzu: Cargo baut OpenSSL dann aus dem Quellcode für jedes Crate des Programms, KMIPKit eingeschlossen (das benötigt Perl und `make` und dauert ein paar Minuten)."
 
 #: docs/platforms.md
 msgid "Which OpenSSL each file of a release carries, and how a fix of OpenSSL is released, is in [releases](1)."
-msgstr ""
+msgstr "Welches OpenSSL jede Datei eines Releases enthält und wie eine Korrektur von OpenSSL veröffentlicht wird, steht unter [Releases](1)."
 
 #: docs/platforms.md
 msgid "Prebuilt libraries of a release"
-msgstr ""
+msgstr "Fertig gebaute Bibliotheken eines Releases"
 
 #: docs/platforms.md
 msgid "The release workflow builds the C library, and the Python wheels, the jars and the NuGet packages (from 1.1.0 on) and the npm packages (from 1.3.0 on) that carry it, for Linux x86-64 and arm64 (glibc 2.34 or newer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 and newer), macOS arm64 and x86-64 (11 or newer) and Windows x86-64. [releases.md](1) has the table and which OpenSSL each uses. Every release publishes them (the latest, 1.5.1): the archives `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` on Windows) on the GitHub release [`v1.5.1`](2), and the packages on their registries ([which](3)). The programs [`kmipkit-probe`](4) and [`kmipkit`](5) and the [PKCS#11 module](6) have archives for the same five platforms on their own releases (the module two for each Linux, from 1.5.0 on); the [Terraform provider](7) and the [image for Kubernetes](8) say theirs. A program finds out which OpenSSL it runs with by asking the library (`kmip_openssl_version()` and its counterpart in each language, from 1.1.0 on)."
-msgstr ""
+msgstr "Der Release-Workflow baut die C-Bibliothek und die Python-Wheels, die Jars und die NuGet-Pakete (ab 1.1.0) und die npm-Pakete (ab 1.3.0), die sie enthalten, für Linux x86-64 und arm64 (glibc 2.34 oder neuer, OpenSSL 3: RHEL 9, Debian 12, Ubuntu 22.04 und neuer), macOS arm64 und x86-64 (11 oder neuer) und Windows x86-64. [releases.md](1) hat die Tabelle und sagt, welches OpenSSL jede verwendet. Jedes Release veröffentlicht sie (das neueste ist 1.5.1): die Archive `kmipkit_c-1.5.1-<platform>.tar.gz` (`.zip` unter Windows) im GitHub-Release [`v1.5.1`](2) und die Pakete in ihren Registries ([welche](3)). Die Programme [`kmipkit-probe`](4) und [`kmipkit`](5) und das [PKCS#11-Modul](6) haben Archive für dieselben fünf Plattformen in ihren eigenen Releases (das Modul ab 1.5.0 zwei für jedes Linux); der [Terraform-Provider](7) und das [Image für Kubernetes](8) nennen die ihren. Ein Programm erfährt, mit welchem OpenSSL es läuft, indem es die Bibliothek fragt (`kmip_openssl_version()` und ihr Gegenstück in jeder Sprache, ab 1.1.0)."
 
 #: docs/platforms.md
 msgid "The systems are GitHub's hosted runners `ubuntu-latest`, `macos-latest` and `windows-latest`: at the time of writing, Linux on x86-64, macOS on arm64 and Windows on x86-64."
-msgstr ""
+msgstr "Die Systeme sind die von GitHub gehosteten Runner `ubuntu-latest`, `macos-latest` und `windows-latest`: zum Zeitpunkt des Schreibens Linux auf x86-64, macOS auf arm64 und Windows auf x86-64."
 
 #: docs/platforms.md
 msgid "The tests of the Rust workspace (`cargo test --workspace`), with the asynchronous client: the default feature of `kmipkit-ffi`, `async`, turns on the feature `tokio` of `kmipkit` for every crate of the workspace"
-msgstr ""
+msgstr "Die Tests des Rust-Workspace (`cargo test --workspace`), mit dem asynchronen Client: Das Standard-Feature von `kmipkit-ffi`, `async`, schaltet das Feature `tokio` von `kmipkit` für jedes Crate des Workspace ein"
 
 #: docs/platforms.md
 msgid "The tests of the Rust library without the asynchronous client (`cargo test -p kmipkit`)"
-msgstr ""
+msgstr "Die Tests der Rust-Bibliothek ohne den asynchronen Client (`cargo test -p kmipkit`)"
 
 #: docs/platforms.md
 msgid "Clippy, warnings as errors: the workspace, the library without the asynchronous client, the C library without its asynchronous pool and the probe"
-msgstr ""
+msgstr "Clippy, Warnungen als Fehler: der Workspace, die Bibliothek ohne den asynchronen Client, die C-Bibliothek ohne ihren asynchronen Pool und die Sonde"
 
 #: docs/platforms.md
 msgid "Build with the oldest Rust supported (1.94): the workspace, and the library without the asynchronous client"
-msgstr ""
+msgstr "Build mit dem ältesten unterstützten Rust (1.94): der Workspace und die Bibliothek ohne den asynchronen Client"
 
 #: docs/platforms.md
 msgid "The C library and its examples built as a C program would"
-msgstr ""
+msgstr "Die C-Bibliothek und ihre Beispiele, gebaut, wie es ein C-Programm täte"
 
 #: docs/platforms.md
 msgid "make, CMake"
-msgstr ""
+msgstr "make, CMake"
 
 #: docs/platforms.md
 msgid "CMake"
-msgstr ""
+msgstr "CMake"
 
 #: docs/platforms.md
 msgid "The C test program, with the address and undefined-behaviour sanitizers"
-msgstr ""
+msgstr "Das C-Testprogramm, mit den Sanitizern für Adressen und undefiniertes Verhalten"
 
 #: docs/platforms.md
 msgid "`ci.yml` (part of the Rust tests; Unix only)"
-msgstr ""
+msgstr "`ci.yml` (Teil der Rust-Tests; nur Unix)"
 
 #: docs/platforms.md
 msgid "The stack each call uses, in the build a release has ([the measures](1))"
-msgstr ""
+msgstr "Der Stack, den jeder Aufruf braucht, in dem Build, den ein Release hat ([die Messwerte](1))"
 
 #: docs/platforms.md
 msgid "The C library without its asynchronous pool and the probe: its tests, the C program included, and a program built against it"
-msgstr ""
+msgstr "Die C-Bibliothek ohne ihren asynchronen Pool und die Sonde: ihre Tests, das C-Programm eingeschlossen, und ein damit gebautes Programm"
 
 #: docs/platforms.md
 msgid "The C library installed with `make install` and found with pkg-config"
-msgstr ""
+msgstr "Die C-Bibliothek, mit `make install` installiert und mit pkg-config gefunden"
 
 #: docs/platforms.md
 msgid "Java 22 and Java 25"
-msgstr ""
+msgstr "Java 22 und Java 25"
 
 #: docs/platforms.md
 msgid "C# (.NET 8)"
-msgstr ""
+msgstr "C# (.NET 8)"
 
 #: docs/platforms.md
 msgid "C++20 (`bindings/cpp`, CMake + CTest + install)"
-msgstr ""
+msgstr "C++20 (`bindings/cpp`, CMake + CTest + install)"
 
 #: docs/platforms.md
 msgid "Python 3.10 and Python 3.15"
-msgstr ""
+msgstr "Python 3.10 und Python 3.15"
 
 #: docs/platforms.md
 msgid "Go 1.24 and the current stable Go"
-msgstr ""
+msgstr "Go 1.24 und das aktuelle stabile Go"
 
 #: docs/platforms.md
 msgid "yes, also with the race detector"
-msgstr ""
+msgstr "ja, auch mit dem Race Detector"
 
 #: docs/platforms.md
 msgid "yes, with MinGW-w64"
-msgstr ""
+msgstr "ja, mit MinGW-w64"
 
 #: docs/platforms.md
 msgid "Node.js 22 and 26, and 24 on Linux"
-msgstr ""
+msgstr "Node.js 22 und 26, und 24 unter Linux"
 
 #: docs/platforms.md
 msgid "The [PKCS#11 module](1) as it is released, through its functions, when it or the library changes"
-msgstr ""
+msgstr "Das [PKCS#11-Modul](1), wie es veröffentlicht wird, über seine Funktionen, wenn es oder die Bibliothek sich ändert"
 
 #: docs/platforms.md
 msgid "yes, on arm64 too"
-msgstr ""
+msgstr "ja, auch auf arm64"
 
 #: docs/platforms.md
 msgid "The [Terraform provider](1) as it is released, with Terraform, when it or the library changes"
-msgstr ""
+msgstr "Der [Terraform-Provider](1), wie er veröffentlicht wird, mit Terraform, wenn er oder die Bibliothek sich ändert"
 
 #: docs/platforms.md
 msgid "The [image for Kubernetes](1), in a cluster, when it or the library changes"
-msgstr ""
+msgstr "Das [Image für Kubernetes](1), in einem Cluster, wenn es oder die Bibliothek sich ändert"
 
 #: docs/platforms.md
 msgid "The tests of the Rust and C libraries, of crypto-agility, of the PKCS#11 module, the command line and the probe, with the OpenSSL that the [packages carry](1), every day and when it changes"
-msgstr ""
+msgstr "Die Tests der Rust- und der C-Bibliothek, der Kryptoagilität, des PKCS#11-Moduls, der Kommandozeile und der Sonde, mit dem OpenSSL, das die [Pakete enthalten](1), täglich und wenn es sich ändert"
 
 #: docs/platforms.md
 msgid "The fuzzers"
-msgstr ""
+msgstr "Die Fuzzer"
 
 #: docs/platforms.md
 msgid "But for `openssl.yml`, each runner brings its own OpenSSL, so three versions are covered without choosing them: 3.0 on Linux, a 3.x on Windows and, on macOS, the newest Homebrew has (4.1.1 in December 2026). The workflows run every week too, so that a new Rust, OpenSSL, JDK, .NET SDK, C++ compiler, Python, Go or Node.js that breaks something is seen without a commit."
-msgstr ""
+msgstr "Außer bei `openssl.yml` bringt jeder Runner sein eigenes OpenSSL mit; so sind drei Versionen abgedeckt, ohne dass sie jemand auswählt: 3.0 unter Linux, eine 3.x unter Windows und unter macOS die neueste von Homebrew (4.1.1 im Dezember 2026). Die Workflows laufen auch jede Woche, damit ein neues Rust, OpenSSL, JDK, .NET SDK, ein neuer C++-Compiler, ein neues Python, Go oder Node.js, das etwas kaputt macht, ohne einen Commit auffällt."
 
 #: docs/platforms.md
 msgid "What is not tested"
-msgstr ""
+msgstr "Was nicht getestet wird"
 
 #: docs/platforms.md
 msgid "Listed here so that nobody has to find out the hard way:"
-msgstr ""
+msgstr "Hier aufgeführt, damit es niemand auf die harte Tour herausfinden muss:"
 
 #: docs/platforms.md
 msgid "**Other processors and systems.** The tests of the library and of the bindings do not run on Linux arm64, on 32-bit systems, on musl (Alpine), on the BSDs, on Android or on iOS. For Rust, C and Python, nothing in the code is known to prevent them; nothing proves them either. (On Linux arm64, the PKCS#11 module and the Terraform provider are tried as the table above says, and the release workflow runs a small C program with the C library and tries the jars, the NuGet packages and the npm packages. On macOS x86-64 it builds the C library and runs the C program only where the runner has Rosetta. The Terraform provider and the image for Kubernetes are linked to musl.)"
-msgstr ""
+msgstr "**Andere Prozessoren und Systeme.** Die Tests der Bibliothek und der Bindings laufen nicht unter Linux arm64, auf 32-Bit-Systemen, mit musl (Alpine), unter den BSDs, unter Android oder iOS. Bei Rust, C und Python ist im Code nichts bekannt, was dem entgegensteht; es beweist aber auch nichts, dass es geht. (Unter Linux arm64 werden das PKCS#11-Modul und der Terraform-Provider ausprobiert, wie die Tabelle oben sagt, und der Release-Workflow führt ein kleines C-Programm mit der C-Bibliothek aus und probiert die Jars, die NuGet-Pakete und die npm-Pakete aus. Unter macOS x86-64 baut er die C-Bibliothek und führt das C-Programm nur dort aus, wo der Runner Rosetta hat. Der Terraform-Provider und das Image für Kubernetes sind gegen musl gelinkt.)"
 
 #: docs/platforms.md
 msgid "**32-bit systems.** What is known: the Java binding refuses to load on a 32-bit JVM (it checks that `size_t` has 8 bytes; [Java install](1)). The Go binding is documented for 64-bit systems only ([go.md](2)), though no build constraint refuses another. The addon of Node.js does not compile for one: it checks the sizes of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not check it. Rust, C and Python have no such check either, and none of these has been built or run on a 32-bit system. On one, build the program against the header of the same release as the `kmipkit_c` it runs with, and update both together: where `int64_t` is aligned to 8 bytes (ARM, Windows), `kmip_options` grew inside the padding at its end in 1.4.0, so a program and a library of different releases do not agree on it."
-msgstr ""
+msgstr "**32-Bit-Systeme.** Bekannt ist: Das Java-Binding lässt sich auf einer 32-Bit-JVM nicht laden (es prüft, dass `size_t` 8 Bytes hat; [Installation für Java](1)). Das Go-Binding ist nur für 64-Bit-Systeme dokumentiert ([go.md](2)), auch wenn keine Build-Bedingung ein anderes ablehnt. Das Addon für Node.js kompiliert nicht für ein solches: Es prüft die Größen eines 64-Bit-Systems. Auch die Bindings für C# und C++ sind nur für 64-Bit-Systeme und prüfen es nicht. Rust, C und Python haben ebenfalls keine solche Prüfung, und nichts davon wurde auf einem 32-Bit-System gebaut oder ausgeführt. Bauen Sie dort das Programm gegen den Header desselben Releases wie die `kmipkit_c`, mit der es läuft, und aktualisieren Sie beide zusammen: Wo `int64_t` auf 8 Bytes ausgerichtet ist (ARM, Windows), wuchs `kmip_options` in 1.4.0 in das Padding an seinem Ende hinein, sodass sich ein Programm und eine Bibliothek aus verschiedenen Releases darüber nicht einig sind."
 
 #: docs/platforms.md
 msgid "**Other TLS libraries.** LibreSSL, BoringSSL and AWS-LC are not tested. Neither is OpenSSL 1.1.1 or older."
-msgstr ""
+msgstr "**Andere TLS-Bibliotheken.** LibreSSL, BoringSSL und AWS-LC sind nicht getestet, ebenso wenig OpenSSL 1.1.1 oder älter."
 
 #: docs/platforms.md
 msgid "**OpenSSL's FIPS provider** is tested on Linux x86-64 only, with the Rust, C and PKCS#11 crates and the archive of the PKCS#11 module that links the system's OpenSSL ([how](1)). That of a distribution (RHEL's, Ubuntu Pro's) is not."
-msgstr ""
+msgstr "**Der FIPS-Provider von OpenSSL** ist nur unter Linux x86-64 getestet, mit den Crates für Rust, C und PKCS#11 und dem Archiv des PKCS#11-Moduls, das gegen das OpenSSL des Systems linkt ([wie](1)). Der einer Distribution (RHEL, Ubuntu Pro) ist es nicht."
 
 #: docs/platforms.md
 msgid "**OpenSSL built into the library.** The tests of the library and of the bindings link the system's OpenSSL. With the feature `vendored-openssl`, the PKCS#11 module, the Terraform provider and the image for Kubernetes are built and tried against the server of the tests (the table above). The C library and the packages that carry it are built with it only by the release workflow, which connects to no server: it checks that the result loads ([releases](1)). That is a small C program built against each archive and run (on Windows, the DLL loaded and asked its ABI); the Linux x86-64 wheel installed and imported; the jars, the NuGet packages and the npm packages in an empty project, on Linux (x86-64 and arm64, also with `KMIPKIT_OPENSSL=bundled`), macOS arm64 and Windows, with a program that says the version of OpenSSL and reads a policy; and `kmipkit-probe` and `kmipkit`, which do something that needs no server."
-msgstr ""
+msgstr "**In die Bibliothek eingebautes OpenSSL.** Die Tests der Bibliothek und der Bindings linken gegen das OpenSSL des Systems. Mit dem Feature `vendored-openssl` werden das PKCS#11-Modul, der Terraform-Provider und das Image für Kubernetes gebaut und gegen den Server der Tests ausprobiert (die Tabelle oben). Die C-Bibliothek und die Pakete, die sie enthalten, baut damit nur der Release-Workflow, der sich mit keinem Server verbindet: Er prüft, dass sich das Ergebnis laden lässt ([Releases](1)). Das ist ein kleines C-Programm, gegen jedes Archiv gebaut und ausgeführt (unter Windows die geladene DLL, die nach ihrer ABI gefragt wird); das Wheel für Linux x86-64, installiert und importiert; die Jars, die NuGet-Pakete und die npm-Pakete in einem leeren Projekt, unter Linux (x86-64 und arm64, auch mit `KMIPKIT_OPENSSL=bundled`), macOS arm64 und Windows, mit einem Programm, das die Version von OpenSSL nennt und eine Richtlinie liest; und `kmipkit-probe` und `kmipkit`, die etwas tun, wofür kein Server nötig ist."
 
 #: docs/platforms.md
 msgid "**Real KMIP servers, on each change.** The jobs run against the server of the tests. Of the [three real servers tested](1), Cosmian KMS is tried every night, on Linux; the others, by hand."
-msgstr ""
+msgstr "**Echte KMIP-Server, bei jeder Änderung.** Die Jobs laufen gegen den Server der Tests. Von den [drei getesteten echten Servern](1) wird Cosmian KMS jede Nacht unter Linux ausprobiert, die anderen von Hand."
 
 #: docs/platforms.md
 msgid "**The published packages themselves.** The tests run on the source of each commit. What a release publishes is tried only as the item above says, before it is published, and the crates and the jars that reach a registry are the files of the release ([releases](1), [governance](2))."
-msgstr ""
+msgstr "**Die veröffentlichten Pakete selbst.** Die Tests laufen mit den Quellen jedes Commits. Was ein Release veröffentlicht, wird nur so ausprobiert, wie der Punkt oben sagt, bevor es veröffentlicht wird, und die Crates und die Jars, die in einer Registry ankommen, sind die Dateien des Releases ([Releases](1), [Governance](2))."
 
 #: docs/languages.md
 msgid "What each language has"
-msgstr ""
+msgstr "Was jede Sprache bietet"
 
 #: docs/languages.md
 msgid "The record of what KMIPKit does and in which language. It says what is there today in `main`, and what is still to be done: **every language has to have everything in it**, unless its platform cannot, and then the note says so. A change that adds something, or closes a gap, changes this page in the same pull request."
-msgstr ""
+msgstr "Das Verzeichnis dessen, was KMIPKit tut und in welcher Sprache. Es sagt, was heute in `main` vorhanden ist und was noch zu tun ist: **Jede Sprache muss alles davon haben**, es sei denn, ihre Plattform kann es nicht, und dann steht es in der Anmerkung. Eine Änderung, die etwas hinzufügt oder eine Lücke schließt, ändert diese Seite im selben Pull Request."
 
 #: docs/languages.md
 msgid "✅ It is there."
-msgstr ""
+msgstr "✅ Es ist vorhanden."
 
 #: docs/languages.md
 msgid "🟡 In part, or in a longer way. The number says which."
-msgstr ""
+msgstr "🟡 Teilweise, oder auf einem längeren Weg. Die Zahl sagt, was davon."
 
 #: docs/languages.md
 msgid "❌ It is not there. The number says what there is instead."
-msgstr ""
+msgstr "❌ Es ist nicht vorhanden. Die Zahl sagt, was es stattdessen gibt."
 
 #: docs/languages.md
 msgid "A version already published may not have all of this: its changelog says what it has. What each server accepts is another matter: [interop](1)."
-msgstr ""
+msgstr "Eine bereits veröffentlichte Version hat möglicherweise nicht alles davon: Ihr Changelog sagt, was sie hat. Was jeder Server akzeptiert, ist eine andere Frage: [Interop](1)."
 
 #: docs/languages.md
 msgid "The operations of KMIP"
-msgstr ""
+msgstr "Die Operationen von KMIP"
 
 #: docs/languages.md
 msgid "The 66 operations of KMIP 2.0, 2.1 and 3.0. ✅ is a type for the request, with all its fields, one for the response, and a call that sends it: with a client, with the asynchronous pool and in a batch. *Notify* and *Put* are sent by the server ([below](1)); a program can also send them."
-msgstr ""
+msgstr "Die 66 Operationen von KMIP 2.0, 2.1 und 3.0. ✅ heißt: ein Typ für die Anfrage mit allen Feldern, einer für die Antwort und ein Aufruf, der sie sendet: mit einem Client, mit dem asynchronen Pool und in einem Batch. *Notify* und *Put* sendet der Server ([siehe unten](1)); ein Programm kann sie ebenfalls senden."
 
 #: docs/languages.md
 msgid "Operation of KMIP"
-msgstr ""
+msgstr "Operation von KMIP"
 
 #: docs/languages.md
 msgid "*Derive Key*"
-msgstr ""
+msgstr "*Derive Key*"
 
 #: docs/languages.md
 msgid "*Re-certify*"
-msgstr ""
+msgstr "*Re-certify*"
 
 #: docs/languages.md
 msgid "*Check*"
-msgstr ""
+msgstr "*Check*"
 
 #: docs/languages.md
 msgid "*Get Attribute List*"
-msgstr ""
+msgstr "*Get Attribute List*"
 
 #: docs/languages.md
 msgid "*Obtain Lease*"
-msgstr ""
+msgstr "*Obtain Lease*"
 
 #: docs/languages.md
 msgid "*Get Usage Allocation*"
-msgstr ""
+msgstr "*Get Usage Allocation*"
 
 #: docs/languages.md
 msgid "*Archive*"
-msgstr ""
+msgstr "*Archive*"
 
 #: docs/languages.md
 msgid "*Recover*"
-msgstr ""
+msgstr "*Recover*"
 
 #: docs/languages.md
 msgid "*Validate*"
-msgstr ""
+msgstr "*Validate*"
 
 #: docs/languages.md
 msgid "*Cancel*"
-msgstr ""
+msgstr "*Cancel*"
 
 #: docs/languages.md
 msgid "*Poll*"
-msgstr ""
+msgstr "*Poll*"
 
 #: docs/languages.md
 msgid "*RNG Retrieve*"
-msgstr ""
+msgstr "*RNG Retrieve*"
 
 #: docs/languages.md
 msgid "*RNG Seed*"
-msgstr ""
+msgstr "*RNG Seed*"
 
 #: docs/languages.md
 msgid "*Hash*"
-msgstr ""
+msgstr "*Hash*"
 
 #: docs/languages.md
 msgid "*Create Split Key*"
-msgstr ""
+msgstr "*Create Split Key*"
 
 #: docs/languages.md
 msgid "*Join Split Key*"
-msgstr ""
+msgstr "*Join Split Key*"
 
 #: docs/languages.md
 msgid "*Import*"
-msgstr ""
+msgstr "*Import*"
 
 #: docs/languages.md
 msgid "*Export*"
-msgstr ""
+msgstr "*Export*"
 
 #: docs/languages.md
 msgid "*Log*"
-msgstr ""
+msgstr "*Log*"
 
 #: docs/languages.md
 msgid "*Login*"
-msgstr ""
+msgstr "*Login*"
 
 #: docs/languages.md
 msgid "*Logout*"
-msgstr ""
+msgstr "*Logout*"
 
 #: docs/languages.md
 msgid "*Delegated Login*"
-msgstr ""
+msgstr "*Delegated Login*"
 
 #: docs/languages.md
 msgid "*Adjust Attribute*"
-msgstr ""
+msgstr "*Adjust Attribute*"
 
 #: docs/languages.md
 msgid "*PKCS#11*"
-msgstr ""
+msgstr "*PKCS#11*"
 
 #: docs/languages.md
 msgid "*Interop*"
-msgstr ""
+msgstr "*Interop*"
 
 #: docs/languages.md
 msgid "*Re-Provision*"
-msgstr ""
+msgstr "*Re-Provision*"
 
 #: docs/languages.md
 msgid "*Set Defaults*"
-msgstr ""
+msgstr "*Set Defaults*"
 
 #: docs/languages.md
 msgid "*Set Constraints*"
-msgstr ""
+msgstr "*Set Constraints*"
 
 #: docs/languages.md
 msgid "*Get Constraints*"
-msgstr ""
+msgstr "*Get Constraints*"
 
 #: docs/languages.md
 msgid "*Query Asynchronous Requests*"
-msgstr ""
+msgstr "*Query Asynchronous Requests*"
 
 #: docs/languages.md
 msgid "*Process*"
-msgstr ""
+msgstr "*Process*"
 
 #: docs/languages.md
 msgid "*Ping*"
-msgstr ""
+msgstr "*Ping*"
 
 #: docs/languages.md
 msgid "*Create Group*"
-msgstr ""
+msgstr "*Create Group*"
 
 #: docs/languages.md
 msgid "*Obliterate*"
-msgstr ""
+msgstr "*Obliterate*"
 
 #: docs/languages.md
 msgid "*Create User*"
-msgstr ""
+msgstr "*Create User*"
 
 #: docs/languages.md
 msgid "*Create Credential*"
-msgstr ""
+msgstr "*Create Credential*"
 
 #: docs/languages.md
 msgid "*Deactivate*"
-msgstr ""
+msgstr "*Deactivate*"
 
 #: docs/languages.md
 msgid "*Encapsulate*"
-msgstr ""
+msgstr "*Encapsulate*"
 
 #: docs/languages.md
 msgid "*Decapsulate*"
-msgstr ""
+msgstr "*Decapsulate*"
 
 #: docs/languages.md
 msgid "Messages"
-msgstr ""
+msgstr "Nachrichten"
 
 #: docs/languages.md
 msgid "Requests and responses"
-msgstr ""
+msgstr "Anfragen und Antworten"
 
 #: docs/languages.md
 msgid "Every field of every request and response: 325 fields in 132 payloads"
-msgstr ""
+msgstr "Jedes Feld jeder Anfrage und Antwort: 325 Felder in 132 Payloads"
 
 #: docs/languages.md
 msgid "One call for each operation, with the client and with the asynchronous pool"
-msgstr ""
+msgstr "Ein Aufruf für jede Operation, mit dem Client und mit dem asynchronen Pool"
 
 #: docs/languages.md
 msgid "A request sent by the blocking pool itself, without taking a client [(1)](1)"
-msgstr ""
+msgstr "Eine Anfrage, die der blockierende Pool selbst sendet, ohne einen Client zu nehmen [(1)](1)"
 
 #: docs/languages.md
 msgid "Each common request from the few values it needs, without writing its items by hand [(2)](1)"
-msgstr ""
+msgstr "Jede gängige Anfrage aus den wenigen Werten, die sie braucht, ohne ihre Items von Hand zu schreiben [(2)](1)"
 
 #: docs/languages.md
 msgid "Several requests in one message (*Batch*), of any operation: continue, stop or undo on an error; *Ephemeral*; the *ID Placeholder*"
-msgstr ""
+msgstr "Mehrere Anfragen in einer Nachricht (*Batch*), beliebiger Operationen: bei einem Fehler weitermachen, anhalten oder rückgängig machen; *Ephemeral*; der *ID Placeholder*"
 
 #: docs/languages.md
 msgid "The error of one request of a batch as a value, without an exception"
-msgstr ""
+msgstr "Der Fehler einer Anfrage eines Batches als Wert, ohne Exception"
 
 #: docs/languages.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt [(3)](1)"
-msgstr ""
+msgstr "Das Payload einer Antwort eines Batches, die nicht gelesen werden konnte, über ihre Quittung [(3)](1)"
 
 #: docs/languages.md
 msgid "The same, of an answer that was read [(4)](1)"
-msgstr ""
+msgstr "Dasselbe, bei einer Antwort, die gelesen wurde [(4)](1)"
 
 #: docs/languages.md
 msgid "A receipt of another batch is refused"
-msgstr ""
+msgstr "Eine Quittung eines anderen Batches wird abgelehnt"
 
 #: docs/languages.md
 msgid "A batch has its requests as they were when they were added"
-msgstr ""
+msgstr "Ein Batch enthält seine Anfragen so, wie sie beim Hinzufügen waren"
 
 #: docs/languages.md
 msgid "A batch is sent once, and stays as it was if nothing was sent"
-msgstr ""
+msgstr "Ein Batch wird einmal gesendet und bleibt, wie er war, wenn nichts gesendet wurde"
 
 #: docs/languages.md
 msgid "A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others"
-msgstr ""
+msgstr "Eine Anfrage, die die KMIP-Version nicht hat, wird abgelehnt, wenn sie zu einem Batch hinzugefügt wird; der behält die anderen"
 
 #: docs/languages.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder* [(5)](1)"
-msgstr ""
+msgstr "Eine Kennung, die ein leerer Text ist, wird gesendet und ist nie der *ID Placeholder* [(5)](1)"
 
 #: docs/languages.md
 msgid "An optional text that is given and empty is sent empty [(6)](1)"
-msgstr ""
+msgstr "Ein optionaler Text, der angegeben und leer ist, wird leer gesendet [(6)](1)"
 
 #: docs/languages.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent [(7)](1)"
-msgstr ""
+msgstr "Eine *Maximum Response Size* von null, die keine Antwort hat, wird nie gesendet [(7)](1)"
 
 #: docs/languages.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer [(8)](1)"
-msgstr ""
+msgstr "Ein Zeitlimit von null für einen Aufruf sendet nie eine Anfrage, die keine Zeit für ihre Antwort hat [(8)](1)"
 
 #: docs/languages.md
 msgid "A payload the program writes itself, for an operation of KMIP"
-msgstr ""
+msgstr "Ein Payload, das das Programm selbst schreibt, für eine Operation von KMIP"
 
 #: docs/languages.md
 msgid "A message already encoded, sent through the library's own connection"
-msgstr ""
+msgstr "Eine bereits kodierte Nachricht, über die eigene Verbindung der Bibliothek gesendet"
 
 #: docs/languages.md
 msgid "*Asynchronous Indicator*, *Poll*, *Cancel*, *Process* and *Query Asynchronous Requests*"
-msgstr ""
+msgstr "*Asynchronous Indicator*, *Poll*, *Cancel*, *Process* und *Query Asynchronous Requests*"
 
 #: docs/languages.md
 msgid "The answer of *Poll* as the response of the operation polled"
-msgstr ""
+msgstr "Die Antwort von *Poll* als Antwort der abgefragten Operation"
 
 #: docs/languages.md
 msgid "The same, read in the version of the connection, which the program gives"
-msgstr ""
+msgstr "Dasselbe, in der Version der Verbindung gelesen, die das Programm angibt"
 
 #: docs/languages.md
 msgid "The same with the fields of a vendor, the message as it arrived and the attributes not read, in the version of the connection"
-msgstr ""
+msgstr "Dasselbe mit den Feldern eines Herstellers, der Nachricht, wie sie eintraf, und den nicht gelesenen Attributen, in der Version der Verbindung"
 
 #: docs/languages.md
 msgid "*Client Correlation Value*"
-msgstr ""
+msgstr "*Client Correlation Value*"
 
 #: docs/languages.md
 msgid "Fields of a vendor in any request, and those of a response"
-msgstr ""
+msgstr "Felder eines Herstellers in jeder Anfrage, und die einer Antwort"
 
 #: docs/languages.md
 msgid "A Message Extension of a request, and those of its answer"
-msgstr ""
+msgstr "Eine Message Extension einer Anfrage, und die ihrer Antwort"
 
 #: docs/languages.md
 msgid "An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size*"
-msgstr ""
+msgstr "Eine Operation eines Herstellers (`8XXXXXXX`) oder ein Header-Feld, das nur das Programm angeben kann, etwa die *Maximum Response Size*"
 
 #: docs/languages.md
 msgid "The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML"
-msgstr ""
+msgstr "Die Antwort, wie der Server sie geschrieben hat, neben der typisierten, in TTLV, JSON oder XML"
 
 #: docs/languages.md
 msgid "An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting"
-msgstr ""
+msgstr "Ein Item, aus TTLV, JSON oder XML innerhalb eigener Grenzen des Programms gelesen: die meisten Bytes und die tiefste Verschachtelung"
 
 #: docs/languages.md
 msgid "The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default"
-msgstr ""
+msgstr "Dasselbe ohne angegebene Grenze: TTLV beliebiger Größe, JSON und XML bis zu 16 MiB; eine Grenze von 0 ist ihr Standardwert"
 
 #: docs/languages.md
 msgid "A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number"
-msgstr ""
+msgstr "Eine Funktion oder ein Rückgabecode von PKCS#11, in JSON und XML mit seinem Namen gelesen (`C_Initialize`, `OK`) und als seine Zahl geschrieben"
 
 #: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters"
-msgstr ""
+msgstr "Eine 0, von einem fehlenden Wert unterschieden, in der Länge eines *Key Block* und in der *Qlength* der Domain-Parameter"
 
 #: docs/languages.md
 msgid "Finding an item in another by its tag, at any depth"
-msgstr ""
+msgstr "Ein Item in einem anderen über sein Tag finden, in jeder Tiefe"
 
 #: docs/languages.md
 msgid "An item whose text has a zero character, read and written again in TTLV and JSON"
-msgstr ""
+msgstr "Ein Item, dessen Text ein Nullzeichen enthält, in TTLV und JSON gelesen und wieder geschrieben"
 
 #: docs/languages.md
 msgid "Checking and showing a request without sending it (`validate`, `preview`)"
-msgstr ""
+msgstr "Eine Anfrage prüfen und anzeigen, ohne sie zu senden (`validate`, `preview`)"
 
 #: docs/languages.md
 msgid "The same with a pool for threads, without a connection"
-msgstr ""
+msgstr "Dasselbe mit einem Pool für Threads, ohne Verbindung"
 
 #: docs/languages.md
 msgid "Tags, attributes and objects"
-msgstr ""
+msgstr "Tags, Attribute und Objekte"
 
 #: docs/languages.md
 msgid "Whatever has no type of its own is an item: a tag and a value, which is checked as the rest. Nothing of KMIP is out of reach for that. *User* and *Group* (KMIP 3.0) are made with *Create User* and *Create Group*, and in no language have a type as objects."
-msgstr ""
+msgstr "Was keinen eigenen Typ hat, ist ein Item: ein Tag und ein Wert, der wie alles andere geprüft wird. Deshalb ist nichts von KMIP unerreichbar. *User* und *Group* (KMIP 3.0) werden mit *Create User* und *Create Group* erzeugt und haben in keiner Sprache einen Typ als Objekte."
 
 #: docs/languages.md
 msgid "The 414 tags and the 771 values of the 70 enumerations and masks of KMIP 2.0, 2.1 and 3.0"
-msgstr ""
+msgstr "Die 414 Tags und die 771 Werte der 70 Enumerationen und Masken von KMIP 2.0, 2.1 und 3.0"
 
 #: docs/languages.md
 msgid "A number KMIP does not define, sent and read"
-msgstr ""
+msgstr "Eine Zahl, die KMIP nicht definiert, gesendet und gelesen"
 
 #: docs/languages.md
 msgid "A value of an enumeration that the KMIP version in use does not have, sent as given: in one request, with the client and with the asynchronous pool, and in a batch"
-msgstr ""
+msgstr "Ein Wert einer Enumeration, den die verwendete KMIP-Version nicht hat, gesendet wie angegeben: in einer Anfrage, mit dem Client und mit dem asynchronen Pool, und in einem Batch"
 
 #: docs/languages.md
 msgid "Any attribute, of KMIP or of a vendor, by its tag"
-msgstr ""
+msgstr "Jedes Attribut, von KMIP oder von einem Hersteller, über sein Tag"
 
 #: docs/languages.md
 msgid "A vendor attribute, by its name (its vendor and its name): set, asked for, read and deleted"
-msgstr ""
+msgstr "Ein Herstellerattribut, über seinen Namen (seinen Hersteller und seinen Namen): gesetzt, abgefragt, gelesen und gelöscht"
 
 #: docs/languages.md
 msgid "A method of its own for each attribute"
-msgstr ""
+msgstr "Eine eigene Methode für jedes Attribut"
 
 #: docs/languages.md
 msgid "Any object or structure, as items [(9)](1)"
-msgstr ""
+msgstr "Jedes Objekt und jede Struktur, als Items [(9)](1)"
 
 #: docs/languages.md
 msgid "With a type or a function of its own: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data*"
-msgstr ""
+msgstr "Mit einem eigenen Typ oder einer eigenen Funktion: *Certificate*, *Symmetric Key*, *Public Key*, *Private Key*, *Secret Data*"
 
 #: docs/languages.md
 msgid "The same: *Opaque Object*"
-msgstr ""
+msgstr "Dasselbe: *Opaque Object*"
 
 #: docs/languages.md
 msgid "The same: *Split Key*, *PGP Key*, *Certificate Request*, and the credentials of KMIP 3.0 as objects (password, device, one-time password, hashed password)"
-msgstr ""
+msgstr "Dasselbe: *Split Key*, *PGP Key*, *Certificate Request* und die Zugangsdaten von KMIP 3.0 als Objekte (Passwort, Gerät, Einmalpasswort, gehashtes Passwort)"
 
 #: docs/languages.md
 msgid "The same: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters*"
-msgstr ""
+msgstr "Dasselbe: *Name*, *Link*, *Revocation Reason*, *Cryptographic Parameters*, *Cryptographic Domain Parameters*"
 
 #: docs/languages.md
 msgid "The same: *Attribute Reference*"
-msgstr ""
+msgstr "Dasselbe: *Attribute Reference*"
 
 #: docs/languages.md
 msgid "The same: *Key Wrapping Specification*"
-msgstr ""
+msgstr "Dasselbe: *Key Wrapping Specification*"
 
 #: docs/languages.md
 msgid "The same: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, the names of X.509..."
-msgstr ""
+msgstr "Dasselbe: *Usage Limits*, *Alternative Name*, *Digest*, *Application Specific Information*, *Key Value Location*, *RNG Parameters*, die Namen von X.509 …"
 
 #: docs/languages.md
 msgid "A *Key Block* whose key is bytes: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey*..."
-msgstr ""
+msgstr "Ein *Key Block*, dessen Schlüssel aus Bytes besteht: *Raw*, *Opaque*, PKCS#1, PKCS#8, PKCS#12, X.509, *ECPrivateKey* …"
 
 #: docs/languages.md
 msgid "A *Key Block* that is wrapped, or whose key is transparent (RSA, DSA, DH, EC, symmetric) or a seed"
-msgstr ""
+msgstr "Ein *Key Block*, der verpackt ist oder dessen Schlüssel transparent (RSA, DSA, DH, EC, symmetrisch) oder ein Seed ist"
 
 #: docs/languages.md
 msgid "Reading an attribute the client does not understand: refused, or kept"
-msgstr ""
+msgstr "Ein Attribut lesen, das der Client nicht versteht: abgelehnt oder behalten"
 
 #: docs/languages.md
 msgid "Credentials"
-msgstr ""
+msgstr "Zugangsdaten"
 
 #: docs/languages.md
 msgid "*Username and Password*, in the options of the connection"
-msgstr ""
+msgstr "*Username and Password*, in den Optionen der Verbindung"
 
 #: docs/languages.md
 msgid "Any other, in the options of the connection"
-msgstr ""
+msgstr "Alle anderen, in den Optionen der Verbindung"
 
 #: docs/languages.md
 msgid "Any, added to an open client or asynchronous pool, and taken away"
-msgstr ""
+msgstr "Beliebige, zu einem offenen Client oder asynchronen Pool hinzugefügt und wieder entfernt"
 
 #: docs/languages.md
 msgid "A type of its own for *Device*, *Attestation*, *One Time Password*, *Hashed Password* and *Ticket*"
-msgstr ""
+msgstr "Ein eigener Typ für *Device*, *Attestation*, *One Time Password*, *Hashed Password* und *Ticket*"
 
 #: docs/languages.md
 msgid "The same for *Password* and *Certificate* (KMIP 3.0)"
-msgstr ""
+msgstr "Dasselbe für *Password* und *Certificate* (KMIP 3.0)"
 
 #: docs/languages.md
 msgid "Connection"
-msgstr ""
+msgstr "Verbindung"
 
 #: docs/languages.md
 msgid "KMIP 2.0, 2.1 and 3.0; the version agreed with the server, or fixed"
-msgstr ""
+msgstr "KMIP 2.0, 2.1 und 3.0; die Version mit dem Server vereinbart oder festgelegt"
 
 #: docs/languages.md
 msgid "TTLV, JSON and XML"
-msgstr ""
+msgstr "TTLV, JSON und XML"
 
 #: docs/languages.md
 msgid "Straight over TLS, and over HTTPS; a path for HTTPS turns it on by itself"
-msgstr ""
+msgstr "Direkt über TLS und über HTTPS; ein Pfad schaltet HTTPS von selbst ein"
 
 #: docs/languages.md
 msgid "Certificates and keys in PEM, from a file or from memory, and in PKCS#12; an encrypted key"
-msgstr ""
+msgstr "Zertifikate und Schlüssel in PEM, aus einer Datei oder aus dem Speicher, und in PKCS#12; ein verschlüsselter Schlüssel"
 
 #: docs/languages.md
 msgid "The authorities to trust in several files, for a client and for a listener"
-msgstr ""
+msgstr "Die vertrauenswürdigen Zertifizierungsstellen in mehreren Dateien, für einen Client und für einen Listener"
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups, the name of the server"
-msgstr ""
+msgstr "Niedrigste und höchste TLS-Version, Cipher-Suites, Gruppen, der Name des Servers"
 
 #: docs/languages.md
 msgid "Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory"
-msgstr ""
+msgstr "Signaturalgorithmen von TLS; die Listen der widerrufenen Zertifikate, aus einer Datei oder aus dem Speicher"
 
 #: docs/languages.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong ([the words](1))"
-msgstr ""
+msgstr "Die TLS-Einstellungen prüfen, ohne zu verbinden, und welche falsch ist ([die Wörter](1))"
 
 #: docs/languages.md
 msgid "The version, cipher and group of an open connection: client"
-msgstr ""
+msgstr "Version, Cipher-Suite und Gruppe einer offenen Verbindung: Client"
 
 #: docs/languages.md
 msgid "The same: asynchronous pool"
-msgstr ""
+msgstr "Dasselbe: asynchroner Pool"
 
 #: docs/languages.md
 msgid "Time limits: connecting, each read, the whole exchange, waiting for the pool"
-msgstr ""
+msgstr "Zeitlimits: das Verbinden, jeder Lesevorgang, der gesamte Austausch, das Warten auf den Pool"
 
 #: docs/languages.md
 msgid "Opening the connection again, and retrying what is safe to send again"
-msgstr ""
+msgstr "Die Verbindung wieder öffnen und wiederholen, was sich gefahrlos noch einmal senden lässt"
 
 #: docs/languages.md
 msgid "Limits of the size and the depth of a message"
-msgstr ""
+msgstr "Grenzen für Größe und Tiefe einer Nachricht"
 
 #: docs/languages.md
 msgid "A pool of connections"
-msgstr ""
+msgstr "Ein Verbindungspool"
 
 #: docs/languages.md
 msgid "An asynchronous pool"
-msgstr ""
+msgstr "Ein asynchroner Pool"
 
 #: docs/languages.md
 msgid "The version an asynchronous pool speaks"
-msgstr ""
+msgstr "Die Version, die ein asynchroner Pool spricht"
 
 #: docs/languages.md
 msgid "A pool of size zero is refused"
-msgstr ""
+msgstr "Ein Pool der Größe null wird abgelehnt"
 
 #: docs/languages.md
 msgid "Closing a pool closes the clients it lent, each after its call [(10)](1)"
-msgstr ""
+msgstr "Das Schließen eines Pools schließt die Clients, die er ausgeliehen hat, jeden nach seinem Aufruf [(10)](1)"
 
 #: docs/languages.md
 msgid "The attempts of a retry, without a wait between them [(11)](1)"
-msgstr ""
+msgstr "Die Versuche einer Wiederholung, ohne Wartezeit dazwischen [(11)](1)"
 
 #: docs/languages.md
 msgid "Cancelling a request that is under way [(12)](1)"
-msgstr ""
+msgstr "Eine laufende Anfrage abbrechen [(12)](1)"
 
 #: docs/languages.md
 msgid "What was cancelled says whether it had been sent [(13)](1)"
-msgstr ""
+msgstr "Was abgebrochen wurde, sagt, ob es gesendet worden war [(13)](1)"
 
 #: docs/languages.md
 msgid "One client of an asynchronous pool kept for several calls"
-msgstr ""
+msgstr "Ein Client eines asynchronen Pools, für mehrere Aufrufe behalten"
 
 #: docs/languages.md
 msgid "A transport of the program's own, synchronous or asynchronous, for TTLV"
-msgstr ""
+msgstr "Ein eigener Transport des Programms, synchron oder asynchron, für TTLV"
 
 #: docs/languages.md
 msgid "The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server"
-msgstr ""
+msgstr "Dasselbe, auch mit JSON oder XML, seinen TLS-Details, einem Zeitlimit für jeden Aufruf und Anfragen des Servers"
 
 #: docs/languages.md
 msgid "A transport of the program that says that nothing was sent, and is kept"
-msgstr ""
+msgstr "Ein Transport des Programms, der sagt, dass nichts gesendet wurde, und behalten wird"
 
 #: docs/languages.md
 msgid "The size of the TTLV message that starts with a header, for a transport over a stream"
-msgstr ""
+msgstr "Die Größe der TTLV-Nachricht, die mit einem Header beginnt, für einen Transport über einen Stream"
 
 #: docs/languages.md
 msgid "Servers that differ from the standard"
-msgstr ""
+msgstr "Server, die vom Standard abweichen"
 
 #: docs/languages.md
 msgid "The settings of [server compatibility](1), for a connection, a batch or one call"
-msgstr ""
+msgstr "Die Einstellungen zur [Kompatibilität mit dem Server](1), für eine Verbindung, einen Batch oder einen Aufruf"
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text, and finding which fits"
-msgstr ""
+msgstr "Die Profile der bekannten Server, eines aus einer Datei oder einem Text, und ermitteln, welches passt"
 
 #: docs/languages.md
 msgid "The tags, values, bits of masks and vendor attributes of a product, by name"
-msgstr ""
+msgstr "Die Tags, Werte, Maskenbits und Herstellerattribute eines Produkts, über ihren Namen"
 
 #: docs/languages.md
 msgid "A vendor the library does not know, from its file"
-msgstr ""
+msgstr "Ein Hersteller, den die Bibliothek nicht kennt, aus seiner Datei"
 
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, in one error"
-msgstr ""
+msgstr "Alles, was in der Datei eines Herstellers falsch ist, in einem Fehler"
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name"
-msgstr ""
+msgstr "Die Werte einer eigenen Enumeration eines Herstellers, über ihren Namen"
 
 #: docs/languages.md
 msgid "An item as text for a person, with what is of a vendor by its name"
-msgstr ""
+msgstr "Ein Item als Text für Menschen, mit dem, was von einem Hersteller stammt, unter seinem Namen"
 
 #: docs/languages.md
 msgid "The list of them"
-msgstr ""
+msgstr "Ihre Liste"
 
 #: docs/languages.md
 msgid "Measuring what a server needs ([probe](1))"
-msgstr ""
+msgstr "Messen, was ein Server braucht ([Sonde](1))"
 
 #: docs/languages.md
 msgid "Requests of the server"
-msgstr ""
+msgstr "Anfragen des Servers"
 
 #: docs/languages.md
 msgid "Receiving *Put*, *Notify* and *Query* on the connection of the client"
-msgstr ""
+msgstr "*Put*, *Notify* und *Query* auf der Verbindung des Clients empfangen"
 
 #: docs/languages.md
 msgid "A listener for them, over TLS or HTTPS, and the certificate of who calls"
-msgstr ""
+msgstr "Ein Listener dafür, über TLS oder HTTPS, und das Zertifikat dessen, der sich verbindet"
 
 #: docs/languages.md
 msgid "Reading the *Message Extensions* of one of them, all at once"
-msgstr ""
+msgstr "Die *Message Extensions* einer davon lesen, alle auf einmal"
 
 #: docs/languages.md
 msgid "The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program"
-msgstr ""
+msgstr "Die Kodierung jeder Anfrage eines Listeners über HTTPS, und eine nicht lesbare, dem Programm übergeben"
 
 #: docs/languages.md
 msgid "Accepting a connection apart from its TLS handshake; the whole address of the listener"
-msgstr ""
+msgstr "Eine Verbindung getrennt von ihrem TLS-Handshake annehmen; die ganze Adresse des Listeners"
 
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake, for the header of a balancer"
-msgstr ""
+msgstr "Lesen, was vor dem TLS-Handshake kommt, für den Header eines Load-Balancers"
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session, let in by a whole handshake"
-msgstr ""
+msgstr "Ein Client, der zu einem Listener zurückkommt und ihm eine TLS-Sitzung anbietet, wird mit einem vollständigen Handshake eingelassen"
 
 #: docs/languages.md
 msgid "Receiving and answering them one by one; the time and the limits of an answer"
-msgstr ""
+msgstr "Sie einzeln empfangen und beantworten; die Zeit und die Grenzen einer Antwort"
 
 #: docs/languages.md
 msgid "Closing a connection from its own handler, and whether it ended because the program closed it"
-msgstr ""
+msgstr "Eine Verbindung aus ihrem eigenen Handler schließen, und ob sie endete, weil das Programm sie geschlossen hat"
 
 #: docs/languages.md
 msgid "Whether a listener was closed"
-msgstr ""
+msgstr "Ob ein Listener geschlossen wurde"
 
 #: docs/languages.md
 msgid "Whether the options of a listener ask whoever connects for a certificate"
-msgstr ""
+msgstr "Ob die Optionen eines Listeners von jedem, der sich verbindet, ein Zertifikat verlangen"
 
 #: docs/languages.md
 msgid "Errors, logs and telemetry"
-msgstr ""
+msgstr "Fehler, Logs und Telemetrie"
 
 #: docs/languages.md
 msgid "Errors and what is seen"
-msgstr ""
+msgstr "Fehler und was zu sehen ist"
 
 #: docs/languages.md
 msgid "The kind of error, whose it is, the status, reason and message of the server, a hint, whether nothing was sent, and an answer that cannot be read"
-msgstr ""
+msgstr "Die Art des Fehlers, von wem er kommt, Status, Grund und Meldung des Servers, ein Hinweis, ob nichts gesendet wurde, und eine nicht lesbare Antwort"
 
 #: docs/languages.md
 msgid "Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile..."
-msgstr ""
+msgstr "Jedes Detail als Feld: angebotene Versionen, nicht gelesene Tags, gewartete Zeit, Zeile eines falschen Profils …"
 
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected, as values"
-msgstr ""
+msgstr "Ob ein Feld einer Struktur fehlt oder nicht erwartet wird, als Werte"
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time [(12)](1)"
-msgstr ""
+msgstr "Ein abgebrochener Aufruf, von einem unterschieden, dessen Zeit abgelaufen ist [(12)](1)"
 
 #: docs/languages.md
 msgid "A hook that sees, fills or refuses each request [(14)](1)"
-msgstr ""
+msgstr "Ein Hook, der jede Anfrage sieht, ausfüllt oder ablehnt [(14)](1)"
 
 #: docs/languages.md
 msgid "Whether OpenSSL's [FIPS module is in use](1), and which"
-msgstr ""
+msgstr "Ob das [FIPS-Modul von OpenSSL verwendet wird](1), und welches"
 
 #: docs/languages.md
 msgid "A log, and an event for each call and each wait [(14)](1)"
-msgstr ""
+msgstr "Ein Log, und ein Ereignis für jeden Aufruf und jedes Warten [(14)](1)"
 
 #: docs/languages.md
 msgid "An adapter for OpenTelemetry"
-msgstr ""
+msgstr "Ein Adapter für OpenTelemetry"
 
 #: docs/languages.md
 msgid "The connections of a pool in it, and the reports of one pool stopped"
-msgstr ""
+msgstr "Die Verbindungen eines Pools darin, und die Berichte eines Pools beendet"
 
 #: docs/languages.md
 msgid "Its span for a call of a client, under the span of the program"
