@@ -4219,7 +4219,7 @@ msgstr "サーバーが、一部の名前を知らない。"
 
 #: docs/configuration.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings."
-msgstr "JSON で、Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を、JSON の数値などで書くか、16 進数の文字列で書くか。"
+msgstr "JSON で、Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を、JSON の数値で書くか、16 進数の文字列で書くか。"
 
 #: docs/configuration.md
 msgid "A server reads only the strings."
@@ -4291,7 +4291,7 @@ msgstr "指定なし"
 
 #: docs/configuration.md
 msgid "Any of the above, as values: for a program that reads them from its configuration."
-msgstr "上のどれでも、値として指定します。設定ファイルなどから読み取るプログラムのためのものです。"
+msgstr "上のどれでも、値として指定します。これらを自身の設定から読み取るプログラムのためのものです。"
 
 #: docs/configuration.md
 msgid "Which product the server is ([vendors.md](1)). A request that uses something the product's version lacks fails before it is sent; in JSON and XML the product's own names are read. `Client::add_vendor` says it after connecting, with the same effect from then on, JSON and XML names included."
@@ -5211,1035 +5211,1035 @@ msgstr "**どれが有効になるか。** Rust では、3 つとも `ClientBuil
 
 #: docs/connections.md
 msgid "A request that times out, `exchange_timeout` included, is a connection failure like any other (kind `Timeout`): the connection is discarded, and the request is sent again only if [the table above](1) says so. A call can therefore take longer than one timeout: opening the connection, writing and reading are separate waits, and a repetition starts again. `pool_wait`, how long `pool.get()` waits for a free connection, is another wait, before any of these."
-msgstr ""
+msgstr "タイムアウトしたリクエストは、`exchange_timeout` の場合も含めて、ほかと同じ接続の失敗です（種類は `Timeout`）。接続は破棄され、リクエストは[上の表](1)がそう示す場合に限り再送されます。そのため、呼び出しは 1 つのタイムアウトより長くかかることがあります。接続を開くこと、書き込み、読み取りは別々の待ち時間で、繰り返しは最初からやり直します。`pool.get()` が空いた接続を待つ時間である `pool_wait` は、これらすべての前にある別の待ち時間です。"
 
 #: docs/connections.md
 msgid "Every setting of the client, its default and when to change it is in [configuration.md](1)."
-msgstr ""
+msgstr "クライアントのすべての設定、そのデフォルト、変更するべきときは、[configuration.md](1) にあります。"
 
 #: docs/connections.md
 msgid "A pool (`pool(size)`) holds up to `size` connections, opened when first needed and lent, one at a time, to whichever thread asks. When every connection is in use, a request waits for one; `pool_wait` bounds the wait, past which the request fails with the kind `PoolTimeout`."
-msgstr ""
+msgstr "プール（`pool(size)`）は、最大 `size` 個の接続を保持します。接続は、最初に必要になったときに開かれ、求めたスレッドに 1 つずつ貸し出されます。すべての接続が使用中のとき、リクエストは接続が空くのを待ちます。`pool_wait` がその待ち時間の上限で、これを過ぎると、リクエストは種類 `PoolTimeout` で失敗します。"
 
 #: docs/connections.md
 msgid "Where the program borrows a client from the pool, hold it for one unit of work, not for the life of a thread, or the other threads wait."
-msgstr ""
+msgstr "プログラムがプールからクライアントを借りる場合は、スレッドの存続期間ではなく、1 つの作業単位の間だけ保持してください。そうしないと、ほかのスレッドが待つことになります。"
 
 #: docs/connections.md
 msgid "Each language's page shows it in code: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "コードは、各言語のページにあります: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/connections.md
 msgid "From asynchronous code"
-msgstr ""
+msgstr "非同期コードから"
 
 #: docs/connections.md
 msgid "Every language can have many requests in flight without a thread for each. Everything on this page holds for them, because it is the same code: the settings, reconnection, what is sent again and what never is, connections per request, the trace."
-msgstr ""
+msgstr "どの言語でも、リクエストごとにスレッドを使わずに、多くのリクエストを同時に処理中にできます。同じコードなので、このページのすべてが当てはまります。設定、再接続、再送されるものと決して再送されないもの、リクエストごとの接続、トレースです。"
 
 #: docs/connections.md
 msgid "A second client, `kmipkit::aio::Client`, and its pool `aio::Pool`, on tokio, behind the feature `tokio` ([decision 0015](1))"
-msgstr ""
+msgstr "2 つ目のクライアント `kmipkit::aio::Client` と、そのプール `aio::Pool`。tokio の上で動作し、feature `tokio` で有効になる（[決定記録 0015](1)）"
 
 #: docs/connections.md
 msgid "[Rust concurrency](1)"
-msgstr ""
+msgstr "[Rust の並行処理](1)"
 
 #: docs/connections.md
 msgid "`kmip_async_pool`: a request returns at once, and a function of the program is called with the response"
-msgstr ""
+msgstr "`kmip_async_pool`: リクエストはすぐに戻り、レスポンスとともにプログラムの関数が呼び出される"
 
 #: docs/connections.md
 msgid "[C pools](1)"
-msgstr ""
+msgstr "[C のプール](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `CompletableFuture`"
-msgstr ""
+msgstr "`AsyncPool`。メソッドは `CompletableFuture` を返す"
 
 #: docs/connections.md
 msgid "[Java concurrency](1)"
-msgstr ""
+msgstr "[Java の並行処理](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `Task<T>`"
-msgstr ""
+msgstr "`AsyncPool`。メソッドは `Task<T>` を返す"
 
 #: docs/connections.md
 msgid "[C# concurrency](1)"
-msgstr ""
+msgstr "[C# の並行処理](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods return a `std::future`"
-msgstr ""
+msgstr "`AsyncPool`。メソッドは `std::future` を返す"
 
 #: docs/connections.md
 msgid "[C++ concurrency](1)"
-msgstr ""
+msgstr "[C++ の並行処理](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose methods are coroutines for `asyncio`"
-msgstr ""
+msgstr "`AsyncPool`。メソッドは `asyncio` のコルーチン"
 
 #: docs/connections.md
 msgid "[Python concurrency](1)"
-msgstr ""
+msgstr "[Python の並行処理](1)"
 
 #: docs/connections.md
 msgid "`AsyncPool`, whose requests wait on a channel, in Go, without an OS thread each"
-msgstr ""
+msgstr "`AsyncPool`。リクエストは、OS のスレッドを 1 つずつ使わずに、Go のチャネルで待つ"
 
 #: docs/connections.md
 msgid "[Go concurrency](1)"
-msgstr ""
+msgstr "[Go の並行処理](1)"
 
 #: docs/connections.md
 msgid "Every call: it gives a promise, and waits on a thread of the addon. `AsyncPool` has many in flight without a thread each."
-msgstr ""
+msgstr "すべての呼び出し: Promise を返し、アドオンのスレッドで待ちます。`AsyncPool` は、リクエストごとにスレッドを使わずに、多くのリクエストを同時に処理中にします。"
 
 #: docs/connections.md
 msgid "[Node.js: pools and the event loop](1)"
-msgstr ""
+msgstr "[Node.js: プールとイベントループ](1)"
 
 #: docs/connections.md
 msgid "The asynchronous pools of C, Java, C#, C++, Python, Go and Node.js are the Rust asynchronous pool, behind the C ABI: one thread of the library drives their connections. Each can be changed while it is used (its credentials, vendors, settings, trace and request hook) and can run over a transport of the program ([decision 0041](1)). Cancelling a request under way, with what each language has for it, closes its connection, as [in Rust](2): the server may have done it, or be doing it, and nothing of it is undone. One that was still waiting for a connection, or whose request hook was being asked, is not sent; nor are the requests that retiring an object had not sent yet. A connection with nothing under way stays open. A blocking client has no way to: its timeouts bound it. How it is written, and on which thread a program's functions run, is in each language's page."
-msgstr ""
+msgstr "C、Java、C#、C++、Python、Go、Node.js の非同期プールは、C ABI の背後にある Rust の非同期プールです。ライブラリの 1 つのスレッドが、その接続を動かします。どれも、使用中に変更でき（認証情報、ベンダー、設定、トレース、リクエストフック）、プログラムのトランスポートの上でも動作します（[決定記録 0041](1)）。処理中のリクエストを、各言語の方法で取り消すと、[Rust の場合](2)と同じく、その接続が閉じられます。サーバーはすでに実行したかもしれず、実行中かもしれません。行われたことは何も元に戻りません。まだ接続を待っていたリクエストや、リクエストフックに問い合わせている途中のリクエストは送信されません。オブジェクトの廃止で、まだ送信していなかったリクエストも同じです。処理中のものがない接続は、開いたままになります。ブロッキングクライアントには取り消す方法がなく、タイムアウトが上限になります。書き方と、プログラムの関数がどのスレッドで動くかは、各言語のページにあります。"
 
 #: docs/connections.md
 msgid "For contributors: `crates/kmipkit/tests/connection.rs` runs all of this over real TLS on the loopback interface, against a server that closes its connections, before and after a request, and `crates/kmipkit/tests/aio.rs` does the same with the asynchronous client."
-msgstr ""
+msgstr "開発に参加する人へ: `crates/kmipkit/tests/connection.rs` は、これらすべてを、ループバックインターフェイス上の実際の TLS で、リクエストの前や後に接続を閉じるサーバーに対して実行します。`crates/kmipkit/tests/aio.rs` は、非同期クライアントで同じことをします。"
 
 #: docs/diagnostics.md
 msgid "Diagnostics: finding out why something does not work"
-msgstr ""
+msgstr "診断: 何かが動作しない理由を調べる"
 
 #: docs/diagnostics.md
 msgid "Nine tools, from the cheapest to the most detailed. They are the same in every language; each language's diagnostics page shows them in its code ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), and each language has a `diagnostics` example that uses them."
-msgstr ""
+msgstr "9 つの手段を、最も手軽なものから最も詳しいものの順に示します。どの言語でも同じです。コードは各言語の診断のページにあり（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）、各言語に、これらを使うサンプル `diagnostics` があります。"
 
 #: docs/diagnostics.md
 msgid "[Where an error comes from](1)"
-msgstr ""
+msgstr "[エラーの発生元](1)"
 
 #: docs/diagnostics.md
 msgid "What sort of failure it is, and what a program should do"
-msgstr ""
+msgstr "どの種類の失敗で、プログラムが何をするべきか"
 
 #: docs/diagnostics.md
 msgid "[Error kinds](1)"
-msgstr ""
+msgstr "[エラーの種類](1)"
 
 #: docs/diagnostics.md
 msgid "[Hints](1)"
-msgstr ""
+msgstr "[ヒント](1)"
 
 #: docs/diagnostics.md
 msgid "[Checking and previewing a request](1)"
-msgstr ""
+msgstr "[リクエストの検査とプレビュー](1)"
 
 #: docs/diagnostics.md
 msgid "[The raw message](1)"
-msgstr ""
+msgstr "[生のメッセージ](1)"
 
 #: docs/diagnostics.md
 msgid "What the server sent, when it cannot be read at all"
-msgstr ""
+msgstr "まったく読み取れない場合に、サーバーが何を送ったか"
 
 #: docs/diagnostics.md
 msgid "What the library itself did, for every client, without changing the program"
-msgstr ""
+msgstr "プログラムを変更せずに、すべてのクライアントについて、ライブラリ自身が何をしたか"
 
 #: docs/diagnostics.md
 msgid "How many calls, how long, which fail, how busy the pools are, in a metrics backend"
-msgstr ""
+msgstr "呼び出しの数、かかった時間、失敗したもの、プールの使用状況を、メトリクスのバックエンドで"
 
 #: docs/diagnostics.md
 msgid "The errors met first when starting, with what each looks like and its cure, are in each language's troubleshooting page ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
-msgstr ""
+msgstr "使い始めるときに最初に出会うエラーについて、それぞれの見え方と対処は、各言語のトラブルシューティングのページにあります（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。"
 
 #: docs/diagnostics.md
 msgid "Every error comes from one of two places, and every message starts by saying which:"
-msgstr ""
+msgstr "すべてのエラーは 2 か所のどちらかで発生し、すべてのメッセージは、どちらかを最初に示します。"
 
 #: docs/diagnostics.md
 msgid "**The server**: it answered in KMIP, and its answer is not a success. The message starts with `KMIP server: `, names the operation and the *Result Reason*, and quotes the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`. Three kinds: `Server`, `Pending` and `NotPerformed`."
-msgstr ""
+msgstr "**サーバー**: サーバーは KMIP で応答しましたが、そのレスポンスは成功ではありません。メッセージは `KMIP server: ` で始まり、操作と *Result Reason* を示し、サーバー自身の言葉を引用します: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`。種類は 3 つで、`Server`、`Pending`、`NotPerformed` です。"
 
 #: docs/diagnostics.md
 msgid "**The library**: there is no KMIP answer to act on. The message starts with `KMIPKit: `. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request; and, across C, a mistake of the program and a defect of the library. A timeout is still a `Timeout`: the kind says what failed, the origin only where."
-msgstr ""
+msgstr "**ライブラリ**: 対処の基になる KMIP のレスポンスがありません。メッセージは `KMIPKit: ` で始まります。ほかのすべての種類がこれに当たります。設定、ネットワーク、TLS、タイムアウト、正しい KMIP でないレスポンス、プール、ライブラリ自身によるリクエストの拒否、そして C を通す場合は、プログラムの誤りとライブラリの欠陥です。タイムアウトは、この場合も `Timeout` です。種類は何が失敗したかを示し、発生元はどこで失敗したかだけを示します。"
 
 #: docs/diagnostics.md
 msgid "Asking it"
-msgstr ""
+msgstr "確認の方法"
 
 #: docs/diagnostics.md
 msgid "Telling them apart"
-msgstr ""
+msgstr "区別の方法"
 
 #: docs/diagnostics.md
 msgid "`catch (KmipServerException e)` and `catch (KmipLibraryException e)`, both `KmipException`"
-msgstr ""
+msgstr "`catch (KmipServerException e)` と `catch (KmipLibraryException e)`。どちらも `KmipException`"
 
 #: docs/diagnostics.md
 msgid "`if (e.origin() == ErrorOrigin::Server)`, on a `kmipkit::Error`"
-msgstr ""
+msgstr "`kmipkit::Error` に対して `if (e.origin() == ErrorOrigin::Server)`"
 
 #: docs/diagnostics.md
 msgid "`except KmipServerError` and `except KmipLibraryError`, both `KmipError`"
-msgstr ""
+msgstr "`except KmipServerError` と `except KmipLibraryError`。どちらも `KmipError`"
 
 #: docs/diagnostics.md
 msgid "`error instanceof KmipServerError` and `error instanceof KmipLibraryError`, both `KmipError`"
-msgstr ""
+msgstr "`error instanceof KmipServerError` と `error instanceof KmipLibraryError`。どちらも `KmipError`"
 
 #: docs/diagnostics.md
 msgid "Which kind has which origin is part of the interface, as the numbers are ([decision 0032](1), which says why each borderline kind is where it is)."
-msgstr ""
+msgstr "どの種類がどの発生元に属するかは、番号と同じく、インターフェイスの一部です（[決定記録 0032](1)。境界にある各種類が、なぜその位置にあるかを説明しています）。"
 
 #: docs/diagnostics.md
 msgid "The message is for a person: what failed, in words that need no source code. The technical part, what OpenSSL or the operating system or a parser said, is apart, in the error's **detail** (Rust `detail()`, C `kmip_error_detail`, Java `detail()`, C# `Detail`, C++ `detail()`, Python `detail`, Go `Detail()`, Node.js `detail`):"
-msgstr ""
+msgstr "メッセージは人のためのものです。何が失敗したかを、ソースコードを見なくてもわかる言葉で伝えます。OpenSSL、オペレーティングシステム、パーサーが示した技術的な内容は別になっていて、エラーの **detail** にあります（Rust `detail()`、C `kmip_error_detail`、Java `detail()`、C# `Detail`、C++ `detail()`、Python `detail`、Go `Detail()`、Node.js `detail`）。"
 
 #: docs/diagnostics.md
 msgid "Neither carries a secret. The words of both can change from one version to the next; the kind, the origin and the server's *Result Reason* are what a program decides by, and the two prefixes are kept."
-msgstr ""
+msgstr "どちらもシークレットを含みません。両方の文面は、バージョンによって変わることがあります。プログラムが判断に使うのは、種類、発生元、サーバーの *Result Reason* です。2 つの接頭辞は維持されます。"
 
 #: docs/diagnostics.md
 msgid "The library's own words are ASCII, in a message, a hint, a detail, a trace and a line of its logs, so that any console shows them; `cargo xtask check` holds it. What the server, the system or the program said is there in UTF-8, and cannot pass for the library's: a control character in it (a line feed above all) and U+2028 and U+2029 are written as an escape (`\\n`, `\\u{1b}`), so a message, a hint, a detail and a line of the logs are one line each, whatever the server sends. Only the field that holds the server's *Result Message* alone (`result_message`) gives it untouched."
-msgstr ""
+msgstr "ライブラリ自身の言葉は、メッセージ、ヒント、detail、トレース、ログの行のどれでも ASCII なので、どのコンソールでも表示できます。`cargo xtask check` がこれを検査します。サーバー、システム、プログラムが示したものは UTF-8 で入り、ライブラリの言葉と見間違えられることはありません。その中の制御文字（特に改行）と U+2028、U+2029 はエスケープ（`\\n`、`\\u{1b}`）で書かれるので、サーバーが何を送っても、メッセージ、ヒント、detail、ログの行は、それぞれ 1 行です。サーバーの *Result Message* だけを保持するフィールド（`result_message`）に限り、そのままの内容になります。"
 
 #: docs/diagnostics.md
 msgid "Every error says which of fifteen kinds it is (in Rust `Error::kind()`; each language's errors page names its own): what a program decides by before, or instead of, looking inside the error."
-msgstr ""
+msgstr "すべてのエラーは、15 種類のうちのどれかを示します（Rust では `Error::kind()`。各言語での名前は、そのエラーのページにあります）。プログラムは、エラーの中身を見る前に、または見る代わりに、これで判断します。"
 
 #: docs/diagnostics.md
 msgid "A setting cannot be used: an unreadable certificate, a refused cipher list."
-msgstr ""
+msgstr "使えない設定: 読み取れない証明書、拒否された暗号リスト。"
 
 #: docs/diagnostics.md
 msgid "Fix the setting; trying again changes nothing."
-msgstr ""
+msgstr "設定を直します。もう一度試しても何も変わりません。"
 
 #: docs/diagnostics.md
 msgid "The connection could not be opened, or was lost; or it is one a listener accepted and this program closed it from another thread."
-msgstr ""
+msgstr "接続を開けなかった、または失われた。あるいは、リスナーが受け入れた接続を、このプログラムが別のスレッドから閉じた。"
 
 #: docs/diagnostics.md
 msgid "The server or the network may be down: try later. If the request changes something, find out whether it was done before sending it again."
-msgstr ""
+msgstr "サーバーまたはネットワークが停止しているかもしれません。後で試します。リクエストが何かを変更するものなら、再送する前に、実行されたかどうかを確認します。"
 
 #: docs/diagnostics.md
 msgid "The server did not answer in the time allowed. For a listener: no server connected within the accept timeout (5 minutes by default). For a connection it accepted: a message did not pass whole in the message timeout (120 seconds by default, or its timeout if that is longer), or the other end was silent past the timeout."
-msgstr ""
+msgstr "サーバーが、許された時間内に応答しなかった。リスナーの場合: accept のタイムアウト（デフォルトで 5 分）の間に、どのサーバーも接続しなかった。リスナーが受け入れた接続の場合: メッセージのタイムアウト（デフォルトで 120 秒、接続のタイムアウトのほうが長ければその値）の間に、メッセージ全体が届かなかった、または相手がタイムアウトを過ぎて沈黙した。"
 
 #: docs/diagnostics.md
 msgid "Perhaps; for a listener, no."
-msgstr ""
+msgstr "可能性がある。リスナーの場合は、いいえ。"
 
 #: docs/diagnostics.md
 msgid "As for `Connection`. If it is the first request ever, check the port and the transport. A listener accepts again: its timeout is not a failure."
-msgstr ""
+msgstr "`Connection` と同じです。初めてのリクエストなら、ポートとトランスポートを確認します。リスナーは、再び受け入れを待ちます。そのタイムアウトは失敗ではありません。"
 
 #: docs/diagnostics.md
 msgid "Check the certificates and the name of the server."
-msgstr ""
+msgstr "証明書とサーバーの名前を確認します。"
 
 #: docs/diagnostics.md
 msgid "Change the request: it is a mistake of the program, or a server older than it was written for."
-msgstr ""
+msgstr "リクエストを変更します。プログラムの誤りか、サーバーがプログラムの想定より古いかのどちらかです。"
 
 #: docs/diagnostics.md
 msgid "What the server answered is not a valid KMIP response: not TTLV, JSON or XML that arrived whole but is not KMIP, attributes not as KMIP defines them, a response about another object than the request named."
-msgstr ""
+msgstr "サーバーのレスポンスが、正しい KMIP のレスポンスでない: TTLV でない、JSON または XML の全体が届いたが KMIP でない、KMIP の定義どおりでない属性、リクエストで指定したものとは別のオブジェクトについてのレスポンス。"
 
 #: docs/diagnostics.md
 msgid "Not TTLV: check that the port is the server's KMIP port and the encoding is the one it speaks; a trace cannot show bytes that are not a message. Not KMIP: look at the message with a trace. A server that is not strict may need one of [these settings](1) or its [profile](2); a raw send shows the payload as it arrived ([below](3))."
-msgstr ""
+msgstr "TTLV でない場合: ポートがサーバーの KMIP のポートであることと、エンコーディングがサーバーの対応するものであることを確認します。トレースは、メッセージでないバイト列を表示できません。KMIP でない場合: トレースでメッセージを確認します。標準に厳密でないサーバーには、[これらの設定](1)のどれか、またはその[プロファイル](2)が必要なことがあります。生のリクエストの送信では、届いたままのペイロードがわかります（[下](3)）。"
 
 #: docs/diagnostics.md
 msgid "The server refused or failed: the error has its *Result Reason* and message."
-msgstr ""
+msgstr "サーバーが拒否した、または失敗した。エラーには、その *Result Reason* とメッセージがあります。"
 
 #: docs/diagnostics.md
 msgid "Read the reason: it says whether the request, the object's state or the user's rights are at fault."
-msgstr ""
+msgstr "理由を読みます。リクエスト、オブジェクトの状態、ユーザーの権限のどれに問題があるかを示しています。"
 
 #: docs/diagnostics.md
 msgid "The server is doing it asynchronously: ask later (*Poll*)."
-msgstr ""
+msgstr "サーバーが非同期に実行している: 後で問い合わせます（*Poll*）。"
 
 #: docs/diagnostics.md
 msgid "Not a failure. Keep the value in the error and poll."
-msgstr ""
+msgstr "失敗ではありません。エラーの中の値を保持し、ポーリングします。"
 
 #: docs/diagnostics.md
 msgid "Deal with the request that failed; this one can be sent again."
-msgstr ""
+msgstr "失敗したリクエストに対処します。このリクエストは再送できます。"
 
 #: docs/diagnostics.md
 msgid "Every connection of the pool was in use for too long."
-msgstr ""
+msgstr "プールのすべての接続が、長すぎる間使用中だった。"
 
 #: docs/diagnostics.md
 msgid "A larger pool, a longer wait, or clients given back sooner."
-msgstr ""
+msgstr "プールを大きくする、待ち時間を長くする、またはクライアントを早く返却します。"
 
 #: docs/diagnostics.md
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks."
-msgstr ""
+msgstr "サーバーが KMIP 1.x である、またはクライアントが、サーバーにないバージョンに限定されていた。"
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
-msgstr ""
+msgstr "HTTPS リクエストへのレスポンスが、KMIP のメッセージではなかった: 200 以外のステータス。"
 
 #: docs/diagnostics.md
 msgid "Check the path and the port; a proxy or a gateway may have answered instead of the server."
-msgstr ""
+msgstr "パスとポートを確認します。サーバーの代わりに、プロキシまたはゲートウェイが応答したのかもしれません。"
 
 #: docs/diagnostics.md
 msgid "A listener (a program that receives what a server sends) was closed, perhaps from another thread while `accept` waited."
-msgstr ""
+msgstr "リスナー（サーバーが送るものを受信するプログラム）が閉じられた。`accept` が待っている間に、別のスレッドから閉じられた可能性もあります。"
 
 #: docs/diagnostics.md
 msgid "Stop accepting; bind a new listener to accept again."
-msgstr ""
+msgstr "受け入れをやめます。再び受け入れるには、新しいリスナーを bind します。"
 
 #: docs/diagnostics.md
 msgid "The program's [request hook](1) refused the request before it was sent, or gave back one that changes what the program wrote."
-msgstr ""
+msgstr "プログラムの[リクエストフック](1)が、送信前にリクエストを拒否した、またはプログラムが書いたものを変更したリクエストを返した。"
 
 #: docs/diagnostics.md
 msgid "Read the hook's reason in the message: it is the program's own rule (a policy of `kmipkit-agility`, for one) that says no."
-msgstr ""
+msgstr "メッセージにあるフックの理由を読みます。拒否しているのは、プログラム自身の規則です（たとえば `kmipkit-agility` のポリシー）。"
 
 #: docs/diagnostics.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "[エンベロープ暗号化](1)でシールしたデータを開けない: データが変更された、コンテキストまたは KMS の鍵がシールしたときのものと違う、またはシールしたデータではない。1.1.0 以降。"
 
 #: docs/diagnostics.md
 msgid "Open it with the context it was sealed with and an envelope that accepts its key; if both are right, the data was changed: do not use it."
-msgstr ""
+msgstr "シールしたときのコンテキストと、その鍵を受け入れるエンベロープで開きます。どちらも正しいなら、データは変更されています。使わないでください。"
 
 #: docs/diagnostics.md
 msgid "\"Perhaps\" is the case that needs care: the request may have reached the server and been performed. The library never sends such a request again by itself unless it only reads ([what is sent again](1)). Every language asks it of an error in one call (in Rust `error.nothing_was_sent()`, which also knows a connection that never opened)."
-msgstr ""
+msgstr "「可能性がある」は、注意が必要な場合です。リクエストがサーバーに届き、実行された可能性があります。ライブラリは、読み取るだけのリクエストを除いて、このようなリクエストを自分から再送することは決してありません（[再送されるもの](1)）。どの言語でも、1 回の呼び出しでエラーに確認できます（Rust では `error.nothing_was_sent()`。一度も開かなかった接続も判別します）。"
 
 #: docs/diagnostics.md
 msgid "**The numbers are part of the interface.** A kind keeps its number in every version of the library and in every language that uses it through C; a new kind gets the next number; zero is never an error ([decision 0018](1)). A test in `client/kind.rs` is the list that must not change."
-msgstr ""
+msgstr "**番号はインターフェイスの一部です。** 種類の番号は、ライブラリのどのバージョンでも、C を通して使うどの言語でも変わりません。新しい種類には次の番号が付き、ゼロがエラーになることは決してありません（[決定記録 0018](1)）。変わってはならないその一覧は、`client/kind.rs` のテストにあります。"
 
 #: docs/diagnostics.md
 msgid "An error says what happened. Its hint says, when the library can tell, what may fix it: a setting to check, an option to turn on, a question to ask the server. The hint names settings and methods as the program's language spells them; each language's diagnostics page shows one. A server whose certificate is not trusted gives this message, in every language:"
-msgstr ""
+msgstr "エラーは、何が起こったかを伝えます。ヒントは、ライブラリにわかる場合に、何をすれば直る可能性があるかを伝えます。確認する設定、有効にするオプション、サーバーについて調べることなどです。ヒントは、設定とメソッドを、プログラムの言語の書き方で示します。例は、各言語の診断のページにあります。証明書を信頼できないサーバーでは、どの言語でも次のメッセージになります。"
 
 #: docs/diagnostics.md
 msgid "What is in parentheses is why, in OpenSSL's words. The error's [detail](1) has the whole of what OpenSSL said, each of its errors as its own `ERR_error_string` writes it (its code, its part, its function, its reason), followed by what the error carries besides (`:SSL alert number 116`) and, after a handshake, why the other end's certificate was not accepted (`: self-signed certificate in certificate chain`). The file and line of OpenSSL's source each error was raised at are left out: they say nothing to whoever reads the error. The library writes both texts once, for every language."
-msgstr ""
+msgstr "括弧の中は、OpenSSL の言葉による理由です。エラーの [detail](1) には、OpenSSL が示したことの全体があります。それぞれのエラーを `ERR_error_string` が書くとおり（コード、部分、関数、理由）に示し、続いてエラーに付随するもの（`:SSL alert number 116`）と、ハンドシェイクの後では、相手の証明書が受け入れられなかった理由（`: self-signed certificate in certificate chain`）を示します。各エラーが発生した OpenSSL のソースのファイルと行は省かれます。エラーを読む人には何の意味もないためです。ライブラリは、両方の文面を、すべての言語のために 1 か所で書いています。"
 
 #: docs/diagnostics.md
 msgid "A hint is advice for the person who writes or runs the program: it is not part of the error's message, and there is none when the error says all there is to say. Hints exist for connection and TLS failures, HTTP and encoding failures, a JSON or XML answer that cannot be read and TTLV that is not valid (what may cause it, the profile of a server that writes names of its own, the setting that keeps the answer in the error, and the raw send over TTLV to see what the server answered: [below](1)), the server's refusals whose *Result Reason* suggests something, a refusal that sounds like a server that does not read masks or enumeration values by name (`MaskNames::Number`, `EnumerationNames::Hexadecimal`, and the profiles that set them), a response with attributes that are not as KMIP defines them (`Error::UnreadableAttributes`, which names them, and `UnreadableAttributes::Keep`), a request in JSON or XML refused as malformed on a connection without a profile (servers differ in the forms they read), and a listener's accept timeout (\"accept again\") or closing (\"stop accepting\"). Every hint that names the profiles also says how to ask the server which one it needs, `client.detect_profile()` ([profiles](2))."
-msgstr ""
+msgstr "ヒントは、プログラムを書く人や実行する人への助言です。エラーのメッセージの一部ではなく、エラーがすべてを伝えている場合にはヒントはありません。ヒントがあるのは、次の場合です。接続と TLS の失敗。HTTP とエンコーディングの失敗。読み取れない JSON または XML のレスポンスと、正しくない TTLV（考えられる原因、独自の名前を書くサーバーのプロファイル、レスポンスをエラーに保持する設定、サーバーの応答を見るための TTLV での生の送信: [下](1)）。*Result Reason* から何かがわかる、サーバーの拒否。マスクまたは列挙型の値を名前で読み取れないサーバーのものと思われる拒否（`MaskNames::Number`、`EnumerationNames::Hexadecimal`、それらを設定するプロファイル）。KMIP の定義どおりでない属性を含むレスポンス（それらを示す `Error::UnreadableAttributes` と、`UnreadableAttributes::Keep`）。プロファイルのない接続で、形式が不正として拒否された JSON または XML のリクエスト（読み取れる形式はサーバーによって異なります）。リスナーの accept のタイムアウト（「再び受け入れを待つ」）または終了（「受け入れをやめる」）。プロファイルに触れるヒントは、どれも、サーバーにどのプロファイルが必要かを確認する方法 `client.detect_profile()` も示します（[プロファイル](2)）。"
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr ""
+msgstr "リクエストの検査は、サーバーを必要としないすべての検査を、何も送信せずに行います。リクエストが接続の KMIP バージョンで書けること（各フィールド、属性、列挙型の値がそのバージョンに存在すること）、宣言した製品にないベンダーのものを使っていないこと、メッセージに収まることです。送信するときにも同じ検査を行うので、この検査が必須になることは決してありません。テストのためと、本番のサーバーを使えるようになる前に確かめるためのものです。"
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
-msgstr ""
+msgstr "特定のサーバーが何に対応し、何を必須としているかは**わかりません**。また、各操作について仕様が文章で定めている規則（どのフィールドを組み合わせるか）は検査しません。それらを守らせるのは、サーバーの役割です。"
 
 #: docs/diagnostics.md
 msgid "Previewing a request returns the whole message as text, credentials included, without its secrets, written in the forms the call's settings say ([profiles.md](1))."
-msgstr ""
+msgstr "リクエストのプレビューは、認証情報を含むメッセージ全体を、シークレットを除いて、呼び出しの設定が指定する形式のテキストで返します（[profiles.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "Every language has both, for a request built by hand as well as for a shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An asynchronous pool has them too, in every language, in the version the pool speaks: they need no connection, and neither open one nor wait for one. The pool for threads has them in the same way (in C `kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on outside Rust), in the version its first connection agreed on; before there is one, in the newest it may ask for. That of Go takes one of its connections for the check and sends nothing on it."
-msgstr ""
+msgstr "どの言語にも、両方があります。ショートカットだけでなく、自分で組み立てたリクエストにも使えます（C では `kmip_request_validate` と `kmip_request_preview`）。非同期プールにも、すべての言語で両方があり、プールが使うバージョンで行います。接続は必要なく、接続を開くことも待つこともありません。スレッド用のプールにも同じように両方があります（C では `kmip_pool_request_validate` と `kmip_pool_request_preview`。Rust 以外では 1.4.0 以降）。最初の接続で合意したバージョンを使い、接続がまだなければ、要求できる最も新しいバージョンを使います。Go のものは、検査のために接続を 1 つ取り出しますが、そこには何も送信しません。"
 
 #: docs/diagnostics.md
 msgid "A trace is a function of the program, given to the client, that is told each thing as it happens: a request, a response (with the time it took), a reconnection, a retry, and a failure (with the error and its hint). Each event has a text form, below. The function decides where the events go. A trace is the program's, for one client; the library's own lines, for all of it, are [its logs](1)."
-msgstr ""
+msgstr "トレースは、クライアントに渡すプログラムの関数で、起こることをそのたびに伝えられます。リクエスト、レスポンス（かかった時間とともに）、再接続、再試行、失敗（エラーとそのヒントとともに）です。各イベントには、下に示すテキスト形式があります。イベントの出力先は、この関数が決めます。トレースはプログラムのもので、1 つのクライアントを対象とします。全体を対象とするライブラリ自身の行は、[そのログ](1)です。"
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr ""
+msgstr "テキストは `codec::describe` が作り、次のものを**隠します**。**すべての Byte String と Big Integer**（サイズを示します）、*Credential Value* が保持するもののうち誰のものかを示すもの（*Username* とデバイスの識別子）を除くすべて、シークレットが入る場所にあるテキストまたは数値（*Password*、*Ticket Value*、*OTP Seed*、*Key Material*、*Data* など）です。ツリーからは鍵と証明書を区別できないので、すべてを隠します。鍵、平文、暗号文、IV、署名、ダイジェストです。タグ、列挙型の値、数値、日付、名前、識別子は表示されます。"
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
-msgstr ""
+msgstr "アイテムは、それぞれ 1 行になります。テキストの中の改行、タブなどの制御文字はエスケープして書かれ（`\\n`、`\\t`、`\\u{1b}`）、そのためバックスラッシュは `\\\\` になります。サーバーが送った値が、ログの中で別のアイテムのように見える行を始めることはできません。"
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
-msgstr ""
+msgstr "したがって、鍵マテリアルに関しては、トレースをログに書いても安全です。名前と識別子は含まれます。それらが機密に当たる場合は、イベントをフィルタリングしてください。"
 
 #: docs/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte (in Rust `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses). This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "すべてのレスポンスは、読み取り元のメッセージを、1 バイトも変えずに保持します（Rust では `raw_ttlv`、`raw_json`、`raw_xml` のうち、接続が使うもの）。これには実際のシークレットが含まれ、レスポンスがドロップされるとメモリから消去されます（[secrets.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "For a response the library refuses to read once it has its tree (a field KMIP does not define there, an attribute not as KMIP defines it), the trace shows it (it is traced before it is interpreted), and a tree can be written in the standard XML form with everything in it (in Rust `kmipkit::codec::xml::encode`). A message that does not even give a tree, TTLV that is not valid (`Error::Decode`) or JSON or XML that is not KMIP in that encoding (`Error::DecodeText`: a name KMIP does not define, an answer in another KMIP version), has no `Response` event: the trace has only the `Failed` one, and the error says where in the message and what was found. A raw send in the same encoding fails the same way. To see such an answer, keep it in the error ([below](1)); over TTLV, which has no names, the same request may also be read, and a raw send shows what the server answered. A raw send (in Rust `Client::send_raw`, and `aio::Client::send_raw` without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([profiles](2), which names it in every language; the asynchronous pools have it as well)."
-msgstr ""
+msgstr "ツリーにはできたものの、ライブラリが読み取りを拒否したレスポンス（KMIP がそこに定義していないフィールド、KMIP の定義どおりでない属性）は、トレースに表示されます（解釈する前にトレースされます）。また、ツリーは、すべてを含む標準の XML 形式で書けます（Rust では `kmipkit::codec::xml::encode`）。ツリーにもならないメッセージ、つまり正しくない TTLV（`Error::Decode`）や、そのエンコーディングの KMIP でない JSON または XML（`Error::DecodeText`。KMIP が定義していない名前、別の KMIP バージョンのレスポンス）には、`Response` イベントがありません。トレースにあるのは `Failed` イベントだけで、エラーが、メッセージのどこで何が見つかったかを示します。同じエンコーディングでの生の送信も、同じように失敗します。そのようなレスポンスを見るには、エラーに保持してください（[下](1)）。名前を使わない TTLV では、同じリクエストが読み取れることもあり、生の送信でサーバーの応答がわかります。生の送信（Rust では `Client::send_raw`、ブロックしないものは `aio::Client::send_raw`）は、リクエストを送信し、レスポンスのペイロードを、解釈せずに、サーバーが置いたとおりの位置にすべての属性があるツリーとして返します（各言語での名前は[プロファイル](2)にあります。非同期プールにもあります）。"
 
 #: docs/diagnostics.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) is shown by none of the tools above. The setting `keep_unread_answer` keeps its start in the error, which gives it to the program that asks (in Rust `Error::unread_answer`). A program that prints the error and then that answer, against a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)), prints:"
-msgstr ""
+msgstr "全体が届いたものの読み取れないレスポンス（正しくない TTLV は `Error::Decode`、KMIP でない JSON または XML は `Error::DecodeText`）は、上のどの手段でも表示されません。設定 `keep_unread_answer` は、その先頭をエラーに保持し、求めるプログラムに渡します（Rust では `Error::unread_answer`）。KMIP にないタグで応答するサーバー（`kmipkit-test-server --unreadable`、[testing.md](1)）に対して、エラーとそのレスポンスを表示するプログラムは、次のように表示します。"
 
 #: docs/diagnostics.md
 msgid "**Off by default, in every language**, and no profile turns it on. One call can ask for it alone, a batch too, and a call can turn it off over the connection: with 0, and in C and Go with a negative number, as 0 there leaves it as the connection says ([configuration.md](1))."
-msgstr ""
+msgstr "**どの言語でも、デフォルトで無効です。** 有効にするプロファイルもありません。1 回の呼び出しだけ、またはバッチだけで有効にでき、接続で有効にしたものを呼び出しで無効にもできます。無効にするには 0 を指定します。C と Go では、0 は接続の設定のままという意味になるので、負の数を指定します（[configuration.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "**Capped**: at most the limit given, and never more than 1 MiB. A longer answer is kept truncated, says so, and gives the whole answer's length; its text ends with `[truncated: 4096 of 10000 bytes kept]`."
-msgstr ""
+msgstr "**上限があります**: 指定した制限までで、1 MiB を超えることは決してありません。それより長いレスポンスは切り詰めて保持され、そのことと、レスポンス全体の長さが示されます。テキストの末尾は `[truncated: 4096 of 10000 bytes kept]` になります。"
 
 #: docs/diagnostics.md
 msgid "**Exact**: its bytes are what arrived; its text is them for a person, TTLV in hexadecimal."
-msgstr ""
+msgstr "**正確です**: バイト列は、届いたままのものです。テキストは、それを人が読めるようにしたもので、TTLV は 16 進数になります。"
 
 #: docs/diagnostics.md
 msgid "**Secret**: the answer is the server's message with every key, password and plaintext in it. It is never in the error's message or debug form (which give its sizes only), its hint, or the trace: only the accessor gives it, and the library's copy is erased from memory with the error ([secrets.md](1)). Do not write it to a log that others read."
-msgstr ""
+msgstr "**シークレットです**: このレスポンスはサーバーのメッセージで、すべての鍵、パスワード、平文がそのまま入っています。エラーのメッセージやデバッグ形式（サイズだけを示します）、ヒント、トレースに現れることは決してありません。取得できるのはアクセサーだけで、ライブラリのコピーは、エラーとともにメモリから消去されます（[secrets.md](1)）。ほかの人が読むログには書かないでください。"
 
 #: docs/diagnostics.md
 msgid "It covers what arrived and could not be decoded. An answer that gives a tree but is not a valid response (`Error::InvalidResponse`) is in the trace and in a raw send already; what a transport refuses before the answer is whole (`transport::Error::Framing`, an HTTP status other than 200) is not kept."
-msgstr ""
+msgstr "対象は、届いたもののデコードできなかったものです。ツリーにはなるが正しいレスポンスでないもの（`Error::InvalidResponse`）は、すでにトレースと生の送信に現れます。レスポンスの全体が届く前にトランスポートが拒否するもの（`transport::Error::Framing`、200 以外の HTTP ステータス）は、保持されません。"
 
 #: docs/diagnostics.md
 msgid "In Rust it is the setting `keep_unread_answer` and `Error::unread_answer` ([Rust diagnostics](1)); in C, `keep_unread_answer` of `kmip_options` and `kmip_call`, and `kmip_error_unread_answer` and its like ([C errors](2)); each binding has it on its exception or error (its errors page)."
-msgstr ""
+msgstr "Rust では、設定 `keep_unread_answer` と `Error::unread_answer` です（[Rust の診断](1)）。C では、`kmip_options` と `kmip_call` の `keep_unread_answer`、および `kmip_error_unread_answer` などです（[C のエラー](2)）。各バインディングでは、その例外またはエラーにあります（それぞれのエラーのページ）。"
 
 #: docs/diagnostics.md
 msgid "The library can say what it does, as lines for a person. They are **off by default**, and cost nothing then: a line that is off is never formatted."
-msgstr ""
+msgstr "ライブラリは、自身が何をしているかを、人が読む行として出力できます。**デフォルトで無効**で、その場合は何のコストもかかりません。無効な行は、決して組み立てられません。"
 
 #: docs/diagnostics.md
 msgid "Each call that failed: where it comes from, its kind, its message and its hint."
-msgstr ""
+msgstr "失敗した呼び出しごとの、発生元、種類、メッセージ、ヒント。"
 
 #: docs/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version."
-msgstr ""
+msgstr "ライブラリが許容または調整したもの: 再送したリクエスト、開き直した接続、KMIP の定義を超えて読み取ったレスポンス（`UnreadableAttributes::Keep`、*Discover Versions* に対する読み取れないレスポンスを拒否とみなしたこと）、別の KMIP バージョンのレスポンス。"
 
 #: docs/diagnostics.md
 msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped."
-msgstr ""
+msgstr "開いた接続と閉じた接続（どこへ、何を使って、どの KMIP バージョンで、どのプロファイルで）、作ったプールと閉じたプール、読み込んだプロファイルと検出したプロファイル、開始したリスナーと停止したリスナー。"
 
 #: docs/diagnostics.md
 msgid "Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool."
-msgstr ""
+msgstr "各リクエストとレスポンスの要約（操作、サイズ、サーバーがかけた時間）、有効な設定、各失敗の技術的な詳細、プールが貸し出した接続。"
 
 #: docs/diagnostics.md
 msgid "Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings."
-msgstr ""
+msgstr "各メッセージのテキスト。トレースの表示と同じく、シークレットを除きます。TLS（ハンドシェイク、そのバージョンと暗号）、HTTPS、エンコーディングの各段階。"
 
 #: docs/diagnostics.md
 msgid "Every line has a **target**, the part of the library that wrote it: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener` and `kmipkit::ffi` (the C library itself). Every line starts with **`conn=N call=M`**, the connection and the call it is about (`-` where there is none), so that the lines of one request can be told from the others on a pool:"
-msgstr ""
+msgstr "すべての行には**ターゲット**があり、ライブラリのどの部分が書いたかを示します: `kmipkit::client`、`kmipkit::transport`、`kmipkit::pool`、`kmipkit::profiles`、`kmipkit::listener`、`kmipkit::ffi`（C ライブラリ自身）。すべての行は **`conn=N call=M`** で始まり、対象の接続と呼び出しを示します（ない場合は `-`）。これにより、プールの上でも、1 つのリクエストの行をほかの行と区別できます。"
 
 #: docs/diagnostics.md
 msgid "(The C library, every language through it, and the programs below write a time in UTC before each line that goes to the standard error or a file: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
-msgstr ""
+msgstr "（C ライブラリ、それを使うすべての言語、下のプログラムは、標準エラー出力またはファイルに書く各行の前に、UTC の時刻を書きます: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`。）"
 
 #: docs/diagnostics.md
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line."
-msgstr ""
+msgstr "**1 行は必ず 1 行です。** ただし、`trace` のメッセージは除きます。それらは、トレースと同じように書かれます。`error` の行では、最初の `; hint: ` の後がライブラリのヒントです。サーバーの言葉の中にあるこの文字列は、エスケープされます（`; hint\\u{3a} `）。各言語は、ヒントだけを自身の名前で書き、行のほかの部分は変えません。"
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
-msgstr ""
+msgstr "**有効にする方法。** プログラムから、またはプログラムに触れずに有効にできます。"
 
 #: docs/diagnostics.md
 msgid "From the program"
-msgstr ""
+msgstr "プログラムから"
 
 #: docs/diagnostics.md
 msgid "Without changing it"
-msgstr ""
+msgstr "プログラムを変更せずに"
 
 #: docs/diagnostics.md
 msgid "Any logger of the `log` facade: `env_logger`, `tracing` with `tracing-log`... (`RUST_LOG=kmipkit=debug` with `env_logger`). The crate never installs one."
-msgstr ""
+msgstr "`log` ファサードの任意のロガー: `env_logger`、`tracing-log` を使った `tracing` など（`env_logger` では `RUST_LOG=kmipkit=debug`）。このクレートが自分からロガーを組み込むことは決してありません。"
 
 #: docs/diagnostics.md
 msgid "Its logger's own (`RUST_LOG`). `kmipkit::logging::env_level()` reads `KMIPKIT_LOG` for a program that wants to honour it too."
-msgstr ""
+msgstr "ロガー自身のもの（`RUST_LOG`）。`KMIPKIT_LOG` にも従いたいプログラムのために、`kmipkit::logging::env_level()` がこれを読み取ります。"
 
 #: docs/diagnostics.md
 msgid "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`; a null function writes to the standard error."
-msgstr ""
+msgstr "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`。null の関数を渡すと、標準エラー出力に書きます。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, and `KMIPKIT_LOG_FILE=<path>` for a file."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`。ファイルに書くには `KMIPKIT_LOG_FILE=<path>`。"
 
 #: docs/diagnostics.md
 msgid "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: to the `System.Logger` named `io.github.kmipkit`."
-msgstr ""
+msgstr "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: `io.github.kmipkit` という名前の `System.Logger` に書きます。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. Or `-Dkmipkit.log=debug`, for one JVM: it wins over both variables and always writes to the standard error."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`、`KMIPKIT_LOG_FILE`。または、1 つの JVM に対する `-Dkmipkit.log=debug`。両方の変数より優先され、常に標準エラー出力に書きます。"
 
 #: docs/diagnostics.md
 msgid "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`; without a function, to `System.Diagnostics.Trace`."
-msgstr ""
+msgstr "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`。関数を渡さないと、`System.Diagnostics.Trace` に書きます。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit::set_logger(LogLevel::Debug, function)`, or a `ScopedLogger`, which turns them off when it ends; without a function, to the standard error."
-msgstr ""
+msgstr "`kmipkit::set_logger(LogLevel::Debug, function)`、または終了時に無効にする `ScopedLogger`。関数を渡さないと、標準エラー出力に書きます。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...)."
-msgstr ""
+msgstr "`kmipkit.enable_logging(logging.DEBUG)`: ロガー `kmipkit` とその子（`kmipkit.client` など）に書きます。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`."
-msgstr ""
+msgstr "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: `*slog.Logger` に書きます。"
 
 #: docs/diagnostics.md
 msgid "`enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error."
-msgstr ""
+msgstr "`enableLogging('debug', ({ level, target, text }) => ...)`。関数を渡さないと、標準エラー出力に書きます。"
 
 #: docs/diagnostics.md
 msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
-msgstr ""
+msgstr "プログラム [`kmipkit-probe`](1) と [`kmipkit-verify`](2)"
 
 #: docs/diagnostics.md
 msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr ""
+msgstr "[クリプトアジリティ](1)の C ライブラリ `kmipkit_agility_c`"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`、`KMIPKIT_LOG_FILE`。最初に使うときに読み取ります。コアの `kmip_log_set` は、これには影響しません。"
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
-msgstr ""
+msgstr "[PKCS#11 モジュール](1)"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`、`KMIPKIT_LOG_FILE`。プログラムが最初に呼び出すときに読み取ります。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr ""
+msgstr "`KMIPKIT_LOG` には、`off`、`error`、`warn`、`info`、`debug`、`trace` を、大文字と小文字を区別せずに指定できます。ネイティブライブラリは、最初に使うときに（バージョンを問い合わせることは含みません。2 つのプログラムでは起動時に）、これと `KMIPKIT_LOG_FILE` を 1 回だけ読み取り、標準エラー出力に書くか、ファイルに追記します。ファイルは、所有者だけが読み取れるように作成されます。レベルでない値を指定すると、ログは無効のままになり、そのことが標準エラー出力に 1 行で示されます（Java のプロパティでは、変数が指定するとおりのままになります）。**プログラムが設定したもの**は、環境変数より**優先されます**。それがプログラムの最初に行うことなら、環境変数はまったく読み取られません。そのファイルは開かれず、プログラムが指定した場所のほかには 1 行も書かれません。"
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
-msgstr ""
+msgstr "**無効にする、または変更する方法。** 呼び出しが戻った時点で、以前の設定に対して書かれている途中の行はありません。処理中の行は元のロガーに渡り、その呼び出しが終わるまで待ちます。したがって、ロガーが必要とするロックを保持したまま、この呼び出しを行わないでください。ロガー自身が、行を渡されている間にログを無効にしたり変更したりすることもできます。複数のスレッドが同時に行ってもかまいません。変更は行われ、ほかのスレッドが書いている行は待ちません。ライブラリは、プログラムの関数（ロガー、トレース、トランスポート、ハンドラー、プローブの進捗）を呼び出す間、自身のロックを保持しません。プロセスの終了時、Java、C#、Python のログは言語より先に終わり、再び有効にすることはできません。C と Go では何も必要ありません。Node.js では、有効にしたスレッド（プログラムのもの、またはワーカーのもの）が終わると、その行はどこにも書かれません。C++ のプログラムは、関数が使うものが破棄される前に、ロガーを無効にします（または `ScopedLogger` を終わらせます）。"
 
 #: docs/diagnostics.md
 msgid "**What a line never carries**: keys, passwords, plaintext, ciphertext, or any other Byte String or Big Integer; the messages are written as a trace writes them ([above](1)). A test in each language runs a key's whole life at `trace` and looks for each secret, as text, hexadecimal and base64. A line does carry host names, ports, the identifiers and names of objects and the server's messages: the logs are for developing and diagnosing. A program in production leaves them off, or at `error`."
-msgstr ""
+msgstr "**行に決して含まれないもの**: 鍵、パスワード、平文、暗号文、そのほかのすべての Byte String と Big Integer です。メッセージは、トレースと同じように書かれます（[上](1)）。各言語のテストが、鍵のライフサイクル全体を `trace` で実行し、それぞれのシークレットを、テキスト、16 進数、base64 で探します。行には、ホスト名、ポート、オブジェクトの識別子と名前、サーバーのメッセージが含まれます。ログは、開発と診断のためのものです。本番環境のプログラムでは、無効のままにするか、`error` にします。"
 
 #: docs/diagnostics.md
 msgid "**Logs and a trace.** A trace is set by the program on one client and is told each exchange as an event it can read field by field; it is how a program measures or records what it does. The logs are the library's, for every client and pool at once, as lines for a person, and can be turned on by whoever runs the program. They do not replace each other."
-msgstr ""
+msgstr "**ログとトレース。** トレースは、プログラムが 1 つのクライアントに設定するもので、やり取りのたびに、フィールドごとに読み取れるイベントを受け取ります。プログラムが自身の処理を測定または記録する方法です。ログはライブラリのもので、すべてのクライアントとプールをまとめて対象とし、人が読む行になります。プログラムを実行する人が有効にできます。一方が他方の代わりになるものではありません。"
 
 #: docs/diagnostics.md
 msgid "For contributors"
-msgstr ""
+msgstr "開発に参加する人へ"
 
 #: docs/diagnostics.md
 msgid "When you add an error or meet a failure whose cause took time to find, add its hint in `Error::hint` (`client/mod.rs`) and a line to `errors_say_what_may_fix_them` (`tests/client_calls.rs`)."
-msgstr ""
+msgstr "エラーを追加したとき、または原因の特定に時間がかかった失敗に出会ったときは、そのヒントを `Error::hint`（`client/mod.rs`）に、1 行を `errors_say_what_may_fix_them`（`tests/client_calls.rs`）に追加してください。"
 
 #: docs/diagnostics.md
 msgid "The numbers of the kinds are held by a test in `client/kind.rs`; a new kind is added at the end, there and in the table above."
-msgstr ""
+msgstr "種類の番号は、`client/kind.rs` のテストで固定されています。新しい種類は、そこと上の表の末尾に追加します。"
 
 #: docs/telemetry.md
 msgid "A program that runs KMIPKit in production can see, in Prometheus, Grafana or any OpenTelemetry backend: how many calls it makes of each operation, how long they take, which fail and why, and how busy its pools are. From 1.2.0 on."
-msgstr ""
+msgstr "本番環境で KMIPKit を動かすプログラムは、Prometheus、Grafana、または任意の OpenTelemetry バックエンドで、操作ごとの呼び出しの数、かかった時間、失敗したものとその理由、プールの使用状況を確認できます。1.2.0 以降。"
 
 #: docs/telemetry.md
 msgid "It is in two parts:"
-msgstr ""
+msgstr "2 つの部分からなります。"
 
 #: docs/telemetry.md
 msgid "**The events of the trace.** Every client tells the function given as its trace one `Call` event when a call ends, and a pool tells it a `PoolWaited` event when a call had to wait for a connection. They are there in every language, C and C++ included, with no other dependency. A pool also says how many of its connections are in use."
-msgstr ""
+msgstr "**トレースのイベント。** どのクライアントも、呼び出しが終わると、トレースとして渡された関数に `Call` イベントを 1 つ伝えます。プールは、呼び出しが接続を待つ必要があったときに `PoolWaited` イベントを伝えます。C と C++ も含むすべての言語にあり、ほかの依存関係は必要ありません。プールは、使用中の接続の数も示します。"
 
 #: docs/telemetry.md
 msgid "**An adapter for OpenTelemetry**, optional, in every language: it turns those events into metrics and spans with the language's standard OpenTelemetry API, and reads the pools' connections. A program that does not use OpenTelemetry does not get its dependency. C and C++ have theirs from 1.4.0 on, over opentelemetry-cpp."
-msgstr ""
+msgstr "**OpenTelemetry のアダプター。** 任意で、すべての言語にあります。その言語の標準の OpenTelemetry API を使って、これらのイベントをメトリクスと span に変え、プールの接続を読み取ります。OpenTelemetry を使わないプログラムに、その依存関係が加わることはありません。C と C++ のものは 1.4.0 以降で、opentelemetry-cpp を使います。"
 
 #: docs/telemetry.md
 msgid "How each language does it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Why it is made so: [decision 0047](9)."
-msgstr ""
+msgstr "各言語での方法: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。このようにした理由: [決定記録 0047](9)。"
 
 #: docs/telemetry.md
 msgid "Event"
-msgstr ""
+msgstr "イベント"
 
 #: docs/telemetry.md
 msgid "Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call."
-msgstr ""
+msgstr "プログラムの呼び出しごとに 1 回、終わったときに。失敗した場合は `Failed` イベントの後になります。バッチは 1 つの呼び出しです。"
 
 #: docs/telemetry.md
 msgid "The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](1)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why."
-msgstr ""
+msgstr "KMIP での操作の名前（`Create`、`Get`。バッチは `Batch`、プログラム自身がエンコードしたものは `Message`）。再試行と待ち時間を含む、呼び出し全体にかかった時間。失敗した場合はエラーの種類（[種類](1)）。サーバーが拒否して理由を示した場合は、その *Result Reason*（`Item Not Found`）。"
 
 #: docs/telemetry.md
 msgid "When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`."
-msgstr ""
+msgstr "プールのすべての接続が使用中で、呼び出しが接続を待ったとき。接続を得た場合も、`PoolTimeout` で失敗した場合も含みます。"
 
 #: docs/telemetry.md
 msgid "How long it waited."
-msgstr ""
+msgstr "どれだけ待ったか。"
 
 #: docs/telemetry.md
 msgid "**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool that the program cancels while it is under way ends as a `Call` whose kind of error is `CANCELLED`. In Rust, where cancelling is dropping the future of the call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no measure and no span."
-msgstr ""
+msgstr "**取り消された呼び出し**（1.4.0 以降）。非同期プールの処理中のリクエストをプログラムが取り消すと、エラーの種類が `CANCELLED` の `Call` として終わります。Rust では、取り消しは呼び出しの future をドロップすることで（`tokio::time::timeout`、`select!`）、イベントは `Cancelled` になり、操作、時間、そして 1.5.0 以降は、送信された可能性があるかどうかを含みます。1.4.0 より前は、このような呼び出しはイベントを残さず、したがって測定値も span もありませんでした。"
 
 #: docs/telemetry.md
 msgid "**A call that never had a connection has no `Call` event**: one that fails with `PoolTimeout`, one whose connection cannot be opened by a pool, and one cancelled while it still waited. A `PoolWaited` says how long it waited."
-msgstr ""
+msgstr "**接続を一度も得なかった呼び出しには、`Call` イベントがありません**: `PoolTimeout` で失敗したもの、プールが接続を開けなかったもの、まだ待っている間に取り消されたものです。どれだけ待ったかは `PoolWaited` が示します。"
 
 #: docs/telemetry.md
 msgid "The *Discover Versions* a client sends while it connects is not a call of the program, and has no `Call` event. A call that is only checked or previewed (`validate`, `preview`) sends nothing and has none either."
-msgstr ""
+msgstr "クライアントが接続中に送る *Discover Versions* は、プログラムの呼び出しではないので、`Call` イベントがありません。検査またはプレビューだけの呼び出し（`validate`、`preview`）も、何も送信しないので、イベントがありません。"
 
 #: docs/telemetry.md
 msgid "The trace is one function: a program that sets the adapter and also wants to log the trace calls the adapter from its own function."
-msgstr ""
+msgstr "トレースは 1 つの関数です。アダプターを設定し、さらにトレースをログに記録したいプログラムは、自身の関数からアダプターを呼び出します。"
 
 #: docs/telemetry.md
 msgid "The names follow OpenTelemetry's stable conventions for RPC, and those for connection pools, and say `kmip` where there is no convention. They are the same in every language."
-msgstr ""
+msgstr "名前は、RPC と接続プールのための OpenTelemetry の安定版の規約に従い、規約がないところでは `kmip` を使います。どの言語でも同じです。"
 
 #: docs/telemetry.md
 msgid "Metric"
-msgstr ""
+msgstr "メトリクス"
 
 #: docs/telemetry.md
 msgid "Instrument"
-msgstr ""
+msgstr "計器"
 
 #: docs/telemetry.md
 msgid "Unit"
-msgstr ""
+msgstr "単位"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per call"
-msgstr ""
+msgstr "ヒストグラム。呼び出しごとに 1 つの測定値"
 
 #: docs/telemetry.md
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
-msgstr ""
+msgstr "`rpc.system.name` = `kmip`、`rpc.method` = 操作、失敗した場合は `error.type` = エラーの種類（`SERVER`、`TIMEOUT` など）、サーバーが理由を示した場合は `kmip.result_reason` = その理由（`Item Not Found`）"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
-msgstr ""
+msgstr "ヒストグラム。待機ごとに 1 つの測定値"
 
 #: docs/telemetry.md
 msgid "Gauge (an up-down counter read when exported)"
-msgstr ""
+msgstr "ゲージ（エクスポート時に読み取るアップダウンカウンター）"
 
 #: docs/telemetry.md
 msgid "`kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle`"
-msgstr ""
+msgstr "`kmip.pool.name`、`kmip.client.connection.state` = `used` または `idle`"
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
-msgstr ""
+msgstr "2 つのヒストグラムのバケットは秒単位で、0.1 ms から 1 分までです。規約が `rpc.client.call.duration` に定めているものです: 0.0001、0.00025、0.0005、0.001、0.0025、0.005、0.01、0.025、0.05、0.1、0.25、0.5、1、2.5、5、10、30、60。Rust、Java、Python、Go、Node.js では、ライブラリが SDK にこれらを求め、プログラム自身のビューがあればそちらが優先されます。[C](1)、[C#](2)、[C++](3) では、OpenTelemetry にこれを求める方法がないので、プログラムがビューで指定します。"
 
 #: docs/telemetry.md
 msgid "The number of calls, and of failures, is the count of the histogram: a backend counts its measures (in Prometheus, `rpc_client_call_duration_seconds_count`, by `rpc_method` and `error_type`)."
-msgstr ""
+msgstr "呼び出しの数と失敗の数は、ヒストグラムのカウントです。バックエンドが測定値を数えます（Prometheus では `rpc_client_call_duration_seconds_count` を `rpc_method` と `error_type` で分けます）。"
 
 #: docs/telemetry.md
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr ""
+msgstr "**span。** 各呼び出しは、`KMIP` と操作を名前とする（`KMIP Create`）、種類が *client* の span になります。測定値と同じ属性を持ち、失敗した場合はステータスが *error* で、エラーの種類が付きます。呼び出しが終わったときに、開始時刻をさかのぼって作られます。meter と tracer の名前は `kmipkit` です。"
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**span の親は、呼び出しが行われた場所で有効だった span です。** 1.4.0 以降、どの言語でも同じです。"
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "クライアント、クライアントのプールの呼び出し、バッチ、それらを通して呼び出しを行うもの（エンベロープ、鍵の移送、署名鍵、クリプトアジリティのタスク）: トレースの関数は、呼び出しを行うスレッドで呼び出され、アダプターはそこでプログラムの span を見つけます。Go では、呼び出しに渡された `ctx` の span、または `WithContext` の span です（[Go](1)）。"
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "非同期プールのリクエスト: イベントはライブラリのスレッドで伝えられます。そのため、各バインディングは、リクエストを行う場所でコンテキストを取得し、レスポンスが渡されるまでリクエストとともに保持し、その中でトレースの関数を実行します。レスポンスの後には何も保持されず、トレースを設定していなければ何も取得されません。C では、プログラムがリクエストごとに呼び出す `kmip_otel_call` がこれを行います（[C](1)）。Rust では、トレースは呼び出しを行ったタスクで呼び出されます。"
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "各言語がコンテキストをどう取得するかと、アダプターを自身のトレースの関数で包むプログラムが、それを維持するために何をするかは、その言語のページにあります。"
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "RPC クライアントの span についての、**OpenTelemetry の規約との既知の違い**です。名前は 1.2.0 でリリース済みなので、そのままにしています。"
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "span の名前は、`KMIP` と操作です。規約が求めるのはメソッドだけ（`Create`）で、それは `rpc.method` にあります。"
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "span と測定値には、`server.address` も `server.port` もありません。規約は、利用できる場合に含めることを求めています。イベントは、呼び出しがどのサーバーに向けたものかを示しません。"
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "プールのゲージには、複数のプールを区別できるように、プログラムがプールに付けた名前が付きます。バックエンドは同じ名前のものを合計するので、それぞれに独自の名前を付けてください。`observePool` が返すものを使うと、報告を停止して、別のプールをその名前にできます。Rust では、`stop_observing_pool` またはプールのドロップで停止します。C と C++ では、プールがなくなる前に停止しなければなりません。プールは 1 回だけ報告されます。再び観測すると、最後の名前で報告されます。閉じたプールについては、何も報告されません（C では、その観測を解放した後）。観測していても、プールは開いたままにはなりません。ただし Go は例外で、プールが閉じられるか、`ObservePool` が返した関数が呼び出されるまで保持します。"
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "エンベロープが行う呼び出し"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "[エンベロープ暗号化](1)に、独自のメトリクスはありません。シールは 1 回の *Encrypt*、開封は 1 回の *Decrypt* で、ほかの呼び出しと同じように数えられます。[データ鍵を保持する](2)場合、保持した鍵を使ったメッセージは呼び出しを行わず、数えられません。残る呼び出しは、使えるデータ鍵がなかった回数です。"
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "コスト"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**トレースなし**: 測定できるほどのコストはありません。呼び出しが時計をもう 1 回読むだけで、イベントは作られません。"
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**アダプターあり**: トレースのイベントが、リクエストとレスポンスのテキストも含めて作られ（呼び出しごとに数マイクロ秒）、アダプターに渡されます（バインディングでは C ABI を通ります）。ヒストグラムの測定値と span は、サーバーとの往復に比べればわずかです。OpenTelemetry のプロバイダーが組み込まれていなければ、捨てられます。"
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
-msgstr ""
+msgstr "耐量子の鍵: ML-DSA と ML-KEM"
 
 #: docs/post-quantum.md
 msgid "Two kinds of keys that a quantum computer is not known to break, made and used in the server:"
-msgstr ""
+msgstr "量子コンピューターで破れるとは知られていない 2 種類の鍵を、サーバーの中で作り、使います。"
 
 #: docs/post-quantum.md
 msgid "**ML-DSA** (FIPS 204) signs and verifies, as RSA and ECDSA do."
-msgstr ""
+msgstr "**ML-DSA**（FIPS 204）は、RSA や ECDSA と同じように、署名と検証を行います。"
 
 #: docs/post-quantum.md
 msgid "**ML-KEM** (FIPS 203) gives two parties the same secret. The sender uses the receiver's public key and gets a secret and some bytes to send; the receiver gets the same secret from those bytes with the private key."
-msgstr ""
+msgstr "**ML-KEM**（FIPS 203）は、2 者に同じシークレットを与えます。送信側は、受信側の公開鍵を使って、シークレットと、送るためのバイト列を得ます。受信側は、秘密鍵とそのバイト列から、同じシークレットを得ます。"
 
 #: docs/post-quantum.md
 msgid "The private keys and the secrets stay in the server. What a program sees is the signature and the bytes to send. The connection itself is another matter: a post-quantum key exchange in TLS is a setting of the connection (in [Rust](1), and in the page *Connecting* of each language)."
-msgstr ""
+msgstr "秘密鍵とシークレットは、サーバーから出ません。プログラムが見るのは、署名と、送るためのバイト列です。接続そのものは別の話です。TLS での耐量子の鍵交換は、接続の設定です（[Rust](1)、およびほかの言語では「接続」のページ）。"
 
 #: docs/post-quantum.md
 msgid "Every language does it with the ordinary operations, and has an example that does everything on this page:"
-msgstr ""
+msgstr "どの言語でも、普通の操作で行います。このページのすべてを行うサンプルもあります。"
 
 #: docs/post-quantum.md
 msgid "[rust/post-quantum.md](1)"
-msgstr ""
+msgstr "[rust/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[c/post-quantum.md](1)"
-msgstr ""
+msgstr "[c/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[java/post-quantum.md](1)"
-msgstr ""
+msgstr "[java/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[csharp/post-quantum.md](1)"
-msgstr ""
+msgstr "[csharp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[cpp/post-quantum.md](1)"
-msgstr ""
+msgstr "[cpp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[python/post-quantum.md](1)"
-msgstr ""
+msgstr "[python/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[go/post-quantum.md](1)"
-msgstr ""
+msgstr "[go/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[node/post-quantum.md](1)"
-msgstr ""
+msgstr "[node/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "All of them print this:"
-msgstr ""
+msgstr "どれも、次のように表示します。"
 
 #: docs/post-quantum.md
 msgid "It needs KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0 が必要"
 
 #: docs/post-quantum.md
 msgid "KMIP 2.0 and 2.1"
-msgstr ""
+msgstr "KMIP 2.0 と 2.1"
 
 #: docs/post-quantum.md
 msgid "The algorithms ML-DSA and ML-KEM"
-msgstr ""
+msgstr "アルゴリズム ML-DSA と ML-KEM"
 
 #: docs/post-quantum.md
 msgid "*Encapsulate* and *Decapsulate*"
-msgstr ""
+msgstr "*Encapsulate* と *Decapsulate*"
 
 #: docs/post-quantum.md
 msgid "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
-msgstr ""
+msgstr "*Create Key Pair*、*Sign*、*Signature Verify*、*Derive Key*"
 
 #: docs/post-quantum.md
 msgid "Yes, with other algorithms"
-msgstr ""
+msgstr "はい、ほかのアルゴリズムで"
 
 #: docs/post-quantum.md
 msgid "With a server that only speaks 2.0 or 2.1, the library refuses the request and sends nothing. The error says why: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "2.0 または 2.1 にしか対応しないサーバーでは、ライブラリがリクエストを拒否し、何も送信しません。エラーが理由を示します: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`。"
 
 #: docs/post-quantum.md
 msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr ""
+msgstr "INTEROP: Cosmian KMS 5.30.0 は KMIP 2.1 に対応し、KMIP 3.0 がこれらのアルゴリズムに割り当てた番号を、独自の拡張として受け付けます（[そのレポート](1)の D22）。ライブラリでは、プログラムがアルゴリズムを番号のまま送信できます。このサーバーに *Encapsulate* はありません。これは KMIP 2.1 ではないので、ほかのサーバーは拒否することがあります。"
 
 #: docs/post-quantum.md
 msgid "Making the keys"
-msgstr ""
+msgstr "鍵を作る"
 
 #: docs/post-quantum.md
 msgid "**No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the algorithm has more than one. So the request is written with its fields, and the shortcut that takes an algorithm and a length is not used. That is the only difference from an RSA pair, and why the library has no function of its own for these keys."
-msgstr ""
+msgstr "**長さは指定しません。** `ML-DSA-65` と `ML-KEM-768` は、サイズを決めるパラメーターセットの名前です。KMIP 3.0 が *Cryptographic Length* を求めるのは、アルゴリズムに複数の長さがある場合だけです。そのため、リクエストはフィールドを指定して書き、アルゴリズムと長さを受け取るショートカットは使いません。RSA の鍵ペアとの違いはこれだけで、ライブラリにこれらの鍵のための専用の関数がないのも、そのためです。"
 
 #: docs/post-quantum.md
 msgid "**Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one. ML-KEM: KMIP has no usage for encapsulation; the examples give *Key Agreement* to both keys."
-msgstr ""
+msgstr "**用途。** ML-DSA: 秘密鍵に *Sign*、公開鍵に *Verify*。ML-KEM: KMIP には、カプセル化のための用途がありません。サンプルでは、両方の鍵に *Key Agreement* を指定しています。"
 
 #: docs/post-quantum.md
 msgid "**Both keys start Pre-Active** and each is activated on its own."
-msgstr ""
+msgstr "**どちらの鍵も Pre-Active から始まり**、それぞれを個別にアクティブ化します。"
 
 #: docs/post-quantum.md
 msgid "INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the length is missing; with one, tried on 2026-12-22, it says *Feature Not Supported* (E11 of [its report](1))."
-msgstr ""
+msgstr "INTEROP: Utimaco ESKM 8.54.9 には、これらのアルゴリズムがありません。KMIP 3.0 が求めていない *Cryptographic Length* を指定しないと、長さがないと応答します。2026-12-22 に長さを指定して試したところ、*Feature Not Supported* と応答しました（[そのレポート](1)の E11）。"
 
 #: docs/post-quantum.md
 msgid "Signing"
-msgstr ""
+msgstr "署名する"
 
 #: docs/post-quantum.md
 msgid "*Sign* with the private key and *Signature Verify* with the public key, with no cryptographic parameters: the key says the algorithm. An altered document is not an error; the answer says *Invalid*. Compare the *Validity Indicator* with *Valid*, and take anything else as a refusal."
-msgstr ""
+msgstr "秘密鍵で *Sign*、公開鍵で *Signature Verify* を行います。暗号パラメーターは指定しません。アルゴリズムは鍵が示します。文書が改変されていてもエラーにはならず、レスポンスが *Invalid* を示します。*Validity Indicator* を *Valid* と比べ、それ以外はすべて拒否とみなしてください。"
 
 #: docs/post-quantum.md
 msgid "Agreeing on a key"
-msgstr ""
+msgstr "鍵を合意する"
 
 #: docs/post-quantum.md
 msgid "The sender calls *Encapsulate* with the public key. The server keeps the secret as a *Secret Data* object and returns its identifier and the bytes to send."
-msgstr ""
+msgstr "送信側は、公開鍵で *Encapsulate* を呼び出します。サーバーは、シークレットを *Secret Data* オブジェクトとして保管し、その識別子と、送るためのバイト列を返します。"
 
 #: docs/post-quantum.md
 msgid "The receiver calls *Decapsulate* with the private key and those bytes. The server keeps the same secret as another object. The two sides may use two servers."
-msgstr ""
+msgstr "受信側は、秘密鍵とそのバイト列で *Decapsulate* を呼び出します。サーバーは、同じシークレットを別のオブジェクトとして保管します。両者が 2 つの別々のサーバーを使ってもかまいません。"
 
 #: docs/post-quantum.md
 msgid "Each side derives a key from its secret with *Derive Key*. The same method and the same *Derivation Data* give the same key."
-msgstr ""
+msgstr "それぞれが、自身のシークレットから *Derive Key* で鍵を導出します。同じ方法と同じ *Derivation Data* なら、同じ鍵になります。"
 
 #: docs/post-quantum.md
 msgid "Give the secret the usage *Derive Key* and an *Activation Date*, in the attributes of steps 1 and 2; without the date it cannot be used until it is activated."
-msgstr ""
+msgstr "手順 1 と 2 の属性で、シークレットに用途 *Derive Key* と *Activation Date* を指定してください。日付がないと、アクティブ化するまで使えません。"
 
 #: docs/post-quantum.md
 msgid "**Altered bytes give no error.** ML-KEM answers with another secret. The two sides find out when the key does not work, so use it with something that notices: AES-GCM, as the example does, or a MAC."
-msgstr ""
+msgstr "**バイト列が改変されていても、エラーにはなりません。** ML-KEM は、別のシークレットを返します。両者が気付くのは、鍵が使えないときです。そのため、改変を検出できるものと組み合わせてください。サンプルのように AES-GCM を使うか、MAC を使います。"
 
 #: docs/post-quantum.md
 msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encapsulate. If it matters, sign the bytes, with ML-DSA for instance."
-msgstr ""
+msgstr "**ML-KEM は、誰が送ったかを示しません。** 公開鍵を持つ人なら、誰でもカプセル化できます。それが問題になる場合は、たとえば ML-DSA で、バイト列に署名してください。"
 
 #: docs/post-quantum.md
 msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "サンプルでは、[レポート](1)の 3 つのサーバーが受け付ける HMAC（SHA-256）で導出しています。HKDF を受け付けるのは、Cosmian KMS 5.30.0 だけです。"
 
 #: docs/post-quantum.md
 msgid "Running the example"
-msgstr ""
+msgstr "サンプルを実行する"
 
 #: docs/post-quantum.md
 msgid "`KMIP_CONNECTION=per-request` opens a connection for each request, for a server that closes it after each answer."
-msgstr ""
+msgstr "`KMIP_CONNECTION=per-request` は、リクエストごとに接続を開きます。レスポンスのたびに接続を閉じるサーバー向けです。"
 
 #: docs/post-quantum.md
 msgid "Without a KMIP 3.0 server, the one of the tests does ML-DSA-65 and ML-KEM-768 with the program `openssl`, 3.5 or later: start it with `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, type `post-quantum`, and it answers with the port ([testing](1)). It is for tests only."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーがない場合は、テスト用のサーバーが、プログラム `openssl`（3.5 以降）を使って ML-DSA-65 と ML-KEM-768 を実行できます。`cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs` で起動し、`post-quantum` と入力すると、ポートを応答します（[テスト](1)）。これはテスト専用です。"
 
 #: docs/post-quantum.md
 msgid "On 2026-12-22 the examples, but that of Node.js, which came later, printed the lines above against PQCToday KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server is a laboratory one."
-msgstr ""
+msgstr "2026-12-22 に、後から加わった Node.js のものを除くサンプルを、`KMIP_CONNECTION=per-request` を指定して、KMIP 3.0 で PQCToday KMIP 0.17.0 に対して実行したところ、上の行が表示されました。このサーバーは、実験用のものです。"
 
 #: docs/jwt.md
 msgid "Signing JSON Web Tokens"
-msgstr ""
+msgstr "JSON Web Token に署名する"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
-msgstr ""
+msgstr "1.3.0 以降。プログラムは、KMS から決して出ない秘密鍵で自身のトークン（JWT、JWS のコンパクト形式）に署名し、公開鍵を JWK Set（JWKS）として公開します。トークンを受け取る側は、それで検証できます。"
 
 #: docs/jwt.md
 msgid "KMIPKit does the two things a JWT library cannot do when the key is in a KMS, with one type, `JwsKey`:"
-msgstr ""
+msgstr "KMIPKit は、鍵が KMS にあるときに JWT ライブラリではできない 2 つのことを、1 つの型 `JwsKey` で行います。"
 
 #: docs/jwt.md
 msgid "**sign**: the signature of a token, as JWS writes it;"
-msgstr ""
+msgstr "**署名**: トークンの署名を、JWS の書き方で作ります。"
 
 #: docs/jwt.md
 msgid "**the public key**: as a JSON Web Key with `kid`, `alg` and `use`, and several as a JWK Set."
-msgstr ""
+msgstr "**公開鍵**: `kid`、`alg`、`use` の付いた JSON Web Key として、複数の場合は JWK Set として取得します。"
 
 #: docs/jwt.md
 msgid "**It is not a JWT library.** It does not write or read tokens, and it does not check an expiry date or an audience. The library a program already has does that, and KMIPKit is its signer:"
-msgstr ""
+msgstr "**JWT ライブラリではありません。** トークンを書いたり読み取ったりはせず、有効期限や audience も検査しません。それは、プログラムがすでに使っているライブラリの仕事で、KMIPKit はその署名者になります。"
 
 #: docs/jwt.md
 msgid "The example, and the library in it"
-msgstr ""
+msgstr "サンプルと、その中のライブラリ"
 
 #: docs/jwt.md
 msgid "[rust/jwt.md](1)"
-msgstr ""
+msgstr "[rust/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.rs`](1): the token by hand, verified with josekit"
-msgstr ""
+msgstr "[`jwt.rs`](1): トークンは手書き、検証は josekit"
 
 #: docs/jwt.md
 msgid "[c/jwt.md](1)"
-msgstr ""
+msgstr "[c/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.c`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.c`](1): トークンは手書き"
 
 #: docs/jwt.md
 msgid "[java/jwt.md](1)"
-msgstr ""
+msgstr "[java/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.java`](1): Nimbus JOSE + JWT"
-msgstr ""
+msgstr "[`JwtExample.java`](1): Nimbus JOSE + JWT"
 
 #: docs/jwt.md
 msgid "[csharp/jwt.md](1)"
-msgstr ""
+msgstr "[csharp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.cs`](1): Microsoft.IdentityModel"
-msgstr ""
+msgstr "[`JwtExample.cs`](1): Microsoft.IdentityModel"
 
 #: docs/jwt.md
 msgid "[cpp/jwt.md](1)"
-msgstr ""
+msgstr "[cpp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.cpp`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.cpp`](1): トークンは手書き"
 
 #: docs/jwt.md
 msgid "[python/jwt.md](1)"
-msgstr ""
+msgstr "[python/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt_tokens.py`](1): PyJWT"
-msgstr ""
+msgstr "[`jwt_tokens.py`](1): PyJWT"
 
 #: docs/jwt.md
 msgid "[go/jwt.md](1)"
-msgstr ""
+msgstr "[go/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt`](1): go-jose"
-msgstr ""
+msgstr "[`jwt`](1): go-jose"
 
 #: docs/jwt.md
 msgid "[node/jwt.md](1)"
-msgstr ""
+msgstr "[node/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.ts`](1): the token by hand, verified with `node:crypto`"
-msgstr ""
+msgstr "[`jwt.ts`](1): トークンは手書き、検証は `node:crypto`"
 
 #: docs/jwt.md
 msgid "[java/spring-boot.md](1)"
-msgstr ""
+msgstr "[java/spring-boot.md](1)"
 
 #: docs/jwt.md
 msgid "[`TokensExample.java`](1): Nimbus, and the address of the JWKS"
-msgstr ""
+msgstr "[`TokensExample.java`](1): Nimbus と、JWKS のアドレス"
 
 #: docs/jwt.md
 msgid "[csharp/aspnetcore.md](1)"
-msgstr ""
+msgstr "[csharp/aspnetcore.md](1)"
 
 #: docs/jwt.md
 msgid "[`Tokens`](1): Microsoft.IdentityModel, and the address of the JWKS"
-msgstr ""
+msgstr "[`Tokens`](1): Microsoft.IdentityModel と、JWKS のアドレス"
 
 #: docs/jwt.md
 msgid "The signer is some twenty lines in each example, to copy. The examples in Rust, Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the tokens, for another library to verify:"
-msgstr ""
+msgstr "署名者は、どのサンプルでも 20 行ほどで、コピーして使えます。Rust、Java、C#、Python、Go、Node.js のサンプルは、次のように表示します。C と C++ のサンプルは、別のライブラリで検証できるように、鍵のセットとトークンを表示します。"
 
 #: docs/jwt.md
 msgid "Why it is made so: [decision 0058](1)."
-msgstr ""
+msgstr "このようにした理由: [決定記録 0058](1)。"
 
 #: docs/jwt.md
 msgid "Which algorithm"
-msgstr ""
+msgstr "どのアルゴリズムか"
 
 #: docs/jwt.md
 msgid "**The key says it, never a token.** The names are those of JOSE:"
-msgstr ""
+msgstr "**決めるのは鍵で、トークンでは決してありません。** 名前は JOSE のものです。"
 
 #: docs/jwt.md
 msgid "Defined in"
-msgstr ""
+msgstr "定義"
 
 #: docs/jwt.md
 msgid "EC P-256, P-384, P-521"
-msgstr ""
+msgstr "EC P-256、P-384、P-521"
 
 #: docs/jwt.md
 msgid "RFC 7518"
-msgstr ""
+msgstr "RFC 7518"
 
 #: docs/jwt.md
 msgid "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512` if the program asks"
-msgstr ""
+msgstr "`RS256`。プログラムが指定すれば `RS384`、`RS512`、`PS256`、`PS384`、`PS512`"
 
 #: docs/jwt.md
 msgid "Ed25519, Ed448"
-msgstr ""
+msgstr "Ed25519、Ed448"
 
 #: docs/jwt.md
 msgid "`EdDSA`; `Ed25519`, `Ed448` if the program asks"
-msgstr ""
+msgstr "`EdDSA`。プログラムが指定すれば `Ed25519`、`Ed448`"
 
 #: docs/jwt.md
 msgid "RFC 8037, RFC 9864"
-msgstr ""
+msgstr "RFC 8037、RFC 9864"
 
 #: docs/jwt.md
 msgid "ML-DSA-44, ML-DSA-65, ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-44、ML-DSA-65、ML-DSA-87"
 
 #: docs/jwt.md
 msgid "The same name"
-msgstr ""
+msgstr "同じ名前"
 
 #: docs/jwt.md
 msgid "RFC 9964"
-msgstr ""
+msgstr "RFC 9964"
 
 #: docs/jwt.md
 msgid "RSA and the Edwards curves have more than one name, and the program chooses in its settings, when it reads the key. **If you have no reason for another, use P-256 (`ES256`)**: every library verifies it and its signatures are small. RFC 9864 replaces `EdDSA` by the name of the curve, but a library written before it knows only the old name, so that is what an unset name means."
-msgstr ""
+msgstr "RSA とエドワーズ曲線には複数の名前があり、プログラムは、鍵を読み取るときの設定で選びます。**別のものを使う理由がなければ、P-256（`ES256`）を使ってください。** どのライブラリでも検証でき、署名も小さくなります。RFC 9864 は `EdDSA` を曲線の名前で置き換えていますが、それより前に書かれたライブラリは古い名前しか知りません。名前を設定しない場合に古い名前になるのは、そのためです。"
 
 #: docs/jwt.md
 msgid "**An RSA key of less than 2048 bits is refused**, as RFC 7518 says."
