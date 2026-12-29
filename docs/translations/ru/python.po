@@ -1683,7 +1683,7 @@ msgstr "Имена из `tag_name` и `value_name`, как они записан
 
 #: docs/python/requests.md
 msgid "Every value of the enumeration the tag holds, or every bit of its mask; none if it holds neither. From 1.6.0 on."
-msgstr "Каждое значение перечисления, которое содержит тег, или каждый бит его маски; ни одного, если в нём нет ни того, ни другого. Начиная с 1.6.0."
+msgstr "Каждое значение перечисления, содержащегося в теге, или каждый бит его маски; ни одного, если в нём нет ни того, ни другого. Начиная с 1.6.0."
 
 #: docs/python/requests.md
 msgid "The name of a `Status` (`\"TIMEOUT\"`)."
@@ -4063,7 +4063,7 @@ msgstr "`ConfigurationError`, которую выбрасывает `exchange`, 
 
 #: docs/python/concurrency.md
 msgid "An exchange that is not answered in the time that `exchange_timeout_ms` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr "Обмен, на который нет ответа за время, которое говорит `exchange_timeout_ms` транспорта (начиная с 1.6.0; без него или при 0 — 120 секунд; отрицательное — без ограничения), или за `exchange_timeout_ms` из его `Call`, выбрасывает `TimeoutFailure`, а корутина отменяется. Транспорт, который передаёт ограничение вызова дальше, определяет `limit_next_exchange(timeout_ms)`, который вызывается перед `exchange` в потоке пула."
+msgstr "Обмен, на который нет ответа за время, указанное в `exchange_timeout_ms` транспорта (начиная с 1.6.0; без него или при 0 — 120 секунд; отрицательное — без ограничения), или за `exchange_timeout_ms` из его `Call`, выбрасывает `TimeoutFailure`, а корутина отменяется. Транспорт, который передаёт ограничение вызова дальше, определяет `limit_next_exchange(timeout_ms)`, который вызывается перед `exchange` в потоке пула."
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
