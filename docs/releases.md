@@ -358,7 +358,8 @@ The text of a release has, in this order:
    release that has it.
 3. **Updates**: what was added after the release was made, the newest first, with its date and
    what changed.
-4. **What changed**: for each package the release was made with, the section of its changelog.
+4. **What changed**: a link to `docs/upgrading-to-X.Y.Z.md`, if the version has that page, and, for
+   each package the release was made with, the section of its changelog.
    GitHub takes 125 000 characters: when it is too long, the longest lists
    are links to their changelogs.
 

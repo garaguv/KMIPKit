@@ -629,10 +629,24 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
         };
         entries.push((title, changes(part).unwrap_or_else(|| link(part))));
     }
+    // What a program may have to change, if the version has a page for it.
+    let page = format!("docs/upgrading-to-{}.md", &tag[1..]);
+    let at = if input.tags.contains_key(tag) {
+        tag
+    } else {
+        input.sha
+    };
+    let upgrade = (input.show)(at, &page).map_or_else(String::new, |_| {
+        format!(
+            "\nWhat a program may have to change, and what to do: \
+             [upgrading to {}]({github}/blob/{tag}/{page}).\n",
+            &tag[1..]
+        )
+    });
     let size = |text: &str| text.chars().count();
     loop {
         let all: usize = entries.iter().map(|(a, b)| size(a) + size(b)).sum();
-        if size(&head) + size(&tail) + all + 200 <= LIMIT {
+        if size(&head) + size(&upgrade) + size(&tail) + all + 200 <= LIMIT {
             break;
         }
         let parts = updates.iter().chain(&first);
@@ -655,7 +669,7 @@ fn body(input: &Input<'_>, tag: &str, latest: bool, has: &[Part], places: &Place
         joined(updates)
     };
     format!(
-        "{head}\n## Updates\n{updates}\n## What changed\n{}{tail}",
+        "{head}\n## Updates\n{updates}\n## What changed\n{upgrade}{}{tail}",
         joined(first)
     )
 }
@@ -1097,8 +1111,12 @@ mod tests {
 
     const EVERY: [&str; 6] = ["1.3.1", "1.4.0", "1.4.1", "1.4.2", "1.5.0", "1.1.1"];
 
-    /// The changelog of a package at a revision: the sections of `EVERY`.
+    /// The changelog of a package at a revision: the sections of `EVERY`. And
+    /// the page of the upgrade to 1.4.2, the one version that has it.
     fn show(_: &str, file: &str) -> Option<String> {
+        if file == "docs/upgrading-to-1.4.2.md" {
+            return Some("# Upgrading\n".into());
+        }
         let package = PACKAGES.iter().find(|package| package.changelog == file)?;
         let mut text = String::from("# Changelog\n\n## [Unreleased]\n\n");
         for version in EVERY {
@@ -1397,6 +1415,12 @@ mod tests {
         assert_eq!(world.latest, "v1.4.2");
         let text = world.texts["v1.4.2"].clone();
         assert!(text.contains("None yet"));
+        // With the page of the upgrade, if the version has one.
+        assert!(text.contains(
+            "## What changed\n\nWhat a program may have to change, and what to do: \
+             [upgrading to 1.4.2](https://github.com/o/r/blob/v1.4.2/docs/upgrading-to-1.4.2.md).\n\n### "
+        ));
+        assert!(!world.texts["v1.4.0"].contains("upgrading"));
         assert!(text.contains("### Java 1.4.2\n") && !text.contains("### Go 1.4.0\n"));
         let elsewhere = "| in [KMIPKit 1.4.0](https://github.com/o/r/releases/tag/v1.4.0) |";
         assert!(row(&text, "Go", "Library").ends_with(elsewhere));
