@@ -4899,7 +4899,7 @@ msgstr "KMS またはプールが失敗しても、平文の値は、どのエ�
 
 #: docs/java/field-encryption.md
 msgid "No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, several `Pool` beans and none `@Primary`, or `KmipFieldEncryption.use` was not called."
-msgstr ""
+msgstr "`kmipkit.envelope.key` も `Envelope` Bean もない、その Bean が複数あって `@Primary` がない、`Pool` Bean が複数あって `@Primary` がない、または `KmipFieldEncryption.use` を呼び出していません。"
 
 #: docs/java/field-encryption.md
 msgid "`the text is not valid Unicode` when a row is written"
@@ -5711,35 +5711,35 @@ msgstr "[Java のガイド](1)の一部です。今日頼れるもの、変わ�
 
 #: docs/java/stability.md
 msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr ""
+msgstr "`bindings/java/pom.xml` の `1.5.1`。jar 自身のもので、C ライブラリには独自のバージョンがあります（[リリース](1)）。"
 
 #: docs/java/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。タグは `java-v1.5.1` です。リリースのワークフローが、jar、そのソース、Javadoc、pom とともにそれぞれをビルドし、署名して、`io.github.kmipkit:kmipkit:X.Y.Z` として Maven Central に公開します（[リリース](1)）。Javadoc は、一緒に公開される `-javadoc.jar` です。プロジェクトは Javadoc のウェブサイトを公開していません。"
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/java/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
-msgstr ""
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。2 つのリリースの間では、`main` のインターフェイスがコミットごとに変わることがあります。"
 
 #: docs/java/stability.md
 msgid "The jar and the native library"
-msgstr ""
+msgstr "jar とネイティブライブラリ"
 
 #: docs/java/stability.md
 msgid "Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](1))."
-msgstr ""
+msgstr "別々にリリースされる 2 つのファイルです。jar は、C ライブラリの 1 つの ABI（`Abi.ABI_VERSION`、`2`）のために生成され、読み込むときに別のもののライブラリを拒否します（`-Dkmipkit.library.checkAbi=false` で無効にできます）。ABI が同じで、ライブラリが、jar を生成したときのリリースか、より新しいものである場合に、一緒に動作します（[ライブラリと jar](1)）。"
 
 #: docs/java/stability.md
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr ""
+msgstr "クローンからビルドした jar のバージョンは `pom.xml` のもので、次のリリースが準備されるまでは最後のリリースのものです。1.5.1 の後の `main` のビルドも `1.5.1` と示します。そのようなビルドをリリースと区別するのは、ビルドしたコミットです。"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."
-msgstr ""
+msgstr "ローカルの Maven リポジトリの jar には記録されないので、レビューする人が読むところ（プロジェクトの README、イメージのラベル）に書き留めてください。"
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
@@ -5747,172 +5747,172 @@ msgstr "それぞれの `ErrorKind` の番号（`kind.number()`）"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."
-msgstr ""
+msgstr "番号は、決して変わらず、再利用もされません。新しい種類には、次の番号を付けます（[決定 0018](1)）。ライブラリのテストが一覧を保持し、Java の enum は C のヘッダーから生成されます。"
 
 #: docs/java/stability.md
 msgid "Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`)"
-msgstr ""
+msgstr "どの種類がどこから来るか（`origin()` と、例外が `KmipServerException` か `KmipLibraryException` か）"
 
 #: docs/java/stability.md
 msgid "The constants of `io.github.kmipkit.spec`"
-msgstr ""
+msgstr "`io.github.kmipkit.spec` の定数"
 
 #: docs/java/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "タグ、列挙型、マスクは、仕様の表から生成され、仕様と同じ名前です（[codegen.md](1)）。値は決して変わりません。仕様の番号だからです。"
 
 #: docs/java/stability.md
 msgid "The oldest Java"
-msgstr ""
+msgstr "最も古い Java"
 
 #: docs/java/stability.md
 msgid "22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](1))."
-msgstr ""
+msgstr "22: より古い JDK はビルドが拒否し（`pom.xml` の enforcer の規則）、CI は 22 と 25 ですべてのテストを実行します（[テストしている環境](1)）。"
 
 #: docs/java/stability.md
 msgid "No dependency that a program gets"
-msgstr ""
+msgstr "プログラムに加わる依存関係がないこと"
 
 #: docs/java/stability.md
 msgid "The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](1) adds itself. Another would be a change of `pom.xml` that a reviewer sees."
-msgstr ""
+msgstr "jar は `java.base` を使います。`pom.xml` の唯一の依存関係は任意のものです: [`Telemetry`](1) を使うプログラムが自分で追加する、OpenTelemetry の API。ほかのものが加われば、レビューする人に見える `pom.xml` の変更になります。"
 
 #: docs/java/stability.md
 msgid "The Maven coordinates"
-msgstr ""
+msgstr "Maven の座標"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit:kmipkit:<version>`, and the Java package `io.github.kmipkit` (with `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic module."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:<version>` と、Java のパッケージ `io.github.kmipkit`（と `io.github.kmipkit.spec`、`io.github.kmipkit.types`、`io.github.kmipkit.vendors`、`io.github.kmipkit.telemetry`）。これは自動モジュールの名前でもあります。"
 
 #: docs/java/stability.md
 msgid "**They are expected to move.** `io.github.kmipkit` is the namespace that the GitHub organisation `KMIPKit` gives on Maven Central, without a domain. When the project has a domain of its own, the group id and the Java package move to it:"
-msgstr ""
+msgstr "**移る見込みです。** `io.github.kmipkit` は、GitHub の組織 `KMIPKit` が、ドメインなしで Maven Central で得られる名前空間です。プロジェクトが独自のドメインを持つと、グループ ID と Java のパッケージはそこに移ります。"
 
 #: docs/java/stability.md
 msgid "in a **MAJOR** release of the Java binding (a program has to change its imports and its dependency), announced in its [changelog](1) before it is made;"
-msgstr ""
+msgstr "Java バインディングの **MAJOR** リリースで行います（プログラムは、インポートと依存関係を変えなければなりません）。行う前に[変更履歴](1)で知らせます。"
 
 #: docs/java/stability.md
 msgid "with a **relocation pom** published under the old coordinates, so that Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where the new artifact is."
-msgstr ""
+msgstr "古い座標で **relocation pom** を公開するので、`io.github.kmipkit:kmipkit` を求めた人に、Maven と Gradle が新しいアーティファクトの場所を示します。"
 
 #: docs/java/stability.md
 msgid "No domain has been chosen, and there is no date. Until then the coordinates and the package do not change."
-msgstr ""
+msgstr "ドメインは選ばれておらず、日付もありません。それまで、座標とパッケージは変わりません。"
 
 #: docs/java/stability.md
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "jar の公開されたすべてのもの（クラスとメソッドの名前、セッターが受け取るもの、レスポンスが返すもの）は、MAJOR リリースまでそのままです。MINOR リリースは、下の方法で追加します。"
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
-msgstr ""
+msgstr "生成されたクラスは C のヘッダーに従います。そこで操作にフィールドが加わると、リクエストのセッターが 1 つ増えますが、何も壊れません。レスポンスのレコードのコンポーネントも 1 つ増え、レコードのコンストラクターを呼び出すか、レコードパターンで分解するコード（`if (response instanceof GetResponse(var a, var b, ...))`）は壊れます。レスポンスをアクセサー `response.uniqueIdentifier()` で読み取れば、そのような変更の影響を受けません。フィールドを加える新しい KMIP バージョンは、jar の MINOR リリースです。そのため、これは、そのようなコードが対応しなければならない、MINOR の唯一の変更です。手で書かれたレコードも、終わりに、それまでのコンストラクターを残して、増えることがあります。1.2.0 では、`Event` と、kmipkit-agility の `InventoryKey` と `Inventory` にコンポーネントが加わりました。"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr ""
+msgstr "`io.github.kmipkit.NativeLibraries` が公開なのは、kmipkit-agility の jar が、コアと同じように自身のライブラリを読み込めるようにするためだけです。インターフェイスの一部ではなく、どのリリースでも変わることがあります。jar の中のライブラリ（1.1.0 以降）について安定しているのは、選び方です: `KMIPKIT_OPENSSL`、`-Dkmipkit.openssl`、`-Dkmipkit.library.extractDir` と、指定またはインストールしたライブラリが優先されること（[インストール](1)）。jar の中の場所とファイル名は、安定していません。"
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "[プローブ](1)が返すもののうち、`ProbeOutcome`、`ProbeRemains`、`ProbeExit` と、`setting()` と `value()` の名前で判断してください。テキスト、レポート、コマンドが表示するものは人のためのもので、バージョンによって変わります（[変わる可能性のあるもの](2)）。"
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."
-msgstr ""
+msgstr "ありません。列挙型は `int` なので、jar に定数がない値はそのまま送受信され、それについて `Kmip.valueName` は null を返します。"
 
 #: docs/java/stability.md
 msgid "`ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case."
-msgstr ""
+msgstr "`ErrorKind` は Java の `enum` です。この jar が知らない、より新しいネイティブライブラリの種類は `INTERNAL` として読み取られます。`default` を持つ `kind()` の `switch` は、jar が定数を加えても引き続きコンパイルできます。持たないものには、新しい分岐が必要です。"
 
 #: docs/java/stability.md
 msgid "The text of an exception"
-msgstr ""
+msgstr "例外のテキスト"
 
 #: docs/java/stability.md
 msgid "`getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`."
-msgstr ""
+msgstr "`getMessage()`、`hint()`、`detail()` とログの行は人のためのもので、バージョンによって変わります。クラス、`kind()`、`resultReason()` で判断してください。"
 
 #: docs/java/stability.md
 msgid "What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
-msgstr ""
+msgstr "プローブが見つけたもの（`ProbeOutcome`、`ProbeRemains`、`ProbeExit`）"
 
 #: docs/java/stability.md
 msgid "A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`."
-msgstr ""
+msgstr "この jar が知らない、より新しいネイティブライブラリの番号は、`number()` に保持されます。`enum` ではなく定数を持つクラスなので、`switch` は `number()` について書きます。"
 
 #: docs/java/stability.md
 msgid "A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "より新しいネイティブライブラリの種類は `EventKind.OTHER` で、その `text()` があります。より新しい jar は定数を加え（1.2.0 の `CALL` と `POOL_WAITED`）、トレースがそれを受け取ります。`kind()` の `switch` には、知らないものを無視する `default` が必要です。"
 
 #: docs/java/stability.md
 msgid "A new setter of `ClientOptions`. A setting not set is the library's default."
-msgstr ""
+msgstr "`ClientOptions` の新しいセッター。設定していないものは、ライブラリのデフォルトです。"
 
 #: docs/java/stability.md
 msgid "A [shortcut](1) or a method of one"
-msgstr ""
+msgstr "[ショートカット](1)、またはそのメソッド"
 
 #: docs/java/stability.md
 msgid "Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class."
-msgstr ""
+msgstr "ありません。始め方は `Shortcuts` と `AsyncShortcuts` の新しいメソッドで、バインディングの外のクラスは実装できず（sealed です）、追加の指定はそのクラスの新しいメソッドです。"
 
 #: docs/java/stability.md
 msgid "The JVM"
-msgstr ""
+msgstr "The JVM"
 
 #: docs/java/stability.md
 msgid "Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API."
-msgstr ""
+msgstr "Java 22 で正式になりました（JEP 454）。バインディングは、プレビューやインキュベーターの API を何も使いません。"
 
 #: docs/java/stability.md
 msgid "Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](1))."
-msgstr ""
+msgstr "なければ、Java 22 から 25 は警告します。Java は、将来のリリースでは代わりに拒否すると述べています（JEP 472）。その場合も、このフラグがあればプログラムは動作し続けます（[ネイティブアクセス](1)）。"
 
 #: docs/java/stability.md
 msgid "A native call pins its virtual thread in every Java so far ([virtual threads](1)). If a later Java changes that, the binding needs no change to benefit."
-msgstr ""
+msgstr "これまでのすべての Java で、ネイティブの呼び出しは仮想スレッドを固定します（[仮想スレッド](1)）。後の Java がそれを変えた場合、バインディングを変えなくても、その効果が得られます。"
 
 #: docs/java/stability.md
 msgid "Not decided: there is no policy, such as \"the last two long-term-support releases\". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so."
-msgstr ""
+msgstr "決まっていません。「最新の 2 つの長期サポートリリース」のような方針はありません。引き上げると `maven.compiler.release` と enforcer の規則が変わるので、ビルドがそれを示します。"
 
 #: docs/java/stability.md
 msgid "Read the changelog of the Java binding between the two versions, and that of the C library if its release changes too."
-msgstr ""
+msgstr "2 つのバージョンの間の Java バインディングの変更履歴と、リリースも変わる場合は C ライブラリの変更履歴を読んでください。"
 
 #: docs/java/stability.md
 msgid "Change the version of the dependency. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "依存関係のバージョンを変えてください。名前が変わったものは、コンパイラーが見つけます。見つけられないのは動作の変更で、読むべきなのは、その項目です: デフォルト、何を再試行するか、何を検査するか。"
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr ""
+msgstr "新しい jar には、より新しい `kmipkit_c` が必要なことがあります。jar のあるリリースにはそのライブラリもあり、その ABI を示しています。同じ ABI の `kmipkit_c` のより新しいリリースは、ライブラリだけを置き換えられます。ライブラリの修正は、これでプログラムに届きます（[リリース](1)）。"
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."
-msgstr ""
+msgstr "**`main` のコミットからビルドしたプログラム** は、1 つのコミットに留まり、どれかを書き留めます。移るには、`git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit` を読み、新しいコミットから両方の部分をもう一度ビルドし、新しい jar と新しいネイティブライブラリを一緒にデプロイします。片方だけをデプロイすることは決してしません（[ネイティブコードが失敗したとき](1)）。"
 
 #: docs/java/stability.md
 msgid "A hosted Javadoc web site: the Javadoc is the `-javadoc.jar` on Maven Central, or built from a clone."
-msgstr ""
+msgstr "Javadoc のウェブサイト: Javadoc は Maven Central の `-javadoc.jar` か、クローンからビルドしたものです。"
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr ""
+msgstr "C のリリースにアーカイブがないプラットフォーム（musl の Linux、32 ビットのシステム、arm64 の Windows）用の、jar の中のネイティブライブラリ: そこではソースからビルドします（[ソースからのビルド](1)）。"
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."
-msgstr ""
+msgstr "読み込むときの、ネイティブライブラリが、jar を作ったときのビルドそのものであることの検査: jar が検査するのは、リリースではなく ABI です（[ライブラリと jar](1)）。"
 
 #: docs/java/stability.md
 msgid "No tool in CI compares the Java interface between commits."
-msgstr ""
+msgstr "CI に、コミットの間で Java のインターフェイスを比較するツールはありません。"
 
 #: docs/java/stability.md
 msgid "A policy for raising the minimum Java."
-msgstr ""
+msgstr "最も古い Java を引き上げる方針。"
 
 #: docs/java/stability.md
 msgid "A recipe for publishing the jar to an organisation's repository manager."
-msgstr ""
+msgstr "組織のリポジトリマネージャーに jar を公開する手順。"
