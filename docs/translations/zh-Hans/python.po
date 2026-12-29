@@ -4155,163 +4155,163 @@ msgstr "为多台服务器提供服务；停止"
 
 #: docs/python/server-requests.md
 msgid "[More than one server, and stopping](1)"
-msgstr ""
+msgstr "[多台服务器和停止](1)"
 
 #: docs/python/server-requests.md
 msgid "[Answering on the client's connection](1)"
-msgstr ""
+msgstr "[在客户端的连接上响应](1)"
 
 #: docs/python/server-requests.md
 msgid "[`examples/listener.py`](1) accepts the connections a server opens and prints what it is sent:"
-msgstr ""
+msgstr "[`examples/listener.py`](1) 接受服务器所打开的连接，并输出发送给它的内容："
 
 #: docs/python/server-requests.md
 msgid "What it printed in the tests, where this package's own client played the server's part on the loopback interface (the addresses and ports are the ones of that run):"
-msgstr ""
+msgstr "它在测试中的输出，其中由该软件包自己的客户端在回环接口上扮演服务器一方（地址和端口为该次运行的）："
 
 #: docs/python/server-requests.md
 msgid "To try it by hand, any certificate and key do for the listener, and the authority is the one that signed the certificates of the servers to accept:"
-msgstr ""
+msgstr "要手工试用，监听器可以使用任何证书和密钥，CA 则为要接受的服务器的证书签名者："
 
 #: docs/python/server-requests.md
 msgid "A `Handler` is subclassed with the methods of the operations to answer:"
-msgstr ""
+msgstr "创建 `Handler` 的子类，并定义要响应的各操作的方法："
 
 #: docs/python/server-requests.md
 msgid "Called with"
-msgstr ""
+msgstr "调用时的参数"
 
 #: docs/python/server-requests.md
 msgid "a `PutRequest`: `unique_identifier`, `put_function` (`PutFunction.NEW` or `REPLACE`), `replaced_unique_identifier`, `object` (an `Item`), `attributes`"
-msgstr ""
+msgstr "一个 `PutRequest`：`unique_identifier`、`put_function`（`PutFunction.NEW` 或 `REPLACE`）、`replaced_unique_identifier`、`object`（一个 `Item`）、`attributes`"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal(reason, message)`"
-msgstr ""
+msgstr "引发 `Refusal(reason, message)`"
 
 #: docs/python/server-requests.md
 msgid "a `NotifyRequest`: `unique_identifier`, `attributes` (the changed ones, with their new values), `deleted_attributes`"
-msgstr ""
+msgstr "一个 `NotifyRequest`：`unique_identifier`、`attributes`（已改变的属性及其新值）、`deleted_attributes`"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal`"
-msgstr ""
+msgstr "引发 `Refusal`"
 
 #: docs/python/server-requests.md
 msgid "a `QueryRequest`, the KMIP version (a `Version`), and the library's answer"
-msgstr ""
+msgstr "一个 `QueryRequest`、KMIP 版本（一个 `Version`）以及库的响应"
 
 #: docs/python/server-requests.md
 msgid "return `None`, or another `QueryResponse` ([below](1))"
-msgstr ""
+msgstr "返回 `None` 或另一个 `QueryResponse`（[见下文](1)）"
 
 #: docs/python/server-requests.md
 msgid "the KMIP version (a `Version`) of each message the server sends, before the methods above are called for its requests"
-msgstr ""
+msgstr "服务器所发送的每条消息的 KMIP 版本（一个 `Version`），在为其各请求调用上述方法之前"
 
 #: docs/python/server-requests.md
 msgid "nothing to refuse: an exception is logged, and the serving goes on"
-msgstr ""
+msgstr "没有可以拒绝的内容：异常会记入日志，并继续提供服务"
 
 #: docs/python/server-requests.md
 msgid "the operation, the list of its *Message Extensions* (each a `MessageExtension`) and the version, before the requests of the message"
-msgstr ""
+msgstr "操作、其 *Message Extensions* 的列表（每个都是 `MessageExtension`）以及版本，在该消息的各请求之前"
 
 #: docs/python/server-requests.md
 msgid "return `None`, or the *Message Extensions* to answer with"
-msgstr ""
+msgstr "返回 `None` 或用来响应的 *Message Extensions*"
 
 #: docs/python/server-requests.md
 msgid "raise `Refusal`: with `UNKNOWN_MESSAGE_EXTENSION`, only if one is critical"
-msgstr ""
+msgstr "引发 `Refusal`：使用 `UNKNOWN_MESSAGE_EXTENSION` 时，只有在某个扩展是关键的时才会拒绝"
 
 #: docs/python/server-requests.md
 msgid "The methods are functions, not coroutines (`async def`): a `TypeError` when the handler is given. One that returns an awaitable refuses the request, since nobody would await it."
-msgstr ""
+msgstr "这些方法是函数，而不是协程（`async def`）：否则在给出处理程序时为 `TypeError`。返回可等待对象的方法会拒绝请求，因为没有人会等待它。"
 
 #: docs/python/server-requests.md
 msgid "A method the handler does not define is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*, *Discover Versions*)."
-msgstr ""
+msgstr "处理程序没有定义的方法，会以不支持予以拒绝（*Put*、*Notify*），或由库响应（*Query*、*Discover Versions*）。"
 
 #: docs/python/server-requests.md
 msgid "What a method receives is a copy in Python's memory: it can be kept after the method returns. The library's own copy of the key material is erased when the method returns."
-msgstr ""
+msgstr "方法所得到的是 Python 内存中的副本：可以在方法返回之后保留。库自己的密钥材料副本在方法返回时擦除。"
 
 #: docs/python/server-requests.md
 msgid "`Refusal(reason, message)` answers with that *Result Reason* (`ResultReason`, default `GENERAL_FAILURE`) and *Result Message*. A zero byte in the message becomes a space; a reason that is not a number of 32 bits becomes *General Failure*."
-msgstr ""
+msgstr "`Refusal(reason, message)` 以该 *Result Reason*（`ResultReason`，默认为 `GENERAL_FAILURE`）和 *Result Message* 响应。消息中的零字节变为空格；不是 32 位数字的原因变为 *General Failure*。"
 
 #: docs/python/server-requests.md
 msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on."
-msgstr ""
+msgstr "**其他任何异常**都以 *General Failure* 和固定的消息 `the client failed to handle the request` 响应，在每种语言中都相同：不发送异常自己的文本，因为它可能会向服务器透露不应知道的内容。它连同回溯信息在 `ERROR` 级别上记入日志记录器 `kmipkit`（`a handler failed; the request is refused`）。无论处理程序做什么，库都会得到确定的结果，连接会继续。"
 
 #: docs/python/server-requests.md
 msgid "A method runs on the thread that called `serve`, and cannot use the `Connection` or `Client` that is serving, nor close the `Client` (`RuntimeError`). It can read `connection.peer` and `connection.peer_certificate`, and [close the connection](1)."
-msgstr ""
+msgstr "方法在调用 `serve` 的线程上运行，不能使用正在提供服务的 `Connection` 或 `Client`，也不能关闭该 `Client`（`RuntimeError`）。它可以读取 `connection.peer` 和 `connection.peer_certificate`，并[关闭连接](1)。"
 
 #: docs/python/server-requests.md
 msgid "`ListenerOptions` says where to listen and whom to accept:"
-msgstr ""
+msgstr "`ListenerOptions` 说明在哪里监听以及接受谁："
 
 #: docs/python/server-requests.md
 msgid "Where to listen: `\"0.0.0.0:5697\"`, `\"127.0.0.1:0\"` (any free port; `listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)."
-msgstr ""
+msgstr "在哪里监听：`\"0.0.0.0:5697\"`、`\"127.0.0.1:0\"`（任何空闲端口；`listener.port` 说明是哪个，`listener.address` 给出完整的地址，自 1.4.0 起）。"
 
 #: docs/python/server-requests.md
 msgid "The certificate the listener presents, as for a client ([connecting](1))."
-msgstr ""
+msgstr "监听器所出示的证书，与客户端的相同（[连接](1)）。"
 
 #: docs/python/server-requests.md
 msgid "`None`: an encrypted key is a `ConfigurationError` of `Listener`"
-msgstr ""
+msgstr "`None`：已加密的密钥为 `Listener` 的 `ConfigurationError`"
 
 #: docs/python/server-requests.md
 msgid "`ca_file`, `ca_files` (a list) or `ca_pem`"
-msgstr ""
+msgstr "`ca_file`、`ca_files`（列表）或 `ca_pem`"
 
 #: docs/python/server-requests.md
 msgid "required, unless `insecure_accept_anyone`"
-msgstr ""
+msgstr "必需，除非使用 `insecure_accept_anyone`"
 
 #: docs/python/server-requests.md
 msgid "The authorities whose servers are accepted: what connects must present a certificate they signed."
-msgstr ""
+msgstr "接受哪些 CA 的服务器：连接的一方必须出示由它们签名的证书。"
 
 #: docs/python/server-requests.md
 msgid "Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接受任何连接的一方，无论有没有证书。用于测试。`options.verifies_clients` 说明使用这些选项的监听器是否要求该证书：除非设置了此项，否则为 true（自 1.4.0 起）。"
 
 #: docs/python/server-requests.md
 msgid "The encoding the servers speak."
-msgstr ""
+msgstr "服务器所使用的编码。"
 
 #: docs/python/server-requests.md
 msgid "Expect the messages in HTTPS POST requests, at that path. A path turns `https` on by itself."
-msgstr ""
+msgstr "要求消息以 HTTPS POST 请求发送到该路径。给出路径自身就会开启 `https`。"
 
 #: docs/python/server-requests.md
 msgid "the library's (30 s)"
-msgstr ""
+msgstr "库的默认值（30 秒）"
 
 #: docs/python/server-requests.md
 msgid "How long to wait for a server to speak; negative: forever."
-msgstr ""
+msgstr "等待服务器发送内容多久；负数：一直等待。"
 
 #: docs/python/server-requests.md
 msgid "`None`: 5 minutes"
-msgstr ""
+msgstr "`None`：5 分钟"
 
 #: docs/python/server-requests.md
 msgid "How long `accept` waits for a server to connect before it raises `TimeoutFailure` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. 0: it does not wait, and takes a server that has already connected. Negative: for as long as it takes. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "`accept` 等待服务器连接多久，之后引发 `TimeoutFailure`（提示：“accept again”）；监听器仍可使用，提供服务的循环会再次接受连接。0：不等待，只接受已经连接的服务器。负数：需要多久就等多久。无论哪种情况，`listener.close()` 都会中断等待。"
 
 #: docs/python/server-requests.md
 msgid "`None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
-msgstr ""
+msgstr "`None`：120 秒，如果 `timeout_ms` 更长则为它；如果后者已关闭则没有限制"
 
 #: docs/python/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` raises `TimeoutFailure` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout_ms`. Negative: no bound beyond `timeout_ms` for each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论各字节如何分布：包括所接收的内容（使用 HTTPS 时为整个请求）和所发送的响应。超过之后，`serve` 引发 `TimeoutFailure` 并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。其中不包括对下一条消息的等待：那是 `timeout_ms`。负数：除每次读取和写入的 `timeout_ms` 之外没有限制。自 1.2.0 起。"
 
 #: docs/python/server-requests.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on."
@@ -4319,7 +4319,7 @@ msgstr "接受连接方使用的最旧 TLS 版本。使用 `TlsVersion.TLS_1_3` 
 
 #: docs/python/server-requests.md
 msgid "`None`: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr ""
+msgstr "`None`：Mozilla 用于服务器的 \"intermediate\" 列表（ECDHE 和 DHE，使用 AES-GCM 或 ChaCha20-Poly1305）；TLS 1.3 的三个套件"
 
 #: docs/python/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -4327,55 +4327,55 @@ msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 Op
 
 #: docs/python/server-requests.md
 msgid "the library's (16 MiB, 64)"
-msgstr ""
+msgstr "库的默认值（16 MiB、64）"
 
 #: docs/python/server-requests.md
 msgid "The largest and most deeply nested message accepted. The depth is at most 128."
-msgstr ""
+msgstr "所接受的最大消息和最深嵌套。深度最多为 128。"
 
 #: docs/python/server-requests.md
 msgid "`None`: the standard's forms, KMIP's names only"
-msgstr ""
+msgstr "`None`：标准的各形式，只使用 KMIP 的名称"
 
 #: docs/python/server-requests.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a [`Naming`](1) ([below](2))."
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写响应，读取请求有多严格，以及理解哪些产品的名称：一个 [`Naming`](1)（[见下文](2)）。"
 
 #: docs/python/server-requests.md
 msgid "In the other three times a 0 is refused (`ValueError`): `None` is the default."
-msgstr ""
+msgstr "在另外三个时间设置中，0 会遭到拒绝（`ValueError`）：`None` 为默认值。"
 
 #: docs/python/server-requests.md
 msgid "`listener.closed` says whether `close` was called: nothing is accepted any more."
-msgstr ""
+msgstr "`listener.closed` 说明是否已调用 `close`：不再接受任何内容。"
 
 #: docs/python/server-requests.md
 msgid "A listener accepts only servers whose certificate the authority signed: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
-msgstr ""
+msgstr "监听器只接受其证书由该 CA 签名的服务器：到达的内容是密钥材料，只能信任来自程序所信任的服务器的内容。`ListenerOptions` 的 `repr` 中略去了 `key_pem`、`pkcs12`、`pkcs12_password` 和 `key_passphrase`。"
 
 #: docs/python/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside a wheel does it, and another ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`insecure_accept_anyone`），否则每次都会查看证书、它的日期和它的 CA。这属于本机库：wheel 内的库会这样做，而使用其他的库时（[使用哪一个](1)），必须是 `kmipkit_c` 1.5.1 或更新的版本。"
 
 #: docs/python/server-requests.md
 msgid "How the answers are written"
-msgstr ""
+msgstr "如何书写响应"
 
 #: docs/python/server-requests.md
 msgid "Over JSON or XML, a listener writes its answers in the forms of the standard, as a client writes its requests. A server that reads only the other forms KMIP allows gets them from a `Naming`, the same choices as the settings of a client ([profiles.md](1)), as flags:"
-msgstr ""
+msgstr "使用 JSON 或 XML 时，监听器以标准的各形式书写其响应，与客户端书写其请求的方式相同。对于只能读取 KMIP 所允许的其他形式的服务器，通过 `Naming` 使用这些形式，它以标志表示与客户端设置相同的选择（[profiles.md](1)）："
 
 #: docs/python/server-requests.md
 msgid "More than one server, and stopping"
-msgstr ""
+msgstr "多台服务器和停止"
 
 #: docs/python/server-requests.md
 msgid "`listener.accept()` waits for a server to connect and does the TLS handshake; it returns a `Connection`, whose `serve(handler)` answers until the server closes the connection (`ServeEnd.CLOSED`) or gives the roles back (`ServeEnd.ROLES_RESTORED`). `connection.peer` is the server's address and `connection.peer_certificate` the certificate it presented, in DER. From 1.3.0 on both answer in any thread, inside a method of the handler too, and once the connection is closed."
-msgstr ""
+msgstr "`listener.accept()` 等待服务器连接并进行 TLS 握手；它返回 `Connection`，后者的 `serve(handler)` 会一直响应，直到服务器关闭连接（`ServeEnd.CLOSED`）或交还角色（`ServeEnd.ROLES_RESTORED`）。`connection.peer` 是服务器的地址，`connection.peer_certificate` 是它所出示的证书，采用 DER。自 1.3.0 起，两者在任何线程中都可以使用，包括在处理程序的方法内部，以及在连接关闭之后。"
 
 #: docs/python/server-requests.md
 msgid "A server that fails the handshake makes `accept` raise `TlsError`, and an accept timeout (5 minutes unless `accept_timeout_ms` says otherwise) `TimeoutFailure`, whose hint says \"accept again\": the listener can go on accepting either way. Several threads may call `accept` on one listener, each serving what it got, to serve several servers at once:"
-msgstr ""
+msgstr "握手失败的服务器会使 `accept` 引发 `TlsError`，接受连接超时（除非由 `accept_timeout_ms` 另行指定，否则为 5 分钟）则引发 `TimeoutFailure`，其提示为“accept again”：两种情况下监听器都可以继续接受连接。多个线程可以对同一个监听器调用 `accept`，每个线程为所得到的连接提供服务，从而同时为多台服务器提供服务："
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
@@ -4383,67 +4383,67 @@ msgstr "`accept` 做两件事：等待服务器连接，并与它进行 TLS 握�
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
-msgstr ""
+msgstr "除握手之外，`incoming` 的失败方式与 `accept` 相同。对没有进行握手的 `Incoming` 调用 `close` 会关闭其连接。"
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "其中第一次读取会开始计算握手的时间（`handshake_timeout_ms`），该时间由所有这些读取和握手共用。超过之后，读取以 `TimeoutFailure` 失败；如果对端在此之前关闭了连接，则为 `ConnectionFailure`。发生其中任何一种之后，该连接都不再有用：请将其关闭。"
 
 #: docs/python/server-requests.md
 msgid "**Stopping**: `listener.close()`, from any thread, interrupts an `accept` that waits within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says: that `accept` raises `ListenerClosed`, and so does every `accept` after it, which is where the loops above end. `close` waits for those calls to return, then releases the port; the connections already accepted are not touched:"
-msgstr ""
+msgstr "**停止**：从任何线程调用 `listener.close()`，都会在几毫秒之内中断正在等待的 `accept`（库每 10 毫秒查看一次），无论 `accept_timeout_ms` 如何指定：该 `accept` 会引发 `ListenerClosed`，其后的每个 `accept` 也是如此，上面的循环就在这里结束。`close` 等待这些调用返回，然后释放端口；已接受的连接不受影响："
 
 #: docs/python/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `handshake_timeout_ms` (`timeout_ms` unless it is set) for the whole handshake."
-msgstr ""
+msgstr "关闭监听器时正在进行的握手会先完成；整个握手可以使用 `handshake_timeout_ms`（没有设置时为 `timeout_ms`）。"
 
 #: docs/python/server-requests.md
 msgid "`Connection.close()`, from another thread, ends a `serve` in progress: it raises `ConnectionFailure` at once, or when the handler's method it is in returns, and `close` waits for that. A method of the handler may call it for its own connection: it returns at once, and `serve` raises when that method has returned. `closed_here` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "从另一个线程调用 `Connection.close()` 会结束正在进行的 `serve`：它立即（或在它所处的处理程序方法返回时）引发 `ConnectionFailure`，而 `close` 会等待这一点。处理程序的方法可以对自己的连接调用它：它会立即返回，`serve` 在该方法返回之后引发异常。两种情况下，异常的 `closed_here` 都为 true：连接是由程序关闭的，而不是丢失的。"
 
 #: docs/python/server-requests.md
 msgid "A server may ask a client it is connected to for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that and answers with the handler until the server closes the connection or gives the roles back, which it returns. Only a connection over TLS that stays open can receive the server's requests: over HTTPS, with a connection per request (`Connection.PER_REQUEST`), or over a [transport of the program's](1) without `receive` and `reply`, it raises `ConfigurationError` (`this transport cannot receive requests from the server`) before anything is sent. A server that takes another role than the one asked makes it raise `InvalidResponse`. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeout_ms` to wait for as long as it takes."
-msgstr ""
+msgstr "服务器可以要求与它所连接的客户端交换角色（*Set Endpoint Role*），然后通过同一个连接发送其请求。`client.serve(handler)` 会这样做，并用处理程序进行响应，直到服务器关闭连接或交还角色，并返回是哪种情况。只有保持打开的、基于 TLS 的连接才能接收服务器的请求：使用 HTTPS、每个请求一个连接（`Connection.PER_REQUEST`），或基于没有 `receive` 和 `reply` 的[程序的传输](1)时，它会在发送任何内容之前引发 `ConfigurationError`（`this transport cannot receive requests from the server`）。如果服务器采用的角色与所要求的不同，它会引发 `InvalidResponse`。对每个请求的等待受客户端超时（30 秒）的限制：要需要多久就等多久，请以负的 `timeout_ms` 连接。"
 
 #: docs/python/server-requests.md
 msgid "The library answers *Query* with what it supports. `on_query` can change that answer, with `dataclasses.replace` of the response it is given:"
-msgstr ""
+msgstr "库以它所支持的内容响应 *Query*。`on_query` 可以更改该响应，对所给的响应使用 `dataclasses.replace`："
 
 #: docs/python/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a server and returns the response message and the role the client has after it (`EndpointRole`): for a program that receives the messages its own way. Here it answers the messages of a client in the same process, as a [transport](1) would carry them:"
-msgstr ""
+msgstr "`respond(handler, message)` 对服务器的一条请求消息（TTLV 字节）作出响应，并返回响应消息以及客户端在其后所具有的角色（`EndpointRole`）：用于以自己的方式接收消息的程序。这里它对同一进程中的客户端的消息作出响应，就像由[传输](1)传送它们一样："
 
 #: docs/python/server-requests.md
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond` 还接受 `time_stamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（`None`：当前时间），以及 `max_message_size` 和 `max_depth`，即读取请求时的限制（0：16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "在监听器的连接上，`receive()` 和 `reply(response)` 做 `serve` 所做的事，但一次处理一条消息：用于在两条消息之间做其他事情的程序。当服务器关闭了连接时，`receive()` 返回 `None`。时间和限制与监听器的相同。"
 
 #: docs/python/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.hand_over_unreadable`, `receive()` raises `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "对于无法读取其 JSON 或 XML 的 HTTPS 请求，以 `400 Bad Request` 响应，程序不会得知。使用 `ListenerOptions.hand_over_unreadable` 时，`receive()` 会与没有 HTTPS 时一样引发 `InvalidResponse`，而连接会继续：请用 `reply` 响应，然后再次接收。`serve` 会以该错误结束，不作响应；在 `reply` 之后可以再次调用它。应给出的响应，就是 `respond` 对不是 KMIP 的内容所给出的响应，即 *Invalid Message*。"
 
 #: docs/python/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with `HttpError`, and the connection is over: the next `receive()` gives `None`."
-msgstr ""
+msgstr "对于无法读取其 HTTP 头部的请求，以 `400 Bad Request` 响应；对于超过最大大小的请求，以 `413 Content Too Large` 响应。然后 `receive()` 和 `serve` 以 `HttpError` 失败，连接到此结束：下一个 `receive()` 给出 `None`。"
 
 #: docs/python/server-requests.md
 msgid "**Blocking only.** `AsyncPool` does not answer the server's requests: an `asyncio` program runs a listener on a thread of its own (`asyncio.to_thread`)."
-msgstr ""
+msgstr "**只有阻塞方式。** `AsyncPool` 不响应服务器的请求：`asyncio` 程序在自己的一个线程上运行监听器（`asyncio.to_thread`）。"
 
 #: docs/python/probe.md
 msgid "The probe from Python"
-msgstr ""
+msgstr "从 Python 使用探测工具"
 
 #: docs/python/probe.md
 msgid "Part of the [Python guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Python uses it."
-msgstr ""
+msgstr "[Python 指南](1)的一部分。探测工具实测 KMIP 服务器在标准之外需要什么，并将其写成 [profile](2)，不会在服务器上留下自己的任何可以使用的内容。[探测工具的指南](3)说明它如何进行实测、留下什么、它的账户需要什么以及如何阅读其报告；本页说明 Python 如何使用它。"
 
 #: docs/python/probe.md
 msgid "the [command `kmipkit-probe`](1), which installing the package brings;"
-msgstr ""
+msgstr "[命令 `kmipkit-probe`](1)，安装软件包时会得到它；"
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
@@ -4451,15 +4451,15 @@ msgstr "[`kmipkit.probe.run`](1)，从程序自己的代码中实测。"
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
-msgstr ""
+msgstr "两者都需要构建时包括探测工具的库，wheel 内的库就是如此。使用构建时没有包括它的库时，它们会引发 `RuntimeError`（`the KMIPKit library was built without the probe`）。"
 
 #: docs/python/probe.md
 msgid "It is in every release from 0.3.0 on. The wheel has the library inside, so nothing else is needed; with the sdist or a clone, `KMIPKIT_LIBRARY` names the library, as for the package ([how the library is found](1))."
-msgstr ""
+msgstr "自 0.3.0 起的每个发布版本中都有它。wheel 内含库，因此不需要其他内容；使用 sdist 或克隆的仓库时，与软件包一样由 `KMIPKIT_LIBRARY` 指明库（[如何找到库](1)）。"
 
 #: docs/python/probe.md
 msgid "`probe.command(arguments, stop)` runs it inside a program and gives its exit code; it writes on the file descriptors of the process, not on `sys.stdout`. `probe.main()` is the entry point of the command."
-msgstr ""
+msgstr "`probe.command(arguments, stop)` 在程序内部运行它，并给出其退出码；它写到进程的文件描述符，而不是 `sys.stdout`。`probe.main()` 是该命令的入口点。"
 
 #: docs/python/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`probe.py`](1) is a whole program."
@@ -4467,11 +4467,11 @@ msgstr "它会打开自己的连接，因此接受选项而不是 `Client`，并
 
 #: docs/python/probe.md
 msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` before anything is sent, `TypeError` or `ValueError` for a value of another type. A setting the server refuses, a server that does not answer and a run that was stopped are results: `result.exit` says how it ended and `result.problems` why."
-msgstr ""
+msgstr "**什么是异常。** 只有不可能成立的选项：在发送任何内容之前为 `InvalidArgument`，对于其他类型的值为 `TypeError` 或 `ValueError`。服务器拒绝的设置、不响应的服务器和已停止的运行都是结果：`result.exit` 说明它如何结束，`result.problems` 说明原因。"
 
 #: docs/python/probe.md
 msgid "`Options` with `host`, the fields of TLS, the waiting (`timeout_ms`, `connect_timeout_ms`, `exchange_timeout_ms`), `max_message_size`, `max_depth`, `username`, `password` and `credentials`, `https_path`, and in `versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options`，含有 `host`、TLS 的各字段、各等待时间（`timeout_ms`、`connect_timeout_ms`、`exchange_timeout_ms`）、`max_message_size`、`max_depth`、`username`、`password` 和 `credentials`、`https_path`，并在 `versions` 中含有要实测的版本。其他一切由探测工具自行决定：设置了其他任何字段都会遭到拒绝，并指明其名称。"
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4487,7 +4487,7 @@ msgstr "在 `result.transcript` 中保留每次交互，不含凭据和密钥材
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
-msgstr ""
+msgstr "在发送每个请求之前得知它的函数：其编号以及它请求什么。由进行实测的线程调用它，而不是调用 `run` 的线程。它的异常交给 `sys.unraisablehook`，不会停止任何内容。"
 
 #: docs/python/probe.md
 msgid "A `ProbeStop` ([below](1))."
@@ -4495,11 +4495,11 @@ msgstr "一个 `ProbeStop`（[见下文](1)）。"
 
 #: docs/python/probe.md
 msgid "Only Ctrl-C stops it."
-msgstr ""
+msgstr "只有 Ctrl-C 可以停止它。"
 
 #: docs/python/probe.md
 msgid "A frozen dataclass, as those inside it: copies, with nothing to close."
-msgstr ""
+msgstr "冻结的 dataclass，其内部的那些也是如此：它们是副本，没有需要关闭的内容。"
 
 #: docs/python/probe.md
 msgid "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) or `ProbeExit.NEEDS_PERSON` (2): [the exit codes of the command](1)."
@@ -4507,7 +4507,7 @@ msgstr "`ProbeExit.DONE`（0）、`ProbeExit.FAILED`（1）或 `ProbeExit.NEEDS_
 
 #: docs/python/probe.md
 msgid "What the server said of itself, or `None`."
-msgstr ""
+msgstr "服务器对自己的说明，或 `None`。"
 
 #: docs/python/probe.md
 msgid "`ProbeObject` has the `unique_identifier`, the `name` and the `kind` of the object, what the server answered to *Destroy* (`destroyed`), and what `remains` of it, in words in `remains_text`:"
@@ -4515,35 +4515,35 @@ msgstr "`ProbeObject` 含有对象的 `unique_identifier`、`name` 和 `kind`，
 
 #: docs/python/probe.md
 msgid "A number a newer library gives and this package does not know stays a number."
-msgstr ""
+msgstr "更新的库所给出的、该软件包不知道的数字，仍为数字。"
 
 #: docs/python/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `run` returns or raises. It can be asked at any moment and as many times as wanted: [the rule is that of every language](1)."
-msgstr ""
+msgstr "无论运行因什么而结束，在 `run` 返回或引发异常之前都会销毁其各对象。可以在任何时刻、任意多次要求停止：[规则在每种语言中都相同](1)。"
 
 #: docs/python/probe.md
 msgid "**Ctrl-C.** The measuring is done by a thread of its own, so the one that called `run` can be interrupted as anywhere in Python. What is under way is waited for (at most `exchange_timeout_ms`), the cleanup runs, and then `run` raises `ProbeInterrupted`, a `KeyboardInterrupt` whose `result` says what was found and what remains:"
-msgstr ""
+msgstr "**Ctrl-C。** 实测由自己的线程进行，因此可以像在 Python 的任何地方一样中断调用 `run` 的线程。会等待正在进行的内容（最多为 `exchange_timeout_ms`），进行清理，然后 `run` 引发 `ProbeInterrupted`，它是一种 `KeyboardInterrupt`，其 `result` 说明发现了什么以及还留下什么："
 
 #: docs/python/probe.md
 msgid "A program that does not catch it ends as with any `KeyboardInterrupt`. An exception a signal handler of the program raises (for SIGTERM, or an alarm) does the same, and is raised as it is. Another one, or another Ctrl-C, does not cut the cleanup: it is waited for, and the first is the one raised. A `KeyboardInterrupt` without a result is one that came before the run had started: nothing was sent."
-msgstr ""
+msgstr "没有捕获它的程序会像遇到任何 `KeyboardInterrupt` 一样结束。由程序的信号处理程序引发的异常（针对 SIGTERM 或警报）起同样的作用，并按原样引发。另一个异常或另一次 Ctrl-C 不会中断清理：会等待清理完成，并引发第一个。没有结果的 `KeyboardInterrupt` 发生在运行开始之前：没有发送任何内容。"
 
 #: docs/python/probe.md
 msgid "**The end of the program.** The thread that measures is not a daemon, so the interpreter waits for the run before it exits, whichever thread called `run`. To end it sooner, stop it."
-msgstr ""
+msgstr "**程序的结束。** 进行实测的线程不是守护线程，因此无论由哪个线程调用 `run`，解释器在退出之前都会等待该运行。要更早地结束，请停止它。"
 
 #: docs/python/probe.md
 msgid "**SIGTERM without a handler ends a Python program at once**, without the cleanup: a program that can receive one needs a handler that raises or that calls `stop.now()`. The command has it."
-msgstr ""
+msgstr "**没有处理程序的 SIGTERM 会立即结束 Python 程序**，不进行清理：可能收到该信号的程序需要一个会引发异常或调用 `stop.now()` 的处理程序。命令已有该处理程序。"
 
 #: docs/python/probe.md
 msgid "**From another thread**, `ProbeStop.now()`:"
-msgstr ""
+msgstr "**从另一个线程**使用 `ProbeStop.now()`："
 
 #: docs/python/probe.md
 msgid "`run` then returns: `result.stopped` is true, `result.exit` is `ProbeExit.FAILED`, there is no profile, and the settings that were not reached are `NOT_PROBED`. A stop that was told stays so; make one for each run, and tell it before if nothing is to be sent. The progress function can call it too: the request it was told of is not sent. With `asyncio`, run it in a thread (`await asyncio.to_thread(probe.run, options)`) and stop it with `ProbeStop`: cancelling the task does not reach the thread."
-msgstr ""
+msgstr "然后 `run` 会返回：`result.stopped` 为 true，`result.exit` 为 `ProbeExit.FAILED`，没有 profile，没有到达的设置为 `NOT_PROBED`。已要求的停止会一直有效；请为每次运行创建一个，如果不想发送任何内容，请事先要求停止。进度函数也可以调用它：不会发送当时告知它的请求。使用 `asyncio` 时，请在线程中运行它（`await asyncio.to_thread(probe.run, options)`），并用 `ProbeStop` 停止：取消任务不会作用到该线程。"
 
 #: docs/python/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `probe.cleanup` destroys what the file lists, and nothing else:"
@@ -4551,7 +4551,7 @@ msgstr "使用 `ledger` 时，运行会在请求创建每个对象之前把其�
 
 #: docs/python/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it."
-msgstr ""
+msgstr "服务器和端口必须与该运行的相同。它可以重复进行，没有任何内容会停止它。"
 
 #: docs/python/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `probe.cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
@@ -4563,63 +4563,63 @@ msgstr "台账是 `run` 和 `cleanup` 写出的唯一文件。运行需要一个
 
 #: docs/python/vendors.md
 msgid "KMIP lets a product add tags of its own (`0x540000` to `0x54FFFF`) and values to the enumerations of the standard (from `0x80000000`). Two products may give one number different meanings, so the library never takes a vendor's number for anything until the program says whose it is. A program that uses only what KMIP defines needs nothing of this page. How it is designed, and how a vendor's tables are added, is the same in every language: [vendors.md](1)."
-msgstr ""
+msgstr "KMIP 允许产品增加自有的标签（`0x540000` 到 `0x54FFFF`），并为标准的枚举增加值（从 `0x80000000` 开始）。两个产品可能为同一个编号赋予不同的含义，因此在程序说明属于谁之前，库绝不会对厂商的编号作任何假定。只使用 KMIP 所定义内容的程序不需要本页的任何内容。它如何设计以及如何加入厂商的表，在每种语言中都相同：[vendors.md](1)。"
 
 #: docs/python/vendors.md
 msgid "What the package has"
-msgstr ""
+msgstr "软件包有什么"
 
 #: docs/python/vendors.md
 msgid "`kmipkit.vendors` has a class per product the library has the tables of, generated from them (`vendors/` in the repository): today one, `Cosmian`, for Cosmian KMS (1 tag and 26 values in 7 enumerations, read from its sources at version 5.30.0)."
-msgstr ""
+msgstr "对于库具有其表的每个产品，`kmipkit.vendors` 都有一个类，由这些表生成（仓库中的 `vendors/`）：目前有一个，即用于 Cosmian KMS 的 `Cosmian`（1 个标签和 7 个枚举中的 26 个值，读取自其 5.30.0 版本的源代码）。"
 
 #: docs/python/vendors.md
 msgid "Its name, `\"Cosmian KMS\"`, as `Options.vendors` takes it."
-msgstr ""
+msgstr "它的名称 `\"Cosmian KMS\"`，供 `Options.vendors` 使用。"
 
 #: docs/python/vendors.md
 msgid "The tags it adds: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`."
-msgstr ""
+msgstr "它所增加的标签：`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`。"
 
 #: docs/python/vendors.md
 msgid "The values it adds to that enumeration of KMIP: `Cosmian.BlockCipherMode.GCM_SIV`."
-msgstr ""
+msgstr "它为该 KMIP 枚举增加的值：`Cosmian.BlockCipherMode.GCM_SIV`。"
 
 #: docs/python/vendors.md
 msgid "Its *Certificate Attributes* structure, from named fields: [below](1)."
-msgstr ""
+msgstr "它的 *Certificate Attributes* 结构，根据具名字段构造：[见下文](1)。"
 
 #: docs/python/vendors.md
 msgid "`Recorder` is [the transport that sends nothing](1)."
-msgstr ""
+msgstr "`Recorder` 是[不发送任何内容的传输](1)。"
 
 #: docs/python/vendors.md
 msgid "A vendor's value goes where the standard values go: it is an `int` like them. A vendor's tag makes an `Item` like any other, and goes in an `Attributes` list with `add_item`."
-msgstr ""
+msgstr "厂商的值用在标准值所在的地方：它与标准值一样是 `int`。厂商的标签像其他任何标签一样创建 `Item`，并用 `add_item` 放入 `Attributes` 列表。"
 
 #: docs/python/vendors.md
 msgid "A field of the request payload with a vendor's tag goes in `Call(extensions=[...])` ([requests](1)), or, in a batch, to one request with `batch.extensions(receipt, [...])`."
-msgstr ""
+msgstr "请求载荷中带有厂商标签的字段放入 `Call(extensions=[...])`（[请求](1)）；在批处理中，用 `batch.extensions(receipt, [...])` 交给一个请求。"
 
 #: docs/python/vendors.md
 msgid "What a response has with a vendor's tag is kept, as items: the fields of its payload in `response.extensions`, the attributes in its `Attributes` like any other. Read them with `child`, `find` and the getters of [`Item`](1)."
-msgstr ""
+msgstr "响应中带有厂商标签的内容以条目形式保留：其载荷的各字段在 `response.extensions` 中，各属性则像其他任何属性一样在其 `Attributes` 中。请用 `child`、`find` 和 [`Item`](1) 的读取方法读取它们。"
 
 #: docs/python/vendors.md
 msgid "`tag_name` and `value_name` name what the specification defines, so they give `None` for a vendor's numbers."
-msgstr ""
+msgstr "`tag_name` 和 `value_name` 给出规范所定义内容的名称，因此对厂商的编号给出 `None`。"
 
 #: docs/python/vendors.md
 msgid "A list of attributes takes one with `add_vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each a `VendorAttributeName`, a pair with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "属性列表用 `add_vendor_attribute(name, value)` 接受它。Cosmian KMS 的名称是常量，每个都是 `VendorAttributeName`，即与其厂商组成的一对（[列表](1)）。有效期为一年的证书："
 
 #: docs/python/vendors.md
 msgid "Integer: 32 bits"
-msgstr ""
+msgstr "Integer：32 位"
 
 #: docs/python/vendors.md
 msgid "`datetime` with its time zone"
-msgstr ""
+msgstr "带有时区的 `datetime`"
 
 #: docs/python/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.TAG.attribute_name)`."
@@ -4627,43 +4627,43 @@ msgstr "对于指定了另一个厂商的服务器，请写出这一对：`(\"ot
 
 #: docs/python/vendors.md
 msgid "*Certify* takes the subject and issuer of the certificate as attributes of KMIP, one per field (*Certificate Subject CN* and the others, KMIP 2.1 §4.6): what other servers read, and what `Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` sends. Cosmian KMS 5.30.0 refuses them (\"the subject name is not found in the attributes\") and reads a structure of its own instead, its *Certificate Attributes* (tag `0x540001`) with all 24 fields. `Cosmian.CertificateAttributes` builds it: a field is a keyword argument named as the attribute of KMIP (`subject_cn`, `subject_o`, ..., `issuer_dn_qualifier`), each empty unless given, and `to_item()` gives the structure for `add_item`."
-msgstr ""
+msgstr "*Certify* 以 KMIP 属性的形式接受证书的主体和签发者，每个字段一个（*Certificate Subject CN* 等，KMIP 2.1 §4.6）：其他服务器读取的就是它们，`Attributes().add_text(Tag.CERTIFICATE_SUBJECT_CN, ...)` 发送的也是它们。Cosmian KMS 5.30.0 会拒绝它们（\"the subject name is not found in the attributes\"），并改为读取自有的结构，即具有全部 24 个字段的 *Certificate Attributes*（标签 `0x540001`）。`Cosmian.CertificateAttributes` 构造它：每个字段都是一个关键字参数，按 KMIP 属性的名称命名（`subject_cn`、`subject_o`、……、`issuer_dn_qualifier`），没有给出时为空，`to_item()` 给出用于 `add_item` 的结构。"
 
 #: docs/python/vendors.md
 msgid "[`certificate.py`](1) sends it when `KMIP_PROFILE` names Cosmian KMS (`\"Cosmian KMS 5.30.0\"`). It is the library's adaptation to one server, recorded with the others in [interop.md](2); nothing sends it unless the program does."
-msgstr ""
+msgstr "当 `KMIP_PROFILE` 指明 Cosmian KMS（`\"Cosmian KMS 5.30.0\"`）时，[`certificate.py`](1) 会发送它。这是库对一台服务器的适配，与其他适配一起记录在 [interop.md](2) 中；除非程序发送它，否则没有任何内容会发送它。"
 
 #: docs/python/vendors.md
 msgid "`Options(vendors=[...])`, or `client.add_vendor(...)` on a client already made, says which products the server is: a name (`\"Cosmian KMS\"`, or `\"cosmian\"`, its first word) or a `Vendor(product, version)`. It never changes what a request means. It is what:"
-msgstr ""
+msgstr "`Options(vendors=[...])`，或已创建的客户端上的 `client.add_vendor(...)`，说明服务器是哪些产品：可以是名称（`\"Cosmian KMS\"`，或它的第一个词 `\"cosmian\"`），也可以是 `Vendor(product, version)`。它绝不会改变请求的含义。它的作用是："
 
 #: docs/python/vendors.md
 msgid "names the vendor's values in the client's traces and previews;"
-msgstr ""
+msgstr "在客户端的跟踪和预览中为厂商的值给出名称；"
 
 #: docs/python/vendors.md
 msgid "reads the vendor's names in JSON and XML responses, which are converted before anyone can say whose a name is;"
-msgstr ""
+msgstr "在 JSON 和 XML 响应中读取厂商的名称，这些响应在能够说明某个名称属于谁之前就已转换；"
 
 #: docs/python/vendors.md
 msgid "with `extension_names=ExtensionNames.BY_NAME`, writes its items by name in JSON and XML (the default, `ExtensionNames.HEXADECIMAL`, is the standard form);"
-msgstr ""
+msgstr "使用 `extension_names=ExtensionNames.BY_NAME` 时，在 JSON 和 XML 中按名称书写其条目（默认的 `ExtensionNames.HEXADECIMAL` 为标准的形式）；"
 
 #: docs/python/vendors.md
 msgid "with a `version`, refuses before sending what that version of the product does not have (`InvalidRequest`). Cosmian's rows are all marked verified at 5.30.0, which says nothing of older versions, so none is refused for being older."
-msgstr ""
+msgstr "给出 `version` 时，在发送之前拒绝产品的该版本所没有的内容（`InvalidRequest`）。Cosmian 的各行都标记为在 5.30.0 上验证过，这对更旧的版本没有任何说明，因此不会因版本更旧而拒绝任何一项。"
 
 #: docs/python/vendors.md
 msgid "`client.add_vendor(...)` does all of this from the call on, for every exchange: the product's names in JSON and XML are read, and written with `ExtensionNames.BY_NAME`, as with a vendor of `Options(vendors=[...])` from the start."
-msgstr ""
+msgstr "`client.add_vendor(...)` 从该调用起，对每次交互都做上述全部事情：读取产品在 JSON 和 XML 中的名称，并在使用 `ExtensionNames.BY_NAME` 时书写它们，与一开始就在 `Options(vendors=[...])` 中给出的厂商相同。"
 
 #: docs/python/vendors.md
 msgid "`vendor_products()` lists the products the library has tables of, and `vendor_product(\"cosmian\")` gives the full name. `vendor_tag(product, name)` and `vendor_value(product, tag, name)` turn the names a vendor writes into numbers (0 if not known), and `Naming` does for `Item.decode` and `Item.encode` what `Options` does for a connection."
-msgstr ""
+msgstr "`vendor_products()` 列出库具有其表的各产品，`vendor_product(\"cosmian\")` 给出完整的名称。`vendor_tag(product, name)` 和 `vendor_value(product, tag, name)` 把厂商所书写的名称转换为编号（不知道时为 0），`Naming` 对 `Item.decode` 和 `Item.encode` 所起的作用与 `Options` 对连接的作用相同。"
 
 #: docs/python/vendors.md
 msgid "`vendor_tags(product)` and `vendor_values(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wire_name` in JSON and XML), the type of a tag (`item_type`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendor_tags(product)` 和 `vendor_values(product)` 列出产品所增加的一切，各为一个 `VendorEntry`，含有它的编号（`value`）、名称（供人阅读的 `name`，以及 JSON 和 XML 中的 `wire_name`）、标签的类型（`item_type`）或值的枚举（`enumeration`，以及含有它的 `tags`），以及具有它的产品版本（`since`、`until`；`introduced` 说明它是在第一个版本中出现的，还是该版本只是所检查的最旧版本）（自 1.4.0 起）。"
 
 #: docs/python/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -4687,127 +4687,127 @@ msgstr "响应中非关键的扩展出现在响应的 `message_extensions` 中�
 
 #: docs/python/vendors.md
 msgid "These are the library's, the same in every language ([vendors.md](1)): a vendor's field is kept in a response payload and among attributes, not inside another structure of KMIP; a request the server sends to the client ([answering the server](2)) does not keep a vendor's fields."
-msgstr ""
+msgstr "这些属于库，在每种语言中都相同（[vendors.md](1)）：厂商的字段在响应载荷中和属性之间会保留，而在 KMIP 的另一个结构内部则不会；服务器发送给客户端的请求（[响应服务器](2)）不会保留厂商的字段。"
 
 #: docs/python/diagnostics.md
 msgid "How to find out why something does not work, in the order that usually finds it soonest: the exception and its hint, the request checked and seen before sending it, a trace of every exchange, the library's own logs, the message as it arrived, and an answer that could not be read. The same tools in every language are described in [diagnostics.md](1); the first failures people meet, with their messages, are in [troubleshooting](2)."
-msgstr ""
+msgstr "如何查明某项内容为什么不能工作，按通常最快查明问题的顺序：异常及其提示，在发送之前检查和查看请求，每次交互的跟踪，库自己的日志，到达时的消息，以及无法读取的响应。每种语言中的同样工具见 [diagnostics.md](1)；最先遇到的各种失败及其消息见[故障排查](2)。"
 
 #: docs/python/diagnostics.md
 msgid "The exception and its hint"
-msgstr ""
+msgstr "异常及其提示"
 
 #: docs/python/diagnostics.md
 msgid "Every `KmipError` says where it comes from, the server (`KMIP server: `) or the library (`KMIPKit: `), what happened and, most of the time, what may fix it ([exceptions](1)). Read the hint first: it names the setting or the method to look at, with its Python name. `error.detail` has what is technical: OpenSSL's errors, what the operating system said."
-msgstr ""
+msgstr "每个 `KmipError` 都说明它来自哪里，是服务器（`KMIP server: `）还是库（`KMIPKit: `），发生了什么，并在多数情况下说明可能的解决办法（[异常](1)）。请先阅读提示：它以 Python 的名称指明应查看的设置或方法。`error.detail` 含有技术性的内容：OpenSSL 的错误、操作系统所说的内容。"
 
 #: docs/python/diagnostics.md
 msgid "`validate_request` makes every check `send` makes and sends nothing: whether each field and value exists in the KMIP version of the connection, whether the request can be written. `preview_request` gives the whole message as text, with its Byte Strings and passwords hidden:"
-msgstr ""
+msgstr "`validate_request` 进行 `send` 所做的每项检查，而不发送任何内容：每个字段和值在连接的 KMIP 版本中是否存在，以及是否可以书写该请求。`preview_request` 以文本形式给出整条消息，并隐藏其 Byte String 和密码："
 
 #: docs/python/diagnostics.md
 msgid "What the version of the connection does not have is refused with `is_not_in_version`, before anything is sent:"
-msgstr ""
+msgstr "连接的版本所没有的内容，会在发送任何内容之前遭到拒绝，并带有 `is_not_in_version`："
 
 #: docs/python/diagnostics.md
 msgid "Both work without a server, over a transport that sends nothing ([requests](1)), and `AsyncPool` has both as coroutines."
-msgstr ""
+msgstr "两者都可以在没有服务器时使用，基于不发送任何内容的传输（[请求](1)）；`AsyncPool` 以协程形式具有两者。"
 
 #: docs/python/diagnostics.md
 msgid "`Options(trace=function)`, or `client.set_trace(function)` later, gives the function (its type is `kmipkit.Trace`: `Callable[[Event], None]`) an `Event` as each thing happens. The function decides where the events go. To the standard `logging`, for example, with the messages at `DEBUG` and the rest at `WARNING`:"
-msgstr ""
+msgstr "`Options(trace=function)`，或之后的 `client.set_trace(function)`，会在每件事发生时把 `Event` 交给该函数（其类型为 `kmipkit.Trace`：`Callable[[Event], None]`）。由该函数决定事件的去向。例如写入标准的 `logging`，消息使用 `DEBUG`，其余使用 `WARNING`："
 
 #: docs/python/diagnostics.md
 msgid "A message is about to be sent."
-msgstr ""
+msgstr "即将发送一条消息。"
 
 #: docs/python/diagnostics.md
 msgid "A message arrived."
-msgstr ""
+msgstr "一条消息已到达。"
 
 #: docs/python/diagnostics.md
 msgid "`message`; `elapsed_us`: how long the server took"
-msgstr ""
+msgstr "`message`；`elapsed_us`：服务器用了多久"
 
 #: docs/python/diagnostics.md
 msgid "A request is sent again after the connection failed, or connecting is tried again (`connect_retry`)."
-msgstr ""
+msgstr "在连接失败之后再次发送请求，或再次尝试连接（`connect_retry`）。"
 
 #: docs/python/diagnostics.md
 msgid "A call failed."
-msgstr ""
+msgstr "某个调用失败。"
 
 #: docs/python/diagnostics.md
 msgid "A call ended, after its `FAILED` if it failed: what metrics are made of ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "某个调用结束，失败时在其 `FAILED` 之后：各指标由它构成（[指标和跟踪](1)）。自 1.2.0 起。"
 
 #: docs/python/diagnostics.md
 msgid "`operation`, `duration_us`, `error_kind`, `result_reason` (a text, `Item Not Found`; that of a `KmipError` is a number)"
-msgstr ""
+msgstr "`operation`、`duration_us`、`error_kind`、`result_reason`（文本，`Item Not Found`；`KmipError` 的则为数字）"
 
 #: docs/python/diagnostics.md
 msgid "`event.text` is the event in one line, then the message if there is one: what the examples above write."
-msgstr ""
+msgstr "`event.text` 是单行形式的事件，如果有消息则在其后给出：上面的示例所写的就是它。"
 
 #: docs/python/diagnostics.md
 msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
-msgstr ""
+msgstr "**跟踪绝不显示什么**：每个 Byte String 和 Big Integer（密钥、明文、密文、IV、签名）只显示其大小，凭据中为文本或数字的机密（密码）则显示为 `(hidden)`。会显示标签、枚举值、数字、日期、名称和标识符；如果它们对程序来说是敏感的，请过滤各事件。"
 
 #: docs/python/diagnostics.md
 msgid "The function runs on the thread that made the call, or on the thread of an `AsyncPool` ([concurrency](1)). It should be quick: the request waits for it."
-msgstr ""
+msgstr "该函数在进行调用的线程上运行，或在 `AsyncPool` 的线程上运行（[并发](1)）。它应该很快：请求会等待它。"
 
 #: docs/python/diagnostics.md
 msgid "An exception it raises does not reach the call, which goes on: it is logged at `ERROR` on `kmipkit`, as `a trace failed; the call goes on`, and Python reports it through `sys.unraisablehook` too (by default, printed to standard error)."
-msgstr ""
+msgstr "它所引发的异常不会到达调用，后者会继续：它在 `ERROR` 级别上记入 `kmipkit`，内容为 `a trace failed; the call goes on`，Python 也通过 `sys.unraisablehook` 报告它（默认输出到标准错误）。"
 
 #: docs/python/diagnostics.md
 msgid "`set_trace(None)` stops tracing. A pool's clients have the pool's trace; `set_trace` on a lent client lasts until it is given back. `set_trace` of an `AsyncPool` holds for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "`set_trace(None)` 停止跟踪。连接池的客户端使用连接池的跟踪；在借出的客户端上，`set_trace` 持续到归还它。`AsyncPool` 的 `set_trace` 对从那时起发送的请求有效；之前发送的请求在得到响应之前，仍可能调用旧的函数。"
 
 #: docs/python/diagnostics.md
 msgid "A trace is the program's, for one client, as events it can read field by field. What the library does, for every client at once and as lines for a person, is in its logs."
-msgstr ""
+msgstr "跟踪属于程序，针对一个客户端，为可以逐个字段读取的事件。库所做的事则在其日志中，针对所有客户端，为供人阅读的各行。"
 
 #: docs/python/diagnostics.md
 msgid "**From the program**, `kmipkit.enable_logging(level)` gives the lines to Python's `logging`, and the program's configuration of it decides where they go:"
-msgstr ""
+msgstr "**从程序中**，`kmipkit.enable_logging(level)` 把各行交给 Python 的 `logging`，由程序对它的配置决定去向："
 
 #: docs/python/diagnostics.md
 msgid "`enable_logging` takes a level of `logging` or its name (`\"debug\"`, `\"trace\"`), `logging.DEBUG` if none is given. `disable_logging()` turns the logs off; `logging_level()` is the level in force, or `None`. `kmipkit.constants.LogLevel` has the numbers the native library gives the levels, which no function of the package takes."
-msgstr ""
+msgstr "`enable_logging` 接受 `logging` 的级别或其名称（`\"debug\"`、`\"trace\"`），没有给出时为 `logging.DEBUG`。`disable_logging()` 关闭日志；`logging_level()` 为当前有效的级别，或 `None`。`kmipkit.constants.LogLevel` 含有本机库给各级别的编号，软件包没有任何函数接受它们。"
 
 #: docs/python/diagnostics.md
 msgid "Each part of the library has its logger: `kmipkit.client`, `kmipkit.transport`, `kmipkit.pool`, `kmipkit.profiles`, `kmipkit.listener` and `kmipkit.ffi`, all under `kmipkit`, which has a `NullHandler`: in a program that does not configure `logging`, the lines go nowhere. `enable_logging` also sets the level of the logger `kmipkit`, so the lines pass when the program's other logs are at `WARNING`; `disable_logging` puts back the one it had."
-msgstr ""
+msgstr "库的每个部分都有自己的日志记录器：`kmipkit.client`、`kmipkit.transport`、`kmipkit.pool`、`kmipkit.profiles`、`kmipkit.listener` 和 `kmipkit.ffi`，都位于具有 `NullHandler` 的 `kmipkit` 之下：在没有配置 `logging` 的程序中，各行不会写到任何地方。`enable_logging` 还会设置日志记录器 `kmipkit` 的级别，这样当程序的其他日志为 `WARNING` 时，各行仍可通过；`disable_logging` 会恢复原来的级别。"
 
 #: docs/python/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `enable_logging` comes first."
-msgstr ""
+msgstr "程序的设置优先于环境。`KMIPKIT_LOG` 的值不是级别时，日志保持关闭，并在标准错误上用一行说明这一点。环境在首次使用本机库时读取一次：如果先调用 `enable_logging`，则完全不读取。"
 
 #: docs/python/diagnostics.md
 msgid "The lines come on whatever thread is in the call. An exception a handler raises goes where `logging` sends it and does not reach the call. Do not use the library from a handler: the call it is about is still going on. Only `enable_logging` and `disable_logging` may be called there; the lines other threads are writing are then not waited for. Anywhere else, they return once no line is being written for what was set before, so do not call them holding a lock a handler needs. `AsyncPool.close` raises `RuntimeError` there: the line may be on the thread of the pool, for which it waits."
-msgstr ""
+msgstr "各行在进行调用的任何线程上写出。日志处理程序所引发的异常按 `logging` 的处理方式处理，不会到达调用。不要从日志处理程序中使用库：它所涉及的调用仍在进行。在那里只能调用 `enable_logging` 和 `disable_logging`；这时不会等待其他线程正在写的各行。在其他任何地方，它们在不再有任何一行按之前的设置写出时才返回，因此不要在持有日志处理程序所需的锁时调用它们。在那里，`AsyncPool.close` 会引发 `RuntimeError`：该行可能位于连接池的线程上，而它会等待该线程。"
 
 #: docs/python/diagnostics.md
 msgid "The logs end on their own when the interpreter does; turning them on after that (a function of `atexit`, a daemon thread) does nothing."
-msgstr ""
+msgstr "日志在解释器结束时自行结束；在此之后开启它们（`atexit` 的函数、守护线程）没有任何作用。"
 
 #: docs/python/diagnostics.md
 msgid "The same in every language: [the library's logs](1)."
-msgstr ""
+msgstr "适用于每种语言的同样内容：[库的日志](1)。"
 
 #: docs/python/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte: `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses (and `BatchResults` the same). Unlike a trace, this has everything in it, key material included, and it is ordinary `bytes` of Python ([secrets](1)). To read a message by eye:"
-msgstr ""
+msgstr "每个响应都逐字节保留读取它的消息：`raw_ttlv`、`raw_json` 或 `raw_xml`，取决于连接使用哪一种（`BatchResults` 也是如此）。与跟踪不同，其中含有一切内容，包括密钥材料，并且它是普通的 Python `bytes`（[机密信息](1)）。直接查看消息："
 
 #: docs/python/diagnostics.md
 msgid "A response the library refuses to read raises `InvalidResponse` and has no response object: the trace has it, since each message is traced before it is read, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.send_raw(request)` returns the payload of a response as an item without reading it, for a server that answers what KMIP does not say: every attribute is in it, whatever `unreadable_attributes` says. `await pool.send_raw(request)` of an `AsyncPool` does the same without blocking. An answer that cannot be read at all, the raw send included, is seen with `keep_unread_answer` ([below](2))."
-msgstr ""
+msgstr "库拒绝读取的响应会引发 `InvalidResponse`，并且没有响应对象：跟踪中有它，因为每条消息在读取之前就会跟踪，只要它在其编码中是 KMIP。不是 KMIP 的 JSON 或 XML（`the server's answer is not KMIP in JSON: ...`）不会给出响应事件：错误说明在哪里以及发现了什么，同样的请求使用 TTLV 时可能可以读取（[诊断](1)）。对于以 KMIP 没有规定的内容响应的服务器，`client.send_raw(request)` 以条目形式返回响应的载荷，而不读取它：每个属性都在其中，无论 `unreadable_attributes` 如何指定。`AsyncPool` 的 `await pool.send_raw(request)` 做同样的事而不阻塞。完全无法读取的响应（包括使用原始发送时）用 `keep_unread_answer` 查看（[见下文](2)）。"
 
 #: docs/python/diagnostics.md
 msgid "When the answer arrives whole but is not TTLV that can be read, or not KMIP in JSON or XML, there is no response, no event of it in the trace, and `send_raw` fails the same way: nobody sees what the server sent. Tell the client to keep its start, on the connection (`Options`), on one call (`Call`) or on a batch (`Batch`), with `keep_unread_answer`, the most bytes to keep ([settings](1)). The `InvalidResponse` then has them in `unread_answer` ([exceptions](2)):"
-msgstr ""
+msgstr "当响应完整到达，而不是能够读取的 TTLV，或在 JSON 或 XML 中不是 KMIP 时，没有响应，跟踪中没有它的事件，`send_raw` 也以同样的方式失败：没有人能看到服务器发送了什么。请用 `keep_unread_answer`（要保留的最大字节数，[设置](1)）要求客户端保留其开头，可以在连接（`Options`）、单个调用（`Call`）或批处理（`Batch`）上指定。这样 `InvalidResponse` 会在 `unread_answer` 中含有它们（[异常](2)）："
 
 #: docs/python/diagnostics.md
 msgid "`text` is the answer for a person, with a last line that says how much was kept; TTLV is in hexadecimal there, and `data` is the bytes as they came. It also applies to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`: the error of `Client(...)` keeps it."
