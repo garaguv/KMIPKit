@@ -13175,955 +13175,955 @@ msgstr "Em 2026-12-26 o módulo como [provider do OpenSSL](1) foi testado contra
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
-msgstr ""
+msgstr "Em 2026-12-27 o módulo com o OpenSSL 4.0.4 dentro, que é o da 1.5.1, foi testado contra o servidor simulado no Linux x86-64: suas funções e, como provider, handshakes de TLS 1.2 e 1.3 em Python 3.14 e em OpenSSL 3.5.5, e em Node.js 26, cujo OpenSSL é o 3.5.9."
 
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
-msgstr ""
+msgstr "Um armazenamento de chaves externo do AWS KMS"
 
 #: docs/aws-external-key-store.md
 msgid "From 1.5.0 on. The services of AWS encrypt your data with keys of AWS KMS. With an *external key store* (AWS calls it XKS), the root key is not in AWS: it is in your KMIP server, and AWS KMS asks for each operation through a proxy that you run. If you stop answering, AWS KMS can open nothing more that was encrypted with it."
-msgstr ""
+msgstr "A partir da 1.5.0. Os serviços da AWS criptografam seus dados com chaves do AWS KMS. Com um *armazenamento de chaves externo* (a AWS o chama de XKS), a chave raiz não está na AWS: está em seu servidor KMIP, e o AWS KMS pede cada operação através de um proxy que você executa. Se você deixa de responder, o AWS KMS não pode abrir mais nada do que foi criptografado com ela."
 
 #: docs/aws-external-key-store.md
 msgid "AWS publishes [a sample of that proxy](1), which speaks PKCS#11. With [the PKCS#11 module](2) of KMIPKit, it uses the keys of any KMIP server."
-msgstr ""
+msgstr "A AWS publica [um exemplo desse proxy](1), que fala PKCS#11. Com [o módulo PKCS#11](2) do KMIPKit, ele usa as chaves de qualquer servidor KMIP."
 
 #: docs/aws-external-key-store.md
 msgid "AWS KMS encrypts first with a key of its own, and then asks you to encrypt the result. So the proxy and your KMS never see your data, and AWS never sees your key."
-msgstr ""
+msgstr "O AWS KMS criptografa primeiro com uma chave própria, e depois pede a você que criptografe o resultado. Portanto o proxy e seu KMS nunca veem seus dados, e a AWS nunca vê sua chave."
 
 #: docs/aws-external-key-store.md
 msgid "If you want AWS to have a copy of a key that you made, and to depend on nobody after that, you want [BYOK](1) and not this."
-msgstr ""
+msgstr "Se você quer que a AWS tenha uma cópia de uma chave que você criou, e não depender de ninguém depois disso, o que quer é [BYOK](1) e não isto."
 
 #: docs/aws-external-key-store.md
 msgid "**A destroyed key is the data lost for ever.** Nobody can get it back, AWS included. Before you use a key, have a backup of the KMIP server that you have restored once."
-msgstr ""
+msgstr "**Uma chave destruída são os dados perdidos para sempre.** Ninguém pode recuperá-los, incluída a AWS. Antes de usar uma chave, tenha um backup do servidor KMIP que você já tenha restaurado uma vez."
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
-msgstr ""
+msgstr "**Enquanto o proxy ou o servidor KMIP está fora do ar, a AWS não consegue descriptografar.** O que precisa da chave para junto com eles. Seu KMS passa a fazer parte de tudo o que você executa na AWS."
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy is a door from outside to your key server.** Whoever has its SigV4 credential can encrypt and decrypt with the keys it lists. Put it in a machine of its own, let only AWS in, and let it reach nothing but the KMIP server."
-msgstr ""
+msgstr "**O proxy é uma porta de fora para o seu servidor de chaves.** Quem tem sua credencial SigV4 pode criptografar e descriptografar com as chaves que ele lista. Ponha-o em uma máquina própria, deixe entrar só a AWS, e que ele não chegue a nada além do servidor KMIP."
 
 #: docs/aws-external-key-store.md
 msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
-msgstr ""
+msgstr "**O que foi testado.** O proxy com o [cliente de testes](1) da AWS: seus 49 testes passam com o servidor de testes deste repositório, com o Cosmian KMS 5.31.0 e com o servidor de laboratório do PQCToday (KMIP 3.0). **Não foi testado com a própria AWS**: o projeto não tem conta ali. A AWS chama seu proxy de exemplo. Quem o executa responde por ele: leia-o, mantenha em dia suas dependências, e vigie-o."
 
 #: docs/aws-external-key-store.md
 msgid "What AWS takes"
-msgstr ""
+msgstr "O que a AWS aceita"
 
 #: docs/aws-external-key-store.md
 msgid "From [the pages of AWS](1), read on 2026-12-27."
-msgstr ""
+msgstr "Segundo [as páginas da AWS](1), lidas em 2026-12-27."
 
 #: docs/aws-external-key-store.md
 msgid "AES of 256 bits, *Active*, that may encrypt and decrypt"
-msgstr ""
+msgstr "AES de 256 bits, *Active*, que possa criptografar e descriptografar"
 
 #: docs/aws-external-key-store.md
 msgid "Its identifier"
-msgstr ""
+msgstr "Seu identificador"
 
 #: docs/aws-external-key-store.md
 msgid "Up to 128 letters, digits, `-`, `_` and `.`. It cannot be changed afterwards"
-msgstr ""
+msgstr "Até 128 letras, dígitos, `-`, `_` e `.`. Não pode ser mudado depois"
 
 #: docs/aws-external-key-store.md
 msgid "Keys of AWS"
-msgstr ""
+msgstr "Chaves da AWS"
 
 #: docs/aws-external-key-store.md
 msgid "One key of yours for each KMS key"
-msgstr ""
+msgstr "Uma chave sua para cada chave do KMS"
 
 #: docs/aws-external-key-store.md
 msgid "Not available"
-msgstr ""
+msgstr "Não disponível"
 
 #: docs/aws-external-key-store.md
 msgid "Asymmetric keys, HMAC keys, imported material, automatic rotation, multi-Region keys"
-msgstr ""
+msgstr "Chaves assimétricas, chaves HMAC, material importado, rotação automática, chaves multirregião"
 
 #: docs/aws-external-key-store.md
 msgid "250 ms for each answer. AWS recommends 35 ms or less of network there and back"
-msgstr ""
+msgstr "250 ms para cada resposta. A AWS recomenda 35 ms ou menos de rede de ida e volta"
 
 #: docs/aws-external-key-store.md
 msgid "AWS recommends that a proxy can take up to 1800 requests a second"
-msgstr ""
+msgstr "A AWS recomenda que um proxy aguente até 1800 requisições por segundo"
 
 #: docs/aws-external-key-store.md
 msgid "Set it up"
-msgstr ""
+msgstr "Montá-lo"
 
 #: docs/aws-external-key-store.md
 msgid "1. The key"
-msgstr ""
+msgstr "1. A chave"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy finds a key by its label, which is the *Name* in KMIP. AWS knows it by the same text."
-msgstr ""
+msgstr "O proxy encontra uma chave por seu rótulo, que é o *Name* no KMIP. A AWS a conhece pelo mesmo texto."
 
 #: docs/aws-external-key-store.md
 msgid "**Use a name that only one key has.** If two have it, the proxy uses the one that the server gives first, and says nothing. That order may change, and what one key encrypted, the other does not decrypt. Not every server refuses a second key with the name of another."
-msgstr ""
+msgstr "**Use um nome que só uma chave tenha.** Se duas o têm, o proxy usa a que o servidor dá primeiro, e não diz nada. Essa ordem pode mudar, e o que uma chave criptografou, a outra não descriptografa. Nem todo servidor recusa uma segunda chave com o nome de outra."
 
 #: docs/aws-external-key-store.md
 msgid "**Never rotate this key in the KMIP server.** *Re-key* gives the name to the new key, and what the old one encrypted no longer opens. Turn off any automatic rotation. To change it, make another key with another name, and a new KMS key in AWS with it."
-msgstr ""
+msgstr "**Nunca rotacione esta chave no servidor KMIP.** *Re-key* dá o nome à chave nova, e o que a antiga criptografou não abre mais. Desative qualquer rotação automática. Para trocá-la, crie outra chave com outro nome, e com ela uma chave nova do KMS na AWS."
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
-msgstr ""
+msgstr "2. O usuário do servidor KMIP"
 
 #: docs/aws-external-key-store.md
 msgid "Give the proxy a user, or a certificate, of its own, and only what it needs:"
-msgstr ""
+msgstr "Dê ao proxy um usuário, ou um certificado, próprio, e só o que ele precisa:"
 
 #: docs/aws-external-key-store.md
 msgid "It must not have"
-msgstr ""
+msgstr "Não deve ter"
 
 #: docs/aws-external-key-store.md
 msgid "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, *Discover Versions*, and *Query* if [the check below](1) is made as this user"
-msgstr ""
+msgstr "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, sobre estas chaves, *Discover Versions*, e *Query* se [a verificação abaixo](1) é feita com este usuário"
 
 #: docs/aws-external-key-store.md
 msgid "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys"
-msgstr ""
+msgstr "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, nem nada sobre outras chaves"
 
 #: docs/aws-external-key-store.md
 msgid "3. The module"
-msgstr ""
+msgstr "3. O módulo"
 
 #: docs/aws-external-key-store.md
 msgid "[Install it](1), and write its configuration:"
-msgstr ""
+msgstr "[Instale-o](1), e escreva sua configuração:"
 
 #: docs/aws-external-key-store.md
 msgid "**The time limits.** AWS waits 250 ms, and the module 30 seconds if nothing is said. The short ones do not make an answer arrive in time: they free the proxy from a server that does not answer."
-msgstr ""
+msgstr "**Os limites de tempo.** A AWS espera 250 ms, e o módulo 30 segundos se nada for informado. Os curtos não fazem uma resposta chegar a tempo: liberam o proxy de um servidor que não responde."
 
 #: docs/aws-external-key-store.md
 msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same."
-msgstr ""
+msgstr "**`pool`** é quantas requisições o servidor KMIP recebe ao mesmo tempo. O proxy trabalha em tantas quantos processadores a máquina tem: a variável `TOKIO_WORKER_THREADS` do proxy muda isso. Dê às duas mais ou menos o mesmo."
 
 #: docs/aws-external-key-store.md
 msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
-msgstr ""
+msgstr "**`remember-labels: 5`**, a partir da 1.6.0, se o servidor KMIP é lento para o que a AWS pede. O proxy procura a chave por seu nome em cada requisição; com isto o módulo pergunta ao servidor por ela uma vez a cada cinco segundos, o que é [metade do trabalho](1). Não está acima porque tem um preço: durante esses segundos, uma chave que foi destruída, ou cujo nome foi dado a outra, ainda é a que se usa ([leia isto antes](2))."
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
-msgstr ""
+msgstr "4. O proxy"
 
 #: docs/aws-external-key-store.md
 msgid "From its repository, at the commit above and with Rust installed:"
-msgstr ""
+msgstr "A partir de seu repositório, no commit acima e com o Rust instalado:"
 
 #: docs/aws-external-key-store.md
 msgid "The repository has no `Cargo.lock`, so each build may take other versions of its dependencies. Keep the one that your first build makes, and give `--locked` from then on. [The one of our tests](1) is that of 2026-12-27."
-msgstr ""
+msgstr "O repositório não tem `Cargo.lock`, portanto cada compilação pode tomar outras versões de suas dependências. Guarde o que sua primeira compilação cria, e use `--locked` a partir de então. [O de nossos testes](1) é o de 2026-12-27."
 
 #: docs/aws-external-key-store.md
 msgid "Its configuration is a TOML file, which the variable `XKS_PROXY_SETTINGS_TOML` names. Start from [AWS's](1), and change these:"
-msgstr ""
+msgstr "Sua configuração é um arquivo TOML, que a variável `XKS_PROXY_SETTINGS_TOML` nomeia. Parta do [da AWS](1), e mude isto:"
 
 #: docs/aws-external-key-store.md
 msgid "443, or that of your load balancer"
-msgstr ""
+msgstr "443, ou a de seu balanceador de carga"
 
 #: docs/aws-external-key-store.md
 msgid "A port for a health check without TLS, 80 if nothing is said. The same as `port` for not having it"
-msgstr ""
+msgstr "Uma porta para uma verificação de saúde sem TLS, 80 se nada for informado. A mesma que `port` para não tê-la"
 
 #: docs/aws-external-key-store.md
 msgid "The region of AWS that will call"
-msgstr ""
+msgstr "A região da AWS que vai chamar"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, with `[tls]` `tls_cert_pem` and `tls_key_pem`"
-msgstr ""
+msgstr "`true`, com `[tls]` `tls_cert_pem` e `tls_key_pem`"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, always: it is all that tells AWS from anybody else"
-msgstr ""
+msgstr "`true`, sempre: é tudo o que distingue a AWS de qualquer outro"
 
 #: docs/aws-external-key-store.md
 msgid "One, without the two examples: `uri_path_prefix`, such as `/a-long-random-text`; `sigv4_access_key_id`, 20 to 30 characters of `A-Z2-7`; `sigv4_secret_access_key`, 43 to 64 characters; `xks_key_id_set = [\"aws-root-1\"]`"
-msgstr ""
+msgstr "Um, sem os dois exemplos: `uri_path_prefix`, como `/a-long-random-text`; `sigv4_access_key_id`, de 20 a 30 caracteres de `A-Z2-7`; `sigv4_secret_access_key`, de 43 a 64 caracteres; `xks_key_id_set = [\"aws-root-1\"]`"
 
 #: docs/aws-external-key-store.md
 msgid "Any text, if the certificate is enough for the KMIP server. If not, see [the PIN](1)"
-msgstr ""
+msgstr "Qualquer texto, se o certificado basta ao servidor KMIP. Se não, veja [o PIN](1)"
 
 #: docs/aws-external-key-store.md
 msgid "Both `false`"
-msgstr ""
+msgstr "Os dois `false`"
 
 #: docs/aws-external-key-store.md
 msgid "`INFO`. The reason of an error is only shown with `DEBUG`"
-msgstr ""
+msgstr "`INFO`. O motivo de um erro só é mostrado com `DEBUG`"
 
 #: docs/aws-external-key-store.md
 msgid "Make the credential at random, for this only, and let only the user of the proxy read the file:"
-msgstr ""
+msgstr "Crie a credencial ao acaso, só para isto, e deixe só o usuário do proxy ler o arquivo:"
 
 #: docs/aws-external-key-store.md
 msgid "And start it:"
-msgstr ""
+msgstr "E inicie-o:"
 
 #: docs/aws-external-key-store.md
 msgid "It answers `/ping` even if the module is not well configured: an error there ends the program at the first request. Do the next step before you call it done."
-msgstr ""
+msgstr "Ele responde a `/ping` mesmo que o módulo não esteja bem configurado: um erro ali termina o programa na primeira requisição. Faça o passo seguinte antes de dá-lo por pronto."
 
 #: docs/aws-external-key-store.md
 msgid "5. Try it without AWS"
-msgstr ""
+msgstr "5. Testá-lo sem a AWS"
 
 #: docs/aws-external-key-store.md
 msgid "AWS's test client sends the same requests that AWS KMS sends, signed the same way. It needs `curl` 7.75 or later, `jq`, `xxd` and `uuidgen`:"
-msgstr ""
+msgstr "O cliente de testes da AWS envia as mesmas requisições que o AWS KMS envia, assinadas do mesmo modo. Precisa de `curl` 7.75 ou posterior, `jq`, `xxd` e `uuidgen`:"
 
 #: docs/aws-external-key-store.md
 msgid "Read its last line: it ends with status 0 even when a test fails."
-msgstr ""
+msgstr "Leia sua última linha: ele termina com o código 0 mesmo quando um teste falha."
 
 #: docs/aws-external-key-store.md
 msgid "To try everything on one machine with nothing of yours, a script of this repository starts a KMIP server for tests, the proxy and the client, all on 127.0.0.1. It needs a clone of KMIPKit and those two of AWS:"
-msgstr ""
+msgstr "Para testar tudo em uma máquina sem nada seu, um script deste repositório inicia um servidor KMIP de testes, o proxy e o cliente, todos em 127.0.0.1. Precisa de um clone do KMIPKit e desses dois da AWS:"
 
 #: docs/aws-external-key-store.md
 msgid "With `KMIP_CONFIG` it uses your KMIP server instead. It makes four keys there, whose names begin with `xks-test-`, and destroys them at the end."
-msgstr ""
+msgstr "Com `KMIP_CONFIG` ele usa em vez disso o seu servidor KMIP. Cria ali quatro chaves, cujos nomes começam com `xks-test-`, e as destrói no fim."
 
 #: docs/aws-external-key-store.md
 msgid "6. With AWS"
-msgstr ""
+msgstr "6. Com a AWS"
 
 #: docs/aws-external-key-store.md
 msgid "Not tried by us. By the pages of AWS ([requirements](1), [steps](2), read on 2026-12-27) you need:"
-msgstr ""
+msgstr "Não testado por nós. Segundo as páginas da AWS ([requisitos](1), [passos](2), lidas em 2026-12-27) você precisa de:"
 
 #: docs/aws-external-key-store.md
 msgid "a public name for the proxy, or a VPC endpoint service, which does not go through the Internet;"
-msgstr ""
+msgstr "um nome público para o proxy, ou um serviço de endpoint de VPC, que não passa pela Internet;"
 
 #: docs/aws-external-key-store.md
 msgid "a certificate for that name from [an authority that AWS takes](1). One of your own authority does not work;"
-msgstr ""
+msgstr "um certificado para esse nome de [uma autoridade que a AWS aceite](1). Um de sua própria autoridade não funciona;"
 
 #: docs/aws-external-key-store.md
 msgid "port 443, with IPv4, and TLS 1.2 or 1.3;"
-msgstr ""
+msgstr "a porta 443, com IPv4, e TLS 1.2 ou 1.3;"
 
 #: docs/aws-external-key-store.md
 msgid "in AWS, the right to `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` and `kms:CreateKey`."
-msgstr ""
+msgstr "na AWS, o direito a `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` e `kms:CreateKey`."
 
 #: docs/aws-external-key-store.md
 msgid "[AWS's prices](1), read the same day: 1 USD a month for each KMS key, also those of an external key store, and the requests. It lists no other charge for the store."
-msgstr ""
+msgstr "[Os preços da AWS](1), lidos no mesmo dia: 1 USD por mês para cada chave do KMS, também as de um armazenamento de chaves externo, e as requisições. Não lista nenhuma outra cobrança pelo armazenamento."
 
 #: docs/aws-external-key-store.md
 msgid "Two credentials to rotate"
-msgstr ""
+msgstr "Duas credenciais a rotacionar"
 
 #: docs/aws-external-key-store.md
 msgid "The SigV4 credential, between AWS and the proxy"
-msgstr ""
+msgstr "A credencial SigV4, entre a AWS e o proxy"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy knows one for each path. Add a second `[[external_key_stores]]` with another path, another credential and the same keys, restart it, and give AWS both with `update-custom-key-store`. Then remove the first. Not tried with AWS"
-msgstr ""
+msgstr "O proxy conhece uma para cada caminho. Acrescente um segundo `[[external_key_stores]]` com outro caminho, outra credencial e as mesmas chaves, reinicie-o, e dê os dois à AWS com `update-custom-key-store`. Depois remova o primeiro. Não testado com a AWS"
 
 #: docs/aws-external-key-store.md
 msgid "The certificate or the password, between the proxy and the KMIP server"
-msgstr ""
+msgstr "O certificado ou a senha, entre o proxy e o servidor KMIP"
 
 #: docs/aws-external-key-store.md
 msgid "Change the files and restart the proxy: the module reads them when it starts"
-msgstr ""
+msgstr "Mude os arquivos e reinicie o proxy: o módulo os lê quando inicia"
 
 #: docs/aws-external-key-store.md
 msgid "A new key also needs a line in the configuration of the proxy, and a restart. To go on answering meanwhile, have two proxies behind a balancer and restart one at a time."
-msgstr ""
+msgstr "Uma chave nova também precisa de uma linha na configuração do proxy, e de um reinício. Para continuar respondendo nesse meio-tempo, tenha dois proxies atrás de um balanceador e reinicie um de cada vez."
 
 #: docs/aws-external-key-store.md
 msgid "Watch the KMIP server apart"
-msgstr ""
+msgstr "Vigie o servidor KMIP à parte"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy's health check says `ACTIVE` with the KMIP server down**: it asks the module, and the module does not ask the server for that. AWS sees a healthy proxy that fails every request. Watch the server from the machine of the proxy, with its configuration:"
-msgstr ""
+msgstr "**A verificação de saúde do proxy diz `ACTIVE` com o servidor KMIP fora do ar**: ela pergunta ao módulo, e o módulo não pergunta isso ao servidor. A AWS vê um proxy saudável que falha em todas as requisições. Vigie o servidor a partir da máquina do proxy, com sua configuração:"
 
 #: docs/aws-external-key-store.md
 msgid "The first ends with an error if the server does not answer. In the second, count the keys: one."
-msgstr ""
+msgstr "O primeiro termina com um erro se o servidor não responde. No segundo, conte as chaves: uma."
 
 #: docs/aws-external-key-store.md
 msgid "What happens when something fails"
-msgstr ""
+msgstr "O que acontece quando algo falha"
 
 #: docs/aws-external-key-store.md
 msgid "Tried with the test server of this repository and `timeout: 2`:"
-msgstr ""
+msgstr "Testado com o servidor de testes deste repositório e `timeout: 2`:"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy answers"
-msgstr ""
+msgstr "O proxy responde"
 
 #: docs/aws-external-key-store.md
 msgid "The KMIP server is not there when the proxy starts"
-msgstr ""
+msgstr "O servidor KMIP não está ali quando o proxy inicia"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` to each request"
-msgstr ""
+msgstr "`InternalException` a cada requisição"
 
 #: docs/aws-external-key-store.md
 msgid "Works by itself once the server is there"
-msgstr ""
+msgstr "Funciona sozinho quando o servidor está ali"
 
 #: docs/aws-external-key-store.md
 msgid "It stops"
-msgstr ""
+msgstr "Ele para"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException`, in milliseconds. With many requests at once, a few say `KeyNotFoundException`, which is not true"
-msgstr ""
+msgstr "`InternalException`, em milissegundos. Com muitas requisições ao mesmo tempo, algumas dizem `KeyNotFoundException`, o que não é verdade"
 
 #: docs/aws-external-key-store.md
 msgid "Works at the first request after it is back"
-msgstr ""
+msgstr "Funciona na primeira requisição depois que ele volta"
 
 #: docs/aws-external-key-store.md
 msgid "It takes connections and does not answer"
-msgstr ""
+msgstr "Aceita conexões e não responde"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` after 4 seconds, twice the `timeout`: the module tries again once"
-msgstr ""
+msgstr "`InternalException` depois de 4 segundos, o dobro do `timeout`: o módulo tenta de novo uma vez"
 
 #: docs/aws-external-key-store.md
 msgid "The key is revoked"
-msgstr ""
+msgstr "A chave é revogada"
 
 #: docs/aws-external-key-store.md
 msgid "`InvalidKeyUsageException`, also to decrypt; the key's metadata still says `ENABLED`"
-msgstr ""
+msgstr "`InvalidKeyUsageException`, também para descriptografar; os metadados da chave ainda dizem `ENABLED`"
 
 #: docs/aws-external-key-store.md
 msgid "A server may still let a revoked key decrypt"
-msgstr ""
+msgstr "Um servidor pode ainda deixar uma chave revogada descriptografar"
 
 #: docs/aws-external-key-store.md
 msgid "The key is destroyed"
-msgstr ""
+msgstr "A chave é destruída"
 
 #: docs/aws-external-key-store.md
 msgid "**The data is lost**"
-msgstr ""
+msgstr "**Os dados estão perdidos**"
 
 #: docs/aws-external-key-store.md
 msgid "In the last two the health check says `ACTIVE` as well. The log of the module ([`KMIPKIT_LOG=warn`](1)) says what the KMIP server answered; that of the proxy does not."
-msgstr ""
+msgstr "Nos dois últimos a verificação de saúde também diz `ACTIVE`. O log do módulo ([`KMIPKIT_LOG=warn`](1)) diz o que o servidor KMIP respondeu; o do proxy não."
 
 #: docs/aws-external-key-store.md
 msgid "How fast it was"
-msgstr ""
+msgstr "Quão rápido foi"
 
 #: docs/aws-external-key-store.md
 msgid "On one laptop, with other work on it, and with the proxy, the KMIP server and the clients all inside. **It promises nothing of yours**: the network is missing, and it may be the greater part."
-msgstr ""
+msgstr "Em um laptop, com outros trabalhos nele, e com o proxy, o servidor KMIP e os clientes todos dentro. **Não promete nada do seu**: falta a rede, e ela pode ser a maior parte."
 
 #: docs/aws-external-key-store.md
 msgid "With the test server of this repository, which only answers"
-msgstr ""
+msgstr "Com o servidor de testes deste repositório, que só responde"
 
 #: docs/aws-external-key-store.md
 msgid "One at a time, a hundred: typical, slowest"
-msgstr ""
+msgstr "Uma de cada vez, cem: típica, mais lenta"
 
 #: docs/aws-external-key-store.md
 msgid "1.3 ms, 1.7 ms"
-msgstr ""
+msgstr "1.3 ms, 1.7 ms"
 
 #: docs/aws-external-key-store.md
 msgid "1.6 ms, 2.0 ms"
-msgstr ""
+msgstr "1.6 ms, 2.0 ms"
 
 #: docs/aws-external-key-store.md
 msgid "20 clients at once, for four seconds"
-msgstr ""
+msgstr "20 clientes ao mesmo tempo, durante quatro segundos"
 
 #: docs/aws-external-key-store.md
 msgid "4344 a second"
-msgstr ""
+msgstr "4344 por segundo"
 
 #: docs/aws-external-key-store.md
 msgid "6551 a second"
-msgstr ""
+msgstr "6551 por segundo"
 
 #: docs/aws-external-key-store.md
 msgid "So the proxy and the module are not the limit: they went beyond the 1800 requests a second that AWS recommends."
-msgstr ""
+msgstr "Portanto o proxy e o módulo não são o limite: foram além das 1800 requisições por segundo que a AWS recomenda."
 
 #: docs/aws-external-key-store.md
 msgid "**The KMIP server is.** Two others, on that same laptop and with the settings they come with, took about 20 ms for one request, and 35 at worst: far from the 250 ms of AWS. With 20 clients they gave some hundreds a second, and some answer was over the 250 ms."
-msgstr ""
+msgstr "**O servidor KMIP é.** Outros dois, no mesmo laptop e com as configurações com que vêm, levaram cerca de 20 ms para uma requisição, e 35 no pior caso: longe dos 250 ms da AWS. Com 20 clientes deram algumas centenas por segundo, e alguma resposta passou dos 250 ms."
 
 #: docs/aws-external-key-store.md
 msgid "Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*."
-msgstr ""
+msgstr "Cada requisição da AWS são duas do KMIP: um *Locate*, para encontrar a chave por seu nome, e um *Encrypt* ou *Decrypt*. Se o servidor não diz quantos objetos encontrou (*Located Items*), há mais um *Locate*. Uma criptografia que a AWS pede que seja verificada, como eram as dos 20 clientes, tem mais um *Decrypt*."
 
 #: docs/aws-external-key-store.md
 msgid "With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of 4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and 20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a *Locate* at once. AWS's 49 tests pass with it as well."
-msgstr ""
+msgstr "Com `remember-labels: 5` esse *Locate* quase desaparece: um em uma execução de 3641 requisições do KMIP, onde sem isso eram 2009 de 4696. Com o servidor de testes atrás de um atraso de 8 ms para cada resposta, uma criptografia de cada vez passou de 21 ms a 10, e 20 clientes descriptografando, de 998 por segundo a 1948. Sem o atraso a diferença é pequena: esse servidor responde a um *Locate* na hora. Os 49 testes da AWS passam com isso também."
 
 #: docs/aws-external-key-store.md
 msgid "Measure your own before you count on it, above all if many services use one key."
-msgstr ""
+msgstr "Meça o seu antes de contar com ele, sobretudo se muitos serviços usam uma mesma chave."
 
 #: docs/aws-external-key-store.md
 msgid "Who makes the random bytes"
-msgstr ""
+msgstr "Quem faz os bytes aleatórios"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy asks the module for the IV of each encryption: [the module's OpenSSL makes it](1), and not the KMIP server."
-msgstr ""
+msgstr "O proxy pede ao módulo o IV de cada criptografia: [quem o faz é o OpenSSL do módulo](1), e não o servidor KMIP."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "kmipkit-pkcs11"
-msgstr ""
+msgstr "kmipkit-pkcs11"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers, 2.0, 2.1 or 3.0. A program that speaks PKCS#11 (OpenSSL, nginx, SSH, Java) uses the keys of the KMS without changing its code, and the keys never leave the KMS."
-msgstr ""
+msgstr "Um módulo PKCS#11 cujos tokens são servidores KMIP, 2.0, 2.1 ou 3.0. Um programa que fala PKCS#11 (OpenSSL, nginx, SSH, Java) usa as chaves do KMS sem mudar seu código, e as chaves nunca saem do KMS."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It signs with RSA (PKCS#1 v1.5, PSS) and with the curves P-256, P-384 and P-521, and encrypts with AES (CBC, GCM). It makes and destroys nothing."
-msgstr ""
+msgstr "Assina com RSA (PKCS#1 v1.5, PSS) e com as curvas P-256, P-384 e P-521, e criptografa com AES (CBC, GCM). Não cria nem destrói nada."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It is also a provider of OpenSSL 3 and 4, for the TLS of Python, Node.js and nginx, on Windows and macOS too."
-msgstr ""
+msgstr "É também um provider do OpenSSL 3 e 4, para o TLS de Python, Node.js e nginx, também no Windows e no macOS."
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "The guide, with the configuration of each program: [docs/pkcs11.md](1). Why it is as it is: [decision 0055](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0. The released files have OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`), but for those for Linux named `system-openssl`: they use the OpenSSL 3 of the system, with its FIPS provider if the system has it on ([which to take](4))."
-msgstr ""
+msgstr "O guia, com a configuração de cada programa: [docs/pkcs11.md](1). Por que é como é: [decisão 0055](2). As mudanças: [CHANGELOG.md](3). Licença: Apache-2.0. Os arquivos publicados têm o OpenSSL dentro, sob a licença dele (`LICENSE-OpenSSL.txt`), salvo os de Linux chamados `system-openssl`: esses usam o OpenSSL 3 do sistema, com seu provider FIPS se o sistema o tem ativado ([qual escolher](4))."
 
 #: docs/editors.md
 msgid "Editors"
-msgstr ""
+msgstr "Editores"
 
 #: docs/editors.md
 msgid "KMIPKit helps in the editor in two ways, from 1.1.0 on:"
-msgstr ""
+msgstr "O KMIPKit ajuda no editor de duas maneiras, a partir da 1.1.0:"
 
 #: docs/editors.md
 msgid "**JSON Schemas** of its YAML files, which any editor with a YAML language server reads: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key, and a mark on a key the format does not have."
-msgstr ""
+msgstr "**JSON Schemas** de seus arquivos YAML, que qualquer editor com um servidor de linguagem YAML lê: autocompletar cada chave e cada nome do KMIP (campos, operações, tipos de objeto, algoritmos, os bits de uma máscara), a documentação de cada chave, e uma marca em uma chave que o formato não tem."
 
 #: docs/editors.md
 msgid "**Plugins** for [VS Code](1) (and the editors that take its extensions) and for the [JetBrains IDEs](2): the schemas applied by file name, snippets in Rust, C, C++, Java, Python, Go, YAML and (VS Code only) C#, TypeScript and JavaScript, and the checks of the [command line `kmipkit`](3) on a policy."
-msgstr ""
+msgstr "**Plugins** para o [VS Code](1) (e os editores que aceitam suas extensões) e para as [IDEs da JetBrains](2): os schemas aplicados pelo nome do arquivo, trechos em Rust, C, C++, Java, Python, Go, YAML e (só no VS Code) C#, TypeScript e JavaScript, e as verificações da [linha de comando `kmipkit`](3) sobre uma política."
 
 #: docs/editors.md
 msgid "The plugins are thin: what they check, the tool checks, and the tool is what decides ([decision 0046](1))."
-msgstr ""
+msgstr "Os plugins são finos: o que eles verificam, a ferramenta verifica, e quem decide é a ferramenta ([decisão 0046](1))."
 
 #: docs/editors.md
 msgid "The schemas"
-msgstr ""
+msgstr "Os schemas"
 
 #: docs/editors.md
 msgid "Schema"
-msgstr ""
+msgstr "Schema"
 
 #: docs/editors.md
 msgid "Its format"
-msgstr ""
+msgstr "Seu formato"
 
 #: docs/editors.md
 msgid "A policy of crypto-agility"
-msgstr ""
+msgstr "Uma política de agilidade criptográfica"
 
 #: docs/editors.md
 msgid "`clients.yaml` of a central server"
-msgstr ""
+msgstr "`clients.yaml` de um servidor central"
 
 #: docs/editors.md
 msgid "[Who is given which policy](1)"
-msgstr ""
+msgstr "[A quem se dá cada política](1)"
 
 #: docs/editors.md
 msgid "A server profile"
-msgstr ""
+msgstr "Um perfil de servidor"
 
 #: docs/editors.md
 msgid "What a vendor's product adds to KMIP"
-msgstr ""
+msgstr "O que o produto de um fabricante acrescenta ao KMIP"
 
 #: docs/editors.md
 msgid "[The file of a vendor](1)"
-msgstr ""
+msgstr "[O arquivo de um fabricante](1)"
 
 #: docs/editors.md
 msgid "The configuration file of `kmipkit`"
-msgstr ""
+msgstr "O arquivo de configuração de `kmipkit`"
 
 #: docs/editors.md
 msgid "[The configuration file](1)"
-msgstr ""
+msgstr "[O arquivo de configuração](1)"
 
 #: docs/editors.md
 msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
-msgstr ""
+msgstr "Seus endereços estáveis são os deste site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. Os nomes do KMIP no schema da política vêm das mesmas tabelas da especificação que a biblioteca (`cargo xtask codegen` o escreve), e um teste mantém os schemas de acordo com os leitores: todo exemplo do repositório é válido para os dois, e um conjunto de arquivos errados é recusado pelos dois. Um schema não pode ver tudo o que um leitor verifica (o tipo de um campo numérico, uma receita que suas próprias regras recusam, uma política que `clients.yaml` nomeia e que não existe): `kmipkit policy validate` pode, e `kmipkit vendor check` para o arquivo de um fabricante."
 
 #: docs/editors.md
 msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code without the plugin), the first line of a file names its schema:"
-msgstr ""
+msgstr "**Em qualquer editor** com o servidor de linguagem YAML (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code sem o plugin), a primeira linha de um arquivo nomeia seu schema:"
 
 #: docs/editors.md
 msgid "The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`."
-msgstr ""
+msgstr "O mesmo com `kmip-clients`, `kmip-profile`, `kmip-vendor` ou `kmipkit-cli`."
 
 #: docs/editors.md
 msgid "VS Code"
-msgstr ""
+msgstr "VS Code"
 
 #: docs/editors.md
 msgid "The extension `kmipkit.kmipkit`, in [`ides/vscode`](1). It also works in the editors that take VS Code extensions (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "A extensão `kmipkit.kmipkit`, em [`ides/vscode`](1). Funciona também nos editores que aceitam extensões do VS Code (VSCodium, Cursor, Gitpod, Eclipse Theia)."
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-X.Y.Z.vsix` of the [GitHub release](1):"
-msgstr ""
+msgstr "**Instale-a** a partir do arquivo `kmipkit-X.Y.Z.vsix` da [release do GitHub](1):"
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
-msgstr ""
+msgstr "ou *Extensions: Install from VSIX...* na paleta de comandos. Quando estiver no VS Code Marketplace e no Open VSX, estará ali como `KMIPKit`. Traz a [extensão YAML da Red Hat](1), que aplica os schemas; ela pode ser removida, e só os schemas deixam de funcionar."
 
 #: docs/editors.md
 msgid "**What it gives:**"
-msgstr ""
+msgstr "**O que oferece:**"
 
 #: docs/editors.md
 msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
-msgstr ""
+msgstr "Os schemas, para arquivos chamados `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` e `kmipkit/config.yaml`. Um `clients.yaml` não pode ser distinguido de outros arquivos com esse nome: nomeia seu schema na primeira linha, como acima."
 
 #: docs/editors.md
 msgid "Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (and decrypt), `kmip-envelope` (seal and open), `kmip-guard` (a client whose requests follow a policy) in each language; `kmip-policy` and `kmip-policy-full` in YAML. They are taken from the compiled examples of the repository, and `cargo xtask codegen --check` fails when an example no longer has a name a snippet uses."
-msgstr ""
+msgstr "Trechos: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (e descriptografar), `kmip-envelope` (selar e abrir), `kmip-guard` (um cliente cujas requisições seguem uma política) em cada linguagem; `kmip-policy` e `kmip-policy-full` em YAML. São tirados dos exemplos compilados do repositório, e `cargo xtask codegen --check` falha quando um exemplo não tem mais um nome que um trecho usa."
 
 #: docs/editors.md
 msgid "Commands, *KMIPKit:* in the command palette:"
-msgstr ""
+msgstr "Comandos, *KMIPKit:* na paleta de comandos:"
 
 #: docs/editors.md
 msgid "What it runs"
-msgstr ""
+msgstr "O que executa"
 
 #: docs/editors.md
 msgid "Validate this policy"
-msgstr ""
+msgstr "Validate this policy"
 
 #: docs/editors.md
 msgid "`kmipkit policy validate FILE --json`: the problems are shown in the file, at their line and column. Also on every save of a policy (`kmipkit.validateOnSave`). No server."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`: os problemas são mostrados no arquivo, em sua linha e coluna. Também cada vez que se salva uma política (`kmipkit.validateOnSave`). Sem servidor."
 
 #: docs/editors.md
 msgid "Check this policy against the server"
-msgstr ""
+msgstr "Check this policy against the server"
 
 #: docs/editors.md
 msgid "`kmipkit policy check FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy check FILE`, em um terminal."
 
 #: docs/editors.md
 msgid "Inventory of the server's keys against this policy"
-msgstr ""
+msgstr "Inventory of the server's keys against this policy"
 
 #: docs/editors.md
 msgid "`kmipkit policy inventory FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`, em um terminal."
 
 #: docs/editors.md
 msgid "Seal a file (envelope encryption)"
-msgstr ""
+msgstr "Seal a file (envelope encryption)"
 
 #: docs/editors.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, em um terminal; pede a chave e onde escrever."
 
 #: docs/editors.md
 msgid "Open a sealed file"
-msgstr ""
+msgstr "Open a sealed file"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`, em um terminal."
 
 #: docs/editors.md
 msgid "Test the connection to the server"
-msgstr ""
+msgstr "Test the connection to the server"
 
 #: docs/editors.md
 msgid "`kmipkit config check`, in a terminal."
-msgstr ""
+msgstr "`kmipkit config check`, em um terminal."
 
 #: docs/editors.md
 msgid "The commands that reach a server take the connection the tool has: its configuration file, its variables (`KMIP_HOST`...), a password from `KMIP_PASSWORD` or asked in the terminal ([the connection](1))."
-msgstr ""
+msgstr "Os comandos que chegam a um servidor usam a conexão que a ferramenta tem: seu arquivo de configuração, suas variáveis (`KMIP_HOST`...), uma senha de `KMIP_PASSWORD` ou pedida no terminal ([a conexão](1))."
 
 #: docs/editors.md
 msgid "**Settings:**"
-msgstr ""
+msgstr "**Configurações:**"
 
 #: docs/editors.md
 msgid "The tool: its name on the `PATH`, or its full path."
-msgstr ""
+msgstr "A ferramenta: seu nome no `PATH`, ou seu caminho completo."
 
 #: docs/editors.md
 msgid "The server of the configuration file the commands use (`--server`). Empty: its `default:`."
-msgstr ""
+msgstr "O servidor do arquivo de configuração que os comandos usam (`--server`). Vazio: seu `default:`."
 
 #: docs/editors.md
 msgid "The full path of the configuration file (`--config`). Empty: the tool's own."
-msgstr ""
+msgstr "O caminho completo do arquivo de configuração (`--config`). Vazio: o da própria ferramenta."
 
 #: docs/editors.md
 msgid "Validate a policy when it is saved."
-msgstr ""
+msgstr "Validar uma política quando é salva."
 
 #: docs/editors.md
 msgid "JetBrains IDEs"
-msgstr ""
+msgstr "IDEs da JetBrains"
 
 #: docs/editors.md
 msgid "One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later, in [`ides/jetbrains`](1)."
-msgstr ""
+msgstr "Um único plugin, `io.github.kmipkit`, para IntelliJ IDEA, PyCharm, GoLand, Rider, CLion e RustRover, 2025.3 e posteriores, em [`ides/jetbrains`](1)."
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr ""
+msgstr "**Instale-o** a partir do arquivo `kmipkit-jetbrains-X.Y.Z.zip` da [release do GitHub](1): *Settings | Plugins | (a engrenagem) | Install Plugin from Disk...*. Quando estiver no JetBrains Marketplace, estará ali como `KMIPKit`."
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
-msgstr ""
+msgstr "Os schemas, para os mesmos nomes de arquivo que no VS Code (com os plugins YAML e JSON, que essas IDEs trazem). Outro arquivo, por exemplo um `clients.yaml`, é associado em *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, com o endereço do schema."
 
 #: docs/editors.md
 msgid "Live templates, the same as the snippets of VS Code (one source for both), but for C#, TypeScript and JavaScript: Rider's C# templates are ReSharper's, which a plugin of the platform does not give."
-msgstr ""
+msgstr "Live templates, os mesmos que os trechos do VS Code (uma só origem para os dois), salvo C#, TypeScript e JavaScript: os templates de C# do Rider são os do ReSharper, que um plugin da plataforma não pode dar."
 
 #: docs/editors.md
 msgid "*Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it saves the file and runs `kmipkit policy validate FILE --json`. The problems of a policy (`*.kmip-policy.yaml`, or one that names the policy's schema in its first line) are also shown in the editor, for the file as last saved."
-msgstr ""
+msgstr "*Tools | KMIPKit: Validate This Policy* (também no menu do editor): salva o arquivo e executa `kmipkit policy validate FILE --json`. Os problemas de uma política (`*.kmip-policy.yaml`, ou uma que nomeia o schema da política na primeira linha) também são mostrados no editor, para o arquivo como foi salvo pela última vez."
 
 #: docs/editors.md
 msgid "**Settings:** *Settings | Tools | KMIPKit*, the path of the tool (default `kmipkit`). It is a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**Configurações:** *Settings | Tools | KMIPKit*, o caminho da ferramenta (por padrão `kmipkit`). É uma configuração da IDE, não de um projeto."
 
 #: docs/editors.md
 msgid "**A workspace or a project that is not trusted runs nothing**: no command, no validation. In VS Code it cannot set the tool's path, its configuration file or its server either; in JetBrains, the tool's path is not a setting of a project at all."
-msgstr ""
+msgstr "**Um workspace ou um projeto que não é de confiança não executa nada**: nenhum comando, nenhuma validação. No VS Code também não pode definir o caminho da ferramenta, seu arquivo de configuração nem seu servidor; na JetBrains, o caminho da ferramenta não é de modo algum uma configuração de um projeto."
 
 #: docs/editors.md
 msgid "**The tool is run as a program with a list of arguments, never through a shell**: a file named `a;rm -rf ~` is a file name."
-msgstr ""
+msgstr "**A ferramenta é executada como um programa com uma lista de argumentos, nunca através de um shell**: um arquivo chamado `a;rm -rf ~` é um nome de arquivo."
 
 #: docs/editors.md
 msgid "**What is sent where:** the plugins send nothing anywhere. The schemas are in the plugins (a file that names its schema by its address makes the editor download it from this site). `policy validate` reads files and needs no server; the other commands talk to the server you configured, through the tool, as it would from a terminal."
-msgstr ""
+msgstr "**O que se envia e para onde:** os plugins não enviam nada a lugar nenhum. Os schemas estão nos plugins (um arquivo que nomeia seu schema pelo endereço faz o editor baixá-lo deste site). `policy validate` lê arquivos e não precisa de servidor; os outros comandos falam com o servidor que você configurou, através da ferramenta, como ela faria a partir de um terminal."
 
 #: docs/editors.md
 msgid "Visual Studio"
-msgstr ""
+msgstr "Visual Studio"
 
 #: docs/editors.md
 msgid "Not now: [decision 0046](1) says why. In Visual Studio there are the libraries' IntelliSense and the guides of [C#](2) and [C++](3); a policy is checked with `kmipkit policy validate`, from its terminal."
-msgstr ""
+msgstr "Por enquanto não: a [decisão 0046](1) diz por quê. No Visual Studio há o IntelliSense das bibliotecas e os guias de [C#](2) e [C++](3); uma política é verificada com `kmipkit policy validate`, em seu terminal."
 
 #: docs/editors.md
 msgid "For SchemaStore"
-msgstr ""
+msgstr "Para o SchemaStore"
 
 #: docs/editors.md
 msgid "When the schemas are published, they can be offered to [SchemaStore](1), which editors read to find a schema by file name without any plugin. The entries for its `src/api/json/catalog.json`, to submit by a pull request to `SchemaStore/schemastore` (not submitted yet):"
-msgstr ""
+msgstr "Quando os schemas estiverem publicados, poderão ser oferecidos ao [SchemaStore](1), que os editores leem para encontrar um schema pelo nome do arquivo sem nenhum plugin. As entradas para seu `src/api/json/catalog.json`, a enviar com um pull request para `SchemaStore/schemastore` (ainda não enviado):"
 
 #: docs/editors.md
 msgid "`clients.yaml` and `config.yaml` are too common a name for a catalog entry: they keep the comment."
-msgstr ""
+msgstr "`clients.yaml` e `config.yaml` são nomes comuns demais para uma entrada do catálogo: mantêm o comentário."
 
 #: ides/vscode/README.md
 msgid "KMIPKit for VS Code"
-msgstr ""
+msgstr "KMIPKit para VS Code"
 
 #: ides/vscode/README.md
 msgid "Help for [KMIPKit](1), a KMIP client, in the editor. It also works in the editors that take VS Code extensions from Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "Ajuda para o [KMIPKit](1), um cliente KMIP, no editor. Funciona também nos editores que aceitam extensões do VS Code a partir do Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia)."
 
 #: ides/vscode/README.md
 msgid "**Policies of crypto-agility, server profiles and the files of vendors are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
-msgstr ""
+msgstr "**As políticas de agilidade criptográfica, os perfis de servidor e os arquivos de fabricantes são verificados enquanto você digita**: autocompletar cada chave e cada nome do KMIP (campos, operações, tipos de objeto, algoritmos, os bits de uma máscara), a documentação de cada chave ao passar o mouse, e uma marca em uma chave que o formato não tem. Para arquivos chamados `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` e o arquivo de configuração da ferramenta, `kmipkit/config.yaml`. Qualquer outro arquivo (`clients.yaml` de um servidor central, uma política com outro nome) nomeia seu schema na primeira linha:"
 
 #: ides/vscode/README.md
 msgid "This needs the [YAML extension of Red Hat](1), installed with this one."
-msgstr ""
+msgstr "Isto precisa da [extensão YAML da Red Hat](1), que é instalada com esta."
 
 #: ides/vscode/README.md
 msgid "**Snippets** for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) and for YAML (`kmip-policy`, `kmip-policy-full`), taken from the project's compiled examples."
-msgstr ""
+msgstr "**Trechos** para Rust, C, C++, Java, C#, Python, Go, TypeScript e JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) e para YAML (`kmip-policy`, `kmip-policy-full`), tirados dos exemplos compilados do projeto."
 
 #: ides/vscode/README.md
 msgid "**Commands** (`KMIPKit:` in the command palette) that run the [command line `kmipkit`](1), which must be installed:"
-msgstr ""
+msgstr "**Comandos** (`KMIPKit:` na paleta de comandos) que executam a [linha de comando `kmipkit`](1), que tem que estar instalada:"
 
 #: ides/vscode/README.md
 msgid "Runs"
-msgstr ""
+msgstr "Executa"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy validate FILE --json`, without a server; its problems are shown in the file. Also on save."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`, sem um servidor; seus problemas são mostrados no arquivo. Também ao salvar."
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy check FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy check FILE`, em um terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy inventory FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`, em um terminal"
 
 #: ides/vscode/README.md
 msgid "Seal a file"
-msgstr ""
+msgstr "Seal a file"
 
 #: ides/vscode/README.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal"
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, em um terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`, em um terminal"
 
 #: ides/vscode/README.md
 msgid "`kmipkit config check`, in a terminal"
-msgstr ""
+msgstr "`kmipkit config check`, em um terminal"
 
 #: ides/vscode/README.md
 msgid "The connection is the tool's: its configuration file, its variables (`KMIP_HOST`...), and a password asked in the terminal."
-msgstr ""
+msgstr "A conexão é a da ferramenta: seu arquivo de configuração, suas variáveis (`KMIP_HOST`...), e uma senha pedida no terminal."
 
 #: ides/vscode/README.md
 msgid "The server of the configuration file (`--server`)."
-msgstr ""
+msgstr "O servidor do arquivo de configuração (`--server`)."
 
 #: ides/vscode/README.md
 msgid "The full path of the configuration file (`--config`)."
-msgstr ""
+msgstr "O caminho completo do arquivo de configuração (`--config`)."
 
 #: ides/vscode/README.md
 msgid "The tool is run as a program with a list of arguments, never through a shell, so a file name is never read as a command. In a workspace that is not trusted nothing is run, and the workspace cannot set the tool's path, its configuration file or its server. The extension sends nothing anywhere: only the tool talks to the server you configure."
-msgstr ""
+msgstr "A ferramenta é executada como um programa com uma lista de argumentos, nunca através de um shell, portanto um nome de arquivo nunca é lido como um comando. Em um workspace que não é de confiança nada é executado, e o workspace não pode definir o caminho da ferramenta, seu arquivo de configuração nem seu servidor. A extensão não envia nada a lugar nenhum: só a ferramenta fala com o servidor que você configura."
 
 #: ides/vscode/README.md
 msgid "The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "O guia: [Editores](1). Licença: Apache-2.0."
 
 #: ides/jetbrains/README.md
 msgid "KMIPKit for JetBrains IDEs"
-msgstr ""
+msgstr "KMIPKit para as IDEs da JetBrains"
 
 #: ides/jetbrains/README.md
 msgid "One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later: help for [KMIPKit](1), a KMIP client, in the editor. Plugin id `io.github.kmipkit`."
-msgstr ""
+msgstr "Um único plugin para IntelliJ IDEA, PyCharm, GoLand, Rider, CLion e RustRover, 2025.3 e posteriores: ajuda para o [KMIPKit](1), um cliente KMIP, no editor. Identificador do plugin `io.github.kmipkit`."
 
 #: ides/jetbrains/README.md
 msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
-msgstr ""
+msgstr "**Schemas.** As políticas de agilidade criptográfica (`*.kmip-policy.yaml`), os perfis de servidor (`*.kmip-profile.yaml`), o que um fabricante acrescenta ao KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) e o arquivo de configuração da ferramenta (`kmipkit/config.yaml`) recebem o autocompletar de cada chave e de cada nome do KMIP, a documentação de cada chave, e uma marca em uma chave que o formato não tem (com os plugins YAML e JSON, que essas IDEs trazem). Outro arquivo é associado a um schema em *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, com seu endereço, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` para um `clients.yaml`."
 
 #: ides/jetbrains/README.md
 msgid "**Live templates** for Rust, C, C++, Java, Python, Go and YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, taken from the project's compiled examples. Rider's C# templates are ReSharper's, which a plugin of the platform does not give: in C#, use the [examples](1)."
-msgstr ""
+msgstr "**Live templates** para Rust, C, C++, Java, Python, Go e YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, tirados dos exemplos compilados do projeto. Os templates de C# do Rider são os do ReSharper, que um plugin da plataforma não pode dar: em C#, use os [exemplos](1)."
 
 #: ides/jetbrains/README.md
 msgid "**Validation.** *Tools | KMIPKit: Validate This Policy* (also in the editor's menu) saves the file and runs `kmipkit policy validate FILE --json`; the problems of a policy are also shown in the editor, for the file as last saved. The tool is the [command line `kmipkit`](1), which must be installed; its path is set in *Settings | Tools | KMIPKit*, a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**Validação.** *Tools | KMIPKit: Validate This Policy* (também no menu do editor) salva o arquivo e executa `kmipkit policy validate FILE --json`; os problemas de uma política também são mostrados no editor, para o arquivo como foi salvo pela última vez. A ferramenta é a [linha de comando `kmipkit`](1), que tem que estar instalada; seu caminho é definido em *Settings | Tools | KMIPKit*, uma configuração da IDE, não de um projeto."
 
 #: ides/jetbrains/README.md
 msgid "Nothing runs in a project that is not trusted. The tool is run as a program with a list of arguments, never through a shell. The plugin sends nothing anywhere; `policy validate` needs no server."
-msgstr ""
+msgstr "Nada é executado em um projeto que não é de confiança. A ferramenta é executada como um programa com uma lista de argumentos, nunca através de um shell. O plugin não envia nada a lugar nenhum; `policy validate` não precisa de servidor."
 
 #: ides/jetbrains/README.md
 msgid "Build: `./gradlew buildPlugin test` (JDK 21 or later; the wrapper checks the SHA-256 of the Gradle it downloads). The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "Compilar: `./gradlew buildPlugin test` (JDK 21 ou posterior; o wrapper verifica o SHA-256 do Gradle que baixa). O guia: [Editores](1). Licença: Apache-2.0."
 
 #: docs/shortcuts.md
 msgid "Shortcuts: the short way to write the requests people write most"
-msgstr ""
+msgstr "Atalhos: a maneira curta de escrever as requisições que mais se escrevem"
 
 #: docs/shortcuts.md
 msgid "Every operation of KMIP can be sent from every language as a request with its fields ([the request form](1)). The Rust client also has a short way for each operation, a *call*: one method that takes what the operation needs, refined by more methods. Each binding has the same shortcuts, written as its language writes such things ([decision 0028](2)):"
-msgstr ""
+msgstr "Toda operação do KMIP pode ser enviada a partir de todas as linguagens como uma requisição com seus campos ([a forma com requisição](1)). O cliente Rust tem também uma maneira curta para cada operação, uma *chamada*: um método que recebe o que a operação precisa, refinado por mais métodos. Cada binding tem os mesmos atalhos, escritos como sua linguagem escreve essas coisas ([decisão 0028](2)):"
 
 #: docs/shortcuts.md
 msgid "The same request"
-msgstr ""
+msgstr "A mesma requisição"
 
 #: docs/shortcuts.md
 msgid "The whole list, with the Rust name of each"
-msgstr ""
+msgstr "A lista completa, com o nome em Rust de cada um"
 
 #: docs/shortcuts.md
 msgid "[rust/shortcuts.md](1)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[java/shortcuts.md](1)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[csharp/shortcuts.md](1)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[cpp/shortcuts.md](1)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[python/shortcuts.md](1)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[go/shortcuts.md](1)"
-msgstr ""
+msgstr "[go/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[node/shortcuts.md](1)"
-msgstr ""
+msgstr "[node/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
-msgstr ""
+msgstr "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, depois `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
 
 #: docs/shortcuts.md
 msgid "[c/shortcuts.md](1)"
-msgstr ""
+msgstr "[c/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "A shortcut builds the same request the request form builds: what it sends is the same, and so is everything that can be done with a request (send it, put it in a batch, send it without waiting, validate it, preview it). The request form stays, for every field the shortcuts do not cover."
-msgstr ""
+msgstr "Um atalho monta a mesma requisição que a forma com requisição monta: o que envia é o mesmo, e também tudo o que se pode fazer com uma requisição (enviá-la, pô-la em um lote, enviá-la sem esperar, validá-la, vê-la antes de enviar). A forma com requisição permanece, para todo campo que os atalhos não cobrem."
 
 #: docs/shortcuts.md
 msgid "What the shortcuts fill"
-msgstr ""
+msgstr "O que os atalhos preenchem"
 
 #: docs/shortcuts.md
 msgid "These are the defaults: what a shortcut puts in the request that its arguments do not say. They are the same in every language."
-msgstr ""
+msgstr "Estes são os valores padrão: o que um atalho põe na requisição que seus argumentos não dizem. São os mesmos em todas as linguagens."
 
 #: docs/shortcuts.md
 msgid "Shortcut (Rust)"
-msgstr ""
+msgstr "Atalho (Rust)"
 
 #: docs/shortcuts.md
 msgid "What it fills besides its arguments"
-msgstr ""
+msgstr "O que preenche além de seus argumentos"
 
 #: docs/shortcuts.md
 msgid "*Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list"
-msgstr ""
+msgstr "*Object Type* *Symmetric Key*; os atributos *Cryptographic Algorithm* e *Cryptographic Length*, os primeiros da lista"
 
 #: docs/shortcuts.md
 msgid "as `create_symmetric_key`, with the algorithm *AES*"
-msgstr ""
+msgstr "como `create_symmetric_key`, com o algoritmo *AES*"
 
 #: docs/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys)"
-msgstr ""
+msgstr "*Cryptographic Algorithm* e *Cryptographic Length* nos *Common Attributes* (as duas chaves)"
 
 #: docs/shortcuts.md
 msgid "*Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*)"
-msgstr ""
+msgstr "*Object Type*, lido do objeto (um objeto *Symmetric Key* é do tipo *Symmetric Key*)"
 
 #: docs/shortcuts.md
 msgid "the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same"
-msgstr ""
+msgstr "o atributo *Name*, do tipo *Uninterpreted Text String*. Não o de um par de chaves, que são dois objetos: no KMIP um nome é de um só objeto. Um *Name* acrescentado a uma lista de atributos sem seu tipo (tipo 0 em C, Java, C#, Python, Go e Node.js; o argumento omitido em C++) é o mesmo"
 
 #: docs/shortcuts.md
 msgid "a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "um *Name* nos *Private Key Attributes* e outro nos *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "*Create*, *Register*"
-msgstr ""
+msgstr "*Create*, *Register*"
 
 #: docs/shortcuts.md
 msgid "a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "uma *Cryptographic Usage Mask* nos *Private Key Attributes* e outra nos *Public Key Attributes*"
 
 #: docs/shortcuts.md
 msgid "an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](1))"
-msgstr ""
+msgstr "uma *Attribute Reference* para o atributo dessa tag; uma *Attribute Reference* dada em lugar da tag é enviada como está ([uma tag ou uma Attribute Reference](1))"
 
 #: docs/shortcuts.md
 msgid "the same, for the attribute to delete"
-msgstr ""
+msgstr "o mesmo, para o atributo a apagar"
 
 #: docs/shortcuts.md
 msgid "the cryptographic operations"
-msgstr ""
+msgstr "as operações criptográficas"
 
 #: docs/shortcuts.md
 msgid "*Init Indicator* true, *Final Indicator* true"
-msgstr ""
+msgstr "*Init Indicator* verdadeiro, *Final Indicator* verdadeiro"
 
 #: docs/shortcuts.md
 msgid "Every other shortcut copies its arguments into the fields of the same meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*)."
-msgstr ""
+msgstr "Todos os outros atalhos copiam seus argumentos para os campos do mesmo significado (`encrypt(id, data)` são o *Unique Identifier* e o *Data* de *Encrypt*; `.iv(bytes)` é seu *IV/Counter/Nonce*)."
 
 #: docs/shortcuts.md
 msgid "No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too (§4.16). Some servers assume both, and others refuse the request."
-msgstr ""
+msgstr "Nenhum atalho preenche os *Cryptographic Parameters*. Se a chave não tem nenhum próprio, a requisição precisa deles: o KMIP não tem um valor padrão para o *Block Cipher Mode*, e AES-GCM precisa também de um *Tag Length* (§4.16). Alguns servidores supõem os dois, e outros recusam a requisição."
 
 #: docs/shortcuts.md
 msgid "Shortcuts in each language"
-msgstr ""
+msgstr "Atalhos em cada linguagem"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "O cliente Rust tem uma chamada para cada uma das 64 operações que um cliente envia. Os bindings têm 24 delas, os começos que os programas mais escrevem, com as variações de cada uma; para as outras operações, e para qualquer campo que um atalho não cobre, usam a forma com requisição, que tem tudo. [rust/shortcuts.md](1) lista todas as chamadas e variações do cliente Rust e diz quais os bindings têm."
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
-msgstr ""
+msgstr "Um lote em todas as linguagens"
 
 #: docs/shortcuts.md
 msgid "A batch is the same thing everywhere: requests added one by one, each giving a receipt; one message; each result asked for with its receipt. It starts from the client, or the asynchronous pool, that sends it."
-msgstr ""
+msgstr "Um lote é a mesma coisa em toda parte: requisições acrescentadas uma a uma, cada uma dando um recibo; uma única mensagem; cada resultado pedido com seu recibo. Começa a partir do cliente, ou do pool assíncrono, que o envia."
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "Começar"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "Acrescentar"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "Enviar"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "Um resultado"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,155 +14131,155 @@ msgstr "`batch.add(request)`, ou `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`, um método por operação"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`, a resposta já preenchida"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`, um método por operação"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "A página de lotes de cada guia o tem completo: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "Tirar um objeto de uso leva uma ou duas operações, conforme seu estado: o KMIP só destrói um objeto no estado Pre-Active ou Deactivated (KMIP 2.1 §6.1.15), e um Compromised passa a Destroyed Compromised (o modelo de estados, §4.57), portanto um objeto Active é antes revogado; e um servidor pode recusar revogar um objeto que não está Active (o Cosmian KMS 5.30.0 o recusa para um Pre-Active, a menos que o motivo seja um comprometimento). Portanto toda linguagem tem *retire*, uma conveniência desta biblioteca sobre operações do padrão KMIP, não uma operação do KMIP. Envia, cada uma em uma mensagem própria:"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "*Get Attributes* do *State* do objeto, a menos que o programa informe o estado que conhece. Só se lê o estado: um atributo da resposta que a biblioteca não consegue ler é deixado de lado, digam as opções o que disserem;"
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "só se o estado é *Active*, *Revoke* com o motivo dado. No KMIP 3.0 *Revoke* sempre deixa o objeto Compromised (§6.1.51), portanto ali é *Deactivate*, a menos que o motivo seja um comprometimento (*Key Compromise*, *CA Compromise*, *AA Compromise*). O KMIP tem menos motivos para desativar do que para revogar: o código enviado é *Unspecified*, e a mensagem, a do motivo ou o nome de seu código (`Superseded`);"
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*, cuja resposta ele devolve."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**O objeto é destruído, e isso não pode ser desfeito**: o que só essa chave abre está perdido."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "Um objeto cujo estado o servidor não dá é destruído sem revogá-lo. A primeira requisição que falha termina a chamada com seu erro, e o que foi feito continua feito."
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "O identificador é o que o servidor deu, tal como o deu: um servidor KMIP 3.0 pode nomear seus objetos com uma *Reference*, e não aceitar de volta nada mais. O *ID Placeholder* e um lugar em um lote são recusados, e nada é enviado: cada requisição vai em uma mensagem própria, e não há nenhuma anterior que eles pudessem nomear."
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "Aposentar"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "O estado já conhecido"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "`spec::State::Active` como terceiro argumento"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "`State.ACTIVE` como terceiro argumento"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "`KMIP_STATE_ACTIVE` em lugar de 0"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "O motivo é um *Revocation Reason*: `RevocationReason::new(code)` em Rust; nos bindings um item dessa estrutura, como cada um o cria: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "Onde está retire"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "Retire está onde quer que os atalhos enviem algo: em todo cliente, em um cliente que um pool empresta, e em todo pool assíncrono, onde retorna como os outros atalhos retornam ali (um future, uma corrotina, um callback). O pool assíncrono envia suas requisições uma depois da outra por uma de suas conexões, sem bloquear quem chama."
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "Um cliente (e um que um pool empresta)"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "O próprio pool síncrono"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`: um pool empresta clientes e não tem chamadas próprias"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await` (`aio::Pool` empresta `aio::Client`)"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`: como em Rust"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`: como em Rust"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "`client.retire(..)`, que envia na hora"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`, um `std::future<DestroyResponse>`"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`: um pool de Go tem os métodos de um cliente"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`, que espera a resposta como fazem os outros métodos do pool"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`: como em Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`, depois `kmip_retire`: como em Rust"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`, cuja função de conclusão recebe um `kmip_destroy_response`"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**Não em um lote.** Um lote é uma única mensagem cujas requisições o servidor executa de uma vez, e retire são até três mensagens, a segunda e a terceira dependendo da resposta à primeira. Portanto não tem uma requisição própria: o `Batch` de Python, que tem um método para cada atalho, não tem `retire`, e nenhum `retire` dá nada a `batch.add` em nenhuma linguagem. Em um lote, escreva o que retire enviaria, *Revoke* e depois *Destroy* (de um objeto que você sabe que está Active), com as requisições de seus atalhos."
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "Uma tag ou uma Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "Em Rust, `delete_attribute(id, ...)` e `.attribute(...)` de `get_attributes` recebem um `impl Into<AttributeReference>`, e todo binding aceita as mesmas três formas:"
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**uma tag**: a *Attribute Reference* para o atributo dessa tag, um do padrão KMIP (*State*) ou um com uma tag de um fabricante;"
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**o nome de um atributo de fabricante**, sua *Vendor Identification* e seu *Attribute Name* ([vendors.md](1));"
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "**um item *Attribute Reference***, enviado como está."
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,463 +14287,463 @@ msgstr "Uma tag"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "O nome de um atributo de fabricante"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "Um item"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "montado com `kmip_item_structure`"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "Onde os atalhos são testados"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "Todo binding menos o de Node.js verifica que a requisição que cada atalho monta é a que a forma com requisição monta: `ShortcutsTest` em Java e C#, `tests/test_shortcuts.cpp` em C++ (alguns deles), `tests/test_shortcuts.py` em Python, `shortcuts_test.go` em Go, e os testes em C de `crates/kmipkit-ffi` (`tests/c/abi.c`). Depois envia ao servidor de testes do repositório as das operações que esse servidor executa ([testes](1)). Um atalho de uma operação que ele não executa (*Certify*, *Sign*, *MAC*...) só é comparado com a forma com requisição, ou é enviado e recusado como não oferecido, o que mostra que a mensagem passou. Os testes de Node.js enviam alguns deles a esse servidor, e não comparam nenhum."
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "Um atalho é o mesmo em todos os bindings: recebe os argumentos que a chamada de Rust recebe, todos obrigatórios, e preenche os mesmos valores padrão. Onde uma linguagem acrescenta algo, é uma conveniência sobre a mesma requisição (um identificador como uma string ou um `Id` em Java e C#; `object_type=` para um objeto que a biblioteca não conhece, em Python); a página de cada binding o diz. Em uma coisa Go tem menos: os dados de seus atalhos criptográficos são bytes. A saída de uma requisição anterior de um lote, que as outras linguagens também aceitam ali, é dada na requisição que o atalho monta ([go/shortcuts.md](1))."
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "O executor de casos da OASIS: `kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "A OASIS publica 609 casos de teste com o KMIP 2.0, 2.1 e 3.0: arquivos de requisições, cada uma seguida da resposta que um servidor conforme dá. Estão em [`tests/vectors/oasis/`](1), sem alterações. `kmipkit-oasis-player` envia as requisições de um caso a um servidor em execução e compara o que volta com o caso. Diz, caso a caso, se o servidor passou, e onde está a primeira diferença."
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "Mede um **servidor**. Os outros testes que leem esses arquivos ([testing.md](1)) medem a biblioteca: que ela lê e escreve cada mensagem deles."
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "O crate está no repositório e não é publicado ([decisão 0051](1))."
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[O relatório e o código de saída](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[Casos que se sabe que falham](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[Como se executa um caso](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[Como se compara uma resposta](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[O que não pode fazer](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[Como é testado](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "Isso executa os 49 casos obrigatórios do KMIP 2.1 de quatro perfis de servidor: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry e Basic Cryptographic."
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "O servidor. Obrigatório. Seu certificado tem que ser para este nome."
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "Sua porta, para TTLV sobre TLS ou, com `--https`, para HTTPS. 5696 se não é informada."
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "Sobre HTTPS, e não diretamente sobre TLS."
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "O mesmo, neste caminho. `/kmip` se não é informado."
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv` (se não é informado), `json` ou `xml`. Os dois últimos são sobre HTTPS. As respostas neles são lidas só nas formas que os Profiles definem."
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "A autoridade do certificado do servidor, em PEM."
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "O certificado de cliente e sua chave, em PEM. Vão juntos."
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "Os casos: cada `*.txt` da pasta e das pastas que há nela. Obrigatório."
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "Só os casos com este nome. `*` é qualquer texto. Informado várias vezes, os casos de qualquer um dos padrões."
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "Os casos que se sabe que falham ([abaixo](1))."
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "Escrever o relatório também ali."
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "O nome de um caso é o nome de seu arquivo sem `.txt`: `BL-M-1-21`. Os casos são executados na ordem de seus caminhos."
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "O relatório e o código de saída"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "Uma linha para cada caso, e depois as contagens. As mesmas linhas vão para a saída padrão e para o arquivo de `--report`."
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "Linha"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "Todas as respostas foram as do caso."
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "Uma não foi. A linha diz a primeira: o passo (a primeira requisição é o passo 1), o item, o que o caso espera e o que o servidor enviou. Quando o resultado de uma operação difere, seguem o motivo e a mensagem do servidor."
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "Falhou, e `--expect-fail` o tem. O motivo do arquivo está no fim. Um caso para o qual não se pôde abrir uma conexão não foi executado: é um `FAIL`, diga o arquivo o que disser."
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "Passou, e `--expect-fail` o tem."
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "Um valor é escrito como a biblioteca escreve uma árvore: seu tipo, e depois o valor, com os nomes do KMIP. Um relatório pode conter o que o servidor enviou, também material de chave: os casos só usam chaves de teste."
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "O código de saída do programa:"
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "Todos os casos escolhidos passaram, ou falharam e estão em `--expect-fail`."
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "Um caso falhou. Ou um caso de `--expect-fail` passou: sua linha tem que ser retirada do arquivo, para que o arquivo não possa ficar desatualizado."
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "Nada foi executado: uma opção errada, um arquivo que não pode ser lido, ou nenhum caso com esses nomes."
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "Casos que se sabe que falham"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail` recebe um arquivo de texto. Cada linha é o nome de um caso, um espaço, e por que ele falha. O motivo é obrigatório. As linhas vazias e as que começam com `#` não dizem nada."
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "Um caso do arquivo que não está entre os escolhidos é ignorado, portanto um só arquivo serve para execuções com `--only` diferentes."
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "Como se executa um caso"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**Uma conexão para cada caso**, aberta antes de sua primeira requisição e fechada depois da última."
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "Cada requisição é enviada como o caso a tem, como uma árvore bruta. O executor não usa as requisições tipadas da biblioteca, portanto pode enviar o que elas não escreveriam, e ler uma resposta que elas recusariam."
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**Símbolos.** Os casos escrevem `$UNIQUE_IDENTIFIER_0`, `$DATA_1` e similares onde um valor muda de uma execução para outra. A primeira resposta que tem um símbolo lhe dá seu valor; uma requisição posterior leva esse valor. Um símbolo em uma requisição que nenhuma resposta deu ainda (`$UNIQUE_IDENTIFIER_RANDOM_0`, o identificador que um cliente escolhe em *Import*) recebe um valor criado para a execução."
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**Tempo.** `$NOW` é o segundo em que o caso começa. `$NOW-3600` é uma hora antes dele."
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**Depois de uma diferença o resto do caso é enviado mesmo assim.** As últimas requisições de um caso revogam e destroem o que ele criou; o que ficasse em um servidor seria encontrado pelo *Locate* do caso seguinte. O relatório tem só a primeira diferença, e os identificadores dessa resposta são usados como os de qualquer outra. Se a conexão falha, o caso termina ali."
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "Como se compara uma resposta"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "Item a item, em ordem: a mesma tag, o mesmo tipo, o mesmo valor. Os KMIP Profiles 2.1, seção 4.1 (*Permitted Test Case Variations*), listam o que pode diferir e dizem que qualquer outra diferença não é conforme. Estas são as regras, cada uma com suas palavras nos Profiles. São as constantes no começo de [`compare.rs`](1)."
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "O que pode diferir"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "O valor de um símbolo que nomeia um objeto (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "Quem o dá é a primeira resposta. Todas as posteriores têm que ter o mesmo valor."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1, *Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "O valor de qualquer outro símbolo (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "Qualquer valor do tipo. O último é o que a requisição seguinte leva: os casos usam um só nome para vários valores."
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "`$NOW` em uma resposta"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "Qualquer data."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1, *Time Stamp*, e as datas “not specified in the request”"
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "`$NOW-3600` e similares em uma resposta"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "O segundo que a requisição deu, se uma requisição do caso levava o mesmo símbolo."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1: uma data que a requisição fixa não varia"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*, *Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "Qualquer valor. O item tem que estar ali."
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*, *Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "Podem estar ali ou não, com qualquer conteúdo."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1, \"may or may not be included\""
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "Pode estar ali onde o caso não tem nenhum."
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*, *Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "Qualquer conteúdo. O item tem que estar ali."
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Vendor Identification* na resposta a *Query*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "Qualquer valor."
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "Os atributos dentro de *Attributes*"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "Em qualquer ordem, e com outros além dos do caso. Cada um dos do caso tem que estar ali."
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2, “any permutation”, e 4.1.1, “additional attributes”"
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "A resposta a *Query*"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Os itens do caso, em qualquer ordem, com outros além dos do caso."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1: um servidor informa suas próprias operações e tipos de objeto. **Os Profiles não dizem que a ordem possa variar: os casos sim**, porque se contradizem entre si. `SASED-M-1` tem *Query*, *Locate* e *Destroy* nessa ordem, e `QS-M-1` tem os mesmos por seus nomes"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "As operações e os tipos de objeto na resposta a *Query*, em `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` e `MSGENC-JSON-M-1` das três versões"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "Quaisquer, mas pelo menos um de cada."
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
-msgstr ""
+msgstr "5.3.3, 5.4.4 e 5.5.4, nesses casos e em nenhum outro: “The specific list of operations and object types returned in the response MAY vary”"
 
 #: docs/oasis-player.md
 msgid "The answer to *Discover Versions*"
-msgstr ""
+msgstr "A resposta a *Discover Versions*"
 
 #: docs/oasis-player.md
 msgid "The versions of the case, in its order, with others between them."
-msgstr ""
+msgstr "As versões do caso, em sua ordem, com outras entre elas."
 
 #: docs/oasis-player.md
 msgid "The answer to *Get Attribute List*"
-msgstr ""
+msgstr "A resposta a *Get Attribute List*"
 
 #: docs/oasis-player.md
 msgid "The names of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Os nomes do caso, em qualquer ordem, com outros além dos do caso."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional attributes\". The cases give no order to keep: SKFF-M-9-30 has the same 26 names in one order, and SKFF-M-10-30, 11 and 12 in another"
-msgstr ""
+msgstr "4.1.1, “additional attributes”. Os casos não dão uma ordem a respeitar: SKFF-M-9-30 tem os mesmos 26 nomes em uma ordem, e SKFF-M-10-30, 11 e 12 em outra"
 
 #: docs/oasis-player.md
 msgid "A text that has the name of the case (the *Name* of an object)"
-msgstr ""
+msgstr "Um texto que tem o nome do caso (o *Name* de um objeto)"
 
 #: docs/oasis-player.md
 msgid "May have something before it: `tenant7/BL-M-1-21`."
-msgstr ""
+msgstr "Pode ter algo antes dele: `tenant7/BL-M-1-21`."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional vendor or application prefixes\""
-msgstr ""
+msgstr "4.1.1, \"additional vendor or application prefixes\""
 
 #: docs/oasis-player.md
 msgid "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, the authentication tag and a wrapped *Key Value*, **of a key the server generated**"
-msgstr ""
+msgstr "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, a tag de autenticação e um *Key Value* empacotado, **de uma chave que o servidor gerou**"
 
 #: docs/oasis-player.md
 msgid "Any value ([below](1))."
-msgstr ""
+msgstr "Qualquer valor ([abaixo](1))."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"generated by the server\""
-msgstr ""
+msgstr "4.1.1, \"generated by the server\""
 
 #: docs/oasis-player.md
 msgid "*Data* in the answer to *RNG Retrieve*"
-msgstr ""
+msgstr "*Data* na resposta a *RNG Retrieve*"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "What *Encrypt* and *Sign* give when they draw a random number: RSA encryption, RSASSA-PSS, ECDSA, DSA, an IV of the server. The parameters may be those of the request or those the key was registered with."
-msgstr ""
+msgstr "O que dão *Encrypt* e *Sign* quando sorteiam um número aleatório: criptografia RSA, RSASSA-PSS, ECDSA, DSA, um IV do servidor. Os parâmetros podem ser os da requisição ou aqueles com que a chave foi registrada."
 
 #: docs/oasis-player.md
 msgid "Any value: that it opens or is valid is for a later request of the case, if it has one."
-msgstr ""
+msgstr "Qualquer valor: que ele abra ou seja válido cabe a uma requisição posterior do caso, se ele tem uma."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"the operation inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"the operation inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "A *Big Integer*"
-msgstr ""
+msgstr "Um *Big Integer*"
 
 #: docs/oasis-player.md
 msgid "Compared as a number: TTLV pads it to eight bytes."
-msgstr ""
+msgstr "Comparado como um número: o TTLV o completa até oito bytes."
 
 #: docs/oasis-player.md
 msgid "not a variation"
-msgstr ""
+msgstr "não é uma variação"
 
 #: docs/oasis-player.md
 msgid "A server that adds a *Client Correlation Value* or a *Server Correlation Value* to the header of its responses, or leaves one out, has that difference in the first step of every case. `play_with_any_correlation` plays a case without looking at those two, to see what comes after: it is not the conformance of the Profiles."
-msgstr ""
+msgstr "Um servidor que acrescenta um *Client Correlation Value* ou um *Server Correlation Value* ao cabeçalho de suas respostas, ou omite um, tem essa diferença no primeiro passo de cada caso. `play_with_any_correlation` executa um caso sem olhar esses dois, para ver o que vem depois: não é a conformidade dos Profiles."
 
 #: docs/oasis-player.md
 msgid "Read strictly, where the Profiles leave room:"
-msgstr ""
+msgstr "Lido estritamente, onde os Profiles deixam margem:"
 
 #: docs/oasis-player.md
 msgid "an item whose value may vary must still be there (*Server Correlation Value* in the header of every response whose case has one);"
-msgstr ""
+msgstr "um item cujo valor pode variar tem que estar ali mesmo assim (*Server Correlation Value* no cabeçalho de toda resposta cujo caso tem um);"
 
 #: docs/oasis-player.md
 msgid "an attribute of the case must be in the response, also *Object Group* and the attributes of a vendor;"
-msgstr ""
+msgstr "um atributo do caso tem que estar na resposta, também *Object Group* e os atributos de um fabricante;"
 
 #: docs/oasis-player.md
 msgid "*Key Format Type* and the *Hashing Algorithm* of a digest are compared."
-msgstr ""
+msgstr "comparam-se o *Key Format Type* e o *Hashing Algorithm* de um digest."
 
 #: docs/oasis-player.md
 msgid "Keys the server generated"
-msgstr ""
+msgstr "Chaves que o servidor gerou"
 
 #: docs/oasis-player.md
 msgid "A case that creates a key on the server and then reads it has the key of the server the case was written with: SKFF-M-5-21 expects `ff52f70583d7321722c6d4e5e4605071`. No other server draws that key, and the Profiles let it vary. So does everything that comes of that key: its digest, and what *Encrypt*, *Sign* or *MAC* give with it."
-msgstr ""
+msgstr "Um caso que cria uma chave no servidor e depois a lê tem a chave do servidor com que o caso foi escrito: SKFF-M-5-21 espera `ff52f70583d7321722c6d4e5e4605071`. Nenhum outro servidor sorteia essa chave, e os Profiles a deixam variar. Também tudo o que vem dessa chave: seu digest, e o que *Encrypt*, *Sign* ou *MAC* dão com ela."
 
 #: docs/oasis-player.md
 msgid "The player follows which objects the server generated: those that *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* and *Create Split Key* make, and a key that *Derive Key* makes from one of them. In a batch item that is about such an object (it names it, or its request does), the values of the row above are not compared. For an object the case registers, they are: its key is the case's, and so is its ciphertext."
-msgstr ""
+msgstr "O executor acompanha quais objetos o servidor gerou: os que *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* e *Create Split Key* criam, e uma chave que *Derive Key* cria a partir de um deles. Em um item do lote que trata de um objeto assim (ele o nomeia, ou sua requisição o faz), os valores da linha acima não são comparados. Para um objeto que o caso registra, são: sua chave é a do caso, e também seu texto cifrado."
 
 #: docs/oasis-player.md
 msgid "Fourteen of the 49 cases above need this rule: SKFF-M-5 to 12, SKLC-M-1 to 3 and CS-BC-M-1 to 3."
-msgstr ""
+msgstr "Quatorze dos 49 casos acima precisam desta regra: SKFF-M-5 a 12, SKLC-M-1 a 3 e CS-BC-M-1 a 3."
 
 #: docs/oasis-player.md
 msgid "What it cannot do"
-msgstr ""
+msgstr "O que não pode fazer"
 
 #: docs/oasis-player.md
 msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
-msgstr ""
+msgstr "**14 dos 609 casos não são lidos.** Usam dois nomes que o KMIP não define, que o decodificador XML da biblioteca recusa ([os desvios conhecidos](1)): `TC-CERTATTR-1` e `TC-PKCS12-1` nas três versões, `TC-PKCS12-3-30`, e sete casos `TC-DLOGIN`. Nenhum é um caso obrigatório. O executor informa um caso assim como falho, com o motivo."
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
-msgstr ""
+msgstr "**Não escolhe a codificação de um caso.** Os dos perfis HTTPS, JSON e XML (`MSGENC-*`) são executados como diz `--encoding`, como os outros: uma execução para cada um, com `--only`."
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
