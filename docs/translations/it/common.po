@@ -4902,8 +4902,10 @@ msgid "null: nothing is checked"
 msgstr "null: non si controlla nulla"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "Le liste di revoca in cui si cercano il certificato di chi si connette e la sua catena. Conta ogni lista di tutte queste. Dalla 1.6.0."
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "Le liste di revoca in cui si cercano il certificato di chi si connette e la sua catena. Conta ogni lista di tutte queste. Dalla 1.6.0"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5266,7 +5268,9 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Una richiesta si inizia con una scorciatoia, si affina e si invia:"
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+#, fuzzy
+#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgstr "La forma con la richiesta è per un'operazione senza scorciatoia (*Query*, *Export*, *Derive Key*...), un campo che nessuna scorciatoia copre, e il codice che gestisce richieste di qualsiasi operazione ([richieste](1))."
 
 #: docs/java.md

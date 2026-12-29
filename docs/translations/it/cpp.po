@@ -2602,7 +2602,9 @@ msgid "`lopts.message_timeout` does the same for each whole message after it, re
 msgstr "`lopts.message_timeout` fa lo stesso per ogni messaggio intero dopo di esso, ricevuto o inviato: se non si imposta, 120 secondi, o `lopts.timeout` se quello è più lungo, e nessun limite se quello è disattivato. Oltre, `serve()` lancia `kmipkit::TimeoutError` e la connessione si chiude. L'attesa del messaggio successivo non è compresa: quella è `lopts.timeout`."
 
 #: docs/cpp/server-requests.md
-msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket()`, dalla 1.6.0, è il numero del suo socket (un descrittore di file o, su Windows, un `SOCKET`), per usare `setsockopt` su ciò per cui il listener non ha un'impostazione. Il socket resta della libreria: non si chiude, non si legge e non si scrive, e non si usa dopo l'handshake."
 
 #: docs/cpp/server-requests.md
