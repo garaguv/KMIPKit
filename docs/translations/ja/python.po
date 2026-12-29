@@ -2331,11 +2331,11 @@ msgstr ""
 
 #: docs/python/errors.md
 msgid "`Listener.accept` or `Listener.incoming` on a listener that was closed (`Listener.close`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "閉じられたリスナー（`Listener.close`）での `Listener.accept` または `Listener.incoming`。待つ前か、待っている間に閉じられました。失敗ではなく、受け入れの終わりです。"
 
 #: docs/python/errors.md
 msgid "The request hook (`Options.request_hook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "リクエストフック（`Options.request_hook`）が、リクエストを拒否したか、プログラムが書いたものを変えるリクエストを返しました。理由はメッセージにあります（[リクエストの検査](1)）。"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "ライブラリにそのためのプロファイルがない場合: 書いて読み込めます。`Profile.from_file(path, version)`（[プロファイルの読み込み](1)）。"
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."
