@@ -3,1071 +3,1071 @@ msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: README.md
 msgid "The documentation in **English** · [Español](1)"
-msgstr ""
+msgstr "La documentation en **English** · [Español](1)"
 
 #: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
-msgstr ""
+msgstr "Une bibliothèque cliente pour **KMIP**, le Key Management Interoperability Protocol de l'OASIS : le protocole que parlent les gestionnaires de clés et les HSM, pour qu'une application puisse créer, trouver, utiliser et mettre hors service des clés qui ne quittent jamais le serveur ([ce qu'est KMIP, en une page](1))."
 
 #: README.md
 msgid "One library written in Rust, and the same library from **C**, **Java**, **C#**, **C++**, **Python**, **Go** and **Node.js**."
-msgstr ""
+msgstr "Une seule bibliothèque écrite en Rust, et la même bibliothèque depuis **C**, **Java**, **C#**, **C++**, **Python**, **Go** et **Node.js**."
 
 #: README.md
 msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
-msgstr ""
+msgstr "**État : version 1.5.1 ; la première version stable a été la 1.0.0.** Chaque paquet (Rust, C, Java, C#, C++, Python, Go, Node.js) a sa propre version, son changelog et son tag, et la CI compile et publie ses versions ([versions et publications](1)) ; la 1.3.0 est la première de Node.js. Toutes les opérations de KMIP 2.0, 2.1 et 3.0 sont implémentées et testées, et les cas de test de l'OASIS sont lus et écrits : ils couvrent 56 des 64 opérations qu'envoie un client ([tests](2)) ; trois vrais serveurs ont été testés jusqu'ici (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 et le serveur KMIP de PQCToday 0.17.0, en KMIP 3.0). L'interface est arrêtée : seule une version MAJEURE casse un programme, sauf la 1.5.0, la seule exception ([pourquoi](3), [que changer](4)). [Ce qui existe et ce qui n'existe pas](5) est écrit pour ceux qui doivent l'approuver."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
-msgstr ""
+msgstr "2.0, 2.1 et 3.0 (la 3.0 est encore à l'état de projet à l'OASIS). Le client parle la première version de la liste du serveur, dans son ordre de préférence, qu'il a lui aussi. KMIP 1.x n'est pas pris en charge."
 
 #: README.md
 msgid "Every one in the specification: the 64 a client sends (*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...), and answering the 5 a server can send (*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
-msgstr ""
+msgstr "Toutes celles de la spécification : les 64 qu'envoie un client (*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...), et la réponse aux 5 que peut envoyer un serveur (*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
 
 #: README.md
 msgid "Encodings"
-msgstr ""
+msgstr "Encodages"
 
 #: README.md
 msgid "TTLV (binary), JSON and XML."
-msgstr ""
+msgstr "TTLV (binaire), JSON et XML."
 
 #: README.md
 msgid "TLS on port 5696, and HTTPS. TLS is OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12."
-msgstr ""
+msgstr "TLS sur le port 5696, et HTTPS. TLS est celui d'OpenSSL : TLS 1.2 et 1.3, TLS mutuel, PEM et PKCS#12."
 
 #: README.md
 msgid "Client"
-msgstr ""
+msgstr "Client"
 
 #: README.md
 msgid "Blocking, and asynchronous on tokio. Reconnects, by default repeats only requests that only read, pools of connections, batches."
-msgstr ""
+msgstr "Bloquant, et asynchrone sur tokio. Se reconnecte, ne répète par défaut que les requêtes qui ne font que lire, pools de connexions, lots."
 
 #: README.md
 msgid "From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](1) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`; from 1.3.0 on, their rows [found by an exact value](2), and what that reveals. A documented format with test vectors ([envelope encryption](3))."
-msgstr ""
+msgstr "À partir de la 1.1.0 : des octets, des champs d'une base de données et des fichiers scellés dans le programme avec une clé qui leur est propre et qu'une clé du KMS protège, liés à un contexte ; la rotation de la clé du KMS sans rechiffrer les données. À partir de la 1.2.0, des [colonnes d'une base de données](1) scellées et ouvertes par JPA, Entity Framework Core, SQLAlchemy ou `database/sql` ; à partir de la 1.3.0, leurs lignes [trouvées par une valeur exacte](2), et ce que cela révèle. Un format documenté, avec des vecteurs de test ([chiffrement d'enveloppe](3))."
 
 #: README.md
 msgid "Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](1)."
-msgstr ""
+msgstr "Avec KMIP 3.0 : signer avec ML-DSA et partager un secret avec ML-KEM, sans que les clés privées quittent jamais le serveur, avec [un exemple dans chaque langage](1)."
 
 #: README.md
 msgid "JSON Web Tokens"
-msgstr ""
+msgstr "JSON Web Tokens"
 
 #: README.md
 msgid "From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](1)."
-msgstr ""
+msgstr "À partir de la 1.3.0 : signés avec une clé qui ne quitte jamais le KMS, par la bibliothèque JWT que le programme a déjà si elle accepte un signataire, et les clés publiques sous forme de JWK Set, avec [un exemple dans chaque langage](1)."
 
 #: README.md
 msgid "Keys for TLS and certificates"
-msgstr ""
+msgstr "Clés pour TLS et les certificats"
 
 #: README.md
 msgid "From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C# (and, from 1.4.0 on, a type for Ed25519), `cryptography` in Python, and [how in every language](1), with what does not work."
-msgstr ""
+msgstr "À partir de la 1.3.0 : une clé privée qui ne quitte jamais le KMS, comme la plateforme en veut une : `crypto.Signer` en Go, un provider JCA en Java, `RSA` et `ECDsa` en C# (et, à partir de la 1.4.0, un type pour Ed25519), `cryptography` en Python, et [comment dans chaque langage](1), avec ce qui ne fonctionne pas."
 
 #: README.md
 msgid "Keys for a cloud"
-msgstr ""
+msgstr "Clés pour un cloud"
 
 #: README.md
 msgid "From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](1)). The import itself has not been tried in any of them."
-msgstr ""
+msgstr "À partir de la 1.3.0 : une clé du KMS enveloppée par le KMS lui-même sous la forme qu'importent AWS KMS, Azure Key Vault et Google Cloud KMS ([apporter votre propre clé](1)). L'import lui-même n'a été essayé dans aucun d'eux."
 
 #: README.md
 msgid "Keys of tapes"
-msgstr ""
+msgstr "Clés des bandes"
 
 #: README.md
 msgid "From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](1))."
-msgstr ""
+msgstr "À partir de la 1.6.0 : le code-barres et l'identifiant de clé d'une bande comme attributs de sa clé, comme le demande le profil *Tape Library Client* de KMIP ([les clés des bandes](1))."
 
 #: README.md
 msgid "Another server"
-msgstr ""
+msgstr "Un autre serveur"
 
 #: README.md
 msgid "From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](1)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM."
-msgstr ""
+msgstr "À partir de la 1.3.0 : toutes les clés d'un serveur KMIP déplacées vers un autre, enveloppées en chemin, dans une exécution qui peut être répétée à blanc et arrêtée, avec un rapport et la table des nouveaux identifiants ([déplacer des clés](1)). Parmi les vrais serveurs, elle a été exécutée avec Cosmian KMS et Utimaco ESKM."
 
 #: README.md
 msgid "From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](1))."
-msgstr ""
+msgstr "À partir de la 1.3.0 (1.2.0 de la crypto-agilité pour Rust, C et Go) : lesquels de ceux qui sont dans le KMS expirent bientôt, avec un code de sortie pour une supervision, et leur renouvellement pour la même clé ou pour une nouvelle, l'ancienne étant conservée ([certificats](1))."
 
 #: README.md
 msgid "Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](1))."
-msgstr ""
+msgstr "Chaque erreur dit si le serveur a refusé (`KMIP server: ...`) ou si la bibliothèque n'a pas eu de réponse exploitable (`KMIPKit: ...`), son type et, quand la bibliothèque peut le dire, une indication de ce qu'il faut vérifier. Les requêtes peuvent être validées et vues en aperçu avant leur envoi ; les traces montrent chaque message sans ses secrets ; les logs de la bibliothèque, désactivés par défaut, montrent ce qu'elle fait ([diagnostic](1))."
 
 #: README.md
 msgid "Servers that are not strict"
-msgstr ""
+msgstr "Serveurs qui ne sont pas stricts"
 
 #: README.md
 msgid "The default is what KMIP says. What a particular server needs beyond that is a setting, off unless asked for, of the connection or of one call; a server's **profile** (`profiles::cosmian_kms(\"5.30.0\")`) sets those one product at one version needs; `client.detect_profile()` asks the server which profile it needs, without applying it, and a profile for a server the library does not have can be loaded from a file ([profiles](1), [the format](2)). Each vendor's additions are tables of their own."
-msgstr ""
+msgstr "La valeur par défaut est ce que dit KMIP. Ce dont un serveur particulier a besoin en plus est un paramètre, désactivé sauf si on le demande, de la connexion ou d'un seul appel ; le **profil** d'un serveur (`profiles::cosmian_kms(\"5.30.0\")`) règle ceux dont a besoin un produit à une version donnée ; `client.detect_profile()` demande au serveur de quel profil il a besoin, sans l'appliquer, et le profil d'un serveur que la bibliothèque n'a pas peut se charger depuis un fichier ([profils](1), [le format](2)). Les ajouts de chaque fournisseur sont dans des tables à eux."
 
 #: README.md
 msgid "It is a client. It is not a KMIP server or a proxy, and it contains no cryptographic algorithm of its own: keys are made and used by the server, and TLS is OpenSSL's. [Scope, and when not to use it](1)."
-msgstr ""
+msgstr "C'est un client. Ce n'est ni un serveur KMIP ni un proxy, et il ne contient aucun algorithme cryptographique à lui : les clés sont créées et utilisées par le serveur, et TLS est celui d'OpenSSL. [Périmètre, et quand ne pas l'utiliser](1)."
 
 #: README.md
 msgid "Languages"
-msgstr ""
+msgstr "Langages"
 
 #: README.md
 msgid "Rust 1.94 or later, OpenSSL 3 with its headers"
-msgstr ""
+msgstr "Rust 1.94 ou ultérieur, OpenSSL 3 avec ses en-têtes"
 
 #: README.md
 msgid "`cargo add kmipkit` ([crates.io](1))"
-msgstr ""
+msgstr "`cargo add kmipkit` ([crates.io](1))"
 
 #: README.md
 msgid "[docs/rust.md](1)"
-msgstr ""
+msgstr "[docs/rust.md](1)"
 
 #: README.md
 msgid "A C11 compiler"
-msgstr ""
+msgstr "Un compilateur C11"
 
 #: README.md
 msgid "A prebuilt archive of the [release `v1.5.1`](1)"
-msgstr ""
+msgstr "Une archive précompilée de la [version publiée `v1.5.1`](1)"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
-msgstr ""
+msgstr "[docs/c-abi.md](1)"
 
 #: README.md
 msgid "Java 22 or later (no JNI)"
-msgstr ""
+msgstr "Java 22 ou ultérieur (sans JNI)"
 
 #: README.md
 msgid "`io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit` (Maven Central) ; à partir de la 1.1.0, la bibliothèque C est à l'intérieur"
 
 #: README.md
 msgid "[docs/java.md](1)"
-msgstr ""
+msgstr "[docs/java.md](1)"
 
 #: README.md
 msgid "C# (.NET)"
-msgstr ""
+msgstr "C# (.NET)"
 
 #: README.md
 msgid ".NET 8 (LTS) or later (NativeAOT compatible)"
-msgstr ""
+msgstr ".NET 8 (LTS) ou ultérieur (compatible avec NativeAOT)"
 
 #: README.md
 msgid "`dotnet add package KmipKit` ([NuGet](1)); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`dotnet add package KmipKit` ([NuGet](1)) ; à partir de la 1.1.0, la bibliothèque C est à l'intérieur"
 
 #: README.md
 msgid "[docs/csharp.md](1)"
-msgstr ""
+msgstr "[docs/csharp.md](1)"
 
 #: README.md
 msgid "A C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "Un compilateur C++20, CMake 3.21+"
 
 #: README.md
 msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "Les sources de la [version publiée `v1.5.1`](1), compilées avec CMake, et la bibliothèque C (`-DKMIPKIT_CPP_FETCH_C=ON` la télécharge, à partir de la 1.1.0)"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
-msgstr ""
+msgstr "[docs/cpp.md](1)"
 
 #: README.md
 msgid "Python 3.10 or later"
-msgstr ""
+msgstr "Python 3.10 ou ultérieur"
 
 #: README.md
 msgid "`pip install kmipkit` ([PyPI](1))"
-msgstr ""
+msgstr "`pip install kmipkit` ([PyPI](1))"
 
 #: README.md
 msgid "[docs/python.md](1)"
-msgstr ""
+msgstr "[docs/python.md](1)"
 
 #: README.md
 msgid "Go 1.24 or later, with cgo"
-msgstr ""
+msgstr "Go 1.24 ou ultérieur, avec cgo"
 
 #: README.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, et la bibliothèque C (`go run .../cmd/kmipkit-library` la télécharge, à partir de la 1.1.0)"
 
 #: README.md
 msgid "[docs/go.md](1)"
-msgstr ""
+msgstr "[docs/go.md](1)"
 
 #: README.md
 msgid "Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript"
-msgstr ""
+msgstr "Node.js 22.13 ou ultérieur ; modules ES ou CommonJS, avec les types de TypeScript"
 
 #: README.md
 msgid "`npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](1))"
-msgstr ""
+msgstr "`npm install kmipkit` (npm), nouveau dans la 1.3.0 ; la bibliothèque C est à l'intérieur ([sur quels systèmes](1))"
 
 #: README.md
 msgid "[docs/node.md](1)"
-msgstr ""
+msgstr "[docs/node.md](1)"
 
 #: README.md
 msgid "Every language has every operation of KMIP with all its fields, its own guide and examples, and the same verification of a server. Of the rest of the Rust library each has nearly all: [what each language has](1) says it, row by row. C, Java, C#, C++, Python, Go and Node.js call one native library, `kmipkit_c`, which is the Rust library behind a C header; none of them adds a dependency beyond its language's standard library."
-msgstr ""
+msgstr "Chaque langage a toutes les opérations de KMIP avec tous leurs champs, son propre guide et ses exemples, et la même vérification d'un serveur. Du reste de la bibliothèque Rust, chacun a presque tout : [ce qu'offre chaque langage](1) le dit, ligne par ligne. C, Java, C#, C++, Python, Go et Node.js appellent une seule bibliothèque native, `kmipkit_c`, qui est la bibliothèque Rust derrière un en-tête C ; aucun n'ajoute de dépendance au-delà de la bibliothèque standard de son langage."
 
 #: README.md
 msgid "The C library is published as archives on GitHub, for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); the Python wheels for those five platforms carry it inside. Elsewhere, or for a commit that is not released, the library is built from this repository, which needs a Rust toolchain and OpenSSL with its headers. [Platforms and requirements](1) has the systems and versions that are tested; [versions and releases](2) what each release contains and how to check a download."
-msgstr ""
+msgstr "La bibliothèque C est publiée sous forme d'archives sur GitHub, pour Linux (x86-64, arm64), macOS (arm64, x86-64) et Windows (x86-64) ; les wheels Python pour ces cinq plateformes la contiennent. Ailleurs, ou pour un commit qui n'est pas publié, la bibliothèque se compile depuis ce dépôt, ce qui demande une chaîne d'outils Rust et OpenSSL avec ses en-têtes. [Plateformes et prérequis](1) donne les systèmes et les versions qui sont testés ; [versions et publications](2), ce que contient chaque version publiée et comment vérifier un téléchargement."
 
 #: README.md
 msgid "[Crypto-agility](1), policies about keys and algorithms that are kept outside the program, is a package of its own in each of the eight languages, `kmipkit-agility`. It is optional."
-msgstr ""
+msgstr "La [crypto-agilité](1), des politiques sur les clés et les algorithmes gardées hors du programme, est un paquet à part dans chacun des huit langages, `kmipkit-agility`. Elle est facultative."
 
 #: README.md
 msgid "The KMIP profiles it covers"
-msgstr ""
+msgstr "Les profils KMIP qu'il couvre"
 
 #: README.md
 msgid "A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over TLS, and reads the answers."
-msgstr ""
+msgstr "Un profil dit quelle partie de KMIP a un client ou un serveur, et l'OASIS publie des cas de test pour chacun. Voici les profils de client de *KMIP Profiles* 2.0, 2.1 et 3.0, et combien des cas obligatoires de chacun réussissent : la bibliothèque envoie les requêtes du cas avec ses propres appels typés, sur TLS, et lit les réponses."
 
 #: README.md
 msgid "13 of 13"
-msgstr ""
+msgstr "13 sur 13"
 
 #: README.md
 msgid "21 of 21"
-msgstr ""
+msgstr "21 sur 21"
 
 #: README.md
 msgid "1 of 1"
-msgstr ""
+msgstr "1 sur 1"
 
 #: README.md
 msgid "3 of 3"
-msgstr ""
+msgstr "3 sur 3"
 
 #: README.md
 msgid "4 of 4"
-msgstr ""
+msgstr "4 sur 4"
 
 #: README.md
 msgid "22 of 22"
-msgstr ""
+msgstr "22 sur 22"
 
 #: README.md
 msgid "18 of 18"
-msgstr ""
+msgstr "18 sur 18"
 
 #: README.md
 msgid "3 of 3, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "3 sur 3, [avec les attributs des bandes](1)"
 
 #: README.md
 msgid "2 of 2"
-msgstr ""
+msgstr "2 sur 2"
 
 #: README.md
 msgid "2 of 2, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "2 sur 2, avec OpenSSL 3.5 ou ultérieur"
 
 #: README.md
 msgid "in part, 1 of 1"
-msgstr ""
+msgstr "en partie, 1 sur 1"
 
 #: README.md
 msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
-msgstr ""
+msgstr "**C'est ce que montrent les tests de ce projet, et non un certificat** : personne d'autre ne l'a vérifié."
 
 #: README.md
 msgid "It is with [these TLS settings](1). By default the client also offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "C'est avec [ces paramètres TLS](1). Par défaut, le client propose aussi des suites de chiffrement que les profils ne listent pas."
 
 #: README.md
 msgid "*In part*: something that the profile asks for is not there, or is for the program to do: [what, and why](1)."
-msgstr ""
+msgstr "*En partie* : quelque chose que demande le profil n'y est pas, ou revient au programme : [quoi, et pourquoi](1)."
 
 #: README.md
 msgid "The profiles of a server are not here: the library is a client."
-msgstr ""
+msgstr "Les profils d'un serveur ne sont pas ici : la bibliothèque est un client."
 
 #: README.md
 msgid "[Clause by clause, with the test of each](1)."
-msgstr ""
+msgstr "[Clause par clause, avec le test de chacune](1)."
 
 #: README.md
 msgid "A first request"
-msgstr ""
+msgstr "Une première requête"
 
 #: README.md
 msgid "Connect with mutual TLS, have the server make an AES key, and encrypt with it. The key never leaves the server:"
-msgstr ""
+msgstr "Se connecter en TLS mutuel, faire créer une clé AES par le serveur, et chiffrer avec elle. La clé ne quitte jamais le serveur :"
 
 #: README.md
 msgid "No tags, no TTLV, no batch items: every operation of the specification has a call of this shape. A first program in [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6) and [Node.js](7) is at the top of each guide."
-msgstr ""
+msgstr "Pas de tags, pas de TTLV, pas d'éléments de lot : chaque opération de la spécification a un appel de cette forme. Un premier programme en [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6) et [Node.js](7) est au début de chaque guide."
 
 #: README.md
 msgid "Try it now, without a KMIP server"
-msgstr ""
+msgstr "Essayez-le tout de suite, sans serveur KMIP"
 
 #: README.md
 msgid "The repository has the small server its own tests use. It answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), *Discover Versions* and *Query* ([how](1)), and keeps its keys in memory: enough for a first request, not a server to keep keys in. You need Rust and OpenSSL's headers (on Debian and Ubuntu, the packages `libssl-dev` and `pkg-config`)."
-msgstr ""
+msgstr "Le dépôt contient le petit serveur qu'utilisent ses propres tests. Il répond à *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, aux quatre opérations sur les attributs, à *Re-key*, *Re-key Key Pair*, *Encrypt* et *Decrypt* (un XOR avec la clé, pas de la cryptographie), *Discover Versions* et *Query* ([comment](1)), et garde ses clés en mémoire : assez pour une première requête, pas un serveur où garder des clés. Il vous faut Rust et les en-têtes d'OpenSSL (sur Debian et Ubuntu, les paquets `libssl-dev` et `pkg-config`)."
 
 #: README.md
 msgid "It wrote certificates in `/tmp/kmipkit-certs` and listens on the first port it printed (yours will be another) until its input is closed. In a second terminal, in the same directory, run [`quickstart.rs`](1), a whole program that connects, creates a key, reads it back and destroys it:"
-msgstr ""
+msgstr "Il a écrit des certificats dans `/tmp/kmipkit-certs` et écoute sur le premier port qu'il a affiché (le vôtre sera différent) jusqu'à la fermeture de son entrée. Dans un second terminal, dans le même répertoire, lancez [`quickstart.rs`](1), un programme complet qui se connecte, crée une clé, la relit et la détruit :"
 
 #: README.md
 msgid "Against your own server, set `KMIP_HOST` and the three files to its own. From there:"
-msgstr ""
+msgstr "Avec votre propre serveur, donnez à `KMIP_HOST` et aux trois fichiers les siens. À partir de là :"
 
 #: README.md
 msgid "The guide of your language starts from a program like this one and goes on to everything else: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Le guide de votre langage part d'un programme comme celui-ci et continue avec tout le reste : [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: README.md
 msgid "Complete programs, one per task (connecting, the life of a key, encrypting, signing, exporting a wrapped key, certificates, pools, diagnostics), are in [`crates/kmipkit/examples/`](1), and in [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8)."
-msgstr ""
+msgstr "Des programmes complets, un par tâche (se connecter, la vie d'une clé, chiffrer, signer, exporter une clé enveloppée, les certificats, les pools, le diagnostic), sont dans [`crates/kmipkit/examples/`](1), et en [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) et [Node.js](8)."
 
 #: README.md
 msgid "You"
-msgstr ""
+msgstr "Vous"
 
 #: README.md
 msgid "Start at"
-msgstr ""
+msgstr "Commencez par"
 
 #: README.md
 msgid "Write Rust"
-msgstr ""
+msgstr "Écrivez en Rust"
 
 #: README.md
 msgid "Write C, or a binding for another language"
-msgstr ""
+msgstr "Écrivez en C, ou un binding pour un autre langage"
 
 #: README.md
 msgid "Write Java, C#, C++, Python, Go or JavaScript"
-msgstr ""
+msgstr "Écrivez en Java, C#, C++, Python, Go ou JavaScript"
 
 #: README.md
 msgid "[docs/java.md](1), [docs/csharp.md](2), [docs/cpp.md](3), [docs/python.md](4), [docs/go.md](5), [docs/node.md](6)"
-msgstr ""
+msgstr "[docs/java.md](1), [docs/csharp.md](2), [docs/cpp.md](3), [docs/python.md](4), [docs/go.md](5), [docs/node.md](6)"
 
 #: README.md
 msgid "Look for one operation"
-msgstr ""
+msgstr "Cherchez une opération"
 
 #: README.md
 msgid "Its page, with a basic and an advanced example, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) or [Node.js](8)"
-msgstr ""
+msgstr "Sa page, avec un exemple de base et un exemple avancé, en [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) ou [Node.js](8)"
 
 #: README.md
 msgid "Have never used KMIP"
-msgstr ""
+msgstr "N'avez jamais utilisé KMIP"
 
 #: README.md
 msgid "[What KMIP is](1) and the [glossary](2)"
-msgstr ""
+msgstr "[Ce qu'est KMIP](1) et le [glossaire](2)"
 
 #: README.md
 msgid "Have to approve it as a dependency (security, legal, architecture, risk)"
-msgstr ""
+msgstr "Devez l'approuver comme dépendance (sécurité, juridique, architecture, risque)"
 
 #: README.md
 msgid "[docs/evaluating/](1): each question answered in a few lines, with the evidence"
-msgstr ""
+msgstr "[docs/evaluating/](1) : chaque question a sa réponse en quelques lignes, avec les preuves"
 
 #: README.md
 msgid "Want to know what has passed against a real server, check by check, in your language"
-msgstr ""
+msgstr "Voulez savoir ce qui a réussi avec un vrai serveur, vérification par vérification, dans votre langage"
 
 #: README.md
 msgid "[The table of the verifications](1)"
-msgstr ""
+msgstr "[Le tableau des vérifications](1)"
 
 #: README.md
 msgid "Want to know what a server really does"
-msgstr ""
+msgstr "Voulez savoir ce que fait réellement un serveur"
 
 #: README.md
 msgid "[`verifications/`](1): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](2)"
-msgstr ""
+msgstr "[`verifications/`](1) : quelque 620 vérifications avec n'importe quel serveur KMIP, écrites sous forme de rapport. [Celui de Cosmian KMS 5.31.0](2)"
 
 #: README.md
 msgid "Use it in Spring Boot or ASP.NET Core"
-msgstr ""
+msgstr "L'utilisez dans Spring Boot ou ASP.NET Core"
 
 #: README.md
 msgid "[The starter](1): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](2): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key"
-msgstr ""
+msgstr "[Le starter](1) : `kmipkit.*` dans `application.yml`, un pool, l'état de santé ; [`KmipKit.AspNetCore`](2) : `AddKmipKit`, l'état de santé, le trousseau de clés de Data Protection scellé avec une clé du KMS"
 
 #: README.md
 msgid "Manage the keys of a KMS as infrastructure"
-msgstr ""
+msgstr "Gérez les clés d'un KMS comme de l'infrastructure"
 
 #: README.md
 msgid "[Terraform](1): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server"
-msgstr ""
+msgstr "[Terraform](1) : le provider `kmipkit/kmip`, pour Terraform et OpenTofu, sur n'importe quel serveur KMIP"
 
 #: README.md
 msgid "Give pods keys and secrets of a KMS, or declare its keys in a cluster"
-msgstr ""
+msgstr "Donnez à des pods des clés et des secrets d'un KMS, ou déclarez ses clés dans un cluster"
 
 #: README.md
 msgid "[Kubernetes](1): an operator, and a provider for the Secrets Store CSI Driver"
-msgstr ""
+msgstr "[Kubernetes](1) : un opérateur, et un provider pour le Secrets Store CSI Driver"
 
 #: README.md
 msgid "Have OpenSSL, nginx, SSH or Java use the keys of a KMS"
-msgstr ""
+msgstr "Voulez qu'OpenSSL, nginx, SSH ou Java utilisent les clés d'un KMS"
 
 #: README.md
 msgid "[PKCS#11](1): a module that turns PKCS#11 into KMIP; the keys never leave the KMS"
-msgstr ""
+msgstr "[PKCS#11](1) : un module qui traduit PKCS#11 en KMIP ; les clés ne quittent jamais le KMS"
 
 #: README.md
 msgid "Keep the root key of your data in AWS in your own KMIP server"
-msgstr ""
+msgstr "Voulez garder la clé racine de vos données dans AWS sur votre propre serveur KMIP"
 
 #: README.md
 msgid "[An external key store of AWS KMS](1), with the sample proxy of AWS and the PKCS#11 module"
-msgstr ""
+msgstr "[Un magasin de clés externe d'AWS KMS](1), avec le proxy d'exemple d'AWS et le module PKCS#11"
 
 #: README.md
 msgid "Write policies and code with help in the editor"
-msgstr ""
+msgstr "Écrivez des politiques et du code avec l'aide de l'éditeur"
 
 #: README.md
 msgid "[Editors](1): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs"
-msgstr ""
+msgstr "[Éditeurs de code](1) : des JSON Schemas pour n'importe quel éditeur, des plugins pour VS Code et les IDE JetBrains"
 
 #: README.md
 msgid "Take a password, a token or a certificate of the configuration from the KMS"
-msgstr ""
+msgstr "Prenez dans le KMS un mot de passe, un jeton ou un certificat de la configuration"
 
 #: README.md
 msgid "[Secrets in a program's configuration](1): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`"
-msgstr ""
+msgstr "[Les secrets dans la configuration d'un programme](1) : Spring Boot, .NET, Python, Go, Node.js, ou n'importe quel programme avec `kmipkit run`"
 
 #: README.md
 msgid "Manage keys, encrypt files or check policies from a terminal or a script"
-msgstr ""
+msgstr "Gérez des clés, chiffrez des fichiers ou vérifiez des politiques depuis un terminal ou un script"
 
 #: README.md
 msgid "[`kmipkit`](1), the command line: `kmipkit key create --name k --activate`, `--json` for scripts"
-msgstr ""
+msgstr "[`kmipkit`](1), la ligne de commande : `kmipkit key create --name k --activate`, `--json` pour les scripts"
 
 #: README.md
 msgid "Have a server KMIPKit has no profile for"
-msgstr ""
+msgstr "Avez un serveur pour lequel KMIPKit n'a pas de profil"
 
 #: README.md
 msgid "[`kmipkit-probe`](1): measures what it needs and writes its profile. A command and a function, in every language"
-msgstr ""
+msgstr "[`kmipkit-probe`](1) : mesure ce dont il a besoin et écrit son profil. Une commande et une fonction, dans chaque langage"
 
 #: README.md
 msgid "Want to change KMIPKit"
-msgstr ""
+msgstr "Voulez modifier KMIPKit"
 
 #: README.md
 msgid "[CONTRIBUTING.md](1), [docs/architecture.md](2) and [docs/branching.md](3); everyone follows the [code of conduct](4)"
-msgstr ""
+msgstr "[CONTRIBUTING.md](1), [docs/architecture.md](2) et [docs/branching.md](3) ; tout le monde suit le [code de conduite](4)"
 
 #: README.md
 msgid "Found a vulnerability"
-msgstr ""
+msgstr "Avez trouvé une vulnérabilité"
 
 #: README.md
 msgid "[SECURITY.md](1)"
-msgstr ""
+msgstr "[SECURITY.md](1)"
 
 #: README.md
 msgid "Everything else is in the index, [docs/README.md](1). The whole documentation, with a sidebar and search, is also a website, in English and in other languages: <https://garaguv.github.io/KMIPKit/>."
-msgstr ""
+msgstr "Tout le reste est dans l'index, [docs/README.md](1). La documentation entière, avec un menu latéral et une recherche, est aussi un site web, en anglais et dans d'autres langues : <https://garaguv.github.io/KMIPKit/>."
 
 #: README.md
 msgid "What is in the repository"
-msgstr ""
+msgstr "Ce qu'il y a dans le dépôt"
 
 #: README.md
 msgid "Contents"
-msgstr ""
+msgstr "Contenu"
 
 #: README.md
 msgid "The Rust library."
-msgstr ""
+msgstr "La bibliothèque Rust."
 
 #: README.md
 msgid "The C ABI: the library `kmipkit_c`, its headers (generated from the Rust source) and the C examples."
-msgstr ""
+msgstr "L'ABI C : la bibliothèque `kmipkit_c`, ses en-têtes (générés à partir du code source Rust) et les exemples en C."
 
 #: README.md
 msgid "The [probe](1), which measures what a server needs and writes its profile: a crate and a program, and part of the C library."
-msgstr ""
+msgstr "La [sonde](1), qui mesure ce dont un serveur a besoin et écrit son profil : une crate et un programme, et une partie de la bibliothèque C."
 
 #: README.md
 msgid "The [command line](1) `kmipkit`, for administrators and scripts."
-msgstr ""
+msgstr "La [ligne de commande](1) `kmipkit`, pour les administrateurs et les scripts."
 
 #: README.md
 msgid "The [PKCS#11 module](1)."
-msgstr ""
+msgstr "Le [module PKCS#11](1)."
 
 #: README.md
 msgid "The [operator and the CSI provider](1) for Kubernetes."
-msgstr ""
+msgstr "L'[opérateur et le provider CSI](1) pour Kubernetes."
 
 #: README.md
 msgid "[Crypto-agility](1): policies kept outside the program, a package of its own, and its C ABI."
-msgstr ""
+msgstr "La [crypto-agilité](1) : des politiques gardées hors du programme, un paquet à part, et son ABI C."
 
 #: README.md
 msgid "The Java, C#, C++, Python, Go and Node.js bindings, on the C ABI, those of crypto-agility, the Spring Boot starter, the package for ASP.NET Core and the [Terraform provider](1) (`go-terraform`)."
-msgstr ""
+msgstr "Les bindings Java, C#, C++, Python, Go et Node.js, sur l'ABI C, ceux de la crypto-agilité, le starter Spring Boot, le paquet pour ASP.NET Core et le [provider Terraform](1) (`go-terraform`)."
 
 #: README.md
 msgid "The [plugins](1) for VS Code and the JetBrains IDEs."
-msgstr ""
+msgstr "Les [plugins](1) pour VS Code et les IDE JetBrains."
 
 #: README.md
 msgid "Programs that verify what a KMIP server does and write it as a report: one per language, the same checks."
-msgstr ""
+msgstr "Des programmes qui vérifient ce que fait un serveur KMIP et l'écrivent sous forme de rapport : un par langage, les mêmes vérifications."
 
 #: README.md
 msgid "Tables extracted from the OASIS specification: the one source of every protocol number, in every language."
-msgstr ""
+msgstr "Des tables extraites de la spécification de l'OASIS : la source unique de chaque nombre du protocole, dans tous les langages."
 
 #: README.md
 msgid "Tables of what each vendor's product adds to KMIP."
-msgstr ""
+msgstr "Des tables de ce que le produit de chaque fournisseur ajoute à KMIP."
 
 #: README.md
 msgid "The server profiles: what settings each product, at each version, needs, and why."
-msgstr ""
+msgstr "Les profils de serveur : de quels paramètres a besoin chaque produit, à chaque version, et pourquoi."
 
 #: README.md
 msgid "Fuzzers for everything the library reads from the network."
-msgstr ""
+msgstr "Des fuzzers pour tout ce que la bibliothèque lit du réseau."
 
 #: README.md
 msgid "The 609 test cases OASIS publishes with KMIP, unchanged."
-msgstr ""
+msgstr "Les 609 cas de test que l'OASIS publie avec KMIP, inchangés."
 
 #: README.md
 msgid "The repository's tooling (code generation, checks) and the server of the tests."
-msgstr ""
+msgstr "L'outillage du dépôt (génération de code, vérifications) et le serveur des tests."
 
 #: README.md
 msgid "How fast the library is: the program behind [docs/performance.md](1)."
-msgstr ""
+msgstr "Quelle est la vitesse de la bibliothèque : le programme derrière [docs/performance.md](1)."
 
 #: README.md
 msgid "Plays the OASIS test cases against a server and says which pass ([docs/oasis-player.md](1))."
-msgstr ""
+msgstr "Joue les cas de test de l'OASIS avec un serveur et dit lesquels réussissent ([docs/oasis-player.md](1))."
 
 #: README.md
 msgid "The guides, the pages for evaluators, the developer documentation and the decision records; `docs/website/`, how they become [the website](1)."
-msgstr ""
+msgstr "Les guides, les pages pour les évaluateurs, la documentation pour les développeurs et les décisions d'architecture ; `docs/website/`, comment ils deviennent [le site web](1)."
 
 #: README.md
 msgid "To build and test everything Rust in it (Rust 1.94 or later, OpenSSL):"
-msgstr ""
+msgstr "Pour en compiler et tester toute la partie Rust (Rust 1.94 ou ultérieur, OpenSSL) :"
 
 #: README.md
 msgid "[docs/testing.md](1) says what the tests check and how each binding is tested."
-msgstr ""
+msgstr "[docs/testing.md](1) dit ce que vérifient les tests et comment chaque binding est testé."
 
 #: README.md
 msgid "[Apache License, Version 2.0](1). The licenses of what it depends on, and what it contains itself, are in [docs/evaluating/licensing.md](2)."
-msgstr ""
+msgstr "[Licence Apache, version 2.0](1). Les licences de ce dont il dépend, et ce qu'il contient lui-même, sont dans [docs/evaluating/licensing.md](2)."
 
 #: docs/README.md
 msgid "KMIPKit documentation"
-msgstr ""
+msgstr "Documentation de KMIPKit"
 
 #: docs/README.md
 msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the root is the one-minute version. The same pages, with a sidebar and search, are on the website: <https://garaguv.github.io/KMIPKit/> ([how it is made](2)). It has them in other languages too: the menu of the bar changes from one to another ([translating](3)). The pages in English are the ones that count."
-msgstr ""
+msgstr "Tout ce qui est écrit sur KMIPKit, selon qui le lit. Le [README](1) à la racine en est la version d'une minute. Les mêmes pages, avec un menu latéral et une recherche, sont sur le site web : <https://garaguv.github.io/KMIPKit/> ([comment il est fait](2)). Il les a aussi dans d'autres langues : le menu de la barre passe de l'une à l'autre ([traduire](3)). Ce sont les pages en anglais qui font foi."
 
 #: docs/README.md
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
-msgstr ""
+msgstr "Ces pages décrivent la branche `main`, qui peut être en avance sur la dernière version publiée : le changelog de chaque paquet dit, sous *Unreleased*, ce qui n'est encore dans aucune version. Pour les pages d'une version publiée, ouvrez son tag sur GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1` ; pour la crypto-agilité, `rust-agility-v1.5.1` et ainsi de suite ; [tous](1))."
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
-msgstr ""
+msgstr "Le site web suit le même ordre : **introduction**, un guide pour chaque langage (avec sa propre introduction, les tâches **de base**, une page pour chaque **opération** et les tâches **avancées**), ce qui est avancé et identique dans tous les langages, et **autres** : les serveurs testés, l'évaluation, les versions publiées, la contribution. Tout droit vers ce qui vous concerne :"
 
 #: docs/README.md
 msgid "Start here"
-msgstr ""
+msgstr "Commencez ici"
 
 #: docs/README.md
 msgid "write a program that uses keys of a server"
-msgstr ""
+msgstr "écrivez un programme qui utilise des clés d'un serveur"
 
 #: docs/README.md
 msgid "[Your language's guide](1), and its [page for each operation](2)"
-msgstr ""
+msgstr "[Le guide de votre langage](1), et sa [page pour chaque opération](2)"
 
 #: docs/README.md
 msgid "run the server, or have to make it and the library agree"
-msgstr ""
+msgstr "exploitez le serveur, ou devez le faire s'entendre avec la bibliothèque"
 
 #: docs/README.md
 msgid "[What a server does](1)"
-msgstr ""
+msgstr "[Ce que fait un serveur](1)"
 
 #: docs/README.md
 msgid "decide whether to use it: architecture, security, legal"
-msgstr ""
+msgstr "décidez s'il faut l'utiliser : architecture, sécurité, juridique"
 
 #: docs/README.md
 msgid "[Evaluating it](1)"
-msgstr ""
+msgstr "[L'évaluer](1)"
 
 #: docs/README.md
 msgid "want to change it or fix something"
-msgstr ""
+msgstr "voulez le modifier ou corriger quelque chose"
 
 #: docs/README.md
 msgid "[Working on it](1)"
-msgstr ""
+msgstr "[Y travailler](1)"
 
 #: docs/README.md
 msgid "I am new to KMIP"
-msgstr ""
+msgstr "Je découvre KMIP"
 
 #: docs/README.md
 msgid "[What KMIP is, and why a client library](1)"
-msgstr ""
+msgstr "[Ce qu'est KMIP, et pourquoi une bibliothèque cliente](1)"
 
 #: docs/README.md
 msgid "The protocol in ten minutes: servers, objects, operations, versions, encodings."
-msgstr ""
+msgstr "Le protocole en dix minutes : serveurs, objets, opérations, versions, encodages."
 
 #: docs/README.md
 msgid "Every word of KMIP and of this project, one line each."
-msgstr ""
+msgstr "Chaque mot de KMIP et de ce projet, en une ligne chacun."
 
 #: docs/README.md
 msgid "I use it"
-msgstr ""
+msgstr "Je l'utilise"
 
 #: docs/README.md
 msgid "Each guide starts from a program that runs and goes on to every task: first the basic ones (connecting, the life of a key, encrypting and signing, certificates, attributes), then the advanced ones (batches, pools, asynchronous use, answering a server, profiles, the probe)."
-msgstr ""
+msgstr "Chaque guide part d'un programme qui fonctionne et passe à toutes les tâches : d'abord celles de base (se connecter, la vie d'une clé, chiffrer et signer, les certificats, les attributs), puis les avancées (lots, pools, utilisation asynchrone, répondre à un serveur, profils, la sonde)."
 
 #: docs/README.md
 msgid "In the repository"
-msgstr ""
+msgstr "Dans le dépôt"
 
 #: docs/README.md
 msgid "[rust.md](1)"
-msgstr ""
+msgstr "[rust.md](1)"
 
 #: docs/README.md
 msgid "C, or to write a binding for another language"
-msgstr ""
+msgstr "C, ou pour écrire un binding pour un autre langage"
 
 #: docs/README.md
 msgid "Each operation of KMIP has a page in each language: what it is for, a basic and an advanced example, its fields and what can go wrong. They are in two groups: what the client sends to the server, and what the server sends to the client."
-msgstr ""
+msgstr "Chaque opération de KMIP a une page dans chaque langage : à quoi elle sert, un exemple de base et un exemple avancé, ses champs et ce qui peut échouer. Elles forment deux groupes : ce que le client envoie au serveur, et ce que le serveur envoie au client."
 
 #: docs/README.md
 msgid "Sent by the client"
-msgstr ""
+msgstr "Envoyées par le client"
 
 #: docs/README.md
 msgid "[operations](1)"
-msgstr ""
+msgstr "[opérations](1)"
 
 #: docs/README.md
 msgid "[Put, Notify, Query...](1)"
-msgstr ""
+msgstr "[Put, Notify, Query...](1)"
 
 #: docs/README.md
 msgid "What a program can do with the library beyond the basic, which is the same in every language, is written once, in the pages below; each language's guide has the code, and its own page for each topic. Where these pages name a setting or a type, they use the Rust name, and each guide says how its language spells it."
-msgstr ""
+msgstr "Ce qu'un programme peut faire avec la bibliothèque au-delà des bases, et qui est identique dans tous les langages, est écrit une seule fois, dans les pages ci-dessous ; le guide de chaque langage a le code, et sa propre page pour chaque sujet. Quand ces pages nomment un paramètre ou un type, elles utilisent le nom Rust, et chaque guide dit comment son langage l'écrit."
 
 #: docs/README.md
 msgid "[platforms.md](1)"
-msgstr ""
+msgstr "[platforms.md](1)"
 
 #: docs/README.md
 msgid "What each language needs, and the systems and versions that are tested."
-msgstr ""
+msgstr "Ce qu'il faut à chaque langage, et les systèmes et versions qui sont testés."
 
 #: docs/README.md
 msgid "[languages.md](1)"
-msgstr ""
+msgstr "[languages.md](1)"
 
 #: docs/README.md
 msgid "What each language has and has not, row by row: the operations of KMIP and everything else in the library."
-msgstr ""
+msgstr "Ce que chaque langage a et n'a pas, ligne par ligne : les opérations de KMIP et tout le reste de la bibliothèque."
 
 #: docs/README.md
 msgid "[shortcuts.md](1)"
-msgstr ""
+msgstr "[shortcuts.md](1)"
 
 #: docs/README.md
 msgid "The short way to write the requests people write most (`create_aes_key(256).name(\"k\")`), in every language, and what each fills."
-msgstr ""
+msgstr "La façon courte d'écrire les requêtes les plus courantes (`create_aes_key(256).name(\"k\")`), dans chaque langage, et ce que remplit chacune."
 
 #: docs/README.md
 msgid "[configuration.md](1)"
-msgstr ""
+msgstr "[configuration.md](1)"
 
 #: docs/README.md
 msgid "Every setting of a client, its default and when to change it."
-msgstr ""
+msgstr "Chaque paramètre d'un client, sa valeur par défaut et quand la changer."
 
 #: docs/README.md
 msgid "What happens when a connection drops, what is sent again and what never is, pools, threads, asynchronous code."
-msgstr ""
+msgstr "Ce qui se passe quand une connexion tombe, ce qui est envoyé de nouveau et ce qui ne l'est jamais, les pools, les threads, le code asynchrone."
 
 #: docs/README.md
 msgid "[diagnostics.md](1)"
-msgstr ""
+msgstr "[diagnostics.md](1)"
 
 #: docs/README.md
 msgid "Why something fails: whether the server refused or the library had no answer, the fifteen kinds of error, hints, validating and previewing a request, traces, the library's logs (`KMIPKIT_LOG`)."
-msgstr ""
+msgstr "Pourquoi quelque chose échoue : si le serveur a refusé ou si la bibliothèque n'a pas eu de réponse, les quinze types d'erreur, les indications, valider une requête et en voir un aperçu, les traces, les logs de la bibliothèque (`KMIPKIT_LOG`)."
 
 #: docs/README.md
 msgid "[vendors.md](1)"
-msgstr ""
+msgstr "[vendors.md](1)"
 
 #: docs/README.md
 msgid "Using what a vendor's product adds to KMIP."
-msgstr ""
+msgstr "Utiliser ce que le produit d'un fournisseur ajoute à KMIP."
 
 #: docs/README.md
 msgid "[profiles.md](1)"
-msgstr ""
+msgstr "[profiles.md](1)"
 
 #: docs/README.md
 msgid "Every point where servers differ, its default and its setting; the profile of each known server, and which setting wins; asking a server which profile it needs, and loading a profile from a file at run time."
-msgstr ""
+msgstr "Chaque point où les serveurs diffèrent, sa valeur par défaut et son paramètre ; le profil de chaque serveur connu, et quel paramètre l'emporte ; demander à un serveur de quel profil il a besoin, et charger un profil depuis un fichier à l'exécution."
 
 #: docs/README.md
 msgid "[profiles/format.md](1)"
-msgstr ""
+msgstr "[profiles/format.md](1)"
 
 #: docs/README.md
 msgid "The format of a profile file (YAML), what a reader refuses, and its JSON Schema."
-msgstr ""
+msgstr "Le format d'un fichier de profil (YAML), ce qu'un lecteur refuse, et son JSON Schema."
 
 #: docs/README.md
 msgid "[envelope.md](1)"
-msgstr ""
+msgstr "[envelope.md](1)"
 
 #: docs/README.md
 msgid "Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](1)."
-msgstr ""
+msgstr "Le chiffrement d'enveloppe : des données scellées dans le programme avec une clé qui leur est propre et qu'une clé du KMS protège ; quand l'utiliser, la rotation de la clé du KMS, et [son format](1)."
 
 #: docs/README.md
 msgid "[blind-index.md](1)"
-msgstr ""
+msgstr "[blind-index.md](1)"
 
 #: docs/README.md
 msgid "Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping."
-msgstr ""
+msgstr "Trouver une ligne par la valeur exacte d'une colonne chiffrée, avec une seconde colonne d'empreintes à clé : ce qu'elle révèle, quand ne pas l'utiliser, sa clé, et comment l'ajouter ou changer sa clé sans interruption."
 
 #: docs/README.md
 msgid "[field-encryption.md](1)"
-msgstr ""
+msgstr "[field-encryption.md](1)"
 
 #: docs/README.md
 msgid "Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key."
-msgstr ""
+msgstr "Les colonnes chiffrées d'une base de données : scellées à l'écriture et ouvertes à la lecture par JPA, Entity Framework Core, SQLAlchemy ou `database/sql` ; ce qui est stocké, pourquoi on ne peut pas y rechercher, et la rotation de la clé du KMS."
 
 #: docs/README.md
 msgid "[config-secrets.md](1)"
-msgstr ""
+msgstr "[config-secrets.md](1)"
 
 #: docs/README.md
 msgid "A password, a token or a certificate of the KMS in a program's configuration: Spring Boot and ASP.NET Core, a function to copy in every language, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives."
-msgstr ""
+msgstr "Un mot de passe, un jeton ou un certificat du KMS dans la configuration d'un programme : Spring Boot et ASP.NET Core, une fonction à copier dans chaque langage, ou n'importe quel programme avec `kmipkit run` ; comment il se nomme, ce qui est refusé, comment arrive une nouvelle valeur."
 
 #: docs/README.md
 msgid "[post-quantum.md](1)"
-msgstr ""
+msgstr "[post-quantum.md](1)"
 
 #: docs/README.md
 msgid "Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x."
-msgstr ""
+msgstr "Des clés post-quantiques dans le serveur : signer et vérifier avec ML-DSA, partager un secret avec ML-KEM ; ce qui demande KMIP 3.0 et ce qui se passe avec 2.x."
 
 #: docs/README.md
 msgid "[jwt.md](1)"
-msgstr ""
+msgstr "[jwt.md](1)"
 
 #: docs/README.md
 msgid "Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs."
-msgstr ""
+msgstr "Signer des JSON Web Tokens avec une clé qui ne quitte jamais le KMS, et publier sa clé publique sous forme de JWK Set : quel algorithme, comment la clé se change, combien de temps l'ensemble peut être mis en cache, et ce que coûte chaque jeton."
 
 #: docs/README.md
 msgid "[platform-keys.md](1)"
-msgstr ""
+msgstr "[platform-keys.md](1)"
 
 #: docs/README.md
 msgid "A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then."
-msgstr ""
+msgstr "Une clé qui ne quitte jamais le KMS comme clé privée de chaque plateforme, pour sa pile TLS et ses certificats : avec quoi elle signe, qui calcule le hash, ce qui ne fonctionne pas et quoi utiliser alors."
 
 #: docs/README.md
 msgid "[byok.md](1)"
-msgstr ""
+msgstr "[byok.md](1)"
 
 #: docs/README.md
 msgid "Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work."
-msgstr ""
+msgstr "Apporter une clé du KMS à AWS KMS, Azure Key Vault ou Google Cloud KMS, enveloppée par le KMS : ce qu'accepte chacun, ses commandes avant et après, ce qu'un KMS doit prendre en charge, ce qui ne fonctionne pas."
 
 #: docs/README.md
 msgid "[tape.md](1)"
-msgstr ""
+msgstr "[tape.md](1)"
 
 #: docs/README.md
 msgid "The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program."
-msgstr ""
+msgstr "Les clés des bandes, comme le demande le profil *Tape Library Client* : le code-barres et l'identifiant de clé (KAD) comme attributs de la clé, les formats et leurs limites, et ce qui reste à la charge du programme."
 
 #: docs/README.md
 msgid "[transfer.md](1)"
-msgstr ""
+msgstr "[transfer.md](1)"
 
 #: docs/README.md
 msgid "Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work."
-msgstr ""
+msgstr "Déplacer les clés d'un serveur KMIP vers un autre : une répétition à blanc, une exécution qui peut être arrêtée, ce que perd chaque voie, la clé qui enveloppe les autres, la table des anciens et des nouveaux identifiants, ce qui ne fonctionne pas."
 
 #: docs/README.md
 msgid "[certificates.md](1)"
-msgstr ""
+msgstr "[certificates.md](1)"
 
 #: docs/README.md
 msgid "The certificates of the KMS: which end soon, from a program, a monitor or a metric; having them issued again for the same key or a new one, what to do with each problem, and with a server that cannot."
-msgstr ""
+msgstr "Les certificats du KMS : lesquels expirent bientôt, depuis un programme, une supervision ou une métrique ; les faire émettre de nouveau pour la même clé ou pour une nouvelle, que faire de chaque problème, et d'un serveur qui ne sait pas le faire."
 
 #: docs/README.md
 msgid "[agility.md](1)"
-msgstr ""
+msgstr "[agility.md](1)"
 
 #: docs/README.md
 msgid "Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language."
-msgstr ""
+msgstr "La crypto-agilité : des politiques hors du programme qui disent comment les clés sont créées et ce qui est refusé, dans tous les langages."
 
 #: docs/README.md
 msgid "[java/spring-boot.md](1), [csharp/aspnetcore.md](2)"
-msgstr ""
+msgstr "[java/spring-boot.md](1), [csharp/aspnetcore.md](2)"
 
 #: docs/README.md
 msgid "KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies, secrets of the KMS in any setting) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key, secrets of the KMS in the configuration)."
-msgstr ""
+msgstr "KMIPKit dans Spring Boot (les paramètres dans `application.yml`, un pool, l'état de santé, l'enveloppe, les politiques, des secrets du KMS dans n'importe quel paramètre) et dans ASP.NET Core (`AddKmipKit`, l'état de santé, le trousseau de clés de Data Protection scellé avec une clé du KMS, des secrets du KMS dans la configuration)."
 
 #: docs/README.md
 msgid "[terraform.md](1)"
-msgstr ""
+msgstr "[terraform.md](1)"
 
 #: docs/README.md
 msgid "The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state."
-msgstr ""
+msgstr "Le provider Terraform `kmipkit/kmip` : des clés symétriques, des paires de clés et des secrets comme ressources ; ce que fait `destroy` et comment l'éviter, la dérive, l'import, et ce qu'il y a dans l'état."
 
 #: docs/README.md
 msgid "[kubernetes.md](1)"
-msgstr ""
+msgstr "[kubernetes.md](1)"
 
 #: docs/README.md
 msgid "An operator and a provider for the Secrets Store CSI Driver: keys declared as objects of the cluster, Secrets kept in step with the KMS, and files in a pod; what each may read, and what happens on deletion."
-msgstr ""
+msgstr "Un opérateur et un provider pour le Secrets Store CSI Driver : des clés déclarées comme objets du cluster, des Secrets tenus à jour avec le KMS, et des fichiers dans un pod ; ce que chacun peut lire, et ce qui se passe à la suppression."
 
 #: docs/README.md
 msgid "[pkcs11.md](1)"
-msgstr ""
+msgstr "[pkcs11.md](1)"
 
 #: docs/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers: how to set up OpenSSL, nginx, Python, Node.js, SSH and Java with keys of the KMS; its functions and mechanisms, and what each error means."
-msgstr ""
+msgstr "Un module PKCS#11 dont les tokens sont des serveurs KMIP : comment configurer OpenSSL, nginx, Python, Node.js, SSH et Java avec des clés du KMS ; ses fonctions et ses mécanismes, et ce que signifie chaque erreur."
 
 #: docs/README.md
 msgid "[aws-external-key-store.md](1)"
-msgstr ""
+msgstr "[aws-external-key-store.md](1)"
 
 #: docs/README.md
 msgid "An external key store of AWS KMS (XKS) with the key in a KMIP server: AWS's sample proxy and the PKCS#11 module, how to try it without AWS, how fast it was, what happens when something is down."
-msgstr ""
+msgstr "Un magasin de clés externe d'AWS KMS (XKS) avec la clé dans un serveur KMIP : le proxy d'exemple d'AWS et le module PKCS#11, comment l'essayer sans AWS, quelle a été sa vitesse, ce qui se passe quand quelque chose est en panne."
 
 #: docs/README.md
 msgid "[editors.md](1)"
-msgstr ""
+msgstr "[editors.md](1)"
 
 #: docs/README.md
 msgid "Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save)."
-msgstr ""
+msgstr "De l'aide dans l'éditeur : des JSON Schemas des politiques, des profils et de la configuration de l'outil pour n'importe quel éditeur ; les plugins pour VS Code et les IDE JetBrains (extraits de code, validation d'une politique à l'enregistrement)."
 
 #: docs/README.md
 msgid "[cli.md](1)"
-msgstr ""
+msgstr "[cli.md](1)"
 
 #: docs/README.md
 msgid "The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety."
-msgstr ""
+msgstr "La ligne de commande `kmipkit` : des clés, des fichiers scellés avec le chiffrement d'enveloppe et des politiques de crypto-agilité depuis un terminal ou un script, et un programme lancé avec des secrets du KMS ; son fichier de configuration, `--json`, son code de sortie et sa sûreté."
 
 #: docs/README.md
 msgid "[probe.md](1)"
-msgstr ""
+msgstr "[probe.md](1)"
 
 #: docs/README.md
 msgid "`kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language."
-msgstr ""
+msgstr "`kmipkit-probe` : mesurer ce dont un serveur a besoin, paramètre par paramètre, et écrire son profil ; ce qu'elle laisse sur le serveur ; où elle est dans chaque langage."
 
 #: docs/README.md
 msgid "[verifying-your-server.md](1)"
-msgstr ""
+msgstr "[verifying-your-server.md](1)"
 
 #: docs/README.md
 msgid "For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure."
-msgstr ""
+msgstr "Pour l'éditeur d'un KMS : quelle suite lancer avec lui, comment lire le résultat et que faire d'un échec."
 
 #: docs/README.md
 msgid "[adding-a-server.md](1)"
-msgstr ""
+msgstr "[adding-a-server.md](1)"
 
 #: docs/README.md
 msgid "From a server nobody has tried to its profile, its report and its analysis, step by step, and what usually goes wrong."
-msgstr ""
+msgstr "D'un serveur que personne n'a essayé à son profil, son rapport et son analyse, étape par étape, et ce qui se passe mal d'habitude."
 
 #: docs/README.md
 msgid "[interop.md](1)"
-msgstr ""
+msgstr "[interop.md](1)"
 
 #: docs/README.md
 msgid "Servers that are not strict: the options that adapt the library, and the servers tested."
-msgstr ""
+msgstr "Les serveurs qui ne sont pas stricts : les options qui adaptent la bibliothèque, et les serveurs testés."
 
 #: docs/README.md
 msgid "API references"
-msgstr ""
+msgstr "Références d'API"
 
 #: docs/README.md
 msgid "The reference of every type, function and constant, where each language keeps it. The guides above say how to use them; these list everything."
-msgstr ""
+msgstr "La référence de chaque type, fonction et constante, là où la garde chaque langage. Les guides ci-dessus disent comment s'en servir ; celles-ci listent tout."
 
 #: docs/README.md
 msgid "[docs.rs/kmipkit](1), built for every version published on crates.io, with every feature"
-msgstr ""
+msgstr "[docs.rs/kmipkit](1), générée pour chaque version publiée sur crates.io, avec toutes les features"
 
 #: docs/README.md
 msgid "The header, [`kmipkit.h`](1), and its guide: [every operation and its function](2), [every option](3)"
-msgstr ""
+msgstr "L'en-tête, [`kmipkit.h`](1), et son guide : [chaque opération et sa fonction](2), [chaque option](3)"
 
 #: docs/README.md
 msgid "The Javadoc, published with each version of the jar as `kmipkit-<version>-javadoc.jar` [on Maven Central](1), which an IDE attaches by itself ([reading it in a browser](2))"
-msgstr ""
+msgstr "La Javadoc, publiée avec chaque version du jar sous le nom `kmipkit-<version>-javadoc.jar` [sur Maven Central](1), qu'un IDE attache de lui-même ([la lire dans un navigateur](2))"
 
 #: docs/README.md
 msgid "XML documentation (`KmipKit.xml`) bundled inside the `KmipKit` NuGet package for Visual Studio, Rider, and VS Code ([reference](1))"
-msgstr ""
+msgstr "La documentation XML (`KmipKit.xml`) incluse dans le paquet NuGet `KmipKit` pour Visual Studio, Rider et VS Code ([référence](1))"
 
 #: docs/README.md
 msgid "The headers under [`bindings/cpp/include/kmipkit/`](1) and the guide: [every operation and its method](2), [every setting](3)"
-msgstr ""
+msgstr "Les en-têtes sous [`bindings/cpp/include/kmipkit/`](1) et le guide : [chaque opération et sa méthode](2), [tous les paramètres](3)"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package is typed, so an editor shows the rest"
-msgstr ""
+msgstr "Le guide : [chaque opération et sa méthode](1) ; le paquet est typé, un éditeur montre donc le reste"
 
 #: docs/README.md
 msgid "[pkg.go.dev](1), for every tagged version, and `go doc`"
-msgstr ""
+msgstr "[pkg.go.dev](1), pour chaque version avec un tag, et `go doc`"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package brings its TypeScript declarations, so an editor shows the rest"
-msgstr ""
+msgstr "Le guide : [chaque opération et sa méthode](1) ; le paquet apporte ses déclarations TypeScript, un éditeur montre donc le reste"
 
 #: docs/README.md
 msgid "I want to know what a server does"
-msgstr ""
+msgstr "Je veux savoir ce que fait un serveur"
 
 #: docs/README.md
 msgid "The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say."
-msgstr ""
+msgstr "Tout le chemin, si c'est un serveur que KMIPKit ne connaît pas : le préparer, la sonde, la vérification, lire ce qu'elles disent."
 
 #: docs/README.md
 msgid "The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each."
-msgstr ""
+msgstr "Le programme qui essaie avec un serveur tout ce que définit KMIP et écrit un rapport. Une seule commande. D'autres suites essaient ce que fait KMIPKit avec le serveur, et ce qu'un produit ajoute à KMIP ; quel langage a chacune."
 
 #: docs/README.md
 msgid "[vendor-cases.md](1)"
-msgstr ""
+msgstr "[vendor-cases.md](1)"
 
 #: docs/README.md
 msgid "How to write a case of your own for a KMS, a file with requests and right answers, without code."
-msgstr ""
+msgstr "Comment écrire votre propre cas pour un KMS, un fichier avec des requêtes et les bonnes réponses, sans code."
 
 #: docs/README.md
 msgid "[oasis-player.md](1)"
-msgstr ""
+msgstr "[oasis-player.md](1)"
 
 #: docs/README.md
 msgid "The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in."
-msgstr ""
+msgstr "Le programme qui envoie à un serveur les cas de test que publie l'OASIS et dit lesquels il réussit, et en quoi une réponse peut différer."
 
 #: docs/README.md
 msgid "[Tested KMS servers](1)"
-msgstr ""
+msgstr "[Serveurs KMS testés](1)"
 
 #: docs/README.md
 msgid "A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) and [the PQCToday KMIP server 0.17.0](3): what works with it, table by table, its profile, and the analysis of every difference."
-msgstr ""
+msgstr "Une page pour chaque serveur avec lequel KMIPKit a été lancé, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) et [le serveur KMIP de PQCToday 0.17.0](3) : ce qui fonctionne avec lui, tableau par tableau, son profil, et l'analyse de chaque différence."
 
 #: docs/README.md
 msgid "[verification-table.md](1)"
-msgstr ""
+msgstr "[verification-table.md](1)"
 
 #: docs/README.md
 msgid "Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when."
-msgstr ""
+msgstr "Chaque vérification des programmes de vérification, dans les huit langages : lesquelles ont réussi avec un vrai serveur, lequel et quand."
 
 #: docs/README.md
 msgid "Quick tests of the library against a real server, and the record of each server tested."
-msgstr ""
+msgstr "Des tests rapides de la bibliothèque avec un vrai serveur, et le compte rendu de chaque serveur testé."
 
 #: docs/README.md
 msgid "I am evaluating it"
-msgstr ""
+msgstr "Je l'évalue"
 
 #: docs/README.md
 msgid "For those who approve a dependency: security, legal, architecture, risk."
-msgstr ""
+msgstr "Pour ceux qui approuvent une dépendance : sécurité, juridique, architecture, risque."
 
 #: docs/README.md
 msgid "[evaluating/](1)"
-msgstr ""
+msgstr "[evaluating/](1)"
 
 #: docs/README.md
 msgid "**Start here.** Each reviewer's question answered in a few lines, with the evidence, and the list of what does not exist."
-msgstr ""
+msgstr "**Commencez ici.** Chaque question d'un évaluateur a sa réponse en quelques lignes, avec les preuves, et la liste de ce qui n'existe pas."
 
 #: docs/README.md
 msgid "[evaluating/adoption.md](1)"
-msgstr ""
+msgstr "[evaluating/adoption.md](1)"
 
 #: docs/README.md
 msgid "Scope and non-goals, when not to use it, how to wrap it, how to leave."
-msgstr ""
+msgstr "Le périmètre et ce qui n'en fait pas partie, quand ne pas l'utiliser, comment l'envelopper, comment en sortir."
 
 #: docs/README.md
 msgid "[performance.md](1)"
-msgstr ""
+msgstr "[performance.md](1)"
 
 #: docs/README.md
 msgid "How fast it is: the library's own time, the transports, batches, connections and concurrency, measured with `kmipkit-bench`."
-msgstr ""
+msgstr "Sa vitesse : le temps propre de la bibliothèque, les transports, les lots, les connexions et la concurrence, mesurés avec `kmipkit-bench`."
 
 #: docs/README.md
 msgid "[evaluating/security.md](1)"
