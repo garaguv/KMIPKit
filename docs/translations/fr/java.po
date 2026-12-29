@@ -3911,15 +3911,15 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onPut`."
-msgstr ""
+msgstr "Votre `Handler.onPut`."
 
 #: docs/java/server-requests.md
 msgid "Your `Handler.onNotify`."
-msgstr ""
+msgstr "Votre `Handler.onNotify`."
 
 #: docs/java/server-requests.md
 msgid "The library; `Handler.onQuery` to say more."
-msgstr ""
+msgstr "La bibliothèque ; `Handler.onQuery` pour en dire plus."
 
 #: docs/java/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4039,7 +4039,7 @@ msgstr ""
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un serveur peut aussi envoyer ses requêtes sur une connexion qu'a ouverte le client, après que les deux ont échangé leurs rôles avec *Set Endpoint Role*. `client.serve` demande l'échange et répond jusqu'à ce que le serveur rende le rôle ou ferme :"
 
 #: docs/java/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with a connection per request, it fails with the kind `CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `.timeout(Duration.ofSeconds(-1))` to wait for as long as it takes."
@@ -4083,7 +4083,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "[`Probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`Probe.run`](1), pour mesurer depuis le code du programme lui-même."
 
 #: docs/java/probe.md
 msgid "Both need a native library built with the probe, as those of the releases are. With one built without it they fail with an `UnsupportedOperationException` that names the function."
@@ -4119,11 +4119,11 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quelles façons de parler au serveur mesurer : `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. Une façon en TTLV en dit plus : JSON et XML sont comparés à elle ([sans elle](1))."
 
 #: docs/java/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `FAILED`."
-msgstr ""
+msgstr "Ce que dit le serveur. [S'il ne le dit pas](1), l'exécution ne mesure rien et finit avec `FAILED`."
 
 #: docs/java/probe.md
 msgid "The `LocalDate` of the notes of the profile."
@@ -4191,7 +4191,7 @@ msgstr ""
 
 #: docs/java/probe.md
 msgid "The ledger is the only file `Probe.run` and `Probe.cleanup` write. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `ProbeExit.FAILED`. Once nothing is left the file can be deleted; the library does not."
-msgstr ""
+msgstr "Le registre est le seul fichier qu'écrivent `Probe.run` et `Probe.cleanup`. L'exécution a besoin d'un chemin où il n'y a pas encore de fichier : si elle ne peut pas créer le fichier, elle ne mesure rien et finit avec `ProbeExit.FAILED`. Une fois qu'il ne reste rien, le fichier peut être supprimé ; la bibliothèque ne le fait pas."
 
 #: docs/java/vendors.md
 msgid "Part of the [Java guide](1). KMIP lets a vendor add tags and enumeration values of its own. A program that uses only what KMIP defines needs nothing of this page. [vendors.md](2) has the rules, which are the same in every language, and [what is included](3): today, the tables of one product, Cosmian KMS. This page is how Java spells it."

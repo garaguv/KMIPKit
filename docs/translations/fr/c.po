@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "Votre `on_put`."
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "Votre `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "À partir de la 1.5.1, chaque connexion fait une négociation entière : le listener ne garde aucune session TLS et ne donne aucun ticket pour une session. Sauf s'il accepte n'importe qui (`insecure_accept_anyone`), le certificat, ses dates et son autorité sont examinés à chaque fois."
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
@@ -6161,7 +6161,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un serveur peut aussi envoyer ses requêtes sur une connexion qu'a ouverte le client, après que les deux ont échangé leurs rôles avec *Set Endpoint Role*. `kmip_client_serve` demande l'échange et répond jusqu'à ce que le serveur rende le rôle ou ferme :"
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
@@ -6257,11 +6257,11 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Quelles façons de parler au serveur mesurer : `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Une façon en TTLV en dit plus : JSON et XML sont comparés à elle ([sans elle](1))."
 
 #: docs/c/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`."
-msgstr ""
+msgstr "Ce que dit le serveur. [S'il ne le dit pas](1), l'exécution ne mesure rien et finit avec `KMIP_PROBE_EXIT_FAILED`."
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
@@ -6285,7 +6285,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) ou `KMIP_PROBE_EXIT_NEEDS_PERSON` (2) : [les codes de sortie de la commande](1)."
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
@@ -6349,7 +6349,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Avec `ledger`, l'exécution écrit dans ce fichier le nom de chaque objet avant de le demander, et son identifiant quand elle l'a. Après que le processus a été tué, `kmip_probe_cleanup` détruit ce que liste le fichier, et rien d'autre :"
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
@@ -6357,7 +6357,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Sans registre**, un processus tué ne laisse rien qui dise ce qu'il avait créé. Si le programme connaît l'identifiant de l'exécution (il a fixé lui-même `run`), `kmip_probe_cleanup` avec `run` cherche les objets par leurs noms, ce qui ne fonctionne que sur un serveur qui cherche les objets par nom et dit le *Name* de chacun. Sans l'un ni l'autre, il faut trouver les objets avec les outils du serveur : leurs noms commencent par `kmipkit-probe-`."
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
