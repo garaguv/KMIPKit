@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1)는 완전한 프로그램입니다."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 측정하는 [`kmipkit.probe.run`](1)."
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."
@@ -4475,11 +4475,11 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "Which ways of talking to the server to measure: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "서버와 통신하는 방법 중 측정할 것: `ProbeTransport.TTLV_TLS`, `ProbeTransport.TTLV_HTTPS`, `ProbeTransport.JSON_HTTPS`, `ProbeTransport.XML_HTTPS`. TTLV인 것이 있으면 더 많은 것을 알 수 있습니다. JSON과 XML을 이것과 비교하기 때문입니다([없을 때](1))."
 
 #: docs/python/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExit.FAILED`."
-msgstr ""
+msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 아무것도 측정하지 않고 `ProbeExit.FAILED`로 끝납니다."
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
@@ -4503,7 +4503,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "`ProbeExit.DONE` (0), `ProbeExit.FAILED` (1) or `ProbeExit.NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit.DONE`(0), `ProbeExit.FAILED`(1), `ProbeExit.NEEDS_PERSON`(2): [명령의 종료 코드](1)."
 
 #: docs/python/probe.md
 msgid "What the server said of itself, or `None`."

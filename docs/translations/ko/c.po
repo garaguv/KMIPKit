@@ -5385,7 +5385,7 @@ msgstr "프로그램: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "배치의 요청은 서버에 *Data*를 반환하는 대신 보관하라고 요청할 수 있고(*Ephemeral*), 같은 배치의 나중 요청은 바이트 대신 그 출력을 지정할 수 있습니다(`KMIP_DATA_OUTPUT_OF`). 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키나 새 알고리즘으로 옮겨집니다:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "직접 작성한 `on_put`."
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "직접 작성한 `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "1.5.1부터 모든 연결은 전체 핸드셰이크를 합니다. 리스너는 TLS 세션을 보관하지 않고 그 티켓도 주지 않습니다. 아무나 받아들이는 경우(`insecure_accept_anyone`)가 아니면 인증서와 그 날짜와 인증 기관을 매번 봅니다."
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
@@ -6161,7 +6161,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "두 쪽이 *Set Endpoint Role*로 역할을 바꾼 뒤에는, 서버가 클라이언트가 연 연결로도 요청을 보낼 수 있습니다. `kmip_client_serve`는 역할 교환을 요청하고, 서버가 역할을 돌려주거나 연결을 닫을 때까지 응답합니다:"
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
@@ -6257,11 +6257,11 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "서버와 통신하는 방법 중 측정할 것: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. TTLV인 것이 있으면 더 많은 것을 알 수 있습니다. JSON과 XML을 이것과 비교하기 때문입니다([없을 때](1))."
 
 #: docs/c/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`."
-msgstr ""
+msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 아무것도 측정하지 않고 `KMIP_PROBE_EXIT_FAILED`로 끝납니다."
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
@@ -6285,7 +6285,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_EXIT_DONE`(0), `KMIP_PROBE_EXIT_FAILED`(1), `KMIP_PROBE_EXIT_NEEDS_PERSON`(2): [명령의 종료 코드](1)."
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."

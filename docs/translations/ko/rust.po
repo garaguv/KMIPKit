@@ -1507,7 +1507,7 @@ msgstr "라이브러리는 되풀이해도 안전한 것은 이미 되풀이합�
 
 #: docs/rust/errors.md
 msgid "When the server understood the request and refused it, the error is `Error::Server` with the three things KMIP returns, and a fourth of the library's: `sent`, how the request was written (the encoding, the settings of the call and the connection, the server's profile), which `error.hint()` reads to say whether a setting of JSON and XML or the profile may be what is missing ([hints](1)):"
-msgstr ""
+msgstr "서버가 요청을 이해하고 거부했으면 오류는 `Error::Server`입니다. KMIP가 반환하는 세 가지와, 라이브러리가 더하는 네 번째 `sent`가 있습니다. 이 네 번째 것은 요청이 어떻게 쓰였는지(인코딩, 호출과 연결의 설정, 서버의 프로필)이며, `error.hint()`가 이를 읽어 JSON과 XML의 설정이나 프로필이 빠져 있을 수 있는지 말합니다([힌트](1)):"
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
@@ -2183,7 +2183,7 @@ msgstr "없습니다. 라이브러리는 스스로 환경 변수를 읽지 않�
 
 #: docs/rust/batches.md
 msgid "Part of the [Rust guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 요청 하나가 아니라 메시지에 대해 지정하는 두 가지를 다룹니다: 메시지 하나에 담는 여러 요청, 그리고 나중에 응답하는 서버."
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
@@ -2191,67 +2191,67 @@ msgstr "프로그램: [`batch.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
-msgstr ""
+msgstr "**`batch.add`** 는 작업을 기억하는 영수증을 주므로, **`results.get(&receipt)`** 는 그 작업의 응답 타입을 반환합니다."
 
 #: docs/rust/batches.md
 msgid "**`Identifier::placeholder()`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Identifier::placeholder()`** 는 *ID Placeholder*, 즉 배치에서 객체가 있었던 마지막 요청의 객체입니다. 서버가 보관하며, 클라이언트는 중간의 식별자를 절대 보지 않습니다."
 
 #: docs/rust/batches.md
 msgid "**`add` fails at once** if the request cannot be written in the KMIP version of the connection: nothing was sent, and the batch keeps the others."
-msgstr ""
+msgstr "연결의 KMIP 버전으로 요청을 쓸 수 없으면 **`add`가 바로 실패합니다.** 아무것도 보내지 않았으며, 배치는 나머지를 유지합니다."
 
 #: docs/rust/batches.md
 msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**배치는 한 번 보냅니다.** 그 뒤에 추가하거나 다시 보내면 `Error::InvalidRequest`이므로 새로 만드세요. 보낼 때의 오류가 아무것도 보내지 않았다고 말하면(`Error::nothing_was_sent`: 요청이 없는 배치, 거부한 요청 훅, 접근할 수 없는 서버) 배치는 그대로 남아 있어 다시 보낼 수 있습니다."
 
 #: docs/rust/batches.md
 msgid "`batch.send()` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `send`: its error is what `results.get` returns for that request."
-msgstr ""
+msgstr "`batch.send()`는 메시지를 주고받을 수 없었거나 응답이 유효한 KMIP가 아닐 때만 실패합니다. 서버가 거부한 요청은 `send`의 실패가 아닙니다. 그 오류는 `results.get`이 그 요청에 대해 반환하는 것입니다."
 
 #: docs/rust/batches.md
 msgid "`results.get(&receipt)` returns"
-msgstr ""
+msgstr "`results.get(&receipt)`가 반환하는 것"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr ""
+msgstr "서버가 요청이 지정한 것과 다른 객체에 대해 응답함. 자리 표시자를 쓴 요청이면, 배치의 앞선 어떤 요청도 응답받지 않은 객체에 대해 응답함. *Correlation Value*로 다중 파트 작업을 이어 가는 요청은 비교하지 않음([결정 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)`는 비교하지 않음."
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
-msgstr ""
+msgstr "`results.payload(&receipt)`는 서버가 보낸 그대로의 응답 페이로드이며, 있는 모든 필드가 들어 있습니다. `get`이 읽을 수 없을 때도 그렇습니다."
 
 #: docs/rust/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "요청 하나가 실패하면 서버가 배치의 나머지를 어떻게 할지는 배치에 지정합니다:"
 
 #: docs/rust/batches.md
 msgid "`Stop` is what happens when nothing is said; `Continue` goes on with the next request; `Undo` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "`Stop`은 아무것도 지정하지 않았을 때의 동작입니다. `Continue`는 다음 요청을 계속합니다. `Undo`는 서버가 할 수 있으면 이미 수행한 것을 되돌려 달라고 요청합니다."
 
 #: docs/rust/batches.md
 msgid "**Vendor fields.** A field added to a call with `extension_field` belongs to the call: `into_request()` does not carry it into a batch. Give it to the request in the batch: `batch.extensions(&receipt, vec![item])` sends it after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**벤더의 필드.** `extension_field`로 호출에 추가한 필드는 호출에 속하며, `into_request()`는 이를 배치로 옮기지 않습니다. 배치의 요청에 주세요. `batch.extensions(&receipt, vec![item])`는 그 요청의 필드 뒤에만 보내고 다른 요청에는 보내지 않습니다. 다시 호출하면 추가합니다. 1.4.0부터([벤더](1))."
 
 #: docs/rust/batches.md
 msgid "**The raw message.** `results.raw_ttlv()` (or `raw_json`, `raw_xml`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**원시 메시지.** `results.raw_ttlv()`(또는 `raw_json`, `raw_xml`)는 도착한 그대로의 응답 메시지이며, 성공한 요청이 없어도 읽을 수 있습니다."
 
 #: docs/rust/batches.md
 msgid "**Time limit.** `client.batch().timeout(Some(d))` limits the exchange of the batch instead of the connection's `exchange_timeout`, as `Call::timeout` does for one request."
-msgstr ""
+msgstr "**시간 제한.** `client.batch().timeout(Some(d))`는 `Call::timeout`이 요청 하나에 하는 것처럼, 연결의 `exchange_timeout` 대신 배치의 교환을 제한합니다."
 
 #: docs/rust/batches.md
 msgid "**Correlation with the server's logs.** `Batch::client_correlation_value` puts a text of the program's own in the header of the batch, as `Call::client_correlation_value` does for one request."
-msgstr ""
+msgstr "**서버 로그와의 상관관계.** `Batch::client_correlation_value`는 `Call::client_correlation_value`가 요청 하나에 하는 것처럼, 배치의 헤더에 프로그램 자체의 텍스트를 넣습니다."
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr ""
+msgstr "**메시지의 설정.** 배치는 호출의 설정을 받으며(`client.batch().mask_names(MaskNames::Number)`), 연결과 그 프로필의 것보다 우선합니다. 배치에 넣은 호출의 설정은 옮겨지지 않습니다([profiles.md](1))."
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr ""
+msgstr "**JSON과 한 서버.** Cosmian KMS 5.30.0은 클라이언트가 열거형을 16진수로 쓰지 않으면 JSON에서 자리 표시자를 읽지 않으며, 그 프로필이 16진수로 쓰게 합니다([interop.md](1)). TTLV에서는 읽습니다."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2259,31 +2259,31 @@ msgstr "프로그램: [`reencrypt.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "배치의 요청은 서버에 *Data*를 반환하는 대신 보관하라고 요청할 수 있고(*Ephemeral*), 같은 배치의 나중 요청은 바이트 대신 그 출력을 지정할 수 있습니다(`Data::OutputOf`). 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키나 새 알고리즘으로 옮겨집니다:"
 
 #: docs/rust/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens."
-msgstr ""
+msgstr "*Decrypt*는 첫 번째 *Encrypt*가 반환한 IV와 태그를 다시 받고(AES-GCM에는 둘 다 있음), 새 암호문은 자신의 IV와 태그와 함께 보관합니다. 이것이 없으면 어느 쪽도 열리지 않습니다."
 
 #: docs/rust/batches.md
 msgid "**`batch.ephemeral(&receipt)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The answer to that request has `data: None`."
-msgstr ""
+msgstr "**`batch.ephemeral(&receipt)`** 는 이미 추가한 요청을 표시합니다. KMIP 2.0과 2.1은 이를 불리언 참으로, KMIP 3.0은 *Ephemeral* 열거형 *Data*로 씁니다. 둘 다 \"작업의 Data 출력을 반환하지 않는다\"는 뜻입니다. 그 요청의 응답은 `data: None`입니다."
 
 #: docs/rust/batches.md
 msgid "**`Data::OutputOf(operation)`** is the output of the last request of that operation earlier in the batch (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` names one by its place."
-msgstr ""
+msgstr "**`Data::OutputOf(operation)`** 은 배치의 앞에 있는 그 작업의 마지막 요청의 출력입니다(*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)`은 위치로 지정합니다."
 
 #: docs/rust/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their answer to an ephemeral request fails to decode. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**응답에 *Data*가 있어야 하는 작업**(*RNG Retrieve*, *Encapsulate*)은 이것 없이는 읽을 수 없습니다. ephemeral 요청에 대한 응답은 디코딩에 실패합니다. 출력을 다른 요청이 받는 작업에 사용하세요."
 
 #: docs/rust/batches.md
 msgid "With the asynchronous client a batch is the same, with `.await` after `send()`."
-msgstr ""
+msgstr "비동기 클라이언트에서도 배치는 같으며, `send()` 뒤에 `.await`를 붙입니다."
 
 #: docs/rust/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "서버는 추가한 순서대로 요청을 수행합니다. 다른 요청의 객체를 지정하는 요청이 없으면, `Batch::any_order`로 서버가 순서를 고르게 할 수 있습니다(*Batch Order Option*, 거짓). KMIP 2.0과 2.1에만 있습니다. 3.0에는 그런 필드가 없으므로 배치를 보내면 `Error::InvalidRequest`이며 아무것도 보내지 않습니다. 1.4.0부터."
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
@@ -2291,263 +2291,263 @@ msgstr "그러면 응답마다 어떤 요청의 응답인지 밝혀야 합니다
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
-msgstr ""
+msgstr "서버는 요청을 받아 나중에 수행할 수 있습니다(*비동기 작업*. Rust의 `async`와는 관계가 없으며 두 클라이언트 모두에 있음). 요청이 허용할 때만 그렇게 합니다:"
 
 #: docs/rust/batches.md
 msgid "not said, or `Prohibited`"
-msgstr ""
+msgstr "지정하지 않음, 또는 `Prohibited`"
 
 #: docs/rust/batches.md
 msgid "may answer *Operation Pending*: `send` returns `Error::Pending` with the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "*Operation Pending*으로 응답할 수 있음: `send`는 *Asynchronous Correlation Value*가 있는 `Error::Pending`을 반환함."
 
 #: docs/rust/batches.md
 msgid "With the correlation value: `client.poll(value)` asks for the result, `client.cancel(value)` asks the server to stop, and, from KMIP 2.1, `client.process(value)` asks it to start without waiting and `client.query_asynchronous_requests()` lists what is pending."
-msgstr ""
+msgstr "상관 값으로 할 수 있는 것: `client.poll(value)`는 결과를 요청하고, `client.cancel(value)`는 서버에 멈추라고 요청하며, KMIP 2.1부터 `client.process(value)`는 기다리지 않고 시작하라고 요청하고 `client.query_asynchronous_requests()`는 대기 중인 것을 나열합니다."
 
 #: docs/rust/batches.md
 msgid "`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a failure: the answer comes later."
-msgstr ""
+msgstr "대기 중인 요청의 `error.kind()`는 `ErrorKind::Pending`입니다. 실패가 아닙니다. 응답이 나중에 옵니다."
 
 #: docs/rust/concurrency.md
 msgid "Threads, pools and asynchronous code"
-msgstr ""
+msgstr "스레드, 풀, 비동기 코드"
 
 #: docs/rust/concurrency.md
 msgid "Part of the [Rust guide](1). How to use a server from several threads or tasks, and from `async` code. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](2); which types are `Send` and `Sync`, and what cancelling a future does, is in [safety](3). The programs are [`pool.rs`](4) and [`async_pool.rs`](5)."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 여러 스레드나 태스크에서, 그리고 `async` 코드에서 서버를 사용하는 방법을 설명합니다. 연결 자체에 일어나는 일(다시 연결, 재시도, 다시 보내는 것)은 모든 언어에서 같으며 [connections.md](2)에 있습니다. 어떤 타입이 `Send`와 `Sync`인지, future를 취소하면 무슨 일이 일어나는지는 [안전](3)에 있습니다. 프로그램은 [`pool.rs`](4)와 [`async_pool.rs`](5)입니다."
 
 #: docs/rust/concurrency.md
 msgid "Shared by threads or tasks"
-msgstr ""
+msgstr "스레드나 태스크가 함께 쓰는지"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, every call takes `&mut self`; it can be moved to another thread"
-msgstr ""
+msgstr "아니요: 한 번에 하나, 모든 호출이 `&mut self`를 받음. 다른 스레드로 옮길 수 있음"
 
 #: docs/rust/concurrency.md
 msgid "the thread is blocked"
-msgstr ""
+msgstr "스레드가 블록됨"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once; clones are the same pool"
-msgstr ""
+msgstr "예: 동시에 최대 *n*개. 클론은 같은 풀임"
 
 #: docs/rust/concurrency.md
 msgid "the thread that sent it is blocked"
-msgstr ""
+msgstr "보낸 스레드가 블록됨"
 
 #: docs/rust/concurrency.md
 msgid "One connection, with the feature `tokio`"
-msgstr ""
+msgstr "연결 하나, `tokio` feature 필요"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, as `Client`"
-msgstr ""
+msgstr "아니요: `Client`처럼 한 번에 하나"
 
 #: docs/rust/concurrency.md
 msgid "the task waits; no thread is blocked"
-msgstr ""
+msgstr "태스크가 기다림. 어떤 스레드도 블록되지 않음"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections for tasks"
-msgstr ""
+msgstr "태스크를 위한 최대 *n*개의 연결"
 
 #: docs/rust/concurrency.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once: the compiler holds this, because every call takes `&mut self` and `Client` is `Send` ([what is safe](1)). To use the server from several threads at once, use a [pool](2), not a `Mutex<Client>`."
-msgstr ""
+msgstr "클라이언트는 연결 하나이며 한 번에 요청 하나를 처리합니다. 한 스레드에서 다른 스레드로 넘길 수 있지만 두 스레드가 동시에 사용할 수는 없습니다. 모든 호출이 `&mut self`를 받고 `Client`가 `Send`이므로 컴파일러가 이를 보장합니다([안전한 것](1)). 여러 스레드에서 동시에 서버를 사용하려면 `Mutex<Client>`가 아니라 [풀](2)을 사용하세요."
 
 #: docs/rust/concurrency.md
 msgid "`ClientBuilder::pool(size)` gives a `Pool`: up to `size` connections, opened when first needed and lent to whichever thread asks. Clones of a pool share its connections, and it is `Send + Sync`."
-msgstr ""
+msgstr "`ClientBuilder::pool(size)`는 `Pool`을 줍니다. 처음 필요할 때 열고 요청하는 스레드에 빌려주는 최대 `size`개의 연결입니다. 풀의 클론은 연결을 공유하며, 풀은 `Send + Sync`입니다."
 
 #: docs/rust/concurrency.md
 msgid "`get` waits for a connection; `try_get` returns `None` instead. `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with `Error::PoolTimeout`."
-msgstr ""
+msgstr "`get`은 연결을 기다립니다. `try_get`은 대신 `None`을 반환합니다. `ClientBuilder::pool_wait`는 기다리는 시간을 제한하며, 이를 넘으면 `get`이 `Error::PoolTimeout`으로 실패합니다."
 
 #: docs/rust/concurrency.md
 msgid "`pool.send(&request)` and `pool.send_with(&request, &options)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the calls of a client (`client.encrypt(...)`), take a client. The pool of [`aio`](1) has both too, to await. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(&request)`와 `pool.send_with(&request, &options)`는 클라이언트를 가져가지 않고 요청 하나를 보냅니다. 풀이 이를 위해 클라이언트를 가져가고 끝나면 되돌려 받습니다. 잇달아 여러 요청을 보내거나 클라이언트의 호출(`client.encrypt(...)`)을 쓰려면 클라이언트를 가져가세요. [`aio`](1)의 풀에도 둘 다 있으며 await합니다. 1.5.0부터."
 
 #: docs/rust/concurrency.md
 msgid "A `size` of 0 is refused, here and in `pool_async`."
-msgstr ""
+msgstr "여기와 `pool_async`에서 0인 `size`는 거부합니다."
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` closes the pool, for all its clones, and the clients it lent, each after the call it is in (from 1.5.0 on). From then on `get`, one that waits too, and every call of those clients fail with `Error::PoolClosed`, and nothing is sent. The connection of a client that is lent is closed when the client is dropped. `pool.is_closed()` says it. Dropping every clone closes the pool too, but a client that is lent goes on working until it is dropped."
-msgstr ""
+msgstr "`pool.close()`는 모든 클론에 대해 풀을 닫고, 빌려준 클라이언트도 각각 진행 중인 호출이 끝난 뒤에 닫습니다(1.5.0부터). 그때부터 `get`(기다리고 있던 것도)과 그 클라이언트들의 모든 호출이 `Error::PoolClosed`로 실패하며 아무것도 보내지 않습니다. 빌려준 클라이언트의 연결은 클라이언트를 드롭할 때 닫힙니다. `pool.is_closed()`가 닫혔는지 말합니다. 모든 클론을 드롭해도 풀이 닫히지만, 빌려준 클라이언트는 드롭할 때까지 계속 동작합니다."
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
-msgstr ""
+msgstr "모든 언어의 모든 풀에 적용되는 것(첫 연결이 버전을 협상함, 끊긴 연결은 다시 엶, 클라이언트는 작업 단위 하나 동안 가지고 있음)은 [connections.md](1)에 있습니다."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/pool.rs`](1)는 완전한 프로그램입니다."
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous code"
-msgstr ""
+msgstr "비동기 코드"
 
 #: docs/rust/concurrency.md
 msgid "On tokio, with the feature `tokio`, there is a second client that does not block a thread while a request is in flight, `kmipkit::aio::Client` ([decision 0015](1)):"
-msgstr ""
+msgstr "`tokio` feature를 켜면 tokio 위에서, 요청이 진행되는 동안 스레드를 블록하지 않는 두 번째 클라이언트 `kmipkit::aio::Client`가 있습니다([결정 0015](1)):"
 
 #: docs/rust/concurrency.md
 msgid "(`cargo add kmipkit --features tokio` writes it; from Git or a clone the feature is given the same way: [installation](1).)"
-msgstr ""
+msgstr "(`cargo add kmipkit --features tokio`가 이를 씁니다. Git이나 복제본에서도 feature는 같은 방법으로 지정합니다: [설치](1).)"
 
 #: docs/rust/concurrency.md
 msgid "It is the same client with `.await` after `send()`. Everything in [connections.md](1) holds for it, because it is the same code: the builder and its options, reconnection, what `Retry` repeats and what it never does, connections per request, the trace. What differs:"
-msgstr ""
+msgstr "`send()` 뒤에 `.await`가 붙는 같은 클라이언트입니다. 같은 코드이므로 [connections.md](1)의 모든 것이 적용됩니다: 빌더와 옵션, 다시 연결, `Retry`가 되풀이하는 것과 절대 되풀이하지 않는 것, 요청마다의 연결, 추적. 다른 점은 다음과 같습니다:"
 
 #: docs/rust/concurrency.md
 msgid "Synchronous"
-msgstr ""
+msgstr "동기"
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous"
-msgstr ""
+msgstr "비동기"
 
 #: docs/rust/concurrency.md
 msgid "`.pool_async(n)`, `pool.get().await`: waiting for a connection does not block a thread"
-msgstr ""
+msgstr "`.pool_async(n)`, `pool.get().await`: 연결을 기다리는 동안 스레드를 블록하지 않음"
 
 #: docs/rust/concurrency.md
 msgid "Waiting before a retry"
-msgstr ""
+msgstr "재시도 전의 대기"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the thread"
-msgstr ""
+msgstr "스레드가 잠듦"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the task"
-msgstr ""
+msgstr "태스크가 잠듦"
 
 #: docs/rust/concurrency.md
 msgid "Timeout (`timeout`, the builder's or `TlsConfig`'s)"
-msgstr ""
+msgstr "타임아웃(빌더나 `TlsConfig`의 `timeout`)"
 
 #: docs/rust/concurrency.md
 msgid "of each read and write on the socket"
-msgstr ""
+msgstr "소켓의 읽기와 쓰기마다"
 
 #: docs/rust/concurrency.md
 msgid "of each step: connecting, the handshake, writing a request, each part of reading its response"
-msgstr ""
+msgstr "단계마다: 연결, 핸드셰이크, 요청 쓰기, 응답을 읽는 각 부분"
 
 #: docs/rust/concurrency.md
 msgid "`aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` for several tasks"
-msgstr ""
+msgstr "`aio::AsyncTransport`, `aio::Client::over`. 여러 태스크에는 `aio::Pool::over`"
 
 #: docs/rust/concurrency.md
 msgid "Changing it once made"
-msgstr ""
+msgstr "만든 뒤에 바꾸기"
 
 #: docs/rust/concurrency.md
 msgid "a `Client`; not a `Pool`"
-msgstr ""
+msgstr "`Client`는 됨. `Pool`은 안 됨"
 
 #: docs/rust/concurrency.md
 msgid "an `aio::Client`, and [an `aio::Pool`](1)"
-msgstr ""
+msgstr "`aio::Client`와 [`aio::Pool`](1)"
 
 #: docs/rust/concurrency.md
 msgid "The payload unread (`send_raw`)"
-msgstr ""
+msgstr "읽지 않은 페이로드(`send_raw`)"
 
 #: docs/rust/concurrency.md
 msgid "`client.send_raw(&request, &options).await`, with the same guarantee ([profiles](1))"
-msgstr ""
+msgstr "`client.send_raw(&request, &options).await`, 보장은 같음([프로필](1))"
 
 #: docs/rust/concurrency.md
 msgid "Answering the server's requests (`serve`, `s2c`)"
-msgstr ""
+msgstr "서버의 요청에 응답하기(`serve`, `s2c`)"
 
 #: docs/rust/concurrency.md
 msgid "not yet"
-msgstr ""
+msgstr "아직 안 됨"
 
 #: docs/rust/concurrency.md
 msgid "A client serves one request at a time; tasks that talk to the server at once share an `aio::Pool`. `pool_async` opens the first connection, so a server that cannot be reached fails there."
-msgstr ""
+msgstr "클라이언트는 한 번에 요청 하나를 처리합니다. 동시에 서버와 통신하는 태스크는 `aio::Pool`을 함께 씁니다. `pool_async`가 첫 연결을 열므로, 접근할 수 없는 서버는 거기서 실패합니다."
 
 #: docs/rust/concurrency.md
 msgid "An `aio::Pool` has the methods of `aio::Client` that change it, for a ticket that is renewed or a setting that turns out to be needed while tasks use it:"
-msgstr ""
+msgstr "`aio::Pool`에는 `aio::Client`를 바꾸는 메서드가 있습니다. 태스크가 풀을 사용하는 동안 갱신되는 티켓이나 필요한 것으로 드러난 설정을 위한 것입니다:"
 
 #: docs/rust/concurrency.md
 msgid "`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on), `set_request_hook` and `clear_request_hook` ([checking requests](1)) are there too, and `settings` says what the pool has now. `version` (from 1.4.0 on) is the KMIP version it speaks, without taking a client. They take `&self` and can be called from any task. A change holds for every client taken after it, over a connection that was already open or a new one, in every clone of the pool, and for the pool's `validate_request` and `preview_request`. A client that was already lent keeps what it had. What is changed on a lent client ends when it goes back."
-msgstr ""
+msgstr "`add_vendor`, `set_unreadable_attributes`, `clear_trace`(1.3.0부터), `set_request_hook`과 `clear_request_hook`([요청 확인하기](1))도 있으며, `settings`는 풀에 지금 있는 것을 말합니다. `version`(1.4.0부터)은 클라이언트를 가져가지 않고 풀이 쓰는 KMIP 버전입니다. 이들은 `&self`를 받으며 어느 태스크에서든 호출할 수 있습니다. 변경은 이미 열린 연결이든 새 연결이든 그 뒤에 가져가는 모든 클라이언트에, 풀의 모든 클론에서, 그리고 풀의 `validate_request`와 `preview_request`에 적용됩니다. 이미 빌려준 클라이언트는 있던 것을 유지합니다. 빌린 클라이언트에서 바꾼 것은 돌려줄 때 끝납니다."
 
 #: docs/rust/concurrency.md
 msgid "The old trace function goes on being told what the clients already lent do, and the old request hook goes on judging their requests: none is sent unjudged because of the change. Each is dropped when the last of those clients goes back."
-msgstr ""
+msgstr "이전 추적 함수는 이미 빌려준 클라이언트가 하는 일을 계속 통지받고, 이전 요청 훅은 그 요청들을 계속 판단합니다. 변경 때문에 판단받지 않고 보내는 요청은 없습니다. 각각 그 클라이언트 중 마지막 것이 돌아올 때 드롭됩니다."
 
 #: docs/rust/concurrency.md
 msgid "A pool over a transport of your own"
-msgstr ""
+msgstr "자체 전송 위의 풀"
 
 #: docs/rust/concurrency.md
 msgid "`aio::Pool::over(transport, version)` makes a pool of one connection, the `AsyncTransport` given; `aio::Pool::negotiate(transport).await` asks the server for the version. The tasks take turns. The pool cannot open the transport again: after a failure that leaves it in an unknown state, or a cancelled call, every later call fails with a connection error, as with `aio::Client::over` ([custom transports](1))."
-msgstr ""
+msgstr "`aio::Pool::over(transport, version)`은 넘긴 `AsyncTransport`인 연결 하나의 풀을 만듭니다. `aio::Pool::negotiate(transport).await`는 서버에 버전을 묻습니다. 태스크들은 차례로 사용합니다. 풀은 전송을 다시 열 수 없습니다. 상태를 알 수 없게 되는 실패나 취소된 호출 뒤에는 `aio::Client::over`에서처럼 이후의 모든 호출이 연결 오류로 실패합니다([자체 전송](1))."
 
 #: docs/rust/concurrency.md
 msgid "The client, or the pool, ends an exchange that is not answered in the time its call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says: 120 seconds unless the transport changes it, and `None` for no limit. The call fails with kind `Timeout` and the transport is dropped. A transport that passes the limit of a call on implements `AsyncTransport::limit_next_exchange`, which is told it before the exchange."
-msgstr ""
+msgstr "클라이언트나 풀은 호출이 말하는 시간(`.timeout(..)`)이나 `AsyncTransport::exchange_timeout`이 말하는 시간 안에 응답받지 못한 교환을 끝냅니다. 후자는 전송이 바꾸지 않으면 120초이며, `None`이면 제한이 없습니다. 호출은 종류 `Timeout`으로 실패하고 전송은 드롭됩니다. 호출의 제한을 전달하는 전송은, 교환 전에 이를 통지받는 `AsyncTransport::limit_next_exchange`를 구현합니다."
 
 #: docs/rust/concurrency.md
 msgid "Cancelling a call"
-msgstr ""
+msgstr "호출 취소하기"
 
 #: docs/rust/concurrency.md
 msgid "**Cancelling a call drops its connection.** Dropping the future of a call before it ends (in a `select!`, or with a timeout around it) abandons the exchange half way. The connection goes with it: it is closed, never handed to the next call, so a late answer to the abandoned request cannot be read as the answer to another. (Dropped before its request began to leave, it was not sent, and the connection may stay.) A client made by the builder opens another connection for its next call; one made with `aio::Client::over`, or the pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an `aio::Pool` goes back to the pool without a connection, and opens one when next lent. A future that was dropped returns nothing, so the [trace](1) says whether the request had left: it is given an `Event::Cancelled`, whose `sent` (from 1.5.0 on) is `false` if the server received nothing. With no event, the call had not begun, and nothing was sent either. Whether the server performed the abandoned request is not known, as with any lost connection ([safety](2)): to find out, *Locate* what it made by the name it was given, or read the state of what it changed, before sending it again."
-msgstr ""
+msgstr "**호출을 취소하면 그 연결을 버립니다.** 끝나기 전에 호출의 future를 드롭하면(`select!` 안에서, 또는 타임아웃으로 감싸서) 교환을 도중에 포기합니다. 연결도 함께 사라집니다. 연결을 닫고 다음 호출에 절대 넘기지 않으므로, 포기한 요청에 대한 늦은 응답을 다른 요청의 응답으로 읽을 수 없습니다. (요청이 나가기 시작하기 전에 드롭했으면 보내지 않은 것이며 연결은 남을 수 있습니다.) 빌더로 만든 클라이언트는 다음 호출을 위해 다른 연결을 엽니다. `aio::Client::over`로 만든 클라이언트나 `aio::Pool::over`로 만든 풀은 그럴 수 없으며, 다음 호출들이 연결 오류로 실패합니다. `aio::Pool`의 클라이언트는 연결 없이 풀로 돌아가고, 다음에 빌려줄 때 연결을 엽니다. 드롭한 future는 아무것도 반환하지 않으므로 요청이 나갔는지는 [추적](1)이 말합니다. 추적은 `Event::Cancelled`를 받으며, 서버가 아무것도 받지 않았으면 그 `sent`(1.5.0부터)가 `false`입니다. 이벤트가 없으면 호출이 시작하지 않은 것이며 역시 아무것도 보내지 않았습니다. 끊긴 다른 모든 연결에서처럼 서버가 포기한 요청을 수행했는지는 알 수 없습니다([안전](2)). 다시 보내기 전에 알아내려면, 만든 것을 준 이름으로 *Locate*하거나 바꾼 것의 상태를 읽으세요."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/async_pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/async_pool.rs`](1)는 완전한 프로그램입니다."
 
 #: docs/rust/concurrency.md
 msgid "Other runtimes, or no `tokio` feature"
-msgstr ""
+msgstr "다른 런타임, 또는 `tokio` feature 없이"
 
 #: docs/rust/concurrency.md
 msgid "On another runtime, or without the feature, the synchronous client works from asynchronous code on the runtime's threads for blocking work, with a `Pool` sized for the requests in flight:"
-msgstr ""
+msgstr "다른 런타임에서, 또는 feature 없이, 동기 클라이언트는 비동기 코드에서 블로킹 작업을 위한 런타임의 스레드 위에서 동작합니다. 진행 중인 요청 수에 맞는 크기의 `Pool`을 함께 쓰세요:"
 
 #: docs/rust/concurrency.md
 msgid "Do not call the synchronous client on a runtime thread: it blocks that thread for as long as the request takes."
-msgstr ""
+msgstr "런타임 스레드에서 동기 클라이언트를 호출하지 마세요. 요청에 걸리는 시간 내내 그 스레드를 블록합니다."
 
 #: docs/rust/server-requests.md
 msgid "Part of the [Rust guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. KMIP에는 서버가 요청을 보내고 클라이언트가 응답하는 *서버에서 클라이언트로* 가는 작업이 다섯 개 있습니다:"
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_put`."
-msgstr ""
+msgstr "직접 작성한 `Handler::on_put`."
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_notify`."
-msgstr ""
+msgstr "직접 작성한 `Handler::on_notify`."
 
 #: docs/rust/server-requests.md
 msgid "The library; `Handler::on_query` to say more."
-msgstr ""
+msgstr "라이브러리. 더 말하려면 `Handler::on_query`."
 
 #: docs/rust/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*. The module is `kmipkit::s2c`."
-msgstr ""
+msgstr "서버가 보내는 다른 모든 작업은 *Operation Not Supported*로 거부합니다. 모듈은 `kmipkit::s2c`입니다."
 
 #: docs/rust/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. The library understands none: it ignores them, unless one is marked critical; then the whole message is refused with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed. A handler that knows some overrides `Handler::on_message_extensions`, which is asked before anything is performed and returns the extensions to answer with, or a `Refusal`; it gives those it does not know to `s2c::default_message_extensions`."
-msgstr ""
+msgstr "서버는 벤더가 KMIP에 추가한 것인 *Message Extension*을 요청에 넣을 수 있습니다. 라이브러리는 아는 것이 없으므로 이를 무시하지만, 하나라도 필수(critical)로 표시되어 있으면 KMIP가 요구하는 대로 메시지 전체를 *Unknown Message Extension*으로 거부하고 그 안의 어떤 것도 수행하지 않습니다. 일부를 아는 핸들러는 `Handler::on_message_extensions`를 재정의합니다. 이것은 무언가를 수행하기 전에 호출되며, 응답할 확장이나 `Refusal`을 반환합니다. 모르는 것은 `s2c::default_message_extensions`에 넘깁니다."
 
 #: docs/rust/server-requests.md
 msgid "A handler that needs the KMIP version a message is written in (to convert the payloads further) also overrides `Handler::on_message(version)`, called before the requests of each message are answered; by default it does nothing."
-msgstr ""
+msgstr "(페이로드를 더 변환하기 위해) 메시지가 쓰인 KMIP 버전이 필요한 핸들러는 `Handler::on_message(version)`도 재정의합니다. 메시지마다 요청에 응답하기 전에 호출되며, 기본적으로 아무것도 하지 않습니다."
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
@@ -2555,107 +2555,107 @@ msgstr "프로그램: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
-msgstr ""
+msgstr "상대가 키와 알림을 보내고 다른 상대가 인증서 없이 연결했을 때 출력한 것입니다. 첫 번째 상대는 서버 역할을 하는 라이브러리 자체의 클라이언트였습니다. 이런 요청을 보내는 KMIP 서버를 구할 수 없었습니다([한계](1))."
 
 #: docs/rust/server-requests.md
 msgid "The application says what to do with what arrives by implementing `Handler`:"
-msgstr ""
+msgstr "애플리케이션은 `Handler`를 구현해 도착한 것으로 무엇을 할지 정합니다:"
 
 #: docs/rust/server-requests.md
 msgid "`accept` waits at most 5 minutes for a server to connect (the `accept_timeout`, below). That timeout is not a failure: the listener is still usable, and a loop that serves accepts again, as this one does. `s2c::serve` reads each request, calls the handler, writes the response and returns when the server closes the connection; if the connection fails (the server goes silent past the `timeout`, takes longer than the `message_timeout` over one message, sends something that is not KMIP), the loop goes on to the next one. An object that arrives in a *Put* is key material: its bytes are erased from memory when the request is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "`accept`는 서버가 연결할 때까지 최대 5분을 기다립니다(아래의 `accept_timeout`). 그 타임아웃은 실패가 아닙니다. 리스너는 여전히 사용할 수 있으며, 이 예제처럼 서비스하는 반복문은 다시 수락합니다. `s2c::serve`는 요청마다 읽고, 핸들러를 호출하고, 응답을 쓰며, 서버가 연결을 닫으면 반환합니다. 연결이 실패하면(서버가 `timeout`이 지나도록 아무 말이 없거나, 메시지 하나에 `message_timeout`보다 오래 걸리거나, KMIP가 아닌 것을 보냄) 반복문은 다음 연결로 넘어갑니다. *Put*으로 도착하는 객체는 키 자료이며, 요청을 드롭할 때 그 바이트를 메모리에서 지웁니다([secrets.md](1))."
 
 #: docs/rust/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "리스너는 TLS 서버입니다. 제시할 인증서와, 받아들이는 서버의 인증서에 서명한 인증 기관을 지정해야 합니다. 어느 하나라도 없으면 `Listener::bind`가 실패합니다. **그 인증 기관의 인증서가 있는 서버만 들어옵니다.** 여기에 도착하는 것은 신뢰하게 될 키 자료입니다."
 
 #: docs/rust/server-requests.md
 msgid "Setting (`ListenerConfig`)"
-msgstr ""
+msgstr "설정(`ListenerConfig`)"
 
 #: docs/rust/server-requests.md
 msgid "The authorities whose servers are accepted. May be called several times."
-msgstr ""
+msgstr "서버를 받아들이는 기준이 되는 인증 기관. 여러 번 호출할 수 있습니다."
 
 #: docs/rust/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it."
-msgstr ""
+msgstr "메시지가 `/kmip`이나 `path`로 가는 HTTPS `POST` 요청으로, 각각 `Content-Type`이 말하는 인코딩으로 도착합니다. 본문을 보내기 전에 알려 달라고 하는 요청(`Expect: 100-continue`)에는 `100 Continue`나 거부하는 상태를 알립니다."
 
 #: docs/rust/server-requests.md
 msgid "How long to wait for each read and write, and so for a server's next request. `None` waits forever."
-msgstr ""
+msgstr "읽기와 쓰기마다, 따라서 서버의 다음 요청을 기다리는 시간. `None`은 무제한으로 기다립니다."
 
 #: docs/rust/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 연결한 서버와의 TLS 핸드셰이크 전체에 걸릴 수 있는 시간. 가끔 한 바이트씩 보내는 쪽이 연결을 붙잡고 있을 수 없습니다. `None`은 읽기와 쓰기마다만 제한합니다."
 
 #: docs/rust/server-requests.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None`"
-msgstr ""
+msgstr "120초(`listener::DEFAULT_MESSAGE_TIMEOUT`), 또는 `timeout`이 더 길면 그 값. 그것이 `None`이면 없음"
 
 #: docs/rust/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "바이트가 어떻게 나뉘어 오든, 연결에서 메시지 전체에 첫 바이트부터 마지막 바이트까지 걸릴 수 있는 시간: 받는 것(HTTPS에서는 요청 전체)과 보내는 응답. 이를 넘으면 `serve`가 타임아웃으로 실패하고 연결을 닫으므로, 가끔 한 바이트씩 보내는 쪽이 붙잡고 있을 수 없습니다. 다음 메시지를 기다리는 시간은 여기에 들어가지 않습니다. 그것은 `timeout`입니다. `None`은 읽기와 쓰기마다만 제한합니다. 1.2.0부터."
 
 #: docs/rust/server-requests.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`)"
-msgstr ""
+msgstr "5분(`listener::DEFAULT_ACCEPT_TIMEOUT`)"
 
 #: docs/rust/server-requests.md
 msgid "How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](1))."
-msgstr ""
+msgstr "서버가 연결할 때까지 `listener.accept()`가 기다리다가 타임아웃(`is_accept_timeout`)으로 실패하는 시간. 리스너는 여전히 사용할 수 있으므로 다시 수락하세요. `None`은 얼마가 걸리든 기다립니다. 어느 쪽이든 리스너를 닫으면 중단됩니다([멈추기](1))."
 
 #: docs/rust/server-requests.md
 msgid "The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake."
-msgstr ""
+msgstr "연결하는 쪽에서 받아들이는 가장 오래된 TLS(`kmipkit::transport::tls::TlsVersion`). `TlsVersion::Tls13`이면 TLS 1.2만 제안하는 쪽은 핸드셰이크에 실패합니다."
 
 #: docs/rust/server-requests.md
 msgid "Mozilla's \"intermediate\" list; the three suites of TLS 1.3"
-msgstr ""
+msgstr "Mozilla의 \"intermediate\" 목록. TLS 1.3의 스위트 세 개"
 
 #: docs/rust/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`."
-msgstr ""
+msgstr "받아들이는, OpenSSL의 암호 목록 형식으로 쓴 TLS 1.2 암호 스위트와 콜론으로 구분한 TLS 1.3 암호 스위트. 클라이언트에서처럼 두 설정입니다. 공통된 것이 없는 쪽은 핸드셰이크에 실패합니다. OpenSSL이 받아들이지 않는 목록은 `bind`의 오류입니다."
 
 #: docs/rust/server-requests.md
 msgid "The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
-msgstr ""
+msgstr "읽을 수 있는 가장 크고 가장 깊이 중첩된 요청: 필드를 바꾼 `Limits::default()`. 0은 각각의 기본값입니다. 깊이는 최대 `Limits::DEEPEST`(128)입니다."
 
 #: docs/rust/server-requests.md
 msgid "How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](1)). Nothing changes in TTLV."
-msgstr ""
+msgstr "JSON과 XML에서 응답을 쓰는 방법, 요청을 얼마나 엄격하게 읽는지, 어떤 벤더의 이름을 이해하는지. 클라이언트가 서버와 사용하는 형식으로 그 서버에 응답하려면 클라이언트의 설정을 주세요: `.naming(settings.naming(&products))`([profiles.md](1)). TTLV에서는 바뀌는 것이 없습니다."
 
 #: docs/rust/server-requests.md
 msgid "Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on."
-msgstr ""
+msgstr "HTTPS에서, JSON이나 XML을 읽을 수 없는 요청을 어떻게 하는지. 기본적으로 `400 Bad Request`로 응답하며 프로그램은 이를 알지 못합니다. `true`이면 HTTPS가 아닐 때처럼 `connection.receive()`가 `Error::DecodeText`를 주고, 프로그램이 `connection.encoding()`이 말하는 인코딩으로 `connection.reply()`로 응답합니다. `s2c::serve`는 그 오류로 끝납니다. 1.5.0부터."
 
 #: docs/rust/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called."
-msgstr ""
+msgstr "인증서가 있든 없든 모든 상대를 받아들입니다. 그러면 포트에 접근하는 누구나 프로그램으로 키를 보낼 수 있습니다. 테스트에만 사용하세요. `config.verifies_clients()`는 클라이언트가 인증 기관이 서명한 인증서를 제시해야 하는지 말하며, 이것을 호출하지 않았으면 참입니다."
 
 #: docs/rust/server-requests.md
 msgid "A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by `Listener::bind`, with an `Error::Configuration` that names it (from 1.4.0 on): no limit is `None`. An `accept_timeout` of zero does not wait: `accept` takes a server that has already connected, or fails with a timeout."
-msgstr ""
+msgstr "0인 `timeout`, `handshake_timeout`, `message_timeout`은 `Listener::bind`가 그 이름을 말하는 `Error::Configuration`으로 거부합니다(1.4.0부터). 제한 없음은 `None`입니다. 0인 `accept_timeout`은 기다리지 않습니다. `accept`는 이미 연결한 서버를 받거나 타임아웃으로 실패합니다."
 
 #: docs/rust/server-requests.md
 msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"intermediate\" recommendation for servers (version 5), as the `openssl` crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS 1.2, and `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` and `TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3. A program that must follow another list sets it. The one of KMIP Profiles 2.1 (3.1.2), for instance, requires two suites of TLS 1.2 that the default leaves out, and allows two of TLS 1.3:"
-msgstr ""
+msgstr "설정하지 않으면 TLS는 1.2 이상이며, 암호 스위트는 `openssl` 크레이트에 있는 대로 Mozilla의 서버용 \"intermediate\" 권고(버전 5)의 것입니다: TLS 1.2에는 AES-GCM이나 ChaCha20-Poly1305를 쓰는 ECDHE와 DHE, TLS 1.3에는 `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`. 다른 목록을 따라야 하는 프로그램은 이를 설정합니다. 예를 들어 KMIP Profiles 2.1의 것(3.1.2)은 기본값에 없는 TLS 1.2 스위트 두 개를 요구하고 TLS 1.3의 두 개를 허용합니다:"
 
 #: docs/rust/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "1.5.1부터 모든 연결은 전체 핸드셰이크를 합니다. 리스너는 TLS 세션을 보관하지 않고 그 티켓도 주지 않습니다. 아무나 받아들이는 경우(`insecure_accept_anyone()`)가 아니면 인증서와 그 날짜와 인증 기관을 매번 봅니다."
 
 #: docs/rust/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` return `transport::Error::Handshake`; the listener is still usable, and the example goes on to the next connection. `connection.peer_addr()` and `connection.peer_certificate()` (DER) tell servers apart. `listener.local_addr()` is the address the listener is bound to: after binding to port 0, the port the system chose."
-msgstr ""
+msgstr "서버를 받아들이지 않으면 `listener.accept()`가 `transport::Error::Handshake`를 반환합니다. 리스너는 여전히 사용할 수 있으며, 예제는 다음 연결로 넘어갑니다. `connection.peer_addr()`과 `connection.peer_certificate()`(DER)로 서버를 구별합니다. `listener.local_addr()`은 리스너가 바인드된 주소입니다. 포트 0에 바인드한 뒤에는 시스템이 고른 포트가 있습니다."
 
 #: docs/rust/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread with a handler of its own:"
-msgstr ""
+msgstr "`accept`는 연결 하나를 넘겨주고, `serve`는 끝날 때까지 그 연결에 머뭅니다. 여러 개를 동시에 서비스하려면 연결마다 자체 핸들러가 있는 스레드에 넘기세요:"
 
 #: docs/rust/server-requests.md
 msgid "`accept` makes the TLS handshake on the thread that accepts: a slow server holds that thread for up to the `handshake_timeout`. To keep accepting meanwhile, take the connection before its handshake with `listener.incoming()`, which also tells where it came from (`incoming.peer_addr()`), and make the handshake on the connection's thread with `incoming.handshake()`."
-msgstr ""
+msgstr "`accept`는 수락하는 스레드에서 TLS 핸드셰이크를 합니다. 느린 서버는 최대 `handshake_timeout`까지 그 스레드를 붙잡습니다. 그 사이에 계속 수락하려면 `listener.incoming()`으로 핸드셰이크 전의 연결을 받고(어디에서 왔는지도 말함: `incoming.peer_addr()`), 연결의 스레드에서 `incoming.handshake()`로 핸드셰이크를 하세요."
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -2663,159 +2663,159 @@ msgstr "TLS를 그대로 전달하는 로드 밸런서는 TLS 핸드셰이크 �
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
-msgstr ""
+msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`ListenerConfig::handshake_timeout`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 종류가 `TimedOut`인 `transport::Error::Io`로 실패합니다. 그 전에 상대가 연결을 닫으면 종류가 `UnexpectedEof`인 것으로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없으므로 드롭하세요."
 
 #: docs/rust/server-requests.md
 msgid "`incoming.stream()` is the connection itself, a `TcpStream`, for a program that needs more than that. What it reads there has the same rule, and not the time of the handshake."
-msgstr ""
+msgstr "`incoming.stream()`은 연결 자체인 `TcpStream`이며, 그 이상이 필요한 프로그램을 위한 것입니다. 거기서 읽는 것에는 같은 규칙이 적용되지만 핸드셰이크의 시간은 적용되지 않습니다."
 
 #: docs/rust/server-requests.md
 msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. A handshake already under way is finished first, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
-msgstr ""
+msgstr "`listener.close()`는 어느 스레드에서든 리스너를 멈춥니다. 기다리는 `accept`는 몇 밀리초 안에 `transport::Error::ListenerClosed`를 반환하고(리스너는 10밀리초마다 확인함), 그 뒤의 모든 `accept`는 이를 바로 반환합니다. 수락의 끝이며, 실패도 타임아웃도 아닙니다. 이미 진행 중인 핸드셰이크는 먼저 끝내고, 이미 수락한 연결은 건드리지 않습니다. 포트는 리스너를 드롭할 때 해제됩니다. `listener.is_closed()`는 `close`를 호출했는지 말합니다. 다른 스레드에서 닫으려면 리스너를 `Arc`로 공유하세요:"
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."
-msgstr ""
+msgstr "수락 타임아웃(달리 지정하지 않으면 5분)은 다른 것입니다. `accept` 하나가 아무 성과 없이 기다리는 시간을 제한하며, `is_accept_timeout`이 다른 실패와 구별합니다. `kmipkit::Error` 안에서는(C ABI와 바인딩이 보는 대로 `Error::Transport`) 타임아웃의 [종류](1)가 `Timeout`이며, `accept`의 다른 실패에는 이 종류가 없습니다. 닫힌 리스너의 종류는 `ListenerClosed`입니다. 각각 힌트가 있습니다. 타임아웃에는 \"다시 수락하세요\", 닫힌 리스너에는 \"수락을 멈추세요\"입니다."
 
 #: docs/rust/server-requests.md
 msgid "Closing the listener leaves the connections it accepted. To end one that another thread serves, from 1.2.0 on, take its `Closer` before serving it. What the connection is doing, reading or writing, fails at once with an error that `is_closed_here` tells from the others; a handler that is running finishes first. A handler closes its own connection the same way, with a `Closer` it was given: what it answers is not sent."
-msgstr ""
+msgstr "리스너를 닫아도 수락한 연결은 남습니다. 1.2.0부터, 다른 스레드가 서비스하는 연결을 끝내려면 서비스하기 전에 그 `Closer`를 얻어 두세요. 연결이 하고 있는 읽기나 쓰기는 바로 실패하며, `is_closed_here`가 그 오류를 다른 것과 구별합니다. 실행 중인 핸들러는 먼저 끝납니다. 핸들러는 넘겨받은 `Closer`로 같은 방법으로 자신의 연결을 닫습니다. 그때 응답한 것은 보내지 않습니다."
 
 #: docs/rust/server-requests.md
 msgid "A server that must stop within a limit closes the listener, then the `Closer` of each connection it still serves."
-msgstr ""
+msgstr "제한 시간 안에 멈춰야 하는 서버는 리스너를 닫은 다음, 아직 서비스하는 연결마다 그 `Closer`를 닫습니다."
 
 #: docs/rust/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `Client::serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "두 쪽이 *Set Endpoint Role*로 역할을 바꾼 뒤에는, 서버가 클라이언트가 연 연결로도 요청을 보낼 수 있습니다. `Client::serve`는 역할 교환을 요청하고, 서버가 역할을 돌려주거나 연결을 닫을 때까지 응답합니다:"
 
 #: docs/rust/server-requests.md
 msgid "It needs a persistent connection (the default), and waiting for each request is subject to the client's timeout: build the client with `.timeout(None)` to wait for as long as it takes. With `Connection::PerRequest`, or over HTTPS, `serve` fails before anything is sent. A connection that closes or fails while it serves is not used again: the next request opens another."
-msgstr ""
+msgstr "지속 연결(기본값)이 필요하며, 요청마다의 대기에는 클라이언트의 타임아웃이 적용됩니다. 얼마가 걸리든 기다리려면 `.timeout(None)`으로 클라이언트를 만드세요. `Connection::PerRequest`이거나 HTTPS이면 `serve`는 무언가를 보내기 전에 실패합니다. 서비스하는 동안 닫히거나 실패한 연결은 다시 사용하지 않으며, 다음 요청이 다른 연결을 엽니다."
 
 #: docs/rust/server-requests.md
 msgid "By default the library answers *Query* with the five operations above and every object type of the connection's KMIP version. Override `Handler::on_query` to say more (a *Vendor Identification*, profiles) or less; `s2c::default_query` is the default answer to start from."
-msgstr ""
+msgstr "기본적으로 라이브러리는 *Query*에 위의 다섯 작업과 연결의 KMIP 버전의 모든 객체 타입으로 응답합니다. 더(*Vendor Identification*, 프로필) 또는 덜 말하려면 `Handler::on_query`를 재정의하세요. `s2c::default_query`는 출발점으로 쓸 기본 응답입니다."
 
 #: docs/rust/server-requests.md
 msgid "**Synchronous only.** The asynchronous client (`kmipkit::aio`) does not answer the server's requests yet; a tokio program runs a listener on a blocking thread."
-msgstr ""
+msgstr "**동기만 됩니다.** 비동기 클라이언트(`kmipkit::aio`)는 아직 서버의 요청에 응답하지 않습니다. tokio 프로그램은 블로킹 스레드에서 리스너를 실행합니다."
 
 #: docs/rust/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play the server's part with the library's own client, over real TLS and HTTPS on the loopback interface (`crates/kmipkit/tests/s2c.rs`)."
-msgstr ""
+msgstr "**실제 서버 없이 테스트했습니다.** 이런 요청을 보내는 서버를 구할 수 없었습니다. 테스트는 루프백 인터페이스에서 실제 TLS와 HTTPS를 통해, 라이브러리 자체의 클라이언트로 서버 역할을 합니다(`crates/kmipkit/tests/s2c.rs`)."
 
 #: docs/rust/server-requests.md
 msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
-msgstr ""
+msgstr "I/O를 직접 하려면 `s2c::respond(handler, request_bytes, now)`를 쓰세요. 연결을 건드리지 않고, `Limits::default()` 안에서 요청을 읽어 인코딩된 요청 메시지 하나를 인코딩된 응답으로 바꿉니다. `s2c::respond_with(handler, request_bytes, now, &limits)`는 다른 한도를 받습니다. `s2c::serve`, `Client::serve`, 리스너의 연결은 연결을 만들 때의 한도(`Responder::limits`) 안에서 요청마다 읽습니다. 1.2.0부터 `kmipkit::protocol::message::request_version`은 디코딩한 요청의 버전만 읽으며, 달리 읽을 수 없는 요청에 응답하는 프로그램을 위한 것입니다."
 
 #: docs/rust/probe.md
 msgid "The probe from Rust"
-msgstr ""
+msgstr "Rust에서 쓰는 프로브"
 
 #: docs/rust/probe.md
 msgid "Part of the [Rust guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing of its own on the server that can be used. [The guide of the probe](3) says how it measures, what it leaves, what its account needs and how its report is read; this page is how Rust uses it."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 프로브는 KMIP 서버에 표준 외에 필요한 것을 측정해 [프로필](2)로 쓰며, 사용할 수 있는 자신의 것을 서버에 하나도 남기지 않습니다. 측정하는 방법, 남기는 것, 계정에 필요한 것, 보고서를 읽는 방법은 [프로브 가이드](3)에 있습니다. 이 페이지는 Rust에서 사용하는 방법입니다."
 
 #: docs/rust/probe.md
 msgid "It is a crate of its own, [`kmipkit-probe`](1), over the public API of `kmipkit`. There are two ways:"
-msgstr ""
+msgstr "`kmipkit`의 공개 API 위에 있는 별도의 크레이트 [`kmipkit-probe`](1)입니다. 두 가지 방법이 있습니다:"
 
 #: docs/rust/probe.md
 msgid "the [command `kmipkit-probe`](1);"
-msgstr ""
+msgstr "[`kmipkit-probe` 명령](1)"
 
 #: docs/rust/probe.md
 msgid "[`kmipkit_probe::run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 측정하는 [`kmipkit_probe::run`](1)."
 
 #: docs/rust/probe.md
 msgid "Its [options](1), its files, its output and its exit codes are those of the command of every other language, which is this one. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them."
-msgstr ""
+msgstr "[옵션](1), 파일, 출력, 종료 코드는 다른 모든 언어의 명령과 같습니다. 그 명령이 바로 이것입니다. 비밀번호는 다른 사용자가 보지 못하는 환경 변수로 주세요(`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`)."
 
 #: docs/rust/probe.md
 msgid "`kmipkit_probe::command::run(arguments, &stop)` runs it inside a program and gives its exit code. It catches no signal: the program sets `stop`."
-msgstr ""
+msgstr "`kmipkit_probe::command::run(arguments, &stop)`은 프로그램 안에서 이를 실행하고 종료 코드를 줍니다. 시그널을 잡지 않으며, 프로그램이 `stop`을 설정합니다."
 
 #: docs/rust/probe.md
 msgid "Add the crate next to `kmipkit`:"
-msgstr ""
+msgstr "`kmipkit` 옆에 크레이트를 추가하세요:"
 
 #: docs/rust/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. It blocks the thread that calls it: from `async` code, call it with `tokio::task::spawn_blocking`. [`probe.rs`](1) is a whole program, which Ctrl-C stops."
-msgstr ""
+msgstr "자체 연결을 열므로 `Client`가 아니라 옵션을 받으며, 몇 초에서 몇 분까지 걸립니다. 호출한 스레드를 블록하므로 `async` 코드에서는 `tokio::task::spawn_blocking`으로 호출하세요. [`probe.rs`](1)는 Ctrl-C로 멈추는 완전한 프로그램입니다."
 
 #: docs/rust/probe.md
 msgid "**`run` never fails.** It gives a `Probe` and not a `Result`: options that cannot be, a setting the server refuses, a server that does not answer and a run that was stopped are in `probe.exit` and `probe.problems`. `Options::validate` says what is wrong with the options without running."
-msgstr ""
+msgstr "**`run`은 절대 실패하지 않습니다.** `Result`가 아니라 `Probe`를 줍니다. 있을 수 없는 옵션, 서버가 거부하는 설정, 응답하지 않는 서버, 멈춘 실행은 `probe.exit`와 `probe.problems`에 있습니다. `Options::validate`는 실행하지 않고 옵션에서 잘못된 것을 말합니다."
 
 #: docs/rust/probe.md
 msgid "The reference is on [docs.rs](1)."
-msgstr ""
+msgstr "레퍼런스는 [docs.rs](1)에 있습니다."
 
 #: docs/rust/probe.md
 msgid "`Options::new(host)` has the defaults; each field is public."
-msgstr ""
+msgstr "`Options::new(host)`에는 기본값이 있으며, 모든 필드가 공개되어 있습니다."
 
 #: docs/rust/probe.md
 msgid "A `TlsConfig`: how the server is verified, who the client is, and the waiting."
-msgstr ""
+msgstr "`TlsConfig`: 서버를 검증하는 방법, 클라이언트가 누구인지, 그리고 대기 시간."
 
 #: docs/rust/probe.md
 msgid "The system's authorities, no certificate."
-msgstr ""
+msgstr "시스템의 인증 기관, 인증서 없음."
 
 #: docs/rust/probe.md
 msgid "The `Credential`s for every request, in their order, as a client sends them."
-msgstr ""
+msgstr "모든 요청에 쓰는 `Credential`들. 클라이언트가 보내는 순서대로."
 
 #: docs/rust/probe.md
 msgid "Where KMIP is over TLS and over HTTPS."
-msgstr ""
+msgstr "TLS를 통한 KMIP와 HTTPS를 통한 KMIP가 있는 곳."
 
 #: docs/rust/probe.md
 msgid "5696 both, `/kmip`"
-msgstr ""
+msgstr "둘 다 5696, `/kmip`"
 
 #: docs/rust/probe.md
 msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "서버와 통신하는 방법 중 측정할 것: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. TTLV인 것이 있으면 더 많은 것을 알 수 있습니다. JSON과 XML을 이것과 비교하기 때문입니다([없을 때](1))."
 
 #: docs/rust/probe.md
 msgid "The KMIP versions to measure."
-msgstr ""
+msgstr "측정할 KMIP 버전."
 
 #: docs/rust/probe.md
 msgid "Empty: every one the server answers in."
-msgstr ""
+msgstr "비어 있음: 서버가 응답하는 모든 버전."
 
 #: docs/rust/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `Exit::Failed`."
-msgstr ""
+msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 아무것도 측정하지 않고 `Exit::Failed`로 끝납니다."
 
 #: docs/rust/probe.md
 msgid "Keep every exchange, [without credentials or key material](1), in `probe.transcript`."
-msgstr ""
+msgstr "모든 교환을 [자격 증명과 키 자료 없이](1) `probe.transcript`에 보관합니다."
 
 #: docs/rust/probe.md
 msgid "A `Transcript` to play back instead of talking to a server, with the `run_id` and the `date` of its run."
-msgstr ""
+msgstr "서버와 통신하는 대신 재생할 `Transcript`. 그 실행의 `run_id`와 `date`를 함께 지정합니다."
 
 #: docs/rust/probe.md
 msgid "A `Progress` with a function told each request before it is sent: its number and what it asks."
-msgstr ""
+msgstr "요청마다 보내기 전에 통지받는 함수가 있는 `Progress`: 번호와 묻는 것."
 
 #: docs/rust/probe.md
 msgid "An `Arc<AtomicBool>` ([below](1))."
-msgstr ""
+msgstr "`Arc<AtomicBool>`([아래](1))."
 
 #: docs/rust/probe.md
 msgid "The command line the report shows."
-msgstr ""
+msgstr "보고서에 나오는 명령줄."
 
 #: docs/rust/probe.md
 msgid "`Exit::Done` (0), `Exit::Failed` (1) or `Exit::NeedsPerson` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`Exit::Done`(0), `Exit::Failed`(1), `Exit::NeedsPerson`(2): [명령의 종료 코드](1)."
 
 #: docs/rust/probe.md
 msgid "Why it did not end with `Done`."
@@ -2823,19 +2823,19 @@ msgstr "`Done`으로 끝나지 않은 이유."
 
 #: docs/rust/probe.md
 msgid "What the server said of itself: `vendor_identification`, `server_name`, `product_name`, `server_version`."
-msgstr ""
+msgstr "서버가 자신에 대해 말한 것: `vendor_identification`, `server_name`, `product_name`, `server_version`."
 
 #: docs/rust/probe.md
 msgid "A `Finding` for each setting: the `setting` by its name in a profile, the `outcome`, the numbers of the requests that show it in the report (`evidence`), and what happened on each channel and version (`details`)."
-msgstr ""
+msgstr "설정마다 `Finding` 하나: 프로필에 쓰는 이름으로 된 `setting`, `outcome`, 보고서에서 이를 보여 주는 요청의 번호(`evidence`), 채널과 버전마다 일어난 일(`details`)."
 
 #: docs/rust/probe.md
 msgid "An `Observation` for each thing it saw that no setting changes: [what else it looks at](1). Its `verdict` is `AsStandard`, `Deviates`, `NotSupported` or `Unclear`."
-msgstr ""
+msgstr "어떤 설정으로도 바뀌지 않는, 관찰한 것마다 `Observation` 하나: [그 밖에 보는 것](1). `verdict`는 `AsStandard`, `Deviates`, `NotSupported`, `Unclear` 중 하나입니다."
 
 #: docs/rust/probe.md
 msgid "A `Checked` for each object it made: which (`made`), what the server answered to *Destroy* (`destroy`) and what remains of it (`remains`)."
-msgstr ""
+msgstr "만든 객체마다 `Checked` 하나: 어느 것인지(`made`), 서버가 *Destroy*에 응답한 것(`destroy`), 남은 것(`remains`)."
 
 #: docs/rust/probe.md
 msgid "A `Lost` where it cannot know whether an object is there: `names` and `why`."
@@ -2843,35 +2843,35 @@ msgstr "객체가 있는지 알 수 없을 때 `Lost`: `names`와 `why`."
 
 #: docs/rust/probe.md
 msgid "The exchanges, if `record` asked for them. `Transcript::text` is what goes to a file, `Transcript::parse` reads it."
-msgstr ""
+msgstr "`record`로 요청했으면 교환들. `Transcript::text`는 파일에 들어갈 것이고, `Transcript::parse`는 이를 읽습니다."
 
 #: docs/rust/probe.md
 msgid "The server needs that value."
-msgstr ""
+msgstr "서버에 그 값이 필요합니다."
 
 #: docs/rust/probe.md
 msgid "Not measured."
-msgstr ""
+msgstr "측정하지 않았습니다."
 
 #: docs/rust/probe.md
 msgid "One channel or version needs what another refuses."
-msgstr ""
+msgstr "한 채널이나 버전에 필요한 것을 다른 것이 거부합니다."
 
 #: docs/rust/probe.md
 msgid "`stop` is a flag of the program's. When it becomes true, nothing more is measured, what the run made is destroyed, and `run` returns: `probe.stopped` is true, `probe.exit` is `Exit::Failed`, there is no profile, and the settings that were not reached are `NotProbed` ([the rule is that of every language](1))."
-msgstr ""
+msgstr "`stop`은 프로그램의 플래그입니다. 참이 되면 더는 아무것도 측정하지 않고, 실행이 만든 것을 파기하고, `run`이 반환합니다. `probe.stopped`는 참, `probe.exit`는 `Exit::Failed`이며, 프로필은 없고, 도달하지 못한 설정은 `NotProbed`입니다([규칙은 모든 언어에서 같음](1))."
 
 #: docs/rust/probe.md
 msgid "The library catches no signal. A program that is to clean up after Ctrl-C or SIGTERM sets the flag from them, as the [example](1) does with the crate `signal-hook`, and waits for `run` before it ends: Rust does not wait for a thread when `main` returns."
-msgstr ""
+msgstr "라이브러리는 시그널을 잡지 않습니다. Ctrl-C나 SIGTERM 뒤에 정리하려는 프로그램은 [예제](1)가 크레이트 `signal-hook`으로 하는 것처럼 거기에서 플래그를 설정하고, 끝나기 전에 `run`을 기다립니다. Rust는 `main`이 반환할 때 스레드를 기다리지 않습니다."
 
 #: docs/rust/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `cleanup_run` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "`ledger`가 있으면 실행은 객체를 요청하기 전에 그 이름을, 얻은 뒤에는 식별자를 그 파일에 씁니다. 프로세스가 강제로 종료된 뒤 `cleanup_run`은 파일에 나열된 것만 파기하고 다른 것은 파기하지 않습니다:"
 
 #: docs/rust/probe.md
 msgid "The server and the ports must be those of the run. It can be repeated, and nothing stops it. It is an error only when there is nothing to start from: the ledger cannot be read, or neither it nor `run_id` was given."
-msgstr ""
+msgstr "서버와 포트는 그 실행의 것이어야 합니다. 되풀이할 수 있으며, 이를 멈추는 것은 없습니다. 시작할 근거가 없을 때만 오류입니다: 생성 기록을 읽을 수 없거나, 생성 기록도 `run_id`도 주지 않았을 때."
 
 #: docs/rust/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run_id` itself), `cleanup_run` with `run_id` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."

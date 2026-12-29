@@ -3315,7 +3315,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.WithAnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "서버는 추가한 순서대로 요청을 수행합니다. 다른 요청의 객체를 지정하는 요청이 없으면, `Batch.WithAnyOrder`로 서버가 순서를 고르게 할 수 있습니다(*Batch Order Option*, 거짓). KMIP 2.0과 2.1에만 있습니다. 3.0에는 그런 필드가 없으므로 배치를 보내면 `ErrorKind.InvalidRequest`이며 아무것도 보내지 않습니다. 1.4.0부터."
 
 #: docs/csharp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.InvalidResponse`, with `IdentifierCheck.Off` too: the order of the answers says nothing here."

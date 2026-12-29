@@ -4351,15 +4351,15 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
-msgstr ""
+msgstr "직접 작성한 `Handler.OnPut`."
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnNotify`."
-msgstr ""
+msgstr "직접 작성한 `Handler.OnNotify`."
 
 #: docs/go/server-requests.md
 msgid "The library; `Handler.OnQuery` to say more."
-msgstr ""
+msgstr "라이브러리. 더 말하려면 `Handler.OnQuery`."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4483,7 +4483,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "두 쪽이 *Set Endpoint Role*로 역할을 바꾼 뒤에는, 서버가 클라이언트가 연 연결로도 요청을 보낼 수 있습니다. `client.Serve`는 역할 교환을 요청하고, 서버가 역할을 돌려주거나 연결을 닫을 때까지 응답합니다:"
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 측정하는 [`kmipkit.Probe`](1)."
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."
@@ -4571,7 +4571,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `ProbeExitFailed`."
-msgstr ""
+msgstr "서버가 말하는 것. [서버가 말하지 않으면](1) 실행은 아무것도 측정하지 않고 `ProbeExitFailed`로 끝납니다."
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
