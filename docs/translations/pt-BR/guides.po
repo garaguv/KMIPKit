@@ -18367,7 +18367,7 @@ msgstr "W4 Falhas da criptografia de envelope na integridade, no compromisso da 
 
 #: THREAT-MODEL.md
 msgid "W5 Agility policy signature verification bypass, rollback/replay of withdrawn or older policy serials, path traversal in policy/state storage, or central server auth/DoS flaws. Where: S5. Why: undermines A3 from P1/P3."
-msgstr "W5 Contornar a verificação da assinatura das políticas de agilidade, voltar a políticas retiradas ou a serials mais antigos ou repeti-los, percorrer caminhos no armazenamento de políticas ou de estado, ou falhas de autenticação ou de DoS do servidor central. Onde: S5. Por quê: enfraquece A3 a partir de P1/P3."
+msgstr "W5 Contornar a verificação da assinatura das políticas de agilidade, voltar a políticas retiradas ou a seriais mais antigos ou repeti-los, percorrer caminhos no armazenamento de políticas ou de estado, ou falhas de autenticação ou de DoS do servidor central. Onde: S5. Por quê: enfraquece A3 a partir de P1/P3."
 
 #: THREAT-MODEL.md
 msgid "W6 Memory safety bugs (UAF, OOB, double free, panic across FFI, unzeroized secret frees, race conditions) in `unsafe` C ABI or PKCS#11/OpenSSL provider code. Where: S4, S6. Why: violates A1, A4."
@@ -18583,7 +18583,7 @@ msgstr "I15 A leitura do YAML de agilidade impõe `MAX_BYTES = 256 KiB` e `MAX_D
 
 #: THREAT-MODEL.md
 msgid "I16 Central server uses mTLS listener with handshake/connection limits and persists monotonic policy serials/withdrawals in state journal. Enforced: `crates/kmipkit-agility/src/central.rs` `CentralBuilder::start`, `crates/kmipkit-agility/src/admin.rs` `read_journal`, `record`."
-msgstr "I16 O servidor central usa um listener mTLS com limites de handshakes e de conexões e persiste no diário de estado os serials monotônicos e as retiradas das políticas. Imposto em: `crates/kmipkit-agility/src/central.rs` `CentralBuilder::start`, `crates/kmipkit-agility/src/admin.rs` `read_journal`, `record`."
+msgstr "I16 O servidor central usa um listener mTLS com limites de handshakes e de conexões e persiste no diário de estado os seriais monotônicos e as retiradas das políticas. Imposto em: `crates/kmipkit-agility/src/central.rs` `CentralBuilder::start`, `crates/kmipkit-agility/src/admin.rs` `read_journal`, `record`."
 
 #: THREAT-MODEL.md
 msgid "sinks: signature verification, policy state transitions (deprecate/withdraw/rollback), filesystem reads/writes in policy/state dirs, network listener."
@@ -19475,7 +19475,7 @@ msgstr "Só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser ma
 
 #: docs/upgrading-to-1.6.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, the sealed keys of blind indexes, signed policies, the file of serials of a store of policies, the journal of a central server, and the journals of a transfer that only their owner can write. The other way round, a program of 1.5 does not open the key of a blind index that 1.6.0 made [for one column](1): update every program that uses the column first."
-msgstr "O que a 1.x guardou ainda é lido: envelopes, arquivos e colunas selados, as chaves seladas dos índices cegos, as políticas assinadas, o arquivo de serials de um armazenamento de políticas, o diário de um servidor central, e os diários de uma transferência em que só seu dono pode escrever. No sentido contrário, um programa da 1.5 não abre a chave de um índice cego que a 1.6.0 criou [para uma coluna](1): atualize antes todos os programas que usam a coluna."
+msgstr "O que a 1.x guardou ainda é lido: envelopes, arquivos e colunas selados, as chaves seladas dos índices cegos, as políticas assinadas, o arquivo de seriais de um armazenamento de políticas, o diário de um servidor central, e os diários de uma transferência em que só seu dono pode escrever. No sentido contrário, um programa da 1.5 não abre a chave de um índice cego que a 1.6.0 criou [para uma coluna](1): atualize antes todos os programas que usam a coluna."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "**Update every package of KMIPKit that a program uses together**, crypto-agility too."
@@ -19691,7 +19691,7 @@ msgstr "Dê a chave antiga e os *Cryptographic Parameters* de seus dados: `old_k
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The file of serials of a store, and the journal of a central server"
-msgstr "O arquivo de serials de um armazenamento, e o diário de um servidor central"
+msgstr "O arquivo de seriais de um armazenamento, e o diário de um servidor central"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
@@ -19699,7 +19699,7 @@ msgstr "Têm o serial mais alto de cada chave que assinou, e só contam os das c
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
-msgstr "Nada. Depois que roubaram uma chave que assina, apague uma vez o arquivo de serials que a 1.5 escreveu ([políticas assinadas](1)), ou retire o diário dali uma vez ([o que o servidor guarda](2))"
+msgstr "Nada. Depois que roubaram uma chave que assina, apague uma vez o arquivo de seriais que a 1.5 escreveu ([políticas assinadas](1)), ou retire o diário dali uma vez ([o que o servidor guarda](2))"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A rule on a field of bytes or on a Big Integer"
