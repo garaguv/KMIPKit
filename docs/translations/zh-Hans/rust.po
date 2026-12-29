@@ -3939,16 +3939,16 @@ msgstr "更改 `Cargo.toml` 中的版本（`kmipkit = \"1\"`）或提交，并�
 
 #: docs/rust/stability.md
 msgid "Build. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the commits to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "构建。编译器会发现已重命名的内容。它无法发现的是行为的改变，需要阅读的就是这些提交：某个默认值、什么会重试、什么会检查。"
 
 #: docs/rust/stability.md
 msgid "A program that keeps `kmipkit` behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "把 `kmipkit` 放在自己的接口之后的程序，只有一处需要更改（[做法](1)）。"
 
 #: docs/rust/stability.md
 msgid "A check of semantic versioning by a machine: no `cargo-semver-checks` or similar in CI. The rule is written ([releases](1)); it is kept by review."
-msgstr ""
+msgstr "由机器检查语义化版本：CI 中没有 `cargo-semver-checks` 或类似工具。规则已写明（[发布版本](1)），由审阅来保证。"
 
 #: docs/rust/stability.md
 msgid "A policy for raising the minimum Rust version."
-msgstr ""
+msgstr "提高最低 Rust 版本的政策。"

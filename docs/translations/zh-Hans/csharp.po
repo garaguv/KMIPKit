@@ -5177,7 +5177,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`Transfer.Run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer.Run` 接受每台服务器的一个客户端、你为源选择并保留的名称、转移记录的文件以及选项，并给出报告："
 
 #: docs/csharp/transfer.md
 msgid "`null`: all the client can see"

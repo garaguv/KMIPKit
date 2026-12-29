@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Client` 的 `Transport.Exchange`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` 接受每台服务器的一个客户端、你为源选择并保留的名称、转移记录的文件以及选项，并给出报告："
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**在传输中。** 一切都在 TLS 内部传输。关闭验证（`InsecureSkipVerification: true`）的程序有加密，却不知道另一端是谁。"
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
