@@ -300,8 +300,7 @@ time, because some checks change what the whole server does for a moment.
 
 With `--keep`, and `--name` with the product and its version (`cosmian-kms-5.31.0`), what passed
 is added to [the table of what has passed against a real server](../docs/verification-table.md), in
-[`results/`](results/). Only for the servers whose pages have every check already: what the programs
-find in another product is for its maker.
+[`results/`](results/). Only for the servers that have [their page](../docs/interop/README.md).
 
 ### The eight with the published packages
 
