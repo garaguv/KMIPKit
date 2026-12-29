@@ -723,6 +723,11 @@ func TestTheOptionsOfACentralServerArrive(t *testing.T) {
 		Policies: []agility.PolicyStanding{{Policy: "p", State: agility.StandingRefused, Why: "old"}}}); !refused.HasTrouble || !refused.Written.IsZero() || !reflect.DeepEqual(refused.Clients, []agility.ClientStatus{want}) {
 		t.Fatalf("%+v", refused)
 	}
+	// A value used again says nothing of what it had.
+	again := *status
+	if err := again.UnmarshalJSON([]byte(`{"policies": [], "problems": [], "clients": []}`)); err != nil || !again.Written.IsZero() {
+		t.Fatalf("%v %v", err, again.Written)
+	}
 	if _, err := agility.CentralStatusOf("{}"); kindOf(err) != agility.StatusInvalidArgument {
 		t.Fatalf("not a status: %v", err)
 	}

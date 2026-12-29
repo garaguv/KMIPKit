@@ -252,7 +252,7 @@ export interface CentralStatus {
   readonly hasTrouble: boolean;
   /** When it was written: the server writes its file every 10 seconds. Null in the file of a server
    * older than 1.6.0. */
-  readonly written: Date | null;
+  readonly written?: Date | null;
 }
 
 export const CentralStatus = {
