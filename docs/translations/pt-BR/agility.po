@@ -8047,140 +8047,140 @@ msgstr "É um pacote próprio, ao lado do binding principal ([`bindings/cpp`](1)
 
 #: bindings/cpp-agility/README.md
 msgid "The guide: [Crypto-agility in C++](1). The examples: [`examples/policy.cpp`](2) (a policy, keys by recipe), [`examples/policy_rollout.cpp`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed.cpp`](4) (only signed policies, and no older version), [`examples/policy_tag.cpp`](5) (which policies a key was made under), [`examples/policy_async.cpp`](6) (one guard for an asynchronous pool), [`examples/store.cpp`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip.cpp`](8) (a policy kept on the KMS, and replaced), [`examples/central.cpp`](9) (a central server, and a program that listens to it), [`examples/policy_targeting.cpp`](10) (which policies each program is given), [`examples/policy_deprecate.cpp`](11) (a policy deprecated, and restored), [`examples/policy_check.cpp`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate.cpp`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate.cpp`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry.cpp`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom.cpp`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "O guia: [Agilidade criptográfica em C++](1). Os exemplos: [`examples/policy.cpp`](2) (uma política, chaves por receita), [`examples/policy_rollout.cpp`](3) (uma política mais estrita testada no modo de aviso, depois aplicada), [`examples/policy_signed.cpp`](4) (só políticas assinadas, e nenhuma versão mais antiga), [`examples/policy_tag.cpp`](5) (sob quais políticas uma chave foi criada), [`examples/policy_async.cpp`](6) (uma só guarda para um pool assíncrono), [`examples/store.cpp`](7) (um armazenamento de uma pasta, alterada enquanto o programa está em execução), [`examples/policy_from_kmip.cpp`](8) (uma política mantida no KMS, e substituída), [`examples/central.cpp`](9) (um servidor central, e um programa que o escuta), [`examples/policy_targeting.cpp`](10) (quais políticas são dadas a cada programa), [`examples/policy_deprecate.cpp`](11) (uma política tornada obsoleta, e restaurada), [`examples/policy_check.cpp`](12) (se os KMS conseguem criar as chaves de uma política), [`examples/policy_rotate.cpp`](13) (uma chave por seu nome, sua rotação e o inventário), [`examples/policy_migrate.cpp`](14) (uma chave de outro comprimento, seus dados criptografados de novo, e duas assinaturas), [`examples/certificate_expiry.cpp`](15) (os certificados que expiram em breve, e sua renovação) e[`examples/kms_cbom.cpp`](16) (as chaves e os certificados do KMS em um CBOM, sem políticas). Os testes executam o pacote e os exemplos contra o servidor simulado dos testes do principal, e verificam que o guia mostra o que o pacote tem. Mudanças: [CHANGELOG.md](17)."
 
 #: bindings/cpp-agility/README.md
 msgid "Released as the source archive `kmipkit-agility-cpp-X.Y.Z.tar.gz`, tagged `cpp-agility-vX.Y.Z` ([how to build it](1)); the commands above are for a clone of the repository."
-msgstr ""
+msgstr "Publicado como o pacote compactado de código-fonte `kmipkit-agility-cpp-X.Y.Z.tar.gz`, com a tag `cpp-agility-vX.Y.Z` ([como compilá-lo](1)); os comandos acima são para um clone do repositório."
 
 #: bindings/python-agility/README.md
 msgid "kmipkit-agility for Python"
-msgstr ""
+msgstr "kmipkit-agility para Python"
 
 #: bindings/python-agility/README.md
 msgid "[Crypto-agility](1) in Python: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The distribution `kmipkit-agility`, the module `kmipkit_agility`."
-msgstr ""
+msgstr "[Agilidade criptográfica](1) em Python: políticas mantidas fora do programa, aplicadas a cada requisição que um cliente envia, chaves criadas como dizem suas receitas, rotacionadas, migradas e listadas, e políticas mantidas em dia a partir de uma pasta, um KMS ou um [servidor central](2). A distribuição `kmipkit-agility`, o módulo `kmipkit_agility`."
 
 #: bindings/python-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through `ctypes`, as `kmipkit` runs on `kmipkit_c`. The wheels, for Linux, macOS and Windows, carry it:"
-msgstr ""
+msgstr "É um pacote próprio, ao lado do principal ([`kmipkit`](1)), de que um programa que não usa agilidade criptográfica não precisa. Funciona sobre a biblioteca C de agilidade criptográfica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), através de `ctypes`, como `kmipkit` funciona sobre `kmipkit_c`. Os wheels, para Linux, macOS e Windows, a levam:"
 
 #: bindings/python-agility/README.md
 msgid "From a clone of the repository, or with a library of your own, the environment variable `KMIPKIT_AGILITY_LIBRARY` names its file:"
-msgstr ""
+msgstr "A partir de um clone do repositório, ou com uma biblioteca sua, a variável de ambiente `KMIPKIT_AGILITY_LIBRARY` nomeia seu arquivo:"
 
 #: bindings/python-agility/README.md
 msgid "Both packages from the same checkout: what is not released yet of this one may use what is not released yet of the other."
-msgstr ""
+msgstr "Os dois pacotes a partir do mesmo checkout: o que ainda não está publicado deste pode usar o que ainda não está publicado do outro."
 
 #: bindings/python-agility/README.md
 msgid "The guide: [Crypto-agility in Python](1). The examples, in [`examples/`](2): `policy.py` (a policy, keys by recipe), `policy_rollout.py` (a stricter policy tried in warn mode, then enforced), `policy_signed.py` (only signed policies, and no older version), `policy_tag.py` (which policies a key was made under), `policy_async.py` (one guard for an asynchronous pool), `store.py` (a store of a folder, changed while the program runs), `policy_from_kmip.py` (a policy kept on the KMS, and replaced), `central.py` (a central server, and a program that listens to it), `policy_targeting.py` (which policies each program is given), `policy_deprecate.py` (a policy deprecated, and restored), `policy_check.py` (whether the KMSs can make the keys of a policy), `policy_rotate.py` (a key by its name, its rotation and the inventory), `policy_migrate.py` (a key of another length, its data encrypted again, and two signatures), `certificate_expiry.py` (the certificates that expire soon, and their renewal) and `kms_cbom.py` (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](3)."
-msgstr ""
+msgstr "O guia: [Agilidade criptográfica em Python](1). Os exemplos, em [`examples/`](2): `policy.py` (uma política, chaves por receita), `policy_rollout.py` (uma política mais estrita testada no modo de aviso, depois aplicada), `policy_signed.py` (só políticas assinadas, e nenhuma versão mais antiga), `policy_tag.py` (sob quais políticas uma chave foi criada), `policy_async.py` (uma só guarda para um pool assíncrono), `store.py` (um armazenamento de uma pasta, alterada enquanto o programa está em execução), `policy_from_kmip.py` (uma política mantida no KMS, e substituída), `central.py` (um servidor central, e um programa que o escuta), `policy_targeting.py` (quais políticas são dadas a cada programa), `policy_deprecate.py` (uma política tornada obsoleta, e restaurada), `policy_check.py` (se os KMS conseguem criar as chaves de uma política), `policy_rotate.py` (uma chave por seu nome, sua rotação e o inventário), `policy_migrate.py` (uma chave de outro comprimento, seus dados criptografados de novo, e duas assinaturas), `certificate_expiry.py` (os certificados que expiram em breve, e sua renovação) e`kms_cbom.py` (as chaves e os certificados do KMS em um CBOM, sem políticas). Os testes executam o pacote e os exemplos contra o servidor simulado dos testes do principal, e verificam que o guia mostra o que o pacote tem. Mudanças: [CHANGELOG.md](3)."
 
 #: bindings/go-agility/README.md
 msgid "kmipkit-agility for Go"
-msgstr ""
+msgstr "kmipkit-agility para Go"
 
 #: bindings/go-agility/README.md
 msgid "[Crypto-agility](1) in Go: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2). The module `github.com/garaguv/KMIPKit/bindings/go-agility`, package `agility`."
-msgstr ""
+msgstr "[Agilidade criptográfica](1) em Go: políticas mantidas fora do programa, aplicadas a cada requisição que um cliente envia, chaves criadas como dizem suas receitas, rotacionadas, migradas e listadas, e políticas mantidas em dia a partir de uma pasta, um KMS ou um [servidor central](2). O módulo `github.com/garaguv/KMIPKit/bindings/go-agility`, pacote `agility`."
 
 #: bindings/go-agility/README.md
 msgid "It is a module of its own, next to the core's ([`bindings/go`](1)), which a program that does not use crypto-agility neither builds nor links. It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), through cgo, as the core runs on `kmipkit_c`. Both come as archives, one per platform, in the releases of GitHub, which, from 1.1.0 on, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` fetches."
-msgstr ""
+msgstr "É um módulo próprio, ao lado do principal ([`bindings/go`](1)), que um programa que não usa agilidade criptográfica não compila nem linka. Funciona sobre a biblioteca C de agilidade criptográfica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](2)), através de cgo, como o principal funciona sobre `kmipkit_c`. As duas vêm como pacotes compactados, um por plataforma, nas releases do GitHub, que, a partir da 1.1.0, `go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@vX.Y.Z -agility` baixa."
 
 #: bindings/go-agility/README.md
 msgid "The guide: [Crypto-agility in Go](1). The examples: [`examples/policy`](2) (a policy, keys by recipe), [`examples/policy_rollout`](3) (a stricter policy tried in warn mode, then enforced), [`examples/policy_signed`](4) (only signed policies, and no older version), [`examples/policy_tag`](5) (which policies a key was made under), [`examples/policy_async`](6) (one guard for an asynchronous pool), [`examples/store`](7) (a store of a folder, changed while the program runs), [`examples/policy_from_kmip`](8) (a policy kept on the KMS, and replaced), [`examples/central`](9) (a central server, and a program that listens to it), [`examples/policy_targeting`](10) (which policies each program is given), [`examples/policy_deprecate`](11) (a policy deprecated, and restored), [`examples/policy_check`](12) (whether the KMSs can make the keys of a policy), [`examples/policy_rotate`](13) (a key by its name, its rotation and the inventory), [`examples/policy_migrate`](14) (a key of another length, its data encrypted again, and two signatures), [`examples/certificate_expiry`](15) (the certificates that expire soon, and their renewal) and [`examples/kms_cbom`](16) (the keys and the certificates of the KMS in a CBOM, without policies). The tests run the package and the examples against the fake server of the core's tests, and check that the guide shows what the package has. Changes: [CHANGELOG.md](17)."
-msgstr ""
+msgstr "O guia: [Agilidade criptográfica em Go](1). Os exemplos: [`examples/policy`](2) (uma política, chaves por receita), [`examples/policy_rollout`](3) (uma política mais estrita testada no modo de aviso, depois aplicada), [`examples/policy_signed`](4) (só políticas assinadas, e nenhuma versão mais antiga), [`examples/policy_tag`](5) (sob quais políticas uma chave foi criada), [`examples/policy_async`](6) (uma só guarda para um pool assíncrono), [`examples/store`](7) (um armazenamento de uma pasta, alterada enquanto o programa está em execução), [`examples/policy_from_kmip`](8) (uma política mantida no KMS, e substituída), [`examples/central`](9) (um servidor central, e um programa que o escuta), [`examples/policy_targeting`](10) (quais políticas são dadas a cada programa), [`examples/policy_deprecate`](11) (uma política tornada obsoleta, e restaurada), [`examples/policy_check`](12) (se os KMS conseguem criar as chaves de uma política), [`examples/policy_rotate`](13) (uma chave por seu nome, sua rotação e o inventário), [`examples/policy_migrate`](14) (uma chave de outro comprimento, seus dados criptografados de novo, e duas assinaturas), [`examples/certificate_expiry`](15) (os certificados que expiram em breve, e sua renovação) e[`examples/kms_cbom`](16) (as chaves e os certificados do KMS em um CBOM, sem políticas). Os testes executam o pacote e os exemplos contra o servidor simulado dos testes do principal, e verificam que o guia mostra o que o pacote tem. Mudanças: [CHANGELOG.md](17)."
 
 #: bindings/node-agility/README.md
 msgid "kmipkit-agility for Node.js"
-msgstr ""
+msgstr "kmipkit-agility para Node.js"
 
 #: bindings/node-agility/README.md
 msgid "[Crypto-agility](1) in Node.js and TypeScript: policies kept outside the program, applied to every request a client sends, keys made as their recipes say, rotated, migrated and listed, and policies kept up to date from a folder, a KMS or a [central server](2)."
-msgstr ""
+msgstr "[Agilidade criptográfica](1) em Node.js e TypeScript: políticas mantidas fora do programa, aplicadas a cada requisição que um cliente envia, chaves criadas como dizem suas receitas, rotacionadas, migradas e listadas, e políticas mantidas em dia a partir de uma pasta, um KMS ou um [servidor central](2)."
 
 #: bindings/node-agility/README.md
 msgid "It is a package of its own, next to the core's ([`kmipkit`](1)), which a program that does not use crypto-agility does not need:"
-msgstr ""
+msgstr "É um pacote próprio, ao lado do principal ([`kmipkit`](1)), de que um programa que não usa agilidade criptográfica não precisa:"
 
 #: bindings/node-agility/README.md
 msgid "It runs on the C library of crypto-agility, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), which the package carries for the same systems as `kmipkit`. The addon that reaches it is that of `kmipkit`, so both packages must be of the same minor version: npm says so if they are not."
-msgstr ""
+msgstr "Funciona sobre a biblioteca C de agilidade criptográfica, `kmipkit_agility_c` ([`crates/kmipkit-agility-ffi`](1)), que o pacote leva para os mesmos sistemas que `kmipkit`. O addon que chega a ela é o de `kmipkit`, portanto os dois pacotes têm que ser da mesma versão menor: o npm o diz se não são."
 
 #: bindings/node-agility/README.md
 msgid "The guide: [Crypto-agility in Node.js](1)."
-msgstr ""
+msgstr "O guia: [Agilidade criptográfica em Node.js](1)."
 
 #: bindings/node-agility/README.md
 msgid "In [`examples/`](1), which Node.js runs as they are:"
-msgstr ""
+msgstr "Em [`examples/`](1), que o Node.js executa como estão:"
 
 #: bindings/node-agility/README.md
 msgid "A policy, and keys by recipe."
-msgstr ""
+msgstr "Uma política, e chaves por receita."
 
 #: bindings/node-agility/README.md
 msgid "A stricter policy tried in warn mode, then enforced."
-msgstr ""
+msgstr "Uma política mais estrita testada no modo de aviso, depois aplicada."
 
 #: bindings/node-agility/README.md
 msgid "Only signed policies, and no older version."
-msgstr ""
+msgstr "Só políticas assinadas, e nenhuma versão mais antiga."
 
 #: bindings/node-agility/README.md
 msgid "Which policies a key was made under."
-msgstr ""
+msgstr "Sob quais políticas uma chave foi criada."
 
 #: bindings/node-agility/README.md
 msgid "One guard for an asynchronous pool."
-msgstr ""
+msgstr "Uma só guarda para um pool assíncrono."
 
 #: bindings/node-agility/README.md
 msgid "A store of a folder, changed while the program runs."
-msgstr ""
+msgstr "Um armazenamento de uma pasta, alterada enquanto o programa está em execução."
 
 #: bindings/node-agility/README.md
 msgid "A policy kept on the KMS, and replaced."
-msgstr ""
+msgstr "Uma política mantida no KMS, e substituída."
 
 #: bindings/node-agility/README.md
 msgid "A central server, and a program that listens to it."
-msgstr ""
+msgstr "Um servidor central, e um programa que o escuta."
 
 #: bindings/node-agility/README.md
 msgid "Which policies each program is given."
-msgstr ""
+msgstr "Quais políticas são dadas a cada programa."
 
 #: bindings/node-agility/README.md
 msgid "A policy deprecated, and restored."
-msgstr ""
+msgstr "Uma política tornada obsoleta, e restaurada."
 
 #: bindings/node-agility/README.md
 msgid "Whether the KMSs can make the keys of a policy."
-msgstr ""
+msgstr "Se os KMS conseguem criar as chaves de uma política."
 
 #: bindings/node-agility/README.md
 msgid "A key by its name, its rotation and the inventory."
-msgstr ""
+msgstr "Uma chave por seu nome, sua rotação e o inventário."
 
 #: bindings/node-agility/README.md
 msgid "A key of another length, its data encrypted again, and two signatures."
-msgstr ""
+msgstr "Uma chave de outro comprimento, seus dados criptografados de novo, e duas assinaturas."
 
 #: bindings/node-agility/README.md
 msgid "The certificates that expire soon, and their renewal."
-msgstr ""
+msgstr "Os certificados que expiram em breve, e sua renovação."
 
 #: bindings/node-agility/README.md
 msgid "The keys and the certificates of the KMS in a CBOM, without policies."
-msgstr ""
+msgstr "As chaves e os certificados do KMS em um CBOM, sem políticas."
 
 #: bindings/node-agility/README.md
 msgid "In a clone of the repository, with `kmipkit` built first:"
-msgstr ""
+msgstr "Em um clone do repositório, com `kmipkit` compilado antes:"
 
 #: bindings/node-agility/README.md
 msgid "The environment variables `KMIPKIT_LIBRARY` and `KMIPKIT_AGILITY_LIBRARY` name the files of the two C libraries, to use some of your own. The tests run the package and the examples against the test server of the repository. Changes: [CHANGELOG.md](1)."
-msgstr ""
+msgstr "As variáveis de ambiente `KMIPKIT_LIBRARY` e `KMIPKIT_AGILITY_LIBRARY` nomeiam os arquivos das duas bibliotecas C, para usar umas suas. Os testes executam o pacote e os exemplos contra o servidor de testes do repositório. Mudanças: [CHANGELOG.md](1)."
