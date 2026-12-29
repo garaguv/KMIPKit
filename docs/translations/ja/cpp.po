@@ -2715,7 +2715,7 @@ msgstr ""
 
 #: docs/cpp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `kmipkit::load_vendor` reads for the rest of the program (`load_vendor_text`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "ライブラリにない製品は、[ライブラリ自身のテーブルの形式](1)のファイル `vendor.yaml` で記述します。`kmipkit::load_vendor` が、プログラムの残りの間、それを読み込みます（`load_vendor_text` はそのテキストを読み込みます）。以後、ライブラリは、製品の名前を受け取るところならどこでも、その名前を受け取ります。"
 
 #: docs/cpp/vendors.md
 #, fuzzy
@@ -2873,7 +2873,7 @@ msgstr ""
 
 #: docs/cpp/telemetry.md
 msgid "`EventKind::PoolWaited`, when a call waited for a connection of a pool that had all of them in use: `duration` is how long."
-msgstr ""
+msgstr "`EventKind::PoolWaited`。すべての接続が使用中のプールの接続を、呼び出しが待ったとき: `duration` がその時間です。"
 
 #: docs/cpp/telemetry.md
 msgid "The clients of a pool call the trace from several threads, perhaps at once: what it counts is guarded by a lock."
@@ -3033,7 +3033,7 @@ msgstr ""
 
 #: docs/cpp/transfer.md
 msgid "`TransferOutcome::Moved`, `AlreadyThere`, `WouldMove` in a rehearsal, `Differs` or `NotMoved`"
-msgstr ""
+msgstr "`TransferOutcome::Moved`、`AlreadyThere`、リハーサルでは `WouldMove`、`Differs`、`NotMoved`"
 
 #: docs/cpp/transfer.md
 msgid "`TransferWay::Import` or `Register`; `std::nullopt` if it did not get there"

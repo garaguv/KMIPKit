@@ -4635,7 +4635,7 @@ msgstr "`ProbeObservation` は、[プローブが確認したその他のこと]
 
 #: docs/go/probe.md
 msgid "`ProbeObject` has the `UniqueIdentifier`, the `Name` and the `Kind` of the object, what the server answered to *Destroy* (`Destroyed`), and what `Remains` of it, in words in `RemainsText`:"
-msgstr ""
+msgstr "`ProbeObject` には、オブジェクトの `UniqueIdentifier`、`Name`、`Kind`、*Destroy* にサーバーが何と応答したか（`Destroyed`）、何が残っているか（`Remains`。言葉では `RemainsText`）があります。"
 
 #: docs/go/probe.md
 msgid "Whatever ends the run, its objects are destroyed before `Probe` returns. It can be asked at any moment: [the rule is that of every language](1)."
@@ -4751,7 +4751,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
-msgstr ""
+msgstr "ライブラリにない製品は、[ライブラリ自身のテーブルの形式](1)のファイル `vendor.yaml` で記述します。`LoadVendor` が、プログラムの残りの間、それを読み込みます（`ParseVendor` はそのテキストを読み込みます）。以後、ライブラリは、製品の名前を受け取るところならどこでも、その名前を受け取ります。"
 
 #: docs/go/vendors.md
 #, fuzzy
