@@ -363,7 +363,7 @@ msgstr "가이드: [속성](1)."
 
 #: docs/rust/operations.md
 msgid "Cryptography"
-msgstr "암호"
+msgstr "암호 기능"
 
 #: docs/rust/operations.md
 msgid "Guide: [Cryptography on the server](1)."
@@ -4215,7 +4215,7 @@ msgstr "상태가 무엇이든 키를 사용하지 않게 합니다. `kmip_retir
 
 #: docs/c/operations/destroy.md
 msgid "For each key it sends *Get Attributes*; then, only if the key is Active, *Revoke*, or *Deactivate* in KMIP 3.0 when the reason is not a compromise; and then *Destroy*. The first one that fails ends the call, and what was done stays done."
-msgstr "키마다 *Get Attributes*를 보냅니다. 그다음 키가 Active일 때만 *Revoke*를, KMIP 3.0이고 사유가 침해가 아니면 *Deactivate*를 보냅니다. 그다음 *Destroy*를 보냅니다. 처음 실패한 것에서 호출이 끝나며, 이미 한 일은 그대로 남습니다."
+msgstr "키마다 *Get Attributes*를 보냅니다. 그다음 키가 Active일 때만 *Revoke*를 보내며, KMIP 3.0이고 사유가 침해가 아니면 그 대신 *Deactivate*를 보냅니다. 그다음 *Destroy*를 보냅니다. 처음 실패한 것에서 호출이 끝나며, 이미 한 일은 그대로 남습니다."
 
 #: docs/c/operations/destroy.md
 msgid "*Unique Identifier* of the object to destroy. Absent, only in KMIP 2.x, means the ID Placeholder."
@@ -5691,7 +5691,7 @@ msgstr "*State*를 읽는 [Get Attributes](1)."
 
 #: docs/java/operations/destroy.md
 msgid "Only if the key is *Active*: [Revoke](1) with the reason, or, in KMIP 3.0 and when the reason is not a compromise, [Deactivate](2)."
-msgstr "키가 *Active*일 때만, 사유를 넣은 [Revoke](1). KMIP 3.0이고 사유가 침해가 아니면 [Deactivate](2)."
+msgstr "키가 *Active*일 때만, 사유를 넣은 [Revoke](1). KMIP 3.0이고 사유가 침해가 아니면 그 대신 [Deactivate](2)."
 
 #: docs/java/operations/destroy.md
 msgid "*Destroy*."
