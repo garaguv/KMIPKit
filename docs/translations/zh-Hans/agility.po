@@ -6831,947 +6831,947 @@ msgstr "SP 800-57 是为美国联邦机构编写的；其他任何人都可以�
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "密钥如何生成，以及随机位生成器的强度；存储、备份、归档和销毁；经过验证的模块（FIPS 140）；一个密钥保护了多少数据；不是按配方创建的密钥的存在时间；人员、角色、审计以及泄露后的恢复。其中不包括 SP 800-57 的 Part 2 和 Part 3。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "针对 CNSA 2.0 的策略"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1)：NSA 对美国国家安全系统（NSS）所要求的抗量子套件。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**它是起点，而不是认证。** 通过它并不等于符合 CNSA 2.0。见[它不涵盖什么](1)。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**没有阅读 NSA 的 FAQ，也没有确认哪个版本有效。** NSA 和美国国防部的网站拒绝自动读取。算法已在 NSA 的另外两份文本中核对；日期则没有。在依赖该文件之前请阅读 FAQ。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "**于 2026-12-26 核对时所依据的内容**，对于算法，为 NSA 的 Center for Cybersecurity Standards 的两份 Internet-Draft。它们是草案，不是 IETF 的标准："
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[用于证书的 profile](1)，第 08 版，2026 年 12 月 2 日，其中列出的套件为 ML-DSA-87、ML-KEM-1024、SHA-384（或 SHA-512）、AES-256 和 LMS/XMSS；"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[用于 TLS 的 profile](1)，第 07 版，2026 年 12 月 6 日。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**FAQ**，即 *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*，位于 [media.defense.gov](1)。其版本存在疑问："
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "NSA 的两份草案引用的是 **2024 年 12 月**的版本（其他页面说是 2.1）；"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1) 和 [KavachQ](2) 引用的是 **2.2 版，2026 年 10 月**。没有找到 NSA 自己这样说的任何内容。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "下面的日期按这两个页面所给出的。如果你阅读的 FAQ 说法不同，以它为准，而不是以该策略包为准。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "套件"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "算法"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "在策略包中"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "加密"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "使用 256 位密钥的 AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "建立密钥"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "是，KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "签名"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "哈希"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 或 SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "为软件和固件签名"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS 或 XMSS（ML-DSA-87 也可以）"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "只有 ML-DSA-87：KMIP 没有 LMS 的名称，也不说明 XMSS 的参数"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "硬件内部的哈希"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 或 SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "否：KMS 客户端不做这件事"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "更长的 RSA 或椭圆曲线密钥不能代替它们。SLH-DSA、HashML-DSA 以及较小的 ML-KEM 和 ML-DSA 不在套件中。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "时间表"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "对于 NSS，“unless otherwise noted”（除非另有说明）（CNSSP 15，按这两个页面所说的 FAQ 内容）："
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "2027 年 1 月 1 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "新采购的产品符合 CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "2030 年 12 月 31 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "淘汰不能支持 CNSA 2.0 的内容"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "2031 年 12 月 31 日"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0 成为强制要求"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**该策略包是这条路的终点**：从第一天起就不允许套件之外的新密钥。使用已有的经典密钥会报告，不会拒绝。没有任何内容读取日期，因此要逐步进行："
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "把守卫设为 Warn，查看将会拒绝什么；或"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "把仍需要的算法加入 `key-pair-algorithms` 的 `allow`，并为它们加上 `warn`；并且"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "在 2031 年底之前，把 `classical-until-2031` 和 `classical-signatures-until-2031` 改为 `deny`。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87，用于签名；KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024；KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "没有找到说明 CNSA 2.0 规定了任何密码周期的来源：365 天是该策略包的选择。[后量子密钥](1)说明了哪些服务器可以创建它们。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "只允许 AES，以及使用 SHA-384 或 SHA-512 的 HMAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "套件。HMAC 是该策略包的理解：列表中没有指明任何 MAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "在用于证书的 profile 中，HMAC 除外"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "256 位的 AES"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "在用于证书的 profile 中"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "只允许 ML-KEM-1024 和 ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "*Sign*、*Hash* 或 *MAC* 要指明 SHA-384 或 SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "报告经典公钥的使用"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "FAQ 的时间表"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**否**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "不查看 HMAC 密钥的长度，无论多短：没有找到为 CNSA 2.0 规定长度的来源。如果你创建这类密钥，请加上一条带有你自己长度的规则。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms` 还会拒绝注册他人的经典公钥。要用这样的公钥验证旧签名，请从中去掉 *Register* 和 *Import*。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**它究竟是否适用于你**：它是对 NSS 的要求。其他人遵循它是自愿的。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**如何按时间表进行**，以及任何豁免。"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**密码周期。**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS、IPsec 和 SSH。对于到 KMS 的连接，有[试用过的设置](1)。它也不涵盖经过验证的产品（NIAP、FIPS 140、CSfC）；混合方案；LMS 和 XMSS；不是按配方创建的密钥的存在时间；人员和流程。"
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "针对 ENS（西班牙）的策略"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1)：CCN 为 *Esquema Nacional de Seguridad* 所批准的算法和参数。"
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**它是起点，而不是审计。** 通过它并不等于符合 ENS。见[它不涵盖什么](1)。"
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**没有完整阅读该指南。** CCN 的网站拒绝了编写该策略包所用工具的读取。来自指南的内容取自搜索引擎所显示的文本片段；规则表说明了是哪些。它在 2026-12-26 再次拒绝，此处自 2026-12-22 以来没有任何改变。在依赖该文件之前请阅读指南。"
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "[Real Decreto 311/2022](1)，5 月 3 日，附件 II。于 2026-12-22 在 BOE 阅读。"
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "指南 [CCN-STIC 807](1)，即 *Criptologia de empleo en el Esquema Nacional de Seguridad*，2026 年 11 月版，[于 2026 年 12 月 14 日公布](2)。它仍是适用的指南。"
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "在没有看到新版内容的地方，使用 2022 年 5 月版的摘要：[GRCreal](1) 和 [Inza](2)。"
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "法令的要求"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "法令没有指明任何算法。它要求使用“algoritmos y parametros autorizados por el CCN”（经 CCN 批准的算法和参数），由指南说明是哪些："
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "在哪里要求它们"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10，密钥的保护"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "强化措施 R1：MEDIA 和 ALTA 类别"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2，通信的保密性"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1：MEDIA 和 ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3，通信的完整性和真实性"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2：MEDIO 和 ALTO 级别"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2，介质"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "MEDIO 和 ALTO 级别；备份，R2，ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2，或某个国家或欧洲方案：MEDIO 和 ALTO 级别"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**没有核对的内容**：mp.com.2 的 R1 是像该表所说那样按系统的类别要求，还是像其下的各项措施那样按级别（MEDIO、ALTO）要求。该策略包的任何规则都不取决于它。"
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "因此，在 BASICA 类别中，该策略包的要求比 op.exp.10 更多。"
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "Recommended 和 Legacy"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "指南把每种机制标为 *Recomendado*（R，推荐）或 *Heredado*，即 Legacy（L，沿用）。**2026 年 11 月版改变了它们的含义**：它只把能抵抗量子计算机的机制称为 Recommended。在 2022 年 5 月为 Recommended 的 RSA 和椭圆曲线，现在为 Legacy。"
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "Legacy 是获得批准的；Recommended 是建议使用的。"
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "在 ALTA 类别的系统中，Legacy 公钥机制只批准**到 2027 年 12 月 31 日为止**（指南第 6 节）。"
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "因此，该策略包会**报告**新的 RSA 或椭圆曲线密钥对，而不会拒绝。没有任何内容读取日期。对于 ALTA 类别，自 2028 年 1 月 1 日起，请把 `legacy-public-key` 和 `legacy-signatures` 从 `warn` 改为 `deny`，并去掉配方 `ens-signing-pair-legacy`，因为届时策略会拒绝它。"
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65，用于签名：Recommended；KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072，用于签名：Legacy，会创建并报告"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "法令没有规定密码周期，在指南中也没有看到：365 天是该策略包的选择。"
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "“看到”是指在 2026 年 11 月版的某个片段中看到。“否”是指没有在其中看到，或只在 2022 年 5 月版的摘要中看到。"
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "新的 RSA 或 DH 密钥对要指明其长度"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "只允许 AES、ChaCha20-Poly1305 和使用 SHA-2 的 HMAC"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "指南，第 3.2 和 3.8 节，以及 MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "看到；不包括 3DES 是由列表得出的，而拒绝使用 SHA-1 的 HMAC（在 2022 年 5 月为 Legacy）是该策略包的选择"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA、DH、椭圆曲线；ML-KEM-768 和 1024；ML-DSA-65 和 87；192 位和 256 位的 SLH-DSA"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "指南，第 3 节"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "看到；没有看到不包括 ML-KEM-512、ML-DSA-44、128 位的 SLH-DSA 和 DSA 的说明"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "报告新的经典密钥对"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "指南，R 的定义，以及第 6 节"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "拒绝低于 3072 的 RSA 和 DH"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "指南，使用 RSA 的加密以及 Diffie-Hellman 组"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "拒绝低于 256 的曲线"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "指南，2022 年 5 月"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "同上，按曲线的名称。某条曲线通过并不表示指南批准了它"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
-msgstr ""
+msgstr "与 `ec-256` 相同；名称由策略包选定"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "*Sign*、*Hash* 或 *MAC* 要指明 SHA-2 或 SHA-3"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "指南，哈希函数"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
-msgstr ""
+msgstr "与 `hashes` 相同"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "报告强度低于 128 位的哈希"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "指南，哈希函数；具体是哪些，见 NIST SP 800-57 表 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "报告使用 PKCS #1 v1.5 的 RSA"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "指南，使用 RSA 的加密"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "看到；对于签名，有两个片段不一致"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "按名称报告经典签名"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
-msgstr ""
+msgstr "与 `legacy-public-key` 相同"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "拒绝 ECB 模式的 *Encrypt*"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "指南，第 3.2 节；各模式，2022 年 5 月"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "报告 CBC、CTR、CFB 和 OFB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "指南，第 3.2、3.7.1 和 3.8 节"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "既没有指明长度也没有指明曲线的椭圆曲线密钥对，会由 `legacy-public-key` 报告并通过：任何规则都不能要求二者之一。"
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "信任服务提供商适用指南的附件 1，它允许在 2026 年 12 月 31 日之前使用 1900 到 3000 位的 RSA 签名：`modulus-3072` 会拒绝这些密钥对。"
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**系统的类别**，以及由此决定的自 2028 年起是否拒绝 Legacy。"
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "**是否拒绝仅仅是不建议使用的内容**（Legacy），在必须这样做之前。"
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "密钥的生命周期，其生成和归档与运行分开（op.exp.10.1 到 10.3）；CPSTIC 目录中的产品（op.pl.5）；VPN 和 TLS（mp.com）；介质和备份（mp.si）；证书和时间戳（mp.info.3、mp.info.4）；不是按配方创建的密钥的存在时间；人员和流程。"
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "策略的中央服务器"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "一个小型服务器，保存很多程序的策略，每个新版本一写入就通过标准的 KMIP 推送给它们（[决策 0036](1) 第 5 点，并经[决策 0037](2) 修订）。每个程序按其证书的 Common Name，得到 [`clients.yaml`](3) 中相应行所说的策略，并全部应用。每个程序回答是否已使每个版本生效，服务器会保存该回答。它是可选的：没有它，程序也可以从文件夹或从自己的 KMS 读取策略（[存储](4)）。"
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "所发生的事，用 KMIP 表示"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "程序的存储打开连接，使用双向 TLS"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "与任何客户端相同"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "它读取服务器给它的每个策略：只有 `clients.yaml` 中它那一行所指明的"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate*（*Opaque Objects*）、*Get Attributes*（*Name*、*Digest*）、*Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "其 Common Name 没有相应行的程序会遭到拒绝，并关闭其连接"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "*Permission Denied*，带有原因"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "然后，在自己的连接上，它把主动权交给服务器"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*：双方互换角色，连接保持打开"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "服务器发送它给该程序的内容的每个生效版本，之后发送每个新版本，以及之后给它的每个策略"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*，策略为 *Opaque Object*，带有其 *Name*、*Digest* 和 *Last Change Date*；*Put Function* 第一次为 `New`，之后为 `Replace`"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
-msgstr ""
+msgstr "不再给该程序的策略"
 
 #: docs/agility/central-server.md
 msgid "*Notify*, with the version last sent and a new *Last Change Date*: the program reads its set again, and stops applying it"
-msgstr ""
+msgstr "*Notify*，带有最后发送的版本和新的 *Last Change Date*：程序再次读取它的集合，并停止应用该策略"
 
 #: docs/agility/central-server.md
 msgid "The store answers"
-msgstr ""
+msgstr "存储回答"
 
 #: docs/agility/central-server.md
 msgid "success: in force (or already was); a failure with its reason and message: refused, and why"
-msgstr ""
+msgstr "成功：已生效（或原本就已生效）；带有原因和消息的失败：遭到拒绝，以及为什么"
 
 #: docs/agility/central-server.md
 msgid "Whoever administers the server asks what the KMSs can do of a policy"
-msgstr ""
+msgstr "管理服务器的人询问各 KMS 对某个策略能做到什么"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension* ([below](1)); asked again until it is answered, and the policies go first"
-msgstr ""
+msgstr "带有 *Message Extension* 的 *Query*（[见下文](1)）；在得到回答之前会反复询问，并且策略优先"
 
 #: docs/agility/central-server.md
 msgid "When it has nothing to send, the server asks whether the store is there"
-msgstr ""
+msgstr "没有内容需要发送时，服务器询问存储是否仍在"
 
 #: docs/agility/central-server.md
 msgid "*Query*, every 10 seconds"
-msgstr ""
+msgstr "*Query*，每 10 秒一次"
 
 #: docs/agility/central-server.md
 msgid "After a lost connection, the store reads its set again, then listens"
-msgstr ""
+msgstr "连接丢失之后，存储再次读取它的集合，然后监听"
 
 #: docs/agility/central-server.md
 msgid "as above: what changed meanwhile is not missed"
-msgstr ""
+msgstr "同上：不会错过期间改变的内容"
 
 #: docs/agility/central-server.md
 msgid "The program applies every policy it is sent, all at once: a new policy joins its set. The store answers a version it cannot put in force with *Invalid Field* and the reason (invalid, not signed, not later than the version in force, below its floor, at odds with another policy of its set), and keeps the previous one. When another policy of the set changes, the store tries the refused version again, and the server sends it again to know whether it is in force now. A *Notify* from a server makes the store read its set again."
-msgstr ""
+msgstr "程序应用发送给它的每个策略，全部同时应用：新策略加入它的集合。对于无法使其生效的版本，存储以 *Invalid Field* 和原因回答（无效、没有签名、不比生效的版本更新、低于它的 floor、与其集合中的另一个策略冲突），并保留之前的版本。当集合中的另一个策略改变时，存储会再次尝试遭到拒绝的版本，服务器也会再次发送它，以得知它现在是否已生效。来自服务器的 *Notify* 会使存储再次读取它的集合。"
 
 #: docs/agility/central-server.md
 msgid "A version of a policy the store was not given at its last read may be new, or a late one of a policy taken away: the store reads its set again to know. If it cannot, it answers *General Failure* and does not apply it; it reads its set again with the server's next message, at most one `--ping` later, and applies then what it is given."
-msgstr ""
+msgstr "如果某个策略版本不是存储上次读取时得到的，它可能是新的，也可能是已收回策略的迟到版本：存储会再次读取它的集合来确认。如果无法读取，它以 *General Failure* 回答，并且不应用该版本；它会在服务器的下一条消息时，即最多一个 `--ping` 之后，再次读取它的集合，并应用那时得到的内容。"
 
 #: docs/agility/central-server.md
 msgid "The server also answers batches as KMIP says: a *Get* or *Get Attributes* without an identifier reads what the *Locate* before it found (the *ID Placeholder*), and a failure stops the batch unless the client asked to go on. A batch that asks to be undone (*Undo*) is refused whole, with *Feature Not Supported*. A version replaced lately is still read by *Get* and *Get Attributes* (the last two of each policy), so a store that located it just before reads it whole; *Locate* finds only the version in force. A response is not larger than the *Maximum Response Size* of the request, nor than the largest message the server takes: *Response Too Large*."
-msgstr ""
+msgstr "服务器还按 KMIP 的规定响应批处理：没有标识符的 *Get* 或 *Get Attributes* 读取之前的 *Locate* 所找到的内容（*ID Placeholder*），失败会使批处理停止，除非客户端要求继续。要求撤销（*Undo*）的批处理会以 *Feature Not Supported* 整体遭到拒绝。最近被替换的版本仍可以用 *Get* 和 *Get Attributes* 读取（每个策略的最后两个版本），因此刚刚查找到它的存储能够完整地读取它；*Locate* 只找到生效的版本。响应不会大于请求的 *Maximum Response Size*，也不会大于服务器所接受的最大消息：否则为 *Response Too Large*。"
 
 #: docs/agility/central-server.md
 msgid "The periodic refresh of the store stays on, if it was asked for, and is the same KMIP on the first connection: a version missed while the second connection was down is read then. The connection is TTLV over TLS: the HTTPS transport has no connection to hand over."
-msgstr ""
+msgstr "如果要求了定期刷新，存储会继续进行，它在第一个连接上使用同样的 KMIP：第二个连接断开期间错过的版本会在那时读取。连接为基于 TLS 的 TTLV：HTTPS 传输没有可以交出的连接。"
 
 #: docs/agility/central-server.md
 msgid "The program `kmipkit-agility-server`, from the crate `kmipkit-agility`:"
-msgstr ""
+msgstr "程序 `kmipkit-agility-server`，来自 crate `kmipkit-agility`："
 
 #: docs/agility/central-server.md
 msgid "(From 1.0.0 on. From a clone of the repository: `cargo install --locked --path crates/kmipkit-agility`.)"
-msgstr ""
+msgstr "（自 1.0.0 起。从克隆的仓库安装：`cargo install --locked --path crates/kmipkit-agility`。）"
 
 #: docs/agility/central-server.md
 msgid "The policies: every `*.yaml` and `*.yml` file, each the policy its `name:` says; read again every `--every`. And `clients.yaml`, the assignments"
-msgstr ""
+msgstr "各策略：每个 `*.yaml` 和 `*.yml` 文件，每个就是其 `name:` 所说的策略；每隔 `--every` 再次读取。以及 `clients.yaml`，即分配"
 
 #: docs/agility/central-server.md
 msgid "The assignments, if not the folder's `clients.yaml` ([its format](1))"
-msgstr ""
+msgstr "分配，如果不使用文件夹的 `clients.yaml`（[它的格式](1)）"
 
 #: docs/agility/central-server.md
 msgid "The server's own folder: the history, the journal and the status ([what it keeps](1)). It must be writable, or the server does not start"
-msgstr ""
+msgstr "服务器自己的文件夹：历史、日志和状态（[它保存什么](1)）。它必须可写，否则服务器不会启动"
 
 #: docs/agility/central-server.md
 msgid "The server's certificate in PEM, and the chain after it"
-msgstr ""
+msgstr "PEM 形式的服务器证书，以及其后的证书链"
 
 #: docs/agility/central-server.md
 msgid "Its private key in PEM"
-msgstr ""
+msgstr "PEM 形式的私钥"
 
 #: docs/agility/central-server.md
 msgid "The authorities the programs' certificates must be signed by, in PEM"
-msgstr ""
+msgstr "必须为各程序的证书签名的 CA，PEM 形式"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
-msgstr ""
+msgstr "在哪里监听"
 
 #: docs/agility/central-server.md
 msgid "How often the folder is read"
-msgstr ""
+msgstr "多久读取一次文件夹"
 
 #: docs/agility/central-server.md
 msgid "How often each store that listens is asked whether it is there"
-msgstr ""
+msgstr "多久询问一次每个正在监听的存储是否仍在"
 
 #: docs/agility/central-server.md
 msgid "How long each read and write may wait, and so a program's next request"
-msgstr ""
+msgstr "每次读取和写入可以等待多久，因此也是等待程序下一个请求的时间"
 
 #: docs/agility/central-server.md
 msgid "How long a whole TLS handshake may take, however its bytes are spread"
-msgstr ""
+msgstr "无论字节如何分散到达，一次完整的 TLS 握手可以用多长时间"
 
 #: docs/agility/central-server.md
 msgid "How long a whole message may take, a program's or the answer to it, from its first byte to its last, however its bytes are spread. From 1.1.0 on"
-msgstr ""
+msgstr "无论字节如何分散到达，一条完整消息（程序的消息或对它的响应）从第一个字节到最后一个字节可以用多长时间。自 1.1.0 起"
 
 #: docs/agility/central-server.md
 msgid "120, or `--timeout` if it is longer"
-msgstr ""
+msgstr "120；如果 `--timeout` 更长，则为它"
 
 #: docs/agility/central-server.md
 msgid "The oldest TLS accepted. A program that offers only an older one fails the handshake. From 1.1.0 on"
-msgstr ""
+msgstr "接受的最旧 TLS 版本。只提供更旧版本的程序握手会失败。自 1.1.0 起"
 
 #: docs/agility/central-server.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. A list OpenSSL does not accept is an error, and the server does not start. From 1.1.0 on"
-msgstr ""
+msgstr "接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 OpenSSL 的语法：两项设置。OpenSSL 不接受的列表是错误，服务器不会启动。自 1.1.0 起"
 
 #: docs/agility/central-server.md
 msgid "How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed"
-msgstr ""
+msgstr "同时进行多少个 TLS 握手，每个都在自己的线程上；超出的连接会关闭"
 
 #: docs/agility/central-server.md
 msgid "How many of them from one address"
-msgstr ""
+msgstr "其中来自同一地址的有多少个"
 
 #: docs/agility/central-server.md
 msgid "How many connections are kept open at once; past it, new ones wait"
-msgstr ""
+msgstr "同时保持打开多少个连接；超过之后，新的连接会等待"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
-msgstr ""
+msgstr "只发布由该密钥签名的策略；可以给出多次"
 
 #: docs/agility/central-server.md
 msgid "Without valid assignments it does not start, and says the shortest that would do (every program, every policy). It prints `listening on <address>` and runs until it is stopped. Its log goes to the standard error: a line for each version published or left out, each connection, and each answer of a program. `KMIPKIT_LOG=debug` for more, `KMIPKIT_LOG=warn` for less; `info` by default."
-msgstr ""
+msgstr "没有有效的分配时它不会启动，并说明满足要求的最短内容（每个程序，每个策略）。它输出 `listening on <address>`，并一直运行到停止。它的日志写到标准错误：每个已发布或略去的版本一行，每个连接一行，程序的每个回答一行。用 `KMIPKIT_LOG=debug` 得到更多内容，用 `KMIPKIT_LOG=warn` 得到更少内容；默认为 `info`。"
 
 #: docs/agility/central-server.md
 msgid "The same program, with a command first, does what an administrator does by hand, without the network:"
-msgstr ""
+msgstr "同一个程序，在前面加上命令，可以完成管理员手工做的事，不使用网络："
 
 #: docs/agility/central-server.md
 msgid "**`deprecate` and `restore` are for every program that has the policy.** With `deprecate`, each stops applying it as soon as the server reads the file, and what only it refused is let through."
-msgstr ""
+msgstr "**`deprecate` 和 `restore` 对使用该策略的每个程序都有效。** 使用 `deprecate` 时，服务器一读取该文件，每个程序就停止应用它，只由它拒绝的内容会放行。"
 
 #: docs/agility/central-server.md
 msgid "Checks the folder as the server would publish it: each file (format, names, rules, recipes, and the signature with `--trusted`), two files with one `name:`, `clients.yaml` and that each policy it names exists, each set of policies it gives a program (two recipes of one name, a recipe another policy refuses), and, with `--state`, that no serial goes below the one published last. It writes nothing, not even in `--state`. One line per mistake, as a compiler writes them (`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`): for CI, before publishing"
-msgstr ""
+msgstr "按服务器发布的方式检查文件夹：每个文件（格式、名称、规则、配方，使用 `--trusted` 时还有签名），使用同一个 `name:` 的两个文件，`clients.yaml` 以及它所指明的每个策略是否存在，它给某个程序的每组策略（两个同名的配方、遭到另一个策略拒绝的配方）；使用 `--state` 时，还检查没有序号低于最后发布的序号。它不写入任何内容，也不写入 `--state`。每个错误一行，写法与编译器相同（`policies/payments.yaml:14:17: rules[0].deny: \"ECD\" is not a value of ...`）：用于 CI，在发布之前运行"
 
 #: docs/agility/central-server.md
 msgid "0 if all is valid, 1 if not"
-msgstr ""
+msgstr "全部有效时为 0，否则为 1"
 
 #: docs/agility/central-server.md
 msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. Written whole; the server in force sees it at its next read"
-msgstr ""
+msgstr "写出 `name:` 为该策略的文件的新版本：`serial` 加一（如果已是最大的序号则会拒绝），加上 `deprecated: true`；其规则和配方保留。已签名的文件用 `--sign-with` 重新签名，这时必须给出它：即原来签名的密钥，因为会先对照其签名检查文件所说的内容。给出 `--sign-with` 时，如果文件没有由该密钥签名，或签名之后有改动，则会遭到拒绝：请阅读它，如果正确则自行签名。文件会完整写入；正在运行的服务器在下一次读取时会看到它"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
-msgstr ""
+msgstr "0，或 2 以及原因"
 
 #: docs/agility/central-server.md
 msgid "The same, taking `deprecated` away"
-msgstr ""
+msgstr "同上，去掉 `deprecated`"
 
 #: docs/agility/central-server.md
 msgid "Shows what the running server knows (its `status.json`): each policy, each program and where it stands with each policy it is given, and what is wrong"
-msgstr ""
+msgstr "显示正在运行的服务器所知道的内容（它的 `status.json`）：每个策略，每个程序以及它对所得到的每个策略处于什么状态，以及哪里有误"
 
 #: docs/agility/central-server.md
 msgid "1 if a version or a program was refused, or something is wrong: ready for an alarm"
-msgstr ""
+msgstr "如果有版本或程序遭到拒绝，或有内容有误，则为 1：可以直接用于告警"
 
 #: docs/agility/central-server.md
 msgid "Has the running server ask the programs whose Common Name matches the pattern (`*` for any text) whether their KMSs can make the keys of the policy ([below](1)). `--wait` is how long to wait for them: 30 seconds by default, an hour at most"
-msgstr ""
+msgstr "让正在运行的服务器询问 Common Name 与该模式匹配的程序（`*` 表示任意文本），它们的 KMS 能否创建该策略的密钥（[见下文](1)）。`--wait` 是等待它们多久：默认 30 秒，最多一小时"
 
 #: docs/agility/central-server.md
 msgid "0 if every program asked answered and no answer is *no*; 1 if not, if no program matches, or if no server runs; 2 if the policy is not valid"
-msgstr ""
+msgstr "如果所询问的每个程序都已回答，并且没有回答为*否*，则为 0；否则，或没有匹配的程序，或没有正在运行的服务器，则为 1；如果策略无效，则为 2"
 
 #: docs/agility/central-server.md
 msgid "`status` shows:"
-msgstr ""
+msgstr "`status` 显示："
 
 #: docs/agility/central-server.md
 msgid "A program stands, with each policy: `applied` (the version published is in force there), `deprecated` (the deprecated version was taken: it no longer applies the policy), `refused` (and why), `kept` (no longer given to it, and kept, and why: with signatures, only a signed deprecation takes a policy away; or its line is gone and it can no longer read its policies), or `pending` (no answer for the version published yet)."
-msgstr ""
+msgstr "程序对每个策略处于以下状态之一：`applied`（已发布的版本在那里生效）、`deprecated`（已接受弃用的版本：它不再应用该策略）、`refused`（以及原因）、`kept`（不再给它，而它保留了，以及原因：使用签名时，只有已签名的弃用才能收回策略；或它的那一行已消失，它不再能读取自己的策略），或 `pending`（对已发布的版本还没有回答）。"
 
 #: docs/agility/central-server.md
 msgid "A signed policy taken from a program while it is not connected is kept there, and the program says so (`on_change`), but `status.json` does not: the server only asks for a policy back on a connection where it sent it."
-msgstr ""
+msgstr "如果在程序没有连接时从它收回已签名的策略，它会保留该策略，程序会说明这一点（`on_change`），但 `status.json` 不会：服务器只在发送过该策略的连接上要求收回它。"
 
 #: docs/agility/central-server.md
 msgid "Asking what the KMSs can do"
-msgstr ""
+msgstr "询问各 KMS 能做到什么"
 
 #: docs/agility/central-server.md
 msgid "`check` asks before a policy is published. The file need not be in the folder, nor signed. No program applies it, and nothing is made on a KMS ([what the answers mean](1))."
-msgstr ""
+msgstr "`check` 在发布策略之前询问。文件不必在文件夹中，也不必签名。没有任何程序会应用它，也不会在 KMS 上创建任何内容（[回答的含义](1)）。"
 
 #: docs/agility/central-server.md
 msgid "A program is shown even if it has nothing to say:"
-msgstr ""
+msgstr "即使程序没有内容可说，也会显示它："
 
 #: docs/agility/central-server.md
 msgid "It shows"
-msgstr ""
+msgstr "它显示"
 
 #: docs/agility/central-server.md
 msgid "Fails the command"
-msgstr ""
+msgstr "使命令失败"
 
 #: docs/agility/central-server.md
 msgid "its KMSs, each apart"
-msgstr ""
+msgstr "它的各 KMS，分别列出"
 
 #: docs/agility/central-server.md
 msgid "The program registered them (`store.check_with(name, connect)` in Rust, [its like in each language](1)) and checked them"
-msgstr ""
+msgstr "程序注册了它们（Rust 中为 `store.check_with(name, connect)`，[各语言中的对应方法](1)）并进行了检查"
 
 #: docs/agility/central-server.md
 msgid "if a recipe is *no*"
-msgstr ""
+msgstr "如果某个配方为*否*"
 
 #: docs/agility/central-server.md
 msgid "That KMS cannot be reached, or refused the *Query*; or its report is of a later version of the library. Only the kind of failure is told (the settings, the connection, TLS, a timeout...): the whole error is in the log of the program"
-msgstr ""
+msgstr "无法连接该 KMS，或它拒绝了 *Query*；或它的报告来自更新的库版本。只说明失败的类别（设置、连接、TLS、超时……）：完整的错误在程序的日志中"
 
 #: docs/agility/central-server.md
 msgid "The program registered none"
-msgstr ""
+msgstr "程序没有注册任何连接"
 
 #: docs/agility/central-server.md
 msgid "An older version of the library, or another program"
-msgstr ""
+msgstr "较旧的库版本，或其他程序"
 
 #: docs/agility/central-server.md
 msgid "The program's version of the library does not accept it"
-msgstr ""
+msgstr "程序的库版本不接受它"
 
 #: docs/agility/central-server.md
 msgid "It refused the question, or its answer cannot be read. Or it was not asked: it still listens, but `clients.yaml` gives it no line any more, and it is sent no policy, the one under check neither"
-msgstr ""
+msgstr "它拒绝了该询问，或它的回答无法读取。或者没有询问它：它仍在监听，但 `clients.yaml` 已不再给它相应的行，因此不会向它发送任何策略，包括正在检查的策略"
 
 #: docs/agility/central-server.md
 msgid "It did not answer within `--wait`. A KMS that does not respond takes as long as its client waits (30 seconds by default): give it more"
-msgstr ""
+msgstr "它没有在 `--wait` 之内回答。没有响应的 KMS 所用的时间与其客户端的等待时间相同（默认 30 秒）：请给出更长的时间"
 
 #: docs/agility/central-server.md
 msgid "The server knows the program, from a connection it had since it started or from a name without `*` in `clients.yaml`, and it does not listen now"
-msgstr ""
+msgstr "服务器知道该程序，来自启动以来它有过的连接，或来自 `clients.yaml` 中不含 `*` 的名称，而它现在没有监听"
 
 #: docs/agility/central-server.md
 msgid "How it travels:"
-msgstr ""
+msgstr "它如何传递："
 
 #: docs/agility/central-server.md
 msgid "The command asks the server"
-msgstr ""
+msgstr "命令询问服务器"
 
 #: docs/agility/central-server.md
 msgid "A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed"
-msgstr ""
+msgstr "状态文件夹中 `checks/` 内的一个文件：服务器不通过网络接受命令。回答在另一个文件中返回，两者都会移除"
 
 #: docs/agility/central-server.md
 msgid "The server asks each program"
-msgstr ""
+msgstr "服务器询问每个程序"
 
 #: docs/agility/central-server.md
 msgid "*Query* with a *Message Extension*, not critical, of the vendor `kmipkit_agility`: one Text String (*Attribute Value*) of JSON, `{\"check\": <text>, \"policy\": <text>}`; `check` is the number of the question, in hexadecimal"
-msgstr ""
+msgstr "带有 *Message Extension* 的 *Query*，非关键，厂商为 `kmipkit_agility`：一个 JSON 形式的 Text String（*Attribute Value*），`{\"check\": <text>, \"policy\": <text>}`；`check` 是该询问的编号，为十六进制"
 
 #: docs/agility/central-server.md
 msgid "The program checks"
-msgstr ""
+msgstr "程序进行检查"
 
 #: docs/agility/central-server.md
 msgid "On a thread of its own, one check at a time, each KMS with a *Query*"
-msgstr ""
+msgstr "在自己的线程上，一次一项检查，对每个 KMS 进行一次 *Query*"
 
 #: docs/agility/central-server.md
 msgid "It answers"
-msgstr ""
+msgstr "它回答"
 
 #: docs/agility/central-server.md
 msgid "In a *Message Extension* too: `{\"state\": \"pending\"}` until it ends, and the server asks again, 100 milliseconds later and up to a second; then `checked`, with a report for each KMS, `no connections`, or `invalid` and why"
-msgstr ""
+msgstr "同样在 *Message Extension* 中：在结束之前为 `{\"state\": \"pending\"}`，服务器会再次询问，间隔从 100 毫秒到最多一秒；之后为 `checked`，每个 KMS 一份报告，或 `no connections`，或 `invalid` 以及原因"
 
 #: docs/agility/central-server.md
 msgid "In a Rust program, the same server is `CentralServer` ([in Rust](1)), which also gives what it knows of each program."
-msgstr ""
+msgstr "在 Rust 程序中，同样的服务器是 `CentralServer`（[在 Rust 中](1)），它还会给出它对每个程序所知道的内容。"
 
 #: docs/agility/central-server.md
 msgid "Writing policies"
-msgstr ""
+msgstr "编写策略"
 
 #: docs/agility/central-server.md
 msgid "Whoever administers the policies writes them in the server's folder, as for a store of a folder:"
-msgstr ""
+msgstr "管理策略的人把策略写入服务器的文件夹，与使用文件夹的存储相同："
 
 #: docs/agility/central-server.md
 msgid "**One file per policy**, named as you like, ending in `.yaml` or `.yml`: the policy is the `name:` inside. Two files that say the same name are both left out, and logged, and the version published stays. Files in folders of the folder are not read. A link to a file is read as the file (as Kubernetes mounts a ConfigMap); a folder, a pipe or anything else that is not a file is left out, and logged once."
-msgstr ""
+msgstr "**每个策略一个文件**，名称任意，以 `.yaml` 或 `.yml` 结尾：策略就是其内部 `name:` 所说的。如果两个文件写有同一个名称，则两者都会略去并记入日志，已发布的版本保留。不读取该文件夹的子文件夹中的文件。指向文件的链接会作为该文件读取（Kubernetes 就是这样挂载 ConfigMap 的）；文件夹、管道或其他任何不是文件的内容会略去，并记入日志一次。"
 
 #: docs/agility/central-server.md
 msgid "**Write a new version whole**: to another file in the folder, whose name does not end in `.yaml` or `.yml` (`.payments.yaml.new`), then renamed over the old one. A file read half written is invalid at best. So too with `clients.yaml`. On Windows the rename fails with \"access denied\" if it falls on the moment the server reads the file: try again a moment later, as the examples do, for up to a second."
-msgstr ""
+msgstr "**请完整地写入新版本**：先写入文件夹中的另一个文件，其名称不以 `.yaml` 或 `.yml` 结尾（`.payments.yaml.new`），然后重命名覆盖旧文件。读取到只写了一半的文件，最好的情况也是无效。`clients.yaml` 也是如此。在 Windows 上，如果重命名恰好发生在服务器读取文件的时刻，会以“access denied”（拒绝访问）失败：请稍后再次尝试，如各示例所做的那样，最多持续一秒。"
 
 #: docs/agility/central-server.md
 msgid "**Each new version is checked** before it is published: an invalid file is logged once and left out, and the version published stays. With `--trusted`, an unsigned one too."
-msgstr ""
+msgstr "**每个新版本在发布之前都会检查**：无效的文件会记入日志一次并略去，已发布的版本保留。使用 `--trusted` 时，没有签名的文件也是如此。"
 
 #: docs/agility/central-server.md
 msgid "**Each version is an object of its own**: its *Unique Identifier* is the name and the start of its SHA-256 (`payments-26cb2313bcb69d98`)."
-msgstr ""
+msgstr "**每个版本都是一个独立的对象**：它的 *Unique Identifier* 是名称加上其 SHA-256 的开头（`payments-26cb2313bcb69d98`）。"
 
 #: docs/agility/central-server.md
 msgid "**Who is given what is `clients.yaml`**, in the same folder ([its format](1)): the first line whose `cn` matches the Common Name of a program's certificate decides. It is read again with the folder: what a change gives a program that listens is sent to it, and what it takes away, told (*Notify*). Assignments that name a policy that is not published (no file says it, or its file is not valid) are not put in force: logged, and the last valid ones stay."
-msgstr ""
+msgstr "**由 `clients.yaml` 决定谁得到什么**，它在同一个文件夹中（[它的格式](1)）：以 `cn` 与程序证书的 Common Name 匹配的第一行为准。它随文件夹一起再次读取：更改给正在监听的程序增加的内容会发送给它，收回的内容会告知它（*Notify*）。如果分配指明了没有发布的策略（没有文件写有它，或其文件无效），则分配不会生效：会记入日志，最后的有效分配保留。"
 
 #: docs/agility/central-server.md
 msgid "**A file removed** takes nothing away: while the assignments name it, its last version stays published, and assignments may still name it. To take a policy away from the programs, deprecate it (`deprecate`, which writes a new version with `deprecated: true`), or take it out of their lines. Nothing is deleted: `restore` brings it back."
-msgstr ""
+msgstr "**移除文件**不会收回任何内容：只要分配仍指明它，其最后的版本就保持发布，并且分配仍可以指明它。要从各程序收回策略，请弃用它（`deprecate`，写出带有 `deprecated: true` 的新版本），或把它从相应的行中去掉。不会删除任何内容：`restore` 会将其恢复。"
 
 #: docs/agility/central-server.md
 msgid "**The serial never goes down**: a version whose `serial` is below that of the version published last (with `--trusted`, also the same) is not published: an old file put back by mistake. The server remembers the last across restarts, from its journal."
-msgstr ""
+msgstr "**序号绝不会降低**：如果某个版本的 `serial` 低于最后发布的版本的序号（使用 `--trusted` 时，相同也不行），则不会发布：这是误放回的旧文件。服务器通过它的日志，在重新启动之后仍记得最后的序号。"
 
 #: docs/agility/central-server.md
 msgid "**A restart takes nothing away either**: if, when it starts, the file of a policy is wrong, older, gone while the assignments name it, or one of two with its name, the version published last is published again from the history, and the log says so. A journal whose last line was cut short (the server stopped while writing it) loses that line, with a warning."
-msgstr ""
+msgstr "**重新启动同样不会收回任何内容**：如果启动时某个策略的文件有误、较旧、在分配仍指明它时已消失，或是使用同一名称的两个文件之一，则会从历史中再次发布最后发布的版本，日志会说明这一点。如果日志的最后一行不完整（服务器在写入时停止），则会丢失该行，并给出警告。"
 
 #: docs/agility/central-server.md
 msgid "**Raise `serial`** with every version if the programs ask for signed policies: they refuse a version that is not later than theirs."
-msgstr ""
+msgstr "如果各程序要求已签名的策略，请在每个版本中**提高 `serial`**：它们会拒绝不比自己的版本更新的版本。"
 
 #: docs/agility/central-server.md
 msgid "The server accepts no policy over the network: whoever can write in its folder decides, and nobody else."
-msgstr ""
+msgstr "服务器不通过网络接受任何策略：由能写入其文件夹的人决定，其他任何人都不能。"
 
 #: docs/agility/central-server.md
 msgid "What the server keeps"
-msgstr ""
+msgstr "服务器保存什么"
 
 #: docs/agility/central-server.md
 msgid "The server writes nothing but its state folder: `--state`, `.state` in the folder of the policies by default. If that folder cannot be written in (a Kubernetes ConfigMap is read only), give it another one with `--state`: it does not start without one it can write in."
-msgstr ""
+msgstr "服务器只写入它的状态文件夹：`--state`，默认为策略文件夹中的 `.state`。如果该文件夹不可写（Kubernetes ConfigMap 是只读的），请用 `--state` 给出另一个文件夹：没有可写的文件夹，它不会启动。"
 
 #: docs/agility/central-server.md
 msgid "**`history/`**: each version published, byte for byte, signature included, named by its serial and the start of its SHA-256. Plain files: open them, compare them, copy them. Nothing is removed from it; whoever administers the server prunes it if it grows."
-msgstr ""
+msgstr "**`history/`**：每个已发布的版本，逐字节保存，包括签名，以其序号和 SHA-256 的开头命名。它们是普通文件：可以打开、比较、复制。不会从中移除任何内容；如果它变得很大，由管理服务器的人清理。"
 
 #: docs/agility/central-server.md
 msgid "A version that cannot be written there is **not published**: the last one stays, the log and `status` say why, and it is tried again at each read."
-msgstr ""
+msgstr "无法写入那里的版本**不会发布**：最后的版本保留，日志和 `status` 会说明原因，每次读取时都会再次尝试。"
 
 #: docs/agility/central-server.md
 msgid "**`journal.jsonl`**: a line for each version published: when, the policy, the version, its serial, whether it is a deprecation, and the file it came from. The server reads it at start to know the last serial of each policy."
-msgstr ""
+msgstr "**`journal.jsonl`**：每个已发布的版本一行：时间、策略、版本、其序号、是否为弃用，以及它来自哪个文件。服务器在启动时读取它，以得知每个策略最后的序号。"
 
 #: docs/agility/central-server.md
 msgid "**`status.json`**: what the server knows now (below), rewritten whole within a second of each change. On Windows it cannot be while another program has it open: read it and close it."
-msgstr ""
+msgstr "**`status.json`**：服务器目前所知道的内容（见下文），每次改变后一秒之内完整重写。在 Windows 上，当另一个程序打开着它时无法重写：请读取后将其关闭。"
 
 #: docs/agility/central-server.md
 msgid "**`checks/`**: the questions of the command `check` and their answers, for as long as they last. A question (`*.question.json`) that cannot be read is removed with a line in the log; any other file left there for two hours is removed too."
-msgstr ""
+msgstr "**`checks/`**：命令 `check` 的询问及其回答，在其持续期间存在。无法读取的询问（`*.question.json`）会移除，并在日志中写一行；留在那里两小时的其他任何文件也会移除。"
 
 #: docs/agility/central-server.md
 msgid "A version is **in force** if it is the last of its policy and not deprecated, **deprecated** if it is the last and says so, and **replaced** otherwise: all three are read off the journal."
-msgstr ""
+msgstr "如果某个版本是其策略的最后一个版本并且没有弃用，则为**生效**；如果是最后一个版本并写明弃用，则为**已弃用**；否则为**已替换**：三者都从日志中得知。"
 
 #: docs/agility/central-server.md
 msgid "What the server knows of each program"
-msgstr ""
+msgstr "服务器对每个程序知道什么"
 
 #: docs/agility/central-server.md
 msgid "For each connection: who opened it (the subject of its certificate), from where, whether it is open, whether it listens, the policies its line of `clients.yaml` gives it (none, if no line matches: it was refused), and, for each policy, the version last sent and the answer: in force, refused and why, kept, or not delivered because the connection ended. `clients()` gives all of it, in every language. `status` and `status.json` have the programs that listen or were refused: who each is, whether it is connected and since when, the line of `clients.yaml` that decides for it, and where it stands with each policy; not from where it connects. The last 256 connections that ended are kept too."
-msgstr ""
+msgstr "对于每个连接：由谁打开（其证书的主体），从哪里，是否打开，是否在监听，`clients.yaml` 中它那一行给它的策略（如果没有匹配的行则没有：它遭到了拒绝），以及对于每个策略，最后发送的版本和回答：已生效、遭到拒绝以及原因、保留，或因连接结束而没有送达。`clients()` 在每种语言中都会给出全部内容。`status` 和 `status.json` 中有正在监听或遭到拒绝的程序：每个程序是谁，是否已连接以及从何时起，由 `clients.yaml` 的哪一行决定，以及它对每个策略处于什么状态；但不包括它从哪里连接。最近结束的 256 个连接也会保留。"
 
 #: docs/agility/central-server.md
 msgid "A program reads its policies from the server with `Source::central(connect)` instead of `Source::kmip(connect, names)`, where `connect` opens a connection to the server ([in Rust](1)). Two connections, both opened by the program, so that firewalls and NAT are no obstacle."

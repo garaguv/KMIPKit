@@ -1419,7 +1419,7 @@ msgstr ""
 
 #: docs/c/connecting.md
 msgid "As `timeout_ms`"
-msgstr ""
+msgstr "与 `timeout_ms` 相同"
 
 #: docs/c/connecting.md
 msgid "0: 120 seconds (negative: no bound beyond `timeout_ms`)"
