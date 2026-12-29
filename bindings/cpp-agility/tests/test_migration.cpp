@@ -304,6 +304,10 @@ void two_signatures() {
     KMIP_CHECK(pair[1].cryptographic_parameters == sha256);
     const States good{State::Valid, State::Valid};
     KMIP_CHECK(states(on.guard.verify_dual(on.client, order, pair)) == good);
+    const Version version = on.client.version();
+    const auto again = by_hand(on.guard.sign_dual_steps(version, {one, two}, order), on.client);
+    KMIP_CHECK(
+        states(by_hand(on.guard.verify_dual_steps(version, order, again), on.client)) == good);
 
     auto altered = pair;
     altered[1].signature = {0, 0};

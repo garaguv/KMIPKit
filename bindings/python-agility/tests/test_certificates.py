@@ -37,7 +37,7 @@ from kmipkit_agility.renewal import _date
 
 from .conftest import Server
 from .test_agility import options
-from .test_rotation import Between, ctrl_c
+from .test_rotation import Between, by_hand, ctrl_c
 
 __all__ = ["ctrl_c"]
 MONTH = timedelta(days=30)
@@ -113,6 +113,8 @@ def test_the_same_key_and_a_new_one(server: Server) -> None:
         new = renewed.created.unique_identifier
         assert renewed.replaced.replaced_by == new
         assert renew_certificate(client, old).created.unique_identifier == new
+        again = by_hand(agility.renew_certificate_steps(client.version, old), client)
+        assert again.created.unique_identifier == new
 
         key = client.create_key_pair(CryptographicAlgorithm.EC, 256).public_key_unique_identifier
         # Without the O of the old one: it does not take the name.

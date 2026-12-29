@@ -52,7 +52,7 @@ from kmipkit_agility.errors import checks_of
 from kmipkit_agility.migration import keeping, parameters
 
 from .conftest import Server
-from .test_rotation import Between, Stopped, connected, make
+from .test_rotation import Between, Stopped, by_hand, connected, make
 
 VALID, INVALID = SignatureCheck(SignatureState.VALID), SignatureCheck(SignatureState.INVALID)
 
@@ -333,6 +333,9 @@ def test_two_signatures(server: Server) -> None:
         assert first.public_key == guard.key(client, "python-one-public")
         assert (first.cryptographic_parameters, second.cryptographic_parameters) == (None, sha256)
         assert guard.verify_dual(client, text, signed) == (VALID, VALID)
+        again = by_hand(guard.sign_dual_steps(client.version, keys, text), client)
+        checked = guard.verify_dual_steps(client.version, text, again)
+        assert by_hand(checked, client) == (VALID, VALID)
 
         def refused(pair: tuple[KeySignature, KeySignature], **options: bool) -> Any:
             why = failed(

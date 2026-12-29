@@ -239,7 +239,7 @@ public class CommonCasesTest
     }
 
     /// <summary>Does the task to its end with <paramref name="client"/>.</summary>
-    private static T ByHand<T>(Steps<T> steps, Client client)
+    internal static T ByHand<T>(Steps<T> steps, Client client)
     {
         for (IReadOnlyList<Step> asked = steps.Next(); asked.Count > 0; asked = steps.Next())
         {
@@ -336,6 +336,9 @@ public class CommonCasesTest
         Assert.True(ByHand(Inventory.ReadSteps(version), on.Client).Complete);
         Assert.True(ByHand(Certificates.ListSteps(version, TimeSpan.Zero), on.Client).Complete);
         Assert.Null(ByHand(on.Guard.MigrateSteps(version, "dek", Name), on.Client));
+        Assert.Null(ByHand(on.Guard.RotateIfDueSteps(version, "dek", Name), on.Client));
+        Inventory judged = ByHand(on.Guard.InventorySteps(version), on.Client);
+        Assert.Equal("dek", Assert.Single(judged.Keys, key => key.UniqueIdentifier == newer).Recipe);
 
         using Policy policy = Policy.FromYaml("format: 1\nname: orders\n");
         var closing = new Guard(policy, Mode.Enforce);

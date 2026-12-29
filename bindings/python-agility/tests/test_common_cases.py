@@ -25,7 +25,6 @@ from kmipkit import (
     CryptographicParameters,
     Event,
     Item,
-    KmipError,
     Options,
     Profile,
     Refuse,
@@ -57,7 +56,6 @@ from kmipkit_agility import (
     Policy,
     SigningKey,
     Source,
-    Steps,
     Store,
     TrustedKey,
 )
@@ -65,7 +63,7 @@ from kmipkit_agility import (
 from .conftest import Server
 from .test_agility import connection, keys, options, serial, version, write
 from .test_migration import encrypted, gcm, old_key
-from .test_rotation import connected, make
+from .test_rotation import by_hand, connected, make
 
 CASES = runpy.run_path(str(Path(__file__).parents[2] / "python" / "tests" / "cases.py"))
 rows, unhex = CASES["rows"], CASES["unhex"]
@@ -248,26 +246,6 @@ def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
         assert taken(trusted, signer, number) == (said == "taken"), (trusted, signer, number)
 
 
-def by_hand(steps: Steps[Any], client: Client) -> Any:
-    """Does the task to its end with `client`."""
-    while asked := steps.next():
-        if len(asked) == 1:
-            try:
-                steps.answer(client.send_raw(asked[0].request))
-            except KmipError as why:
-                steps.fail(why)  # The server may have to refuse it.
-            continue
-        batch = client.batch()
-        receipts = [batch.add(step.request) for step in asked]
-        for step, receipt in zip(asked, receipts, strict=True):
-            if step.ephemeral:
-                batch.ephemeral(receipt)
-        results = client.send_batch(batch)
-        for receipt in receipts:
-            steps.answer(results.get(receipt))
-    return steps.result()
-
-
 def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
     name = "python-common-steps"
     with connected(server, server.pairs) as (guard, client):
@@ -325,6 +303,10 @@ def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
         nothing = agility.certificates_steps(client.version, timedelta(0))
         assert by_hand(nothing, client).complete
         assert by_hand(guard.migrate_steps(client.version, "dek", name), client) is None
+        assert by_hand(guard.rotate_if_due_steps(client.version, "dek", name), client) is None
+        assert by_hand(guard.key_steps(client.version, name), client) == newer
+        judged = by_hand(guard.inventory_steps(client.version), client)
+        assert {key.recipe for key in judged.keys if key.unique_identifier == newer} == {"dek"}
 
         with (
             Policy.from_yaml("format: 1\nname: orders\n") as policy,

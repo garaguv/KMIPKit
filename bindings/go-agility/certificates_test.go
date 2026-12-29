@@ -132,6 +132,9 @@ func TestTheSameKeyAndANewOne(t *testing.T) {
 		renewed.Replaced.UniqueIdentifier != old || !active(renewed.Replaced.State) || renewed.Replaced.ReplacedBy != id {
 		t.Fatalf("%+v", renewed)
 	}
+	if again := must(byHand(t, agility.RenewCertificateSteps(client.Version(), old, nil), client)); again.Created.UniqueIdentifier != id {
+		t.Errorf("renewed a request at a time: %+v", again)
+	}
 	if again := must(agility.RenewCertificate(ctx, client, old, nil)); again.Created.UniqueIdentifier != id {
 		t.Fatalf("%+v", again)
 	}

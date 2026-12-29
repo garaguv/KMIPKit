@@ -44,7 +44,6 @@ import {
   Policy,
   SigningKey,
   Source,
-  type Steps,
   Store,
   TrustedKey,
   validate,
@@ -64,6 +63,7 @@ import {
   ROOT,
   Server,
   until,
+  byHand,
 } from './helpers.ts';
 
 const policy = (days = '90') => `\
@@ -286,29 +286,6 @@ test('common_agility_serials_of_each_key', async () => {
   }
 });
 
-/** Does the task to its end with `client`. */
-async function byHand<T>(steps: Steps<T>, client: Client): Promise<T> {
-  for (let asked = await steps.next(); asked.length > 0; asked = await steps.next()) {
-    if (asked.length === 1) {
-      try {
-        steps.answer(await client.sendRaw(asked[0]!.request));
-      } catch (error) {
-        steps.fail(error); // The server may have to refuse it.
-      }
-      continue;
-    }
-    const batch = client.batch();
-    const receipts = asked.map(({ request, ephemeral }) => {
-      const receipt = batch.add(request);
-      if (ephemeral) batch.ephemeral(receipt);
-      return receipt;
-    });
-    const results = await client.sendBatch(batch);
-    for (const receipt of receipts) steps.answer(results.get(receipt));
-  }
-  return await steps.result();
-}
-
 test('common_agility_task_a_request_at_a_time', async () => {
   const name = 'node-common-steps';
   const { guard, client } = await connected(server, policy(), server.identity[2]);
@@ -372,6 +349,13 @@ test('common_agility_task_a_request_at_a_time', async () => {
   assert.ok((await byHand(inventorySteps(version), client)).complete);
   assert.ok((await byHand(certificatesSteps(version, 0), client)).complete);
   assert.equal(await byHand(guard.migrateSteps(version, 'dek', name), client), null);
+  assert.equal(await byHand(guard.rotateIfDueSteps(version, 'dek', name), client), null);
+  const { keys } = await byHand(guard.inventorySteps(version), client);
+  const its = keys.filter(({ uniqueIdentifier }) => uniqueIdentifier === newer);
+  assert.deepEqual(
+    its.map(({ recipe }) => recipe),
+    ['dek'],
+  );
 
   const other = new Guard(Policy.fromYaml('format: 1\nname: orders\n'), Mode.ENFORCE);
   const begun = other.keySteps(version, name);

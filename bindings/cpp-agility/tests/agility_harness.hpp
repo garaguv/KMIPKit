@@ -6,6 +6,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <optional>
 #include <stdexcept>
@@ -14,6 +15,7 @@
 #include <system_error>
 #include <thread>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <test_harness.hpp>
@@ -249,6 +251,45 @@ inline AsyncPool pool_of(
             return hook(std::move(message));
         }),
         2);
+}
+
+/// Does the task to its end with `client`.
+template <typename T>
+T by_hand(Steps<T> steps, Client& client) {
+    for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+        if (asked.size() == 1) {
+            try {
+                steps.answer(std::visit(
+                    [&](const auto& request) { return client.send_raw(request); },
+                    asked.front().request));
+            } catch (const Error&) {
+                steps.fail(); // The server may have to refuse it.
+            }
+            continue;
+        }
+        Batch batch = client.batch();
+        std::vector<std::function<void(const BatchResults&)>> answers;
+        const auto add = [&](const auto& request, bool ephemeral) {
+            const auto receipt = batch.add(request);
+            if (ephemeral) {
+                batch.ephemeral(receipt);
+            }
+            answers.emplace_back(
+                [&steps, receipt](const BatchResults& results) { steps.answer(results.get(receipt)); });
+        };
+        for (const Step& step : asked) {
+            if (const auto* decrypt = std::get_if<DecryptRequest>(&step.request)) {
+                add(*decrypt, step.ephemeral);
+            } else {
+                add(std::get<EncryptRequest>(step.request), step.ephemeral);
+            }
+        }
+        const BatchResults results = batch.send();
+        for (const auto& answer : answers) {
+            answer(results);
+        }
+    }
+    return steps.result();
 }
 
 } // namespace kmipkit::agility::test

@@ -292,45 +292,6 @@ void common_agility_defaults_by_name() {
     KMIP_CHECK(rows("agility_defaults_by_name") == values);
 }
 
-/// Does the task to its end with `client`.
-template <typename T>
-T by_hand(Steps<T> steps, Client& client) {
-    for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
-        if (asked.size() == 1) {
-            try {
-                steps.answer(std::visit(
-                    [&](const auto& request) { return client.send_raw(request); },
-                    asked.front().request));
-            } catch (const Error&) {
-                steps.fail(); // The server may have to refuse it.
-            }
-            continue;
-        }
-        Batch batch = client.batch();
-        std::vector<std::function<void(const BatchResults&)>> answers;
-        const auto add = [&](const auto& request, bool ephemeral) {
-            const auto receipt = batch.add(request);
-            if (ephemeral) {
-                batch.ephemeral(receipt);
-            }
-            answers.emplace_back(
-                [&steps, receipt](const BatchResults& results) { steps.answer(results.get(receipt)); });
-        };
-        for (const Step& step : asked) {
-            if (const auto* decrypt = std::get_if<DecryptRequest>(&step.request)) {
-                add(*decrypt, step.ephemeral);
-            } else {
-                add(std::get<EncryptRequest>(step.request), step.ephemeral);
-            }
-        }
-        const BatchResults results = batch.send();
-        for (const auto& answer : answers) {
-            answer(results);
-        }
-    }
-    return steps.result();
-}
-
 void common_agility_task_a_request_at_a_time() {
     const std::string name = "cpp-common-steps";
     Connected on(pairs(), orders("90"));
@@ -406,6 +367,11 @@ void common_agility_task_a_request_at_a_time() {
     KMIP_CHECK(by_hand(inventory_steps(version), on.client).complete);
     KMIP_CHECK(by_hand(certificates_steps(version, std::chrono::seconds(0)), on.client).complete);
     KMIP_CHECK(!by_hand(on.guard.migrate_steps(version, "dek", name), on.client).has_value());
+    KMIP_CHECK(!by_hand(on.guard.rotate_if_due_steps(version, "dek", name), on.client).has_value());
+    const Inventory judged = by_hand(on.guard.inventory_steps(version), on.client);
+    KMIP_CHECK_EQ(std::ranges::count_if(judged.keys, [&](const InventoryKey& key) {
+        return key.unique_identifier == newer && key.recipe == "dek";
+    }), 1);
 
     auto begun = [&] {
         const Guard guard(orders("90"), Mode::Enforce);

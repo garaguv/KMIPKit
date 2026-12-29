@@ -350,6 +350,16 @@ func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
 	if none, err := byHand(t, on.guard.MigrateSteps(version, "dek", name), on.client); none != nil || err != nil {
 		t.Errorf("%+v %v", none, err)
 	}
+	if none, err := byHand(t, on.guard.RotateIfDueSteps(version, "dek", name, nil), on.client); none != nil || err != nil {
+		t.Errorf("%+v %v", none, err)
+	}
+	judged := false
+	for _, key := range must(byHand(t, on.guard.InventorySteps(version, nil), on.client)).Keys {
+		judged = judged || key.UniqueIdentifier == newer && key.Recipe == "dek"
+	}
+	if !judged {
+		t.Error("the inventory of the guard has not the key of the recipe")
+	}
 
 	policy := must(agility.PolicyFromYAML("format: 1\nname: orders\n"))
 	defer policy.Close()

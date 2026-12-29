@@ -300,6 +300,13 @@ func TestTwoSignatures(t *testing.T) {
 		t.Fatal(err)
 	}
 	signed := must(on.guard.SignDual(on.ctx, on.client, keys, text))
+	version := on.client.Version()
+	again := must(byHand(t, on.guard.SignDualSteps(version, keys, text), on.client))
+	for _, one := range must(byHand(t, on.guard.VerifyDualSteps(version, text, again, nil), on.client)) {
+		if one.State != agility.SignatureValid {
+			t.Errorf("a request at a time: %+v", one)
+		}
+	}
 	_, noData := on.guard.VerifyDual(on.ctx, on.client, nil, signed, nil)
 	_, noSignature := on.guard.VerifyDual(on.ctx, on.client, text, [2]agility.KeySignature{signed[0], {PublicKey: "one"}}, nil)
 	if kindOf(noData) != agility.StatusInvalidArgument || kindOf(noSignature) != agility.StatusInvalidArgument {
