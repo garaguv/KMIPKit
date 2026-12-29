@@ -2007,183 +2007,183 @@ msgstr "对 `ErrorKind`、`transport::Error`、`End` 或库的其他枚举使用
 
 #: docs/rust/troubleshooting.md
 msgid "Those types are `#[non_exhaustive]`: add a `_` arm, and build the struct from `default()` (or `new`) and change its fields ([stability](1))."
-msgstr ""
+msgstr "这些类型为 `#[non_exhaustive]`：请加上 `_` 分支，并从 `default()`（或 `new`）构造结构体，再更改其字段（[稳定性](1)）。"
 
 #: docs/rust/troubleshooting.md
 msgid "`?` cannot convert the error in `main`"
-msgstr ""
+msgstr "`?` 不能在 `main` 中转换该错误"
 
 #: docs/rust/troubleshooting.md
 msgid "`kmipkit::Error` implements `std::error::Error`: return `Result<(), Box<dyn std::error::Error>>` or `Result<(), kmipkit::Error>`."
-msgstr ""
+msgstr "`kmipkit::Error` 实现了 `std::error::Error`：请返回 `Result<(), Box<dyn std::error::Error>>` 或 `Result<(), kmipkit::Error>`。"
 
 #: docs/rust/troubleshooting.md
 msgid "[Diagnostics](1): validating and previewing a request without a server, and a trace of every message sent and received."
-msgstr ""
+msgstr "[诊断](1)：在没有服务器的情况下检查和预览请求，以及跟踪发送和接收的每条消息。"
 
 #: docs/rust/troubleshooting.md
 msgid "[`examples/diagnostics.rs`](1) does both."
-msgstr ""
+msgstr "[`examples/diagnostics.rs`](1) 对两者都有演示。"
 
 #: docs/rust/troubleshooting.md
 msgid "The issue tracker of the repository. Say the server and its version, the KMIP version of the connection (`client.version()`), the error, its hint and its detail, and the library's logs at `debug` or the trace of the exchange. Neither shows key material ([what a trace never shows](1)), but read it before posting it: it has identifiers and names."
-msgstr ""
+msgstr "仓库的问题跟踪器。请说明服务器及其版本、连接的 KMIP 版本（`client.version()`）、错误及其提示和详细信息，以及 `debug` 级别的库日志或交互的跟踪。两者都不显示密钥材料（[跟踪绝不显示什么](1)），但在发布之前请先阅读：其中有标识符和名称。"
 
 #: docs/rust/settings.md
 msgid "Part of the [Rust guide](1). Every setting of the Rust client, which type it belongs to, and where it is given. What each setting decides, its default, and when to change it is the same in every language and is in [configuration.md](2), which names the settings as Rust does."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。Rust 客户端的每个设置、它属于哪个类型，以及在哪里给出。每个设置决定什么、它的默认值以及何时更改，在每种语言中都相同，见 [configuration.md](2)，其中的设置名称与 Rust 相同。"
 
 #: docs/rust/settings.md
 msgid "Everything about a connection to a server: made by `Client::builder(host)`."
-msgstr ""
+msgstr "关于到服务器的连接的一切：由 `Client::builder(host)` 创建。"
 
 #: docs/rust/settings.md
 msgid "TLS: whom to trust, who the client is, the server's name, TLS versions and cipher suites, and the three timeouts."
-msgstr ""
+msgstr "TLS：信任谁、客户端是谁、服务器的名称、TLS 版本和密码套件，以及三个超时。"
 
 #: docs/rust/settings.md
 msgid "When a request, or connecting, is tried again after the connection failed."
-msgstr ""
+msgstr "连接失败之后，何时再次尝试请求或连接。"
 
 #: docs/rust/settings.md
 msgid "Whether the connection stays open between requests."
-msgstr ""
+msgstr "连接在请求之间是否保持打开。"
 
 #: docs/rust/settings.md
 msgid "The largest and most deeply nested message read."
-msgstr ""
+msgstr "所读取的最大消息和嵌套最深的消息。"
 
 #: docs/rust/settings.md
 msgid "A KMIP credential sent with every request."
-msgstr ""
+msgstr "随每个请求发送的 KMIP 凭据。"
 
 #: docs/rust/settings.md
 msgid "A server product at a version, whose settings the library keeps: built in, or loaded from a file ([format](1)). `client.detect_profile()` says which one a server needs."
-msgstr ""
+msgstr "某个服务器产品的某个版本，由库保存其设置：内置的，或从文件加载的（[格式](1)）。`client.detect_profile()` 说明服务器需要哪一个。"
 
 #: docs/rust/settings.md
 msgid "The settings of [server compatibility](1) as one value."
-msgstr ""
+msgstr "以一个值的形式给出[服务器兼容性](1)的各设置。"
 
 #: docs/rust/settings.md
 msgid "`.settings(s)` of the builder, of a call, of a batch and of `CallOptions`; `Client::set_settings`"
-msgstr ""
+msgstr "builder、调用、批处理以及 `CallOptions` 的 `.settings(s)`；`Client::set_settings`"
 
 #: docs/rust/settings.md
 msgid "What a request built by hand is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "手工构造的请求在其字段之外随之发送的内容，以及它自己的设置。"
 
 #: docs/rust/settings.md
 msgid "Where servers connect to, and how the answers are written."
-msgstr ""
+msgstr "服务器连接到哪里，以及如何书写响应。"
 
 #: docs/rust/settings.md
 msgid "`Listener::bind` ([answering the server](1))"
-msgstr ""
+msgstr "`Listener::bind`（[响应服务器](1)）"
 
 #: docs/rust/settings.md
 msgid "The builder"
-msgstr ""
+msgstr "builder"
 
 #: docs/rust/settings.md
 msgid "Every setting of a connection is set once, on `Client::builder(host)`, where the client is made. The asynchronous client (`connect_async`, `pool_async`) takes the same builder, and every setting means the same for it."
-msgstr ""
+msgstr "连接的每个设置都在创建客户端的 `Client::builder(host)` 上设置一次。异步客户端（`connect_async`、`pool_async`）使用同一个 builder，每个设置对它的含义都相同。"
 
 #: docs/rust/settings.md
 msgid "A builder is `Clone`, `Send` and `Sync`: it can be kept and connected from several times ([safety](1))."
-msgstr ""
+msgstr "builder 是 `Clone`、`Send` 和 `Sync`：可以保存它，并从中多次连接（[安全](1)）。"
 
 #: docs/rust/settings.md
 msgid "TLS settings and the builder"
-msgstr ""
+msgstr "TLS 设置和 builder"
 
 #: docs/rust/settings.md
 msgid "`TlsConfig::timeout`, `TlsConfig::connect_timeout` and `TlsConfig::exchange_timeout` are the same three settings as the builder's, for a transport used on its own ([timeouts](1)). On a builder, what the builder is told counts over what its `TlsConfig` says, whichever is called first; what the builder is not told comes from the `TlsConfig`, and what neither is told is the default."
-msgstr ""
+msgstr "`TlsConfig::timeout`、`TlsConfig::connect_timeout` 和 `TlsConfig::exchange_timeout` 与 builder 的三个设置相同，用于单独使用的传输（[超时](1)）。在 builder 上，无论先调用哪个，向 builder 指定的内容都优先于其 `TlsConfig` 所说的；没有向 builder 指定的内容取自 `TlsConfig`，两者都没有指定的则为默认值。"
 
 #: docs/rust/settings.md
 msgid "How to say whom to trust and who the client is, with examples, is in [connecting](1)."
-msgstr ""
+msgstr "如何指明信任谁以及客户端是谁，以及相应的示例，见[连接](1)。"
 
 #: docs/rust/settings.md
 msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "`Limits` 为 `#[non_exhaustive]`，这样以后增加界限不会破坏兼容性：请从 `Limits::default()`（16 MiB，64 级）开始，并更改所需的字段。自 1.4.0 起，为 0 的字段表示其默认值（在此之前，使用它无法读取任何内容）。不接受高于 `Limits::DEEPEST`（128）的深度：更大的 `max_depth` 按 128 处理，这样任何消息都不会使读取它的线程的栈溢出。"
 
 #: docs/rust/settings.md
 msgid "Per-call and per-batch settings"
-msgstr ""
+msgstr "针对单个调用和单个批处理的设置"
 
 #: docs/rust/settings.md
 msgid "The settings of how the library behaves with a server can be said at three levels: the server's profile, the connection, and one call or batch, each over the one before ([profiles.md](1)). A call and a batch (`client.batch().mask_names(..)`, [batches](2)) have one method per setting, with the builder's names:"
-msgstr ""
+msgstr "关于库如何与服务器配合的设置可以在三个级别指定：服务器的 profile、连接，以及单个调用或批处理，每一级都覆盖前一级（[profiles.md](1)）。调用和批处理（`client.batch().mask_names(..)`，[批处理](2)）对每个设置都有一个方法，名称与 builder 的相同："
 
 #: docs/rust/settings.md
 msgid "`Settings::or` joins two: what the first says, and the second for what it does not. `keep_unread_answer(bytes)` is a setting of a call too, for one request while diagnosing ([diagnostics](1)). 0 keeps nothing, whatever the connection says."
-msgstr ""
+msgstr "`Settings::or` 合并两者：第一个所指定的内容，以及它没有指定时第二个的内容。`keep_unread_answer(bytes)` 也是调用的设置，用于诊断期间的单个请求（[诊断](1)）。无论连接如何设置，0 都表示不保留任何内容。"
 
 #: docs/rust/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields`, or `CallOptions::header_fields`) or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。以下字段只有程序才能指定，可以针对连接（`ClientBuilder::header_fields`）、调用（`Call::header_fields` 或 `CallOptions::header_fields`）或批处理（`Batch::header_fields`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/rust/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientBuilder::limits`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*：程序能够接收的 TTLV 最大字节数。如果服务器的响应会超过它，则改为拒绝（`ResultReason::ResponseTooLarge`）。它绝不取自 `ClientBuilder::limits`，后者是库所读取的限制。0 会遭到拒绝。"
 
 #: docs/rust/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` or `TimeStamp::At(seconds)`."
-msgstr ""
+msgstr "*Time Stamp*：`TimeStamp::Omitted`、`TimeStamp::Now` 或 `TimeStamp::At(seconds)`。"
 
 #: docs/rust/settings.md
 msgid "`aio::Client` and `aio::Pool` have the same methods; on the pool they hold for the clients taken from then on ([changing the pool](1))."
-msgstr ""
+msgstr "`aio::Client` 和 `aio::Pool` 有同样的方法；在连接池上，它们对此后取得的客户端有效（[更改连接池](1)）。"
 
 #: docs/rust/settings.md
 msgid "Changes"
-msgstr ""
+msgstr "更改什么"
 
 #: docs/rust/settings.md
 msgid "The settings of the connection from now on, over those it had; a call still comes first. `client.settings()` gives what the connection has, its profile's included."
-msgstr ""
+msgstr "连接从现在起的设置，覆盖原有的设置；调用仍然优先。`client.settings()` 给出连接目前的设置，包括其 profile 的设置。"
 
 #: docs/rust/settings.md
 msgid "A credential sent with every request from now on."
-msgstr ""
+msgstr "从现在起随每个请求发送的凭据。"
 
 #: docs/rust/settings.md
 msgid "Stops sending a credential equal to `c`, added or given to the builder; whether there was one."
-msgstr ""
+msgstr "停止发送与 `c` 相等的凭据，无论是后来加入的还是交给 builder 的；返回是否曾有这样的凭据。"
 
 #: docs/rust/settings.md
 msgid "Which product the server is, with the same effect as `ClientBuilder::vendor`, JSON and XML names included ([vendors](1))."
-msgstr ""
+msgstr "服务器是哪个产品，效果与 `ClientBuilder::vendor` 相同，包括 JSON 和 XML 的名称（[厂商](1)）。"
 
 #: docs/rust/settings.md
 msgid "The same as the builder's `unreadable_attributes`."
-msgstr ""
+msgstr "与 builder 的 `unreadable_attributes` 相同。"
 
 #: docs/rust/settings.md
 msgid "`client.set_trace(function)`, `client.clear_trace()` (from 1.3.0 on)"
-msgstr ""
+msgstr "`client.set_trace(function)`、`client.clear_trace()`（自 1.3.0 起）"
 
 #: docs/rust/settings.md
 msgid "Who is told about every exchange from now on, or nobody ([diagnostics](1))."
-msgstr ""
+msgstr "从现在起向谁告知每次交互，或不向任何人告知（[诊断](1)）。"
 
 #: docs/rust/settings.md
 msgid "The function asked about every request from now on, or none, as the builder's `request_hook` ([checking requests](1))."
-msgstr ""
+msgstr "从现在起针对每个请求询问的函数，或没有，与 builder 的 `request_hook` 相同（[检查请求](1)）。"
 
 #: docs/rust/settings.md
 msgid "They apply to the calls that start after them, and to the connections the client opens again. On a client lent by a pool they last until it goes back to the pool, which lends it again as its builder says ([safety](1)). The version is not among them: it is agreed once, when the connection opens."
-msgstr ""
+msgstr "它们适用于在其之后开始的调用，以及客户端重新打开的连接。对于连接池借出的客户端，它们持续到归还给连接池；连接池再次借出它时，恢复其 builder 所指定的设置（[安全](1)）。版本不在其中：它只在打开连接时协商一次。"
 
 #: docs/rust/settings.md
 msgid "None. The library reads no environment variable by itself: `KMIPKIT_LOG` only when the program calls `kmipkit::logging::env_level()` ([the library's logs](1), [configuration.md](2)); the examples read `KMIP_HOST` and its like, and OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "没有。库自身不读取任何环境变量：只有当程序调用 `kmipkit::logging::env_level()` 时才读取 `KMIPKIT_LOG`（[库的日志](1)、[configuration.md](2)）；各示例会读取 `KMIP_HOST` 等变量，OpenSSL 会读取自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）来查找系统的 CA。"
 
 #: docs/rust/batches.md
 msgid "Part of the [Rust guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。有两件事针对的是消息而不是单个请求：一条消息中的多个请求，以及稍后响应的服务器。"
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
@@ -2191,67 +2191,67 @@ msgstr "程序：[`batch.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
-msgstr ""
+msgstr "**`batch.add`** 给出一个记住该操作的回执，因此 **`results.get(&receipt)`** 返回该操作的响应类型。"
 
 #: docs/rust/batches.md
 msgid "**`Identifier::placeholder()`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Identifier::placeholder()`** 是 *ID Placeholder*：批处理中最后一个具有对象的请求的对象。由服务器保存它；客户端看不到中间的标识符。"
 
 #: docs/rust/batches.md
 msgid "**`add` fails at once** if the request cannot be written in the KMIP version of the connection: nothing was sent, and the batch keeps the others."
-msgstr ""
+msgstr "如果无法用连接的 KMIP 版本书写该请求，**`add` 会立即失败**：没有发送任何内容，批处理保留其他请求。"
 
 #: docs/rust/batches.md
 msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**批处理只发送一次。** 之后再向其中加入请求或再次发送它，都是 `Error::InvalidRequest`：请创建另一个。如果发送时的错误表明没有发送任何内容（`Error::nothing_was_sent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/rust/batches.md
 msgid "`batch.send()` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `send`: its error is what `results.get` returns for that request."
-msgstr ""
+msgstr "只有当消息无法交互或响应不是有效的 KMIP 时，`batch.send()` 才会失败。服务器所拒绝的请求不是 `send` 的失败：`results.get` 对该请求返回的就是它的错误。"
 
 #: docs/rust/batches.md
 msgid "`results.get(&receipt)` returns"
-msgstr ""
+msgstr "`results.get(&receipt)` 返回"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr ""
+msgstr "服务器响应时所涉及的对象与请求所指明的不同；对于使用占位符的请求，则为批处理中之前任何请求的响应都没有给出过的对象；通过 *Correlation Value* 继续多段操作的请求不作比较（[决策 0029](1)）。`client.batch().identifier_check(IdentifierCheck::Off)` 不进行比较。"
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
-msgstr ""
+msgstr "`results.payload(&receipt)` 是响应的载荷，与服务器发送时相同，具有它的每个字段，即使 `get` 无法读取它也是如此。"
 
 #: docs/rust/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "当某个请求失败时，服务器如何处理批处理的其余部分，在批处理上指定："
 
 #: docs/rust/batches.md
 msgid "`Stop` is what happens when nothing is said; `Continue` goes on with the next request; `Undo` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "没有指定时为 `Stop`；`Continue` 继续下一个请求；`Undo` 要求服务器撤销已执行的请求，如果服务器能够做到。"
 
 #: docs/rust/batches.md
 msgid "**Vendor fields.** A field added to a call with `extension_field` belongs to the call: `into_request()` does not carry it into a batch. Give it to the request in the batch: `batch.extensions(&receipt, vec![item])` sends it after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**厂商字段。** 用 `extension_field` 加入调用的字段属于调用：`into_request()` 不会把它带入批处理。请把它交给批处理中的请求：`batch.extensions(&receipt, vec![item])` 在该请求的字段之后发送它，不涉及其他任何请求。再次调用时会增加。自 1.4.0 起（[厂商](1)）。"
 
 #: docs/rust/batches.md
 msgid "**The raw message.** `results.raw_ttlv()` (or `raw_json`, `raw_xml`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**原始消息。** `results.raw_ttlv()`（或 `raw_json`、`raw_xml`）是到达时的响应消息，即使没有任何请求成功也可以读取。"
 
 #: docs/rust/batches.md
 msgid "**Time limit.** `client.batch().timeout(Some(d))` limits the exchange of the batch instead of the connection's `exchange_timeout`, as `Call::timeout` does for one request."
-msgstr ""
+msgstr "**时间限制。** `client.batch().timeout(Some(d))` 限制批处理的交互，代替连接的 `exchange_timeout`，与 `Call::timeout` 对单个请求所做的相同。"
 
 #: docs/rust/batches.md
 msgid "**Correlation with the server's logs.** `Batch::client_correlation_value` puts a text of the program's own in the header of the batch, as `Call::client_correlation_value` does for one request."
-msgstr ""
+msgstr "**与服务器日志的关联。** `Batch::client_correlation_value` 在批处理的头部放入程序自己的文本，与 `Call::client_correlation_value` 对单个请求所做的相同。"
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr ""
+msgstr "**消息的设置。** 批处理接受调用的各设置（`client.batch().mask_names(MaskNames::Number)`），优先于连接及其 profile 的设置；放入其中的调用自身的设置不会带入（[profiles.md](1)）。"
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr ""
+msgstr "**JSON 和某台服务器。** 除非客户端以十六进制书写枚举，否则 Cosmian KMS 5.30.0 不能读取 JSON 中的占位符，它的 profile 会这样设置（[interop.md](1)）。在 TTLV 中则可以。"
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
@@ -2259,31 +2259,31 @@ msgstr "程序：[`reencrypt.rs`](1)。"
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "批处理中的请求可以要求服务器保留其 *Data* 而不返回（*Ephemeral*），同一批处理中之后的请求可以指明该输出来代替字节（`Data::OutputOf`）。这样，数据改用新密钥或新算法时，明文绝不会到达程序："
 
 #: docs/rust/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens."
-msgstr ""
+msgstr "*Decrypt* 使用第一次 *Encrypt* 返回的 IV 和认证标签（AES-GCM 两者都有），新的密文与它自己的 IV 和认证标签一起保存：没有它们，两者都无法解开。"
 
 #: docs/rust/batches.md
 msgid "**`batch.ephemeral(&receipt)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The answer to that request has `data: None`."
-msgstr ""
+msgstr "**`batch.ephemeral(&receipt)`** 标记已加入的请求。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中 `data: None`。"
 
 #: docs/rust/batches.md
 msgid "**`Data::OutputOf(operation)`** is the output of the last request of that operation earlier in the batch (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` names one by its place."
-msgstr ""
+msgstr "**`Data::OutputOf(operation)`** 是批处理中之前最后一个该操作的请求的输出（*Decrypt*、*Encrypt*、*Hash*、*Sign*……）。`Data::Index(n)` 按位置指明一个输出。"
 
 #: docs/rust/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their answer to an ephemeral request fails to decode. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**响应必须具有 *Data* 的操作**（*RNG Retrieve*、*Encapsulate*）没有它就无法读取：对于使用 ephemeral 的请求，其响应会解码失败。请只对其输出由另一个请求使用的操作使用它。"
 
 #: docs/rust/batches.md
 msgid "With the asynchronous client a batch is the same, with `.await` after `send()`."
-msgstr ""
+msgstr "使用异步客户端时，批处理相同，只是在 `send()` 之后加上 `.await`。"
 
 #: docs/rust/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "服务器按加入的顺序执行各请求。当没有请求指明另一个请求的对象时，`Batch::any_order` 允许由服务器选择顺序（*Batch Order Option*，false）。只用于 KMIP 2.0 和 2.1：3.0 没有这样的字段，发送该批处理为 `Error::InvalidRequest`，不发送任何内容。自 1.4.0 起。"
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
@@ -2291,263 +2291,263 @@ msgstr "此时，每个响应都必须说明它对应哪个请求（*Unique Batc
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
-msgstr ""
+msgstr "服务器可以接受请求而稍后执行（*异步操作*，与 Rust 中的 `async` 无关：两种客户端都有）。只有当请求允许时它才会这样做："
 
 #: docs/rust/batches.md
 msgid "not said, or `Prohibited`"
-msgstr ""
+msgstr "没有指定，或 `Prohibited`"
 
 #: docs/rust/batches.md
 msgid "may answer *Operation Pending*: `send` returns `Error::Pending` with the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "可能响应 *Operation Pending*：`send` 返回带有 *Asynchronous Correlation Value* 的 `Error::Pending`。"
 
 #: docs/rust/batches.md
 msgid "With the correlation value: `client.poll(value)` asks for the result, `client.cancel(value)` asks the server to stop, and, from KMIP 2.1, `client.process(value)` asks it to start without waiting and `client.query_asynchronous_requests()` lists what is pending."
-msgstr ""
+msgstr "有了该关联值：`client.poll(value)` 请求结果，`client.cancel(value)` 要求服务器停止；自 KMIP 2.1 起，`client.process(value)` 要求它不再等待而开始执行，`client.query_asynchronous_requests()` 列出待处理的内容。"
 
 #: docs/rust/batches.md
 msgid "`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a failure: the answer comes later."
-msgstr ""
+msgstr "待处理请求的 `error.kind()` 为 `ErrorKind::Pending`。它不是失败：响应稍后到来。"
 
 #: docs/rust/concurrency.md
 msgid "Threads, pools and asynchronous code"
-msgstr ""
+msgstr "线程、连接池和异步代码"
 
 #: docs/rust/concurrency.md
 msgid "Part of the [Rust guide](1). How to use a server from several threads or tasks, and from `async` code. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](2); which types are `Send` and `Sync`, and what cancelling a future does, is in [safety](3). The programs are [`pool.rs`](4) and [`async_pool.rs`](5)."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。如何从多个线程或任务以及从 `async` 代码中使用服务器。连接本身的情况（重新连接、重试、什么会再次发送）在每种语言中都相同，见 [connections.md](2)；哪些类型是 `Send` 和 `Sync`，以及取消 future 会做什么，见[安全](3)。程序为 [`pool.rs`](4) 和 [`async_pool.rs`](5)。"
 
 #: docs/rust/concurrency.md
 msgid "Shared by threads or tasks"
-msgstr ""
+msgstr "由线程或任务共用"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, every call takes `&mut self`; it can be moved to another thread"
-msgstr ""
+msgstr "否：一次一个，每个调用都需要 `&mut self`；可以把它移到另一个线程"
 
 #: docs/rust/concurrency.md
 msgid "the thread is blocked"
-msgstr ""
+msgstr "线程会阻塞"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once; clones are the same pool"
-msgstr ""
+msgstr "是：最多同时 *n* 个；各克隆是同一个连接池"
 
 #: docs/rust/concurrency.md
 msgid "the thread that sent it is blocked"
-msgstr ""
+msgstr "发送它的线程会阻塞"
 
 #: docs/rust/concurrency.md
 msgid "One connection, with the feature `tokio`"
-msgstr ""
+msgstr "一个连接，使用 feature `tokio`"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, as `Client`"
-msgstr ""
+msgstr "否：一次一个，与 `Client` 相同"
 
 #: docs/rust/concurrency.md
 msgid "the task waits; no thread is blocked"
-msgstr ""
+msgstr "任务等待；不会阻塞任何线程"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections for tasks"
-msgstr ""
+msgstr "用于任务的最多 *n* 个连接"
 
 #: docs/rust/concurrency.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once: the compiler holds this, because every call takes `&mut self` and `Client` is `Send` ([what is safe](1)). To use the server from several threads at once, use a [pool](2), not a `Mutex<Client>`."
-msgstr ""
+msgstr "客户端是一个连接，一次处理一个请求。可以把它从一个线程交给另一个，但两个线程不能同时使用它：编译器会保证这一点，因为每个调用都需要 `&mut self`，并且 `Client` 是 `Send`（[什么是安全的](1)）。要从多个线程同时使用服务器，请使用[连接池](2)，而不是 `Mutex<Client>`。"
 
 #: docs/rust/concurrency.md
 msgid "`ClientBuilder::pool(size)` gives a `Pool`: up to `size` connections, opened when first needed and lent to whichever thread asks. Clones of a pool share its connections, and it is `Send + Sync`."
-msgstr ""
+msgstr "`ClientBuilder::pool(size)` 给出 `Pool`：最多 `size` 个连接，在首次需要时打开，并借给提出要求的线程。连接池的各克隆共用其连接，它是 `Send + Sync`。"
 
 #: docs/rust/concurrency.md
 msgid "`get` waits for a connection; `try_get` returns `None` instead. `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with `Error::PoolTimeout`."
-msgstr ""
+msgstr "`get` 等待连接；`try_get` 则返回 `None`。`ClientBuilder::pool_wait` 限制等待时间：超过之后，`get` 以 `Error::PoolTimeout` 失败。"
 
 #: docs/rust/concurrency.md
 msgid "`pool.send(&request)` and `pool.send_with(&request, &options)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the calls of a client (`client.encrypt(...)`), take a client. The pool of [`aio`](1) has both too, to await. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(&request)` 和 `pool.send_with(&request, &options)` 发送一个请求而不必取得客户端：连接池为它取得一个客户端，并在结束时收回。如果要逐个发送多个请求，或使用客户端的调用（`client.encrypt(...)`），请取得客户端。[`aio`](1) 的连接池也有这两个方法，用 await 等待。自 1.5.0 起。"
 
 #: docs/rust/concurrency.md
 msgid "A `size` of 0 is refused, here and in `pool_async`."
-msgstr ""
+msgstr "为 0 的 `size` 会遭到拒绝，在这里和 `pool_async` 中都是如此。"
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` closes the pool, for all its clones, and the clients it lent, each after the call it is in (from 1.5.0 on). From then on `get`, one that waits too, and every call of those clients fail with `Error::PoolClosed`, and nothing is sent. The connection of a client that is lent is closed when the client is dropped. `pool.is_closed()` says it. Dropping every clone closes the pool too, but a client that is lent goes on working until it is dropped."
-msgstr ""
+msgstr "`pool.close()` 关闭连接池（对其所有克隆有效）以及它所借出的客户端，每个都在进行中的调用之后关闭（自 1.5.0 起）。从那时起，`get`（包括正在等待的）以及这些客户端的每个调用都以 `Error::PoolClosed` 失败，并且不发送任何内容。已借出客户端的连接在丢弃该客户端时关闭。`pool.is_closed()` 说明是否已关闭。丢弃每个克隆同样会关闭连接池，但已借出的客户端会继续工作，直到丢弃它。"
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
-msgstr ""
+msgstr "对每个连接池、在每种语言中都成立的内容（第一个连接协商版本，损坏的连接会重新打开，一个客户端只持有一个工作单元的时间），见 [connections.md](1)。"
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/pool.rs`](1) 是一个完整的程序。"
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous code"
-msgstr ""
+msgstr "异步代码"
 
 #: docs/rust/concurrency.md
 msgid "On tokio, with the feature `tokio`, there is a second client that does not block a thread while a request is in flight, `kmipkit::aio::Client` ([decision 0015](1)):"
-msgstr ""
+msgstr "在 tokio 上，启用 feature `tokio` 时，还有第二个客户端 `kmipkit::aio::Client`，它在请求进行期间不会阻塞线程（[决策 0015](1)）："
 
 #: docs/rust/concurrency.md
 msgid "(`cargo add kmipkit --features tokio` writes it; from Git or a clone the feature is given the same way: [installation](1).)"
-msgstr ""
+msgstr "（`cargo add kmipkit --features tokio` 会写入它；来自 Git 或克隆的仓库时，以同样的方式给出该 feature：[安装](1)。）"
 
 #: docs/rust/concurrency.md
 msgid "It is the same client with `.await` after `send()`. Everything in [connections.md](1) holds for it, because it is the same code: the builder and its options, reconnection, what `Retry` repeats and what it never does, connections per request, the trace. What differs:"
-msgstr ""
+msgstr "它是同一个客户端，只是在 `send()` 之后加上 `.await`。[connections.md](1) 中的一切对它都成立，因为代码相同：builder 及其选项、重新连接、`Retry` 会重复什么以及绝不会重复什么、每个请求一个连接、跟踪。不同之处为："
 
 #: docs/rust/concurrency.md
 msgid "Synchronous"
-msgstr ""
+msgstr "同步"
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous"
-msgstr ""
+msgstr "异步"
 
 #: docs/rust/concurrency.md
 msgid "`.pool_async(n)`, `pool.get().await`: waiting for a connection does not block a thread"
-msgstr ""
+msgstr "`.pool_async(n)`、`pool.get().await`：等待连接时不会阻塞线程"
 
 #: docs/rust/concurrency.md
 msgid "Waiting before a retry"
-msgstr ""
+msgstr "重试之前的等待"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the thread"
-msgstr ""
+msgstr "使线程休眠"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the task"
-msgstr ""
+msgstr "使任务休眠"
 
 #: docs/rust/concurrency.md
 msgid "Timeout (`timeout`, the builder's or `TlsConfig`'s)"
-msgstr ""
+msgstr "超时（`timeout`，builder 的或 `TlsConfig` 的）"
 
 #: docs/rust/concurrency.md
 msgid "of each read and write on the socket"
-msgstr ""
+msgstr "针对套接字上的每次读取和写入"
 
 #: docs/rust/concurrency.md
 msgid "of each step: connecting, the handshake, writing a request, each part of reading its response"
-msgstr ""
+msgstr "针对每个步骤：连接、握手、写入请求、读取响应的每个部分"
 
 #: docs/rust/concurrency.md
 msgid "`aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` for several tasks"
-msgstr ""
+msgstr "`aio::AsyncTransport`、`aio::Client::over`；用于多个任务的 `aio::Pool::over`"
 
 #: docs/rust/concurrency.md
 msgid "Changing it once made"
-msgstr ""
+msgstr "创建之后更改它"
 
 #: docs/rust/concurrency.md
 msgid "a `Client`; not a `Pool`"
-msgstr ""
+msgstr "`Client` 可以；`Pool` 不行"
 
 #: docs/rust/concurrency.md
 msgid "an `aio::Client`, and [an `aio::Pool`](1)"
-msgstr ""
+msgstr "`aio::Client` 可以，[`aio::Pool`](1) 也可以"
 
 #: docs/rust/concurrency.md
 msgid "The payload unread (`send_raw`)"
-msgstr ""
+msgstr "未读取的载荷（`send_raw`）"
 
 #: docs/rust/concurrency.md
 msgid "`client.send_raw(&request, &options).await`, with the same guarantee ([profiles](1))"
-msgstr ""
+msgstr "`client.send_raw(&request, &options).await`，保证相同（[profile](1)）"
 
 #: docs/rust/concurrency.md
 msgid "Answering the server's requests (`serve`, `s2c`)"
-msgstr ""
+msgstr "响应服务器的请求（`serve`、`s2c`）"
 
 #: docs/rust/concurrency.md
 msgid "not yet"
-msgstr ""
+msgstr "尚不支持"
 
 #: docs/rust/concurrency.md
 msgid "A client serves one request at a time; tasks that talk to the server at once share an `aio::Pool`. `pool_async` opens the first connection, so a server that cannot be reached fails there."
-msgstr ""
+msgstr "客户端一次处理一个请求；同时与服务器通信的任务共用一个 `aio::Pool`。`pool_async` 会打开第一个连接，因此无法连接的服务器会在那里失败。"
 
 #: docs/rust/concurrency.md
 msgid "An `aio::Pool` has the methods of `aio::Client` that change it, for a ticket that is renewed or a setting that turns out to be needed while tasks use it:"
-msgstr ""
+msgstr "`aio::Pool` 具有 `aio::Client` 中用来更改自身的那些方法，用于在各任务使用它期间续期票据，或加上后来发现需要的设置："
 
 #: docs/rust/concurrency.md
 msgid "`add_vendor`, `set_unreadable_attributes`, `clear_trace` (from 1.3.0 on), `set_request_hook` and `clear_request_hook` ([checking requests](1)) are there too, and `settings` says what the pool has now. `version` (from 1.4.0 on) is the KMIP version it speaks, without taking a client. They take `&self` and can be called from any task. A change holds for every client taken after it, over a connection that was already open or a new one, in every clone of the pool, and for the pool's `validate_request` and `preview_request`. A client that was already lent keeps what it had. What is changed on a lent client ends when it goes back."
-msgstr ""
+msgstr "还有 `add_vendor`、`set_unreadable_attributes`、`clear_trace`（自 1.3.0 起）、`set_request_hook` 和 `clear_request_hook`（[检查请求](1)），`settings` 则说明连接池目前的设置。`version`（自 1.4.0 起）是它所使用的 KMIP 版本，不需要取得客户端。它们需要 `&self`，可以从任何任务调用。更改对此后取得的每个客户端有效，无论使用已打开的连接还是新的连接，在连接池的每个克隆中都是如此，对连接池的 `validate_request` 和 `preview_request` 也有效。已经借出的客户端保持原有的设置。对已借出客户端所做的更改，在归还时结束。"
 
 #: docs/rust/concurrency.md
 msgid "The old trace function goes on being told what the clients already lent do, and the old request hook goes on judging their requests: none is sent unjudged because of the change. Each is dropped when the last of those clients goes back."
-msgstr ""
+msgstr "旧的跟踪函数会继续得知已借出的客户端所做的事，旧的请求钩子会继续判断它们的请求：不会因为更改而有请求未经判断就发送。当这些客户端中的最后一个归还时，丢弃相应的函数和钩子。"
 
 #: docs/rust/concurrency.md
 msgid "A pool over a transport of your own"
-msgstr ""
+msgstr "基于你自己的传输的连接池"
 
 #: docs/rust/concurrency.md
 msgid "`aio::Pool::over(transport, version)` makes a pool of one connection, the `AsyncTransport` given; `aio::Pool::negotiate(transport).await` asks the server for the version. The tasks take turns. The pool cannot open the transport again: after a failure that leaves it in an unknown state, or a cancelled call, every later call fails with a connection error, as with `aio::Client::over` ([custom transports](1))."
-msgstr ""
+msgstr "`aio::Pool::over(transport, version)` 创建一个只有一个连接的连接池，即所给的 `AsyncTransport`；`aio::Pool::negotiate(transport).await` 向服务器询问版本。各任务轮流使用。连接池不能再次打开该传输：如果发生使其处于未知状态的失败，或调用被取消，之后的每个调用都以连接错误失败，与 `aio::Client::over` 相同（[自定义传输](1)）。"
 
 #: docs/rust/concurrency.md
 msgid "The client, or the pool, ends an exchange that is not answered in the time its call says (`.timeout(..)`), or in what `AsyncTransport::exchange_timeout` says: 120 seconds unless the transport changes it, and `None` for no limit. The call fails with kind `Timeout` and the transport is dropped. A transport that passes the limit of a call on implements `AsyncTransport::limit_next_exchange`, which is told it before the exchange."
-msgstr ""
+msgstr "如果在调用所指定的时间内（`.timeout(..)`），或在 `AsyncTransport::exchange_timeout` 所指定的时间内没有得到响应，客户端或连接池会结束该次交互：除非传输更改它，否则为 120 秒，`None` 表示没有限制。调用以类别 `Timeout` 失败，并丢弃该传输。如果传输要继续传递调用的限制，应实现 `AsyncTransport::limit_next_exchange`，它会在交互之前得知该限制。"
 
 #: docs/rust/concurrency.md
 msgid "Cancelling a call"
-msgstr ""
+msgstr "取消调用"
 
 #: docs/rust/concurrency.md
 msgid "**Cancelling a call drops its connection.** Dropping the future of a call before it ends (in a `select!`, or with a timeout around it) abandons the exchange half way. The connection goes with it: it is closed, never handed to the next call, so a late answer to the abandoned request cannot be read as the answer to another. (Dropped before its request began to leave, it was not sent, and the connection may stay.) A client made by the builder opens another connection for its next call; one made with `aio::Client::over`, or the pool made with `aio::Pool::over`, cannot, and its next calls fail with a connection error. A client of an `aio::Pool` goes back to the pool without a connection, and opens one when next lent. A future that was dropped returns nothing, so the [trace](1) says whether the request had left: it is given an `Event::Cancelled`, whose `sent` (from 1.5.0 on) is `false` if the server received nothing. With no event, the call had not begun, and nothing was sent either. Whether the server performed the abandoned request is not known, as with any lost connection ([safety](2)): to find out, *Locate* what it made by the name it was given, or read the state of what it changed, before sending it again."
-msgstr ""
+msgstr "**取消调用会丢弃其连接。** 在调用结束之前丢弃它的 future（在 `select!` 中，或在外层有超时时），会中途放弃该次交互。连接随之消失：它会关闭，绝不会交给下一个调用，因此对已放弃请求的迟到响应，不会当作对另一个请求的响应来读取。（如果在请求开始发出之前丢弃，则没有发送它，连接可以保留。）由 builder 创建的客户端会为下一个调用打开另一个连接；用 `aio::Client::over` 创建的客户端，或用 `aio::Pool::over` 创建的连接池，则不能这样做，之后的调用会以连接错误失败。`aio::Pool` 的客户端会在没有连接的情况下归还给连接池，并在下次借出时打开一个。被丢弃的 future 不返回任何内容，因此由[跟踪](1)说明请求是否已经发出：它会得到 `Event::Cancelled`，如果服务器没有收到任何内容，其 `sent`（自 1.5.0 起）为 `false`。如果没有任何事件，则调用尚未开始，同样没有发送任何内容。与任何丢失的连接一样，不知道服务器是否执行了已放弃的请求（[安全](2)）：要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态。"
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/async_pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/async_pool.rs`](1) 是一个完整的程序。"
 
 #: docs/rust/concurrency.md
 msgid "Other runtimes, or no `tokio` feature"
-msgstr ""
+msgstr "其他运行时，或没有 feature `tokio`"
 
 #: docs/rust/concurrency.md
 msgid "On another runtime, or without the feature, the synchronous client works from asynchronous code on the runtime's threads for blocking work, with a `Pool` sized for the requests in flight:"
-msgstr ""
+msgstr "在另一个运行时上，或没有该 feature 时，同步客户端可以在异步代码中使用，在运行时用于阻塞工作的线程上运行，并使用大小与同时进行的请求数量相符的 `Pool`："
 
 #: docs/rust/concurrency.md
 msgid "Do not call the synchronous client on a runtime thread: it blocks that thread for as long as the request takes."
-msgstr ""
+msgstr "不要在运行时线程上调用同步客户端：它会在请求所用的整段时间内阻塞该线程。"
 
 #: docs/rust/server-requests.md
 msgid "Part of the [Rust guide](1). KMIP has five *server-to-client* operations, in which the server sends the request and the client answers:"
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。KMIP 有五个*服务器到客户端*的操作，由服务器发送请求，由客户端响应："
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_put`."
-msgstr ""
+msgstr "你的 `Handler::on_put`。"
 
 #: docs/rust/server-requests.md
 msgid "Your `Handler::on_notify`."
-msgstr ""
+msgstr "你的 `Handler::on_notify`。"
 
 #: docs/rust/server-requests.md
 msgid "The library; `Handler::on_query` to say more."
-msgstr ""
+msgstr "由库响应；用 `Handler::on_query` 说明更多内容。"
 
 #: docs/rust/server-requests.md
 msgid "Any other operation the server sends is refused with *Operation Not Supported*. The module is `kmipkit::s2c`."
-msgstr ""
+msgstr "服务器发送的其他任何操作都以 *Operation Not Supported* 遭到拒绝。该模块为 `kmipkit::s2c`。"
 
 #: docs/rust/server-requests.md
 msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a request. The library understands none: it ignores them, unless one is marked critical; then the whole message is refused with *Unknown Message Extension*, as KMIP asks, and nothing of it is performed. A handler that knows some overrides `Handler::on_message_extensions`, which is asked before anything is performed and returns the extensions to answer with, or a `Refusal`; it gives those it does not know to `s2c::default_message_extensions`."
-msgstr ""
+msgstr "服务器可以在请求中放入 *Message Extension*，即厂商为 KMIP 增加的内容。库不理解其中任何一个：它会忽略它们，除非某一个标记为关键；这时整条消息以 *Unknown Message Extension* 遭到拒绝，如 KMIP 所要求的那样，不执行其中任何内容。了解其中一些的处理程序可以重写 `Handler::on_message_extensions`，它在执行任何内容之前得到询问，并返回用来响应的扩展，或 `Refusal`；它把自己不认识的那些交给 `s2c::default_message_extensions`。"
 
 #: docs/rust/server-requests.md
 msgid "A handler that needs the KMIP version a message is written in (to convert the payloads further) also overrides `Handler::on_message(version)`, called before the requests of each message are answered; by default it does nothing."
-msgstr ""
+msgstr "如果处理程序需要知道消息所用的 KMIP 版本（以便进一步转换载荷），还可以重写 `Handler::on_message(version)`，它在响应每条消息的各请求之前调用；默认不做任何事。"
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
@@ -2555,107 +2555,107 @@ msgstr "程序：[`listener.rs`](1)。"
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
-msgstr ""
+msgstr "这就是当一个对端推送了一个密钥和一个通知，而另一个在没有证书的情况下连接时，它所输出的内容。第一个对端是扮演服务器的库自己的客户端：手边没有发送这些请求的 KMIP 服务器（[限制](1)）。"
 
 #: docs/rust/server-requests.md
 msgid "The application says what to do with what arrives by implementing `Handler`:"
-msgstr ""
+msgstr "应用通过实现 `Handler` 来说明如何处理到达的内容："
 
 #: docs/rust/server-requests.md
 msgid "`accept` waits at most 5 minutes for a server to connect (the `accept_timeout`, below). That timeout is not a failure: the listener is still usable, and a loop that serves accepts again, as this one does. `s2c::serve` reads each request, calls the handler, writes the response and returns when the server closes the connection; if the connection fails (the server goes silent past the `timeout`, takes longer than the `message_timeout` over one message, sends something that is not KMIP), the loop goes on to the next one. An object that arrives in a *Put* is key material: its bytes are erased from memory when the request is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "`accept` 最多等待 5 分钟，直到有服务器连接（即下面的 `accept_timeout`）。该超时不是失败：监听器仍可使用，提供服务的循环会再次接受连接，如这里所做的那样。`s2c::serve` 读取每个请求，调用处理程序，写出响应，并在服务器关闭连接时返回；如果连接失败（服务器沉默的时间超过 `timeout`，一条消息用时超过 `message_timeout`，发送了不是 KMIP 的内容），循环会继续处理下一个连接。在 *Put* 中到达的对象是密钥材料：丢弃请求时会从内存中擦除其字节（[secrets.md](1)）。"
 
 #: docs/rust/server-requests.md
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr ""
+msgstr "监听器是 TLS 服务器。必须为它提供要出示的证书，以及为它所接受的服务器的证书签名的 CA；缺少任何一项，`Listener::bind` 都会失败。**只有具有该 CA 证书的服务器才能进入**：到达这里的是要信任的密钥材料。"
 
 #: docs/rust/server-requests.md
 msgid "Setting (`ListenerConfig`)"
-msgstr ""
+msgstr "设置（`ListenerConfig`）"
 
 #: docs/rust/server-requests.md
 msgid "The authorities whose servers are accepted. May be called several times."
-msgstr ""
+msgstr "接受其服务器的 CA。可以调用多次。"
 
 #: docs/rust/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it."
-msgstr ""
+msgstr "消息以 HTTPS `POST` 请求的形式到达 `/kmip` 或 `path`，每个都采用其 `Content-Type` 所说的编码。如果请求要求在发送正文之前得到告知（`Expect: 100-continue`），会告知 `100 Continue`，或表示拒绝的状态。"
 
 #: docs/rust/server-requests.md
 msgid "How long to wait for each read and write, and so for a server's next request. `None` waits forever."
-msgstr ""
+msgstr "每次读取和写入等待多久，因此也是等待服务器下一个请求的时间。`None` 表示一直等待。"
 
 #: docs/rust/server-requests.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
-msgstr ""
+msgstr "无论字节如何分散到达，与已连接的服务器进行的整个 TLS 握手可以用多长时间：偶尔发送一个字节的一方无法占住连接。`None` 只限制每次读取和写入。"
 
 #: docs/rust/server-requests.md
 msgid "120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None`"
-msgstr ""
+msgstr "120 秒（`listener::DEFAULT_MESSAGE_TIMEOUT`）；如果 `timeout` 更长，则为它；如果后者为 `None`，则没有限制"
 
 #: docs/rust/server-requests.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论字节如何分散到达：包括所接收的内容（使用 HTTPS 时为整个请求）以及所发送的响应。超过之后，`serve` 以超时失败并关闭连接，这样偶尔发送一个字节的一方就无法占住它。其中不包括等待下一条消息的时间：那是 `timeout`。`None` 只限制每次读取和写入。自 1.2.0 起。"
 
 #: docs/rust/server-requests.md
 msgid "5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`)"
-msgstr ""
+msgstr "5 分钟（`listener::DEFAULT_ACCEPT_TIMEOUT`）"
 
 #: docs/rust/server-requests.md
 msgid "How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](1))."
-msgstr ""
+msgstr "`listener.accept()` 在以超时失败（`is_accept_timeout`）之前，等待服务器连接多久。监听器仍可使用：请再次接受连接。`None` 表示需要多久就等多久；无论哪种情况，关闭监听器都会中断它（[停止](1)）。"
 
 #: docs/rust/server-requests.md
 msgid "The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake."
-msgstr ""
+msgstr "接受连接方使用的最旧 TLS 版本（`kmipkit::transport::tls::TlsVersion`）。使用 `TlsVersion::Tls13` 时，只提供 TLS 1.2 的一方握手会失败。"
 
 #: docs/rust/server-requests.md
 msgid "Mozilla's \"intermediate\" list; the three suites of TLS 1.3"
-msgstr ""
+msgstr "Mozilla 的“intermediate”列表；TLS 1.3 的三个套件"
 
 #: docs/rust/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`."
-msgstr ""
+msgstr "接受的 TLS 1.2 密码套件，采用 OpenSSL 的密码套件列表格式，以及 TLS 1.3 密码套件，用冒号分隔：两项设置，与客户端相同。没有共同套件的一方握手会失败；OpenSSL 不接受的列表是 `bind` 的错误。"
 
 #: docs/rust/server-requests.md
 msgid "The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
-msgstr ""
+msgstr "所读取的最大请求和嵌套最深的请求：`Limits::default()` 并更改相应字段；0 表示每一项的默认值。深度最多为 `Limits::DEEPEST`（128）。"
 
 #: docs/rust/server-requests.md
 msgid "How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](1)). Nothing changes in TTLV."
-msgstr ""
+msgstr "响应在 JSON 和 XML 中如何书写，读取请求时有多严格，以及理解哪些厂商的名称。要以客户端对该服务器所用的形式响应它，请给出客户端的设置：`.naming(settings.naming(&products))`（[profiles.md](1)）。在 TTLV 中没有任何改变。"
 
 #: docs/rust/server-requests.md
 msgid "Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on."
-msgstr ""
+msgstr "使用 HTTPS 时，如何处理无法读取其 JSON 或 XML 的请求。默认以 `400 Bad Request` 响应，程序不会得知。为 `true` 时，`connection.receive()` 给出 `Error::DecodeText`，与没有 HTTPS 时相同，由程序用 `connection.reply()` 响应，采用 `connection.encoding()` 所说的编码；`s2c::serve` 以该错误结束。自 1.5.0 起。"
 
 #: docs/rust/server-requests.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called."
-msgstr ""
+msgstr "接受任何对端，无论有没有证书。这时能够访问该端口的任何人都可以向程序推送密钥。只用于测试。`config.verifies_clients()` 说明客户端是否必须出示由所给 CA 签名的证书：除非调用了它，否则为 true。"
 
 #: docs/rust/server-requests.md
 msgid "A `timeout`, `handshake_timeout` or `message_timeout` of zero is refused by `Listener::bind`, with an `Error::Configuration` that names it (from 1.4.0 on): no limit is `None`. An `accept_timeout` of zero does not wait: `accept` takes a server that has already connected, or fails with a timeout."
-msgstr ""
+msgstr "为零的 `timeout`、`handshake_timeout` 或 `message_timeout` 会遭到 `Listener::bind` 拒绝，为指明它的 `Error::Configuration`（自 1.4.0 起）：没有限制用 `None` 表示。为零的 `accept_timeout` 表示不等待：`accept` 接受已经连接的服务器，否则以超时失败。"
 
 #: docs/rust/server-requests.md
 msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"intermediate\" recommendation for servers (version 5), as the `openssl` crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS 1.2, and `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` and `TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3. A program that must follow another list sets it. The one of KMIP Profiles 2.1 (3.1.2), for instance, requires two suites of TLS 1.2 that the default leaves out, and allows two of TLS 1.3:"
-msgstr ""
+msgstr "除非另行设置，TLS 为 1.2 或更高版本，使用 Mozilla 针对服务器的“intermediate”建议（第 5 版）的密码套件，与 `openssl` crate 中的相同：TLS 1.2 为带有 AES-GCM 或 ChaCha20-Poly1305 的 ECDHE 和 DHE，TLS 1.3 为 `TLS_AES_128_GCM_SHA256`、`TLS_AES_256_GCM_SHA384` 和 `TLS_CHACHA20_POLY1305_SHA256`。必须遵循其他列表的程序可以设置它。例如，KMIP Profiles 2.1（3.1.2）的列表要求默认值所不包括的两个 TLS 1.2 套件，并允许两个 TLS 1.3 套件："
 
 #: docs/rust/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保留 TLS 会话，也不给出会话票据。除非它接受任何人（`insecure_accept_anyone()`），否则每次都会查看证书、其日期及其 CA。"
 
 #: docs/rust/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` return `transport::Error::Handshake`; the listener is still usable, and the example goes on to the next connection. `connection.peer_addr()` and `connection.peer_certificate()` (DER) tell servers apart. `listener.local_addr()` is the address the listener is bound to: after binding to port 0, the port the system chose."
-msgstr ""
+msgstr "不予接受的服务器会使 `listener.accept()` 返回 `transport::Error::Handshake`；监听器仍可使用，示例会继续处理下一个连接。`connection.peer_addr()` 和 `connection.peer_certificate()`（DER）用来区分各服务器。`listener.local_addr()` 是监听器所绑定的地址：绑定到端口 0 之后，为系统所选的端口。"
 
 #: docs/rust/server-requests.md
 msgid "`accept` hands out one connection, and `serve` stays on it until it ends. To serve several at once, give each connection to a thread with a handler of its own:"
-msgstr ""
+msgstr "`accept` 交出一个连接，`serve` 会一直处理它直到结束。要同时为多个连接提供服务，请把每个连接交给一个线程，并各有自己的处理程序："
 
 #: docs/rust/server-requests.md
 msgid "`accept` makes the TLS handshake on the thread that accepts: a slow server holds that thread for up to the `handshake_timeout`. To keep accepting meanwhile, take the connection before its handshake with `listener.incoming()`, which also tells where it came from (`incoming.peer_addr()`), and make the handshake on the connection's thread with `incoming.handshake()`."
-msgstr ""
+msgstr "`accept` 在接受连接的线程上进行 TLS 握手：缓慢的服务器最多会占住该线程 `handshake_timeout` 的时间。要在此期间继续接受连接，请用 `listener.incoming()` 在握手之前取得连接，它还会说明连接来自哪里（`incoming.peer_addr()`），并用 `incoming.handshake()` 在该连接的线程上进行握手。"
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -2663,15 +2663,15 @@ msgstr "透传 TLS 的负载均衡器可以在 TLS 握手之前发送一个头�
 
 #: docs/rust/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`ListenerConfig::handshake_timeout`), which is for all of them and the handshake together. Past it, the read fails with a `transport::Error::Io` of kind `TimedOut`; if the other end closes the connection before, with one of kind `UnexpectedEof`. After either the connection is of no use: drop it."
-msgstr ""
+msgstr "其中第一次读取会开始握手的计时（`ListenerConfig::handshake_timeout`），该时间用于所有这些读取以及握手的总和。超过之后，读取以类别为 `TimedOut` 的 `transport::Error::Io` 失败；如果对端在此之前关闭连接，则以类别为 `UnexpectedEof` 的错误失败。发生其中任何一种情况之后，该连接都不再有用：请丢弃它。"
 
 #: docs/rust/server-requests.md
 msgid "`incoming.stream()` is the connection itself, a `TcpStream`, for a program that needs more than that. What it reads there has the same rule, and not the time of the handshake."
-msgstr ""
+msgstr "`incoming.stream()` 就是连接本身，即 `TcpStream`，用于需要更多功能的程序。它在那里读取的内容遵循同样的规则，但不受握手计时的限制。"
 
 #: docs/rust/server-requests.md
 msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. A handshake already under way is finished first, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
-msgstr ""
+msgstr "`listener.close()` 可以从任何线程停止监听器：正在等待的 `accept` 在几毫秒之内返回 `transport::Error::ListenerClosed`（监听器每 10 ms 查看一次），之后的每次 `accept` 都立即返回它。这表示接受连接到此结束，既不是失败也不是超时。已经在进行的握手会先完成，已接受的连接不受影响；丢弃监听器时释放端口。`listener.is_closed()` 说明是否已调用 `close`。请在 `Arc` 中共用监听器，以便从另一个线程关闭它："
 
 #: docs/rust/server-requests.md
 msgid "The accept timeout (5 minutes unless told otherwise) is something else: it bounds how long one `accept` waits with nothing to show for it, and `is_accept_timeout` tells it from the other failures. Inside a `kmipkit::Error` (`Error::Transport`, as the C ABI and the bindings see it), the timeout is of the [kind](1) `Timeout`, and no other failure of `accept` is; a closed listener is of the kind `ListenerClosed`. Each comes with a hint: \"accept again\" for the timeout, \"stop accepting\" for the closed listener."

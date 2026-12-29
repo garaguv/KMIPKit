@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "请单独给出端口（`Options.port`），并以 `::1` 或 `fe80::1%eth0` 的形式给出 IPv6 地址。"
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
@@ -2743,7 +2743,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "该用户不能对该对象执行此操作（由其证书或凭据决定），或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 `client.export(unique_identifier=key_id)` 可以给出它（[D17](1)）。提示会指明两种原因。对于某种状态，服务器给出这两个原因中的哪一个可能不同。"
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "要以条目形式查看服务器的响应，`client.send_raw(request)` 会照常发送请求，并给出未读取的载荷。无论 `unreadable_attributes` 如何设置，都不会单独保存或改写任何内容（[profile](1)）："
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
