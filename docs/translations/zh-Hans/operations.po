@@ -9575,11 +9575,11 @@ msgstr "Create Group（Python）"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
-msgstr ""
+msgstr "创建一个带名称的组。"
 
 #: docs/python/operations/create-group.md
 msgid "Puts the keys of an application in a group and lists its members. A key is in a group when it has a *Group Link* to it."
-msgstr ""
+msgstr "把某个应用的密钥放入一个组，并列出其成员。当密钥具有指向某个组的 *Group Link* 时，它就在该组中。"
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
@@ -9587,11 +9587,11 @@ msgstr "Create Credential（Python）"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
-msgstr ""
+msgstr "为用户创建一个密码。程序从环境读取它，因此它没有写在代码中。"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates the credential of a service that enters with a TLS certificate, and gives it to the user of that service. There is no secret to keep or to send: the certificate is public."
-msgstr ""
+msgstr "为用 TLS 证书登录的服务创建凭据，并把它交给该服务的用户。没有需要保管或发送的机密：证书是公开的。"
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
@@ -9599,19 +9599,19 @@ msgstr "Put，由服务器发送（Python）"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
-msgstr ""
+msgstr "一个存储服务器所发送对象的处理程序。从 `on_put` 返回就表示接受：响应由库书写。"
 
 #: docs/python/operations/server/put.md
 msgid "`client.serve` uses the connection of the client. If it is the server that connects to the program, use a [listener](1) with the same handler."
-msgstr ""
+msgstr "`client.serve` 使用客户端的连接。如果是服务器连接到程序，请使用同样的处理程序配合[监听器](1)。"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that accepts only symmetric keys, replaces the old key when the server says so, and answers only when the new one is on the disk. If it answered first and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "一个只接受对称密钥的处理程序，它在服务器要求时替换旧密钥，并且只在新密钥已写入磁盘后才响应。如果先响应而后失败，服务器会以为客户端已有该密钥。"
 
 #: docs/python/operations/server/put.md
 msgid "If the disk fails, the exception is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "如果磁盘出错，抛出异常就够了：服务器会收到 *General Failure*，不含错误的文本，并可以再次发送该密钥。"
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
@@ -9619,19 +9619,19 @@ msgstr "Notify，由服务器发送（Python）"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
-msgstr ""
+msgstr "一个输出某个对象中哪些内容已改变的处理程序。"
 
 #: docs/python/operations/server/notify.md
 msgid "For a server that connects to the program, give the handler to a [listener](1)."
-msgstr ""
+msgstr "对于会连接到程序的服务器，请把处理程序交给[监听器](1)。"
 
 #: docs/python/operations/server/notify.md
 msgid "Keeps in order a copy of the keys in memory. The handler only drops the key that changed, which takes no time, and the program reads it again the next time it needs it, with another connection."
-msgstr ""
+msgstr "使内存中的密钥副本保持正确。处理程序只丢弃已改变的密钥，这不需要时间；程序下次需要该密钥时，再用另一个连接重新读取。"
 
 #: docs/python/operations/server/notify.md
 msgid "A change can be lost if the connection is down when it happens. Empty the cache when you connect again."
-msgstr ""
+msgstr "如果发生更改时连接中断，可能会丢失该更改。重新连接时，请清空缓存。"
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
@@ -9639,15 +9639,15 @@ msgstr "Query，由服务器发送（Python）"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "不需要编写任何内容：没有 `on_query` 的处理程序已经会响应 *Query*。这一个只关心它收到的密钥。"
 
 #: docs/python/operations/server/query.md
 msgid "Says which program is answering, for the administrator of a server with many clients, and does not offer *Notify*, which this program does not handle."
-msgstr ""
+msgstr "说明是哪个程序在响应，供有很多客户端的服务器的管理员参考；并且不提供 *Notify*，因为该程序不处理它。"
 
 #: docs/python/operations/server/query.md
 msgid "Change only what the server asked for: that is what the two `if` are for."
-msgstr ""
+msgstr "只更改服务器所询问的内容：两个 `if` 就是为此而设。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
@@ -9655,15 +9655,15 @@ msgstr "Discover Versions，由服务器发送（Python）"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
-msgstr ""
+msgstr "不需要编写任何内容：无论处理程序做什么，库都会依次响应 3.0、2.1 和 2.0。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Shows the answer without a server: a client and a handler in the same program, joined by `respond`. It is also a way to test a handler."
-msgstr ""
+msgstr "不用服务器就能显示响应：客户端和处理程序在同一个程序中，由 `respond` 连接起来。这也是测试处理程序的一种方式。"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`on_message`](1), before the methods for its requests; `on_query` receives it too."
-msgstr ""
+msgstr "不会告知处理程序询问了哪些版本。服务器在每条消息中使用的版本，会在处理其请求的方法之前告知 [`on_message`](1)；`on_query` 也会收到它。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
@@ -9671,63 +9671,63 @@ msgstr "Set Endpoint Role，由服务器发送（Python）"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
-msgstr ""
+msgstr "在客户端的连接上提供服务，直到服务器归还角色，然后继续作为客户端。这时 `serve` 返回。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "A service that is always ready for the server. It goes on after the two ways in which a turn ends: the role given back, and the connection closed (a restart of the server, for example). In the second it connects again."
-msgstr ""
+msgstr "一个随时准备好接受服务器请求的服务。一轮有两种结束方式：归还角色，以及连接关闭（例如服务器重启），它在两者之后都会继续。后一种情况下，它会重新连接。"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: KMIP does not say that a server sends again what it could not send."
-msgstr ""
+msgstr "重新连接之后，请向服务器询问在此期间可能改变的内容：KMIP 没有规定服务器会重新发送未能发送的内容。"
 
 #: docs/go/operations.md
 msgid "Part of the [Go guide](1). Each operation of KMIP is a method, and has a page with a basic example, an advanced one, the fields of the request and of the response, and what can go wrong."
-msgstr ""
+msgstr "属于 [Go 指南](1)。KMIP 的每个操作都是一个方法，并有一个页面，包括一个基本示例、一个进阶示例、请求和响应的字段，以及可能出现的问题。"
 
 #: docs/go/operations.md
 msgid "Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx, &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`. `Client`, `Pool` and `AsyncPool` have every one of them, with the same signature ([how calls work](1)). The 24 requests programs write most also have a [shortcut](2), which the examples use."
-msgstr ""
+msgstr "每个方法都是 `client.Name(ctx, &kmipkit.NameRequest{...})`，返回 `(*kmipkit.NameResponse, error)`：*Create* 是 `client.Create(ctx, &kmipkit.CreateRequest{...})`，返回 `*kmipkit.CreateResponse`。`Client`、`Pool` 和 `AsyncPool` 都有全部方法，签名相同（[调用如何工作](1)）。程序最常写的 24 个请求还有[快捷方法](2)，示例中使用的就是它们。"
 
 #: docs/go/operations.md
 msgid "What is the same in every operation"
-msgstr ""
+msgstr "每个操作中相同的内容"
 
 #: docs/go/operations.md
 msgid "**A required field that was left out**: the compiler does not see it. The library does, before sending: `client.Create(ctx, &kmipkit.CreateRequest{})` returns `KMIPKit: ObjectType: is required`, which names the field of the request. The page of each operation marks the required fields, and `go doc` of each request type says what each field is."
-msgstr ""
+msgstr "**遗漏了必需的字段**：编译器看不出来。库会在发送之前发现：`client.Create(ctx, &kmipkit.CreateRequest{})` 返回 `KMIPKit: ObjectType: is required`，指出请求中的字段。每个操作的页面都标出了必需的字段，每个请求类型的 `go doc` 说明了每个字段是什么。"
 
 #: docs/go/operations.md
 msgid "**An operation that the KMIP version of the connection does not have** is refused before anything is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
-msgstr ""
+msgstr "**连接的 KMIP 版本中没有的操作**，会在发送任何内容之前遭到拒绝，返回 `NotInVersion` 为 true 的 `*Error`（[versioning.md](1)）。"
 
 #: docs/go/operations.md
 msgid "**An operation that the server does not have** is refused by the server (`StatusServer`, reason `ResultReasonOperationNotSupported`). [Query](1) says which ones it has."
-msgstr ""
+msgstr "**服务器没有的操作**由服务器拒绝（`StatusServer`，原因 `ResultReasonOperationNotSupported`）。[Query](1) 说明它有哪些操作。"
 
 #: docs/go/operations.md
 msgid "This page is complete by construction: a test of the binding (`TestDocumentationLists`) fails if a method is missing from it."
-msgstr ""
+msgstr "本页必然是完整的：如果缺少某个方法，绑定的一个测试（`TestDocumentationLists`）会失败。"
 
 #: docs/go/operations.md
 msgid "What only a server sends"
-msgstr ""
+msgstr "只由服务器发送的内容"
 
 #: docs/go/operations.md
 msgid "Usually needs"
-msgstr ""
+msgstr "通常需要"
 
 #: docs/go/operations.md
 msgid "[*Put*](1)"
-msgstr ""
+msgstr "[*Put*](1)"
 
 #: docs/go/operations.md
 msgid "[*Notify*](1)"
-msgstr ""
+msgstr "[*Notify*](1)"
 
 #: docs/go/operations.md
 msgid "Not methods named after an operation"
-msgstr ""
+msgstr "不以操作命名的方法"
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
@@ -9735,11 +9735,11 @@ msgstr "`client.NewBatch()`、`client.SendBatch`（[批处理](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
-msgstr ""
+msgstr "`client.Retire(ctx, id, reason)`：*Get Attributes*，如果是 Active 则 *Revoke*（在 KMIP 3.0 中为 *Deactivate*，除非已泄露），然后 *Destroy*，每个都在单独的消息中（[Destroy](1)）"
 
 #: docs/go/operations.md
 msgid "Any request, with the response to fill"
-msgstr ""
+msgstr "任何请求，以及要填写的响应"
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
@@ -9747,27 +9747,27 @@ msgstr "`client.Send(ctx, request, response)`（[请求](1)）"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
-msgstr ""
+msgstr "任何请求，带有 `CallOptions`（异步指示、厂商字段）"
 
 #: docs/go/operations.md
 msgid "`client.SendWith(ctx, request, response, options)` ([more than the fields](1))"
-msgstr ""
+msgstr "`client.SendWith(ctx, request, response, options)`（[请求字段之外的内容](1)）"
 
 #: docs/go/operations.md
 msgid "A response the library does not read into a struct"
-msgstr ""
+msgstr "库没有读取为结构体的响应"
 
 #: docs/go/operations.md
 msgid "`client.SendRaw(ctx, request, options)`, `pool.SendRaw` and `pool.GoRaw` of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(ctx, request, options)`，以及 `AsyncPool` 的 `pool.SendRaw` 和 `pool.GoRaw`（[请求](1)）"
 
 #: docs/go/operations.md
 msgid "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` and `pool.GoOperation` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(ctx, number, fields, options)`、`pool.SendOperation` 和 `pool.GoOperation`（[请求](1)）"
 
 #: docs/go/operations.md
 msgid "`client.Exchange(ctx, message, options)`, `pool.Exchange` and `pool.GoExchange` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(ctx, message, options)`、`pool.Exchange` 和 `pool.GoExchange`（[请求](1)）"
 
 #: docs/go/operations.md
 msgid "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](1))"
@@ -9783,7 +9783,7 @@ msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())`（[条目](1
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
-msgstr ""
+msgstr "`client.Serve(handler)`、`kmipkit.Listen`、`kmipkit.Respond`（[响应服务器](1)）"
 
 #: docs/go/operations/create.md
 msgid "Create (Go)"
@@ -9791,19 +9791,19 @@ msgstr "Create（Go）"
 
 #: docs/go/operations/create.md
 msgid "Part of the [Go guide](1): [every operation](2)."
-msgstr ""
+msgstr "属于 [Go 指南](1)：[所有操作](2)。"
 
 #: docs/go/operations/create.md
 msgid "An AES key of 256 bits with a name, that may encrypt and decrypt. The program keeps its identifier."
-msgstr ""
+msgstr "一个带名称的 256 位 AES 密钥，可以加密和解密。程序保留它的标识符。"
 
 #: docs/go/operations/create.md
 msgid "A key that can be used at once and that never leaves the server in the clear, for a program that does all its cryptography on the server. These attributes have no shortcut of their own, so the request is written whole."
-msgstr ""
+msgstr "一个可以立即使用、并且从不以明文离开服务器的密钥，适用于所有密码运算都在服务器上进行的程序。这些属性没有自己的快捷方法，因此完整地书写请求。"
 
 #: docs/go/operations/create.md
 msgid "If the clock of the server is behind the one of the program, the date has not come for the server and the key is Pre-Active for that time."
-msgstr ""
+msgstr "如果服务器的时钟比程序的慢，对服务器来说该日期尚未到来，在这段时间内密钥是 Pre-Active。"
 
 #: docs/go/operations/create-key-pair.md
 msgid "Create Key Pair (Go)"
@@ -9811,11 +9811,11 @@ msgstr "Create Key Pair（Go）"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits: the private key signs and the public key verifies."
-msgstr ""
+msgstr "一个 3072 位的 RSA 密钥对：私钥用于签名，公钥用于验证。"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An elliptic curve pair. The curve goes in the *Cryptographic Domain Parameters*, and each key gets a name of its own, for servers where a name belongs to one object. Both keys are activated, so that they can be used."
-msgstr ""
+msgstr "一个椭圆曲线密钥对。曲线写在 *Cryptographic Domain Parameters* 中，每个密钥都有自己的名称，适用于一个名称只属于一个对象的服务器。两个密钥都已激活，以便使用。"
 
 #: docs/go/operations/register.md
 msgid "Register (Go)"
@@ -9823,19 +9823,19 @@ msgstr "Register（Go）"
 
 #: docs/go/operations/register.md
 msgid "An AES key of 32 bytes that the program already has."
-msgstr ""
+msgstr "程序已有的一个 32 字节的 AES 密钥。"
 
 #: docs/go/operations/register.md
 msgid "`material` is still the program's: call `material.Wipe()` when it is no longer needed."
-msgstr ""
+msgstr "`material` 仍属于程序：不再需要时，请调用 `material.Wipe()`。"
 
 #: docs/go/operations/register.md
 msgid "A certificate read from a file in DER. It is parsed first, so that a wrong file is found before it is stored, and its common name is the *Name* of the object."
-msgstr ""
+msgstr "从 DER 文件读取的证书。先对它进行解析，这样在存储之前就能发现错误的文件；它的通用名称（common name）就是对象的 *Name*。"
 
 #: docs/go/operations/register.md
 msgid "A private key is stored in the same way, with `kmipkit.PrivateKey` and `KeyFormatTypePKCS8` ([the other objects](1))."
-msgstr ""
+msgstr "私钥以同样的方式存储，使用 `kmipkit.PrivateKey` 和 `KeyFormatTypePKCS8`（[其他对象](1)）。"
 
 #: docs/go/operations/import.md
 msgid "Import (Go)"
@@ -9843,11 +9843,11 @@ msgstr "Import（Go）"
 
 #: docs/go/operations/import.md
 msgid "Copies a key from one server to another, with its identifier and its attributes. `source` and `target` are two clients."
-msgstr ""
+msgstr "把一个密钥从一台服务器复制到另一台，连同其标识符和属性。`source` 和 `target` 是两个客户端。"
 
 #: docs/go/operations/import.md
 msgid "An object that may be there already, as when a copy is repeated. The first request does not replace anything. If the server says that the object exists, the program decides whether to send *Replace Existing*."
-msgstr ""
+msgstr "可能已经存在的对象，例如重复一次复制时。第一个请求不替换任何内容。如果服务器说对象已存在，由程序决定是否发送 *Replace Existing*。"
 
 #: docs/go/operations/derive-key.md
 msgid "Derive Key (Go)"
@@ -9855,15 +9855,15 @@ msgstr "Derive Key（Go）"
 
 #: docs/go/operations/derive-key.md
 msgid "An AES key from a password, with PBKDF2. The password is in the server as a *Secret Data*, Active and with the usage *Derive Key*."
-msgstr ""
+msgstr "用 PBKDF2 由密码得到一个 AES 密钥。密码作为 *Secret Data* 存在于服务器中，状态为 Active，用途为 *Derive Key*。"
 
 #: docs/go/operations/derive-key.md
 msgid "`salt` is at least 16 random bytes, made once and kept: it is not secret. [Create](1) can also make the password."
-msgstr ""
+msgstr "`salt` 至少为 16 个随机字节，只生成一次并保留：它不是机密。也可以用 [Create](1) 来创建该密码。"
 
 #: docs/go/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The identifier of the customer is the derivation data, so a key that is lost can be made again, and what one customer's key protects is not readable with another's."
-msgstr ""
+msgstr "用 HKDF 由一个主密钥为每个客户得到一个密钥。客户的标识符就是派生数据，因此丢失的密钥可以重新创建，而且用一个客户的密钥保护的内容，不能用另一个客户的密钥读取。"
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
@@ -9875,15 +9875,15 @@ msgstr "Create Split Key（Go）"
 
 #: docs/go/operations/create-split-key.md
 msgid "A new AES key in three parts, made with XOR: all three are needed to have the key again."
-msgstr ""
+msgstr "一个分为三个份额的新 AES 密钥，使用 XOR：需要全部三个才能重新得到密钥。"
 
 #: docs/go/operations/create-split-key.md
 msgid "A key the server already has, split so that any two of three people can rebuild it. XOR cannot do that: a polynomial method can. Each part is then marked with the person who answers for it."
-msgstr ""
+msgstr "服务器已有的一个密钥，拆分后三个人中的任意两个就能重建它。XOR 做不到这一点，多项式方法可以。然后为每个份额标明由谁负责。"
 
 #: docs/go/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. If only the parts are to stay, destroy it ([Destroy](1)) after a test that [Join Split Key](2) rebuilds it."
-msgstr ""
+msgstr "被拆分的密钥仍完整地留在服务器中。如果只应保留份额，请在测试确认 [Join Split Key](2) 能重建它之后，将其销毁（[Destroy](1)）。"
 
 #: docs/go/operations/join-split-key.md
 msgid "Join Split Key (Go)"
@@ -9891,15 +9891,15 @@ msgstr "Join Split Key（Go）"
 
 #: docs/go/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts. The result is a new object."
-msgstr ""
+msgstr "由三个份额重建一个 AES 密钥。结果是一个新对象。"
 
 #: docs/go/operations/join-split-key.md
 msgid "A password that was kept in parts, rebuilt to be used again. It becomes a *Secret Data*, so the request says of which type. The parts are destroyed only when the new object is there."
-msgstr ""
+msgstr "重建一个以份额形式保存的密码，以便再次使用。它成为 *Secret Data*，因此请求要说明是哪种类型。只有当新对象已经存在时，才销毁各份额。"
 
 #: docs/go/operations/join-split-key.md
 msgid "Parts that were not in the request, when there are more than the threshold, have to be destroyed too: together they can still rebuild the secret."
-msgstr ""
+msgstr "当份额数量多于门限时，没有放在请求中的份额也必须销毁：它们合在一起仍能重建该机密。"
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
@@ -9907,11 +9907,11 @@ msgstr "Get（Go）"
 
 #: docs/go/operations/get.md
 msgid "The key encrypted with another key of the server, the wrapping key. The key is never in the clear outside the server: who receives it needs the wrapping key to open it."
-msgstr ""
+msgstr "用服务器的另一个密钥（包装密钥）加密的密钥。密钥在服务器之外绝不会以明文形式出现：收到它的一方需要包装密钥才能打开它。"
 
 #: docs/go/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key*, and has to be Active."
-msgstr ""
+msgstr "包装密钥需要用途 *Wrap Key*，并且必须是 Active。"
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
@@ -9923,11 +9923,11 @@ msgstr "Export（Go）"
 
 #: docs/go/operations/export.md
 msgid "Reads an object with all its attributes, and prints some."
-msgstr ""
+msgstr "读取一个对象及其全部属性，并输出其中一些。"
 
 #: docs/go/operations/export.md
 msgid "Exports a key wrapped, for another server that has the same wrapping key under the same identifier. What travels between the two servers cannot be read on the way. The answer is ready for [Import](1)."
-msgstr ""
+msgstr "导出一个已包装的密钥，供以相同标识符拥有同一个包装密钥的另一台服务器使用。在两台服务器之间传输的内容，途中无法读取。响应可以直接用于 [Import](1)。"
 
 #: docs/go/operations/locate.md
 msgid "Locate (Go)"
@@ -9935,15 +9935,15 @@ msgstr "Locate（Go）"
 
 #: docs/go/operations/locate.md
 msgid "Finds a key by its name."
-msgstr ""
+msgstr "按名称查找一个密钥。"
 
 #: docs/go/operations/locate.md
 msgid "Every Active AES key made between two dates, for a report or a rotation. There may be thousands, so they are asked for in pages."
-msgstr ""
+msgstr "在两个日期之间创建的每个 Active 的 AES 密钥，用于报告或轮换。可能有数千个，因此分页请求。"
 
 #: docs/go/operations/locate.md
 msgid "The loop ends at an empty page, not at a short one: a server may return fewer objects than *Maximum Items* allows. If keys are made or retired meanwhile, one may be missed or appear twice; a range that ended in the past and no *State* avoid most of it."
-msgstr ""
+msgstr "循环在遇到空页时结束，而不是在遇到不足的一页时结束：服务器返回的对象可能少于 *Maximum Items* 允许的数量。如果在此期间有密钥创建或退役，可能会遗漏一个或出现两次；使用在过去结束的范围，并且不指定 *State*，可以避免大部分这种情况。"
 
 #: docs/go/operations/check.md
 msgid "Check (Go)"
@@ -9951,11 +9951,11 @@ msgstr "Check（Go）"
 
 #: docs/go/operations/check.md
 msgid "Asks whether a key may encrypt. A server says no in one of two ways: with the mask in the answer, as KMIP says, or with an error."
-msgstr ""
+msgstr "询问某个密钥能否加密。服务器以两种方式之一表示不允许：按 KMIP 的规定在响应中给出掩码，或返回错误。"
 
 #: docs/go/operations/check.md
 msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "在一条消息中按名称查找密钥、检查它并读取它。每个请求都处理前一个请求的对象（*ID Placeholder*）。批处理在第一次失败时停止，因此不会返回不可使用的密钥：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 会拒绝 *Check*。对于不允许的用途，KMIP 还有另一种响应：结果为成功，带有不允许的值而没有标识符，之后 *Get* 就没有可以读取的对象：请在使用密钥之前查看 *Check* 的响应。"
 
 #: docs/go/operations/activate.md
 msgid "Activate (Go)"
@@ -9963,15 +9963,15 @@ msgstr "Activate（Go）"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
-msgstr ""
+msgstr "使一个密钥投入使用。"
 
 #: docs/go/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and if the program stops or the connection fails in between, no key is left Pre-Active on the server."
-msgstr ""
+msgstr "在一条消息中创建并激活一个密钥。这样可以节省一次往返，并且如果程序停止或连接在中途失败，服务器上不会留下 Pre-Active 的密钥。"
 
 #: docs/go/operations/activate.md
 msgid "A key pair is two objects: send one *Activate* for each key."
-msgstr ""
+msgstr "密钥对是两个对象：请为每个密钥各发送一次 *Activate*。"
 
 #: docs/go/operations/revoke.md
 msgid "Revoke (Go)"
@@ -9979,15 +9979,15 @@ msgstr "Revoke（Go）"
 
 #: docs/go/operations/revoke.md
 msgid "A key that is no longer needed. The reason is kept with the key, and the message is for who reads the records later."
-msgstr ""
+msgstr "一个不再需要的密钥。原因与密钥一起保存，消息供以后阅读记录的人参考。"
 
 #: docs/go/operations/revoke.md
 msgid "That leaves the key Deactivated in KMIP 2.0 and 2.1. In KMIP 3.0 it would be Compromised: use [Deactivate](1) there."
-msgstr ""
+msgstr "在 KMIP 2.0 和 2.1 中，这会使密钥成为 Deactivated。在 KMIP 3.0 中它会成为 Compromised：在那里请使用 [Deactivate](1)。"
 
 #: docs/go/operations/revoke.md
 msgid "A key that somebody else may have. The request says since when, so that what was signed or encrypted before that date can still be trusted. The state is read after it, to be sure."
-msgstr ""
+msgstr "一个可能已落入他人手中的密钥。请求说明从何时起，这样在该日期之前签名或加密的内容仍可以信任。之后读取状态，以便确认。"
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
@@ -9999,11 +9999,11 @@ msgstr "Deactivate（Go）"
 
 #: docs/go/operations/deactivate.md
 msgid "Ends the use of a key."
-msgstr ""
+msgstr "结束密钥的使用。"
 
 #: docs/go/operations/deactivate.md
 msgid "With the reason, for who reads the records later, and a look at the state to be sure that the key is out of use."
-msgstr ""
+msgstr "附上原因，供以后阅读记录的人参考，并查看状态，以确认密钥已停用。"
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
@@ -10015,15 +10015,15 @@ msgstr "Destroy（Go）"
 
 #: docs/go/operations/destroy.md
 msgid "Destroys a key that is Deactivated, or that was never activated."
-msgstr ""
+msgstr "销毁一个 Deactivated 的密钥，或从未激活过的密钥。"
 
 #: docs/go/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `client.Retire` is not an operation of KMIP: the library sends *Get Attributes* to read the *State*, then *Revoke* only if the key is Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), and then *Destroy*."
-msgstr ""
+msgstr "停用密钥，无论其状态如何。`client.Retire` 不是 KMIP 的操作：库发送 *Get Attributes* 来读取 *State*，然后只有当密钥是 Active 时才发送 *Revoke*（在 KMIP 3.0 中为 *Deactivate*，除非原因是泄露），最后发送 *Destroy*。"
 
 #: docs/go/operations/destroy.md
 msgid "Each request is a message of its own. If *Destroy* fails after *Revoke*, the key stays revoked: call `Retire` again. When the program knows the state, `kmipkit.WithState(kmipkit.StateActive)` saves the first request."
-msgstr ""
+msgstr "每个请求都是单独的消息。如果 *Destroy* 在 *Revoke* 之后失败，密钥会保持已吊销状态：请再次调用 `Retire`。当程序知道状态时，`kmipkit.WithState(kmipkit.StateActive)` 可以省去第一个请求。"
 
 #: docs/go/operations/obliterate.md
 msgid "Obliterate (Go)"
@@ -10031,11 +10031,11 @@ msgstr "Obliterate（Go）"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes an object and the record that it existed."
-msgstr ""
+msgstr "移除一个对象以及它曾经存在的记录。"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes a key whatever its state, and checks that the server does not know it any more: for data that has to be erased by law or by contract."
-msgstr ""
+msgstr "移除一个密钥，无论其状态如何，并检查服务器是否已不再知道它：适用于依法律或合同必须清除的数据。"
 
 #: docs/go/operations/archive.md
 msgid "Archive (Go)"
@@ -10043,15 +10043,15 @@ msgstr "Archive（Go）"
 
 #: docs/go/operations/archive.md
 msgid "Tells the server that a key may go to slower storage."
-msgstr ""
+msgstr "告诉服务器，某个密钥可以移到较慢的存储中。"
 
 #: docs/go/operations/archive.md
 msgid "Lists the archived keys of a project. *Locate* leaves them out unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "列出某个项目已归档的密钥。除非 *Storage Status Mask* 要求包括它们，否则 *Locate* 会略过它们。"
 
 #: docs/go/operations/archive.md
 msgid "For both kinds at once, combine it with `StorageStatusMaskOnLineStorage` (`|`). A key that *Archive* was sent for may still be online: the server chooses when to move it."
-msgstr ""
+msgstr "要同时包括两种，请与 `StorageStatusMaskOnLineStorage` 组合（`|`）。已发送过 *Archive* 的密钥可能仍在线：何时移动由服务器选择。"
 
 #: docs/go/operations/recover.md
 msgid "Recover (Go)"
@@ -10059,15 +10059,15 @@ msgstr "Recover（Go）"
 
 #: docs/go/operations/recover.md
 msgid "Brings a key back from the archive and reads it."
-msgstr ""
+msgstr "从归档中取回一个密钥，并读取它。"
 
 #: docs/go/operations/recover.md
 msgid "For an archive that takes minutes: the request lets the server answer later, and the program asks from time to time. The connection is free meanwhile, and no timeout has to be raised."
-msgstr ""
+msgstr "适用于需要几分钟的归档：请求允许服务器稍后响应，程序不时地询问。在此期间连接是空闲的，也不必增大任何超时时间。"
 
 #: docs/go/operations/recover.md
 msgid "Give it a context with a deadline (`context.WithTimeout`): it bounds the whole wait."
-msgstr ""
+msgstr "请给它一个带截止时间的 context（`context.WithTimeout`）：它限定整个等待时间。"
 
 #: docs/go/operations/re-key.md
 msgid "Re-key (Go)"
@@ -10075,15 +10075,15 @@ msgstr "Re-key（Go）"
 
 #: docs/go/operations/re-key.md
 msgid "Replaces a key. From now on the program encrypts with the new one."
-msgstr ""
+msgstr "替换一个密钥。从现在起，程序用新密钥加密。"
 
 #: docs/go/operations/re-key.md
 msgid "A rotation announced in advance: the new key is made today and becomes Active later, when every program has learnt of it. The server works out the date from the *Offset*, in seconds."
-msgstr ""
+msgstr "提前公布的轮换：新密钥今天创建，稍后在每个程序都已得知它之后才成为 Active。服务器根据以秒为单位的 *Offset* 计算日期。"
 
 #: docs/go/operations/re-key.md
 msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "在该日期之前，请用标识符查找旧密钥：它的 *Name* 已经属于新密钥。有些服务器在 Re-key 之后会让旧密钥成为 Deactivated，使用 *Offset* 时也是如此（Cosmian KMS 5.30.0 就是这样）：在这些服务器上，在 *Offset* 过去之前没有任何密钥是 Active。"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Go)"
@@ -10091,11 +10091,11 @@ msgstr "Re-key Key Pair（Go）"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Replaces a pair. The request names the private key."
-msgstr ""
+msgstr "替换一个密钥对。请求指明私钥。"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Moves a service from RSA 2048 to RSA 3072. The attributes of the request are those that change; the rest is copied from the old pair. The new public key then needs a certificate of its own."
-msgstr ""
+msgstr "把一个服务从 RSA 2048 换到 RSA 3072。请求中的属性是要改变的那些；其余的从旧密钥对照搬。之后新公钥需要自己的证书。"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Obtain Lease (Go)"
@@ -10103,11 +10103,11 @@ msgstr "Obtain Lease（Go）"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Asks for how long a copy of a key may be used."
-msgstr ""
+msgstr "询问密钥的副本可以使用多久。"
 
 #: docs/go/operations/obtain-lease.md
 msgid "A copy of a key in memory. While the lease lasts, no request is sent. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "内存中的密钥副本。租约有效期间，不发送任何请求。租约结束时，程序请求另一个，只有当密钥已改变时才再次读取。"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Go)"
@@ -10115,11 +10115,11 @@ msgstr "Get Usage Allocation（Go）"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*."
-msgstr ""
+msgstr "为有 *Usage Limits* 的密钥预留 1000 个单位。"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "A key for one gigabyte, used by a program that encrypts with its own copy. It reserves 16 MiB at a time, so it sends few requests and loses little if it stops. When the limit is spent, it has to change to another key."
-msgstr ""
+msgstr "一个可用于 1 GB 数据的密钥，由用自己的副本加密的程序使用。它每次预留 16 MiB，因此发送的请求很少，停止时丢失的也很少。限制用完时，它必须换用另一个密钥。"
 
 #: docs/go/operations/get-attributes.md
 msgid "Get Attributes (Go)"
@@ -10127,11 +10127,11 @@ msgstr "Get Attributes（Go）"
 
 #: docs/go/operations/get-attributes.md
 msgid "Reads some attributes of a key, by their tags."
-msgstr ""
+msgstr "按标签读取密钥的某些属性。"
 
 #: docs/go/operations/get-attributes.md
 msgid "Every attribute of an object, for an inventory or to find out why it cannot be used. One the library cannot read is set apart instead of failing the call. The second function reads an attribute of the program's own, named by its vendor and its name."
-msgstr ""
+msgstr "一个对象的每个属性，用于清单，或查明它为什么无法使用。库无法读取的属性会单独保存，而不会使调用失败。第二个函数读取程序自己的一个属性，它用厂商和名称来指明。"
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
@@ -10143,11 +10143,11 @@ msgstr "Get Attribute List（Go）"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Prints which attributes an object has."
-msgstr ""
+msgstr "输出一个对象有哪些属性。"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Gives an object a contact only if nobody gave it one. The value that is there is not read and not replaced."
-msgstr ""
+msgstr "只有当没有人为对象设置过联系人时，才为它设置。已有的值既不读取也不替换。"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
@@ -10159,11 +10159,11 @@ msgstr "Add Attribute（Go）"
 
 #: docs/go/operations/add-attribute.md
 msgid "`kmipkit.Name` writes the name in the form of the connection's version."
-msgstr ""
+msgstr "`kmipkit.Name` 按连接的版本所用的形式书写名称。"
 
 #: docs/go/operations/add-attribute.md
 msgid "An attribute of the program's own, for what KMIP has no attribute for. It is named by who defines it (the *Vendor Identification*) and by its name, so it does not clash with those of other programs."
-msgstr ""
+msgstr "程序自己的属性，用于 KMIP 没有相应属性的内容。它用定义者（*Vendor Identification*）和名称来指明，因此不会与其他程序的属性冲突。"
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
@@ -10171,11 +10171,11 @@ msgstr "Set Attribute（Go）"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
-msgstr ""
+msgstr "说明由谁对某个密钥负责。它之前有没有联系人都没有关系。"
 
 #: docs/go/operations/set-attribute.md
 msgid "Makes a key expire in a year. A month before, it stops protecting new data (*Protect Stop Date*) and only decrypts, so that there is time to change to another key."
-msgstr ""
+msgstr "使密钥在一年后到期。到期前一个月，它停止保护新数据（*Protect Stop Date*），只用于解密，这样就有时间换用另一个密钥。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
@@ -10183,15 +10183,15 @@ msgstr "Modify Attribute（Go）"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
-msgstr ""
+msgstr "更改一个只有单个值的属性。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The current name says which one, so it also fails if another program changed it first: two programs do not overwrite each other."
-msgstr ""
+msgstr "更改密钥多个名称中的一个。当前名称说明是哪一个，因此如果另一个程序先更改了它，也会失败：两个程序不会互相覆盖。"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is."
-msgstr ""
+msgstr "其他任何错误都原样返回。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
@@ -10199,11 +10199,11 @@ msgstr "Delete Attribute（Go）"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
-msgstr ""
+msgstr "按标签移除一个属性及其所有值。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The value goes in *Current Attribute*, which the shortcut does not have. The names are read first, so that the key is not left without any."
-msgstr ""
+msgstr "移除密钥的一个名称并保留其他的。该值写在 *Current Attribute* 中，快捷方法没有这个字段。先读取各名称，以免密钥一个名称也不剩。"
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
@@ -10215,19 +10215,19 @@ msgstr "Adjust Attribute（Go）"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
-msgstr ""
+msgstr "使密钥的 *Protection Period* 延长 30 天。由服务器在已有的值上相加。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute: an interval here."
-msgstr ""
+msgstr "*Adjustment Value* 的类型就是属性的类型：这里是时间间隔。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Takes some days off, and tells the value that is left. The answer of *Adjust Attribute* does not have it, so both requests go in one message: the second reads what the first left."
-msgstr ""
+msgstr "减去若干天，并说明剩余的值。*Adjust Attribute* 的响应中没有它，因此两个请求放在一条消息中：第二个读取第一个留下的结果。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "A Boolean is changed with `AdjustmentTypeNegate` and no value."
-msgstr ""
+msgstr "布尔值用 `AdjustmentTypeNegate` 更改，不带值。"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
@@ -10243,15 +10243,15 @@ msgstr "Encrypt（Go）"
 
 #: docs/go/operations/encrypt.md
 msgid "AES-GCM with an IV made by the server. The three things the answer brings are kept together."
-msgstr ""
+msgstr "使用由服务器生成的 IV 的 AES-GCM。把响应带来的三项内容保存在一起。"
 
 #: docs/go/operations/encrypt.md
 msgid "A file too large for one message, sent in parts. The server ties the parts together with the *Correlation Value* it gives. The IV comes with the first answer and the tag with the last one."
-msgstr ""
+msgstr "一条消息放不下的文件，分部分发送。服务器用它给出的 *Correlation Value* 把各部分联系起来。IV 随第一个响应而来，标签随最后一个响应而来。"
 
 #: docs/go/operations/encrypt.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not. If it fails halfway, throw away what was written: without the tag it cannot be checked."
-msgstr ""
+msgstr "并非每台服务器都接受分部分的数据：PQCToday KMIP 0.17.0 就不接受。如果中途失败，请丢弃已写出的内容：没有标签就无法检查它。"
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
@@ -10263,15 +10263,15 @@ msgstr "Decrypt（Go）"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypts what [Encrypt](1) gave: the ciphertext, its IV and its tag, with the same parameters."
-msgstr ""
+msgstr "解密 [Encrypt](1) 所得到的内容：密文、IV 和标签，使用相同的参数。"
 
 #: docs/go/operations/decrypt.md
 msgid "A record encrypted with additional data: here the number of the customer, which is not secret but must not be changed. If the record was moved to another customer, or altered, the server refuses it, and the program must treat that apart from a server that does not answer."
-msgstr ""
+msgstr "一条加密时带有附加认证数据的记录：这里是客户的编号，它不是机密，但不得更改。如果记录被移到另一个客户，或被改动，服务器会拒绝，程序必须把这种情况与服务器没有响应区分开。"
 
 #: docs/go/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
-msgstr ""
+msgstr "KMIP 没有说明在它为 *Decrypt* 规定的 *Result Reason* 中，这种情况会得到哪一个（*Cryptographic Failure* 是其中之一，也是附加认证数据不同时 Cosmian KMS 5.30.0 给出的那个）。在依赖它之前，请先查看你的服务器给出的是哪一个：如果是其他的，`decryptRecord` 会原样返回服务器的错误。无论 *Result Reason* 是什么，都没有可以使用的数据。"
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
@@ -10279,11 +10279,11 @@ msgstr "Sign（Go）"
 
 #: docs/go/operations/sign.md
 msgid "Signs data with an RSA key. The server computes the SHA-256."
-msgstr ""
+msgstr "用 RSA 密钥为数据签名。SHA-256 由服务器计算。"
 
 #: docs/go/operations/sign.md
 msgid "A large file: the program computes the digest and sends only that. The signature is RSA-PSS. The digest goes in *Digested Data*, so that the server does not hash it again."
-msgstr ""
+msgstr "一个大文件：程序计算摘要，并且只发送摘要。签名为 RSA-PSS。摘要写在 *Digested Data* 中，这样服务器就不会再次计算哈希。"
 
 #: docs/go/operations/signature-verify.md
 msgid "Signature Verify (Go)"
@@ -10291,11 +10291,11 @@ msgstr "Signature Verify（Go）"
 
 #: docs/go/operations/signature-verify.md
 msgid "Verifies a signature with the public key. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "用公钥验证签名。结果是 *Validity Indicator*，而不是没有错误。"
 
 #: docs/go/operations/signature-verify.md
 msgid "An RSA-PSS signature of a file, of which only the digest is sent. A signature that is wrong, one the server cannot judge and a server that does not answer are three different things: only the first one says that the file was changed."
-msgstr ""
+msgstr "文件的 RSA-PSS 签名，只发送文件的摘要。签名错误、服务器无法判断，以及服务器没有响应，是三种不同的情况：只有第一种说明文件被更改过。"
 
 #: docs/go/operations/mac.md
 msgid "MAC (Go)"
@@ -10303,15 +10303,15 @@ msgstr "MAC（Go）"
 
 #: docs/go/operations/mac.md
 msgid "An HMAC-SHA256 of some data."
-msgstr ""
+msgstr "一些数据的 HMAC-SHA256。"
 
 #: docs/go/operations/mac.md
 msgid "The code of a stream, whose length is not known and that does not have to fit in memory. It is sent in parts, and the code comes with the last answer."
-msgstr ""
+msgstr "流的认证码，流的长度未知，也不必能放进内存。它分部分发送，认证码随最后一个响应而来。"
 
 #: docs/go/operations/mac.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not."
-msgstr ""
+msgstr "并非每台服务器都接受分部分的数据：PQCToday KMIP 0.17.0 就不接受。"
 
 #: docs/go/operations/mac-verify.md
 msgid "MAC Verify (Go)"
@@ -10319,11 +10319,11 @@ msgstr "MAC Verify（Go）"
 
 #: docs/go/operations/mac-verify.md
 msgid "Checks a code. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "检查一个认证码。结果是 *Validity Indicator*，而不是没有错误。"
 
 #: docs/go/operations/mac-verify.md
 msgid "A token that comes from outside: the data followed by its code. It is accepted only if the server says that it is valid. Any doubt, such as a short token, an unknown result or no answer, is a refusal."
-msgstr ""
+msgstr "来自外部的令牌：数据，后接其认证码。只有当服务器说它有效时才接受。任何疑问，例如令牌过短、结果未知或没有响应，都按拒绝处理。"
 
 #: docs/go/operations/hash.md
 msgid "Hash (Go)"
@@ -10331,11 +10331,11 @@ msgstr "Hash（Go）"
 
 #: docs/go/operations/hash.md
 msgid "The SHA-256 of some data."
-msgstr ""
+msgstr "一些数据的 SHA-256。"
 
 #: docs/go/operations/hash.md
 msgid "The digest of a file, sent in parts. The parameters go with every one, and the digest comes with the last answer."
-msgstr ""
+msgstr "分部分发送的文件的摘要。每个部分都带有参数，摘要随最后一个响应而来。"
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
@@ -10347,11 +10347,11 @@ msgstr "Encapsulate（Go）"
 
 #: docs/go/operations/encapsulate.md
 msgid "With an ML-KEM public key. The server keeps the shared secret, and the program sends the encapsulation to the holder of the private key."
-msgstr ""
+msgstr "使用 ML-KEM 公钥。服务器保留共享秘密，程序把封装发送给私钥的持有者。"
 
 #: docs/go/operations/encapsulate.md
 msgid "The whole exchange between two ends, each with its own client. ML-KEM gives no error when the two secrets differ, so the sender also sends a MAC made with the secret, and the receiver accepts the secret only if it verifies that MAC."
-msgstr ""
+msgstr "两端之间的完整交换，各用自己的客户端。当两个秘密不同时，ML-KEM 不会给出错误，因此发送方还发送一个用秘密生成的 MAC，接收方只有在验证该 MAC 之后才接受秘密。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
@@ -10359,15 +10359,15 @@ msgstr "Decapsulate（Go）"
 
 #: docs/go/operations/decapsulate.md
 msgid "Recovers the secret from what the other end sent."
-msgstr ""
+msgstr "从另一端发送的内容中恢复秘密。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Turns the secret into an AES key for the session, without any of them leaving the server. The other end does the same with its secret and gets the same key. The attributes of the request make the secret usable for that and for nothing else."
-msgstr ""
+msgstr "把秘密转换为会话的 AES 密钥，两者都不离开服务器。另一端对自己的秘密做同样的事，并得到相同的密钥。请求的属性使该秘密只能用于此目的，不能用于其他任何事。"
 
 #: docs/go/operations/decapsulate.md
 msgid "Nothing has confirmed yet that the other end has the same key: the first message that decrypts with AES-GCM does, or a MAC ([the whole exchange](1))."
-msgstr ""
+msgstr "目前还没有任何内容确认另一端拥有相同的密钥：第一条用 AES-GCM 成功解密的消息可以确认，或使用 MAC（[完整的交换](1)）。"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "RNG Retrieve (Go)"
@@ -10375,7 +10375,7 @@ msgstr "RNG Retrieve（Go）"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "More bytes than a server gives at once, asked for in blocks. The server may return fewer than the request says, so the loop counts what arrived."
-msgstr ""
+msgstr "所需的字节多于服务器一次给出的数量，因此分块请求。服务器返回的可能比请求的少，因此循环会计算实际到达的数量。"
 
 #: docs/go/operations/rng-seed.md
 msgid "RNG Seed (Go)"
@@ -10383,11 +10383,11 @@ msgstr "RNG Seed（Go）"
 
 #: docs/go/operations/rng-seed.md
 msgid "Gives the server random data of the program's own, and reads how much it used."
-msgstr ""
+msgstr "向服务器提供程序自己的随机数据，并读取它使用了多少。"
 
 #: docs/go/operations/rng-seed.md
 msgid "Adds the output of a hardware generator to that of the server, and then asks for random bytes. A server that takes no seed still gives good random data, so zero bytes used, or an operation it does not have, do not stop the program."
-msgstr ""
+msgstr "把硬件生成器的输出加入服务器的生成器，然后请求随机字节。不接受种子的服务器仍会给出良好的随机数据，因此使用了零字节，或服务器没有该操作，都不会使程序停止。"
 
 #: docs/go/operations/certify.md
 msgid "Certify (Go)"
@@ -10395,11 +10395,11 @@ msgstr "Certify（Go）"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a public key of the server. The subject goes in the attributes. The certificate is then read, in DER."
-msgstr ""
+msgstr "为服务器的一个公钥签发证书。主体写在属性中。然后读取 DER 格式的证书。"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a key that is not in the server, from a certificate request (PKCS#10, in DER) made where the key is. The attributes ask for 90 days. The certificate is checked before it is used: the server decides what it signs."
-msgstr ""
+msgstr "根据在密钥所在处创建的证书请求（PKCS#10，DER 格式），为不在服务器中的密钥签发证书。属性要求 90 天的有效期。在使用之前要检查证书：签发什么由服务器决定。"
 
 #: docs/go/operations/re-certify.md
 msgid "Re-certify (Go)"
@@ -10407,11 +10407,11 @@ msgstr "Re-certify（Go）"
 
 #: docs/go/operations/re-certify.md
 msgid "Renews a certificate. The key is the same."
-msgstr ""
+msgstr "续期一个证书。密钥相同。"
 
 #: docs/go/operations/re-certify.md
 msgid "Finds which certificate is the current one, when all the program has is the identifier of an old one, and renews that. Each renewed certificate has a link to the one that replaced it. An *Offset* of zero makes the new one start now and last as long as the old one did."
-msgstr ""
+msgstr "当程序只有旧证书的标识符时，找出哪一个证书是当前的，并对它续期。每个已续期的证书都有指向替换者的链接。*Offset* 为零时，新证书从现在开始生效，有效期与旧证书一样长。"
 
 #: docs/go/operations/validate.md
 msgid "Validate (Go)"
@@ -10419,11 +10419,11 @@ msgstr "Validate（Go）"
 
 #: docs/go/operations/validate.md
 msgid "Checks a certificate the server has, as of now. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "检查服务器中的一个证书在当前是否有效。结果是 *Validity Indicator*，而不是没有错误。"
 
 #: docs/go/operations/validate.md
 msgid "A chain that came with a signed document, checked at the date of the signature: the certificates may have expired since. The server does not need to have them, only the authority they end at."
-msgstr ""
+msgstr "随已签名文档而来的证书链，按签名的日期检查：此后证书可能已过期。服务器不需要拥有这些证书，只需要有它们最终归属的 CA。"
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
@@ -10435,11 +10435,11 @@ msgstr "Re-Provision（Go）"
 
 #: docs/go/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request (PKCS#10, in DER) for a key the program made."
-msgstr ""
+msgstr "用针对程序所创建密钥的证书请求（PKCS#10，DER 格式），为该客户端申请新证书。"
 
 #: docs/go/operations/re-provision.md
 msgid "The whole change. The new certificate is stored in a file of its own, and the program connects with it before it lets go of the old connection: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "完整的更换过程。新证书存储在单独的文件中，程序先用它建立连接，再放开旧连接：服务器响应之后旧证书就不再有效，因此在新证书可用之前，那个连接是唯一的退路。"
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`."
@@ -10455,15 +10455,15 @@ msgstr "Discover Versions（Go）"
 
 #: docs/go/operations/discover-versions.md
 msgid "Prints the versions of KMIP the server has, the one it prefers first."
-msgstr ""
+msgstr "输出服务器支持的 KMIP 版本，它优先的在前。"
 
 #: docs/go/operations/discover-versions.md
 msgid "A program that was tested with KMIP 3.0 and 2.1 only, and wants the first of those two that the server has. The answer follows the order of the server, so the program looks for its own."
-msgstr ""
+msgstr "一个只用 KMIP 3.0 和 2.1 测试过的程序，它想使用这两者中服务器支持的第一个。响应按服务器的顺序排列，因此程序按自己的顺序查找。"
 
 #: docs/go/operations/discover-versions.md
 msgid "To connect with that version, put it alone in `Options.Versions`. With the whole list there, the library agrees on one of them when it connects, but on the first of the server's list, not of yours."
-msgstr ""
+msgstr "要用该版本连接，请在 `Options.Versions` 中只写它。如果在那里写上整个列表，库在连接时会协商其中一个，但采用的是服务器列表中的第一个，而不是你的列表中的第一个。"
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`."
@@ -10479,15 +10479,15 @@ msgstr "Query（Go）"
 
 #: docs/go/operations/query.md
 msgid "Asks for the operations the server has and for what it says of itself."
-msgstr ""
+msgstr "询问服务器有哪些操作，以及它对自己的说明。"
 
 #: docs/go/operations/query.md
 msgid "A program that checks, when it starts, that the server has what it needs: some operations, an object type and a profile. It says everything that is missing at once, not at the first request that fails."
-msgstr ""
+msgstr "一个在启动时检查服务器是否具备所需内容的程序：某些操作、一个对象类型和一个 profile。它一次说明所有缺少的内容，而不是等到第一个请求失败时。"
 
 #: docs/go/operations/query.md
 msgid "A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not): treat a missing profile as a warning if the program can work without it."
-msgstr ""
+msgstr "服务器可能不说明自己的 profile（Cosmian KMS 5.30.0 就不说明）：如果程序没有某个 profile 也能工作，请把缺少它当作警告。"
 
 #: docs/go/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`."
@@ -10531,15 +10531,15 @@ msgstr "Ping（Go）"
 
 #: docs/go/operations/ping.md
 msgid "Asks the server whether it answers."
-msgstr ""
+msgstr "询问服务器是否响应。"
 
 #: docs/go/operations/ping.md
 msgid "A health check for a monitor. It waits two seconds at most, and tells a server that does not answer from one that answers with an error: the second is running, and needs another kind of attention. The time limit is of this call only, so the check uses the program's connection."
-msgstr ""
+msgstr "供监控使用的健康检查。它最多等待两秒，并能区分没有响应的服务器和以错误响应的服务器：后者正在运行，需要另一种处理。该时间限制只针对这次调用，因此检查使用的是程序的连接。"
 
 #: docs/go/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`ConnectTimeout`). A client over a transport of the program's own (`ClientOver`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "该限制涵盖发送请求和读取响应。重新打开已断开的连接时，使用连接的限制（`ConnectTimeout`）。使用程序自己的传输的客户端（`ClientOver`），只有在具有 `LimitNextExchange` 时才能限制单次交互：没有它，调用会在发送任何内容之前失败。"
 
 #: docs/go/operations/log.md
 msgid "Log (Go)"
@@ -10547,7 +10547,7 @@ msgstr "Log（Go）"
 
 #: docs/go/operations/log.md
 msgid "Marks the start and the end of a job with an identifier, so that what the job did can be found in the log of the server. A server without *Log* does not stop the job."
-msgstr ""
+msgstr "用一个标识符标记任务的开始和结束，以便在服务器的日志中查明该任务做了什么。没有 *Log* 的服务器不会使任务停止。"
 
 #: docs/go/operations/login.md
 msgid "Login (Go)"
@@ -10555,19 +10555,19 @@ msgstr "Login（Go）"
 
 #: docs/go/operations/login.md
 msgid "Gets a ticket and gives it to another client, which sends it with every request from then on."
-msgstr ""
+msgstr "取得一个票据并交给另一个客户端，从此它随每个请求发送该票据。"
 
 #: docs/go/operations/login.md
 msgid "A credential added to a client stays with it until it is closed."
-msgstr ""
+msgstr "加到客户端的凭据会一直保留，直到客户端关闭。"
 
 #: docs/go/operations/login.md
 msgid "A ticket for one task: it lasts ten minutes and 50 requests at most, and it ends with the task, also if the task fails or panics."
-msgstr ""
+msgstr "用于一项任务的票据：最多有效十分钟、最多 50 个请求，并随任务结束而失效，任务失败或 panic 时也是如此。"
 
 #: docs/go/operations/login.md
 msgid "`worker` can be used again after that, without the ticket."
-msgstr ""
+msgstr "之后可以在没有票据的情况下再次使用 `worker`。"
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
@@ -10587,11 +10587,11 @@ msgstr "Delegated Login（Go）"
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket that may only encrypt, and only with one key."
-msgstr ""
+msgstr "一个只能加密、并且只能使用一个密钥的票据。"
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket for a partner that has to encrypt up to 100 files with one key, and verify signatures with another without a limit. The partner uses it from its own client."
-msgstr ""
+msgstr "给合作伙伴的票据，对方需要用一个密钥加密最多 100 个文件，并用另一个密钥不限次数地验证签名。合作伙伴从自己的客户端使用它。"
 
 #: docs/go/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `TagRights`."
@@ -10603,7 +10603,7 @@ msgstr "Logout（Go）"
 
 #: docs/go/operations/logout.md
 msgid "For a `defer`: it ends the ticket whatever happened before. A ticket that had already expired is what was wanted, so it is not an error. Anything else is, because the ticket may still be good for who has it."
-msgstr ""
+msgstr "用于 `defer`：无论之前发生了什么，它都使票据失效。票据已经过期正是想要的结果，因此不是错误。其他任何情况都是错误，因为对持有它的一方来说，票据可能仍然有效。"
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
@@ -10615,15 +10615,15 @@ msgstr "Set Endpoint Role（Go）"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Lets the server send requests on this connection. `client.Serve` sends *Set Endpoint Role* and then answers with the handler, until the server ends its turn."
-msgstr ""
+msgstr "允许服务器在该连接上发送请求。`client.Serve` 发送 *Set Endpoint Role*，然后用处理程序响应，直到服务器结束自己的一轮。"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "A program behind a firewall that always wants to hear from the server. The turn of the server ends in two ways: it gives the roles back, and the same client can send again; or it closes the connection, and the program has to connect once more. The loop does both until the context ends. It waits for the server for as long as it takes: with the default `Timeout`, `Serve` would fail after 30 seconds without a request."
-msgstr ""
+msgstr "一个位于防火墙之后、始终希望接收服务器消息的程序。服务器的一轮有两种结束方式：归还角色，同一个客户端可以再次发送；或关闭连接，程序必须重新连接。循环会处理两者，直到 context 结束。它会一直等待服务器，无论需要多久：使用默认的 `Timeout` 时，`Serve` 会在 30 秒没有请求之后失败。"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "`client.Serve` takes no context: while it waits for the server, the end of the context is not seen. Run it in a goroutine of its own."
-msgstr ""
+msgstr "`client.Serve` 不接受 context：在它等待服务器期间，不会察觉 context 已结束。请在单独的 goroutine 中运行它。"
 
 #: docs/go/operations/get-constraints.md
 msgid "Get Constraints (Go)"
@@ -10631,11 +10631,11 @@ msgstr "Get Constraints（Go）"
 
 #: docs/go/operations/get-constraints.md
 msgid "Prints what the server asks of the objects it makes or stores."
-msgstr ""
+msgstr "输出服务器对它创建或存储的对象有什么要求。"
 
 #: docs/go/operations/get-constraints.md
 msgid "Looks at the constraints before making an AES key, to tell the user what the server wants instead of showing a refusal. KMIP does not say whether a length is the only one or the shortest one: this program takes it as the shortest."
-msgstr ""
+msgstr "在创建 AES 密钥之前查看约束，以便告诉用户服务器要求什么，而不是显示遭到拒绝。KMIP 没有说明长度是唯一允许的值还是最短的值：该程序把它当作最短的值。"
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
@@ -10647,19 +10647,19 @@ msgstr "Set Constraints（Go）"
 
 #: docs/go/operations/set-constraints.md
 msgid "Asks for AES keys of 256 bits, and no other constraint."
-msgstr ""
+msgstr "要求 AES 密钥为 256 位，没有其他约束。"
 
 #: docs/go/operations/set-constraints.md
 msgid "KMIP does not say whether the server takes the length as the only one or as the shortest one: see what your server does."
-msgstr ""
+msgstr "KMIP 没有说明服务器把长度当作唯一允许的值还是最短的值：请查看你的服务器的实际做法。"
 
 #: docs/go/operations/set-constraints.md
 msgid "Adds a constraint and keeps those that are there: they are read, and all of them are written back. The second function removes every constraint."
-msgstr ""
+msgstr "增加一个约束并保留已有的：读取它们，然后全部写回。第二个函数会移除每个约束。"
 
 #: docs/go/operations/set-constraints.md
 msgid "Nothing protects the time between reading and writing: two administrators at once can undo each other's change."
-msgstr ""
+msgstr "读取与写入之间的时间没有任何保护：两名管理员同时操作时，可能会抵消彼此的更改。"
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
@@ -10671,11 +10671,11 @@ msgstr "Set Defaults（Go）"
 
 #: docs/go/operations/set-defaults.md
 msgid "Makes 256 bits the length of every symmetric key that is asked for without one."
-msgstr ""
+msgstr "使请求时没有给出长度的每个对称密钥都为 256 位。"
 
 #: docs/go/operations/set-defaults.md
 msgid "Changes the defaults of one object type and keeps those of the others. *Query* reads them, and all of them are written back."
-msgstr ""
+msgstr "更改一种对象类型的默认值，并保留其他类型的。用 *Query* 读取它们，然后全部写回。"
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
@@ -10687,11 +10687,11 @@ msgstr "PKCS#11（Go）"
 
 #: docs/go/operations/pkcs11.md
 msgid "Calls `C_Initialize` and looks at its return code."
-msgstr ""
+msgstr "调用 `C_Initialize` 并查看其返回码。"
 
 #: docs/go/operations/pkcs11.md
 msgid "The number of a function is its place in the function list of PKCS#11, counted from 1: the `PKCS11Function` constants have them all."
-msgstr ""
+msgstr "函数的编号就是它在 PKCS#11 函数列表中的位置，从 1 开始计数：`PKCS11Function` 常量中有全部函数。"
 
 #: docs/go/operations/pkcs11.md
 msgid "Several calls in a row: each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when a call in between fails."
@@ -11031,7 +11031,7 @@ msgstr "Export（Node.js）"
 
 #: docs/node/operations/export.md
 msgid "`exported.object` has the key in the clear. `keyBytes` reads it, as after [*Get*](1)."
-msgstr ""
+msgstr "`exported.object` 中有明文形式的密钥。`keyBytes` 可以读取它，与 [*Get*](1) 之后相同。"
 
 #: docs/node/operations/locate.md
 msgid "Locate (Node.js)"
@@ -11083,7 +11083,7 @@ msgstr "Recover（Node.js）"
 
 #: docs/node/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `call: { exchangeTimeoutMs: 600_000 }` ([call](1)). Each read still waits `timeoutMs` of `Options` at most ([timeouts](2))."
-msgstr ""
+msgstr "如果服务器没有异步操作，请给该调用一个更长的专用限制：`call: { exchangeTimeoutMs: 600_000 }`（[调用](1)）。每次读取仍最多等待 `Options` 的 `timeoutMs`（[超时](2)）。"
 
 #: docs/node/operations/re-key.md
 msgid "Re-key (Node.js)"
@@ -11107,7 +11107,7 @@ msgstr "Get Attributes（Node.js）"
 
 #: docs/node/operations/get-attributes.md
 msgid "An attribute that the object does not have is absent from the answer: `get` returns `null`. `client.getAttributes` takes tags and items; a `GetAttributesRequest` made by the program takes items only (*Attribute Reference*, as in the advanced example)."
-msgstr ""
+msgstr "对象没有的属性不会出现在响应中：`get` 返回 `null`。`client.getAttributes` 接受标签和条目；由程序创建的 `GetAttributesRequest` 只接受条目（*Attribute Reference*，如进阶示例所示）。"
 
 #: docs/node/operations/get-attribute-list.md
 msgid "Get Attribute List (Node.js)"
@@ -11127,7 +11127,7 @@ msgstr "Modify Attribute（Node.js）"
 
 #: docs/node/operations/modify-attribute.md
 msgid "If another program renamed the key first, nothing is changed and the function returns `false`."
-msgstr ""
+msgstr "如果另一个程序先重命名了密钥，则不更改任何内容，函数返回 `false`。"
 
 #: docs/node/operations/delete-attribute.md
 msgid "Delete Attribute (Node.js)"
@@ -11135,11 +11135,11 @@ msgstr "Delete Attribute（Node.js）"
 
 #: docs/node/operations/delete-attribute.md
 msgid "For an attribute with several values, this removes all of them. `client.deleteAttribute` takes a tag or an item; a `DeleteAttributeRequest` made by the program takes an item only (*Attribute Reference*)."
-msgstr ""
+msgstr "对于有多个值的属性，这会移除全部的值。`client.deleteAttribute` 接受标签或条目；由程序创建的 `DeleteAttributeRequest` 只接受条目（*Attribute Reference*）。"
 
 #: docs/node/operations/delete-attribute.md
 msgid "Removes one of the names of a key and keeps the others. `null` is in the place of the tag, because the value already says which attribute it is."
-msgstr ""
+msgstr "移除密钥的一个名称并保留其他的。标签的位置上是 `null`，因为值已经说明了是哪个属性。"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "Adjust Attribute (Node.js)"
@@ -11147,7 +11147,7 @@ msgstr "Adjust Attribute（Node.js）"
 
 #: docs/node/operations/adjust-attribute.md
 msgid "The server does the sum, so two programs that do this at the same time do not undo each other's change. Without `adjustmentValue` it adds one."
-msgstr ""
+msgstr "由服务器进行计算，因此两个程序同时这样做时，不会抵消彼此的更改。没有 `adjustmentValue` 时加一。"
 
 #: docs/node/operations/encrypt.md
 msgid "Encrypt (Node.js)"
@@ -11191,7 +11191,7 @@ msgstr "Encapsulate（Node.js）"
 
 #: docs/node/operations/encapsulate.md
 msgid "Makes a secret for the owner of an ML-KEM key. `publicKey` is the public key of the other side, registered on this server."
-msgstr ""
+msgstr "为 ML-KEM 密钥的所有者生成一个秘密。`publicKey` 是对方的公钥，已注册在这台服务器上。"
 
 #: docs/node/operations/decapsulate.md
 msgid "Decapsulate (Node.js)"
@@ -11223,7 +11223,7 @@ msgstr "Re-certify（Node.js）"
 
 #: docs/node/operations/re-certify.md
 msgid "Renews a certificate: same key, same subject, new dates. `certificateId` is the identifier of the one that is going to expire."
-msgstr ""
+msgstr "续期一个证书：密钥相同，主体相同，日期是新的。`certificateId` 是即将过期的证书的标识符。"
 
 #: docs/node/operations/validate.md
 msgid "Validate (Node.js)"
@@ -11235,7 +11235,7 @@ msgstr "Re-Provision（Node.js）"
 
 #: docs/node/operations/re-provision.md
 msgid "Asks the server for a new certificate for this client, from a PKCS#10 request (`certificateRequest`, in DER)."
-msgstr ""
+msgstr "用 PKCS#10 请求（`certificateRequest`，DER 格式）为该客户端向服务器申请新证书。"
 
 #: docs/node/operations/discover-versions.md
 msgid "Discover Versions (Node.js)"
@@ -11255,7 +11255,7 @@ msgstr ""
 
 #: docs/node/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connectTimeoutMs`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "该限制涵盖发送请求和读取响应。重新打开已断开的连接时，使用连接的限制（`connectTimeoutMs`）。使用程序自己的传输的客户端（`Client.over`），只有在具有 `limitNextExchange` 时才能限制单次交互：没有它，调用会在发送任何内容之前失败。"
 
 #: docs/node/operations/log.md
 msgid "Log (Node.js)"
@@ -11267,7 +11267,7 @@ msgstr "Login（Node.js）"
 
 #: docs/node/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticketOptions` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "取得一个票据，并在另一个连接的请求中用它代替用户名和密码。`ticketOptions` 是那个连接的选项，没有 `username` 和 `password`。"
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
@@ -11287,7 +11287,7 @@ msgstr "Set Endpoint Role（Node.js）"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "`client.setEndpointRole(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.setEndpointRole(...)` 只发送该请求。请使用 `serve`：它还会完成之后的工作。"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
@@ -11311,7 +11311,7 @@ msgstr "Set Defaults（Node.js）"
 
 #: docs/node/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaultsInformation`, it removes them."
-msgstr ""
+msgstr "它会替换原有的全部默认值。没有 `defaultsInformation` 时，会移除它们。"
 
 #: docs/node/operations/pkcs11.md
 msgid "PKCS#11 (Node.js)"
@@ -11347,7 +11347,7 @@ msgstr "Cancel（Node.js）"
 
 #: docs/node/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlationValue` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "停止服务器尚未完成的请求。`correlationValue` 随该请求的 [`Pending`](1) 而来。"
 
 #: docs/node/operations/process.md
 msgid "Process (Node.js)"
@@ -11355,7 +11355,7 @@ msgstr "Process（Node.js）"
 
 #: docs/node/operations/process.md
 msgid "`correlationValue` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlationValue` 随该请求的 [`Pending`](1) 而来。"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Node.js)"
@@ -11363,7 +11363,7 @@ msgstr "Query Asynchronous Requests（Node.js）"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronousCorrelationValues`."
-msgstr ""
+msgstr "如果程序保存了关联值，可以用 `asynchronousCorrelationValues` 只询问那些请求。"
 
 #: docs/node/operations/create-user.md
 msgid "Create User (Node.js)"
