@@ -3439,7 +3439,7 @@ msgstr "*Maximum Response Size*：程序能够接收的 TTLV 最大字节数。�
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW`，或使用 `time_stamp_at` 的 `TimeStamp.AT`。"
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."

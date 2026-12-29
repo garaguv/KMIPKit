@@ -3031,7 +3031,7 @@ msgstr "*Maximum Response Size*：程序能够接收的 TTLV 最大字节数。�
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*：`TimeStamp.Omitted`、`TimeStamp.Now`，或使用 `TimeStampAt` 的 `TimeStamp.At`。"
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
