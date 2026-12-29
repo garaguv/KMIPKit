@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "La clé d'enveloppement a besoin de `CryptographicUsageMask.WRAP_KEY`, et doit être active."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -1987,7 +1987,7 @@ msgstr "Programme : [`Encrypt.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(...)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**Dites les paramètres.** Sans `.parameters(...)`, le serveur utilise ceux stockés avec la clé, ou ses propres valeurs par défaut, qui diffèrent d'un serveur à l'autre. Les dire dans chaque requête donne le même résultat sur tous les serveurs."
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
@@ -2047,11 +2047,11 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerException`** : le serveur a répondu en KMIP, et sa réponse n'est pas un succès. Il a refusé ou échoué (`SERVER`), il le fera plus tard (`PENDING`), ou il l'a sauté dans un lot (`NOT_PERFORMED`). Le message commence par `KMIP server: ` et nomme l'opération, la raison et les mots du serveur lui-même."
 
 #: docs/java/errors.md
 msgid "**`KmipLibraryException`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`** : il n'y a pas de réponse KMIP sur laquelle agir. Tous les autres types : un paramètre, le réseau, TLS, un délai dépassé, une réponse qui n'est pas du KMIP valide, le pool, le refus d'une requête par la bibliothèque elle-même. Le message commence par `KMIPKit: `."
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
@@ -2171,7 +2171,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
-msgstr ""
+msgstr "Toutes les connexions du pool ont été occupées aussi longtemps que le permet `poolWait`."
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2531,11 +2531,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "L'hôte est un nom ou une adresse seuls. Un port à l'intérieur, ou une adresse IPv6 entre crochets, est refusé avant toute résolution, avec le type `CONFIGURATION` : rien n'a été envoyé."
 
 #: docs/java/troubleshooting.md
 msgid "Give the port apart (`ClientOptions.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Donnez le port à part (`ClientOptions.port`), et une adresse IPv6 comme `::1` ou `fe80::1%eth0`."
 
 #: docs/java/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve. In both, nothing left the program: `nothingWasSent()` is true. A firewall that drops packets without refusing gives neither: `Client.connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `.connectTimeout(Duration.ofSeconds(2))` makes that shorter. The JVM's proxy settings (`https.proxyHost`, `socksProxyHost`) do not apply: the connection is made by the native library."
@@ -2547,11 +2547,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
-msgstr ""
+msgstr "Envoie en HTTPS (`.https(true)`)"
 
 #: docs/java/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(...)`)"
-msgstr ""
+msgstr "Envoie en JSON ou en XML (`.encoding(...)`)"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"

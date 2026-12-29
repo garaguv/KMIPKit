@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "Un mot de passe ou un jeton qui vit dans le KMS, lu au démarrage du programme : la configuration contient son nom (`name=database-password`) ou son Unique Identifier. Les règles qu'il suit, et comment changer un secret, sont dans [les secrets dans la configuration d'un programme](1). Il prend un *Secret Data*, et aucun autre objet de cette page-là, et il en accepte un dont le KMS ne donne pas le *State*. Copiez cette fonction, de [`config_secret.py`](2) :"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Donnez le port à part (`Options.port`), et une adresse IPv6 comme `::1` ou `fe80::1%eth0`."
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
