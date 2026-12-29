@@ -4331,68 +4331,68 @@ msgstr "Was `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "Was eine MINOR hinzufügen darf"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "Nichts: Eine Zahl, die noch keinen Namen hat, wird empfangen, wie sie ist, und `valueName` liefert für sie `null`. Ein `switch` braucht sein `default`."
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "Ein Feld einer Anfrage oder einer Antwort, eine Einstellung, eine Kurzform"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "Nichts: Jedes ist optional, und sein Standardwert behält bei, was es gab"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "Fangen Sie `KmipError` nach den Klassen, die Sie kennen ([was zu fangen ist](1)). Eine Art einer neueren Bibliothek, die dieses Paket nicht kennt, ist ein `InternalError`."
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "Ignorieren Sie die Arten, die Sie nicht kennen"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "Ein Typ, den TypeScript besser prüft"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "Er kann einen Fehler zeigen, der nicht gesehen wurde. In einer PATCH wird ein Typ nur dann strenger gemacht, wenn er falsch war."
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "KMIP 3.0 ist bei OASIS noch ein Entwurf. Was die Bibliothek davon hat, folgt dem Entwurf und wird dem Standard folgen, wenn er sich ändert. Das Format eines Serverprofils steht fest: Eine Datei mit `format: 1` wird von jeder späteren Version ebenso gelesen ([Format](1))."
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Versionen von Node.js"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 und neuer. Die Unterstützung einer Version endet in einer MINOR, nicht bevor ihre Langzeitunterstützung endet: Die von 22 endet am 2027-04-30. Das Changelog sagt es."
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "Umsteigen"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "Lesen Sie das [Changelog](1) zwischen den beiden Versionen."
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "`npm install kmipkit@X.Y.Z`, und dazu das `kmipkit-agility` derselben Minor-Version, wenn das Programm es hat. Das Paket enthält seine Bibliothek: Sonst ist nichts zu ändern, es sei denn, `KMIPKIT_LIBRARY` nennt eine."
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "Kompilieren Sie. TypeScript findet, was umbenannt wurde. Was es nicht finden kann, ist ein geändertes Verhalten: Das sind die Einträge, die zu lesen sind."
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "Probieren Sie das Programm gegen Ihren Server aus, bevor Sie sich darauf verlassen. Die Bibliothek ist gegen drei echte Server getestet ([welche](1))."
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "Was nicht funktioniert und was dann zu verwenden ist, steht in [der Anleitung](1)."
