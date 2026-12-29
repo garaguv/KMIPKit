@@ -5291,559 +5291,559 @@ msgstr "`AsyncPool`，其请求在 Go 的 channel 上等待，不为每个请求
 
 #: docs/connections.md
 msgid "[Go concurrency](1)"
-msgstr ""
+msgstr "[Go 并发](1)"
 
 #: docs/connections.md
 msgid "Every call: it gives a promise, and waits on a thread of the addon. `AsyncPool` has many in flight without a thread each."
-msgstr ""
+msgstr "所有调用：每个调用返回一个 promise，并在 addon 的一个线程上等待。`AsyncPool` 可以同时进行很多请求，而不必为每个请求占用一个线程。"
 
 #: docs/connections.md
 msgid "[Node.js: pools and the event loop](1)"
-msgstr ""
+msgstr "[Node.js：连接池与事件循环](1)"
 
 #: docs/connections.md
 msgid "The asynchronous pools of C, Java, C#, C++, Python, Go and Node.js are the Rust asynchronous pool, behind the C ABI: one thread of the library drives their connections. Each can be changed while it is used (its credentials, vendors, settings, trace and request hook) and can run over a transport of the program ([decision 0041](1)). Cancelling a request under way, with what each language has for it, closes its connection, as [in Rust](2): the server may have done it, or be doing it, and nothing of it is undone. One that was still waiting for a connection, or whose request hook was being asked, is not sent; nor are the requests that retiring an object had not sent yet. A connection with nothing under way stays open. A blocking client has no way to: its timeouts bound it. How it is written, and on which thread a program's functions run, is in each language's page."
-msgstr ""
+msgstr "C、Java、C#、C++、Python、Go 和 Node.js 的异步连接池就是 C ABI 背后的 Rust 异步连接池：由库的一个线程驱动它们的连接。每个连接池都可以在使用过程中更改（凭据、厂商、设置、跟踪和请求钩子），也可以使用程序自己的传输（[决策 0041](1)）。用各语言自己的方式取消进行中的请求，会关闭它的连接，[与 Rust 相同](2)：服务器可能已经执行了它，或正在执行，并且不会撤销其中任何内容。仍在等待连接的请求，或仍在询问其请求钩子的请求，则不会发送；使对象退役时尚未发出的请求也不会发送。没有进行中请求的连接保持打开。阻塞式客户端没有取消的办法：由它的超时来限定。具体如何书写，以及程序的函数在哪个线程上运行，见各语言的页面。"
 
 #: docs/connections.md
 msgid "For contributors: `crates/kmipkit/tests/connection.rs` runs all of this over real TLS on the loopback interface, against a server that closes its connections, before and after a request, and `crates/kmipkit/tests/aio.rs` does the same with the asynchronous client."
-msgstr ""
+msgstr "致贡献者：`crates/kmipkit/tests/connection.rs` 在回环接口上通过真实的 TLS 运行以上全部内容，对端是会在请求之前和之后关闭连接的服务器；`crates/kmipkit/tests/aio.rs` 用异步客户端做同样的测试。"
 
 #: docs/diagnostics.md
 msgid "Diagnostics: finding out why something does not work"
-msgstr ""
+msgstr "诊断：找出某个功能不起作用的原因"
 
 #: docs/diagnostics.md
 msgid "Nine tools, from the cheapest to the most detailed. They are the same in every language; each language's diagnostics page shows them in its code ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)), and each language has a `diagnostics` example that uses them."
-msgstr ""
+msgstr "共有九种工具，从代价最低的到最详细的。它们在每种语言中都相同；各语言的诊断页面用自己的代码展示（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)），每种语言还有一个使用它们的 `diagnostics` 示例。"
 
 #: docs/diagnostics.md
 msgid "[Where an error comes from](1)"
-msgstr ""
+msgstr "[错误来自哪里](1)"
 
 #: docs/diagnostics.md
 msgid "What sort of failure it is, and what a program should do"
-msgstr ""
+msgstr "是哪一种失败，程序应该怎么做"
 
 #: docs/diagnostics.md
 msgid "[Error kinds](1)"
-msgstr ""
+msgstr "[错误类别](1)"
 
 #: docs/diagnostics.md
 msgid "[Hints](1)"
-msgstr ""
+msgstr "[提示](1)"
 
 #: docs/diagnostics.md
 msgid "[Checking and previewing a request](1)"
-msgstr ""
+msgstr "[检查和预览请求](1)"
 
 #: docs/diagnostics.md
 msgid "[The raw message](1)"
-msgstr ""
+msgstr "[原始消息](1)"
 
 #: docs/diagnostics.md
 msgid "What the server sent, when it cannot be read at all"
-msgstr ""
+msgstr "完全无法读取时，服务器发送的内容"
 
 #: docs/diagnostics.md
 msgid "What the library itself did, for every client, without changing the program"
-msgstr ""
+msgstr "库自身做了什么，适用于所有客户端，无需更改程序"
 
 #: docs/diagnostics.md
 msgid "How many calls, how long, which fail, how busy the pools are, in a metrics backend"
-msgstr ""
+msgstr "在指标后端中查看：有多少次调用、耗时多久、哪些失败、连接池有多繁忙"
 
 #: docs/diagnostics.md
 msgid "The errors met first when starting, with what each looks like and its cure, are in each language's troubleshooting page ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
-msgstr ""
+msgstr "刚开始使用时最先遇到的错误，以及每个错误的样子和解决办法，见各语言的故障排查页面（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。"
 
 #: docs/diagnostics.md
 msgid "Every error comes from one of two places, and every message starts by saying which:"
-msgstr ""
+msgstr "每个错误都来自两个地方之一，每条消息开头都会说明是哪一个："
 
 #: docs/diagnostics.md
 msgid "**The server**: it answered in KMIP, and its answer is not a success. The message starts with `KMIP server: `, names the operation and the *Result Reason*, and quotes the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`. Three kinds: `Server`, `Pending` and `NotPerformed`."
-msgstr ""
+msgstr "**服务器**：它用 KMIP 作出了响应，而响应不是成功。消息以 `KMIP server: ` 开头，指出操作和 *Result Reason*，并引用服务器的原话：`KMIP server: Get refused (Item Not Found): \"no object with id 42\"`。有三种类别：`Server`、`Pending` 和 `NotPerformed`。"
 
 #: docs/diagnostics.md
 msgid "**The library**: there is no KMIP answer to act on. The message starts with `KMIPKit: `. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request; and, across C, a mistake of the program and a defect of the library. A timeout is still a `Timeout`: the kind says what failed, the origin only where."
-msgstr ""
+msgstr "**库**：没有可以据以处理的 KMIP 响应。消息以 `KMIPKit: ` 开头。包括其他所有类别：设置、网络、TLS、超时、不是有效 KMIP 的响应、连接池、库自己拒绝了请求；以及在 C 的边界上，程序的错误和库的缺陷。超时仍然是 `Timeout`：类别说明什么失败了，来源只说明在哪里。"
 
 #: docs/diagnostics.md
 msgid "Asking it"
-msgstr ""
+msgstr "查询来源"
 
 #: docs/diagnostics.md
 msgid "Telling them apart"
-msgstr ""
+msgstr "区分两者"
 
 #: docs/diagnostics.md
 msgid "`catch (KmipServerException e)` and `catch (KmipLibraryException e)`, both `KmipException`"
-msgstr ""
+msgstr "`catch (KmipServerException e)` 和 `catch (KmipLibraryException e)`，两者都是 `KmipException`"
 
 #: docs/diagnostics.md
 msgid "`if (e.origin() == ErrorOrigin::Server)`, on a `kmipkit::Error`"
-msgstr ""
+msgstr "`if (e.origin() == ErrorOrigin::Server)`，用于 `kmipkit::Error`"
 
 #: docs/diagnostics.md
 msgid "`except KmipServerError` and `except KmipLibraryError`, both `KmipError`"
-msgstr ""
+msgstr "`except KmipServerError` 和 `except KmipLibraryError`，两者都是 `KmipError`"
 
 #: docs/diagnostics.md
 msgid "`error instanceof KmipServerError` and `error instanceof KmipLibraryError`, both `KmipError`"
-msgstr ""
+msgstr "`error instanceof KmipServerError` 和 `error instanceof KmipLibraryError`，两者都是 `KmipError`"
 
 #: docs/diagnostics.md
 msgid "Which kind has which origin is part of the interface, as the numbers are ([decision 0032](1), which says why each borderline kind is where it is)."
-msgstr ""
+msgstr "哪个类别属于哪个来源，与类别的编号一样，都是接口的一部分（[决策 0032](1)，其中说明了每个处于边界的类别为何这样划分）。"
 
 #: docs/diagnostics.md
 msgid "The message is for a person: what failed, in words that need no source code. The technical part, what OpenSSL or the operating system or a parser said, is apart, in the error's **detail** (Rust `detail()`, C `kmip_error_detail`, Java `detail()`, C# `Detail`, C++ `detail()`, Python `detail`, Go `Detail()`, Node.js `detail`):"
-msgstr ""
+msgstr "消息是给人看的：什么失败了，措辞不需要对照源代码就能理解。技术部分，即 OpenSSL、操作系统或解析器所说的内容，单独放在错误的 **detail** 中（Rust `detail()`、C `kmip_error_detail`、Java `detail()`、C# `Detail`、C++ `detail()`、Python `detail`、Go `Detail()`、Node.js `detail`）："
 
 #: docs/diagnostics.md
 msgid "Neither carries a secret. The words of both can change from one version to the next; the kind, the origin and the server's *Result Reason* are what a program decides by, and the two prefixes are kept."
-msgstr ""
+msgstr "两者都不含机密信息。两者的措辞在不同版本之间都可能改变；程序应该依据类别、来源和服务器的 *Result Reason* 来判断，两个前缀则会保持不变。"
 
 #: docs/diagnostics.md
 msgid "The library's own words are ASCII, in a message, a hint, a detail, a trace and a line of its logs, so that any console shows them; `cargo xtask check` holds it. What the server, the system or the program said is there in UTF-8, and cannot pass for the library's: a control character in it (a line feed above all) and U+2028 and U+2029 are written as an escape (`\\n`, `\\u{1b}`), so a message, a hint, a detail and a line of the logs are one line each, whatever the server sends. Only the field that holds the server's *Result Message* alone (`result_message`) gives it untouched."
-msgstr ""
+msgstr "库自己的文字，无论在消息、提示、detail、跟踪还是日志行中，都是 ASCII，因此任何控制台都能显示；`cargo xtask check` 会确保这一点。服务器、系统或程序所说的内容以 UTF-8 出现，并且不会被误认为是库的文字：其中的控制字符（首先是换行符）以及 U+2028 和 U+2029 都写成转义形式（`\\n`、`\\u{1b}`），因此无论服务器发送什么，一条消息、一条提示、一条 detail 和一行日志都各占一行。只有单独保存服务器 *Result Message* 的字段（`result_message`）会原样给出。"
 
 #: docs/diagnostics.md
 msgid "Every error says which of fifteen kinds it is (in Rust `Error::kind()`; each language's errors page names its own): what a program decides by before, or instead of, looking inside the error."
-msgstr ""
+msgstr "每个错误都说明自己属于十五个类别中的哪一个（Rust 中是 `Error::kind()`；各语言的错误页面说明自己的名称）：程序在查看错误内部之前，或不查看内部，就依据它来判断。"
 
 #: docs/diagnostics.md
 msgid "A setting cannot be used: an unreadable certificate, a refused cipher list."
-msgstr ""
+msgstr "某个设置无法使用：证书无法读取、密码列表遭到拒绝。"
 
 #: docs/diagnostics.md
 msgid "Fix the setting; trying again changes nothing."
-msgstr ""
+msgstr "修正该设置；再次尝试不会有任何改变。"
 
 #: docs/diagnostics.md
 msgid "The connection could not be opened, or was lost; or it is one a listener accepted and this program closed it from another thread."
-msgstr ""
+msgstr "连接无法打开，或已断开；或者它是监听器接受的连接，由本程序的另一个线程关闭。"
 
 #: docs/diagnostics.md
 msgid "The server or the network may be down: try later. If the request changes something, find out whether it was done before sending it again."
-msgstr ""
+msgstr "服务器或网络可能停机：稍后再试。如果请求会改变某些内容，在再次发送之前，先查明它是否已经执行。"
 
 #: docs/diagnostics.md
 msgid "The server did not answer in the time allowed. For a listener: no server connected within the accept timeout (5 minutes by default). For a connection it accepted: a message did not pass whole in the message timeout (120 seconds by default, or its timeout if that is longer), or the other end was silent past the timeout."
-msgstr ""
+msgstr "服务器没有在允许的时间内响应。对监听器：在接受连接的超时时间内没有服务器连接（默认 5 分钟）。对它接受的连接：一条消息没有在消息超时时间内完整传完（默认 120 秒，如果连接的超时时间更长则以后者为准），或对端沉默的时间超过了超时时间。"
 
 #: docs/diagnostics.md
 msgid "Perhaps; for a listener, no."
-msgstr ""
+msgstr "有可能；对监听器来说，没有。"
 
 #: docs/diagnostics.md
 msgid "As for `Connection`. If it is the first request ever, check the port and the transport. A listener accepts again: its timeout is not a failure."
-msgstr ""
+msgstr "与 `Connection` 相同。如果这是有史以来的第一个请求，请检查端口和传输方式。监听器则再次接受连接：它的超时不是失败。"
 
 #: docs/diagnostics.md
 msgid "Check the certificates and the name of the server."
-msgstr ""
+msgstr "检查证书和服务器的名称。"
 
 #: docs/diagnostics.md
 msgid "Change the request: it is a mistake of the program, or a server older than it was written for."
-msgstr ""
+msgstr "更改请求：这是程序的错误，或服务器比请求所针对的版本更旧。"
 
 #: docs/diagnostics.md
 msgid "What the server answered is not a valid KMIP response: not TTLV, JSON or XML that arrived whole but is not KMIP, attributes not as KMIP defines them, a response about another object than the request named."
-msgstr ""
+msgstr "服务器的响应不是有效的 KMIP 响应：不是 TTLV；JSON 或 XML 完整到达但不是 KMIP；属性不符合 KMIP 的定义；响应所说的对象不是请求中指明的对象。"
 
 #: docs/diagnostics.md
 msgid "Not TTLV: check that the port is the server's KMIP port and the encoding is the one it speaks; a trace cannot show bytes that are not a message. Not KMIP: look at the message with a trace. A server that is not strict may need one of [these settings](1) or its [profile](2); a raw send shows the payload as it arrived ([below](3))."
-msgstr ""
+msgstr "不是 TTLV：检查端口是否为服务器的 KMIP 端口，以及编码是否为它使用的编码；跟踪无法显示不构成消息的字节。不是 KMIP：用跟踪查看消息。不严格的服务器可能需要[这些设置](1)之一或它的 [profile](2)；原始发送会按收到时的样子显示载荷（[见下文](3)）。"
 
 #: docs/diagnostics.md
 msgid "The server refused or failed: the error has its *Result Reason* and message."
-msgstr ""
+msgstr "服务器拒绝或失败：错误中有它的 *Result Reason* 和消息。"
 
 #: docs/diagnostics.md
 msgid "Read the reason: it says whether the request, the object's state or the user's rights are at fault."
-msgstr ""
+msgstr "阅读原因：它说明问题出在请求、对象的状态，还是用户的权限。"
 
 #: docs/diagnostics.md
 msgid "The server is doing it asynchronously: ask later (*Poll*)."
-msgstr ""
+msgstr "服务器正在异步执行：稍后询问（*Poll*）。"
 
 #: docs/diagnostics.md
 msgid "Not a failure. Keep the value in the error and poll."
-msgstr ""
+msgstr "不是失败。保留错误中的值并进行轮询。"
 
 #: docs/diagnostics.md
 msgid "Deal with the request that failed; this one can be sent again."
-msgstr ""
+msgstr "处理失败的那个请求；这个请求可以再次发送。"
 
 #: docs/diagnostics.md
 msgid "Every connection of the pool was in use for too long."
-msgstr ""
+msgstr "连接池的所有连接被占用的时间过长。"
 
 #: docs/diagnostics.md
 msgid "A larger pool, a longer wait, or clients given back sooner."
-msgstr ""
+msgstr "更大的连接池、更长的等待时间，或更早归还客户端。"
 
 #: docs/diagnostics.md
 msgid "The server is KMIP 1.x, or the client was limited to versions it lacks."
-msgstr ""
+msgstr "服务器是 KMIP 1.x，或客户端被限制为服务器不支持的版本。"
 
 #: docs/diagnostics.md
 msgid "The HTTPS request was not answered with a KMIP message: a status other than 200."
-msgstr ""
+msgstr "HTTPS 请求得到的响应不是 KMIP 消息：状态不是 200。"
 
 #: docs/diagnostics.md
 msgid "Check the path and the port; a proxy or a gateway may have answered instead of the server."
-msgstr ""
+msgstr "检查路径和端口；作出响应的可能是代理或网关，而不是服务器。"
 
 #: docs/diagnostics.md
 msgid "A listener (a program that receives what a server sends) was closed, perhaps from another thread while `accept` waited."
-msgstr ""
+msgstr "监听器（接收服务器所发内容的程序）已关闭，可能是在 `accept` 等待时由另一个线程关闭的。"
 
 #: docs/diagnostics.md
 msgid "Stop accepting; bind a new listener to accept again."
-msgstr ""
+msgstr "停止接受连接；要再次接受，需绑定新的监听器。"
 
 #: docs/diagnostics.md
 msgid "The program's [request hook](1) refused the request before it was sent, or gave back one that changes what the program wrote."
-msgstr ""
+msgstr "程序的[请求钩子](1)在请求发送之前拒绝了它，或返回了一个改变程序所写内容的请求。"
 
 #: docs/diagnostics.md
 msgid "Read the hook's reason in the message: it is the program's own rule (a policy of `kmipkit-agility`, for one) that says no."
-msgstr ""
+msgstr "阅读消息中钩子给出的原因：表示拒绝的是程序自己的规则（例如 `kmipkit-agility` 的策略）。"
 
 #: docs/diagnostics.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "[信封加密](1)的密封数据无法解封：数据已被更改，或上下文、KMS 密钥不是密封时所用的，或它不是密封数据。从 1.1.0 起。"
 
 #: docs/diagnostics.md
 msgid "Open it with the context it was sealed with and an envelope that accepts its key; if both are right, the data was changed: do not use it."
-msgstr ""
+msgstr "用密封时的上下文和接受其密钥的信封来解封；如果两者都正确，说明数据已被更改：不要使用它。"
 
 #: docs/diagnostics.md
 msgid "\"Perhaps\" is the case that needs care: the request may have reached the server and been performed. The library never sends such a request again by itself unless it only reads ([what is sent again](1)). Every language asks it of an error in one call (in Rust `error.nothing_was_sent()`, which also knows a connection that never opened)."
-msgstr ""
+msgstr "“有可能”是需要小心的情况：请求可能已经到达服务器并得到执行。除非请求只读取，否则库绝不会自行再次发送这样的请求（[哪些会重发](1)）。每种语言都能用一次调用向错误询问这一点（Rust 中是 `error.nothing_was_sent()`，它也能识别从未打开的连接）。"
 
 #: docs/diagnostics.md
 msgid "**The numbers are part of the interface.** A kind keeps its number in every version of the library and in every language that uses it through C; a new kind gets the next number; zero is never an error ([decision 0018](1)). A test in `client/kind.rs` is the list that must not change."
-msgstr ""
+msgstr "**编号是接口的一部分。** 在库的每个版本中，以及在通过 C 使用它的每种语言中，类别的编号都保持不变；新类别使用下一个编号；零绝不表示错误（[决策 0018](1)）。`client/kind.rs` 中的一个测试就是那份不得改变的列表。"
 
 #: docs/diagnostics.md
 msgid "An error says what happened. Its hint says, when the library can tell, what may fix it: a setting to check, an option to turn on, a question to ask the server. The hint names settings and methods as the program's language spells them; each language's diagnostics page shows one. A server whose certificate is not trusted gives this message, in every language:"
-msgstr ""
+msgstr "错误说明发生了什么。在库能够判断时，提示会说明可能的解决办法：要检查的设置、要开启的选项、要向服务器询问的问题。提示按程序所用语言的写法给出设置和方法的名称；各语言的诊断页面展示了一个例子。服务器证书不受信任时，每种语言都给出这条消息："
 
 #: docs/diagnostics.md
 msgid "What is in parentheses is why, in OpenSSL's words. The error's [detail](1) has the whole of what OpenSSL said, each of its errors as its own `ERR_error_string` writes it (its code, its part, its function, its reason), followed by what the error carries besides (`:SSL alert number 116`) and, after a handshake, why the other end's certificate was not accepted (`: self-signed certificate in certificate chain`). The file and line of OpenSSL's source each error was raised at are left out: they say nothing to whoever reads the error. The library writes both texts once, for every language."
-msgstr ""
+msgstr "括号中是原因，使用 OpenSSL 的原话。错误的 [detail](1) 含有 OpenSSL 所说的全部内容，每个错误都按它自己的 `ERR_error_string` 的写法（代码、所属部分、函数、原因），后面是该错误附带的其他信息（`:SSL alert number 116`），如果是在握手之后，还有对端证书未被接受的原因（`: self-signed certificate in certificate chain`）。不包括每个错误在 OpenSSL 源代码中的文件和行号：它们对阅读错误的人没有意义。这两段文字由库统一为所有语言写出。"
 
 #: docs/diagnostics.md
 msgid "A hint is advice for the person who writes or runs the program: it is not part of the error's message, and there is none when the error says all there is to say. Hints exist for connection and TLS failures, HTTP and encoding failures, a JSON or XML answer that cannot be read and TTLV that is not valid (what may cause it, the profile of a server that writes names of its own, the setting that keeps the answer in the error, and the raw send over TTLV to see what the server answered: [below](1)), the server's refusals whose *Result Reason* suggests something, a refusal that sounds like a server that does not read masks or enumeration values by name (`MaskNames::Number`, `EnumerationNames::Hexadecimal`, and the profiles that set them), a response with attributes that are not as KMIP defines them (`Error::UnreadableAttributes`, which names them, and `UnreadableAttributes::Keep`), a request in JSON or XML refused as malformed on a connection without a profile (servers differ in the forms they read), and a listener's accept timeout (\"accept again\") or closing (\"stop accepting\"). Every hint that names the profiles also says how to ask the server which one it needs, `client.detect_profile()` ([profiles](2))."
-msgstr ""
+msgstr "提示是给编写或运行程序的人的建议：它不是错误消息的一部分；如果错误已经把话说完，就没有提示。以下情况有提示：连接和 TLS 失败；HTTP 和编码失败；无法读取的 JSON 或 XML 响应，以及无效的 TTLV（可能的原因、使用自有名称的服务器的 profile、把响应保留在错误中的设置，以及通过 TTLV 进行原始发送来查看服务器的响应：[见下文](1)）；服务器的拒绝，其 *Result Reason* 能提示某种原因；看起来是服务器不能按名称读取掩码或枚举值的拒绝（`MaskNames::Number`、`EnumerationNames::Hexadecimal`，以及设置它们的 profile）；含有不符合 KMIP 定义的属性的响应（`Error::UnreadableAttributes`，它会指出这些属性，以及 `UnreadableAttributes::Keep`）；在没有 profile 的连接上，JSON 或 XML 请求因格式错误而遭到拒绝（各服务器能读取的形式不同）；监听器接受连接超时（“再次接受”）或关闭（“停止接受”）。凡是提到 profile 的提示，也会说明如何询问服务器需要哪一个：`client.detect_profile()`（[profile](2)）。"
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr ""
+msgstr "验证请求会执行所有不需要服务器的检查，并且不发送任何内容：请求可以用连接的 KMIP 版本来书写（每个字段、属性和枚举值都存在于该版本中），没有使用所声明的产品不具备的厂商内容，并且能放进一条消息。发送时会进行同样的检查，所以从来不是必须先验证：它用于测试，以及在接触到真正重要的服务器之前就得到结论。"
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
-msgstr ""
+msgstr "它**不**知道某台具体的服务器支持什么或要求什么，也不检查规范用文字叙述的每个操作的规则（哪些字段要一起出现）。这些由服务器负责执行。"
 
 #: docs/diagnostics.md
 msgid "Previewing a request returns the whole message as text, credentials included, without its secrets, written in the forms the call's settings say ([profiles.md](1))."
-msgstr ""
+msgstr "预览请求会以文本形式返回整条消息，包括凭据，但不含其中的机密信息，并按该调用的设置所指定的形式书写（[profiles.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "Every language has both, for a request built by hand as well as for a shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An asynchronous pool has them too, in every language, in the version the pool speaks: they need no connection, and neither open one nor wait for one. The pool for threads has them in the same way (in C `kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on outside Rust), in the version its first connection agreed on; before there is one, in the newest it may ask for. That of Go takes one of its connections for the check and sends nothing on it."
-msgstr ""
+msgstr "每种语言都有这两个功能，既可用于手工构造的请求，也可用于快捷方法（C 中是 `kmip_request_validate` 和 `kmip_request_preview`）。在每种语言中，异步连接池也有这两个功能，使用连接池所用的版本：它们不需要连接，既不打开连接，也不等待连接。供多线程使用的连接池同样具有它们（C 中是 `kmip_pool_request_validate` 和 `kmip_pool_request_preview`；在 Rust 以外从 1.4.0 起），使用第一个连接协商的版本；在有连接之前，使用它可以请求的最新版本。Go 的连接池会占用一个连接来做检查，但不在其上发送任何内容。"
 
 #: docs/diagnostics.md
 msgid "A trace is a function of the program, given to the client, that is told each thing as it happens: a request, a response (with the time it took), a reconnection, a retry, and a failure (with the error and its hint). Each event has a text form, below. The function decides where the events go. A trace is the program's, for one client; the library's own lines, for all of it, are [its logs](1)."
-msgstr ""
+msgstr "跟踪是程序的一个函数，交给客户端后，每件事发生时都会得到通知：请求、响应（以及耗时）、重新连接、重试和失败（以及错误和提示）。每个事件都有文本形式，见下文。事件送往哪里由该函数决定。跟踪属于程序，针对一个客户端；库自身针对全局的输出行是[它的日志](1)。"
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr ""
+msgstr "文本由 `codec::describe` 生成，它**隐藏每个 Byte String 和 Big Integer**（只显示大小），隐藏 *Credential Value* 中除所属者之外的所有内容（所属者即 *Username* 和设备的标识符），并隐藏出现在机密信息位置上的文本或数字（*Password*、*Ticket Value*、*OTP Seed*、*Key Material*、*Data*……）。从树中无法区分密钥和证书，所以全部隐藏：密钥、明文、密文、IV、签名、摘要。标签、枚举值、数字、日期、名称和标识符会显示出来。"
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
-msgstr ""
+msgstr "每个条目单独占一行：文本中的换行符、制表符或其他控制字符都写成转义形式（`\\n`、`\\t`、`\\u{1b}`），反斜杠也因此写成 `\\\\`，这样服务器发送的值就不能在日志中另起一行，冒充另一个条目。"
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
-msgstr ""
+msgstr "因此，就密钥材料而言，把跟踪写入日志是安全的。其中含有名称和标识符；如果这些对你来说是敏感信息，请过滤事件。"
 
 #: docs/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte (in Rust `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses). This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "每个响应都逐字节保留它所来自的消息（Rust 中是 `raw_ttlv`、`raw_json` 或 `raw_xml`，取决于连接使用哪一种）。其中确实含有机密信息，丢弃响应时会从内存中擦除（[secrets.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "For a response the library refuses to read once it has its tree (a field KMIP does not define there, an attribute not as KMIP defines it), the trace shows it (it is traced before it is interpreted), and a tree can be written in the standard XML form with everything in it (in Rust `kmipkit::codec::xml::encode`). A message that does not even give a tree, TTLV that is not valid (`Error::Decode`) or JSON or XML that is not KMIP in that encoding (`Error::DecodeText`: a name KMIP does not define, an answer in another KMIP version), has no `Response` event: the trace has only the `Failed` one, and the error says where in the message and what was found. A raw send in the same encoding fails the same way. To see such an answer, keep it in the error ([below](1)); over TTLV, which has no names, the same request may also be read, and a raw send shows what the server answered. A raw send (in Rust `Client::send_raw`, and `aio::Client::send_raw` without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([profiles](2), which names it in every language; the asynchronous pools have it as well)."
-msgstr ""
+msgstr "如果库已得到响应的树，但拒绝读取它（某个字段在 KMIP 中不应出现在那里，或某个属性不符合 KMIP 的定义），跟踪会显示它（跟踪发生在解释之前），而且可以把树写成标准的 XML 形式，包含其中的全部内容（Rust 中是 `kmipkit::codec::xml::encode`）。如果消息连树都无法得到，即无效的 TTLV（`Error::Decode`），或在该编码中不是 KMIP 的 JSON 或 XML（`Error::DecodeText`：KMIP 没有定义的名称、使用另一个 KMIP 版本的响应），就没有 `Response` 事件：跟踪中只有 `Failed` 事件，错误会说明在消息的哪个位置、发现了什么。用同一种编码进行原始发送也会以同样的方式失败。要查看这样的响应，请把它保留在错误中（[见下文](1)）；TTLV 没有名称，因此同一个请求改用 TTLV 也可能读得出来，原始发送会显示服务器的响应。原始发送（Rust 中是 `Client::send_raw`，非阻塞的是 `aio::Client::send_raw`）发送一个请求，把响应的载荷以树的形式不加解读地返回，每个属性都在服务器放置的位置上（[profile](2)，其中列出了它在各语言中的名称；异步连接池也有它）。"
 
 #: docs/diagnostics.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) is shown by none of the tools above. The setting `keep_unread_answer` keeps its start in the error, which gives it to the program that asks (in Rust `Error::unread_answer`). A program that prints the error and then that answer, against a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)), prints:"
-msgstr ""
+msgstr "如果响应完整到达却无法读取（无效的 TTLV，`Error::Decode`；不是 KMIP 的 JSON 或 XML，`Error::DecodeText`），上面的工具都无法显示它。设置 `keep_unread_answer` 会把响应的开头保留在错误中，供程序索取（Rust 中是 `Error::unread_answer`）。如果服务器的响应含有 KMIP 中不存在的标签（`kmipkit-test-server --unreadable`，[testing.md](1)），一个先打印错误、再打印该响应的程序会输出："
 
 #: docs/diagnostics.md
 msgid "**Off by default, in every language**, and no profile turns it on. One call can ask for it alone, a batch too, and a call can turn it off over the connection: with 0, and in C and Go with a negative number, as 0 there leaves it as the connection says ([configuration.md](1))."
-msgstr ""
+msgstr "**在每种语言中默认都关闭**，也没有任何 profile 会开启它。可以只为一次调用或一个批处理开启；调用也可以针对连接的设置将其关闭：用 0；在 C 和 Go 中用负数，因为在这两种语言中 0 表示沿用连接的设置（[configuration.md](1)）。"
 
 #: docs/diagnostics.md
 msgid "**Capped**: at most the limit given, and never more than 1 MiB. A longer answer is kept truncated, says so, and gives the whole answer's length; its text ends with `[truncated: 4096 of 10000 bytes kept]`."
-msgstr ""
+msgstr "**有上限**：最多为给定的上限，并且绝不超过 1 MiB。更长的响应会截断保留，同时说明这一点，并给出整个响应的长度；其文本以 `[truncated: 4096 of 10000 bytes kept]` 结尾。"
 
 #: docs/diagnostics.md
 msgid "**Exact**: its bytes are what arrived; its text is them for a person, TTLV in hexadecimal."
-msgstr ""
+msgstr "**精确**：它的字节就是收到的字节；它的文本是供人阅读的形式，TTLV 用十六进制。"
 
 #: docs/diagnostics.md
 msgid "**Secret**: the answer is the server's message with every key, password and plaintext in it. It is never in the error's message or debug form (which give its sizes only), its hint, or the trace: only the accessor gives it, and the library's copy is erased from memory with the error ([secrets.md](1)). Do not write it to a log that others read."
-msgstr ""
+msgstr "**机密**：响应是服务器的消息，其中的每个密钥、密码和明文都在。它绝不会出现在错误的消息或调试形式中（那里只给出大小），也不会出现在提示或跟踪中：只有访问器能给出它，库中的副本会随错误一起从内存中擦除（[secrets.md](1)）。不要把它写入他人可以阅读的日志。"
 
 #: docs/diagnostics.md
 msgid "It covers what arrived and could not be decoded. An answer that gives a tree but is not a valid response (`Error::InvalidResponse`) is in the trace and in a raw send already; what a transport refuses before the answer is whole (`transport::Error::Framing`, an HTTP status other than 200) is not kept."
-msgstr ""
+msgstr "它只涵盖已到达但无法解码的内容。能得到树但不是有效响应的（`Error::InvalidResponse`），在跟踪和原始发送中已经可以看到；传输层在响应完整之前就拒绝的内容（`transport::Error::Framing`、不是 200 的 HTTP 状态）不会保留。"
 
 #: docs/diagnostics.md
 msgid "In Rust it is the setting `keep_unread_answer` and `Error::unread_answer` ([Rust diagnostics](1)); in C, `keep_unread_answer` of `kmip_options` and `kmip_call`, and `kmip_error_unread_answer` and its like ([C errors](2)); each binding has it on its exception or error (its errors page)."
-msgstr ""
+msgstr "在 Rust 中是设置 `keep_unread_answer` 和 `Error::unread_answer`（[Rust 诊断](1)）；在 C 中是 `kmip_options` 和 `kmip_call` 的 `keep_unread_answer`，以及 `kmip_error_unread_answer` 等函数（[C 错误](2)）；每个绑定都在它的异常或错误中提供（见各自的错误页面）。"
 
 #: docs/diagnostics.md
 msgid "The library can say what it does, as lines for a person. They are **off by default**, and cost nothing then: a line that is off is never formatted."
-msgstr ""
+msgstr "库可以用供人阅读的行说明自己在做什么。这些日志**默认关闭**，关闭时没有任何开销：已关闭的行从不格式化。"
 
 #: docs/diagnostics.md
 msgid "Each call that failed: where it comes from, its kind, its message and its hint."
-msgstr ""
+msgstr "每次失败的调用：来自哪里、类别、消息和提示。"
 
 #: docs/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version."
-msgstr ""
+msgstr "库容忍或调整的内容：重发的请求、重新打开的连接、超出 KMIP 定义仍予以读取的响应（`UnreadableAttributes::Keep`；对 *Discover Versions* 的响应无法读取，当作拒绝处理）、使用另一个 KMIP 版本的响应。"
 
 #: docs/diagnostics.md
 msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped."
-msgstr ""
+msgstr "打开和关闭的连接（连到哪里、通过什么、使用哪个 KMIP 版本、使用哪个 profile）、创建和关闭的连接池、加载和检测到的 profile、启动和停止的监听器。"
 
 #: docs/diagnostics.md
 msgid "Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool."
-msgstr ""
+msgstr "每个请求和响应的概要（操作、大小、服务器耗时）、生效的设置、每次失败的技术细节、连接池借出的连接。"
 
 #: docs/diagnostics.md
 msgid "Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings."
-msgstr ""
+msgstr "每条消息的文本，与跟踪显示的相同，不含其中的机密信息；TLS（握手、其版本和密码套件）、HTTPS 和各编码的步骤。"
 
 #: docs/diagnostics.md
 msgid "Every line has a **target**, the part of the library that wrote it: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener` and `kmipkit::ffi` (the C library itself). Every line starts with **`conn=N call=M`**, the connection and the call it is about (`-` where there is none), so that the lines of one request can be told from the others on a pool:"
-msgstr ""
+msgstr "每行都有一个 **target**，即写出它的库的部分：`kmipkit::client`、`kmipkit::transport`、`kmipkit::pool`、`kmipkit::profiles`、`kmipkit::listener` 和 `kmipkit::ffi`（C 库本身）。每行都以 **`conn=N call=M`** 开头，即它所涉及的连接和调用（没有时为 `-`），这样在连接池中就能把一个请求的行与其他请求的行区分开："
 
 #: docs/diagnostics.md
 msgid "(The C library, every language through it, and the programs below write a time in UTC before each line that goes to the standard error or a file: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
-msgstr ""
+msgstr "（C 库、通过它的所有语言以及下面的程序，在写到标准错误或文件的每一行前面都会写上 UTC 时间：`2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`。）"
 
 #: docs/diagnostics.md
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line."
-msgstr ""
+msgstr "**一行就是一行**，`trace` 级别的消息除外，它们的写法与跟踪相同。在 `error` 行中，第一个 `; hint: ` 之后的内容是库的提示：如果服务器的原话中有这些字符，会写成转义形式（`; hint\\u{3a} `）。每种语言用自己的名称书写提示，该行的其他内容则不变。"
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
-msgstr ""
+msgstr "**开启日志。** 可以从程序中开启，也可以不改动程序："
 
 #: docs/diagnostics.md
 msgid "From the program"
-msgstr ""
+msgstr "从程序中"
 
 #: docs/diagnostics.md
 msgid "Without changing it"
-msgstr ""
+msgstr "不更改程序"
 
 #: docs/diagnostics.md
 msgid "Any logger of the `log` facade: `env_logger`, `tracing` with `tracing-log`... (`RUST_LOG=kmipkit=debug` with `env_logger`). The crate never installs one."
-msgstr ""
+msgstr "`log` 门面的任何日志记录器：`env_logger`、带 `tracing-log` 的 `tracing`……（使用 `env_logger` 时为 `RUST_LOG=kmipkit=debug`）。该 crate 从不安装日志记录器。"
 
 #: docs/diagnostics.md
 msgid "Its logger's own (`RUST_LOG`). `kmipkit::logging::env_level()` reads `KMIPKIT_LOG` for a program that wants to honour it too."
-msgstr ""
+msgstr "日志记录器自己的方式（`RUST_LOG`）。如果程序也想遵从 `KMIPKIT_LOG`，`kmipkit::logging::env_level()` 会读取它。"
 
 #: docs/diagnostics.md
 msgid "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`; a null function writes to the standard error."
-msgstr ""
+msgstr "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`；函数为空时写到标准错误。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, and `KMIPKIT_LOG_FILE=<path>` for a file."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`；写入文件用 `KMIPKIT_LOG_FILE=<path>`。"
 
 #: docs/diagnostics.md
 msgid "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: to the `System.Logger` named `io.github.kmipkit`."
-msgstr ""
+msgstr "`Kmip.enableLogging(System.Logger.Level.DEBUG)`：写到名为 `io.github.kmipkit` 的 `System.Logger`。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. Or `-Dkmipkit.log=debug`, for one JVM: it wins over both variables and always writes to the standard error."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`；`KMIPKIT_LOG_FILE`。或者用 `-Dkmipkit.log=debug`，针对单个 JVM：它优先于这两个变量，并且总是写到标准错误。"
 
 #: docs/diagnostics.md
 msgid "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`; without a function, to `System.Diagnostics.Trace`."
-msgstr ""
+msgstr "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`；不提供函数时，写到 `System.Diagnostics.Trace`。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit::set_logger(LogLevel::Debug, function)`, or a `ScopedLogger`, which turns them off when it ends; without a function, to the standard error."
-msgstr ""
+msgstr "`kmipkit::set_logger(LogLevel::Debug, function)`，或使用 `ScopedLogger`，它结束时会关闭日志；不提供函数时，写到标准错误。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...)."
-msgstr ""
+msgstr "`kmipkit.enable_logging(logging.DEBUG)`：写到日志记录器 `kmipkit` 及其子记录器（`kmipkit.client`……）。"
 
 #: docs/diagnostics.md
 msgid "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`."
-msgstr ""
+msgstr "`kmipkit.EnableLogging(slog.LevelDebug, logger)`：写到 `*slog.Logger`。"
 
 #: docs/diagnostics.md
 msgid "`enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error."
-msgstr ""
+msgstr "`enableLogging('debug', ({ level, target, text }) => ...)`；不提供函数时，写到标准错误。"
 
 #: docs/diagnostics.md
 msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
-msgstr ""
+msgstr "程序 [`kmipkit-probe`](1) 和 [`kmipkit-verify`](2)"
 
 #: docs/diagnostics.md
 msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr ""
+msgstr "[密码敏捷性](1)的 C 库 `kmipkit_agility_c`"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`；`KMIPKIT_LOG_FILE`，在首次使用时读取。核心的 `kmip_log_set` 对它不起作用。"
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
-msgstr ""
+msgstr "[PKCS#11 模块](1)"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`；`KMIPKIT_LOG_FILE`，在程序首次调用它时读取。"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr ""
+msgstr "`KMIPKIT_LOG` 接受 `off`、`error`、`warn`、`info`、`debug` 或 `trace`，不区分大小写。原生库在首次使用时读取它和 `KMIPKIT_LOG_FILE` 一次（查询版本不算使用；那两个程序在启动时读取），然后写到标准错误，或追加到文件；它创建的文件只有所有者可读。如果值不是一个级别，日志保持关闭，并在标准错误上用一行说明（对于 Java 的属性，则沿用环境变量的设置）。**程序的设置优先**于环境变量；如果设置日志是程序做的第一件事，则完全不读取环境变量：不会打开它指定的文件，日志只写到程序指定的地方。"
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
-msgstr ""
+msgstr "**关闭或更改日志。** 该调用返回时，已经没有任何行还在按之前的设置写出：正在写的行会送到它原定的日志记录器，并等待那次调用结束。因此，不要在持有日志记录器所需的锁时进行该调用。日志记录器自身可以在收到一行时关闭或更改日志，多个线程同时这样做也可以：更改会生效，并且不等待其他线程正在写的行。库在调用程序的函数时（日志记录器、跟踪、传输、处理程序、探测工具的进度）不持有自己的任何锁。进程结束时，Java、C# 和 Python 的日志会先于语言运行时结束，并且不能再次开启；C 和 Go 无需任何处理。在 Node.js 中，开启日志的线程（程序的线程或 worker 的线程）结束后，它的日志行不再送往任何地方。C++ 程序要在日志函数所用的内容销毁之前关闭日志记录器（或让 `ScopedLogger` 结束）。"
 
 #: docs/diagnostics.md
 msgid "**What a line never carries**: keys, passwords, plaintext, ciphertext, or any other Byte String or Big Integer; the messages are written as a trace writes them ([above](1)). A test in each language runs a key's whole life at `trace` and looks for each secret, as text, hexadecimal and base64. A line does carry host names, ports, the identifiers and names of objects and the server's messages: the logs are for developing and diagnosing. A program in production leaves them off, or at `error`."
-msgstr ""
+msgstr "**日志行绝不包含的内容**：密钥、密码、明文、密文，以及其他任何 Byte String 或 Big Integer；消息的写法与跟踪相同（[见上文](1)）。每种语言都有一个测试，在 `trace` 级别运行一个密钥的整个生命周期，并以文本、十六进制和 base64 形式查找每项机密信息。日志行确实含有主机名、端口、对象的标识符和名称以及服务器的消息：日志用于开发和诊断。生产环境中的程序应让日志保持关闭，或设为 `error`。"
 
 #: docs/diagnostics.md
 msgid "**Logs and a trace.** A trace is set by the program on one client and is told each exchange as an event it can read field by field; it is how a program measures or records what it does. The logs are the library's, for every client and pool at once, as lines for a person, and can be turned on by whoever runs the program. They do not replace each other."
-msgstr ""
+msgstr "**日志与跟踪。** 跟踪由程序在一个客户端上设置，每次交互都作为一个事件告知它，可以逐个字段读取；程序用它来度量或记录自己所做的事情。日志属于库，同时覆盖所有客户端和连接池，是供人阅读的行，运行程序的人就可以开启。两者不能互相替代。"
 
 #: docs/diagnostics.md
 msgid "For contributors"
-msgstr ""
+msgstr "致贡献者"
 
 #: docs/diagnostics.md
 msgid "When you add an error or meet a failure whose cause took time to find, add its hint in `Error::hint` (`client/mod.rs`) and a line to `errors_say_what_may_fix_them` (`tests/client_calls.rs`)."
-msgstr ""
+msgstr "如果你增加了一种错误，或遇到一个花了时间才找到原因的失败，请在 `Error::hint`（`client/mod.rs`）中加入它的提示，并在 `errors_say_what_may_fix_them`（`tests/client_calls.rs`）中加一行。"
 
 #: docs/diagnostics.md
 msgid "The numbers of the kinds are held by a test in `client/kind.rs`; a new kind is added at the end, there and in the table above."
-msgstr ""
+msgstr "类别的编号由 `client/kind.rs` 中的一个测试固定；新类别加在末尾，在那里和上面的表中都要加。"
 
 #: docs/telemetry.md
 msgid "A program that runs KMIPKit in production can see, in Prometheus, Grafana or any OpenTelemetry backend: how many calls it makes of each operation, how long they take, which fail and why, and how busy its pools are. From 1.2.0 on."
-msgstr ""
+msgstr "在生产环境中运行 KMIPKit 的程序，可以在 Prometheus、Grafana 或任何 OpenTelemetry 后端中看到：每种操作有多少次调用、耗时多久、哪些失败以及原因，还有连接池有多繁忙。从 1.2.0 起。"
 
 #: docs/telemetry.md
 msgid "It is in two parts:"
-msgstr ""
+msgstr "它由两部分组成："
 
 #: docs/telemetry.md
 msgid "**The events of the trace.** Every client tells the function given as its trace one `Call` event when a call ends, and a pool tells it a `PoolWaited` event when a call had to wait for a connection. They are there in every language, C and C++ included, with no other dependency. A pool also says how many of its connections are in use."
-msgstr ""
+msgstr "**跟踪的事件。** 每个客户端在一次调用结束时，都会向作为跟踪提供的函数发送一个 `Call` 事件；调用不得不等待连接时，连接池会向它发送一个 `PoolWaited` 事件。每种语言都有这些事件，包括 C 和 C++，并且不需要其他依赖。连接池还能说明有多少个连接正在使用。"
 
 #: docs/telemetry.md
 msgid "**An adapter for OpenTelemetry**, optional, in every language: it turns those events into metrics and spans with the language's standard OpenTelemetry API, and reads the pools' connections. A program that does not use OpenTelemetry does not get its dependency. C and C++ have theirs from 1.4.0 on, over opentelemetry-cpp."
-msgstr ""
+msgstr "**OpenTelemetry 适配器**，可选，每种语言都有：它用该语言标准的 OpenTelemetry API 把这些事件转换为指标和 span，并读取连接池的连接情况。不使用 OpenTelemetry 的程序不会引入它的依赖。C 和 C++ 从 1.4.0 起有自己的适配器，基于 opentelemetry-cpp。"
 
 #: docs/telemetry.md
 msgid "How each language does it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Why it is made so: [decision 0047](9)."
-msgstr ""
+msgstr "各语言的做法：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。为什么这样设计：[决策 0047](9)。"
 
 #: docs/telemetry.md
 msgid "Event"
-msgstr ""
+msgstr "事件"
 
 #: docs/telemetry.md
 msgid "Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call."
-msgstr ""
+msgstr "程序的每次调用结束时发出一次；如果调用失败，则在 `Failed` 事件之后。一个批处理算一次调用。"
 
 #: docs/telemetry.md
 msgid "The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](1)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why."
-msgstr ""
+msgstr "KMIP 所用的操作名称（`Create`、`Get`；批处理为 `Batch`，程序自己编码的消息为 `Message`）；整个调用的耗时，包括重试和等待；如果失败，错误的类别（[各类别](1)）；如果服务器拒绝并说明了原因，它的 *Result Reason*（`Item Not Found`）。"
 
 #: docs/telemetry.md
 msgid "When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`."
-msgstr ""
+msgstr "连接池的所有连接都在使用、一次调用等待连接时，无论它得到了连接，还是以 `PoolTimeout` 失败。"
 
 #: docs/telemetry.md
 msgid "How long it waited."
-msgstr ""
+msgstr "等待了多久。"
 
 #: docs/telemetry.md
 msgid "**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool that the program cancels while it is under way ends as a `Call` whose kind of error is `CANCELLED`. In Rust, where cancelling is dropping the future of the call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no measure and no span."
-msgstr ""
+msgstr "**取消的调用**，从 1.4.0 起。异步连接池中正在进行的请求如果由程序取消，会以一个 `Call` 结束，其错误类别为 `CANCELLED`。在 Rust 中，取消就是丢弃该调用的 future（`tokio::time::timeout`、`select!`），事件是 `Cancelled`，含有操作、耗时，以及从 1.5.0 起它是否可能已经发送。在 1.4.0 之前，这样的调用不留下任何事件，因此也没有度量值和 span。"
 
 #: docs/telemetry.md
 msgid "**A call that never had a connection has no `Call` event**: one that fails with `PoolTimeout`, one whose connection cannot be opened by a pool, and one cancelled while it still waited. A `PoolWaited` says how long it waited."
-msgstr ""
+msgstr "**从未得到连接的调用没有 `Call` 事件**：以 `PoolTimeout` 失败的调用、连接池无法为其打开连接的调用，以及仍在等待时取消的调用。`PoolWaited` 会说明它等待了多久。"
 
 #: docs/telemetry.md
 msgid "The *Discover Versions* a client sends while it connects is not a call of the program, and has no `Call` event. A call that is only checked or previewed (`validate`, `preview`) sends nothing and has none either."
-msgstr ""
+msgstr "客户端连接时发送的 *Discover Versions* 不是程序的调用，没有 `Call` 事件。只进行检查或预览的调用（`validate`、`preview`）不发送任何内容，也没有该事件。"
 
 #: docs/telemetry.md
 msgid "The trace is one function: a program that sets the adapter and also wants to log the trace calls the adapter from its own function."
-msgstr ""
+msgstr "跟踪是一个函数：如果程序设置了适配器，同时又想把跟踪写入日志，就在自己的函数中调用适配器。"
 
 #: docs/telemetry.md
 msgid "The names follow OpenTelemetry's stable conventions for RPC, and those for connection pools, and say `kmip` where there is no convention. They are the same in every language."
-msgstr ""
+msgstr "名称遵循 OpenTelemetry 针对 RPC 的稳定约定，以及针对连接池的约定；没有约定时使用 `kmip`。所有语言中的名称都相同。"
 
 #: docs/telemetry.md
 msgid "Metric"
-msgstr ""
+msgstr "指标"
 
 #: docs/telemetry.md
 msgid "Instrument"
-msgstr ""
+msgstr "指标类型"
 
 #: docs/telemetry.md
 msgid "Unit"
-msgstr ""
+msgstr "单位"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per call"
-msgstr ""
+msgstr "直方图，每次调用一个度量值"
 
 #: docs/telemetry.md
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
-msgstr ""
+msgstr "`rpc.system.name` = `kmip`，`rpc.method` = 操作，`error.type` = 失败时的错误类别（`SERVER`、`TIMEOUT`……），`kmip.result_reason` = 服务器给出的原因（`Item Not Found`），如果有"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
-msgstr ""
+msgstr "直方图，每次等待一个度量值"
 
 #: docs/telemetry.md
 msgid "Gauge (an up-down counter read when exported)"
-msgstr ""
+msgstr "仪表（导出时读取的可增减计数器）"
 
 #: docs/telemetry.md
 msgid "`kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle`"
-msgstr ""
+msgstr "`kmip.pool.name`，`kmip.client.connection.state` = `used` 或 `idle`"
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
-msgstr ""
+msgstr "两个直方图的桶以秒为单位，从 0.1 ms 到一分钟，即约定中为 `rpc.client.call.duration` 规定的桶：0.0001、0.00025、0.0005、0.001、0.0025、0.005、0.01、0.025、0.05、0.1、0.25、0.5、1、2.5、5、10、30、60。在 Rust、Java、Python、Go 和 Node.js 中，由库向 SDK 请求这些桶，程序自己的视图优先。在 [C](1)、[C#](2) 和 [C++](3) 中，OpenTelemetry 没有提供请求的方式：由程序通过视图给出。"
 
 #: docs/telemetry.md
 msgid "The number of calls, and of failures, is the count of the histogram: a backend counts its measures (in Prometheus, `rpc_client_call_duration_seconds_count`, by `rpc_method` and `error_type`)."
