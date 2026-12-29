@@ -6255,176 +6255,176 @@ msgstr "`custom_attributes`（文本映射）你自己的属性，按名称给�
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
-msgstr ""
+msgstr "`skip_destroy`（true 或 false）Terraform 销毁或替换资源时，把对象留在服务器上，只是不再管理它。请在销毁之前应用它：起作用的是状态中的值。默认值：`false`：会吊销并销毁对象，**这无法撤销**。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Read-only"
-msgstr ""
+msgstr "只读"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`id` (text) The *Unique Identifier* of the key."
-msgstr ""
+msgstr "`id`（文本）密钥的 *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`state` (text) The *State* of the object as KMIP names it: `Active`, `Pre-Active`, `Deactivated`, `Compromised`."
-msgstr ""
+msgstr "`state`（文本）对象的 *State*，采用 KMIP 的名称：`Active`、`Pre-Active`、`Deactivated`、`Compromised`。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "The custom attributes the key has are not brought by the import: the plan after it shows those of the configuration as new, and applying it writes them."
-msgstr ""
+msgstr "导入不会带来密钥所具有的自定义属性：其后的计划把配置中的自定义属性显示为新的，应用该计划会写入它们。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "page_title: \"kmip_key_pair Resource - KMIP\" description: |- A private key and its public key, made by the server."
-msgstr ""
+msgstr "page_title: \"kmip_key_pair Resource - KMIP\" description: |- 由服务器创建的私钥及其公钥。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "kmip_key_pair (Resource)"
-msgstr ""
+msgstr "kmip_key_pair（资源）"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "A private key and its public key, made by the server. The private key never leaves it, and neither key is in the state."
-msgstr ""
+msgstr "由服务器创建的私钥及其公钥。私钥绝不会离开服务器，两个密钥都不在状态中。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` and `state` are those of the private key; `activate`, `custom_attributes` and `skip_destroy` are for both keys."
-msgstr ""
+msgstr "`id` 和 `state` 是私钥的；`activate`、`custom_attributes` 和 `skip_destroy` 用于两个密钥。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "~> Destroying this resource, or changing its algorithm, length, curve or usages, destroys both keys on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 销毁该资源，或更改其算法、长度、曲线或用途，会**永远**销毁服务器上的两个密钥。见[销毁](1)。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`algorithm` (text) The *Cryptographic Algorithm* as KMIP names it, such as `RSA`, `EC`, `ML-DSA-65`. Changing it replaces the pair."
-msgstr ""
+msgstr "`algorithm`（文本）*Cryptographic Algorithm*，采用 KMIP 的名称，例如 `RSA`、`EC`、`ML-DSA-65`。更改它会替换密钥对。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_name` (text) The *Name* of the private key. Changed in place."
-msgstr ""
+msgstr "`private_key_name`（文本）私钥的 *Name*。就地更改。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`private_key_usage` (set of texts) What the private key may do, its *Cryptographic Usage Mask*, such as `Sign`. Changing it replaces the pair."
-msgstr ""
+msgstr "`private_key_usage`（文本集合）私钥可以做什么，即它的 *Cryptographic Usage Mask*，例如 `Sign`。更改它会替换密钥对。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_name` (text) The *Name* of the public key: another one, since KMIP wants names to be unique. Changed in place."
-msgstr ""
+msgstr "`public_key_name`（文本）公钥的 *Name*：要与私钥的不同，因为 KMIP 要求名称是唯一的。就地更改。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_usage` (set of texts) What the public key may do, such as `Verify`. Changing it replaces the pair."
-msgstr ""
+msgstr "`public_key_usage`（文本集合）公钥可以做什么，例如 `Verify`。更改它会替换密钥对。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`length` (number) The length in bits, such as `3072`. Leave it out where the algorithm or the curve already says it. Changing it replaces the pair."
-msgstr ""
+msgstr "`length`（数字）长度，以位为单位，例如 `3072`。如果算法或曲线已经说明长度，请略去它。更改它会替换密钥对。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`recommended_curve` (text) The *Recommended Curve* of an elliptic curve pair as KMIP names it, such as `P-256`. Changing it replaces the pair."
-msgstr ""
+msgstr "`recommended_curve`（文本）椭圆曲线密钥对的 *Recommended Curve*，采用 KMIP 的名称，例如 `P-256`。更改它会替换密钥对。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`id` (text) The *Unique Identifier* of the private key."
-msgstr ""
+msgstr "`id`（文本）私钥的 *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_id` (text) The *Unique Identifier* of the public key."
-msgstr ""
+msgstr "`public_key_id`（文本）公钥的 *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "`public_key_state` (text) The *State* of the public key."
-msgstr ""
+msgstr "`public_key_state`（文本）公钥的 *State*。"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "When one of the two is gone"
-msgstr ""
+msgstr "两者之一不存在时"
 
 #: bindings/go-terraform/docs/resources/key_pair.md
 msgid "If the private key is destroyed outside Terraform, the pair leaves the state, with a warning that names the public key left on the server. If only the public key is, the pair stays, with `public_key_state` as `Destroyed`: the private key still works, and Terraform does not replace it by itself."
-msgstr ""
+msgstr "如果在 Terraform 之外销毁了私钥，密钥对会离开状态，并给出指明留在服务器上的公钥的警告。如果只销毁了公钥，密钥对会保留，其 `public_key_state` 为 `Destroyed`：私钥仍可以使用，Terraform 不会自行替换它。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "page_title: \"kmip_secret_data Resource - KMIP\" description: |- A secret of yours kept on the server, such as a password."
-msgstr ""
+msgstr "page_title: \"kmip_secret_data Resource - KMIP\" description: |- 保存在服务器上的你的机密，例如密码。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "kmip_secret_data (Resource)"
-msgstr ""
+msgstr "kmip_secret_data（资源）"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A secret of yours kept on the server, such as a password: *Secret Data* in KMIP. The value goes to the server and nowhere else: `value_wo` is a write-only argument, which Terraform writes neither in the plan nor in the state."
-msgstr ""
+msgstr "保存在服务器上的你的机密，例如密码：在 KMIP 中为 *Secret Data*。该值只到达服务器，不到达其他任何地方：`value_wo` 是只写参数，Terraform 既不将其写入计划，也不将其写入状态。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "Terraform therefore cannot see that the value changed. Change `value_wo_version` with it: the secret is then replaced by one with the new value and **another identifier**. Programs that find it by its name see the new one."
-msgstr ""
+msgstr "因此，Terraform 无法看到该值已改变。请与它一起更改 `value_wo_version`：这样会用具有新值和**另一个标识符**的机密替换原来的机密。按名称查找它的程序会看到新的机密。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "~> Destroying this resource, or changing its version, type or usage, destroys the secret on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 销毁该资源，或更改其版本、类型或用途，会**永远**销毁服务器上的机密。见[销毁](1)。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "A value written in the `.tf` file itself is in the repository of the configuration for ever: use an ephemeral variable, as here, or an ephemeral resource of another provider."
-msgstr ""
+msgstr "直接写在 `.tf` 文件中的值会永远留在配置的仓库中：请使用 ephemeral 变量（如这里所示），或另一个 provider 的 ephemeral 资源。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo` (text, sensitive, write-only) The secret, as text. Write-only: Terraform keeps it nowhere, and so cannot see that it changed: say it with `value_wo_version`."
-msgstr ""
+msgstr "`value_wo`（文本，敏感，只写）机密，为文本。只写：Terraform 不在任何地方保存它，因此无法看到它已改变：请用 `value_wo_version` 说明这一点。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`value_wo_version` (number) A number of yours for the value: change it when `value_wo` changes, and the object is replaced by one with the new value."
-msgstr ""
+msgstr "`value_wo_version`（数字）由你为该值给出的数字：在 `value_wo` 改变时更改它，这样会用具有新值的对象替换原来的对象。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`type` (text) Its *Secret Data Type*: `Password` or `Seed`. Default: `Password`. The server does not say it when it is asked for the attributes, so a change outside Terraform is not seen. Changing it replaces the object."
-msgstr ""
+msgstr "`type`（文本）它的 *Secret Data Type*：`Password` 或 `Seed`。默认值：`Password`。向服务器询问属性时，它不会说明该类型，因此看不到在 Terraform 之外所作的更改。更改它会替换对象。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`usage` (set of texts) What the secret may do, its *Cryptographic Usage Mask*, such as `Derive Key`. Default: what the server gives it. Changing it replaces the object."
-msgstr ""
+msgstr "`usage`（文本集合）机密可以做什么，即它的 *Cryptographic Usage Mask*，例如 `Derive Key`。默认值：服务器为它指定的内容。更改它会替换对象。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "`id` (text) The *Unique Identifier* of the object."
-msgstr ""
+msgstr "`id`（文本）对象的 *Unique Identifier*。"
 
 #: bindings/go-terraform/docs/resources/secret_data.md
 msgid "After it, the first `value_wo_version` of the configuration is taken as that of the value the server has: the secret is not replaced."
-msgstr ""
+msgstr "在此之后，配置中的第一个 `value_wo_version` 会视为服务器所具有的值的版本：不会替换机密。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "page_title: \"kmip_object Data Source - KMIP\" description: |- An object the server already has, found by its identifier or by its name."
-msgstr ""
+msgstr "page_title: \"kmip_object Data Source - KMIP\" description: |- 服务器已有的对象，按标识符或名称查找。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "kmip_object (Data Source)"
-msgstr ""
+msgstr "kmip_object（数据源）"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "An object the server already has, found by its identifier or by its name: its attributes, never the key. It is for what another team or another configuration manages; to manage it from here, import it."
-msgstr ""
+msgstr "服务器已有的对象，按标识符或名称查找：给出它的属性，绝不给出密钥。它用于由另一个团队或另一个配置管理的内容；要从这里管理它，请将其导入。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`id` (text) Its *Unique Identifier*. Give this or `name`."
-msgstr ""
+msgstr "`id`（文本）它的 *Unique Identifier*。请给出它或 `name`。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`name` (text) Its *Name*. Exactly one object must have it: none, or more than one, is an error."
-msgstr ""
+msgstr "`name`（文本）它的 *Name*。必须恰好有一个对象具有该名称：没有或有多个都是错误。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`object_type` (text) Its *Object Type* as KMIP names it, such as `Symmetric Key` or `Public Key`. Given, only an object of that type is found."
-msgstr ""
+msgstr "`object_type`（文本）它的 *Object Type*，采用 KMIP 的名称，例如 `Symmetric Key` 或 `Public Key`。给出时，只会找到该类型的对象。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm*, if it has one."
-msgstr ""
+msgstr "`algorithm`（文本）它的 *Cryptographic Algorithm*，如果有。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`length` (number) Its length in bits, if it has one."
-msgstr ""
+msgstr "`length`（数字）它的长度，以位为单位，如果有。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`state` (text) Its *State*: `Active`, `Pre-Active`, `Deactivated`, `Compromised`. A destroyed object is not found."
-msgstr ""
+msgstr "`state`（文本）它的 *State*：`Active`、`Pre-Active`、`Deactivated`、`Compromised`。找不到已销毁的对象。"
 
 #: bindings/go-terraform/docs/data-sources/object.md
 msgid "`usage` (set of texts) What it may do, its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "`usage`（文本集合）它可以做什么，即它的 *Cryptographic Usage Mask*。"
