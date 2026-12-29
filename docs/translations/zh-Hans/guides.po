@@ -13599,531 +13599,531 @@ msgstr "代理向模块请求每次加密的 IV：由[模块的 OpenSSL 生成](
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "kmipkit-pkcs11"
-msgstr ""
+msgstr "kmipkit-pkcs11"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers, 2.0, 2.1 or 3.0. A program that speaks PKCS#11 (OpenSSL, nginx, SSH, Java) uses the keys of the KMS without changing its code, and the keys never leave the KMS."
-msgstr ""
+msgstr "一个 PKCS#11 模块，其令牌就是 KMIP 2.0、2.1 或 3.0 服务器。使用 PKCS#11 的程序（OpenSSL、nginx、SSH、Java）不必更改代码就能使用 KMS 的密钥，而密钥从不离开 KMS。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It signs with RSA (PKCS#1 v1.5, PSS) and with the curves P-256, P-384 and P-521, and encrypts with AES (CBC, GCM). It makes and destroys nothing."
-msgstr ""
+msgstr "它用 RSA（PKCS#1 v1.5、PSS）以及曲线 P-256、P-384 和 P-521 签名，用 AES（CBC、GCM）加密。它不创建也不销毁任何内容。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "It is also a provider of OpenSSL 3 and 4, for the TLS of Python, Node.js and nginx, on Windows and macOS too."
-msgstr ""
+msgstr "它也是 OpenSSL 3 和 4 的 provider，用于 Python、Node.js 和 nginx 的 TLS，在 Windows 和 macOS 上也可以。"
 
 #: crates/kmipkit-pkcs11/README.md
 msgid "The guide, with the configuration of each program: [docs/pkcs11.md](1). Why it is as it is: [decision 0055](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0. The released files have OpenSSL inside, under its own (`LICENSE-OpenSSL.txt`), but for those for Linux named `system-openssl`: they use the OpenSSL 3 of the system, with its FIPS provider if the system has it on ([which to take](4))."
-msgstr ""
+msgstr "指南，包括每个程序的配置：[docs/pkcs11.md](1)。为什么这样设计：[决策 0055](2)。变更：[CHANGELOG.md](3)。许可证：Apache-2.0。发布的文件内含 OpenSSL，适用它自己的许可证（`LICENSE-OpenSSL.txt`），但名称中带有 `system-openssl` 的 Linux 文件除外：它们使用系统的 OpenSSL 3，如果系统开启了 FIPS provider，也会使用它（[选用哪一个](4)）。"
 
 #: docs/editors.md
 msgid "Editors"
-msgstr ""
+msgstr "编辑器"
 
 #: docs/editors.md
 msgid "KMIPKit helps in the editor in two ways, from 1.1.0 on:"
-msgstr ""
+msgstr "从 1.1.0 起，KMIPKit 以两种方式在编辑器中提供帮助："
 
 #: docs/editors.md
 msgid "**JSON Schemas** of its YAML files, which any editor with a YAML language server reads: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key, and a mark on a key the format does not have."
-msgstr ""
+msgstr "其 YAML 文件的 **JSON Schema**，任何带有 YAML 语言服务器的编辑器都能读取：补全每个键和 KMIP 的每个名称（字段、操作、对象类型、算法、掩码的各个位），显示每个键的文档，并标出格式中不存在的键。"
 
 #: docs/editors.md
 msgid "**Plugins** for [VS Code](1) (and the editors that take its extensions) and for the [JetBrains IDEs](2): the schemas applied by file name, snippets in Rust, C, C++, Java, Python, Go, YAML and (VS Code only) C#, TypeScript and JavaScript, and the checks of the [command line `kmipkit`](3) on a policy."
-msgstr ""
+msgstr "**插件**，用于 [VS Code](1)（以及接受其扩展的编辑器）和 [JetBrains IDE](2)：按文件名应用 schema，提供 Rust、C、C++、Java、Python、Go、YAML 以及（仅 VS Code）C#、TypeScript 和 JavaScript 的代码片段，并用[命令行 `kmipkit`](3) 检查策略。"
 
 #: docs/editors.md
 msgid "The plugins are thin: what they check, the tool checks, and the tool is what decides ([decision 0046](1))."
-msgstr ""
+msgstr "插件很薄：它们检查的内容由该工具检查，以工具的结论为准（[决策 0046](1)）。"
 
 #: docs/editors.md
 msgid "The schemas"
-msgstr ""
+msgstr "各个 schema"
 
 #: docs/editors.md
 msgid "Schema"
-msgstr ""
+msgstr "Schema"
 
 #: docs/editors.md
 msgid "Its format"
-msgstr ""
+msgstr "它的格式"
 
 #: docs/editors.md
 msgid "A policy of crypto-agility"
-msgstr ""
+msgstr "密码敏捷性的策略"
 
 #: docs/editors.md
 msgid "`clients.yaml` of a central server"
-msgstr ""
+msgstr "中央服务器的 `clients.yaml`"
 
 #: docs/editors.md
 msgid "[Who is given which policy](1)"
-msgstr ""
+msgstr "[谁得到哪个策略](1)"
 
 #: docs/editors.md
 msgid "A server profile"
-msgstr ""
+msgstr "服务器 profile"
 
 #: docs/editors.md
 msgid "What a vendor's product adds to KMIP"
-msgstr ""
+msgstr "厂商的产品为 KMIP 增加的内容"
 
 #: docs/editors.md
 msgid "[The file of a vendor](1)"
-msgstr ""
+msgstr "[厂商的文件](1)"
 
 #: docs/editors.md
 msgid "The configuration file of `kmipkit`"
-msgstr ""
+msgstr "`kmipkit` 的配置文件"
 
 #: docs/editors.md
 msgid "[The configuration file](1)"
-msgstr ""
+msgstr "[配置文件](1)"
 
 #: docs/editors.md
 msgid "Their stable addresses are those of this site: `https://garaguv.github.io/KMIPKit/docs/schemas/<file>`. The names of KMIP in the policy's schema come from the same tables of the specification as the library (`cargo xtask codegen` writes it), and a test holds the schemas to the readers: every sample of the repository is valid for both, and a set of wrong files is refused by both. A schema cannot see everything a reader checks (the type of a number field, a recipe its own rules refuse, a policy that `clients.yaml` names and that does not exist): `kmipkit policy validate` can, and `kmipkit vendor check` for the file of a vendor."
-msgstr ""
+msgstr "它们的稳定地址就在本网站上：`https://garaguv.github.io/KMIPKit/docs/schemas/<file>`。策略 schema 中的 KMIP 名称与库来自同样的规范表（由 `cargo xtask codegen` 写出），并有一个测试使 schema 与读取程序保持一致：仓库的每个样例对两者都有效，而一组错误的文件会遭到两者拒绝。schema 无法发现读取程序所检查的全部内容（数字字段的类型、自身规则会拒绝的配方、`clients.yaml` 中指明但不存在的策略）：`kmipkit policy validate` 可以，对于厂商的文件则是 `kmipkit vendor check`。"
 
 #: docs/editors.md
 msgid "**In any editor** with the YAML language server (Neovim, Helix, Emacs, Sublime Text, Zed, VS Code without the plugin), the first line of a file names its schema:"
-msgstr ""
+msgstr "**在任何带有 YAML 语言服务器的编辑器中**（Neovim、Helix、Emacs、Sublime Text、Zed、没有插件的 VS Code），文件的第一行指明它的 schema："
 
 #: docs/editors.md
 msgid "The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`."
-msgstr ""
+msgstr "`kmip-clients`、`kmip-profile`、`kmip-vendor` 或 `kmipkit-cli` 也是如此。"
 
 #: docs/editors.md
 msgid "VS Code"
-msgstr ""
+msgstr "VS Code"
 
 #: docs/editors.md
 msgid "The extension `kmipkit.kmipkit`, in [`ides/vscode`](1). It also works in the editors that take VS Code extensions (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "扩展 `kmipkit.kmipkit`，在 [`ides/vscode`](1) 中。它也可以在接受 VS Code 扩展的编辑器中使用（VSCodium、Cursor、Gitpod、Eclipse Theia）。"
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-X.Y.Z.vsix` of the [GitHub release](1):"
-msgstr ""
+msgstr "从 [GitHub 发布页](1)的文件 `kmipkit-X.Y.Z.vsix` **安装**："
 
 #: docs/editors.md
 msgid "or *Extensions: Install from VSIX...* in the command palette. When it is on the VS Code Marketplace and Open VSX, it is found there as `KMIPKit`. It brings the [YAML extension of Red Hat](1), which applies the schemas; it can be removed, and only the schemas stop."
-msgstr ""
+msgstr "或使用命令面板中的 *Extensions: Install from VSIX...*。进入 VS Code Marketplace 和 Open VSX 之后，可以在那里以 `KMIPKit` 找到它。它会带来 [Red Hat 的 YAML 扩展](1)，由后者应用 schema；可以将其移除，这时只有 schema 不再起作用。"
 
 #: docs/editors.md
 msgid "**What it gives:**"
-msgstr ""
+msgstr "**它提供：**"
 
 #: docs/editors.md
 msgid "The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other files of that name: it names its schema in its first line, as above."
-msgstr ""
+msgstr "schema，用于名称为 `*.kmip-policy.yaml`、`*.kmip-profile.yaml`、`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml` 和 `kmipkit/config.yaml` 的文件。`clients.yaml` 无法与其他同名文件区分：要像上面那样在第一行指明其 schema。"
 
 #: docs/editors.md
 msgid "Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (and decrypt), `kmip-envelope` (seal and open), `kmip-guard` (a client whose requests follow a policy) in each language; `kmip-policy` and `kmip-policy-full` in YAML. They are taken from the compiled examples of the repository, and `cargo xtask codegen --check` fails when an example no longer has a name a snippet uses."
-msgstr ""
+msgstr "代码片段：每种语言有 `kmip-connect`、`kmip-create-key`、`kmip-encrypt`（以及解密）、`kmip-envelope`（密封和解封）、`kmip-guard`（请求遵守策略的客户端）；YAML 有 `kmip-policy` 和 `kmip-policy-full`。它们取自仓库中经过编译的示例，如果某个示例不再有代码片段所用的名称，`cargo xtask codegen --check` 会失败。"
 
 #: docs/editors.md
 msgid "Commands, *KMIPKit:* in the command palette:"
-msgstr ""
+msgstr "命令，在命令面板中以 *KMIPKit:* 开头："
 
 #: docs/editors.md
 msgid "What it runs"
-msgstr ""
+msgstr "运行什么"
 
 #: docs/editors.md
 msgid "Validate this policy"
-msgstr ""
+msgstr "验证此策略"
 
 #: docs/editors.md
 msgid "`kmipkit policy validate FILE --json`: the problems are shown in the file, at their line and column. Also on every save of a policy (`kmipkit.validateOnSave`). No server."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`：问题显示在文件中，位于相应的行和列。每次保存策略时也会运行（`kmipkit.validateOnSave`）。不需要服务器。"
 
 #: docs/editors.md
 msgid "Check this policy against the server"
-msgstr ""
+msgstr "针对服务器检查此策略"
 
 #: docs/editors.md
 msgid "`kmipkit policy check FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy check FILE`，在终端中。"
 
 #: docs/editors.md
 msgid "Inventory of the server's keys against this policy"
-msgstr ""
+msgstr "按此策略列出服务器密钥的清单"
 
 #: docs/editors.md
 msgid "`kmipkit policy inventory FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`，在终端中。"
 
 #: docs/editors.md
 msgid "Seal a file (envelope encryption)"
-msgstr ""
+msgstr "密封文件（信封加密）"
 
 #: docs/editors.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal; it asks for the key and where to write."
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`，在终端中；它会询问密钥以及写到哪里。"
 
 #: docs/editors.md
 msgid "Open a sealed file"
-msgstr ""
+msgstr "解封密封文件"
 
 #: docs/editors.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal."
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`，在终端中。"
 
 #: docs/editors.md
 msgid "Test the connection to the server"
-msgstr ""
+msgstr "测试与服务器的连接"
 
 #: docs/editors.md
 msgid "`kmipkit config check`, in a terminal."
-msgstr ""
+msgstr "`kmipkit config check`，在终端中。"
 
 #: docs/editors.md
 msgid "The commands that reach a server take the connection the tool has: its configuration file, its variables (`KMIP_HOST`...), a password from `KMIP_PASSWORD` or asked in the terminal ([the connection](1))."
-msgstr ""
+msgstr "需要访问服务器的命令使用该工具已有的连接：它的配置文件、它的变量（`KMIP_HOST`……），以及来自 `KMIP_PASSWORD` 或在终端中询问的密码（[连接](1)）。"
 
 #: docs/editors.md
 msgid "**Settings:**"
-msgstr ""
+msgstr "**设置：**"
 
 #: docs/editors.md
 msgid "The tool: its name on the `PATH`, or its full path."
-msgstr ""
+msgstr "该工具：它在 `PATH` 中的名称，或完整路径。"
 
 #: docs/editors.md
 msgid "The server of the configuration file the commands use (`--server`). Empty: its `default:`."
-msgstr ""
+msgstr "各命令使用的配置文件中的服务器（`--server`）。空：其 `default:`。"
 
 #: docs/editors.md
 msgid "The full path of the configuration file (`--config`). Empty: the tool's own."
-msgstr ""
+msgstr "配置文件的完整路径（`--config`）。空：该工具自己的配置文件。"
 
 #: docs/editors.md
 msgid "Validate a policy when it is saved."
-msgstr ""
+msgstr "保存策略时进行验证。"
 
 #: docs/editors.md
 msgid "JetBrains IDEs"
-msgstr ""
+msgstr "JetBrains IDE"
 
 #: docs/editors.md
 msgid "One plugin, `io.github.kmipkit`, for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later, in [`ides/jetbrains`](1)."
-msgstr ""
+msgstr "一个插件 `io.github.kmipkit`，用于 IntelliJ IDEA、PyCharm、GoLand、Rider、CLion 和 RustRover 2025.3 及更高版本，在 [`ides/jetbrains`](1) 中。"
 
 #: docs/editors.md
 msgid "**Install it** from the file `kmipkit-jetbrains-X.Y.Z.zip` of the [GitHub release](1): *Settings | Plugins | (the gear) | Install Plugin from Disk...*. When it is on the JetBrains Marketplace, it is found there as `KMIPKit`."
-msgstr ""
+msgstr "从 [GitHub 发布页](1)的文件 `kmipkit-jetbrains-X.Y.Z.zip` **安装**：*Settings | Plugins |（齿轮图标）| Install Plugin from Disk...*。进入 JetBrains Marketplace 之后，可以在那里以 `KMIPKit` 找到它。"
 
 #: docs/editors.md
 msgid "The schemas, for the same file names as in VS Code (with the YAML and JSON plugins, which these IDEs bundle). Another file, a `clients.yaml` for one, is mapped in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with the schema's address."
-msgstr ""
+msgstr "schema，用于与 VS Code 相同的文件名（通过这些 IDE 自带的 YAML 和 JSON 插件）。其他文件，例如 `clients.yaml`，可以在 *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* 中用 schema 的地址进行映射。"
 
 #: docs/editors.md
 msgid "Live templates, the same as the snippets of VS Code (one source for both), but for C#, TypeScript and JavaScript: Rider's C# templates are ReSharper's, which a plugin of the platform does not give."
-msgstr ""
+msgstr "实时模板，与 VS Code 的代码片段相同（两者来自同一来源），但不包括 C#、TypeScript 和 JavaScript：Rider 的 C# 模板属于 ReSharper，平台插件无法提供。"
 
 #: docs/editors.md
 msgid "*Tools | KMIPKit: Validate This Policy* (also in the editor's menu): it saves the file and runs `kmipkit policy validate FILE --json`. The problems of a policy (`*.kmip-policy.yaml`, or one that names the policy's schema in its first line) are also shown in the editor, for the file as last saved."
-msgstr ""
+msgstr "*Tools | KMIPKit: Validate This Policy*（也在编辑器的菜单中）：它保存文件并运行 `kmipkit policy validate FILE --json`。策略（`*.kmip-policy.yaml`，或在第一行指明策略 schema 的文件）的问题也会显示在编辑器中，针对最后保存的文件。"
 
 #: docs/editors.md
 msgid "**Settings:** *Settings | Tools | KMIPKit*, the path of the tool (default `kmipkit`). It is a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**设置：***Settings | Tools | KMIPKit*，该工具的路径（默认 `kmipkit`）。它是 IDE 的设置，不是项目的设置。"
 
 #: docs/editors.md
 msgid "**A workspace or a project that is not trusted runs nothing**: no command, no validation. In VS Code it cannot set the tool's path, its configuration file or its server either; in JetBrains, the tool's path is not a setting of a project at all."
-msgstr ""
+msgstr "**在不受信任的工作区或项目中，不会运行任何内容**：没有命令，也没有验证。在 VS Code 中，不受信任的工作区也不能设置该工具的路径、配置文件或服务器；在 JetBrains 中，工具的路径根本不是项目的设置。"
 
 #: docs/editors.md
 msgid "**The tool is run as a program with a list of arguments, never through a shell**: a file named `a;rm -rf ~` is a file name."
-msgstr ""
+msgstr "**该工具作为程序以参数列表的形式运行，绝不通过 shell**：名为 `a;rm -rf ~` 的文件就只是一个文件名。"
 
 #: docs/editors.md
 msgid "**What is sent where:** the plugins send nothing anywhere. The schemas are in the plugins (a file that names its schema by its address makes the editor download it from this site). `policy validate` reads files and needs no server; the other commands talk to the server you configured, through the tool, as it would from a terminal."
-msgstr ""
+msgstr "**什么会发送到哪里：** 插件不向任何地方发送任何内容。schema 就在插件中（如果文件用地址指明其 schema，编辑器会从本网站下载它）。`policy validate` 读取文件，不需要服务器；其他命令通过该工具与你配置的服务器通信，与从终端运行时一样。"
 
 #: docs/editors.md
 msgid "Visual Studio"
-msgstr ""
+msgstr "Visual Studio"
 
 #: docs/editors.md
 msgid "Not now: [decision 0046](1) says why. In Visual Studio there are the libraries' IntelliSense and the guides of [C#](2) and [C++](3); a policy is checked with `kmipkit policy validate`, from its terminal."
-msgstr ""
+msgstr "目前没有：[决策 0046](1) 说明了原因。在 Visual Studio 中，有各个库的 IntelliSense，以及 [C#](2) 和 [C++](3) 的指南；策略可以在其终端中用 `kmipkit policy validate` 检查。"
 
 #: docs/editors.md
 msgid "For SchemaStore"
-msgstr ""
+msgstr "用于 SchemaStore"
 
 #: docs/editors.md
 msgid "When the schemas are published, they can be offered to [SchemaStore](1), which editors read to find a schema by file name without any plugin. The entries for its `src/api/json/catalog.json`, to submit by a pull request to `SchemaStore/schemastore` (not submitted yet):"
-msgstr ""
+msgstr "schema 发布之后，可以提供给 [SchemaStore](1)，编辑器会读取它，从而不需要任何插件就能按文件名找到 schema。以下是用于其 `src/api/json/catalog.json` 的条目，通过向 `SchemaStore/schemastore` 提交拉取请求来提供（尚未提交）："
 
 #: docs/editors.md
 msgid "`clients.yaml` and `config.yaml` are too common a name for a catalog entry: they keep the comment."
-msgstr ""
+msgstr "`clients.yaml` 和 `config.yaml` 是过于常见的名称，不适合放入目录：它们仍使用注释。"
 
 #: ides/vscode/README.md
 msgid "KMIPKit for VS Code"
-msgstr ""
+msgstr "KMIPKit for VS Code"
 
 #: ides/vscode/README.md
 msgid "Help for [KMIPKit](1), a KMIP client, in the editor. It also works in the editors that take VS Code extensions from Open VSX (VSCodium, Cursor, Gitpod, Eclipse Theia)."
-msgstr ""
+msgstr "在编辑器中为 KMIP 客户端 [KMIPKit](1) 提供帮助。它也可以在从 Open VSX 获取 VS Code 扩展的编辑器中使用（VSCodium、Cursor、Gitpod、Eclipse Theia）。"
 
 #: ides/vscode/README.md
 msgid "**Policies of crypto-agility, server profiles and the files of vendors are checked as you type**: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key on hover, and a mark on a key the format does not have. For files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`, `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml` and the configuration file of the tool, `kmipkit/config.yaml`. Any other file (`clients.yaml` of a central server, a policy with another name) names its schema in its first line:"
-msgstr ""
+msgstr "**输入时即检查密码敏捷性策略、服务器 profile 和厂商的文件**：补全每个键和 KMIP 的每个名称（字段、操作、对象类型、算法、掩码的各个位），悬停时显示每个键的文档，并标出格式中不存在的键。适用于名称为 `*.kmip-policy.yaml`、`*.kmip-profile.yaml`、`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml` 的文件，以及该工具的配置文件 `kmipkit/config.yaml`。其他任何文件（中央服务器的 `clients.yaml`、使用其他名称的策略）在第一行指明其 schema："
 
 #: ides/vscode/README.md
 msgid "This needs the [YAML extension of Red Hat](1), installed with this one."
-msgstr ""
+msgstr "这需要 [Red Hat 的 YAML 扩展](1)，它会随本扩展一起安装。"
 
 #: ides/vscode/README.md
 msgid "**Snippets** for Rust, C, C++, Java, C#, Python, Go, TypeScript and JavaScript (`kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`) and for YAML (`kmip-policy`, `kmip-policy-full`), taken from the project's compiled examples."
-msgstr ""
+msgstr "**代码片段**，用于 Rust、C、C++、Java、C#、Python、Go、TypeScript 和 JavaScript（`kmip-connect`、`kmip-create-key`、`kmip-encrypt`、`kmip-envelope`、`kmip-guard`）以及 YAML（`kmip-policy`、`kmip-policy-full`），取自项目中经过编译的示例。"
 
 #: ides/vscode/README.md
 msgid "**Commands** (`KMIPKit:` in the command palette) that run the [command line `kmipkit`](1), which must be installed:"
-msgstr ""
+msgstr "**命令**（在命令面板中以 `KMIPKit:` 开头），运行[命令行 `kmipkit`](1)，必须已安装它："
 
 #: ides/vscode/README.md
 msgid "Runs"
-msgstr ""
+msgstr "运行"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy validate FILE --json`, without a server; its problems are shown in the file. Also on save."
-msgstr ""
+msgstr "`kmipkit policy validate FILE --json`，不需要服务器；问题显示在文件中。保存时也会运行。"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy check FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy check FILE`，在终端中"
 
 #: ides/vscode/README.md
 msgid "`kmipkit policy inventory FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit policy inventory FILE`，在终端中"
 
 #: ides/vscode/README.md
 msgid "Seal a file"
-msgstr ""
+msgstr "密封文件"
 
 #: ides/vscode/README.md
 msgid "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`, in a terminal"
-msgstr ""
+msgstr "`kmipkit encrypt FILE --key-id ID --out FILE.sealed`，在终端中"
 
 #: ides/vscode/README.md
 msgid "`kmipkit decrypt FILE.sealed --out FILE`, in a terminal"
-msgstr ""
+msgstr "`kmipkit decrypt FILE.sealed --out FILE`，在终端中"
 
 #: ides/vscode/README.md
 msgid "`kmipkit config check`, in a terminal"
-msgstr ""
+msgstr "`kmipkit config check`，在终端中"
 
 #: ides/vscode/README.md
 msgid "The connection is the tool's: its configuration file, its variables (`KMIP_HOST`...), and a password asked in the terminal."
-msgstr ""
+msgstr "连接就是该工具的连接：它的配置文件、它的变量（`KMIP_HOST`……），以及在终端中询问的密码。"
 
 #: ides/vscode/README.md
 msgid "The server of the configuration file (`--server`)."
-msgstr ""
+msgstr "配置文件中的服务器（`--server`）。"
 
 #: ides/vscode/README.md
 msgid "The full path of the configuration file (`--config`)."
-msgstr ""
+msgstr "配置文件的完整路径（`--config`）。"
 
 #: ides/vscode/README.md
 msgid "The tool is run as a program with a list of arguments, never through a shell, so a file name is never read as a command. In a workspace that is not trusted nothing is run, and the workspace cannot set the tool's path, its configuration file or its server. The extension sends nothing anywhere: only the tool talks to the server you configure."
-msgstr ""
+msgstr "该工具作为程序以参数列表的形式运行，绝不通过 shell，因此文件名绝不会当作命令解读。在不受信任的工作区中不会运行任何内容，工作区也不能设置该工具的路径、配置文件或服务器。本扩展不向任何地方发送任何内容：只有该工具与你配置的服务器通信。"
 
 #: ides/vscode/README.md
 msgid "The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "指南：[编辑器](1)。许可证：Apache-2.0。"
 
 #: ides/jetbrains/README.md
 msgid "KMIPKit for JetBrains IDEs"
-msgstr ""
+msgstr "KMIPKit for JetBrains IDEs"
 
 #: ides/jetbrains/README.md
 msgid "One plugin for IntelliJ IDEA, PyCharm, GoLand, Rider, CLion and RustRover, 2025.3 and later: help for [KMIPKit](1), a KMIP client, in the editor. Plugin id `io.github.kmipkit`."
-msgstr ""
+msgstr "一个插件，用于 IntelliJ IDEA、PyCharm、GoLand、Rider、CLion 和 RustRover 2025.3 及更高版本：在编辑器中为 KMIP 客户端 [KMIPKit](1) 提供帮助。插件 id 为 `io.github.kmipkit`。"
 
 #: ides/jetbrains/README.md
 msgid "**Schemas.** Policies of crypto-agility (`*.kmip-policy.yaml`), server profiles (`*.kmip-profile.yaml`), what a vendor adds to KMIP (`*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`) and the configuration file of the tool (`kmipkit/config.yaml`) get completion of every key and every name of KMIP, the documentation of each key, and a mark on a key the format does not have (with the YAML and JSON plugins, which these IDEs bundle). Another file is mapped to a schema in *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings*, with its address, `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json` for a `clients.yaml`."
-msgstr ""
+msgstr "**Schema。** 密码敏捷性的策略（`*.kmip-policy.yaml`）、服务器 profile（`*.kmip-profile.yaml`）、厂商为 KMIP 增加的内容（`*.kmip-vendor.yaml`、`vendors/<name>/vendor.yaml`）和该工具的配置文件（`kmipkit/config.yaml`）可以补全每个键和 KMIP 的每个名称，显示每个键的文档，并标出格式中不存在的键（通过这些 IDE 自带的 YAML 和 JSON 插件）。其他文件可以在 *Settings | Languages & Frameworks | Schemas and DTDs | JSON Schema Mappings* 中用地址映射到 schema，对于 `clients.yaml` 是 `https://garaguv.github.io/KMIPKit/docs/schemas/kmip-clients.schema.json`。"
 
 #: ides/jetbrains/README.md
 msgid "**Live templates** for Rust, C, C++, Java, Python, Go and YAML: `kmip-connect`, `kmip-create-key`, `kmip-encrypt`, `kmip-envelope`, `kmip-guard`, `kmip-policy`, `kmip-policy-full`, taken from the project's compiled examples. Rider's C# templates are ReSharper's, which a plugin of the platform does not give: in C#, use the [examples](1)."
-msgstr ""
+msgstr "**实时模板**，用于 Rust、C、C++、Java、Python、Go 和 YAML：`kmip-connect`、`kmip-create-key`、`kmip-encrypt`、`kmip-envelope`、`kmip-guard`、`kmip-policy`、`kmip-policy-full`，取自项目中经过编译的示例。Rider 的 C# 模板属于 ReSharper，平台插件无法提供：在 C# 中请使用[示例](1)。"
 
 #: ides/jetbrains/README.md
 msgid "**Validation.** *Tools | KMIPKit: Validate This Policy* (also in the editor's menu) saves the file and runs `kmipkit policy validate FILE --json`; the problems of a policy are also shown in the editor, for the file as last saved. The tool is the [command line `kmipkit`](1), which must be installed; its path is set in *Settings | Tools | KMIPKit*, a setting of the IDE, not of a project."
-msgstr ""
+msgstr "**验证。** *Tools | KMIPKit: Validate This Policy*（也在编辑器的菜单中）保存文件并运行 `kmipkit policy validate FILE --json`；策略的问题也会显示在编辑器中，针对最后保存的文件。该工具是[命令行 `kmipkit`](1)，必须已安装；它的路径在 *Settings | Tools | KMIPKit* 中设置，这是 IDE 的设置，不是项目的设置。"
 
 #: ides/jetbrains/README.md
 msgid "Nothing runs in a project that is not trusted. The tool is run as a program with a list of arguments, never through a shell. The plugin sends nothing anywhere; `policy validate` needs no server."
-msgstr ""
+msgstr "在不受信任的项目中不会运行任何内容。该工具作为程序以参数列表的形式运行，绝不通过 shell。插件不向任何地方发送任何内容；`policy validate` 不需要服务器。"
 
 #: ides/jetbrains/README.md
 msgid "Build: `./gradlew buildPlugin test` (JDK 21 or later; the wrapper checks the SHA-256 of the Gradle it downloads). The guide: [Editors](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "构建：`./gradlew buildPlugin test`（JDK 21 或更高版本；wrapper 会检查所下载 Gradle 的 SHA-256）。指南：[编辑器](1)。许可证：Apache-2.0。"
 
 #: docs/shortcuts.md
 msgid "Shortcuts: the short way to write the requests people write most"
-msgstr ""
+msgstr "快捷方法：用简短的方式书写最常用的请求"
 
 #: docs/shortcuts.md
 msgid "Every operation of KMIP can be sent from every language as a request with its fields ([the request form](1)). The Rust client also has a short way for each operation, a *call*: one method that takes what the operation needs, refined by more methods. Each binding has the same shortcuts, written as its language writes such things ([decision 0028](2)):"
-msgstr ""
+msgstr "KMIP 的每个操作都可以在每种语言中作为带有字段的请求来发送（[请求形式](1)）。Rust 客户端还为每个操作提供了一种简短的方式，即一个*调用*：一个接受该操作所需内容的方法，再用其他方法加以补充。每个绑定都有同样的快捷方法，按各自语言的习惯书写（[决策 0028](2)）："
 
 #: docs/shortcuts.md
 msgid "The same request"
-msgstr ""
+msgstr "同一个请求"
 
 #: docs/shortcuts.md
 msgid "The whole list, with the Rust name of each"
-msgstr ""
+msgstr "完整列表，以及每个的 Rust 名称"
 
 #: docs/shortcuts.md
 msgid "[rust/shortcuts.md](1)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[java/shortcuts.md](1)"
-msgstr ""
+msgstr "[java/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[csharp/shortcuts.md](1)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[cpp/shortcuts.md](1)"
-msgstr ""
+msgstr "[cpp/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[python/shortcuts.md](1)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[go/shortcuts.md](1)"
-msgstr ""
+msgstr "[go/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "[node/shortcuts.md](1)"
-msgstr ""
+msgstr "[node/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`, then `kmip_attributes_add_name`, `kmip_attributes_add_usage`"
-msgstr ""
+msgstr "`kmip_create_request_set_aes_key(&create, attributes, 256, &error)`，然后是 `kmip_attributes_add_name`、`kmip_attributes_add_usage`"
 
 #: docs/shortcuts.md
 msgid "[c/shortcuts.md](1)"
-msgstr ""
+msgstr "[c/shortcuts.md](1)"
 
 #: docs/shortcuts.md
 msgid "A shortcut builds the same request the request form builds: what it sends is the same, and so is everything that can be done with a request (send it, put it in a batch, send it without waiting, validate it, preview it). The request form stays, for every field the shortcuts do not cover."
-msgstr ""
+msgstr "快捷方法构造的请求与请求形式构造的相同：发送的内容相同，能对请求做的事情也都相同（发送、放入批处理、不等待地发送、验证、预览）。请求形式仍然保留，用于快捷方法没有涵盖的每个字段。"
 
 #: docs/shortcuts.md
 msgid "What the shortcuts fill"
-msgstr ""
+msgstr "快捷方法填写什么"
 
 #: docs/shortcuts.md
 msgid "These are the defaults: what a shortcut puts in the request that its arguments do not say. They are the same in every language."
-msgstr ""
+msgstr "以下是默认值：快捷方法放入请求、但其参数没有说明的内容。它们在每种语言中都相同。"
 
 #: docs/shortcuts.md
 msgid "Shortcut (Rust)"
-msgstr ""
+msgstr "快捷方法（Rust）"
 
 #: docs/shortcuts.md
 msgid "What it fills besides its arguments"
-msgstr ""
+msgstr "除参数外还填写什么"
 
 #: docs/shortcuts.md
 msgid "*Object Type* *Symmetric Key*; the attributes *Cryptographic Algorithm* and *Cryptographic Length*, first in the list"
-msgstr ""
+msgstr "*Object Type* 为 *Symmetric Key*；属性 *Cryptographic Algorithm* 和 *Cryptographic Length*，放在列表最前面"
 
 #: docs/shortcuts.md
 msgid "as `create_symmetric_key`, with the algorithm *AES*"
-msgstr ""
+msgstr "与 `create_symmetric_key` 相同，算法为 *AES*"
 
 #: docs/shortcuts.md
 msgid "*Cryptographic Algorithm* and *Cryptographic Length* in the *Common Attributes* (both keys)"
-msgstr ""
+msgstr "*Common Attributes*（两个密钥共用）中的 *Cryptographic Algorithm* 和 *Cryptographic Length*"
 
 #: docs/shortcuts.md
 msgid "*Object Type*, read from the object (a *Symmetric Key* object is of type *Symmetric Key*)"
-msgstr ""
+msgstr "*Object Type*，从对象读取（*Symmetric Key* 对象的类型就是 *Symmetric Key*）"
 
 #: docs/shortcuts.md
 msgid "the attribute *Name*, of type *Uninterpreted Text String*. Not of a key pair, which is two objects: in KMIP a name is of one object only. A *Name* added to a list of attributes without its type (type 0 in C, Java, C#, Python, Go and Node.js; the argument left out in C++) is the same"
-msgstr ""
+msgstr "属性 *Name*，类型为 *Uninterpreted Text String*。不用于密钥对，因为它是两个对象：在 KMIP 中一个名称只属于一个对象。加入属性列表而没有给出类型的 *Name*（在 C、Java、C#、Python、Go 和 Node.js 中类型为 0；在 C++ 中省略该参数）也是如此"
 
 #: docs/shortcuts.md
 msgid "a *Name* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "*Private Key Attributes* 中一个 *Name*，*Public Key Attributes* 中一个"
 
 #: docs/shortcuts.md
 msgid "*Create*, *Register*"
-msgstr ""
+msgstr "*Create*、*Register*"
 
 #: docs/shortcuts.md
 msgid "a *Cryptographic Usage Mask* in the *Private Key Attributes* and one in the *Public Key Attributes*"
-msgstr ""
+msgstr "*Private Key Attributes* 中一个 *Cryptographic Usage Mask*，*Public Key Attributes* 中一个"
 
 #: docs/shortcuts.md
 msgid "an *Attribute Reference* to the attribute of that tag; an *Attribute Reference* given instead of the tag is sent as it is ([a tag or an Attribute Reference](1))"
-msgstr ""
+msgstr "指向该标签所对应属性的 *Attribute Reference*；如果给出的是 *Attribute Reference* 而不是标签，则按原样发送（[标签或 Attribute Reference](1)）"
 
 #: docs/shortcuts.md
 msgid "the same, for the attribute to delete"
-msgstr ""
+msgstr "同上，用于要删除的属性"
 
 #: docs/shortcuts.md
 msgid "the cryptographic operations"
-msgstr ""
+msgstr "密码运算"
 
 #: docs/shortcuts.md
 msgid "*Init Indicator* true, *Final Indicator* true"
-msgstr ""
+msgstr "*Init Indicator* 为 true，*Final Indicator* 为 true"
 
 #: docs/shortcuts.md
 msgid "Every other shortcut copies its arguments into the fields of the same meaning (`encrypt(id, data)` is the *Unique Identifier* and the *Data* of *Encrypt*; `.iv(bytes)` is its *IV/Counter/Nonce*)."
-msgstr ""
+msgstr "其他每个快捷方法都把参数复制到含义相同的字段中（`encrypt(id, data)` 是 *Encrypt* 的 *Unique Identifier* 和 *Data*；`.iv(bytes)` 是它的 *IV/Counter/Nonce*）。"
 
 #: docs/shortcuts.md
 msgid "No shortcut fills the *Cryptographic Parameters*. If the key has none of its own, the request needs them: KMIP has no default for the *Block Cipher Mode*, and AES-GCM needs a *Tag Length* too (§4.16). Some servers assume both, and others refuse the request."
-msgstr ""
+msgstr "任何快捷方法都不填写 *Cryptographic Parameters*。如果密钥自身没有，请求就需要它们：KMIP 没有规定 *Block Cipher Mode* 的默认值，AES-GCM 还需要 *Tag Length*（§4.16）。有些服务器会自行假定两者，另一些则拒绝请求。"
 
 #: docs/shortcuts.md
 msgid "Shortcuts in each language"
-msgstr ""
+msgstr "各语言的快捷方法"
 
 #: docs/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have 24 of them, the starts programs write most, with the refinements of each; for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. [rust/shortcuts.md](1) lists every call and refinement of the Rust client and says which the bindings have."
-msgstr ""
+msgstr "Rust 客户端为客户端可发送的 64 个操作都提供了调用。各绑定有其中 24 个，即程序最常写的那些，并带有各自的附加设置；对于其他操作，以及快捷方法没有涵盖的任何字段，它们使用具有全部内容的请求形式。[rust/shortcuts.md](1) 列出了 Rust 客户端的每个调用和附加设置，并说明绑定中有哪些。"
 
 #: docs/shortcuts.md
 msgid "A batch in every language"
-msgstr ""
+msgstr "每种语言中的批处理"
 
 #: docs/shortcuts.md
 msgid "A batch is the same thing everywhere: requests added one by one, each giving a receipt; one message; each result asked for with its receipt. It starts from the client, or the asynchronous pool, that sends it."
-msgstr ""
+msgstr "批处理在各处都是一样的：逐个加入请求，每个得到一个回执；作为一条消息发送；用回执取得各自的结果。它从发送它的客户端或异步连接池开始。"
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "开始"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "加入"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "发送"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "一个结果"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,155 +14131,155 @@ msgstr "`batch.add(request)`，或 `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`，每个操作一个方法"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`，响应已经填好"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`，每个操作一个方法"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "完整内容见各指南的批处理页面：[Rust](1)、[Java](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)、[C](8)。"
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "停用一个对象需要一个或两个操作，取决于它的状态：KMIP 只销毁处于 Pre-Active 或 Deactivated 状态的对象（KMIP 2.1 §6.1.15），而 Compromised 的对象会成为 Destroyed Compromised（状态模型，§4.57），因此 Active 的对象要先吊销；服务器也可能拒绝吊销不是 Active 的对象（Cosmian KMS 5.30.0 会拒绝吊销 Pre-Active 的对象，除非原因是泄露）。因此每种语言都有 *retire*（退役），这是本库在标准操作之上提供的便利功能，不是 KMIP 的操作。它依次发送以下请求，每个都在单独的消息中："
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "对该对象的 *State* 执行 *Get Attributes*，除非程序给出了它所知道的状态。只读取状态：无论选项如何设置，响应中库无法读取的属性都会搁置一边；"
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "只有当状态为 *Active* 时，才用给出的原因执行 *Revoke*。在 KMIP 3.0 中，*Revoke* 总是使对象成为 Compromised（§6.1.51），因此在那里使用 *Deactivate*，除非原因是泄露（*Key Compromise*、*CA Compromise*、*AA Compromise*）。KMIP 的停用原因比吊销原因少：发送的代码是 *Unspecified*，消息则为原因中的消息或其代码的名称（`Superseded`）；"
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*，并返回它的响应。"
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**对象会被销毁，并且无法撤销**：只有该密钥才能打开的内容会丢失。"
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "如果服务器没有给出对象的状态，则不吊销而直接销毁。第一个失败的请求会使调用以其错误结束，已经完成的部分保持完成。"
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "标识符就是服务器给出的标识符，并保持其给出时的样子：KMIP 3.0 服务器可能用 *Reference* 来指定对象，并且不接受其他形式。*ID Placeholder* 和批处理中的位置会遭到拒绝，不发送任何内容：每个请求都在单独的消息中，没有它们可以指代的前一个请求。"
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "退役"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "已知的状态"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "`spec::State::Active` 作为第三个参数"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "`State.ACTIVE` 作为第三个参数"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "`KMIP_STATE_ACTIVE`，代替 0"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "原因是一个 *Revocation Reason*：在 Rust 中是 `RevocationReason::new(code)`；在各绑定中是该结构的一个条目，按各自的方式创建：Java `Structures.revocationReason(code)`、C# `Structures.RevocationReason(code)`、C++ `Structures::revocation_reason(code)`、Python `RevocationReason(...).to_item()`、Go `kmipkit.RevocationReason{...}.Item()`、Node.js `revocationReason(code)`、C `kmip_item_revocation_reason`。"
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "哪里有 retire"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "凡是快捷方法可以发送的地方都有 retire：每个客户端、连接池借出的客户端，以及每个异步连接池，在那里它的返回方式与其他快捷方法相同（future、协程、回调）。异步连接池在它的一个连接上依次发送这些请求，不阻塞调用方。"
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "客户端（以及连接池借出的客户端）"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "同步连接池本身"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`：连接池借出客户端，自身没有调用"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await`（`aio::Pool` 借出 `aio::Client`）"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`：与 Rust 相同"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`：与 Rust 相同"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "`client.retire(..)`，立即发送"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`，返回 `std::future<DestroyResponse>`"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`：Go 的连接池具有客户端的方法"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`，与连接池的其他方法一样等待响应"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`：与 Rust 相同"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`，然后 `kmip_retire`：与 Rust 相同"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`，其完成函数收到一个 `kmip_destroy_response`"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**不能用于批处理。** 批处理是一条消息，其中的请求由服务器一次性执行；而 retire 最多有三条消息，第二条和第三条取决于第一条的响应。因此它没有自己的请求：Python 的 `Batch` 为每个快捷方法都提供了方法，但没有 `retire`；在任何语言中，`retire` 都不会给 `batch.add` 提供任何内容。在批处理中，请写出 retire 会发送的内容：先 *Revoke*，再 *Destroy*（针对你知道处于 Active 的对象），使用它们的快捷方法所构造的请求。"
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "标签或 Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "Rust 的 `delete_attribute(id, ...)` 和 `get_attributes` 的 `.attribute(...)` 接受 `impl Into<AttributeReference>`，每个绑定也接受同样的三种形式："
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**标签**：指向该标签所对应属性的 *Attribute Reference*，可以是标准属性（*State*），也可以是使用厂商标签的属性；"
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**厂商属性的名称**，即它的 *Vendor Identification* 和 *Attribute Name*（[vendors.md](1)）；"
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "**一个 *Attribute Reference* 条目**，按原样发送。"
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,335 +14287,335 @@ msgstr "标签"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "厂商属性的名称"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "条目"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "用 `kmip_item_structure` 构造"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "快捷方法在哪里测试"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "除 Node.js 外，每个绑定都会检查各快捷方法构造的请求与请求形式构造的相同：Java 和 C# 中为 `ShortcutsTest`，C++ 中为 `tests/test_shortcuts.cpp`（其中一部分），Python 中为 `tests/test_shortcuts.py`，Go 中为 `shortcuts_test.go`，以及 `crates/kmipkit-ffi` 的 C 测试（`tests/c/abi.c`）。然后把测试服务器能执行的操作的请求发送到仓库的测试服务器（[测试](1)）。对于它不能执行的操作（*Certify*、*Sign*、*MAC*……），快捷方法只与请求形式比较，或发送后以不支持为由遭到拒绝，这表明消息已经传到。Node.js 的测试会向该服务器发送其中一些，但不作比较。"
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "快捷方法在每个绑定中都相同：接受 Rust 调用的参数，全部是必需的，并填写同样的默认值。某种语言如果增加了什么，那只是在同一个请求之上的便利（Java 和 C# 中标识符可以是字符串或 `Id`；Python 中用 `object_type=` 指定库不认识的对象）；各绑定的页面会说明。Go 有一处较少：其密码运算快捷方法的数据是字节。其他语言在那里还可以使用批处理中前一个请求的输出，而在 Go 中要写在快捷方法构造的请求里（[go/shortcuts.md](1)）。"
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "OASIS 用例回放器：`kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "OASIS 随 KMIP 2.0、2.1 和 3.0 发布了 609 个测试用例：由请求组成的文件，每个请求后面是符合标准的服务器给出的响应。它们原样保存在 [`tests/vectors/oasis/`](1) 中。`kmipkit-oasis-player` 把用例的请求发送给正在运行的服务器，并把返回的内容与用例比较。它逐个用例说明服务器是否通过，以及第一处差异在哪里。"
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "它测量的是**服务器**。读取这些文件的其他测试（[testing.md](1)）测量的是库：它能读取和写出其中的每条消息。"
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "该 crate 在仓库中，没有发布（[决策 0051](1)）。"
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[报告和状态](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[已知会失败的用例](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[用例如何回放](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[响应如何比较](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[它不能做什么](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[它如何测试](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "这会回放 KMIP 2.1 的四个服务器 profile 的 49 个强制用例：Baseline、Symmetric Key Lifecycle、Symmetric Key Foundry 和 Basic Cryptographic。"
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "服务器。必需。它的证书必须对应这个名称。"
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "它的端口，用于基于 TLS 的 TTLV；使用 `--https` 时用于 HTTPS。不指定时为 5696。"
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "使用 HTTPS，而不是直接使用 TLS。"
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "同上，使用此路径。不指定时为 `/kmip`。"
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv`（不指定时）、`json` 或 `xml`。后两者使用 HTTPS。以它们编码的响应，只按 Profiles 规定的形式读取。"
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "服务器证书的 CA，PEM 格式。"
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "客户端证书及其密钥，PEM 格式。两者要一起给出。"
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "用例：该文件夹及其子文件夹中的每个 `*.txt`。必需。"
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "只使用具有此名称的用例。`*` 表示任意文本。多次给出时，使用符合其中任何一个模式的用例。"
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "已知会失败的用例（[见下文](1)）。"
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "把报告也写到那里。"
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "用例的名称就是其文件的名称去掉 `.txt`：`BL-M-1-21`。用例按路径的顺序回放。"
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "报告和状态"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "每个用例一行，然后是计数。同样的行会写到标准输出和 `--report` 的文件。"
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "行"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "每个响应都与用例相同。"
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "有一个不相同。该行给出第一个：步骤（第一个请求是第 1 步）、条目、用例的预期以及服务器发送的内容。如果某个操作的结果不同，后面还有服务器的原因和消息。"
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "它失败了，并且在 `--expect-fail` 中。末尾是文件中的原因。无法为其打开连接的用例没有回放：无论文件怎么说，它都是 `FAIL`。"
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "它通过了，但在 `--expect-fail` 中。"
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "值的写法与库书写树的方式相同：先是类型，然后是值，使用 KMIP 的名称。报告中可能含有服务器发送的内容，包括密钥材料：这些用例只使用测试密钥。"
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "程序的状态："
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "所选的每个用例都通过，或失败但在 `--expect-fail` 中。"
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "有用例失败。或 `--expect-fail` 中的某个用例通过了：必须从文件中去掉它的行，这样文件就不会过时。"
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "没有回放任何内容：选项有误、文件无法读取，或没有具有这些名称的用例。"
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "已知会失败的用例"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail` 接受一个文本文件。每行是用例的名称、一个空格，以及失败的原因。原因是必需的。空行和以 `#` 开头的行没有作用。"
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "文件中有而没有选中的用例会忽略，因此同一个文件可用于 `--only` 不同的多次运行。"
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "用例如何回放"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**每个用例一个连接**，在第一个请求之前打开，在最后一个之后关闭。"
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "每个请求都按用例中的样子作为原始的树发送。回放器不使用库的类型化请求，因此它能发送类型化请求不会写出的内容，也能读取它们会拒绝的响应。"
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**符号。** 在每次运行都不同的值的位置上，用例写的是 `$UNIQUE_IDENTIFIER_0`、`$DATA_1` 等。第一个含有某个符号的响应给出它的值；之后的请求使用该值。如果请求中的符号还没有任何响应给出过（`$UNIQUE_IDENTIFIER_RANDOM_0`，即客户端在 *Import* 中选择的标识符），则使用为本次运行生成的值。"
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**时间。** `$NOW` 是用例开始的那一秒。`$NOW-3600` 是一小时之前。"
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**出现差异之后，用例的其余部分仍会发送。** 用例最后的请求会吊销并销毁它创建的内容；留在服务器上的内容会被下一个用例的 *Locate* 找到。报告中只有第一处差异，而该响应的标识符与其他响应的一样使用。如果连接失败，用例就在那里结束。"
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "响应如何比较"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "按顺序逐个条目比较：标签相同、类型相同、值相同。KMIP Profiles 2.1 第 4.1 节（*Permitted Test Case Variations*）列出了哪些可以不同，并说明其他任何差异都不符合标准。以下是这些规则，以及各自在 Profiles 中的原文依据。它们就是 [`compare.rs`](1) 开头的常量。"
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "哪些可以不同"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "指定对象的符号的值（`$UNIQUE_IDENTIFIER_0`、`$SHORT_UNIQUE_IDENTIFIER_0`）"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "由第一个响应给出。之后每一个的值都必须相同。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1，*Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "其他任何符号的值（`$DATA_0`、`$KEY_MATERIAL`、`$TICKET_VALUE`……）"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "该类型的任何值。下一个请求使用的是最后一个值：用例会用一个名称表示多个值。"
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "响应中的 `$NOW`"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "任何日期。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1，*Time Stamp*，以及“not specified in the request”（请求中没有指定）的日期"
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "响应中的 `$NOW-3600` 等"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "如果该用例的某个请求带有同样的符号，则为该请求给出的那一秒。"
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1：由请求确定的日期不会变化"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*、*Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "任何值。该条目必须存在。"
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*、*Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "可以有也可以没有，内容任意。"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1，“may or may not be included”（可以包含也可以不包含）"
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "用例中没有时，也可以有。"
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*、*Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "内容任意。该条目必须存在。"
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Query* 的响应中的 *Vendor Identification*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "任何值。"
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "*Attributes* 中的属性"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "顺序任意，并且可以有用例之外的其他属性。用例中的每一个都必须存在。"
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2，“any permutation”（任何排列），以及 4.1.1，“additional attributes”（附加的属性）"
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "*Query* 的响应"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "用例中的条目，顺序任意，可以有用例之外的其他条目。"
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1：服务器报告自己的操作和对象类型。**Profiles 没有说顺序可以变化：这是由用例得出的**，因为它们互相矛盾。`SASED-M-1` 中依次是 *Query*、*Locate* 和 *Destroy*，而 `QS-M-1` 中同样的操作按名称排列"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "三个版本的 `MSGENC-HTTPS-M-1`、`MSGENC-XML-M-1` 和 `MSGENC-JSON-M-1` 中，*Query* 的响应里的操作和对象类型"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "任意，但每种至少有一个。"
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
