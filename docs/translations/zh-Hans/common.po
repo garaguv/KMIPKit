@@ -6950,10 +6950,8 @@ msgid "No, but for a key that does not sign, a signature that cannot be checked 
 msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `NothingWasSent` 说明（自 1.6.0 起）。"
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
-msgstr "否，但发送多个请求的调用（`Retire`、`Rewrap`、转移）在第一个请求之后遭到拒绝时除外：由 `NothingWasSent` 说明（自 1.6.0 起）。"
+msgstr "否，但发送多个请求的调用（`Retire`、`Rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `NothingWasSent` 说明（自 1.6.0 起）。"
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."

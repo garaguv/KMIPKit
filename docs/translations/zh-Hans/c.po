@@ -1738,10 +1738,8 @@ msgid "Lists"
 msgstr "列表"
 
 #: docs/c/messages.md
-#, fuzzy
-#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
 msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
-msgstr "每个列表都是一个指针和一个计数。在请求中，它指向程序的数组；在响应中，它指向响应内部。如果程序的列表为空指针而计数不为 0，则会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`）：自 1.4.0 起；在此之前，会读取为空列表。"
+msgstr "每个列表都是一个指针和一个计数。在请求中，它指向程序的数组；在响应中，它指向响应内部。如果程序的列表为空指针而计数不为 0，则会遭到拒绝（`KMIP_STATUS_INVALID_ARGUMENT`）：自 1.4.0 起；在此之前，会读取为空列表。自 1.6.0 起，空指针而长度不为 0 的字节（`kmip_bytes`）同样会遭到拒绝；在此之前，会当作没有给出。"
 
 #: docs/c/messages.md
 msgid "Of"
@@ -3668,10 +3666,8 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "请求钩子（`kmip_options.request_hook`）拒绝了请求（`kmip_verdict_refuse`），或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/c/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
-msgstr "否，但发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移）在第一个请求之后遭到拒绝时除外：由 `kmip_error_nothing_was_sent` 说明（自 1.6.0 起）。"
+msgstr "否，但发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `kmip_error_nothing_was_sent` 说明（自 1.6.0 起）。"
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
@@ -3738,10 +3734,8 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "与消息分开的技术详细信息：OpenSSL 或操作系统所说的内容，服务器响应中问题所在的位置。"
 
 #: docs/c/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "是否可以确定服务器没有收到任何内容。发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
+msgstr "是否可以确定服务器没有收到任何内容。发送多个请求的调用（`kmip_retire`、`kmip_envelope_rewrap`、转移、[密码敏捷性](1)的任务）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
@@ -3793,7 +3787,7 @@ msgstr "是否有响应完整到达但无法读取，无论是否保留了它。
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
-msgstr ""
+msgstr "响应到达时使用的编码，无论是否保留了响应：`KMIP_ENCODING_*`。自 1.6.0 起。"
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
@@ -3801,7 +3795,7 @@ msgstr "0（`KMIP_ENCODING_TTLV`）：由 `kmip_error_has_unread_answer` 说明�
 
 #: docs/c/errors.md
 msgid "The same, only if it was kept."
-msgstr ""
+msgstr "同上，仅在保留了响应时才有。"
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7724,10 +7718,8 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "要从多个线程使用服务器，请使用连接池，而不是一个客户端和一个互斥锁：连接池会打开多个连接，等待服务器的线程不会耽误其他线程（[连接池](1)）。"
 
 #: docs/c/safety.md
-#, fuzzy
-#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
 msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
-msgstr "在运行期间加载库的程序（`dlopen`、`LoadLibrary`），在释放库的所有对象之后就可以卸载它，即使曾调用它的线程仍在继续：它们会正常结束。自 1.6.0 起，在 Linux 和 macOS 上，库在卸载之后会留在内存中，直到程序结束。"
+msgstr "在运行期间加载库的程序（`dlopen`、`LoadLibrary`），在释放库的所有对象之后就可以卸载它，即使曾调用它的线程仍在继续：它们会正常结束。自 1.6.0 起，库在卸载之后会留在内存中，直到程序结束。"
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
@@ -8094,10 +8086,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，[`v1.5.1`](1)。1.5.0 和 1.5.1 属于 ABI 2，之前的属于 ABI 1。由 CI 构建：每个平台一个归档，含有各头文件、共享库和静态库以及 `kmipkit.pc`，并带有校验和、SBOM 和来源证明（[发布版本包含什么](2)）。也可以从克隆的仓库构建库（[构建](3)）。没有系统软件包。"
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`crates/kmipkit/CHANGELOG.md`](1)：每个发布版本一个部分；`main` 上尚未发布的内容在 *Unreleased* 之下。"
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1)：每个发布版本一个部分；`main` 上尚未发布的内容在 *Unreleased* 之下和 [`docs/changes`](2) 中。"
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
@@ -8256,10 +8246,8 @@ msgid "Write down the version you have (`kmip_library_version()`), or, for a bui
 msgstr "请记下你所使用的版本（`kmip_library_version()`），对于从克隆的仓库构建的，则记下提交（`git rev-parse HEAD`）。"
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section, the files of `docs/changes` that name `c` and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr "要更换版本，请阅读所更改的内容：即 [`CHANGELOG.md`](1) 中两个版本之间的各部分，它们在 *Changed* 和 *Removed* 之下说明什么会破坏程序，以及 ABI 编号是否改变。在 `main` 的两个提交之间，则为其 **Unreleased** 部分，以及在克隆的仓库中运行 `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit`。"
+msgstr "要更换版本，请阅读所更改的内容：即 [`CHANGELOG.md`](1) 中两个版本之间的各部分，它们在 *Changed* 和 *Removed* 之下说明什么会破坏程序，以及 ABI 编号是否改变。在 `main` 的两个提交之间，则为其 **Unreleased** 部分、`docs/changes` 中指明 `c` 的文件，以及在克隆的仓库中运行 `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit`。"
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."

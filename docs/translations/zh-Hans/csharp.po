@@ -1986,10 +1986,8 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "用于 `ErrorKind.Pending` 的 *Asynchronous Correlation Value* 的 `byte[]` 副本；否则为空。"
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "可以确定请求从未到达服务器时为 `true`。发送多个请求的调用（`Retire`、`Rewrap`、转移）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
+msgstr "可以确定请求从未到达服务器时为 `true`。发送多个请求的调用（`Retire`、`Rewrap`、转移、[密码敏捷性](1)的任务）一旦发送了一个请求，无论因何停止，都为 false（自 1.6.0 起）。"
 
 #: docs/csharp/errors.md
 msgid "`true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -5676,10 +5674,8 @@ msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release 
 msgstr "Git 标签为 `csharp-vX.Y.Z`（最新的为 [`csharp-v1.5.1`](1)）。发布工作流构建 `KmipKit.X.Y.Z.nupkg`（`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`），将其附加到 GitHub 发布页，并发布到 NuGet（[发布版本](2)）。"
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/csharp/CHANGELOG.md`](1)：采用 Keep a Changelog 格式，尚未发布的内容在 *Unreleased* 之下。"
+msgstr "[`bindings/csharp/CHANGELOG.md`](1)：采用 Keep a Changelog 格式，尚未发布的内容在 *Unreleased* 之下和 [`docs/changes`](2) 中。"
 
 #: docs/csharp/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."

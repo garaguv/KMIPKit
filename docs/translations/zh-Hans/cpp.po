@@ -1262,10 +1262,8 @@ msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()`
 msgstr "`Listener::accept()` 或 `Listener::incoming()` 因调用了 `close()` 而返回。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](1))."
-msgstr "请求钩子（`ClientOptions::request_hook`）拒绝了请求，或交回了一个更改程序所写内容的请求：没有发送任何内容，其原因在消息中（[检查请求](1)）。"
+msgstr "请求钩子（`ClientOptions::request_hook`）拒绝了请求，或交回了一个更改程序所写内容的请求：该请求没有发送，其原因在消息中（[检查请求](1)）。"
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
@@ -1328,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`：`PendingError` 上的异步关联值。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：用于重试和版本的判断函数。对于 `ConfigurationError`，如果密钥、信封或转移在第一个请求之后失败，则第一个为 false；对于任何错误，发送多个请求的调用（`retire`、`rewrap`、转移）一旦发送了一个请求，它也为 false（自 1.6.0 起）。"
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：用于重试和版本的判断函数。对于 `ConfigurationError`，如果密钥、信封或转移在第一个请求之后失败，则第一个为 false；对于任何错误，发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）一旦发送了一个请求，它也为 false（自 1.6.0 起）。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
