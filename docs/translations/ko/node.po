@@ -3615,199 +3615,199 @@ msgstr "시크릿을 뺀 텍스트로 된 메시지마다와, TLS의 단계"
 
 #: docs/node/diagnostics.md
 msgid "A line (`LogLine`) starts with `conn=N call=M`, so that the lines of one request can be told from the others. It never has a secret; it does have host names and the names and identifiers of objects. What the program sets wins over the environment, which is read once. The logs are of the whole process: a worker thread that turns them on takes them from the function they had, and once it ends their lines go nowhere until another thread turns them on. Do it on the thread that lasts. `LogLevel` has the numbers that the C library gives the levels; no function here takes them. More: [the library's logs](1)."
-msgstr ""
+msgstr "줄(`LogLine`)은 한 요청의 줄을 다른 요청의 줄과 구별할 수 있도록 `conn=N call=M`으로 시작합니다. 시크릿은 절대 없으며, 호스트 이름과 객체의 이름과 식별자는 있습니다. 프로그램이 설정한 것이 한 번 읽는 환경 변수보다 우선합니다. 로그는 프로세스 전체의 것입니다. 로그를 켜는 워커 스레드는 전에 받던 함수에서 로그를 가져오며, 그 스레드가 끝나면 다른 스레드가 켤 때까지 줄은 아무 데도 가지 않습니다. 계속 남아 있는 스레드에서 켜세요. `LogLevel`에는 C 라이브러리가 수준에 주는 숫자가 있으며, 여기의 어떤 함수도 이를 받지 않습니다. 더 보기: [라이브러리의 로그](1)."
 
 #: docs/node/diagnostics.md
 msgid "Every response keeps the message it was read from: `rawTtlv`, `rawJson` or `rawXml`, whichever the connection uses. Unlike a trace it has everything, key material included:"
-msgstr ""
+msgstr "모든 응답은 읽어 온 메시지를 보관합니다: `rawTtlv`, `rawJson`, `rawXml` 중 연결이 사용하는 것. 트레이스와 달리 키 자료를 포함해 모든 것이 들어 있습니다:"
 
 #: docs/node/diagnostics.md
 msgid "`client.sendRaw(request)` gives the payload of a response as an `Item`, without reading it into a class: for a server that answers what KMIP does not say."
-msgstr ""
+msgstr "`client.sendRaw(request)`는 응답의 페이로드를 클래스로 읽지 않고 `Item`으로 줍니다. KMIP가 정하지 않은 것으로 응답하는 서버를 위한 것입니다."
 
 #: docs/node/diagnostics.md
 msgid "An answer that arrives whole and is not KMIP is an `InvalidResponse`, and no trace shows it. To see what the server sent, keep its start:"
-msgstr ""
+msgstr "온전히 도착했지만 KMIP가 아닌 응답은 `InvalidResponse`이며, 어떤 트레이스도 이를 보여 주지 않습니다. 서버가 무엇을 보냈는지 보려면 그 앞부분을 보관하세요:"
 
 #: docs/node/diagnostics.md
 msgid "It is off by default, and only for diagnosing: the answer can hold a key or a password. Nothing prints it unless the program does. Do not write `data` or `text` where others read, and turn it off again ([settings](1))."
-msgstr ""
+msgstr "응답에 키나 비밀번호가 있을 수 있으므로 기본적으로 꺼져 있으며, 진단만을 위한 것입니다. 프로그램이 출력하지 않으면 아무것도 이를 출력하지 않습니다. 다른 사람이 읽는 곳에 `data`나 `text`를 쓰지 말고, 다시 끄세요([설정](1))."
 
 #: docs/node/diagnostics.md
 msgid "`libraryVersion()`, `opensslVersion()`, `abiVersion()` and `libraryPath()` say which native library is loaded, and from where ([installation](1))."
-msgstr ""
+msgstr "`libraryVersion()`, `opensslVersion()`, `abiVersion()`, `libraryPath()`는 어떤 네이티브 라이브러리를 어디에서 불러왔는지 말합니다([설치](1))."
 
 #: docs/node/diagnostics.md
 msgid "From 1.5.0 on, `fipsState()` asks the OpenSSL that the library runs with, and gives a `FipsState`: for the log of a program when it starts, or to refuse to start without the module."
-msgstr ""
+msgstr "1.5.0부터 `fipsState()`는 라이브러리가 사용하는 OpenSSL에 묻고 `FipsState`를 줍니다. 시작할 때 프로그램의 로그에 남기거나, 모듈이 없으면 시작을 거부하기 위한 것입니다."
 
 #: docs/node/telemetry.md
 msgid "Part of the [Node.js guide](1). What is measured, and the names, are on the [page for every language](2)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 무엇을 측정하는지와 그 이름은 [모든 언어를 위한 페이지](2)에 있습니다."
 
 #: docs/node/telemetry.md
 msgid "`Telemetry`, of `kmipkit/telemetry`, turns the events of the [trace](1) into OpenTelemetry metrics and spans. It needs the OpenTelemetry API, which is an optional peer of the package:"
-msgstr ""
+msgstr "`kmipkit/telemetry`의 `Telemetry`는 [트레이스](1)의 이벤트를 OpenTelemetry 메트릭과 스팬으로 바꿉니다. 패키지의 선택적인 peer인 OpenTelemetry API가 필요합니다:"
 
 #: docs/node/telemetry.md
 msgid "`new Telemetry({ meterProvider, tracerProvider })` uses those given. Make one for the program, after the SDK is started. The meter and the tracer have the version of the library."
-msgstr ""
+msgstr "`new Telemetry({ meterProvider, tracerProvider })`는 준 것을 사용합니다. SDK를 시작한 뒤에, 프로그램에 하나를 만드세요. 미터와 트레이서에는 라이브러리의 버전이 있습니다."
 
 #: docs/node/telemetry.md
 msgid "To have the trace as well, call `telemetry.trace(event)` from a function of your own."
-msgstr ""
+msgstr "트레이스도 얻으려면 자체 함수에서 `telemetry.trace(event)`를 호출하세요."
 
 #: docs/node/telemetry.md
 msgid "`observePool` gives a function that stops reporting that pool. It does not keep the pool alive."
-msgstr ""
+msgstr "`observePool`은 그 풀의 보고를 멈추는 함수를 줍니다. 풀을 살아 있게 유지하지는 않습니다."
 
 #: docs/node/telemetry.md
 msgid "The span of a call has as its parent the span that was active where the call was made: of a `Client`, of one lent by a `Pool` and, from 1.4.0 on, of an `AsyncPool`, whose trace runs in the asynchronous context of the code that made the request. So the active span and every other `AsyncLocalStorage` are those of the request, also in a function of your own that calls `telemetry.trace(event)`. The context is kept only if the pool has a trace, until the request is answered. The program needs a context manager, which the OpenTelemetry SDK for Node.js installs. The span is made when the call ends; its start and duration are the call's."
-msgstr ""
+msgstr "호출의 스팬의 부모는 호출한 곳에서 활성이던 스팬입니다: `Client`, `Pool`이 빌려준 클라이언트, 그리고 1.4.0부터는 요청한 코드의 비동기 컨텍스트에서 트레이스가 실행되는 `AsyncPool`의 호출. 따라서 `telemetry.trace(event)`를 호출하는 자체 함수에서도 활성 스팬과 다른 모든 `AsyncLocalStorage`는 요청의 것입니다. 컨텍스트는 풀에 트레이스가 있을 때만, 요청이 응답받을 때까지 보관합니다. 프로그램에는 Node.js용 OpenTelemetry SDK가 설치하는 컨텍스트 관리자가 필요합니다. 스팬은 호출이 끝날 때 만들며, 그 시작과 걸린 시간은 호출의 것입니다."
 
 #: docs/node/telemetry.md
 msgid "A request of an `AsyncPool` that is aborted under way is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "진행 중에 중단(abort)된 `AsyncPool`의 요청도 `error.type`이 `CANCELLED`로 측정됩니다."
 
 #: docs/node/telemetry.md
 msgid "No attribute has an identifier, a name or a secret."
-msgstr ""
+msgstr "어떤 속성에도 식별자, 이름, 시크릿이 없습니다."
 
 #: docs/node/telemetry.md
 msgid "[`examples/telemetry.ts`](1) keeps the metrics in memory and prints their names; a program uses the exporter of its backend."
-msgstr ""
+msgstr "[`examples/telemetry.ts`](1)는 메트릭을 메모리에 보관하고 그 이름을 출력합니다. 프로그램은 자신의 백엔드의 익스포터를 사용합니다."
 
 #: docs/node/telemetry.md
 msgid "Without OpenTelemetry, the same numbers are in the events: `EventKind.CALL` has `operation` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationUs`, `errorKind` and `resultReason`, and `EventKind.POOL_WAITED` has `durationUs`. `pool.inUse`, `pool.idle` and `pool.size` say how the connections are."
-msgstr ""
+msgstr "OpenTelemetry가 없어도 같은 숫자가 이벤트에 있습니다. `EventKind.CALL`에는 `operation`(`Create`, `Get`. `Batch`. 이미 인코딩된 것이면 `Message`), `durationUs`, `errorKind`, `resultReason`이 있고, `EventKind.POOL_WAITED`에는 `durationUs`가 있습니다. `pool.inUse`, `pool.idle`, `pool.size`는 연결의 상태를 말합니다."
 
 #: docs/node/post-quantum.md
 msgid "Part of the [Node.js guide](1). What ML-DSA and ML-KEM do, what a server must have, and what to watch for are on the [page for every language](2). **It needs a KMIP 3.0 server**: with 2.0 or 2.1 the library refuses the request and sends nothing."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. ML-DSA와 ML-KEM이 하는 일, 서버에 있어야 하는 것, 주의할 것은 [모든 언어를 위한 페이지](2)에 있습니다. **KMIP 3.0 서버가 필요합니다.** 2.0이나 2.1이면 라이브러리가 요청을 거부하고 아무것도 보내지 않습니다."
 
 #: docs/node/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length, and is written with its fields:"
-msgstr ""
+msgstr "알고리즘이 크기를 정하므로 요청에는 길이가 없으며, 필드로 씁니다:"
 
 #: docs/node/post-quantum.md
 msgid "For ML-KEM, give `ML_KEM_768` and the usage `KEY_AGREEMENT` to both keys."
-msgstr ""
+msgstr "ML-KEM에서는 두 키 모두에 `ML_KEM_768`과 용도 `KEY_AGREEMENT`를 주세요."
 
 #: docs/node/post-quantum.md
 msgid "Each side then derives a key from its secret (`uniqueIdentifier` of the response) with [Derive Key](1), with the same method and the same *Derivation Data*. Bytes altered on the way give another secret and no error: use the key with AES-GCM or a MAC, which notice."
-msgstr ""
+msgstr "그다음 양쪽은 같은 방법과 같은 *Derivation Data*로 [Derive Key](1)를 사용해 자신의 시크릿(응답의 `uniqueIdentifier`)에서 키를 파생합니다. 도중에 바뀐 바이트는 다른 시크릿을 주며 오류는 없습니다. 이를 알아차리는 AES-GCM이나 MAC과 함께 키를 사용하세요."
 
 #: docs/node/post-quantum.md
 msgid "[`post-quantum.ts`](1) does all this, up to a message that one side encrypts and the other decrypts."
-msgstr ""
+msgstr "[`post-quantum.ts`](1)는 한쪽이 암호화하고 다른 쪽이 복호화하는 메시지까지 이 모두를 합니다."
 
 #: docs/node/post-quantum.md
 msgid "The TLS of the connection may be post-quantum too, with any version of KMIP ([connecting](1))."
-msgstr ""
+msgstr "연결의 TLS도 KMIP의 어느 버전에서든 양자 내성일 수 있습니다([연결](1))."
 
 #: docs/node/request-hook.md
 msgid "Part of the [Node.js guide](1). What a request hook sees and its rules are the same in every language: [request-hook.md](2)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 요청 훅이 무엇을 보는지와 그 규칙은 모든 언어에서 같습니다: [request-hook.md](2)."
 
 #: docs/node/request-hook.md
 msgid "**To allow only some algorithms, do not write a hook.** Write a policy file for [`kmipkit-agility`](1), which gives the client its hook. Write one yourself for what a policy does not cover: a rule of your own program, or a record of what it sends."
-msgstr ""
+msgstr "**일부 알고리즘만 허용하려면 훅을 작성하지 마세요.** 클라이언트에 훅을 주는 [`kmipkit-agility`](1)의 정책 파일을 작성하세요. 정책이 다루지 않는 것, 즉 프로그램 자체의 규칙이나 보내는 것의 기록에는 직접 작성하세요."
 
 #: docs/node/request-hook.md
 msgid "A `RequestHook` is a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`, or a promise of one:"
-msgstr ""
+msgstr "`RequestHook`은 헤더의 자격 증명을 뺀 요청 메시지를 `Item`으로 받아 `Verdict`나 그 Promise를 반환하는 함수입니다:"
 
 #: docs/node/request-hook.md
 msgid "The message is sent as it is"
-msgstr ""
+msgstr "메시지를 그대로 보냄"
 
 #: docs/node/request-hook.md
 msgid "The call is a `Refused` error, with the reason in its message; nothing is sent"
-msgstr ""
+msgstr "호출은 메시지에 사유가 있는 `Refused` 오류이며, 아무것도 보내지 않음"
 
 #: docs/node/request-hook.md
 msgid "This message is sent instead: the same one with fields added ([the rules](1))"
-msgstr ""
+msgstr "대신 이 메시지를 보냄: 필드를 추가한 같은 메시지([규칙](1))"
 
 #: docs/node/request-hook.md
 msgid "Anything else refuses the request too: a hook that throws, and one that forgets its `return`. A request that the rule could not judge is not sent."
-msgstr ""
+msgstr "다른 것도 모두 요청을 거부합니다: 예외를 던지는 훅과 `return`을 잊은 훅. 규칙이 판단할 수 없었던 요청은 보내지 않습니다."
 
 #: docs/node/request-hook.md
 msgid "This one refuses every *Destroy*:"
-msgstr ""
+msgstr "다음은 모든 *Destroy*를 거부합니다:"
 
 #: docs/node/request-hook.md
 msgid "The item the hook is given is a copy: changing it changes nothing. A hook that adds fields builds the message to send and returns it in `fill`: [`examples/request-hook.ts`](1) puts the key of a *Create* in a group, and refuses any algorithm but AES and every *Create Key Pair*. It is not a rule for every key: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and it lets them through. A message that changes or takes away what the program wrote is `Refused`."
-msgstr ""
+msgstr "훅이 받는 항목은 사본이므로 바꿔도 아무것도 바뀌지 않습니다. 필드를 추가하는 훅은 보낼 메시지를 만들어 `fill`로 반환합니다. [`examples/request-hook.ts`](1)는 *Create*의 키를 한 그룹에 넣고, AES가 아닌 모든 알고리즘과 모든 *Create Key Pair*를 거부합니다. 모든 키에 대한 규칙은 아닙니다. *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key*, *Join Split Key*도 키를 만들며, 이 훅은 이들을 통과시킵니다. 프로그램이 쓴 것을 바꾸거나 빼는 메시지는 `Refused`입니다."
 
 #: docs/node/request-hook.md
 msgid "`requestHook` in the options: every client of a `Pool` made with them, and an `AsyncPool`, asks it. On a client or an `AsyncPool` that exists, `setRequestHook(hook)` sets another, and `setRequestHook(null)` stops asking. `validateRequest` and `previewRequest` ask it too."
-msgstr ""
+msgstr "옵션의 `requestHook`: 이것으로 만든 `Pool`의 모든 클라이언트와 `AsyncPool`이 훅에 묻습니다. 이미 있는 클라이언트나 `AsyncPool`에서는 `setRequestHook(hook)`이 다른 것을 설정하고, `setRequestHook(null)`이 묻기를 멈춥니다. `validateRequest`와 `previewRequest`도 훅에 묻습니다."
 
 #: docs/node/request-hook.md
 msgid "The rules here"
-msgstr ""
+msgstr "여기서의 규칙"
 
 #: docs/node/request-hook.md
 msgid "**It may be asynchronous**, and the request waits for it, without a limit of its own. Keep it short: the connection is taken meanwhile."
-msgstr ""
+msgstr "**비동기일 수 있으며**, 요청은 자체 제한 없이 이를 기다립니다. 짧게 유지하세요. 그동안 연결을 차지합니다."
 
 #: docs/node/request-hook.md
 msgid "**It cannot use the client that asks it**: a `StateError`. It may use another client."
-msgstr ""
+msgstr "**자신에게 묻는 클라이언트를 사용할 수 없습니다**: `StateError`. 다른 클라이언트는 사용할 수 있습니다."
 
 #: docs/node/request-hook.md
 msgid "**The message has the values of the request**, key material included for a *Register*. It is erased when it is collected, or with `dispose()`."
-msgstr ""
+msgstr "**메시지에는** *Register*의 키 자료를 포함해 **요청의 값이 있습니다.** 수거될 때, 또는 `dispose()`로 지웁니다."
 
 #: docs/node/request-hook.md
 msgid "It runs in the asynchronous context of the call, so an `AsyncLocalStorage` of the program gives what it gave where the call was made. For an `AsyncPool` it does not."
-msgstr ""
+msgstr "호출의 비동기 컨텍스트에서 실행되므로, 프로그램의 `AsyncLocalStorage`는 호출한 곳에서 주던 것을 줍니다. `AsyncPool`에서는 그렇지 않습니다."
 
 #: docs/node/envelope.md
 msgid "Part of the [Node.js guide](1). Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key. When to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). The program is [`envelope.ts`](4)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 데이터는 한 번만 쓰는 자체 키로 프로그램에서 봉인하고, KMS는 그 키만 암호화합니다. 언제 쓰고 언제 쓰지 않는지와 설정마다의 대가는 [envelope.md](2)에, 바이트는 [형식](3)에 있습니다. 프로그램은 [`envelope.ts`](4)입니다."
 
 #: docs/node/envelope.md
 msgid "The **context** is bytes of yours, not stored, that must be the same to open: it binds the data to its place."
-msgstr ""
+msgstr "**컨텍스트**는 저장되지 않으며 열 때 같아야 하는 여러분의 바이트입니다. 데이터를 그 자리에 묶습니다."
 
 #: docs/node/envelope.md
 msgid "Data that was changed, or a context or a key that is not the one it was sealed with, is an `Integrity` error, with one message that does not say which. Data sealed with a key that the envelope does not accept is a `ConfigurationError`, before anything is sent."
-msgstr ""
+msgstr "바뀐 데이터이거나, 봉인할 때의 것이 아닌 컨텍스트나 키이면 `Integrity` 오류이며, 메시지는 하나이고 어느 것인지 말하지 않습니다. 봉투가 받아들이지 않는 키로 봉인한 데이터는 무언가를 보내기 전의 `ConfigurationError`입니다."
 
 #: docs/node/envelope.md
 msgid "One envelope serves many calls at once, each with its own client: `pool.use((client) => envelope.seal(client, data, context))`. It takes a `Client` and not an `AsyncPool`."
-msgstr ""
+msgstr "봉투 하나를 많은 호출이 각각 자체 클라이언트로 동시에 사용합니다: `pool.use((client) => envelope.seal(client, data, context))`. `AsyncPool`이 아니라 `Client`를 받습니다."
 
 #: docs/node/envelope.md
 msgid "The encryption runs off the event loop, with the rest of the call."
-msgstr ""
+msgstr "암호화는 호출의 나머지와 함께 이벤트 루프 밖에서 실행됩니다."
 
 #: docs/node/envelope.md
 msgid "The second argument of `new Envelope(key, options)` (`EnvelopeOptions`), or a method of the envelope. Each method gives a promise, which waits for the calls running (`await envelope.accept(key)`):"
-msgstr ""
+msgstr "`new Envelope(key, options)`의 두 번째 인수(`EnvelopeOptions`), 또는 봉투의 메서드. 메서드는 각각 실행 중인 호출을 기다리는 Promise를 줍니다(`await envelope.accept(key)`):"
 
 #: docs/node/envelope.md
 msgid "`accept(key)`, one key in each call"
-msgstr ""
+msgstr "`accept(key)`, 호출마다 키 하나"
 
 #: docs/node/envelope.md
 msgid "Also opens data sealed with another KMS key: an older one, after a rotation"
-msgstr ""
+msgstr "다른 KMS 키로 봉인한 데이터도 엶: 교체한 뒤의 더 오래된 키"
 
 #: docs/node/envelope.md
 msgid "Only the envelope's key"
-msgstr ""
+msgstr "봉투의 키만"
 
 #: docs/node/envelope.md
 msgid "Opens data sealed with any key the client may use"
-msgstr ""
+msgstr "클라이언트가 사용할 수 있는 아무 키로나 봉인한 데이터를 엶"
 
 #: docs/node/envelope.md
 msgid "The size of the segments it seals, 16 bytes to 16 MiB"
-msgstr ""
+msgstr "봉인하는 세그먼트의 크기. 16바이트에서 16 MiB까지"
 
 #: docs/node/envelope.md
 msgid "64 KiB"
@@ -3815,19 +3815,19 @@ msgstr "64 KiB"
 
 #: docs/node/envelope.md
 msgid "How it encrypts what it seals, 1 or 2 ([the two suites](1)). It reads both. From 1.5.0 on, in the C library too"
-msgstr ""
+msgstr "봉인하는 것을 암호화하는 방법, 1이나 2([두 스위트](1)). 읽기는 둘 다 함. C 라이브러리에서도 1.5.0부터"
 
 #: docs/node/envelope.md
 msgid "One data key for up to so many messages (2^32 at most), for so long. Zero for either turns it off"
-msgstr ""
+msgstr "최대 그만큼의 메시지(최대 2^32)에, 그만큼의 시간 동안 데이터 키 하나. 어느 쪽이든 0이면 끔"
 
 #: docs/node/envelope.md
 msgid "How many bytes that data key seals, up to 1 TiB. Zero turns the reuse off"
-msgstr ""
+msgstr "그 데이터 키가 봉인하는 바이트 수, 최대 1 TiB. 0이면 재사용을 끔"
 
 #: docs/node/envelope.md
 msgid "Keeps so many opened data keys, each for so long. Zero for either turns it off"
-msgstr ""
+msgstr "연 데이터 키를 그만큼의 개수, 각각 그만큼의 시간 동안 보관함. 어느 쪽이든 0이면 끔"
 
 #: docs/node/envelope.md
 msgid "Reusing and caching save calls to the KMS. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `string`, or an `Id` if it was given one. All are from 1.4.0 on."
@@ -3835,99 +3835,99 @@ msgstr ""
 
 #: docs/node/envelope.md
 msgid "Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`."
-msgstr ""
+msgstr "`ms`는 각각 정수입니다. 소수나 음수는 `RangeError`입니다."
 
 #: docs/node/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**데이터 키를 재사용하거나 캐시하는 동안에는** 준 시간이 지날 때까지 **폐기된 KMS 키가 계속 동작합니다.** `envelope.clearDataKeys()`는 보관한 데이터 키를 지워 다음 호출이 KMS에 묻게 합니다. 설정과 달리 실행 중인 호출을 기다리지 않습니다. 이 설정들의 다른 대가와 숫자를 고르는 방법은 [envelope.md](1)에 있습니다."
 
 #: docs/node/envelope.md
 msgid "Large data and files"
-msgstr ""
+msgstr "큰 데이터와 파일"
 
 #: docs/node/envelope.md
 msgid "The target is written to a new file beside it and renamed at the end: whole or not at all. When opening, only its owner can read that file (on Unix), and a failure leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "대상은 옆에 있는 새 파일에 쓴 다음 끝에 이름을 바꿉니다. 온전하거나 아예 없습니다. 열 때는 소유자만 그 파일을 읽을 수 있고(Unix에서), 실패하면 대상은 있던 그대로입니다. Unix에서 나중에 오는 실패가 하나 있습니다. 이름 변경을 디스크에 쓸 수 없는 경우입니다. 그 오류는 대상이 대체되었다고 말합니다([자세히](1))."
 
 #: docs/node/envelope.md
 msgid "`sealStream` and `openStream` read a source to its end and write a target, a segment at a time. **Both kinds of streams are taken**: a source is a `Readable` of Node.js, a `ReadableStream` of the web, or any iterable of bytes (`ByteSource`); a target is a `Writable` or a `WritableStream` (`ByteTarget`). Neither is closed."
-msgstr ""
+msgstr "`sealStream`과 `openStream`은 한 번에 세그먼트 하나씩, 소스를 끝까지 읽고 대상에 씁니다. **두 종류의 스트림을 모두 받습니다**: 소스는 Node.js의 `Readable`, 웹의 `ReadableStream`, 또는 바이트의 아무 이터러블(`ByteSource`)이고, 대상은 `Writable`이나 `WritableStream`(`ByteTarget`)입니다. 어느 쪽도 닫지 않습니다."
 
 #: docs/node/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` fails, discard everything it wrote. `openFile` does that for you."
-msgstr ""
+msgstr "**스트림을 열면 끝을 검증하기 전에 데이터를 씁니다.** 세그먼트마다 쓰기 전에 인증하지만, 잘린 데이터는 끝에서야 드러납니다. `openStream`이 실패하면 쓴 것을 모두 버리세요. `openFile`은 이를 대신 해 줍니다."
 
 #: docs/node/envelope.md
 msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
-msgstr ""
+msgstr "실패한 스트림은 자체 오류로 호출을 실패하게 합니다. 스트림이 실행되는 동안 클라이언트를 차지하므로 풀의 것을 사용하세요. 같은 클라이언트에 무언가를 요청하는 프로그램의 스트림은 자기 자신을 기다리게 됩니다: `StateError`."
 
 #: docs/node/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr ""
+msgstr "`rewrap`은 다른 KMS 키를 위한 같은 봉인한 데이터를 줍니다. 그 데이터 키만 다시 암호화하고, 데이터는 복사하며, 컨텍스트는 필요 없습니다. `rewrapFile`은 파일에 이를 합니다. `rewrapFiles`는 많은 파일을 그 자리에서 봉투 자체의 키로 옮깁니다:"
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."
-msgstr ""
+msgstr "이미 새 키 아래에 있는 파일은 그대로 두므로, 멈춘 뒤에 다시 실행하면 계속합니다. 실패한 것은 보고서(`RewrapReport`)에 있으며 다른 것은 그래도 옮깁니다. 이전 키를 파기하기 전에 확인할 것: [envelope.md](1)."
 
 #: docs/node/envelope.md
 msgid "`BlindIndex` gives a keyed fingerprint of a value, always the same for the same value, for a second column that finds the rows of an encrypted one. **It shows which rows have equal values**: [what it reveals, and when not to use it](1). [Encrypted fields](2) has it with a table."
-msgstr ""
+msgstr "`BlindIndex`는 암호화된 컬럼의 행을 찾는 두 번째 컬럼을 위해, 같은 값이면 항상 같은, 키가 있는 지문을 줍니다. **어떤 행의 값이 같은지 보여 줍니다**: [드러내는 것과 사용하지 않을 때](1). 표와 함께 쓰는 것은 [암호화된 필드](2)에 있습니다."
 
 #: docs/node/envelope.md
 msgid "It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous, and gives `null` for `null`."
-msgstr ""
+msgstr "컬럼 하나의 것이며 열 때만 KMS에 묻습니다. `fingerprint`는 동기식이고, `null`이면 `null`을 줍니다."
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
-msgstr ""
+msgstr "`Envelope.info(sealed)`와 `Envelope.infoFile(path)`는 KMS 없이 헤더를 읽습니다: 지정하는 `key`, `segmentSize`, `headerSize`, `sealedSize`, `plaintextSize`가 있는 `SealedInfo`. 데이터를 열 때까지 그 어떤 것도 인증되지 않았습니다. 둘 다 동기식입니다. `infoFile`은 이벤트 루프에서 파일의 헤더를 읽습니다."
 
 #: docs/node/field-encryption.md
 msgid "Encrypted fields of a database"
-msgstr ""
+msgstr "데이터베이스의 암호화된 필드"
 
 #: docs/node/field-encryption.md
 msgid "Part of the [Node.js guide](1). A value is sealed before it is written and opened after it is read, so that the database, its backups and its administrators see only sealed bytes. What is stored, what cannot be done with it and how the key is rotated are the same in every language: [field-encryption.md](2). Read there **why a search by an encrypted column finds nothing**; to look for a value, give the table [a column with its fingerprint](3)."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 값은 쓰기 전에 봉인하고 읽은 뒤에 열므로, 데이터베이스, 그 백업, 관리자는 봉인된 바이트만 봅니다. 무엇을 저장하는지, 그것으로 할 수 없는 것, 키를 교체하는 방법은 모든 언어에서 같습니다: [field-encryption.md](2). **암호화된 컬럼으로 하는 검색이 아무것도 찾지 못하는 이유**를 거기서 읽으세요. 값을 찾으려면 표에 [그 지문이 있는 컬럼](3)을 두세요."
 
 #: docs/node/field-encryption.md
 msgid "`EncryptedString` seals a text into base64, for a text column, and `EncryptedBytes` bytes, for a binary one. `null` stays `null`. The other languages of KMIPKit read what it wrote."
-msgstr ""
+msgstr "`EncryptedString`은 텍스트 컬럼을 위해 텍스트를 base64로, `EncryptedBytes`는 바이너리 컬럼을 위해 바이트를 봉인합니다. `null`은 `null`로 남습니다. KMIPKit의 다른 언어가 이것이 쓴 것을 읽습니다."
 
 #: docs/node/field-encryption.md
 msgid "The third argument is the **context**: the column the value belongs to. A value copied to another one does not open there. To bind it to its row too, put the row's key in the context: `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` is cheap to make."
-msgstr ""
+msgstr "세 번째 인수는 **컨텍스트**, 즉 값이 속한 컬럼입니다. 다른 컬럼으로 복사한 값은 거기서 열리지 않습니다. 행에도 묶으려면 컨텍스트에 행의 키를 넣으세요. `` new EncryptedString(envelope, connections, `customers.iban.${id}`) `` 는 만드는 비용이 적습니다."
 
 #: docs/node/field-encryption.md
 msgid "The two options of the envelope save calls to the KMS: without them, each value written or read is one ([what they cost](1))."
-msgstr ""
+msgstr "봉투의 두 옵션은 KMS 호출을 아낍니다. 없으면 쓰거나 읽는 값마다 호출이 하나입니다([그 대가](1))."
 
 #: docs/node/field-encryption.md
 msgid "The envelope and the pool are the program's to close, once nothing uses them."
-msgstr ""
+msgstr "봉투와 풀은 더 이상 사용하는 것이 없을 때 프로그램이 닫아야 합니다."
 
 #: docs/node/field-encryption.md
 msgid "No error has the clear value. One that does not open is an `Integrity`; a stored text that is not base64, or a value that is not valid Unicode, a `RangeError` that names the context."
-msgstr ""
+msgstr "어떤 오류에도 평문 값은 없습니다. 열리지 않는 것은 `Integrity`이고, base64가 아닌 저장된 텍스트나 유효한 Unicode가 아닌 값은 컨텍스트를 말하는 `RangeError`입니다."
 
 #: docs/node/field-encryption.md
 msgid "[`examples/field-encryption.ts`](1) is a whole program with `node:sqlite`."
-msgstr ""
+msgstr "[`examples/field-encryption.ts`](1)는 `node:sqlite`를 쓰는 완전한 프로그램입니다."
 
 #: docs/node/field-encryption.md
 msgid "With a database library"
-msgstr ""
+msgstr "데이터베이스 라이브러리와 함께"
 
 #: docs/node/field-encryption.md
 msgid "There is no adapter for one, on purpose: the converters of the libraries most used (the transformers of TypeORM, the custom types of Drizzle, the getters and setters of Sequelize) are synchronous, and sealing asks the KMS. So the two calls go around the query, in the function that reads or writes the table, and work with any library:"
-msgstr ""
+msgstr "이를 위한 어댑터는 일부러 두지 않았습니다. 가장 많이 쓰는 라이브러리의 변환기(TypeORM의 transformer, Drizzle의 사용자 지정 타입, Sequelize의 getter와 setter)는 동기식인데, 봉인은 KMS에 묻습니다. 그래서 두 호출은 표를 읽거나 쓰는 함수에서 쿼리의 앞뒤에 두며, 어느 라이브러리와도 동작합니다:"
 
 #: docs/node/field-encryption.md
 msgid "A library whose hooks may be asynchronous can have the two calls there: the query extensions of Prisma, the hooks of Knex. Those were not tried with this package."
-msgstr ""
+msgstr "훅이 비동기일 수 있는 라이브러리에는 두 호출을 거기에 둘 수 있습니다: Prisma의 쿼리 확장, Knex의 훅. 이들은 이 패키지와 함께 시도하지 않았습니다."
 
 #: docs/node/field-encryption.md
 msgid "A second column holds a fingerprint of the value, which the queries compare. **It shows which rows have equal values**: read [what it reveals](1) and for which columns not to use it, before anything else."
-msgstr ""
+msgstr "두 번째 컬럼에는 쿼리가 비교하는 값의 지문이 있습니다. **어떤 행의 값이 같은지 보여 줍니다.** 다른 무엇보다 먼저 [드러내는 것](1)과 어떤 컬럼에 사용하지 않는지 읽으세요."
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
@@ -3935,51 +3935,51 @@ msgstr "지문의 키는 `BlindIndex.newKey(envelope, client)`나 [명령줄](1)
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
-msgstr ""
+msgstr "`BlindIndex.open(envelope, client, sealedKey, context)`는 프로그램이 시작할 때 한 번 KMS에 묻습니다. `fingerprint`는 아무것도 묻지 않고, `null`이면 `null`을 주며, 동기식이므로 아무 라이브러리의 훅이나 변환기가 호출할 수 있습니다."
 
 #: docs/node/field-encryption.md
 msgid "`dispose()` erases its key, once nothing uses it."
-msgstr ""
+msgstr "더 이상 사용하는 것이 없으면 `dispose()`가 그 키를 지웁니다."
 
 #: docs/node/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column. The walk:"
-msgstr ""
+msgstr "[단계](1)는 둘 모두 같습니다. 다른 키는 다른 컬럼입니다. 순회:"
 
 #: docs/node/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. Read a large table in batches, by its primary key."
-msgstr ""
+msgstr "여기의 값은 봉인하기 전에 정규화했습니다. 여러분의 것은 그렇지 않았다면 지문을 만들기 전에 각각 정규화하세요. 큰 표는 기본 키 순서로 나눠 읽으세요."
 
 #: docs/node/field-encryption.md
 msgid "The new envelope has the new key and accepts the old one, so new values are sealed with the new and the old ones open. Then each stored value moves, without its data being decrypted:"
-msgstr ""
+msgstr "새 봉투에는 새 키가 있고 이전 키를 받아들이므로, 새 값은 새 키로 봉인되고 이전 값은 열립니다. 그다음 저장된 값이 각각, 데이터를 복호화하지 않고 옮겨집니다:"
 
 #: docs/node/field-encryption.md
 msgid "Write it back only if the column still holds what was read (`update customers set iban = $1 where id = $2 and iban = $3`), in batches by primary key, with no transaction open meanwhile ([the rest](1))."
-msgstr ""
+msgstr "컬럼에 읽은 것이 그대로 있을 때만 다시 쓰고(`update customers set iban = $1 where id = $2 and iban = $3`), 기본 키 순서로 나눠, 그동안 열려 있는 트랜잭션 없이 하세요([나머지](1))."
 
 #: docs/node/jwt.md
 msgid "Signing JSON Web Tokens in Node.js"
-msgstr ""
+msgstr "Node.js에서 JSON Web Token에 서명하기"
 
 #: docs/node/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, publicKey, 'PS256')`. A `JwsKey` has nothing to close, and serves any number of calls at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 키는 RS256으로 서명합니다. RSA의 다른 알고리즘을 쓰려면 어느 것인지 지정하세요: `JwsKey.read(client, publicKey, 'PS256')`. `JwsKey`에는 닫을 것이 없으며, 각각 [풀](1)의 클라이언트로 몇 개의 호출이든 동시에 사용합니다."
 
 #: docs/node/jwt.md
 msgid "A token"
-msgstr ""
+msgstr "토큰"
 
 #: docs/node/jwt.md
 msgid "`sign` takes what JWS signs, `base64url(header) + '.' + base64url(claims)`, and the *Unique Identifier* of the private key. The answer is the third part of the token, before base64url. That is all there is to a signer: the class `KmsSigner` of [`jwt.ts`](1), to copy:"
-msgstr ""
+msgstr "`sign`은 JWS가 서명하는 것인 `base64url(header) + '.' + base64url(claims)`와 개인 키의 *Unique Identifier*를 받습니다. 응답은 base64url로 만들기 전의, 토큰의 세 번째 부분입니다. 서명자는 이것이 전부입니다: 복사해 쓸 수 있는 [`jwt.ts`](1)의 클래스 `KmsSigner`:"
 
 #: docs/node/jwt.md
 msgid "Then `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })` is the token."
-msgstr ""
+msgstr "그러면 `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() / 1000) + 600 })`이 토큰입니다."
 
 #: docs/node/jwt.md
 msgid "**The libraries of tokens cannot sign with it.** `jose` and `jsonwebtoken`, the most used, take the key itself and not a function that signs. So the token is written as above, and **the library verifies it**: from the JWK Set, a token of KMIPKit is as any other. Do not write the verification yourself: it is more than the signature."
-msgstr ""
+msgstr "**토큰 라이브러리는 이것으로 서명할 수 없습니다.** 가장 많이 쓰는 `jose`와 `jsonwebtoken`은 서명하는 함수가 아니라 키 자체를 받습니다. 그래서 토큰은 위처럼 쓰고 **라이브러리가 이를 검증합니다.** JWK Set에서 보면 KMIPKit의 토큰은 다른 것과 같습니다. 검증을 직접 작성하지 마세요. 서명 확인만으로는 충분하지 않습니다."
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
@@ -3987,139 +3987,139 @@ msgstr "프로그램이 `/.well-known/jwks.json`에서 응답하는 것: 서명�
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."
-msgstr ""
+msgstr "HTTPS로 게시하세요. 그 주소가 응답하는 것을 바꿀 수 있는 누구나 토큰에 서명할 수 있습니다."
 
 #: docs/node/jwt.md
 msgid "[`jwt.ts`](1) signs, verifies with `node:crypto` from the JWK Set alone and changes the key:"
-msgstr ""
+msgstr "[`jwt.ts`](1)는 서명하고, JWK Set만으로 `node:crypto`로 검증하고, 키를 바꿉니다:"
 
 #: docs/node/platform-keys.md
 msgid "A key of the KMS that signs or decrypts, in Node.js"
-msgstr ""
+msgstr "Node.js에서 서명하거나 복호화하는 KMS의 키"
 
 #: docs/node/platform-keys.md
 msgid "**Node.js has no interface for a private key that is somewhere else.** Its `KeyObject` holds the key, and `sign` of `node:crypto`, `node:tls` and `node:https` have no option for a function that signs in its place. So `KmipKey` is a type of KMIPKit with a function that signs, as in C and C++: for your own code, and for the libraries that ask the program for the signature."
-msgstr ""
+msgstr "**Node.js에는 다른 곳에 있는 개인 키를 위한 인터페이스가 없습니다.** `KeyObject`에는 키가 들어 있고, `node:crypto`의 `sign`, `node:tls`, `node:https`에는 그 자리에서 서명하는 함수를 위한 옵션이 없습니다. 그래서 `KmipKey`는 C와 C++에서처럼 서명하는 함수가 있는 KMIPKit의 타입입니다. 자체 코드와, 프로그램에 서명을 요청하는 라이브러리를 위한 것입니다."
 
 #: docs/node/platform-keys.md
 msgid "`publicKey` is a `KeyObject`: `signer.publicKey.export({ format: 'pem', type: 'spki' })` is its PEM. `signer.privateKeyId` is the identifier of the private key, a `string` or an `Id`, as it was given. The options of `sign` (`SignOptions`):"
-msgstr ""
+msgstr "`publicKey`는 `KeyObject`입니다: `signer.publicKey.export({ format: 'pem', type: 'spki' })`가 그 PEM입니다. `signer.privateKeyId`는 개인 키의 식별자이며, 준 그대로 `string`이나 `Id`입니다. `sign`의 옵션(`SignOptions`):"
 
 #: docs/node/platform-keys.md
 msgid "`SHA_256`, `SHA_384` or `SHA_512`; none for Ed25519"
-msgstr ""
+msgstr "`SHA_256`, `SHA_384`, `SHA_512`. Ed25519에는 없음"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, `PKCS1_V1_5` or `PSS`; none for the others"
-msgstr ""
+msgstr "RSA 키이면 `PKCS1_V1_5`나 `PSS`. 다른 키에는 없음"
 
 #: docs/node/platform-keys.md
 msgid "What is given is the digest already, not the message. The message is better: Utimaco ESKM 8.54.9 [does not sign a digest well](1)"
-msgstr ""
+msgstr "준 것이 메시지가 아니라 이미 다이제스트임. 메시지가 더 낫습니다. Utimaco ESKM 8.54.9는 [다이제스트에 제대로 서명하지 못합니다](1)"
 
 #: docs/node/platform-keys.md
 msgid "Of an RSA key, with a library that gives only the digest:"
-msgstr ""
+msgstr "RSA 키로, 다이제스트만 주는 라이브러리와 함께:"
 
 #: docs/node/platform-keys.md
 msgid "The signature of ECDSA is in DER. For R and S, as the Web Crypto API writes them, read a [`JwsKey`](1), which gives them so."
-msgstr ""
+msgstr "ECDSA의 서명은 DER입니다. Web Crypto API가 쓰는 대로 R과 S로 얻으려면, 그렇게 주는 [`JwsKey`](1)를 읽으세요."
 
 #: docs/node/platform-keys.md
 msgid "The key has nothing to close, and signs any number of times at once: each takes a client of the pool, and waits if all are in use. **The pool is yours, and has to outlive it.**"
-msgstr ""
+msgstr "키에는 닫을 것이 없으며, 동시에 몇 번이든 서명합니다. 매번 풀의 클라이언트를 가져가고, 모두 사용 중이면 기다립니다. **풀은 여러분의 것이며, 키보다 오래 남아 있어야 합니다.**"
 
 #: docs/node/platform-keys.md
 msgid "What it does not sign with is a `ConfigurationError`, and nothing is sent. A signature that is not of its public key is an `InvalidResponse`, and is not given."
-msgstr ""
+msgstr "서명에 쓰지 않는 것은 `ConfigurationError`이며 아무것도 보내지 않습니다. 공개 키의 것이 아닌 서명은 `InvalidResponse`이며 주지 않습니다."
 
 #: docs/node/platform-keys.md
 msgid "The mask has the same hash, as in `node:crypto`. `maskHashingAlgorithm` of `OaepOptions` says another, for what was encrypted elsewhere: Java uses SHA-1 there if nothing says otherwise. The plaintext is a `Buffer`, yours to erase."
-msgstr ""
+msgstr "마스크의 해시는 `node:crypto`에서처럼 같은 것입니다. 다른 곳에서 암호화한 것을 위해 `OaepOptions`의 `maskHashingAlgorithm`이 다른 것을 지정합니다. Java는 달리 지정하지 않으면 거기에 SHA-1을 씁니다. 평문은 `Buffer`이며 직접 지워야 합니다."
 
 #: docs/node/platform-keys.md
 msgid "[The example](1) prints the public key and a signature:"
-msgstr ""
+msgstr "[예제](1)는 공개 키와 서명을 출력합니다:"
 
 #: docs/node/platform-keys.md
 msgid "**`node:tls`, `node:https`, `node:http2` and what is over them (Express, Fastify, `undici`) do not take this object**: `createSecureContext` takes the key itself in `key`, and there is no option for a function that signs."
-msgstr ""
+msgstr "**`node:tls`, `node:https`, `node:http2`와 그 위에 있는 것(Express, Fastify, `undici`)은 이 객체를 받지 않습니다.** `createSecureContext`는 `key`에 키 자체를 받으며, 서명하는 함수를 위한 옵션은 없습니다."
 
 #: docs/node/platform-keys.md
 msgid "The key stays in the KMS all the same with the PKCS#11 module of KMIPKit, on Linux, macOS and Windows. They are OpenSSL, and the module is [a provider of OpenSSL](1) from 1.4.0 on. That page has the two files it needs: `openssl.cnf`, and the PEM file that has the address of the key."
-msgstr ""
+msgstr "그래도 Linux, macOS, Windows에서 KMIPKit의 PKCS#11 모듈을 쓰면 키가 KMS에 머뭅니다. 이들은 OpenSSL이며, 모듈은 1.4.0부터 [OpenSSL의 프로바이더](1)입니다. 필요한 두 파일, `openssl.cnf`와 키의 주소가 있는 PEM 파일은 그 페이지에 있습니다."
 
 #: docs/node/platform-keys.md
 msgid "Node.js reads the part of the file that `nodejs_conf` names. With a file that has only `openssl_conf`, it needs `node --openssl-shared-config server.mjs`, and without it says `DECODER routines::unsupported`. The Node.js of nodejs.org works, although it has its own OpenSSL inside: 22, 24 and 26 are tried. Nothing of the package `kmipkit` is used. [A whole server](1) is tried in every change of the module, with keys of RSA and of EC."
-msgstr ""
+msgstr "Node.js는 파일에서 `nodejs_conf`가 지정하는 부분을 읽습니다. `openssl_conf`만 있는 파일이면 `node --openssl-shared-config server.mjs`가 필요하며, 없으면 `DECODER routines::unsupported`라고 말합니다. nodejs.org의 Node.js는 자체 OpenSSL이 내장되어 있지만 동작합니다: 22, 24, 26을 시도합니다. 패키지 `kmipkit`의 것은 아무것도 사용하지 않습니다. 모듈을 변경할 때마다 RSA와 EC 키로 [완전한 서버](1)를 시도합니다."
 
 #: docs/node/platform-keys.md
 msgid "On Windows and macOS it is tried in every change too ([`provider.rs`](1)). What does not depend on Node.js is a proxy in front that ends TLS and takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Windows와 macOS에서도 변경마다 시도합니다([`provider.rs`](1)). Node.js에 의존하지 않는 것은 nginx처럼 앞에서 TLS를 끝내고 PKCS#11로 키를 쓰는 프록시입니다."
 
 #: docs/node/byok.md
 msgid "Taking a key of the KMS to a cloud, in Node.js"
-msgstr ""
+msgstr "Node.js에서 KMS의 키를 클라우드로 가져가기"
 
 #: docs/node/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs a fifth argument, `kekId`: the `kid` of the key exchange key, with its version"
-msgstr ""
+msgstr "`az keyvault key import --byok-file`을 위한 키 전송 블롭. 다섯 번째 인수 `kekId`가 필요함: 버전까지 있는, 키 교환 키의 `kid`"
 
 #: docs/node/byok.md
 msgid "For Azure:"
-msgstr ""
+msgstr "Azure에서:"
 
 #: docs/node/byok.md
 msgid "The client does nothing else until it ends; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
-msgstr ""
+msgstr "클라이언트는 끝날 때까지 다른 일을 하지 않으므로, [풀](1)이 있는 프로그램에서는 풀의 것을 사용하세요. [예제](2)는 KMS에 키를 만들고 AWS용 파일을 씁니다:"
 
 #: docs/node/tape.md
 msgid "The keys of tapes, in Node.js"
-msgstr ""
+msgstr "Node.js에서 테이프의 키"
 
 #: docs/node/tape.md
 msgid "`tape` has three functions. They ask nothing of the KMS, and so give no promise: two of them give a list of attributes, for the `attributes` of the call. To make the key:"
-msgstr ""
+msgstr "`tape`에는 함수가 세 개 있습니다. KMS에 아무것도 묻지 않으므로 Promise를 주지 않습니다. 그중 둘은 호출의 `attributes`에 줄 속성 목록을 줍니다. 키를 만들려면:"
 
 #: docs/node/tape.md
 msgid "`null` or `undefined` is a `TypeError`: give an empty `Uint8Array` for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
-msgstr ""
+msgstr "`null`이나 `undefined`는 `TypeError`입니다. 테이프에 없는 KAD에는 빈 `Uint8Array`를 주세요. [예제](1)는 테이프의 키를 만들고 찾습니다:"
 
 #: docs/node/transfer.md
 msgid "Moving the keys of a server to another, in Node.js"
-msgstr ""
+msgstr "Node.js에서 한 서버의 키를 다른 서버로 이전하기"
 
 #: docs/node/transfer.md
 msgid "`transfer.run` takes a client of each server, a name for the source that you choose and keep, and the file of the journal, and gives a report. First a rehearsal, which writes nothing:"
-msgstr ""
+msgstr "`transfer.run`은 서버마다의 클라이언트, 직접 고르고 보관하는 원본의 이름, 저널 파일을 받아 보고서를 줍니다. 먼저 아무것도 쓰지 않는 모의 실행입니다:"
 
 #: docs/node/transfer.md
 msgid "Then the transfer. Run it again after a stop, with the same name and the same journal: it goes on where it was."
-msgstr ""
+msgstr "그다음은 이전입니다. 멈춘 뒤에는 같은 이름과 같은 저널로 다시 실행하세요. 있던 곳에서 계속합니다."
 
 #: docs/node/transfer.md
 msgid "Option (`TransferOptions`)"
-msgstr ""
+msgstr "옵션(`TransferOptions`)"
 
 #: docs/node/transfer.md
 msgid "Only these objects, by their identifier in the source. An empty array moves none"
-msgstr ""
+msgstr "원본의 식별자로 지정한 이 객체들만. 빈 배열은 아무것도 이전하지 않음"
 
 #: docs/node/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: its identifier in the `source` and that in the `target`"
-msgstr ""
+msgstr "도중에 다른 키를 래핑하는, 두 서버 모두에 있는 AES 키: `source`의 식별자와 `target`의 식별자"
 
 #: docs/node/transfer.md
 msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` and `dryRun`, and as text `text`, `json` and `csv`, the table of identifiers. Of each `TransferredObject`:"
-msgstr ""
+msgstr "`TransferReport`에는 `objects`, `notes`, `complete`, `stopped`, `source`, `dryRun`이 있고, 텍스트로는 `text`, `json`, 식별자의 표인 `csv`가 있습니다. `TransferredObject`마다:"
 
 #: docs/node/transfer.md
 msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
-msgstr ""
+msgstr "그 식별자(거기에 없으면 대상의 것은 `null`), *Object Type*, 첫 *Name*"
 
 #: docs/node/transfer.md
 msgid "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED`"
-msgstr ""
+msgstr "`MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS`, `NOT_MOVED`"
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
@@ -4131,27 +4131,27 @@ msgstr "`WRAPPED`, `AS_STORED`, `PUBLIC`, `CLEAR` 중 하나"
 
 #: docs/node/transfer.md
 msgid "What the target does not have of it, what both servers say the same of, and what could not be compared"
-msgstr ""
+msgstr "그중 대상에 없는 것, 두 서버가 같다고 말하는 것, 비교할 수 없었던 것"
 
 #: docs/node/transfer.md
 msgid "What else is asked of either client waits until the end, which may be hours: give the transfer two clients of its own. The event loop goes on meanwhile. **Nothing cancels it** but the end of the process: one that is killed goes on where it was when it is run again."
-msgstr ""
+msgstr "어느 클라이언트에든 요청하는 다른 것은 끝날 때까지 기다리며, 몇 시간이 될 수 있습니다. 이전에는 자체 클라이언트 두 개를 주세요. 그동안 이벤트 루프는 계속됩니다. 프로세스의 끝 외에는 **아무것도 이를 취소하지 않습니다.** 강제로 종료된 것은 다시 실행하면 있던 곳에서 계속합니다."
 
 #: docs/node/transfer.md
 msgid "[The example](1) rehearses and moves a key:"
-msgstr ""
+msgstr "[예제](1)는 모의 실행을 한 다음 키를 이전합니다:"
 
 #: docs/node/safety.md
 msgid "Part of the [Node.js guide](1). What the package closes, checks and erases, and what the program has to do."
-msgstr ""
+msgstr "[Node.js 가이드](1)의 일부입니다. 패키지가 무엇을 닫고, 확인하고, 지우는지와 프로그램이 해야 하는 일을 설명합니다."
 
 #: docs/node/safety.md
 msgid "Closed with"
-msgstr ""
+msgstr "닫는 방법"
 
 #: docs/node/safety.md
 msgid "If it is not"
-msgstr ""
+msgstr "닫지 않으면"
 
 #: docs/node/safety.md
 msgid "`await object.close()`, or `await using`"
@@ -4159,83 +4159,83 @@ msgstr "`await object.close()` 또는 `await using`"
 
 #: docs/node/safety.md
 msgid "Freed when it is collected, which may be never. The system closes what is left when the process ends."
-msgstr ""
+msgstr "수거될 때 해제되며, 끝내 수거되지 않을 수도 있습니다. 프로세스가 끝나면 남은 것은 시스템이 닫습니다."
 
 #: docs/node/safety.md
 msgid "`object.dispose()`, or `using`: erased and freed now"
-msgstr ""
+msgstr "`object.dispose()`, 또는 `using`: 지금 지우고 해제함"
 
 #: docs/node/safety.md
 msgid "The same: normal for what has no secret"
-msgstr ""
+msgstr "같음: 시크릿이 없는 것이면 보통의 방식"
 
 #: docs/node/safety.md
 msgid "`object.close()`, or `using`: its connection is closed, if its handshake was not made"
-msgstr ""
+msgstr "`object.close()`, 또는 `using`: 핸드셰이크를 하지 않았으면 그 연결을 닫음"
 
 #: docs/node/safety.md
 msgid "Nothing: they hold a public key and a name"
-msgstr ""
+msgstr "없음: 공개 키와 이름이 있음"
 
 #: docs/node/safety.md
 msgid "Freed when they are collected"
-msgstr ""
+msgstr "수거될 때 해제됨"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
-msgstr ""
+msgstr "`close()`는 진행 중인 호출을 기다리며, 그 뒤에 한 호출은 `StateError`입니다. 다시 닫으면 아무 일도 없습니다. 풀의 것은 빌려준 클라이언트를 먼저 닫습니다."
 
 #: docs/node/safety.md
 msgid "An object cannot be closed from a function that one of its own calls waits for (a request hook, a transport, a handler): it would wait for itself. That is a `StateError` too. An `AcceptedConnection` can be closed from its handler: it ends when that function does."
-msgstr ""
+msgstr "객체는 자신의 호출이 기다리는 함수(요청 훅, 전송 계층, 핸들러)에서 닫을 수 없습니다. 자기 자신을 기다리게 됩니다. 이것도 `StateError`입니다. `AcceptedConnection`은 자신의 핸들러에서 닫을 수 있으며, 그 함수가 끝날 때 끝납니다."
 
 #: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
-msgstr ""
+msgstr "**프로그램의 전송 계층 위의 클라이언트는 전송 계층이 이를 참조하는 동안 수거되지 않습니다.** 닫으세요."
 
 #: docs/node/safety.md
 msgid "An error, a response and what `keyBytes` gives are copies: they outlive the client."
-msgstr ""
+msgstr "오류, 응답, `keyBytes`가 주는 것은 사본이며 클라이언트보다 오래 남습니다."
 
 #: docs/node/safety.md
 msgid "Every value is checked before it crosses to the native library: its type, its range, that a text has no zero byte (that of an `Item` can). What fails is a `TypeError` or a `RangeError` that names the field, and nothing was sent. A name that a type does not have is a `TypeError` as well, so a misspelled option is not ignored. An option that the library loaded is too old to know is a `LibraryError`, not silence."
-msgstr ""
+msgstr "모든 값은 네이티브 라이브러리로 넘어가기 전에 확인합니다: 타입, 범위, 텍스트에 0 바이트가 없는지(`Item`의 텍스트에는 있을 수 있음). 실패한 것은 필드의 이름을 말하는 `TypeError`나 `RangeError`이며, 아무것도 보내지 않았습니다. 타입에 없는 이름도 `TypeError`이므로 철자가 틀린 옵션은 무시되지 않습니다. 불러온 라이브러리가 너무 오래되어 모르는 옵션은 말없이 넘어가지 않고 `LibraryError`입니다."
 
 #: docs/node/safety.md
 msgid "What is given is copied when the call is made: a `Buffer` or an array changed later does not change the request. The native memory is written from one reading of each value."
-msgstr ""
+msgstr "준 것은 호출할 때 복사합니다. 나중에 `Buffer`나 배열을 바꿔도 요청은 바뀌지 않습니다. 네이티브 메모리는 값마다 한 번 읽은 것으로 씁니다."
 
 #: docs/node/safety.md
 msgid "By whom"
-msgstr ""
+msgstr "지우는 쪽"
 
 #: docs/node/safety.md
 msgid "The copies of keys, passwords, plaintext and messages that a call gives to the library"
-msgstr ""
+msgstr "호출이 라이브러리에 주는 키, 비밀번호, 평문, 메시지의 사본"
 
 #: docs/node/safety.md
 msgid "The package, when the call ends, whether it worked or not"
-msgstr ""
+msgstr "호출이 끝날 때, 성공했든 아니든, 패키지"
 
 #: docs/node/safety.md
 msgid "What the library had of them, and its copies of the answer"
-msgstr ""
+msgstr "라이브러리가 그중 가지고 있던 것과, 응답의 사본"
 
 #: docs/node/safety.md
 msgid "The key inside an `Item`, that of `results.payload` of a batch included"
-msgstr ""
+msgstr "배치의 `results.payload`의 것을 포함해, `Item` 안의 키"
 
 #: docs/node/safety.md
 msgid "The library, when it is freed: `dispose()` does it now"
-msgstr ""
+msgstr "해제할 때, 라이브러리: `dispose()`는 지금 함"
 
 #: docs/node/safety.md
 msgid "A `Buffer` of a response, of `keyBytes`, of `envelope.open`"
-msgstr ""
+msgstr "응답, `keyBytes`, `envelope.open`의 `Buffer`"
 
 #: docs/node/safety.md
 msgid "**The program**: `buffer.fill(0)` when it is done. `rawTtlv` of a *Get* has the key too."
-msgstr ""
+msgstr "**프로그램**: 다 썼으면 `buffer.fill(0)`. *Get*의 `rawTtlv`에도 키가 있습니다."
 
 #: docs/node/safety.md
 msgid "A `string`"
@@ -4243,127 +4243,127 @@ msgstr "A `string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."
-msgstr ""
+msgstr "**아무도 지우지 않습니다.** JavaScript는 문자열을 지울 수 없습니다. `password`, `keyPassphrase`, `pkcs12Password`는 수거될 때까지 메모리에 남습니다. 클라이언트 인증서를 우선하세요."
 
 #: docs/node/safety.md
 msgid "A garbage collector may move or keep a copy of an ordinary array; the memory of a `Buffer` stays where it is, so erasing it erases it. What a program converts to a string, or writes in JSON, is a copy that nobody erases."
-msgstr ""
+msgstr "가비지 컬렉터는 보통의 배열을 옮기거나 사본을 남길 수 있습니다. `Buffer`의 메모리는 있던 곳에 그대로 있으므로 지우면 지워집니다. 프로그램이 문자열로 변환하거나 JSON으로 쓴 것은 아무도 지우지 않는 사본입니다."
 
 #: docs/node/safety.md
 msgid "What is printed"
-msgstr ""
+msgstr "출력되는 것"
 
 #: docs/node/safety.md
 msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
-msgstr ""
+msgstr "항목, 응답, 오류, 클라이언트의 `console.log`, `util.inspect`, `String(...)`, `JSON.stringify`는 키나 데이터의 크기를 보여 주고, 비밀번호는 아무것도 보여 주지 않습니다. 트레이스에도 로그에도 시크릿은 없습니다."
 
 #: docs/node/safety.md
 msgid "**An object of options is the program's own**: `console.log(options)` prints its `password`. Do not log it."
-msgstr ""
+msgstr "**옵션 객체는 프로그램 자체의 것입니다.** `console.log(options)`는 그 `password`를 출력합니다. 로그에 남기지 마세요."
 
 #: docs/node/safety.md
 msgid "An error has no key material: not in its message, its `cause`, nor its other fields. `unreadAnswer` is the exception, and is `null` unless the program asked for it ([settings](1))."
-msgstr ""
+msgstr "오류에는 메시지에도, `cause`에도, 다른 필드에도 키 자료가 없습니다. `unreadAnswer`는 예외이며, 프로그램이 요청하지 않았으면 `null`입니다([설정](1))."
 
 #: docs/node/safety.md
 msgid "A crash report (`--report-on-fatalerror`), a heap snapshot and a core file have the memory of the process, secrets included."
-msgstr ""
+msgstr "크래시 보고서(`--report-on-fatalerror`), 힙 스냅샷, 코어 파일에는 시크릿을 포함한 프로세스의 메모리가 있습니다."
 
 #: docs/node/safety.md
 msgid "Threads and the event loop"
-msgstr ""
+msgstr "스레드와 이벤트 루프"
 
 #: docs/node/safety.md
 msgid "JavaScript has one thread, and no call to the server runs on it ([pools and the event loop](1)). A function of the program is always called on it, never at the same time as another. The addon was run with the address and undefined-behaviour sanitizers only as far as [internals](2) says."
-msgstr ""
+msgstr "JavaScript에는 스레드가 하나이며, 서버로 하는 호출은 거기서 실행되지 않습니다([풀과 이벤트 루프](1)). 프로그램의 함수는 항상 거기서 호출하며, 절대 다른 것과 동시에 호출하지 않습니다. 애드온을 주소 새니타이저와 정의되지 않은 동작 새니타이저로 실행한 것은 [내부 구조](2)가 말하는 데까지만입니다."
 
 #: docs/node/safety.md
 msgid "Untrusted input"
-msgstr ""
+msgstr "신뢰할 수 없는 입력"
 
 #: docs/node/safety.md
 msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
-msgstr ""
+msgstr "**서버의 응답**은 Rust로 되어 있고 퍼징하는 라이브러리가 한도(`maxMessageSize`, `maxDepth`) 안에서 읽습니다([보안](1)). `Item.decode`와, 파일의 프로필이나 정책도 그렇습니다."
 
 #: docs/node/safety.md
 msgid "**Sealed data** names the key it was sealed with, and that name is not trusted: an envelope opens only with its own key and those it accepts."
-msgstr ""
+msgstr "**봉인한 데이터**는 봉인할 때의 키를 지정하며, 그 이름은 신뢰하지 않습니다. 봉투는 자체 키와 받아들이는 키로만 엽니다."
 
 #: docs/node/safety.md
 msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
-msgstr ""
+msgstr "**환경 변수로 지정한 라이브러리**(`KMIPKIT_LIBRARY`)는 프로세스 안에서 실행됩니다. 변수를 설정하거나 파일을 쓸 수 있는 사람은 원하는 것을 실행합니다."
 
 #: docs/node/stability.md
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr ""
+msgstr "패키지는 새것입니다. 그 인터페이스는 첫 버전 1.3.0부터 Semantic Versioning을 따릅니다. MAJOR만 프로그램의 호환성을 깨며([버전 번호가 말하는 것](1)), 예외는 1.5.0 하나입니다([이유](2), [바꿀 것](3)). 그 아래에 있는 Rust 라이브러리와 그 C ABI는 모든 바인딩이 사용하는 것이며 1.0.0부터 안정 버전입니다. JavaScript에는 다른 언어와 같은 테스트가 있지만, 우리가 아는 한 아직 운영 환경에서 사용한 사람은 없습니다. 메인테이너는 한 명입니다."
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
-msgstr ""
+msgstr "오류의 클래스, 그 `code`와 `kind`"
 
 #: docs/node/stability.md
 msgid "The kinds of error of the library, never renumbered ([decision 0018](1))"
-msgstr ""
+msgstr "라이브러리의 오류 종류. 번호는 절대 다시 매기지 않음([결정 0018](1))"
 
 #: docs/node/stability.md
 msgid "Which kind comes from where (`KmipServerError` or `KmipLibraryError`, `error.origin`)"
-msgstr ""
+msgstr "어느 종류가 어디에서 오는지(`KmipServerError`나 `KmipLibraryError`, `error.origin`)"
 
 #: docs/node/stability.md
 msgid "Part of the interface ([decision 0032](1))"
-msgstr ""
+msgstr "인터페이스의 일부([결정 0032](1))"
 
 #: docs/node/stability.md
 msgid "The names and numbers of the constants"
-msgstr ""
+msgstr "상수의 이름과 숫자"
 
 #: docs/node/stability.md
 msgid "KMIP's, generated from the tables of the specification. They change only if the specification does."
-msgstr ""
+msgstr "명세의 표에서 생성한 KMIP의 것. 명세가 바뀔 때만 바뀝니다."
 
 #: docs/node/stability.md
 msgid "The specification's, in camel case; the shortcuts are those of the Rust library"
-msgstr ""
+msgstr "명세의 것을 카멜 케이스로 쓴 것. 단축 호출은 Rust 라이브러리의 것"
 
 #: docs/node/stability.md
 msgid "What `kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe` and `kmipkit/telemetry` export, and what this guide describes. `kmipkit/internal` is not part of it: it is for `kmipkit-agility`, which asks for the same minor version for that reason. The text of an error, of a hint and of the logs is for people and changes: decide by the class, `code`, `kind`, `origin` and `resultReason`."
-msgstr ""
+msgstr "`kmipkit`, `kmipkit/constants`, `kmipkit/operations`, `kmipkit/types`, `kmipkit/vendors`, `kmipkit/probe`, `kmipkit/telemetry`가 내보내는 것과 이 가이드가 설명하는 것. `kmipkit/internal`은 그 일부가 아닙니다. `kmipkit-agility`를 위한 것이며, 그래서 이 패키지는 같은 부 버전을 요구합니다. 오류, 힌트, 로그의 텍스트는 사람을 위한 것이며 바뀝니다. 클래스, `code`, `kind`, `origin`, `resultReason`으로 판단하세요."
 
 #: docs/node/stability.md
 msgid "What a MINOR may add"
-msgstr ""
+msgstr "MINOR가 추가할 수 있는 것"
 
 #: docs/node/stability.md
 msgid "Nothing: a number with no name yet is received as it is, and `valueName` gives `null` for it. A `switch` needs its `default`."
-msgstr ""
+msgstr "없음: 아직 이름이 없는 숫자는 그대로 받으며, `valueName`은 `null`을 줍니다. `switch`에는 `default`가 필요합니다."
 
 #: docs/node/stability.md
 msgid "A field of a request or a response, a setting, a shortcut"
-msgstr ""
+msgstr "요청이나 응답의 필드, 설정, 단축 호출"
 
 #: docs/node/stability.md
 msgid "Nothing: each is optional, and its default keeps what there was"
-msgstr ""
+msgstr "없음: 각각 선택적이며 기본값은 있던 것을 유지함"
 
 #: docs/node/stability.md
 msgid "Catch `KmipError` after the classes you know ([what to catch](1)). A kind of a newer library that this package does not know is an `InternalError`."
-msgstr ""
+msgstr "아는 클래스 뒤에서 `KmipError`를 잡으세요([잡을 것](1)). 이 패키지가 모르는, 더 새로운 라이브러리의 종류는 `InternalError`입니다."
 
 #: docs/node/stability.md
 msgid "Ignore the kinds you do not know"
-msgstr ""
+msgstr "모르는 종류는 무시하세요"
 
 #: docs/node/stability.md
 msgid "A type that TypeScript checks better"
-msgstr ""
+msgstr "TypeScript가 더 잘 확인하는 타입"
 
 #: docs/node/stability.md
 msgid "It may show a mistake that was not seen. A type is made stricter in a PATCH only when it was wrong."
-msgstr ""
+msgstr "보이지 않던 실수를 보여 줄 수 있습니다. PATCH에서는 타입이 잘못되어 있었을 때만 더 엄격하게 만듭니다."
 
 #: docs/node/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS. What the library has of it follows the draft, and will follow the standard if it changes. The format of a server profile is settled: a file with `format: 1` will be read the same way by every later version ([format](1))."
-msgstr ""
+msgstr "KMIP 3.0은 OASIS에서 아직 초안입니다. 라이브러리에 있는 3.0의 것은 초안을 따르며, 바뀌면 표준을 따를 것입니다. 서버 프로필의 형식은 정해졌습니다. `format: 1`인 파일은 이후의 모든 버전이 똑같이 읽습니다([형식](1))."
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
