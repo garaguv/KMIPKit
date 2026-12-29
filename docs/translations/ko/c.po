@@ -5381,7 +5381,7 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
-msgstr ""
+msgstr "프로그램: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

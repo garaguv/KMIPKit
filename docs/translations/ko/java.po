@@ -1035,7 +1035,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "By default `Client.connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "기본적으로 `Client.connect`는 서버에 어떤 버전을 쓰는지 묻고(*Discover Versions*), 그 목록에서 클라이언트에도 있는 첫 번째 것을 사용합니다. 프로그램은 이를 좁힐 수 있습니다:"
 
 #: docs/java/connecting.md
 msgid "`client.version()` says which one the connection speaks. All those the server lists, those this library does not speak too, are in its answer to *Discover Versions*, which `ProtocolVersion` reads:"
@@ -1827,7 +1827,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
-msgstr ""
+msgstr "프로그램: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
@@ -1903,7 +1903,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
-msgstr ""
+msgstr "프로그램: [`WrapExport.java`](1)."
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "래핑 키에는 `CryptographicUsageMask.WRAP_KEY`가 필요하며, 활성 상태여야 합니다."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -1943,7 +1943,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`Certificate.java`](1)."
-msgstr ""
+msgstr "프로그램: [`Certificate.java`](1)."
 
 #: docs/java/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request); *Get* returns it in DER."
@@ -1983,11 +1983,11 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Encrypt.java`](1)."
-msgstr ""
+msgstr "프로그램: [`Encrypt.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(...)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**매개변수를 지정하세요.** `.parameters(...)`가 없으면 서버는 키와 함께 저장된 것이나 자체 기본값을 사용하며, 기본값은 서버마다 다릅니다. 요청마다 지정하면 모든 서버에서 결과가 같습니다."
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
@@ -2011,7 +2011,7 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Sign.java`](1)."
-msgstr ""
+msgstr "프로그램: [`Sign.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The JCA provider says them by itself ([keys of the platform](1))."
@@ -2047,11 +2047,11 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerException`**: 서버가 KMIP로 응답했고, 그 응답이 성공이 아닙니다. 거부했거나 실패했거나(`SERVER`), 나중에 하거나(`PENDING`), 배치에서 건너뛰었습니다(`NOT_PERFORMED`). 메시지는 `KMIP server: `로 시작하며 작업, 사유, 서버 자체의 말이 있습니다."
 
 #: docs/java/errors.md
 msgid "**`KmipLibraryException`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`**: 처리할 KMIP 응답이 없습니다. 다른 모든 종류입니다: 설정, 네트워크, TLS, 타임아웃, 유효한 KMIP가 아닌 응답, 풀, 요청에 대한 라이브러리 자체의 거부. 메시지는 `KMIPKit: `으로 시작합니다."
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
-msgstr ""
+msgstr "프로그램: [`BatchExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
@@ -3479,7 +3479,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
-msgstr ""
+msgstr "프로그램: [`ReencryptExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."
-msgstr ""
+msgstr "프로그램: [`PoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
@@ -3695,7 +3695,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
-msgstr ""
+msgstr "프로그램: [`AsyncPoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."

@@ -1235,7 +1235,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "By default `Connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "기본적으로 `Connect`는 서버에 어떤 버전을 쓰는지 묻고(*Discover Versions*), 그 목록에서 클라이언트에도 있는 첫 번째 것을 사용합니다. 프로그램은 이를 좁힐 수 있습니다:"
 
 #: docs/go/connecting.md
 msgid "`client.Version()` says which one the connection speaks (`Version30`, `Version21`, `Version20`; it prints as `2.1`). The methods are the same in every version. What a version does not have is refused before it is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
@@ -2251,7 +2251,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`kmipkit.ErrServer`**: 서버가 KMIP로 응답했고, 그 응답이 성공이 아닙니다. 거부했거나 실패했거나(`StatusServer`), 나중에 하거나(`StatusPending`), 배치에서 건너뛰었습니다(`StatusNotPerformed`). 메시지는 `KMIP server: `로 시작하며 작업, 사유, 서버 자체의 말이 있습니다."
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."

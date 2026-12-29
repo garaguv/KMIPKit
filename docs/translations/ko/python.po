@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "KMS에 있는 비밀번호나 토큰을 프로그램이 시작할 때 읽습니다. 구성에는 그 이름(`name=database-password`)이나 Unique Identifier가 있습니다. 따르는 규칙과 시크릿을 바꾸는 방법은 [프로그램 구성의 시크릿](1)에 있습니다. *Secret Data*만 받고 그 페이지의 다른 객체는 받지 않으며, KMS가 *State*를 주지 않는 것도 받아들입니다. [`config_secret.py`](2)에서 이 함수를 복사하세요:"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "프로그램: [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
