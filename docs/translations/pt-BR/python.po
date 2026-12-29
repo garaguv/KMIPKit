@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Os conjuntos de cifras de TLS 1.2 que se aceitam e os de TLS 1.3, cada um na sintaxe do OpenSSL: duas configurações, como em `Options`. Quem não compartilha nenhum falha no handshake; uma lista que o OpenSSL não aceita é um `ConfigurationError` de `Listener`. Os KMIP Profiles 2.1 (3.1.2) exigem `\"AES256-SHA256:AES128-SHA256\"` de TLS 1.2, que o valor padrão deixa de fora. A partir da 1.2.0."
 
 #: docs/python/server-requests.md
 msgid "the library's (16 MiB, 64)"
@@ -5127,7 +5127,7 @@ msgstr ""
 
 #: docs/python/envelope.md
 msgid "`Envelope.info` (bytes) and `Envelope.info_file` (a path) read the header without the KMS: a `SealedInfo` with the KMS `key` it names, `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.info` (bytes) e `Envelope.info_file` (um caminho) leem o cabeçalho sem o KMS: um `SealedInfo` com a `key` do KMS que ele nomeia, `segment_size`, `header_size`, `sealed_size` e `plaintext_size`. Nada disso está autenticado até que os dados sejam abertos."
 
 #: docs/python/field-encryption.md
 msgid "Encrypted columns with SQLAlchemy"
