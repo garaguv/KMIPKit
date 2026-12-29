@@ -1303,7 +1303,7 @@ msgstr "릴리스를 평가하거나 사용한다면 그 버전을 기록하세�
 
 #: docs/evaluating/governance.md
 msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
-msgstr "1.0.0부터는 어떤 언어에서든 MAJOR 릴리스만 프로그램의 호환성을 깨며, 유일한 예외는 1.5.0입니다([릴리스](1)). 사용 중단하는 것은 제거하기 한 MINOR 전에 알립니다. 릴리스 사이에는 `main`의 인터페이스가 커밋마다 바뀔 수 있습니다. 절대 바뀌지 않거나 기계가 확인하는 것은 다음과 같습니다:"
+msgstr "1.0.0부터는 어떤 언어에서든 MAJOR 릴리스만 프로그램의 호환성을 깨며, 유일한 예외는 1.5.0입니다([릴리스](1)). 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다. 릴리스 사이에는 `main`의 인터페이스가 커밋마다 바뀔 수 있습니다. 절대 바뀌지 않거나 기계가 확인하는 것은 다음과 같습니다:"
 
 #: docs/evaluating/governance.md
 msgid "The promise"
@@ -1423,7 +1423,7 @@ msgstr "**네트워크.** 프로그램이 지정한 호스트와 포트로만 �
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr "**파일.** 프로그램이 지정한 파일만 읽고 씁니다. 인증서, 키, PKCS#12 파일과, 불러오라고 한 [프로필](1)을 읽습니다(다른 인증 기관을 지정하지 않으면 OpenSSL이 시스템의 인증 기관을 읽습니다). [봉투 암호화](2)가 봉인하거나, 열거나, 다시 래핑하는 파일을 읽고 쓰며(결과는 먼저 그 옆의 임시 파일에 씁니다), [서버 사이의 키 이동](3)의 저널도 읽고 씁니다. 로그가 켜져 있으면 `KMIPKIT_LOG_FILE`이 지정한 로그 파일도 쓰고, 프로그램이 [프로브](4)를 실행하면 프로그램이 정한 곳에 그 원장을 씁니다(프로브의 명령은 `--out`에 프로필과 보고서도 씁니다)."
+msgstr "**파일.** 프로그램이 지정한 파일만 읽고 씁니다. 인증서, 키, PKCS#12 파일과, 불러오라고 한 [프로필](1)을 읽습니다(다른 인증 기관을 지정하지 않으면 OpenSSL이 시스템의 인증 기관을 읽습니다). [봉투 암호화](2)가 봉인하거나, 열거나, 다시 래핑하는 파일을 읽고 쓰며(결과는 먼저 그 옆의 임시 파일에 씁니다), [서버 사이의 키 이동](3)의 저널도 읽고 씁니다. 로그가 켜져 있으면 `KMIPKIT_LOG_FILE`이 지정한 로그 파일도 쓰고, 프로그램이 [프로브](4)를 실행하면 프로그램이 정한 곳에 그 생성 기록을 씁니다(프로브의 명령은 `--out`에 프로필과 보고서도 씁니다)."
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
@@ -5003,7 +5003,7 @@ msgstr "프로그램이나 언어 런타임이 만드는 사본(Java의 `byte[]`
 
 #: docs/evaluating/security.md
 msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
-msgstr "**[블라인드 인덱스](1)가 있는 열을 읽는 누군가**(1.3.0부터)"
+msgstr "**[블라인드 인덱스](1)가 있는 컬럼을 읽는 누군가**(1.3.0부터)"
 
 #: docs/evaluating/security.md
 msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
@@ -5011,7 +5011,7 @@ msgstr "지문은 봉투로 봉인한 자체 키를 쓰는 HMAC-SHA-256입니다
 
 #: docs/evaluating/security.md
 msgid "It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all."
-msgstr "어느 행의 값이 같은지, 얼마나 자주 나오는지는 드러납니다. 값의 종류가 적거나 고르지 않은 열은 이것만으로도 읽힐 수 있습니다. 프로그램을 통해 쓸 수도 있는 쪽은 추측을 확인할 수 있고, 키를 가진 쪽은 모든 추측을 시험할 수 있습니다."
+msgstr "어느 행의 값이 같은지, 얼마나 자주 나오는지는 드러납니다. 값의 종류가 적거나 고르지 않은 컬럼은 이것만으로도 읽힐 수 있습니다. 프로그램을 통해 쓸 수도 있는 쪽은 추측을 확인할 수 있고, 키를 가진 쪽은 모든 추측을 시험할 수 있습니다."
 
 #: docs/evaluating/security.md
 msgid "**The KMS**"
@@ -5751,7 +5751,7 @@ msgstr "나머지 언어의 네이티브 라이브러리"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr "`kmipkit-ffi`(라이브러리 `kmipkit_c`)는 비동기 클라이언트와 프로필 파일이 있는 `kmipkit`에 의존하고, 이미 들어 있는 `tokio`와 `zeroize`, 그리고 마찬가지로 들어 있는 `log`에 의존합니다. 비동기 클라이언트의 26개와 프로필 파일의 4개로 크레이트 30개입니다. 이 저장소의 [프로필 프로브](1)인 `kmipkit-probe`에도 의존하며, 이것은 Linux와 macOS에서 크레이트를 하나 더 들여옵니다. 실행의 원장을 읽기 전에 누구의 프로세스인지 알기 위한, `user` 부분만 쓰는 `nix`입니다. `nix`에 필요한 것은 이미 있습니다. 그래서 31개입니다. 시그널 처리는 프로브의 프로그램에만 있습니다. 다음은 Linux의 트리이며 macOS도 같습니다(`--target`으로 어떤 시스템에서든 볼 수 있습니다):"
+msgstr "`kmipkit-ffi`(라이브러리 `kmipkit_c`)는 비동기 클라이언트와 프로필 파일이 있는 `kmipkit`에 의존하고, 이미 들어 있는 `tokio`와 `zeroize`, 그리고 마찬가지로 들어 있는 `log`에 의존합니다. 비동기 클라이언트의 26개와 프로필 파일의 4개로 크레이트 30개입니다. 이 저장소의 [프로필 프로브](1)인 `kmipkit-probe`에도 의존하며, 이것은 Linux와 macOS에서 크레이트를 하나 더 들여옵니다. 실행의 생성 기록을 읽기 전에 누구의 프로세스인지 알기 위한, `user` 부분만 쓰는 `nix`입니다. `nix`에 필요한 것은 이미 있습니다. 그래서 31개입니다. 시그널 처리는 프로브의 프로그램에만 있습니다. 다음은 Linux의 트리이며 macOS도 같습니다(`--target`으로 어떤 시스템에서든 볼 수 있습니다):"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
