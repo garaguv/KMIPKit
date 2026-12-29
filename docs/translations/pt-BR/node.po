@@ -71,7 +71,7 @@ msgstr ""
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "Um programa inteiro: conectar, fazer o servidor criar uma chave, lê-la de volta, destruí-la. É [`examples/quickstart.ts`](1); não usa nada dos outros exemplos, portanto pode ser copiado como o primeiro arquivo de um projeto novo."
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
@@ -543,7 +543,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
-msgstr ""
+msgstr "Fazer um trace das mensagens, ver e validar uma requisição antes de enviá-la, distinguir os erros do servidor dos da biblioteca, ler a dica e o detalhe de um erro, ativar os logs da biblioteca (`KMIPKIT_LOG=debug`, ou `KMIP_LOG_TO_CONSOLE` definida para `enableLogging`). Escrito com a forma com requisição (`CreateRequest`), o único exemplo que o é."
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
@@ -623,7 +623,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "Para `listener.ts`: o endereço em que escutar. `KMIP_CERT` e `KMIP_KEY` são então o certificado e a chave do listener, e `KMIP_CA` a autoridade dos servidores que ele aceita (os três obrigatórios)."
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -1063,7 +1063,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
-msgstr ""
+msgstr "Um `TlsDetails`: o que o TLS combinou para a conexão que o transporte abriu, para `client.tlsDetails()`. É lido cada vez que esse é lido."
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
-msgstr ""
+msgstr "[Mais que os campos: `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`string` (um `Id` só para as formas que não são texto)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.dateTime` (segundos), `Item.dateTimeExtended` (microssegundos), `Item.interval` (segundos)"
 
 #: docs/node/requests.md
 msgid "*Link*"
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "`cryptographicParameters` de Encrypt, Sign, MAC...; um atributo"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind` ([diagnóstico](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
@@ -1483,7 +1483,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
-msgstr ""
+msgstr "Mais que os campos: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
@@ -1607,7 +1607,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name: ['signing', 'verifying']`; um só nome para os dois é um `TypeError`: no KMIP um nome é de um só objeto"
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
@@ -1863,7 +1863,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
-msgstr ""
+msgstr "`nothingWasSent` o diz"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
@@ -2055,7 +2055,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
-msgstr ""
+msgstr "Estes não são um `KmipError` e não têm `nothingWasSent`: nada foi enviado."
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
@@ -2067,7 +2067,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "Um *Locate* que não encontra nada: `uniqueIdentifiers` é `null` ou está vazio."
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
@@ -2791,7 +2791,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
-msgstr ""
+msgstr "Uma requisição é lida quando é acrescentada. Uma que a versão do KMIP da conexão não tem, ou que não pode ser escrita, é recusada ali, e o lote mantém as outras. Um objeto pode ser mudado e acrescentado de novo, e um `Buffer` seu pode ser apagado na hora."
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "A primeira destas leituras inicia o tempo do handshake (`handshakeTimeoutMs`), que é para todas elas e o handshake juntos. Além dele, a leitura falha com um `TimeoutFailure`; se a outra ponta fecha a conexão antes, com um `ConnectionFailure`. Depois de qualquer um dos dois a conexão não serve mais: feche-a."
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
@@ -3187,7 +3187,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
-msgstr ""
+msgstr "`caFile`, `caFiles` (uma lista) ou `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` e `vendorValues(product)` listam tudo o que o produto acrescenta, cada coisa um `VendorEntry` com seu número (`value`), seus nomes (`name` para as pessoas, `wireName` em JSON e XML), o tipo de uma tag (`itemType`) ou a enumeração de um valor (`enumeration`, e as `tags` que o contêm), e as versões do produto que o têm (`since`, `until`; `introduced`, se apareceu na primeira ou se essa é só a mais antiga verificada) (a partir da 1.4.0)."
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -3931,7 +3931,7 @@ msgstr ""
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "A chave das impressões digitais é criada uma vez, com `BlindIndex.newKey(envelope, client)` ou [a linha de comando](1), e mantida com as configurações do programa."
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
@@ -3983,7 +3983,7 @@ msgstr ""
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
-msgstr ""
+msgstr "O que o programa responde em `/.well-known/jwks.json`: a chave que assina, e as outras que ainda estão, ou já estão, publicadas. `jwkSet` o cria, e `key.jwk` é a JSON Web Key de uma só:"
 
 #: docs/node/jwt.md
 msgid "Publish it over HTTPS: whoever can change what that address answers can sign tokens."

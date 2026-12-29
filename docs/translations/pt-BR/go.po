@@ -171,7 +171,7 @@ msgstr ""
 
 #: docs/go.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.Probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "Medir o que um servidor precisa além do padrão KMIP, e escrever seu perfil: `kmipkit.Probe` e o comando `kmipkit-probe`"
 
 #: docs/go.md
 msgid "Talk to a server that reads only some forms of JSON and XML: its profile, the settings of a connection, a call or a batch; several servers at once; list the profiles; change the settings of a connected client"
@@ -1167,7 +1167,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
-msgstr ""
+msgstr "O produto que um perfil reconhece na resposta (`\"Cosmian KMS\"`), ou `\"\"`."
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."
@@ -3199,7 +3199,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
-msgstr ""
+msgstr "O caminho dessas requisições. Ativa `HTTPS` por si só."
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.Payload` dá o conteúdo de todas as respostas ([lotes](1)). A partir da 1.5.0."
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options` com `Host`, os campos do TLS, as esperas (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` e `Credentials`, `HTTPSPath`, e em `Versions` as versões a medir. Todo o resto a própria sonda decide: qualquer outro campo que se define é recusado, por seu nome."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "O que o programa define prevalece sobre o ambiente. Um valor de `KMIPKIT_LOG` que não é um nível deixa os logs desativados, e uma linha na saída de erro padrão o diz. O ambiente é lido uma vez, quando a biblioteca nativa é usada pela primeira vez: não é lido de modo nenhum se `EnableLogging` vem antes."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
@@ -5209,7 +5209,7 @@ msgstr ""
 
 #: docs/go/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(nil)` stops asking. A client lent by a pool gets the pool's back when it is given back. `pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPoolOver`, without `Options`, gets a hook."
-msgstr ""
+msgstr "Em um cliente que já existe, `client.SetRequestHook(hook)` define outro a partir de sua próxima requisição, e `client.SetRequestHook(nil)` deixa de perguntar. Um cliente emprestado por um pool recupera o do pool quando é devolvido. `pool.SetRequestHook(hook)` o faz em um `AsyncPool`, enquanto há requisições em execução ([mudar o pool](1)): é assim que um criado com `AsyncPoolOver`, sem `Options`, recebe um hook."
 
 #: docs/go/request-hook.md
 msgid "The rules in Go"
