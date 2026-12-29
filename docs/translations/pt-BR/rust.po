@@ -3,795 +3,795 @@ msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\nContent-Transf
 
 #: docs/rust.md
 msgid "KMIPKit for Rust"
-msgstr ""
+msgstr "KMIPKit para Rust"
 
 #: docs/rust.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` é uma biblioteca cliente de [KMIP](1), o protocolo da OASIS que os servidores de gerenciamento de chaves falam (KMS, serviços que ficam na frente de um HSM). Um programa a usa para que um servidor crie, guarde, entregue e use chaves, certificados e segredos, sem saber como o protocolo é escrito."
 
 #: docs/rust.md
 msgid "Every client-to-server operation of those versions has a call ([the list](1)); the five server-to-client ones are answered ([guide](2))."
-msgstr ""
+msgstr "Toda operação do cliente para o servidor dessas versões tem uma chamada ([a lista](1)); às cinco do servidor para o cliente se responde ([guia](2))."
 
 #: docs/rust.md
 msgid "Synchronous by default. The same client with `.await`, on tokio, behind the feature `tokio`. A pool for threads and one for tasks."
-msgstr ""
+msgstr "Síncrono por padrão. O mesmo cliente com `.await`, sobre tokio, atrás da feature `tokio`. Um pool para threads e um para tarefas."
 
 #: docs/rust.md
 msgid "Rust 1.94 or later. OpenSSL 3.0 or later with its headers, found at build time ([platforms.md](1))."
-msgstr ""
+msgstr "Rust 1.94 ou posterior. OpenSSL 3.0 ou posterior com seus headers, encontrado ao compilar ([platforms.md](1))."
 
 #: docs/rust.md
 msgid "Linux, macOS and Windows: the tests run on the three on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux, macOS e Windows: os testes são executados nos três a cada mudança ([onde é testado](1))."
 
 #: docs/rust.md
 msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
-msgstr ""
+msgstr "Oito crates e o que eles precisam: `openssl`, `openssl-sys` e `foreign-types`, sobre os quais `openssl` é feito, `zeroize`, `serde_json` e `serde_core` (JSON), `roxmltree` (XML) e `log`, a fachada em que seus [logs](1) são escritos. Com a feature `tokio`, também `tokio` e `tokio-openssl`; com `profile-files`, o interpretador de YAML `saphyr-parser` ([cadeia de suprimentos](2)); com `opentelemetry`, o crate com esse nome ([cadeia de suprimentos](3))."
 
 #: docs/rust.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1), the check of a signature) is OpenSSL's."
-msgstr ""
+msgstr "Um servidor ou proxy KMIP, um armazenamento de chaves, ou uma biblioteca de criptografia: o servidor cria e usa suas chaves, e o que se calcula no programa (TLS, a [criptografia de envelope](1), a verificação de uma assinatura) é do OpenSSL."
 
 #: docs/rust.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr ""
+msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0), em [crates.io](1). As releases levam a tag `rust-vX.Y.Z` e são publicadas em crates.io, cada uma com sua seção do [changelog](2) ([releases](3)). Só uma versão MAJOR quebra um programa, salvo a 1.5.0, a única exceção. Testada contra três servidores reais até agora ([o que foi testado](4)). Veja [estabilidade](5)."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
-msgstr ""
+msgstr "Para usá-la em C, Java, C#, C++, Python, Go ou Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/rust.md
 msgid "The crate is on crates.io:"
-msgstr ""
+msgstr "O crate está em crates.io:"
 
 #: docs/rust.md
 msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr ""
+msgstr "Isso escreve `kmipkit = \"1.5.1\"` em `[dependencies]`, que aceita também qualquer 1.x posterior. Para o cliente assíncrono, `cargo add kmipkit --features tokio`. A compilação precisa do Rust 1.94 ou posterior, do OpenSSL 3.0 ou posterior com seus headers, e de um compilador de C; em Debian e Ubuntu:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
-msgstr ""
+msgstr "A [instalação](1) tem o resto: o que ainda não está publicado, a partir de Git ou de um clone, o arquivo `.crate` de uma release, e o que cada sistema precisa."
 
 #: docs/rust.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.rs`](1); copy it as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "Um programa inteiro: conectar, fazer o servidor criar uma chave, lê-la de volta, destruí-la. É [`examples/quickstart.rs`](1); copie-o como o `src/main.rs` de um projeto novo."
 
 #: docs/rust.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), keeping its objects in memory ([how](1)). In a clone of the repository:"
-msgstr ""
+msgstr "**Sem um servidor KMIP à mão?** O repositório tem o que seus testes usam. Ele responde a *Create*, *Get*, *Destroy* e *Discover Versions*, que é o que este programa precisa, e a *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, às quatro operações de atributos, a *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* e *Decrypt* (um XOR com a chave, não criptografia), e mantém seus objetos em memória ([como](1)). Em um clone do repositório:"
 
 #: docs/rust.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal:"
-msgstr ""
+msgstr "Escreveu uma autoridade certificadora, um certificado de servidor e um certificado de cliente em `/tmp/kmipkit-certs`, e escuta na primeira porta (KMIP sobre TLS; a segunda é HTTPS) até que sua entrada padrão seja fechada. Em outro terminal:"
 
 #: docs/rust.md
 msgid "That one is a missing `KMIP_CA`. The ones that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "Esse é um `KMIP_CA` que falta. Os que aparecem primeiro estão em [solução de problemas](1)."
 
 #: docs/rust.md
 msgid "**`Client`** is one connection to one server. It is made by `Client::builder(host)`, where everything about the connection is said, once ([settings](1))."
-msgstr ""
+msgstr "**`Client`** é uma conexão com um servidor. É criado por `Client::builder(host)`, onde se diz tudo sobre a conexão, uma vez ([configurações](1))."
 
 #: docs/rust.md
 msgid "**A call** does nothing until `send`. Before that it can be checked (`validate`) and printed (`preview`) without a server ([diagnostics](1)). The request it holds is a plain struct, which can also be written whole and sent with `client.send` ([requests](2))."
-msgstr ""
+msgstr "**Uma chamada** não faz nada até `send`. Antes disso ela pode ser verificada (`validate`) e impressa (`preview`) sem um servidor ([diagnóstico](1)). A requisição que ela contém é uma struct simples, que também pode ser escrita inteira e enviada com `client.send` ([requisições](2))."
 
 #: docs/rust.md
 msgid "**A response** has the fields the specification gives that operation, with Rust types: `response.unique_identifier`, `response.object`, `response.data`."
-msgstr ""
+msgstr "**Uma resposta** tem os campos que a especificação dá a essa operação, com tipos de Rust: `response.unique_identifier`, `response.object`, `response.data`."
 
 #: docs/rust.md
 msgid "**An error** is a `kmipkit::Error`. `error.kind()` says which of fifteen kinds it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**Um erro** é um `kmipkit::Error`. `error.kind()` diz de qual de quinze tipos é, e `error.hint()` o que pode corrigi-lo ([erros](1))."
 
 #: docs/rust.md
 msgid "**Nothing of the protocol shows** unless you ask for it: no tags, no TTLV, no batch items. They are there when needed (`kmipkit::protocol`, `kmipkit::ttlv`: [requests](1))."
-msgstr ""
+msgstr "**Nada do protocolo aparece** a menos que você o peça: nem tags, nem TTLV, nem itens de lote. Estão ali quando são necessários (`kmipkit::protocol`, `kmipkit::ttlv`: [requisições](1))."
 
 #: docs/rust.md
 msgid "Each starts from a program of [`crates/kmipkit/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Cada um parte de um programa de [`crates/kmipkit/examples/`](1) que é executado contra qualquer servidor KMIP."
 
 #: docs/rust.md
 msgid "Add the crate to a project: from crates.io, Git, a clone or a release's file; what the build needs"
-msgstr ""
+msgstr "Acrescentar o crate a um projeto: a partir de crates.io, de Git, de um clone ou do arquivo de uma release; o que a compilação precisa"
 
 #: docs/rust.md
 msgid "Write a request whole, read a response, build any structure of KMIP; send a request built by hand"
-msgstr ""
+msgstr "Escrever uma requisição inteira, ler uma resposta, montar qualquer estrutura do KMIP; enviar uma requisição montada à mão"
 
 #: docs/rust.md
 msgid "Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement"
-msgstr ""
+msgstr "Escrever as requisições que os programas mais escrevem: `create_aes_key(256).name(..)`, `encrypt(key, data)`; cada chamada e cada variação"
 
 #: docs/rust.md
 msgid "Find out why something fails; see an answer that cannot be read; see a payload the library will not read (`send_raw`)"
-msgstr ""
+msgstr "Descobrir por que algo falha; ver uma resposta que não pode ser lida; ver um conteúdo que a biblioteca não lê (`send_raw`)"
 
 #: docs/rust.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection and of a call; several servers at once"
-msgstr ""
+msgstr "Falar com um servidor que só lê algumas formas: seu perfil, as configurações de uma conexão e de uma chamada; vários servidores de uma vez"
 
 #: docs/rust.md
 msgid "[Server profiles and settings](1), [connecting: a server's profile](2), [settings](3)"
-msgstr ""
+msgstr "[Perfis de servidor e configurações](1), [conectar: o perfil de um servidor](2), [configurações](3)"
 
 #: docs/rust.md
 msgid "Use it from `async` code"
-msgstr ""
+msgstr "Usá-la a partir de código `async`"
 
 #: docs/rust.md
 msgid "[Asynchronous code](1)"
-msgstr ""
+msgstr "[Código assíncrono](1)"
 
 #: docs/rust.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, and stop listening"
-msgstr ""
+msgstr "Receber o que um servidor envia: *Put*, *Notify*, *Query*; escutar, e deixar de escutar"
 
 #: docs/rust.md
 msgid "[Answering the server](1), [stopping a listener](2)"
-msgstr ""
+msgstr "[Responder ao servidor](1), [interromper um listener](2)"
 
 #: docs/rust.md
 msgid "Measure what a server needs beyond the standard, and write its profile: the crate and the command `kmipkit-probe`"
-msgstr ""
+msgstr "Medir o que um servidor precisa além do padrão KMIP, e escrever seu perfil: o crate e o comando `kmipkit-probe`"
 
 #: docs/rust.md
 msgid "[The probe](1), [from Rust](2)"
-msgstr ""
+msgstr "[A sonda](1), [a partir de Rust](2)"
 
 #: docs/rust.md
 msgid "Give rustls, or another crate, a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Dar ao rustls, ou a outro crate, uma chave privada que fica no KMS (a partir da 1.3.0)"
 
 #: docs/rust.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "Saber quais certificados do KMS terminam em breve, e fazer com que sejam emitidos de novo (a partir da 1.2.0 de `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "Saber quais chaves e certificados há no KMS, sem nenhuma política, e escrever um CBOM CycloneDX deles (a partir da 1.3.0 de `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused (the crate `kmipkit-agility`)"
-msgstr ""
+msgstr "Trocar de algoritmos sem mudar o programa: um arquivo de política diz como cada chave é criada e o que é recusado (o crate `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "[Crypto-agility in Rust](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Agilidade criptográfica em Rust](1), [o formato de uma política](2)"
 
 #: docs/rust.md
 msgid "Every setting and where it is given"
-msgstr ""
+msgstr "Cada configuração e onde ela é dada"
 
 #: docs/rust.md
 msgid "[rust/settings.md](1); what each decides, its default and when to change it, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[rust/settings.md](1); o que cada uma decide, seu valor padrão e quando mudá-la, em todas as linguagens: [configuration.md](2)"
 
 #: docs/rust.md
 msgid "Threads, pools, `async`"
-msgstr ""
+msgstr "Threads, pools, `async`"
 
 #: docs/rust.md
 msgid "[rust/concurrency.md](1)"
-msgstr ""
+msgstr "[rust/concurrency.md](1)"
 
 #: docs/rust.md
 msgid "[rust/operations.md](1)"
-msgstr ""
+msgstr "[rust/operations.md](1)"
 
 #: docs/rust.md
 msgid "Every shortcut and refinement, and which the bindings have"
-msgstr ""
+msgstr "Cada atalho e variação, e quais os bindings têm"
 
 #: docs/rust.md
 msgid "[rust/shortcuts.md](1); what each fills, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1); o que cada um preenche, em todas as linguagens: [shortcuts.md](2)"
 
 #: docs/rust.md
 msgid "[rust/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[rust/errors.md](1); os tipos, em todas as linguagens: [diagnostics.md](2)"
 
 #: docs/rust.md
 msgid "Threads, closing, lifetimes, cancelling"
-msgstr ""
+msgstr "Threads, fechar, duração, cancelar"
 
 #: docs/rust.md
 msgid "[rust/safety.md](1)"
-msgstr ""
+msgstr "[rust/safety.md](1)"
 
 #: docs/rust.md
 msgid "[secrets.md](1), and [in Rust](2)"
-msgstr ""
+msgstr "[secrets.md](1), e [em Rust](2)"
 
 #: docs/rust.md
 msgid "What is stable, what may change, supported Rust"
-msgstr ""
+msgstr "O que é estável, o que pode mudar, o Rust que se aceita"
 
 #: docs/rust.md
 msgid "[rust/stability.md](1)"
-msgstr ""
+msgstr "[rust/stability.md](1)"
 
 #: docs/rust.md
 msgid "How the crate is made and tested"
-msgstr ""
+msgstr "Como o crate é feito e testado"
 
 #: docs/rust.md
 msgid "[rust/internals.md](1)"
-msgstr ""
+msgstr "[rust/internals.md](1)"
 
 #: docs/rust.md
 msgid "The crate's rustdoc, below"
-msgstr ""
+msgstr "O rustdoc do crate, abaixo"
 
 #: docs/rust.md
 msgid "The rustdoc is the reference to search: every operation is a method of `Client`, every request and response a type of `kmipkit::protocol::operations`, every tag, enumeration and mask of the specification a constant of `kmipkit::spec`. docs.rs builds it for every version published on crates.io, with every feature: [docs.rs/kmipkit](1). To read it offline, or for a commit not released, build it in a clone:"
-msgstr ""
+msgstr "O rustdoc é a referência em que buscar: cada operação é um método de `Client`, cada requisição e resposta um tipo de `kmipkit::protocol::operations`, cada tag, enumeração e máscara da especificação uma constante de `kmipkit::spec`. O docs.rs o gera para cada versão publicada em crates.io, com todas as features: [docs.rs/kmipkit](1). Para lê-lo sem conexão, ou para um commit que não está publicado, gere-o em um clone:"
 
 #: docs/rust.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a trait of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...). Nothing in the library works against that: `Client` is a plain value, the identifiers are text (`Identifier::Id`), and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "Um programa que quer poder mudar de biblioteca mantém `kmipkit` atrás de um trait próprio com as poucas coisas que faz (`encrypt`, `decrypt`, `new_key`...). Nada na biblioteca dificulta isso: `Client` é um valor simples, os identificadores são texto (`Identifier::Id`), e as chaves e os dados saem como bytes. O que fica do outro lado do servidor (as chaves, seus nomes e atributos) é do KMIP, não desta biblioteca: qualquer outro cliente KMIP o lê."
 
 #: docs/rust/install.md
 msgid "Part of the [Rust guide](1). How to add `kmipkit` to a project: from crates.io, from Git or a clone (for what is not released yet), or from the `.crate` file of a release; what the build needs; and the optional features."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). Como acrescentar `kmipkit` a um projeto: a partir de crates.io, de Git ou de um clone (para o que ainda não está publicado), ou do arquivo `.crate` de uma release; o que a compilação precisa; e as features opcionais."
 
 #: docs/rust/install.md
 msgid "Know what the build needs"
-msgstr ""
+msgstr "Saber o que a compilação precisa"
 
 #: docs/rust/install.md
 msgid "Add the crate to a project"
-msgstr ""
+msgstr "Acrescentar o crate a um projeto"
 
 #: docs/rust/install.md
 msgid "[From crates.io](1)"
-msgstr ""
+msgstr "[A partir de crates.io](1)"
 
 #: docs/rust/install.md
 msgid "Use what is on `main` and not released yet"
-msgstr ""
+msgstr "Usar o que está em `main` e ainda não está publicado"
 
 #: docs/rust/install.md
 msgid "[From Git](1), [from a clone](2)"
-msgstr ""
+msgstr "[A partir de Git](1), [a partir de um clone](2)"
 
 #: docs/rust/install.md
 msgid "Use the `.crate` file of a release"
-msgstr ""
+msgstr "Usar o arquivo `.crate` de uma release"
 
 #: docs/rust/install.md
 msgid "[From a release's files](1)"
-msgstr ""
+msgstr "[A partir dos arquivos de uma release](1)"
 
 #: docs/rust/install.md
 msgid "Use the asynchronous client"
-msgstr ""
+msgstr "Usar o cliente assíncrono"
 
 #: docs/rust/install.md
 msgid "[The `tokio` feature](1)"
-msgstr ""
+msgstr "[A feature `tokio`](1)"
 
 #: docs/rust/install.md
 msgid "Load server profiles, or the tables of a vendor, from files at run time"
-msgstr ""
+msgstr "Carregar perfis de servidor, ou as tabelas de um fabricante, de arquivos em tempo de execução"
 
 #: docs/rust/install.md
 msgid "[The `profile-files` feature](1)"
-msgstr ""
+msgstr "[A feature `profile-files`](1)"
 
 #: docs/rust/install.md
 msgid "Measure the calls with OpenTelemetry"
-msgstr ""
+msgstr "Medir as chamadas com OpenTelemetry"
 
 #: docs/rust/install.md
 msgid "[The `opentelemetry` feature](1)"
-msgstr ""
+msgstr "[A feature `opentelemetry`](1)"
 
 #: docs/rust/install.md
 msgid "Know which version a project has"
-msgstr ""
+msgstr "Saber qual versão um projeto tem"
 
 #: docs/rust/install.md
 msgid "[Which version a project has](1)"
-msgstr ""
+msgstr "[Qual versão um projeto tem](1)"
 
 #: docs/rust/install.md
 msgid "The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. [platforms.md](1) says what that is on each system and where it is tested. On Debian and Ubuntu:"
-msgstr ""
+msgstr "A compilação precisa do Rust 1.94 ou posterior, do OpenSSL 3.0 ou posterior com seus headers, e de um compilador de C. [platforms.md](1) diz o que é isso em cada sistema e onde é testado. Em Debian e Ubuntu:"
 
 #: docs/rust/install.md
 msgid "The program links the system's OpenSSL, which must then be on the machine where it runs. To carry OpenSSL inside the program instead, built from source, add to its `Cargo.toml`:"
-msgstr ""
+msgstr "O programa linka o OpenSSL do sistema, que então tem que estar na máquina em que ele é executado. Para levar em vez disso o OpenSSL dentro do programa, compilado a partir do código-fonte, acrescente a seu `Cargo.toml`:"
 
 #: docs/rust/install.md
 msgid "Why each language does what it does: [OpenSSL: installed apart, or inside](1). To run with OpenSSL's FIPS provider: [FIPS 140](2)."
-msgstr ""
+msgstr "Por que cada linguagem faz o que faz: [OpenSSL: instalado à parte, ou dentro](1). Para funcionar com o provider FIPS do OpenSSL: [FIPS 140](2)."
 
 #: docs/rust/install.md
 msgid "From crates.io"
-msgstr ""
+msgstr "A partir de crates.io"
 
 #: docs/rust/install.md
 msgid "The crate is published on [crates.io](1), from version 0.1.0, and this is all:"
-msgstr ""
+msgstr "O crate está publicado em [crates.io](1), a partir da versão 0.1.0, e isto é tudo:"
 
 #: docs/rust/install.md
 msgid "It writes the dependency into `Cargo.toml`:"
-msgstr ""
+msgstr "Escreve a dependência em `Cargo.toml`:"
 
 #: docs/rust/install.md
 msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
-msgstr ""
+msgstr "`\"1.5.1\"` (como `\"1\"`) aceita qualquer 1.x posterior, que acrescenta e corrige mas não quebra um programa, e nunca uma 2.0 ([estabilidade](1)). O workflow de releases publica ali cada release ([releases](2)), e o docs.rs gera sua referência: [docs.rs/kmipkit](3)."
 
 #: docs/rust/install.md
 msgid "From Git"
-msgstr ""
+msgstr "A partir de Git"
 
 #: docs/rust/install.md
 msgid "For a change on `main` that is not released yet, cargo takes the crate from the repository on GitHub:"
-msgstr ""
+msgstr "Para uma mudança em `main` que ainda não está publicada, cargo toma o crate do repositório no GitHub:"
 
 #: docs/rust/install.md
 msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
-msgstr ""
+msgstr "O cargo encontra o crate `kmipkit` dentro do repositório por seu nome, baixa o branch padrão, e registra o commit em `Cargo.lock`. Acrescente `rev = \"<commit>\"` para nomear você mesmo o commit, ou `branch = \"main\"` para dizer qual branch. Cada forma funciona a partir de um projeto vazio: com o cargo 1.100.1, sem `rev`, `rev`, `branch` e `features = [\"tokio\"]`; com o cargo 1.94.1, o mais antigo que o crate aceita, sem `rev`; e `cargo fetch` com `net.git-fetch-with-cli = true`, que usa o `git` do sistema ([o que foi testado](1)). `tag = \"rust-v1.5.1\"` nomeia uma release do mesmo modo."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
-msgstr ""
+msgstr "Clone o repositório ao lado de seu projeto e dependa do clone por caminho, que é o que se faz para trabalhar no próprio crate:"
 
 #: docs/rust/install.md
 msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([releases](2)), the file crates.io serves for that version: `cargo add kmipkit` is the normal way and takes the same file. Without crates.io (a machine with no access to it), the `.crate` is a gzipped tar of the crate's sources: unpack it into the project and depend on it by path."
-msgstr ""
+msgstr "A [release do GitHub](1) tem `kmipkit-X.Y.Z.crate` entre seus arquivos ([releases](2)), o arquivo que crates.io serve para essa versão: `cargo add kmipkit` é a maneira normal e toma o mesmo arquivo. Sem crates.io (uma máquina sem acesso a ele), o `.crate` é um tar com gzip do código-fonte do crate: descompacte-o dentro do projeto e dependa dele por caminho."
 
 #: docs/rust/install.md
 msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr ""
+msgstr "Antes, verifique o arquivo com suas somas de verificação, `SHA256SUMS-rust-X.Y.Z` ([verificar um download](1)). O cargo não toma um `.crate` diretamente de uma URL nem de um arquivo. As dependências do próprio crate ainda vêm de crates.io, ou de um espelho ou de um diretório de `cargo vendor` configurados em `.cargo/config.toml` (`[source]`); um projeto que já depende de `kmipkit` de crates.io ou de git pode apontá-lo para a cópia descompactada com `[patch.crates-io]` ou `[patch.\"<git url>\"]` em vez de mudar a dependência. Um projeto novo compila com o `kmipkit-1.5.1.crate` descompactado de `cargo package` com `cargo build --offline` e as dependências no cache do cargo ([o que foi testado](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
-msgstr ""
+msgstr "A feature `tokio`"
 
 #: docs/rust/install.md
 msgid "For the asynchronous client, `kmipkit::aio`, add `features = [\"tokio\"]` to the dependency, whichever form it has:"
-msgstr ""
+msgstr "Para o cliente assíncrono, `kmipkit::aio`, acrescente `features = [\"tokio\"]` à dependência, tenha ela a forma que tiver:"
 
 #: docs/rust/install.md
 msgid "It brings in `tokio` and `tokio-openssl`; without it the crate has no asynchronous dependency ([supply chain](1)). How the asynchronous client is used is in [concurrency](2)."
-msgstr ""
+msgstr "Traz `tokio` e `tokio-openssl`; sem ela o crate não tem nenhuma dependência assíncrona ([cadeia de suprimentos](1)). Como se usa o cliente assíncrono está em [concorrência](2)."
 
 #: docs/rust/install.md
 msgid "The `profile-files` feature"
-msgstr ""
+msgstr "A feature `profile-files`"
 
 #: docs/rust/install.md
 msgid "For loading server profiles from files at run time (`Profile::from_file`, `profiles::load_file`; [profiles](1)), and the tables of a vendor the library does not have (`vendors::load_file`; [vendors](2)), add `features = [\"profile-files\"]`:"
-msgstr ""
+msgstr "Para carregar perfis de servidor de arquivos em tempo de execução (`Profile::from_file`, `profiles::load_file`; [perfis](1)), e as tabelas de um fabricante que a biblioteca não tem (`vendors::load_file`; [fabricantes](2)), acrescente `features = [\"profile-files\"]`:"
 
 #: docs/rust/install.md
 msgid "It brings in the YAML parser `saphyr-parser` and what it uses ([supply chain](1)); without it the crate reads no YAML. The profiles built into the library, and detecting a server's (`client.detect_profile()`), need nothing."
-msgstr ""
+msgstr "Traz o interpretador de YAML `saphyr-parser` e o que ele usa ([cadeia de suprimentos](1)); sem ela o crate não lê YAML. Os perfis incorporados à biblioteca, e detectar o de um servidor (`client.detect_profile()`), não precisam de nada."
 
 #: docs/rust/install.md
 msgid "The `opentelemetry` feature"
-msgstr ""
+msgstr "A feature `opentelemetry`"
 
 #: docs/rust/install.md
 msgid "For metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`, [metrics and traces](1)), from 1.2.0 on, add `features = [\"opentelemetry\"]`:"
-msgstr ""
+msgstr "Para métricas e spans de cada chamada através do OpenTelemetry (`kmipkit::telemetry`, [métricas e traces](1)), a partir da 1.2.0, acrescente `features = [\"opentelemetry\"]`:"
 
 #: docs/rust/install.md
 msgid "It brings in the crate `opentelemetry`, the API alone ([supply chain](1)): the program chooses the SDK and the exporter."
-msgstr ""
+msgstr "Traz o crate `opentelemetry`, só a API ([cadeia de suprimentos](1)): o programa escolhe o SDK e o exportador."
 
 #: docs/rust/install.md
 msgid "Which version a project has"
-msgstr ""
+msgstr "Qual versão um projeto tem"
 
 #: docs/rust/install.md
 msgid "From crates.io, the version: `Cargo.lock` holds the one cargo chose within what `Cargo.toml` allows (`cargo tree -p kmipkit --depth 0` prints it), and the tag `rust-vX.Y.Z` names the commit it was built from ([releases](1)). What each version changed is in the [changelog](2)."
-msgstr ""
+msgstr "A partir de crates.io, a versão: `Cargo.lock` contém a que o cargo escolheu dentro do que `Cargo.toml` permite (`cargo tree -p kmipkit --depth 0` a imprime), e a tag `rust-vX.Y.Z` nomeia o commit de que foi compilada ([releases](1)). O que cada versão mudou está no [changelog](2)."
 
 #: docs/rust/install.md
 msgid "From Git or a clone, a commit: `Cargo.lock` holds the one a `git` dependency is at (`source = \"git+https://...#<commit>\"`), and `git rev-parse HEAD` the one of a clone. Move it on purpose ([stability](1))."
-msgstr ""
+msgstr "A partir de Git ou de um clone, um commit: `Cargo.lock` contém aquele em que está uma dependência `git` (`source = \"git+https://...#<commit>\"`), e `git rev-parse HEAD` o de um clone. Mova-o de propósito ([estabilidade](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. The guide that explains them is [docs/rust.md](1)."
-msgstr ""
+msgstr "Programas completos, um por tarefa, que são executados contra qualquer servidor KMIP. Cada um é um só arquivo feito para ser lido de cima para baixo e copiado; nenhum precisa de conhecimento do protocolo. O guia que os explica é [docs/rust.md](1)."
 
 #: crates/kmipkit/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "A primeira requisição: conectar, fazer o servidor criar uma chave, lê-la de volta, destruí-la. Não usa nada dos outros exemplos, portanto pode ser copiado como o `src/main.rs` de um projeto novo."
 
 #: crates/kmipkit/examples/README.md
 msgid "The asynchronous client (tokio): tasks that share a pool of connections. Run it with `cargo run -p kmipkit --features tokio --example async_pool`."
-msgstr ""
+msgstr "O cliente assíncrono (tokio): tarefas que compartilham um pool de conexões. Execute-o com `cargo run -p kmipkit --features tokio --example async_pool`."
 
 #: crates/kmipkit/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`)."
-msgstr ""
+msgstr "Fazer um trace das mensagens, validar e ver uma requisição antes de enviá-la, distinguir os erros do servidor dos da biblioteca, ler a dica e o detalhe de um erro, ativar os logs da biblioteca (`KMIPKIT_LOG=debug`)."
 
 #: crates/kmipkit/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass ([the guide](1))."
-msgstr ""
+msgstr "Uma regra para as chaves que o programa pede que o servidor crie, em um só lugar: uma função que vê cada requisição antes que ela saia recusa um *Create* que não seja de AES e todo *Create Key Pair*, e põe a chave de um *Create* em um grupo. *Register*, *Import*, *Derive Key* e os outros que criam chaves passam ([o guia](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool ([the guide](1)). Run it with `--features opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "Métricas e spans de cada chamada através do OpenTelemetry: chamadas por operação, duração, falhas por tipo e motivo, as conexões de um pool ([o guia](1)). Execute-o com `--features opentelemetry`. A partir da 1.2.0."
 
 #: crates/kmipkit/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own, verified by josekit ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "JSON Web Tokens assinados com uma chave que nunca sai do KMS, e o JWK Set que os verifica, ao longo da troca da chave: tokens próprios, verificados pelo josekit ([o guia](1)). A partir da 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS: the two traits of rustls over a `SigningKey`, to copy, and a client with OpenSSL that connects ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "Um servidor TLS cuja chave privada nunca sai do KMS: os dois traits do rustls sobre uma `SigningKey`, para copiar, e um cliente com o OpenSSL que se conecta ([o guia](1)). A partir da 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "A key moved to another KMIP server without being in clear: the same wrapping key put in both, a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`. From 1.3.0 on"
-msgstr ""
+msgstr "Uma chave movida para outro servidor KMIP sem estar em claro: a mesma chave de empacotamento posta nos dois, um ensaio, a transferência, seu relatório e sua tabela ([o guia](1)). Precisa de um segundo servidor, `KMIP_TARGET_HOST`. A partir da 1.3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "[`probe.rs`](1), of the crate `kmipkit-probe`"
-msgstr ""
+msgstr "[`probe.rs`](1), do crate `kmipkit-probe`"
 
 #: crates/kmipkit/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); stop it with Ctrl-C and leave nothing on the server. Run it with `cargo run -p kmipkit-probe --example probe`; its own variables are at its beginning."
-msgstr ""
+msgstr "Medir o que um servidor precisa além do padrão KMIP a partir do código do próprio programa ([o guia](1)); interrompê-lo com Ctrl-C e não deixar nada no servidor. Execute-o com `cargo run -p kmipkit-probe --example probe`; suas próprias variáveis estão em seu começo."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server is named with environment variables. `connect.rs` and `quickstart.rs` make their own client: they do not read `KMIP_TRACE` nor `KMIP_CONNECTION`, and `connect.rs` does not read `KMIP_PROFILE` either."
-msgstr ""
+msgstr "O servidor é nomeado com variáveis de ambiente. `connect.rs` e `quickstart.rs` criam seu próprio cliente: não leem `KMIP_TRACE` nem `KMIP_CONNECTION`, e `connect.rs` também não lê `KMIP_PROFILE`."
 
 #: crates/kmipkit/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "O produto e a versão do perfil do servidor, `Cosmian KMS 5.30.0` para esse servidor ([perfis](1)): todo exemplo se conecta com ele, e `certificate.rs` envia então o sujeito na estrutura própria da Cosmian. Para `profiles.rs`: o perfil do segundo servidor; o primeiro não tem nenhum."
 
 #: crates/kmipkit/examples/README.md
 msgid "none, standard KMIP (`profiles.rs`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nenhum, KMIP padrão (`profiles.rs`: `Cosmian KMS 5.30.0`)"
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Para `profiles.rs`: a porta do segundo servidor, em `KMIP_HOST`, e se ele fala HTTPS (então em JSON)."
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`, built with the feature `profile-files`: a profile to load first, from a file in [the format of a profile](1), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Para `profiles.rs`, compilado com a feature `profile-files`: um perfil a carregar antes, de um arquivo no [formato de um perfil](1), que `KMIP_PROFILE` pode então nomear."
 
 #: crates/kmipkit/examples/README.md
 msgid "Every example that runs to its end removes what it created; one that stops on an error may leave an object on the server. When one fails it prints the error and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "Todo exemplo que é executado até o fim remove o que criou; um que se interrompe por um erro pode deixar um objeto no servidor. Quando um falha, imprime o erro e, quando a biblioteca consegue saber, uma dica do que verificar."
 
 #: crates/kmipkit/examples/README.md
 msgid "[`common/mod.rs`](1) holds what they share (reading those variables, reporting an error, removing an object); it is not an example. `quickstart.rs` and `listener.rs` do not use it."
-msgstr ""
+msgstr "[`common/mod.rs`](1) contém o que eles compartilham (ler essas variáveis, informar um erro, remover um objeto); não é um exemplo. `quickstart.rs` e `listener.rs` não o usam."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server the tests of this repository use answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). That is enough for `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt` and `telemetry`. The others stop against this one: `sign` and `certificate` at *Create Key Pair*, `key_lifecycle` at the *Short Unique Identifier* it sends as a Text String on purpose, `encrypt` and `envelope` because it returns no IV nor tag, `wrap_export` because it does not wrap the key."
-msgstr ""
+msgstr "O servidor que os testes deste repositório usam responde a *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, às quatro operações de atributos, a *Re-key*, *Re-key Key Pair*, *Encrypt* e *Decrypt* (um XOR com a chave), *Discover Versions* e *Query* (sem dizer qual produto é) ([como](1)). Isso basta para `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt` e `telemetry`. Os outros se interrompem contra este: `sign` e `certificate` em *Create Key Pair*, `key_lifecycle` no *Short Unique Identifier* que ele envia de propósito como um Text String, `encrypt` e `envelope` porque ele não retorna nem IV nem tag, `wrap_export` porque ele não empacota a chave."
 
 #: crates/kmipkit/examples/README.md
 msgid "The same program has other servers for most of those. It prints the port of each on a line that starts with its name:"
-msgstr ""
+msgstr "O mesmo programa tem outros servidores para a maioria desses. Imprime a porta de cada um em uma linha que começa com seu nome:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`identity`, started with the argument `--identity 'acme\\|Acme KMS\\|1.0.0'`"
-msgstr ""
+msgstr "`identity`, iniciado com o argumento `--identity 'acme\\|Acme KMS\\|1.0.0'`"
 
 #: crates/kmipkit/examples/README.md
 msgid "`signing`, started by the line `signing` on its standard input"
-msgstr ""
+msgstr "`signing`, iniciado pela linha `signing` em sua entrada padrão"
 
 #: crates/kmipkit/examples/README.md
 msgid "`post-quantum`, by the line `post-quantum`; it needs the program `openssl` 3.5 or later"
-msgstr ""
+msgstr "`post-quantum`, pela linha `post-quantum`; precisa do programa `openssl` 3.5 ou posterior"
 
 #: crates/kmipkit/examples/README.md
 msgid "`wraps`, by the line `wraps well`, which also writes `wrapping-key.pem`, the file for `WRAPPING_KEY`, beside the certificates"
-msgstr ""
+msgstr "`wraps`, pela linha `wraps well`, que também escreve `wrapping-key.pem`, o arquivo para `WRAPPING_KEY`, ao lado dos certificados"
 
 #: crates/kmipkit/examples/README.md
 msgid "`transfer`, by the line `transfer import`: two ports, for `KMIP_PORT` and `KMIP_TARGET_PORT`"
-msgstr ""
+msgstr "`transfer`, pela linha `transfer import`: duas portas, para `KMIP_PORT` e `KMIP_TARGET_PORT`"
 
 #: crates/kmipkit/examples/README.md
 msgid "`key_lifecycle`, `certificate` and `wrap_export` need a real server."
-msgstr ""
+msgstr "`key_lifecycle`, `certificate` e `wrap_export` precisam de um servidor real."
 
 #: crates/kmipkit/examples/README.md
 msgid "It writes `ca.pem`, `client.pem` and `client.key` into that directory, prints `ready` and two ports (KMIP over TLS, then HTTPS), and runs until its standard input is closed. In another terminal, with the first port:"
-msgstr ""
+msgstr "Escreve `ca.pem`, `client.pem` e `client.key` nesse diretório, imprime `ready` e duas portas (KMIP sobre TLS, depois HTTPS), e fica em execução até que sua entrada padrão seja fechada. Em outro terminal, com a primeira porta:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`profiles` takes its second port, HTTPS, as the second server:"
-msgstr ""
+msgstr "`profiles` toma sua segunda porta, HTTPS, como o segundo servidor:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`listener.rs` is a server for the five operations a KMIP server may send to a client, so its variables are other:"
-msgstr ""
+msgstr "`listener.rs` é um servidor para as cinco operações que um servidor KMIP pode enviar a um cliente, portanto suas variáveis são outras:"
 
 #: crates/kmipkit/examples/README.md
 msgid "It runs until it is stopped (Ctrl+C): five minutes with no server is an accept timeout, after which it accepts again. Nothing in it closes the listener; a program that does (`listener.close()` from another thread) ends the loop on `transport::Error::ListenerClosed`, as [Stopping](1) shows. [Answering the server](2) explains it."
-msgstr ""
+msgstr "Fica em execução até ser interrompido (Ctrl+C): cinco minutos sem nenhum servidor é um timeout de aceitação, depois do qual ele aceita de novo. Nada nele fecha o listener; um programa que faz isso (`listener.close()` a partir de outra thread) termina o laço em `transport::Error::ListenerClosed`, como mostra [Interromper](1). [Responder ao servidor](2) o explica."
 
 #: crates/kmipkit/examples/README.md
 msgid "`connect`, `key_lifecycle`, `encrypt`, `sign`, `wrap_export`, `certificate`, `pool`, `async_pool` and `diagnostics` pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](1))."
-msgstr ""
+msgstr "`connect`, `key_lifecycle`, `encrypt`, `sign`, `wrap_export`, `certificate`, `pool`, `async_pool` e `diagnostics` passam; `certificate` precisa de `KMIP_VENDOR=cosmian`, que `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` substituiu em 2026-12-10 (o servidor só lê o sujeito de uma estrutura própria: a discrepância D13 de [`docs/interop/`](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "`quickstart` and `batch` pass. They were written after the run above and have not been run against a real server."
-msgstr ""
+msgstr "`quickstart` e `batch` passam. Foram escritos depois da execução acima e não foram executados contra um servidor real."
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository, TTLV over TLS, KMIP 2.1"
-msgstr ""
+msgstr "O servidor de testes deste repositório, TTLV sobre TLS, KMIP 2.1"
 
 #: crates/kmipkit/examples/README.md
 msgid "`quickstart`, `batch`, `pool`, `async_pool` and `diagnostics` pass."
-msgstr ""
+msgstr "`quickstart`, `batch`, `pool`, `async_pool` e `diagnostics` passam."
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository, its TLS port and its HTTPS port (JSON) as the second server"
-msgstr ""
+msgstr "O servidor de testes deste repositório, sua porta de TLS e sua porta de HTTPS (JSON) como o segundo servidor"
 
 #: crates/kmipkit/examples/README.md
 msgid "`profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr ""
+msgstr "`profiles` passa. Escrito depois da execução contra o Cosmian KMS: ainda não executado contra um servidor real."
 
 #: crates/kmipkit/examples/README.md
 msgid "The library's own client, sending *Put* and *Notify*"
-msgstr ""
+msgstr "O próprio cliente da biblioteca, enviando *Put* e *Notify*"
 
 #: crates/kmipkit/examples/README.md
 msgid "`listener` receives and answers both. No real server that pushes to clients has been tried."
-msgstr ""
+msgstr "`listener` recebe os dois e responde a eles. Não se testou nenhum servidor real que envie aos clientes."
 
 #: crates/kmipkit/examples/README.md
 msgid "The servers of `kmipkit-test-server`, TTLV over TLS, KMIP 2.1 and 3.0"
-msgstr ""
+msgstr "Os servidores de `kmipkit-test-server`, TTLV sobre TLS, KMIP 2.1 e 3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "The ten examples and the eight of the table of [Without a KMIP server](1) pass."
-msgstr ""
+msgstr "Os dez exemplos e os oito da tabela de [Sem um servidor KMIP](1) passam."
 
 #: crates/kmipkit/examples/README.md
 msgid "`certificate` and `connect` changed on 2026-12-09, and `encrypt` on 2026-12-24 (it now asks the server for the IV with *Random IV*): no run of them against a real server since then is written here. What the library was tested against, with the dates, is in [the servers tested](1)."
-msgstr ""
+msgstr "`certificate` e `connect` mudaram em 2026-12-09, e `encrypt` em 2026-12-24 (agora pede o IV ao servidor com *Random IV*): não está escrita aqui nenhuma execução deles contra um servidor real desde então. Contra o que a biblioteca foi testada, com as datas, está nos [servidores testados](1)."
 
 #: crates/kmipkit/README.md
 msgid "kmipkit"
-msgstr ""
+msgstr "kmipkit"
 
 #: crates/kmipkit/README.md
 msgid "A client library for KMIP, the OASIS Key Management Interoperability Protocol: the protocol key management servers and HSM front ends speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without writing the protocol."
-msgstr ""
+msgstr "Uma biblioteca cliente de KMIP, o Key Management Interoperability Protocol da OASIS: o protocolo que falam os servidores de gerenciamento de chaves e os serviços que ficam na frente de um HSM. Um programa a usa para que um servidor crie, guarde, entregue e use chaves, certificados e segredos, sem escrever o protocolo."
 
 #: crates/kmipkit/README.md
 msgid "Every operation is a call of that shape: a method of `Client` starts it, more methods refine it, `send()` exchanges it, and the response is a type with the fields the specification gives that operation."
-msgstr ""
+msgstr "Toda operação é uma chamada com essa forma: um método de `Client` a começa, outros métodos a detalham, `send()` a troca com o servidor, e a resposta é um tipo com os campos que a especificação dá a essa operação."
 
 #: crates/kmipkit/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr ""
+msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0). Só uma versão MAJOR quebra um programa, salvo a 1.5.0, a única exceção. As releases levam a tag `rust-vX.Y.Z`, são compiladas pela CI e publicadas em crates.io ([releases](1)); o que cada uma muda está no [changelog](2). É testada com os casos de teste que a OASIS publica e contra três servidores reais, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 e o servidor KMIP do PQCToday 0.17.0. É mantida por uma só pessoa."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr ""
+msgstr "2.0, 2.1 e 3.0 (a 3.0 é um rascunho na OASIS). Não 1.x. O cliente fala a primeira versão da lista do servidor, na ordem de preferência dele, que ele também tenha."
 
 #: crates/kmipkit/README.md
 msgid "A call for every operation a client sends in those versions; answering the five a server can send (*Put*, *Notify*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
-msgstr ""
+msgstr "Uma chamada para cada operação que um cliente envia nessas versões; responder às cinco que um servidor pode enviar (*Put*, *Notify*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
 
 #: crates/kmipkit/README.md
 msgid "TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests."
-msgstr ""
+msgstr "TTLV, JSON ou XML, diretamente sobre TLS (porta 5696) ou como requisições HTTPS."
 
 #: crates/kmipkit/README.md
 msgid "OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12."
-msgstr ""
+msgstr "O do OpenSSL: TLS 1.2 e 1.3, TLS mútuo, PEM e PKCS#12."
 
 #: crates/kmipkit/README.md
 msgid "What KMIP says, unless told otherwise. A server's profile (`profiles::cosmian_kms(\"5.30.0\")`, or one loaded from a file) sets what one product at one version needs, and `client.detect_profile()` says which one a server needs; the connection, then one call or batch, can say more ([profiles](1))."
-msgstr ""
+msgstr "O que diz o KMIP, a menos que se diga outra coisa. O perfil de um servidor (`profiles::cosmian_kms(\"5.30.0\")`, ou um carregado de um arquivo) define o que um produto em uma versão precisa, e `client.detect_profile()` diz de qual um servidor precisa; a conexão, depois uma chamada ou um lote, podem dizer mais ([perfis](1))."
 
 #: crates/kmipkit/README.md
 msgid "Being called by the server"
-msgstr ""
+msgstr "Ser chamado pelo servidor"
 
 #: crates/kmipkit/README.md
 msgid "A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](1))."
-msgstr ""
+msgstr "Um listener para as conexões que um servidor abre para enviar objetos e avisos; pode ser fechado a partir de outra thread ([responder ao servidor](1))."
 
 #: crates/kmipkit/README.md
 msgid "Clients"
-msgstr ""
+msgstr "Clientes"
 
 #: crates/kmipkit/README.md
 msgid "Blocking, and asynchronous on tokio (feature `tokio`). A pool of connections for each."
-msgstr ""
+msgstr "Bloqueante, e assíncrono sobre tokio (feature `tokio`). Um pool de conexões para cada um."
 
 #: crates/kmipkit/README.md
 msgid "Opened again when lost. By default, only requests that only read are sent again by themselves; `Retry::also` adds others, which the server may then perform twice."
-msgstr ""
+msgstr "Aberta de novo quando se perde. Por padrão, só as requisições que só leem são enviadas de novo por conta própria; `Retry::also` acrescenta outras, que o servidor pode então executar duas vezes."
 
 #: crates/kmipkit/README.md
 msgid "`kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](1)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value."
-msgstr ""
+msgstr "`kmipkit::envelope`: dados selados aqui com uma chave própria que uma chave do KMS protege; fluxos e arquivos; empacotar de novo para outra chave do KMS ([o guia](1)). A partir da 1.1.0. `kmipkit::blind_index`, a partir da 1.3.0: uma coluna criptografada que se busca por seu valor exato."
 
 #: crates/kmipkit/README.md
 msgid "One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell."
-msgstr ""
+msgstr "Um só tipo, do servidor ou da biblioteca, quinze tipos com números estáveis, e uma dica do que verificar quando a biblioteca consegue saber."
 
 #: crates/kmipkit/README.md
 msgid "Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade."
-msgstr ""
+msgstr "Validar uma requisição e vê-la antes de enviar sem um servidor; fazer um trace de cada mensagem sem seus segredos; os logs da própria biblioteca vão para a fachada `log`."
 
 #: crates/kmipkit/README.md
 msgid "Key material, passwords and data are overwritten in memory when dropped, and print as `<redacted>`."
-msgstr ""
+msgstr "O material de chave, as senhas e os dados são sobrescritos na memória ao serem descartados, e são impressos como `<redacted>`."
 
 #: crates/kmipkit/README.md
 msgid "It is not a KMIP server or a proxy, and it has no cryptographic algorithm of its own: the server makes and uses its keys, and what is computed in the program (TLS, envelope encryption, blind indexes, the check of a signature) is OpenSSL's. Its only `unsafe` code is one file of a few calls to OpenSSL, `src/module.rs`; the compiler refuses it anywhere else."
-msgstr ""
+msgstr "Não é um servidor nem um proxy KMIP, e não tem nenhum algoritmo criptográfico próprio: o servidor cria e usa suas chaves, e o que se calcula no programa (TLS, a criptografia de envelope, os índices cegos, a verificação de uma assinatura) é do OpenSSL. Seu único código `unsafe` é um arquivo de umas poucas chamadas ao OpenSSL, `src/module.rs`; o compilador o recusa em qualquer outro lugar."
 
 #: crates/kmipkit/README.md
 msgid "Usage"
-msgstr ""
+msgstr "Uso"
 
 #: crates/kmipkit/README.md
 msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr ""
+msgstr "Isso é `kmipkit = \"1.5.1\"` em `[dependencies]`. O que está em `main` e ainda não está publicado pode ser tomado de Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, ou de um clone por caminho ([instalação](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
-msgstr ""
+msgstr "1.94 ou posterior."
 
 #: crates/kmipkit/README.md
 msgid "3.0 or later, with its headers, found when building (`libssl-dev` and `pkg-config` on Debian and Ubuntu)."
-msgstr ""
+msgstr "3.0 ou posterior, com seus headers, encontrado ao compilar (`libssl-dev` e `pkg-config` em Debian e Ubuntu)."
 
 #: crates/kmipkit/README.md
 msgid "The tests run on Linux, macOS and Windows on every change."
-msgstr ""
+msgstr "Os testes são executados em Linux, macOS e Windows a cada mudança."
 
 #: crates/kmipkit/README.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`."
-msgstr ""
+msgstr "O cliente assíncrono, `kmipkit::aio`, e os crates `tokio` e `tokio-openssl`."
 
 #: crates/kmipkit/README.md
 msgid "Loading server profiles and the tables of vendors from YAML files at run time (`Profile::from_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "Carregar perfis de servidor e as tabelas de fabricantes de arquivos YAML em tempo de execução (`Profile::from_file`, `vendors::load_file`), e o crate `saphyr-parser`."
 
 #: crates/kmipkit/README.md
 msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`."
-msgstr ""
+msgstr "Métricas e spans de cada chamada através do OpenTelemetry (`kmipkit::telemetry`), e o crate `opentelemetry`."
 
 #: crates/kmipkit/README.md
 msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
-msgstr ""
+msgstr "Por padrão depende de oito crates: `openssl`, `openssl-sys` e `foreign-types`, sobre os quais `openssl` é feito, `zeroize`, `serde_json`, `serde_core`, `roxmltree` e `log`, a fachada em que seus logs são escritos."
 
 #: crates/kmipkit/README.md
 msgid "[The guide](1)"
-msgstr ""
+msgstr "[O guia](1)"
 
 #: crates/kmipkit/README.md
 msgid "Install, the first request in five minutes, and a guide for each task: connecting, the life of a key, cryptography, batches, pools, asynchronous code, answering a server, vendors' extensions."
-msgstr ""
+msgstr "Instalar, a primeira requisição em cinco minutos, e um guia para cada tarefa: conectar, o ciclo de vida de uma chave, criptografia, lotes, pools, código assíncrono, responder a um servidor, as extensões dos fabricantes."
 
 #: crates/kmipkit/README.md
 msgid "Complete programs, one per task, that run against any KMIP server."
-msgstr ""
+msgstr "Programas completos, um por tarefa, que são executados contra qualquer servidor KMIP."
 
 #: crates/kmipkit/README.md
 msgid "[Every operation and its call](1)"
-msgstr ""
+msgstr "[Cada operação e sua chamada](1)"
 
 #: crates/kmipkit/README.md
 msgid "The reference of the calls."
-msgstr ""
+msgstr "A referência das chamadas."
 
 #: crates/kmipkit/README.md
 msgid "With its default and when to change it."
-msgstr ""
+msgstr "Com seu valor padrão e quando mudá-la."
 
 #: crates/kmipkit/README.md
 msgid "Every point where servers differ, its default, the profile of each known server, and which level wins: the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "Cada ponto em que os servidores diferem, seu valor padrão, o perfil de cada servidor conhecido, e qual nível prevalece: a chamada, a conexão, o perfil, o padrão KMIP."
 
 #: crates/kmipkit/README.md
 msgid "[Errors](1), [troubleshooting](2)"
-msgstr ""
+msgstr "[Erros](1), [solução de problemas](2)"
 
 #: crates/kmipkit/README.md
 msgid "What each error means and what to do."
-msgstr ""
+msgstr "O que cada erro significa e o que fazer."
 
 #: crates/kmipkit/README.md
 msgid "Threads, closing, lifetimes, cancelling, secrets."
-msgstr ""
+msgstr "Threads, fechar, duração, cancelar, segredos."
 
 #: crates/kmipkit/README.md
 msgid "What can be relied on today and what can change."
-msgstr ""
+msgstr "Com o que se pode contar hoje e o que pode mudar."
 
 #: crates/kmipkit/README.md
 msgid "[The reference of every type](1)"
-msgstr ""
+msgstr "[A referência de cada tipo](1)"
 
 #: crates/kmipkit/README.md
 msgid "On docs.rs, built for every version published, with every feature."
-msgstr ""
+msgstr "No docs.rs, gerada para cada versão publicada, com todas as features."
 
 #: crates/kmipkit/README.md
 msgid "For a server the library has no profile for, [`kmipkit-probe`](1), a program and a crate of its own, measures what it needs and writes its profile."
-msgstr ""
+msgstr "Para um servidor para o qual a biblioteca não tem perfil, [`kmipkit-probe`](1), um programa e um crate próprio, mede o que ele precisa e escreve seu perfil."
 
 #: crates/kmipkit/README.md
 msgid "The same library is used from C, Java, C#, C++, Python, Go and Node.js: see the [repository](1)."
-msgstr ""
+msgstr "A mesma biblioteca é usada a partir de C, Java, C#, C++, Python, Go e Node.js: veja o [repositório](1)."
 
 #: docs/rust/connecting.md
 msgid "Part of the [Rust guide](1). The program to start from is [`connect.rs`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). O programa de que partir é [`connect.rs`](2): conecta-se com TLS mútuo e imprime quais versões do KMIP, operações e tipos de objeto o servidor oferece. Execute-o primeiro contra um servidor novo; se funciona, os certificados estão certos."
 
 #: docs/rust/connecting.md
 msgid "Everything about a connection is said once, on `Client::builder(host)`, and ends in `connect()`:"
-msgstr ""
+msgstr "Tudo sobre uma conexão se diz uma vez, em `Client::builder(host)`, e termina em `connect()`:"
 
 #: docs/rust/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The rest of this page is what to add when the server wants something else. Every setting, with its default, is in [configuration.md](1)."
-msgstr ""
+msgstr "Isso é TTLV sobre TLS na porta 5696, que todo servidor KMIP oferece. O resto desta página é o que acrescentar quando o servidor quer outra coisa. Cada configuração, com seu valor padrão, está em [configuration.md](1)."
 
 #: docs/rust/connecting.md
 msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
-msgstr ""
+msgstr "Quando o servidor é um produto para o qual a biblioteca tem um perfil (hoje Cosmian KMS 5.30.0 e Utimaco ESKM 8.54.9), nomeie-o: o perfil define o que esse servidor precisa além do KMIP, cada configuração com seu motivo, e um servidor que segue o KMIP não precisa de nenhum ([o perfil de um servidor](1))."
 
 #: docs/rust/connecting.md
 msgid "Nothing: `TlsConfig::new()` trusts the authorities OpenSSL finds on the system."
-msgstr ""
+msgstr "Nada: `TlsConfig::new()` confia nas autoridades que o OpenSSL encontra no sistema."
 
 #: docs/rust/connecting.md
 msgid "`.ca_file(\"ca.pem\")`. Then only that authority is trusted, not the system's. It may be called several times."
-msgstr ""
+msgstr "`.ca_file(\"ca.pem\")`. Então só se confia nessa autoridade, não nas do sistema. Pode ser chamado várias vezes."
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::insecure_skip_verification()` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`TlsConfig::insecure_skip_verification()` aceita qualquer certificado. A conexão está então criptografada mas não autenticada: quem conseguir interceptá-la lê e muda cada mensagem. É para testes contra servidores com certificados descartáveis, e para mais nada."
 
 #: docs/rust/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`, or `Proc-Type: 4,ENCRYPTED` in OpenSSL's older form) needs its passphrase:"
-msgstr ""
+msgstr "Uma chave privada PEM que está criptografada (`BEGIN ENCRYPTED PRIVATE KEY`, ou `Proc-Type: 4,ENCRYPTED` na forma mais antiga do OpenSSL) precisa de sua frase secreta:"
 
 #: docs/rust/connecting.md
 msgid "Without `key_passphrase`, an encrypted key is an error of `connect()` at once, of the kind `Configuration`, with a hint that names the setting. The library never lets OpenSSL ask for the passphrase on the terminal, which would block a program that has one. A key that is not encrypted ignores the passphrase. The key, the password and the passphrase are erased from memory when the configuration is dropped ([secrets.md](1)), and `{:?}` shows none of them."
-msgstr ""
+msgstr "Sem `key_passphrase`, uma chave criptografada é um erro imediato de `connect()`, do tipo `Configuration`, com uma dica que nomeia a configuração. A biblioteca nunca deixa o OpenSSL pedir a frase secreta no terminal, o que bloquearia um programa que tem um. Uma chave que não está criptografada ignora a frase secreta. A chave, a senha e a frase secreta são apagadas da memória quando a configuração é descartada ([secrets.md](1)), e `{:?}` não mostra nenhuma delas."
 
 #: docs/rust/connecting.md
 msgid "Files are read when connecting, not when `TlsConfig` is built, so a file that is missing or not PEM is an error of `connect()`, of the kind `Configuration`."
-msgstr ""
+msgstr "Os arquivos são lidos ao conectar, não quando `TlsConfig` é criado, portanto um arquivo que falta ou não é PEM é um erro de `connect()`, do tipo `Configuration`."
 
 #: docs/rust/connecting.md
 msgid "The clients of a builder, and of its clones, read the files of the authorities and of the client's certificate and key once, when the first of them connects, and make OpenSSL's context from them; every connection after (again after one is lost, one for each request, those of a pool) uses that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients of a builder given `.tls(...)` again. A `TlsConfig` given straight to `TlsTransport::connect` is read for each connection. With [`crl_file`](2) they are read for each connection."
-msgstr ""
+msgstr "Os clientes de um builder, e os de seus clones, leem uma vez os arquivos das autoridades e do certificado e da chave do cliente, quando o primeiro deles se conecta, e fazem com eles o contexto do OpenSSL; cada conexão posterior (de novo depois de perder uma, uma para cada requisição, as de um pool) usa esse contexto, sem ler de novo os arquivos nem as autoridades do sistema ([desempenho](1)). Um certificado renovado no disco é usado pelos clientes de um builder a que se dá `.tls(...)` de novo. Uma `TlsConfig` dada diretamente a `TlsTransport::connect` é lida para cada conexão. Com [`crl_file`](2) eles são lidos para cada conexão."
 
 #: docs/rust/connecting.md
 msgid "`maximum_version(TlsVersion::Tls12)` offers nothing newer than TLS 1.2: a way to see whether a server accepts it. A maximum older than the minimum is an error of `connect()`, of the kind `Configuration`."
-msgstr ""
+msgstr "`maximum_version(TlsVersion::Tls12)` não oferece nada mais novo que TLS 1.2: uma maneira de ver se um servidor o aceita. Um máximo mais antigo que o mínimo é um erro de `connect()`, do tipo `Configuration`."
 
 #: docs/rust/connecting.md
 msgid "Both lists are in OpenSSL's format. The KMIP Profiles name suites that a server must offer; whether the library should offer only those by default is an open question ([decision 0008](1)). Today it leaves the choice to OpenSSL."
-msgstr ""
+msgstr "As duas listas estão no formato do OpenSSL. Os KMIP Profiles nomeiam conjuntos que um servidor tem que oferecer; se a biblioteca deveria oferecer só esses por padrão é uma questão em aberto ([decisão 0008](1)). Hoje ela deixa a escolha ao OpenSSL."
 
 #: docs/rust/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `Configuration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimum_version(TlsVersion::Tls13)`), and check the group agreed on (`client.tls_details()`; `tls_details()` of an `aio::Pool`, from 1.4.0 on, gives that of the idle connection used last)."
-msgstr ""
+msgstr "**Um grupo híbrido precisa do OpenSSL 3.5 ou posterior**, deste lado, e de um servidor cujo TLS tenha os híbridos de ML-KEM. Um nome que este OpenSSL não tem é um erro do tipo `Configuration` ao conectar. Só com grupos híbridos, um servidor que não tem nenhum deles recusa o TLS 1.3; mas o TLS 1.2, permitido por padrão, ainda pode combinar uma troca de chaves sem nenhum grupo (RSA, Diffie-Hellman de corpo finito), que não é pós-quântica. Para exigir um grupo híbrido, defina também o mínimo como TLS 1.3 (`.minimum_version(TlsVersion::Tls13)`), e verifique o grupo combinado (`client.tls_details()`; o `tls_details()` de um `aio::Pool`, a partir da 1.4.0, dá o da conexão ociosa usada por último)."
 
 #: docs/rust/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is an error of the kind `Configuration` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "Os nomes são os do OpenSSL, separados por dois-pontos, o primeiro é o preferido (`mldsa87` precisa do OpenSSL 3.5 ou posterior). Um nome que ele não tem é um erro do tipo `Configuration` ao conectar, e a mensagem diz qual. Um servidor cujo certificado tem uma chave de outro tipo é recusado. O TLS anuncia a lista também para as assinaturas dos certificados, portanto liste as de toda a cadeia. Os detalhes do TLS não dizem qual foi usada. A partir da 1.5.0."
 
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -799,255 +799,255 @@ msgstr "O arquivo precisa da lista de **todas** as autoridades certificadoras da
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`TlsConfig::check` lê os arquivos e dá tudo ao OpenSSL, como se faz ao conectar, e não guarda nada. Nada é enviado e nenhum nome é resolvido, portanto um programa pode dizer ao iniciar o que está errado em sua configuração:"
 
 #: docs/rust/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "Um servidor pode aceitar as mensagens como requisições HTTPS, e em JSON ou XML em vez de TTLV. Cada coisa é uma linha no builder, e nada mais no programa muda. A porta é a 5696 se não se diz, como sobre TLS; o Cosmian KMS tem o HTTPS na 9998, como aqui:"
 
 #: docs/rust/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs:"
-msgstr ""
+msgstr "Com um servidor que lê JSON ou XML mas não todas as formas que o KMIP permite se fala com seu perfil, ou com a configuração de que ele precisa:"
 
 #: docs/rust/connecting.md
 msgid "A version the profile was not prepared for is an error that names those it knows. Every point where servers differ, its default and its setting: [profiles.md](1)."
-msgstr ""
+msgstr "Uma versão para a qual o perfil não foi preparado é um erro que nomeia as que ele conhece. Cada ponto em que os servidores diferem, seu valor padrão e sua configuração: [profiles.md](1)."
 
 #: docs/rust/connecting.md
 msgid "Which profile a server needs, the library can ask it: `client.detect_profile()` sends *Query Server Information* and names the profile there is for the product and version the server says it is (`profiles::identify` does the same with a *Query* answer the program already has); nothing is applied by itself ([detecting](1)). A server the library has no profile for gets one as a YAML file, loaded at run time with the feature `profile-files`: `Profile::from_file(path, version)`, or `profiles::load_file(path)` and then `profiles::find` ([loading](2), [the format](3))."
-msgstr ""
+msgstr "De qual perfil um servidor precisa, a biblioteca pode perguntar a ele: `client.detect_profile()` envia *Query Server Information* e nomeia o perfil que há para o produto e a versão que o servidor diz ser (`profiles::identify` faz o mesmo com uma resposta a *Query* que o programa já tem); nada é aplicado por conta própria ([detectar](1)). Um servidor para o qual a biblioteca não tem perfil recebe um como um arquivo YAML, carregado em tempo de execução com a feature `profile-files`: `Profile::from_file(path, version)`, ou `profiles::load_file(path)` e depois `profiles::find` ([carregar](2), [o formato](3))."
 
 #: docs/rust/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
-msgstr ""
+msgstr "Um programa que fala com vários servidores cria um cliente para cada um, cada um com o perfil de seu servidor, e as mesmas chamadas vão para todos: nunca pergunta com qual servidor está falando. `profiles.rs` o faz com dois servidores, um como diz o KMIP e um com o perfil do Cosmian KMS 5.30.0, e uma requisição com uma configuração própria. Contra o servidor de testes do repositório, com sua porta de HTTPS como o segundo servidor (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), imprime o que o mesmo programa imprime em todas as linguagens ([C](1)):"
 
 #: docs/rust/connecting.md
 msgid "`profiles::ALL` lists the profiles built into the library, and `profiles::tables()` those loaded from files too; `Profile::entries` says what each sets, with the note that says why. `Client::set_settings` changes the settings of a client already connected, for the calls that start after it; on a client of a pool, until it goes back to the pool, whose own settings are those of its builder ([profiles.md](1))."
-msgstr ""
+msgstr "`profiles::ALL` lista os perfis incorporados à biblioteca, e `profiles::tables()` também os carregados de arquivos; `Profile::entries` diz o que cada um define, com a nota que diz por quê. `Client::set_settings` muda as configurações de um cliente já conectado, para as chamadas que começam depois; em um cliente de um pool, até que ele volte ao pool, cujas próprias configurações são as de seu builder ([profiles.md](1))."
 
 #: docs/rust/connecting.md
 msgid "Besides the certificate, a server may ask for a credential in every request. Given to the builder, it is sent with each one:"
-msgstr ""
+msgstr "Além do certificado, um servidor pode pedir uma credencial em cada requisição. Dada ao builder, ela é enviada com cada uma:"
 
 #: docs/rust/connecting.md
 msgid "`Credential` has the other kinds KMIP defines: device, attestation, one-time password, hashed password and ticket; and the two of KMIP 3.0 that it names without saying their fields, password and certificate, which have those of the *Password Credential* and *Certificate* objects. A ticket comes from the server (`client.login().send()?.ticket`) and is added to a client that is already connected with `client.add_credential(Credential::Ticket(ticket))`. `client.remove_credential(&credential)` stops sending it, for example after *Logout* ([Login](1))."
-msgstr ""
+msgstr "`Credential` tem os outros tipos que o KMIP define: dispositivo, atestação, senha de uso único, senha com hash e ticket; e os dois do KMIP 3.0 que ele nomeia sem dizer seus campos, senha e certificado, que têm os dos objetos *Password Credential* e *Certificate*. Um ticket vem do servidor (`client.login().send()?.ticket`) e é acrescentado a um cliente que já está conectado com `client.add_credential(Credential::Ticket(ticket))`. `client.remove_credential(&credential)` deixa de enviá-lo, por exemplo depois de *Logout* ([Login](1))."
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr ""
+msgstr "As senhas ficam em `Secret`: são apagadas da memória ao serem descartadas e nunca são mostradas por `{:?}`, nem ao ver uma requisição antes de enviá-la, nem nos traces."
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "Por padrão `connect()` pergunta ao servidor quais versões ele fala (*Discover Versions*) e usa a primeira de sua lista que o cliente também tenha. O programa pode restringir isso:"
 
 #: docs/rust/connecting.md
 msgid "`versions` with only one asks the server all the same, and connecting fails if the server does not have it."
-msgstr ""
+msgstr "`versions` com uma só pergunta ao servidor do mesmo modo, e conectar falha se o servidor não a tem."
 
 #: docs/rust/connecting.md
 msgid "The calls are the same in every version. What a version does not have is refused before it is sent, with an error that says so ([versioning.md](1))."
-msgstr ""
+msgstr "As chamadas são as mesmas em todas as versões. O que uma versão não tem é recusado antes de ser enviado, com um erro que o diz ([versioning.md](1))."
 
 #: docs/rust/connecting.md
 msgid "`connect.rs` prints this and the versions. A server answers an operation it does not have with an error of the kind `Server`, whose *Result Reason* says so (*Operation Not Supported*)."
-msgstr ""
+msgstr "`connect.rs` imprime isto e as versões. Um servidor responde a uma operação que não tem com um erro do tipo `Server`, cujo *Result Reason* o diz (*Operation Not Supported*)."
 
 #: docs/rust/connecting.md
 msgid "A client waits 30 seconds for each read and write unless told otherwise (`.timeout(..)`, `.connect_timeout(..)`, `.exchange_timeout(..)`), opens its connection again when it is lost, and by default sends again only the requests that only read. The rules are in [connections.md](1); the settings in [settings](2) and, with when to change each, in [configuration.md](3)."
-msgstr ""
+msgstr "Um cliente espera 30 segundos em cada leitura e escrita a menos que se diga outra coisa (`.timeout(..)`, `.connect_timeout(..)`, `.exchange_timeout(..)`), abre sua conexão de novo quando ela se perde, e por padrão só envia de novo as requisições que só leem. As regras estão em [connections.md](1); as configurações, em [configurações](2) e, com quando mudar cada uma, em [configuration.md](3)."
 
 #: docs/rust/connecting.md
 msgid "One call can have a time limit of its own, instead of the connection's `exchange_timeout`; a batch too (`Batch::timeout`):"
-msgstr ""
+msgstr "Uma chamada pode ter um limite de tempo próprio, em vez do `exchange_timeout` da conexão; um lote também (`Batch::timeout`):"
 
 #: docs/rust/connecting.md
 msgid "`None` is no limit, and a time of zero is refused before anything is sent."
-msgstr ""
+msgstr "`None` é nenhum limite, e um tempo de zero é recusado antes de enviar qualquer coisa."
 
 #: docs/rust/connecting.md
 msgid "When it passes the call fails with kind `Timeout` and the connection is closed; the server may still do what was asked. A transport of the program's own limits one exchange only if it implements `Transport::limit_next_exchange`; if it does not, the call fails before it is sent. For an asynchronous one the client keeps the time itself ([concurrency](1))."
-msgstr ""
+msgstr "Quando ele se esgota a chamada falha com o tipo `Timeout` e a conexão é fechada; o servidor ainda pode fazer o que se pediu. Um transporte do próprio programa só limita uma troca se implementa `Transport::limit_next_exchange`; se não, a chamada falha antes de ser enviada. Para um assíncrono é o próprio cliente que mede o tempo ([concorrência](1))."
 
 #: docs/rust/connecting.md
 msgid "From 1.2.0 on, a call, or a batch (`Batch::client_correlation_value`), can carry a text of the program's own in its header, KMIP's *Client Correlation Value*. A server may write it in its logs, where it finds what the call did:"
-msgstr ""
+msgstr "A partir da 1.2.0, uma chamada, ou um lote (`Batch::client_correlation_value`), pode levar em seu cabeçalho um texto do próprio programa, o *Client Correlation Value* do KMIP. Um servidor pode escrevê-lo em seus logs, onde ele permite encontrar o que a chamada fez:"
 
 #: docs/rust/connecting.md
 msgid "Connecting is tried once. A program started with its server, or one that connects while the server restarts, says how long to keep trying ([connecting to a server that is not ready](1)):"
-msgstr ""
+msgstr "Tenta-se conectar uma vez. Um programa iniciado junto com seu servidor, ou um que se conecta enquanto o servidor reinicia, diz por quanto tempo continuar tentando ([conectar-se a um servidor que não está pronto](1)):"
 
 #: docs/rust/connecting.md
 msgid "`.retry(..)` says how a request is sent again when the connection fails during an exchange; the default is one repetition, at once:"
-msgstr ""
+msgstr "`.retry(..)` diz como uma requisição é enviada de novo quando a conexão falha durante uma troca; o valor padrão é uma repetição, na hora:"
 
 #: docs/rust/connecting.md
 msgid "The wait doubles each time up to 30 seconds; `Retry::backoff` and `Retry::max_delay` change both. A program for which repeating some other operation is harmless says so ([what is sent again](1)):"
-msgstr ""
+msgstr "A espera dobra a cada vez até 30 segundos; `Retry::backoff` e `Retry::max_delay` mudam os dois. Um programa para o qual repetir alguma outra operação é inofensivo o diz ([o que é enviado de novo](1)):"
 
 #: docs/rust/connecting.md
 msgid "Naming an operation accepts that the server may perform it twice. Without that, a request that changes something is not sent again. When its answer was lost, the program finds out whether it was done; a key given a name, for example, is found by that name:"
-msgstr ""
+msgstr "Nomear uma operação é aceitar que o servidor pode executá-la duas vezes. Sem isso, uma requisição que muda algo não é enviada de novo. Quando sua resposta se perdeu, o programa descobre se foi feita; uma chave a que se deu um nome, por exemplo, é encontrada por esse nome:"
 
 #: docs/rust/connecting.md
 msgid "There is nothing to call. Dropping the client closes the connection, telling the server first as TLS asks ([connections.md](1)). An asynchronous client that is dropped closes its socket without that notice, because a drop cannot wait for a write; it sends the notice when it closes a connection itself (one connection per request, or after an error). An asynchronous transport of your own closes in order by implementing `AsyncTransport::close`; the ones of the library do. What dropping each type does is in [safety](2)."
-msgstr ""
+msgstr "Não há nada a chamar. Descartar o cliente fecha a conexão, avisando antes o servidor como o TLS pede ([connections.md](1)). Um cliente assíncrono que é descartado fecha seu socket sem esse aviso, porque um descarte não pode esperar por uma escrita; envia o aviso quando ele mesmo fecha uma conexão (uma conexão por requisição, ou depois de um erro). Um transporte assíncrono seu fecha em ordem se implementa `AsyncTransport::close`; os da biblioteca o fazem. O que faz descartar cada tipo está em [segurança](2)."
 
 #: docs/rust/connecting.md
 msgid "`Client::builder` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `kmipkit::transport::Transport`, one method that takes an encoded request and returns the encoded response, and give it to `Client::over` (the KMIP version is said) or `Client::negotiate` (it is asked):"
-msgstr ""
+msgstr "`Client::builder` cobre TLS e HTTPS. Para qualquer outra coisa (um túnel, um dublê de testes, um transporte que a biblioteca não tem) implemente `kmipkit::transport::Transport`, um método que recebe uma requisição codificada e retorna a resposta codificada, e dê-o a `Client::over` (diz-se a versão do KMIP) ou a `Client::negotiate` (pergunta-se):"
 
 #: docs/rust/connecting.md
 msgid "A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. After a failure that leaves the connection in an unknown state (a timeout, a lost connection, an answer that could not be framed), or an asynchronous call cancelled half way, it drops the transport, and every later call fails at once with kind `Connection` and nothing sent: make a new client. A refusal of the server, a request that could not be written, or a JSON or XML answer that arrived whole but is not KMIP leaves the connection as it was, and the client keeps it. So does an `Error::Configuration` of the transport itself, which says that it sent nothing (a message too large for the tunnel, a tunnel that is not up yet). The asynchronous counterpart is `kmipkit::aio::AsyncTransport`, given to `aio::Client::over` or, for several tasks, to [`aio::Pool::over`](1)."
-msgstr ""
+msgstr "Um cliente criado assim recebeu sua conexão e não pode abrir outra: não se reconecta e não repete nada. Depois de uma falha que deixa a conexão em um estado desconhecido (um timeout, uma conexão perdida, uma resposta que não pôde ser delimitada), ou de uma chamada assíncrona cancelada no meio, ele descarta o transporte, e toda chamada posterior falha na hora com o tipo `Connection` e sem enviar nada: crie um cliente novo. Uma recusa do servidor, uma requisição que não pôde ser escrita, ou uma resposta em JSON ou XML que chegou inteira mas não é KMIP deixam a conexão como estava, e o cliente a mantém. Também um `Error::Configuration` do próprio transporte, que diz que não enviou nada (uma mensagem grande demais para o túnel, um túnel que ainda não está de pé). O equivalente assíncrono é `kmipkit::aio::AsyncTransport`, dado a `aio::Client::over` ou, para várias tarefas, a [`aio::Pool::over`](1)."
 
 #: docs/rust/connecting.md
 msgid "A transport may also say which encoding its messages travel in (`Transport::encoding`; the library's own say it, and so does the C transport of `kmip_client_over`). The client then knows how a refused request was written, and the [hint](1) of a refusal fits it; one that does not say gets a hint that covers every encoding. What TLS agreed on (`Transport::tls_details`) is a `TlsDetails::new(version)`, with its other two fields set after."
-msgstr ""
+msgstr "Um transporte também pode dizer em qual codificação viajam suas mensagens (`Transport::encoding`; os da própria biblioteca o dizem, e também o transporte de C de `kmip_client_over`). O cliente sabe então como foi escrita uma requisição recusada, e a [dica](1) de uma recusa se ajusta a ela; um que não o diz recebe uma dica que cobre todas as codificações. O que o TLS combinou (`Transport::tls_details`) é um `TlsDetails::new(version)`, com seus outros dois campos definidos depois."
 
 #: docs/rust/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit::ttlv::message_length` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than its `Limits` (16 MiB by default)."
-msgstr ""
+msgstr "Um transporte sobre um fluxo lê os primeiros 8 bytes da resposta, pergunta a `kmipkit::ttlv::message_length` qual é o comprimento da mensagem inteira, e lê o resto. Falha se o que chegou não é o começo de uma mensagem KMIP, ou se a mensagem é maior que seus `Limits` (16 MiB por padrão)."
 
 #: docs/rust/requests.md
 msgid "Part of the [Rust guide](1). How a request is built and a response read, for every operation alike; how an object is named; and how any structure of KMIP is built when a request needs one. Most programs write their requests with the [shortcuts](2); this page is the request form underneath, which reaches every field of every operation ([decision 0006](3))."
-msgstr ""
+msgstr "Parte do [guia de Rust](1). Como se monta uma requisição e se lê uma resposta, igual para todas as operações; como se nomeia um objeto; e como se monta qualquer estrutura do KMIP quando uma requisição precisa de uma. A maioria dos programas escreve suas requisições com os [atalhos](2); esta página é a forma com requisição que está por baixo, que alcança todos os campos de todas as operações ([decisão 0006](3))."
 
 #: docs/rust/requests.md
 msgid "One connection to a server ([connecting](1))."
-msgstr ""
+msgstr "Uma conexão com um servidor ([conectar](1))."
 
 #: docs/rust/requests.md
 msgid "A request being written: what a method of `Client` starts (`client.get(&key)`), refined by more methods, sent with `send`. It borrows the client."
-msgstr ""
+msgstr "Uma requisição que se está escrevendo: o que um método de `Client` começa (`client.get(&key)`), detalhada por outros métodos, enviada com `send`. Toma o cliente emprestado."
 
 #: docs/rust/requests.md
 msgid "The request of an operation: a struct with a public field for each field KMIP gives it. Every one implements `Operation`."
-msgstr ""
+msgstr "A requisição de uma operação: uma struct com um campo público para cada campo que o KMIP lhe dá. Todas implementam `Operation`."
 
 #: docs/rust/requests.md
 msgid "The response of an operation: the fields KMIP gives it, and the message it was read from."
-msgstr ""
+msgstr "A resposta de uma operação: os campos que o KMIP lhe dá, e a mensagem de que foi lida."
 
 #: docs/rust/requests.md
 msgid "The name of a managed object in a request or a response ([below](1))."
-msgstr ""
+msgstr "O nome de um objeto gerenciado em uma requisição ou uma resposta ([abaixo](1))."
 
 #: docs/rust/requests.md
 msgid "One attribute, a variant per attribute of KMIP ([keys: attributes](1))."
-msgstr ""
+msgstr "Um atributo, uma variante por atributo do KMIP ([chaves: atributos](1))."
 
 #: docs/rust/requests.md
 msgid "An item of a message: a tag and a value, or a structure of items ([below](1))."
-msgstr ""
+msgstr "Um item de uma mensagem: uma tag e um valor, ou uma estrutura de itens ([abaixo](1))."
 
 #: docs/rust/requests.md
 msgid "What a request built by hand is sent with besides its fields ([below](1))."
-msgstr ""
+msgstr "Aquilo com que se envia uma requisição montada à mão além de seus campos ([abaixo](1))."
 
 #: docs/rust/requests.md
 msgid "A call holds the request it will send: `call.request()` borrows it, and `call.into_request()` gives it, to keep, check, put in a batch or send later. A field no method of the call covers is set with `.with`:"
-msgstr ""
+msgstr "Uma chamada contém a requisição que enviará: `call.request()` a empresta, e `call.into_request()` a dá, para guardá-la, verificá-la, pô-la em um lote ou enviá-la depois. Um campo que nenhum método da chamada cobre se define com `.with`:"
 
 #: docs/rust/requests.md
 msgid "Both ways build the same request, and send the same message. A request built by hand is checked as a call is, before anything is sent: a field or value the connection's KMIP version does not have is refused with kind `InvalidRequest` ([versioning](1))."
-msgstr ""
+msgstr "As duas maneiras montam a mesma requisição, e enviam a mesma mensagem. Uma requisição montada à mão é verificada como uma chamada, antes de enviar qualquer coisa: um campo ou valor que a versão do KMIP da conexão não tem é recusado com o tipo `InvalidRequest` ([versões](1))."
 
 #: docs/rust/requests.md
 msgid "`Identifier` names an object. Each operation takes it where KMIP has a *Unique Identifier*; a `&str` or a `String` converts into one, so `client.get(\"backups-2026\")` works."
-msgstr ""
+msgstr "`Identifier` nomeia um objeto. Cada operação o recebe onde o KMIP tem um *Unique Identifier*; um `&str` ou uma `String` se convertem em um, portanto `client.get(\"backups-2026\")` funciona."
 
 #: docs/rust/requests.md
 msgid "Variant"
-msgstr ""
+msgstr "Variante"
 
 #: docs/rust/requests.md
 msgid "What it names"
-msgstr ""
+msgstr "O que nomeia"
 
 #: docs/rust/requests.md
 msgid "The object of that unique identifier."
-msgstr ""
+msgstr "O objeto desse identificador único."
 
 #: docs/rust/requests.md
 msgid "The unique identifier of another object, as a reference to it."
-msgstr ""
+msgstr "O identificador único de outro objeto, como uma referência a ele."
 
 #: docs/rust/requests.md
 msgid "The object that has that *Name*."
-msgstr ""
+msgstr "O objeto que tem esse *Name*."
 
 #: docs/rust/requests.md
 msgid "An object produced earlier in the same batch; `Identifier::placeholder()` is the *ID Placeholder* ([batches](1))."
-msgstr ""
+msgstr "Um objeto produzido antes no mesmo lote; `Identifier::placeholder()` é o *ID Placeholder* ([lotes](1))."
 
 #: docs/rust/requests.md
 msgid "The *n*th unique identifier of the response, counting from zero; negative values count back from the current batch item."
-msgstr ""
+msgstr "O *n*-ésimo identificador único da resposta, contando a partir de zero; os valores negativos contam para trás a partir do item atual do lote."
 
 #: docs/rust/requests.md
 msgid "A variant the connection's version does not have is refused before it is sent."
-msgstr ""
+msgstr "Uma variante que a versão da conexão não tem é recusada antes de ser enviada."
 
 #: docs/rust/requests.md
 msgid "Besides the fields of its operation, every response has:"
-msgstr ""
+msgstr "Além dos campos de sua operação, toda resposta tem:"
 
 #: docs/rust/requests.md
 msgid "The message the response was read from, as it arrived, in whichever is the connection's encoding: `bytes()`, and for JSON and XML `text()`. It holds every secret of the message, and is erased when the response is dropped ([diagnostics](1))."
-msgstr ""
+msgstr "A mensagem de que a resposta foi lida, como chegou, na codificação que for a da conexão: `bytes()`, e para JSON e XML `text()`. Contém todos os segredos da mensagem, e é apagada quando a resposta é descartada ([diagnóstico](1))."
 
 #: docs/rust/requests.md
 msgid "The fields of the payload with a vendor's tag, as they arrived ([vendors](1))."
-msgstr ""
+msgstr "Os campos do conteúdo com a tag de um fabricante, como chegaram ([fabricantes](1))."
 
 #: docs/rust/requests.md
 msgid "The attributes that are not as KMIP defines them, as they arrived, when the client was told to keep them (`UnreadableAttributes::Keep`) instead of failing."
-msgstr ""
+msgstr "Os atributos que não são como o KMIP os define, como chegaram, quando se disse ao cliente que os guardasse (`UnreadableAttributes::Keep`) em vez de falhar."
 
 #: docs/rust/requests.md
 msgid "A response owns what it holds and borrows nothing: it can outlive the client ([safety](1))."
-msgstr ""
+msgstr "Uma resposta é dona do que contém e não toma nada emprestado: pode viver mais que o cliente ([segurança](1))."
 
 #: docs/rust/requests.md
 msgid "How attributes are given to a new object, read and changed is in [keys: attributes](1); a vendor's attribute, in [vendors](2)."
-msgstr ""
+msgstr "Como os atributos são dados a um objeto novo, lidos e mudados está em [chaves: atributos](1); um atributo de um fabricante, em [fabricantes](2)."
 
 #: docs/rust/requests.md
 msgid "A structure no type of the library has, or a field of a vendor, is built from items. An item is a tag and a value of the type KMIP gives that tag; a structure is a tag and the items inside it, in order:"
-msgstr ""
+msgstr "Uma estrutura que nenhum tipo da biblioteca tem, ou um campo de um fabricante, é montada com itens. Um item é uma tag e um valor do tipo que o KMIP dá a essa tag; uma estrutura é uma tag e os itens que estão dentro dela, em ordem:"
 
 #: docs/rust/requests.md
 msgid "`codec::describe_naming(&item, &names)` is the same text with what is of the vendors of a `codec::Naming` by its name instead of its number ([vendors](1))."
-msgstr ""
+msgstr "`codec::describe_naming(&item, &names)` é o mesmo texto com o que é dos fabricantes de um `codec::Naming` por seu nome em vez de seu número ([fabricantes](1))."
 
 #: docs/rust/requests.md
 msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond either bound is an error, as anything else that cannot be read."
-msgstr ""
+msgstr "Um item é lido de bytes com `ttlv::decode`, e do texto de JSON ou XML com `codec::json::decode` e `codec::xml::decode`: TTLV de qualquer tamanho (a partir da 1.4.0; antes, 16 MiB), JSON e XML dentro de 16 MiB, e 64 níveis de aninhamento. Para dados em que o programa não confia, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` e `xml::decode_with(text, &limits)` leem dentro de uns `ttlv::Limits` do próprio programa ([configurações](1)): o que passa de qualquer dos dois limites é um erro, como qualquer outra coisa que não pode ser lida."
 
 #: docs/rust/requests.md
 msgid "The `Debug` form of an item shows everything, bytes included: print items with `codec::describe` instead ([safety](1)). An item is an attribute as it is (`Attribute::Other(item)`), and the field of a call with `.extension_field(item)` ([vendors](2))."
-msgstr ""
+msgstr "A forma `Debug` de um item mostra tudo, bytes incluídos: imprima os itens com `codec::describe` em vez disso ([segurança](1)). Um item é um atributo como está (`Attribute::Other(item)`), e o campo de uma chamada com `.extension_field(item)` ([fabricantes](2))."
 
 #: docs/rust/requests.md
 msgid "Sending any request: `send`"
-msgstr ""
+msgstr "Enviar qualquer requisição: `send`"
 
 #: docs/rust/requests.md
 msgid "`Client::send(&request)` sends any type that implements `Operation`: the request of every operation of KMIP. An operation of a vendor is sent with `Client::send_operation` ([vendors](1)). `Client::send_with` sends it with what a call would add besides its fields, as `CallOptions`: the asynchronous indicator, the fields of a vendor, the time limit (`timeout`) and the settings of that one request ([settings](2)):"
-msgstr ""
+msgstr "`Client::send(&request)` envia qualquer tipo que implemente `Operation`: a requisição de cada operação do KMIP. Uma operação de um fabricante é enviada com `Client::send_operation` ([fabricantes](1)). `Client::send_with` a envia com o que uma chamada acrescentaria além de seus campos, como `CallOptions`: o indicador assíncrono, os campos de um fabricante, o limite de tempo (`timeout`) e as configurações dessa requisição ([configurações](2)):"
 
 #: docs/rust/requests.md
 msgid "`Client::validate_request` and `Client::preview_request` take the same two and send nothing ([diagnostics](1))."
-msgstr ""
+msgstr "`Client::validate_request` e `Client::preview_request` recebem os mesmos dois e não enviam nada ([diagnóstico](1))."
 
 #: docs/rust/requests.md
 msgid "Payloads the library does not read: `send_raw`"
-msgstr ""
+msgstr "Conteúdos que a biblioteca não lê: `send_raw`"
 
 #: docs/rust/requests.md
 msgid "`Client::send_raw` sends a request and gives the payload of its response as an item, unread, with every attribute where the server put it: for a server whose answer the library will not read ([profiles](1)). The asynchronous client has the same method."
-msgstr ""
+msgstr "`Client::send_raw` envia uma requisição e dá o conteúdo de sua resposta como um item, sem interpretar, com cada atributo onde o servidor o pôs: para um servidor cuja resposta a biblioteca não lê ([perfis](1)). O cliente assíncrono tem o mesmo método."
 
 #: docs/rust/requests.md
 msgid "`Client::send_operation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an item, unread:"
@@ -1055,7 +1055,7 @@ msgstr "`Client::send_operation` recebe o número de uma operação do KMIP, a p
 
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
-msgstr ""
+msgstr "Os campos são enviados como são dados: a biblioteca não verifica nenhum deles, e é o servidor que diz o que está errado neles. O resto é como na chamada própria da operação: as credenciais, o hook de requisições, se é enviada de novo, e que a resposta seja sobre o objeto que o conteúdo nomeia. Uma operação que a versão do KMIP da conexão não tem, e um número que não é de nenhuma operação, são um `Error::InvalidRequest`, e nada é enviado. Em um lote é `Batch::add_operation`; o cliente assíncrono tem o mesmo método."
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1063,15 +1063,15 @@ msgstr "`Client::exchange_message` envia uma mensagem de requisição inteira qu
 
 #: docs/rust/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions::timeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `aio::Client` has the same method; without a client, `Transport::exchange` does it over a connection the program opened."
-msgstr ""
+msgstr "**As credenciais do cliente não são acrescentadas**: a mensagem tem que ter as suas, ou o servidor tem que conhecer o cliente por seu certificado. A mensagem é enviada como está, e a resposta não é julgada: uma recusa do servidor é uma resposta como qualquer outra, não um erro. O que é da conexão vale: seus limites de tamanho, seus limites de tempo (`CallOptions::timeout` para esta mensagem), sua codificação (uma conexão em JSON ou XML traduz as duas), abri-la de novo quando se perdeu, e o trace. Uma mensagem que pode ter chegado ao servidor nunca é enviada de novo. O [hook de requisições](1) a vê, e a deixa ir ou a recusa. `aio::Client` tem o mesmo método; sem um cliente, `Transport::exchange` o faz por uma conexão que o programa abriu."
 
 #: docs/rust/shortcuts.md
 msgid "Part of the [Rust guide](1). The Rust client starts each request with a *call*: a method that takes what the operation needs, refined by more methods, and sent with `send`:"
-msgstr ""
+msgstr "Parte do [guia de Rust](1). O cliente de Rust começa cada requisição com uma *chamada*: um método que recebe o que a operação precisa, detalhada por outros métodos, e enviada com `send`:"
 
 #: docs/rust/shortcuts.md
 msgid "A shortcut builds the same request the request form builds ([requests](1)). What each fills besides its arguments, the same in every language, is in [shortcuts.md](2); how each is written in C, Java, C#, C++, Python, Go and Node.js, in [shortcuts.md](3)."
-msgstr ""
+msgstr "Um atalho monta a mesma requisição que a forma com requisição ([requisições](1)). O que cada um preenche além de seus argumentos, igual em todas as linguagens, está em [shortcuts.md](2); como se escreve cada um em C, Java, C#, C++, Python, Go e Node.js, em [shortcuts.md](3)."
 
 #: docs/rust/shortcuts.md
 msgid "The Rust client has a call for each of the 64 operations a client sends. The bindings have the 24 starts below, the ones programs write most (marked \"all\"); for the other operations, and for any field a shortcut does not cover, they use the request form, which has everything. Every call, with the arguments it always needs, is in [operations](1), and in the rustdoc of `kmipkit::Client`."
