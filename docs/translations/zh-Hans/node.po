@@ -58,10 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "KMIP 服务器或代理；用于浏览器的软件包；密码库：由服务器进行计算，但在程序中加密的[信封](1)除外。"
 
 #: docs/node.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
 msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "版本 1.5.1（第一个发布版本为 1.3.0）：在 npm 上为 [`kmipkit`](1)（[安装](2)），Git 标签为 `node-v1.5.1`，并有[变更日志](3)。据我们所知，还没有人在生产环境中使用过它。其下的 Rust 库自 1.0.0 起是稳定的（[稳定性](4)）。"
+msgstr "版本 1.6.0（第一个发布版本为 1.3.0）：在 npm 上为 [`kmipkit`](1)（[安装](2)），Git 标签为 `node-v1.6.0`，并有[变更日志](3)。据我们所知，还没有人在生产环境中使用过它。其下的 Rust 库自 1.0.0 起是稳定的（[稳定性](4)）。"
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -388,10 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**一个软件包适用于每种系统。** 下载大小约为 35 MB，含有五种平台的库，因此在一种系统上创建的锁文件、缓存或 `node_modules` 也可以用于另一种（[原因](1)）。用于单个平台的镜像可以删除 `node_modules/kmipkit/prebuilt/` 的其他文件夹。"
 
 #: docs/node/install.md
-#, fuzzy
-#| msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "**也可以安装发布版本的文件**，用于没有到 npm 的连接时，或检查它是在哪里创建的：`npm install ./kmipkit-1.5.1.tgz`，从 GitHub 发布页 [`v1.5.1`](1) 下载（[如何检查它](2)）。它是同一个文件。`kmipkit-agility` 的文件也在那里。"
+msgstr "**也可以安装发布版本的文件**，用于没有到 npm 的连接时，或检查它是在哪里创建的：`npm install ./kmipkit-1.6.0.tgz`，从 GitHub 发布页 [`v1.6.0`](1) 下载（[如何检查它](2)）。它是同一个文件。`kmipkit-agility` 的文件也在那里。"
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -1878,10 +1874,8 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "无法使用某个设置：不存在的文件，无法读取的密钥，不是单独的名称或地址的主机"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`nothingWasSent` 都为 false（自 1.6.0 起）。"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1948,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[请求钩子](1)拒绝了请求；其原因在消息中"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)."
-msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothingWasSent` 说明（自 1.6.0 起）。"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -4386,10 +4378,8 @@ msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the pr
 msgstr "**由环境指明的库**（`KMIPKIT_LIBRARY`）在进程中运行：能够设置该变量或写入该文件的人，可以运行任何内容。权限高于启动它的用户的程序不读取该变量（[如何找到库](1)）。"
 
 #: docs/node/stability.md
-#, fuzzy
-#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "该软件包是新的。自第一个版本 1.3.0 起，它的接口遵循语义化版本：只有 MAJOR 版本会破坏程序（[版本号说明什么](1)），有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)）。其下的 Rust 库及其 C ABI 是每个绑定所使用的，自 1.0.0 起是稳定的；JavaScript 部分有与其他语言相同的测试，但据我们所知，还没有人在生产环境中使用过它。它有一名维护者。"
+msgstr "该软件包是新的。自第一个版本 1.3.0 起，它的接口遵循语义化版本：只有 MAJOR 版本会破坏程序（[版本号说明什么](1)），有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)），而 1.6.0 改变了两个条目[如何比较](5)。其下的 Rust 库及其 C ABI 是每个绑定所使用的，自 1.0.0 起是稳定的；JavaScript 部分有与其他语言相同的测试，但据我们所知，还没有人在生产环境中使用过它。它有一名维护者。"
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"

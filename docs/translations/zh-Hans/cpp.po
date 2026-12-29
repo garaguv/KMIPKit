@@ -42,10 +42,8 @@ msgid "A cryptographic provider or HSM implementation: cryptographic operations 
 msgstr "密码 provider 或 HSM 实现：密码运算在 KMIP 服务器上运行，只有[信封加密和盲索引](1)以及签名的检查在程序中运行。它也不是 KMIP 服务器。"
 
 #: docs/cpp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), tagged [`cpp-v1.6.0`](1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](2). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.5.1`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），Git 标签为 [`cpp-v1.6.0`](1)。打包为 `kmipkit-cpp`（`find_package(kmipkit-cpp)` 和 `pkg-config`），并有[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/cpp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "or in a project that adds the binding with `add_subdirectory` or `FetchCo
 msgstr "或在用 `add_subdirectory` 或 `FetchContent` 加入该绑定的项目中，在此之前使用 `set(KMIPKIT_CPP_FETCH_C ON)`。如果已经找到库（`KMIPKIT_C_LIBRARY`、仓库的 `target/`、系统的），则改为使用它。在 Linux 上，归档中的库使用系统的 OpenSSL 3（`libssl.so.3`），必须已安装；在 Windows 上，程序运行时其 `bin/` 必须在 `PATH` 中。`cmake --install` 不会安装 C 库：对于已安装的绑定，请将其复制到同一前缀的 `lib` 文件夹（从 `build/_kmipkit/`，或从下面的归档），或在配置程序时用 `-DKMIPKIT_C_LIBRARY` 指明它。`kmipkit::openssl_version()` 说明程序运行时使用哪个 OpenSSL；[FIPS 140](1) 说明如何使用 FIPS provider 运行它。`KMIPKIT_AGILITY_CPP_FETCH_C` 对[密码敏捷性](2)做同样的事，在克隆的仓库中也用于核心库。"
 
 #: docs/cpp/install.md
-#, fuzzy
-#| msgid "Download the C library archive for your platform from the GitHub release [`v1.5.1`](1) and the C++ source archive `kmipkit-cpp-1.5.1.tar.gz` from the same one:"
 msgid "Download the C library archive for your platform from the GitHub release [`v1.6.0`](1) and the C++ source archive `kmipkit-cpp-1.6.0.tar.gz` from the same one:"
-msgstr "请从 GitHub 发布页 [`v1.5.1`](1) 下载适用于你的平台的 C 库归档，并从同一处下载 C++ 源代码归档 `kmipkit-cpp-1.5.1.tar.gz`："
+msgstr "请从 GitHub 发布页 [`v1.6.0`](1) 下载适用于你的平台的 C 库归档，并从同一处下载 C++ 源代码归档 `kmipkit-cpp-1.6.0.tar.gz`："
 
 #: docs/cpp/install.md
 msgid "Verify downloads against their checksums as described in [releases.md](1)."
@@ -626,10 +622,8 @@ msgid "**No other dependencies**: builds with CMake 3.21+ and a C++20 compiler a
 msgstr "**没有其他依赖项**：用 CMake 3.21+ 和 C++20 编译器针对 `kmipkit_c` 构建。使用 GCC、Apple Clang 和 MSVC 测试（[在哪里](1)）。"
 
 #: bindings/cpp/README.md
-#, fuzzy
-#| msgid "The release [`v1.5.1`](1) has the sources, `kmipkit-cpp-1.5.1.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
 msgid "The release [`v1.6.0`](1) has the sources, `kmipkit-cpp-1.6.0.tar.gz`, and the library `kmipkit_c` for your platform. Build the first against the second with CMake ([how](2)); from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` makes CMake download and check the second itself ([how](3))."
-msgstr "发布页 [`v1.5.1`](1) 含有源代码 `kmipkit-cpp-1.5.1.tar.gz`，以及适用于你的平台的库 `kmipkit_c`。请用 CMake 针对后者构建前者（[做法](2)）；自 1.1.0 起，`-DKMIPKIT_CPP_FETCH_C=ON` 使 CMake 自行下载并检查后者（[做法](3)）。"
+msgstr "发布页 [`v1.6.0`](1) 含有源代码 `kmipkit-cpp-1.6.0.tar.gz`，以及适用于你的平台的库 `kmipkit_c`。请用 CMake 针对后者构建前者（[做法](2)）；自 1.1.0 起，`-DKMIPKIT_CPP_FETCH_C=ON` 使 CMake 自行下载并检查后者（[做法](3)）。"
 
 #: bindings/cpp/README.md
 msgid "From the repository root:"
@@ -1332,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`：`PendingError` 上的异步关联值。"
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError` of a key, an envelope, a cloud or a transfer, the first is false, whenever it came; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：用于重试和版本的判断函数。对于 `ConfigurationError`，如果密钥、信封或转移在第一个请求之后失败，则第一个为 false；对于任何错误，发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）一旦发送了一个请求，它也为 false（自 1.6.0 起）。"
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：用于重试和版本的判断函数。对于密钥、信封、云或转移的 `ConfigurationError`，无论它在何时发生，第一个都为 false；对于任何错误，发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）一旦发送了一个请求，它也为 false（自 1.6.0 起）。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -2918,8 +2910,8 @@ msgid "The clients of a pool call the trace from several threads, perhaps at onc
 msgstr "连接池的各客户端从多个线程调用跟踪，可能同时调用：它所计数的内容要用锁保护。"
 
 #: docs/cpp/telemetry.md
-msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
-msgstr "`Pool::in_use()` 说明连接池借出而尚未收回的连接数，`idle()` 说明已打开而没有使用的连接数，`size()` 说明它最多打开的连接数；`AsyncPool` 也有这三个，还有 `in_flight()`，即用它发送的、尚未完成的请求和批处理的数量。程序在收集其指标时读取它们。"
+msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many nobody is using, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
+msgstr "`Pool::in_use()` 说明连接池借出而尚未收回的连接数，`idle()` 说明没有人使用的连接数，`size()` 说明它最多打开的连接数；`AsyncPool` 也有这三个，还有 `in_flight()`，即用它发送的、尚未完成的请求和批处理的数量。程序在收集其指标时读取它们。"
 
 #: docs/cpp/telemetry.md
 msgid "`kmipkit::Telemetry`, of `<kmipkit/telemetry.hpp>`, uses [opentelemetry-cpp](1), 1.12 or later. `<kmipkit/kmipkit.hpp>` does not include it, and the library does not depend on it: a program that includes it links opentelemetry-cpp itself."

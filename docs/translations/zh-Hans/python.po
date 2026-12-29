@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.6.0`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.5.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.6.0`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -392,10 +390,8 @@ msgid "Into the virtual environment of a project:"
 msgstr "安装到项目的虚拟环境中："
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.6.0 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.5.1（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
+msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.6.0（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
 
 #: docs/python/install.md
 msgid "Wheel tag"
@@ -430,10 +426,8 @@ msgid "The wheel's OpenSSL is the one built into its library, fixed only by a ne
 msgstr "wheel 的 OpenSSL 是内置在其库中的，只有通过软件包的新发布版本才能修正；`kmipkit.openssl_version()`（自 1.1.0 起）说明是哪一个。wheel 不能像 Linux 上的 jar 和 NuGet 软件包那样带有链接到系统 OpenSSL 的库：`manylinux` 的规则不允许它链接 `libssl`。要使用系统的 OpenSSL（它的更新、配置、[FIPS provider](1)），请用 `KMIPKIT_LIBRARY` 指向链接到它的库，C 发布版本的 Linux 归档或从源代码构建的库就是如此：它优先于 wheel 的库（[如何找到库](2)）。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.6.0` for the package 1.6.0), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.5.1 为 `c-v1.5.1`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
+msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.6.0 为 `c-v1.6.0`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
@@ -500,10 +494,8 @@ msgid "Installs that commit. Tried with uv 0.13.13."
 msgstr "安装该提交。用 uv 0.13.13 试用过。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
-msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
+msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.6.0#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
@@ -530,10 +522,8 @@ msgid "that every function the package needs is there, and refuses a library tha
 msgstr "软件包所需的每个函数是否都存在，并拒绝缺少某个函数的库：`... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.6.0 (the C release `c-v1.6.0`, ABI 2) fits the package 1.6.0. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.5.1（C 发布版本 `c-v1.5.1`，ABI 2）适用于软件包 1.5.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.6.0（C 发布版本 `c-v1.6.0`，ABI 2）适用于软件包 1.6.0。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
@@ -564,10 +554,8 @@ msgid "`load_library()` with no argument loads it now from where it is looked fo
 msgstr "不带参数的 `load_library()` 立即从查找它的位置加载库，使程序在启动时就发现问题，而不是在第一个请求时；带有路径时，它只使用该文件而不使用其他任何内容。加载之后，库在进程的整个生命周期内保留：再次调用 `load_library(path)` 会引发 `RuntimeError`（`the KMIPKit library is already loaded`），再次调用 `load_library()` 则没有任何作用。"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.6.0`; they are released apart and need not be."
-msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.5.1`；它们分别发布，不必相同。"
+msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.6.0`；它们分别发布，不必相同。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
@@ -594,10 +582,8 @@ msgid "Installing a wheel file you have"
 msgstr "安装你已有的 wheel 文件"
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
 msgid "A wheel is one file (`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "wheel 是一个文件（`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
+msgstr "wheel 是一个文件（`kmipkit-1.6.0-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -704,10 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "软件包及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.6.0`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.5.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后查找安装在系统中的库（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.6.0`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -770,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "用于 Python 3.10 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池、用于 `asyncio` 的异步连接池，并对服务器发送给客户端的内容作出响应。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detect_profile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 `ctypes` 调用的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
 msgid "Version 1.6.0 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.6.0` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.5.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.6.0` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序，不过 MINOR 版本可能更严格（[稳定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -2316,10 +2298,8 @@ msgid "A setting cannot be used: a file that is not there, a certificate or key 
 msgstr "无法使用某个设置：不存在的文件，无法读取的证书或密钥，OpenSSL 拒绝的密码套件列表，不是单独的名称或地址的主机（`kms.example.com:5696`）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothing_was_sent` is false, whenever it came (from 1.6.0 on)."
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`nothing_was_sent` 都为 false（自 1.6.0 起）。"
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2386,10 +2366,8 @@ msgid "The request hook (`Options.request_hook`) refused the request, or gave ba
 msgstr "请求钩子（`Options.request_hook`）拒绝了请求，或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)."
-msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）"
+msgstr "否，但发送多个请求的调用（`retire`、`rewrap`、转移、[密码敏捷性](1)的任务）在第一个请求之后遭到拒绝时除外：由 `nothing_was_sent` 说明（自 1.6.0 起）。"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -3864,8 +3842,8 @@ msgid "Gives the connection back."
 msgstr "归还连接。"
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "它最多可以有多少个连接；有多少个已打开而没有借出；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgstr "它最多可以有多少个连接；有多少个没有人使用；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3944,8 +3922,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "与客户端的相同，采用连接池所使用的版本。它们不需要连接：既不打开连接，也不等待连接，不发送任何内容，并立即返回。"
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "所协商的版本；最多的连接数；已打开而没有使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgstr "所协商的版本；最多的连接数；没有人使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
@@ -5616,16 +5594,12 @@ msgid "What can be relied on today, and what can change. The project's releases 
 msgstr "目前可以依赖什么，以及什么可能改变。项目的发布版本以及对每种语言都有效的承诺，见[发布版本](1)和[治理](2)；软件包所基于的 C 接口有自己的页面，即 [C 稳定性](3)，那里所说的一切在这里都有效。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
 msgid "`1.6.0`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.6.0` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr "`1.5.1`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.5.1`）和 ABI（`kmipkit.abi_version()`，`2`）。"
+msgstr "`1.6.0`：`kmipkit.__version__`，以及 `pyproject.toml` 中的 `version`（如果两者不同，`cargo xtask check` 会失败）。这是软件包自己的版本：本机库有自己的版本（`kmipkit.library_version()`，目前为 `1.6.0`）和 ABI（`kmipkit.abi_version()`，`2`）。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `python-v1.6.0`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `python-v1.5.1`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `python-v1.6.0`。发布工作流构建每个发布版本：sdist，以及每个平台一个内含库的 wheel（[发布版本](1)），并将它们发布到 PyPI，`pip install kmipkit` 从那里取得它们（[安装](2)）。"
 
 #: docs/python/stability.md
 msgid "Classifier"
@@ -5636,10 +5610,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下和 [`docs/changes`](2) 中。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)）。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。有一个例外：MINOR 版本可以在能使程序更安全的地方让库更严格（[在哪些地方](2)）。1.5.0 是唯一超出这一范围的版本（[原因](3)、[需要更改什么](4)），而 1.6.0 改变了两个条目[如何比较](5)。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5654,10 +5626,8 @@ msgid "The package describes every function and structure of the native library 
 msgstr "软件包根据由 C 头文件生成的表（[内部结构](1)），向 `ctypes` 描述本机库的每个函数和结构，针对库的一个二进制接口，即其 ABI（`kmipkit._ffi.KMIP_ABI_VERSION`，`2`）。加载库时，它检查库的 ABI（`kmip_abi_version()`）是否就是软件包的 ABI，以及所需的每个函数是否都存在，并拒绝具有另一个 ABI 或缺少某个函数的库（`load_library(check_abi=False)` 仍会接受具有另一个 ABI 的库）（[故障排查](2)）。"
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.5.1, the tag `c-v1.5.1`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). A wheel of a release carries such a library inside it. With the sdist, or from a clone, **install the package and build the library from the same checkout** (for the sdist of 1.6.0, the tag `c-v1.6.0`), and rebuild both together. A library that claims the package's ABI and lays out a structure otherwise (built apart from a modified source, or loaded with the check turned off) loads and then reads or writes memory wrongly; nothing can check that."
-msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.5.1 的 sdist，为 Git 标签 `c-v1.5.1`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。发布版本的 wheel 内含这样的库。使用 sdist 或克隆的仓库时，**请从同一个检出安装软件包并构建库**（对于 1.6.0 的 sdist，为 Git 标签 `c-v1.6.0`），并一起重新构建两者。声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建，或在关闭检查的情况下加载）会得到加载，然后错误地读取或写入内存；没有任何内容能够检查这一点。"
 
 #: docs/python/stability.md
 msgid "The numbers of `Status` and the exception class of each"

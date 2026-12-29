@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "纯 Java 实现；`KeyStore`，或提供每个 `Cipher` 的 provider：各操作由服务器执行。唯一的 JCA provider [`KmipProvider`](1) 使用留在 KMS 中的密钥进行签名，以及用 OAEP 解密 RSA。在程序中计算的是[信封加密和盲索引](2)，以及要签名的长消息的哈希。KMIP 服务器。"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`，Git 标签为 `java-v1.5.1`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.5.1` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0）：在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`，Git 标签为 `java-v1.6.0`，并有[变更日志](1)。该 jar 需要相同 ABI 的 `kmipkit_c`，后者单独以 `c-v1.6.0` 发布（[发布版本](2)）。只有 MAJOR 版本会破坏程序，不过 [MINOR 版本可能更严格](3)。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -56,10 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "来自 Maven Central 的 jar，自 1.1.0 起带有用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）的本机库。Maven："
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
+msgstr "Gradle：`implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`，并使用 `repositories { mavenCentral() }`（[两者以及 JVM 标志](1)）。"
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -222,10 +218,8 @@ msgid "The Javadoc, below"
 msgstr "Javadoc，见下文"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.5.1-javadoc.jar`（也在 GitHub 发布页 `java-v1.5.1` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
+msgstr "Javadoc 是供查找的参考：每个操作都是 `Client` 的一个方法（接口 `Operations`），每个快捷方法也是如此（接口 `Shortcuts`，以及它所返回的类），每个请求和响应都是 `io.github.kmipkit` 的一个类，规范的每个标签、枚举和掩码都是 `io.github.kmipkit.spec` 的一个常量。它与 jar 一起发布，在 Maven Central 上为 `kmipkit-1.6.0-javadoc.jar`（也在 GitHub 发布页 `java-v1.6.0` 中），IDE 会自行附加它，源代码 jar 也是如此。项目没有提供 Javadoc 网站。要在浏览器中阅读，请从克隆的仓库构建它，并打开 `bindings/java/target/reports/apidocs/index.html`："
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -244,10 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "`Kmip.libraryVersion()` 和 `Kmip.openSslVersion()` 说明程序运行时使用哪个库和哪个 OpenSSL。jar 中含有什么，以及如何改用你自己的库，见[下文](1)。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
-msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.5.1，最新的 C 库为 1.5.1，属于 ABI 2。"
+msgstr "绑定由两部分组成：各 Java 类（除模块 `java.base` 外没有依赖项；只有 [`Telemetry`](1) 需要一个，由程序加入），以及用 Rust 编写的库本身，位于其 C ABI 之后（在 Linux 上为 `libkmipkit_c.so`，在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`），每种系统和处理器各有一个构建。该 jar 需要具有它生成时所针对的二进制接口的库（它的 ABI，`Kmip.abiVersion()`；[库和 jar](2)）。在 1.0.0 及之前，jar 中没有库：它来自 C 发布版本的归档或自行构建，并要告知 JVM 它在哪里（[你自己的库](3)）。jar 的 Git 标签为 `java-vX.Y.Z`，C 库的为 `c-vX.Y.Z`，各有自己的版本；最新的 jar 为 1.6.0，最新的 C 库为 1.6.0，属于 ABI 2。"
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -350,10 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release` 是用于部署的构建：大小约为 debug 构建的十分之一；后者由 `cargo build -p kmipkit-ffi` 放在 `target/debug/` 中，在 Linux 上超过 100 MB。两者的行为相同。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
-msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`）："
+msgstr "`mvn install` 编译各类，在 `bindings/java/target/` 中创建三个 jar，并把它们复制到本地 Maven 仓库（`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`）："
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -444,10 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`、`jvmArgs`：[见上文](1)。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
 msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "`kmipkit-1.5.1.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
+msgstr "`kmipkit-1.6.0.jar` 的清单中也有 `Enable-Native-Access: ALL-UNNAMED`，但 Java 只从交给 `java -jar` 的 jar 中读取该属性：它用于该 jar 的命令（[探测工具](1)），而对类路径上的库没有任何作用。"
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -546,10 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar 是针对 C 库的一个二进制接口，即其 ABI（`Abi.ABI_VERSION`，目前为 `2`）生成的。加载库时，jar 会询问其 ABI（`kmip_abi_version()`），并拒绝 ABI 不同的库，除非系统属性 `kmipkit.library.checkAbi` 为 `false`（[故障排查](1)）。`Kmip.abiVersion()` 给出所加载的库的 ABI，`Kmip.libraryVersion()` 给出其版本，`Kmip.libraryPath()`（自 1.3.0 起）给出其文件（[诊断](2)），供参考。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.5.1` 的 jar 和 `c-v1.5.1` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
+msgstr "当 jar 和库的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。`java-v1.6.0` 的 jar 和 `c-v1.6.0` 的库就是这样的一对，从同一个提交构建的 jar 和库也是如此。"
 
 #: docs/java/install.md
 msgid "The module path"
@@ -804,10 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**指南是 [`docs/java.md`](1)**：需要什么、五分钟内的第一个请求、每项任务一页、每个设置、每个异常、线程、故障排查。各示例（每项任务一个程序）在 [`examples`](2) 中。"
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
-msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`（以 `java-v1.5.1` 发布：[发布版本](1)）："
+msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.6.0`（以 `java-v1.6.0` 发布：[发布版本](1)）："
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -858,10 +842,8 @@ msgid "One program per task."
 msgstr "每项任务一个程序。"
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
 msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "许可证：Apache-2.0。版本 1.5.1（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
+msgstr "许可证：Apache-2.0。版本 1.6.0（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -2188,10 +2170,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "无法使用某项设置：无法读取的文件、不是 PEM 的证书或密钥、OpenSSL 拒绝的密码套件列表、不是单独名称或地址的主机（`kms.example.com:5696`）。"
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `nothingWasSent()` 说明（自 1.6.0 起）。"
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`nothingWasSent()` 都为 false（自 1.6.0 起）。"
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3710,10 +3690,8 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "对借出的客户端所做的更改（`setSettings`、`addCredential`、`addVendor`、`setTrace`、`setRequestHook`、`setUnreadableAttributes`）持续到将其归还：下一个借用者使用连接池的设置。连接池本身在打开之后没有可以更改的设置：它的各线程共用这些设置，需要其他设置的请求用 `Call` 说明。`AsyncPool` [则可以更改](1)。"
 
 #: docs/java/concurrency.md
-#, fuzzy
-#| msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()` 是它最多可以有的连接数；`pool.idle()` 是已打开而没有使用的连接数；`pool.inUse()`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `IllegalStateException`。"
+msgstr "`pool.size()` 是它最多可以有的连接数；`pool.idle()` 是没有人使用的连接数，包括已关闭而将重新打开的；`pool.inUse()`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `IllegalStateException`。"
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
@@ -5836,16 +5814,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java 指南](1)的一部分。目前可以依赖什么，什么可能会改变，以及如何应对。项目的发布版本、版本以及适用于每种语言的承诺见[发布版本](2)和[治理](3)；本页说明它们对 Java 程序的含义。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
 msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`bindings/java/pom.xml` 中的 `1.5.1`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
+msgstr "`bindings/java/pom.xml` 中的 `1.6.0`，即 jar 自己的版本：C 库有自己的版本（[发布版本](1)）。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `java-v1.5.1`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0，Git 标签为 `java-v1.6.0`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5864,10 +5838,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "两个文件，分别发布。jar 是针对 C 库的一个 ABI（`Abi.ABI_VERSION`，`2`）生成的，并在加载时拒绝 ABI 不同的库（用 `-Dkmipkit.library.checkAbi=false` 关闭该检查）。当两者的 ABI 相同，并且库是 jar 生成时所针对的发布版本或更新的版本时，两者可以一起工作（[库和 jar](1)）。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.5.1 之后对 `main` 的构建同样显示 `1.5.1`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
+msgstr "从克隆的仓库构建的 jar 会显示其 `pom.xml` 的版本，在准备下一个发布版本之前，它一直是上一个发布版本的版本：在 1.6.0 之后对 `main` 的构建同样显示 `1.6.0`。对于这样的构建，用来将其与发布版本区分的是构建时所用的提交："
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

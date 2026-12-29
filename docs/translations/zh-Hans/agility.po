@@ -206,22 +206,20 @@ msgid "If it was the *Re-key* that failed, and not because the server or the hoo
 msgstr "如果失败的是 *Re-key*，并且不是因为服务器或钩子拒绝了它，那么服务器可能已经创建了密钥：再次尝试之前，请按名称查询它（[原因](1)）。"
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on)."
 msgid "In a function that returns the library's `Error`, `?` makes one of the `KeyError`:"
-msgstr "在返回库的 `Error` 的函数中，`?` 会把它转换为该类型：即 `Client` 中的错误，或带有相应文本的 `Error::Refused`，包含在 `Error::LaterRequest` 中（自 1.6.0 起）。"
+msgstr "在返回库的 `Error` 的函数中，`?` 会把 `KeyError` 转换为该类型："
 
 #: docs/rust/agility.md
 msgid "of `Client(error)`, that same `error`;"
-msgstr ""
+msgstr "`Client(error)` 转换为同一个 `error`；"
 
 #: docs/rust/agility.md
 msgid "of a `NotVerified` whose `nothing_was_sent` is true (as when the same key or the same signature is given twice), an `Error::Refused` with its text;"
-msgstr ""
+msgstr "`nothing_was_sent` 为 true 的 `NotVerified`（例如同一个密钥或同一个签名给出了两次时），转换为带有其文本的 `Error::Refused`；"
 
 #: docs/rust/agility.md
 msgid "of any other, an `Error::LaterRequest` (from 1.6.0 on) that has inside an `Error::Refused` with its text."
-msgstr ""
+msgstr "其他任何错误，转换为 `Error::LaterRequest`（自 1.6.0 起），其内部是带有其文本的 `Error::Refused`。"
 
 #: docs/rust/agility.md
 msgid "`inventory` returns the `keys`, each an `InventoryKey`, and `complete`, `false` if the server did not give every key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](1)), `quantum_safe` is `Some(true)`, `Some(false)` or `None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the policy, the rule and why, `Unknown` with what was missing; `NotAsked`), `due` is `None` when it is not known, or when the recipe is not, and `error` says why the key could not be read. The names come from the server: escape them before printing them."
@@ -376,10 +374,8 @@ msgid "Of `reencrypt`: what the server encrypted does not decrypt to the same, o
 msgstr "属于 `reencrypt`：服务器加密的内容解密后不相同，或没有认证标签。请保留旧数据。"
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
 msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length. `nothing_was_sent` (from 1.6.0 on) is true if it was refused before any request."
-msgstr "属于 `verify_dual`：签名与所要求的不符。`checks` 说明每个签名是什么；如果因为同一个密钥或同一个签名出现两次，或两个密钥的算法和长度相同而没有查看它们，则为 `None`。"
+msgstr "属于 `verify_dual`：签名与所要求的不符。`checks` 说明每个签名是什么；如果因为同一个密钥或同一个签名出现两次，或两个密钥的算法和长度相同而没有查看它们，则为 `None`。如果在发送任何请求之前就遭到拒绝，`nothing_was_sent`（自 1.6.0 起）为 true。"
 
 #: docs/rust/agility.md
 msgid "With the feature `tokio`, each has its `_async`."
@@ -4490,16 +4486,12 @@ msgid "**When.** In Enforce mode, in every request that makes an object (*Create
 msgstr "**何时标记。** 在 Enforce 模式下，在每个创建对象并带有属性的请求中（*Create*、*Create Key Pair* 的共同属性、*Register*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Import*）；在 Warn 模式下从不标记，因为没有应用策略。按配方创建的密钥在任何模式下都会标记：它是按配方所说创建的。在 *Locate* 中从不标记，否则会缩小其范围。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Never over the program's.** A request that has a mark of this namespace already, in any of its lists of attributes, keeps it. A *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
 msgid "**Never over the program's.** A request that has a mark already, in any of its lists of attributes, keeps it. In each of its places, a text is a mark only if it is exactly the JSON object above: another one, also with this namespace, is the program's. Rules do not see the mark: a rule on *Application Specific Information* applies to the program's only."
-msgstr "**绝不覆盖程序的内容。** 如果请求的任何一个属性列表中已有该命名空间的标记，则保留它。*Description* 只有在恰好是上面的 JSON 对象时才是标记。规则看不到标记：针对 *Application Specific Information* 的规则只应用于程序自己的内容。"
+msgstr "**绝不覆盖程序的内容。** 如果请求的任何一个属性列表中已有标记，则保留它。在标记可以放置的每个位置，文本只有在恰好是上面的 JSON 对象时才是标记：其他文本，即使也带有该命名空间，也属于程序自己。规则看不到标记：针对 *Application Specific Information* 的规则只应用于程序自己的内容。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own (another namespace), or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
 msgid "**Not marked when the program wrote the attribute.** A request that makes an object with an *Application Specific Information* of the program's own, or, with the mark in a *Vendor Attribute*, a vendor attribute of its own, is sent unmarked: a request hook may add fields, never a second one of a field the program wrote, and KMIPKit refuses a hook that does. It is neither refused nor changed, and the guard reports a finding of kind `NotMarked` that says why."
-msgstr "**程序写了该属性时不标记。** 如果创建对象的请求带有程序自己的 *Application Specific Information*（另一个命名空间），或者当标记放在 *Vendor Attribute* 中时带有程序自己的厂商属性，则不带标记发送：请求钩子可以增加字段，但绝不能为程序已写的字段增加第二个，KMIPKit 会拒绝这样做的钩子。该请求既不会遭到拒绝也不会更改，守卫会报告类别为 `NotMarked` 的发现并说明原因。"
+msgstr "**程序写了该属性时不标记。** 如果创建对象的请求带有程序自己的 *Application Specific Information*，或者当标记放在 *Vendor Attribute* 中时带有程序自己的厂商属性，则不带标记发送：请求钩子可以增加字段，但绝不能为程序已写的字段增加第二个，KMIPKit 会拒绝这样做的钩子。该请求既不会遭到拒绝也不会更改，守卫会报告类别为 `NotMarked` 的发现并说明原因。"
 
 #: docs/agility.md
 msgid "**Elsewhere, or off.** For a server that refuses the attribute, the mark can go in a *Vendor Attribute* (`kmipkit`, `agility-policy`), in the *Description* (only if the request has none), or nowhere. The creation fails with the server's error otherwise: nothing is retried without it."
@@ -4527,7 +4519,7 @@ msgstr "程序按 *Name* 请求密钥，得到处于 *Active* 状态的那个密
 
 #: docs/agility.md
 msgid "From 1.6.0 on, it is an error too if the server may have another key with the name that it does not give. One that says how many it found (*Located Items*) is asked once; one that does not, a second time, for those after the first (*Offset Items*). If it gives the same key again, nothing says that it is the only one: use its identifier with such a server."
-msgstr ""
+msgstr "自 1.6.0 起，如果服务器中可能还有另一个具有该名称的密钥，而它没有给出，也为错误。对于说明找到了多少个的服务器（*Located Items*），只询问一次；对于不说明的服务器，会再询问一次，请求第一个之后的那些（*Offset Items*）。如果它再次给出同一个密钥，就没有任何信息说明它是唯一的一个：对这样的服务器，请使用密钥的标识符。"
 
 #: docs/agility.md
 msgid "A key just made is *Pre-Active*: the program activates it (*Activate*), each key of a pair, before it is found by name. Nothing is remembered: a program that asks again after a rotation gets the new key."
@@ -4546,10 +4538,8 @@ msgid "A rotation gives the key new material: a *Re-key*, or a *Re-key Key Pair*
 msgstr "轮换为密钥提供新的材料：使用 *Re-key* 或 *Re-key Key Pair*。服务器创建具有相同属性的新密钥，并在同一步中把名称移给它。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them. And, from 1.6.0 on, if the recipe says `Sensitive: true` or `Extractable: false` and the server says that the key is not so: the new one could leave the server too. The way out is a [migration](1), which makes a new key by the recipe."
 msgid "Before the *Re-key* is sent, the key in use is compared with the recipe. If its type, algorithm, length or usage mask is another, the rotation is refused and the error says both values: *Re-key* does not change them. So it is if the server does not say one of them. And, from 1.6.0 on, if the recipe says `Sensitive: true` or `Extractable: false` and the server says that the key is not so, or says it in a way that cannot be read: the new one could leave the server too. The way out is a [migration](1), which makes a new key by the recipe."
-msgstr "在发送 *Re-key* 之前，会把正在使用的密钥与配方比较。如果它的类型、算法、长度或用途掩码不同，则拒绝轮换，错误中会说明两个值：*Re-key* 不会更改它们。如果服务器没有说明其中某一项，也会拒绝。自 1.6.0 起，如果配方写明 `Sensitive: true` 或 `Extractable: false`，而服务器说该密钥并非如此，也会拒绝：新密钥同样可能离开服务器。解决办法是[迁移](1)，它按配方创建新密钥。"
+msgstr "在发送 *Re-key* 之前，会把正在使用的密钥与配方比较。如果它的类型、算法、长度或用途掩码不同，则拒绝轮换，错误中会说明两个值：*Re-key* 不会更改它们。如果服务器没有说明其中某一项，也会拒绝。自 1.6.0 起，如果配方写明 `Sensitive: true` 或 `Extractable: false`，而服务器说该密钥并非如此，或其说明无法读取，也会拒绝：新密钥同样可能离开服务器。解决办法是[迁移](1)，它按配方创建新密钥。"
 
 #: docs/agility.md
 msgid "If its mark names another recipe, the rotation is refused too. A key without a mark, or whose mark names no recipe, is compared only by its attributes. So keep the name of a recipe while there are keys made by it."
@@ -4705,7 +4695,7 @@ msgstr "也会运行 `fill` 规则：如果一条规则要求的字段由另一�
 
 #: docs/agility.md
 msgid "A rule limited by `when` to a field that the key does not have (*Block Cipher Mode*, of a key without *Cryptographic Parameters*) is not about that key."
-msgstr ""
+msgstr "如果规则由 `when` 限定于密钥所没有的字段（例如 *Block Cipher Mode*，而密钥没有 *Cryptographic Parameters*），则该规则与这个密钥无关。"
 
 #: docs/agility.md
 msgid "A rule limited by `names` looks at the names the key has. It does not apply to a replaced key, which has none, nor to the public key of a pair, unless a name of the rule is also its own (`orders-*`, or `orders-public`)."
@@ -4884,10 +4874,8 @@ msgid "**Who has the name is read each time**, whatever the server answered. If 
 msgstr "无论服务器如何响应，**每次都会读取谁具有该名称**。如果新密钥没有得到它，则归还给旧密钥。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end."
 msgid "**Calling it again is safe.** It goes on only with a key that is proved to be the replacement: what the recipe says now, and linked both ways. If not, it changes nothing and fails as *unfinished*. That happens if the connection was lost before both keys were linked, or if the recipe changed or went back before the end. Of a pair, the public key is looked at too."
-msgstr "**再次调用是安全的。** 它只会用已证明是替换密钥的密钥继续进行：符合配方目前所说的内容，并且双向链接。否则，它不更改任何内容，并以*未完成*失败。如果在两个密钥链接之前连接丢失，或配方在结束之前改变或改回，就会发生这种情况。"
+msgstr "**再次调用是安全的。** 它只会用已证明是替换密钥的密钥继续进行：符合配方目前所说的内容，并且双向链接。否则，它不更改任何内容，并以*未完成*失败。如果在两个密钥链接之前连接丢失，或配方在结束之前改变或改回，就会发生这种情况。对于密钥对，还会查看公钥。"
 
 #: docs/agility.md
 msgid "**Unfinished has the keys apart**: the one with the name, the old one and the new one. **The old one has the data: never destroy it.** If the recipe changed, put the one of the new key back and migrate again. If not, and no other program is at it, look at whether something was encrypted or signed with the new key. If nothing was, take it away, with the links to it; if no key has the name, give it back to the old one; and migrate again."
@@ -4950,16 +4938,12 @@ msgid "A mode that does not authenticate (CBC, CTR) decrypts to something also w
 msgstr "没有认证功能的模式（CBC、CTR）即使使用错误的 IV 也能解密出某些内容，没有人能够察觉。请完整地给出数据。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
-msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), of 12 bytes at least and as long as the *Tag Length* says, if the parameters of the data or the key's own say one. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
-msgstr "**不相信数据对其密钥和参数的说明**（自 1.6.0 起），因为无论旧数据如何，新数据都会有有效的认证标签。只有当数据的密钥是正在使用的密钥或它所替换的某个密钥，并且数据带有服务器会检查的认证标签（GCM、CCM、ChaCha20-Poly1305），标签完整或至少为 12 字节时，才会解密数据。如果数据和它的密钥都没有写明模式，则由服务器选择，并且必须有认证标签：要自行写明模式，请给出旧密钥及其参数，如下文所述。其他数据会遭到拒绝，并且不会发送 *Decrypt*。它替换了哪些密钥，由每个密钥的 *Replaced Object Link* 说明，从正在使用的密钥往回查，最多 64 个：轮换和迁移会写入该链接。"
+msgid "**What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the new data has a good tag whatever the old was. The data is decrypted only if its key is the one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM, ChaCha20-Poly1305), of 12 bytes at least and, if the parameters of the data or the key's own say a *Tag Length*, of exactly that length. If neither the data nor its key says the mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the old key with its parameters, as below. Other data is refused, and no *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in use back, up to 64 of them: a rotation and a migration write it."
+msgstr "**不相信数据对其密钥和参数的说明**（自 1.6.0 起），因为无论旧数据如何，新数据都会有有效的认证标签。只有当数据的密钥是正在使用的密钥或它所替换的某个密钥，并且数据带有服务器会检查的认证标签（GCM、CCM、ChaCha20-Poly1305），标签至少为 12 字节，并且在数据的参数或密钥自身的参数写明 *Tag Length* 时恰好为该长度，才会解密数据。如果数据和它的密钥都没有写明模式，则由服务器选择，并且必须有认证标签：要自行写明模式，请给出旧密钥及其参数，如下文所述。其他数据会遭到拒绝，并且不会发送 *Decrypt*。它替换了哪些密钥，由每个密钥的 *Replaced Object Link* 说明，从正在使用的密钥往回查，最多 64 个：轮换和迁移会写入该链接。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic Parameters* of its data: then the key and the parameters of the data have to be those of one of them, all the parameters, and the links are not looked at. It is what needs the data of a server that does not keep the links, or of a mode that does not authenticate (CBC, CTR). Write the list from what the program knows, and not from what it kept with the data, unless something else says that nobody changed it. If the mode authenticates, the tag has to be there all the same, as long as the *Tag Length* says."
 msgid "**Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic Parameters* of its data: then the key and the parameters of the data have to be those of one of them, all the parameters, and the links are not looked at. It is what needs the data of a server that does not keep the links, or of a mode that does not authenticate (CBC, CTR). Write the list from what the program knows, and not from what it kept with the data, unless something else says that nobody changed it. If the mode authenticates, the tag has to be there all the same, as long as the *Tag Length* says: that of the parameters or, if they leave it out, the key's own."
-msgstr "**或者由程序说明它接受哪些旧密钥**（`old_keys`），每个都带有其数据的 *Cryptographic Parameters*：这时数据的密钥和参数必须是其中某一个的，参数要全部相符，并且不查看链接。如果服务器不保留链接，或数据使用不提供认证的模式（CBC、CTR），就需要这样做。请根据程序所知道的内容编写该列表，而不要根据与数据一起保存的内容编写，除非有其他依据说明没有人更改过它。如果模式提供认证，则仍然必须有认证标签，长度与 *Tag Length* 所说的相同。"
+msgstr "**或者由程序说明它接受哪些旧密钥**（`old_keys`），每个都带有其数据的 *Cryptographic Parameters*：这时数据的密钥和参数必须是其中某一个的，参数要全部相符，并且不查看链接。如果服务器不保留链接，或数据使用不提供认证的模式（CBC、CTR），就需要这样做。请根据程序所知道的内容编写该列表，而不要根据与数据一起保存的内容编写，除非有其他依据说明没有人更改过它。如果模式提供认证，则仍然必须有认证标签，长度与 *Tag Length* 所说的相同：即参数中的 *Tag Length*，如果参数没有写明，则为密钥自身的。"
 
 #: docs/agility.md
 msgid "The parameters of the new data are the program's to say, or the key's own. They cannot be written in a recipe. What those of the program leave out, the server may take from the key's own: a rule that refuses what those say refuses it."
@@ -5058,10 +5042,8 @@ msgid "**Whose the keys are, the program has to know.** Identifiers that come wi
 msgstr "**密钥属于谁，必须由程序知道。** 由他人随文档一起提供的标识符不能证明任何事。参数也不能：如果没有针对哈希的规则，就由发送参数的人选择哈希。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**How a rule on the parameters is applied.** A request names a key and no more. Here the rules see also the type, the names, the algorithm and the length of the real key, so `object_types`, `names` and `when` work. If the signature has no parameters, they are the key's own. The rules see:"
 msgid "**How a rule on the parameters is applied.** A request names a key and no more. Here the rules see also the type, the names, the algorithm and the length of the real key, so `object_types`, `names` and `when` work. If the signature has no parameters, they are the key's own: those of the public key and those of the private one, which signed. The rules see:"
-msgstr "**如何应用针对参数的规则。** 请求只指明一个密钥。在这里，规则还能看到真实密钥的类型、名称、算法和长度，因此 `object_types`、`names` 和 `when` 可用。如果签名没有参数，则使用密钥自身的参数。规则能看到："
+msgstr "**如何应用针对参数的规则。** 请求只指明一个密钥。在这里，规则还能看到真实密钥的类型、名称、算法和长度，因此 `object_types`、`names` 和 `when` 可用。如果签名没有参数，则使用密钥自身的参数：公钥的参数，以及进行签名的私钥的参数。规则能看到："
 
 #: docs/agility.md
 msgid "the *Hashing Algorithm* and the *Padding Method* that are written, and those in the name of the *Digital Signature Algorithm* (*SHA-1 with RSA Encryption*). If they contradict each other, both are looked at;"
@@ -5084,10 +5066,8 @@ msgid "**Ed25519, Ed448, ML-DSA and SLH-DSA have no hash to choose**: it is part
 msgstr "**Ed25519、Ed448、ML-DSA 和 SLH-DSA 没有可供选择的哈希**：它是算法的一部分。针对 *Hashing Algorithm* 的规则不适用于它们，即使是 `allow: [SHA-256]` 也不适用；针对填充的规则也不适用。程序不写哈希，也不需要做其他任何事，签名仍算数。要拒绝其中之一，请编写针对 *Cryptographic Algorithm* 的规则。如果有人仍然写了哈希，则会查看它。先进行哈希的变体在名称中含有哈希（*Hash-ML-DSA-65-with-SHA512*）；对于使用 SHAKE 的变体，KMIP 没有其哈希的名称，因此有针对哈希的规则时，它们为“未知”。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`."
 msgid "**Signing and re-encrypting follow the same rules**, if the guard enforces its policies. `sign_dual` signs nothing if one of the two signatures would be refused or \"unknown\" for how its private key signs, and says why. It looks at both keys by the policies in force when it is called: a refresh meanwhile does not mix two versions of them. `reencrypt` does not encrypt with parameters, written or the key's own, that a rule refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A rule on what nobody says is for `require`: here it sees the real key too, so with `when: {Cryptographic Algorithm: AES}` and `require: true` on *Block Cipher Mode*, a mode that neither the parameters nor the key say is refused. If only the key says it, and other parameters are given, the answer is \"unknown\". Neither uses a key with an algorithm, a length or a curve that the rules would not let be made now, also if its recipe does not say it."
-msgstr "**签名和重新加密遵循同样的规则**，如果守卫强制执行其策略。如果两个签名之一因其私钥的签名方式而会遭到拒绝或为“未知”，`sign_dual` 不会签署任何内容，并说明原因。它按调用时生效的策略查看两个密钥：期间的刷新不会使两个版本混用。`reencrypt` 不会使用规则所拒绝的参数进行加密，无论是写明的还是密钥自身的；如果没有任何信息说明模式，则不会拒绝，与任何 *Encrypt* 相同。针对没有任何信息说明的内容的规则，要用 `require`。"
+msgstr "**签名和重新加密遵循同样的规则**，如果守卫强制执行其策略。如果两个签名之一因其私钥的签名方式而会遭到拒绝或为“未知”，`sign_dual` 不会签署任何内容，并说明原因。它按调用时生效的策略查看两个密钥：期间的刷新不会使两个版本混用。`reencrypt` 不会使用规则所拒绝的参数进行加密，无论是写明的还是密钥自身的；如果没有任何信息说明模式，则不会拒绝，与任何 *Encrypt* 相同。针对没有任何信息说明的内容的规则，要用 `require`：在这里它也能看到真实的密钥，因此对 *Block Cipher Mode* 使用 `when: {Cryptographic Algorithm: AES}` 和 `require: true` 时，如果参数和密钥都没有说明模式，则会拒绝。如果只有密钥说明了模式，而给出的是其他参数，则结论为“未知”。如果密钥的算法、长度或曲线是规则现在不允许创建的，两者都不会使用该密钥，即使其配方没有写明这一项。"
 
 #: docs/agility.md
 msgid "A rule limited to some names is about a key that has one. A migrated key has none, so if the rule would refuse it with a name, the answer is \"unknown\"."
@@ -5194,10 +5174,8 @@ msgid "**A source gives at most 1,024 policies**, of 16 MiB in all (from 1.6.0 o
 msgstr "**一个来源最多给出 1,024 个策略**，总共 16 MiB（自 1.6.0 起），从服务器读取它们最多用十分钟：超过之后，就算作无法取得策略。对于服务器以它并未给出的名称推送的内容，如果永远不可能生效（例如没有签名），则不保留任何内容。对于某个版本遭到拒绝的原因，保留 4,096 字节。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gave; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
 msgid "**When the policies cannot be had** (the folder or the server cannot be read, the folder holds none, two objects have one name, or the server says it found more objects than it gives, or gives the same ones again when it is asked for the next and does not say how many there are; from a folder, also a policy whose file is gone or cannot be read, or that two files say), the store keeps the last valid ones in force, by default, or refuses every request until they are back (the guards that enforce; one that only warns reports it and sends). Either way it is reported, when it starts and when it ends: never \"no policy\" silently. With a central server it starts when the connection is lost and the first attempt to open it again fails: a server that only restarts fast is not reported. It ends when a later attempt works, or a refresh."
-msgstr "**当无法取得策略时**（无法读取文件夹或服务器、文件夹中没有策略、两个对象具有同一个名称，或服务器说找到的对象比给出的多；对于文件夹，还包括策略的文件已消失或无法读取，或有两个文件写有该策略），存储默认使最后的有效策略保持生效，或拒绝每个请求直到策略恢复（对于强制执行的守卫；只发出警告的守卫会报告并发送）。无论哪种方式，在开始和结束时都会报告：绝不会悄悄地变为“没有策略”。使用中央服务器时，在连接丢失并且第一次重新打开的尝试失败时算作开始：不会报告只是快速重新启动的服务器。当之后的某次尝试成功，或刷新成功时结束。"
+msgstr "**当无法取得策略时**（无法读取文件夹或服务器、文件夹中没有策略、两个对象具有同一个名称，服务器说找到的对象比给出的多，或在请求后续对象时再次给出相同的对象，又不说明共有多少个；对于文件夹，还包括策略的文件已消失或无法读取，或有两个文件写有该策略），存储默认使最后的有效策略保持生效，或拒绝每个请求直到策略恢复（对于强制执行的守卫；只发出警告的守卫会报告并发送）。无论哪种方式，在开始和结束时都会报告：绝不会悄悄地变为“没有策略”。使用中央服务器时，在连接丢失并且第一次重新打开的尝试失败时算作开始：不会报告只是快速重新启动的服务器。当之后的某次尝试成功，或刷新成功时结束。"
 
 #: docs/agility.md
 msgid "**What it does is reported** in the log, under the same target, and given to a function of the program's: a version applied, a version invalid, a file of the folder whose policy cannot be known (no valid `name`), a policy deprecated, withdrawn or kept, and the policies unavailable and available again. A function that panics is logged, and the store goes on."
@@ -5252,10 +5230,8 @@ msgid "It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
 msgstr "它作为程序 `kmipkit-agility-server` 运行，或在 Rust 程序内部运行。"
 
 #: docs/agility.md
-#, fuzzy
-#| msgid "**One trusted certificate can hold every connection.** The server limits the connections open in all, not those of one program: whoever has a certificate of its authority can take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
 msgid "**Many trusted certificates can hold every connection.** The server limits the connections open in all, and those of one Common Name: 256 unless told otherwise, and 32 for all the clients without a line in `clients.yaml`, together (from 1.6.0 on). Whoever has certificates of its authority with enough names that have a line can still take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
-msgstr "**一个受信任的证书可以占住所有连接。** 服务器限制打开的连接总数，而不限制单个程序的连接数：持有其 CA 所签发证书的任何人都可以全部占用，这期间其他程序得不到新版本。请为它使用专用的 CA。"
+msgstr "**很多受信任的证书可以占住所有连接。** 服务器限制打开的连接总数，以及同一个 Common Name 的连接数：除非另行设置，否则为 256；在 `clients.yaml` 中没有对应行的所有客户端，合计为 32（自 1.6.0 起）。如果有人持有其 CA 所签发的证书，并且其中有对应行的名称足够多，仍然可以占用全部连接，这期间其他程序得不到新版本。请为它使用专用的 CA。"
 
 #: docs/agility.md
 msgid "[How to run it, and what it does](1)."
@@ -5851,13 +5827,11 @@ msgstr "属性（*Attribute Reference*）"
 
 #: docs/agility/policy-format.md
 msgid "its name, as a value of an enumeration. A request of KMIP 3.0 that names it with a text (what to wrap with a key) is seen too"
-msgstr ""
+msgstr "它的名称，作为枚举的值。如果 KMIP 3.0 的请求用文本指明属性（用密钥包装哪些内容），也能看到"
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake; a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
 msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake (not so bytes and Big Integers, `[\"01\", \"0a\"]` or `[3, 0x11]`: they are written with digits alone or with letters too); a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
-msgstr "类型就是字段的类型：即库读取该属性时所用的类型（`Object Group: \"2019\"` 是文本，`Cryptographic Length: abc` 是错误）；对于位于属性内部的字段，则为库在那里读取它时所用的类型（*Cryptographic Parameters* 内部的 *Tag Length* 是数字）。对于库无法判断类型的字段（*Application Data*，库不会单独读取它），由所写的值说明类型，并且必须全部属于同一类型：`[4, abc]` 是错误；这样写的数字或 `true` 也与写法相同的文本匹配，因此 `\"007\"` 与文本 `007` 匹配，而与 `7` 不匹配。范围使用 `at_least`、`at_most` 或两者，只用于数字（不用于库无法判断类型的字段），并且不得为空。"
+msgstr "类型就是字段的类型：即库读取该属性时所用的类型（`Object Group: \"2019\"` 是文本，`Cryptographic Length: abc` 是错误）；对于位于属性内部的字段，则为库在那里读取它时所用的类型（*Cryptographic Parameters* 内部的 *Tag Length* 是数字）。对于库无法判断类型的字段（*Application Data*，库不会单独读取它），由所写的值说明类型，并且必须全部属于同一类型：`[4, abc]` 是错误（字节和 Big Integer 不是这样，例如 `[\"01\", \"0a\"]` 或 `[3, 0x11]`：它们可以只用数字书写，也可以带有字母）；这样写的数字或 `true` 也与写法相同的文本匹配，因此 `\"007\"` 与文本 `007` 匹配，而与 `7` 不匹配。范围使用 `at_least`、`at_most` 或两者，只用于数字（不用于库无法判断类型的字段），并且不得为空。"
 
 #: docs/agility/policy-format.md
 msgid "The order"
@@ -5924,10 +5898,8 @@ msgid "The signature is over the exact bytes before that line, the last newline 
 msgstr "签名针对该行之前的确切字节，包括最后的换行符；该行之后除自身的行尾外不能有任何内容。YAML 读取程序把该行当作注释，因此已签名的策略仍是有效的策略，文件或对象把策略及其签名保存在一起。整个文件，包括签名，不得超过 256 KiB：SLH-DSA 签名最多占用其中约 66 KiB。"
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. The processes of one program may share the file (from 1.6.0 on): each keeps the higher serials that the others wrote, and they take turns with a file beside it, of the same name and `.lock`. Two programs need two files, since each asks its source for every policy of its file. Without the file the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. The processes of one program may share the file (from 1.6.0 on): before each new version, a process reads it again, takes nothing older than what the others took, and keeps their higher serials. They take turns with a file beside it, of the same name and `.lock`, which cannot be a link on Linux and macOS. Two programs need two files, since each asks its source for every policy of its file. Without the file the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr "**旧版本不能恢复使用。** 要求签名的存储只有当新版本的 [`serial`](1) 高于生效版本的序号时才接受它，因此控制文件夹或服务器的攻击者可能放回的、过去签名的版本会遭到拒绝。请在每个版本中提高 `serial`。存储在运行期间会记住生效的序号。重新启动的程序会接受它所找到的已签名版本，除非它把序号保存在自己的文件中（Rust 中为 `remember_serials`；在把序号写入那里之后版本才会生效，在无法写入期间，策略算作不可用）：这时它只接受原有的版本或之后的版本，并且不会因为文件或对象消失而丢弃它应用过的策略：来源在再次给出该策略之前算作不可用，除非最后接受的版本是弃用。默认关闭，因为库不写入没有要求它写的任何文件：要求签名的存储会以 `warn` 级别说明没有该文件。自 1.6.0 起，同一个程序的各进程可以共用该文件：每个进程都保留其他进程写入的更高序号，并用旁边同名加 `.lock` 的文件轮流访问。两个程序需要两个文件，因为每个程序都会向它的来源要求其文件中的每个策略。没有该文件时，[本地 floor](2) 仍是对绝不能允许的内容的防御。弃用与其他任何版本一样是一个版本：有了该文件，旧版本在重新启动之后也不能撤销它。"
+msgstr "**旧版本不能恢复使用。** 要求签名的存储只有当新版本的 [`serial`](1) 高于生效版本的序号时才接受它，因此控制文件夹或服务器的攻击者可能放回的、过去签名的版本会遭到拒绝。请在每个版本中提高 `serial`。存储在运行期间会记住生效的序号。重新启动的程序会接受它所找到的已签名版本，除非它把序号保存在自己的文件中（Rust 中为 `remember_serials`；在把序号写入那里之后版本才会生效，在无法写入期间，策略算作不可用）：这时它只接受原有的版本或之后的版本，并且不会因为文件或对象消失而丢弃它应用过的策略：来源在再次给出该策略之前算作不可用，除非最后接受的版本是弃用。默认关闭，因为库不写入没有要求它写的任何文件：要求签名的存储会以 `warn` 级别说明没有该文件。自 1.6.0 起，同一个程序的各进程可以共用该文件：在接受每个新版本之前，进程会再次读取该文件，不接受比其他进程所接受的更旧的任何内容，并保留它们的更高序号。它们用旁边同名加 `.lock` 的文件轮流访问，在 Linux 和 macOS 上，该文件不能是链接。两个程序需要两个文件，因为每个程序都会向它的来源要求其文件中的每个策略。没有该文件时，[本地 floor](2) 仍是对绝不能允许的内容的防御。弃用与其他任何版本一样是一个版本：有了该文件，旧版本在重新启动之后也不能撤销它。"
 
 #: docs/agility/policy-format.md
 msgid "**The file has the highest serial of each key** (from 1.6.0 on), and only those of the keys trusted now count. So **if a signing key was stolen**, stop trusting it and sign the policies with another: whatever serials were signed with the old one, the versions of the new are taken, and no older version of the new than the last. The serials of the old key stay in the file, and count again if it is trusted again. The log says at `warn` that the highest serial does not count. A policy that only the old key signed is not dropped for that: give it signed with the new one, or a deprecation of it."
@@ -7718,10 +7690,8 @@ msgid "0 if all is valid, 1 if not"
 msgstr "全部有效时为 0，否则为 1"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the one published last, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read"
-msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the last one published, with a signature the last one that key signed, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read"
-msgstr "写出 `name:` 为该策略的文件的新版本：`serial` 加一（如果已是最大的序号则会拒绝），加上 `deprecated: true`；其规则和配方保留。已签名的文件用 `--sign-with` 重新签名，这时必须给出它：即原来签名的密钥，因为会先对照其签名检查文件所说的内容。给出 `--sign-with` 时，如果文件没有由该密钥签名，或签名之后有改动，则会遭到拒绝：请阅读它，如果正确则自行签名。如果 `--state` 中有发布记录（默认为 `<folder>/.state`），则比其中所记最后发布的版本更旧的版本也会遭到拒绝：重新签名之后，它就会排在后者之后。文件会完整写入，并说明它现在的序号；正在运行的服务器在下一次读取时会看到它"
+msgid "Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the last one published, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. With `--sign-with`, the last one published is the last that the same key signed. Written whole, and the serial it has now is said; the server in force sees it at its next read"
+msgstr "写出 `name:` 为该策略的文件的新版本：`serial` 加一（如果已是最大的序号则会拒绝），加上 `deprecated: true`；其规则和配方保留。已签名的文件用 `--sign-with` 重新签名，这时必须给出它：即原来签名的密钥，因为会先对照其签名检查文件所说的内容。给出 `--sign-with` 时，如果文件没有由该密钥签名，或签名之后有改动，则会遭到拒绝：请阅读它，如果正确则自行签名。如果 `--state` 中有发布记录（默认为 `<folder>/.state`），则比其中所记最后发布的版本更旧的版本也会遭到拒绝：重新签名之后，它就会排在后者之后。给出 `--sign-with` 时，最后发布的版本是指由同一个密钥签名的最后一个版本。文件会完整写入，并说明它现在的序号；正在运行的服务器在下一次读取时会看到它"
 
 #: docs/agility/central-server.md
 msgid "0, or 2 with why"
@@ -8004,10 +7974,8 @@ msgid "**So has what it keeps** (from 1.6.0 on): it reads 256 MiB of its journal
 msgstr "**它所保留的内容也有限制**（自 1.6.0 起）：最多读取其发布记录的 256 MiB，命令 `status` 最多读取 `status.json` 的 64 MiB；同时进行的[检查](1)为 8 个；其状态中的一个问题在 4,096 个字符处截断，`kmipkit-agility-server` 日志的一行在 8,192 个字符处截断。"
 
 #: docs/agility/central-server.md
-#, fuzzy
-#| msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused."
 msgid "**A connection ends with the certificate** of the program that opened it, as a new one would be refused: nothing is sent on it from then on."
-msgstr "**连接随着打开它的程序的证书到期而结束**，因为这时新的连接也会遭到拒绝。"
+msgstr "**连接随着打开它的程序的证书到期而结束**，因为这时新的连接也会遭到拒绝：从那时起，不会在它上面发送任何内容。"
 
 #: docs/agility/central-server.md
 msgid "**A connection that says nothing is closed**: within 5 seconds if its TLS handshake has not ended (`--handshake-timeout`, all told, however its bytes are spread), within 10 if it has and sends no request (`--timeout`), within 120 if it has begun one and its bytes trickle (`--message-timeout`), and when it does not answer the server's question if it listens. At most 64 handshakes are made at once, 8 from one address (of IPv6, one network of 64 bits); a connection past those is closed at once. Many addresses can still take them all for 5 seconds at a time: keep the port behind a firewall where others than the programs can reach it."
@@ -8078,10 +8046,8 @@ msgid "**`policies: []`** gives a program no policy, on purpose: its store appli
 msgstr "**`policies: []`** 有意不给程序任何策略：它的存储只应用其本地 floor。"
 
 #: docs/agility/clients-format.md
-#, fuzzy
-#| msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
 msgid "**A program that no line matches** is refused: every request but asking who the server is fails with *Permission Denied*, also one that cannot be read, and the connection is closed. Its store fails when it is first asked for a guard, and says why. The server logs it, and shows it among the clients, with no policies."
-msgstr "**没有任何行匹配的程序**会遭到拒绝：除询问服务器是谁之外，每个请求都以 *Permission Denied* 失败，并关闭连接。它的存储在第一次请求守卫时失败，并说明原因。服务器会记入日志，并在客户端中显示它，没有任何策略。"
+msgstr "**没有任何行匹配的程序**会遭到拒绝：除询问服务器是谁之外，每个请求都以 *Permission Denied* 失败，无法读取的请求也是如此，并关闭连接。它的存储在第一次请求守卫时失败，并说明原因。服务器会记入日志，并在客户端中显示它，没有任何策略。"
 
 #: docs/agility/clients-format.md
 msgid "**A certificate without a Common Name** matches no line, not even `\"*\"`: it is refused."
