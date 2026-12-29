@@ -689,7 +689,7 @@ fn errors_say_what_may_fix_them() {
     ));
     let hint = unwritten.hint().unwrap();
     assert!(
-        hint.contains("nothing was sent") && hint.contains("TTLV"),
+        hint.contains("not sent") && hint.contains("TTLV"),
         "{hint}"
     );
     let unread = Error::DecodeText {
