@@ -131,7 +131,7 @@ msgstr ""
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Ognuna parte da un programma di [`bindings/java/examples/`](1) che si esegue contro qualsiasi server KMIP."
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
@@ -659,15 +659,15 @@ msgstr ""
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Il prodotto e la versione del profilo del server, `Cosmian KMS 5.30.0` per quel server ([profili](1)): ogni esempio si connette con esso, e `Certificate.java` invia allora il soggetto nella struttura propria di Cosmian. Per `Profiles.java`: il profilo del secondo server; il primo non ne ha nessuno."
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nessuno, KMIP standard (`Profiles.java`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Per `Profiles.java`: la porta del secondo server, su `KMIP_HOST`, e se parla HTTPS (allora in JSON)."
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -887,7 +887,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.insecureSkipVerification(true)` accetta qualsiasi certificato. La connessione è allora cifrata ma non autenticata: chi può intercettarla legge e modifica ogni messaggio. È per i test contro server con certificati usa e getta, e per nient'altro."
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
@@ -923,7 +923,7 @@ msgstr "Il file deve contenere la lista di **ogni** autorità della catena, comp
 
 #: docs/java/connecting.md
 msgid "`ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.checkTls` legge i file e dà tutto a OpenSSL, come quando ci si connette, e non conserva nulla. Non si invia nulla e non si cerca nessun nome, quindi un programma può dire al suo avvio cosa non va nella sua configurazione:"
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
@@ -1035,7 +1035,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "By default `Client.connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
-msgstr ""
+msgstr "Di default `Client.connect` chiede al server quali versioni parla (*Discover Versions*) e usa la prima del suo elenco che ha anche il client. Il programma può restringerlo:"
 
 #: docs/java/connecting.md
 msgid "`client.version()` says which one the connection speaks. All those the server lists, those this library does not speak too, are in its answer to *Discover Versions*, which `ProtocolVersion` reads:"
@@ -1827,7 +1827,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
-msgstr ""
+msgstr "Programma: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
@@ -1903,7 +1903,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
-msgstr ""
+msgstr "Programma: [`WrapExport.java`](1)."
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "La chiave di wrapping ha bisogno di `CryptographicUsageMask.WRAP_KEY`, e deve essere attiva."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -1943,7 +1943,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`Certificate.java`](1)."
-msgstr ""
+msgstr "Programma: [`Certificate.java`](1)."
 
 #: docs/java/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request); *Get* returns it in DER."
@@ -1983,11 +1983,11 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Encrypt.java`](1)."
-msgstr ""
+msgstr "Programma: [`Encrypt.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(...)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**Indica i parametri.** Senza `.parameters(...)` il server usa quelli salvati con la chiave, o i propri valori predefiniti, che cambiano da un server all'altro. Indicarli in ogni richiesta dà lo stesso risultato in ogni server."
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
@@ -2011,7 +2011,7 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Sign.java`](1)."
-msgstr ""
+msgstr "Programma: [`Sign.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The JCA provider says them by itself ([keys of the platform](1))."
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
-msgstr ""
+msgstr "Programma: [`BatchExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
@@ -3479,7 +3479,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
-msgstr ""
+msgstr "Programma: [`ReencryptExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."
-msgstr ""
+msgstr "Programma: [`PoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
@@ -3695,7 +3695,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
-msgstr ""
+msgstr "Programma: [`AsyncPoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."

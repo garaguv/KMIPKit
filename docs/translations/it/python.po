@@ -687,15 +687,15 @@ msgstr ""
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "Il prodotto e la versione del profilo del server, `Cosmian KMS 5.30.0` per quel server ([profili](1)): ogni esempio si connette con esso, e `certificate.py` invia allora il soggetto nella struttura propria di Cosmian. Per `profiles.py`: il profilo del secondo server; il primo non ne ha nessuno."
 
 #: bindings/python/examples/README.md
 msgid "none, standard KMIP (`profiles.py`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "nessuno, KMIP standard (`profiles.py`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "Per `profiles.py`: la porta del secondo server, su `KMIP_HOST`, e se parla HTTPS (allora in JSON)."
 
 #: bindings/python/examples/README.md
 msgid "For `profiles.py`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` legge i file e dà tutto a OpenSSL, come quando ci si connette, e non conserva nulla. Non si invia nulla e non si cerca nessun nome, quindi un programma può dire al suo avvio cosa non va nella sua configurazione:"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "Una password o un token che vive nel KMS, letto quando il programma si avvia: la configurazione ne ha il nome (`name=database-password`) o lo Unique Identifier. Le regole che segue, e come cambiare un segreto, sono in [segreti nella configurazione di un programma](1). Accetta un *Secret Data*, e nessun altro oggetto di quella pagina, e ne accetta uno di cui il KMS non dà lo *State*. Copia questa funzione, da [`config_secret.py`](2):"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "Programma: [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
