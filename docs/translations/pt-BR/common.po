@@ -4902,8 +4902,10 @@ msgid "null: nothing is checked"
 msgstr "null: não se verifica nada"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Valem todas as listas de todas elas. A partir da 1.6.0."
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia. Valem todas as listas de todas elas. A partir da 1.6.0"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5266,7 +5268,9 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Uma requisição é iniciada com um atalho, ajustada e enviada:"
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+#, fuzzy
+#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgstr "A forma com requisição é para uma operação sem atalho (*Query*, *Export*, *Derive Key*...), um campo que nenhum atalho cobre, e código que trata requisições de qualquer operação ([requisições](1))."
 
 #: docs/java.md

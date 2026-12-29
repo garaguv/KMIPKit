@@ -6050,7 +6050,9 @@ msgid "An answer that never comes"
 msgstr "Uma resposta que nunca chega"
 
 #: docs/c/pools.md
-msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+#, fuzzy
+#| msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
+msgid "The call fails with `KMIP_STATUS_TIMEOUT` after the `exchange_timeout_ms` of its `kmip_call`; if that says none, after that of the transport (from 1.6.0 on); and if neither does, after 120 seconds. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
 msgstr "A chamada falha com `KMIP_STATUS_TIMEOUT` depois de 120 segundos, ou depois do `exchange_timeout_ms` do transporte (a partir da 1.6.0) ou do de seu `kmip_call`, que tem precedência. Até então `kmip_async_pool_free` espera por ela. Uma chamada sem limite (negativo) espera até a resposta ser dada, e também a liberação do pool."
 
 #: docs/c/pools.md
@@ -6294,8 +6296,10 @@ msgid "The next bytes of what comes before the TLS handshake, as many as asked f
 msgstr "Os próximos bytes do que vem antes do handshake TLS, tantos quantos se pedem ([atrás de um balanceador](1)). A partir da 1.5.0."
 
 #: docs/c/server-requests.md
-msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake. From 1.6.0 on."
-msgstr "O número de seu socket (um descritor de arquivo ou, no Windows, um `SOCKET`), para o `setsockopt` daquilo para que o listener não tem uma configuração. O socket continua sendo da biblioteca: não se fecha, não se lê dele nem se escreve nele, e não se usa depois do handshake. A partir da 1.6.0."
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake. From 1.6.0 on."
+msgstr "`incoming.socket()`, a partir da 1.6.0, é o número de seu socket (um descritor de arquivo ou, no Windows, um `SOCKET`), para o `setsockopt` daquilo para que o listener não tem uma configuração. O socket continua sendo da biblioteca: não se fecha, não se lê dele nem se escreve nele, e não se usa depois do handshake."
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."

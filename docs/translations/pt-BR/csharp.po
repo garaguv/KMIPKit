@@ -1062,10 +1062,6 @@ msgid "This page covers the request form: a request class per operation, with a 
 msgstr "Esta página cobre a forma com requisição: uma classe de requisição por operação, com uma propriedade e um setter encadeável `With...` por campo, dada ao método da operação em `Client` ou `AsyncPool`. Os [atalhos](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) montam os mesmos objetos de requisição para as 22 operações que os programas mais escrevem. Use a forma com requisição quando:"
 
 #: docs/csharp/requests.md
-msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "você chama uma operação sem atalho (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-
-#: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
 msgstr "você define um campo que nenhum atalho cobre, quando `.With(req => ...)` em um atalho não é mais simples;"
 
@@ -1190,7 +1186,9 @@ msgid "Requests are plain mutable C# objects: you can build one once and send it
 msgstr "As requisições são objetos simples mutáveis de C#: você pode montar uma vez uma e enviá-la várias vezes, ou mudá-la entre chamadas. As respostas são cópias inteiramente gerenciadas: nada dentro de uma resposta aponta para memória nativa, e ela continua válida depois de o cliente ser descartado."
 
 #: docs/csharp/requests.md
-msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+#, fuzzy
+#| msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`. The other way round, for a name that a program reads from its configuration, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` and `Kmip.TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.TagInVersion` does of a tag. `Kmip.TagWireName(tag)` and `Kmip.ValueWireName(tag, value)` give the name of JSON and XML; `Kmip.AllTags()` is every tag, and `Kmip.ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.ValueName`, `Kmip.TagName`, `Kmip.MaskDescribe` and `Kmip.TagInVersion` were there before; the rest is from 1.6.0 on."
 msgstr "As enumerações e as máscaras são constantes `uint` e não `enum`s de C# para que os valores que o binding ainda não conhece (extensões de fabricante ou edições mais novas do KMIP) passem sem mudança. `Kmip.ValueName(Tag.State, value)` retorna o nome de um valor na especificação, `Kmip.TagName(tag)` o de uma tag, e `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` escreve os bits de uma máscara unidos por `\" | \"`. No sentido contrário, para um nome que um programa lê de sua configuração, `Kmip.ValueFromName(Tag.HashingAlgorithm, \"SHA-256\")` e `Kmip.TagFromName(\"Unique Identifier\")` recebem o nome da especificação ou o de JSON e XML (`SHA_256`, `UniqueIdentifier`), tal como se escreve ali; `Kmip.ValueInVersion(tag, value, version)` diz se uma versão do KMIP tem um valor, como `Kmip.TagInVersion` o diz de uma tag. `Kmip.TagWireName(tag)` e `Kmip.ValueWireName(tag, value)` dão o nome de JSON e XML; `Kmip.AllTags()` são todas as tags, e `Kmip.ValuesOf(tag)` todos os valores da enumeração que uma tag contém, ou todos os bits de sua máscara. Uma *PKCS#11 Function* e um *PKCS#11 Return Code* têm os nomes de PKCS#11 (`C_Initialize`, `OK`), que uma mensagem tem como seu número. Tudo isto a partir da 1.6.0."
 
 #: docs/csharp/requests.md
@@ -1550,10 +1548,6 @@ msgid "**an *Attribute Reference* `Item`**, sent as given."
 msgstr "**um `Item` *Attribute Reference***, enviado como é dado."
 
 #: docs/csharp/shortcuts.md
-msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr "As operações sem atalho (*Query*, *Export*, *Import*, *Derive Key*...) usam a forma com requisição (`client.Query(new QueryRequest()...)`), e são listadas em [operações](1)."
-
-#: docs/csharp/shortcuts.md
 msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. They are extension methods of `Client` and `AsyncPool`, in `OperationShortcuts`, and give an `OperationCall`: any other field is set with `.With(request => ...)`."
 msgstr "A partir da 1.6.0 há um também para cada uma das outras operações, que recebe o que recebe o de Rust. São métodos de extensão de `Client` e de `AsyncPool`, em `OperationShortcuts`, e dão uma `OperationCall`: qualquer outro campo se define com `.With(request => ...)`."
 
@@ -1894,7 +1888,9 @@ msgid "Every operation on this page is a request to the server: neither the libr
 msgstr "Cada operação desta página é uma requisição ao servidor: nem a biblioteca nem `System.Security.Cryptography` calculam nada disso. Quais algoritmos e modos existem é o servidor que decide (`client.Query(...)`, em [Conectar](1)). O que criptografa no programa é a [criptografia de envelope](2); para dar uma chave do KMS ao que recebe um `RSA` ou um `ECDsa`, veja [chaves da plataforma](3)."
 
 #: docs/csharp/cryptography.md
-msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2); operations without shortcuts (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) use the [request form](3)."
+#, fuzzy
+#| msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2); operations without shortcuts (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) use the [request form](3)."
+msgid "The fragments assume a connected `client` and an Active `key` ([the life of a key](1)). Each starts with a [shortcut](2), but those of *Hash*, *RNG Retrieve*, *Encapsulate* and *Decapsulate*, which use the [request form](3)."
 msgstr "Os fragmentos supõem um `client` conectado e uma `key` Active ([o ciclo de vida de uma chave](1)). Cada um começa com um [atalho](2); as operações sem atalho (*Hash*, *RNG Retrieve*, *Encapsulate*, *Decapsulate*) usam a [forma com requisição](3)."
 
 #: docs/csharp/cryptography.md
@@ -3890,7 +3886,9 @@ msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing a
 msgstr "`Incoming()` falha como `Accept()`, menos pelo handshake. Descartar um `Incoming` cujo handshake não foi feito fecha sua conexão, e `IsClosed` diz se o handshake já não pode ser feito."
 
 #: docs/csharp/server-requests.md
-msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.SocketHandle`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.SocketHandle`, a partir da 1.6.0, é o número de seu socket, para uma opção para a qual o listener não tem uma configuração: `new Socket(new SafeSocketHandle(incoming.SocketHandle, ownsHandle: false))` tem os métodos. O socket continua sendo da biblioteca: não se fecha, não se lê dele nem se escreve nele, e não se usa depois do handshake."
 
 #: docs/csharp/server-requests.md
