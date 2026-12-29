@@ -15,6 +15,39 @@ namespace KmipKit.Agility;
 /// <param name="folder">The folder of the policies.</param>
 public sealed class CentralOptions(string folder)
 {
+    /// <summary><see cref="Every"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultEvery = TimeSpan.FromSeconds(1);
+
+    /// <summary><see cref="PingEvery"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultPing = TimeSpan.FromSeconds(10);
+
+    /// <summary><see cref="HandshakeTimeout"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultHandshakeTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary><see cref="Handshakes"/>, unless told otherwise.</summary>
+    public const int DefaultHandshakes = 64;
+
+    /// <summary><see cref="HandshakesPerAddress"/>, unless told otherwise.</summary>
+    public const int DefaultHandshakesPerAddress = 8;
+
+    /// <summary><see cref="MaxConnections"/>, unless told otherwise.</summary>
+    public const int DefaultMaxConnections = 2048;
+
+    /// <summary><see cref="MaxConnectionsPerClient"/>, unless told otherwise.</summary>
+    public const int DefaultMaxConnectionsPerClient = 256;
+
+    /// <summary><see cref="MaxMessageSize"/>, unless told otherwise.</summary>
+    public const int DefaultMaxMessageSize = 2 * 1024 * 1024;
+
+    /// <summary>The file of <see cref="Clients"/> in the folder of the policies, unless told otherwise.</summary>
+    public const string ClientsFile = "clients.yaml";
+
+    /// <summary>The folder of <see cref="State"/> in the folder of the policies, unless told otherwise.</summary>
+    public const string StateFolder = ".state";
+
+    /// <summary>The file of the status, in the state folder.</summary>
+    public const string StatusFile = "status.json";
+
     /// <summary>With the certificate, its key and the authorities in PEM files.</summary>
     /// <param name="folder">The folder of the policies.</param>
     /// <param name="certificateFile">The server's certificate, PEM.</param>
@@ -135,6 +168,26 @@ public sealed class CentralOptions(string folder)
     public int MaxConnectionsPerClient { get; init; }
 
     /// <summary>
+    /// The certificate revocation lists (CRL), a PEM file, in which the certificate of each client, and those of its chain,
+    /// are looked for: a revoked one is not let in. The file is read again for each connection, and while it cannot be used,
+    /// or its <em>Next Update</em> has passed, nobody is let in. Null, the default: nothing is looked for. From 1.6.0 on, as
+    /// the three settings after it; as those of <see cref="ListenerOptions"/>.
+    /// </summary>
+    public string? CrlFile { get; init; }
+
+    /// <summary>The lists in memory (PEM), those of the server while it runs; with <see cref="CrlFile"/>, all count.</summary>
+    public byte[]? CrlPem { get; init; }
+
+    /// <summary>
+    /// Lets in only the clients whose certificate is for one of these names, a host name or an IP address; null or empty, the
+    /// default: any that the authorities signed.
+    /// </summary>
+    public IReadOnlyList<string>? ServerNames { get; init; }
+
+    /// <summary>The most items of a message of a client, counting each structure and field; 16,384 by default (or 0).</summary>
+    public int MaxMessageItems { get; init; }
+
+    /// <summary>
     /// The oldest TLS accepted from whoever connects: one that offers only older versions fails the handshake.
     /// Null, the default: TLS 1.2. From 1.2.0 on, as <see cref="MessageTimeout"/>.
     /// </summary>
@@ -222,6 +275,17 @@ public sealed unsafe class CentralServer : NativeObject
         made.MaxMessageSize = size;
         made.MaxDepth = depth;
         made.MaxConnectionsPerClient = Count(options.MaxConnectionsPerClient);
+        made.CrlFile = arena.WriteText(options.CrlFile, nameof(options.CrlFile));
+        made.CrlPem = arena.WriteBytes(options.CrlPem);
+        made.MaxMessageItems = Count(options.MaxMessageItems);
+        int names = options.ServerNames?.Count ?? 0;
+        nint* array = arena.AllocArray<nint>(names);
+        for (int index = 0; index < names; index++)
+        {
+            array[index] = arena.Required(options.ServerNames![index]);
+        }
+        made.ServerNames = names == 0 ? 0 : (nint)array;
+        made.ServerNamesCount = (nuint)names;
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);

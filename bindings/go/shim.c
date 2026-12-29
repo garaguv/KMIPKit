@@ -100,6 +100,23 @@ void kmipkit_go_log_set(uint32_t level, uintptr_t handle)
     kmip_log_set(level, level == KMIP_LOG_OFF ? NULL : kmipkit_go_log, (void *)handle);
 }
 
+void kmipkit_go_log_set_of(void *set, uint32_t level, uintptr_t handle)
+{
+    ((kmip_status (*)(uint32_t, kmip_log_function, void *))set)(
+        level, level == KMIP_LOG_OFF ? NULL : kmipkit_go_log, (void *)handle);
+}
+
+static void relay_closed(void *user)
+{
+    goRelayClosed((uintptr_t)user);
+}
+
+void kmipkit_go_relay_close(kmip_relay *relay, uintptr_t handle)
+{
+    relay->close = relay_closed;
+    relay->close_user = (void *)handle;
+}
+
 void kmipkit_go_log(void *context, uint32_t level, const char *target, const char *text)
 {
     giving_lines++;

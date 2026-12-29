@@ -1226,10 +1226,13 @@ mod tests {
         let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let (mut functions, mut unguarded) = (0, Vec::new());
         for entry in std::fs::read_dir(&directory).unwrap() {
+            let path = entry.unwrap().path();
+            // `logs/`, which exports nothing: the other library has it too.
+            if path.is_dir() {
+                continue;
+            }
             // Checked out with CRLF on Windows.
-            let source = std::fs::read_to_string(entry.unwrap().path())
-                .unwrap()
-                .replace("\r\n", "\n");
+            let source = std::fs::read_to_string(path).unwrap().replace("\r\n", "\n");
             for (at, _) in source.match_indices(EXPORTED) {
                 functions += 1;
                 let rest = &source[at + EXPORTED.len()..];

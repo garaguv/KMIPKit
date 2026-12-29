@@ -109,11 +109,11 @@ pub const DEFAULT_MAX_CONNECTIONS: usize = 2048;
 /// Common Name: the copies of a program share theirs.
 pub const DEFAULT_MAX_CONNECTIONS_PER_CLIENT: usize = 256;
 
-/// The largest answer of a program to a check that the program
-/// `kmipkit-agility-server` reads, unless told otherwise (`--max-message-size`):
-/// twice the largest there is. A [`CentralServer`] in a program reads what the
-/// [`limits`](ListenerConfig::limits) of its listener say: give it this one. What
-/// a client sends without being asked has 64 KiB at most, whatever they say.
+/// The largest answer of a program to a check that a [`CentralServer`] reads,
+/// unless told otherwise: with the [`limits`](ListenerConfig::limits) of its
+/// listener, or `--max-message-size` of the program `kmipkit-agility-server`. It
+/// is twice the largest there is. What a client sends without being asked has 64
+/// KiB at most, whatever they say.
 pub const DEFAULT_MAX_MESSAGE_SIZE: usize = 2 * 1024 * 1024;
 
 /// How many connections are open at once of the clients without a line in the
@@ -1221,8 +1221,11 @@ impl CentralBuilder {
             .to_socket_addrs()
             .map_err(transport::Error::from)?
             .collect::<Vec<_>>();
+        let mut limits = Limits::default();
+        limits.max_message_size = DEFAULT_MAX_MESSAGE_SIZE;
         let listener = self
             .listener
+            .limits_unless_said(limits)
             .zero_is_the_default()
             .handshake_timeout(Some(self.handshake_timeout))
             .max_handshakes(self.handshakes)

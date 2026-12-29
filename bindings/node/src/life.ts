@@ -180,6 +180,19 @@ export class Life {
     }
   }
 
+  /** The handle, and how it is freed with what was given with it: both are of whoever takes them, and
+   * to the program it is closed from now on. */
+  take(): { handle: Pointer; free: () => Promise<unknown> } {
+    this.outside();
+    const { handle } = this;
+    if (this.#calls > 0) throw new StateError(`the ${this.#what} is in use`);
+    this.#handle = null;
+    this.#closing = Promise.resolve();
+    forgotten.unregister(this);
+    const free = this.#free;
+    return { handle, free: () => free(handle) };
+  }
+
   /** Closes it once the calls in progress end. From a function that one of them waits for, it
    * rejects: it would wait for itself. */
   async close(): Promise<void> {

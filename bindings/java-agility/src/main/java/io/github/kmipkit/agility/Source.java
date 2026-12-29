@@ -138,6 +138,9 @@ public final class Source extends Owned {
     }
 
     private static Source of(Connection connection, Maker make) {
+        if (connection.needsAClient()) {
+            return asking(() -> connection, make);
+        }
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment[] made = new MemorySegment[1];
             connection.with(arena, server -> made[0] = make.make(arena, server));

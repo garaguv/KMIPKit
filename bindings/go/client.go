@@ -437,6 +437,42 @@ func (c *Client) Close() error {
 	return nil
 }
 
+// WithRelay gives the client to another module of KMIPKit: use is called with its
+// *C.kmip_relay, and whoever has that closes the client. To the program it is closed
+// from here on. It is not for programs. From 1.6.0 on.
+func (c *Client) WithRelay(use func(relay unsafe.Pointer) error) error {
+	c = original(c.self, c)
+	if err := c.turn.take("client"); err != nil {
+		return err
+	}
+	held := c.held
+	if held == nil {
+		c.turn.leave()
+		return errClosed("client")
+	}
+	relay := C.kmip_relay{size: C.size_t(unsafe.Sizeof(C.kmip_relay{}))}
+	var failure *C.kmip_error
+	if status := C.kmip_client_relay(held.client, &relay, &failure); status != C.KMIP_STATUS_OK {
+		c.turn.leave()
+		return newError(status, failure)
+	}
+	c.cleanup.Stop()
+	c.held = nil
+	c.open.Store(false)
+	c.turn.leave()
+	C.kmipkit_go_relay_close(&relay, C.uintptr_t(cgo.NewHandle(held)))
+	return use(unsafe.Pointer(&relay))
+}
+
+//export goRelayClosed
+func goRelayClosed(user C.uintptr_t) {
+	// A transport that panics does not cross into the library.
+	defer func() { _ = recover() }()
+	held := cgo.Handle(user).Value().(*clientHeld)
+	cgo.Handle(user).Delete()
+	held.collected()
+}
+
 // Closed is whether it is closed. It does not wait for a call in progress.
 // From 1.3.0 on.
 func (c *Client) Closed() bool { return !original(c.self, c).open.Load() }

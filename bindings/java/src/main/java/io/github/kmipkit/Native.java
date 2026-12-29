@@ -7014,6 +7014,23 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_CLIENT_RELAY =
+        Library.function("kmip_client_relay", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * Fills {@code relay}, from {@code KMIP_RELAY_INIT}, with what another library of KMIPKit
+     * needs to use {@code client}: any client, with its trace, its request hook and its
+     * transport, or one of a pool. The client is that library's from the moment
+     * the relay is given to it: the program neither uses nor frees it. From 1.6.0 on.
+     */
+    static int kmip_client_relay(MemorySegment client, MemorySegment relay, MemorySegment error) {
+        try {
+            return (int) KMIP_CLIENT_RELAY.invokeExact(client, relay, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     // ---- The functions the library calls: what they receive and return.
 
     /**
@@ -7119,6 +7136,13 @@ final class Native {
      */
     static final FunctionDescriptor KMIP_PROBE_PROGRESS =
         FunctionDescriptor.ofVoid(ADDRESS, JAVA_LONG, ADDRESS);
+
+    /**
+     * Receives what a function of a {@code kmip_relay} gives, with the {@code to} given to
+     * that function: {@code what}, a {@code KMIP_RELAY_*}, and its bytes, lent for the call.
+     */
+    static final FunctionDescriptor KMIP_RELAY_GIVE =
+        FunctionDescriptor.ofVoid(ADDRESS, JAVA_INT, ADDRESS, JAVA_LONG);
 
     /**
      * Sends one request message (in TTLV, or in {@code encoding}) and leaves the
@@ -7289,6 +7313,34 @@ final class Native {
      */
     static final FunctionDescriptor KMIP_HANDLER_ON_MESSAGE_EXTENSIONS =
         FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS);
+
+    /**
+     * Sends a request of another client as one of this client, and gives the
+     * message of the server. A request answered with nothing gives nothing.
+     */
+    static final FunctionDescriptor KMIP_RELAY_EXCHANGE =
+        FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS);
+
+    /**
+     * Waits for the next request of the server and gives it.
+     */
+    static final FunctionDescriptor KMIP_RELAY_RECEIVE =
+        FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS);
+
+    /**
+     * Sends the answer to it; gives only why it could not.
+     */
+    static final FunctionDescriptor KMIP_RELAY_REPLY =
+        FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS);
+
+    /**
+     * Called once, with {@code close_user}, when the client is not used any more:
+     * it frees the client. A program that has something to free after it, as
+     * what its trace is called with, puts here a function of its own that frees
+     * the client with {@code kmip_client_free} first. It may be called on any thread.
+     */
+    static final FunctionDescriptor KMIP_RELAY_CLOSE =
+        FunctionDescriptor.ofVoid(ADDRESS);
 
     /** The name of every function of the header, in its order. */
     static final List<String> FUNCTIONS = List.of(
@@ -7681,5 +7733,6 @@ final class Native {
         "kmip_probe_result_report",
         "kmip_probe_result_transcript",
         "kmip_probe_result_replay_mismatch",
-        "kmip_probe_result_free");
+        "kmip_probe_result_free",
+        "kmip_client_relay");
 }

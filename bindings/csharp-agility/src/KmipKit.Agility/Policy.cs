@@ -329,3 +329,31 @@ public static class Profiles
         AgilityException.Check(AgilityNative.kmip_agility_profile_load_text(arena.Required(text), out nint error), error);
     }
 }
+
+/// <summary>
+/// What the products of vendors add to KMIP (vendors/README.md) loaded into the agility library, for
+/// <see cref="ClientOptions.Vendors"/> of a store. Each library has its own: one loaded with
+/// <see cref="Kmip.LoadVendor"/> is not seen here, so a program that needs one in both loads it in both. From 1.6.0 on.
+/// </summary>
+public static class LoadedVendors
+{
+    /// <summary>Loads the product in the file <paramref name="path"/>, a <c>vendor.yaml</c>.</summary>
+    /// <exception cref="AgilityException">
+    /// <see cref="AgilityStatus.InvalidArgument"/> if the file cannot be read or is refused, and all that is wrong.
+    /// </exception>
+    public static void Load(string path)
+    {
+        using var arena = new MarshalArena();
+        AgilityException.Check(AgilityNative.kmip_agility_vendor_load_file(arena.Required(path), out nint error), error);
+    }
+
+    /// <summary>Loads it from the text of a <c>vendor.yaml</c>.</summary>
+    /// <exception cref="AgilityException">
+    /// <see cref="AgilityStatus.InvalidArgument"/> if the text is refused, and all that is wrong.
+    /// </exception>
+    public static void LoadText(string text)
+    {
+        using var arena = new MarshalArena();
+        AgilityException.Check(AgilityNative.kmip_agility_vendor_load_text(arena.Required(text), out nint error), error);
+    }
+}

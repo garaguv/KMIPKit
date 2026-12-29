@@ -76,6 +76,9 @@ number KMIP_PROBE_VERDICT_AS_STANDARD 1
 number KMIP_PROBE_VERDICT_DEVIATES 2
 number KMIP_PROBE_VERDICT_NOT_SUPPORTED 3
 number KMIP_PROBE_VERDICT_UNCLEAR 4
+number KMIP_RELAY_CLOSED 2
+number KMIP_RELAY_FAILED 3
+number KMIP_RELAY_MESSAGE 1
 number KMIP_SERVE_END_CLOSED 1
 number KMIP_SERVE_END_ROLES_RESTORED 2
 number KMIP_STATUS_CANCELLED 102
@@ -516,6 +519,7 @@ function kmip_client_copy_tls_details(kmip_client *, char **, char **, char **) 
 function kmip_client_exchange(kmip_client *, const uint8_t *, size_t, const kmip_call *, kmip_buffer *, kmip_error **) -> kmip_status
 function kmip_client_free(kmip_client *) -> void
 function kmip_client_over(const kmip_transport *, uint32_t, kmip_client **, kmip_error **) -> kmip_status
+function kmip_client_relay(kmip_client *, kmip_relay *, kmip_error **) -> kmip_status
 function kmip_client_remove_credential(kmip_client *, const kmip_item *, bool *, kmip_error **) -> kmip_status
 function kmip_client_serve(kmip_client *, const kmip_handler *, uint32_t *, kmip_error **) -> kmip_status
 function kmip_client_set_request_hook(kmip_client *, kmip_request_hook, void *, kmip_error **) -> kmip_status
@@ -2130,6 +2134,18 @@ struct-sized kmip_register_response
     kmip_item_list extensions
     kmip_item_list unread_attributes
     kmip_item_list message_extensions
+struct-sized kmip_relay
+    size_t size
+    void * client
+    uint32_t version
+    uint32_t unreadable_attributes
+    uint32_t identifier_check
+    void (*exchange)(void *, const uint8_t *, size_t, kmip_relay_give, void *)
+    void (*receive)(void *, kmip_relay_give, void *)
+    void (*reply)(void *, const uint8_t *, size_t, kmip_relay_give, void *)
+    void (*close)(void *)
+    void * close_user
+function-type kmip_relay_give(void *, uint32_t, const uint8_t *, size_t) -> void
 opaque kmip_reply
 function kmip_reply_fail(kmip_reply *, const char *) -> void
 function kmip_reply_fail_unsent(kmip_reply *, const char *) -> void

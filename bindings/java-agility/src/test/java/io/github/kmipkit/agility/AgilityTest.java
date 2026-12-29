@@ -1323,8 +1323,6 @@ class AgilityTest {
         });
         Connection both = new Connection(https.get()).port(1);
         assertThrows(IllegalStateException.class, () -> Source.central(both));
-        Connection traced = new Connection(https.get().trace(event -> {}));
-        assertThrows(KmipException.class, () -> Source.central(traced));
         Connection wrong = new Connection(https.get().credential(Item.text(Tag.USERNAME, "not a credential")));
         String why = assertThrows(AgilityException.class, () -> Source.central(wrong)).getMessage();
         assertTrue(why.contains("connection.credentials"), why);

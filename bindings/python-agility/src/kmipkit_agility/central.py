@@ -6,7 +6,7 @@ import contextlib
 import json
 import os
 from collections.abc import Sequence
-from ctypes import addressof, byref, c_bool, c_size_t, c_void_p, sizeof
+from ctypes import addressof, byref, c_bool, c_char_p, c_size_t, c_void_p, sizeof
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -21,6 +21,29 @@ from ._owned import ms as _ms
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
 from .policy import SigningKey, TrustedKey, keys_array, signers
+
+#: What `CentralServer` does unless told otherwise. How often it reads its folder.
+DEFAULT_EVERY = timedelta(seconds=1)
+#: How often it asks each client whether it is there.
+DEFAULT_PING = timedelta(seconds=10)
+#: Its TLS handshakes at once.
+DEFAULT_HANDSHAKES = 64
+#: Those from one address.
+DEFAULT_HANDSHAKES_PER_ADDRESS = 8
+#: How long a handshake may take.
+DEFAULT_HANDSHAKE_TIMEOUT = timedelta(seconds=5)
+#: Its connections open at once.
+DEFAULT_MAX_CONNECTIONS = 2048
+#: Those with one Common Name.
+DEFAULT_MAX_CONNECTIONS_PER_CLIENT = 256
+#: The largest answer to a check it reads, in bytes.
+DEFAULT_MAX_MESSAGE_SIZE = 2 * 1024 * 1024
+#: The file of the assignments, in the folder of the policies.
+CLIENTS_FILE = "clients.yaml"
+#: Its own folder, in the folder of the policies.
+STATE_FOLDER = ".state"
+#: The file of its status, in its own folder.
+STATUS_FILE = "status.json"
 
 
 class DeliveryAnswer(Enum):
@@ -250,6 +273,10 @@ class CentralServer(Owned):
         max_message_size: int = 0,
         max_depth: int = 0,
         max_connections_per_client: int = 0,
+        crl_file: str | os.PathLike[str] | None = None,
+        crl_pem: bytes | bytearray | memoryview | None = None,
+        server_names: Sequence[str] = (),
+        max_message_items: int = 0,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -299,6 +326,15 @@ class CentralServer(Owned):
         2 MiB; 16 MiB before 1.6.0); and `max_depth`, the deepest nesting accepted (0: 64; at most
         128).
 
+        From 1.6.0 on, as those of a `kmipkit.Listener`: `crl_file`, `crl_pem`
+        or both, the revocation lists (PEM) in which the certificate of each
+        client, and those of its chain, are looked for: a revoked one is not let
+        in. The file is read again for each connection, and while it cannot be
+        used, or its *Next Update* has passed, nobody is let in.
+        `server_names`: only clients whose certificate is for one of these names
+        are let in (none: any that the authorities signed). `max_message_items`:
+        the most items of a message of a client (0: 16,384).
+
         A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
         size_t = 8 * sizeof(c_size_t)
@@ -329,7 +365,14 @@ class CentralServer(Owned):
             max_connections_per_client=whole(
                 max_connections_per_client, "max_connections_per_client", size_t
             ),
+            crl_file=_c(crl_file),
+            max_message_items=whole(max_message_items, "max_message_items", size_t),
         )
+        if isinstance(server_names, str):
+            raise TypeError("server_names is a sequence of names, not a name")
+        names = [_c(name) for name in server_names]
+        options.server_names = (c_char_p * len(names))(*names)
+        options.server_names_count = len(names)
         options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
         options.key_passphrase = _c(key_passphrase, "key_passphrase")
         copies = []
@@ -339,6 +382,7 @@ class CentralServer(Owned):
                 ("key_pem", key_pem),
                 ("pkcs12", pkcs12),
                 ("ca_pem", ca_pem),
+                ("crl_pem", crl_pem),
             ):
                 if given is not None:
                     array, length = c_bytes(given)

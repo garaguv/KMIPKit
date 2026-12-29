@@ -26,6 +26,19 @@ const HINT = '; hint: ';
 
 let current: Callback | undefined;
 
+type LogSet = (level: number, function_: Pointer | null, user: Pointer | null) => unknown;
+
+/** The `kmip_log_set` of the other libraries of KMIPKit in the program, and whether the program said
+ * anything, for one that is loaded later. */
+const others: LogSet[] = [];
+let said: LogLevel | undefined;
+
+/** The logs of another library of KMIPKit go where those of this one do, from now on. */
+export function logsToo(set: LogSet): void {
+  others.push(set);
+  if (said !== undefined) set(said, current?.function ?? null, current?.user ?? null);
+}
+
 const named = (level: number): Level =>
   (constantName(LogLevel, level)?.toLowerCase() ?? 'trace') as Level;
 
@@ -54,7 +67,9 @@ function set(level: LogLevel, log: ((line: LogLine) => void) | null): void {
     made?.release();
     throw error;
   }
-  // When it returns, no line is being written any more for what was set before.
+  for (const set of others) set(level, made?.function ?? null, made?.user ?? null);
+  said = level;
+  // When they return, no line is being written any more for what was set before.
   current?.release();
   current = made;
 }

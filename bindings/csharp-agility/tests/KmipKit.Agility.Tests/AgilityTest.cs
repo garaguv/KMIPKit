@@ -1142,9 +1142,6 @@ public sealed class AgilityTest
             Item.Structure(Tag.CredentialValue, Item.Text(Tag.DeviceSerialNumber, "SN-0042"))));
         KeptIn(Https(), new ServerConnection(Https()));
         Assert.Throws<InvalidOperationException>(() => Source.Central(new ServerConnection(Https()) { Port = 1 }));
-        ClientOptions traced = Https();
-        traced.Trace = _ => { };
-        Assert.Throws<InvalidOperationException>(() => Source.Central(new ServerConnection(traced)));
         ClientOptions wrong = Https(Item.Text(Tag.Username, "not a credential"));
         Assert.Contains(
             "connection.credentials",

@@ -6,18 +6,25 @@ files."""
 from __future__ import annotations
 
 import runpy
+import time
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
+from typing import Any
 
+import kmipkit
 import pytest
 from kmipkit import (
     Client,
     CryptographicParameters,
+    Event,
     Item,
+    Options,
     Refuse,
     Refused,
+    RequestHook,
     Send,
     Verdict,
 )
@@ -249,3 +256,197 @@ def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:
                 assert (refused.status, said) == (agility.REFUSED, "refused"), refused
             else:
                 assert moved is not None and said == "done", (key, its, listed)
+
+
+class Central:
+    """A central server that gives the policy of its folder to `client`."""
+
+    def __init__(self, folder: Path, server: Server) -> None:
+        write(folder, version(1, "DES"))
+        clients = "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n"
+        (folder / "clients.yaml").write_text(clients)
+        self.folder, self.server = folder, server
+
+    def start(self, **settings: Any) -> CentralServer:
+        file = self.server.file
+        return CentralServer(
+            self.folder,
+            file("server.pem"),
+            file("server.key"),
+            file("ca.pem"),
+            address="127.0.0.1:0",
+            **settings,
+        )
+
+
+def test_common_agility_central_that_looks_at_who_comes(tmp_path: Path, server: Server) -> None:
+    central = Central(tmp_path, server)
+    none, with_client = server.file("ca.crl"), server.file("revoked.crl")
+    elsewhere = "kms.example.com"
+    cases: list[tuple[dict[str, Any], bool]] = [
+        ({"crl_file": none, "server_names": [elsewhere, "client"]}, True),
+        ({"server_names": [elsewhere]}, False),
+        ({"crl_file": with_client}, False),
+        ({"crl_pem": none.read_bytes()}, True),
+        ({"crl_pem": with_client.read_bytes()}, False),
+        ({"max_message_items": 2}, False),
+    ]
+    for settings, let_in in cases:
+        with (
+            central.start(**settings) as started,
+            Store(Source.central(connection(server, started.port))) as store,
+        ):
+            if let_in:
+                with store.guard(Mode.ENFORCE) as guard:
+                    assert serial(guard) == 1
+            else:
+                with pytest.raises(AgilityError) as refused:
+                    store.guard(Mode.ENFORCE)
+                assert refused.value.status == agility.UNAVAILABLE
+
+
+def test_common_agility_vendor_of_the_program() -> None:
+    given = Options(host="kms.example.com", vendors=["Acme KMS"])
+    with pytest.raises(AgilityError, match="Acme KMS"):
+        Source.central(given)
+    path = Path(__file__).parents[3] / "vendors" / "example.yaml"
+    agility.load_vendor(path)
+    agility.load_vendor_text(path.read_text("utf-8"))
+    Source.central(given).close()
+    with pytest.raises(AgilityError) as refused:
+        agility.load_vendor_text("product: Acme KMS\n")
+    assert refused.value.status == agility.INVALID_ARGUMENT and str(refused.value)
+
+
+def test_common_agility_log_of_the_program(
+    tmp_path: Path, server: Server, caplog: pytest.LogCaptureFixture
+) -> None:
+    central = Central(tmp_path, server)
+    (tmp_path / "broken.yaml").write_text("format: 1\nname: broken\nrules: 7\n")
+    kmipkit.enable_logging("warn")
+    try:
+        central.start().close()
+    finally:
+        kmipkit.disable_logging()
+    told = [line for line in caplog.records if line.name == "kmipkit.agility"]
+    assert any(line.levelname == "WARNING" and "broken.yaml" in line.message for line in told)
+    caplog.clear()
+    central.start().close()
+    assert not caplog.records
+
+
+class Through:
+    """A transport of the program: another client carries its messages."""
+
+    def __init__(self, client: Client) -> None:
+        self.client = client
+
+    def exchange(self, request: bytes) -> bytes:
+        return self.client.exchange(request)
+
+    def close(self) -> None:
+        self.client.close()
+
+
+def test_common_agility_store_with_a_client_of_the_program(tmp_path: Path, server: Server) -> None:
+    told: list[Event] = []
+    asked: list[Item] = []
+
+    def hook(message: Item) -> Verdict:
+        asked.append(message)
+        return Send()
+
+    def refuses(message: Item) -> Verdict:
+        [item] = [field for field in message if field.tag == Tag.BATCH_ITEM]
+        asked_for = item.child(Tag.OPERATION)
+        is_get = asked_for is not None and asked_for.value == Operation.GET
+        return Refuse("no Get today") if is_get else Send()
+
+    def newer(guard: Guard, before: int) -> bool:
+        return serial(guard) == before + 1
+
+    def gets() -> int:
+        return sum(1 for event in told if event.operation == "Get")
+
+    central = Central(tmp_path, server)
+    with central.start(every=timedelta(milliseconds=50)) as started:
+        with_both = options(server, port=started.port, trace=told.append, request_hook=hook)
+        plain = options(server, port=started.port)
+        # The options themselves, and a function that gives a client of them.
+        for given in (with_both, lambda: Client(with_both)):
+            told.clear()
+            asked.clear()
+            with (
+                Store(Source.central(given)) as store,
+                store.guard(Mode.ENFORCE) as guard,
+            ):
+                before = serial(guard)
+                assert gets() == 1
+                assert len(asked) > 1
+                until(lambda: any(each.listening for each in started.clients()))
+                write(tmp_path, version(before + 1, "DES"))
+                until(partial(newer, guard, before))
+
+        def over(hook: RequestHook | None) -> Client:
+            under = Client(plain)
+            client = Client.over(Through(under), under.version)
+            client.set_request_hook(hook)
+            return client
+
+        with (
+            Store(Source.kmip(lambda: over(None), ["payments"])) as store,
+            store.guard(Mode.ENFORCE) as guard,
+        ):
+            assert serial(guard) == 3
+        with (
+            Store(Source.kmip(lambda: over(refuses), ["payments"])) as store,
+            pytest.raises(AgilityError, match="no Get today"),
+        ):
+            store.guard(Mode.ENFORCE)
+
+        # To the program it is closed; and one that is closed is not taken.
+        kept = Client(plain)
+        with (
+            Store(Source.kmip(lambda: kept, ["payments"])) as store,
+            store.guard(Mode.ENFORCE) as guard,
+        ):
+            assert kept.closed and serial(guard) == 3
+            kept.close()
+            store.refresh()
+        with (
+            Store(Source.kmip(lambda: kept, ["payments"])) as store,
+            pytest.raises(AgilityError, match="closed"),
+        ):
+            store.guard(Mode.ENFORCE)
+
+
+def until(happened: Callable[[], bool]) -> None:
+    for _ in range(1000):
+        if happened():
+            return
+        time.sleep(0.01)
+    raise AssertionError("it did not happen in 10 seconds")
+
+
+def test_common_agility_defaults_by_name() -> None:
+    values = {
+        "every": agility.DEFAULT_EVERY,
+        "ping": agility.DEFAULT_PING,
+        "handshakes": agility.DEFAULT_HANDSHAKES,
+        "handshakes_per_address": agility.DEFAULT_HANDSHAKES_PER_ADDRESS,
+        "handshake_timeout": agility.DEFAULT_HANDSHAKE_TIMEOUT,
+        "max_connections": agility.DEFAULT_MAX_CONNECTIONS,
+        "max_connections_per_client": agility.DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+        "max_message_size": agility.DEFAULT_MAX_MESSAGE_SIZE,
+        "reconnect_shortest": agility.DEFAULT_RECONNECT[0],
+        "reconnect_longest": agility.DEFAULT_RECONNECT[1],
+        "shortest_interval": agility.SHORTEST_INTERVAL,
+        "clients_file": agility.CLIENTS_FILE,
+        "state_folder": agility.STATE_FOLDER,
+        "status_file": agility.STATUS_FILE,
+    }
+    written = {
+        name: str(value // timedelta(milliseconds=1) if isinstance(value, timedelta) else value)
+        for name, value in values.items()
+    }
+    assert written == dict(rows("agility_defaults_by_name"))

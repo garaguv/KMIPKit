@@ -47,6 +47,7 @@ pub(crate) mod mirror;
 pub mod operations;
 #[cfg(feature = "probe")]
 pub mod probe;
+pub mod relay;
 #[cfg(test)]
 #[rustfmt::skip]
 mod samples;

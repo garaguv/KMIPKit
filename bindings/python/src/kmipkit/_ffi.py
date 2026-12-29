@@ -3066,6 +3066,23 @@ class kmip_probe_lost(Structure):
         ("why", c_char_p),
     ]
 
+kmip_relay_give = CFUNCTYPE(None, c_void_p, c_uint32, c_void_p, c_size_t)
+
+
+class kmip_relay(Structure):
+    _fields_ = [
+        ("size", c_size_t),
+        ("client", c_void_p),
+        ("version", c_uint32),
+        ("unreadable_attributes", c_uint32),
+        ("identifier_check", c_uint32),
+        ("exchange", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, kmip_relay_give, c_void_p)),
+        ("receive", CFUNCTYPE(None, c_void_p, kmip_relay_give, c_void_p)),
+        ("reply", CFUNCTYPE(None, c_void_p, c_void_p, c_size_t, kmip_relay_give, c_void_p)),
+        ("close", CFUNCTYPE(None, c_void_p)),
+        ("close_user", c_void_p),
+    ]
+
 
 # Every function the library exports: what it returns and its parameters.
 FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
@@ -3459,6 +3476,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_probe_result_transcript": (c_char_p, (c_void_p,)),
     "kmip_probe_result_replay_mismatch": (c_char_p, (c_void_p,)),
     "kmip_probe_result_free": (None, (c_void_p,)),
+    "kmip_client_relay": (c_uint32, (c_void_p, POINTER(kmip_relay), POINTER(c_void_p))),
 }
 
 # The functions a library built without one of its features lacks, and the
@@ -3751,3 +3769,6 @@ KMIP_PROBE_VERDICT_AS_STANDARD = 0x1
 KMIP_PROBE_VERDICT_DEVIATES = 0x2
 KMIP_PROBE_VERDICT_NOT_SUPPORTED = 0x3
 KMIP_PROBE_VERDICT_UNCLEAR = 0x4
+KMIP_RELAY_MESSAGE = 0x1
+KMIP_RELAY_CLOSED = 0x2
+KMIP_RELAY_FAILED = 0x3

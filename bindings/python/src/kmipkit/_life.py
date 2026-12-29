@@ -211,6 +211,10 @@ class Life:
                 self._state.notify_all()
         return True
 
+    def free(self, handle: int) -> None:
+        """Frees the handle that `take` gave."""
+        self._free(handle)
+
     def busy(self) -> bool:
         """Whether `close` would wait now."""
         with self._state:

@@ -566,8 +566,6 @@ test('a policy kept in a KMS', async () => {
     );
     assert.equal(serial(guard), 5);
   }
-  const traced = { options: { ...https, trace: () => undefined } };
-  assert.throws(() => Source.central(traced), TypeError);
   const both = { ...kms, options: https };
   assert.throws(() => Source.central(both), TypeError);
   const wrong = { ...https, credentials: [Item.text(Tag.USERNAME, 'not a credential')] };

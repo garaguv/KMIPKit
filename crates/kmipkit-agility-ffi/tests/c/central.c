@@ -869,6 +869,328 @@ static int knows(const kmip_agility_central *central, const char *const *texts, 
     return 0;
 }
 
+/* The text of the file the variable `name` names, for the caller to free. */
+static char *contents(const char *name)
+{
+    enum { MOST = 1 << 16 };
+    char *text = calloc(1, MOST);
+    CHECK(text != NULL);
+    return text == NULL ? NULL : (bytes_of(name, (uint8_t *)text, MOST), text);
+}
+
+/* Whether a store has the policies of the central server of `connection`, which is
+ * asked for a guard; and why not, in `why`, for the caller to free. */
+static int read_from(const kmip_agility_connection *connection, kmip_agility_error **why)
+{
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_central(connection, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    kmip_status status = kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, why);
+    CHECK(status == KMIP_STATUS_OK || status == KMIP_AGILITY_STATUS_UNAVAILABLE);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+    return status == KMIP_STATUS_OK;
+}
+
+/* Whether it is let in by a server with these options. */
+static int let_in(const kmip_agility_central_options *options, kmip_agility_connection connection)
+{
+    kmip_agility_central *central = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_central_start(options, &central, &error) == KMIP_STATUS_OK);
+    if (central == NULL) {
+        fprintf(stderr, "start: %s\n", kmip_agility_error_message(error));
+        kmip_agility_error_free(error);
+        return -1;
+    }
+    connection.port = kmip_agility_central_port(central);
+    int in = read_from(&connection, NULL);
+    pause_ms(300);
+    kmip_agility_central_free(central);
+    return in;
+}
+
+static void common_agility_central_that_looks_at_who_comes(kmip_agility_central_options options,
+                                                           kmip_agility_connection connection)
+{
+    char *none = contents("KMIP_TEST_CRL");
+    char *with_client = contents("KMIP_TEST_CRL_WITH_CLIENT");
+    static const char *const names[] = {"kms.example.com", "client"};
+    options.crl_file = getenv("KMIP_TEST_CRL");
+    options.server_names = names;
+    options.server_names_count = 2;
+    CHECK(let_in(&options, connection) == 1);
+    options.server_names_count = 1;
+    CHECK(let_in(&options, connection) == 0);
+    options.server_names_count = 0;
+    options.crl_file = getenv("KMIP_TEST_CRL_WITH_CLIENT");
+    CHECK(let_in(&options, connection) == 0);
+    options.crl_file = NULL;
+    options.crl_pem.data = (const uint8_t *)none;
+    options.crl_pem.len = strlen(none);
+    CHECK(let_in(&options, connection) == 1);
+    options.crl_pem.data = (const uint8_t *)with_client;
+    options.crl_pem.len = strlen(with_client);
+    CHECK(let_in(&options, connection) == 0);
+    options.crl_pem.data = NULL;
+    options.crl_pem.len = 0;
+    options.max_message_items = 2;
+    CHECK(let_in(&options, connection) == 0);
+    free(none);
+    free(with_client);
+}
+
+static void common_agility_vendor_of_the_program(kmip_agility_connection connection)
+{
+    kmip_vendor vendor = KMIP_VENDOR_INIT;
+    vendor.product = "Acme KMS";
+    kmip_options options = KMIP_OPTIONS_INIT;
+    options.host = connection.host;
+    options.vendors.items = &vendor;
+    options.vendors.count = 1;
+    kmip_agility_connection whole = KMIP_AGILITY_CONNECTION_INIT;
+    whole.options = &options;
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_central(&whole, &source, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    char *text = contents("KMIP_TEST_VENDOR");
+    CHECK(kmip_agility_vendor_load_file(getenv("KMIP_TEST_VENDOR"), NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_vendor_load_text(text, NULL) == KMIP_STATUS_OK);
+    free(text);
+    CHECK(kmip_agility_source_central(&whole, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_source_free(source);
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_vendor_load_text("product: Acme KMS\n", &error)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(error != NULL && kmip_agility_error_message(error)[0] != '\0');
+    kmip_agility_error_free(error);
+}
+
+/* The lines that the program was given, and one of them that says what it looks for. */
+struct lines {
+    atomic_int all;
+    atomic_int found;
+};
+
+static void on_line(void *context, uint32_t level, const char *target, const char *text)
+{
+    struct lines *lines = context;
+    atomic_fetch_add(&lines->all, 1);
+    if (level == KMIP_LOG_WARN && strcmp(target, "kmipkit::agility") == 0 &&
+        strstr(text, "broken.yaml") != NULL) {
+        atomic_fetch_add(&lines->found, 1);
+    }
+}
+
+static void common_agility_log_of_the_program(const kmip_agility_central_options *options)
+{
+    struct lines lines = {0};
+    CHECK(kmip_agility_log_set(6, on_line, &lines) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_log_level() == KMIP_LOG_OFF);
+    CHECK(kmip_agility_log_set(KMIP_LOG_WARN, on_line, &lines) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_log_level() == KMIP_LOG_WARN);
+    write_file("broken.yaml", "format: 1\nname: broken\nrules: 7\n");
+    kmip_agility_central *central = NULL;
+    CHECK(kmip_agility_central_start(options, &central, NULL) == KMIP_STATUS_OK);
+    kmip_agility_central_free(central);
+    CHECK(atomic_load(&lines.found) > 0);
+    CHECK(kmip_agility_log_set(KMIP_LOG_OFF, NULL, NULL) == KMIP_STATUS_OK);
+    int before = atomic_load(&lines.all);
+    central = NULL;
+    CHECK(kmip_agility_central_start(options, &central, NULL) == KMIP_STATUS_OK);
+    kmip_agility_central_free(central);
+    CHECK(atomic_load(&lines.all) == before);
+    char path[4096];
+    snprintf(path, sizeof path, "%s/broken.yaml", getenv("KMIP_TEST_FOLDER"));
+    CHECK(remove(path) == 0);
+}
+
+/* A client of the program for a store, and what it was told. */
+struct program {
+    kmip_options options;
+    int over;             /* the client is over a transport of the program */
+    int refuses;          /* its request hook refuses each Get */
+    atomic_int gets;      /* those its trace was told */
+    atomic_int asked;     /* the requests its hook was asked about */
+    atomic_int opened;
+    atomic_int closed;
+};
+
+/* One client of the program, and those it is made of. */
+struct client_of {
+    struct program *program;
+    kmip_client *client;
+    kmip_client *under;
+};
+
+static void on_event(void *user, const kmip_event *event)
+{
+    struct program *program = user;
+    if (event->kind == KMIP_EVENT_CALL && strcmp(event->operation, "Get") == 0) {
+        atomic_fetch_add(&program->gets, 1);
+    }
+}
+
+static void on_request(void *user, const uint8_t *message, size_t len, kmip_verdict *verdict)
+{
+    struct program *program = user;
+    atomic_fetch_add(&program->asked, 1);
+    kmip_item *item = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, message, len, &item, NULL) == KMIP_STATUS_OK);
+    const kmip_item *batch = kmip_item_child(item, KMIP_TAG_BATCH_ITEM);
+    uint32_t operation = 0;
+    kmip_item_get_enumeration(kmip_item_child(batch, KMIP_TAG_OPERATION), &operation);
+    if (program->refuses && operation == KMIP_OPERATION_GET) {
+        kmip_verdict_refuse(verdict, "no Get today", NULL);
+    }
+    kmip_item_free(item);
+}
+
+/* The transport of the program: the message goes by another client. */
+static void through(void *user, const uint8_t *message, size_t len, kmip_reply *reply)
+{
+    kmip_buffer answer = KMIP_BUFFER_INIT;
+    if (kmip_client_exchange(user, message, len, NULL, &answer, NULL) == KMIP_STATUS_OK) {
+        kmip_reply_set(reply, answer.data, answer.len);
+    }
+    kmip_buffer_free(&answer);
+}
+
+static void client_done(void *user)
+{
+    struct client_of *one = user;
+    kmip_client_free(one->client);
+    kmip_client_free(one->under);
+    atomic_fetch_add(&one->program->closed, 1);
+    free(one);
+}
+
+static void give_a_client(void *user, kmip_agility_connecting *connecting)
+{
+    struct program *program = user;
+    struct client_of *one = calloc(1, sizeof *one);
+    CHECK(one != NULL);
+    if (one == NULL) {
+        return;
+    }
+    one->program = program;
+    atomic_fetch_add(&program->opened, 1);
+    CHECK(kmip_connect(&program->options, &one->client, NULL) == KMIP_STATUS_OK);
+    if (program->over) {
+        one->under = one->client;
+        kmip_transport transport = KMIP_TRANSPORT_INIT;
+        transport.user = one->under;
+        transport.exchange = through;
+        CHECK(kmip_client_over(&transport, kmip_client_version(one->under), &one->client, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(kmip_client_set_trace(one->client, on_event, program, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_client_set_request_hook(one->client, on_request, program, NULL)
+              == KMIP_STATUS_OK);
+    }
+    kmip_relay relay = KMIP_RELAY_INIT;
+    CHECK(kmip_client_relay(one->client, &relay, NULL) == KMIP_STATUS_OK);
+    relay.close = client_done;
+    relay.close_user = one;
+    CHECK(kmip_agility_connecting_relay(connecting, &relay, NULL) == KMIP_STATUS_OK);
+}
+
+/* No client is no connection; and the shortest way, with nothing to free. */
+static void gives_no_client(void *user, kmip_agility_connecting *connecting)
+{
+    (void)user;
+    CHECK(kmip_agility_connecting_client(connecting, NULL, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+}
+
+static void gives_it_as_it_is(void *user, kmip_agility_connecting *connecting)
+{
+    kmip_client *client = NULL;
+    CHECK(kmip_connect(user, &client, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_connecting_client(connecting, client, NULL) == KMIP_STATUS_OK);
+}
+
+static void common_agility_store_with_a_client_of_the_program(
+    const kmip_agility_central_options *options, kmip_agility_connection connection)
+{
+    static struct program program;
+    kmip_options *opts = &program.options;
+    *opts = (kmip_options)KMIP_OPTIONS_INIT;
+    opts->host = connection.host;
+    opts->ca_file = connection.ca_file;
+    opts->certificate_file = connection.certificate_file;
+    opts->key_file = connection.key_file;
+    opts->trace = on_event;
+    opts->trace_user = &program;
+    opts->request_hook = on_request;
+    opts->request_hook_user = &program;
+    kmip_agility_central *central = NULL;
+    CHECK(kmip_agility_central_start(options, &central, NULL) == KMIP_STATUS_OK);
+    opts->port = kmip_agility_central_port(central);
+    kmip_agility_connection each = KMIP_AGILITY_CONNECTION_INIT;
+    each.connect = give_a_client;
+    each.connect_user = &program;
+
+    /* What the server pushes comes by a client of the program too. */
+    kmip_agility_source *source = NULL;
+    CHECK(kmip_agility_source_central(&each, &source, NULL) == KMIP_STATUS_OK);
+    kmip_agility_store *store = NULL;
+    CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+    kmip_agility_guard *guard = NULL;
+    CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
+          == KMIP_STATUS_OK);
+    CHECK(in_force(store, guard) > 0);
+    CHECK(atomic_load(&program.gets) == 1 && atomic_load(&program.asked) > 1);
+    static const char *const listens[] = {"\"listening\":true"};
+    CHECK(knows(central, listens, 1));
+    CHECK(kmip_agility_deprecate(options->folder, "payments", NULL, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(refreshed(central, "payments"));
+    CHECK(in_force(store, guard) == 0);
+    CHECK(kmip_agility_restore(options->folder, "payments", NULL, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(refreshed(central, "payments"));
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+
+    /* Over a transport of the program, by name; and with a hook that refuses. */
+    static const char *const names[] = {"payments"};
+    opts->trace = NULL;
+    opts->request_hook = NULL;
+    program.over = 1;
+    for (program.refuses = 0; program.refuses < 2; program.refuses++) {
+        atomic_store(&program.gets, 0);
+        CHECK(kmip_agility_source_kmip(&each, names, 1, &source, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_agility_store_new(source, NULL, &store, NULL) == KMIP_STATUS_OK);
+        kmip_agility_error *error = NULL;
+        guard = NULL;
+        kmip_status status = kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, &error);
+        CHECK((status == KMIP_STATUS_OK) == !program.refuses);
+        CHECK(!program.refuses ||
+              strstr(kmip_agility_error_message(error), "no Get today") != NULL);
+        CHECK(atomic_load(&program.gets) == 1);
+        kmip_agility_error_free(error);
+        kmip_agility_guard_free(guard);
+        kmip_agility_store_free(store);
+    }
+    program.over = program.refuses = 0;
+
+    each.connect = gives_no_client;
+    kmip_agility_error *error = NULL;
+    CHECK(!read_from(&each, &error));
+    CHECK(error != NULL && strstr(kmip_agility_error_message(error), "kmip_client_relay") != NULL);
+    kmip_agility_error_free(error);
+    each.connect = gives_it_as_it_is;
+    each.connect_user = opts;
+    CHECK(read_from(&each, NULL));
+
+    /* The one that listened ends with its connection; then all are closed, once. */
+    kmip_agility_central_free(central);
+    for (int tries = 0; tries < 500 && atomic_load(&program.closed) != atomic_load(&program.opened);
+         tries++) {
+        pause_ms(10);
+    }
+    CHECK(atomic_load(&program.closed) == atomic_load(&program.opened));
+    CHECK(atomic_load(&program.opened) >= 4);
+}
+
 int main(void)
 {
     const char *folder = getenv("KMIP_TEST_FOLDER");
@@ -987,6 +1309,10 @@ int main(void)
     message_timeout_of_a_server(options, connection);
     limits_of_a_server(options, connection);
     common_agility_listener_with_times_of_zero(options, connection);
+    common_agility_central_that_looks_at_who_comes(options, connection);
+    common_agility_vendor_of_the_program(connection);
+    common_agility_log_of_the_program(&options);
+    common_agility_store_with_a_client_of_the_program(&options, connection);
     trouble_of_a_status();
     options_of_a_server(options, connection);
     pause_ms(300);

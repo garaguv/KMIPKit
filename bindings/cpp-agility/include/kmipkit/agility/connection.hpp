@@ -3,10 +3,12 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 
+#include <kmipkit/client.hpp>
 #include <kmipkit/enums.hpp>
 #include <kmipkit/options.hpp>
 
@@ -37,9 +39,17 @@ struct Connection {
     std::chrono::milliseconds timeout{0};
     /// The whole options of a client of the core, in place of every other field: HTTPS, JSON, XML,
     /// a certificate from memory or in PKCS #12, a user name and a password, and the rest. They
-    /// have neither a trace nor a request hook, which are of a client. Their profile is one built
-    /// in, or loaded with `load_profile`.
+    /// may have a trace and a request hook, from 1.6.0 on: a client is made of them for each
+    /// connection. Their profile and their vendors are those built in, or loaded with `load_profile`
+    /// and `LoadedVendors`.
     std::optional<ClientOptions> options{};
+    /// A client of the core, connected already, in place of every other field, for a
+    /// `ConnectionFunction`: any, also one over a transport of the program (`Client::over`), with its
+    /// trace, its request hook and its credentials. The client is the store's, which closes it: it
+    /// has to be a new one each time, and to the program it is closed from then on. For a central
+    /// server it is one that `Client::serve` would take: not over HTTPS, nor with a connection for
+    /// each request. From 1.6.0 on.
+    std::shared_ptr<Client> client{};
 };
 
 /// Gives the connection of the moment: a store calls it for each connection it opens, so a
@@ -61,5 +71,18 @@ void load_profile(std::string_view path);
 
 /// Loads a server profile from its text, as `load_profile` does from a file.
 void load_profile_text(std::string_view text);
+
+/// What the products of vendors add to KMIP (vendors/README.md) loaded into the agility library, for
+/// the vendors of `Connection::options`. Each library has its own: one loaded with the core's
+/// `kmipkit::load_vendor` is not seen here, so a program that needs one in both loads it in both.
+/// From 1.6.0 on.
+struct LoadedVendors {
+    /// Loads the product in the file `path`, a `vendor.yaml`. Throws `Status::InvalidArgument`, and
+    /// all that is wrong, if it cannot be read or is refused.
+    static void load(std::string_view path);
+
+    /// Loads it from the text of a `vendor.yaml`, as `load` does from a file.
+    static void load_text(std::string_view text);
+};
 
 } // namespace kmipkit::agility

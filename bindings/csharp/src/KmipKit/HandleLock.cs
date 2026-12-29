@@ -293,6 +293,23 @@ internal sealed class HandleLock
         return true;
     }
 
+    /// <summary>The handle, whoever asks for it being who frees it from now on: to the program it is closed.</summary>
+    internal nint Take()
+    {
+        lock (_sync)
+        {
+            ObjectDisposedException.ThrowIf(_handle == 0 || _closing, _what);
+            if (_freer != 0 || _calls > 0 || _held > 0)
+            {
+                throw new InvalidOperationException($"the {_what} is in use");
+            }
+            nint taken = _handle;
+            _handle = 0;
+            Monitor.PulseAll(_sync);
+            return taken;
+        }
+    }
+
     /// <summary>
     /// Called from the finalizer of <paramref name="owner"/>: frees the handle on the thread pool, since freeing it may
     /// wait, or call the program, and every finalizer of the process waits for this one.

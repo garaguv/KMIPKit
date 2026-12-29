@@ -1890,27 +1890,7 @@ impl Client {
     /// timeout of the transport; set it to
     /// `None` to wait for as long as it takes.
     pub fn serve(&mut self, handler: &mut dyn s2c::Handler) -> Result<s2c::End, Error> {
-        let one_way = || {
-            let reason = "this transport cannot receive requests from the server";
-            Error::Transport(transport::Error::Configuration(reason.into()))
-        };
-        // A connection closed after a failure is opened again by the
-        // request below, or the request says that it cannot be.
-        if let Some(transport) = &mut self.transport
-            && transport.responder().is_none()
-        {
-            return Err(one_way());
-        }
-        // Nor can one that is closed after each request, or HTTPS when
-        // there is no connection open to ask: the server would be told to
-        // change roles for nothing.
-        let https = self
-            .connector
-            .as_ref()
-            .is_some_and(|builder| builder.http_path.is_some());
-        if https || self.core.connection == Connection::PerRequest {
-            return Err(one_way());
-        }
+        self.can_receive()?;
         let role = EndpointRole::Server;
         let accepted = self.set_endpoint_role(role).send()?.endpoint_role;
         if accepted != role {
@@ -1934,6 +1914,112 @@ impl Client {
             self.transport = Some(transport);
         }
         Ok(end)
+    }
+
+    /// Whether the server can send requests on the connection of this client:
+    /// an error, and nothing sent, if not.
+    fn can_receive(&mut self) -> Result<(), Error> {
+        // A connection closed after a failure is opened again by the
+        // request that changes roles, or that request says that it cannot be.
+        if let Some(transport) = &mut self.transport
+            && transport.responder().is_none()
+        {
+            return Err(one_way());
+        }
+        // Nor can one that is closed after each request, or HTTPS when
+        // there is no connection open to ask: the server would be told to
+        // change roles for nothing.
+        let https = self
+            .connector
+            .as_ref()
+            .is_some_and(|builder| builder.http_path.is_some());
+        if https || self.core.connection == Connection::PerRequest {
+            return Err(one_way());
+        }
+        Ok(())
+    }
+
+    /// Sends the one request of `message`, a whole message in TTLV that another
+    /// client wrote, as a request of this one, and gives the server's message
+    /// in TTLV, a refusal too. The header is written again: the version, the
+    /// credentials and the fields are those of this client, whose trace and
+    /// request hook are told of the request. For the C libraries: a store of
+    /// `kmipkit-agility` uses a client of the program so. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay(&mut self, message: &[u8]) -> Result<Secret<Vec<u8>>, Error> {
+        let started = Instant::now();
+        let wrong = |why: &dyn fmt::Display| {
+            Error::UnexpectedResponse(format!("the message to relay is not one request: {why}"))
+        };
+        let message = ttlv::decode(message).map_err(|why| wrong(&why))?;
+        let mut message = RequestMessage::decode(&message).map_err(|why| wrong(&why))?;
+        let (Some(item), true) = (message.batch_items.pop(), message.batch_items.is_empty()) else {
+            return Err(wrong(&"it has several"));
+        };
+        if item.operation == spec::Operation::SetEndpointRole {
+            self.can_receive()?;
+        }
+        let (operation, options) = (item.operation, CallOptions::new());
+        let mut message = self
+            .core
+            .message_of(operation, item.payload, true, &options)?;
+        let mut answer = None;
+        let told = self
+            .round_trip(&mut message, &options.settings, None)
+            .and_then(|(response, _)| {
+                // Whoever wrote the request reads the refusal; the trace is told.
+                let whole = response.encode().map_err(Error::InvalidResponse)?;
+                answer = Some(Secret::new(ttlv::encode(&whole)?));
+                self.core.payload(&message, &response, &options.settings)
+            });
+        let told = self
+            .core
+            .traced(told, &options.settings, &operation, started);
+        match (answer, told) {
+            (Some(answer), _) => Ok(answer),
+            (None, Err(error)) => Err(error),
+            (None, Ok(_)) => Err(wrong(&"it has no answer")),
+        }
+    }
+
+    /// The next request of the server, once the two ends exchanged roles
+    /// ([`relay`](Client::relay) of a *Set Endpoint Role*); `None` if it closed
+    /// the connection. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_receive(&mut self) -> Result<Option<Secret<Vec<u8>>>, Error> {
+        let naming = self.core.naming_for(&Settings::new());
+        let gone = || one_way().having_sent(true);
+        let transport = self.transport.as_mut().ok_or_else(gone)?;
+        let connection = transport.responder().ok_or_else(gone)?;
+        connection.set_naming(naming);
+        let request = connection.receive();
+        request
+            .map(|request| request.map(Secret::new))
+            .map_err(|error| Error::Transport(error).having_sent(true))
+    }
+
+    /// Sends the answer to the request that
+    /// [`relay_receive`](Client::relay_receive) gave. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_reply(&mut self, response: &[u8]) -> Result<(), Error> {
+        let gone = || one_way().having_sent(true);
+        let transport = self.transport.as_mut().ok_or_else(gone)?;
+        let connection = transport.responder().ok_or_else(gone)?;
+        connection
+            .reply(response)
+            .map_err(|error| Error::Transport(error).having_sent(true))
+    }
+
+    /// Whether this client keeps the attributes it cannot read, and whether it
+    /// checks that an answer is about the object asked for: whoever reads the
+    /// answers of [`relay`](Client::relay) does the same. Not part of the API.
+    #[doc(hidden)]
+    pub fn relay_reads(&self) -> (UnreadableAttributes, IdentifierCheck) {
+        let settings = Settings::new();
+        (
+            self.core.unreadable(&settings),
+            self.core.identifier_check(&settings),
+        )
     }
 
     /// Sends one request and returns its response, or the server's refusal
@@ -2335,6 +2421,12 @@ impl Client {
             }
         }
     }
+}
+
+/// The error of a client whose server cannot send it requests.
+fn one_way() -> Error {
+    let reason = "this transport cannot receive requests from the server";
+    Error::Transport(transport::Error::Configuration(reason.into()))
 }
 
 /// The fields of the payload with which the server answered a request of

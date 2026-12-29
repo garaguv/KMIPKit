@@ -27,6 +27,14 @@ using LogCallback = std::function<void(const LogRecord&)>;
 /// callback takes.
 void set_logger(LogLevel level, LogCallback callback = {});
 
+namespace detail {
+/// The `kmip_log_set` of another library of KMIPKit (`kmipkit::agility`): the logs of that library go
+/// where these do, now and whenever `set_logger` is called. Not for programs.
+using LogSet = std::uint32_t (*)(
+    std::uint32_t, void (*)(void*, std::uint32_t, const char*, const char*), void*);
+void logs_too(LogSet set);
+} // namespace detail
+
 /// Returns the active native log level.
 [[nodiscard]] LogLevel log_level() noexcept;
 

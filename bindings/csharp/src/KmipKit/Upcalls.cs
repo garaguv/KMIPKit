@@ -385,9 +385,10 @@ internal static unsafe class Upcalls
     {
         Guarded(() =>
         {
-            if (Take(user) is ITransport transport)
+            // A transport of the program, or a client that another library is done with.
+            if (Take(user) is IDisposable closed)
             {
-                transport.Dispose();
+                closed.Dispose();
             }
         });
     }

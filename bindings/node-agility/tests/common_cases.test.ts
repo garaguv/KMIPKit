@@ -3,21 +3,26 @@
 // other files.
 
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
+import type { LogLine } from 'kmipkit';
 import {
   AsyncPool,
   BlockCipherMode,
   Client,
   cryptographicParameters,
+  disableLogging,
+  enableLogging,
   Refused,
   Status,
   Tag,
 } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
+import type { CentralOptions } from '../src/index.ts';
+import * as agility from '../src/index.ts';
 import {
   AgilityError,
   AgilityStatus,
@@ -28,6 +33,8 @@ import {
   Guard,
   Inventory,
   inventory,
+  loadVendor,
+  loadVendorText,
   Mode,
   Policy,
   SigningKey,
@@ -47,7 +54,9 @@ import {
   make,
   Operation,
   options,
+  ROOT,
   Server,
+  until,
 } from './helpers.ts';
 
 const policy = (days = '90') => `\
@@ -296,4 +305,181 @@ test('common_agility_old_keys_of_a_reencryption', async () => {
     if (said === 'done') assert.ok(await again(), row.join(' '));
     else await failed(again, AgilityStatus.REFUSED);
   }
+});
+
+/** A central server that gives the policy payments, of `where`, to the program "client". */
+async function central(where: string, more: Partial<CentralOptions> = {}): Promise<CentralServer> {
+  put(where, 1);
+  writeFileSync(
+    join(where, 'clients.yaml'),
+    'format: 1\nclients:\n  - cn: client\n    policies: [payments]\n',
+  );
+  return closing(
+    await CentralServer.start({
+      folder: where,
+      certificateFile: server.file('server.pem'),
+      keyFile: server.file('server.key'),
+      caFile: server.file('ca.pem'),
+      address: '127.0.0.1:0',
+      ...more,
+    }),
+  );
+}
+
+function put(where: string, serial: number): void {
+  const text = `format: 1\nname: payments\nserial: ${String(serial)}\n`;
+  writeFileSync(join(where, '.new'), text);
+  renameSync(join(where, '.new'), join(where, 'payments.yaml'));
+}
+
+const serialOf = (guard: Guard): bigint => {
+  const policies = guard.policies();
+  const serial = policies[0]?.serial ?? 0n;
+  for (const each of policies) each.dispose();
+  return serial;
+};
+
+test('common_agility_central_that_looks_at_who_comes', async () => {
+  const [none, withClient] = [server.file('ca.crl'), server.file('revoked.crl')];
+  const elsewhere = 'kms.example.com';
+  const cases: [Partial<CentralOptions>, boolean][] = [
+    [{ crlFile: none, serverNames: [elsewhere, 'client'] }, true],
+    [{ serverNames: [elsewhere] }, false],
+    [{ crlFile: withClient }, false],
+    [{ crlPem: readFileSync(none) }, true],
+    [{ crlPem: readFileSync(withClient) }, false],
+    [{ maxMessageItems: 2 }, false],
+  ];
+  for (const [settings, letIn] of cases) {
+    const started = await central(folder(), settings);
+    const store = closing(new Store(Source.central(connection(server, started.port))));
+    if (letIn) assert.equal(serialOf(await store.guard(Mode.ENFORCE)), 1n);
+    else await failed(() => store.guard(Mode.ENFORCE), AgilityStatus.UNAVAILABLE);
+    await store.close();
+    await started.close();
+  }
+});
+
+test('common_agility_vendor_of_the_program', async () => {
+  const given = { options: { host: 'kms.example.com', vendors: ['Acme KMS'] } };
+  assert.throws(() => Source.central(given), /Acme KMS/);
+  const path = join(ROOT, 'vendors/example.yaml');
+  loadVendor(path);
+  loadVendorText(readFileSync(path, 'utf8'));
+  Source.central(given).dispose();
+  const refused = await failed(
+    () => loadVendorText('product: Acme KMS\n'),
+    AgilityStatus.INVALID_ARGUMENT,
+  );
+  assert.notEqual(refused.message, '');
+});
+
+test('common_agility_log_of_the_program', async () => {
+  const where = folder();
+  writeFileSync(join(where, 'broken.yaml'), 'format: 1\nname: broken\nrules: 7\n');
+  const told: LogLine[] = [];
+  const broken = () =>
+    told.filter(
+      ({ level, target, text }) =>
+        level === 'warn' && target === 'kmipkit::agility' && text.includes('broken.yaml'),
+    );
+  enableLogging('warn', (line) => {
+    told.push(line);
+  });
+  await (await central(where)).close();
+  await until(() => broken().length > 0);
+  disableLogging();
+  told.length = 0;
+  await (await central(where)).close();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(told, []);
+});
+
+test('common_agility_store_with_a_client_of_the_program', async () => {
+  const where = folder();
+  const started = await central(where, { everyMs: 50 });
+  const plain = options(server, { port: started.port });
+  let [gets, asked] = [0, 0];
+  const both = options(server, {
+    port: started.port,
+    trace: ({ operation }) => {
+      if (operation === 'Get') gets += 1;
+    },
+    requestHook: () => {
+      asked += 1;
+      return 'send';
+    },
+  });
+  let serial = 1;
+  // A function that gives a client, and the options themselves.
+  for (const given of [async () => ({ client: await Client.connect(both) }), { options: both }]) {
+    [gets, asked] = [0, 0];
+    const store = closing(new Store(Source.central(given)));
+    const guard = await store.guard(Mode.ENFORCE);
+    assert.equal(serialOf(guard), BigInt(serial));
+    await until(() => gets === 1);
+    assert.ok(asked > 1);
+    await until(async () => (await started.clients()).some(({ listening }) => listening));
+    serial += 1;
+    put(where, serial);
+    await until(() => serialOf(guard) === BigInt(serial));
+    await store.close();
+  }
+
+  for (const refuses of [false, true]) {
+    const over = async () => {
+      const under = await Client.connect(plain);
+      // A transport of the program: another client carries its messages.
+      const through = {
+        exchange: (request: Buffer) => under.exchange(request),
+        close: () => under.close(),
+      };
+      const client = await Client.over(through, under.version);
+      await client.setRequestHook((message) =>
+        refuses && message.child(Tag.BATCH_ITEM)?.child(Tag.OPERATION)?.value === Operation.GET
+          ? { refuse: 'no Get today' }
+          : 'send',
+      );
+      return { client };
+    };
+    const store = closing(new Store(Source.kmip(over, ['payments'])));
+    if (refuses) await assert.rejects(store.guard(Mode.ENFORCE), /no Get today/);
+    else assert.equal(serialOf(await store.guard(Mode.ENFORCE)), 3n);
+    await store.close();
+  }
+
+  // To the program it is closed; and one that is closed is not taken.
+  const kept = await Client.connect(plain);
+  const store = closing(new Store(Source.kmip(() => ({ client: kept }), ['payments'])));
+  const guard = await store.guard(Mode.ENFORCE);
+  assert.ok(kept.closed);
+  await kept.close();
+  await store.refresh();
+  assert.equal(serialOf(guard), 3n);
+  await store.close();
+  const none = closing(new Store(Source.kmip(() => ({ client: kept }), ['payments'])));
+  await assert.rejects(none.guard(Mode.ENFORCE), /closed/);
+  // @ts-expect-error: a client is for a function.
+  assert.throws(() => Source.central({ client: kept }), TypeError);
+});
+
+test('common_agility_defaults_by_name', () => {
+  const values: Record<string, string | number> = {
+    every: agility.DEFAULT_EVERY_MS,
+    ping: agility.DEFAULT_PING_MS,
+    handshakes: agility.DEFAULT_HANDSHAKES,
+    handshakes_per_address: agility.DEFAULT_HANDSHAKES_PER_ADDRESS,
+    handshake_timeout: agility.DEFAULT_HANDSHAKE_TIMEOUT_MS,
+    max_connections: agility.DEFAULT_MAX_CONNECTIONS,
+    max_connections_per_client: agility.DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+    max_message_size: agility.DEFAULT_MAX_MESSAGE_SIZE,
+    reconnect_shortest: agility.DEFAULT_RECONNECT_MS[0],
+    reconnect_longest: agility.DEFAULT_RECONNECT_MS[1],
+    shortest_interval: agility.SHORTEST_INTERVAL_MS,
+    clients_file: agility.CLIENTS_FILE,
+    state_folder: agility.STATE_FOLDER,
+    status_file: agility.STATUS_FILE,
+  };
+  const written = Object.entries(values).map(([name, value]) => [name, String(value)]);
+  assert.deepEqual(written, rows('agility_defaults_by_name'));
 });

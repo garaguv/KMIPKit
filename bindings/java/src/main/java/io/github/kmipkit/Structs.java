@@ -671,4 +671,21 @@ final class Structs {
         Structs.KMIP_TEXT_LIST.withName("names"),
         ADDRESS.withName("why"));
 
+    /**
+     * What another library of KMIPKit needs to use a client of this one: filled by
+     * {@code kmip_client_relay} and given to {@code kmip_agility_connecting_relay}
+     * ({@code kmipkit_agility.h}). A program calls none of its functions.
+     */
+    static final StructLayout KMIP_RELAY = Layouts.struct("kmip_relay",
+        JAVA_LONG.withName("size"),
+        ADDRESS.withName("client"),
+        JAVA_INT.withName("version"),
+        JAVA_INT.withName("unreadable_attributes"),
+        JAVA_INT.withName("identifier_check"),
+        ADDRESS.withName("exchange"),
+        ADDRESS.withName("receive"),
+        ADDRESS.withName("reply"),
+        ADDRESS.withName("close"),
+        ADDRESS.withName("close_user"));
+
 }

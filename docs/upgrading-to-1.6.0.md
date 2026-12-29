@@ -65,6 +65,7 @@ Of a central server, inside a program or `kmipkit-agility-server`:
 | What | In 1.6.0 | What to do |
 |---|---|---|
 | Many copies of a program with one certificate | 256 connections are open at once with one Common Name | With more than some 200 copies, raise `max_connections_per_client` |
+| The answer to a check, in Rust, with a listener that says no `limits` | 2 MiB at most, as in every language, where it was 16 MiB | Nothing: it is twice the largest there is. To read more, `ListenerConfig::limits` |
 | What a client sends | 64 KiB and 16,384 items at most; the answer to a check, 2 MiB, or what `max_message_size` says | Nothing: the library sends less |
 | `has_trouble`, and the command `status` | True also when the status was written over 60 seconds ago | Check that the server runs, and that it can write its state folder |
 | `deprecate` and `restore` | Refuse a file older than the version published last | Start from the version in force |

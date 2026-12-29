@@ -63,6 +63,14 @@ extern "C" void kmipkit_agility_cpp_connect(void* user, kmip_agility_connecting*
             const InAsking inside;
             return static_cast<const Asking*>(user)->function();
         }();
+        if (std::optional<Client> client = client_of(connection)) {
+            kmipkit::detail::relay(std::move(*client), [&](const kmip_relay* relay) {
+                call_c([&](auto error) {
+                    return kmip_agility_connecting_relay(connecting, relay, error);
+                });
+            });
+            return;
+        }
         with_connection(connection, [&](const kmip_agility_connection* given) {
             call_c([&](auto error) { return kmip_agility_connecting_use(connecting, given, error); });
         });
@@ -190,6 +198,9 @@ kmip_agility_source* central_source(const kmip_agility_connection* server) {
 } // namespace
 
 Source Source::kmip(const Connection& connection, const std::vector<std::string>& names) {
+    if (detail::needs_a_client(connection)) {
+        return kmip([connection] { return connection; }, names);
+    }
     kmip_agility_source* source = nullptr;
     detail::with_connection(connection, [&](const kmip_agility_connection* server) {
         source = kmip_source(server, names);
@@ -204,6 +215,9 @@ Source Source::kmip(ConnectionFunction connection, const std::vector<std::string
 }
 
 Source Source::central(const Connection& connection) {
+    if (detail::needs_a_client(connection)) {
+        return central([connection] { return connection; });
+    }
     kmip_agility_source* source = nullptr;
     detail::with_connection(connection, [&](const kmip_agility_connection* server) {
         source = central_source(server);
@@ -307,6 +321,10 @@ std::vector<Change> Store::refresh() const {
 }
 
 void Store::check_with(std::string_view name, const Connection& connection) const {
+    if (detail::needs_a_client(connection)) {
+        check_with(name, [connection] { return connection; });
+        return;
+    }
     const auto state = detail::live(state_);
     const std::string named = c_text(name);
     detail::with_connection(connection, [&](const kmip_agility_connection* kms) {

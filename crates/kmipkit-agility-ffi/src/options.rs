@@ -211,7 +211,11 @@ fn not_one_of(field: &str, constants: &str) -> Failure {
 }
 
 /// One of a pair of constants, 1 and 2; 0 is not given.
-fn choice<T>(number: u32, field: &str, [first, second]: [T; 2]) -> Result<Option<T>, Failure> {
+pub(crate) fn choice<T>(
+    number: u32,
+    field: &str,
+    [first, second]: [T; 2],
+) -> Result<Option<T>, Failure> {
     match number {
         0 => Ok(None),
         1 => Ok(Some(first)),
@@ -516,8 +520,8 @@ pub(crate) unsafe fn builder(
         .ok_or_else(|| Failure::argument("options is null"))?;
     if options.trace.is_some() || options.request_hook.is_some() {
         return Err(Failure::argument(
-            "options.trace and request_hook are not for the connection of a store: nobody calls \
-             them",
+            "options.trace and request_hook are not for the options of a store, where nobody calls \
+             them: give a client that has them, in connection.connect",
         ));
     }
     if options.credentials.count != 0 {
@@ -694,6 +698,10 @@ mod tests {
             assert_eq!(fields(ours, name), fields(core, name), "{name}");
             assert!(!fields(ours, name).is_empty());
         }
+        let core = include_str!("../../kmipkit-ffi/src/relay.rs");
+        let ours = include_str!("store.rs");
+        assert_eq!(fields(ours, "kmip_relay"), fields(core, "kmip_relay"));
+        assert_eq!(fields(ours, "kmip_relay").len(), 10);
     }
 
     /// The fields of the header are read, whole, and an unknown time is said.

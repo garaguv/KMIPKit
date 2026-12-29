@@ -538,7 +538,7 @@ fn an_answer_that_is_not_one_is_not_trusted() {
             "not an answer",
         ),
         ("[".repeat(100_000), "not JSON"),
-        (format!("\"{}\"", "a".repeat(2 << 20)), "over"),
+        (format!("\"{}\"", "a".repeat(3 << 19)), "over"),
     ]
     .into_iter()
     .enumerate()
@@ -828,7 +828,7 @@ impl Handler for Refuses {
 fn why_a_program_refuses_a_check_is_cut() {
     let certificates = Certificates::new();
     let server = server(&certificates, &folder("refuses"));
-    program(&certificates, &server, Refuses(3 << 20), || {
+    program(&certificates, &server, Refuses(1 << 20), || {
         let outcome = only(server.check(RECIPES, "*", LONG).unwrap());
         assert_eq!(outcome, CheckOutcome::Failed("a".repeat(500)));
     });

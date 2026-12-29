@@ -1299,11 +1299,6 @@ func TestAPolicyKeptInAKMS(t *testing.T) {
 	if _, err := agility.SourceCentral(agility.Connection{Options: https, Port: 1}); err == nil {
 		t.Fatal("two connections in one")
 	}
-	traced := *https
-	traced.Trace = func(kmipkit.Event) {}
-	if _, err := agility.SourceCentral(agility.Connection{Options: &traced}); err == nil {
-		t.Fatal("a trace nobody calls")
-	}
 	wrong := *https
 	wrong.Credentials = []*kmipkit.Item{kmipkit.Text(kmipkit.TagUsername, "not a credential")}
 	if _, err := agility.SourceCentral(agility.Connection{Options: &wrong}); err == nil ||

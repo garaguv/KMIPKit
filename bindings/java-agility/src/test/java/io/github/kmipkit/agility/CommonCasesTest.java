@@ -6,11 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.Client;
+import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
+import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.Transport;
+import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
 import io.github.kmipkit.spec.BlockCipherMode;
 import io.github.kmipkit.spec.Operation;
@@ -24,9 +28,15 @@ import java.security.KeyPairGenerator;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
@@ -263,5 +273,230 @@ class CommonCasesTest {
             assertNotNull(client.send(AgilityTest.aes(128)).uniqueIdentifier());
         }
         assertEquals(1, told.get());
+    }
+
+    /** What starts a central server that gives the policy payments, of its folder, to the program "client". */
+    private static CentralServer.Builder central(Path folder, int serial) throws IOException {
+        put(folder, serial);
+        Files.writeString(folder.resolve("clients.yaml"),
+            "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        TestServer server = TestServer.get();
+        return CentralServer.builder(folder, server.file("server.pem"), server.file("server.key"),
+            server.file("ca.pem")).address("127.0.0.1:0");
+    }
+
+    private static void put(Path folder, int serial) throws IOException {
+        Files.writeString(folder.resolve("payments.yaml"), "format: 1\nname: payments\nserial: " + serial
+            + "\nrules:\n  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+    }
+
+    private static long serial(Guard guard) {
+        List<Policy> policies = guard.policies();
+        try {
+            return policies.isEmpty() ? 0 : policies.get(0).serial();
+        } finally {
+            policies.forEach(Policy::close);
+        }
+    }
+
+    private static void until(BooleanSupplier happened) throws InterruptedException {
+        for (int times = 0; times < 1000; times++) {
+            if (happened.getAsBoolean()) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+        throw new AssertionError("it did not happen in 10 seconds");
+    }
+
+    @Test
+    void commonAgilityCentralThatLooksAtWhoComes(@TempDir Path folder) throws IOException {
+        TestServer server = TestServer.get();
+        Path none = server.file("ca.crl");
+        Path withClient = server.file("revoked.crl");
+        String elsewhere = "kms.example.com";
+        Map<CentralServer.Builder, Boolean> cases = new LinkedHashMap<>();
+        cases.put(central(folder, 1).crlFile(none).serverNames(List.of(elsewhere, "client")), true);
+        cases.put(central(folder, 1).serverNames(List.of(elsewhere)), false);
+        cases.put(central(folder, 1).crlFile(withClient), false);
+        cases.put(central(folder, 1).crlPem(Files.readAllBytes(none)), true);
+        cases.put(central(folder, 1).crlPem(Files.readAllBytes(withClient)), false);
+        cases.put(central(folder, 1).maxMessageItems(2), false);
+        for (Map.Entry<CentralServer.Builder, Boolean> each : cases.entrySet()) {
+            try (CentralServer central = each.getKey().start();
+                Store store = Store.of(Source.central(server.connection(central.port())))) {
+                if (each.getValue()) {
+                    try (Guard guard = store.guard(Mode.ENFORCE)) {
+                        assertEquals(1, serial(guard));
+                    }
+                } else {
+                    assertEquals(AgilityException.UNAVAILABLE,
+                        assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).status());
+                }
+            }
+        }
+    }
+
+    @Test
+    void commonAgilityVendorOfTheProgram() throws IOException {
+        Connection connection = new Connection(new ClientOptions().host("kms.example.com")
+            .vendor(Vendor.of("Acme KMS")));
+        assertThrows(AgilityException.class, () -> Source.central(connection));
+        Path path = TestServer.repository().resolve("vendors/example.yaml");
+        Vendors.load(path);
+        Vendors.loadText(Files.readString(path));
+        Source.central(connection).close();
+        AgilityException refused = assertThrows(AgilityException.class,
+            () -> Vendors.loadText("product: Acme KMS\n"));
+        assertEquals(AgilityException.INVALID_ARGUMENT, refused.status());
+        assertTrue(!refused.getMessage().isEmpty());
+    }
+
+    @Test
+    void commonAgilityLogOfTheProgram(@TempDir Path folder) throws IOException {
+        Files.writeString(folder.resolve("broken.yaml"), "format: 1\nname: broken\nrules: 7\n");
+        List<LogRecord> told = new CopyOnWriteArrayList<>();
+        Handler keeps = new Handler() {
+            @Override
+            public void publish(LogRecord line) {
+                if (line.getMessage().contains("broken.yaml")) {
+                    told.add(line);
+                }
+            }
+
+            @Override
+            public void flush() {}
+
+            @Override
+            public void close() {}
+        };
+        Logger logger = Logger.getLogger("io.github.kmipkit.agility");
+        logger.addHandler(keeps);
+        try {
+            Kmip.enableLogging(System.Logger.Level.WARNING);
+            central(folder, 1).start().close();
+            Kmip.disableLogging();
+            assertTrue(!told.isEmpty());
+            assertEquals(java.util.logging.Level.WARNING, told.get(0).getLevel());
+            told.clear();
+            central(folder, 1).start().close();
+            assertEquals(List.of(), told);
+        } finally {
+            Kmip.disableLogging();
+            logger.removeHandler(keeps);
+        }
+    }
+
+    /** A transport of the program: another client carries its messages. */
+    private record Through(Client client) implements Transport {
+        @Override
+        public byte[] exchange(byte[] request) {
+            return client.exchange(request);
+        }
+
+        @Override
+        public void close() {
+            client.close();
+        }
+    }
+
+    @Test
+    void commonAgilityStoreWithAClientOfTheProgram(@TempDir Path folder) throws Exception {
+        AtomicInteger gets = new AtomicInteger();
+        AtomicInteger asked = new AtomicInteger();
+        try (CentralServer central = central(folder, 1).every(Duration.ofMillis(50)).start()) {
+            ClientOptions plain = TestServer.get().options().port(central.port());
+            ClientOptions both = TestServer.get().options().port(central.port())
+                .trace(event -> {
+                    if ("Get".equals(event.operation())) {
+                        gets.incrementAndGet();
+                    }
+                })
+                .requestHook(message -> {
+                    asked.incrementAndGet();
+                    return Verdict.send();
+                });
+            // A function that gives a client, and the options themselves.
+            List<Source> sources = List.of(Source.central(() -> new Connection(Client.connect(both))),
+                Source.central(new Connection(both)));
+            int serial = 1;
+            for (Source source : sources) {
+                gets.set(0);
+                asked.set(0);
+                try (Store store = Store.of(source); Guard guard = store.guard(Mode.ENFORCE)) {
+                    assertEquals(serial, serial(guard));
+                    assertEquals(1, gets.get());
+                    assertTrue(asked.get() > 1);
+                    until(() -> central.clients().stream().anyMatch(ClientReport::listening));
+                    int next = ++serial;
+                    put(folder, next);
+                    until(() -> serial(guard) == next);
+                }
+            }
+            for (boolean refuses : new boolean[] {false, true}) {
+                Source source = Source.kmip(() -> {
+                    Client under = Client.connect(plain);
+                    Client over = Client.over(new Through(under), under.version());
+                    if (refuses) {
+                        over.setRequestHook(message -> message.child(Tag.BATCH_ITEM).child(Tag.OPERATION)
+                            .enumerationValue() == Operation.GET
+                                ? Verdict.refuse("no Get today") : Verdict.send());
+                    }
+                    return new Connection(over);
+                }, List.of("payments"));
+                try (Store store = Store.of(source)) {
+                    if (refuses) {
+                        String why = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).getMessage();
+                        assertTrue(why.contains("no Get today"), why);
+                    } else {
+                        try (Guard guard = store.guard(Mode.ENFORCE)) {
+                            assertEquals(3, serial(guard));
+                        }
+                    }
+                }
+            }
+            // To the program it is closed; and one that is closed is not taken.
+            Client kept = Client.connect(plain);
+            for (int times = 0; times < 2; times++) {
+                try (Store store = Store.of(Source.kmip(() -> new Connection(kept), List.of("payments")))) {
+                    if (times == 0) {
+                        try (Guard guard = store.guard(Mode.ENFORCE)) {
+                            assertTrue(kept.isClosed());
+                            kept.close();
+                            store.refresh();
+                            assertEquals(3, serial(guard));
+                        }
+                    } else {
+                        String why = assertThrows(AgilityException.class, () -> store.guard(Mode.ENFORCE)).getMessage();
+                        assertTrue(why.contains("closed"), why);
+                    }
+                }
+            }
+            assertThrows(IllegalStateException.class, () -> Source.central(new Connection(kept)));
+        }
+    }
+
+    @Test
+    void commonAgilityDefaultsByName() throws IOException {
+        Map<String, Object> values = Map.ofEntries(
+            Map.entry("every", CentralServer.DEFAULT_EVERY.toMillis()),
+            Map.entry("ping", CentralServer.DEFAULT_PING.toMillis()),
+            Map.entry("handshakes", CentralServer.DEFAULT_HANDSHAKES),
+            Map.entry("handshakes_per_address", CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS),
+            Map.entry("handshake_timeout", CentralServer.DEFAULT_HANDSHAKE_TIMEOUT.toMillis()),
+            Map.entry("max_connections", CentralServer.DEFAULT_MAX_CONNECTIONS),
+            Map.entry("max_connections_per_client", CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT),
+            Map.entry("max_message_size", CentralServer.DEFAULT_MAX_MESSAGE_SIZE),
+            Map.entry("reconnect_shortest", Store.DEFAULT_RECONNECT_SHORTEST.toMillis()),
+            Map.entry("reconnect_longest", Store.DEFAULT_RECONNECT_LONGEST.toMillis()),
+            Map.entry("shortest_interval", Store.SHORTEST_INTERVAL.toMillis()),
+            Map.entry("clients_file", CentralServer.CLIENTS_FILE),
+            Map.entry("state_folder", CentralServer.STATE_FOLDER),
+            Map.entry("status_file", CentralServer.STATUS_FILE));
+        List<String[]> rows = rows("agility_defaults_by_name");
+        assertEquals(values.size(), rows.size());
+        for (String[] row : rows) {
+            assertEquals(row[1], String.valueOf(values.get(row[0])), row[0]);
+        }
     }
 }

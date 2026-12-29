@@ -14,9 +14,9 @@
  * Every function that can fail returns a kmip_status and, if `error` is
  * not null, sets `*error` to a kmip_agility_error for the caller to free.
  *
- * Its logs are turned on by the environment, KMIPKIT_LOG and
- * KMIPKIT_LOG_FILE, read when the library is first used, as the core's;
- * kmip_log_set of the core does not reach them.
+ * Its logs are its own: kmip_agility_log_set says where they go, and
+ * kmip_log_set of the core does not reach them. The environment, KMIPKIT_LOG
+ * and KMIPKIT_LOG_FILE, turns on those of both.
  */
 
 #ifndef KMIPKIT_AGILITY_H
@@ -116,7 +116,54 @@ uint32_t kmip_agility_abi_version(void);
  */
 #define KMIP_AGILITY_STATUS_NOT_VERIFIED 134u
 
+/* ---- the logs ---- */
+
+/**
+ * Turns the logs of this library on or off, and says where they go: what
+ * kmip_log_set (kmipkit.h) does with those of the core, with the same levels
+ * (KMIP_LOG_*), the same function and the same rules, of which the one of when
+ * `context` can be freed matters most. A program that wants the lines of both
+ * calls both. Its lines, of the target "kmipkit::agility", are what a store and
+ * a central server find wrong, and why a KMS could not be checked; and, as the
+ * connections of a store may be of this library, those of its clients. From
+ * 1.6.0 on.
+ */
+kmip_status kmip_agility_log_set(uint32_t level, kmip_log_function function, void *context);
+
+/** The level the logs of this library are at now, a KMIP_LOG_*. From 1.6.0 on. */
+uint32_t kmip_agility_log_level(void);
+
 /* ---- constants ---- */
+
+/** How often a central server reads its folder, in milliseconds, by default. */
+#define KMIP_AGILITY_DEFAULT_EVERY_MS 1000u
+/** How often it asks each client whether it is there, in milliseconds. */
+#define KMIP_AGILITY_DEFAULT_PING_MS 10000u
+/** Its TLS handshakes at once. */
+#define KMIP_AGILITY_DEFAULT_HANDSHAKES 64u
+/** Those from one address. */
+#define KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS 8u
+/** How long a handshake may take, in milliseconds. */
+#define KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS 5000u
+/** Its connections open at once. */
+#define KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS 2048u
+/** Those with one Common Name. */
+#define KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT 256u
+/** The largest answer to a check it reads, in bytes. */
+#define KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE 2097152u
+/** The file of the assignments, in the folder of the policies. */
+#define KMIP_AGILITY_CLIENTS_FILE "clients.yaml"
+/** The state folder, in the folder of the policies. */
+#define KMIP_AGILITY_STATE_FOLDER ".state"
+/** The file of the status, in the state folder. */
+#define KMIP_AGILITY_STATUS_FILE "status.json"
+/** The shortest and the longest wait of a store before it opens a lost
+ * connection to a central server again, in milliseconds, by default. */
+#define KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS 1000u
+#define KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS 300000u
+/** The shortest interval of a store or a central server, in milliseconds: one
+ * above zero and under it is it. */
+#define KMIP_AGILITY_SHORTEST_INTERVAL_MS 10u
 
 /** The namespace of the mark in Application Specific Information. */
 #define KMIP_AGILITY_TAG_NAMESPACE "kmipkit-agility"
@@ -2355,8 +2402,9 @@ static inline kmip_status kmip_agility_verify_dual(
 
 /**
  * A connection a store is about to open, lent to the program's function,
- * which says it: with kmip_agility_connecting_use, or why there is none,
- * with kmip_agility_connecting_fail. Only during that call.
+ * which says it: with kmip_agility_connecting_use, or
+ * kmip_agility_connecting_client, or why there is none, with
+ * kmip_agility_connecting_fail. Only during that call.
  */
 typedef struct kmip_agility_connecting kmip_agility_connecting;
 
@@ -2414,8 +2462,10 @@ typedef struct kmip_agility_connection {
      * in place of every other field: HTTPS, JSON, XML, a certificate from
      * memory or in PKCS #12, a user name and a password, and the rest. They
      * are copied during the call. Its profile is one of this library (see
-     * `profile_product`), and it has no `trace` nor `request_hook`:
-     * KMIP_STATUS_INVALID_ARGUMENT. Nor its `credentials`, which are items of
+     * `profile_product`), and so are its `vendors`, those built in or loaded
+     * with kmip_agility_vendor_load_file. It has no `trace` nor `request_hook`
+     * (KMIP_STATUS_INVALID_ARGUMENT): for them, `connect` gives a client that has
+     * them (kmip_agility_connecting_client). Nor its `credentials`, which are items of
      * the other library: they go in the next field.
      */
     const kmip_options *options;
@@ -2456,13 +2506,51 @@ typedef struct kmip_agility_connection {
  * another `connect`. It is copied before this returns, so the function may
  * free, and wipe, what it points to. If it cannot be used, this fails with
  * KMIP_STATUS_INVALID_ARGUMENT and the store does not connect, for the same
- * reason. Of several calls, of this and of kmip_agility_connecting_fail, the
- * last one counts.
+ * reason. Of several calls, of this and of the other functions of
+ * kmip_agility_connecting, the last one counts.
  */
 kmip_status kmip_agility_connecting_use(
     kmip_agility_connecting *connecting,
     const kmip_agility_connection *connection,
     kmip_agility_error **error);
+
+/**
+ * Uses a client of the core (kmipkit.h) that is connected already, as
+ * kmip_client_relay describes it: any client, also one over a transport of the
+ * program (kmip_client_over), with its trace, its request hook, its credentials
+ * and its profile. The store's requests are requests of that client, which the
+ * trace is told and the hook is asked about. For a central server the client is
+ * one that kmip_client_serve would take: not over HTTPS nor with a connection for
+ * each request. From 1.6.0 on.
+ *
+ * THE CLIENT IS THE LIBRARY'S from this call on, also when it fails: the program
+ * neither uses nor frees it. The library calls it on one thread at a time, maybe
+ * one of its own, and calls the `close` of the relay once, on any thread, when it
+ * is done with it. For a central server that may be AFTER kmip_agility_store_free:
+ * the client may be waiting then for the server, and is closed when the server
+ * says something or the client's timeout ends. So what the trace, the hook and the
+ * transport of the client use has to live until `close`, which a program that has
+ * something to free replaces with its own (kmip_relay.close).
+ */
+kmip_status kmip_agility_connecting_relay(
+    kmip_agility_connecting *connecting,
+    const kmip_relay *relay,
+    kmip_agility_error **error);
+
+/**
+ * kmip_agility_connecting_relay with `client`, which is freed with
+ * kmip_client_free when the library is done with it. From 1.6.0 on.
+ */
+static inline kmip_status kmip_agility_connecting_client(
+    kmip_agility_connecting *connecting,
+    kmip_client *client,
+    kmip_agility_error **error)
+{
+    kmip_relay relay = KMIP_RELAY_INIT;
+    /* Without a client the relay says nothing, and the next call refuses it. */
+    (void)kmip_client_relay(client, &relay, NULL);
+    return kmip_agility_connecting_relay(connecting, &relay, error);
+}
 
 /**
  * Does not connect, for `reason` (UTF-8, required), which the store tells as
@@ -2488,6 +2576,19 @@ kmip_status kmip_agility_profile_load_file(const char *path, kmip_agility_error 
 
 /** Loads a server profile from its text, as kmip_agility_profile_load_file does from a file. */
 kmip_status kmip_agility_profile_load_text(const char *text, kmip_agility_error **error);
+
+/**
+ * Loads what a vendor's product adds to KMIP from the file `path`, a vendor.yaml
+ * (vendors/README.md), into this library, as kmip_vendor_load_file loads it into
+ * the core's: from then on the `vendors` of the options of a
+ * kmip_agility_connection may name it. A program that loads one for both calls
+ * both functions. Fails with KMIP_STATUS_INVALID_ARGUMENT, and all that is wrong,
+ * as kmip_vendor_load_file. From 1.6.0 on.
+ */
+kmip_status kmip_agility_vendor_load_file(const char *path, kmip_agility_error **error);
+
+/** Loads it from the text of a vendor.yaml. From 1.6.0 on. */
+kmip_status kmip_agility_vendor_load_text(const char *text, kmip_agility_error **error);
 
 /** What a store reads its policies from. */
 typedef struct kmip_agility_source kmip_agility_source;
@@ -3001,6 +3102,32 @@ typedef struct kmip_agility_central_options {
      * client. 0: 256. From 1.6.0 on; an older library refuses it.
      */
     size_t max_connections_per_client;
+    /**
+     * Refuses the clients whose certificate, or one of its chain, was revoked,
+     * looked for in the certificate revocation lists (CRL) of this PEM file: the
+     * list of every authority of the chain, one after another. It is read again
+     * for each connection, so a new list is used from the next one on. WHILE IT
+     * CANNOT BE USED, OR ITS Next Update HAS PASSED, NOBODY IS ACCEPTED. A
+     * connection already open is not looked at again. Null: nothing is looked for.
+     * This field and those after it are from 1.6.0 on; an older library refuses
+     * them.
+     */
+    const char *crl_file;
+    /** The lists, PEM in memory, for as long as the server lives. With crl_file, all count. */
+    kmip_bytes crl_pem;
+    /**
+     * Accepts only clients whose certificate is for one of these
+     * server_names_count names, a host name or an IP address, looked for as the
+     * server_names of kmip_listener_options. None: any certificate of the
+     * authorities.
+     */
+    const char *const *server_names;
+    size_t server_names_count;
+    /**
+     * The most items of a message of a client, counting each structure and each
+     * field; the answer to a check too. 0: 16,384.
+     */
+    size_t max_message_items;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

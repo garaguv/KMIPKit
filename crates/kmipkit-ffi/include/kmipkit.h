@@ -7783,6 +7783,100 @@ void kmip_probe_result_free(kmip_probe_result *result);
 
 #endif /* KMIP_NO_PROBE */
 
+/* ---- relay ---- */
+
+/**
+ * What a `kmip_relay_give` is given is a message, in TTLV.
+ */
+#define KMIP_RELAY_MESSAGE 1u
+
+/**
+ * It is nothing: the server closed the connection.
+ */
+#define KMIP_RELAY_CLOSED 2u
+
+/**
+ * It is why there is no message, in UTF-8.
+ */
+#define KMIP_RELAY_FAILED 3u
+
+/**
+ * Receives what a function of a `kmip_relay` gives, with the `to` given to
+ * that function: `what`, a `KMIP_RELAY_*`, and its bytes, lent for the call.
+ */
+typedef void (*kmip_relay_give)(void *, uint32_t, const uint8_t *, size_t);
+
+/**
+ * What another library of KMIPKit needs to use a client of this one: filled by
+ * `kmip_client_relay` and given to `kmip_agility_connecting_relay`
+ * (`kmipkit_agility.h`). A program calls none of its functions.
+ */
+typedef struct kmip_relay {
+    /**
+     * `sizeof` this structure, from its `_INIT` macro: the library reads
+     * no more of it than that, and takes the rest as not given.
+     */
+    size_t size;
+    /**
+     * The client: what `exchange`, `receive` and `reply` are called with.
+     */
+    void *client;
+    /**
+     * The version of KMIP it speaks, `KMIP_VERSION_*`.
+     */
+    uint32_t version;
+    /**
+     * What it does with the attributes it cannot read,
+     * `KMIP_UNREADABLE_ATTRIBUTES_*`.
+     */
+    uint32_t unreadable_attributes;
+    /**
+     * Whether an answer must be about the object asked for,
+     * `KMIP_IDENTIFIER_CHECK_*`.
+     */
+    uint32_t identifier_check;
+    /**
+     * Sends a request of another client as one of this client, and gives the
+     * message of the server. A request answered with nothing gives nothing.
+     */
+    void (*exchange)(void *, const uint8_t *, size_t, kmip_relay_give, void *);
+    /**
+     * Waits for the next request of the server and gives it.
+     */
+    void (*receive)(void *, kmip_relay_give, void *);
+    /**
+     * Sends the answer to it; gives only why it could not.
+     */
+    void (*reply)(void *, const uint8_t *, size_t, kmip_relay_give, void *);
+    /**
+     * Called once, with `close_user`, when the client is not used any more:
+     * it frees the client. A program that has something to free after it, as
+     * what its trace is called with, puts here a function of its own that frees
+     * the client with `kmip_client_free` first. It may be called on any thread.
+     */
+    void (*close)(void *);
+    /**
+     * What `close` is called with: the client.
+     */
+    void *close_user;
+} kmip_relay;
+
+/** A `kmip_relay` with nothing set. */
+#ifdef __cplusplus
+#define KMIP_RELAY_INIT \
+    ([] { kmip_relay value = kmip_relay(); value.size = sizeof(kmip_relay); return value; }())
+#else
+#define KMIP_RELAY_INIT { .size = sizeof(kmip_relay) }
+#endif
+
+/**
+ * Fills `relay`, from `KMIP_RELAY_INIT`, with what another library of KMIPKit
+ * needs to use `client`: any client, with its trace, its request hook and its
+ * transport, or one of a pool. The client is that library's from the moment
+ * the relay is given to it: the program neither uses nor frees it. From 1.6.0 on.
+ */
+kmip_status kmip_client_relay(kmip_client *client, kmip_relay *relay, kmip_error **error);
+
 #ifdef __cplusplus
 }
 #endif

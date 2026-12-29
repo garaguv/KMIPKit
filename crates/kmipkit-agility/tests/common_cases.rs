@@ -356,3 +356,43 @@ fn common_agility_old_keys_of_a_reencryption() {
         }
     }
 }
+
+#[test]
+fn common_agility_defaults_by_name() {
+    use kmipkit_agility as agility;
+    let of = |time: Duration| time.as_millis().to_string();
+    let (shortest, longest) = agility::RECONNECT_BETWEEN;
+    let values = [
+        ("every", of(agility::DEFAULT_EVERY)),
+        ("ping", of(agility::DEFAULT_PING)),
+        ("handshakes", agility::DEFAULT_HANDSHAKES.to_string()),
+        (
+            "handshakes_per_address",
+            agility::DEFAULT_HANDSHAKES_PER_ADDRESS.to_string(),
+        ),
+        ("handshake_timeout", of(agility::DEFAULT_HANDSHAKE_TIMEOUT)),
+        (
+            "max_connections",
+            agility::DEFAULT_MAX_CONNECTIONS.to_string(),
+        ),
+        (
+            "max_connections_per_client",
+            agility::DEFAULT_MAX_CONNECTIONS_PER_CLIENT.to_string(),
+        ),
+        (
+            "max_message_size",
+            agility::DEFAULT_MAX_MESSAGE_SIZE.to_string(),
+        ),
+        ("reconnect_shortest", of(shortest)),
+        ("reconnect_longest", of(longest)),
+        ("shortest_interval", of(agility::SHORTEST_INTERVAL)),
+        ("clients_file", agility::CLIENTS_FILE.to_string()),
+        ("state_folder", agility::STATE_FOLDER.to_string()),
+        ("status_file", agility::STATUS_FILE.to_string()),
+    ];
+    let rows = rows("agility_defaults_by_name");
+    assert_eq!(rows.len(), values.len());
+    for (row, (name, value)) in rows.iter().zip(values) {
+        assert_eq!(row[..], [name, &value]);
+    }
+}

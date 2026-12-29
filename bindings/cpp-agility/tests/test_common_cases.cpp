@@ -4,8 +4,16 @@
 #include "agility_harness.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <span>
 #include <string>
+#include <thread>
+#include <utility>
+#include <vector>
 
 #include <cases.hpp>
 
@@ -55,6 +63,216 @@ Item parameters(spec::BlockCipherMode mode) {
     }
     made.random_iv = true;
     return made.to_item();
+}
+
+/// The options of a central server that gives the policy payments, of `folder`, to the program
+/// "client".
+CentralOptions central_of(const Folder& folder) {
+    put(folder.string(), version(1, "DES"));
+    write(folder.in("clients.yaml"),
+          "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+    CentralOptions options{};
+    options.folder = folder.string();
+    options.certificate_file = file("server.pem");
+    options.key_file = file("server.key");
+    options.ca_file = file("ca.pem");
+    options.address = "127.0.0.1:0";
+    return options;
+}
+
+template <typename Happened>
+void until(const Happened& happened) {
+    for (int times = 0; times < 1000; ++times) {
+        if (happened()) {
+            return;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    KMIP_CHECK(false);
+}
+
+/// Why a new store of `source` gives no guard; empty if it does, whose policy has then `serial`.
+std::string refused(Source source, std::uint64_t serial, Status status = Status::Unavailable) {
+    Store store(std::move(source));
+    try {
+        KMIP_CHECK_EQ(store.guard(Mode::Enforce).policies().at(0).serial(), serial);
+        return {};
+    } catch (const AgilityError& error) {
+        KMIP_CHECK(error.status() == status);
+        return error.what();
+    }
+}
+
+void common_agility_central_that_looks_at_who_comes() {
+    const std::string elsewhere = "kms.example.com";
+    const std::string none = file("ca.crl"), with_client = file("revoked.crl");
+    const auto bytes = [](const std::string& path) {
+        const std::string text = read(path);
+        return std::vector<std::uint8_t>(text.begin(), text.end());
+    };
+    const std::vector<std::pair<std::function<void(CentralOptions&)>, bool>> cases{
+        {[&](auto& o) { o.crl_file = none, o.server_names = {elsewhere, "client"}; }, true},
+        {[&](auto& o) { o.server_names = {elsewhere}; }, false},
+        {[&](auto& o) { o.crl_file = with_client; }, false},
+        {[&](auto& o) { o.crl_pem = bytes(none); }, true},
+        {[&](auto& o) { o.crl_pem = bytes(with_client); }, false},
+        {[&](auto& o) { o.max_message_items = 2; }, false},
+    };
+    for (const auto& [say, let_in] : cases) {
+        const Folder folder;
+        CentralOptions options = central_of(folder);
+        say(options);
+        const auto central = CentralServer::start(options);
+        KMIP_CHECK_EQ(refused(Source::central(connection(central.port())), 1).empty(), let_in);
+    }
+}
+
+void common_agility_vendor_of_the_program() {
+    agility::Connection given{};
+    given.options = ClientOptions{};
+    given.options->host = "kms.example.com";
+    given.options->vendors = {Vendor{"Acme KMS"}};
+    const auto fails = [](const auto& body) {
+        try {
+            body();
+            KMIP_CHECK(false);
+        } catch (const AgilityError& error) {
+            KMIP_CHECK(error.status() == Status::InvalidArgument);
+            KMIP_CHECK(!std::string(error.what()).empty());
+        }
+    };
+    fails([&] { (void)Source::central(given); });
+    const auto path = std::filesystem::path("vendors") / "example.yaml";
+    LoadedVendors::load(path.string());
+    LoadedVendors::load_text(read(path));
+    (void)Source::central(given);
+    fails([] { LoadedVendors::load_text("product: Acme KMS\n"); });
+}
+
+void common_agility_log_of_the_program() {
+    const Folder folder;
+    const CentralOptions options = central_of(folder);
+    write(folder.in("broken.yaml"), "format: 1\nname: broken\nrules: 7\n");
+    std::mutex mutex;
+    std::vector<LogRecord> told;
+    {
+        const ScopedLogger logger(LogLevel::Warn, [&](const LogRecord& record) {
+            const std::lock_guard lock(mutex);
+            told.push_back(record);
+        });
+        (void)CentralServer::start(options);
+    }
+    KMIP_CHECK(std::ranges::any_of(told, [](const LogRecord& record) {
+        return record.level == LogLevel::Warn && record.target == "kmipkit::agility" &&
+               contains(record.message, "broken.yaml");
+    }));
+    told.clear();
+    (void)CentralServer::start(options);
+    KMIP_CHECK(told.empty());
+}
+
+/// A transport of the program: another client carries its messages.
+class Through final : public CustomTransport {
+public:
+    explicit Through(Client client) : client_(std::move(client)) {}
+
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> request) override {
+        return client_.exchange(request).bytes();
+    }
+
+private:
+    Client client_;
+};
+
+void common_agility_store_with_a_client_of_the_program() {
+    const Folder folder;
+    CentralOptions options_of = central_of(folder);
+    options_of.every = std::chrono::milliseconds(50);
+    const auto central = CentralServer::start(options_of);
+    std::atomic<int> gets = 0, asked = 0;
+    const ClientOptions plain = options(central.port(), {});
+    ClientOptions both = plain;
+    both.trace = [&](const TraceEvent& event) { gets += event.operation == "Get" ? 1 : 0; };
+    both.request_hook = [&](const Item&) {
+        ++asked;
+        return Verdict::send();
+    };
+    const auto of_a_client = [](Client client) {
+        agility::Connection made{};
+        made.client = std::make_shared<Client>(std::move(client));
+        return made;
+    };
+    agility::Connection with_options{};
+    with_options.options = both;
+    // A function that gives a client, and the options themselves.
+    std::vector<Source> sources;
+    sources.push_back(Source::central([&] { return of_a_client(Client::connect(both)); }));
+    sources.push_back(Source::central(with_options));
+    std::uint64_t serial = 1;
+    for (Source& source : sources) {
+        gets = asked = 0;
+        Store store(std::move(source));
+        const Guard guard = store.guard(Mode::Enforce);
+        const auto now = [&] { return guard.policies().at(0).serial(); };
+        KMIP_CHECK_EQ(now(), serial);
+        KMIP_CHECK_EQ(gets.load(), 1);
+        KMIP_CHECK(asked.load() > 1);
+        until([&] {
+            return std::ranges::any_of(
+                central.clients(), [](const ClientReport& client) { return client.listening; });
+        });
+        put(folder.string(), version(static_cast<int>(++serial), "DES"));
+        until([&] { return now() == serial; });
+    }
+
+    for (const bool refuses : {false, true}) {
+        const auto over = [&] {
+            Client under = Client::connect(plain);
+            const Version of = under.version();
+            Client client = Client::over(std::make_unique<Through>(std::move(under)), of);
+            client.set_request_hook([refuses](const Item& message) {
+                return refuses && operation_of(message) == spec::Operation::Get
+                    ? Verdict::refuse("no Get today")
+                    : Verdict::send();
+            });
+            return of_a_client(std::move(client));
+        };
+        const std::string why = refused(Source::kmip(over, {"payments"}), 3);
+        KMIP_CHECK(refuses ? contains(why, "no Get today") : why.empty());
+    }
+
+    // To the program it is closed; and one that is closed is not taken.
+    const agility::Connection kept = of_a_client(Client::connect(plain));
+    KMIP_CHECK(refused(Source::kmip([&] { return kept; }, {"payments"}), 3).empty());
+    KMIP_CHECK(!kept.client->is_open());
+    KMIP_CHECK(contains(refused(Source::kmip([&] { return kept; }, {"payments"}), 3), "closed"));
+    try {
+        (void)Source::central(kept);
+        KMIP_CHECK(false);
+    } catch (const AgilityError& error) {
+        KMIP_CHECK(error.status() == Status::InvalidArgument);
+    }
+}
+
+void common_agility_defaults_by_name() {
+    const auto ms = [](std::chrono::milliseconds time) { return std::to_string(time.count()); };
+    const std::vector<std::vector<std::string>> values{
+        {"every", ms(kDefaultEvery)},
+        {"ping", ms(kDefaultPing)},
+        {"handshakes", std::to_string(kDefaultHandshakes)},
+        {"handshakes_per_address", std::to_string(kDefaultHandshakesPerAddress)},
+        {"handshake_timeout", ms(kDefaultHandshakeTimeout)},
+        {"max_connections", std::to_string(kDefaultMaxConnections)},
+        {"max_connections_per_client", std::to_string(kDefaultMaxConnectionsPerClient)},
+        {"max_message_size", std::to_string(kDefaultMaxMessageSize)},
+        {"reconnect_shortest", ms(kDefaultReconnectShortest)},
+        {"reconnect_longest", ms(kDefaultReconnectLongest)},
+        {"shortest_interval", ms(kShortestInterval)},
+        {"clients_file", std::string(kClientsFile)},
+        {"state_folder", std::string(kStateFolder)},
+        {"status_file", std::string(kStatusFile)},
+    };
+    KMIP_CHECK(rows("agility_defaults_by_name") == values);
 }
 
 void common_agility_old_keys_of_a_reencryption() {
@@ -175,6 +393,13 @@ int main() {
             on.before = nullptr;
             KMIP_CHECK(on.guard.key(on.client, "cpp-common-refused") == made);
         }},
+        {"common_agility_central_that_looks_at_who_comes",
+         common_agility_central_that_looks_at_who_comes},
+        {"common_agility_vendor_of_the_program", common_agility_vendor_of_the_program},
+        {"common_agility_log_of_the_program", common_agility_log_of_the_program},
+        {"common_agility_store_with_a_client_of_the_program",
+         common_agility_store_with_a_client_of_the_program},
+        {"common_agility_defaults_by_name", common_agility_defaults_by_name},
         {"common_agility_listener_with_times_of_zero", [] {
             const Folder folder;
             put(folder.string(), version(1, "DES"));

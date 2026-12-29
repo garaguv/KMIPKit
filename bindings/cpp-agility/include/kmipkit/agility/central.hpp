@@ -19,6 +19,30 @@ namespace detail {
 struct CentralState;
 } // namespace detail
 
+/// What a central server does unless told otherwise: how often it reads its folder
+/// (`CentralOptions::every`).
+inline constexpr std::chrono::milliseconds kDefaultEvery{1000};
+/// How often it asks each client whether it is there.
+inline constexpr std::chrono::milliseconds kDefaultPing{10'000};
+/// Its TLS handshakes at once.
+inline constexpr std::size_t kDefaultHandshakes = 64;
+/// Those from one address.
+inline constexpr std::size_t kDefaultHandshakesPerAddress = 8;
+/// How long a handshake may take.
+inline constexpr std::chrono::milliseconds kDefaultHandshakeTimeout{5000};
+/// Its connections open at once.
+inline constexpr std::size_t kDefaultMaxConnections = 2048;
+/// Those with one Common Name.
+inline constexpr std::size_t kDefaultMaxConnectionsPerClient = 256;
+/// The largest answer to a check it reads, in bytes.
+inline constexpr std::size_t kDefaultMaxMessageSize = 2 * 1024 * 1024;
+/// The file of the assignments, in the folder of the policies.
+inline constexpr std::string_view kClientsFile = "clients.yaml";
+/// The state folder, in the folder of the policies.
+inline constexpr std::string_view kStateFolder = ".state";
+/// The file of the status, in the state folder.
+inline constexpr std::string_view kStatusFile = "status.json";
+
 /// How a central server starts. Required: the folder; a certificate, in one of three ways
 /// (`certificate_file` with `key_file`, `certificate_pem` with `key_pem`, or `pkcs12`); and the
 /// authorities of the clients (`ca_file`, `ca_pem` or both). Every other setting has a default,
@@ -100,6 +124,19 @@ struct CentralOptions {
     /// Connections open at once with one Common Name; 256 by default. Past it, a new one is
     /// closed. The copies of a program that share a certificate are one client. From 1.6.0 on.
     std::size_t max_connections_per_client{0};
+    /// The certificate revocation lists (CRL), a PEM file, in which the certificate of each client,
+    /// and those of its chain, are looked for: a revoked one is not let in. The file is read again
+    /// for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is
+    /// let in. None: nothing is looked for. From 1.6.0 on, as every field after it.
+    std::optional<std::string> crl_file{};
+    /// The lists in memory (PEM), those of the server while it runs; with `crl_file`, all count.
+    std::optional<std::vector<std::uint8_t>> crl_pem{};
+    /// Lets in only the clients whose certificate is for one of these names, a host name or an IP
+    /// address. Empty: any that the authorities signed.
+    std::vector<std::string> server_names{};
+    /// The most items of a message of a client, counting each structure and each field; 16,384 by
+    /// default.
+    std::size_t max_message_items{0};
 };
 
 /// The last version of a policy that a central server sent to a program, and its answer.

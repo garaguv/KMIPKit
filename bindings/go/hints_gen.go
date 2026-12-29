@@ -2101,6 +2101,7 @@ var goNamesTable = [...][2]string{
 	{"kmip_client_exchange", "Client.Exchange"},
 	{"kmip_client_free", "Client.Close"},
 	{"kmip_client_over", "ClientOver"},
+	{"kmip_client_relay", "Client.WithRelay"},
 	{"kmip_client_remove_credential", "Client.RemoveCredential"},
 	{"kmip_client_serve", "Client.Serve"},
 	{"kmip_client_set_request_hook", "Client.SetRequestHook"},
