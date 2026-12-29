@@ -5183,7 +5183,7 @@ msgstr "**시크릿은 텍스트이며 절대 Spring의 표현식이 아닙니�
 
 #: docs/java/spring-boot.md
 msgid "Do not write a secret inside an expression of yours, nor right after a `#`: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. Its text would be part of the expression, whatever it says. Take the secret whole, and split it in the code. Nor give one to a setting that a library evaluates as an expression."
-msgstr "시크릿을 직접 쓴 표현식 안에 쓰지 말고, `#` 바로 뒤에도 쓰지 마세요: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. 그 텍스트가 무엇이든 표현식의 일부가 됩니다. 시크릿을 통째로 받아 코드에서 나누세요. 라이브러리가 표현식으로 평가하는 설정에도 시크릿을 주지 마세요."
+msgstr "직접 작성한 표현식 안에 시크릿을 쓰지 말고, `#` 바로 뒤에도 쓰지 마세요: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. 그 텍스트가 무엇이든 표현식의 일부가 됩니다. 시크릿을 통째로 받아 코드에서 나누세요. 라이브러리가 표현식으로 평가하는 설정에도 시크릿을 주지 마세요."
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."
