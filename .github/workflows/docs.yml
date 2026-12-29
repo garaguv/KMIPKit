@@ -48,7 +48,7 @@ jobs:
           languages=
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             changed=$(git diff --name-status --no-renames HEAD^1 HEAD)
-            if ! grep -qE 'docs/website/|xtask/(Cargo\.toml|src/(site|translations))|workflows/docs\.yml' <<< "$changed"; then
+            if ! grep -qE 'docs/website/|xtask/(Cargo\.toml|src/(search|site|translations))|workflows/docs\.yml' <<< "$changed"; then
               if ! grep -qE '^D|\.md$|docs/(schemas|translations)/' <<< "$changed"; then
                 echo 'No page, and no file taken away: there is nothing to build.'
                 exit 0
