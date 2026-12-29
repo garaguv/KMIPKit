@@ -3979,7 +3979,7 @@ msgstr "Тогда `await signer.token({ sub: 'ana', exp: Math.floor(Date.now() 
 
 #: docs/node/jwt.md
 msgid "**The libraries of tokens cannot sign with it.** `jose` and `jsonwebtoken`, the most used, take the key itself and not a function that signs. So the token is written as above, and **the library verifies it**: from the JWK Set, a token of KMIPKit is as any other. Do not write the verification yourself: it is more than the signature."
-msgstr "**Библиотеки токенов подписывать им не могут.** `jose` и `jsonwebtoken`, самые используемые, принимают сам ключ, а не функцию, которая подписывает. Поэтому токен записывают, как показано выше, а **проверяет его библиотека**: по JWK Set токен от KMIPKit — такой же, как любой другой. Не пишите проверку сами: она больше, чем подпись."
+msgstr "**Библиотеки токенов подписывать им не могут.** `jose` и `jsonwebtoken`, самые используемые, принимают сам ключ, а не функцию, которая подписывает. Поэтому токен записывают, как показано выше, а **проверяет его библиотека**: по JWK Set токен от KMIPKit — такой же, как любой другой. Не пишите проверку сами: одной подписью она не ограничивается."
 
 #: docs/node/jwt.md
 msgid "What the program answers at `/.well-known/jwks.json`: the key that signs, and the others that are still, or already, published. `jwkSet` makes it, and `key.jwk` is the JSON Web Key of one alone:"
@@ -4183,7 +4183,7 @@ msgstr "Освобождаются при сборке мусора"
 
 #: docs/node/safety.md
 msgid "`close()` waits for the calls in progress; calls made after it are a `StateError`. Closing again does nothing. That of a pool closes the clients it lent first."
-msgstr ""
+msgstr "`close()` ждёт выполняющихся вызовов; вызовы, сделанные после него, — это `StateError`. Повторное закрытие ничего не делает. Пул при закрытии сначала закрывает выданных им клиентов."
 
 #: docs/node/safety.md
 msgid "An object cannot be closed from a function that one of its own calls waits for (a request hook, a transport, a handler): it would wait for itself. That is a `StateError` too. An `AcceptedConnection` can be closed from its handler: it ends when that function does."
