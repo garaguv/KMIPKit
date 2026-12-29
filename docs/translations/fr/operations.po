@@ -3,415 +3,415 @@ msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/rust/operations.md
 msgid "Part of the [Rust guide](1). Each KMIP operation is a method of `Client` with the arguments that it always needs. The method returns a `Call`: refine it with its methods, and `.send()?` sends it and returns the response."
-msgstr ""
+msgstr "Fait partie du [guide de Rust](1). Chaque opération KMIP est une méthode de `Client`, avec les arguments dont elle a toujours besoin. La méthode renvoie un `Call` : précisez-le avec ses méthodes, et `.send()?` l'envoie et renvoie la réponse."
 
 #: docs/rust/operations.md
 msgid "Each operation has a page, with a basic example, an advanced one, and the fields of its request and its response. The tables below have them all, by what they are for."
-msgstr ""
+msgstr "Chaque opération a une page, avec un exemple de base, un exemple avancé, et les champs de sa requête et de sa réponse. Les tableaux ci-dessous les donnent toutes, selon ce à quoi elles servent."
 
 #: docs/rust/operations.md
 msgid "**The response type** has the name of the operation (`CreateResponse` for *Create*), in `kmipkit::protocol::operations`."
-msgstr ""
+msgstr "**Le type de la réponse** porte le nom de l'opération (`CreateResponse` pour *Create*), dans `kmipkit::protocol::operations`."
 
 #: docs/rust/operations.md
 msgid "**A field that no method covers** is reached with `.with(|request| request.field = ...)` ([requests](1)). Every shortcut and refinement is in [shortcuts](2)."
-msgstr ""
+msgstr "**Un champ qu'aucune méthode ne couvre** s'atteint avec `.with(|request| request.field = ...)` ([requêtes](1)). Tous les raccourcis et toutes les précisions sont dans [les raccourcis](2)."
 
 #: docs/rust/operations.md
 msgid "**Versions.** An operation that the KMIP version of the connection does not have is refused before anything is sent ([versioning.md](1)). An operation that the server does not have is refused by the server."
-msgstr ""
+msgstr "**Versions.** Une opération que la version de KMIP de la connexion n'a pas est refusée avant tout envoi ([versioning.md](1)). Une opération que le serveur n'a pas est refusée par le serveur."
 
 #: docs/rust/operations.md
 msgid "**The asynchronous client** (`kmipkit::aio::Client`) has the same methods."
-msgstr ""
+msgstr "**Le client asynchrone** (`kmipkit::aio::Client`) a les mêmes méthodes."
 
 #: docs/rust/operations.md
 msgid "Making and storing objects"
-msgstr ""
+msgstr "Créer et stocker des objets"
 
 #: docs/rust/operations.md
 msgid "Makes a symmetric key, or a secret, on the server."
-msgstr ""
+msgstr "Crée une clé symétrique, ou un secret, sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Makes a public and a private key on the server."
-msgstr ""
+msgstr "Crée une clé publique et une clé privée sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Stores on the server an object the program already has."
-msgstr ""
+msgstr "Stocke sur le serveur un objet que le programme a déjà."
 
 #: docs/rust/operations.md
 msgid "Stores an object with its identifier and all its attributes, as they were in another server."
-msgstr ""
+msgstr "Stocke un objet avec son identifiant et tous ses attributs, tels qu'ils étaient sur un autre serveur."
 
 #: docs/rust/operations.md
 msgid "Makes a key or a secret from others the server has."
-msgstr ""
+msgstr "Crée une clé ou un secret à partir d'autres que le serveur a."
 
 #: docs/rust/operations.md
 msgid "Makes a key in parts, or splits one the server has."
-msgstr ""
+msgstr "Crée une clé en plusieurs parts, ou fractionne une clé que le serveur a."
 
 #: docs/rust/operations.md
 msgid "Rebuilds a key or a secret from its parts."
-msgstr ""
+msgstr "Reconstruit une clé ou un secret à partir de ses parts."
 
 #: docs/rust/operations.md
 msgid "Reading and finding objects"
-msgstr ""
+msgstr "Lire et trouver des objets"
 
 #: docs/rust/operations.md
 msgid "Returns an object, with its key, in the clear or wrapped."
-msgstr ""
+msgstr "Renvoie un objet, avec sa clé, en clair ou enveloppée."
 
 #: docs/rust/operations.md
 msgid "Returns an object with all its attributes, to move it to another server."
-msgstr ""
+msgstr "Renvoie un objet avec tous ses attributs, pour le déplacer vers un autre serveur."
 
 #: docs/rust/operations.md
 msgid "Finds the objects whose attributes match."
-msgstr ""
+msgstr "Trouve les objets dont les attributs correspondent."
 
 #: docs/rust/operations.md
 msgid "Asks whether an object may be used in a given way, without using it."
-msgstr ""
+msgstr "Demande si un objet peut être utilisé d'une certaine façon, sans l'utiliser."
 
 #: docs/rust/operations.md
 msgid "Life of an object"
-msgstr ""
+msgstr "La vie d'un objet"
 
 #: docs/rust/operations.md
 msgid "Lets an object be used."
-msgstr ""
+msgstr "Permet d'utiliser un objet."
 
 #: docs/rust/operations.md
 msgid "Takes an object out of use, with the reason."
-msgstr ""
+msgstr "Met un objet hors d'usage, avec la raison."
 
 #: docs/rust/operations.md
 msgid "Ends the use of an object that is not compromised."
-msgstr ""
+msgstr "Met fin à l'usage d'un objet qui n'est pas compromis."
 
 #: docs/rust/operations.md
 msgid "Destroys the key of an object; its attributes stay."
-msgstr ""
+msgstr "Détruit la clé d'un objet ; ses attributs restent."
 
 #: docs/rust/operations.md
 msgid "Removes an object and everything the server knew of it."
-msgstr ""
+msgstr "Supprime un objet et tout ce que le serveur savait de lui."
 
 #: docs/rust/operations.md
 msgid "Tells the server that an object may be moved to slower storage."
-msgstr ""
+msgstr "Indique au serveur qu'un objet peut être déplacé vers un stockage plus lent."
 
 #: docs/rust/operations.md
 msgid "Brings an archived object back."
-msgstr ""
+msgstr "Ramène un objet archivé."
 
 #: docs/rust/operations.md
 msgid "Replaces a symmetric key with a new one that has its attributes."
-msgstr ""
+msgstr "Remplace une clé symétrique par une nouvelle qui a ses attributs."
 
 #: docs/rust/operations.md
 msgid "Replaces a key pair with a new one that has its attributes."
-msgstr ""
+msgstr "Remplace une paire de clés par une nouvelle qui a ses attributs."
 
 #: docs/rust/operations.md
 msgid "Asks for how long a copy of an object may be used."
-msgstr ""
+msgstr "Demande pendant combien de temps une copie d'un objet peut être utilisée."
 
 #: docs/rust/operations.md
 msgid "Reserves part of what a key may still be used for."
-msgstr ""
+msgstr "Réserve une partie de l'usage qu'il reste à une clé."
 
 #: docs/rust/operations.md
 msgid "Returns attributes of an object."
-msgstr ""
+msgstr "Renvoie des attributs d'un objet."
 
 #: docs/rust/operations.md
 msgid "Returns which attributes an object has, without their values."
-msgstr ""
+msgstr "Renvoie quels attributs a un objet, sans leurs valeurs."
 
 #: docs/rust/operations.md
 msgid "Gives an object an attribute it does not have, or one more value."
-msgstr ""
+msgstr "Donne à un objet un attribut qu'il n'a pas, ou une valeur de plus."
 
 #: docs/rust/operations.md
 msgid "Sets an attribute that has one value, whether or not it had one."
-msgstr ""
+msgstr "Fixe un attribut à valeur unique, qu'il en ait déjà une ou non."
 
 #: docs/rust/operations.md
 msgid "Changes one value of an attribute."
-msgstr ""
+msgstr "Change une valeur d'un attribut."
 
 #: docs/rust/operations.md
 msgid "Removes an attribute, or one of its values."
-msgstr ""
+msgstr "Supprime un attribut, ou une de ses valeurs."
 
 #: docs/rust/operations.md
 msgid "Adds to, subtracts from or negates an attribute, without reading it."
-msgstr ""
+msgstr "Ajoute à un attribut, en soustrait ou en change le signe, sans le lire."
 
 #: docs/rust/operations.md
 msgid "Encrypts data with a key that stays on the server."
-msgstr ""
+msgstr "Chiffre des données avec une clé qui reste sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Decrypts data with a key that stays on the server."
-msgstr ""
+msgstr "Déchiffre des données avec une clé qui reste sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Signs data with a private key that stays on the server."
-msgstr ""
+msgstr "Signe des données avec une clé privée qui reste sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Checks a signature with a public key of the server."
-msgstr ""
+msgstr "Vérifie une signature avec une clé publique du serveur."
 
 #: docs/rust/operations.md
 msgid "Computes a message authentication code with a key of the server."
-msgstr ""
+msgstr "Calcule un code d'authentification de message avec une clé du serveur."
 
 #: docs/rust/operations.md
 msgid "Checks a message authentication code with a key of the server."
-msgstr ""
+msgstr "Vérifie un code d'authentification de message avec une clé du serveur."
 
 #: docs/rust/operations.md
 msgid "Computes a digest on the server."
-msgstr ""
+msgstr "Calcule un hash sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Makes a secret that only the holder of a private key can recover."
-msgstr ""
+msgstr "Crée un secret que seul le détenteur d'une clé privée peut retrouver."
 
 #: docs/rust/operations.md
 msgid "Recovers a secret that was encapsulated for a private key."
-msgstr ""
+msgstr "Retrouve un secret qui a été encapsulé pour une clé privée."
 
 #: docs/rust/operations.md
 msgid "Returns random bytes of the server."
-msgstr ""
+msgstr "Renvoie des octets aléatoires du serveur."
 
 #: docs/rust/operations.md
 msgid "Gives the server's random generator more seed."
-msgstr ""
+msgstr "Donne de la graine en plus au générateur aléatoire du serveur."
 
 #: docs/rust/operations.md
 msgid "Issues a certificate for a public key."
-msgstr ""
+msgstr "Émet un certificat pour une clé publique."
 
 #: docs/rust/operations.md
 msgid "Renews a certificate, for the same key."
-msgstr ""
+msgstr "Renouvelle un certificat, pour la même clé."
 
 #: docs/rust/operations.md
 msgid "Checks a chain of certificates."
-msgstr ""
+msgstr "Vérifie une chaîne de certificats."
 
 #: docs/rust/operations.md
 msgid "Replaces the certificate this client authenticates with."
-msgstr ""
+msgstr "Remplace le certificat avec lequel ce client s'authentifie."
 
 #: docs/rust/operations.md
 msgid "The server and the session"
-msgstr ""
+msgstr "Le serveur et la session"
 
 #: docs/rust/operations.md
 msgid "Asks which KMIP versions the server speaks."
-msgstr ""
+msgstr "Demande quelles versions de KMIP parle le serveur."
 
 #: docs/rust/operations.md
 msgid "Asks what the server supports and who it is."
-msgstr ""
+msgstr "Demande ce que le serveur prend en charge et qui il est."
 
 #: docs/rust/operations.md
 msgid "Checks that the server answers."
-msgstr ""
+msgstr "Vérifie que le serveur répond."
 
 #: docs/rust/operations.md
 msgid "Writes a message in the server's log."
-msgstr ""
+msgstr "Écrit un message dans le log du serveur."
 
 #: docs/rust/operations.md
 msgid "Gets a ticket to authenticate later requests with."
-msgstr ""
+msgstr "Obtient un ticket pour authentifier les requêtes suivantes."
 
 #: docs/rust/operations.md
 msgid "Gets a ticket for somebody else, for only some operations."
-msgstr ""
+msgstr "Obtient un ticket pour quelqu'un d'autre, pour certaines opérations seulement."
 
 #: docs/rust/operations.md
 msgid "Ends a ticket."
-msgstr ""
+msgstr "Met fin à un ticket."
 
 #: docs/rust/operations.md
 msgid "Exchanges the roles of client and server on this connection."
-msgstr ""
+msgstr "Échange les rôles du client et du serveur sur cette connexion."
 
 #: docs/rust/operations.md
 msgid "Asks what limits the server puts on the attributes of new objects."
-msgstr ""
+msgstr "Demande quelles limites le serveur impose aux attributs des nouveaux objets."
 
 #: docs/rust/operations.md
 msgid "Replaces the limits on the attributes of new objects."
-msgstr ""
+msgstr "Remplace les limites des attributs des nouveaux objets."
 
 #: docs/rust/operations.md
 msgid "Replaces the attributes new objects get when the client gives none."
-msgstr ""
+msgstr "Remplace les attributs que reçoivent les nouveaux objets quand le client n'en donne aucun."
 
 #: docs/rust/operations.md
 msgid "Calls a function of PKCS#11 on the server."
-msgstr ""
+msgstr "Appelle une fonction de PKCS#11 sur le serveur."
 
 #: docs/rust/operations.md
 msgid "Tells a server under test where a test case begins and ends."
-msgstr ""
+msgstr "Indique à un serveur en cours de test où commence et où finit un cas de test."
 
 #: docs/rust/operations.md
 msgid "Requests answered later"
-msgstr ""
+msgstr "Les requêtes dont la réponse vient plus tard"
 
 #: docs/rust/operations.md
 msgid "Asks for the result of a request the server is still doing."
-msgstr ""
+msgstr "Demande le résultat d'une requête que le serveur est encore en train de traiter."
 
 #: docs/rust/operations.md
 msgid "Asks the server to stop a request it is still doing."
-msgstr ""
+msgstr "Demande au serveur d'arrêter une requête qu'il est encore en train de traiter."
 
 #: docs/rust/operations.md
 msgid "Asks the server to finish a pending request now."
-msgstr ""
+msgstr "Demande au serveur de terminer maintenant une requête en attente."
 
 #: docs/rust/operations.md
 msgid "Lists the requests the server has not finished, or nobody has collected."
-msgstr ""
+msgstr "Liste les requêtes que le serveur n'a pas terminées, ou que personne n'a récupérées."
 
 #: docs/rust/operations.md
 msgid "Users, groups and credentials"
-msgstr ""
+msgstr "Utilisateurs, groupes et informations d'identification"
 
 #: docs/rust/operations.md
 msgid "Makes a user of the server."
-msgstr ""
+msgstr "Crée un utilisateur du serveur."
 
 #: docs/rust/operations.md
 msgid "Makes a group."
-msgstr ""
+msgstr "Crée un groupe."
 
 #: docs/rust/operations.md
 msgid "Stores what a user authenticates with."
-msgstr ""
+msgstr "Stocke ce avec quoi un utilisateur s'authentifie."
 
 #: docs/rust/operations.md
 msgid "The client answers these ([how](1))."
-msgstr ""
+msgstr "C'est le client qui répond à celles-ci ([comment](1))."
 
 #: docs/rust/operations.md
 msgid "The server gives the client an object."
-msgstr ""
+msgstr "Le serveur donne un objet au client."
 
 #: docs/rust/operations.md
 msgid "The server says that attributes of an object changed."
-msgstr ""
+msgstr "Le serveur annonce que des attributs d'un objet ont changé."
 
 #: docs/rust/operations.md
 msgid "The server asks what the client supports."
-msgstr ""
+msgstr "Le serveur demande ce que le client prend en charge."
 
 #: docs/rust/operations.md
 msgid "The server asks which KMIP versions the client speaks."
-msgstr ""
+msgstr "Le serveur demande quelles versions de KMIP parle le client."
 
 #: docs/rust/operations.md
 msgid "The server gives the client back its role."
-msgstr ""
+msgstr "Le serveur rend son rôle au client."
 
 #: docs/rust/operations.md
 msgid "Every call in one place"
-msgstr ""
+msgstr "Tous les appels au même endroit"
 
 #: docs/rust/operations.md
 msgid "One line per call of `Client`, to look for a name or to copy; the comment names the KMIP operation and, in parentheses, the KMIP versions that have it when they are not all three. What each shortcut fills, and how it is written in the other languages, is in [shortcuts.md](1)."
-msgstr ""
+msgstr "Une ligne par appel de `Client`, pour chercher un nom ou pour copier ; le commentaire donne le nom de l'opération KMIP et, entre parenthèses, les versions de KMIP qui l'ont quand ce ne sont pas les trois. Ce que remplit chaque raccourci, et comment il s'écrit dans les autres langages, est dans [shortcuts.md](1)."
 
 #: docs/rust/operations.md
 msgid "This page is complete by construction: `cargo xtask doc-examples --check` compiles it and fails if a call of `Client` is missing from it."
-msgstr ""
+msgstr "Cette page est complète par construction : `cargo xtask doc-examples --check` la compile et échoue s'il y manque un appel de `Client`."
 
 #: docs/rust/operations.md
 msgid "In the fragments, `id`, `key`, `private_key`, `public_key` and `certificate` are identifiers (`&Identifier`, `&str` or `String`), `data` and `signature` are bytes, and `object` is a `ManagedObject`."
-msgstr ""
+msgstr "Dans les fragments, `id`, `key`, `private_key`, `public_key` et `certificate` sont des identifiants (`&Identifier`, `&str` ou `String`), `data` et `signature` sont des octets, et `object` est un `ManagedObject`."
 
 #: docs/rust/operations.md
 msgid "Objects: create, store, fetch, retire"
-msgstr ""
+msgstr "Objets : créer, stocker, récupérer, mettre hors service"
 
 #: docs/rust/operations.md
 msgid "Guides: [Keys, certificates and attributes](1)."
-msgstr ""
+msgstr "Guides : [Clés, certificats et attributs](1)."
 
 #: docs/rust/operations.md
 msgid "Reading and changing attributes"
-msgstr ""
+msgstr "Lire et modifier des attributs"
 
 #: docs/rust/operations.md
 msgid "Guide: [Attributes](1)."
-msgstr ""
+msgstr "Guide : [Attributs](1)."
 
 #: docs/rust/operations.md
 msgid "Cryptography"
-msgstr ""
+msgstr "Cryptographie"
 
 #: docs/rust/operations.md
 msgid "Guide: [Cryptography on the server](1)."
-msgstr ""
+msgstr "Guide : [La cryptographie sur le serveur](1)."
 
 #: docs/rust/operations.md
 msgid "The server, sessions and asynchronous requests"
-msgstr ""
+msgstr "Le serveur, les sessions et les requêtes asynchrones"
 
 #: docs/rust/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2). `Client::serve` sends *Set Endpoint Role* itself ([answering the server](3))."
-msgstr ""
+msgstr "Guides : [ce que le serveur prend en charge](1), [les opérations asynchrones](2). `Client::serve` envoie lui-même *Set Endpoint Role* ([répondre au serveur](3))."
 
 #: docs/rust/operations.md
 msgid "Not calls"
-msgstr ""
+msgstr "Ce qui n'est pas un appel"
 
 #: docs/rust/operations.md
 msgid "`client.batch()` ([batches](1))"
-msgstr ""
+msgstr "`client.batch()` ([lots](1))"
 
 #: docs/rust/operations.md
 msgid "Taking an object out of use whatever its state"
-msgstr ""
+msgstr "Mettre un objet hors d'usage, quel que soit son état"
 
 #: docs/rust/operations.md
 msgid "`client.retire(id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([the life of a key](1))"
-msgstr ""
+msgstr "`client.retire(id, reason)` : *Get Attributes*, *Revoke* si l'objet est Active (*Deactivate* en KMIP 3.0, sauf s'il est compromis), *Destroy*, chacun dans son propre message ([la vie d'une clé](1))"
 
 #: docs/rust/operations.md
 msgid "Answering *Put* and *Notify*, which a server sends"
-msgstr ""
+msgstr "Répondre à *Put* et *Notify*, qu'un serveur envoie"
 
 #: docs/rust/operations.md
 msgid "`kmipkit::s2c::Handler` ([answering the server](1)). A program that acts as a server sends them with `client.put(id, object)` and `client.notify(id, attributes)`, from 1.4.0 on"
-msgstr ""
+msgstr "`kmipkit::s2c::Handler` ([répondre au serveur](1)). Un programme qui joue le rôle de serveur les envoie avec `client.put(id, object)` et `client.notify(id, attributes)`, à partir de la 1.4.0"
 
 #: docs/rust/operations.md
 msgid "A request built by hand"
-msgstr ""
+msgstr "Une requête construite à la main"
 
 #: docs/rust/operations.md
 msgid "`client.send(&request)`, with any type that implements `protocol::operations::Operation` ([requests](1))"
-msgstr ""
+msgstr "`client.send(&request)`, avec tout type qui implémente `protocol::operations::Operation` ([requêtes](1))"
 
 #: docs/rust/operations.md
 msgid "A check or a preview without sending"
-msgstr ""
+msgstr "Une vérification ou un aperçu sans envoyer"
 
 #: docs/rust/operations.md
 msgid "`call.validate()`, `call.preview()` ([diagnostics](1))"
@@ -419,711 +419,711 @@ msgstr "`call.validate()`, `call.preview()` ([diagnostic](1))"
 
 #: docs/rust/operations/create.md
 msgid "Create (Rust)"
-msgstr ""
+msgstr "Create (Rust)"
 
 #: docs/rust/operations/create.md
 msgid "Part of the [Rust guide](1): [every operation](2)."
-msgstr ""
+msgstr "Fait partie du [guide de Rust](1) : [toutes les opérations](2)."
 
 #: docs/rust/operations/create.md
 msgid "The server generates a symmetric key or a *Secret Data*, stores it and answers with its *Unique Identifier*. The key never has to leave the server: what is used afterwards is the identifier."
-msgstr ""
+msgstr "Le serveur génère une clé symétrique ou un *Secret Data*, le stocke et répond avec son *Unique Identifier*. La clé n'a jamais à quitter le serveur : ce qui sert ensuite est l'identifiant."
 
 #: docs/rust/operations/create.md
 msgid "The attributes say what is made (*Cryptographic Algorithm*, *Cryptographic Length*) and what it may be used for (*Cryptographic Usage Mask*). A key is made in the state Pre-Active, unless the request gives an *Activation Date* that has come; it has to be Active to be used."
-msgstr ""
+msgstr "Les attributs disent ce qui est créé (*Cryptographic Algorithm*, *Cryptographic Length*) et à quoi cela peut servir (*Cryptographic Usage Mask*). Une clé est créée dans l'état Pre-Active, sauf si la requête donne une *Activation Date* déjà atteinte ; elle doit être Active pour être utilisée."
 
 #: docs/rust/operations/create.md
 msgid "Basic example"
-msgstr ""
+msgstr "Exemple de base"
 
 #: docs/rust/operations/create.md
 msgid "This creates an AES-256 key with a name, for encrypting and decrypting."
-msgstr ""
+msgstr "Ceci crée une clé AES-256 avec un nom, pour chiffrer et déchiffrer."
 
 #: docs/rust/operations/create.md
 msgid "Keep the identifier: the other calls take it. The key has to be activated before it can encrypt ([Activate](1))."
-msgstr ""
+msgstr "Gardez l'identifiant : les autres appels le prennent. La clé doit être activée avant de pouvoir chiffrer ([Activate](1))."
 
 #: docs/rust/operations/create.md
 msgid "Advanced example"
-msgstr ""
+msgstr "Exemple avancé"
 
 #: docs/rust/operations/create.md
 msgid "This key can be used as soon as it exists, because its *Activation Date* is now. It never leaves the server in clear: *Sensitive* allows only a wrapped copy, and *Extractable* set to false allows no copy at all. Use it when all the encryption is done by the server."
-msgstr ""
+msgstr "Cette clé peut être utilisée dès qu'elle existe, parce que son *Activation Date* est maintenant. Elle ne quitte jamais le serveur en clair : *Sensitive* ne permet qu'une copie enveloppée, et *Extractable* à faux ne permet aucune copie. À utiliser quand tout le chiffrement est fait par le serveur."
 
 #: docs/rust/operations/create.md
 msgid "To let the key leave the server wrapped with another key, remove *Extractable*. If the clock of the server is behind that of the program, the key is *Pre-Active* until the server reaches the date."
-msgstr ""
+msgstr "Pour que la clé puisse quitter le serveur enveloppée avec une autre clé, retirez *Extractable*. Si l'horloge du serveur retarde sur celle du programme, la clé est *Pre-Active* jusqu'à ce que le serveur atteigne la date."
 
 #: docs/rust/operations/create.md
 msgid "The request"
-msgstr ""
+msgstr "La requête"
 
 #: docs/rust/operations/create.md
 msgid "**Required.** *Object Type*: what to create."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* : ce qu'il faut créer."
 
 #: docs/rust/operations/create.md
 msgid "*Attributes* of the new object (algorithm, length, usage, name...)."
-msgstr ""
+msgstr "*Attributes* du nouvel objet (algorithme, longueur, usage, nom...)."
 
 #: docs/rust/operations/create.md
 msgid "*Protection Storage Masks*: the acceptable ways of protecting the object in storage, any of which the server may use."
-msgstr ""
+msgstr "*Protection Storage Masks* : les façons acceptables de protéger l'objet dans le stockage ; le serveur peut utiliser n'importe laquelle."
 
 #: docs/rust/operations/create.md
 msgid "The response"
-msgstr ""
+msgstr "La réponse"
 
 #: docs/rust/operations/create.md
 msgid "*Object Type* of the object created."
-msgstr ""
+msgstr "*Object Type* de l'objet créé."
 
 #: docs/rust/operations/create.md
 msgid "*Unique Identifier* of the object created."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet créé."
 
 #: docs/rust/operations/create.md
 msgid "**The key cannot be used**: it is still Pre-Active. Send *Activate*, or give an *Activation Date* when making it."
-msgstr ""
+msgstr "**La clé ne peut pas être utilisée** : elle est encore Pre-Active. Envoyez *Activate*, ou donnez une *Activation Date* à la création."
 
 #: docs/rust/operations/create.md
 msgid "**An operation with the key is refused**: its *Cryptographic Usage Mask* does not allow it. The mask is given when the key is made: KMIP does not let a client change it."
-msgstr ""
+msgstr "**Une opération avec la clé est refusée** : son *Cryptographic Usage Mask* ne la permet pas. Le masque se donne à la création de la clé : KMIP ne laisse pas un client le changer."
 
 #: docs/rust/operations/create.md
 msgid "**The server refuses the algorithm or the length.** Ask it what it supports with *Query*."
-msgstr ""
+msgstr "**Le serveur refuse l'algorithme ou la longueur.** Demandez-lui ce qu'il prend en charge avec *Query*."
 
 #: docs/rust/operations/create.md
 msgid "**The name is taken**: KMIP wants each *Name* to be of one object in a server."
-msgstr ""
+msgstr "**Le nom est pris** : KMIP veut que chaque *Name* soit celui d'un seul objet dans un serveur."
 
 #: docs/rust/operations/create.md
 msgid "Related"
-msgstr ""
+msgstr "Voir aussi"
 
 #: docs/rust/operations/create.md
 msgid "[Activate](1), [Get](2), [Encrypt](3), [Create Key Pair](4), [Register](5)."
-msgstr ""
+msgstr "[Activate](1), [Get](2), [Encrypt](3), [Create Key Pair](4), [Register](5)."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "Create Key Pair (Rust)"
-msgstr ""
+msgstr "Create Key Pair (Rust)"
 
 #: docs/rust/operations/create-key-pair.md
 msgid "The server generates a key pair, stores both keys as two objects and answers with both identifiers. Each key has a *Link* to the other."
-msgstr ""
+msgstr "Le serveur génère une paire de clés, stocke les deux clés comme deux objets et répond avec les deux identifiants. Chaque clé a un *Link* vers l'autre."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "Attributes are given for both at once (*Common Attributes*) or for each one: the *Cryptographic Usage Mask* is usually different (*Sign* for the private key, *Verify* for the public one), and what is given for one key wins over what is common."
-msgstr ""
+msgstr "Les attributs se donnent pour les deux à la fois (*Common Attributes*) ou pour chacune : le *Cryptographic Usage Mask* est en général différent (*Sign* pour la clé privée, *Verify* pour la clé publique), et ce qui est donné pour une clé l'emporte sur ce qui est commun."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "This creates an RSA pair of 3072 bits. The private key signs and the public key verifies."
-msgstr ""
+msgstr "Ceci crée une paire RSA de 3072 bits. La clé privée signe et la clé publique vérifie."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "An elliptic curve pair needs the curve, in the *Cryptographic Domain Parameters*. Here each key also has a name of its own, so that a program can find one or the other with *Locate*."
-msgstr ""
+msgstr "Une paire sur courbe elliptique a besoin de la courbe, dans les *Cryptographic Domain Parameters*. Ici chaque clé a aussi son propre nom, pour qu'un programme puisse trouver l'une ou l'autre avec *Locate*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "An attribute given with `.attribute(...)`, or with a method such as `.cryptographic_domain_parameters(...)`, is for both keys."
-msgstr ""
+msgstr "Un attribut donné avec `.attribute(...)`, ou avec une méthode comme `.cryptographic_domain_parameters(...)`, vaut pour les deux clés."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Common Attributes*: for both keys."
-msgstr ""
+msgstr "*Common Attributes* : pour les deux clés."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Key Attributes*."
-msgstr ""
+msgstr "*Private Key Attributes*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Key Attributes*."
-msgstr ""
+msgstr "*Public Key Attributes*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Common Protection Storage Masks*: acceptable storage protections for both keys."
-msgstr ""
+msgstr "*Common Protection Storage Masks* : les protections de stockage acceptables pour les deux clés."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Protection Storage Masks*."
-msgstr ""
+msgstr "*Private Protection Storage Masks*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Protection Storage Masks*."
-msgstr ""
+msgstr "*Public Protection Storage Masks*."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Seed* to generate the keys from, for algorithms that allow it. KMIP 3.0."
-msgstr ""
+msgstr "*Seed* à partir de laquelle générer les clés, pour les algorithmes qui le permettent. KMIP 3.0."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Private Key Unique Identifier* of the new private key."
-msgstr ""
+msgstr "*Private Key Unique Identifier* de la nouvelle clé privée."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "*Public Key Unique Identifier* of the new public key."
-msgstr ""
+msgstr "*Public Key Unique Identifier* de la nouvelle clé publique."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**A mask that asks too much**: a private key that signs and a public key that verifies each have their own *Cryptographic Usage Mask*: one mask for both asks each key for what the other does."
-msgstr ""
+msgstr "**Un masque qui demande trop** : une clé privée qui signe et une clé publique qui vérifie ont chacune leur propre *Cryptographic Usage Mask* : un seul masque pour les deux demande à chaque clé ce que fait l'autre."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**An elliptic curve is missing**: with EC keys, give the *Recommended Curve* in the *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 gives an X25519 key for EC with the length 256 and no curve."
-msgstr ""
+msgstr "**Il manque une courbe elliptique** : avec des clés EC, donnez la *Recommended Curve* dans les *Cryptographic Domain Parameters*. Cosmian KMS 5.30.0 donne une clé X25519 pour EC avec la longueur 256 et sans courbe."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "**Neither key can be used yet**: both are made Pre-Active, and each is activated on its own."
-msgstr ""
+msgstr "**Aucune des deux clés ne peut encore être utilisée** : les deux sont créées Pre-Active, et chacune s'active séparément."
 
 #: docs/rust/operations/create-key-pair.md
 msgid "[Activate](1), [Sign](2), [Signature Verify](3), [Certify](4), [Re-key Key Pair](5)."
-msgstr ""
+msgstr "[Activate](1), [Sign](2), [Signature Verify](3), [Certify](4), [Re-key Key Pair](5)."
 
 #: docs/rust/operations/register.md
 msgid "Register (Rust)"
-msgstr ""
+msgstr "Register (Rust)"
 
 #: docs/rust/operations/register.md
 msgid "For a key, a certificate, a secret or any other object made elsewhere: the request has the object itself and its attributes, and the answer its *Unique Identifier*. From then on it is an object of the server like one made by *Create*."
-msgstr ""
+msgstr "Pour une clé, un certificat, un secret ou tout autre objet créé ailleurs : la requête contient l'objet lui-même et ses attributs, et la réponse son *Unique Identifier*. À partir de là, c'est un objet du serveur comme un autre créé par *Create*."
 
 #: docs/rust/operations/register.md
 msgid "The server gives the identifier. To keep the one the object had in another server, with every attribute as it was, use *Import*."
-msgstr ""
+msgstr "C'est le serveur qui donne l'identifiant. Pour garder celui que l'objet avait sur un autre serveur, avec chaque attribut tel qu'il était, utilisez *Import*."
 
 #: docs/rust/operations/register.md
 msgid "This stores an AES-256 key that the program already has, with a name and its uses."
-msgstr ""
+msgstr "Ceci stocke une clé AES-256 que le programme a déjà, avec un nom et ses usages."
 
 #: docs/rust/operations/register.md
 msgid "This stores a private key and its certificate, read from two DER files: the key in PKCS#8 and the certificate in X.509. Use it to move to the server the identity of a service that has had it in files."
-msgstr ""
+msgstr "Ceci stocke une clé privée et son certificat, lus dans deux fichiers DER : la clé en PKCS#8 et le certificat en X.509. À utiliser pour déplacer vers le serveur l'identité d'un service qui l'avait dans des fichiers."
 
 #: docs/rust/operations/register.md
 msgid "A PEM file has the same bytes in Base64: convert it to DER first."
-msgstr ""
+msgstr "Un fichier PEM contient les mêmes octets en Base64 : convertissez-le d'abord en DER."
 
 #: docs/rust/operations/register.md
 msgid "**Required.** *Object Type* of the object."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* de l'objet."
 
 #: docs/rust/operations/register.md
 msgid "*Attributes* to give the object."
-msgstr ""
+msgstr "*Attributes* à donner à l'objet."
 
 #: docs/rust/operations/register.md
 msgid "**Required.** The object."
-msgstr ""
+msgstr "**Obligatoire.** L'objet."
 
 #: docs/rust/operations/register.md
 msgid "*Unique Identifier* of the object registered."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet enregistré."
 
 #: docs/rust/operations/register.md
 msgid "**The object and its attributes disagree**: the algorithm and the length are in the object and in the attributes, and they have to be the same."
-msgstr ""
+msgstr "**L'objet et ses attributs se contredisent** : l'algorithme et la longueur sont dans l'objet et dans les attributs, et ils doivent être les mêmes."
 
 #: docs/rust/operations/register.md
 msgid "**The key crosses the network**, protected by TLS alone. To protect it further, register it wrapped by a key both ends have."
-msgstr ""
+msgstr "**La clé traverse le réseau**, protégée par TLS seulement. Pour la protéger davantage, enregistrez-la enveloppée avec une clé que les deux extrémités ont."
 
 #: docs/rust/operations/register.md
 msgid "**The type is refused**: not every server stores every object type, or every *Key Format Type* (Cosmian KMS 5.30.0 stores no *Certificate Request*). *Query* says which types it has."
-msgstr ""
+msgstr "**Le type est refusé** : tous les serveurs ne stockent pas tous les types d'objet, ni tous les *Key Format Type* (Cosmian KMS 5.30.0 ne stocke pas de *Certificate Request*). *Query* dit quels types il a."
 
 #: docs/rust/operations/register.md
 msgid "[Import](1), [Get](2), [Create](3), [Activate](4)."
-msgstr ""
+msgstr "[Import](1), [Get](2), [Create](3), [Activate](4)."
 
 #: docs/rust/operations/import.md
 msgid "Import (Rust)"
-msgstr ""
+msgstr "Import (Rust)"
 
 #: docs/rust/operations/import.md
 msgid "The other half of *Export*. The object is stored under the *Unique Identifier* the request gives, and every attribute has the value given, also those only a server sets in any other case (dates, state)."
-msgstr ""
+msgstr "L'autre moitié de *Export*. L'objet est stocké sous le *Unique Identifier* que donne la requête, et chaque attribut a la valeur donnée, y compris ceux que seul un serveur fixe dans tout autre cas (dates, état)."
 
 #: docs/rust/operations/import.md
 msgid "With *Replace Existing* an object with the same identifier is replaced; without it, the server refuses if there is one."
-msgstr ""
+msgstr "Avec *Replace Existing*, un objet qui a le même identifiant est remplacé ; sans lui, le serveur refuse s'il y en a un."
 
 #: docs/rust/operations/import.md
 msgid "**With *Replace Existing* the object that was there is lost**, its key with it."
-msgstr ""
+msgstr "**Avec *Replace Existing*, l'objet qui était là est perdu**, et sa clé avec lui."
 
 #: docs/rust/operations/import.md
 msgid "This copies a key from one server to another and keeps its identifier. *Export* gives the object with its attributes, and *Import* stores both."
-msgstr ""
+msgstr "Ceci copie une clé d'un serveur à un autre et garde son identifiant. *Export* donne l'objet avec ses attributs, et *Import* stocke les deux."
 
 #: docs/rust/operations/import.md
 msgid "The key travels in clear inside TLS. To send it wrapped, see [Export](1)."
-msgstr ""
+msgstr "La clé voyage en clair à l'intérieur de TLS. Pour l'envoyer enveloppée, voyez [Export](1)."
 
 #: docs/rust/operations/import.md
 msgid "If the server already has an object with that identifier, it refuses the import. This program tries without replacing first, and replaces the object only when the operator allowed it."
-msgstr ""
+msgstr "Si le serveur a déjà un objet avec cet identifiant, il refuse l'import. Ce programme essaie d'abord sans remplacer, et ne remplace l'objet que si l'opérateur l'a permis."
 
 #: docs/rust/operations/import.md
 msgid "The object that is replaced is lost: export it before, if you may need it."
-msgstr ""
+msgstr "L'objet remplacé est perdu : exportez-le avant, si vous pouvez en avoir besoin."
 
 #: docs/rust/operations/import.md
 msgid "**Required.** *Unique Identifier* the object must have."
-msgstr ""
+msgstr "**Obligatoire.** *Unique Identifier* que l'objet doit avoir."
 
 #: docs/rust/operations/import.md
 msgid "*Replace Existing*: replace an object with the same identifier, if there is one, instead of failing."
-msgstr ""
+msgstr "*Replace Existing* : remplacer un objet qui a le même identifiant, s'il y en a un, au lieu d'échouer."
 
 #: docs/rust/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first."
-msgstr ""
+msgstr "*Key Wrap Type* : si la clé est enveloppée, dit si le serveur la stocke telle quelle ou la désenveloppe d'abord."
 
 #: docs/rust/operations/import.md
 msgid "*Attributes* of the object: all of them, as exported."
-msgstr ""
+msgstr "*Attributes* de l'objet : tous, tels qu'ils ont été exportés."
 
 #: docs/rust/operations/import.md
 msgid "*Unique Identifier* of the object imported."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet importé."
 
 #: docs/rust/operations/import.md
 msgid "**The object already exists**: *Replace Existing* was not given, or the server does not allow it."
-msgstr ""
+msgstr "**L'objet existe déjà** : *Replace Existing* n'a pas été donné, ou le serveur ne le permet pas."
 
 #: docs/rust/operations/import.md
 msgid "**The state comes with it**: an object exported Active is Active here at once. One exported Destroyed has no key."
-msgstr ""
+msgstr "**L'état vient avec lui** : un objet exporté Active est Active ici immédiatement. Un objet exporté Destroyed n'a pas de clé."
 
 #: docs/rust/operations/import.md
 msgid "[Export](1), [Register](2), [Get](3)."
-msgstr ""
+msgstr "[Export](1), [Register](2), [Get](3)."
 
 #: docs/rust/operations/derive-key.md
 msgid "Derive Key (Rust)"
-msgstr ""
+msgstr "Derive Key (Rust)"
 
 #: docs/rust/operations/derive-key.md
 msgid "The server computes a new key from one or more objects it holds, with a *Derivation Method* (PBKDF2, HKDF, HMAC, a hash, encryption...), stores it and answers with its identifier. Neither the base nor the result leaves the server."
-msgstr ""
+msgstr "Le serveur calcule une nouvelle clé à partir d'un ou de plusieurs objets qu'il détient, avec une *Derivation Method* (PBKDF2, HKDF, HMAC, un hachage, un chiffrement...), la stocke et répond avec son identifiant. Ni la base ni le résultat ne quittent le serveur."
 
 #: docs/rust/operations/derive-key.md
 msgid "The same base and the same parameters give the same key, so the parameters (salt, iterations, derivation data) are what to keep if it has to be derived again."
-msgstr ""
+msgstr "La même base et les mêmes paramètres donnent la même clé : ce sont donc les paramètres (sel, itérations, données de dérivation) qu'il faut garder si elle doit être dérivée de nouveau."
 
 #: docs/rust/operations/derive-key.md
 msgid "This makes an AES-256 key from a password with PBKDF2. The password is first stored as *Secret Data* that may derive keys."
-msgstr ""
+msgstr "Ceci crée une clé AES-256 à partir d'un mot de passe avec PBKDF2. Le mot de passe est d'abord stocké comme un *Secret Data* qui peut dériver des clés."
 
 #: docs/rust/operations/derive-key.md
 msgid "Keep the salt: the same password, salt and number of iterations give the same key again."
-msgstr ""
+msgstr "Gardez le sel : le même mot de passe, le même sel et le même nombre d'itérations redonnent la même clé."
 
 #: docs/rust/operations/derive-key.md
 msgid "With HKDF, one master key gives a different key for each customer. The customer's name goes in the *Derivation Data*, so the same name gives the same key again, and there is one secret to protect instead of one per customer."
-msgstr ""
+msgstr "Avec HKDF, une seule clé maîtresse donne une clé différente pour chaque client de l'entreprise. Le nom de ce client va dans les *Derivation Data* : le même nom redonne donc la même clé, et il y a un seul secret à protéger au lieu d'un par client."
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Object Type* to create: a symmetric key or secret data."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* à créer : une clé symétrique ou des données secrètes."
 
 #: docs/rust/operations/derive-key.md
 msgid "*Unique Identifier* of each object to derive from; at least one."
-msgstr ""
+msgstr "*Unique Identifier* de chaque objet à partir duquel dériver ; au moins un."
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Derivation Method*."
-msgstr ""
+msgstr "**Obligatoire.** *Derivation Method*."
 
 #: docs/rust/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*."
-msgstr ""
+msgstr "**Obligatoire.** *Derivation Parameters*."
 
 #: docs/rust/operations/derive-key.md
 msgid "*Attributes* of the new object; its length must be among them."
-msgstr ""
+msgstr "*Attributes* du nouvel objet ; sa longueur doit en faire partie."
 
 #: docs/rust/operations/derive-key.md
 msgid "*Unique Identifier* of the new object."
-msgstr ""
+msgstr "*Unique Identifier* du nouvel objet."
 
 #: docs/rust/operations/derive-key.md
 msgid "**The base object is refused**: its *Cryptographic Usage Mask* does not have *Derive Key*."
-msgstr ""
+msgstr "**L'objet de base est refusé** : son *Cryptographic Usage Mask* n'a pas *Derive Key*."
 
 #: docs/rust/operations/derive-key.md
 msgid "**The length is missing**: the attributes of the new object have to give its *Cryptographic Length*, and its algorithm if it is a symmetric key."
-msgstr ""
+msgstr "**Il manque la longueur** : les attributs du nouvel objet doivent donner sa *Cryptographic Length*, et son algorithme si c'est une clé symétrique."
 
 #: docs/rust/operations/derive-key.md
 msgid "**The method is not supported**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 all have PBKDF2, HASH and HMAC; of the three, only Cosmian has HKDF."
-msgstr ""
+msgstr "**La méthode n'est pas prise en charge** : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 ont tous PBKDF2, HASH et HMAC ; des trois, seul Cosmian a HKDF."
 
 #: docs/rust/operations/derive-key.md
 msgid "[Create](1), [Encrypt](2), [Hash](3), [MAC](4)."
-msgstr ""
+msgstr "[Create](1), [Encrypt](2), [Hash](3), [MAC](4)."
 
 #: docs/rust/operations/create-split-key.md
 msgid "Create Split Key (Rust)"
-msgstr ""
+msgstr "Create Split Key (Rust)"
 
 #: docs/rust/operations/create-split-key.md
 msgid "The server makes a key and splits it into parts, each an object of its own, of which a number (the *Split Key Threshold*) rebuilds it. If the request names a key, that key is split instead."
-msgstr ""
+msgstr "Le serveur crée une clé et la fractionne en parts, chacune étant un objet à part entière, dont un certain nombre (le *Split Key Threshold*) la reconstruit. Si la requête nomme une clé, c'est cette clé qui est fractionnée."
 
 #: docs/rust/operations/create-split-key.md
 msgid "It is for keys nobody should be able to use alone: each part is given to a different person or server."
-msgstr ""
+msgstr "C'est pour les clés que personne ne devrait pouvoir utiliser seul : chaque part est donnée à une personne ou à un serveur différent."
 
 #: docs/rust/operations/create-split-key.md
 msgid "This creates an AES-256 key in three parts. With the XOR method all of them are needed to have the key again."
-msgstr ""
+msgstr "Ceci crée une clé AES-256 en trois parts. Avec la méthode XOR, il les faut toutes pour retrouver la clé."
 
 #: docs/rust/operations/create-split-key.md
 msgid "This splits a key that the server already has, so that any two of three people can rebuild it. A polynomial method allows a threshold lower than the number of parts. Each part is read and given to one person."
-msgstr ""
+msgstr "Ceci fractionne une clé que le serveur a déjà, pour que deux personnes sur trois, n'importe lesquelles, puissent la reconstruire. Une méthode polynomiale permet un seuil inférieur au nombre de parts. Chaque part est lue et donnée à une personne."
 
 #: docs/rust/operations/create-split-key.md
 msgid "The original key is still on the server. If only the parts must remain, destroy it after a [Join Split Key](1) has shown that they work."
-msgstr ""
+msgstr "La clé d'origine est toujours sur le serveur. Si seules les parts doivent rester, détruisez-la après qu'un [Join Split Key](1) a montré qu'elles fonctionnent."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* à créer : une clé fractionnée."
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Unique Identifier* of the key to split; a new key is generated if absent."
-msgstr ""
+msgstr "*Unique Identifier* de la clé à fractionner ; s'il est absent, une nouvelle clé est générée."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Parts*: how many parts."
-msgstr ""
+msgstr "**Obligatoire.** *Split Key Parts* : combien de parts."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Threshold*: how many parts rebuild the key."
-msgstr ""
+msgstr "**Obligatoire.** *Split Key Threshold* : combien de parts reconstruisent la clé."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**Required.** *Split Key Method*."
-msgstr ""
+msgstr "**Obligatoire.** *Split Key Method*."
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Prime Field Size*, a big integer, for the methods that use one."
-msgstr ""
+msgstr "*Prime Field Size*, un grand entier, pour les méthodes qui en utilisent un."
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Attributes* of the parts."
-msgstr ""
+msgstr "*Attributes* des parts."
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Protection Storage Masks*: the acceptable ways of protecting the new object in storage, any of which the server may use."
-msgstr ""
+msgstr "*Protection Storage Masks* : les façons acceptables de protéger le nouvel objet dans le stockage ; le serveur peut utiliser n'importe laquelle."
 
 #: docs/rust/operations/create-split-key.md
 msgid "*Unique Identifier* of each part created."
-msgstr ""
+msgstr "*Unique Identifier* de chaque part créée."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The threshold and the method do not agree**: with XOR every part is needed, so the threshold is the number of parts."
-msgstr ""
+msgstr "**Le seuil et la méthode ne s'accordent pas** : avec XOR il faut toutes les parts, donc le seuil est le nombre de parts."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The method is not supported**: Cosmian KMS 5.30.0 has XOR alone."
-msgstr ""
+msgstr "**La méthode n'est pas prise en charge** : Cosmian KMS 5.30.0 n'a que XOR."
 
 #: docs/rust/operations/create-split-key.md
 msgid "**The original key is still there**: splitting a key does not destroy it."
-msgstr ""
+msgstr "**La clé d'origine est toujours là** : fractionner une clé ne la détruit pas."
 
 #: docs/rust/operations/create-split-key.md
 msgid "[Join Split Key](1), [Create](2), [Get](3)."
-msgstr ""
+msgstr "[Join Split Key](1), [Create](2), [Get](3)."
 
 #: docs/rust/operations/join-split-key.md
 msgid "Join Split Key (Rust)"
-msgstr ""
+msgstr "Join Split Key (Rust)"
 
 #: docs/rust/operations/join-split-key.md
 msgid "The request has the identifiers of the parts, at least as many as the *Split Key Threshold*, and the type of the object they make. The server rebuilds it, stores it as a new object and answers with its identifier."
-msgstr ""
+msgstr "La requête contient les identifiants des parts, au moins autant que le *Split Key Threshold*, et le type de l'objet qu'elles forment. Le serveur le reconstruit, le stocke comme un nouvel objet et répond avec son identifiant."
 
 #: docs/rust/operations/join-split-key.md
 msgid "This builds an AES key again from its three parts."
-msgstr ""
+msgstr "Ceci reconstruit une clé AES à partir de ses trois parts."
 
 #: docs/rust/operations/join-split-key.md
 msgid "The result may also be *Secret Data*, such as a recovery password. Two parts are enough here, because the secret was split with a threshold of two. The parts are destroyed only after the new object has been read."
-msgstr ""
+msgstr "Le résultat peut aussi être un *Secret Data*, comme un mot de passe de récupération. Deux parts suffisent ici, parce que le secret a été fractionné avec un seuil de deux. Les parts ne sont détruites qu'une fois le nouvel objet lu."
 
 #: docs/rust/operations/join-split-key.md
 msgid "Destroy all the parts, the ones not used here too, if nobody has to rebuild the secret again. Keep them if they are the backup of the secret."
-msgstr ""
+msgstr "Détruisez toutes les parts, y compris celles qui n'ont pas servi ici, si personne ne doit reconstruire le secret de nouveau. Gardez-les si elles sont la sauvegarde du secret."
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts."
-msgstr ""
+msgstr "**Obligatoire.** *Object Type* à créer à partir des parts."
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Unique Identifier* of each part to join; at least the threshold."
-msgstr ""
+msgstr "*Unique Identifier* de chaque part à réunir ; au moins autant que le seuil."
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data."
-msgstr ""
+msgstr "*Secret Data Type*, quand les parts forment des données secrètes."
 
 #: docs/rust/operations/join-split-key.md
 msgid "*Attributes* of the new object."
-msgstr ""
+msgstr "*Attributes* du nouvel objet."
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Not enough parts**: fewer than the threshold."
-msgstr ""
+msgstr "**Pas assez de parts** : moins que le seuil."
 
 #: docs/rust/operations/join-split-key.md
 msgid "**Parts of different keys**: they are combined only with those made together."
-msgstr ""
+msgstr "**Des parts de clés différentes** : elles ne se combinent qu'avec celles qui ont été créées ensemble."
 
 #: docs/rust/operations/join-split-key.md
 msgid "**The parts have to be on the server**: one that is kept elsewhere is stored first with *Register*."
-msgstr ""
+msgstr "**Les parts doivent être sur le serveur** : celle qui est gardée ailleurs est d'abord stockée avec *Register*."
 
 #: docs/rust/operations/join-split-key.md
 msgid "[Create Split Key](1), [Register](2), [Get](3)."
-msgstr ""
+msgstr "[Create Split Key](1), [Register](2), [Get](3)."
 
 #: docs/rust/operations/get.md
 msgid "Get (Rust)"
-msgstr ""
+msgstr "Get (Rust)"
 
 #: docs/rust/operations/get.md
 msgid "The server returns the object itself: for a key, its bytes. The request can ask for another *Key Format Type* (PKCS#8 for a private key, X.509 for a public one...), and for the key to be wrapped with another key of the server."
-msgstr ""
+msgstr "Le serveur renvoie l'objet lui-même : pour une clé, ses octets. La requête peut demander un autre *Key Format Type* (PKCS#8 pour une clé privée, X.509 pour une clé publique...), et que la clé soit enveloppée avec une autre clé du serveur."
 
 #: docs/rust/operations/get.md
 msgid "A program that uses the server's *Encrypt* or *Sign* does not need it. Each *Get* is a copy of the key outside the server."
-msgstr ""
+msgstr "Un programme qui utilise le *Encrypt* ou le *Sign* du serveur n'en a pas besoin. Chaque *Get* est une copie de la clé hors du serveur."
 
 #: docs/rust/operations/get.md
 msgid "This reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "Ceci lit une clé symétrique et prend ses octets."
 
 #: docs/rust/operations/get.md
 msgid "`got` erases its copy of the key from memory when it is dropped. Do not print or log `bytes`."
-msgstr ""
+msgstr "`got` efface de la mémoire sa copie de la clé quand il est libéré. N'affichez pas `bytes` et ne l'écrivez pas dans un log."
 
 #: docs/rust/operations/get.md
 msgid "This reads the key wrapped with another key of the server (AES key wrap, RFC 3394), so it is never in clear outside the server. Use it to give a key to a program or a device that has the wrapping key."
-msgstr ""
+msgstr "Ceci lit la clé enveloppée avec une autre clé du serveur (AES key wrap, RFC 3394) : elle n'est donc jamais en clair hors du serveur. À utiliser pour donner une clé à un programme ou à un appareil qui a la clé d'enveloppement."
 
 #: docs/rust/operations/get.md
 msgid "The wrapping key must be *Active* and have *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "La clé d'enveloppement doit être *Active* et avoir *Wrap Key* dans son *Cryptographic Usage Mask*."
 
 #: docs/rust/operations/get.md
 msgid "*Unique Identifier* of the object to return. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à renvoyer. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/get.md
 msgid "*Key Format Type*: the format to return the key in."
-msgstr ""
+msgstr "*Key Format Type* : le format dans lequel renvoyer la clé."
 
 #: docs/rust/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped."
-msgstr ""
+msgstr "*Key Wrap Type* : s'il faut renvoyer une clé enveloppée telle qu'elle a été enregistrée, ou désenveloppée."
 
 #: docs/rust/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys."
-msgstr ""
+msgstr "*Key Compression Type*, pour les clés publiques sur courbe elliptique."
 
 #: docs/rust/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it."
-msgstr ""
+msgstr "*Key Wrapping Specification* : envelopper la clé avant de la renvoyer."
 
 #: docs/rust/operations/get.md
 msgid "*Object Type* of the object."
-msgstr ""
+msgstr "*Object Type* de l'objet."
 
 #: docs/rust/operations/get.md
 msgid "*Unique Identifier* of the object."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet."
 
 #: docs/rust/operations/get.md
 msgid "The object."
-msgstr ""
+msgstr "L'objet."
 
 #: docs/rust/operations/get.md
 msgid "**The server refuses**: the key is *Sensitive* or not *Extractable*, and is only given wrapped, or never."
-msgstr ""
+msgstr "**Le serveur refuse** : la clé est *Sensitive* ou n'est pas *Extractable*, et n'est donnée qu'enveloppée, ou jamais."
 
 #: docs/rust/operations/get.md
 msgid "**The format is not supported**: a server has to return the format the key was registered in; any other conversion is optional."
-msgstr ""
+msgstr "**Le format n'est pas pris en charge** : un serveur doit renvoyer le format dans lequel la clé a été enregistrée ; toute autre conversion est facultative."
 
 #: docs/rust/operations/get.md
 msgid "**The object is archived**: send *Recover* first. If it is destroyed, its key is gone."
-msgstr ""
+msgstr "**L'objet est archivé** : envoyez d'abord *Recover*. S'il est détruit, sa clé n'existe plus."
 
 #: docs/rust/operations/get.md
 msgid "**The key is now in the program's memory.** What the library erases, and what it cannot, is in the guide of secrets."
-msgstr ""
+msgstr "**La clé est maintenant dans la mémoire du programme.** Ce que la bibliothèque efface, et ce qu'elle ne peut pas effacer, est dans le guide des secrets."
 
 #: docs/rust/operations/get.md
 msgid "[Export](1), [Get Attributes](2), [Locate](3), [Create](4), [Encrypt](5)."
-msgstr ""
+msgstr "[Export](1), [Get Attributes](2), [Locate](3), [Create](4), [Encrypt](5)."
 
 #: docs/rust/operations/export.md
 msgid "Export (Rust)"
-msgstr ""
+msgstr "Export (Rust)"
 
 #: docs/rust/operations/export.md
 msgid "As *Get*, plus every attribute of the object. What it returns is what *Import* needs to store the object in another server as it was, with the same identifier."
-msgstr ""
+msgstr "Comme *Get*, avec en plus tous les attributs de l'objet. Ce qu'il renvoie est ce qu'il faut à *Import* pour stocker l'objet sur un autre serveur tel qu'il était, avec le même identifiant."
 
 #: docs/rust/operations/export.md
 msgid "This reads an object with all its attributes, and prints some of them."
-msgstr ""
+msgstr "Ceci lit un objet avec tous ses attributs, et en affiche quelques-uns."
 
 #: docs/rust/operations/export.md
 msgid "This copies a key to another server without having it in clear in the program. Both servers have the same wrapping key: the first wraps with it, and the second unwraps with it when it stores the key."
-msgstr ""
+msgstr "Ceci copie une clé vers un autre serveur sans l'avoir en clair dans le programme. Les deux serveurs ont la même clé d'enveloppement : le premier enveloppe avec elle, et le second désenveloppe avec elle quand il stocke la clé."
 
 #: docs/rust/operations/export.md
 msgid "The wrapping key must have the same identifier on both servers, because the wrapped key names it."
-msgstr ""
+msgstr "La clé d'enveloppement doit avoir le même identifiant sur les deux serveurs, parce que la clé enveloppée la nomme."
 
 #: docs/rust/operations/export.md
 msgid "*Unique Identifier* of the object to export. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* de l'objet à exporter. `None`, seulement en KMIP 2.x, désigne l'ID Placeholder."
 
 #: docs/rust/operations/export.md
 msgid "*Attributes*: all those of the object."
-msgstr ""
+msgstr "*Attributes* : tous ceux de l'objet."
 
 #: docs/rust/operations/export.md
 msgid "**The server refuses**: a key that is not *Extractable* is never given."
-msgstr ""
+msgstr "**Le serveur refuse** : une clé qui n'est pas *Extractable* n'est jamais donnée."
 
 #: docs/rust/operations/export.md
 msgid "**The object is destroyed**: its attributes come back, its key does not."
-msgstr ""
+msgstr "**L'objet est détruit** : ses attributs reviennent, sa clé non."
 
 #: docs/rust/operations/export.md
 msgid "**Some attributes mean nothing elsewhere**: a *Link* names an object of the first server."
-msgstr ""
+msgstr "**Certains attributs ne veulent rien dire ailleurs** : un *Link* nomme un objet du premier serveur."
 
 #: docs/rust/operations/export.md
 msgid "[Import](1), [Get](2), [Get Attributes](3)."
-msgstr ""
+msgstr "[Import](1), [Get](2), [Get Attributes](3)."
 
 #: docs/rust/operations/locate.md
 msgid "Locate (Rust)"
-msgstr ""
+msgstr "Locate (Rust)"
 
 #: docs/rust/operations/locate.md
 msgid "The server answers with the identifiers of the objects that have every attribute given, the newest first. With no attributes, it answers with every object this client may see."
-msgstr ""
+msgstr "Le serveur répond avec les identifiants des objets qui ont tous les attributs donnés, les plus récents d'abord. Sans attribut, il répond avec tous les objets que ce client peut voir."
 
 #: docs/rust/operations/locate.md
 msgid "Two values of the same date attribute are a range. A *Cryptographic Usage Mask* matches the objects that have at least those uses."
-msgstr ""
+msgstr "Deux valeurs du même attribut de date forment un intervalle. Un *Cryptographic Usage Mask* correspond aux objets qui ont au moins ces usages."
 
 #: docs/rust/operations/locate.md
 msgid "This finds the objects that have a name."
-msgstr ""
+msgstr "Ceci trouve les objets qui portent un nom."
 
 #: docs/rust/operations/locate.md
 msgid "Finding nothing is not an error: the list is empty."
-msgstr ""
+msgstr "Ne rien trouver n'est pas une erreur : la liste est vide."
 
 #: docs/rust/operations/locate.md
 msgid "This lists the AES keys that are *Active* and were made in the last 90 days, in pages of 100. Use it when the answer may be long: servers limit how many identifiers they return at once."
-msgstr ""
+msgstr "Ceci liste les clés AES qui sont *Active* et ont été créées dans les 90 derniers jours, par pages de 100. À utiliser quand la réponse peut être longue : les serveurs limitent le nombre d'identifiants qu'ils renvoient à la fois."
 
 #: docs/rust/operations/locate.md
 msgid "The newest objects come first. The range ends at a fixed moment, so keys made while the loop runs do not move the pages."
-msgstr ""
+msgstr "Les objets les plus récents viennent d'abord. L'intervalle finit à un instant fixe : les clés créées pendant que la boucle tourne ne décalent donc pas les pages."
 
 #: docs/rust/operations/locate.md
 msgid "*Maximum Items*: return at most this many identifiers."
-msgstr ""
+msgstr "*Maximum Items* : renvoyer au plus ce nombre d'identifiants."
 
 #: docs/rust/operations/locate.md
 msgid "*Offset Items*: skip this many matches first."
-msgstr ""
+msgstr "*Offset Items* : sauter d'abord ce nombre de correspondances."
 
 #: docs/rust/operations/locate.md
 msgid "*Storage Status Mask*: search online objects, archived ones, destroyed ones or any combination (online only, if absent)."
-msgstr ""
+msgstr "*Storage Status Mask* : chercher les objets en ligne, archivés, détruits ou toute combinaison (en ligne seulement, s'il est absent)."
 
 #: docs/rust/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x."
-msgstr ""
+msgstr "*Object Group Member* : quels membres d'un groupe d'objets renvoyer. KMIP 2.x."
 
 #: docs/rust/operations/locate.md
 msgid "*Object Class Mask*: which classes of object to search (user objects only, if absent). KMIP 3.0."
-msgstr ""
+msgstr "*Object Class Mask* : dans quelles classes d'objets chercher (objets d'utilisateur seulement, s'il est absent). KMIP 3.0."
 
 #: docs/rust/operations/locate.md
 msgid "*Attributes* an object must have to match; all objects match if empty."
-msgstr ""
+msgstr "*Attributes* qu'un objet doit avoir pour correspondre ; si la liste est vide, tous les objets correspondent."
 
 #: docs/rust/operations/locate.md
 msgid "*Located Items*: how many objects match in total, which may be more than those returned."
-msgstr ""
+msgstr "*Located Items* : combien d'objets correspondent au total, ce qui peut dépasser le nombre d'objets renvoyés."
 
 #: docs/rust/operations/locate.md
 msgid "*Unique Identifier* of each object found."
-msgstr ""
+msgstr "*Unique Identifier* de chaque objet trouvé."
 
 #: docs/rust/operations/locate.md
 msgid "**Nothing found is not an error**: the answer is an empty list."
-msgstr ""
+msgstr "**Rien de trouvé n'est pas une erreur** : la réponse est une liste vide."
 
 #: docs/rust/operations/locate.md
 msgid "**Not all of them**: the server may limit how many it returns. Ask for pages, with *Maximum Items* and *Offset Items*."
-msgstr ""
+msgstr "**Pas tous** : le serveur peut limiter combien il en renvoie. Demandez des pages, avec *Maximum Items* et *Offset Items*."
 
 #: docs/rust/operations/locate.md
 msgid "**Destroyed and archived objects do not appear** unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "**Les objets détruits et archivés n'apparaissent pas**, sauf si le *Storage Status Mask* les demande."
 
 #: docs/rust/operations/locate.md
 msgid "**An attribute the server ignores** finds more objects than it should: check what is found before destroying it."
-msgstr ""
+msgstr "**Un attribut que le serveur ignore** trouve plus d'objets qu'il ne devrait : vérifiez ce qui est trouvé avant de le détruire."
 
 #: docs/rust/operations/locate.md
 msgid "[Get Attributes](1), [Get](2), [Destroy](3)."
-msgstr ""
+msgstr "[Get Attributes](1), [Get](2), [Destroy](3)."
 
 #: docs/rust/operations/check.md
 msgid "Check (Rust)"
-msgstr ""
+msgstr "Check (Rust)"
 
 #: docs/rust/operations/check.md
 msgid "The request says what the client wants to do: some uses (*Cryptographic Usage Mask*), an amount (*Usage Limits Count*) or a time (*Lease Time*). If it is allowed, the server answers with the object's identifier. If not, it answers with the values that are not."
-msgstr ""
+msgstr "La requête dit ce que le client veut faire : certains usages (*Cryptographic Usage Mask*), une quantité (*Usage Limits Count*) ou une durée (*Lease Time*). Si c'est permis, le serveur répond avec l'identifiant de l'objet. Sinon, il répond avec les valeurs qui ne le sont pas."
 
 #: docs/rust/operations/check.md
 msgid "KMIP means it for a batch, between a *Locate* and a *Get*: if the check fails, the rest has no object to work on."
-msgstr ""
+msgstr "KMIP le prévoit pour un lot, entre un *Locate* et un *Get* : si la vérification échoue, le reste n'a pas d'objet sur lequel travailler."
 
 #: docs/rust/operations/check.md
 msgid "This asks whether a key may be used to encrypt."
-msgstr ""
+msgstr "Ceci demande si une clé peut servir à chiffrer."
 
 #: docs/rust/operations/check.md
 msgid "A server may also refuse the request instead of answering with the denied value. `send` then returns the error."
-msgstr ""
+msgstr "Un serveur peut aussi refuser la requête au lieu de répondre avec la valeur refusée. `send` renvoie alors l'erreur."
 
 #: docs/rust/operations/check.md
 msgid "In a batch, *Check* protects the requests after it: the key is read only if it has at least 1000 units of its *Usage Limits* left and may encrypt. The requests after *Locate* use the key it found, so one message does all the work. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "Dans un lot, *Check* protège les requêtes qui le suivent : la clé n'est lue que s'il lui reste au moins 1000 unités de ses *Usage Limits* et si elle peut chiffrer. Les requêtes après *Locate* utilisent la clé qu'il a trouvée : un seul message fait donc tout le travail. Le lot s'arrête au premier échec, donc une clé qui ne peut pas être utilisée n'est pas renvoyée : Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 et PQCToday KMIP 0.17.0 refusent un *Check* d'un usage que la clé n'a pas. KMIP a une autre réponse pour un usage refusé, un succès avec les valeurs refusées et sans identifiant, après quoi le *Get* n'a pas d'objet à lire (KMIP 2.1 §6.1.7) : regardez la réponse au *Check* avant d'utiliser la clé."
 
 #: docs/rust/operations/check.md
 msgid "*Unique Identifier* of the object to check. `None`, only in KMIP 2.x, means the ID Placeholder."
@@ -3823,7 +3823,7 @@ msgstr ""
 
 #: docs/c/operations.md
 msgid "`kmip_batch_new` ([batches](1))"
-msgstr ""
+msgstr "`kmip_batch_new` ([lots](1))"
 
 #: docs/c/operations.md
 msgid "`kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](1))"
@@ -3867,7 +3867,7 @@ msgstr ""
 
 #: docs/c/operations/create.md
 msgid "Create (C)"
-msgstr ""
+msgstr "Create (C)"
 
 #: docs/c/operations/create.md
 msgid "Part of the [C guide](1): [every operation](2)."
@@ -3899,7 +3899,7 @@ msgstr ""
 
 #: docs/c/operations/create-key-pair.md
 msgid "Create Key Pair (C)"
-msgstr ""
+msgstr "Create Key Pair (C)"
 
 #: docs/c/operations/create-key-pair.md
 msgid "An RSA-3072 pair: the private key signs and the public key verifies. What both keys share goes in the common attributes, and the usage of each one in its own."
@@ -3911,7 +3911,7 @@ msgstr ""
 
 #: docs/c/operations/register.md
 msgid "Register (C)"
-msgstr ""
+msgstr "Register (C)"
 
 #: docs/c/operations/register.md
 msgid "Stores a 32-byte AES key that the program already has, with its name and its usage."
@@ -3935,7 +3935,7 @@ msgstr ""
 
 #: docs/c/operations/import.md
 msgid "Import (C)"
-msgstr ""
+msgstr "Import (C)"
 
 #: docs/c/operations/import.md
 msgid "Copies an object from one server to another, under the same identifier. *Export* reads it with its attributes, and *Import* stores all of it."
@@ -3959,7 +3959,7 @@ msgstr ""
 
 #: docs/c/operations/derive-key.md
 msgid "Derive Key (C)"
-msgstr ""
+msgstr "Derive Key (C)"
 
 #: docs/c/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is already in the server as a *Secret Data* that is Active and has the usage *Derive Key*; `id` is its identifier."
@@ -3991,7 +3991,7 @@ msgstr ""
 
 #: docs/c/operations/create-split-key.md
 msgid "Create Split Key (C)"
-msgstr ""
+msgstr "Create Split Key (C)"
 
 #: docs/c/operations/create-split-key.md
 msgid "A new AES-256 key in 3 parts with XOR: all three are needed to rebuild it."
@@ -4015,7 +4015,7 @@ msgstr ""
 
 #: docs/c/operations/join-split-key.md
 msgid "Join Split Key (C)"
-msgstr ""
+msgstr "Join Split Key (C)"
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts."
@@ -4035,7 +4035,7 @@ msgstr ""
 
 #: docs/c/operations/get.md
 msgid "Get (C)"
-msgstr ""
+msgstr "Get (C)"
 
 #: docs/c/operations/get.md
 msgid "Reads a symmetric key and takes its bytes out of the object."
@@ -4079,7 +4079,7 @@ msgstr ""
 
 #: docs/c/operations/export.md
 msgid "Export (C)"
-msgstr ""
+msgstr "Export (C)"
 
 #: docs/c/operations/export.md
 msgid "Reads an object with all its attributes, and prints its state and how many attributes there are."
@@ -4099,7 +4099,7 @@ msgstr ""
 
 #: docs/c/operations/locate.md
 msgid "Locate (C)"
-msgstr ""
+msgstr "Locate (C)"
 
 #: docs/c/operations/locate.md
 msgid "Finds objects by name. No object found is not an error: the list is empty."
@@ -4123,7 +4123,7 @@ msgstr ""
 
 #: docs/c/operations/check.md
 msgid "Check (C)"
-msgstr ""
+msgstr "Check (C)"
 
 #: docs/c/operations/check.md
 msgid "Asks whether a key may be used to encrypt. A denial can be a success that returns the usage that is not allowed, or a refusal of the server."
@@ -5407,7 +5407,7 @@ msgstr ""
 
 #: docs/java/operations/create.md
 msgid "Create (Java)"
-msgstr ""
+msgstr "Create (Java)"
 
 #: docs/java/operations/create.md
 msgid "Part of the [Java guide](1): [every operation](2)."
@@ -5431,7 +5431,7 @@ msgstr ""
 
 #: docs/java/operations/create-key-pair.md
 msgid "Create Key Pair (Java)"
-msgstr ""
+msgstr "Create Key Pair (Java)"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits to sign with: the private key signs and the public key verifies. The answer has an identifier for each key."
@@ -5443,7 +5443,7 @@ msgstr ""
 
 #: docs/java/operations/register.md
 msgid "Register (Java)"
-msgstr ""
+msgstr "Register (Java)"
 
 #: docs/java/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `register` reads the type of the object from the object."
@@ -5463,7 +5463,7 @@ msgstr ""
 
 #: docs/java/operations/import.md
 msgid "Import (Java)"
-msgstr ""
+msgstr "Import (Java)"
 
 #: docs/java/operations/import.md
 msgid "Copies a key from one server to another. *Export* gives the object with all its attributes, and *Import* stores it in the other server with the same identifier."
@@ -5479,7 +5479,7 @@ msgstr ""
 
 #: docs/java/operations/derive-key.md
 msgid "Derive Key (Java)"
-msgstr ""
+msgstr "Derive Key (Java)"
 
 #: docs/java/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is stored first as a *Secret Data* that may be used to derive."
@@ -5503,7 +5503,7 @@ msgstr ""
 
 #: docs/java/operations/create-split-key.md
 msgid "Create Split Key (Java)"
-msgstr ""
+msgstr "Create Split Key (Java)"
 
 #: docs/java/operations/create-split-key.md
 msgid "A new AES-256 key in three parts. With the method XOR all the parts are needed to have the key again, so the threshold is three too."
@@ -5519,7 +5519,7 @@ msgstr ""
 
 #: docs/java/operations/join-split-key.md
 msgid "Join Split Key (Java)"
-msgstr ""
+msgstr "Join Split Key (Java)"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes the AES key again from its three parts. The server stores the result as a new object."
@@ -5535,7 +5535,7 @@ msgstr ""
 
 #: docs/java/operations/get.md
 msgid "Get (Java)"
-msgstr ""
+msgstr "Get (Java)"
 
 #: docs/java/operations/get.md
 msgid "Reads a symmetric key and takes its bytes."
@@ -5559,7 +5559,7 @@ msgstr ""
 
 #: docs/java/operations/export.md
 msgid "Export (Java)"
-msgstr ""
+msgstr "Export (Java)"
 
 #: docs/java/operations/export.md
 msgid "Reads an object with all its attributes and prints some of them."
@@ -5579,7 +5579,7 @@ msgstr ""
 
 #: docs/java/operations/locate.md
 msgid "Locate (Java)"
-msgstr ""
+msgstr "Locate (Java)"
 
 #: docs/java/operations/locate.md
 msgid "Finds the objects with a name. The answer has their identifiers, not the objects."
@@ -5595,7 +5595,7 @@ msgstr ""
 
 #: docs/java/operations/check.md
 msgid "Check (Java)"
-msgstr ""
+msgstr "Check (Java)"
 
 #: docs/java/operations/check.md
 msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
@@ -6739,7 +6739,7 @@ msgstr ""
 
 #: docs/csharp/operations.md
 msgid "`client.Batch()` ([batches](1))"
-msgstr ""
+msgstr "`client.Batch()` ([lots](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
@@ -6787,7 +6787,7 @@ msgstr ""
 
 #: docs/csharp/operations/create.md
 msgid "Create (C#)"
-msgstr ""
+msgstr "Create (C#)"
 
 #: docs/csharp/operations/create.md
 msgid "Part of the [C# guide](1): [every operation](2)."
@@ -6795,11 +6795,11 @@ msgstr ""
 
 #: docs/csharp/operations/create-key-pair.md
 msgid "Create Key Pair (C#)"
-msgstr ""
+msgstr "Create Key Pair (C#)"
 
 #: docs/csharp/operations/register.md
 msgid "Register (C#)"
-msgstr ""
+msgstr "Register (C#)"
 
 #: docs/csharp/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `Register` reads the type of the object from the object."
@@ -6811,7 +6811,7 @@ msgstr ""
 
 #: docs/csharp/operations/import.md
 msgid "Import (C#)"
-msgstr ""
+msgstr "Import (C#)"
 
 #: docs/csharp/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1)."
@@ -6819,7 +6819,7 @@ msgstr ""
 
 #: docs/csharp/operations/derive-key.md
 msgid "Derive Key (C#)"
-msgstr ""
+msgstr "Derive Key (C#)"
 
 #: docs/csharp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`."
@@ -6827,15 +6827,15 @@ msgstr ""
 
 #: docs/csharp/operations/create-split-key.md
 msgid "Create Split Key (C#)"
-msgstr ""
+msgstr "Create Split Key (C#)"
 
 #: docs/csharp/operations/join-split-key.md
 msgid "Join Split Key (C#)"
-msgstr ""
+msgstr "Join Split Key (C#)"
 
 #: docs/csharp/operations/get.md
 msgid "Get (C#)"
-msgstr ""
+msgstr "Get (C#)"
 
 #: docs/csharp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`."
@@ -6843,7 +6843,7 @@ msgstr ""
 
 #: docs/csharp/operations/export.md
 msgid "Export (C#)"
-msgstr ""
+msgstr "Export (C#)"
 
 #: docs/csharp/operations/export.md
 msgid "`exported.Object` has the key itself, as in a [Get](1)."
@@ -6851,11 +6851,11 @@ msgstr ""
 
 #: docs/csharp/operations/locate.md
 msgid "Locate (C#)"
-msgstr ""
+msgstr "Locate (C#)"
 
 #: docs/csharp/operations/check.md
 msgid "Check (C#)"
-msgstr ""
+msgstr "Check (C#)"
 
 #: docs/csharp/operations/check.md
 msgid "`results.Get(...)` throws the error of that request if it failed ([batches](1))."
@@ -7395,7 +7395,7 @@ msgstr ""
 
 #: docs/cpp/operations/create.md
 msgid "Create (C++)"
-msgstr ""
+msgstr "Create (C++)"
 
 #: docs/cpp/operations/create.md
 msgid "Part of the [C++ guide](1): [every operation](2)."
@@ -7411,7 +7411,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Create Key Pair (C++)"
-msgstr ""
+msgstr "Create Key Pair (C++)"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its own: in KMIP a name is of one object only."
@@ -7423,7 +7423,7 @@ msgstr ""
 
 #: docs/cpp/operations/register.md
 msgid "Register (C++)"
-msgstr ""
+msgstr "Register (C++)"
 
 #: docs/cpp/operations/register.md
 msgid "Register an existing 256-bit AES key using the shortcut (the method is `register_object`: `register` is a keyword of C++):"
@@ -7435,7 +7435,7 @@ msgstr ""
 
 #: docs/cpp/operations/import.md
 msgid "Import (C++)"
-msgstr ""
+msgstr "Import (C++)"
 
 #: docs/cpp/operations/import.md
 msgid "Import an exported object with its identifier and attributes (the method is `import_object`: `import` has a meaning of its own in C++):"
@@ -7451,7 +7451,7 @@ msgstr ""
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive Key (C++)"
-msgstr ""
+msgstr "Derive Key (C++)"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have the usage *Derive Key*:"
@@ -7467,7 +7467,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Create Split Key (C++)"
-msgstr ""
+msgstr "Create Split Key (C++)"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Generate a 256-bit AES key split into 5 shares with a threshold of 3:"
@@ -7479,7 +7479,7 @@ msgstr ""
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Join Split Key (C++)"
-msgstr ""
+msgstr "Join Split Key (C++)"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a symmetric key from threshold shares stored on the server:"
@@ -7495,7 +7495,7 @@ msgstr ""
 
 #: docs/cpp/operations/get.md
 msgid "Get (C++)"
-msgstr ""
+msgstr "Get (C++)"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve an object from the server using the shortcut:"
@@ -7523,7 +7523,7 @@ msgstr ""
 
 #: docs/cpp/operations/export.md
 msgid "Export (C++)"
-msgstr ""
+msgstr "Export (C++)"
 
 #: docs/cpp/operations/export.md
 msgid "Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):"
@@ -7535,7 +7535,7 @@ msgstr ""
 
 #: docs/cpp/operations/locate.md
 msgid "Locate (C++)"
-msgstr ""
+msgstr "Locate (C++)"
 
 #: docs/cpp/operations/locate.md
 msgid "Find objects by name using the shortcut:"
@@ -7551,7 +7551,7 @@ msgstr ""
 
 #: docs/cpp/operations/check.md
 msgid "Check (C++)"
-msgstr ""
+msgstr "Check (C++)"
 
 #: docs/cpp/operations/check.md
 msgid "Check whether a key permits encryption and decryption without performing an operation:"
@@ -8495,7 +8495,7 @@ msgstr ""
 
 #: docs/python/operations.md
 msgid "`client.send_batch(batch)` ([batches](1))"
-msgstr ""
+msgstr "`client.send_batch(batch)` ([lots](1))"
 
 #: docs/python/operations.md
 msgid "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
@@ -8539,7 +8539,7 @@ msgstr ""
 
 #: docs/python/operations/create.md
 msgid "Create (Python)"
-msgstr ""
+msgstr "Create (Python)"
 
 #: docs/python/operations/create.md
 msgid "Part of the [Python guide](1): [every operation](2)."
@@ -8563,7 +8563,7 @@ msgstr ""
 
 #: docs/python/operations/create-key-pair.md
 msgid "Create Key Pair (Python)"
-msgstr ""
+msgstr "Create Key Pair (Python)"
 
 #: docs/python/operations/create-key-pair.md
 msgid "Makes an RSA pair of 3072 bits: the private key signs and the public key verifies."
@@ -8579,7 +8579,7 @@ msgstr ""
 
 #: docs/python/operations/register.md
 msgid "Register (Python)"
-msgstr ""
+msgstr "Register (Python)"
 
 #: docs/python/operations/register.md
 msgid "Stores an AES key that the program already has. `material` is the key: 16, 24 or 32 bytes."
@@ -8599,7 +8599,7 @@ msgstr ""
 
 #: docs/python/operations/import.md
 msgid "Import (Python)"
-msgstr ""
+msgstr "Import (Python)"
 
 #: docs/python/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients. (The method is `import_` because `import` is a keyword of Python.)"
@@ -8619,7 +8619,7 @@ msgstr ""
 
 #: docs/python/operations/derive-key.md
 msgid "Derive Key (Python)"
-msgstr ""
+msgstr "Derive Key (Python)"
 
 #: docs/python/operations/derive-key.md
 msgid "Makes an AES key from a password with PBKDF2. The password is a *Secret Data* that the server already has ([*Register*](1)), Active and with the usage *Derive Key*."
@@ -8639,7 +8639,7 @@ msgstr ""
 
 #: docs/python/operations/create-split-key.md
 msgid "Create Split Key (Python)"
-msgstr ""
+msgstr "Create Split Key (Python)"
 
 #: docs/python/operations/create-split-key.md
 msgid "Makes a new AES key in three parts. With XOR, all three are needed to rebuild it."
@@ -8659,7 +8659,7 @@ msgstr ""
 
 #: docs/python/operations/join-split-key.md
 msgid "Join Split Key (Python)"
-msgstr ""
+msgstr "Join Split Key (Python)"
 
 #: docs/python/operations/join-split-key.md
 msgid "Rebuilds an AES key from its parts. `parts` are the identifiers that *Create Split Key* returned."
@@ -8679,7 +8679,7 @@ msgstr ""
 
 #: docs/python/operations/get.md
 msgid "Get (Python)"
-msgstr ""
+msgstr "Get (Python)"
 
 #: docs/python/operations/get.md
 msgid "For a certificate, the bytes are in `got.object.child(Tag.CERTIFICATE_VALUE)`, as [Certify](1) shows."
@@ -8695,7 +8695,7 @@ msgstr ""
 
 #: docs/python/operations/export.md
 msgid "Export (Python)"
-msgstr ""
+msgstr "Export (Python)"
 
 #: docs/python/operations/export.md
 msgid "Reads an object with all its attributes, and prints some of them."
@@ -8715,7 +8715,7 @@ msgstr ""
 
 #: docs/python/operations/locate.md
 msgid "Locate (Python)"
-msgstr ""
+msgstr "Locate (Python)"
 
 #: docs/python/operations/locate.md
 msgid "Finds the objects that have a name."
@@ -8731,7 +8731,7 @@ msgstr ""
 
 #: docs/python/operations/check.md
 msgid "Check (Python)"
-msgstr ""
+msgstr "Check (Python)"
 
 #: docs/python/operations/check.md
 msgid "Asks whether a key may encrypt, without encrypting anything."
@@ -9787,7 +9787,7 @@ msgstr ""
 
 #: docs/go/operations/create.md
 msgid "Create (Go)"
-msgstr ""
+msgstr "Create (Go)"
 
 #: docs/go/operations/create.md
 msgid "Part of the [Go guide](1): [every operation](2)."
@@ -9807,7 +9807,7 @@ msgstr ""
 
 #: docs/go/operations/create-key-pair.md
 msgid "Create Key Pair (Go)"
-msgstr ""
+msgstr "Create Key Pair (Go)"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits: the private key signs and the public key verifies."
@@ -9819,7 +9819,7 @@ msgstr ""
 
 #: docs/go/operations/register.md
 msgid "Register (Go)"
-msgstr ""
+msgstr "Register (Go)"
 
 #: docs/go/operations/register.md
 msgid "An AES key of 32 bytes that the program already has."
@@ -9839,7 +9839,7 @@ msgstr ""
 
 #: docs/go/operations/import.md
 msgid "Import (Go)"
-msgstr ""
+msgstr "Import (Go)"
 
 #: docs/go/operations/import.md
 msgid "Copies a key from one server to another, with its identifier and its attributes. `source` and `target` are two clients."
@@ -9851,7 +9851,7 @@ msgstr ""
 
 #: docs/go/operations/derive-key.md
 msgid "Derive Key (Go)"
-msgstr ""
+msgstr "Derive Key (Go)"
 
 #: docs/go/operations/derive-key.md
 msgid "An AES key from a password, with PBKDF2. The password is in the server as a *Secret Data*, Active and with the usage *Derive Key*."
@@ -9871,7 +9871,7 @@ msgstr ""
 
 #: docs/go/operations/create-split-key.md
 msgid "Create Split Key (Go)"
-msgstr ""
+msgstr "Create Split Key (Go)"
 
 #: docs/go/operations/create-split-key.md
 msgid "A new AES key in three parts, made with XOR: all three are needed to have the key again."
@@ -9887,7 +9887,7 @@ msgstr ""
 
 #: docs/go/operations/join-split-key.md
 msgid "Join Split Key (Go)"
-msgstr ""
+msgstr "Join Split Key (Go)"
 
 #: docs/go/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts. The result is a new object."
@@ -9903,7 +9903,7 @@ msgstr ""
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
-msgstr ""
+msgstr "Get (Go)"
 
 #: docs/go/operations/get.md
 msgid "The key encrypted with another key of the server, the wrapping key. The key is never in the clear outside the server: who receives it needs the wrapping key to open it."
@@ -9919,7 +9919,7 @@ msgstr ""
 
 #: docs/go/operations/export.md
 msgid "Export (Go)"
-msgstr ""
+msgstr "Export (Go)"
 
 #: docs/go/operations/export.md
 msgid "Reads an object with all its attributes, and prints some."
@@ -9931,7 +9931,7 @@ msgstr ""
 
 #: docs/go/operations/locate.md
 msgid "Locate (Go)"
-msgstr ""
+msgstr "Locate (Go)"
 
 #: docs/go/operations/locate.md
 msgid "Finds a key by its name."
@@ -9947,7 +9947,7 @@ msgstr ""
 
 #: docs/go/operations/check.md
 msgid "Check (Go)"
-msgstr ""
+msgstr "Check (Go)"
 
 #: docs/go/operations/check.md
 msgid "Asks whether a key may encrypt. A server says no in one of two ways: with the mask in the answer, as KMIP says, or with an error."
@@ -10939,7 +10939,7 @@ msgstr ""
 
 #: docs/node/operations.md
 msgid "`client.sendBatch(batch)` ([batches](1))"
-msgstr ""
+msgstr "`client.sendBatch(batch)` ([lots](1))"
 
 #: docs/node/operations.md
 msgid "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
@@ -10963,7 +10963,7 @@ msgstr ""
 
 #: docs/node/operations/create.md
 msgid "Create (Node.js)"
-msgstr ""
+msgstr "Create (Node.js)"
 
 #: docs/node/operations/create.md
 msgid "Part of the [Node.js guide](1): [every operation](2)."
@@ -10979,7 +10979,7 @@ msgstr ""
 
 #: docs/node/operations/create-key-pair.md
 msgid "Create Key Pair (Node.js)"
-msgstr ""
+msgstr "Create Key Pair (Node.js)"
 
 #: docs/node/operations/create-key-pair.md
 msgid "`usage` has two masks: the one of the private key, then the one of the public key."
@@ -10987,7 +10987,7 @@ msgstr ""
 
 #: docs/node/operations/register.md
 msgid "Register (Node.js)"
-msgstr ""
+msgstr "Register (Node.js)"
 
 #: docs/node/operations/register.md
 msgid "The length (3072) is the one of the key in the file. The other objects are built in the same way: the [table of the guide](1) says with which function."
@@ -10995,7 +10995,7 @@ msgstr ""
 
 #: docs/node/operations/import.md
 msgid "Import (Node.js)"
-msgstr ""
+msgstr "Import (Node.js)"
 
 #: docs/node/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients."
@@ -11007,7 +11007,7 @@ msgstr ""
 
 #: docs/node/operations/derive-key.md
 msgid "Derive Key (Node.js)"
-msgstr ""
+msgstr "Derive Key (Node.js)"
 
 #: docs/node/operations/derive-key.md
 msgid "Make the salt once, with `randomBytes(16)` of `node:crypto`, and keep it. It is not a secret, but without it the same key cannot be derived again."
@@ -11015,19 +11015,19 @@ msgstr ""
 
 #: docs/node/operations/create-split-key.md
 msgid "Create Split Key (Node.js)"
-msgstr ""
+msgstr "Create Split Key (Node.js)"
 
 #: docs/node/operations/join-split-key.md
 msgid "Join Split Key (Node.js)"
-msgstr ""
+msgstr "Join Split Key (Node.js)"
 
 #: docs/node/operations/get.md
 msgid "Get (Node.js)"
-msgstr ""
+msgstr "Get (Node.js)"
 
 #: docs/node/operations/export.md
 msgid "Export (Node.js)"
-msgstr ""
+msgstr "Export (Node.js)"
 
 #: docs/node/operations/export.md
 msgid "`exported.object` has the key in the clear. `keyBytes` reads it, as after [*Get*](1)."
@@ -11035,11 +11035,11 @@ msgstr ""
 
 #: docs/node/operations/locate.md
 msgid "Locate (Node.js)"
-msgstr ""
+msgstr "Locate (Node.js)"
 
 #: docs/node/operations/check.md
 msgid "Check (Node.js)"
-msgstr ""
+msgstr "Check (Node.js)"
 
 #: docs/node/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."

@@ -41,7 +41,7 @@ mot, il s'ajoute ici dans le même changement.
 | Tout ce qui est en `code`, les commandes, les noms de paramètres, les textes d'erreur | Ils se cherchent tels quels. |
 | Les titres des changelogs et des décisions d'architecture, dans le menu | Ces pages n'existent qu'en anglais. |
 | KMS, HSM, TTLV, TLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, nonce, hash | C'est ainsi qu'on les dit en français. |
-| binding, pool, thread, thread-safe, hook, handler, listener, callback, proxy, padding, span, tag, log, item, token (PKCS#11), provider, plugin, driver, wheel, crate, feature (de Cargo), workflow, pull request, changelog | C'est ce que dit un développeur français. Tous sont masculins, sauf la crate, la feature, la wheel et la pull request. |
+| binding, pool, thread, thread-safe, hook, handler, listener, callback, proxy, padding, span, tag, log, item, token (PKCS#11), provider, plugin, driver, wheel, crate, feature (de Cargo), workflow, pull request, changelog, big-endian | C'est ce que dit un développeur français. Tous sont masculins, sauf la crate, la feature, la wheel et la pull request. |
 | Les unités : KiB, MiB, GiB, MB/s, ms | Les chiffres et leurs unités restent tels quels, dans les tableaux comme dans le texte. |
 | Rust, Java, Spring Boot, Terraform… et les noms de produits | Ce sont des noms propres. |
 
@@ -70,7 +70,6 @@ chose dans ces pages :
 | balancer | répartiteur de charge |
 | batch, batch item | lot, élément du lot |
 | battery (of a verification) | batterie de tests |
-| big-endian | gros-boutiste |
 | blind index | index aveugle |
 | blocking | bloquant |
 | breaking change | changement incompatible |

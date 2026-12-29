@@ -8999,7 +8999,7 @@ msgstr "Le format des données scellées"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr "Ce qu'écrit le [chiffrement d'enveloppe](1), octet par octet, version 1. Tous les nombres sont en gros-boutiste (*big-endian*). Le code est [`crates/kmipkit/src/envelope.rs`](2) ; pourquoi c'est ainsi, [décision 0043](3). Il y a deux suites : cette page décrit la suite 1, et la [suite 2](4) par ce qu'elle change."
+msgstr "Ce qu'écrit le [chiffrement d'enveloppe](1), octet par octet, version 1. Tous les nombres sont en big-endian. Le code est [`crates/kmipkit/src/envelope.rs`](2) ; pourquoi c'est ainsi, [décision 0043](3). Il y a deux suites : cette page décrit la suite 1, et la [suite 2](4) par ce qu'elle change."
 
 #: docs/envelope/format.md
 msgid "The fixed part"
@@ -9163,7 +9163,7 @@ msgstr "**clé** : la clé de la charge utile ;"
 
 #: docs/envelope/format.md
 msgid "**nonce** (12 bytes): the nonce prefix (7), the number of the segment counting from 0 (4, big-endian), and 1 for the last segment or 0 for any other (1);"
-msgstr "**nonce** (12 octets) : le préfixe de nonce (7), le numéro du segment compté à partir de 0 (4, gros-boutiste), et 1 pour le dernier segment ou 0 pour tout autre (1) ;"
+msgstr "**nonce** (12 octets) : le préfixe de nonce (7), le numéro du segment compté à partir de 0 (4, big-endian), et 1 pour le dernier segment ou 0 pour tout autre (1) ;"
 
 #: docs/envelope/format.md
 msgid "**additional data**: the fixed part (76 bytes) followed by the SHA-256 of the context (32 bytes). The context itself is not stored;"
@@ -9903,7 +9903,7 @@ msgstr "Le KMS pourrait calculer chaque empreinte avec son opération *MAC*, et 
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
-msgstr "`HMAC-SHA-256(key, n || context || value)`, où `n` est la longueur du contexte en octets, sur 8 octets, en gros-boutiste. Elle s'écrit en hexadécimal, en minuscules. La clé est de 32 octets, [scellée](1) avec le contexte `kmipkit blind index key 1` : n'utilisez ce contexte pour rien d'autre."
+msgstr "`HMAC-SHA-256(key, n || context || value)`, où `n` est la longueur du contexte en octets, sur 8 octets, en big-endian. Elle s'écrit en hexadécimal, en minuscules. La clé est de 32 octets, [scellée](1) avec le contexte `kmipkit blind index key 1` : n'utilisez ce contexte pour rien d'autre."
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
