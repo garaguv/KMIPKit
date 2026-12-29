@@ -867,43 +867,43 @@ msgstr "没有该定义时，程序仍能编译，但如果调用其中之一就
 
 #: docs/c/building.md
 msgid "From C++"
-msgstr ""
+msgstr "从 C++ 使用"
 
 #: docs/c/building.md
 msgid "The header is included as it is; it declares its functions `extern \"C\"` itself."
-msgstr ""
+msgstr "可以直接包含该头文件；它自己会把各函数声明为 `extern \"C\"`。"
 
 #: docs/c/building.md
 msgid "The `_INIT` macros are written for both languages (in C++ they need C++11). Classes and RAII are in the [C++ binding](1); a program that uses the header alone and wants `std::unique_ptr` gives it the `_free` function of each object as its deleter."
-msgstr ""
+msgstr "各 `_INIT` 宏适用于两种语言（在 C++ 中需要 C++11）。类和 RAII 在 [C++ 绑定](1)中；只使用该头文件并想使用 `std::unique_ptr` 的程序，以每个对象的 `_free` 函数作为其删除器。"
 
 #: docs/c/building.md
 msgid "Checking what you built"
-msgstr ""
+msgstr "检查所构建的内容"
 
 #: docs/c/building.md
 msgid "prints `KMIPKit 1.5.1`. The version is the C library's own (`crates/kmipkit-ffi/Cargo.toml`, released as `c-vX.Y.Z`); `kmip_abi_version()` gives the number of its binary interface, `2`, which a program can compare with `KMIP_ABI_VERSION` of the header it was compiled with. A build from a clone of what is not released is identified by the commit of the clone ([stability](1), [releases](2))."
-msgstr ""
+msgstr "输出 `KMIPKit 1.5.1`。该版本是 C 库自己的版本（`crates/kmipkit-ffi/Cargo.toml`，以 `c-vX.Y.Z` 发布）；`kmip_abi_version()` 给出其二进制接口的编号 `2`，程序可以把它与编译时所用头文件的 `KMIP_ABI_VERSION` 比较。从克隆的仓库构建的尚未发布的内容，由克隆仓库的提交标识（[稳定性](1)、[发布版本](2)）。"
 
 #: docs/c/building.md
 msgid "If something on this page does not work, see [troubleshooting](1)."
-msgstr ""
+msgstr "如果本页的某项内容不能工作，见[故障排查](1)。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Examples in C"
-msgstr ""
+msgstr "C 示例"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) written against the C header, [`kmipkit.h`](2): the same names, the same steps, the same output. Three are C's own: `signing_key.c` and the two of the probe. The guide of the C API is [`docs/c-abi.md`](3), which shows `quickstart.c`, `batch.c`, `listener.c` and `profiles.c` with what they print."
-msgstr ""
+msgstr "完整的程序，每项任务一个，可以针对任何 KMIP 服务器运行。每个都是单独的一个文件，用于从头到尾阅读和从中复制；都不需要了解协议。它们是针对 C 头文件 [`kmipkit.h`](2) 编写的 Rust 库示例（[`crates/kmipkit/examples`](1)）：名称相同，步骤相同，输出相同。有三个是 C 自己的：`signing_key.c` 以及探测工具的两个。C API 的指南是 [`docs/c-abi.md`](3)，其中展示了 `quickstart.c`、`batch.c`、`listener.c` 和 `profiles.c` 及其输出的内容。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The first request: connect, create a key (with `kmip_create_request_set_aes_key`, Rust's `create_aes_key`: [shortcuts](1)), read it back, destroy it. A whole program that uses nothing of the others: copy it to start a project."
-msgstr ""
+msgstr "第一个请求：连接，创建一个密钥（用 `kmip_create_request_set_aes_key`，即 Rust 的 `create_aes_key`：[快捷方法](1)），读回它，销毁它。它是一个完整的程序，不使用其他示例的任何内容：请复制它来开始一个项目。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Connect with mutual TLS; ask the server which KMIP versions, operations and objects it offers; print the TLS version, cipher suite and key exchange group agreed on. **Run this first** against a server you do not know."
-msgstr ""
+msgstr "使用双向 TLS 连接；询问服务器提供哪些 KMIP 版本、操作和对象；输出所协商的 TLS 版本、密码套件和密钥交换组。对于不了解的服务器，**请先运行它**。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Create a key, find it by name, activate it, rotate it, and retire it with `kmip_retire` (revoked only if Active, then destroyed)."
@@ -911,107 +911,107 @@ msgstr "创建密钥，按名称查找，激活，轮换，最后用 `kmip_retir
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The asynchronous pool: requests that do not block, answered through a function."
-msgstr ""
+msgstr "异步连接池：不阻塞的请求，通过函数得到响应。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Several requests in one message: create a key and read it back in one round trip; each request has its own outcome."
-msgstr ""
+msgstr "一条消息中的多个请求：在一次往返中创建一个密钥并读回它；每个请求有自己的结果。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Change the key under encrypted data in one batch, without the plaintext reaching the program: an ephemeral *Decrypt* with the old key and an *Encrypt* of its output with the new one (`kmip_batch_set_ephemeral`, [the guide](1))."
-msgstr ""
+msgstr "在一个批处理中更换加密数据所用的密钥，而明文不会到达程序：用旧密钥执行 ephemeral 的 *Decrypt*，并用新密钥对其输出执行 *Encrypt*（`kmip_batch_set_ephemeral`，[指南](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `kmip_log_set` with `KMIP_LOG_TO_FUNCTION` set)."
-msgstr ""
+msgstr "跟踪各消息，在发送之前预览和检查请求，区分服务器的错误和库的错误，读取错误的提示和详细信息，开启库的日志（`KMIPKIT_LOG=debug`，或在设置了 `KMIP_LOG_TO_FUNCTION` 时使用 `kmip_log_set`）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* of keys that are not AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`kmip_options.request_hook`, [the guide](1))."
-msgstr ""
+msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请求离开之前看到它的函数，拒绝创建非 AES 密钥的 *Create* 以及每个 *Create Key Pair*，并把 *Create* 的密钥放入一个组。*Register*、*Import*、*Derive Key* 以及其他创建密钥的操作会放行（`kmip_options.request_hook`，[指南](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Metrics of every call from the events of the trace: the operation, how long it took, why it failed (`KMIP_EVENT_CALL`), waits for a pool (`KMIP_EVENT_POOL_WAITED`), and the connections a pool has lent (`kmip_pool_in_use`) ([the guide](1)). From 1.2.0 on."
-msgstr ""
+msgstr "根据跟踪的事件得到每个调用的指标：操作、耗时、失败的原因（`KMIP_EVENT_CALL`）、等待连接池的情况（`KMIP_EVENT_POOL_WAITED`），以及连接池已借出的连接（`kmip_pool_in_use`）（[指南](1)）。自 1.2.0 起。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The same through OpenTelemetry (`kmipkit_otel.h`), with the span of each call under that of the program, in an asynchronous pool too. It has its own CMake project: it needs opentelemetry-cpp and a compiler of C++ ([the guide](1))."
-msgstr ""
+msgstr "通过 OpenTelemetry 做同样的事（`kmipkit_otel.h`），每个调用的 span 位于程序的 span 之下，在异步连接池中也是如此。它有自己的 CMake 项目：需要 opentelemetry-cpp 和 C++ 编译器（[指南](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The callback that a TLS library calls to sign, with a private key that never leaves the KMS and a pool: it prints the public key and a signature, for any tool to verify ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "TLS 库为签名而调用的回调，使用从不离开 KMS 的私钥和一个连接池：它输出公钥和一个签名，可用任何工具验证（[指南](1)）。自 1.3.0 起"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux, with BoringSSL or AWS-LC, [which it needs](1) ([the guide](2)). From 1.4.0 on"
-msgstr ""
+msgstr "私钥从不离开 KMS 的 TLS 服务器，用于 Windows、macOS 和 Linux，使用 BoringSSL 或 AWS-LC，[这是它所需要的](1)（[指南](2)）。自 1.4.0 起"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A setting of a program that comes from the KMS, read once when it starts: [`config_secret.h`](1) has the function to copy ([the guide](2)). From 1.5.0 on"
-msgstr ""
+msgstr "来自 KMS 的程序设置，启动时读取一次：[`config_secret.h`](1) 中有可供复制的函数（[指南](2)）。自 1.5.0 起"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The other direction: listen for a server, and answer the *Put* and *Notify* it sends. Uses nothing of the others."
-msgstr ""
+msgstr "相反的方向：监听服务器，并响应它发送的 *Put* 和 *Notify*。不使用其他示例的任何内容。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); stop it with Ctrl-C and leave nothing on the server."
-msgstr ""
+msgstr "从程序自己的代码中实测服务器在标准之外需要什么（[探测工具](1)）；用 Ctrl-C 停止它，并且不在服务器上留下任何内容。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The command [`kmipkit-probe`](1) in C: the library has all of it, the program adds the signals. Takes the options of the command, not the variables below."
-msgstr ""
+msgstr "C 中的命令 [`kmipkit-probe`](1)：全部内容都在库中，程序只加上信号处理。它使用该命令的选项，而不是下面的变量。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The library first, from the root of the repository; then the examples, here. A C11 compiler and `make` are all they need."
-msgstr ""
+msgstr "先在仓库的根目录中构建库；然后在这里构建各示例。它们只需要 C11 编译器和 `make`。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Directory with `libkmipkit_c.so`."
-msgstr ""
+msgstr "`libkmipkit_c.so` 所在的目录。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`target/debug` of the repository"
-msgstr ""
+msgstr "仓库的 `target/debug`"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Directory with `kmipkit.h`."
-msgstr ""
+msgstr "`kmipkit.h` 所在的目录。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The compiler and what else to give it."
-msgstr ""
+msgstr "编译器，以及另外传给它的内容。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`cc`, `-O1 -g`, nothing"
-msgstr ""
+msgstr "`cc`、`-O1 -g`、没有"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The programs are compiled with `-std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror` and remember where the library is, so they run without `LD_LIBRARY_PATH`. For a release build of the library: `make KMIPKIT_LIB=$PWD/../../../target/release`. To run them under the sanitizers:"
-msgstr ""
+msgstr "各程序使用 `-std=c11 -Wall -Wextra -Wpedantic -Wsign-conversion -Werror` 编译，并记住库在哪里，因此运行时不需要 `LD_LIBRARY_PATH`。要使用库的 release 构建：`make KMIPKIT_LIB=$PWD/../../../target/release`。要在 sanitizer 下运行它们："
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`make clean` removes the programs."
-msgstr ""
+msgstr "`make clean` 移除各程序。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "On Windows, and anywhere else CMake is preferred, the same programs are built with the `CMakeLists.txt` of this directory, from the root of the repository:"
-msgstr ""
+msgstr "在 Windows 上，以及其他任何想使用 CMake 的地方，用此目录的 `CMakeLists.txt` 构建同样的程序，在仓库的根目录中运行："
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The TLS server"
-msgstr ""
+msgstr "TLS 服务器"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`tls_key.c` needs BoringSSL or AWS-LC, so neither of the two above builds it. The build of the C++ package does, with its option `KMIPKIT_CPP_BORINGSSL` ([how](1)): the program is `c_example_tls_key`."
-msgstr ""
+msgstr "`tls_key.c` 需要 BoringSSL 或 AWS-LC，因此上面两种方式都不构建它。C++ 包的构建使用选项 `KMIPKIT_CPP_BORINGSSL` 时会构建它（[做法](1)）：程序为 `c_example_tls_key`。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`portable.h` is what lets the examples be written once: the number of the process, a clock and threads, which are POSIX on Linux and macOS and the Windows API on Windows. A program that uses KMIPKit needs none of it."
-msgstr ""
+msgstr "`portable.h` 使各示例只需编写一次：进程号、时钟和线程，在 Linux 和 macOS 上使用 POSIX，在 Windows 上使用 Windows API。使用 KMIPKit 的程序不需要其中任何内容。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust examples:"
-msgstr ""
+msgstr "用环境变量指明服务器，与 Rust 示例的变量相同："
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.c` then sends the subject in Cosmian's own structure. For `profiles.c`: the profile of the second server; the first has none."
@@ -1027,291 +1027,291 @@ msgstr "用于 `profiles.c`：第二台服务器在 `KMIP_HOST` 上的端口，�
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "For `profiles.c`: a profile to load first, from a file in [the format of a profile](1) (`kmip_profile_load_file`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "用于 `profiles.c`：首先要加载的 profile，来自采用 [profile 格式](1)的文件（`kmip_profile_load_file`），之后 `KMIP_PROFILE` 可以指明它。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`quickstart`, `batch` and `profiles` need only *Create*, *Get*, *Destroy*, *Discover Versions* and *Query* (`profiles`, *Get Attributes* too), so they also run against the test server of the repository (which has a few operations more: [which](1)) ([no KMIP server at hand](2)), `profiles` with its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`). So does `reencrypt`, which needs *Activate*, *Encrypt* and *Decrypt* as well. `envelope` needs a server whose *Encrypt* and *Decrypt* take additional data and give an authentication tag (AES-GCM); the test server's main port does not ([testing.md](3))."
-msgstr ""
+msgstr "`quickstart`、`batch` 和 `profiles` 只需要 *Create*、*Get*、*Destroy*、*Discover Versions* 和 *Query*（`profiles` 还需要 *Get Attributes*），因此也可以针对仓库的测试服务器运行（它还有另外几个操作：[有哪些](1)）（[手边没有 KMIP 服务器](2)），`profiles` 以其 HTTPS 端口作为第二台服务器（`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`）。`reencrypt` 也可以，它还需要 *Activate*、*Encrypt* 和 *Decrypt*。`envelope` 需要其 *Encrypt* 和 *Decrypt* 接受附加认证数据并给出认证标签（AES-GCM）的服务器；测试服务器的主端口不支持（[testing.md](3)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`listener` is the end a server connects to, so it is told where to listen and with which certificate, not where the server is:"
-msgstr ""
+msgstr "`listener` 是由服务器来连接的一端，因此告知它的是在哪里监听以及使用哪个证书，而不是服务器在哪里："
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "PEM files with the certificate it presents and its key."
-msgstr ""
+msgstr "PEM 文件，含有它所出示的证书及其密钥。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "It runs until the process is stopped (Ctrl-C). Five minutes with no server is `KMIP_STATUS_TIMEOUT`, after which it accepts again. Its loop also ends on `KMIP_STATUS_LISTENER_CLOSED`, which is what a program that closes the listener from another thread (`kmip_listener_close`) gets ([stopping a listener](1))."
-msgstr ""
+msgstr "它一直运行到进程停止（Ctrl-C）。五分钟没有服务器连接为 `KMIP_STATUS_TIMEOUT`，之后它会再次等待连接。它的循环还会以 `KMIP_STATUS_LISTENER_CLOSED` 结束，从另一个线程关闭监听器（`kmip_listener_close`）的程序得到的就是它（[停止监听器](1)）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "[`common.h`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`common.h`](1) 含有它们共用的内容（读取这些变量、报告错误、创建密钥、移除对象）；它不是示例。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "What the header says at its top is all there is to know; the examples show it at work:"
-msgstr ""
+msgstr "头文件开头所说的就是需要了解的全部内容；各示例展示其实际使用："
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A request is a structure that starts from its `_INIT` macro; so is a response, which is freed with `kmip_response_free` whether the call filled it or not."
-msgstr ""
+msgstr "请求是从其 `_INIT` 宏开始的结构；响应也是如此，无论调用是否填写了它，都用 `kmip_response_free` 释放。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "A function that can fail returns a `kmip_status` and leaves the details in a `kmip_error`, freed with `kmip_error_free`."
-msgstr ""
+msgstr "可能失败的函数返回 `kmip_status`，并把详细信息放在 `kmip_error` 中，用 `kmip_error_free` 释放。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The attributes of an object are a list (`kmip_attributes`). A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built with `kmip_item_*`, and what a response holds as an item (a key, a certificate) is read with them."
-msgstr ""
+msgstr "对象的属性是一个列表（`kmip_attributes`）。不属于请求字段的 KMIP 结构（*Cryptographic Parameters*、*Key Wrapping Specification*、*Revocation Reason*）用 `kmip_item_*` 构造，响应中以条目形式含有的内容（密钥、证书）也用它们读取。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the `KMIP_*` constants."
-msgstr ""
+msgstr "标签、枚举值和掩码位始终是 `KMIP_*` 常量。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
-msgstr ""
+msgstr "`cargo test -p kmipkit-ffi` 在 sanitizer 下针对仓库的测试服务器运行以下示例：`quickstart`、`batch`、`reencrypt`、`profiles`、`listener` 和 `post_quantum`，并把它们的输出与指南比较；以及 `envelope`、`jwt`、`signing_key`、`byok`、`tape`、`config_secret`、`transfer`、`probe` 和 `kmipkit_probe`，检查它们所做的事。`tls_key` 由 C++ 的测试在 Windows 和 macOS 上运行（[`test_tls_key.cpp`](1)）。其他示例由 CI 用 `make` 和 CMake 构建，只针对真实的服务器手工运行。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "当时已编写的九个示例（除 `quickstart`、`batch`、`profiles` 和 `listener` 外的全部）通过，在使用 `-fsanitize=address,undefined` 并检测内存泄漏时也通过；`certificate` 需要 `KMIP_VENDOR=cosmian`，它在 2026-12-10 由 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 代替（服务器只从自有的结构中读取主体：`docs/interop/` 的差异 D13）。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository (`kmipkit-test-server`)"
-msgstr ""
+msgstr "仓库的测试服务器（`kmipkit-test-server`）"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`quickstart` and `batch` pass, also under `-fsanitize=address,undefined` with leak detection. `quickstart`, `batch` and `listener` were written after the run against Cosmian KMS and have not been run against a real server."
-msgstr ""
+msgstr "`quickstart` 和 `batch` 通过，在使用 `-fsanitize=address,undefined` 并检测内存泄漏时也通过。`quickstart`、`batch` 和 `listener` 是在针对 Cosmian KMS 的运行之后编写的，没有针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The test server of the repository, its TLS port and its HTTPS port (JSON) as the second server"
-msgstr ""
+msgstr "仓库的测试服务器，它的 TLS 端口，以及作为第二台服务器的 HTTPS 端口（JSON）"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "`profiles` passes, also under the sanitizers. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr ""
+msgstr "`profiles` 通过，在 sanitizer 下也通过。它是在针对 Cosmian KMS 的运行之后编写的：还没有针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples of the first row have changed since that run, on 2026-12-09: they build *Cryptographic Parameters*, the *Revocation Reason* and the objects of *Register* with the functions of [structures from named fields](1), fill *Create* and *Create Key Pair* with the [shortcuts](2), and `certificate` sends Cosmian KMS's structure with `kmip_item_cosmian_certificate_attributes`. The helpers are tested by `cargo test -p kmipkit-ffi` (each structure against what the Rust type reads, each shortcut against the request written field by field: `test_structures_from_named_fields` and `test_shortcuts` of `tests/c/abi.c`), and CI builds the examples. On 2026-12-10 `key_lifecycle` changed again: it retires both keys with `kmip_retire` instead of revoking and destroying them. The changed files have not been run against a real server again."
-msgstr ""
+msgstr "第一行的九个示例在该次运行之后，于 2026-12-09 有更改：它们用[由具名字段构造的结构](1)的函数构造 *Cryptographic Parameters*、*Revocation Reason* 和 *Register* 的对象，用[快捷方法](2)填写 *Create* 和 *Create Key Pair*，`certificate` 用 `kmip_item_cosmian_certificate_attributes` 发送 Cosmian KMS 的结构。这些辅助函数由 `cargo test -p kmipkit-ffi` 测试（每个结构对照 Rust 类型所读取的内容，每个快捷方法对照逐字段编写的请求：`tests/c/abi.c` 的 `test_structures_from_named_fields` 和 `test_shortcuts`），并由 CI 构建各示例。`key_lifecycle` 于 2026-12-10 再次更改：它用 `kmip_retire` 使两个密钥退役，而不是先吊销再销毁它们。更改后的文件没有再次针对真实的服务器运行过。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "kmipkit-ffi: KMIPKit for C"
-msgstr ""
+msgstr "kmipkit-ffi：用于 C 的 KMIPKit"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The C ABI of KMIPKit: the whole Rust library behind one C header and a shared or static library, `kmipkit_c`. A C or C++ program uses it to have a KMIP server create, store, hand out and use keys, certificates and secrets; the Java, C#, C++, Python, Go and Node.js bindings of this repository are built on it."
-msgstr ""
+msgstr "KMIPKit 的 C ABI：整个 Rust 库位于一个 C 头文件以及共享库或静态库 `kmipkit_c` 之后。C 或 C++ 程序用它让 KMIP 服务器创建、存储、提供和使用密钥、证书和机密；本仓库的 Java、C#、C++、Python、Go 和 Node.js 绑定都建立在它之上。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a request structure in, a response structure out, a `kmip_status` back."
-msgstr ""
+msgstr "KMIP 2.0、2.1 和 3.0 的每个操作都是这种形式的函数：输入请求结构，输出响应结构，并返回 `kmip_status`。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr ""
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 服务器 0.17.0（[互操作](4)）。它有一名维护者。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr ""
+msgstr "2.0、2.1 和 3.0（3.0 在 OASIS 为草案）。客户端使用服务器列表中（按服务器的优先顺序）第一个自己也具有的版本。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A function for every operation a client sends; a listener and a handler for the five a server sends."
-msgstr ""
+msgstr "客户端发送的每个操作都有一个函数；对于服务器发送的五个操作，有监听器和处理程序。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3 by OpenSSL."
-msgstr ""
+msgstr "TTLV、JSON 或 XML，直接基于 TLS（端口 5696）或作为 HTTPS 请求。由 OpenSSL 提供 TLS 1.2 和 1.3。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A client per connection; a pool for threads; an asynchronous pool whose answers come to a function of the program."
-msgstr ""
+msgstr "每个连接一个客户端；一个用于线程的连接池；一个异步连接池，其响应交给程序的一个函数。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Pure KMIP by default; a server profile per connection (those of Cosmian KMS and Utimaco ESKM built in, or one loaded from a file), the server asked which one it needs (`kmip_profile_detect`), and settings of a connection and of a single request ([profiles](1), [in C](2))."
-msgstr ""
+msgstr "默认为纯粹的 KMIP；每个连接可以使用一个服务器 profile（内置有 Cosmian KMS 和 Utimaco ESKM 的 profile，也可以从文件加载），可以询问服务器需要哪一个（`kmip_profile_detect`），并有针对连接和单个请求的设置（[profile](1)、[在 C 中](2)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "A server with no profile"
-msgstr ""
+msgstr "没有 profile 的服务器"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The probe (`kmip_probe_run`, or the whole command `kmip_probe_command`) measures what it needs and writes its profile ([the probe](1)). In every release from 0.3.0 on."
-msgstr ""
+msgstr "探测工具（`kmip_probe_run`，或完整的命令 `kmip_probe_command`）实测它需要什么，并写出它的 profile（[探测工具](1)）。自 0.3.0 起的每个发布版本中都有。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Whether the server refused or the library had no answer to act on (`kmip_error_origin`), a status, a message, a hint, and a technical detail apart; the library's logs, to a function of the program (`kmip_log_set`) or without changing it (`KMIPKIT_LOG=debug`) ([diagnostics](1))."
-msgstr ""
+msgstr "是服务器拒绝，还是库没有可供处理的响应（`kmip_error_origin`）；一个状态、一条消息、一条提示，以及单独的技术详细信息；库的日志，送往程序的一个函数（`kmip_log_set`），或在不更改程序的情况下开启（`KMIPKIT_LOG=debug`）（[诊断](1)）。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "`kmip_envelope_*`: data sealed in the program with a key of its own that a KMS key protects; bytes, streams by callbacks and files by path; rewrap for another KMS key ([in C](1)). From 1.1.0 on."
-msgstr ""
+msgstr "`kmip_envelope_*`：数据在程序中用自己的密钥密封，该密钥由 KMS 的密钥保护；字节、通过回调的流，以及按路径给出的文件；为另一个 KMS 密钥重新包装（[在 C 中](1)）。自 1.1.0 起。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Everything else"
-msgstr ""
+msgstr "其他内容"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Batches, traces, previews of a request, vendors' extensions, a transport of the program's own, a listener that can be closed from another thread."
-msgstr ""
+msgstr "批处理、跟踪、请求的预览、厂商的扩展、程序自己的传输、可以从另一个线程关闭的监听器。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "`include/kmipkit.h`, which includes `kmipkit_operations.h` and `kmipkit_constants.h`. C99 and C++11. Generated from the Rust source by `cargo xtask ffi`: never edited by hand."
-msgstr ""
+msgstr "`include/kmipkit.h`，它包含 `kmipkit_operations.h` 和 `kmipkit_constants.h`。适用于 C99 和 C++11。由 `cargo xtask ffi` 根据 Rust 源代码生成：绝不手工编辑。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The GitHub release [`v1.5.1`](1) has a prebuilt archive for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` (`kmipkit_c-1.5.1-<platform>.tar.gz`) and `windows-x86_64` (`kmipkit_c-1.5.1-windows-x86_64.zip`): the headers, the shared and the static library and, but on Windows, a `kmipkit.pc` that works wherever the archive is unpacked. The Linux ones use the system's OpenSSL 3; the others have it built in. No Rust is needed ([from a release archive](2)):"
-msgstr ""
+msgstr "GitHub 发布页 [`v1.5.1`](1) 有用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`（`kmipkit_c-1.5.1-<platform>.tar.gz`）和 `windows-x86_64`（`kmipkit_c-1.5.1-windows-x86_64.zip`）的预构建归档：各头文件、共享库和静态库，除 Windows 外还有无论归档解压到哪里都可用的 `kmipkit.pc`。Linux 的归档使用系统的 OpenSSL 3；其他的内置 OpenSSL。不需要 Rust（[来自发布归档](2)）："
 
 #: crates/kmipkit-ffi/README.md
 msgid "From source, it needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. On Linux and macOS:"
-msgstr ""
+msgstr "从源代码构建时，需要 Rust 1.94 或更高版本、OpenSSL 3.0 或更高版本及其头文件，以及 C 编译器。在 Linux 和 macOS 上："
 
 #: crates/kmipkit-ffi/README.md
 msgid "The `Makefile` of this directory builds the library for release with cargo and installs the headers, `libkmipkit_c.so.2` (named for the ABI; `libkmipkit_c.2.dylib` on macOS) with the link `libkmipkit_c.so`, `libkmipkit_c.a` and `kmipkit.pc`; `make dist` makes the same as a tree that can be moved, and `FEATURES=\"async probe vendored-openssl\"` builds OpenSSL into the library. Its variables, static linking, Windows (where `cargo build` and CMake are the way) and building without the asynchronous pool or the probe: [building, installing and linking](1)."
-msgstr ""
+msgstr "此目录的 `Makefile` 用 cargo 以 release 方式构建库，并安装各头文件、`libkmipkit_c.so.2`（以 ABI 命名；在 macOS 上为 `libkmipkit_c.2.dylib`）及其链接 `libkmipkit_c.so`、`libkmipkit_c.a` 和 `kmipkit.pc`；`make dist` 把同样的内容生成为可以移动的目录树，`FEATURES=\"async probe vendored-openssl\"` 把 OpenSSL 构建到库中。它的变量、静态链接、Windows（在那里使用 `cargo build` 和 CMake），以及不包括异步连接池或探测工具的构建：[构建、安装和链接](1)。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The guide: a first request, tasks, every option, errors, memory, threads"
-msgstr ""
+msgstr "指南：第一个请求、各项任务、每个选项、错误、内存、线程"
 
 #: crates/kmipkit-ffi/README.md
 msgid "One program per task, against any KMIP server"
-msgstr ""
+msgstr "每项任务一个程序，可以针对任何 KMIP 服务器运行"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Every function, structure and field"
-msgstr ""
+msgstr "每个函数、结构和字段"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The headers in [`include/`](1)"
-msgstr ""
+msgstr "[`include/`](1) 中的各头文件"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Writing a binding for another language over this ABI"
-msgstr ""
+msgstr "基于该 ABI 为另一种语言编写绑定"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Verifying a server, in C"
-msgstr ""
+msgstr "用 C 验证服务器"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The functions of the ABI: each converts what C gives into the types of `kmipkit`, calls it and converts the answer back. With `kmipkit-agility-ffi` and `kmipkit-pkcs11`, the only crates of the workspace that allow `unsafe`, but for one file of `kmipkit`, `src/fips.rs`."
-msgstr ""
+msgstr "ABI 的各函数：每个都把 C 给出的内容转换为 `kmipkit` 的类型，调用它，再把响应转换回去。它与 `kmipkit-agility-ffi` 和 `kmipkit-pkcs11` 是工作区中仅有的允许 `unsafe` 的 crate，`kmipkit` 的一个文件 `src/fips.rs` 除外。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "Generated by `cargo xtask ffi`; CI runs it with `--check`."
-msgstr ""
+msgstr "由 `cargo xtask ffi` 生成；CI 使用 `--check` 运行它。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The name of the shared library when it is installed; `make install`."
-msgstr ""
+msgstr "共享库安装时的名称；`make install`。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "The C tests: a C program against the fake server, under the sanitizers, and the C of the guide kept true."
-msgstr ""
+msgstr "C 测试：在 sanitizer 下针对模拟服务器运行的 C 程序，以及保证指南中的 C 代码正确。"
 
 #: crates/kmipkit-ffi/README.md
 msgid "How it is made and tested: [the guide](1). Apache-2.0, like the rest of the repository."
-msgstr ""
+msgstr "如何构造和测试：[指南](1)。采用 Apache-2.0，与仓库的其余部分相同。"
 
 #: docs/c/connecting.md
 msgid "Part of the [C guide](1). Everything about a connection is said in one structure, `kmip_options`, before connecting. This page is the settings a program meets first; [every option](2) lists them all with their defaults, and [connections.md](3) says what the library does when a connection is lost."
-msgstr ""
+msgstr "[C 指南](1)的一部分。关于连接的一切都在连接之前用一个结构 `kmip_options` 说明。本页讲述程序最先遇到的设置；[每个选项](2)列出全部设置及其默认值，[connections.md](3) 说明连接丢失时库会做什么。"
 
 #: docs/c/connecting.md
 msgid "`kmip_connect` opens the connection, does the TLS handshake and, unless the options name one KMIP version, agrees with the server on a version both speak: the first of the server's list, which is usually the newest. `client` receives the connection, to close with `kmip_client_free`. The whole program is [`connect.c`](1)."
-msgstr ""
+msgstr "`kmip_connect` 打开连接，进行 TLS 握手，并且除非选项指明了一个 KMIP 版本，否则与服务器协商双方都支持的版本：服务器列表中的第一个，通常是最新的。`client` 得到该连接，用 `kmip_client_free` 关闭。完整的程序为 [`connect.c`](1)。"
 
 #: docs/c/connecting.md
 msgid "Only `host` is required. The library reads no configuration file, and no environment variable but the two of [its logs](1): what is not in the options is the default. OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` to find the system's authorities, which it trusts when there is no `ca_file`, and [`kmip_probe_command`](2) reads its `KMIPKIT_PROBE_*`."
-msgstr ""
+msgstr "只有 `host` 是必需的。库不读取任何配置文件，除[它的日志](1)的两个环境变量外也不读取任何环境变量：选项中没有的内容使用默认值。没有 `ca_file` 时，库信任系统的 CA，OpenSSL 读取 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 来查找它们；[`kmip_probe_command`](2) 读取自己的 `KMIPKIT_PROBE_*`。"
 
 #: docs/c/connecting.md
 msgid "The system's authorities"
-msgstr ""
+msgstr "系统的 CA"
 
 #: docs/c/connecting.md
 msgid "A PEM file with the authorities that may have signed the server's certificate."
-msgstr ""
+msgstr "一个 PEM 文件，含有可能为服务器证书签名的 CA。"
 
 #: docs/c/connecting.md
 msgid "A list of more such files: the authorities of all of them are trusted."
-msgstr ""
+msgstr "更多此类文件的列表：信任全部文件中的 CA。"
 
 #: docs/c/connecting.md
 msgid "The same, in memory: a `kmip_bytes` with the PEM text."
-msgstr ""
+msgstr "同上，在内存中：含有 PEM 文本的 `kmip_bytes`。"
 
 #: docs/c/connecting.md
 msgid "The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "服务器证书必须具有的名称，如果与主机不同：例如按 IP 地址连接或通过隧道连接时。"
 
 #: docs/c/connecting.md
 msgid "Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else."
-msgstr ""
+msgstr "完全不验证服务器的证书。只用于使用一次性证书的测试，不得用于其他任何用途。"
 
 #: docs/c/connecting.md
 msgid "A KMIP server almost always has a certificate from a private authority, so `ca_file` is almost always needed."
-msgstr ""
+msgstr "KMIP 服务器的证书几乎总是来自私有 CA，因此几乎总是需要 `ca_file`。"
 
 #: docs/c/connecting.md
 msgid "Most KMIP servers identify the client by its certificate. It is given in one of three ways:"
-msgstr ""
+msgstr "大多数 KMIP 服务器通过证书识别客户端。证书用三种方式之一给出："
 
 #: docs/c/connecting.md
 msgid "Two PEM files: the certificate (with its chain) and its private key."
-msgstr ""
+msgstr "两个 PEM 文件：证书（及其证书链）和它的私钥。"
 
 #: docs/c/connecting.md
 msgid "A PKCS #12 archive in memory, and its password."
-msgstr ""
+msgstr "内存中的 PKCS #12 归档及其密码。"
 
 #: docs/c/connecting.md
 msgid "The two fields of a pair go together: one without the other is `KMIP_STATUS_INVALID_ARGUMENT`. A PEM key that is encrypted needs its passphrase in `key_passphrase`:"
-msgstr ""
+msgstr "一对中的两个字段要一起给出：只有其中一个为 `KMIP_STATUS_INVALID_ARGUMENT`。已加密的 PEM 密钥需要在 `key_passphrase` 中给出它的口令："
 
 #: docs/c/connecting.md
 msgid "Without it, connecting fails at once with `KMIP_STATUS_CONFIGURATION` and a hint that names the field; nothing asks for the passphrase on the terminal ([troubleshooting](1)). A key that is not encrypted ignores it."
-msgstr ""
+msgstr "没有它时，连接会立即以 `KMIP_STATUS_CONFIGURATION` 失败，并有指明该字段的提示；不会在终端上询问口令（[故障排查](1)）。没有加密的密钥会忽略它。"
 
 #: docs/c/connecting.md
 msgid "`KMIP_TLS_1_2` or `KMIP_TLS_1_3`. KMIP allows nothing older, so nothing older is offered."
-msgstr ""
+msgstr "`KMIP_TLS_1_2` 或 `KMIP_TLS_1_3`。KMIP 不允许更旧的版本，因此不会提供更旧的版本。"
 
 #: docs/c/connecting.md
 msgid "The newest TLS offered: `KMIP_TLS_1_2` to see whether a server accepts TLS 1.2. Older than `minimum_tls_version` is `KMIP_STATUS_CONFIGURATION`."
-msgstr ""
+msgstr "所提供的最新 TLS 版本：用 `KMIP_TLS_1_2` 查看服务器是否接受 TLS 1.2。如果比 `minimum_tls_version` 更旧，则为 `KMIP_STATUS_CONFIGURATION`。"
 
 #: docs/c/connecting.md
 msgid "The cipher suites of TLS 1.2, in OpenSSL's syntax."
-msgstr ""
+msgstr "TLS 1.2 的密码套件，采用 OpenSSL 的语法。"
 
 #: docs/c/connecting.md
 msgid "The cipher suites of TLS 1.3, in OpenSSL's syntax."
-msgstr ""
+msgstr "TLS 1.3 的密码套件，采用 OpenSSL 的语法。"
 
 #: docs/c/connecting.md
 msgid "Field or function"
-msgstr ""
+msgstr "字段或函数"
 
 #: docs/c/connecting.md
 msgid "The groups to offer, in OpenSSL's syntax."
-msgstr ""
+msgstr "要提供的组，采用 OpenSSL 的语法。"
 
 #: docs/c/connecting.md
 msgid "What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`\"TLSv1.3\"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`\"TLS_AES_256_GCM_SHA384\"`) or `KMIP_TLS_DETAIL_GROUP` (`\"X25519MLKEM768\"`). Null when no connection is open, or there is no group. With `KMIP_CONNECTION_PER_REQUEST`, that of the last connection closed after its request."
-msgstr ""
+msgstr "所协商的内容，以文本形式给出，用 `kmip_string_free` 释放：`KMIP_TLS_DETAIL_VERSION`（`\"TLSv1.3\"`）、`KMIP_TLS_DETAIL_CIPHER_SUITE`（`\"TLS_AES_256_GCM_SHA384\"`）或 `KMIP_TLS_DETAIL_GROUP`（`\"X25519MLKEM768\"`）。没有打开的连接或没有组时为空指针。使用 `KMIP_CONNECTION_PER_REQUEST` 时，为最后一个在请求之后关闭的连接的内容。"
 
 #: docs/c/connecting.md
 msgid "The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on."
-msgstr ""
+msgstr "一次给出异步连接池的三项内容，都来自最近使用的连接：传输不是 TLS 时为 `false`。为空指针的位置不会写入。从创建连接池的那一刻起就可以得到结果，在其所有连接都在使用中时也是如此。自 1.4.0 起。"
 
 #: docs/c/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `KMIP_STATUS_CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version = KMIP_TLS_1_3`), and check the group agreed on (`kmip_client_copy_tls_detail`)."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时是类别为 `KMIP_STATUS_CONFIGURATION` 的错误。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`minimum_tls_version = KMIP_TLS_1_3`），并检查所协商的组（`kmip_client_copy_tls_detail`）。"
 
 #: docs/c/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is `KMIP_STATUS_CONFIGURATION` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
@@ -1327,95 +1327,95 @@ msgstr "`kmip_options_check_tls` 会像连接时那样读取文件并把一切�
 
 #: docs/c/connecting.md
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
-msgstr ""
+msgstr "KMIP 以两种方式传输，通常在服务器上各有自己的端口：直接基于 TLS（默认），或作为 HTTPS `POST` 请求。没有指明端口时，两者都为 5696；Cosmian KMS 的 HTTPS 在 9998。它有三种编码：TTLV（默认，每台 KMIP 服务器都有）、JSON 或 XML。"
 
 #: docs/c/connecting.md
 msgid "Nothing else in the program changes: the operations and their structures are the same whatever carries them."
-msgstr ""
+msgstr "程序的其他部分不变：无论由什么传送，各操作及其结构都相同。"
 
 #: docs/c/connecting.md
 msgid "The library writes what KMIP says unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its reason ([profiles.md](1)). It is chosen per connection, by the product and its version (`profile_product` and `profile_version` of `kmip_options`); a field of the options comes before it, and a field of `kmip_call` before both ([every setting](2))."
-msgstr ""
+msgstr "除非另行指定，库按 KMIP 的规定书写。某台已知服务器在此之外的需要就是它的 **profile**：某个产品的某个版本所需的各项设置，每项都附有理由（[profiles.md](1)）。它针对连接选择，按产品及其版本指明（`kmip_options` 的 `profile_product` 和 `profile_version`）；选项的字段优先于它，`kmip_call` 的字段优先于两者（[每个设置](2)）。"
 
 #: docs/c/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.c` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own:"
-msgstr ""
+msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。`profiles.c` 使用两台服务器来演示，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，以及一个带有自己设置的请求："
 
 #: docs/c/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints:"
-msgstr ""
+msgstr "针对仓库的测试服务器，以其 HTTPS 端口作为第二台服务器（`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`），它输出："
 
 #: docs/c/connecting.md
 msgid "`kmip_profile_find` knows only the versions the profile was prepared for: any other is `KMIP_STATUS_INVALID_ARGUMENT`, whose message names the ones it knows, for the program to choose one explicitly. The profiles the library has, what each sets and why, are [listed in options](1)."
-msgstr ""
+msgstr "`kmip_profile_find` 只知道 profile 所针对的那些版本：其他任何版本都是 `KMIP_STATUS_INVALID_ARGUMENT`，其消息会指明它所知道的版本，由程序明确选择一个。库具有哪些 profile、每个设置什么以及原因，[列在选项中](1)。"
 
 #: docs/c/connecting.md
 msgid "sends a KMIP *Credential* of type *Username and Password* with every request, besides or instead of the client certificate. `password` needs `username`."
-msgstr ""
+msgstr "随每个请求发送类型为 *Username and Password* 的 KMIP *Credential*，与客户端证书一起使用或代替它。`password` 需要 `username`。"
 
 #: docs/c/connecting.md
 msgid "Any other credential (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) is a *Credential* structure built as an item ([items](1)) and given in `credentials`, as many as needed (from 1.4.0 on). Every connection made with the options sends them: each one of a pool, synchronous or asynchronous, and those opened again after a failure."
-msgstr ""
+msgstr "其他任何凭据（设备、证明、一次性密码、哈希后的密码、票据，以及 KMIP 3.0 中的密码和证书）都是以条目形式构造的 *Credential* 结构（[条目](1)），在 `credentials` 中给出，可以有任意多个（自 1.4.0 起）。用这些选项建立的每个连接都会发送它们：同步或异步连接池的每个连接，以及失败之后重新打开的连接。"
 
 #: docs/c/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to the client with `kmip_client_add_credential`, or to an asynchronous pool with `kmip_async_pool_add_credential`. On a client taken from a pool it lasts until the client is given back."
-msgstr ""
+msgstr "程序之后得到的凭据，例如 *Login* 的票据，用 `kmip_client_add_credential` 加入客户端，或用 `kmip_async_pool_add_credential` 加入异步连接池。在从连接池取得的客户端上，它持续到归还该客户端。"
 
 #: docs/c/connecting.md
 msgid "`kmip_client_remove_credential` stops sending it: it removes every credential equal to the item given, added this way or given in the options, and says whether there was one. A program does this with the ticket of a *Login* after its *Logout*, or with a credential that changed."
-msgstr ""
+msgstr "`kmip_client_remove_credential` 会停止发送它：它移除与所给条目相等的每个凭据，无论是以这种方式加入的还是在选项中给出的，并说明是否曾有这样的凭据。程序在 *Logout* 之后对 *Login* 的票据，或对已更改的凭据，会这样做。"
 
 #: docs/c/connecting.md
 msgid "A version is one number, `KMIP_VERSION_2_0`, `KMIP_VERSION_2_1` or `KMIP_VERSION_3_0`, so versions compare with `<` and `>=`; `kmip_version_name` gives it as text, `\"2.1\"`: a string owned by the library, which the program must not free. `kmip_async_pool_version` is the same for an asynchronous pool."
-msgstr ""
+msgstr "版本是一个数字，即 `KMIP_VERSION_2_0`、`KMIP_VERSION_2_1` 或 `KMIP_VERSION_3_0`，因此可以用 `<` 和 `>=` 比较；`kmip_version_name` 以文本形式给出它，`\"2.1\"`：该字符串归库所有，程序不得释放它。`kmip_async_pool_version` 对异步连接池做同样的事。"
 
 #: docs/c/connecting.md
 msgid "By default the client accepts the three and speaks the one the server prefers. `versions` narrows that, and `version` speaks one without asking the server:"
-msgstr ""
+msgstr "默认情况下，客户端接受这三个版本，并使用服务器优先的那个。`versions` 缩小该范围，`version` 使用一个版本而不询问服务器："
 
 #: docs/c/connecting.md
 msgid "With the two blocks above, against a test server that speaks 3.0 and 2.1 over HTTPS, the program prints the version before and after narrowing:"
-msgstr ""
+msgstr "使用上面的两个代码块，针对通过 HTTPS 支持 3.0 和 2.1 的测试服务器，程序输出缩小范围前后的版本："
 
 #: docs/c/connecting.md
 msgid "Not set"
-msgstr ""
+msgstr "没有设置"
 
 #: docs/c/connecting.md
 msgid "The client asks the server (*Discover Versions*) and speaks the first version of the server's answer that is 3.0, 2.1 or 2.0: the one the server prefers, usually the newest."
-msgstr ""
+msgstr "客户端询问服务器（*Discover Versions*），并使用服务器响应中第一个为 3.0、2.1 或 2.0 的版本：即服务器优先的版本，通常是最新的。"
 
 #: docs/c/connecting.md
 msgid "Several"
-msgstr ""
+msgstr "多个"
 
 #: docs/c/connecting.md
 msgid "The same, among those."
-msgstr ""
+msgstr "同上，在这些版本之中。"
 
 #: docs/c/connecting.md
 msgid "One"
-msgstr ""
+msgstr "一个"
 
 #: docs/c/connecting.md
 msgid "That one, without asking: for a server that does not answer *Discover Versions*."
-msgstr ""
+msgstr "使用该版本而不询问：用于不响应 *Discover Versions* 的服务器。"
 
 #: docs/c/connecting.md
 msgid "If the server has none of them, `kmip_connect` fails with `KMIP_STATUS_NO_COMMON_VERSION`. A request that uses something the agreed version does not have is refused before it is sent ([errors](1)). How a version is agreed, and what differs between them, is in [versioning.md](2)."
-msgstr ""
+msgstr "如果服务器没有其中任何一个，`kmip_connect` 以 `KMIP_STATUS_NO_COMMON_VERSION` 失败。如果请求使用了所协商的版本没有的内容，会在发送之前遭到拒绝（[错误](1)）。如何协商版本，以及各版本之间有哪些不同，见 [versioning.md](2)。"
 
 #: docs/c/connecting.md
 msgid "*Query* says which operations and object types the server has:"
-msgstr ""
+msgstr "*Query* 说明服务器具有哪些操作和对象类型："
 
 #: docs/c/connecting.md
 msgid "[`connect.c`](1) prints both."
-msgstr ""
+msgstr "[`connect.c`](1) 会输出两者。"
 
 #: docs/c/connecting.md
 msgid "The wait for each read and each write. Negative: forever."
-msgstr ""
+msgstr "每次读取和每次写入的等待时间。负数：一直等待。"
 
 #: docs/c/connecting.md
 msgid "As `timeout_ms`"
@@ -1423,131 +1423,131 @@ msgstr "与 `timeout_ms` 相同"
 
 #: docs/c/connecting.md
 msgid "0: 120 seconds (negative: no bound beyond `timeout_ms`)"
-msgstr ""
+msgstr "0：120 秒（负数：除 `timeout_ms` 之外没有限制）"
 
 #: docs/c/connecting.md
 msgid "The wait for a whole exchange: writing a request and reading all of its response. Opening the connection is not part of it."
-msgstr ""
+msgstr "整个交互的等待时间：写入请求并读取其全部响应。不包括打开连接。"
 
 #: docs/c/connecting.md
 msgid "0: for as long as it takes"
-msgstr ""
+msgstr "0：需要多久就等多久"
 
 #: docs/c/connecting.md
 msgid "How long `kmip_pool_get` waits for a free connection ([pools](1))."
-msgstr ""
+msgstr "`kmip_pool_get` 等待空闲连接多久（[连接池](1)）。"
 
 #: docs/c/connecting.md
 msgid "Once, for the operations that only read"
-msgstr ""
+msgstr "一次，用于只进行读取的操作"
 
 #: docs/c/connecting.md
 msgid "When a request is sent again after the connection failed: a `kmip_retry`."
-msgstr ""
+msgstr "连接失败之后，何时再次发送请求：`kmip_retry`。"
 
 #: docs/c/connecting.md
 msgid "Null: one attempt"
-msgstr ""
+msgstr "空指针：只尝试一次"
 
 #: docs/c/connecting.md
 msgid "How `kmip_connect` tries again to open the first connection: a `kmip_retry`. For a server that is starting or restarting, which may accept the TCP connection before its TLS is ready."
-msgstr ""
+msgstr "`kmip_connect` 如何再次尝试打开第一个连接：`kmip_retry`。用于正在启动或重新启动的服务器，它可能在其 TLS 就绪之前就接受 TCP 连接。"
 
 #: docs/c/connecting.md
 msgid "Or `KMIP_CONNECTION_PER_REQUEST`: a connection opened and closed for each request."
-msgstr ""
+msgstr "或 `KMIP_CONNECTION_PER_REQUEST`：每个请求打开并关闭一个连接。"
 
 #: docs/c/connecting.md
 msgid "A lost connection is opened again by the next request, without the program doing anything. `retry` covers those requests, not `kmip_connect` itself: by default a failure to connect is its error at once. A program that may start before its server, or connect while it restarts, says how long to keep trying:"
-msgstr ""
+msgstr "丢失的连接由下一个请求重新打开，程序不需要做任何事。`retry` 涵盖这些请求，而不涵盖 `kmip_connect` 本身：默认情况下，连接失败会立即成为它的错误。可能先于服务器启动的程序，或在服务器重新启动期间进行连接的程序，要说明持续尝试多久："
 
 #: docs/c/connecting.md
 msgid "Each attempt is a `KMIP_EVENT_RETRYING` of the trace. A handshake refused for a certificate fails the same way every time, so a long `connect_retry` only delays that error. What is sent again and what is not, and why, is in [connections.md](1); [every option](2) has the fields of `kmip_retry`."
-msgstr ""
+msgstr "每次尝试都是跟踪的一个 `KMIP_EVENT_RETRYING`。因证书而遭到拒绝的握手每次都会以同样的方式失败，因此较长的 `connect_retry` 只会推迟该错误。什么会再次发送、什么不会以及原因，见 [connections.md](1)；[每个选项](2)中有 `kmip_retry` 的各字段。"
 
 #: docs/c/connecting.md
 msgid "`kmip_client_free` closes the connection. There is nothing else to shut down: the library has nothing to initialise before the first call and nothing to clean up after the last."
-msgstr ""
+msgstr "`kmip_client_free` 关闭连接。没有其他需要关闭的内容：库在第一次调用之前不需要初始化，在最后一次调用之后也不需要清理。"
 
 #: docs/c/connecting.md
 msgid "A client is for one thread at a time. For several threads, see [pools](1)."
-msgstr ""
+msgstr "客户端一次由一个线程使用。对于多个线程，见[连接池](1)。"
 
 #: docs/c/connecting.md
 msgid "What it changes"
-msgstr ""
+msgstr "它更改什么"
 
 #: docs/c/connecting.md
 msgid "Adds a credential sent with every request from now on."
-msgstr ""
+msgstr "增加一个从现在起随每个请求发送的凭据。"
 
 #: docs/c/connecting.md
 msgid "Stops sending a credential: every one equal to the item given is removed, and `removed` says whether there was one."
-msgstr ""
+msgstr "停止发送某个凭据：移除与所给条目相等的每个凭据，`removed` 说明是否曾有这样的凭据。"
 
 #: docs/c/connecting.md
 msgid "Tells the client one more product the server is, and from then on uses its names in JSON and XML ([vendors](1))."
-msgstr ""
+msgstr "告知客户端服务器还是另一个产品，从那时起在 JSON 和 XML 中使用其名称（[厂商](1)）。"
 
 #: docs/c/connecting.md
 msgid "What is done with attributes the library cannot read: `KMIP_UNREADABLE_ATTRIBUTES_FAIL` or `KMIP_UNREADABLE_ATTRIBUTES_KEEP`."
-msgstr ""
+msgstr "如何处理库无法读取的属性：`KMIP_UNREADABLE_ATTRIBUTES_FAIL` 或 `KMIP_UNREADABLE_ATTRIBUTES_KEEP`。"
 
 #: docs/c/connecting.md
 msgid "Every setting of how messages are written and read, as one `kmip_settings` ([options](1)): a field that is 0 stays as it was. `kmip_client_settings` reads them back."
-msgstr ""
+msgstr "关于如何书写和读取消息的每个设置，以一个 `kmip_settings` 给出（[选项](1)）：为 0 的字段保持原样。`kmip_client_settings` 读回它们。"
 
 #: docs/c/connecting.md
 msgid "Sets, or with a null function removes, the function told what the client does ([diagnostics](1))."
-msgstr ""
+msgstr "设置得知客户端所做之事的函数，给出空函数时则移除它（[诊断](1)）。"
 
 #: docs/c/connecting.md
 msgid "Sets, or with a null function removes, the function asked about every request before it leaves ([checking requests](1))."
-msgstr ""
+msgstr "设置在每个请求离开之前询问的函数，给出空函数时则移除它（[检查请求](1)）。"
 
 #: docs/c/connecting.md
 msgid "Each applies to the requests that start after it returns. Like every function that takes a client, none is called while another thread uses that client. On a client lent by a pool they last until the client goes back to the pool, which lends it again with its own options. A `kmip_pool` has nothing to change once made: its threads share its options, and a request that needs other settings says so in its `kmip_call`. An asynchronous pool has the same functions, `kmip_async_pool_add_credential` and the others, which any thread may call ([changing the pool](1))."
-msgstr ""
+msgstr "每个都适用于在其返回之后开始的请求。与每个接受客户端的函数一样，在另一个线程使用该客户端期间不得调用其中任何一个。在连接池借出的客户端上，它们持续到客户端归还给连接池；连接池再次借出它时使用自己的选项。`kmip_pool` 创建之后没有可以更改的内容：它的各线程共用其选项，需要其他设置的请求在自己的 `kmip_call` 中说明。异步连接池有同样的函数，即 `kmip_async_pool_add_credential` 等，任何线程都可以调用（[更改连接池](1)）。"
 
 #: docs/c/connecting.md
 msgid "`kmip_client_over` makes a client that carries its messages through a function of yours instead of a TLS connection: a tunnel, a device, a test double. The function receives one request message and leaves the response message, both in TTLV unless `encoding` says otherwise."
-msgstr ""
+msgstr "`kmip_client_over` 创建一个通过你的函数而不是 TLS 连接来传送消息的客户端：隧道、设备、测试替身。该函数得到一条请求消息，并给出响应消息，除非 `encoding` 另有说明，否则两者都为 TTLV。"
 
 #: docs/c/connecting.md
 msgid "An answer that does not fit in `response` has to fail (`tunnel_exchange` returns another number), never be cut."
-msgstr ""
+msgstr "`response` 中容纳不下的响应必须失败（`tunnel_exchange` 返回另一个数字），绝不能截断。"
 
 #: docs/c/connecting.md
 msgid "Called by the thread that uses the client, once for each message. It calls `kmip_reply_set`, `kmip_reply_fail` or `kmip_reply_fail_unsent` before returning."
-msgstr ""
+msgstr "由使用客户端的线程调用，每条消息一次。它在返回之前调用 `kmip_reply_set`、`kmip_reply_fail` 或 `kmip_reply_fail_unsent`。"
 
 #: docs/c/connecting.md
 msgid "Called once: when the client is freed; when an exchange fails (`kmip_reply_fail`, or no reply), so that a late answer is never read as the answer to the next request; or by `kmip_client_over` itself if it fails after taking the transport (agreeing the version, for one). Not called if the structure is refused (a `size` not set, no `exchange`): the program still owns `user` then. May be null."
-msgstr ""
+msgstr "调用一次：释放客户端时；某次交互失败时（`kmip_reply_fail`，或没有回复），这样迟到的响应绝不会当作下一个请求的响应来读取；或者如果 `kmip_client_over` 在接管传输之后失败（例如在协商版本时），由它自己调用。如果该结构遭到拒绝（没有设置 `size`，没有 `exchange`），则不会调用：这时 `user` 仍归程序所有。可以为空指针。"
 
 #: docs/c/connecting.md
 msgid "Given to all of them. It must stay valid until `close` has been called."
-msgstr ""
+msgstr "传给以上所有函数。它必须一直有效，直到调用过 `close`。"
 
 #: docs/c/connecting.md
 msgid "`KMIP_ENCODING_JSON` or `KMIP_ENCODING_XML`: `exchange` is given that text, and the reply is read as it. The library translates, with the names and settings of the client. 0: TTLV."
-msgstr ""
+msgstr "`KMIP_ENCODING_JSON` 或 `KMIP_ENCODING_XML`：交给 `exchange` 的是相应的文本，回复也按它读取。由库进行转换，使用客户端的名称和设置。0：TTLV。"
 
 #: docs/c/connecting.md
 msgid "What TLS agreed on for the connection the program opened, for `kmip_client_copy_tls_detail`. Copied by `kmip_client_over`. May be null."
-msgstr ""
+msgstr "TLS 为程序所打开的连接协商的内容，用于 `kmip_client_copy_tls_detail`。由 `kmip_client_over` 复制。可以为空指针。"
 
 #: docs/c/connecting.md
 msgid "The same, for a connection that changes: called each time `kmip_client_copy_tls_detail` asks, it says the three in the `kmip_tls_details` it is given, with `kmip_tls_details_set`. The three texts are then not looked at. From 1.5.0 on."
-msgstr ""
+msgstr "同上，用于会改变的连接：每次 `kmip_client_copy_tls_detail` 询问时调用，它用 `kmip_tls_details_set` 在所给的 `kmip_tls_details` 中说明这三项内容。这时不查看那三个文本。自 1.5.0 起。"
 
 #: docs/c/connecting.md
 msgid "Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent."
-msgstr ""
+msgstr "对于带有 `kmip_call.exchange_timeout_ms` 的调用，在 `exchange` 之前调用，给出该次交互可以使用的毫秒数（负数：没有限制）。由于库无法中断 `exchange`，由传输遵守该限制，并返回 true。返回 false 或为空指针时：这样的调用以 `KMIP_STATUS_CONFIGURATION` 失败，不发送任何内容。"
 
 #: docs/c/connecting.md
 msgid "For [`kmip_client_serve`](1): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent."
-msgstr ""
+msgstr "用于 [`kmip_client_serve`](1)：`receive` 等待服务器的下一个请求，并用 `kmip_reply_set` 给出它，如果服务器关闭了连接则什么也不给出；`reply` 发送对它的响应。两者都用 `kmip_reply_fail` 表示失败。空指针：`kmip_client_serve` 以 `KMIP_STATUS_CONFIGURATION` 失败，不发送任何内容。"
 
 #: docs/c/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `kmip_client_serve`. 0: 16 MiB and 64 levels. From 1.5.0 on."

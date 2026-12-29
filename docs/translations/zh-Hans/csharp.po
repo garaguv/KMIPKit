@@ -5429,7 +5429,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`SealStream` and `OpenStream`."
-msgstr ""
+msgstr "`SealStream` 和 `OpenStream`。"
 
 #: docs/csharp/safety.md
 msgid "Safety guarantees on every upcall:"
