@@ -2267,819 +2267,819 @@ msgstr "Если не должно остаться даже записи, ис�
 
 #: docs/probe.md
 msgid "Stopping a run"
-msgstr ""
+msgstr "Остановка прогона"
 
 #: docs/probe.md
 msgid "Ctrl-C or SIGTERM for the command; for a program, [what its language has](1). The rule is one, in every language:"
-msgstr ""
+msgstr "Для команды — Ctrl-C или SIGTERM; для программы — [то, что есть в её языке](1). Правило одно, на каждом языке:"
 
 #: docs/probe.md
 msgid "**A stop can be asked at any moment, and as many times as wanted. It stops the measuring, the cleanup runs to its end, the call does not return before that, and the caller learns that the run was stopped.**"
-msgstr ""
+msgstr "**Остановку можно запросить в любой момент и сколько угодно раз. Она прекращает измерения, очистка выполняется до конца, вызов не возвращается раньше, а вызывающий код узнаёт, что прогон был остановлен.**"
 
 #: docs/probe.md
 msgid "When it is asked"
-msgstr ""
+msgstr "Когда её запрашивают"
 
 #: docs/probe.md
 msgid "Before the run starts"
-msgstr ""
+msgstr "До начала прогона"
 
 #: docs/probe.md
 msgid "Nothing is sent."
-msgstr ""
+msgstr "Ничего не отправляется."
 
 #: docs/probe.md
 msgid "While the probe connects, or waits for an answer"
-msgstr ""
+msgstr "Пока зонд подключается или ждёт ответа"
 
 #: docs/probe.md
 msgid "That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured."
-msgstr ""
+msgstr "Этого он дожидается: не больше `--timeout` без вестей от сервера и не больше 120 секунд на запрос вместе со всем ответом. Больше ничего не измеряется."
 
 #: docs/probe.md
 msgid "From the function that is told each request"
-msgstr ""
+msgstr "Из функции, которой сообщается каждый запрос"
 
 #: docs/probe.md
 msgid "That request is not sent, and the function is not called again."
-msgstr ""
+msgstr "Этот запрос не отправляется, и функция больше не вызывается."
 
 #: docs/probe.md
 msgid "While the cleanup runs, the first time or again"
-msgstr ""
+msgstr "Пока выполняется очистка, впервые или снова"
 
 #: docs/probe.md
 msgid "The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped."
-msgstr ""
+msgstr "Очистка продолжается: её не прерывает никакой Ctrl-C. Прогон завершается как остановленный."
 
 #: docs/probe.md
 msgid "When the program ends"
-msgstr ""
+msgstr "Когда завершается программа"
 
 #: docs/probe.md
 msgid "It ends after the cleanup, if the language lets a program wait: [Java](1), [C#](2) and [Python](3) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends."
-msgstr ""
+msgstr "Она завершается после очистки, если язык позволяет программе подождать: [Java](1), [C#](2) и [Python](3) делают это сами; в Go, C, C++, Rust и Node.js программа перед завершением дожидается вызова."
 
 #: docs/probe.md
 msgid "The run ends with code 1 and the report, without a profile, and the settings it did not reach are *not probed*. The cleanup is short: some requests for each object of the run, each waited for as above. To end the process without it, kill it (`kill -9`): its ledger is then what finishes."
-msgstr ""
+msgstr "Прогон завершается с кодом 1 и отчётом, без профиля, а настройки, до которых он не дошёл, — *not probed*. Очистка короткая: несколько запросов на каждый объект прогона, и каждого он дожидается так, как сказано выше. Чтобы завершить процесс без неё, убейте его (`kill -9`): тогда закончить можно по его ведомости."
 
 #: docs/probe.md
 msgid "If a run is cut"
-msgstr ""
+msgstr "Если прогон оборвался"
 
 #: docs/probe.md
 msgid "A process that is killed (`kill -9`, a power cut) cannot finish. The probe writes each name in a **ledger** before it asks for the object, and the identifier as soon as it has it: `kmipkit-probe-<run>.ledger`, in the directory of `--out`. If the ledger cannot be made, nothing is measured; if a line of it cannot be written, the probe makes no object from then on. The exit code is 1 in both cases. It never writes over a ledger that is there. `--read-only` writes none. To finish:"
-msgstr ""
+msgstr "Убитый процесс (`kill -9`, отключение питания) закончить не может. Зонд записывает каждое имя в **ведомость** до того, как запросить объект, а идентификатор — как только его получит: `kmipkit-probe-<run>.ledger`, в каталоге из `--out`. Если ведомость создать не удаётся, ничего не измеряется; если не удаётся записать строку, с этого момента зонд не создаёт объектов. В обоих случаях код завершения — 1. Существующую ведомость он никогда не перезаписывает. `--read-only` её не создаёт. Чтобы закончить:"
 
 #: docs/probe.md
 msgid "destroys what the ledgers of that directory list, checks it as above, and writes a report for each, `kmipkit-probe-<run>-cleanup.md`, with a number if it is there. Ledgers of runs that ended clean are passed over. On Unix, the ledger of a run that is still going on, or that another cleanup is using, is refused; everywhere, one that changed during its cleanup is not marked clean. A ledger or a report that fails is said, and does not stop the others; the exit code is then 1. So it is if the directory has no ledger."
-msgstr ""
+msgstr "уничтожает то, что перечислено в ведомостях этого каталога, проверяет это, как сказано выше, и пишет для каждой отчёт `kmipkit-probe-<run>-cleanup.md`, с номером, если такой уже есть. Ведомости прогонов, которые завершились чисто, пропускаются. В Unix отклоняется ведомость прогона, который ещё идёт или которой пользуется другая очистка; в любой системе ведомость, изменившаяся во время своей очистки, не помечается как чистая. О ведомости или отчёте, с которыми произошла ошибка, сообщается, и остальным это не мешает; тогда код завершения — 1. Он такой же, если в каталоге нет ни одной ведомости."
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
-msgstr ""
+msgstr "**Ведомости не верят на слово.** Прошло время, и файл мог измениться, поэтому о каждом объекте должно быть доказано, что он принадлежит зонду: сервер должен сказать, что у него в точности то имя, что в ведомости, и никакого другого, и тот же тип. Если он называет другое, никакого, такое, которое не удалось прочитать, или не отвечает, объект не трогается, а в отчёте указан в разделе *Objects that may be left*. Есть одно исключение: сертификат без имени, если ведомость говорит, что это сертификат, сервер говорит то же, а его субъект — тот, который указывает зонд (`O=KMIPKit probe` и имя в `CN`). Cosmian KMS 5.30.0 не хранит имени сертификата, поэтому именно так там доказывается, что сертификаты принадлежат прогону; о сертификате, созданном, когда этот сервер не прочитал субъект, доказать этого нельзя, и его нужно уничтожить вручную."
 
 #: docs/probe.md
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr ""
+msgstr "В ведомости указан сервер её прогона (хост, два порта, путь HTTPS и имя, по которому проверяется сертификат), и `--cleanup` ничего не делает с ведомостью другого: указывайте их такими, какими они были тогда. В ней есть и транспорт, версия и настройки, которые, как выяснил прогон, работают: они пробуются первыми, чтобы очистка удалась и на сервере, который не читает стандартные формы. Если порт, через который создан объект, не отвечает, спрашивается другой, и там засчитывается только объект, о котором доказано, что он принадлежит зонду: то, что его там нет, не значит, что его нет вообще. От query в пути HTTPS, который может быть учётными данными, в ведомости есть только хеш. В Unix отклоняется ведомость, которая является символической ссылкой, принадлежит другому пользователю или доступна для записи другим."
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
-msgstr ""
+msgstr "Без ведомости `--cleanup --run 3f09c2b7` ищет имена этого прогона, от `kmipkit-probe-3f09c2b7-1` до `-32`. Поиска по началу имени в KMIP нет, поэтому нужен идентификатор прогона; это первая строка, которую печатает программа. Здесь каждый объект приходит из *Locate*, поэтому о каждом должно быть доказано, что он принадлежит зонду, как сказано выше. Поиск — это 33 запроса, а *Locate* на сервере с сотнями тысяч объектов может быть медленным: каждый объект уничтожается сразу, как найден, а если команда оборвалась, её можно запустить снова."
 
 #: docs/probe.md
 msgid "If `--cleanup` keeps saying that an object may be left and you have seen on the server that it is not, delete the ledger."
-msgstr ""
+msgstr "Если `--cleanup` продолжает говорить, что объект мог остаться, а вы увидели на сервере, что его нет, удалите ведомость."
 
 #: docs/probe.md
 msgid "What the account needs"
-msgstr ""
+msgstr "Что нужно учётной записи"
 
 #: docs/probe.md
 msgid "The client's certificate or credential must be allowed to do:"
-msgstr ""
+msgstr "Сертификату или учётным данным клиента должно быть разрешено:"
 
 #: docs/probe.md
 msgid "Everything, `--read-only` included"
-msgstr ""
+msgstr "Всё, в том числе `--read-only`"
 
 #: docs/probe.md
 msgid "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
 
 #: docs/probe.md
 msgid "The operations of its table; one the account may not use is *not clear* in the report, and nothing else changes"
-msgstr ""
+msgstr "Операции из своей таблицы; та, которую учётной записи выполнять нельзя, в отчёте — *not clear*, и больше ничего не меняется"
 
 #: docs/probe.md
 msgid "`unreadable_attributes`, and the cleanup"
-msgstr ""
+msgstr "`unreadable_attributes` и очистка"
 
 #: docs/probe.md
 msgid "*Create*, *Revoke*, *Destroy*"
-msgstr ""
+msgstr "*Create*, *Revoke*, *Destroy*"
 
 #: docs/probe.md
 msgid "Also *Create Key Pair*, *Activate*, *Certify*"
-msgstr ""
+msgstr "Ещё *Create Key Pair*, *Activate*, *Certify*"
 
 #: docs/probe.md
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
-msgstr ""
+msgstr "Безопаснее всего отдельная учётная запись, без доступа к другим ключам. Если сервер отклоняет *Create*, настройки, для которых нужен объект, не проверяются, и отчёт говорит почему; остальное измеряется."
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
-msgstr ""
+msgstr "Пароли передавайте через окружение (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), где их не видят другие пользователи. Паролей нет ни в одном файле, который пишет зонд."
 
 #: docs/probe.md
 msgid "How each setting is measured"
-msgstr ""
+msgstr "Как измеряется каждая настройка"
 
 #: docs/probe.md
 msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used. A server without TTLV is measured [in another way](1)."
-msgstr ""
+msgstr "Форма JSON или XML **работает**, если на запрос, записанный так, сервер отвечает так же, как на тот же запрос в TTLV, где форма только одна. Если отклоняется и TTLV, запрос ничего не говорит и не используется. Сервер без TTLV измеряется [по-другому](1)."
 
 #: docs/probe.md
 msgid "The requests"
-msgstr ""
+msgstr "Запросы"
 
 #: docs/probe.md
 msgid "*Locate* of a name no object has; *Query*"
-msgstr ""
+msgstr "*Locate* с именем, которого нет ни у одного объекта; *Query*"
 
 #: docs/probe.md
 msgid "*Get* of an object that does not exist, asking for `PKCS_8`; *Locate* with `X_509`; *Locate* and *Get Attributes* of the *ID Placeholder* in one message"
-msgstr ""
+msgstr "*Get* несуществующего объекта с запросом `PKCS_8`; *Locate* с `X_509`; *Locate* и *Get Attributes* для *ID Placeholder* в одном сообщении"
 
 #: docs/probe.md
 msgid "the last one, the probe's key"
-msgstr ""
+msgstr "для последнего — ключ зонда"
 
 #: docs/probe.md
 msgid "*Locate* with a mask of one bit, and of two"
-msgstr ""
+msgstr "*Locate* с маской из одного бита и из двух"
 
 #: docs/probe.md
 msgid "*Locate* with *Maximum Items*"
-msgstr ""
+msgstr "*Locate* с *Maximum Items*"
 
 #: docs/probe.md
 msgid "*Locate* with an *Activation Date*"
-msgstr ""
+msgstr "*Locate* с *Activation Date*"
 
 #: docs/probe.md
 msgid "*Query*; *Locate*"
-msgstr ""
+msgstr "*Query*; *Locate*"
 
 #: docs/probe.md
 msgid "Every answer in JSON and XML is read strictly first; if that fails and reading it leniently does not, the server needs `lenient`"
-msgstr ""
+msgstr "Каждый ответ в JSON и XML сначала читается строго; если это не удаётся, а нестрогое чтение удаётся, серверу нужно `lenient`"
 
 #: docs/probe.md
 msgid "*Discover Versions* in each version: an answer that cannot be read where a refusal was due"
-msgstr ""
+msgstr "*Discover Versions* в каждой версии: ответ, который не удалось прочитать, там, где полагался отказ"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key, on every channel and version"
-msgstr ""
+msgstr "*Get Attributes* ключа зонда, по каждому каналу и в каждой версии"
 
 #: docs/probe.md
 msgid "the probe's key"
-msgstr ""
+msgstr "ключ зонда"
 
 #: docs/probe.md
 msgid "*Certify* with the subject in the vendor's own structure, in each form; the certificate must have it"
-msgstr ""
+msgstr "*Certify* с субъектом в собственной структуре производителя, в каждой форме; сертификат должен его содержать"
 
 #: docs/probe.md
 msgid "a key pair and certificates"
-msgstr ""
+msgstr "пара ключей и сертификаты"
 
 #: docs/probe.md
 msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first, and starts from them. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
-msgstr ""
+msgstr "Для каждого канала в JSON или XML и каждой версии зонд начинает со стандартных форм и пробует каждую настройку с каждым её значением, а остальные — такими, какими они определены к этому моменту, пока очередной круг ничего не изменит. Настройка, ни одно значение которой не работает само по себе, пробуется вместе с каждой другой. Если на стандартные формы сервер не отвечает вообще ни на одно сообщение, зонд сначала ищет те, на которые он отвечает, начиная с наименьшего числа изменений, и отталкивается от них. Там, где работает стандартная форма, она и остаётся. В конце настройки, которые нужны хоть где-то, пробуются все вместе по каждому каналу: там, где вместе они не работают, это конфликт."
 
 #: docs/probe.md
 msgid "Without TTLV"
-msgstr ""
+msgstr "Без TTLV"
 
 #: docs/probe.md
 msgid "A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe 1.6.0 on; before, only the forms without which it answered nothing were in it). Each request is then compared with **the same request without what the setting changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which is refused because the object does not exist. Where nothing is left without it (*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the form works if the server does what is asked, as KMIP says."
-msgstr ""
+msgstr "Сервер, у которого есть только JSON или XML через HTTPS, тоже получает профиль (начиная с kmipkit-probe 1.6.0; раньше в нём были только формы, без которых сервер не отвечал ни на что). Тогда каждый запрос сравнивается с **тем же запросом без того, что меняет настройка**, по тому же каналу: *Locate* с маской — с *Locate* только по имени; *Get*, который запрашивает `PKCS_8`, — с тем, который не запрашивает никакого формата и отклоняется, потому что объекта не существует. Там, где без этого ничего не остаётся (*Query*, *Locate* по имени, *ID Placeholder* ключа зонда), форма работает, если сервер делает то, о чём его просят, как говорит KMIP."
 
 #: docs/probe.md
 msgid "It shows less in one case. If a request works in no form, nobody can say whether the server reads none of them or does not do what is asked, which TTLV tells apart. The request is not used, and a setting with no other is **not probed**, where with TTLV it would be *no value works*. If the server has TTLV at some port, measure it too."
-msgstr ""
+msgstr "В одном случае это показывает меньше. Если запрос не работает ни в одной форме, нельзя сказать, не читает ли сервер ни одной из них или не делает того, о чём просят, а с TTLV это различимо. Запрос не используется, и настройка, для которой нет другого, — **not probed**, тогда как с TTLV была бы *no value works*. Если у сервера есть TTLV на каком-то порту, измерьте и его."
 
 #: docs/probe.md
 msgid "**What it cannot see.** A server that ignores what it does not understand, and answers as if nothing had happened, looks like one that read it. That is why `extension_names` needs certificates. For the rest, the complete [verification](1) with the profile is the check that remains."
-msgstr ""
+msgstr "**Чего он увидеть не может.** Сервер, который не замечает того, чего не понимает, и отвечает как ни в чём не бывало, выглядит как сервер, который это прочитал. Поэтому для `extension_names` нужны сертификаты. Для остального проверкой остаётся полная [верификация](1) с этим профилем."
 
 #: docs/probe.md
 msgid "What else it looks at"
-msgstr ""
+msgstr "На что он ещё смотрит"
 
 #: docs/probe.md
 msgid "Settings are what a client can do about a server. After them, the probe looks at what a client cannot change, in each version, over the TTLV channel where it made its key (attributes, on every channel). None of these requests creates or changes anything: an operation that acts on an object is asked to act on one that does not exist, and the answer (*Item Not Found*, or *Operation Not Supported*) already tells whether the server has it."
-msgstr ""
+msgstr "Настройки — это то, что клиент может сделать со своей стороны. После них зонд смотрит на то, чего клиент изменить не может, в каждой версии, по каналу TTLV, где он создал свой ключ (атрибуты — по каждому каналу). Ни один из этих запросов ничего не создаёт и не меняет: операцию, которая действует на объект, просят выполнить над несуществующим, и уже ответ (*Item Not Found* или *Operation Not Supported*) говорит, есть ли она у сервера."
 
 #: docs/probe.md
 msgid "Departs from KMIP when"
-msgstr ""
+msgstr "Отступает от KMIP, если"
 
 #: docs/probe.md
 msgid "Protocol versions"
-msgstr ""
+msgstr "Версии протокола"
 
 #: docs/probe.md
 msgid "The answers to *Discover Versions*"
-msgstr ""
+msgstr "Ответы на *Discover Versions*"
 
 #: docs/probe.md
 msgid "It lists a version it does not answer in, or answers in one it does not list"
-msgstr ""
+msgstr "Называет версию, в которой не отвечает, или отвечает в той, которую не называет"
 
 #: docs/probe.md
 msgid "Each *Query Function* of the version"
-msgstr ""
+msgstr "Каждая *Query Function* версии"
 
 #: docs/probe.md
 msgid "One *Query* for each"
-msgstr ""
+msgstr "По одному *Query* на каждую"
 
 #: docs/probe.md
 msgid "It is refused, or cannot be read, or lacks what KMIP requires (the operations, the object types, the vendor and *Server Information*, the random number generators, the tag and type of each extension)"
-msgstr ""
+msgstr "Она отклонена, не читается или в ней нет того, чего требует KMIP (операций, типов объектов, производителя и *Server Information*, генераторов случайных чисел, тега и типа каждого расширения)"
 
 #: docs/probe.md
 msgid "Several operations in one message"
-msgstr ""
+msgstr "Несколько операций в одном сообщении"
 
 #: docs/probe.md
 msgid "Two *Query*"
-msgstr ""
+msgstr "Два *Query*"
 
 #: docs/probe.md
 msgid "It is not answered"
-msgstr ""
+msgstr "Ответа нет"
 
 #: docs/probe.md
 msgid "*Locate* by *Name*"
-msgstr ""
+msgstr "*Locate* по *Name*"
 
 #: docs/probe.md
 msgid "A name no object has"
-msgstr ""
+msgstr "Имя, которого нет ни у одного объекта"
 
 #: docs/probe.md
 msgid "It finds something"
-msgstr ""
+msgstr "Что-то находит"
 
 #: docs/probe.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; from KMIP 2.1 *Ping* and *Get Constraints*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; начиная с KMIP 2.1 — *Ping* и *Get Constraints*"
 
 #: docs/probe.md
 msgid "Each once"
-msgstr ""
+msgstr "Каждая по одному разу"
 
 #: docs/probe.md
 msgid "*Query* lists it and the server does not have it, or the other way round; or the answer cannot be read"
-msgstr ""
+msgstr "*Query* её называет, а у сервера её нет, или наоборот; или ответ не удалось прочитать"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key (not with `--read-only`)"
-msgstr ""
+msgstr "*Get Attributes* ключа зонда (не с `--read-only`)"
 
 #: docs/probe.md
 msgid "It sends an attribute otherwise than KMIP defines it: which ones"
-msgstr ""
+msgstr "Отправляет атрибут не таким, каким его определяет KMIP: какие"
 
 #: docs/probe.md
 msgid "Each has a verdict: **as KMIP says**, **departs from KMIP**, **not supported** (which KMIP allows) or **not clear** (a permission that is missing, for example). The command prints the second; the report has them all, with what the server said: its operations, its object types, its profiles."
-msgstr ""
+msgstr "У каждого есть вердикт: **as KMIP says** (как говорит KMIP), **departs from KMIP** (отступает от KMIP), **not supported** (не поддерживается, что KMIP допускает) или **not clear** (неясно: например, не хватает разрешения). Команда печатает второе; в отчёте есть всё, вместе с тем, что сказал сервер: его операции, типы объектов, профили."
 
 #: docs/probe.md
 msgid "**None of it changes the exit code or the profile**: there is no setting for it. It is for knowing, before a program meets it, that this server's *Query Extension Map* cannot be read, for instance. What each operation does with real objects is not looked at here, nor the operations that would create or change something: that is what [the complete verification](1) measures."
-msgstr ""
+msgstr "**Ничто из этого не меняет ни кода завершения, ни профиля**: настройки для этого нет. Это нужно, чтобы знать, прежде чем с этим столкнётся программа, что, например, *Query Extension Map* этого сервера не удаётся прочитать. Что каждая операция делает с настоящими объектами, здесь не рассматривается, как и операции, которые что-то создали бы или изменили: это измеряет [полная верификация](1)."
 
 #: docs/probe.md
 msgid "Reading the report"
-msgstr ""
+msgstr "Как читать отчёт"
 
 #: docs/probe.md
 msgid "Outcome"
-msgstr ""
+msgstr "Результат"
 
 #: docs/probe.md
 msgid "In the profile"
-msgstr ""
+msgstr "В профиле"
 
 #: docs/probe.md
 msgid "**standard works**"
-msgstr ""
+msgstr "**standard works** (стандартное работает)"
 
 #: docs/probe.md
 msgid "KMIP's own form works everywhere it was tried."
-msgstr ""
+msgstr "Собственная форма KMIP работает везде, где пробовалась."
 
 #: docs/probe.md
 msgid "**needs** *value*"
-msgstr ""
+msgstr "**needs** *value* (нужно значение)"
 
 #: docs/probe.md
 msgid "The standard form does not work, and this value does, everywhere."
-msgstr ""
+msgstr "Стандартная форма не работает, а это значение работает везде."
 
 #: docs/probe.md
 msgid "the setting"
-msgstr ""
+msgstr "эта настройка"
 
 #: docs/probe.md
 msgid "**no value works**"
-msgstr ""
+msgstr "**no value works** (не работает ни одно значение)"
 
 #: docs/probe.md
 msgid "Neither value works."
-msgstr ""
+msgstr "Не работает ни одно из значений."
 
 #: docs/probe.md
 msgid "**conflict**"
-msgstr ""
+msgstr "**conflict** (конфликт)"
 
 #: docs/probe.md
 msgid "One channel or version needs a value that another refuses."
-msgstr ""
+msgstr "Одному каналу или версии нужно значение, которое отклоняет другой."
 
 #: docs/probe.md
 msgid "**not observed**"
-msgstr ""
+msgstr "**not observed** (не наблюдалось)"
 
 #: docs/probe.md
 msgid "**not probed**"
-msgstr ""
+msgstr "**not probed** (не проверялось)"
 
 #: docs/probe.md
 msgid "It was not measured; it says why."
-msgstr ""
+msgstr "Не измерено; сказано почему."
 
 #: docs/probe.md
 msgid "The report has, in order: the result; how it compares with the profile the library has of that server, if it has one; the table of settings and, for each, what happened on each channel; [what else it saw](1), what departs from KMIP first; the probe's own objects and what remains of them; and every request, numbered. The notes of the profile refer to those numbers: the report is its evidence, so keep both."
-msgstr ""
+msgstr "В отчёте по порядку идут: результат; сравнение с профилем этого сервера из библиотеки, если он в ней есть; таблица настроек и, для каждой, что произошло по каждому каналу; [что ещё он увидел](1), начиная с отступлений от KMIP; собственные объекты зонда и что от них осталось; и каждый запрос, с номером. На эти номера ссылаются примечания профиля: отчёт — их подтверждение, поэтому храните оба."
 
 #: docs/probe.md
 msgid "There are no passwords or key material in it. What the server wrote is shown as text and cannot format the page. It does have the host name, and the messages of the server may name things of yours: read it before you publish it."
-msgstr ""
+msgstr "Паролей и ключевого материала в нём нет. То, что написал сервер, показано как текст и не может форматировать страницу. Но в нём есть имя хоста, а сообщения сервера могут называть что-то ваше: прочитайте его, прежде чем публиковать."
 
 #: docs/probe.md
 msgid "When something needs a person"
-msgstr ""
+msgstr "Когда нужно вмешательство человека"
 
 #: docs/probe.md
 msgid "Exit code 2. The profile is still written, with the settings that were decided."
-msgstr ""
+msgstr "Код завершения 2. Профиль всё равно записывается, с теми настройками, по которым есть решение."
 
 #: docs/probe.md
 msgid "**No value works.** First look at the messages of the server in *Every request*: perhaps it does not support the operation or the attribute, and no form would help. If it supports it and reads no form of it, this is a deviation KMIPKit has no setting for: [open an issue](1) with the report."
-msgstr ""
+msgstr "**No value works.** Сначала посмотрите на сообщения сервера в *Every request*: возможно, он не поддерживает операцию или атрибут, и тогда никакая форма не помогла бы. Если поддерживает, но не читает его ни в одной форме, это отступление, для которого в KMIPKit нет настройки: [откройте issue](1) с отчётом."
 
 #: docs/probe.md
 msgid "**Conflict.** A profile has one value for each setting. Put in it the one of the channel you use and give the other on the connection that needs it ([three levels](1)), or measure only your channel: `--transports json-https`."
-msgstr ""
+msgstr "**Conflict.** В профиле у каждой настройки одно значение. Укажите в нём значение для канала, которым пользуетесь, а другое задайте для соединения, которому оно нужно ([три уровня](1)), или измерьте только свой канал: `--transports json-https`."
 
 #: docs/probe.md
 msgid "Using the profile"
-msgstr ""
+msgstr "Использование профиля"
 
 #: docs/probe.md
 msgid "Load it and give it to the connection ([loading a profile](1)):"
-msgstr ""
+msgstr "Загрузите его и передайте соединению ([загрузка профиля](1)):"
 
 #: docs/probe.md
 msgid "To see what the server does with it, run the verification with the profile ([interop.md](1)): it creates many objects, so use a test server."
-msgstr ""
+msgstr "Чтобы увидеть, что с ним делает сервер, запустите верификацию с этим профилем ([interop.md](1)): она создаёт много объектов, поэтому используйте тестовый сервер."
 
 #: docs/probe.md
 msgid "[adding-a-server.md](1) has the whole way, with the server's preparation and how to read what comes. Then [contribute it](2), so that everyone has it without measuring."
-msgstr ""
+msgstr "Весь путь, с подготовкой сервера и тем, как читать полученное, описан в [adding-a-server.md](1). Затем [передайте его проекту](2), чтобы он был у всех без измерений."
 
 #: docs/probe.md
 msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr ""
+msgstr "Если в библиотеке уже есть профиль для этого продукта и версии, другой, который говорит иное, она не загружает. Чем они отличаются, сказано в отчёте. Чтобы всё же попробовать свой, дайте ему другое имя через `--product`."
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
-msgstr ""
+msgstr "Параметры соединения называются так же, как у `kmipkit-verify`, и есть ещё несколько. Каждый можно задать и через окружение: `--tls-port` — это `KMIPKIT_PROBE_TLS_PORT`. Флаг важнее. Переменная для параметра без значения — это `1`, `true`, `yes` или `on` либо `0`, `false`, `no` или `off`, в любом регистре; при любом другом или пустом значении команда говорит об этом и ничего не делает. Так же она поступает с переменной `KMIPKIT_PROBE_...`, которая не соответствует ни одному параметру или записана не в UTF-8, и с параметром, у которого нет значения (значение, которое начинается с `--`, задаётся как `--product=--x`): потерянным мог оказаться `--read-only`."
 
 #: docs/probe.md
 msgid "The server. The only one required."
-msgstr ""
+msgstr "Сервер. Единственный обязательный."
 
 #: docs/probe.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, через запятую. По умолчанию — все. С каналом в TTLV известно больше: с ним сравниваются JSON и XML ([без него](1))."
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
-msgstr ""
+msgstr "`2.0`, `2.1`, `3.0`. По умолчанию — все."
 
 #: docs/probe.md
 msgid "Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`."
-msgstr ""
+msgstr "По умолчанию — 5696 для обоих и `/kmip`. У Cosmian KMS HTTPS на 9998: `--https-port 9998`."
 
 #: docs/probe.md
 msgid "TLS: how the server is verified and who the client is."
-msgstr ""
+msgstr "TLS: как проверяется сервер и кто такой клиент."
 
 #: docs/probe.md
 msgid "TLS too: what is offered, for a server or a policy with [a list](1). From 1.5.0 on."
-msgstr ""
+msgstr "Тоже TLS: что предлагается, для сервера или политики со [списком](1). Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "[Списки отозванных сертификатов](1) (PEM), в которых ищутся сертификат сервера и его цепочка; читаются для каждого соединения. Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."
-msgstr ""
+msgstr "Парольная фраза для `--key`, если он зашифрован. Только переменная: командную строку видит каждый пользователь машины. Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "How long to wait in each read and write, at least 1. Default: 30."
-msgstr ""
+msgstr "Сколько ждать при каждом чтении и записи, не меньше 1. По умолчанию — 30."
 
 #: docs/probe.md
 msgid "In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on."
-msgstr ""
+msgstr "В секундах: сколько ждать открытия соединения (по умолчанию — `--timeout`) и сколько может длиться запрос вместе со всем ответом (по умолчанию — 120). Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
-msgstr ""
+msgstr "`persistent` (по умолчанию) или `per-request`: отдельное соединение на каждый запрос, для сервера, который закрывает его после ответа. Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "A *Username and Password* credential in every request."
-msgstr ""
+msgstr "Учётные данные *Username and Password* в каждом запросе."
 
 #: docs/probe.md
 msgid "A *Device* credential in every request, with the former or without. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr ""
+msgstr "Учётные данные *Device* в каждом запросе, вместе с предыдущими или без них. Чтобы они отправлялись, достаточно любого их поля, кроме пароля. Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "The product's [vendor tables](1), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured."
-msgstr ""
+msgstr "[Таблицы производителя](1) этого продукта, если они есть в KMIPKit (`cosmian`): тогда в профиле есть `vendor`, а `extension_names` измеряется."
 
 #: docs/probe.md
 msgid "What the profile says the product is, instead of what the server says. Required when [the server does not say it](1)."
-msgstr ""
+msgstr "Что профиль говорит о продукте вместо того, что говорит сервер. Обязательно, если [сервер этого не говорит](1)."
 
 #: docs/probe.md
 msgid "Where the files go, never over one that is there. Default: the current directory."
-msgstr ""
+msgstr "Куда записываются файлы, но никогда — поверх существующих. По умолчанию — текущий каталог."
 
 #: docs/probe.md
 msgid "[Finish a run that was cut](1). Not with `--read-only`, `--replay` or `--transcript`."
-msgstr ""
+msgstr "[Закончить оборванный прогон](1). Не с `--read-only`, `--replay` или `--transcript`."
 
 #: docs/probe.md
 msgid "With `--cleanup`, the run to finish. Without it, the identifier of this run."
-msgstr ""
+msgstr "С `--cleanup` — прогон, который нужно закончить. Без него — идентификатор этого прогона."
 
 #: docs/probe.md
 msgid "Also write every exchange in a new file, [without credentials or key material](1), to play the run back."
-msgstr ""
+msgstr "Записать ещё и каждый обмен в новый файл, [без учётных данных и ключевого материала](1), чтобы воспроизвести прогон."
 
 #: docs/probe.md
 msgid "Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`."
-msgstr ""
+msgstr "Воспроизвести запись обмена вместо обращения к серверу: `--run`, `--date`, `--vendor`... те же, что у записанного прогона. Не с `--transcript`."
 
 #: docs/probe.md
 msgid "A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or `KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of the run ask for it. From 1.5.0 on."
-msgstr ""
+msgstr "О неверной настройке TLS сообщается до прогона, под тем именем, под которым она задана, `--crl-file` или `KMIPKIT_PROBE_CRL_FILE`: файл, который не удалось прочитать или в котором что-то другое, парольная фраза, которая не открывает ключ, имя, которого нет в OpenSSL. Ключ в устройстве тогда запрашивается на один раз больше, чем его запрашивают соединения прогона. Начиная с 1.5.0."
 
 #: docs/probe.md
 msgid "What a transcript has"
-msgstr ""
+msgstr "Что содержит запись обмена"
 
 #: docs/probe.md
 msgid "Every request and answer, in TTLV and in the text that was sent, without what may be secret: the *Authentication* of the requests is taken out, the bytes of every Byte String and Big Integer are zeros (but a certificate and the number of a request), and so is everything inside *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* and the others that hold secrets. **An answer that could not be read is left out**, because nobody can say what it has: the transcript says that there was one. Like the report, it has the names and the messages of the server: read it before you publish it."
-msgstr ""
+msgstr "Каждый запрос и ответ, в TTLV и в том тексте, который был отправлен, без того, что может быть секретом: *Authentication* запросов убрана, байты каждого Byte String и Big Integer — нули (кроме сертификата и номера запроса), как и всё внутри *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* и остального, что содержит секреты. **Ответ, который не удалось прочитать, пропускается**, потому что никто не может сказать, что в нём: в записи сказано, что он был. Как и в отчёте, в ней есть имена и сообщения сервера: прочитайте её, прежде чем публиковать."
 
 #: docs/probe.md
 msgid "A program can measure a server itself, and have the findings, the objects, the profile and the report as values:"
-msgstr ""
+msgstr "Программа может измерить сервер сама и получить находки, объекты, профиль и отчёт в виде значений:"
 
 #: docs/probe.md
 msgid "Finish a run that was killed"
-msgstr ""
+msgstr "Закончить убитый прогон"
 
 #: docs/probe.md
 msgid "How it is stopped"
-msgstr ""
+msgstr "Как его остановить"
 
 #: docs/probe.md
 msgid "The flag `Options::stop`"
-msgstr ""
+msgstr "Флаг `Options::stop`"
 
 #: docs/probe.md
 msgid "`kmip_probe_stop_now`, from any thread or a signal handler"
-msgstr ""
+msgstr "`kmip_probe_stop_now`, из любого потока или обработчика сигнала"
 
 #: docs/probe.md
 msgid "`Thread.interrupt()`, or the end of the JVM"
-msgstr ""
+msgstr "`Thread.interrupt()` или завершение JVM"
 
 #: docs/probe.md
 msgid "A `CancellationToken`, Ctrl-C, or the end of the process"
-msgstr ""
+msgstr "`CancellationToken`, Ctrl-C или завершение процесса"
 
 #: docs/probe.md
 msgid "`ProbeStop::stop()`, from any thread"
-msgstr ""
+msgstr "`ProbeStop::stop()`, из любого потока"
 
 #: docs/probe.md
 msgid "Ctrl-C (`KeyboardInterrupt`), or a `ProbeStop`"
-msgstr ""
+msgstr "Ctrl-C (`KeyboardInterrupt`) или `ProbeStop`"
 
 #: docs/probe.md
 msgid "The end of the context"
-msgstr ""
+msgstr "Завершение контекста"
 
 #: docs/probe.md
 msgid "An `AbortSignal` in `signal`"
-msgstr ""
+msgstr "`AbortSignal` в `signal`"
 
 #: docs/probe.md
 msgid "In all of them:"
-msgstr ""
+msgstr "Во всех:"
 
 #: docs/probe.md
 msgid "What is measured, the rules of [what it leaves](1) and the result are the same: there is one implementation."
-msgstr ""
+msgstr "То, что измеряется, правила о том, [что он оставляет](1), и результат одинаковы: реализация одна."
 
 #: docs/probe.md
 msgid "However the run ends, the cleanup has run when the call returns ([the rule](1)). The library catches no signal: the program does, as each language's page says."
-msgstr ""
+msgstr "Как бы ни завершился прогон, к возврату вызова очистка уже выполнена ([правило](1)). Библиотека не перехватывает сигналы: это делает программа, как сказано на странице каждого языка."
 
 #: docs/probe.md
 msgid "The only file it writes is the ledger, if it is given a path. Without one, nothing says what a process that is killed had made: only the identifier of the run, if the program knows it, finds it again."
-msgstr ""
+msgstr "Единственный файл, который он записывает, — это ведомость, если для неё указан путь. Без неё ничто не говорит, что успел создать убитый процесс: найти это можно только по идентификатору прогона, если программа его знает."
 
 #: docs/probe.md
 msgid "A function of the program's can be told each request before it is sent."
-msgstr ""
+msgstr "Функции программы можно сообщать о каждом запросе перед его отправкой."
 
 #: docs/probe.md
 msgid "The profile is for programs, and its format is settled ([`format: 1`](1)). So are the exit codes and the names of the settings and their values. The report, what the command prints and the words of a finding or of an observation are for people, and change between versions; so do the requests of a run and their numbers, so a transcript may play back only with the version that recorded it. A later version may measure more settings."
-msgstr ""
+msgstr "Профиль предназначен для программ, и его формат закреплён ([`format: 1`](1)). Закреплены и коды завершения, и имена настроек и их значений. Отчёт, то, что печатает команда, и формулировки находок и наблюдений предназначены для людей и меняются от версии к версии; меняются и запросы прогона с их номерами, поэтому запись обмена может воспроизводиться только той версией, которая её сделала. Более поздняя версия может измерять больше настроек."
 
 #: docs/probe.md
 msgid "How it is tested, and against what: [testing.md](1). Why it is made this way: [decision 0033](2)."
-msgstr ""
+msgstr "Как и с чем он тестируется: [testing.md](1). Почему он устроен именно так: [решение 0033](2)."
 
 #: crates/kmipkit-probe/README.md
 msgid "kmipkit-probe"
-msgstr ""
+msgstr "kmipkit-probe"
 
 #: crates/kmipkit-probe/README.md
 msgid "Measures what a KMIP server needs from its clients beyond the standard, and writes it as a [KMIPKit](1) server profile, with a report of every request."
-msgstr ""
+msgstr "Измеряет, что нужно серверу KMIP от клиентов сверх стандарта, и записывает это в виде профиля сервера для [KMIPKit](1), с отчётом о каждом запросе."
 
 #: crates/kmipkit-probe/README.md
 msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV, or, if the server has only JSON or XML, with the same request without what the setting changes."
-msgstr ""
+msgstr "Серверы KMIP различаются в том, какие формы JSON и XML читают и какие атрибуты пишут. Профиль хранит настройки, с которыми клиент работает с одним продуктом. Эта программа их находит: пробует каждую настройку на сервере и сравнивает ответ с тем же запросом в TTLV или, если у сервера есть только JSON или XML, с тем же запросом без того, что меняет настройка."
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."
-msgstr ""
+msgstr "Сервер, который не говорит своего имени, версии или производителя, не измеряется, пока вы их не укажете (`--product`, `--product-version`, `--product-vendor`): профиль относится к одному продукту одной версии."
 
 #: crates/kmipkit-probe/README.md
 msgid "It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`."
-msgstr ""
+msgstr "Она записывает `<product>-<version>-profile.yaml`, который KMIPKit загружает во время выполнения в Rust, C, Java, C#, C++, Python, Go и Node.js, и `<product>-<version>-report.md`."
 
 #: crates/kmipkit-probe/README.md
 msgid "The report also says what the server has and what departs from KMIP where no setting can help: each *Query Function*, the operations it lists and those it has, the versions, the attributes it writes otherwise."
-msgstr ""
+msgstr "В отчёте сказано ещё, что есть у сервера и что отступает от KMIP там, где не поможет никакая настройка: каждая *Query Function*, операции, которые он называет, и те, которые у него есть, версии, атрибуты, которые он пишет иначе."
 
 #: crates/kmipkit-probe/README.md
 msgid "**What it leaves on the server.** Nine of the eleven settings are measured without creating anything. For the other two it makes objects of its own, named `kmipkit-probe-<run>-<n>`, destroys them whatever happens (an error, a panic, Ctrl-C, SIGTERM) and checks with the server that none can be used. It touches no other object: one that it finds by its name counts as its own only when the server says it has that name. `--read-only` makes none. KMIP cannot erase the record a server may keep of a destroyed object, nor its logs: [what that means](1)."
-msgstr ""
+msgstr "**Что она оставляет на сервере.** Девять из одиннадцати настроек измеряются без создания чего-либо. Для двух других она создаёт собственные объекты с именами `kmipkit-probe-<run>-<n>`, уничтожает их, что бы ни случилось (ошибка, паника, Ctrl-C, SIGTERM), и проверяет у сервера, что ни одним нельзя пользоваться. Других объектов она не трогает: найденный по имени считается её собственным, только если сервер говорит, что у него это имя. С `--read-only` она не создаёт ни одного. KMIP не может стереть ни запись, которую сервер может хранить об уничтоженном объекте, ни его логи: [что это значит](1)."
 
 #: crates/kmipkit-probe/README.md
 msgid "Every setting was decided or says why it was not probed."
-msgstr ""
+msgstr "По каждой настройке принято решение или сказано, почему она не проверялась."
 
 #: crates/kmipkit-probe/README.md
 msgid "Something needs a person: no value of a setting works, two channels need different ones, or no profile could be written."
-msgstr ""
+msgstr "Нужно вмешательство человека: не работает ни одно значение настройки, двум каналам нужны разные или профиль записать не удалось."
 
 #: crates/kmipkit-probe/README.md
 msgid "The run could not be done (nothing says which product it is, no channel answers...) or was interrupted, or an object of its own may be left."
-msgstr ""
+msgstr "Прогон не удалось выполнить (ничто не говорит, какой это продукт, ни один канал не отвечает...), или он прерван, или мог остаться его собственный объект."
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "В [руководстве](1) есть все параметры, то, что нужно учётной записи, как измеряется каждая настройка и как читать отчёт. Крейт — это и библиотека, `kmipkit_probe::run`: [зонд из Rust](2), с целой программой, [`examples/probe.rs`](3)."
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "Крейту нужны Rust 1.94 или новее и OpenSSL с заголовочными файлами, как и `kmipkit`; с feature `vendored-openssl` он компилирует OpenSSL внутрь. Программам из [релизов](1) Rust не нужен."
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "Распространяется под Apache License 2.0."
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "Совместимость: реальные серверы"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "Сервер KMIP реализует ту часть стандарта, которая ему нужна, и не всегда так, как говорит стандарт. Эта страница — о встрече с реальными серверами:"
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[Сначала стандарт, гибкость — по запросу](1): что делает библиотека, когда сервер нестрогий."
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[Быстрые тесты с реальным сервером](1): шесть тестов библиотеки и ещё один — её асинхронного клиента; одна минута."
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[Полная верификация сервера](1): около 620 проверок и отчёт."
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[Проверенные серверы](1): записи о них. Пока три: Cosmian KMS 5.31.0 (сначала — 5.30.0), Utimaco ESKM 8.54.9 (сначала — 8.50.0) и сервер KMIP PQCToday 0.17.0."
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[Пометка кода, написанного для сервера](1): примечание `INTEROP`."
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "Сначала стандарт, гибкость — по запросу"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
-msgstr ""
+msgstr "Библиотека делает то, что говорит KMIP, и только это, если ей не сказано иное. То, что нужно серверу сверх этого, — это настройка, а не изменение значения по умолчанию, а настройки, нужные известному серверу, собраны в его **профиле** ([profiles.md](1)):"
 
 #: docs/interop.md
 msgid "A program that talks to several servers gives each connection its server's profile and never asks which server it talks to. What the connection or a call says explicitly comes before the profile, and the profile before the standard ([decision 0022](1))."
-msgstr ""
+msgstr "Программа, которая работает с несколькими серверами, даёт каждому соединению профиль его сервера и никогда не спрашивает, с каким сервером говорит. То, что явно сказано для соединения или вызова, важнее профиля, а профиль важнее стандарта ([решение 0022](1))."
 
 #: docs/interop.md
 msgid "Which profile a server needs can be asked of it: `client.detect_profile()` sends *Query* and names the product and its profile, without applying anything. A server the library has no profile for gets one as a file, loaded at run time (`Profile::from_file`, with the feature `profile-files`; the C library and the bindings always have it), in the [format of the built-in ones](1) ([decision 0031](2); [profiles.md](3))."
-msgstr ""
+msgstr "Какой профиль нужен серверу, можно спросить у него самого: `client.detect_profile()` отправляет *Query* и называет продукт и его профиль, ничего не применяя. Сервер, для которого в библиотеке нет профиля, получает его в виде файла, который загружается во время выполнения (`Profile::from_file`, с feature `profile-files`; в библиотеке C и биндингах это есть всегда), в [том же формате, что и встроенные](1) ([решение 0031](2); [profiles.md](3))."
 
 #: docs/interop.md
 msgid "The settings that change what is written or read, each also on a call (`client.get(id).mask_names(MaskNames::Number)`) and on a batch:"
-msgstr ""
+msgstr "Настройки, которые меняют то, что записывается или читается; каждую можно задать и для вызова (`client.get(id).mask_names(MaskNames::Number)`), и для батча:"
 
 #: docs/interop.md
 msgid "Setting (`Client::builder`, a call, a batch)"
-msgstr ""
+msgstr "Настройка (`Client::builder`, вызов, батч)"
 
 #: docs/interop.md
 msgid "Default: the standard"
-msgstr ""
+msgstr "По умолчанию: стандартное"
 
 #: docs/interop.md
 msgid "The alternative"
-msgstr ""
+msgstr "Альтернатива"
 
 #: docs/interop.md
 msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr ""
+msgstr "`ByName`: `\"SHA_256\"`, форма из примеров и тестов KMIP."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
-msgstr ""
+msgstr "`Hexadecimal`: `\"0x00000006\"`, другая форма, которую определяют Profiles (2.1 §5.4.1.6.7, §5.5.1.6.7)."
 
 #: docs/interop.md
 msgid "A server that does not read every name in JSON or XML."
-msgstr ""
+msgstr "Сервер, который не читает в JSON или XML каждое имя."
 
 #: docs/interop.md
 msgid "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), the form of every mask of KMIP's test cases."
-msgstr ""
+msgstr "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), форма каждой маски в тестах KMIP."
 
 #: docs/interop.md
 msgid "`Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4)."
-msgstr ""
+msgstr "`Number`: `12`, другая форма, которую определяют Profiles (2.1 §5.4.1.6.4, §5.5.1.6.4)."
 
 #: docs/interop.md
 msgid "A server that reads masks only as numbers."
-msgstr ""
+msgstr "Сервер, который читает маски только как числа."
 
 #: docs/interop.md
 msgid "`Fail`: a response with an attribute that is not as KMIP defines it is not read."
-msgstr ""
+msgstr "`Fail`: ответ с атрибутом, который не таков, каким его определяет KMIP, не читается."
 
 #: docs/interop.md
 msgid "`Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field."
-msgstr ""
+msgstr "`Keep`: ответ читается без этих атрибутов, а они остаются, какими пришли, в его поле `unread_attributes`."
 
 #: docs/interop.md
 msgid "A server whose attributes are not all as KMIP defines them."
-msgstr ""
+msgstr "Сервер, у которого не все атрибуты таковы, какими их определяет KMIP."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: a vendor's items have no name in KMIP."
-msgstr ""
+msgstr "`Hexadecimal`: у элементов производителя в KMIP нет имени."
 
 #: docs/interop.md
 msgid "`ByName`: the names of the declared vendors ([vendors.md](1))."
-msgstr ""
+msgstr "`ByName`: имена объявленных производителей ([vendors.md](1))."
 
 #: docs/interop.md
 msgid "A product that only reads its own items by name."
-msgstr ""
+msgstr "Продукт, который читает собственные элементы только по имени."
 
 #: docs/interop.md
 msgid "The forms of KMIP's examples."
-msgstr ""
+msgstr "Формы из примеров KMIP."
 
 #: docs/interop.md
 msgid "The other forms the Profiles define."
-msgstr ""
+msgstr "Другие формы, которые определяют Profiles."
 
 #: docs/interop.md
 msgid "A server that reads only those ([profiles.md](1))."
-msgstr ""
+msgstr "Сервер, который читает только их ([profiles.md](1))."
 
 #: docs/interop.md
 msgid "`Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number."
-msgstr ""
+msgstr "`Lenient`: читает и имя, которое отличается от имени KMIP только подчёркиваниями или регистром букв, и короткое шестнадцатеричное число."
 
 #: docs/interop.md
 msgid "`Strict`: only the forms the Profiles define."
-msgstr ""
+msgstr "`Strict`: только формы, которые определяют Profiles."
 
 #: docs/interop.md
 msgid "A test of a server's conformance."
-msgstr ""
+msgstr "Проверка соответствия сервера стандарту."
 
 #: docs/interop.md
 msgid "`.negotiation(Negotiation::...)`, the connection only"
-msgstr ""
+msgstr "`.negotiation(Negotiation::...)`, только для соединения"
 
 #: docs/interop.md
 msgid "`UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version."
-msgstr ""
+msgstr "`UnreadableIsRefusal`: ответ на *Discover Versions*, который не удалось прочитать, — это отказ от этой версии."
 
 #: docs/interop.md
 msgid "`OnlyRefusals`: it ends the agreement with its error."
-msgstr ""
+msgstr "`OnlyRefusals`: он завершает согласование своей ошибкой."
 
 #: docs/interop.md
 msgid "To see that error."
-msgstr ""
+msgstr "Чтобы увидеть эту ошибку."
 
 #: docs/interop.md
 msgid "Reading always accepts every form the Profiles define, whatever the settings say."
-msgstr ""
+msgstr "При чтении всегда принимается каждая форма, которую определяют Profiles, что бы ни говорили настройки."
 
 #: docs/interop.md
 msgid "Quick tests against a real server"
-msgstr ""
+msgstr "Быстрые тесты с реальным сервером"
 
 #: docs/interop.md
 msgid "`crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server. The tests are ignored by default (the checks of a change have no server); they run when asked for, with the server described in environment variables:"
-msgstr ""
+msgstr "`crates/kmipkit/tests/interop.rs` запускает клиента с реальным сервером KMIP. По умолчанию эти тесты пропускаются (у проверок изменения сервера нет); они выполняются по запросу, а сервер описывается в переменных окружения:"
 
 #: docs/interop.md
 msgid "Variable (`KMIPKIT_INTEROP_...`)"
-msgstr ""
+msgstr "Variable (`KMIPKIT_INTEROP_...`)"
 
 #: docs/interop.md
 msgid "Host name or address of the server. Required."
-msgstr ""
+msgstr "Имя хоста или адрес сервера. Обязательно."
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr ""
+msgstr "Архив PKCS#12 с сертификатом и ключом клиента, вместо `CERT` и `KEY`."
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
-msgstr ""
+msgstr "Имя в сертификате сервера, если это не `HOST`."
 
 #: docs/interop.md
 msgid "`1`, `true`, `yes` or `on`: accept any server certificate."
-msgstr ""
+msgstr "`1`, `true`, `yes` или `on`: принимать любой сертификат сервера."
 
 #: docs/interop.md
 msgid "TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "Наборы шифров TLS 1.2, в формате OpenSSL."
 
 #: docs/interop.md
 msgid "OpenSSL's defaults"
-msgstr ""
+msgstr "значения OpenSSL по умолчанию"
 
 #: docs/interop.md
 msgid "Use HTTPS, with this path (`/kmip`)."
-msgstr ""
+msgstr "Использовать HTTPS, с этим путём (`/kmip`)."
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
@@ -3087,767 +3087,767 @@ msgstr "`ttlv`, `json` или `xml`."
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
-msgstr ""
+msgstr "согласуется через *Discover Versions*"
 
 #: docs/interop.md
 msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr ""
+msgstr "`cosmian`: сообщает клиенту, что сервер — Cosmian KMS 5.30.0 ([vendors.md](1)), и запускает тест его расширений."
 
 #: docs/interop.md
 msgid "no vendor"
-msgstr ""
+msgstr "без производителя"
 
 #: docs/interop.md
 msgid "`hexadecimal` or `names`: how vendor items are written in JSON and XML."
-msgstr ""
+msgstr "`hexadecimal` или `names`: как записываются элементы производителя в JSON и XML."
 
 #: docs/interop.md
 msgid "`names` or `hexadecimal`: how KMIP's enumeration values are written in JSON and XML (`EnumerationNames`)."
-msgstr ""
+msgstr "`names` или `hexadecimal`: как записываются значения перечислений KMIP в JSON и XML (`EnumerationNames`)."
 
 #: docs/interop.md
 msgid "`persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`)."
-msgstr ""
+msgstr "`persistent` или `per-request`: остаётся ли соединение открытым между запросами или открывается и закрывается для каждого (`Connection`)."
 
 #: docs/interop.md
 msgid "`fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`)."
-msgstr ""
+msgstr "`fail` или `keep`: что делать с атрибутом ответа, который не таков, каким его определяет KMIP (`UnreadableAttributes`)."
 
 #: docs/interop.md
 msgid "`names` or `numbers`: how masks are written in JSON and XML (`MaskNames`)."
-msgstr ""
+msgstr "`names` или `numbers`: как записываются маски в JSON и XML (`MaskNames`)."
 
 #: docs/interop.md
 msgid "A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](1)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets."
-msgstr ""
+msgstr "Профиль сервера, продукт и его версия: `Cosmian KMS 5.30.0` ([profiles.md](1)). Переменная из перечисленных выше важнее него, если только она не говорит собственное значение по умолчанию: оно не отменяет того, что задаёт профиль."
 
 #: docs/interop.md
 msgid "What the tests do"
-msgstr ""
+msgstr "Что делают тесты"
 
 #: docs/interop.md
 msgid "Discover Versions, Query; prints the answers. Run it first."
-msgstr ""
+msgstr "Discover Versions, Query; печатает ответы. Запускайте его первым."
 
 #: docs/interop.md
 msgid "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
-msgstr ""
+msgstr "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Register, Get, Destroy."
-msgstr ""
+msgstr "Register, Get, Destroy."
 
 #: docs/interop.md
 msgid "Create, Activate and Get in one message, the last two on the ID Placeholder."
-msgstr ""
+msgstr "Create, Activate и Get в одном сообщении, два последних — с ID Placeholder."
 
 #: docs/interop.md
 msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
-msgstr ""
+msgstr "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr ""
+msgstr "Только с `VENDOR=cosmian`: Create Key Pair, Activate, Certify с субъектом в собственной структуре Cosmian, Get; Create Key Pair (Ed25519), Get Attributes, где кривая — это значение Cosmian. В JSON нужно `EXTENSION_NAMES=names` (см. ниже)."
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
-msgstr ""
+msgstr "Только с `--features tokio`: асинхронный клиент и его пул. Create, Get, Locate, Activate; Get Attributes и Get Attribute List в одном сообщении; Encrypt и Decrypt (AES-GCM) из шести задач по трём соединениям; Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Each test creates the objects it uses, with names starting with `kmipkit-interop-`, and destroys them at the end. A test that fails halfway may leave its object behind."
-msgstr ""
+msgstr "Каждый тест создаёт нужные ему объекты, имена которых начинаются с `kmipkit-interop-`, и в конце уничтожает их. Тест, который завершился ошибкой на полпути, может оставить свой объект."
 
 #: docs/interop.md
 msgid "Verifying a server completely"
-msgstr ""
+msgstr "Полная верификация сервера"
 
 #: docs/interop.md
 msgid "The tests above are a quick look. The complete verification is a project of its own, [`verifications/`](1), so that the same checks run against any KMIP server and return the same document."
-msgstr ""
+msgstr "Тесты выше — это беглый взгляд. Полная верификация — отдельный проект, [`verifications/`](1), чтобы одни и те же проверки выполнялись с любым сервером KMIP и давали один и тот же документ."
 
 #: docs/interop.md
 msgid "Run it against a test server, never against the one with your keys. It creates, revokes and destroys objects."
-msgstr ""
+msgstr "Запускайте её на тестовом сервере и никогда — на том, где ваши ключи. Она создаёт, отзывает и уничтожает объекты."
 
 #: docs/interop.md
 msgid "**Constraints or defaults that the server has of its own change the results**: it may refuse or fill in what a check sends, so a failure may be theirs. The program asks for them before the first check, and warns on the screen and at the top of the report."
-msgstr ""
+msgstr "**Собственные ограничения или значения по умолчанию, заданные на сервере, меняют результаты**: он может отклонить или дополнить то, что отправляет проверка, поэтому причина неудачи может быть в них. Программа запрашивает их перед первой проверкой и предупреждает на экране и в начале отчёта."
 
 #: docs/interop.md
 msgid "**`--server-settings` changes them for every client** while some checks run. They are put back after each check, but not if the run is stopped (Ctrl-C). Without the option they are not touched."
-msgstr ""
+msgstr "**`--server-settings` меняет их для каждого клиента**, пока выполняются некоторые проверки. После каждой проверки они возвращаются, но не в том случае, если прогон остановлен (Ctrl-C). Без этого параметра они не затрагиваются."
 
 #: docs/interop.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with *Get Constraints*, and *Query* with *Query Defaults Information*."
-msgstr ""
+msgstr "Если в конце они не те, что были до начала, программа говорит, какие были, и завершается с 1. Значение, которое может что-то о ком-то сказать, она не показывает: сначала запишите свои, с помощью *Get Constraints* и *Query* с *Query Defaults Information*."
 
 #: docs/interop.md
 msgid "It tries everything KMIP defines (operations, messages, object types, key formats, algorithms, attributes: some 620 checks) in every KMIP version the server offers and over every transport asked for, and writes `<server>-results.md`: table by table, what the server does, and for every check that did not pass, what was sent and what came back. `cargo xtask server-pages --report <server>-results.md` copies it into the page of the server in `docs/interop/`."
-msgstr ""
+msgstr "Она пробует всё, что определяет KMIP (операции, сообщения, типы объектов, форматы ключей, алгоритмы, атрибуты: около 620 проверок), в каждой версии KMIP, которую предлагает сервер, и через каждый запрошенный транспорт и пишет `<server>-results.md`: таблица за таблицей, что делает сервер, а для каждой непройденной проверки — что было отправлено и что пришло в ответ. `cargo xtask server-pages --report <server>-results.md` копирует это на страницу сервера в `docs/interop/`."
 
 #: docs/interop.md
 msgid "Every check is tried two ways: first **the standard way** (the library as it is by default, strictly what KMIP says), and, only if that does not pass, **the flexible way** (with `EnumerationNames::Hexadecimal`, `MaskNames::Number` and `UnreadableAttributes::Keep` of [the section above](1), and the vendor's names when it is given). A check that passes either way counts as compatible, and the report says which; it fails only if both ways fail, and then the report shows the flexible way's outcome, the furthest the check got, with the standard way's failure as a note."
-msgstr ""
+msgstr "Каждая проверка пробуется двумя способами: сначала **стандартным** (библиотека такая, какая она по умолчанию, строго по KMIP) и, только если она не пройдена, **гибким** (с `EnumerationNames::Hexadecimal`, `MaskNames::Number` и `UnreadableAttributes::Keep` из [раздела выше](1) и с именами производителя, если он указан). Проверка, пройденная любым из способов, считается совместимой, а отчёт говорит, каким; она не пройдена, только если не удались оба, и тогда отчёт показывает результат гибкого способа, самое дальнее, до чего дошла проверка, а неудачу стандартного — как примечание."
 
 #: docs/interop.md
 msgid "The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each language's library, with the same options and the same report: [`verifications/`](1) has them all, and `cargo xtask verify` with the same options runs the eight and compares them; with `--published`, on the packages that the registries serve."
-msgstr ""
+msgstr "Та же верификация есть на C, Java, C#, C++, Python, Go и Node.js, написанная с библиотекой каждого языка, с теми же параметрами и тем же отчётом: все находятся в [`verifications/`](1), а `cargo xtask verify` с теми же параметрами запускает все восемь и сравнивает их; с `--published` — на пакетах, которые отдают реестры."
 
 #: docs/interop.md
 msgid "With `--profile FILE`, it takes the flexible way from a profile instead ([how](1)). The whole way with a server nobody has tried is in [adding-a-server.md](2)."
-msgstr ""
+msgstr "С `--profile FILE` гибкий способ берётся из профиля ([как](1)). Весь путь с сервером, который ещё никто не проверял, описан в [adding-a-server.md](2)."
 
 #: docs/interop.md
 msgid "To find out which settings a server needs, and not everything it does, use [`kmipkit-probe`](1): it measures each setting, writes the server's profile, and destroys the few objects it makes. It is the same from every language, so one run is enough for all."
-msgstr ""
+msgstr "Чтобы узнать, какие настройки нужны серверу, а не всё, что он делает, используйте [`kmipkit-probe`](1): он измеряет каждую настройку, записывает профиль сервера и уничтожает те немногие объекты, которые создаёт. Из каждого языка он один и тот же, поэтому одного прогона достаточно для всех."
 
 #: docs/interop.md
 msgid "Servers tested"
-msgstr ""
+msgstr "Проверенные серверы"
 
 #: docs/interop.md
 msgid "When a server is tested, a row is added here with the date, the server and its version, the KMIP version negotiated, the transports and encodings tried, and what failed. A difference between a server and the specification is recorded as a row first; whether and where the code accommodates it is decided afterwards."
-msgstr ""
+msgstr "Когда сервер проверен, сюда добавляется строка с датой, сервером и его версией, согласованной версией KMIP, опробованными транспортами и кодировками и тем, что не удалось. Отличие сервера от спецификации сначала записывается строкой; учитывает ли его код и где, решается потом."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 (Docker, без FIPS, взаимный TLS)"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
-msgstr ""
+msgstr "2.1 (согласована), 2.0"
 
 #: docs/interop.md
 msgid "TTLV over TLS, port 5696"
-msgstr ""
+msgstr "TTLV поверх TLS, порт 5696"
 
 #: docs/interop.md
 msgid "All four tests pass."
-msgstr ""
+msgstr "Все четыре теста пройдены."
 
 #: docs/interop.md
 msgid "TTLV over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "TTLV через HTTPS, порт 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "JSON через HTTPS, порт 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "XML over HTTPS; JSON over TLS"
-msgstr ""
+msgstr "XML через HTTPS; JSON поверх TLS"
 
 #: docs/interop.md
 msgid "Not offered by the server (HTTP 422; connection closed)."
-msgstr ""
+msgstr "Сервер этого не предлагает (HTTP 422; соединение закрыто)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, его расширения (`VENDOR=cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
-msgstr ""
+msgstr "TTLV поверх TLS и через HTTPS"
 
 #: docs/interop.md
 msgid "`cosmian_takes_and_gives_its_own_items` passes."
-msgstr ""
+msgstr "`cosmian_takes_and_gives_its_own_items` пройден."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, его расширения"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "JSON через HTTPS, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "Passes: the server takes its structure by name and its curve name is read."
-msgstr ""
+msgstr "Пройдено: сервер принимает свою структуру по имени, а имя его кривой читается."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, vendor items in hexadecimal"
-msgstr ""
+msgstr "JSON через HTTPS, элементы производителя в шестнадцатеричном виде"
 
 #: docs/interop.md
 msgid "*Certify* refused (\"the subject name is not found in the attributes\"): the server does not read its own tag written `0x540001`."
-msgstr ""
+msgstr "*Certify* отклонён (\"the subject name is not found in the attributes\"): сервер не читает собственный тег, записанный как `0x540001`."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "JSON через HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "All six tests pass, the batch with the ID Placeholder included."
-msgstr ""
+msgstr "Все шесть тестов пройдены, включая батч с ID Placeholder."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
-msgstr ""
+msgstr "TTLV поверх TLS; TTLV и JSON через HTTPS (JSON с `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
 
 #: docs/interop.md
 msgid "All six tests pass."
-msgstr ""
+msgstr "Все шесть тестов пройдены."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, асинхронный клиент (`--features tokio`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
-msgstr ""
+msgstr "TTLV поверх TLS (также с `CONNECTION=per-request`); TTLV и JSON через HTTPS (JSON с гибкими параметрами)"
 
 #: docs/interop.md
 msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batch, and six tasks encrypting over a pool of three connections."
-msgstr ""
+msgstr "`the_asynchronous_client_does_the_same` пройден: жизненный цикл ключа, батч и шесть задач, которые шифруют через пул из трёх соединений."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, измерен с помощью `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
-msgstr ""
+msgstr "TTLV поверх TLS; TTLV и JSON через HTTPS"
 
 #: docs/interop.md
 msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five other settings: four work as the standard says, and `xml_namespace` cannot be measured without XML. [What was left on the server](1): the records of the six objects, *Destroyed*."
-msgstr ""
+msgstr "Те же шесть настроек, что в `profiles/cosmian-kms/profile.yaml`. Из пяти остальных четыре работают так, как говорит стандарт, а `xml_namespace` без XML измерить нельзя. [Что осталось на сервере](1): записи о шести объектах, *Destroyed*."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на Rust, C, Java, Python и Go, с таблицей *Crypto-agility* и TLS 1.3 с `X25519MLKEM768`"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr ""
+msgstr "Пройдено 2521 из 3588 проверок (1756 стандартным способом), одинаково на пяти языках. TLS 1.3 только с `X25519MLKEM768` работает; повторное шифрование одним батчем с *Ephemeral* — нет (D27), как и *Rotate Automatic* в поставляемом виде (D28), а *Register* не оставляет *Last Change Date* (D29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на пяти языках, с проверками метки `kmipkit-agility`"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr ""
+msgstr "Пройдено 2545 из 3618 проверок (1772 стандартным способом), одинаково на пяти языках. Одну *Application Specific Information* сохраняют *Create*, *Create Key Pair* (у обоих ключей), *Register* и *Re-key*, с 1024 символами данных; две в одном запросе отклоняются (D30). [Что это значит для метки](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, ротация и инвентаризация из `kmipkit-agility` (пример `policy_rotate`)"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
-msgstr ""
+msgstr "Работает для симметричного ключа и пары RSA. Старый ключ деактивируется сразу, даже с *Offset*, и пока он не пройдёт, ключа в состоянии *Active* нет. После *Re-key* *Rotate Interval* приходит как Long Integer (D7): ротация и инвентаризация читают остальное с `UnreadableAttributes::Keep` в собственных вызовах и считают этот атрибут неизвестным."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, миграция, повторное шифрование и две подписи из `kmipkit-agility` (пример `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr ""
+msgstr "Работает: с AES-128 на AES-256, связи, которые записывает клиент, имя, перенесённое через *Delete Attribute* и *Modify Attribute*, и подписи RSA и Ed25519. Данные повторно шифруются только через клиента (D27). Объект, единственное имя которого удалено, сообщает *Name*, в котором ничего нет, и это считается отсутствием имени; у двух ключей может быть одно и то же имя."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на семи языках, с проверками политик (*Policy: ...*), которые выполняет пакет криптогибкости каждого языка"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr ""
+msgstr "Пройдено 2635 из 3714 проверок (1834 стандартным способом), одинаково на семи языках. Ключи по рецепту, правила, метка, инвентаризация, ротация, миграция и две подписи работают; повторное шифрование внутри сервера — нет (D27), а через программу — да."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на семи языках, с более строгими проверками"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
-msgstr ""
+msgstr "Пройдено 2635 из 3714 проверок (1828 стандартным способом), одинаково на семи языках. Шесть изменившихся проходят через JSON только гибким способом: проверки тикета *Login* теперь создают с ним ключ. Через HTTPS сервер закрывает соединение после *Validate* с ответом Invalid ([D31](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0 (виртуальное устройство, взаимный TLS), измерен с помощью `kmipkit-probe` 0.1.0"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1, 2.0"
-msgstr ""
+msgstr "3.0 (согласована), 2.1, 2.0"
 
 #: docs/interop.md
 msgid "One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*."
-msgstr ""
+msgstr "Нужна одна настройка, в 2.0 и 2.1: `unreadable_attributes: keep` (сервер отправляет *Object Class*, атрибут из 3.0). Осталась запись о его единственном объекте, *Destroyed*."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0, полная верификация на Rust, C, Java, Python и Go"
 
 #: docs/interop.md
 msgid "339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`)."
-msgstr ""
+msgstr "Пройдено 339, 360 и 358 из 575 проверок, одинаково на пяти языках. KMIP через HTTPS, JSON или XML сервер не предлагает. Отчёт есть в истории репозитория (commit `afc069d`)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9 (то же устройство, обновлённое), измерен с помощью `kmipkit-probe` 0.1.0"
 
 #: docs/interop.md
 msgid "The same one setting, now the built-in profile `utimaco_eskm`."
-msgstr ""
+msgstr "Та же одна настройка, теперь — встроенный профиль `utimaco_eskm`."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, полная верификация на пяти языках, в сравнении с тем, что документирует его руководство"
 
 #: docs/interop.md
 msgid "367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check."
-msgstr ""
+msgstr "Пройдено 367, 389 и 384 из 582 проверок, одинаково на пяти языках; из 206 возможностей, описанных в руководстве, все проверки проходят 184."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, полная верификация на Rust, C, Java, C#, C++, Python и Go, с таблицей *Crypto-agility*"
 
 #: docs/interop.md
 msgid "396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "Пройдено 396, 418 и 411 из 615 проверок, одинаково на семи языках. [Отчёт и анализ](1)."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Сервер KMIP PQCToday 0.17.0, полная верификация на Rust, C, Java, C#, C++, Python и Go, с таблицей *Crypto-agility*"
 
 #: docs/interop.md
 msgid "TTLV over TLS 1.3, port 5696, a connection for each request"
-msgstr ""
+msgstr "TTLV поверх TLS 1.3, порт 5696, отдельное соединение на каждый запрос"
 
 #: docs/interop.md
 msgid "296 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "Пройдено 296 из 615 проверок, одинаково на семи языках. [Отчёт и анализ](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на семи языках, с проверками конвертного шифрования (*Envelope: ...*), и новое в 1.2.0"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
-msgstr ""
+msgstr "Пройдено 2659 из 3738 проверок (1844 стандартным способом), одинаково на семи языках; изменились только четыре новые строки. Работают `kmipkit rewrap-all`, инвентаризация в четырёх форматах, метрики и трассировки, зашифрованные столбцы и 98 запусков примеров криптогибкости и конвертов."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the same"
-msgstr ""
+msgstr "Сервер KMIP PQCToday 0.17.0, то же"
 
 #: docs/interop.md
 msgid "300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](1))."
-msgstr ""
+msgstr "Пройдено 300 из 619 проверок, одинаково на семи языках; изменились только четыре новые строки. Работает то же и постквантовые примеры; но не замена политики, которая хранится в KMS ([P36](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, полная верификация на семи языках, с проверками конвертного шифрования, и новое в 1.2.0"
 
 #: docs/interop.md
 msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](1)) nor the Ed25519 that the second signature of the other seven needs."
-msgstr ""
+msgstr "Пройдено 400, 422 и 415 из 619 проверок, одинаково на семи языках; изменились только четыре новые строки. Работают `kmipkit rewrap-all`, инвентаризация в четырёх форматах, конверт, метрики и трассировки, зашифрованные столбцы и 84 из 91 запуска примеров криптогибкости; у сервера нет ни постквантовых алгоритмов ([E11](1)), ни Ed25519, который нужен второй подписи в остальных семи."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на Rust и Python, с десятью проверками из 1.3.0 (JWS, ключи для облака, сертификаты, перенос ключей), и новое в 1.3.0"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
-msgstr ""
+msgstr "Пройдено 2713 из 3798 проверок (1880 стандартным способом), одинаково на обоих; из того, что было раньше, ничего не изменилось. Из новых не пройдена только *Certificates: one issued again* ([D32](1)). Работают [перенос ключей](2), [ключи для облака](3), [JWT](4), [ключи платформ](5), секреты в виде настроек, конверт, слепой индекс и [модуль PKCS#11](6); ключи Ed448 сервер не покидают."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, полная верификация на Rust и Python, с теми же десятью проверками, и новое в 1.3.0"
 
 #: docs/interop.md
 msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](1)), one of a digest with PKCS#1 v1.5 ([E5](2)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](3), [JWT](4) and [platform keys](5) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](6) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](7) work."
-msgstr ""
+msgstr "Пройдено 405, 427 и 420 из 629 проверок, одинаково на обоих; из того, что было раньше, ничего не изменилось. Из новых пять пройдены и пять — нет: подпись с RSASSA-PSS ([E29](1)), подпись хеша с PKCS#1 v1.5 ([E5](2)), пара EC, созданная там (E6), Ed25519 и ключ, обёрнутый для облака (E4). Работают [перенос ключей](3), [JWT](4) и [ключи платформ](5) с RSA PKCS#1 v1.5 и зарегистрированными ключами EC, [сертификаты](6) и их продление, секреты в виде настроек, конверт, слепой индекс и [модуль PKCS#11](7)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, выпущенные файлы 1.3.0 для Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) и PKCS#11 (токен с PIN; `pkcs11-tool`, OpenSSL и nginx)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
-msgstr ""
+msgstr "TTLV поверх TLS; первые два — ещё и JSON через HTTPS, с профилем"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr ""
+msgstr "[Terraform](1) и [Kubernetes](2) работают, даже если KMS останавливается на полпути, как и [программы](3). Сервер принимает [любой PIN](4)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, выпущенные файлы 1.3.0 для Terraform (OpenTofu 1.13.13), Kubernetes (оператор и провайдер CSI без кластера) и PKCS#11 (`pkcs11-tool`, OpenSSL и nginx)"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1"
-msgstr ""
+msgstr "3.0 (согласована), 2.1"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([E10](3)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](4)). [TLS](5) works with an EC key, not with RSA (E29)."
-msgstr ""
+msgstr "[Terraform](1) и [Kubernetes](2) работают, но для уничтожения нужен KMIP 2.1 ([E10](3)), а пар EC нет (E6). Второе изменение имени оставляет старое ([E30](4)). [TLS](5) работает с ключом EC, но не с RSA (E29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, полная верификация на восьми языках, с проверкой самого длинного ответа, который принимает клиент (*Maximum Response Size*)"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
-msgstr ""
+msgstr "Пройдено 2719 из 3804 проверок (1886 стандартным способом), одинаково на восьми языках; из того, что было раньше, ничего не изменилось."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0, полная верификация на восьми языках, с наборами KMIPKit 1.5.0"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
-msgstr ""
+msgstr "Пройдено 2583 из 3336 проверок набора `kmip` (1770 стандартным способом) и 135 из 141 проверки того, что он добавляет к KMIP. На Rust выполнено всё, а в KMIP 2.1 через TTLV поверх TLS все восемь дали одно и то же. [Что изменилось с 5.30.0 и остальные наборы](1)."
 
 #: docs/interop.md
 msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](1)."
-msgstr ""
+msgstr "Пройдено 319 из 614 проверок набора `kmip`, одинаково на восьми языках. [Что изменилось и остальные наборы](1)."
 
 #: docs/interop.md
 msgid "No other server has been tested."
-msgstr ""
+msgstr "Другие серверы не проверялись."
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
-msgstr ""
+msgstr "Сервер поддерживает KMIP от 1.0 до 2.1, но не 3.0. Что он делает не так, как спецификация, и что делает с этим библиотека, сказано в таблице ниже."
 
 #: docs/interop.md
 msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr ""
+msgstr "Об отличиях сообщено Cosmian (<https://github.com/Cosmian/kms/issues/1674>), которая признала большинство из них дефектами сервера и ничего не просила от клиента: в разделе [что ответила Cosmian](1) указано issue, где отслеживается каждое. В 5.31.0, проверенной 2026-12-27, есть первые исправления: *Asynchronous Indicator* Mandatory отклоняется, *Rotate Name* читается так, как его пишет KMIP 2.1, а открытый ключ отдаётся в X.509. Ни одного из них в этой таблице нет: каждая строка осталась прежней, и 5.31.0 нужны те же настройки, что в профиле 5.30.0. Когда какому-то релизу настройка больше не нужна, её строка в `profiles/cosmian-kms/profile.yaml` получает `until`. Двух отличий из этой таблицы в том сообщении нет: маски в виде чисел в JSON и ответ на KMIP 3.0."
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr ""
+msgstr "Каждая настройка ниже есть в профиле `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, строка с именем настройки), с датой, изменением, причиной, стандартом и тестом: соединению с этим профилем больше ничего не нужно, чтобы ответы читались. **Того, что сервер делает неправильно, отвечая *Success*, он не исправляет**: это первые три строки."
 
 #: docs/interop.md
 msgid "Difference"
-msgstr ""
+msgstr "Отличие"
 
 #: docs/interop.md
 msgid "Handling"
-msgstr ""
+msgstr "Как обрабатывается"
 
 #: docs/interop.md
 msgid "Profile row"
-msgstr ""
+msgstr "Строка профиля"
 
 #: docs/interop.md
 msgid "*Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](1))."
-msgstr ""
+msgstr "*Sign* с RSA и *Padding Method* PKCS#1 v1.5 даёт подпись по другой схеме, RSASSA-PSS, и отвечает *Success* ([D10](1))."
 
 #: docs/interop.md
 msgid "Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](1) does, and checks what comes back."
-msgstr ""
+msgstr "В *Sign*, который вызывает программа, не обнаруживается: указывайте схему через *Digital Signature Algorithm*. [JWS](1) так и делает и проверяет то, что получено."
 
 #: docs/interop.md
 msgid "*Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](1))."
-msgstr ""
+msgstr "*Sign* с ECDSA P-384 или P-521 не учитывает *Hashing Algorithm*, подписывает по SHA-256 и отвечает *Success* ([D11](1))."
 
 #: docs/interop.md
 msgid "The same: the hash is honoured in the *Digital Signature Algorithm*."
-msgstr ""
+msgstr "То же самое: хеш учитывается в *Digital Signature Algorithm*."
 
 #: docs/interop.md
 msgid "*Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](1))."
-msgstr ""
+msgstr "*Locate* не учитывает атрибуты, которых не индексирует, и возвращает объекты, у которых их нет ([D12](1))."
 
 #: docs/interop.md
 msgid "Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes."
-msgstr ""
+msgstr "Не обнаруживается. Прежде чем отзывать или уничтожать то, что он вернул, ищите по *Name*, *Object Group*, *Link*, *Application Specific Information* или *State*, которые действительно фильтруют, или читайте атрибуты каждого объекта."
 
 #: docs/interop.md
 msgid "A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name."
-msgstr ""
+msgstr "На запрос в KMIP 3.0 он отвечает сообщением, в заголовке которого сказано 3.0, но разметка — из 2.x (*Batch Count*); в JSON — с неизвестным именем *Result Reason*."
 
 #: docs/interop.md
 msgid "`Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried."
-msgstr ""
+msgstr "`Negotiation::UnreadableIsRefusal`, по умолчанию: ответ, который клиент не может прочитать, — это отказ от этой версии, и пробуется следующая."
 
 #: docs/interop.md
 msgid "In JSON, mask values written as bit names (`\"Encrypt\\|Decrypt\"`) are rejected; numbers are required."
-msgstr ""
+msgstr "В JSON значения масок, записанные именами битов (`\"Encrypt\\|Decrypt\"`), отклоняются; нужны числа."
 
 #: docs/interop.md
 msgid "**Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both."
-msgstr ""
+msgstr "**Настройка:** `MaskNames::Number` записывает маски числами, другой формой, которую определяют Profiles. По умолчанию пишутся имена, форма из тестов KMIP. При чтении принимаются обе."
 
 #: docs/interop.md
 msgid "In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`)."
-msgstr ""
+msgstr "В JSON имена перечислений не соответствуют нормализации из Profiles: `Invalid_Message`, `SHA256` (нормализованные: `InvalidMessage`, `SHA_256`)."
 
 #: docs/interop.md
 msgid "`TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name."
-msgstr ""
+msgstr "`TextReading::Lenient`, по умолчанию: декодеры XML и JSON принимают имя, которое отличается от имени ровно одного значения только подчёркиваниями или регистром букв. Кодировщики пишут нормализованное имя."
 
 #: docs/interop.md
 msgid "In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](1))."
-msgstr ""
+msgstr "В JSON двенадцать тегов в его ответах не соответствуют нормализации из Profiles: `CertificateSubjectCn` (нормализованное: `CertificateSubjectCN`), а также `OU`, `ST`, `UID`, `DC` и `DNQualifier`, у субъекта и у издателя. Они есть в каждом *Get Attributes* сертификата ([D35](1))."
 
 #: docs/interop.md
 msgid "The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV."
-msgstr ""
+msgstr "Та же настройка: начиная с 1.5.0 она читает и имена тегов, в любом регистре. Раньше ответ отклонялся целиком: используйте TTLV."
 
 #: docs/interop.md
 msgid "In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](1). It reads the numbers."
-msgstr ""
+msgstr "В JSON сервер отклоняет каждое нормализованное имя перечисления, в котором есть подчёркивание (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): расхождение D1 из [полного отчёта](1). Числа он читает."
 
 #: docs/interop.md
 msgid "**Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too."
-msgstr ""
+msgstr "**Настройка:** `EnumerationNames::Hexadecimal` записывает каждое значение перечисления его номером в шестнадцатеричном виде, что Profiles тоже определяют."
 
 #: docs/interop.md
 msgid "*Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`)."
-msgstr ""
+msgstr "*Certify* читает субъект только из структуры с собственным тегом (`540001`, *Certificate Attributes*); в JSON — только если этот тег записан по имени, а не в шестнадцатеричном виде, как говорят Profiles. В его ответах в JSON собственные значения перечислений названы по имени (`CURVEED25519`)."
 
 #: docs/interop.md
 msgid "Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](2)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them."
-msgstr ""
+msgstr "Стандартный код под это не подстраивается: элементы находятся в `vendors/cosmian/` и используются через `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` строит структуру со всеми полями, которых требует сервер ([по имени](2)), в каждом биндинге. В JSON имена читает `.vendor(cosmian::version(5, 30, 0))` (об этом говорит профиль), а записывает `.extension_names(ExtensionNames::ByName)`."
 
 #: docs/interop.md
 msgid "*Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`."
-msgstr ""
+msgstr "*Certify* открытого ключа в запросе, который не называет центр сертификации, даёт самоподписанный сертификат: его издатель — это его субъект, а подпись проверяется его собственным открытым ключом. Это не отличие от стандарта: какой центр тогда подписывает, KMIP оставляет решать серверу. Измерено 2026-12-25 в KMIP 2.1, TTLV поверх TLS, с помощью `bindings/python/examples/certificate.py`."
 
 #: docs/interop.md
 msgid "Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*."
-msgstr ""
+msgstr "Ничего. Примеры с сертификатами на Rust, C, Java, Python, Go и Node.js создают этот закрытый ключ с *Certificate Sign*."
 
 #: docs/interop.md
 msgid "none needed"
-msgstr ""
+msgstr "не нужна"
 
 #: docs/interop.md
 msgid "The TLS port keeps the connection open after a response."
-msgstr ""
+msgstr "Порт TLS оставляет соединение открытым после ответа."
 
 #: docs/interop.md
 msgid "Nothing: the client reuses it."
-msgstr ""
+msgstr "Ничего: клиент использует его снова."
 
 #: docs/interop.md
 msgid "In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier (\"object not found for identifier IDPlaceholder\"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only)."
-msgstr ""
+msgstr "В JSON *Unique Identifier*, записанный как Enumeration `IDPlaceholder`, принимается за текст идентификатора (\"object not found for identifier IDPlaceholder\"). В TTLV тот же запрос работает, а в JSON работает и запрос, где идентификатор не указан (допустимо только в KMIP 2.x)."
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr ""
+msgstr "Та же настройка: с `EnumerationNames::Hexadecimal` плейсхолдер передаётся как `\"0x00000001\"`, и сервер его принимает. По этой причине по умолчанию `a_batch_creates_activates_and_reads_a_key` через JSON не проходит (расхождение D2)."
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr ""
+msgstr "Атрибуты, которые не таковы, какими их определяет KMIP, в ответе на обычный *Get Attributes* или *Export*: *Short Unique Identifier* как Text String, *Rotate Interval* и другие как Long Integer, атрибуты KMIP 2.1 в ответе 2.0 (D6, D7, D9)."
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
-msgstr ""
+msgstr "**Настройка:** `UnreadableAttributes::Keep` читает ответ без них и сохраняет их в `unread_attributes`. По умолчанию ответ завершается ошибкой."
 
 #: docs/interop.md
 msgid "An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`)."
-msgstr ""
+msgstr "Открытый ключ Ed25519 отдаётся как *Transparent EC Public Key* с собственной *Recommended Curve* (`80000001`)."
 
 #: docs/interop.md
 msgid "None needed by the caller: [signing for other libraries](1) and [JWS](2) read the key by its *Cryptographic Algorithm* and its size."
-msgstr ""
+msgstr "От вызывающего кода ничего не нужно: [подпись для других библиотек](1) и [JWS](2) читают ключ по его *Cryptographic Algorithm* и размеру."
 
 #: docs/interop.md
 msgid "*Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included."
-msgstr ""
+msgstr "*Get* симметричного ключа в обёрнутом виде отклоняется, если в нём указан *Key Format Type*, в том числе *Raw*."
 
 #: docs/interop.md
 msgid "None needed by the caller: [taking a key to a cloud](1) names none for them, checks the one that comes, and names PKCS#8 for private keys."
-msgstr ""
+msgstr "От вызывающего кода ничего не нужно: [передача ключа в облако](1) не указывает его для таких ключей, проверяет тот, что пришёл, а для закрытых ключей указывает PKCS#8."
 
 #: docs/interop.md
 msgid "The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](1))."
-msgstr ""
+msgstr "*Digest* ключей AES и RSA, которые он создаёт, и ключей, которые хранит обёрнутыми, — это не хеш их *Key Material* ([D33](1))."
 
 #: docs/interop.md
 msgid "Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](1))."
-msgstr ""
+msgstr "Перенос ключей на другой сервер принимает ключ, использование которого проверено, за тот же самый, что бы ни говорил его *Digest*, а при *Import* обёртывающий ключ с другим *Digest* — это примечание ([transfer.md](1))."
 
 #: docs/interop.md
 msgid "An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](1))."
-msgstr ""
+msgstr "О ключе EC или ECDSA, который регистрируется или импортируется, говорится, что он для ECDH ([D34](1))."
 
 #: docs/interop.md
 msgid "None: the key signs all the same. A pair that is [moved to it](1) is told as `differs`."
-msgstr ""
+msgstr "Ничего: ключ всё равно подписывает. О паре, которая [перенесена на него](1), сообщается `differs`."
 
 #: docs/interop.md
 msgid "A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](1))."
-msgstr ""
+msgstr "У ключа, обёрнутого с AES-GCM, IV находится внутри, а IV из *Key Wrapping Data* не читается ([D36](1))."
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr ""
+msgstr "Ничего: байты отдаются такими, какими пришли. Тот, кто снимает обёртку, берёт IV из первых 12 или использует AES Key Wrap with Padding."
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
-msgstr ""
+msgstr "Когда сервер отклоняет запрос по одной из этих причин, подсказка ошибки ([диагностика](1)) называет настройку и профиль; запрос, отклонённый как неправильно сформированный в JSON или XML на соединении без профиля, и каждая подсказка, которая называет профили, советуют ещё и определить профиль сервера (`client.detect_profile()`). Профиль узнаёт сервер по *Vendor Identification* `cosmian` и *Server Name* `Cosmian KMS` в ответе на *Query*, а версию — по *Server Version* (`5.30.0`; измерено через TTLV и JSON 2026-12-10)."
 
 #: docs/interop.md
 msgid "The quick tests do not exercise key pairs, signatures, MAC, certificates, attribute changes, *Export*/*Import*, *Re-key* or split keys against this server; the complete verification does."
-msgstr ""
+msgstr "Быстрые тесты не проверяют на этом сервере пары ключей, подписи, MAC, сертификаты, изменения атрибутов, *Export*/*Import*, *Re-key* и разделённые ключи; полная верификация — проверяет."
 
 #: docs/interop.md
 msgid "The complete verification"
-msgstr ""
+msgstr "Полная верификация"
 
 #: docs/interop.md
 msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr ""
+msgstr "У каждого проверенного сервера есть одна страница в `docs/interop/`, для Cosmian KMS — [`cosmian-kms-5.31.0.md`](1):"
 
 #: docs/interop.md
 msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr ""
+msgstr "таблицы с измеренным рядом с тем, что заявляет документация Cosmian (`verifications/claims/cosmian-kms-5.30.0.claims`), с комментарием к каждой непройденной строке: на чьей стороне причина и какое отличие её объясняет. Сгенерированы, кроме анализа."
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
-msgstr ""
+msgstr "[отличия](1): каждое, с подтверждением, тем, что говорит стандарт, и тем, на чьей оно стороне."
 
 #: docs/interop.md
 msgid "[what to change, and where](1): what the library could change for this server, and what to report instead."
-msgstr ""
+msgstr "[что и где менять](1): что библиотека могла бы изменить для этого сервера, а о чём вместо этого сообщить."
 
 #: docs/interop.md
 msgid "[every check](1): what was sent and what came back. Generated."
-msgstr ""
+msgstr "[каждая проверка](1): что отправлено и что пришло в ответ. Сгенерировано."
 
 #: docs/interop.md
 msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr ""
+msgstr "Чтобы сгенерировать первое снова (пять минут; 628 проверок набора `kmip` и 25 набора `vendor` в каждой из шести конфигураций), с сервером в контейнере ([`verifications/cosmian`](1)); то же самое каждую ночь делает workflow `interop.yml`, на восьми языках, и завершается ошибкой, если сводка не совпадает с опубликованной:"
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
-msgstr ""
+msgstr "Вторая команда копирует таблицы и проверки на страницу, а третья берёт с неё то, что может создать сервер."
 
 #: docs/interop.md
 msgid "The same verification in C, [`verifications/c`](1), is how the C ABI is checked against a real server: `kmipkit-verify-c` (built with `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) takes the same options and writes the same report. Against Cosmian KMS 5.30.0 both gave the same numbers in each of the six configurations (of 3714 checks, 1834 passed the standard way and 801 more only the flexible way; with the stricter checks of 2026-12-16, 1828 and 807; with those of envelope encryption, 1844 and 815 of 3738; with those of 1.3.0, run in Rust and Python, 1880 and 833 of 3798; with that of the longest response, in the eight languages, 1886 and 833 of 3804: over JSON the library writes masks by name by default, which this server refuses, and its profile writes numbers); the reports are the same line for line, but for how some notes print a value."
-msgstr ""
+msgstr "Та же верификация на C, [`verifications/c`](1), — это способ проверить C ABI с реальным сервером: `kmipkit-verify-c` (собирается через `cargo build -p kmipkit-ffi -p kmipkit-agility-ffi && make -C verifications/c`) принимает те же параметры и пишет тот же отчёт. С Cosmian KMS 5.30.0 обе дали одни и те же числа в каждой из шести конфигураций (из 3714 проверок 1834 пройдены стандартным способом и ещё 801 — только гибким; с более строгими проверками от 2026-12-16 — 1828 и 807; с проверками конвертного шифрования — 1844 и 815 из 3738; с проверками из 1.3.0, которые выполнялись на Rust и Python, — 1880 и 833 из 3798; с проверкой самого длинного ответа, на восьми языках, — 1886 и 833 из 3804: через JSON библиотека по умолчанию пишет маски именами, а этот сервер их отклоняет, и его профиль пишет числа); отчёты совпадают строка в строку, кроме того, как в некоторых примечаниях печатается значение."
 
 #: docs/interop.md
 msgid "The bindings are checked the same way: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) and [`verifications/node`](6) are the same battery written with each binding, with the same options and report. The first reports of the table above were made before C# and C++ had theirs, and none has that of Node.js, which `interop.yml` compares with the rest every night. Against Cosmian KMS 5.30.0, those of Java, Python and Go give the report of Rust and C in the six configurations, and the text of the C report, notes included, but for the values the server makes anew in each run (dates, random bytes)."
-msgstr ""
+msgstr "Биндинги проверяются так же: [`verifications/java`](1), [`verifications/csharp`](2), [`verifications/cpp`](3), [`verifications/python`](4), [`verifications/go`](5) и [`verifications/node`](6) — это тот же набор проверок, написанный с каждым биндингом, с теми же параметрами и отчётом. Первые отчёты из таблицы выше сделаны до того, как набор появился у C# и C++, и ни в одном нет Node.js, который `interop.yml` каждую ночь сравнивает с остальными. С Cosmian KMS 5.30.0 наборы на Java, Python и Go дают отчёт Rust и C в шести конфигурациях и текст отчёта C, включая примечания, кроме значений, которые сервер создаёт заново в каждом прогоне (даты, случайные байты)."
 
 #: docs/interop.md
 msgid "What it does differently is in [its page](1), and what the library does about it is one setting, in [its profile](2), and this:"
-msgstr ""
+msgstr "Что он делает иначе, сказано на [его странице](1), а что делает с этим библиотека — это одна настройка, в [его профиле](2), и следующее:"
 
 #: docs/interop.md
 msgid "What the server does"
-msgstr ""
+msgstr "Что делает сервер"
 
 #: docs/interop.md
 msgid "What KMIPKit does"
-msgstr ""
+msgstr "Что делает KMIPKit"
 
 #: docs/interop.md
 msgid "How to turn it on"
-msgstr ""
+msgstr "Как это включить"
 
 #: docs/interop.md
 msgid "*Sign* with the *Digital Signature Algorithm* RSASSA-PSS is refused, `NOT_SUPPORTED` ([E29](1))."
-msgstr ""
+msgstr "*Sign* с *Digital Signature Algorithm* RSASSA-PSS отклоняется, `NOT_SUPPORTED` ([E29](1))."
 
 #: docs/interop.md
 msgid "PSS is asked for by its parts only (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), which is as KMIP has it: [JWS](1), [platform keys](2) and the [PKCS#11 module](3)."
-msgstr ""
+msgstr "PSS запрашивается только по частям (*Padding Method*, *Hashing Algorithm*, *Mask Generator*, *Salt Length*), как это и предусмотрено в KMIP: [JWS](1), [ключи платформ](2) и [модуль PKCS#11](3)."
 
 #: docs/interop.md
 msgid "Over KMIP 3.0, *Deactivate* is denied to every user; the same user may *Revoke* and *Destroy*, over 3.0 too: there a *Revoke* whose reason is not a compromise leaves the key *Deactivated*. `retire`, Terraform and the operator send *Deactivate* over 3.0, and fail ([E10](1))."
-msgstr ""
+msgstr "В KMIP 3.0 *Deactivate* запрещён каждому пользователю; тот же пользователь может выполнять *Revoke* и *Destroy*, в том числе в 3.0: там *Revoke*, причина которого — не компрометация, оставляет ключ *Deactivated*. `retire`, Terraform и оператор отправляют в 3.0 *Deactivate* и завершаются ошибкой ([E10](1))."
 
 #: docs/interop.md
 msgid "The errors of the [Terraform provider](1) and of the [operator](2) name the setting to try. Neither changes the version by itself."
-msgstr ""
+msgstr "Ошибки [провайдера Terraform](1) и [оператора](2) называют настройку, которую стоит попробовать. Сами они версию не меняют."
 
 #: docs/interop.md
 msgid "Marking code written for a server"
-msgstr ""
+msgstr "Пометка кода, написанного для сервера"
 
 #: docs/interop.md
 msgid "Code that exists only because a particular server (or device) behaves differently from the specification carries a note **at the place where it does so**, in this form:"
-msgstr ""
+msgstr "Код, который существует только потому, что определённый сервер (или устройство) ведёт себя не так, как спецификация, сопровождается примечанием **в том месте, где это делается**, в такой форме:"
 
 #: docs/interop.md
 msgid "Content"
-msgstr ""
+msgstr "Содержание"
 
 #: docs/interop.md
 msgid "When the difference was observed, `YYYY-MM-DD`."
-msgstr ""
+msgstr "Когда наблюдалось отличие, `YYYY-MM-DD`."
 
 #: docs/interop.md
 msgid "Product and exact version. Several lines if several servers need the same change."
-msgstr ""
+msgstr "Продукт и точная версия. Несколько строк, если одно и то же изменение нужно нескольким серверам."
 
 #: docs/interop.md
 msgid "The behaviour added, and what stays as the specification says."
-msgstr ""
+msgstr "Какое поведение добавлено и что остаётся таким, как говорит спецификация."
 
 #: docs/interop.md
 msgid "What the server sent or refused. Facts, not guesses about why."
-msgstr ""
+msgstr "Что сервер отправил или отклонил. Факты, а не догадки о причинах."
 
 #: docs/interop.md
 msgid "The rule the server departs from, with document and section, so that a reader can check it."
-msgstr ""
+msgstr "Правило, от которого отступает сервер, с документом и разделом, чтобы читатель мог проверить."
 
 #: docs/interop.md
 msgid "A test that runs without the server and reproduces what it does."
-msgstr ""
+msgstr "Тест, который работает без сервера и воспроизводит то, что он делает."
 
 #: docs/interop.md
 msgid "Where what the code does for a server is a setting, the note is in the server's profile instead ([profiles.md](1)): a row of `profiles/<product>/profile.yaml` has the same fields (`date`, `change`, `reason`, `standard`, and `evidence` for `Tested`; the server is the profile's product and the row's versions; [the format](2)). The code that applies the setting keeps a short note that points to it:"
-msgstr ""
+msgstr "Если то, что код делает для сервера, — это настройка, примечание находится в профиле сервера ([profiles.md](1)): у строки `profiles/<product>/profile.yaml` те же поля (`date`, `change`, `reason`, `standard` и `evidence` вместо `Tested`; сервер — это продукт профиля и версии строки; [формат](2)). В коде, который применяет настройку, остаётся короткое примечание со ссылкой на неё:"
 
 #: docs/interop.md
 msgid "Rules:"
-msgstr ""
+msgstr "Правила:"
 
 #: docs/interop.md
 msgid "The word `INTEROP` alone on the first line, so that `grep -rn \"INTEROP\" crates/` lists every accommodation in the code."
-msgstr ""
+msgstr "Слово `INTEROP` — одно в первой строке, чтобы `grep -rn \"INTEROP\" crates/` перечислял каждую такую адаптацию в коде."
 
 #: docs/interop.md
 msgid "Every note has a row in the table of its server ([Servers tested](1)), and every row that says the library does something has a note, or a row in the server's profile."
-msgstr ""
+msgstr "У каждого примечания есть строка в таблице его сервера ([Проверенные серверы](1)), а у каждой строки, где сказано, что библиотека что-то делает, есть примечание или строка в профиле сервера."
 
 #: docs/interop.md
 msgid "An accommodation must not change what is sent to servers that follow the specification in a way they could reject. If it would, it becomes an option instead of the default."
-msgstr ""
+msgstr "Адаптация не должна менять то, что отправляется серверам, следующим спецификации, так, что они могли бы это отклонить. Если меняет, она становится параметром, а не значением по умолчанию."
 
 #: docs/interop.md
 msgid "When a server version stops needing a change, the note says so (a second `Date` line; in a profile, the row's `until`); the code is removed when no supported version needs it."
-msgstr ""
+msgstr "Когда версии сервера изменение больше не нужно, об этом говорится в примечании (вторая строка `Date`; в профиле — `until` строки); код удаляется, когда он не нужен ни одной поддерживаемой версии."
 
 #: docs/client-profiles.md
 msgid "The KMIP client profiles"
-msgstr ""
+msgstr "Профили клиента KMIP"
 
 #: docs/client-profiles.md
 msgid "*KMIP Profiles* says what a conforming client is: a list of client profiles, each with its clauses, in its chapter 6 (*Conformance*). This page goes through that chapter for KMIP 2.0, 2.1 and 3.0 and says, clause by clause, what the library does and which test shows it."
-msgstr ""
+msgstr "*KMIP Profiles* говорит, что такое соответствующий клиент: это список профилей клиента, каждый со своими пунктами, в главе 6 (*Conformance*). Эта страница проходит по этой главе для KMIP 2.0, 2.1 и 3.0 и пункт за пунктом говорит, что делает библиотека и какой тест это показывает."
 
 #: docs/client-profiles.md
 msgid "**It is the statement of this project, not a certificate.** Nobody but the project has checked it, and OASIS certifies no product. Only what a test shows is claimed. The clauses are quoted by the numbers they have in the three documents, which are the same unless a row says otherwise."
-msgstr ""
+msgstr "**Это заявление самого проекта, а не сертификат.** Никто, кроме проекта, его не проверял, а OASIS продуктов не сертифицирует. Заявлено только то, что показывает тест. Пункты приводятся под номерами из трёх документов, которые совпадают, если в строке не сказано иное."
 
 #: docs/client-profiles.md
 msgid "The documents are *KMIP Profiles* 2.0 and 2.1, which are OASIS Standards, and *KMIP Profiles* 3.0, **which is not a standard**: it is the Committee Specification Draft 02, of 21 May 2026. The specification of KMIP 3.0 is a draft too. A later one may change what is claimed for 3.0. [The table of the documents](1) has the rest."
-msgstr ""
+msgstr "Документы — это *KMIP Profiles* 2.0 и 2.1, стандарты OASIS, и *KMIP Profiles* 3.0, **который стандартом не является**: это Committee Specification Draft 02 от 21 мая 2026. Спецификация KMIP 3.0 — тоже черновик. Более поздний может изменить то, что заявлено для 3.0. Остальное — в [таблице документов](1)."
 
 #: docs/client-profiles.md
 msgid "What is claimed"
-msgstr ""
+msgstr "Что заявлено"
 
 #: docs/client-profiles.md
 msgid "With the [TLS settings below](1). **With the default settings the library claims no profile**: it offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "С [настройками TLS, приведёнными ниже](1). **С настройками по умолчанию библиотека не заявляет ни одного профиля**: она предлагает наборы шифров, которых нет в профилях."
 
 #: docs/client-profiles.md
 msgid "Mandatory test cases that pass"
-msgstr ""
+msgstr "Обязательные тесты, которые пройдены"
 
 #: docs/client-profiles.md
 msgid "Shown by"
