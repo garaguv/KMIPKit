@@ -234,3 +234,22 @@ parola che qui manca la aggiunge nella stessa modifica.
 | wrap, unwrap | fare il wrapping, annullare il wrapping |
 | wrapped key | chiave con wrapping |
 | wrapping key | chiave di wrapping |
+
+## I termini del Cyber Resilience Act
+
+Sono quelli del testo ufficiale in italiano del Regolamento (UE) 2024/2847, e si
+usano solo quando si parla di esso.
+
+| Inglese | Italiano |
+|---|---|
+| actively exploited vulnerability | vulnerabilità attivamente sfruttata |
+| CE marking | marcatura CE |
+| due diligence | dovuta diligenza |
+| essential cybersecurity requirements | requisiti essenziali di cibersicurezza |
+| free and open-source software | software libero e open source |
+| make available on the market | mettere a disposizione sul mercato |
+| manufacturer | fabbricante; *produttore* è il *vendor* di un'estensione |
+| open-source software steward | gestore di software open source |
+| product with digital elements | prodotto con elementi digitali |
+| severe incident | incidente grave |
+| support period | periodo di assistenza |
