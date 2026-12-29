@@ -29,6 +29,7 @@ async function find(client: Client, kad: Uint8Array): Promise<void> {
 await run(async (client) => {
   // The program chooses it, writes it on the tape and never repeats it: at most 32 bytes of
   // unauthenticated KAD and 60 of authenticated in LTO-6.
+  // This one is new for each process only: enough here, where its key is destroyed.
   const kad = Buffer.from(uniqueName('tape'));
   const { uniqueIdentifier } = await client.createAesKey(256, {
     usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,

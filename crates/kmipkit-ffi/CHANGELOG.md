@@ -27,8 +27,6 @@ says so, and the heading of the release gives the new number.
   after an attempt that sent nothing: `kmip_batch_set_call` only adds.
 - `kmip_client_copy_tls_details`: the version, the cipher suite and the group that TLS agreed on,
   the three of one connection, as `kmip_async_pool_copy_tls_details` gives those of a pool.
-- `kmip_error_has_unread_answer`: whether an answer arrived whole and could not be read, kept or
-  not.
 - `kmip_error_set_later_request`: for a function that sends several requests, says of the error of one that
   others were sent before it. `kmipkit_agility.h` uses it.
 - `KMIP_PKCS_11_RETURN_CODE_*`: the return codes of PKCS#11
@@ -90,11 +88,11 @@ says so, and the heading of the release gives the new number.
   *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
   is `KMIP_STATUS_TLS` that says so. Without it, as before, the *Common Name* of such a certificate counts
   ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- `kmip_error_has_unread_answer` and `kmip_error_unread_encoding`: whether an answer arrived whole
+  and could not be read, and the encoding it arrived in, kept or not.
 
 ### Changed
 
-- `kmip_error_unread_answer_encoding` says the encoding also when the answer was not kept; it said
-  `KMIP_ENCODING_TTLV`.
 - A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -147,12 +145,12 @@ says so, and the heading of the release gives the new number.
   number ([docs/telemetry.md](../../docs/telemetry.md#names)).
 - `kmip_string_free` erases the text before it frees it, and no other copy of it is made: that of
   `kmip_item_copy_text` may be a password ([docs/c/memory.md](../../docs/c/memory.md#buffers-and-text)).
+- Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
+  as a list was already: a certificate, a revocation list, a key or a field of a request that the
+  program meant to give was left out without a word. Of bytes that are not given, the length is 0.
 
 ### Fixed
 
-- `kmip_error_nothing_was_sent` is false for a request that is refused before it
-  is sent if the call had sent others: `kmip_retire`, `kmip_envelope_rewrap` or `kmip_transfer`, stopped by the request hook
-  at its second request. It was true.
 - `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
   was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
   envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
@@ -208,11 +206,15 @@ says so, and the heading of the release gives the new number.
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
-- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
-  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
+- `kmip_error_nothing_was_sent` is false for a request that is refused before it
+  is sent if the call had sent others: `kmip_retire`, `kmip_envelope_rewrap` or `kmip_transfer`, stopped by the request hook
+  at its second request; and also for wrapping a key for a cloud (BYOK), sealing a file that grew
+  meanwhile, and agreeing on a version of KMIP. It was true.
+- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
+  memory once it was used. With OpenSSL inside, the program ended when that thread did.
 
 ## [1.5.1] - 2026-12-28
 

@@ -543,6 +543,37 @@ fn a_file_that_grows_is_sealed_whole_and_counts() {
     fs::remove_dir_all(&folder).unwrap();
 }
 
+/// The same, when the second *Encrypt* is refused: the first was sent.
+#[test]
+fn a_file_that_grows_and_is_refused_does_not_say_that_nothing_was_sent() {
+    let (mut client, _) = connected();
+    let key = kms_key(&mut client);
+    let folder = std::env::temp_dir().join(format!("kmipkit-refused-{}", std::process::id()));
+    fs::create_dir_all(&folder).unwrap();
+    let (source, target) = (folder.join("log"), folder.join("sealed"));
+    fs::write(&source, [1; 30]).unwrap();
+    let grows = source.clone();
+    let first = std::sync::atomic::AtomicBool::new(true);
+    client.set_request_hook(move |_| {
+        if !first.swap(false, std::sync::atomic::Ordering::SeqCst) {
+            return Verdict::Refuse("not now".into());
+        }
+        fs::write(&grows, [2; 90]).unwrap();
+        Verdict::Send
+    });
+    // Too few bytes for both: the second time takes another data key.
+    let envelope = Envelope::new(&key)
+        .reuse_data_key(100, Duration::from_secs(3600))
+        .reuse_data_key_bytes(30);
+    let error = envelope
+        .seal_file(&mut client, &source, &target, b"")
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Refused);
+    assert!(!error.nothing_was_sent(), "{error}");
+    assert!(!target.exists());
+    fs::remove_dir_all(&folder).unwrap();
+}
+
 #[test]
 fn values_that_share_a_data_key_stay_apart_and_open_anywhere() {
     let (mut client, shared) = connected();

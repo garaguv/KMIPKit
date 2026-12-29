@@ -87,7 +87,10 @@ fn example(
     // report.to_json() has all of it, for a program.
 
     for object in &report.objects {
-        if let Some(id) = &object.target_id {
+        // Only what this run made: with no way, it was there already.
+        if object.way.is_some()
+            && let Some(id) = &object.target_id
+        {
             common::retire(target, &id.as_str().into());
         }
     }

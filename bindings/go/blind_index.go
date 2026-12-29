@@ -20,7 +20,9 @@ import (
 //
 // Equal values are seen as equal by whoever reads the table, and how often
 // each appears: a column of few possible values must not have one. Used by
-// many goroutines at once. The KMS is asked only to make it. From 1.3.0 on.
+// many goroutines at once. The KMS is asked only to make it, and less than each
+// function says if the envelope reuses its data keys or keeps them in its cache.
+// From 1.3.0 on.
 type BlindIndex struct {
 	// self is the index that was opened: a copy of the struct is the same one.
 	self    *BlindIndex

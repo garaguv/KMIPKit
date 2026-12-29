@@ -53,8 +53,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 - A search by `CKA_LABEL` and `CKA_ID` together, or by an address with `object=` and `id=`, asks the KMS which objects have
   that name, as one by the label alone does.
 - The objects of a KMS of KMIP 3.0 that names them by a *Reference* are found and used.
-- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
-  called it is alive.
+- On macOS and Windows too, the module stays in memory once it was used, if a program closes it while a
+  thread that called it is alive.
 
 ## [1.5.1] - 2026-12-28
 

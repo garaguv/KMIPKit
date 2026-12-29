@@ -26,7 +26,7 @@ use zeroize::Zeroizing;
 
 use crate::steps::{kmip_bytes, version_of};
 use crate::store::{optional, profile_of};
-use crate::{Failure, bytes_at, sized};
+use crate::{Failure, array_at, bytes_at, sized};
 
 /// The core's `kmip_trace_function`: only whether it is given is looked at.
 pub type kmip_trace_function = Option<unsafe extern "C" fn()>;
@@ -175,17 +175,14 @@ pub(crate) unsafe fn bytes(bytes: kmip_bytes, field: &str) -> Result<Option<Vec<
         .map(|bytes| Some(bytes.to_vec()))
 }
 
-/// The elements of a list of the caller; none if it is null.
+/// The elements of the list `field` of the caller. One that counts some and
+/// points to none is a mistake, as in the core.
 ///
 /// # Safety
 /// `list` points to as many elements as it says, or is null.
-unsafe fn values<T>(list: &kmip_list<T>) -> &[T] {
-    if list.items.is_null() || list.count == 0 {
-        &[]
-    } else {
-        // SAFETY: the caller's promise.
-        unsafe { std::slice::from_raw_parts(list.items, list.count) }
-    }
+unsafe fn values<'a, T>(list: &'a kmip_list<T>, field: &str) -> Result<&'a [T], Failure> {
+    // SAFETY: the caller's promise.
+    unsafe { array_at(list.items, list.count, &format!("options.{field}")) }
 }
 
 /// How long to wait: 0 is the default, negative no limit.
@@ -237,7 +234,7 @@ unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure> {
         tls = tls.ca_file(path);
     }
     // SAFETY: a list of the caller.
-    for path in unsafe { values(&options.ca_files) } {
+    for path in unsafe { values(&options.ca_files, "ca_files") }? {
         let path = text(*path, "ca_files")?;
         tls = tls.ca_file(path.ok_or_else(|| Failure::argument("options.ca_files is null"))?);
     }
@@ -402,7 +399,7 @@ unsafe fn retry_of(given: *const kmip_retry, field: &str) -> Result<Option<Retry
         retry = retry.max_delay(Duration::from_millis(given.max_delay_ms));
     }
     // SAFETY: a list of the caller.
-    for operation in unsafe { values(&given.also) } {
+    for operation in unsafe { values(&given.also, &format!("{field}.also")) }? {
         let operation = Operation::from_value(*operation)
             .ok_or_else(|| not_one_of(&format!("{field}.also"), "KMIP_OPERATION"))?;
         retry = retry.also([operation]);
@@ -542,7 +539,7 @@ pub(crate) unsafe fn builder(
     });
     let versions = if options.version == 0 {
         // SAFETY: a list of the caller.
-        let versions = unsafe { values(&options.versions) }.iter();
+        let versions = unsafe { values(&options.versions, "versions") }?.iter();
         let versions = versions.map(|number| version_of(*number));
         versions.collect::<Result<Vec<Version>, Failure>>()?
     } else {
@@ -634,7 +631,7 @@ unsafe fn header_fields_of(given: *const kmip_header_fields) -> Result<HeaderFie
     // SAFETY: null or a value of the caller.
     fields.attestation_capable = unsafe { given.attestation_capable.as_ref() }.copied();
     // SAFETY: a list of the caller.
-    for number in unsafe { values(&given.attestation_types) } {
+    for number in unsafe { values(&given.attestation_types, "header_fields.attestation_types") }? {
         fields = fields.attestation_type(Enumerated::from_value(*number));
     }
     // SAFETY: null or a C text of the caller.

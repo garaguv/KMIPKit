@@ -204,7 +204,7 @@ pub(crate) mod get {
 
     pub(crate) fn optional_bytes(c: &kmip_bytes, _: Context) -> Get<Option<Vec<u8>>> {
         // SAFETY: bytes of the caller (kmipkit.h).
-        Ok(unsafe { c.read() })
+        unsafe { c.read() }
     }
 
     pub(crate) fn bytes(c: &kmip_bytes, context: Context) -> Get<Vec<u8>> {
@@ -337,7 +337,7 @@ pub(crate) mod get {
         };
         Ok(match c.kind {
             // SAFETY: bytes of the caller (kmipkit.h).
-            KMIP_DATA_BYTES => unsafe { bytes.read() }.map(Data::from),
+            KMIP_DATA_BYTES => unsafe { bytes.read() }?.map(Data::from),
             KMIP_DATA_OUTPUT_OF => Some(Data::OutputOf(Enumerated::from_value(c.number as u32))),
             KMIP_DATA_INDEX => Some(Data::Index(c.number)),
             _ => return Err(Failure::argument("its kind is not one of KMIP_DATA_*")),

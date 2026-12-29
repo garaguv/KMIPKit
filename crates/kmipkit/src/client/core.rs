@@ -874,14 +874,11 @@ impl std::fmt::Display for Results<'_> {
     }
 }
 
-/// Takes out of `credentials` every one equal to `credential`. Whether
+/// Takes out of `credentials` every one equal to one of `gone`. Whether
 /// there was one.
-pub(crate) fn remove_credential(
-    credentials: &mut Vec<Credential>,
-    credential: &Credential,
-) -> bool {
+pub(crate) fn remove_credential(credentials: &mut Vec<Credential>, gone: &[Credential]) -> bool {
     let before = credentials.len();
-    credentials.retain(|kept| kept != credential);
+    credentials.retain(|kept| !gone.contains(kept));
     credentials.len() != before
 }
 

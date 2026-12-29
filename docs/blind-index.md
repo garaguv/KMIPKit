@@ -67,7 +67,8 @@ column alone**.
   same one, in whatever language.
 - **Do not lose it.** The values would still open, but nothing would be found
   until every fingerprint is [computed again](#adding-it-to-a-column-with-data-and-changing-its-key).
-- **Opening it is one *Decrypt*** for each column, when the program starts.
+- **Opening it is one *Decrypt*** for each column, when the program starts (none if the envelope has the
+  data key [in its cache](envelope.md#reusing-a-data-key-and-caching-opened-ones)).
   After that a fingerprint is computed in memory, in microseconds, and the KMS
   is not asked. If the KMS key is revoked, a program that is running goes on
   finding rows, though it opens none; one that starts does not.

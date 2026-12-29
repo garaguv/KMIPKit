@@ -133,7 +133,8 @@ of the package (docs/releases.md).
 
 - `nothing_was_sent` is false for a request that is refused before it
   is sent if the call had sent others: `Client.retire`, `Envelope.rewrap` or a transfer, stopped by the request hook
-  at its second request. It was true.
+  at its second request; and also for wrapping a key for a cloud (BYOK), sealing a file that grew
+  meanwhile, and agreeing on a version of KMIP. It was true.
 - `Client.tls_details` gives the version, the cipher suite and the group of one connection, also over
   a transport that connects again meanwhile.
 - An error of the kind Configuration that comes after the server was asked, or may, does not say that

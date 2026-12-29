@@ -712,9 +712,17 @@ impl Error {
     /// The same error, of a call that had sent another request before: it does
     /// not say that nothing was sent.
     pub(crate) fn after_sending(self) -> Error {
-        match self.nothing_was_sent() {
-            true => Error::LaterRequest(Box::new(self)),
-            false => self,
+        // Of those that say it in their text, that is all there is to take back.
+        let unmarked = |what: String| match what.strip_suffix(BEFORE_SENDING) {
+            Some(what) => what.to_string(),
+            None => what,
+        };
+        match self {
+            Error::Key(what) => Error::Key(unmarked(what)),
+            Error::Envelope(what) => Error::Envelope(unmarked(what)),
+            Error::Transfer(what) => Error::Transfer(unmarked(what)),
+            error if error.nothing_was_sent() => Error::LaterRequest(Box::new(error)),
+            error => error,
         }
     }
 
@@ -1762,7 +1770,11 @@ impl Client {
                 core::agreed(answer, allowed, negotiation)
             };
             client.core.end_call();
-            match agreed? {
+            let later = |error: Error| match refusal {
+                Some(_) => error.after_sending(),
+                None => error,
+            };
+            match agreed.map_err(later)? {
                 Ok(shared) => {
                     client.core.version = shared;
                     return Ok(client);
@@ -1784,7 +1796,7 @@ impl Client {
     /// was one. For a ticket of *Login* after *Logout*, or a credential
     /// that changed.
     pub fn remove_credential(&mut self, credential: &Credential) -> bool {
-        core::remove_credential(&mut self.core.credentials, credential)
+        core::remove_credential(&mut self.core.credentials, std::slice::from_ref(credential))
     }
 
     /// Says which product the server is, so that a request using something
@@ -1922,8 +1934,9 @@ impl Client {
         // Out of the client while the roles are exchanged: it goes back only
         // if the server gives the role back. Closed, or failed with the
         // roles as they are, it is of no use for a request.
-        let mut transport = self.transport.take().ok_or_else(one_way)?;
-        let connection = transport.responder().ok_or_else(one_way)?;
+        let gone = || one_way().after_sending();
+        let mut transport = self.transport.take().ok_or_else(gone)?;
+        let connection = transport.responder().ok_or_else(gone)?;
         connection.set_naming(naming);
         // What arrives here are the server's requests, not responses: one
         // that is not KMIP in its JSON or XML stays the transport's error.

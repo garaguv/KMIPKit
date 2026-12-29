@@ -132,6 +132,10 @@ static void call_kmip_error_unread_answer_encoding(void *f, const value *a, valu
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const kmip_error *))f)(a[0].p);
 }
+static void call_kmip_error_unread_encoding(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((uint32_t (*)(const kmip_error *))f)(a[0].p);
+}
 static void call_kmip_error_has_unread_answer(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->b = ((bool (*)(const kmip_error *))f)(a[0].p);
@@ -4123,6 +4127,7 @@ static const struct function FUNCTIONS[] = {
     {"kmip_error_unread_answer", call_kmip_error_unread_answer, "p", 's'},
     {"kmip_error_unread_answer_length", call_kmip_error_unread_answer_length, "p", 'z'},
     {"kmip_error_unread_answer_encoding", call_kmip_error_unread_answer_encoding, "p", 'u'},
+    {"kmip_error_unread_encoding", call_kmip_error_unread_encoding, "p", 'u'},
     {"kmip_error_has_unread_answer", call_kmip_error_has_unread_answer, "p", 'b'},
     {"kmip_error_unread_answer_text", call_kmip_error_unread_answer_text, "p", 'p'},
     {"kmip_error_get_values", call_kmip_error_get_values, "p", 'p'},

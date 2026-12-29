@@ -175,7 +175,11 @@ impl Client {
                 core::agreed(answer, allowed, negotiation)
             };
             client.core.end_call();
-            match agreed? {
+            let later = |error: Error| match refusal {
+                Some(_) => error.after_sending(),
+                None => error,
+            };
+            match agreed.map_err(later)? {
                 Ok(shared) => {
                     client.core.version = shared;
                     return Ok(client);
@@ -197,7 +201,7 @@ impl Client {
     /// was one. For a ticket of *Login* after *Logout*, or a credential
     /// that changed.
     pub fn remove_credential(&mut self, credential: &Credential) -> bool {
-        core::remove_credential(&mut self.core.credentials, credential)
+        core::remove_credential(&mut self.core.credentials, std::slice::from_ref(credential))
     }
 
     /// Says which product the server is: see

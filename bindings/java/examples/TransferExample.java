@@ -60,7 +60,8 @@ public final class TransferExample {
         System.out.print(report.csv());
 
         for (TransferredObject object : report.objects()) {
-            if (object.targetId() != null) {
+            // Only what this run made: with no way, it was there already.
+            if (object.way() != null && object.targetId() != null) {
                 Common.retire(target, Id.of(object.targetId()));
             }
         }

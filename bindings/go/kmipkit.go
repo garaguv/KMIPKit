@@ -674,7 +674,7 @@ func readError(status C.kmip_status, failure *C.kmip_error) *Error {
 		Values:            getErrorValues(failure),
 		unread:            getUnreadAnswer(failure),
 		isUnread:          bool(C.kmip_error_has_unread_answer(failure)),
-		unreadEncoding:    Encoding(C.kmip_error_unread_answer_encoding(failure)),
+		unreadEncoding:    Encoding(C.kmip_error_unread_encoding(failure)),
 		detail:            goText(C.kmip_error_detail(failure)),
 	}
 }

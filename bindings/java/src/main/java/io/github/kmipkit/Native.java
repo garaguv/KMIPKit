@@ -330,13 +330,28 @@ final class Native {
 
     /**
      * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}), kept or not: before 1.6.0, {@code KMIP_ENCODING_TTLV} if it
-     * was not kept. 0, {@code KMIP_ENCODING_TTLV}, also for an error of anything else:
-     * {@code kmip_error_has_unread_answer} tells it.
+     * ({@code KMIP_ENCODING_*}); 0, {@code KMIP_ENCODING_TTLV}, also if nothing was kept:
+     * {@code kmip_error_unread_encoding} says it then too.
      */
     static int kmip_error_unread_answer_encoding(MemorySegment error) {
         try {
             return (int) KMIP_ERROR_UNREAD_ANSWER_ENCODING.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ERROR_UNREAD_ENCODING =
+        Library.function("kmip_error_unread_encoding", FunctionDescriptor.of(JAVA_INT, ADDRESS));
+
+    /**
+     * The encoding the answer that could not be read arrived in
+     * ({@code KMIP_ENCODING_*}), kept or not. 0, {@code KMIP_ENCODING_TTLV}, also for an error
+     * of anything else: {@code kmip_error_has_unread_answer} tells it. From 1.6.0 on.
+     */
+    static int kmip_error_unread_encoding(MemorySegment error) {
+        try {
+            return (int) KMIP_ERROR_UNREAD_ENCODING.invokeExact(error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -347,7 +362,7 @@ final class Native {
 
     /**
      * Whether the error is that an answer arrived whole and could not be read,
-     * also if the call was not told to keep it: {@code kmip_error_unread_answer_encoding}
+     * also if the call was not told to keep it: {@code kmip_error_unread_encoding}
      * says the encoding it arrived in. From 1.6.0 on.
      */
     static boolean kmip_error_has_unread_answer(MemorySegment error) {
@@ -5822,7 +5837,8 @@ final class Native {
 
     /**
      * A new random key for the fingerprints that opens for any column, as those
-     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client}: {@code sealed_key}
+     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client} (none if a data
+     * key is reused): {@code sealed_key}
      * receives it. For one that several columns share, or that a program older
      * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key_for}. The program
      * keeps it: if it is lost, every fingerprint must be computed again.
@@ -5841,7 +5857,7 @@ final class Native {
     /**
      * A new random key for the fingerprints of the column that {@code context} names,
      * as {@code kmip_blind_index_open} is given it, sealed by {@code envelope}, with one
-     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. It opens for that column
+     * <em>Encrypt</em> of {@code client} (none if a data key is reused): {@code sealed_key} receives it. It opens for that column
      * alone. The program keeps it, and every program that uses the column needs
      * the same: if it is lost, every fingerprint must be computed again.
      * {@code kmip_envelope_rewrap} moves it to another KMS key, and the fingerprints do
@@ -5862,7 +5878,8 @@ final class Native {
      * The key {@code sealed_key}, of no column ({@code kmip_blind_index_new_key}, and every
      * one before 1.6.0) or already of the column that {@code context} names, sealed
      * again for that column alone, with one <em>Decrypt</em> and one <em>Encrypt</em> of
-     * {@code client}: {@code bound_key} receives it. The fingerprints do not change. One key
+     * {@code client} (none if the data key is in the cache, or one is reused): {@code bound_key}
+     * receives it. The fingerprints do not change. One key
      * that several columns share gives one for each. From 1.6.0 on.
      */
     static int kmip_blind_index_bind_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment boundKey, MemorySegment error) {
@@ -5878,7 +5895,8 @@ final class Native {
 
     /**
      * The index of one column, with the key that {@code kmip_blind_index_new_key_for}
-     * or {@code kmip_blind_index_new_key} gave, with one <em>Decrypt</em> of {@code client}. {@code context}
+     * or {@code kmip_blind_index_new_key} gave, with one <em>Decrypt</em> of {@code client} (none if
+     * the data key is in the cache). {@code context}
      * names the column, as {@code customers.iban}: equal values of columns with different
      * contexts have different fingerprints, and the key of another column does not
      * open. {@code index} receives it. The envelope and the client are not needed after
@@ -7290,6 +7308,7 @@ final class Native {
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
+        "kmip_error_unread_encoding",
         "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",

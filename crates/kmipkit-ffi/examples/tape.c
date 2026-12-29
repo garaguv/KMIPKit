@@ -86,7 +86,8 @@ static kmip_status find(kmip_client *client, const uint8_t *kad, size_t length, 
 static kmip_status example(kmip_client *client, kmip_error **error)
 {
     /* The program chooses it, writes it on the tape and never repeats it: at
-     * most 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6. */
+     * most 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6. This one
+     * is new for each process only: enough here, where its key is destroyed. */
     char kad[33];
     common_unique_name(kad, sizeof kad, "tape");
     kmip_id key = {0};

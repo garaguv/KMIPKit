@@ -140,8 +140,8 @@ pub unsafe extern "C" fn kmip_item_big_integer(
     guard_value(std::ptr::null_mut(), || {
         // SAFETY: the caller's promise.
         match unsafe { (kmip_bytes { data, len }).read() } {
-            Some(bytes) => new(tag, Value::BigInteger(bytes)),
-            None => ptr::null_mut(),
+            Ok(Some(bytes)) => new(tag, Value::BigInteger(bytes)),
+            _ => ptr::null_mut(),
         }
     })
 }
@@ -189,8 +189,8 @@ pub unsafe extern "C" fn kmip_item_bytes(tag: u32, data: *const u8, len: usize) 
     guard_value(std::ptr::null_mut(), || {
         // SAFETY: the caller's promise.
         match unsafe { (kmip_bytes { data, len }).read() } {
-            Some(bytes) => new(tag, Value::ByteString(bytes)),
-            None => ptr::null_mut(),
+            Ok(Some(bytes)) => new(tag, Value::ByteString(bytes)),
+            _ => ptr::null_mut(),
         }
     })
 }
@@ -321,8 +321,8 @@ pub unsafe extern "C" fn kmip_item_text_of(
             })
             .lent()
         };
-        match bytes.map(std::str::from_utf8) {
-            Some(Ok(text)) => new(tag, value(text.to_string())),
+        match bytes.map(|bytes| bytes.map(std::str::from_utf8)) {
+            Ok(Some(Ok(text))) => new(tag, value(text.to_string())),
             _ => ptr::null_mut(),
         }
     })
@@ -800,7 +800,7 @@ pub unsafe extern "C" fn kmip_item_decode(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise.
-        let bytes = unsafe { (kmip_bytes { data, len }).lent() }
+        let bytes = unsafe { (kmip_bytes { data, len }).lent() }?
             .ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
         let item = match encoding(encoding_number)? {
@@ -944,7 +944,7 @@ pub unsafe extern "C" fn kmip_message_length(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promise.
-        let header = unsafe { (kmip_bytes { data: header, len }).lent() }
+        let header = unsafe { (kmip_bytes { data: header, len }).lent() }?
             .and_then(<[u8]>::first_chunk)
             .ok_or_else(|| Failure::argument("the header of a message has 8 bytes"))?;
         let mut limits = Limits::default();
@@ -977,7 +977,7 @@ pub unsafe extern "C" fn kmip_item_decode_naming(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promises.
-        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
+        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent()?, naming(names)?) };
         let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
         let limits = Limits::default();
@@ -1058,7 +1058,7 @@ pub unsafe extern "C" fn kmip_item_decode_within(
 ) -> kmip_status {
     guard(error, || {
         // SAFETY: the caller's promises.
-        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent(), naming(names)?) };
+        let (bytes, names) = unsafe { ((kmip_bytes { data, len }).lent()?, naming(names)?) };
         let bytes = bytes.ok_or_else(|| Failure::argument("data is required"))?;
         let text = || std::str::from_utf8(bytes).map_err(codec_failure);
         let mut limits = Limits::default();
