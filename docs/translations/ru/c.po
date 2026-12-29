@@ -2659,7 +2659,7 @@ msgstr "**`char *` — это текст.** Он освобождается че
 
 #: docs/c/memory.md
 msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
-msgstr "`kmip_buffer_free` затирает байты нулями, прежде чем их вернуть, потому что в буфере может быть ключ. `kmip_string_free` — нет: тексты, возвращаемые так, — это имена, описания и просмотры запросов, в которых библиотека уже скрыла то, что может быть секретом. Любой текст из элемента копирует только `kmip_item_copy_text`; если это секрет (*Password* в учётных данных), сами затрите копию, прежде чем её освобождать."
+msgstr "`kmip_buffer_free` затирает байты нулями, прежде чем освободить память, потому что в буфере может быть ключ. `kmip_string_free` — нет: тексты, возвращаемые так, — это имена, описания и просмотры запросов, в которых библиотека уже скрыла то, что может быть секретом. Любой текст из элемента копирует только `kmip_item_copy_text`; если это секрет (*Password* в учётных данных), сами затрите копию, прежде чем её освобождать."
 
 #: docs/c/memory.md
 msgid "A batch, its results and each response read from the results are three objects, each freed on its own:"
@@ -2835,7 +2835,7 @@ msgstr "`kmip_owner`, `kmip_reply` и `kmip_refusal` программа нико
 
 #: docs/c/memory.md
 msgid "Memory that may hold a secret is overwritten with zeros before it is released: the key in a response, a plaintext, a password, a buffer ([what is erased, and when](1)). For a C program that means two things:"
-msgstr "Память, в которой может быть секрет, перед возвратом затирается нулями: ключ в ответе, открытый текст, пароль, буфер ([что и когда стирается](1)). Для программы на C это значит две вещи:"
+msgstr "Память, в которой может быть секрет, перед освобождением затирается нулями: ключ в ответе, открытый текст, пароль, буфер ([что и когда стирается](1)). Для программы на C это значит две вещи:"
 
 #: docs/c/memory.md
 msgid "Free responses and buffers that hold key material as soon as they are not needed. Until then the key is in the memory of the process."
@@ -3719,7 +3719,7 @@ msgstr "Отклонён ли запрос потому, что использу
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr "Завершилось ли соединение слушателя потому, что его закрыла эта программа (`kmip_connection_close`), а не потеряно. Начиная с 1.5.0."
+msgstr "Завершилось ли соединение слушателя потому, что его закрыла эта программа (`kmip_connection_close`), а не потому, что оно потеряно. Начиная с 1.5.0."
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
@@ -5215,7 +5215,7 @@ msgstr "0: TLS 1.2. `KMIP_TLS_1_3`: рукопожатие с тем, кто п�
 
 #: docs/c/options.md
 msgid "null: the TLS 1.2 list of Mozilla's \"intermediate\" configuration for servers, and `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3"
-msgstr "null: список TLS 1.2 из конфигурации \"intermediate\" от Mozilla для серверов, а для TLS 1.3 — `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`"
+msgstr "null: список TLS 1.2 из конфигурации «intermediate» от Mozilla для серверов, а для TLS 1.3 — `TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256`"
 
 #: docs/c/options.md
 msgid "false: a request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. True: it is told, and answers ([one message at a time](1)). From 1.5.0 on"
@@ -6115,7 +6115,7 @@ msgstr "Кодировка последнего полученного запр�
 
 #: docs/c/server-requests.md
 msgid "Ends a connection from another thread, from 1.2.0 on: what it is doing, a `kmip_connection_serve` that waits included, returns `KMIP_STATUS_CONNECTION` at once, or when the handler's function it is in returns, and so does everything after it. A function of the handler may call it for its own connection. `kmip_error_closed_here` of the error is then true (from 1.5.0 on): the program closed the connection, it was not lost. It frees nothing."
-msgstr "Завершает соединение из другого потока, начиная с 1.2.0: то, что оно делает, включая ожидающий `kmip_connection_serve`, возвращает `KMIP_STATUS_CONNECTION` сразу или когда вернётся функция обработчика, в которой оно находится, как и всё после этого. Функция обработчика может вызвать её для собственного соединения. Тогда `kmip_error_closed_here` для ошибки равно true (начиная с 1.5.0): соединение закрыла программа, а не потеряно. Она ничего не освобождает."
+msgstr "Завершает соединение из другого потока, начиная с 1.2.0: то, что оно делает, включая ожидающий `kmip_connection_serve`, возвращает `KMIP_STATUS_CONNECTION` сразу или когда вернётся функция обработчика, в которой оно находится, как и всё после этого. Функция обработчика может вызвать её для собственного соединения. Тогда `kmip_error_closed_here` для ошибки равно true (начиная с 1.5.0): соединение не потеряно, его закрыла программа. Она ничего не освобождает."
 
 #: docs/c/server-requests.md
 msgid "Close the connection; stop listening and free the listener (interrupting an accept that waits, as `kmip_listener_close` does, and waiting for it to return)."
@@ -7863,7 +7863,7 @@ msgstr "Всё, что читается из сети, ограничено, а 
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr "Ответ больше `max_message_size` (16 MiB) или с вложенностью глубже `max_depth` (64 уровня) отклоняется до выделения под него памяти. Глубина больше 128 не принимается, что бы ни говорил `max_depth`, чтобы сообщение не могло переполнить стек, который его читает. У потока, который вызывает библиотеку, должно быть свободно 320 KB стека ([сколько использует каждый вызов](1)); в Windows функции их выделяют."
+msgstr "Ответ больше `max_message_size` (16 MiB) или с вложенностью глубже `max_depth` (64 уровня) отклоняется до выделения под него памяти. Глубина больше 128 не принимается, что бы ни говорил `max_depth`, чтобы сообщение не могло переполнить стек, который его читает. Потоку, который вызывает библиотеку, следует иметь свободными 320 KB стека ([сколько использует каждый вызов](1)); в Windows функции их выделяют."
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."

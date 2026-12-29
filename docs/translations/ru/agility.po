@@ -3243,7 +3243,7 @@ msgstr "Самая старая версия TLS, которая принима�
 
 #: docs/python/agility.md
 msgid "unset: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
-msgstr "не задано: список \"intermediate\" от Mozilla для серверов (ECDHE и DHE с AES-GCM или ChaCha20-Poly1305); три набора TLS 1.3"
+msgstr "не задано: список «intermediate» от Mozilla для серверов (ECDHE и DHE с AES-GCM или ChaCha20-Poly1305); три набора TLS 1.3"
 
 #: docs/python/agility.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -4167,7 +4167,7 @@ msgstr "Сколько может длиться сообщение целико
 
 #: docs/node/agility.md
 msgid "Mozilla's \"intermediate\" list for servers; the three suites of TLS 1.3"
-msgstr "список \"intermediate\" от Mozilla для серверов; три набора TLS 1.3"
+msgstr "список «intermediate» от Mozilla для серверов; три набора TLS 1.3"
 
 #: docs/node/agility.md
 msgid "The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out."

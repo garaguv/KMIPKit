@@ -2611,7 +2611,7 @@ msgstr "Самая старая версия TLS, которая принима�
 
 #: docs/rust/server-requests.md
 msgid "Mozilla's \"intermediate\" list; the three suites of TLS 1.3"
-msgstr "Список \"intermediate\" от Mozilla; три набора TLS 1.3"
+msgstr "Список «intermediate» от Mozilla; три набора TLS 1.3"
 
 #: docs/rust/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`."
@@ -2639,7 +2639,7 @@ msgstr "Нулевой `timeout`, `handshake_timeout` или `message_timeout` �
 
 #: docs/rust/server-requests.md
 msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"intermediate\" recommendation for servers (version 5), as the `openssl` crate has them: ECDHE and DHE with AES-GCM or ChaCha20-Poly1305 for TLS 1.2, and `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` and `TLS_CHACHA20_POLY1305_SHA256` for TLS 1.3. A program that must follow another list sets it. The one of KMIP Profiles 2.1 (3.1.2), for instance, requires two suites of TLS 1.2 that the default leaves out, and allows two of TLS 1.3:"
-msgstr "Если не задано иное, TLS — 1.2 или новее, с наборами шифров из рекомендации \"intermediate\" от Mozilla для серверов (версия 5), как они есть в крейте `openssl`: ECDHE и DHE с AES-GCM или ChaCha20-Poly1305 для TLS 1.2 и `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` и `TLS_CHACHA20_POLY1305_SHA256` для TLS 1.3. Программа, которая должна следовать другому списку, задаёт его. Например, список из KMIP Profiles 2.1 (3.1.2) требует двух наборов TLS 1.2, которых нет в значении по умолчанию, и допускает два набора TLS 1.3:"
+msgstr "Если не задано иное, TLS — 1.2 или новее, с наборами шифров из рекомендации «intermediate» от Mozilla для серверов (версия 5), как они есть в крейте `openssl`: ECDHE и DHE с AES-GCM или ChaCha20-Poly1305 для TLS 1.2 и `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384` и `TLS_CHACHA20_POLY1305_SHA256` для TLS 1.3. Программа, которая должна следовать другому списку, задаёт его. Например, список из KMIP Profiles 2.1 (3.1.2) требует двух наборов TLS 1.2, которых нет в значении по умолчанию, и допускает два набора TLS 1.3:"
 
 #: docs/rust/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
